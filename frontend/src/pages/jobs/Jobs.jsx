@@ -1,31 +1,22 @@
-// The public job board (J3). /jobs: search by role, skill or company, filters (experience, city or remote, job type,
-// work type, salary, posted within), newest first, "Show more" for the next 20; the filters live in the URL so a
-// filtered list can be shared. /jobs/<slug>: the whole job with "posted 2 days ago", apply, Save, Share (any app),
+// The public job board (J3). /jobs is the search page (PR C: JobSearch.jsx, with the cards and the preview pane from
+// here). /jobs/<slug>: the whole job with "posted 2 days ago", apply, Save, Share (any app),
 // Google JobPosting data while it is open; a closed job says so, drops the markup, isn't indexed, and shows similar
 // jobs. English, Telugu and Hindi (pages.json, jobs.*). Company logos aren't loaded (the page only loads images from
 // our own site); a letter stands in.
-import { PageArt } from '../../components/PageHero';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { liveParams } from '../../lib/liveParams';
 import Header from '../../components/Header';
-import LangSwitch from '../../components/LangSwitch';
 import SiteFooter from '../../components/SiteFooter';
 import { JobPay } from '../salaries/Salaries';
 import { useAuth } from '../../lib/auth';
 import { headerLabels, useLang } from '../../lib/i18n';
-import {
-  EXPERIENCE, JOB_TYPES, ORIGIN, QUICK_EXPERIENCE, POSTED, SALARIES, SUPPORT, WORK_TYPES, fromQuery, getJob, jobPostingJsonLd, listSaved, loadSaved,
-  matchReasons, pageQuery, placeText, postedAgo, salaryText, searchJobs, useJsonLd, useSaved,
-} from '../../lib/jobBoard';
+import { ORIGIN, getJob, jobPostingJsonLd, loadSaved, matchReasons, placeText, postedAgo, salaryText, useJsonLd } from '../../lib/jobBoard';
 import { usePageMeta } from '../../lib/meta';
 import { ReportJob, TrustLine, TrustWhy } from './Trust';
 import { EmployerBadge, FraudReport, NeverPay } from './EmployerTrust'; // Vetting Trust T4 (only when the API sends it)
 import JobActions, { SaveButton } from '../../components/JobActions';
 import ShareButton from '../../components/ShareButton';
 import { ApplyBox } from './ApplyFlow';
-
-const lakh = (n) => `₹${n / 100000} L`;
 
 /** The facts line: "Acme · Hyderabad, Pune · Fresher · Full-time · ₹3,00,000 – ₹4,50,000 a year". */
 function facts(j, t) {
@@ -51,13 +42,13 @@ function MatchLine({ m, t }) {
 
 /** onOpen (the board on a very wide screen): a click on the title shows the job in the preview pane instead of opening
  *  its page; a click with Ctrl / Cmd / Shift or the middle button still opens the page. picked: shown in the pane now. */
-export function JobCard({ job, t, extra, onOpen, picked }) {
+export function JobCard({ job, t, extra, onOpen, picked, testId = 'job-card' }) {
   const open = onOpen && ((e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (onOpen(job)) e.preventDefault();
   });
   return (
-    <article className={`card-sm job-card${picked ? ' is-picked' : ''}`} data-testid="job-card">
+    <article className={`card-sm job-card${picked ? ' is-picked' : ''}`} data-testid={testId}>
       <div className="row g12" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
         <Logo name={job.company?.name} />
         <div className="stack g4" style={{ minWidth: 0, flex: 1 }}>
@@ -81,37 +72,8 @@ export function JobCard({ job, t, extra, onOpen, picked }) {
   );
 }
 
-function Select({ id, label, value, onChange, options }) {
-  return (
-    <div className="field">
-      <label className="label" htmlFor={id}>{label}</label>
-      <select id={id} className="input" value={value || ''} onChange={(e) => onChange(e.target.value)}>
-        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-    </div>
-  );
-}
-
-/* ---------------------------------------- /jobs ---------------------------------------- */
-
-const PREVIEW_MQ = '(min-width: 1600px)';
-/** true while the media query matches (and follows it when the window is resized). */
-function useMedia(query) {
-  const get = () => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches;
-  const [on, setOn] = useState(get);
-  useEffect(() => {
-    const mq = window.matchMedia?.(query);
-    if (!mq) return undefined;
-    const fn = () => setOn(mq.matches);
-    fn();
-    mq.addEventListener?.('change', fn);
-    return () => mq.removeEventListener?.('change', fn);
-  }, [query]);
-  return on;
-}
-
 /** The preview pane beside the list on a very wide screen: the picked job in full, with a link to its own page. */
-function JobPreview({ slug, t, focusRef }) {
+export function JobPreview({ slug, t, focusRef }) {
   const [st, setSt] = useState({ slug: '', job: null, error: false });
   useEffect(() => {
     if (!slug) return undefined;
@@ -127,152 +89,6 @@ function JobPreview({ slug, t, focusRef }) {
           : ready ? <JobDetail job={st.job} t={t} setJob={(f) => setSt((x) => ({ ...x, job: typeof f === 'function' ? f(x.job) : f }))} preview headRef={focusRef} />
             : <p className="muted" aria-live="polite" style={{ margin: 0 }}>{t('jobs.loading')}</p>}
     </aside>
-  );
-}
-
-export function JobsList() {
-  const [t, lang] = useLang();
-  const { user } = useAuth();
-  const [params, setParams] = useSearchParams();
-  const filters = useMemo(() => fromQuery(params.toString()), [params]);
-  const showSaved = params.get('saved') === '1' && !!user;
-  const [q, setQ] = useState(filters.q || '');
-  const [data, setData] = useState(null); // { items, total, page, pages, cities }
-  const [more, setMore] = useState(false);
-  const [error, setError] = useState('');
-  const savedState = useSaved();
-  const key = pageQuery(filters);
-  const seq = useRef(0);
-  usePageMeta({ title: t('jobs.meta.title'), description: t('jobs.meta.desc'), path: '/jobs' });
-
-  // the search box follows the address only when it changed from outside (Back, a shared link): React Router 7 renders
-  // a moment after this page's own changes, and syncing then wiped what was typed just after "Clear filters"
-  const ownQ = useRef(filters.q || '');
-  useEffect(() => { const v = filters.q || ''; if (v !== ownQ.current) { ownQ.current = v; setQ(v); } }, [filters.q]);
-  useEffect(() => { if (user) loadSaved(); }, [user]);
-  useEffect(() => {
-    const n = ++seq.current;
-    setData(null); setError('');
-    const load = showSaved ? listSaved().then((r) => ({ items: r.items, total: r.items.length, page: 1, pages: 1, cities: [] })) : searchJobs(filters);
-    load.then((r) => { if (n === seq.current) setData(r); }, () => { if (n === seq.current) setError(t('jobs.error')); });
-  }, [key, showSaved]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const set = (patch) => {
-    // on the address as it is now, not this render's filters (React Router 7 renders a moment after the address
-    // changes: a quick second change would otherwise bring back a filter just turned off)
-    const next = { ...fromQuery(liveParams().toString()), ...patch };
-    ownQ.current = next.q || '';
-    const qs = pageQuery(next);
-    setParams(qs ? new URLSearchParams(qs) : {}, { replace: false });
-  };
-  const loadMore = async () => {
-    setMore(true);
-    try {
-      const r = await searchJobs(filters, data.page + 1);
-      setData((d) => ({ ...r, items: [...d.items, ...r.items], cities: d.cities }));
-    } catch { setError(t('jobs.error')); } finally { setMore(false); }
-  };
-  const cities = data?.cities || [];
-  const anyFilter = Object.keys(filters).some((k) => k !== 'sort');
-  // round W: on a very wide screen (1600 px and up) a preview pane on the right shows the picked job (the first one
-  // until another is clicked); narrower screens open the job's page as before
-  const wide = useMedia(PREVIEW_MQ);
-  const [picked, setPicked] = useState('');
-  const previewHead = useRef(null);
-  const pickedSlug = data?.items.some((j) => j.slug === picked) ? picked : data?.items[0]?.slug || '';
-  const openPreview = (j) => { setPicked(j.slug); requestAnimationFrame(() => previewHead.current?.focus({ preventScroll: true })); return true; };
-
-  return (
-    <>
-      <Header labels={headerLabels(t)} lang={lang} />
-      <main id="main" className="app-wide stack g20 jobs-page jobs-board" lang={lang}>
-        <div className="row g12" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div className="stack g8" style={{ minWidth: 0, flex: '1 1 320px' }}>
-            <h1 className="display jobs-h1">{showSaved ? t('jobs.savedTitle') : t('jobs.title')}</h1>
-            <p className="lead" style={{ margin: 0 }}>{showSaved ? t('jobs.savedSub') : t('jobs.sub')}</p>
-          </div>
-          <LangSwitch t={t} lang={lang} />
-          <PageArt shape="briefcase" />
-        </div>
-
-        <div className={`jobs-layout${showSaved ? ' no-filters' : ''}${wide ? ' has-preview' : ''}`}>
-        {!showSaved && (
-          <form className="stack g12 card-sm jobs-side" role="search" aria-label={t('jobs.search.form')} onSubmit={(e) => { e.preventDefault(); set({ q: q.trim() }); }}>
-            <div className="row g8" style={{ alignItems: 'flex-end', flexWrap: 'nowrap' }}>
-              <div className="field" style={{ flex: 1 }}>
-                <label className="label" htmlFor="job-q">{t('jobs.search.label')}</label>
-                <input id="job-q" className="input" type="search" value={q} maxLength={80} placeholder={t('jobs.search.placeholder')} onChange={(e) => setQ(e.target.value)} />
-              </div>
-              <button type="submit" className="btn btn-ink">{t('jobs.search.button')}</button>
-            </div>
-            <div className="jobs-filters">
-              <Select id="f-exp" label={t('jobs.f.experience')} value={filters.experience} onChange={(v) => set({ experience: v })}
-                options={[['', t('jobs.f.any')], ...[...EXPERIENCE, ...(filters.experience === '8_plus' ? ['8_plus'] : [])].map((e) => [e, t(`jobs.exp.${e}`)])]} />
-              <Select id="f-city" label={t('jobs.f.city')} value={filters.city} onChange={(v) => set({ city: v })}
-                options={[['', t('jobs.f.anywhere')], ['remote', t('jobs.remote')], ...(filters.city && filters.city !== 'remote' && !cities.includes(filters.city) ? [filters.city] : []).concat(cities).map((c) => [c, c])]} />
-              <Select id="f-type" label={t('jobs.f.jobType')} value={filters.jobType} onChange={(v) => set({ jobType: v })}
-                options={[['', t('jobs.f.any')], ...JOB_TYPES.map((x) => [x, t(`jobs.type.${x}`)])]} />
-              <Select id="f-work" label={t('jobs.f.workType')} value={filters.workType} onChange={(v) => set({ workType: v })}
-                options={[['', t('jobs.f.any')], ...WORK_TYPES.map((x) => [x, t(`jobs.work.${x}`)])]} />
-              <Select id="f-salary" label={t('jobs.f.salary')} value={filters.salary ? String(filters.salary) : ''} onChange={(v) => set({ salary: v ? Number(v) : '' })}
-                options={[['', t('jobs.f.any')], ...SALARIES.map((n) => [String(n), t('jobs.f.salaryAtLeast', { amount: lakh(n) })])]} />
-              <Select id="f-posted" label={t('jobs.f.posted')} value={filters.posted} onChange={(v) => set({ posted: v })}
-                options={[['', t('jobs.f.anyTime')], ...POSTED.map((x) => [x, t(`jobs.f.posted.${x}`)])]} />
-              <Select id="f-support" label={t('jobs.f.support')} value={filters.support || ''} onChange={(v) => set({ support: v })}
-                options={[['', t('jobs.f.any')], ...SUPPORT.map((x) => [x, t(`jobs.support.${x}`)])]} />
-              {data?.match === 'on' && (
-                <Select id="f-sort" label={t('jobs.f.sort')} value={filters.sort || 'match'} onChange={(v) => set({ sort: v === 'match' ? '' : v })}
-                  options={[['match', t('jobs.f.best')], ['new', t('jobs.f.newest')]]} />
-              )}
-            </div>
-            <div className="row g8" style={{ flexWrap: 'wrap' }} role="group" aria-label={t('jobs.quick')} data-testid="exp-chips">
-              {QUICK_EXPERIENCE.map((e) => <button key={e} type="button" className="chip" aria-pressed={filters.experience === e} style={{ minHeight: 36, fontSize: 13 }} onClick={() => set({ experience: filters.experience === e ? '' : e })}>{t(`jobs.exp.${e}`)}</button>)}
-            </div>
-          </form>
-        )}
-        <div className="stack g20 jobs-results">
-        {!showSaved && data?.match === 'signed_out' && (
-          <p className="card-sm xs" style={{ margin: 0 }} data-testid="match-prompt">{t('jobs.match.signin')} <Link to={`/login?next=${encodeURIComponent(`/jobs${key ? `?${key}` : ''}`)}`}>{t('jobs.match.signinLink')}</Link></p>
-        )}
-        {!showSaved && data?.match === 'no_resume' && (
-          <p className="card-sm xs" style={{ margin: 0 }} data-testid="match-prompt">{t('jobs.match.noResume')} <Link to="/builder">{t('jobs.match.noResumeLink')}</Link></p>
-        )}
-
-        <div className="row g12" style={{ justifyContent: 'space-between' }}>
-          <p className="xs muted" aria-live="polite" style={{ margin: 0 }} data-testid="jobs-count">
-            {data ? t(data.total === 1 ? 'jobs.count.one' : 'jobs.count', { n: data.total.toLocaleString('en-IN') }) : error ? '' : t('jobs.loading')}
-          </p>
-          <span className="row g12">
-            {anyFilter && !showSaved && <button type="button" className="link-btn" onClick={() => { ownQ.current = ''; setQ(''); setParams({}); }}>{t('jobs.clear')}</button>}
-            {user && (showSaved
-              ? <Link to="/jobs">{t('jobs.allJobs')}</Link>
-              : <Link to="/jobs?saved=1">{t('jobs.savedLink', { n: savedState.count })}</Link>)}
-          </span>
-        </div>
-
-        {error && <p role="alert" className="card-sm" style={{ margin: 0 }}>{error}</p>}
-        {data && data.items.length === 0 && (
-          <div className="card-sm stack g8" data-testid="jobs-empty">
-            <strong>{showSaved ? t('jobs.savedEmpty') : anyFilter ? t('jobs.empty') : t('jobs.emptyAll')}</strong>
-            {anyFilter && !showSaved && <span className="xs muted">{t('jobs.emptyHint')}</span>}
-          </div>
-        )}
-        {data && data.items.length > 0 && (
-          <div className="stack g12" data-testid="jobs-list">
-            {data.items.map((j) => <JobCard key={j.id} job={j} t={t} onOpen={wide ? openPreview : undefined} picked={wide && pickedSlug === j.slug} />)}
-          </div>
-        )}
-        {data && data.page < data.pages && !showSaved && (
-          <button type="button" className="btn btn-outline" style={{ alignSelf: 'center' }} disabled={more} onClick={loadMore}>
-            {more ? t('jobs.loading') : t('jobs.more')}
-          </button>
-        )}
-        </div>
-        {wide && <JobPreview slug={pickedSlug} t={t} focusRef={previewHead} />}
-        </div>
-      </main>
-      <SiteFooter />
-    </>
   );
 }
 

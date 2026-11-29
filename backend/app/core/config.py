@@ -66,6 +66,10 @@ class Settings(BaseSettings):
     # Job board: the bearer key the morning job-collector sends to POST /api/jobs/ingest (JOB_INGEST_KEY, set in
     # Render by the owner; at least 32 characters). Without it the upload answers 503 and nothing else changes.
     job_ingest_key: str = ""
+    # Job search (PR C): "builtin" (default) works on any MongoDB: a search-token index on each job, ranked in the app.
+    # "atlas" uses Atlas Search ($search with fuzzy and synonyms) and falls back to builtin on any error. Set it only
+    # once the Atlas Search index exists (python -m app.cli job-search-atlas; app/jobs/search.py says how it works).
+    jobs_search_engine: Literal["builtin", "atlas"] = "builtin"
     # Admin → Daily report: the latest nightly (e2e) / smoke-live results from GitHub Actions, only when a read-only
     # token is set (GITHUB_STATUS_TOKEN, optional; without it the report says "not connected").
     github_status_token: str = ""

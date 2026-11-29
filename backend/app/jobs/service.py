@@ -21,6 +21,7 @@ from app.auth.models import new_id
 from app.core.db import JOBS
 from app.core.time import now
 from app.jobs.model import CONTENT, JobIn, errors_of, slug_for, to_doc
+from app.jobs.search import indexed
 
 Outcome = Literal["created", "updated", "skipped"]
 MAX_BATCH = 500
@@ -36,8 +37,9 @@ async def save(
         changed = {k: fields[k] for k in CONTENT if old.get(k) != fields[k]}
         if not changed:
             return "skipped", old
-        await db[JOBS].update_one({"_id": old["_id"]}, {"$set": {**changed, "updated_at": t}})
-        return "updated", {**old, **changed, "updated_at": t}
+        new = {**old, **changed, "updated_at": t}
+        await db[JOBS].update_one({"_id": old["_id"]}, {"$set": {**changed, "updated_at": t, "search": indexed(new)}})
+        return "updated", {**new, "search": indexed(new)}
     doc = {
         "_id": new_id(),
         "slug": slug_for(job.title, job.company.name),
@@ -52,6 +54,7 @@ async def save(
         "created_at": t,
         "updated_at": t,
     }
+    doc["search"] = indexed(doc)  # PR C: the job search's tokens
     try:
         await db[JOBS].insert_one(doc)
     except DuplicateKeyError:  # the same job arrived twice at the same moment

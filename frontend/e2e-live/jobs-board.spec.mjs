@@ -36,12 +36,23 @@ for (const [label, opts] of SIZES) {
       await expect(cards.filter({ hasText: `Java Developer ${tag}` })).toContainText('Posted 1 day ago');
       await wide();
 
-      // filters: each one is in the URL
-      await page.getByLabel('Experience').selectOption('fresher');
+      // PR C: on a phone the filters fold away under one button
+      if (label === 'phone') {
+        await expect(page.locator('#job-filters')).toBeHidden();
+        await page.getByRole('button', { name: 'Show filters' }).click();
+        await expect(page.getByRole('button', { name: 'Hide filters' })).toHaveAttribute('aria-expanded', 'true');
+      }
+      // filters: each one is in the URL, each value with its count
+      const expGroup = page.getByTestId('facet-experience');
+      await expect(expGroup.getByRole('checkbox', { name: /^Fresher/ })).toBeVisible();
+      await expect(expGroup.locator('label').filter({ hasText: 'Fresher' })).toContainText('1');
+      await expGroup.getByRole('checkbox', { name: /^Fresher/ }).check();
       await expect(page).toHaveURL(/experience=fresher/);
       await expect(cards).toHaveCount(1);
       await expect(cards).toContainText(`Data Analyst ${tag}`);
-      await page.getByLabel('Experience').selectOption('');
+      await expect(page.getByTestId('job-card-nearby').first()).toBeVisible(); // a few exact matches: nearby jobs below, not counted
+      await expGroup.getByRole('checkbox', { name: /^Fresher/ }).uncheck();
+      await expect(page).not.toHaveURL(/experience=/);
       // round J2: quick chips by years; the 1–3 chip finds the 1–3 year job, a second tap clears it
       const chips = page.getByTestId('exp-chips');
       await expect(chips.getByRole('button')).toHaveText(['Internship', 'Fresher', '1–3 years', '3–5 years', '5–8 years', '8+ years']);
@@ -51,13 +62,20 @@ for (const [label, opts] of SIZES) {
       await expect(cards).toContainText(`Java Developer ${tag}`);
       await chips.getByRole('button', { name: '1–3 years' }).click();
       await expect(page).not.toHaveURL(/experience=/);
-      await page.getByLabel('City').selectOption('remote');
+      await page.getByTestId('facet-work').getByRole('checkbox', { name: /^Remote/ }).check();
       await expect(cards).toHaveCount(1);
       await expect(cards).toContainText(`Support Intern ${tag}`);
-      await page.getByLabel('City').selectOption('');
+      await page.getByTestId('facet-work').getByRole('checkbox', { name: /^Remote/ }).uncheck();
+      // two cities at once
+      await page.getByTestId('facet-city').getByRole('checkbox', { name: /^Hyderabad/ }).check();
+      await page.getByTestId('facet-city').getByRole('checkbox', { name: /^Chennai/ }).check();
+      await expect(page).toHaveURL(/city=Hyderabad%2CChennai/);
+      await expect(cards).toHaveCount(2);
+      await page.goto(`/jobs?q=${tag}`);
+      if (label === 'phone') await page.getByRole('button', { name: 'Show filters' }).click();
       await page.getByLabel('Posted').selectOption('24h');
       await expect(cards).toHaveCount(2);
-      await page.getByLabel('Salary').selectOption('300000');
+      await page.getByLabel('Salary from').selectOption('300000');
       await expect(cards).toHaveCount(1);
       await page.getByRole('button', { name: 'Clear filters' }).click();
       await expect(page).toHaveURL(/\/jobs$/);
