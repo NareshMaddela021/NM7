@@ -90,6 +90,7 @@ from app.jobs import admin as jobs_admin
 from app.jobs import alerts as jobs_alerts
 from app.jobs import apply as jobs_apply
 from app.jobs import foryou as jobs_foryou
+from app.jobs import hiring_lane as jobs_hiring_lane
 from app.jobs import ingest as jobs_ingest
 from app.jobs import public as jobs_public
 from app.jobs import reports as jobs_reports
@@ -363,6 +364,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_apply.me_router)  # /api/me/job-followups
     app.include_router(jobs_apply.public)  # /api/public/jobs/stop-followups
     app.include_router(jobs_foryou.router)  # /api/me/jobs-for-you (J6)
+    app.include_router(jobs_hiring_lane.router)  # /api/me/hiring-on-nm7 (Companies hiring on Nm7 lane)
     app.include_router(company_signup.router)  # /api/company/... sign-up and the company's own pages (Phase 2)
     app.include_router(company_security.router)  # /api/company-account/... 2-step, devices
     app.include_router(company_admin.router)  # /api/admin/companies (trust queue)

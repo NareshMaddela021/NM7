@@ -18,6 +18,7 @@ import {
 } from '../../lib/jobSearch';
 import { liveParams } from '../../lib/liveParams';
 import { usePageMeta } from '../../lib/meta';
+import HiringLane from './HiringLane';
 import { JobCard, JobPreview } from './Jobs';
 import SearchBox from './SearchBox';
 import { searchStrings } from './searchStrings';
@@ -298,6 +299,8 @@ export function JobsList() {
           <LangSwitch t={t} lang={lang} />
           <PageArt shape="briefcase" />
         </div>
+        {/* signed-in job seekers: companies hiring on Nm7 first, on the plain feed (not over a search or filters) */}
+        {user?.role === 'customer' && listView && !anyFilter && <HiringLane />}
 
         <div className={`jobs-layout${listView ? '' : ' no-filters'}${wide && listView ? ' has-preview' : ''}`}>
         {listView && (

@@ -781,6 +781,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("v2", ASCENDING), ("created_at", ASCENDING)], partialFilterExpression={"v2": True}),
         # T13: time to hire reads a company's applications per job (aggregations grouped by job)
         IndexModel([("company_id", ASCENDING), ("job_id", ASCENDING)], sparse=True),
+        # the "Usually replies in N days" badge reads a company's Nm7 applications of the last 90 days
+        IndexModel([("company_id", ASCENDING), ("created_at", ASCENDING)], partialFilterExpression={"channel": "nm7"}),
     ],
     ATS_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     # _id is the owner's user id; short is the code of the short link

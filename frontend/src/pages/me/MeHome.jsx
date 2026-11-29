@@ -13,6 +13,7 @@ import { ResumeThumb, downloadResume, countdown, templateName, ago } from './sha
 import HealthCard from './HealthCard';
 import LinkedInCard from './LinkedInCard';
 import JobsForYouCard from './JobsForYouCard';
+import HiringLane from '../jobs/HiringLane';
 import AutoSummaryCard from './AutoSummaryCard';
 import { HireCard } from './MeHire';
 import LevelCard from './LevelCard';
@@ -201,6 +202,8 @@ export default function MeHome() {
       <LevelCard />
 
       <HealthCard />
+
+      <HiringLane />
 
       <div className="row g16" style={{ alignItems: 'stretch' }}><JobsForYouCard /></div>
 
