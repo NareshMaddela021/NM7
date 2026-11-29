@@ -52,7 +52,7 @@ function JobsResults({ answers }) {
   const exact = r?.t && JSON.stringify(r.t) === JSON.stringify(first);
   const city = r?.t?.places?.[0] || '';
   const board = `/jobs?${pageQuery({ q: r?.t?.q || '', city, experience: r?.t?.experience ? answers.experience : '' })}`;
-  const what = [answers.job, answers.cities?.join(', ') || (answers.remote ? 'Remote' : ''), answers.experience ? label(EXPERIENCE, answers.experience) : ''].filter(Boolean).join(' · ');
+  const what = [answers.roles?.length ? answers.roles.join(', ') : answers.job, answers.cities?.join(', ') || (answers.remote ? 'Remote' : ''), answers.experience ? label(EXPERIENCE, answers.experience) : ''].filter(Boolean).join(' · ');
   return (
     <section className="stack g12" aria-labelledby="qs-r-jobs">
       <h2 id="qs-r-jobs" className="h4" style={{ margin: 0 }}>Jobs</h2>
