@@ -1,12 +1,12 @@
 // Apply on a job (job board J5, company jobs C5, Vetting Trust T6): the job page's Apply, and the same steps in a
 // dialog when Apply is pressed on a job card (loaded only then). By the job's apply method: on Nm7 one "Send?" step
 // (company jobs: their questions and the consent box), the company's own site (opens in a new tab and is saved as
-// "outside Nm7"), or by email (a filled-in mailto draft). Signed out: create a free account or sign in, then back to
+// "Opened"; back on this tab "Did you apply?", and only "Yes" makes it Applied outside Nm7), or by email (a filled-in mailto draft). Signed out: create a free account or sign in, then back to
 // /jobs/<slug>?apply=1 to carry on. Applied: "Applied", on this page and on every card for the job.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Dialog } from '../../components/ui';
-import { AuthAsk, useWords } from '../../components/JobActions';
+import { AuthAsk, useOpenedAsk, useWords } from '../../components/JobActions';
 import { useAuth } from '../../lib/auth';
 import { reloadMe } from '../../lib/customerStore';
 import { matchJob } from '../../lib/jobs';
@@ -29,6 +29,7 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
   const [asking, setAsking] = useState(false); // company jobs: the questions and the consent box first (C5)
   const [confirm, setConfirm] = useState(false); // other jobs on Nm7: one "Send?" step first (item 19)
   const signedIn = user?.role === 'customer';
+  const [arm, prompt] = useOpenedAsk(job);
   const go = async (extra, sure) => {
     if (job.consent && !extra) { setAsking(true); return; }
     if (!job.consent && job.apply.method === 'nm7' && !sure) { setConfirm(true); return; }
@@ -41,7 +42,7 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
       onApplied({ status: r.application.status, at: Date.now() });
       markApplied(job.id, r.application.status);
       reloadMe();
-    } catch (e) { setErr(e.message); } finally { setBusy(''); }
+    } catch (e) { arm(null); setErr(e.message); } finally { setBusy(''); }
   };
   const fit = async () => {
     setBusy('fit'); setErr('');
@@ -51,7 +52,9 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
       nav(`/me/ats?match=${encodeURIComponent(m.id)}`);
     } catch (e) { setErr(e.message); setBusy(''); }
   };
-  const applied = job.application || (appliedNow.has(job.id) ? { status: appliedNow.status(job.id) } : null);
+  // the live status first ("Yes, I applied" changes it here); only opened the company's site: not applied yet
+  const mine = appliedNow.has(job.id) ? { ...job.application, status: appliedNow.status(job.id) } : job.application;
+  const applied = mine && mine.status !== 'opened' ? mine : null;
   const linkJob = job.apply.method === 'link' && job.apply.url;
   // ?apply=1 (back from sign-up / sign-in) or Apply on a card: carry on as if Apply was pressed. "send": they pressed
   // Apply before signing up, so a plain Nm7 job is sent at once; the company's questions and consent box, the email
@@ -78,7 +81,7 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
           <span className="badge b-success" data-testid="applied">{applied.status === 'applied' || !applied.status ? w.applied : t('jobs.apply.done', { status: t(`jobs.app.${applied.status}`) })}</span>
         ) : job.apply.method === 'link' && job.apply.url ? (
           // the link opens straight away (no pop-up blocker); the application is saved alongside
-          <a ref={applyRef} className="btn btn-ink" href={job.apply.url} target="_blank" rel="noopener noreferrer nofollow" data-testid="apply" onClick={() => { go(); }}>{t('jobs.apply.link')} <IcExternal size={16} /></a>
+          <a ref={applyRef} className="btn btn-ink" href={job.apply.url} target="_blank" rel="noopener noreferrer nofollow" data-testid="apply" onClick={(e) => { arm(e.currentTarget); go(); }}>{t('jobs.apply.link')} <IcExternal size={16} /></a>
         ) : (
           <button type="button" className="btn btn-ink" data-testid="apply" disabled={!!busy || asking || confirm} onClick={() => go()}>{job.apply.method === 'email' ? t('jobs.apply.email') : t('jobs.apply.nm7')}</button>
         )}
@@ -106,6 +109,7 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
         </div>
       )}
       {err && <p role="alert" className="xs" style={{ color: 'var(--danger)', margin: 0 }}>{err}</p>}
+      {prompt}
     </div>
   );
 }

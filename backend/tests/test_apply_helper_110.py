@@ -357,6 +357,25 @@ async def test_promote_the_helper_shows_nothing_while_off(client, outbox, db, ma
     assert lines[1] == "Add the helper: https://chromewebstore.google.com/detail/abc"
 
 
+async def test_add_to_chrome_shows_once_a_store_link_is_saved(client, outbox, db, make_client, admin_client):
+    """The helper card's "Add to Chrome": the saved store listing link, promote ON or OFF (the switch only adds the
+    promo lines on Jobs ready and in the morning email). The placeholder search link is never shown as one."""
+    await setup(client, outbox, db, make_client)
+    assert ok(await client.get(f"{V2}/helper"))["storeUrl"] == ""  # the default placeholder isn't a listing
+    owner = await admin_client("owner")
+    url = "https://chromewebstore.google.com/detail/fnnkghfknidilobpjaeghighlonhbalj"
+    for promote in (False, True):
+        ok(
+            await owner.put(
+                f"{ADMIN}/settings", json={"rupeesDay": 200, "perUser": 20, "promote": promote, "storeUrl": url}
+            )
+        )
+        assert ok(await client.get(f"{V2}/helper"))["storeUrl"] == url
+        assert ("helper" in ok(await client.get(f"{V2}/onetap"))) is promote  # the promo line: only while promoted
+    ok(await owner.put(f"{ADMIN}/settings", json={"rupeesDay": 200, "perUser": 20, "promote": True, "storeUrl": ""}))
+    assert ok(await client.get(f"{V2}/helper"))["storeUrl"] == ""
+
+
 async def test_the_kit_carries_work_and_education_from_the_tailored_resume(client, outbox, db, make_client):
     _, iid, ext = await setup(client, outbox, db, make_client)
     k = ok(await ext.get(f"{HELPER}/kits/{iid}"))

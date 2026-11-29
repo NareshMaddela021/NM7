@@ -110,7 +110,8 @@ class CoverOut(CoverIn):
 
 # ---------- job applications ----------
 
-AppStatus = Literal["saved", "applied", "viewed", "shortlisted", "interview", "offer", "rejected", "no_reply"]
+AppStatus = Literal["saved", "opened", "applied", "viewed", "shortlisted", "interview", "offer", "rejected", "no_reply"]
+# "opened": the person opened a job's company site from Nm7 but hasn't said they applied yet (never a follow-up)
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 _HOST = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#].*)?$", re.I)
 

@@ -694,9 +694,12 @@ async def not_applying(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
 @router.get("/helper")
 async def helper_status(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    from app.autoapply.helper import install_link
+
     await _allowed(db, auth.user.id)
     return {"devices": await devices(db, auth.user.id), "codeMinutes": int(CODE_TTL.seconds // 60),
-            "tokenDays": TOKEN_TTL.days, "scope": list(SCOPE)}  # fmt: skip
+            "tokenDays": TOKEN_TTL.days, "scope": list(SCOPE),
+            "storeUrl": install_link(await get_site(db))}  # fmt: skip  # "Add to Chrome" once the link is saved
 
 
 @router.post("/helper/code")

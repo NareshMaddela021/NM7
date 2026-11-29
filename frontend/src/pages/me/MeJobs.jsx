@@ -1,5 +1,7 @@
-// Application tracker: Saved -> Applied -> Viewed (Nm7 jobs) -> Shortlisted -> Interview -> Offer / Rejected, with
-// follow-up reminders and simple stats. Applications sent on Nm7 move when the company moves them; the rest you move.
+// Application tracker: Saved -> (Opened) -> Applied -> Viewed (Nm7 jobs) -> Shortlisted -> Interview -> Offer / Rejected,
+// with follow-up reminders and simple stats. Applications sent on Nm7 move when the company moves them; the rest you move.
+// Opened: the company's site was opened from Nm7; the card asks "Did you apply?" until the person says so. The card's
+// label follows its status (label() below): a card moved back to Saved never says "Applied (outside Nm7)".
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLang } from '../../lib/i18n';
@@ -19,6 +21,21 @@ import { jobTitle } from '../../lib/jobTitle';
 const DAY = 864e5;
 const CHANNEL = { nm7: 'Applied on Nm7', link: 'Applied (outside Nm7)', email: 'Applied by email' };
 const BLANK = { company: '', role: '', status: 'applied', url: '', notes: '', resumeId: '', next: '' };
+const LATER = ['viewed', 'no_reply', 'opened']; // set by the company / by Nm7 / by opening a company's site: not picked by hand
+const NOT_SENT = ['saved', 'opened'];
+/** The card's label, from its status (never a stale "Applied" on a Saved card). */
+export function label(a, t) {
+  if (a.status === 'saved') return '';
+  if (a.status === 'opened') return 'Opened company site';
+  return a.sentEmail ? t('aa.items.sentByEmail') : CHANNEL[a.channel] || '';
+}
+/** One card moved to a new status: the date applied starts again at Applied; back to Saved / Opened, no follow-up. */
+export function moved(a, status, at = Date.now()) {
+  if (status === a.status) return a;
+  if (status === 'applied' && NOT_SENT.includes(a.status)) return { ...a, status, date: at, followUp: false, followed: undefined };
+  if (NOT_SENT.includes(status)) return { ...a, status, followUp: false };
+  return { ...a, status };
+}
 
 function AppForm({ app, resumes, onSave, onDelete, onClose }) {
   const [f, setF] = useState({ ...BLANK, ...app, resumeId: app.resumeId || resumes[0].id, next: app.next ? new Date(app.next).toISOString().slice(0, 10) : '' });
@@ -38,7 +55,7 @@ function AppForm({ app, resumes, onSave, onDelete, onClose }) {
           <div className="field" style={{ flex: 1 }}><label htmlFor="ap-r" className="label">Role *</label><input id="ap-r" className="input" style={{ height: 42 }} value={f.role} onChange={set('role')} /></div>
         </div>
         <div className="row g8">
-          <div className="field" style={{ flex: 1 }}><label htmlFor="ap-s" className="label">Stage</label><select id="ap-s" className="input" style={{ height: 42 }} value={f.status} onChange={set('status')}>{APP_STAGES.filter(([k]) => !['viewed', 'no_reply'].includes(k) || app.status === k).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+          <div className="field" style={{ flex: 1 }}><label htmlFor="ap-s" className="label">Stage</label><select id="ap-s" className="input" style={{ height: 42 }} value={f.status} onChange={set('status')}>{APP_STAGES.filter(([k]) => !LATER.includes(k) || app.status === k).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
           <div className="field" style={{ flex: 1 }}><label htmlFor="ap-res" className="label">Resume sent</label><select id="ap-res" className="input" style={{ height: 42 }} value={f.resumeId} onChange={set('resumeId')}>{resumes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
         </div>
         <div className="row g8">
@@ -63,19 +80,20 @@ export default function MeJobs() {
   const [edit, setEdit] = useState(null);
   const [filter, setFilter] = useState(null);
   const apps = me.apps;
-  const stages = (a) => APP_STAGES.filter(([k]) => !['viewed', 'no_reply'].includes(k) || a.status === k); // set by the company / by Nm7
-  const move = (a, dir) => { const st = stages(a); const i = st.findIndex(([k]) => k === a.status); const n = st[Math.min(st.length - 1, Math.max(0, i + dir))][0]; setMe((s) => ({ apps: s.apps.map((x) => (x.id === a.id ? { ...x, status: n } : x)) })); };
+  const stages = (a) => APP_STAGES.filter(([k]) => !LATER.includes(k) || a.status === k);
+  const moveTo = (a, n) => setMe((s) => ({ apps: s.apps.map((x) => (x.id === a.id ? moved(x, n) : x)) }));
+  const move = (a, dir) => { const st = stages(a); const i = st.findIndex(([k]) => k === a.status); moveTo(a, st[Math.min(st.length - 1, Math.max(0, i + dir))][0]); };
   const due = (a) => ['applied', 'viewed'].includes(a.status) && (a.followUp || Date.now() - a.date > 7 * DAY) && !a.followed;
-  const sent = apps.filter((a) => a.status !== 'saved');
+  const sent = apps.filter((a) => !NOT_SENT.includes(a.status));
   const iv = apps.filter((a) => ['interview', 'offer'].includes(a.status)).length;
   const weeks = Array.from({ length: 6 }, (_, i) => { const end = Date.now() - (5 - i) * 7 * DAY; const start = end - 7 * DAY; return { label: i === 5 ? 'This wk' : fmtShort(start), sent: sent.filter((a) => a.date > start && a.date <= end).length }; });
-  const cols = APP_STAGES.filter(([k]) => k !== 'no_reply' || apps.some((a) => a.status === k)); // Closed (no reply) only when there are some
+  const cols = APP_STAGES.filter(([k]) => !['no_reply', 'opened'].includes(k) || apps.some((a) => a.status === k)); // Closed (no reply), Opened: only when there are some
   const resumeName = (id) => me.resumes.find((r) => r.id === id)?.name || '—';
   // item 37: jobs saved on the job board show in the Saved column too (they live in Saved jobs, not here)
   const boardSaved = useBoardSaved();
   const savedOnBoard = onBoard(apps, boardSaved);
 
-  const TONE = { saved: 'neutral', applied: 'info', viewed: 'info', shortlisted: 'accent', interview: 'warn', offer: 'ok', rejected: 'bad', no_reply: 'neutral' };
+  const TONE = { saved: 'neutral', opened: 'neutral', applied: 'info', viewed: 'info', shortlisted: 'accent', interview: 'warn', offer: 'ok', rejected: 'bad', no_reply: 'neutral' };
   const countOf = (k) => stageCount(apps, boardSaved, k); // the same number as the dashboard's card (Batch C item 19)
   const shown = cols.filter(([k]) => (filter ? filter === k : countOf(k) > 0));
   const nothing = apps.length === 0 && savedOnBoard.length === 0;
@@ -125,14 +143,15 @@ export default function MeJobs() {
                           <span className="mjob-role">{a.role}</span>
                         </span>
                       </div>
-                      {(a.channel || a.score != null) && (
+                      {(label(a, t) || a.score != null) && (
                         <span className="mjob-chips">
-                          {a.channel && <Chip tone="info" testid="app-channel">{a.sentEmail ? t('aa.items.sentByEmail') : CHANNEL[a.channel]}</Chip>}
+                          {label(a, t) && <Chip tone="info" testid="app-channel">{label(a, t)}</Chip>}
                           {a.origin === 'auto' && <Chip tone="accent" testid="app-auto">{t('aa.badge.auto')}</Chip>}
                           {a.score != null && <Chip tone={a.score >= 70 ? 'ok' : 'warn'} testid="app-score">Job match {a.score}/100</Chip>}
                         </span>
                       )}
                       <span className="mjob-meta">{fmtDay(a.date)} · {a.resumeName || resumeName(a.resumeId)}</span>
+                      {a.status === 'opened' && <span className="mjob-follow" data-testid="opened-ask-card">Did you apply to {a.role || a.company}? <button type="button" className="link-btn xs" onClick={() => { moveTo(a, 'applied'); toast('Moved to Applied'); }} data-testid="opened-yes-card">Yes, I applied</button></span>}
                       {a.next && <span className="mjob-next"><IcCalendar size={14} /> Next: {fmtShort(a.next)}</span>}
                       {due(a) && <span className="mjob-follow"><IcClock size={14} /> Follow up? <button type="button" className="link-btn xs" onClick={() => { setMe((s) => ({ apps: s.apps.map((x) => (x.id === a.id ? { ...x, followed: Date.now(), notes: `${x.notes ? `${x.notes}\n` : ''}Followed up ${fmtDay(Date.now())}.` } : x)) })); toast('Marked as followed up'); }}>Done</button></span>}
                       {a.sentEmail && <details className="xs mjob-more" data-testid="app-sent-email"><summary>{t('aa.items.whatSent')}</summary><div className="stack g4" style={{ marginTop: 4 }}><span>{t('aa.items.sentTo', { to: a.sentEmail.to })}</span><strong>{a.sentEmail.subject}</strong><span style={{ whiteSpace: 'pre-line' }}>{a.sentEmail.text}</span>{a.sentEmail.attachment && <span className="muted"><IcClip size={14} /> {a.sentEmail.attachment}</span>}</div></details>}

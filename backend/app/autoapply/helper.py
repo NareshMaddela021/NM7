@@ -162,6 +162,14 @@ def store_link(site: dict[str, Any]) -> str:
     return s["storeUrl"] if s["promote"] and s["storeUrl"].startswith("https://") else ""
 
 
+def install_link(site: dict[str, Any]) -> str:
+    """The "Add to Chrome" link on the helper card (Jobs ready): the saved store link as soon as it is a real store
+    listing (https, a /detail/ page), whatever "Promote the helper" says; the switch only adds the promo lines on the
+    Jobs ready cards and in the morning email (store_link). The placeholder search link is never an install link."""
+    url = settings_of(site)["storeUrl"]
+    return url if url.startswith("https://") and "/detail/" in url else ""
+
+
 # ---------- smart answers ----------
 
 

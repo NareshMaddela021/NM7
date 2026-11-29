@@ -2,7 +2,9 @@
 // you). One row on a phone. Apply works exactly like the Apply on the job's own page:
 //   - signed out: a small dialog to create a free account or sign in; both come back to /jobs/<slug>?apply=1 and the
 //     job page carries on applying (the return path keeps the "apply" wish through sign-up and sign-in)
-//   - a job on the company's own site: the site opens in a new tab and the application is saved as "outside Nm7"
+//   - a job on the company's own site: the site opens in a new tab and the job is saved as "Opened" in My applications
+//     (opening a page isn't applying). Back on this tab: "Did you apply to <job>?" (useOpenedAsk below); only "Yes, I
+//     applied" makes it Applied (outside Nm7). "Not yet" keeps it Opened; My applications asks again on the card
 //   - a job on Nm7 (or by email): the job page's own apply step opens in a dialog (the "Send?" step, the company's
 //     questions and the consent box, or the email draft) — loaded only when it is needed
 //   - applied: "Applied" with a tick (disabled), here and on the job page, also after a reload (GET /api/me/applied-jobs)
@@ -14,6 +16,7 @@ import { IcCheck, IcExternal, IcStar } from './icons';
 import { useAuth } from '../lib/auth';
 import { useLang } from '../lib/i18n';
 import { applyToJob, loadApplied, loadSaved, markApplied, toggleSaved, useApplied, useSaved } from '../lib/jobBoard';
+import { http } from '../services/http';
 import { jobTitle } from '../lib/jobTitle';
 
 const ApplyDialog = lazy(() => import('../pages/jobs/ApplyFlow'));
@@ -25,6 +28,8 @@ const WORDS = {
     create: 'Create free account', signin: 'Sign in', notNow: 'Not now', direct: 'Or go to the company’s site without an account',
     finish: 'You’re signed in. Tap “Apply” to open the company’s site and finish.', loading: 'Loading…', error: 'This job could not be loaded. Please try again.',
     close: 'Close', track: 'See it in My applications',
+    didApply: 'Did you apply to {title}?', didApplyText: 'The company’s site opened in a new tab. Tell us if you sent the application, so My applications stays right.',
+    yesApplied: 'Yes, I applied', notYet: 'Not yet',
   },
   te: {
     view: 'చూడండి', apply: 'అప్లై', applied: 'అప్లై చేశారు', save: 'సేవ్', saved: 'సేవ్ అయింది', saveError: 'సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.',
@@ -32,6 +37,8 @@ const WORDS = {
     create: 'ఉచిత ఖాతా తెరవండి', signin: 'సైన్ ఇన్', notNow: 'ఇప్పుడు కాదు', direct: 'లేదా ఖాతా లేకుండా కంపెనీ సైట్‌కు వెళ్లండి',
     finish: 'మీరు సైన్ ఇన్ అయ్యారు. కంపెనీ సైట్ తెరిచి పూర్తి చేయడానికి “అప్లై” నొక్కండి.', loading: 'లోడ్ అవుతోంది…', error: 'ఈ ఉద్యోగం లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.',
     close: 'మూసివేయండి', track: 'నా అప్లికేషన్లలో చూడండి',
+    didApply: '{title} కు అప్లై చేశారా?', didApplyText: 'కంపెనీ సైట్ కొత్త ట్యాబ్‌లో తెరుచుకుంది. మీరు అప్లికేషన్ పంపారో లేదో చెప్పండి, అప్పుడు నా అప్లికేషన్లు సరిగ్గా ఉంటాయి.',
+    yesApplied: 'అవును, అప్లై చేశాను', notYet: 'ఇంకా లేదు',
   },
   hi: {
     view: 'देखें', apply: 'आवेदन करें', applied: 'आवेदन किया', save: 'सेव करें', saved: 'सेव किया', saveError: 'सेव नहीं हुआ। फिर से कोशिश करें।',
@@ -39,6 +46,8 @@ const WORDS = {
     create: 'मुफ़्त खाता बनाएं', signin: 'साइन इन', notNow: 'अभी नहीं', direct: 'या बिना खाते के कंपनी की साइट पर जाएं',
     finish: 'आप साइन इन हैं। कंपनी की साइट खोलकर पूरा करने के लिए “आवेदन करें” दबाएं।', loading: 'लोड हो रहा है…', error: 'यह नौकरी लोड नहीं हुई। फिर से कोशिश करें।',
     close: 'बंद करें', track: 'मेरे आवेदनों में देखें',
+    didApply: 'क्या आपने {title} के लिए आवेदन किया?', didApplyText: 'कंपनी की साइट नए टैब में खुली। बताएं कि आपने आवेदन भेजा या नहीं, ताकि मेरे आवेदन सही रहें।',
+    yesApplied: 'हां, आवेदन किया', notYet: 'अभी नहीं',
   },
 };
 
@@ -72,6 +81,70 @@ export function AuthAsk({ job, onClose, returnTo }) {
       </div>
     </Dialog>
   );
+}
+
+/* ---------- Opened, not applied: "Did you apply?" when the person comes back to this tab ---------- */
+
+const DAY = 864e5;
+/** The tracker key of a job-board application (the API's app_key). */
+export const appKey = (jobId) => `j${String(jobId).replace(/-/g, '').slice(0, 39)}`;
+/** The job's name for people (a cleaned-up display title when there is one). */
+export const jobName = (job) => job.displayTitle || job.display_title || job.title;
+
+/** "Yes, I applied": Applied (outside Nm7) from now; the follow-up week starts today. */
+export async function confirmApplied(jobId) {
+  const t = Date.now();
+  await http(`/api/me/applications/${encodeURIComponent(appKey(jobId))}`, { method: 'PATCH', body: { status: 'applied', date: t, next: t + 7 * DAY } });
+  markApplied(jobId, 'applied');
+  import('../lib/customerStore').then((m) => m.reloadMe?.()).catch(() => {});
+}
+
+/** The question, in a small dialog: Yes moves it to Applied; Not yet (or Escape) keeps it Opened. */
+export function OpenedAsk({ job, returnTo, onClose }) {
+  const w = useWords();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const yes = async () => {
+    setBusy(true); setErr('');
+    try {
+      await confirmApplied(job.id);
+      const view = returnTo?.closest?.('.job-actions')?.querySelector('[data-testid="card-view"]');
+      onClose();
+      setTimeout(() => { if (returnTo && !returnTo.isConnected) view?.focus(); }, 0); // Apply became "Applied"
+    } catch (e) { setErr(e.message); setBusy(false); }
+  };
+  return (
+    <Dialog title={w.didApply.replace('{title}', jobName(job))} showTitle onClose={onClose} returnTo={returnTo}>
+      <div className="stack g12" data-testid="opened-ask">
+        <p className="small" style={{ margin: 0 }}>{w.didApplyText}</p>
+        <div className="row g8" style={{ flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-ink" disabled={busy} onClick={yes} data-testid="opened-yes">{w.yesApplied}</button>
+          <button type="button" className="btn btn-outline" disabled={busy} onClick={onClose} data-testid="opened-not-yet">{w.notYet}</button>
+        </div>
+        {err && <p role="alert" className="xs" style={{ color: 'var(--danger)', margin: 0 }}>{err}</p>}
+      </div>
+    </Dialog>
+  );
+}
+
+/** After Apply opened the company's site: arm(applyLink) waits until the person leaves this tab and comes back
+ *  (visibilitychange, or blur then focus), then shows the question once. -> [arm, prompt] */
+export function useOpenedAsk(job) {
+  const [armed, setArmed] = useState(null); // the Apply link (focus goes back to it)
+  const [ask, setAsk] = useState(null);
+  useEffect(() => {
+    if (!armed) return undefined;
+    let away = document.visibilityState === 'hidden';
+    const leave = () => { away = true; };
+    const back = () => { if (away && document.visibilityState !== 'hidden') { setAsk(armed); setArmed(null); } };
+    const vis = () => (document.visibilityState === 'hidden' ? leave() : back());
+    document.addEventListener('visibilitychange', vis);
+    window.addEventListener('blur', leave);
+    window.addEventListener('focus', back);
+    return () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('blur', leave); window.removeEventListener('focus', back); };
+  }, [armed]);
+  const prompt = ask && <OpenedAsk job={job} returnTo={ask} onClose={() => setAsk(null)} />;
+  return [(el) => setArmed(() => el), prompt];
 }
 
 /** Save / Saved (signed out: sign in first, then back here). */
@@ -113,6 +186,7 @@ export function ApplyAction({ job, desc }) {
   const [ask, setAsk] = useState(null); // the button that opened the dialog (focus goes back to it)
   const [flow, setFlow] = useState(null);
   const [err, setErr] = useState('');
+  const [arm, prompt] = useOpenedAsk(job);
   // the apply steps stay open after sending (they say "Applied" and where to see it), while the card already says so
   const closeFlow = () => {
     const view = flow?.closest('.job-actions')?.querySelector('[data-testid="card-view"]');
@@ -124,7 +198,8 @@ export function ApplyAction({ job, desc }) {
       <ApplyDialog slug={job.slug} title={jobTitle(job)} onClose={closeFlow} returnTo={flow} />
     </Suspense>
   );
-  if (isCustomer(user) && applied.has(job.id)) return <><AppliedButton />{steps}</>;
+  // only opened the company's site: Apply stays (it can be opened again), never "Applied"
+  if (isCustomer(user) && applied.has(job.id) && applied.status(job.id) !== 'opened') return <><AppliedButton />{steps}{prompt}</>;
   if (!isCustomer(user)) {
     return (
       <>
@@ -134,18 +209,21 @@ export function ApplyAction({ job, desc }) {
     );
   }
   if (linkJob(job)) {
-    // the company's site opens straight away (no pop-up blocker); the application is saved alongside, like the job page
-    const record = () => {
+    // the company's site opens straight away (no pop-up blocker); it is saved alongside as Opened, like the job page,
+    // and back on this tab the person is asked whether they applied
+    const record = (e) => {
       setErr('');
+      arm(e.currentTarget);
       applyToJob(job.id).then((r) => {
         markApplied(job.id, r.application?.status);
         import('../lib/customerStore').then((m) => m.reloadMe?.()).catch(() => {});
-      }, (e) => setErr(e.message));
+      }, (x) => { arm(null); setErr(x.message); });
     };
     return (
       <>
         <a className="btn btn-ink" href={job.apply.url} target="_blank" rel="noopener noreferrer nofollow" aria-describedby={desc} onClick={record} data-testid="card-apply">{w.apply} <IcExternal size={14} /></a>
         {err && <span role="alert" className="xs" style={{ color: 'var(--danger)', flexBasis: '100%' }}>{err}</span>}
+        {prompt}
       </>
     );
   }

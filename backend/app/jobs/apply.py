@@ -2,7 +2,9 @@
 
   POST /api/jobs/{job_id}/apply {resumeId?}       a signed-in person applies (free). By the job's apply method:
       nm7    one tap: the application is saved and the company / admin sees it (Admin → Jobs → Applications)
-      link   saved as "Applied (outside Nm7)" with the resume used; the page then opens the company's link
+      link   saved as "Opened" (the company's site was opened, not an application yet) with the resume used; the page
+             then opens the company's link and, back on Nm7, asks "Did you apply?": only "Yes" makes it Applied
+             (outside Nm7), with PATCH /api/me/applications/{key} {status: "applied"}
       email  saved, and the answer carries the address, a subject and a short letter for a mailto draft
   GET /api/me/applied-jobs                       the job ids the person applied to ("Applied ✓" on every job card)
   PUT /api/me/job-followups {on}                  follow-up reminder emails on / off
@@ -12,7 +14,8 @@ An application is the person's tracker entry (applications collection, key "j<jo
 Applied → Viewed (Nm7 jobs: when the admin opens the list) → Shortlisted → Interview → Offer / Rejected. Nm7
 applications move only by the admin; the person moves their outside ones (PATCH /api/me/applications/{key}).
 
-Seven days after applying, while still Applied or Viewed, the person gets one reminder to follow up: in the app (the
+Seven days after applying (applied_at: when an Opened one was confirmed; else created_at), while still Applied or
+Viewed (never Opened or Saved), the person gets one reminder to follow up: in the app (the
 "Follow up?" mark on My applications) and by email, at most one email a day listing every one that is due, never to
 an unconfirmed or bounced address, and never after "Stop these emails" or the switch in settings.
 """
@@ -102,6 +105,7 @@ async def apply(job_id: str, body: ApplyIn, auth: CustomerAuth, db: DB) -> dict[
     t = now()
     key = app_key(job_id)
     company_job = bool(j.get("company_id")) and method == "nm7"
+    first = "opened" if method == "link" else "applied"  # the company's site opening isn't an application yet
     # a real company must never see a made-up applicant (test users, demo people, an admin's personas)
     if company_job and (is_test_user(uid) or auth.user.demo or is_reviewer(uid)):
         raise ApiError(409, "test_user", "Test users can’t apply to a real company’s job. Try a job that applies "
@@ -139,16 +143,16 @@ async def apply(job_id: str, body: ApplyIn, auth: CustomerAuth, db: DB) -> dict[
         "user_id": uid,
         "company": j["company"]["name"][:120],
         "role": j["title"][:120],
-        "status": "applied",
+        "status": first,
         "date": int(t.timestamp() * 1000),
         "resume_id": resume["key"] if resume else None,
         "resume_name": resume.get("name", "") if resume else "",
         "url": job_page(j),
         "notes": "",
-        "next": int((t + FOLLOW_AFTER).timestamp() * 1000),
+        "next": int((t + FOLLOW_AFTER).timestamp() * 1000) if first == "applied" else None,
         "job_id": job_id,
         "channel": method,
-        "timeline": [{"status": "applied", "at": t}],
+        "timeline": [{"status": first, "at": t}],
         "created_at": t,
         "updated_at": t,
         **extra,
@@ -171,6 +175,17 @@ async def apply(job_id: str, body: ApplyIn, auth: CustomerAuth, db: DB) -> dict[
 
 
 # ---------- the timeline ----------
+
+
+def moved_fields(old: dict[str, Any], status: str, t=None) -> dict[str, Any]:
+    """The person moved their own job-board application (PATCH): the fields that follow the new status.
+    Applied (from Opened / Saved): applied_at starts the 7-day follow-up from now. Back to Opened / Saved: a follow-up
+    due earlier is cleared, so nothing says "Applied" or "Follow up?" for a job they haven't applied to."""
+    if status == "applied" and old.get("status") in ("saved", "opened"):
+        return {"applied_at": t or now(), "reminded_at": None, "follow_up": False}
+    if status in ("saved", "opened"):
+        return {"follow_up": False, "reminded_at": None, "applied_at": None}
+    return {}
 
 
 def status_change(old: dict[str, Any], status: str, t=None) -> dict[str, Any]:
@@ -272,9 +287,10 @@ async def followups(db: AsyncDatabase, mailer: Mailer, limit: int = BATCH) -> in
     """Job-board applications still Applied / Viewed 7 days on: marked due (in the app) and, once a day at most per
     person, one email listing them. Run by the automation pass."""
     t = now()
+    week = t - FOLLOW_AFTER
     due = await db[APPLICATIONS].find(
         {"job_id": {"$exists": True}, "status": {"$in": ["applied", "viewed"]}, "reminded_at": None,
-         "created_at": {"$lte": t - FOLLOW_AFTER}},
+         "$or": [{"applied_at": {"$lte": week}}, {"applied_at": None, "created_at": {"$lte": week}}]},
         {"user_id": 1, "role": 1, "company": 1, "key": 1},
     ).limit(limit).to_list(None)  # fmt: skip
     if not due:

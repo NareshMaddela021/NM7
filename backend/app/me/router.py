@@ -368,9 +368,13 @@ async def patch_application(key: str, body: ApplicationPatch, auth: CustomerAuth
             raise ApiError(409, "managed", "This application is updated by the company. You’ll see each step here.")
         if body.status == "viewed":
             raise ApiError(400, "bad_status", "“Viewed” is only for applications sent on Nm7.")
-        await db[APPLICATIONS].update_one(
-            {"_id": old["_id"]}, {"$push": {"timeline": {"status": body.status, "at": now()}}}
-        )
+        from app.jobs.apply import moved_fields
+
+        t = now()
+        change: dict[str, Any] = {"$push": {"timeline": {"status": body.status, "at": t}}}
+        if fields := moved_fields(old, body.status, t):  # Applied from Opened: the follow-up week starts now
+            change["$set"] = fields
+        await db[APPLICATIONS].update_one({"_id": old["_id"]}, change)
     return app_out(await _patch(db, APPLICATIONS, auth.user.id, key, body, "application"))
 
 
