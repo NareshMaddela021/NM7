@@ -2,6 +2,7 @@
 // /playground here), so the main bundle (and the Easy dashboard) does not grow: every mode is its own lazy chunk.
 //   /playground/project        project mode          /playground/p/<pub>   a published project (read only)
 //   /playground/notebook       the Python notebook   /playground/sql       the SQL lab
+//   /playground/debug          the debugger          /playground/challenges the daily challenge (and practice)
 // (/playground and /playground/s/<token> are the snippet playground, App.jsx's own routes.)
 import { Suspense, lazy } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
@@ -12,8 +13,10 @@ export const modeOf = (sub) => { const [mode, ...rest] = String(sub || '').split
 const ProjectPage = lazy(() => import('./project/ProjectPage'));
 const NotebookPage = lazy(() => import('./notebook/NotebookPage'));
 const SqlLabPage = lazy(() => import('./sqllab/SqlLabPage'));
+const DebugPage = lazy(() => import('./debug/DebugPage'));
+const ChallengesPage = lazy(() => import('./challenges/ChallengesPage'));
 
-export const PAGES = { project: ProjectPage, p: ProjectPage, notebook: NotebookPage, sql: SqlLabPage };
+export const PAGES = { project: ProjectPage, p: ProjectPage, notebook: NotebookPage, sql: SqlLabPage, debug: DebugPage, challenges: ChallengesPage };
 
 export default function Modes() {
   const { mode } = modeOf(useParams()['*']);

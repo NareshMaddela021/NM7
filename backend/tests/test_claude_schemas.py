@@ -15,6 +15,7 @@ SENT = {
     "app.linkedin.writer": ["SCHEMA"], "app.jobsearch.interview": ["SCHEMA", "FEEDBACK_SCHEMA"],
     "app.jobsearch.ai": ["SCHEMA"], "app.jobsearch.cover": ["SCHEMA"], "app.jobsearch.tailor": ["SCHEMA"],
     "app.photos.reader": ["SCHEMA"], "app.seek.offers": ["EXPLAIN_SCHEMA"], "app.seek.roles": ["SCHEMA"],
+    "app.playground.tutor": ["SCHEMA"],
     "app.hire.vetting.grade": ["rubric_schema", "PHOTO_SCHEMA"],
     "app.hire.vetting.interview": ["FOLLOW_SCHEMA", "GRADE_SCHEMA"],
     "app.autoapply.tailoring": ["SCHEMA"], "app.autoapply.replies": ["SCHEMA"],
