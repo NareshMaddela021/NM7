@@ -516,7 +516,7 @@ export function JobPage() {
   return (
     <>
       <Header labels={headerLabels(t)} lang={lang} />
-      <main id="main" className="container stack g20 jobs-page" lang={lang}>
+      <main id="main" className="app-wide stack g20 jobs-page job-page" lang={lang}>
         <nav aria-label={t('jobs.crumbs')} className="xs"><Link to="/jobs">{t('jobs.crumb')}</Link>{job && state === 'ok' ? <> / <span>{jobTitle(job)}</span></> : null}</nav>
         {state === 'loading' && <p className="muted" aria-live="polite">{t('jobs.loading')}</p>}
         {state === 'error' && <p role="alert" className="card-sm">{t('jobs.error')}</p>}
