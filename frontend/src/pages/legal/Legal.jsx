@@ -202,6 +202,11 @@ export function Privacy() {
         'What you type in the Input box and what your code prints are not saved.',
       ],
       'You can delete a snippet any time. Taking back the consent in Profile & settings > Privacy & consent deletes all your saved code at once.',
+      [
+        'Timed coding rounds (a mock interview at nm7.si/playground/interview, a company coding test or a college coding round) are different: the code you submit is checked against hidden tests in Nm7’s code sandbox, the same one used for coding tasks in skill checks, and the clock and the score are kept by Nm7’s server. We keep your code as you type it (so nothing is lost), the code you submit and its score.',
+        'Your typing in the round’s editor is recorded only if you agreed to “Coding replay”, as for coding tasks.',
+        'A mock interview, its report and your notes are seen only by you.',
+      ],
     ], 'playground'],
     ['Who we share it with', [[
       'Companies you apply to, that you let see you, or whose jobs Auto Apply sends you to — as described above.',
@@ -228,7 +233,7 @@ export function Privacy() {
       'Raw IP addresses in our activity log and device codes from skill checks: 30 days.',
       'Integrity rating and the review by a person: 1 year after it was last worked out. Coding replays: 90 days; code from coding tasks: 1 year.',
       'Typing, situational and aptitude test results, joining-day answers and reliability records: 2 years.',
-      'Code saved in the playground: 1 year after you last change it, or until you delete it or take back the consent.',
+      'Code saved in the playground: 1 year after you last change it, or until you delete it or take back the consent. Code and scores from timed coding rounds: 1 year.',
       'WhatsApp messages and call transcripts: 90 days. Location pin: 1 year. Work preferences: 2 years after the last change.',
       'Invoices and payment records: as long as Indian tax law requires, even after you delete your account.',
       L.supportRetention && `Support messages: ${L.supportRetention}.`,

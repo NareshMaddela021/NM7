@@ -4,6 +4,7 @@ import STRINGS from '../i18n/home.json';
 import PAGES from '../i18n/pages.json';
 import SETUP from '../i18n/setup.json';
 import PLAYGROUND from '../i18n/playground.json';
+import ROUNDS from '../i18n/rounds.json';
 import { CSV_PATH, STATUS, buildCsv } from '../../scripts/i18n-review.mjs';
 import { STRINGS as ALL, langsShown, loadLang, pickLang, rich, translate } from './i18n';
 import { LIMITS, PLAN_FEATURES } from './orgBilling';
@@ -131,10 +132,10 @@ describe('the review list (docs/translations-review.csv)', () => {
     await Promise.all([loadLang('te'), loadLang('hi')]);
     const [head, ...rows] = parse(readFileSync(CSV_PATH, 'utf8'));
     expect(head).toEqual(['key', 'page', 'English', 'Telugu', 'Hindi', 'status']);
-    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(PLAYGROUND.en)];
+    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(PLAYGROUND.en), ...Object.keys(ROUNDS.en)];
     expect(rows.map((r) => r[0])).toEqual(all);
-    const te = { ...ALL.te, ...SETUP.te, ...PLAYGROUND.te }; // setup.json and playground.json load with their pages (own chunks)
-    const hi = { ...ALL.hi, ...SETUP.hi, ...PLAYGROUND.hi };
+    const te = { ...ALL.te, ...SETUP.te, ...PLAYGROUND.te, ...ROUNDS.te }; // setup.json and playground.json load with their pages (own chunks)
+    const hi = { ...ALL.hi, ...SETUP.hi, ...PLAYGROUND.hi, ...ROUNDS.hi };
     expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length);
     for (const r of rows) {
       expect(r, r[0]).toHaveLength(6);

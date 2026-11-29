@@ -338,7 +338,7 @@ export default function Playground() {
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
               <h1 className="pg-title">{t('pg.title')}</h1>
-              {!full && <p className="muted xs pg-intro">{t('pg.intro')}</p>}
+              {!full && <p className="muted xs pg-intro">{t('pg.intro')} <Link to="/playground/interview" data-testid="pg-mock">{t('pg.mock')}</Link></p>}
             </div>
             <label className="pg-field">
               <span className="xs muted">{t('pg.language')}</span>
