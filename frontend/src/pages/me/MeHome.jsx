@@ -40,6 +40,7 @@ import ResumeCard from '../start/ResumeCard';
 import { stageCount, useBoardSaved } from './savedJobs'; // profile setup P1: "Pick up where you left off"
 
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup P2: the checklist, its own chunk
+const CollegeAutoApplyCard = lazy(() => import('./CollegeAutoApplyCard')); // a college's default: Auto Apply (approve each) + skill checks
 
 /** Skill checks taken, the best score and the "Skill verified" badges, from the person's own results (Vetting V2);
  * nothing until it has loaded. */
@@ -199,6 +200,8 @@ export default function MeHome() {
       )}
 
       <LevelCard />
+
+      {LIVE && user && <Suspense fallback={null}><CollegeAutoApplyCard /></Suspense>}
 
       <HealthCard />
 
