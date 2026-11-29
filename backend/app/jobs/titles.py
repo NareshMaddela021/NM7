@@ -30,7 +30,11 @@ _PLACE_WORDS = re.compile(
     r"[a-z]{2,3}-[a-z]{2}(?:-[a-z]+)?)$",
     re.I,
 )
-_TEAM = re.compile(r"\b(team|squad|pod|tribe|vertical|bu|business\s+unit|department|dept|division|practice)\b", re.I)
+_TEAM = re.compile(
+    r"\b(team|squad|pod|tribe|vertical|bu|business\s+unit|department|dept|division|practice|location|region|regional|"
+    r"zone|zonal|circle|cluster|territory|branch|north|south|east|west|central|shift)\b",
+    re.I,
+)
 _TRAIL_PLACE = re.compile(
     rf"(?:\s*[,(\[]\s*|\s+(?:in|at|-)\s+)(?:{CITY.pattern[3:-3]})(?:\s*,\s*[A-Za-z .]+)?\s*[)\]]?\s*$", re.I
 )
@@ -66,13 +70,16 @@ def _is_place(part: str) -> bool:
     return CITY.search(p) is not None and not re.search(r"[A-Za-z]", rest)
 
 
-def clean_title(title: str) -> str:
-    """The human part of a job title (the title itself when it is already clean)."""
+def split_title(title: str) -> str:
+    """Batch B: the human part of a code-line title (the parts before the codes, team and city)."""
     raw = " ".join(str(title or "").split())
     if not raw:
         return ""
     t = _REQ.sub(" ", raw)
-    t = " ".join(t.split()).strip(" -|,")
+    t = " ".join(t.split()).strip(" -|,_")
+    # "Premier Acquisition Manager_Sales-Sales_Theni": the role comes first
+    if re.match(r"[^_]+\s[^_]+_+[A-Za-z0-9]", t):
+        t = re.split(r"\s*_+\s*", t, maxsplit=1)[0]
     parts = [p.strip() for p in _SEP.split(t) if p and p.strip()]
     if len(parts) > 1:
         kept: list[str] = []
@@ -90,6 +97,119 @@ def clean_title(title: str) -> str:
         t = _TRAIL_INDIA.sub("", _TRAIL_PLACE.sub("", t)).strip(" -|,")
     t = re.sub(r"\(\s*\)", "", t).strip(" -|,")
     return t or raw
+
+
+# --- round Q: the finishing touches (codes and cities at the end, capitals, a doubled word) --------------------------
+
+# a job code at the very end: "... Infra Ai 8912", "... (45123)", "... #7446"; never a year ("Trainee 2025") or a
+# product number ("Dynamics 365", "Python 3")
+_CODE_TAIL = re.compile(r"(?:\s+|\s*[-#(]\s*)(?!(?:19|20)\d{2}\b)\d{4,8}\s*\)?\s*$")
+# "... Location: Chennai", "... Location..." (the rest is where, not what)
+_LOCATION_TAIL = re.compile(r"\s*[-|,(]?\s*\b(?:job\s+|work\s+)?locations?\s*(?:[:\-–]|\.{2,}|…).*$", re.I)
+_STATES = (
+    r"india|karnataka|maharashtra|telangana|tamil\s+nadu|andhra\s+pradesh|kerala|gujarat|west\s+bengal|uttar\s+pradesh|"
+    r"haryana|rajasthan|madhya\s+pradesh|punjab|odisha|bihar|assam|delhi\s+ncr|ncr"
+)
+# a city at the end with no dash or comma before it: "Data Engineer Bengaluru", "Analyst Bengaluru, Karnataka"
+_BARE_CITY_TAIL = re.compile(
+    r"\s+(?:" + "|".join(sorted(CITY.pattern[3:-3].split("|"), key=len, reverse=True)) + r")"
+    rf"(?:\s*,?\s*(?:{_STATES}))*\s*$",
+    re.I,
+)
+_LED_TO_CITY = re.compile(r"\s+(?:based(?:\s+(?:in|at|out\s+of))?|located\s+(?:in|at)|in|at)\s*$", re.I)
+ACRONYMS = frozenset(
+    "ai ml kyc aml sql hr hrbp bpo kpo sap aws gcp it qa qc ui ux api erp crm bi etl sde sdet sre rpa cfo ceo cto "
+    "coo cio vp avp svp evp gm agm dgm mis noc soc gst tds mba seo sem ppc mep hvac ehs hse qhse plc scada cad cae "
+    "vlsi rtl asic fpga iot nlp llm pmo lms gis bfsi tpm fico abap hana mm sd hcm bw ar vr ca cs pm pr nbfc fmcg r&d "
+    "ii iii iv vi l1 l2 l3 3d 2d b2b b2c".split()
+)
+SPECIAL = {"devops": "DevOps", "ios": "iOS", ".net": ".NET", "sharepoint": "SharePoint", "javascript": "JavaScript",
+           "typescript": "TypeScript", "github": "GitHub", "mysql": "MySQL", "postgresql": "PostgreSQL",
+           "mongodb": "MongoDB", "saas": "SaaS", "genai": "GenAI", "powerbi": "PowerBI", "nodejs": "NodeJS",
+           "fp&a": "FP&A", "s/4hana": "S/4HANA", "e-commerce": "E-commerce", "ecommerce": "E-commerce"}  # fmt: skip
+_AMBIGUOUS = frozenset("pm it ar ca cs pr sd mm vi am".split())  # also everyday words or times when written small
+_SMALL = frozenset("a an and or of the in on at to for with by from via".split())
+# the levels a job family prefix repeats around: "Specialist Senior Specialist" is a Senior Specialist
+_LEVEL = frozenset("senior sr sr. junior jr jr. lead principal staff associate assistant deputy chief head".split())
+_WORD = re.compile(r"[A-Za-z][A-Za-z0-9.&+#']*")
+
+
+def _case_word(w: str, first: bool, all_caps: bool) -> str:
+    low = w.lower()
+    if low in SPECIAL:
+        return SPECIAL[low]
+    if low.strip(".") in ACRONYMS and (all_caps or w[:1].isupper() or low.strip(".") not in _AMBIGUOUS):
+        return w.upper()  # "Ai" -> "AI"; a small "pm" in "7:00pm" stays
+    if not all_caps:
+        return w
+    if low in _SMALL and not first:
+        return low
+    return w[:1].upper() + w[1:].lower()
+
+
+def fix_case(title: str) -> str:
+    """A title in capitals in title case, and the short forms written right ("Ai" -> "AI", "Kyc" -> "KYC"), in any
+    title. Other words keep the case they were written in; spaces and punctuation stay as they are."""
+    letters = [c for c in title if c.isalpha()]
+    long_words = [w for w in re.findall(r"[A-Za-z]{4,}", title) if w.lower() not in ACRONYMS]
+    words = re.findall(r"[A-Za-z]+", title)
+    all_caps = len(letters) >= 4 and all(c.isupper() for c in letters) and bool(long_words) and len(words) >= 2
+    first = _WORD.search(title)
+    at = first.start() if first else -1
+    for word, nice in SPECIAL.items():  # "E-COMMERCE", "FP&A", "S/4HANA" as one piece
+        title = re.sub(rf"(?<![\w]){re.escape(word)}(?![\w])", nice, title, flags=re.I)
+    return _WORD.sub(lambda m: _case_word(m.group(0), m.start() == at, all_caps), title)
+
+
+def _undouble(title: str) -> str:
+    """A word written twice: "Manager Manager" -> "Manager"; a job family prefix before its level, "Specialist Senior
+    Specialist" -> "Senior Specialist"."""
+    words = title.split()
+    out: list[str] = []
+    for w in words:
+        if out and out[-1].lower().strip(",") == w.lower().strip(","):
+            continue
+        out.append(w)
+    if len(out) >= 3:
+        head = out[0].lower().strip(",")
+        for k in (2, 3):  # the first word again after one or two level words
+            if (
+                k < len(out)
+                and out[k].lower().strip(",") == head
+                and all(x.lower().strip(",") in _LEVEL for x in out[1:k])
+            ):
+                out = out[1:]
+                break
+    return " ".join(out)
+
+
+def polish(title: str) -> str:
+    """Round Q: the finishing touches after split_title (each step only when something is left after it)."""
+    t = " ".join(str(title or "").split())
+    for rx in (_LOCATION_TAIL, _CODE_TAIL):
+        cut = rx.sub("", t).strip(" -|,:")
+        if len(cut) >= 2:
+            t = cut
+    for _ in range(3):  # "Data Engineer Bengaluru", "Safety Data Analyst Bengaluru, Karnataka", "... 8912 Pune"
+        cut = _CODE_TAIL.sub("", _BARE_CITY_TAIL.sub("", t)).strip(" -|,:")
+        if cut != t:  # "Senior Sales Manager - Based Mumbai": the words that led to the city go with it
+            cut = _LED_TO_CITY.sub("", cut).strip(" -|,:")
+        if cut == t or len(cut) < 2:
+            break
+        t = cut
+    t = re.sub(r"\(\s*\)", "", t).strip(" -|,:")
+    return fix_case(_undouble(t)) or t
+
+
+def clean_title(title: str) -> str:
+    """The title a page shows for a careers-site job: the human part (split_title), without a job code or city at the
+    end, capitals in title case, a doubled word once. The stored title is never changed (search uses all of it)."""
+    raw = " ".join(str(title or "").split())
+    if not raw:
+        return ""
+    # "(6+ years' experience in DevOps, AWS)": the years are on the job's own line, not its name
+    t = re.sub(r"\s*\([^()]*\b(?:years?|yrs?|experience|exp)\b[^()]*\)", " ", raw, flags=re.I).strip() or raw
+    return polish(split_title(t)) or raw
 
 
 # --- clean role names ----------------------------------------------------------------------------------------------
@@ -176,6 +296,7 @@ def level_filter(level: str) -> list[dict]:
 
 
 def display_title(j: dict) -> str:
-    """The title a page shows: a careers-site (collector) job's human part; a company's own title as they typed it."""
+    """The title a page shows: a careers-site (collector) job's clean title; a company's own title as they typed it.
+    Worked out from the stored title each time, so an edited title never shows an old clean one."""
     title = str(j.get("title") or "")
     return clean_title(title) if j.get("source") == "collector" else title

@@ -14,6 +14,7 @@ import { useLang } from '../../lib/i18n';
 import { applyToJob, getJob, mailtoLink, markApplied, useApplied } from '../../lib/jobBoard';
 import { NeverPay } from './EmployerTrust';
 import { IcExternal } from '../../components/icons';
+import { jobTitle } from '../../lib/jobTitle';
 
 export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }) {
   const { user } = useAuth();
@@ -46,7 +47,7 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
     setBusy('fit'); setErr('');
     try {
       // item 7, 8: this job's own skills and the same number as its card; an earlier match for it opens again
-      const m = await matchJob({ text: `${job.title}\n${job.company.name}\n${job.description}`, title: job.title, company: job.company.name, jobId: job.id });
+      const m = await matchJob({ text: `${job.title}\n${job.company.name}\n${job.description}`, title: jobTitle(job), company: job.company.name, jobId: job.id });
       nav(`/me/ats?match=${encodeURIComponent(m.id)}`);
     } catch (e) { setErr(e.message); setBusy(''); }
   };

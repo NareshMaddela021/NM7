@@ -11,6 +11,7 @@ import { headerLabels, useLang } from '../../lib/i18n';
 import { http } from '../../services/http';
 import { usePageMeta } from '../../lib/meta';
 import { indexable, useSalariesStatus } from '../../lib/salaries';
+import { jobTitle } from '../../lib/jobTitle';
 
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
@@ -24,9 +25,9 @@ export function payText(r, t) {
 export function JobPay({ job, t }) {
   const [r, setR] = useState(undefined);
   useEffect(() => {
-    const q = new URLSearchParams({ title: job.title, city: (job.locations || [])[0] || '', experience: job.experience || 'fresher' });
+    const q = new URLSearchParams({ title: jobTitle(job), city: (job.locations || [])[0] || '', experience: job.experience || 'fresher' });
     http(`/api/public/salaries/lookup?${q}`).then(setR, () => setR(null));
-  }, [job.title, job.experience, job.locations]);
+  }, [job.title, job.displayTitle, job.experience, job.locations]); // eslint-disable-line react-hooks/exhaustive-deps
   const st = useSalariesStatus();
   if (!r || !r.role) return null; // a title outside the guide's roles: say nothing
   return <span className="xs muted" data-testid="job-pay">{t('jobs.pay.title')}: {payText(r.range, t)}{st?.visible && <> · <Link to="/salaries" data-testid="job-pay-link">{t('jobs.pay.link')}</Link></>}</span>;
