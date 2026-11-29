@@ -2,7 +2,8 @@
 
   GET /api/jobs                 search + filters, newest first, 20 a page (active jobs only, never demo jobs)
   GET /api/jobs/sitemap.xml     every active job, for search engines (nm7.si/sitemap-jobs.xml points here)
-  GET /api/jobs/{slug}          one job (closed jobs too, with similar active jobs); demo jobs are not found
+  GET /api/jobs/{slug}          one job (closed jobs too, with similar active jobs and more active jobs from the same
+                                company); demo jobs are not found
   GET/PUT/DELETE /api/me/saved-jobs[/{id}]   a signed-in person's saved jobs
 
 An email-apply job's address is not in the public answer: it is given to a signed-in person when they apply.
@@ -31,6 +32,7 @@ me_router = APIRouter(prefix="/api/me/saved-jobs", tags=["job board"])
 PAGE = 20
 POSTED = {"6h": timedelta(hours=6), "24h": timedelta(hours=24), "7d": timedelta(days=7)}
 SIMILAR = 4
+FROM_COMPANY = 4
 MAX_SAVED = 200
 
 
@@ -288,6 +290,22 @@ async def similar(db, j: dict[str, Any], n: int = SIMILAR) -> list[dict[str, Any
     return [with_badge(public_out(x), x, marks) for x in pool[:n]]
 
 
+async def from_company(db, j: dict[str, Any], n: int = FROM_COMPANY) -> list[dict[str, Any]]:
+    """Other active jobs of the same company, newest first: by its company account when it has one, else by the exact
+    company name (collected and admin-posted jobs)."""
+    name = (j.get("company") or {}).get("name")
+    same = {"company_id": j["company_id"]} if j.get("company_id") else {"company.name": name} if name else None
+    if not same:
+        return []
+    found = await (
+        db[JOBS].find({"$and": [live_filter(), {"_id": {"$ne": j["_id"]}}, same]}, {"description": 0})
+        .sort("posted_at", -1)
+        .limit(n)
+    ).to_list(None)  # fmt: skip
+    marks = await badges(db, found)
+    return [with_badge(public_out(x), x, marks) for x in found]
+
+
 @router.get("/{slug}")
 async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
     j = await db[JOBS].find_one({"slug": slug[:120], "demo": {"$ne": True}})
@@ -300,6 +318,7 @@ async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
         j["status"] = "closed"  # the daily pass hasn't run yet
     out = public_out(j, full=True)
     out["similar"] = await similar(db, j)
+    out["moreFromCompany"] = await from_company(db, j)  # the job page's "More from this company"
     if j.get("company_id"):  # Phase 6 S9: what the company declares, in its own words
         from app.seek.support import policies_out
 

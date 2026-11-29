@@ -554,6 +554,32 @@ mark.fact { background: color-mix(in srgb, var(--signal) 38%, transparent); colo
   .job-detail-preview .jobs-h1 { font-size: 28px; outline: none; }
 }
 
+/* the job page (/jobs/<slug>): full width with the board's gutters (Jobs.jsx JobView, JobLayout.jsx). Phones and tablets:
+   one column (head, then the sidebar with Apply, then the job). From 1024 px: the job on the left, the sidebar on the
+   right in view while the job scrolls; related jobs below across the page. Room is kept for the parts that load
+   later so nothing moves (the footer starts below the screen; the salary guide's line has its own space). */
+.jobs-page.job-page { max-width: none; padding: 24px 24px 64px; min-height: 100dvh; }
+@media (max-width: 600px) { .jobs-page.job-page { padding-inline: 16px; } }
+.job-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.job-layout-head, .job-layout-body, .job-layout-side { min-width: 0; }
+.job-layout .job-description { max-width: 88ch; }
+/* the sidebar's Apply on a row of its own, Save and Share side by side under it */
+.job-apply-side > .btn, .job-apply-side > .stack > .row > .btn { flex: 1 1 0; min-width: max-content; }
+.job-apply-side > [data-testid="apply"] { flex-basis: 100%; }
+.job-company-name { overflow-wrap: anywhere; }
+.job-company-site { overflow-wrap: anywhere; }
+.job-pay-slot { font-size: 14px; line-height: 1.5; min-height: 3em; }
+.job-below { margin-top: 12px; }
+.job-below-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; align-items: stretch; }
+@media (min-width: 1024px) {
+  .job-layout { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; grid-template-areas: "head side" "body side"; gap: 20px 24px; }
+  .job-layout-head { grid-area: head; }
+  .job-layout-body { grid-area: body; }
+  .job-pay-slot { min-height: 1.5em; }
+  .job-layout-side { grid-area: side; position: sticky; top: 88px; max-height: calc(100dvh - 104px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px; margin: -2px; }
+}
+@media (min-width: 1440px) { .job-layout { grid-template-columns: minmax(0, 1fr) 400px; } }
+
 /* ---------- the salary guide (/salaries): round W, full width; the roles in a grid of cards (one column on a phone) ---------- */
 .sal-page { padding-block: 24px 64px; }
 .sal-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; align-items: start; }
