@@ -127,6 +127,8 @@ JOB_REPORTS = "job_reports"  # _id = user:job: a student's report of a job (3 fr
 COMPANIES = "companies"  # company accounts (Phase 2): details, registration, emails, team, trust level, review, flags
 SAVED_JOBS = "saved_jobs"  # _id = user:job: a job someone saved on the job board (removed with the account)
 PLAYGROUND_SNIPPETS = "playground_snippets"  # /playground: a person's saved code (files, versions, share token)
+PLAYGROUND_PROJECTS = "playground_projects"  # /playground/project: a file tree, its tests, published on the profile
+PLAYGROUND_RESULTS = "playground_results"  # _id = user:key: best hidden-test score of a problem / challenge
 SAVED_SEARCHES = "saved_searches"  # PR C: a person's saved /jobs searches (URL values) and their daily alert email
 JOBS = "jobs"  # the job board: one job post (company, places, type, experience, salary, apply, status, link check)
 RECRUITER_FEEDBACK = "recruiter_feedback"  # _id = the invite: a recruiter's rating, common gaps, visit again
@@ -285,6 +287,8 @@ COLLECTIONS = (
     SAVED_JOBS,
     SAVED_SEARCHES,
     PLAYGROUND_SNIPPETS,
+    PLAYGROUND_PROJECTS,
+    PLAYGROUND_RESULTS,
     JOB_FIT,
     COMPANIES,
     JOB_REPORTS,
@@ -455,6 +459,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]),
         IndexModel("share_token", unique=True, partialFilterExpression={"share_token": {"$type": "string"}}),
     ],
+    PLAYGROUND_PROJECTS: [
+        IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]),
+        IndexModel("pub", unique=True, partialFilterExpression={"pub": {"$type": "string"}}),
+    ],
+    PLAYGROUND_RESULTS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     JOB_FIT: [IndexModel("user_id"), IndexModel("at", expireAfterSeconds=30 * DAY)],
     AUTO_ITEMS: [
         IndexModel([("user_id", ASCENDING), ("job_id", ASCENDING)], unique=True),  # never the same job twice

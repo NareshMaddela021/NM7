@@ -411,7 +411,7 @@ export default function App() {
         <Route path="/salaries" element={<Salaries />} />
         <Route path="/salaries/:role" element={<Salaries />} />
         <Route path="/verify/:token" element={<Verify />} />
-        <Route path="/playground" element={<Playground />} />
+        <Route path="/playground/*" element={<Playground />} />
         <Route path="/playground/s/:token" element={<Playground />} />
         <Route path="/for-companies" element={<CompanySignup />} />
         <Route path="/company" element={<CompanyHome />} />

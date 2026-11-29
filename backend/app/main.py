@@ -124,6 +124,7 @@ from app.payments.admin import admin as payments_admin
 from app.payments.router import router as payments_router
 from app.photos.router import router as photos_router
 from app.playground import snippets as playground_snippets
+from app.playground import stepc as playground_stepc
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
 from app.seek import demo as seek_demo
@@ -499,6 +500,8 @@ def create_app() -> FastAPI:
     app.include_router(simple.org)  # /api/org/{org_id}/simple (a college's Simple by default)
     app.include_router(jobs_alerts.public)  # /api/public/jobs/stop-alerts
     app.include_router(jobs_saved_searches.public)  # /api/public/jobs/stop-search-alerts (PR C)
+    for r in playground_stepc.ROUTERS:  # /playground STEP C: projects, hidden tests, notebooks, tutor, challenges
+        app.include_router(r)  # (before the snippet links: /api/public/playground/{token} would catch /problems)
     app.include_router(playground_snippets.public)  # /api/public/playground/{token}: a shared snippet, read only
     app.include_router(org_feedback.portal)  # /api/recruiter/{token}/feedback (R4)
     app.include_router(org_feedback.account)  # /api/recruiter-account/drives/{id}/feedback

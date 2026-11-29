@@ -6,7 +6,7 @@
 // Signed-in people can save (with the "playground_code" consent), autosave, see versions, share a read-only link,
 // fork and delete (backend app/playground/snippets.py). This page, the editor and the strings
 // (src/i18n/playground.json) are their own chunks: nothing here is in the main bundle.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
 import { headerLabels, translate, useLang } from '../../lib/i18n';
@@ -18,6 +18,9 @@ import { FRAME_SRC, SANDBOX, fromFrame, reactJob, reactLibs, webJob } from '../.
 import * as api from '../../lib/playground/api';
 import PG from '../../i18n/playground.json';
 import CodeEditor from './CodeEditor';
+import ModeNav from './ModeNav';
+
+const Modes = lazy(() => import('./Modes')); // STEP C: /playground/<mode> (project, notebook, ...), each its own chunk
 import '../../styles/playground.css';
 
 const PREFS = 'nm7-playground-prefs';
@@ -29,7 +32,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 
 /** The preview: a fresh sandboxed frame per run. It sends the job when the frame says it is ready, and passes on
  * console lines, errors and "done" (only from that frame: see preview.fromFrame). */
-function PreviewFrame({ job, onEvent, title }) {
+export function PreviewFrame({ job, onEvent, title }) {
   const frame = useRef(null);
   const ev = useRef(onEvent);
   ev.current = onEvent;
@@ -49,7 +52,7 @@ function PreviewFrame({ job, onEvent, title }) {
 }
 
 /** One piece of output: a printed line, a result table (SQL) or a picture (a Matplotlib figure, PNG only). */
-function OutItem({ item, n, t }) {
+export function OutItem({ item, n, t }) {
   if (item.kind === 'image') return <img className="pg-img" src={item.src} alt={t('pg.figure', { n })} />;
   if (item.kind === 'table') {
     return (
@@ -65,7 +68,14 @@ function OutItem({ item, n, t }) {
   return <div className="pg-line">{item.text}</div>;
 }
 
+/** /playground/* (App.jsx): the snippet playground, or a STEP C mode (/playground/project, ...). One route, so the
+ * main bundle doesn't grow with the modes. */
 export default function Playground() {
+  const { '*': sub } = useParams();
+  return sub ? <Suspense fallback={null}><Modes /></Suspense> : <SnippetPlayground />;
+}
+
+function SnippetPlayground() {
   const [t0, lang] = useLang();
   const t = useCallback((k, v) => translate(lang, k, v, PG), [lang]);
   const { token } = useParams();
@@ -339,6 +349,7 @@ export default function Playground() {
             <div className="stack g4 pg-head">
               <h1 className="pg-title">{t('pg.title')}</h1>
               {!full && <p className="muted xs pg-intro">{t('pg.intro')}</p>}
+              {!full && !readOnly && <ModeNav lang={lang} />}
             </div>
             <label className="pg-field">
               <span className="xs muted">{t('pg.language')}</span>
