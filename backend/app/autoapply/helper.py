@@ -516,6 +516,20 @@ async def helper_misses(body: MissesIn, request: Request, db: DB) -> dict[str, A
 from app.autoapply.admin import router as admin_router  # noqa: E402  (the same Admin page and permission)
 
 
+async def fill_totals(db, days: int = 7, t: datetime | None = None) -> tuple[int, int, int]:
+    """(fills, fields filled, fields on the page) over the last `days` IST days, from the daily counters."""
+    t = t or now()
+    dates = [ist_day(t - timedelta(days=i)) for i in range(days)]
+    st = [d async for d in db[HELPER_STATS].find({"_id": {"$in": dates}})]
+    return (sum(int(d.get("fills") or 0) for d in st), sum(int(d.get("fields_filled") or 0) for d in st),
+            sum(int(d.get("fields_total") or 0) for d in st))  # fmt: skip
+
+
+def fill_rate(filled: int, total: int) -> float | None:
+    """The Apply helper's fill rate: the share of the form fields it filled, in %."""
+    return round(100 * filled / total, 1) if total else None
+
+
 async def weekly(db, days: int = 7) -> dict[str, Any]:
     t = now()
     since = t - timedelta(days=days)
@@ -529,9 +543,7 @@ async def weekly(db, days: int = 7) -> dict[str, Any]:
                and x["revoked_at"] - x["created_at"] <= timedelta(days=7) and x["revoked_at"] >= since]  # fmt: skip
     dates = [ist_day(t - timedelta(days=i)) for i in range(days)]
     st = {d["_id"]: d async for d in db[HELPER_STATS].find({"_id": {"$in": dates}})}
-    fills = sum(int(d.get("fills") or 0) for d in st.values())
-    ff = sum(int(d.get("fields_filled") or 0) for d in st.values())
-    ft = sum(int(d.get("fields_total") or 0) for d in st.values())
+    fills, ff, ft = await fill_totals(db, days, t)
     filled_items = await db[AUTO_ITEMS].count_documents({"helper_fill.at": {"$gte": since}})
     applied_after = await db[AUTO_ITEMS].count_documents({"helper_fill.at": {"$gte": since}, "state": "applied",
                                                           "one_tap.via": "helper"})  # fmt: skip
@@ -546,7 +558,7 @@ async def weekly(db, days: int = 7) -> dict[str, Any]:
         "pairedWithInstall": len(with_install),
         "connectWithinDay": len(quick),
         "fills": fills,
-        "fillRate": round(100 * ff / ft, 1) if ft else None,
+        "fillRate": fill_rate(ff, ft),
         "fieldsFilled": ff,
         "fieldsTotal": ft,
         "kitsFilled": filled_items,

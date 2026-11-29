@@ -241,6 +241,7 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
                 "job_alert_ran_at": "",
                 "job_alert_sent_day": "",
                 "role_finder": "",
+                "active_days": "",  # the last 7 days the person used the site (app/auth/sessions.mark_active)
                 "setup": "",  # the quick-start answers and checklist skips (app/setup/store.py, checklist.py)
                 "setup_reminders_off": "",
                 "setup_reminded_at": "",

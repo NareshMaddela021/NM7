@@ -13,7 +13,8 @@
   log of its uploads (sent, rejected with reasons).
 - GET /api/admin/daily-report: everything in one call — today's snapshot (computed now when it doesn't exist yet),
   yesterday's, the 30-day series per metric, the collector run status, site health, five plain lines written by
-  code (no AI), the "Needs attention" list and yesterday's Share taps by channel (app/jobs/share.py).
+  code (no AI), the "Needs attention" list and yesterday's Share taps by channel (app/jobs/share.py), and the plan's
+  goals (app/admin/plan_goals.py: worked out in today's snapshot like the other sections).
 
   GET  /api/admin/daily-report             the report
   POST /api/admin/daily-report/refresh     recompute today (and yesterday, and missing days) now → the report
@@ -32,6 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from pydantic.alias_generators import to_camel
 from pymongo.asynchronous.database import AsyncDatabase
 
+from app.admin import plan_goals
 from app.admin.deps import AdminAuth
 from app.audit import audit
 from app.core import ai_quota
@@ -368,6 +370,7 @@ async def state(db: AsyncDatabase, day: date) -> tuple[dict[str, Any], dict[str,
         "autoApply": await _auto_apply(db),
         "timeToHire": await _time_to_hire(db),
         "setupFunnel": await _setup_funnel(db),
+        "planGoals": await plan_goals.safe_section(db),  # the plan's ten numbers (app/admin/plan_goals.py)
     }  # fmt: skip
     return m, extra
 
