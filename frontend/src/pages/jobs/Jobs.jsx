@@ -2,8 +2,9 @@
 // work type, salary, posted within), newest first, "Show more" for the next 20; the filters live in the URL so a
 // filtered list can be shared. /jobs/<slug>: the whole job with "posted 2 days ago", apply, Save, Share (any app),
 // Google JobPosting data while it is open; a closed job says so, drops the markup, isn't indexed, and shows similar
-// jobs. English, Telugu and Hindi (pages.json, jobs.*). Company logos aren't loaded (the page only loads images from
-// our own site); a letter stands in.
+// jobs. The job page is full width: the job beside a sidebar that stays in view, related jobs below (JobLayout.jsx).
+// English, Telugu and Hindi (pages.json, jobs.*). Company logos aren't loaded (the page only loads images from our
+// own site); a letter stands in.
 import { PageArt } from '../../components/PageHero';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -24,6 +25,7 @@ import { EmployerBadge, FraudReport, NeverPay } from './EmployerTrust'; // Vetti
 import JobActions, { SaveButton } from '../../components/JobActions';
 import ShareButton from '../../components/ShareButton';
 import { ApplyBox } from './ApplyFlow';
+import { JobLayout, JobsBelow } from './JobLayout';
 
 const lakh = (n) => `₹${n / 100000} L`;
 
@@ -124,7 +126,7 @@ function JobPreview({ slug, t, focusRef }) {
     <aside className="jobs-preview" aria-label={t('jobs.preview.label')} data-testid="job-preview">
       {!slug ? <p className="muted small" style={{ margin: 0 }}>{t('jobs.preview.pick')}</p>
         : st.slug === slug && st.error ? <p role="alert" className="card-sm" style={{ margin: 0 }}>{t('jobs.error')}</p>
-          : ready ? <JobDetail job={st.job} t={t} setJob={(f) => setSt((x) => ({ ...x, job: typeof f === 'function' ? f(x.job) : f }))} preview headRef={focusRef} />
+          : ready ? <JobDetail job={st.job} t={t} setJob={(f) => setSt((x) => ({ ...x, job: typeof f === 'function' ? f(x.job) : f }))} headRef={focusRef} />
             : <p className="muted" aria-live="polite" style={{ margin: 0 }}>{t('jobs.loading')}</p>}
     </aside>
   );
@@ -278,18 +280,20 @@ export function JobsList() {
 
 /* ---------------------------------------- /jobs/<slug> ---------------------------------------- */
 
-/** The whole job (its page, and the preview pane on a very wide screen: preview = a level-2 title that takes focus when
- *  a job is picked, and a link to the job's own page). */
-function JobDetail({ job, t, setJob, preview, headRef, autoStart }) {
+const dateText = (v) => new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const titleOf = (job) => job.display_title || job.title; // the display title when the API sends one
+
+/** Logo, title, company, trust, open or closed, posted, where it was found. preview: a level-2 title that takes focus. */
+function JobHead({ job, t, preview, headRef }) {
   const closed = job.status !== 'active';
   return (
-    <article className={`card stack g16 job-detail${preview ? ' job-detail-preview' : ''}`} data-testid={preview ? 'job-preview-detail' : 'job-detail'}>
+    <div className="stack g12">
       <div className="row g12" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
         <Logo name={job.company.name} />
         <div className="stack g4" style={{ minWidth: 0 }}>
           {preview
-              ? <h2 className="display jobs-h1" ref={headRef} tabIndex={-1}>{job.title}</h2>
-              : <h1 className="display jobs-h1">{job.title}</h1>}
+              ? <h2 className="display jobs-h1" ref={headRef} tabIndex={-1}>{titleOf(job)}</h2>
+              : <h1 className="display jobs-h1">{titleOf(job)}</h1>}
           <span className="job-company">
             {job.company.website ? <a href={job.company.website} target="_blank" rel="noopener noreferrer nofollow">{job.company.name}</a> : job.company.name}
           </span>
@@ -300,7 +304,7 @@ function JobDetail({ job, t, setJob, preview, headRef, autoStart }) {
       <div className="row g8">
         <span className={`badge ${closed ? 'b-danger' : 'b-success'}`} data-testid="job-status">{closed ? t('jobs.closed') : t('jobs.open')}</span>
         <span className="xs muted">{postedAgo(job.postedAt, t)}</span>
-        {job.closesAt && !closed && <span className="xs muted">· {t('jobs.closesOn', { date: new Date(job.closesAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) })}</span>}
+        {job.closesAt && !closed && <span className="xs muted">· {t('jobs.closesOn', { date: dateText(job.closesAt) })}</span>}
       </div>
       {job.fromCareersPage && ( /* round J: found on the company's own careers page by the job collector */
         <div className="row g8 xs muted" style={{ flexWrap: 'wrap' }} data-testid="job-source">
@@ -309,61 +313,175 @@ function JobDetail({ job, t, setJob, preview, headRef, autoStart }) {
           <Link to={`/contact?topic=job-removal&job=${encodeURIComponent(`https://nm7.si/jobs/${job.slug}`)}`} data-testid="job-removal">{t('jobs.src.removal')}</Link>
         </div>
       )}
-      <dl className="job-facts-grid">
-        <div><dt>{t('jobs.f.city')}</dt><dd>{placeText(job, t) || '—'}</dd></div>
-        <div><dt>{t('jobs.f.experience')}</dt><dd>{t(`jobs.exp.${job.experience}`)}</dd></div>
-        <div><dt>{t('jobs.f.jobType')}</dt><dd>{t(`jobs.type.${job.jobType}`)}</dd></div>
-        <div><dt>{t('jobs.f.workType')}</dt><dd>{t(`jobs.work.${job.workType}`)}</dd></div>
-        <div><dt>{t('jobs.salary')}</dt><dd>{salaryText(job.salary, t) || t('jobs.salaryNone')}</dd></div>
-      </dl>
-      <JobPay job={job} t={t} />
-      {Object.keys(job.policies || {}).length > 0 && (
-        <section className="card-sm stack g4" aria-label={t('jobs.pol.title')} data-testid="job-policies">
-          <strong className="small">{t('jobs.pol.title')}</strong>
-          {Object.entries(job.policies).map(([k, v]) => <span key={k} className="small"><strong>{t(`jobs.support.${k}`)}:</strong> {v}</span>)}
-          <span className="xs muted">{t('jobs.pol.note')}</span>
-        </section>
-      )}
-      {job.match && (
-        <section className="card-sm stack g8" aria-labelledby="job-match-h" data-testid="job-match">
-          <h2 id="job-match-h" className="job-h2">{t('jobs.match.title')}: {t('jobs.match.pct', { n: job.match.score })}</h2>
-          {(() => { const { good, gaps } = matchReasons(job.match, t); return <><span>{good.join(' · ')}</span>{gaps.length > 0 && <span className="xs muted">{gaps.join(' · ')}</span>}</>; })()}
-          {job.match.found.length > 0 && <span className="xs">{t('jobs.match.found', { list: job.match.found.join(', ') })}</span>}
-          {job.match.missing.length > 0 && <span className="xs">{t('jobs.match.missing', { list: job.match.missing.join(', ') })}</span>}
-          <span className="xs muted">{t('jobs.match.how')}</span>
-        </section>
-      )}
-      {job.employerTrust && !closed && <NeverPay safety={job.employerTrust} />}
-      {closed ? (
-        <p className="card-sm" role="status" style={{ margin: 0 }} data-testid="job-closed-note">{t('jobs.closedNote')}</p>
-      ) : (
-        <div className="row g8">
-          <ApplyBox job={job} t={t} autoStart={autoStart} onApplied={(a) => setJob((x) => ({ ...x, application: a }))} />
-          <SaveButton job={job} />
-          <ShareButton url={`${ORIGIN}/jobs/${job.slug}`} title={`${job.title} · ${job.company.name}`} text={t('jobs.share.text', { title: job.title, company: job.company.name, link: '' }).trim()} label={t('jobs.share')} testid="share-job" />
+    </div>
+  );
+}
+
+function JobFacts({ job, t }) {
+  return (
+    <dl className="job-facts-grid">
+      <div><dt>{t('jobs.f.city')}</dt><dd>{placeText(job, t) || '—'}</dd></div>
+      <div><dt>{t('jobs.f.experience')}</dt><dd>{t(`jobs.exp.${job.experience}`)}</dd></div>
+      <div><dt>{t('jobs.f.jobType')}</dt><dd>{t(`jobs.type.${job.jobType}`)}</dd></div>
+      <div><dt>{t('jobs.f.workType')}</dt><dd>{t(`jobs.work.${job.workType}`)}</dd></div>
+      <div><dt>{t('jobs.salary')}</dt><dd>{salaryText(job.salary, t) || t('jobs.salaryNone')}</dd></div>
+    </dl>
+  );
+}
+
+function JobPolicies({ job, t }) {
+  if (!Object.keys(job.policies || {}).length) return null;
+  return (
+    <section className="card-sm stack g4" aria-label={t('jobs.pol.title')} data-testid="job-policies">
+      <strong className="small">{t('jobs.pol.title')}</strong>
+      {Object.entries(job.policies).map(([k, v]) => <span key={k} className="small"><strong>{t(`jobs.support.${k}`)}:</strong> {v}</span>)}
+      <span className="xs muted">{t('jobs.pol.note')}</span>
+    </section>
+  );
+}
+
+/** Signed in: the match score and why (what's on the resume, what's missing); prompt: with no resume yet, how to add one. */
+function JobMatch({ job, t, prompt }) {
+  if (!job.match) {
+    if (!prompt || job.matchState !== 'no_resume') return null;
+    return <p className="card-sm xs" style={{ margin: 0 }} data-testid="match-prompt">{t('jobs.match.noResume')} <Link to="/builder">{t('jobs.match.noResumeLink')}</Link></p>;
+  }
+  const { good, gaps } = matchReasons(job.match, t);
+  return (
+    <section className="card-sm stack g8" aria-labelledby="job-match-h" data-testid="job-match">
+      <h2 id="job-match-h" className="job-h2">{t('jobs.match.title')}: {t('jobs.match.pct', { n: job.match.score })}</h2>
+      <span>{good.join(' · ')}</span>
+      {gaps.length > 0 && <span className="xs muted">{gaps.join(' · ')}</span>}
+      {job.match.found.length > 0 && <span className="xs">{t('jobs.match.found', { list: job.match.found.join(', ') })}</span>}
+      {job.match.missing.length > 0 && <span className="xs">{t('jobs.match.missing', { list: job.match.missing.join(', ') })}</span>}
+      <span className="xs muted">{t('jobs.match.how')}</span>
+    </section>
+  );
+}
+
+/** Apply (on Nm7, the company's site or by email), Save and Share; a closed job says so instead. */
+function JobApply({ job, t, setJob, autoStart, side }) {
+  if (job.status !== 'active') return <p className="card-sm" role="status" style={{ margin: 0 }} data-testid="job-closed-note">{t('jobs.closedNote')}</p>;
+  return (
+    <div className={`row g8 job-apply${side ? ' job-apply-side card-sm' : ''}`}>
+      <ApplyBox job={job} t={t} autoStart={autoStart} onApplied={(a) => setJob((x) => ({ ...x, application: a }))} />
+      <SaveButton job={job} />
+      <ShareButton url={`${ORIGIN}/jobs/${job.slug}`} title={`${job.title} · ${job.company.name}`} text={t('jobs.share.text', { title: job.title, company: job.company.name, link: '' }).trim()} label={t('jobs.share')} testid="share-job" />
+    </div>
+  );
+}
+
+function JobSkills({ job, t }) {
+  if (!job.skills.length) return null;
+  return (
+    <section className="stack g8" aria-labelledby="job-skills-h">
+      <h2 id="job-skills-h" className="job-h2">{t('jobs.skills')}</h2>
+      <ul className="job-skills">{job.skills.map((s) => <li key={s} className="badge b-neutral">{s}</li>)}</ul>
+    </section>
+  );
+}
+
+function JobAbout({ job, t }) {
+  return (
+    <section className="stack g8" aria-labelledby="job-desc-h">
+      <h2 id="job-desc-h" className="job-h2">{t('jobs.about')}</h2>
+      <div className="job-description" lang="en">{job.description}</div>
+    </section>
+  );
+}
+
+/** The company's trust badge, score and why (C4), with its Nm7 page. page: also its name and website (the job page's
+ *  company card); only what the API sends, nothing made up. */
+function JobCompany({ job, t, page }) {
+  const tr = job.companyTrust;
+  if (!tr && !page) return null;
+  const site = job.company.website;
+  return (
+    <section className="card-sm stack g8" aria-labelledby="job-trust-h" data-testid={tr ? 'job-trust' : 'job-company-card'}>
+      <h2 id="job-trust-h" className="job-h2">{t('jobs.trust.title')}</h2>
+      {page && (
+        <div className="row g12" style={{ flexWrap: 'nowrap' }}>
+          <Logo name={job.company.name} />
+          <div className="stack g4" style={{ minWidth: 0 }}>
+            <strong className="job-company-name">{job.company.name}</strong>
+            {site && <a className="xs job-company-site" href={site} target="_blank" rel="noopener noreferrer nofollow">{site.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>}
+          </div>
         </div>
       )}
-      {job.skills.length > 0 && (
-        <section className="stack g8" aria-labelledby="job-skills-h">
-          <h2 id="job-skills-h" className="job-h2">{t('jobs.skills')}</h2>
-          <ul className="job-skills">{job.skills.map((s) => <li key={s} className="badge b-neutral">{s}</li>)}</ul>
-        </section>
-      )}
-      <section className="stack g8" aria-labelledby="job-desc-h">
-        <h2 id="job-desc-h" className="job-h2">{t('jobs.about')}</h2>
-        <div className="job-description" lang="en">{job.description}</div>
-      </section>
-      {job.companyTrust && (
-        <section className="card-sm stack g8" aria-labelledby="job-trust-h" data-testid="job-trust">
-          <h2 id="job-trust-h" className="job-h2">{t('jobs.trust.title')}</h2>
-          <TrustLine trust={job.companyTrust} t={t} />
-          <TrustWhy parts={job.companyTrust.parts} t={t} />
-          {['verified', 'basic'].includes(job.companyTrust.level) && <Link className="xs" to={`/companies/${job.companyTrust.slug}`}>{t('jobs.trust.page', { name: job.company.name })}</Link>}
-        </section>
-      )}
-      {job.employerTrust ? <FraudReport safety={job.employerTrust} context="job" id={job.id} /> : !closed && <ReportJob job={job} t={t} />}
-      {preview && <Link to={`/jobs/${job.slug}`} className="btn btn-outline" style={{ alignSelf: 'flex-start' }}>{t('jobs.preview.open')}</Link>}
+      <TrustLine trust={tr} t={t} />
+      <TrustWhy parts={tr?.parts} t={t} />
+      {tr && ['verified', 'basic'].includes(tr.level) && <Link className="xs" to={`/companies/${tr.slug}`}>{t('jobs.trust.page', { name: job.company.name })}</Link>}
+    </section>
+  );
+}
+
+/** What the job pays as posted, and what similar jobs on Nm7 pay (the salary guide; that line loads after the page,
+ *  so its space is kept from the start and nothing below it moves). */
+function JobSalary({ job, t }) {
+  return (
+    <section className="card-sm stack g4" aria-labelledby="job-salary-h" data-testid="job-salary">
+      <h2 id="job-salary-h" className="job-h2">{t('jobs.salary')}</h2>
+      <span className="small">{salaryText(job.salary, t) || t('jobs.salaryNone')}</span>
+      <div className="job-pay-slot"><JobPay job={job} t={t} /></div>
+    </section>
+  );
+}
+
+function JobReport({ job, t }) {
+  const closed = job.status !== 'active';
+  return job.employerTrust ? <FraudReport safety={job.employerTrust} context="job" id={job.id} /> : !closed && <ReportJob job={job} t={t} />;
+}
+
+/** The whole job in one column: the preview pane beside the board on a very wide screen (with a link to its page). */
+function JobDetail({ job, t, setJob, headRef }) {
+  const closed = job.status !== 'active';
+  return (
+    <article className="card stack g16 job-detail job-detail-preview" data-testid="job-preview-detail">
+      <JobHead job={job} t={t} preview headRef={headRef} />
+      <JobFacts job={job} t={t} />
+      <JobPay job={job} t={t} />
+      <JobPolicies job={job} t={t} />
+      <JobMatch job={job} t={t} />
+      {job.employerTrust && !closed && <NeverPay safety={job.employerTrust} />}
+      <JobApply job={job} t={t} setJob={setJob} />
+      <JobSkills job={job} t={t} />
+      <JobAbout job={job} t={t} />
+      <JobCompany job={job} t={t} />
+      <JobReport job={job} t={t} />
+      <Link to={`/jobs/${job.slug}`} className="btn btn-outline" style={{ alignSelf: 'flex-start' }}>{t('jobs.preview.open')}</Link>
     </article>
+  );
+}
+
+/** The job page: the job, a sidebar (apply, save, share, match, never pay, the company, pay) and related jobs. */
+export function JobView({ job, t, setJob, autoStart }) {
+  const closed = job.status !== 'active';
+  const more = job.moreFromCompany || [];
+  const own = new Set(more.map((j) => j.id));
+  const similar = (job.similar || []).filter((j) => !own.has(j.id)); // a job is listed once: under its company
+  return (
+    <JobLayout
+      sideLabel={t('jobs.side')}
+      head={<div className="card"><JobHead job={job} t={t} /></div>}
+      side={<>
+        <JobApply job={job} t={t} setJob={setJob} autoStart={autoStart} side />
+        <JobMatch job={job} t={t} prompt />
+        {job.employerTrust && !closed && <div className="card-sm"><NeverPay safety={job.employerTrust} /></div>}
+        <JobCompany job={job} t={t} page />
+        <JobSalary job={job} t={t} />
+      </>}
+      body={<div className="card stack g20">
+        <JobFacts job={job} t={t} />
+        <JobPolicies job={job} t={t} />
+        <JobSkills job={job} t={t} />
+        <JobAbout job={job} t={t} />
+        <JobReport job={job} t={t} />
+      </div>}
+      below={<>
+        <JobsBelow id="job-similar-h" title={t('jobs.similar')} testid="similar-jobs">{similar.map((j) => <JobCard key={j.id} job={j} t={t} />)}</JobsBelow>
+        <JobsBelow id="job-more-h" title={t('co.pub.metaTitle', { name: job.company.name })} testid="more-from-company">{more.map((j) => <JobCard key={j.id} job={j} t={t} />)}</JobsBelow>
+      </>}
+    />
   );
 }
 
@@ -398,8 +516,8 @@ export function JobPage() {
   return (
     <>
       <Header labels={headerLabels(t)} lang={lang} />
-      <main id="main" className="container stack g20 jobs-page" lang={lang}>
-        <nav aria-label={t('jobs.crumbs')} className="xs"><Link to="/jobs">{t('jobs.crumb')}</Link>{job && state === 'ok' ? <> / <span>{job.title}</span></> : null}</nav>
+      <main id="main" className="app-wide stack g20 jobs-page job-page" lang={lang}>
+        <nav aria-label={t('jobs.crumbs')} className="xs"><Link to="/jobs">{t('jobs.crumb')}</Link>{job && state === 'ok' ? <> / <span>{titleOf(job)}</span></> : null}</nav>
         {state === 'loading' && <p className="muted" aria-live="polite">{t('jobs.loading')}</p>}
         {state === 'error' && <p role="alert" className="card-sm">{t('jobs.error')}</p>}
         {state === 'gone' && (
@@ -409,17 +527,7 @@ export function JobPage() {
             <Link className="btn btn-ink" to="/jobs" style={{ alignSelf: 'flex-start' }}>{t('jobs.allJobs')}</Link>
           </div>
         )}
-        {state === 'ok' && (
-          <>
-            <JobDetail job={job} t={t} setJob={setJob} autoStart={user ? autoStart : ''} />
-            {job.similar?.length > 0 && (
-              <section className="stack g12" aria-labelledby="job-similar-h" data-testid="similar-jobs">
-                <h2 id="job-similar-h" className="job-h2">{t('jobs.similar')}</h2>
-                {job.similar.map((j) => <JobCard key={j.id} job={j} t={t} />)}
-              </section>
-            )}
-          </>
-        )}
+        {state === 'ok' && <JobView job={job} t={t} setJob={setJob} autoStart={user ? autoStart : ''} />}
       </main>
       <SiteFooter />
     </>

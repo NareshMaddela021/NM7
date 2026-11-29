@@ -28,6 +28,12 @@ for (const [label, opts] of SIZES) {
         test.setTimeout(180_000);
         const found = [];
         for (const p of PUBLIC) found.push(...await check(page, p));
+        // a job page: the job, its sidebar and the related jobs below
+        const co = { name: `Axe Co ${label}${scheme}`, website: 'https://axe.example' };
+        const job = (title, n) => seed('job', JSON.stringify({ title: `${title} ${label}${scheme}`, description: 'Build weekly dashboards with SQL and Power BI for the sales team.', company: co, applyMethod: 'link', applyUrl: `https://axe.example/${label}${scheme}/${n}`, locations: ['Hyderabad'], skills: ['SQL'] }));
+        const one = job('Axe Analyst', 1);
+        job('Axe Developer', 2);
+        found.push(...await check(page, `/jobs/${one.slug}`));
         expect(found, found.join('\n')).toEqual([]);
       });
 

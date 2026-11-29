@@ -440,6 +440,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("slug", unique=True),
         IndexModel([("status", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("source", ASCENDING), ("created_at", DESCENDING)]),
+        # the job page's "More from this company" (and the company page's job list)
+        IndexModel([("company_id", ASCENDING), ("posted_at", DESCENDING)]),
+        IndexModel([("company.name", ASCENDING), ("posted_at", DESCENDING)]),
     ],
     SAVED_JOBS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)])],
     JOB_FIT: [IndexModel("user_id"), IndexModel("at", expireAfterSeconds=30 * DAY)],

@@ -79,6 +79,27 @@ for (const [label, opts] of SIZES) {
       expect(ld.baseSalary).toEqual({ '@type': 'MonetaryAmount', currency: 'INR', value: { '@type': 'QuantitativeValue', minValue: 300000, maxValue: 450000, unitText: 'YEAR' } });
       expect(ld.jobLocation.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Hyderabad', addressCountry: 'IN' });
       expect(Date.parse(ld.datePosted)).toBeGreaterThan(Date.now() - 3_600_000);
+      expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(`https://nm7.si/jobs/${analyst.slug}`);
+      // round X layout: full width like the board; the sidebar (an <aside>) beside the job on a desktop, under the
+      // job's head on a phone, so Apply comes right after the title; the company's other jobs below
+      const side = page.getByRole('complementary', { name: 'Apply and company details' });
+      await expect(side.getByTestId('apply')).toBeVisible();
+      await expect(side.getByTestId('job-company-card')).toContainText(`Acme ${tag}`);
+      await expect(side.getByTestId('job-salary')).toContainText('₹3,00,000 – ₹4,50,000 a year');
+      await expect(page.getByTestId('more-from-company')).toContainText(`Java Developer ${tag}`);
+      await expect(page.getByTestId('more-from-company').locator('#job-more-h')).toHaveText(`Jobs at Acme ${tag}`);
+      const box = async (el) => el.boundingBox();
+      const [h1, aside, about, main] = [await box(detail.getByRole('heading', { level: 1 })), await box(side), await box(page.getByRole('heading', { name: 'About the job' })), await box(page.locator('main'))];
+      if (label === 'desktop') {
+        expect(aside.x).toBeGreaterThan(h1.x + 400); // a column of its own on the right
+        expect(aside.y).toBeLessThan(about.y);
+        expect(main.width).toBeGreaterThan(1200); // the board's width, not the old 880 px column
+        expect(await side.evaluate((el) => getComputedStyle(el).position)).toBe('sticky'); // in view while the job scrolls
+      } else {
+        expect(aside.y).toBeGreaterThan(h1.y);
+        expect(aside.y).toBeLessThan(about.y);
+        expect(aside.width).toBeGreaterThan(300);
+      }
       // signed out, Apply asks to create an account or sign in (the company's site is still one tap away)
       await page.getByTestId('apply').click();
       const ask = page.getByTestId('apply-ask');
@@ -106,7 +127,9 @@ for (const [label, opts] of SIZES) {
       await expect(page.getByTestId('apply')).toHaveCount(0);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
       await expect(page.locator('script[type="application/ld+json"][data-nm7="jobposting"]')).toHaveCount(0);
-      await expect(page.getByTestId('similar-jobs')).toContainText(`Data Analyst ${tag}`);
+      // the open jobs of the same company are listed under it ("Jobs at …"), not again under "Similar jobs"
+      await expect(page.getByTestId('more-from-company')).toContainText(`Data Analyst ${tag}`);
+      await expect(page.getByTestId('similar-jobs').getByText(`Data Analyst ${tag}`)).toHaveCount(0);
       await wide();
 
       // a job that's gone
