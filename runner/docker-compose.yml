@@ -1,0 +1,70 @@
+# Nm7's code runner: Caddy (HTTPS, port 443) -> proxy (checks nm7-api's signature, sets the limits) -> Piston (runs each
+# program in a fresh isolate sandbox). Runs on its OWN server, never on the Render API box.
+# Set up: docs/playground/runner-setup.md. Start: docker compose up -d --build
+name: nm7-runner
+
+services:
+  piston:
+    # Pin by digest after the first pull (runner-setup.md step 5): image: ghcr.io/engineer-man/piston@sha256:...
+    image: ghcr.io/engineer-man/piston:latest
+    restart: unless-stopped
+    # Piston needs a privileged container to create its isolate sandboxes (namespaces + cgroups). This is why it runs
+    # on a server of its own: the container has no published port and no route to the internet (network "sandbox").
+    privileged: true
+    env_file: piston.env
+    volumes:
+      - piston-packages:/piston/packages
+    tmpfs:
+      - /tmp:rw,nosuid,size=256m
+    networks: [sandbox]
+    mem_limit: 3g
+    pids_limit: 2048
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  proxy:
+    build: ./proxy
+    restart: unless-stopped
+    env_file: runner.env
+    environment:
+      PISTON_URL: http://piston:2000
+      PORT: "8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 128
+    networks: [sandbox, front]
+    depends_on: [piston]
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    env_file: runner.env
+    ports:
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    tmpfs:
+      - /tmp:rw,nosuid,size=16m
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    networks: [front]
+    depends_on: [proxy]
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+networks:
+  # internal: no way out to the internet for Piston (install-packages.sh opens one for a few minutes only)
+  sandbox:
+    internal: true
+  front: {}
+
+volumes:
+  piston-packages: {}
+  caddy-data: {}
+  caddy-config: {}

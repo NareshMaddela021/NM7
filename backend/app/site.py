@@ -186,6 +186,7 @@ async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]
     out["trust"] = {**out["trust"], **st}
     out["trust"]["inactivity"] = {**TRUST["inactivity"], **(st.get("inactivity") or {})}
     out["trust"]["retention"] = dict(st.get("retention") or {})
+    out["runner"] = dict(stored.get("runner") or {})  # Playground B: the code runner switch (app/runner)
     out["daily_summary_sent"] = stored.get("daily_summary_sent")
     out["rule_runs"] = stored.get("rule_runs", {})
     return out
