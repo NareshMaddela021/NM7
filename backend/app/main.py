@@ -383,6 +383,9 @@ def create_app() -> FastAPI:
     app.include_router(auto_v2.admin)  # /api/admin/auto-apply/v2
     app.include_router(auto_replies.router)  # /api/me/auto-apply/v2/inbox (A7 replies inbox, behind the switch)
     app.include_router(auto_weekly.router)  # /api/me/auto-apply/v2/week (A7 weekly summary, behind the switch)
+    app.include_router(auto_weekly.me)  # /api/me/weekly-report (P2e: the weekly report email, opt-in)
+    app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
+    app.include_router(auto_weekly.admin)  # /api/admin/weekly-report (sent counts, a preview for one person)
     app.include_router(auto_onetap.router)  # /api/me/auto-apply/v2/onetap and /helper (A6 one tap, behind the switch)
     app.include_router(cws_reviewer.router)  # /api/admin/auto-apply/cws-reviewer (the Chrome Web Store reviewer)
     app.include_router(auto_onetap.helper)  # /api/helper: the Nm7 Apply helper (Chrome extension), its own token

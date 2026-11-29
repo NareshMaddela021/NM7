@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import STRINGS from '../i18n/home.json';
 import PAGES from '../i18n/pages.json';
 import SETUP from '../i18n/setup.json';
+import WEEKLY from '../i18n/weekly.json';
 import { CSV_PATH, STATUS, buildCsv } from '../../scripts/i18n-review.mjs';
 import { STRINGS as ALL, langsShown, loadLang, pickLang, rich, translate } from './i18n';
 import { LIMITS, PLAN_FEATURES } from './orgBilling';
@@ -130,10 +131,10 @@ describe('the review list (docs/translations-review.csv)', () => {
     await Promise.all([loadLang('te'), loadLang('hi')]);
     const [head, ...rows] = parse(readFileSync(CSV_PATH, 'utf8'));
     expect(head).toEqual(['key', 'page', 'English', 'Telugu', 'Hindi', 'status']);
-    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en)];
+    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(WEEKLY.en)];
     expect(rows.map((r) => r[0])).toEqual(all);
-    const te = { ...ALL.te, ...SETUP.te }; // setup.json loads with the Easy dashboard's setup steps (its own chunk)
-    const hi = { ...ALL.hi, ...SETUP.hi };
+    const te = { ...ALL.te, ...SETUP.te, ...WEEKLY.te }; // setup.json loads with the Easy dashboard's setup steps (its own chunk)
+    const hi = { ...ALL.hi, ...SETUP.hi, ...WEEKLY.hi };
     expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length);
     for (const r of rows) {
       expect(r, r[0]).toHaveLength(6);

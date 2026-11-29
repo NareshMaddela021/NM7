@@ -16,13 +16,14 @@ const KINDS = {
   learn: { title: 'Learning path reminders', ask: 'Stop the weekly reminder about your unfinished learning path? Your progress stays on the Learning paths page.', done: 'learning path reminders', api: '/api/public/learn/stop-nudges', where: <Link to="/me/learn">Learning paths</Link> },
   progress: { title: 'Weekly progress and check-in emails', ask: 'Stop the weekly progress email and the day 7 / day 30 check-in emails after you join a job? You can still see everything on My progress.', done: 'progress emails', api: '/api/public/progress/stop', where: <Link to="/me/progress">My progress</Link> },
   setup: { title: 'Profile setup reminders', ask: 'Stop the weekly reminder about the next step of your profile? Your checklist stays on your dashboard.', done: 'profile setup reminders', api: '/api/public/setup/stop-reminders', where: <Link to="/me/settings#s-notify">Profile &amp; settings</Link> },
+  weekly: { title: 'Weekly report email', ask: 'Stop the weekly email about your job search (applied, replies, interviews, time saved)? Your applications stay on My applications.', done: 'the weekly report email', api: '/api/public/weekly-report/stop', where: <Link to="/me/settings#s-notify">Profile &amp; settings</Link> },
   interviews: { title: 'Interview reminder emails', ask: 'Stop the reminder emails the day before an interview? Interview invitations and changes still come.', done: 'interview reminder emails', api: '/api/public/interviews/stop-reminders', where: <Link to="/me/drive">My drive day</Link> },
 };
 const TrustLink = lazy(() => import('./me/trust/TrustLink')); // Vetting Trust T1: #k=consent (take back) · #k=parent
 const trustKind = (hash) => ((/(?:^#|&)k=(consent|parent|book|join|cjoin|ratt|rstay|rme)(?:&|$)/.exec(hash || '') || [])[1] || ''); // T11: book · join · cjoin · T15: ratt · rstay · rme
 // A3: an employer's one-click opt-out from Auto Apply 2.0 emails (#k=employer&t=…) has its own page, loaded only here
 const AutoApplyOptOut = lazy(() => import('./AutoApplyOptOut'));
-const kindOf = (hash) => ((/(?:^#|&)k=(interviews|followups|alerts|searches|autoapply|learn|progress|setup)(?:&|$)/.exec(hash || '') || [])[1] || 'health');
+const kindOf = (hash) => ((/(?:^#|&)k=(interviews|followups|alerts|searches|autoapply|learn|progress|setup|weekly)(?:&|$)/.exec(hash || '') || [])[1] || 'health');
 
 export default function StopAlerts() {
   const employer = typeof window !== 'undefined' && /(?:^#|&)k=employer(?:&|$)/.test(window.location.hash || '');
