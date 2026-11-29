@@ -85,12 +85,12 @@ def test_rules_read_replies():
 async def test_ai_reader_strict_schema_counted_and_falls_back(db, monkeypatch):
     assert claude.schema_problems(replies.SCHEMA) == []
     assert replies.SCHEMA["additionalProperties"] is False
-    assert replies.check({"kind": "interview"}) == "interview"
+    assert replies.check({"label": "interview"}) == "interview"
     with pytest.raises(claude.Unusable):
-        replies.check({"kind": "maybe"})
-    # no AI key: the rules' "can't tell" stays "other", nothing is counted
+        replies.check({"label": "maybe"})
+    # no AI key: the rules' "unsure" stays a conversation, nothing is counted
     monkeypatch.setattr(get_settings(), "anthropic_api_key", "")
-    assert await replies.classify(db, "u1", "Re", "Noted, thanks.") == ("other", "none")
+    assert await replies.classify(db, "u1", "Re", "Noted.") == ("conversation", "rules")
     assert await db[AI_USAGE].count_documents({}) == 0
     # the rules decide first: the AI is never asked
     monkeypatch.setattr(get_settings(), "anthropic_api_key", "sk-test")
@@ -101,9 +101,9 @@ async def test_ai_reader_strict_schema_counted_and_falls_back(db, monkeypatch):
         return "interview"
 
     monkeypatch.setattr(replies, "call_model", fake)
-    assert await replies.classify(db, "u1", "Re", "Unfortunately not.") == ("rejection", "rules")
+    assert await replies.classify(db, "u1", "Re", "Unfortunately not.") == ("rejected", "rules")
     assert calls == []
-    # the rules can't tell: the AI reads it, counted in the allowance as autoapply_reply
+    # the rules are unsure: the AI reads it, counted in the allowance as autoapply_reply
     assert await replies.classify(db, "u1", "Re", "Please see the attached schedule.") == ("interview", "ai")
     day = ai_quota.today()
     assert (await db[AI_USAGE].find_one({"_id": f"{day}|stat|autoapply_reply|calls"}))["n"] == 1
@@ -111,16 +111,16 @@ async def test_ai_reader_strict_schema_counted_and_falls_back(db, monkeypatch):
 
     # the AI fails: no guess
     async def broken(subject, text):
-        raise claude.Unusable("bad_kind")
+        raise claude.Unusable("bad_label")
 
     monkeypatch.setattr(replies, "call_model", broken)
-    assert await replies.classify(db, "u1", "Re", "Please see the attached schedule.") == ("other", "none")
+    assert await replies.classify(db, "u1", "Re", "Please see the attached schedule.") == ("conversation", "rules")
     assert (await db[AI_USAGE].find_one({"_id": f"{day}|stat|autoapply_reply|failed"}))["n"] == 1
     # today's allowance used up: no call
     monkeypatch.setitem(ai_quota.PER_PERSON, "autoapply_reply", 0)
     monkeypatch.setattr(replies, "call_model", fake)
     n = len(calls)
-    assert await replies.classify(db, "u2", "Re", "Please see the attached schedule.") == ("other", "none")
+    assert await replies.classify(db, "u2", "Re", "Please see the attached schedule.") == ("conversation", "rules")
     assert len(calls) == n
     assert "autoapply_reply" in ai_quota.FEATURES and "autoapply_reply" in ai_quota.PER_KIOSK
 

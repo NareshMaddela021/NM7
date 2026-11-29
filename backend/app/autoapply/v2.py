@@ -692,7 +692,9 @@ async def admin_stats(db: DB, _: AdminAuth("jobs")) -> dict[str, Any]:
     counted now)."""
     from app.autoapply import stats
 
-    return await stats.section(db)
+    out = await stats.section(db)
+    out["responsePeople"] = await stats.response_people(db, now())
+    return out
 
 
 @admin.put("/settings")
