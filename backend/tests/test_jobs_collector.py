@@ -280,8 +280,26 @@ async def test_removal_request_closes_the_job(client, db, key, ai, admin_client)
 # --- round J2: every experience level ----------------------------------------------------------------------------------
 
 
-async def test_senior_jobs_accepted_with_their_level(client, db, key, ai):
+NO_YEARS_PAGE = (
+    "About the role. Acme Industries runs a large Pune plant making pumps and valves. The team plans production, keeps "
+    "quality records in SAP and runs safety audits with every shift. Skills: AutoCAD, MS Excel, basic SAP, good "
+    "communication and a careful eye for detail on the shop floor. Location: Pune, Maharashtra (onsite)."
+)
+NO_YEARS_SUMMARY = (
+    "Acme Industries needs someone at its Pune works who will look after how production is planned, keep the quality "
+    "files current in SAP and walk the floor with shift crews during safety checks. Helpful skills include AutoCAD, "
+    "Excel, some SAP and plain, clear communication with colleagues. The job is based onsite in Pune, Maharashtra."
+)
+
+
+async def test_senior_jobs_accepted_with_their_level(client, db, key, ai, monkeypatch):
     """Senior, Lead, Manager, Director … and jobs over 3 years go live like any other, with their own level."""
+
+    async def fake(feature, content, schema, check, **kw):  # a page and summary that state no years
+        return check({"summary": NO_YEARS_SUMMARY, "skills": ["AutoCAD"], "work_type": "onsite", "salary": None})
+
+    monkeypatch.setattr(claude, "ask_models", fake)
+    JOB = {**globals()["JOB"], "page_text": NO_YEARS_PAGE}  # noqa: N806
     jobs = [
         {**JOB, "title": "Senior Software Engineer", "exp_min": 6, "exp_max": 10, "apply_url": "https://careers.acme-industries.com/jobs/s1"},
         {**JOB, "title": "Production Manager", "exp_min": None, "exp_max": None, "exp_text": "", "apply_url": "https://careers.acme-industries.com/jobs/s2"},
@@ -303,7 +321,11 @@ async def test_senior_jobs_accepted_with_their_level(client, db, key, ai):
     pub = (await client.get(f"/api/jobs/{j['slug']}")).json()
     assert pub["experience"] == "not_stated"
     # the board's filters find them by band; "3–5 years" also finds older "3+ years" jobs
-    await db[JOBS].update_one({"title": "Senior Software Engineer"}, {"$set": {"experience": "3_plus"}})
+    # an older job: the "3+ years" level from before, and no years stored
+    await db[JOBS].update_one(
+        {"title": "Senior Software Engineer"},
+        {"$set": {"experience": "3_plus"}, "$unset": {"experience_min": "", "experience_max": ""}},
+    )
     titles = lambda r: sorted(x["title"] for x in r.json()["items"])  # noqa: E731
     assert titles(await client.get("/api/jobs?experience=3_5")) == ["Senior Software Engineer"]
     assert titles(await client.get("/api/jobs?experience=8_plus")) == ["Director of Engineering", "Production Manager"]

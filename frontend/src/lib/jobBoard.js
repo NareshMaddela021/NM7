@@ -3,6 +3,7 @@
 // structured data for a job page. Demo jobs never come from these calls; an email-apply address is not public.
 import { useEffect, useSyncExternalStore } from 'react';
 import { http, LIVE } from '../services/http';
+import { jobTitle } from './jobTitle';
 
 export const ORIGIN = 'https://nm7.si';
 // round J2: every level from internship to 15+ years (older jobs may still say 3_plus or not_stated; never offered)
@@ -112,7 +113,7 @@ export function jobPostingJsonLd(j, origin = ORIGIN) {
   const ld = {
     '@context': 'https://schema.org/',
     '@type': 'JobPosting',
-    title: j.title,
+    title: jobTitle(j),
     description: descriptionHtml(j.description),
     datePosted: iso(j.postedAt),
     employmentType: EMPLOYMENT[j.jobType] || 'FULL_TIME',

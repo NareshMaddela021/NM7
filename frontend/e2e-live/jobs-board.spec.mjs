@@ -36,12 +36,23 @@ for (const [label, opts] of SIZES) {
       await expect(cards.filter({ hasText: `Java Developer ${tag}` })).toContainText('Posted 1 day ago');
       await wide();
 
-      // filters: each one is in the URL
-      await page.getByLabel('Experience').selectOption('fresher');
+      // PR C: on a phone the filters fold away under one button
+      if (label === 'phone') {
+        await expect(page.locator('#job-filters')).toBeHidden();
+        await page.getByRole('button', { name: 'Show filters' }).click();
+        await expect(page.getByRole('button', { name: 'Hide filters' })).toHaveAttribute('aria-expanded', 'true');
+      }
+      // filters: each one is in the URL, each value with its count
+      const expGroup = page.getByTestId('facet-experience');
+      await expect(expGroup.getByRole('checkbox', { name: /^Fresher/ })).toBeVisible();
+      await expect(expGroup.locator('label').filter({ hasText: 'Fresher' })).toContainText('1');
+      await expGroup.getByRole('checkbox', { name: /^Fresher/ }).check();
       await expect(page).toHaveURL(/experience=fresher/);
       await expect(cards).toHaveCount(1);
       await expect(cards).toContainText(`Data Analyst ${tag}`);
-      await page.getByLabel('Experience').selectOption('');
+      await expect(page.getByTestId('job-card-nearby').first()).toBeVisible(); // a few exact matches: nearby jobs below, not counted
+      await expGroup.getByRole('checkbox', { name: /^Fresher/ }).uncheck();
+      await expect(page).not.toHaveURL(/experience=/);
       // round J2: quick chips by years; the 1–3 chip finds the 1–3 year job, a second tap clears it
       const chips = page.getByTestId('exp-chips');
       await expect(chips.getByRole('button')).toHaveText(['Internship', 'Fresher', '1–3 years', '3–5 years', '5–8 years', '8+ years']);
@@ -51,13 +62,20 @@ for (const [label, opts] of SIZES) {
       await expect(cards).toContainText(`Java Developer ${tag}`);
       await chips.getByRole('button', { name: '1–3 years' }).click();
       await expect(page).not.toHaveURL(/experience=/);
-      await page.getByLabel('City').selectOption('remote');
+      await page.getByTestId('facet-work').getByRole('checkbox', { name: /^Remote/ }).check();
       await expect(cards).toHaveCount(1);
       await expect(cards).toContainText(`Support Intern ${tag}`);
-      await page.getByLabel('City').selectOption('');
+      await page.getByTestId('facet-work').getByRole('checkbox', { name: /^Remote/ }).uncheck();
+      // two cities at once
+      await page.getByTestId('facet-city').getByRole('checkbox', { name: /^Hyderabad/ }).check();
+      await page.getByTestId('facet-city').getByRole('checkbox', { name: /^Chennai/ }).check();
+      await expect(page).toHaveURL(/city=Hyderabad%2CChennai/);
+      await expect(cards).toHaveCount(2);
+      await page.goto(`/jobs?q=${tag}`);
+      if (label === 'phone') await page.getByRole('button', { name: 'Show filters' }).click();
       await page.getByLabel('Posted').selectOption('24h');
       await expect(cards).toHaveCount(2);
-      await page.getByLabel('Salary').selectOption('300000');
+      await page.getByLabel('Salary from').selectOption('300000');
       await expect(cards).toHaveCount(1);
       await page.getByRole('button', { name: 'Clear filters' }).click();
       await expect(page).toHaveURL(/\/jobs$/);
@@ -79,6 +97,27 @@ for (const [label, opts] of SIZES) {
       expect(ld.baseSalary).toEqual({ '@type': 'MonetaryAmount', currency: 'INR', value: { '@type': 'QuantitativeValue', minValue: 300000, maxValue: 450000, unitText: 'YEAR' } });
       expect(ld.jobLocation.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Hyderabad', addressCountry: 'IN' });
       expect(Date.parse(ld.datePosted)).toBeGreaterThan(Date.now() - 3_600_000);
+      expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(`https://nm7.si/jobs/${analyst.slug}`);
+      // round X layout: full width like the board; the sidebar (an <aside>) beside the job on a desktop, under the
+      // job's head on a phone, so Apply comes right after the title; the company's other jobs below
+      const side = page.getByRole('complementary', { name: 'Apply and company details' });
+      await expect(side.getByTestId('apply')).toBeVisible();
+      await expect(side.getByTestId('job-company-card')).toContainText(`Acme ${tag}`);
+      await expect(side.getByTestId('job-salary')).toContainText('₹3,00,000 – ₹4,50,000 a year');
+      await expect(page.getByTestId('more-from-company')).toContainText(`Java Developer ${tag}`);
+      await expect(page.getByTestId('more-from-company').locator('#job-more-h')).toHaveText(`Jobs at Acme ${tag}`);
+      const box = async (el) => el.boundingBox();
+      const [h1, aside, about, main] = [await box(detail.getByRole('heading', { level: 1 })), await box(side), await box(page.getByRole('heading', { name: 'About the job' })), await box(page.locator('main'))];
+      if (label === 'desktop') {
+        expect(aside.x).toBeGreaterThan(h1.x + 400); // a column of its own on the right
+        expect(aside.y).toBeLessThan(about.y);
+        expect(main.width).toBeGreaterThan(1200); // the board's width, not the old 880 px column
+        expect(await side.evaluate((el) => getComputedStyle(el).position)).toBe('sticky'); // in view while the job scrolls
+      } else {
+        expect(aside.y).toBeGreaterThan(h1.y);
+        expect(aside.y).toBeLessThan(about.y);
+        expect(aside.width).toBeGreaterThan(300);
+      }
       // signed out, Apply asks to create an account or sign in (the company's site is still one tap away)
       await page.getByTestId('apply').click();
       const ask = page.getByTestId('apply-ask');
@@ -106,7 +145,9 @@ for (const [label, opts] of SIZES) {
       await expect(page.getByTestId('apply')).toHaveCount(0);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
       await expect(page.locator('script[type="application/ld+json"][data-nm7="jobposting"]')).toHaveCount(0);
-      await expect(page.getByTestId('similar-jobs')).toContainText(`Data Analyst ${tag}`);
+      // the open jobs of the same company are listed under it ("Jobs at …"), not again under "Similar jobs"
+      await expect(page.getByTestId('more-from-company')).toContainText(`Data Analyst ${tag}`);
+      await expect(page.getByTestId('similar-jobs').getByText(`Data Analyst ${tag}`)).toHaveCount(0);
       await wide();
 
       // a job that's gone

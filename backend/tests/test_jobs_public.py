@@ -110,6 +110,31 @@ async def test_job_page_closed_similar_demo_and_sitemap(client, db):
     assert xml.count("<url>") == 3
 
 
+async def test_job_page_more_from_company(client, db):
+    await board(db)  # every board job but Support Intern (Bluepeak) is Acme Analytics'
+    newer = await add(db, title="Acme Designer", skills=["Figma"], applyUrl="https://acme.example/c/9")
+    await add(db, title="Bluepeak Tester", company={"name": "Bluepeak"}, applyUrl="https://b.example/t")
+    analyst = await db[JOBS].find_one({"title": "Junior Data Analyst"})
+    more = (await client.get(f"/api/jobs/{analyst['slug']}")).json()["moreFromCompany"]
+    titles = [m["title"] for m in more]
+    # active jobs of the same company only, newest first, never the job itself, at most four
+    assert titles[0] == newer["title"] and set(titles) == {"Acme Designer", "Java Developer", "Old Tester"}
+    assert all(m["company"]["name"] == "Acme Analytics" and m["status"] == "active" for m in more)
+    assert "description" not in more[0]
+    for i in range(4):
+        await add(db, title=f"Acme Role {i}", applyUrl=f"https://acme.example/r/{i}")
+    assert len((await client.get(f"/api/jobs/{analyst['slug']}")).json()["moreFromCompany"]) == 4
+    # a company account's jobs are matched by the account, not the name
+    await db[JOBS].update_one({"_id": analyst["_id"]}, {"$set": {"company_id": "co_x"}})
+    await db[JOBS].update_one({"_id": newer["_id"]}, {"$set": {"company_id": "co_x"}})
+    more = (await client.get(f"/api/jobs/{analyst['slug']}")).json()["moreFromCompany"]
+    assert [m["title"] for m in more] == ["Acme Designer"]
+    # a job without a company account: matched by the company name
+    bp = await db[JOBS].find_one({"title": "Support Intern"})
+    more = (await client.get(f"/api/jobs/{bp['slug']}")).json()["moreFromCompany"]
+    assert [m["title"] for m in more] == ["Bluepeak Tester"]
+
+
 async def test_saved_jobs(client, db, outbox):
     await board(db)
     analyst = await db[JOBS].find_one({"title": "Junior Data Analyst"})

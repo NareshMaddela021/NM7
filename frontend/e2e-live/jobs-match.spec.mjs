@@ -36,7 +36,7 @@ for (const [label, opts] of SIZES) {
       await expect(page.getByTestId('job-card')).toHaveCount(2);
       await expect(page.getByTestId('match-prompt')).toContainText('See how well your resume matches each job.');
       await expect(page.getByTestId('match')).toHaveCount(0);
-      await expect(page.getByLabel('Sort')).toHaveCount(0);
+      await expect(page.locator('#f-sort option[value="match"]')).toHaveCount(0); // no Best match signed out
 
       // signed in, no resume yet: a prompt to add one
       const me = email('jm');
@@ -56,7 +56,11 @@ for (const [label, opts] of SIZES) {
       await expect(bi.getByTestId('match')).toContainText('Missing: Snowflake');
       const java = page.getByTestId('job-card').filter({ hasText: `Java Engineer ${tag}` });
       await expect(java.getByTestId('match')).toContainText('Asks for 3+ years · Not in your city');
-      await expect(page.getByTestId('job-card').first()).toContainText(`BI Analyst ${tag}`); // best match first by default
+      // PR C: with words the default is relevance; Best match is one pick away (and the default without words)
+      await expect(page.getByLabel('Sort')).toHaveValue('relevance');
+      await page.getByLabel('Sort').selectOption('match');
+      await expect(page).toHaveURL(/sort=match/);
+      await expect(page.getByTestId('job-card').first()).toContainText(`BI Analyst ${tag}`);
       await wide();
 
       // Newest puts the newer job first; Best match puts the better fit back on top
@@ -64,7 +68,7 @@ for (const [label, opts] of SIZES) {
       await expect(page).toHaveURL(/sort=new/);
       await expect(page.getByTestId('job-card').first()).toContainText(`Java Engineer ${tag}`);
       await page.getByLabel('Sort').selectOption('match');
-      await expect(page).not.toHaveURL(/sort=/);
+      await expect(page).toHaveURL(/sort=match/);
       await expect(page.getByTestId('job-card').first()).toContainText(`BI Analyst ${tag}`);
 
       // the job page: what's on the resume and what's missing

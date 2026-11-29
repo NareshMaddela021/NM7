@@ -163,6 +163,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         done["collector_ai_probe"] = await ai_health.probe_once(db)  # once after each start: is the AI working?
         done["job_links"] = (await job_links.run(db))["checked"]  # apply links ~daily; dead twice: closed
+        from app.jobs import search as job_search
+
+        done["jobs_indexed"] = await job_search.reindex(db, limit=2000)  # PR C: new or changed jobs' search tokens
         done["company_scores"] = await company_scores(db)  # trust scores, once a day
         done["no_reply_closed"] = await close_silent(db, mailer or get_mailer())  # Nm7 applications silent 14 days
         done["applicants_removed"] = await company_applicants_removed(db)  # 12 months on: out of the company's view
@@ -188,6 +191,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         got = await onetap.run(db)  # Auto Apply 2.0: one reminder the day after a one-tap kit (A6)
         done["auto_apply_one_tap_reminded"] = int(got.get("reminded", 0))
         done["job_alerts"] = await job_alerts(db, mailer or get_mailer())  # daily / weekly matches; ≤ 1 email a day
+        from app.jobs import saved_searches
+
+        done["saved_search_alerts"] = await saved_searches.send_alerts(db, mailer or get_mailer())  # PR C: ≤ 1 a day
         done["job_followups"] = await job_followups(db, mailer or get_mailer())  # a week on; ≤ 1 email a day
         done["pass_reminders"] = await pass_reminders(db, mailer or get_mailer())  # 7 days before a pass ends
         done["interview_reminders"] = await interview_reminders(db, mailer or get_mailer())  # the day before, 9:00 IST

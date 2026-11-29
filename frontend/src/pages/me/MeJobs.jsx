@@ -16,6 +16,7 @@ import { fmtShort, fmtDay } from './shared';
 import { webLink } from '../../lib/links';
 import { IcArrowLeft, IcArrowRight, IcBriefcase, IcCalendar, IcClip, IcClock, IcExternal } from '../../components/icons';
 import { savedOnBoard as onBoard, stageCount, useBoardSaved } from './savedJobs';
+import { jobTitle } from '../../lib/jobTitle';
 
 const DAY = 864e5;
 const CHANNEL = { nm7: 'Applied on Nm7', link: 'Applied (outside Nm7)', email: 'Applied by email' };
@@ -128,7 +129,7 @@ export default function MeJobs() {
                     <article key={`job-${j.id}`} className="mjob" data-testid="saved-board-job">
                       <div className="mjob-top">
                         <span className="mavatar" aria-hidden="true">{(j.company?.name || '?').slice(0, 1).toUpperCase()}</span>
-                        <span className="mjob-name"><Link to={`/jobs/${j.slug}`} className="mjob-co">{j.company?.name}</Link><span className="mjob-role">{j.title}</span></span>
+                        <span className="mjob-name"><Link to={`/jobs/${j.slug}`} className="mjob-co">{j.company?.name}</Link><span className="mjob-role">{jobTitle(j)}</span></span>
                       </div>
                       <span className="mjob-meta">Saved on the job board</span>
                     </article>

@@ -126,6 +126,7 @@ JOB_REMOVALS = "job_removals"  # round J: "remove this job" requests from compan
 JOB_REPORTS = "job_reports"  # _id = user:job: a student's report of a job (3 from different people pause it)
 COMPANIES = "companies"  # company accounts (Phase 2): details, registration, emails, team, trust level, review, flags
 SAVED_JOBS = "saved_jobs"  # _id = user:job: a job someone saved on the job board (removed with the account)
+SAVED_SEARCHES = "saved_searches"  # PR C: a person's saved /jobs searches (URL values) and their daily alert email
 JOBS = "jobs"  # the job board: one job post (company, places, type, experience, salary, apply, status, link check)
 RECRUITER_FEEDBACK = "recruiter_feedback"  # _id = the invite: a recruiter's rating, common gaps, visit again
 INTERVIEWS = "interviews"  # interview rounds a recruiter scheduled: time (UTC), place / link, each student's answer
@@ -281,6 +282,7 @@ COLLECTIONS = (
     RECRUITER_FEEDBACK,
     JOBS,
     SAVED_JOBS,
+    SAVED_SEARCHES,
     JOB_FIT,
     COMPANIES,
     JOB_REPORTS,
@@ -440,8 +442,13 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("slug", unique=True),
         IndexModel([("status", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("source", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel("search.k"),  # PR C: the job search's tokens (app/jobs/searchtext.py), one entry per token
+        # the job page's "More from this company" (and the company page's job list)
+        IndexModel([("company_id", ASCENDING), ("posted_at", DESCENDING)]),
+        IndexModel([("company.name", ASCENDING), ("posted_at", DESCENDING)]),
     ],
     SAVED_JOBS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)])],
+    SAVED_SEARCHES: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("alert")],
     JOB_FIT: [IndexModel("user_id"), IndexModel("at", expireAfterSeconds=30 * DAY)],
     AUTO_ITEMS: [
         IndexModel([("user_id", ASCENDING), ("job_id", ASCENDING)], unique=True),  # never the same job twice

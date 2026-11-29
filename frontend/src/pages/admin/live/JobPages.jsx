@@ -7,6 +7,7 @@ import { useToast } from '../../../components/ui';
 import { Kpi, PageHead, Panel, Tabs } from '../AdminUI';
 import { Loading, day, emptyIf, http, useAction, useApi, when } from './common';
 import { SortTh, useSort } from './sort';
+import JobQuality from './JobQuality';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -50,13 +51,14 @@ export function LiveJobs() {
   return (
     <div className="adx adx-jobs stack g16">
       <PageHead title="Jobs" sub="Every job on nm7.si/jobs: from the morning job collector, added here, or bulk imported. Changes are in the audit log." />
-      <Tabs label="Show" tabs={[['jobs', 'Jobs'], ['collector', 'Collector review'], ['reports', 'Reports'], ['removals', 'Removal requests'], ['import', 'Bulk import'], ['expired', 'Expired links']]} value={tab} onChange={setTab} />
+      <Tabs label="Show" tabs={[['jobs', 'Jobs'], ['collector', 'Collector review'], ['reports', 'Reports'], ['removals', 'Removal requests'], ['import', 'Bulk import'], ['expired', 'Expired links'], ['quality', 'Data quality']]} value={tab} onChange={setTab} />
       {tab === 'jobs' && <JobList />}
       {tab === 'import' && <BulkImport onDone={() => setTab('jobs')} />}
       {tab === 'expired' && <Expired />}
       {tab === 'reports' && <Reports />}
       {tab === 'removals' && <Removals />}
       {tab === 'collector' && <CollectorReview />}
+      {tab === 'quality' && <JobQuality />}
     </div>
   );
 }

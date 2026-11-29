@@ -1,15 +1,16 @@
 """The public job board (J3): nm7.si/jobs and nm7.si/jobs/<slug>.
 
-  GET /api/jobs                 search + filters, newest first, 20 a page (active jobs only, never demo jobs)
+  GET /api/jobs                 search + filters + counts per filter value, 20 a page (active jobs only, never demo
+                                jobs): by relevance with words, newest (or best match) without (app/jobs/search.py)
+  GET /api/jobs/suggest?q=      the search box's suggestions: roles, skills, companies, cities (app/jobs/suggest.py)
   GET /api/jobs/sitemap.xml     every active job, for search engines (nm7.si/sitemap-jobs.xml points here)
-  GET /api/jobs/{slug}          one job (closed jobs too, with similar active jobs); demo jobs are not found
+  GET /api/jobs/{slug}          one job (closed jobs too, with similar active jobs and more active jobs from the same
+                                company); demo jobs are not found
   GET/PUT/DELETE /api/me/saved-jobs[/{id}]   a signed-in person's saved jobs
 
 An email-apply job's address is not in the public answer: it is given to a signed-in person when they apply.
 """
 
-import re
-from datetime import timedelta
 from typing import Any
 from xml.sax.saxutils import escape
 
@@ -21,16 +22,16 @@ from app.core.db import APPLICATIONS, COMPANIES, DB, JOBS, SAVED_JOBS
 from app.core.errors import ApiError
 from app.core.time import now
 from app.jobs import fit as fitmod
-from app.jobs.model import EXPERIENCE, JOB_TYPES, WORK_TYPES, with_older
-from app.jobs.titles import display_title, level_filter
+from app.jobs import search as S
+from app.jobs.titles import display_title
 from app.me.service import ms
 
 router = APIRouter(prefix="/api/jobs", tags=["job board"])
 me_router = APIRouter(prefix="/api/me/saved-jobs", tags=["job board"])
 
 PAGE = 20
-POSTED = {"6h": timedelta(hours=6), "24h": timedelta(hours=24), "7d": timedelta(days=7)}
 SIMILAR = 4
+FROM_COMPANY = 4
 MAX_SAVED = 200
 
 
@@ -68,8 +69,11 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
     out = {
         "id": j["_id"],
         "slug": j["slug"],
-        "title": display_title(j),  # Batch B: the human part of a careers-site title (search uses the full one)
-        **({"fullTitle": j["title"]} if display_title(j) != j["title"] else {}),
+        # round Q contract: `title` is the title as posted (search uses all of it); `displayTitle` (and the same in
+        # `display_title`) is the clean one pages show: display_title || title (frontend/src/lib/jobTitle.js)
+        "title": j["title"],
+        "displayTitle": (shown := display_title(j)),
+        "display_title": shown,
         # round J: a collector job never shows a company logo (and is never called a partner)
         "company": {**j["company"], "logo": ""} if j.get("source") == "collector" else j["company"],
         "fromCareersPage": j.get("source") == "collector",  # "Source: company careers page" + Request removal
@@ -78,6 +82,8 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
         "workType": j["work_type"],
         "jobType": j["job_type"],
         "experience": j["experience"],
+        "experienceMin": j.get("experience_min"),
+        "experienceMax": j.get("experience_max"),
         "salary": j.get("salary"),
         "education": j.get("education") or "",
         "skills": j.get("skills") or [],
@@ -96,15 +102,6 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
             out["questions"] = questions(j.get("questions"))
             out["consent"] = True
     return out
-
-
-def _yearly_at_least(rupees: int) -> dict[str, Any]:
-    """Salary filter: the top of the range (or its only number) is at least this much a year."""
-    parts = []
-    for period, n in (("yearly", rupees), ("monthly", -(-rupees // 12))):
-        parts.append({"salary.period": period, "$or": [{"salary.max": {"$gte": n}},
-                                                      {"salary.max": None, "salary.min": {"$gte": n}}]})  # fmt: skip
-    return {"$or": parts}
 
 
 PER_COMPANY = 2  # Batch B: at most this many jobs of one company on a page while other companies have jobs left
@@ -135,10 +132,6 @@ def spread(rows: list[dict[str, Any]], per: int = PER_COMPANY, size: int = PAGE)
     return out
 
 
-def _csv(v: str | None, allowed: set[str] | frozenset[str] | tuple[str, ...]) -> list[str]:
-    return [x for x in (v or "").split(",") if x in allowed]
-
-
 async def _person(db, auth) -> tuple[str, fitmod.Person | None]:
     """(signed_out / no_resume / on, the person's resume)."""
     if not auth or auth.user.role != "customer":
@@ -151,97 +144,100 @@ async def _person(db, auth) -> tuple[str, fitmod.Person | None]:
 async def search(
     db: DB,
     auth: MaybeAuth,
-    sort: str = Query("", max_length=8),
+    sort: str = Query("", max_length=10),  # relevance (with words) / new / match (signed in with a resume)
     q: str = Query("", max_length=80),
     experience: str = Query("", max_length=80),
-    city: str = Query("", max_length=60),
+    city: str = Query("", max_length=300),  # one or more, comma-separated; "remote" = remote jobs
     remote: bool = False,
     job_type: str = Query("", alias="jobType", max_length=80),
     work_type: str = Query("", alias="workType", max_length=60),
-    salary: int = Query(0, ge=0, le=100_000_000),
+    salary: int = Query(0, ge=0, le=100_000_000),  # at least this a year (the top of the job's range)
+    salary_max: int = Query(0, alias="salaryMax", ge=0, le=100_000_000),  # at most this a year (the bottom)
     posted: str = Query("", max_length=4),
+    company: str = Query("", max_length=300),  # comma-separated company names
+    skills: str = Query("", max_length=300),  # comma-separated; a job with any of them
+    education: str = Query("", max_length=20),  # the person's level: jobs open to it
     page: int = Query(1, ge=1, le=500),
     support: str = Query("", max_length=60),  # Phase 6 S9: returners,immediate,inclusive,accessible
     level: str = Query("", max_length=10),  # Batch B: the person's own level (quick start): hides jobs far above it
 ) -> dict[str, Any]:
-    and_: list[dict[str, Any]] = [live_filter()]
-    if support:
-        from app.seek.support import job_filters
-
-        and_ += await job_filters(db, support)
-    if q.strip():
-        rx = {"$regex": re.escape(q.strip()), "$options": "i"}
-        and_.append({"$or": [{"title": rx}, {"company.name": rx}, {"skills": rx}]})
-    if ex := _csv(experience.replace("8_plus", "8_12,12_15,15_plus"), EXPERIENCE):  # the "8+ years" chip
-        and_.append({"experience": {"$in": with_older(ex)}})
-    city = _city_query(city)
-    if remote and city.strip():
-        rx = {"$regex": f"^{re.escape(city.strip())}$", "$options": "i"}
-        and_.append({"$or": [{"remote": True}, {"locations": rx}]})
-    elif remote:
-        and_.append({"remote": True})
-    elif city.strip():
-        and_.append({"locations": {"$regex": f"^{re.escape(city.strip())}$", "$options": "i"}})
-    if jt := _csv(job_type, JOB_TYPES):
-        and_.append({"job_type": {"$in": jt}})
-    if wt := _csv(work_type, WORK_TYPES):
-        and_.append({"work_type": {"$in": wt}})
-    if salary:
-        and_.append(_yearly_at_least(salary))
-    if posted in POSTED:
-        and_.append({"posted_at": {"$gte": now() - POSTED[posted]}})
-    and_ += level_filter(level)  # the quick start's results: no Lead / Senior / 8+ year jobs for a 1-3 year person
-    query = {"$and": and_}
+    """PR C: ranked search with role families and typo fixes, filters that combine, counts per filter value, and
+    nearby jobs when nothing (or almost nothing) matches exactly (app/jobs/search.py)."""
+    params = S.clean_params(
+        {"q": q, "experience": experience, "city": city, "remote": "true" if remote else "", "jobType": job_type,
+         "workType": work_type, "salary": salary or "", "salaryMax": salary_max or "", "posted": posted,
+         "company": company, "skills": skills, "education": education, "support": support, "level": level}
+    )  # fmt: skip
+    f = S.filters_from(params)
     state, person = await _person(db, auth)
-    newest = [("posted_at", -1), ("_id", 1)]
-    fits: dict[str, dict] = {}
-    if person and sort != "new":  # Batch B: best match first by default; rank the newest jobs that pass the filters
-        pool = await db[JOBS].find(query, {"description": 0}).sort(newest).limit(fitmod.MAX_RANKED).to_list(None)
+    asked = sort if sort in ("relevance", "new", "match") else ""
+    base = await S.base_query(db, params)
+    res = await S.run(db, q, f, base, "" if asked == "match" else asked, get_settings().jobs_search_engine)
+    eff = res.sort
+    rows = res.rows
+    if person and (asked == "match" or (not asked and eff == "new")):  # Batch B: best match first when signed in
+        eff = "match"
+        pool = rows[: fitmod.MAX_RANKED]
         scored = await fitmod.fits(db, auth.user.id, person, pool, save=False)
-        pool.sort(key=lambda j: -scored[j["_id"]]["score"])  # stable: newest first within a score
-        pool = spread(pool)
-        total = len(pool)
-        rows = pool[(page - 1) * PAGE : page * PAGE]
-    elif page * PAGE <= fitmod.MAX_RANKED:  # the first pages: newest first, companies spread out
-        found = db[JOBS].find(query, {"description": 0}).sort(newest).limit(fitmod.MAX_RANKED)
-        pool = spread(await found.to_list(None))
-        total = len(pool) if len(pool) < fitmod.MAX_RANKED else await db[JOBS].count_documents(query)
-        rows = pool[(page - 1) * PAGE : page * PAGE]
-    else:  # past the spread pages, plain newest first (the first MAX_RANKED are the same jobs, only in another order)
-        total = await db[JOBS].count_documents(query)
-        rows = await (
-            db[JOBS].find(query, {"description": 0}).sort(newest).skip((page - 1) * PAGE).limit(PAGE)
-        ).to_list(None)
-    if person:
-        fits = await fitmod.fits(db, auth.user.id, person, rows)
-    cities = await db[JOBS].aggregate(
-        [
-            {"$match": live_filter()},
-            {"$unwind": "$locations"},
-            {"$group": {"_id": "$locations", "n": {"$sum": 1}}},
-            {"$sort": {"n": -1, "_id": 1}},
-            {"$limit": 30},
-        ]  # fmt: skip
-    )
-    marks = await badges(db, rows)
+        pool = sorted(pool, key=lambda j: -scored[j["_id"]]["score"])  # stable: the search's order within a score
+        rows = spread(pool) + rows[fitmod.MAX_RANKED :]
+    elif eff == "new":  # the first pages: newest first, companies spread out
+        rows = spread(rows[: fitmod.MAX_RANKED]) + rows[fitmod.MAX_RANKED :]
+    total = len(rows)
+    ids = [j["_id"] for j in rows[(page - 1) * PAGE : page * PAGE]]
+    near_ids = [j["_id"] for j in (res.nearby or {}).get("rows", [])]
+    full = {j["_id"]: j async for j in db[JOBS].find({"_id": {"$in": ids + near_ids}}, {"description": 0})}
+    page_rows = [full[i] for i in ids if i in full]
+    near_rows = [full[i] for i in near_ids if i in full]
+    fits = await fitmod.fits(db, auth.user.id, person, page_rows) if person else {}
+    if not q.strip() and not f.keys_set() and not support and not level:  # the board as a whole: its own counts
+        cities = [c["value"] for c in res.facets["city"]]
+    else:  # the city list stays the whole board's
+        found = await db[JOBS].aggregate(
+            [
+                {"$match": live_filter()},
+                {"$unwind": "$locations"},
+                {"$group": {"_id": "$locations", "n": {"$sum": 1}}},
+                {"$sort": {"n": -1, "_id": 1}},
+                {"$limit": 30},
+            ]  # fmt: skip
+        )
+        cities = [c["_id"] async for c in found]
+    marks = await badges(db, page_rows + near_rows)
     from app.trust.employer.router import card_badges  # Vetting Trust T4: only where the switch allows
 
-    employers = await card_badges(db, auth, rows)
-    return {
-        "items": [
-            with_employer(
-                with_badge({**public_out(j), **({"match": fits[j["_id"]]} if j["_id"] in fits else {})}, j, marks),
-                j,
-                employers,
-            )
-            for j in rows
-        ],
+    employers = await card_badges(db, auth, page_rows + near_rows)
+
+    def card(j: dict[str, Any]) -> dict[str, Any]:
+        out = {**public_out(j), **({"match": fits[j["_id"]]} if j["_id"] in fits else {})}
+        return with_employer(with_badge(out, j, marks), j, employers)
+
+    out = {
+        "items": [card(j) for j in page_rows],
         "match": state,
         "total": total,
         "page": page,
         "pages": max(1, -(-total // PAGE)),
-        "cities": [c["_id"] async for c in cities],
+        "cities": cities,
+        "sort": eff,
+        "engine": res.engine,
+        "facets": res.facets,
+        "understood": res.understood,
+        "nearby": None,
     }
+    if res.nearby and near_rows:
+        out["nearby"] = {"relaxed": res.nearby["relaxed"], "total": res.nearby["total"],
+                         "items": [card(j) for j in near_rows]}  # fmt: skip
+    return out
+
+
+@router.get("/suggest")
+async def suggest_words(db: DB, response: Response, q: str = Query("", max_length=60)) -> dict[str, Any]:
+    """PR C: the search box's suggestions (roles, skills, companies, cities) for what has been typed."""
+    from app.jobs import suggest
+
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return {"items": await suggest.suggest(db, q)}
 
 
 @router.get("/sitemap.xml")
@@ -283,6 +279,22 @@ async def similar(db, j: dict[str, Any], n: int = SIMILAR) -> list[dict[str, Any
     return [with_badge(public_out(x), x, marks) for x in pool[:n]]
 
 
+async def from_company(db, j: dict[str, Any], n: int = FROM_COMPANY) -> list[dict[str, Any]]:
+    """Other active jobs of the same company, newest first: by its company account when it has one, else by the exact
+    company name (collected and admin-posted jobs)."""
+    name = (j.get("company") or {}).get("name")
+    same = {"company_id": j["company_id"]} if j.get("company_id") else {"company.name": name} if name else None
+    if not same:
+        return []
+    found = await (
+        db[JOBS].find({"$and": [live_filter(), {"_id": {"$ne": j["_id"]}}, same]}, {"description": 0})
+        .sort("posted_at", -1)
+        .limit(n)
+    ).to_list(None)  # fmt: skip
+    marks = await badges(db, found)
+    return [with_badge(public_out(x), x, marks) for x in found]
+
+
 @router.get("/{slug}")
 async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
     j = await db[JOBS].find_one({"slug": slug[:120], "demo": {"$ne": True}})
@@ -295,6 +307,7 @@ async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
         j["status"] = "closed"  # the daily pass hasn't run yet
     out = public_out(j, full=True)
     out["similar"] = await similar(db, j)
+    out["moreFromCompany"] = await from_company(db, j)  # the job page's "More from this company"
     if j.get("company_id"):  # Phase 6 S9: what the company declares, in its own words
         from app.seek.support import policies_out
 
@@ -354,10 +367,3 @@ async def save_job(job_id: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
 async def unsave_job(job_id: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     await db[SAVED_JOBS].delete_one({"_id": f"{auth.user.id}:{job_id}"})
     return {"saved": False}
-
-
-def _city_query(city: str) -> str:
-    """The filter's city in nm7.si's one spelling, so "Bangalore" finds the Bengaluru jobs."""
-    from app.jobsearch.parse import canonical_city
-
-    return canonical_city(city) if city and city.strip() else ""

@@ -76,6 +76,11 @@ def kind(name: str) -> str:
     return s.kind if s else "tech"
 
 
+def names() -> list[str]:
+    """Every skill's canonical name (the job search's known words and suggestions, PR C)."""
+    return list(_load()[0])
+
+
 def count() -> int:
     return len(_load()[0])
 

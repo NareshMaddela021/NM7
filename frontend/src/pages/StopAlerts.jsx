@@ -10,6 +10,7 @@ const KINDS = {
   health: { title: 'Resume health emails', ask: 'Stop the emails about small fixes for your resume? The tips stay on your dashboard.', done: 'resume health emails', api: '/api/public/health/unsubscribe', where: <Link to="/me/settings">Settings</Link> },
   followups: { title: 'Follow-up reminder emails', ask: 'Stop the emails that remind you to follow up a week after you apply? The reminder still shows on My applications.', done: 'follow-up reminder emails', api: '/api/public/jobs/stop-followups', where: <Link to="/me/jobs">My applications</Link> },
   autoapply: { title: 'Auto Apply summary emails', ask: 'Stop the daily Auto Apply summary and the weekly report? Auto Apply keeps working; you can see everything on the Auto Apply page.', done: 'Auto Apply summary emails', api: '/api/public/auto-apply/stop-emails', where: <Link to="/me/auto-apply">Auto Apply</Link> },
+  searches: { title: 'Saved search emails', ask: 'Stop the emails with new jobs for your saved searches? Your saved searches stay on the Jobs page.', done: 'saved search emails', api: '/api/public/jobs/stop-search-alerts', where: <Link to="/jobs?searches=1">Saved searches</Link> },
   alerts: { title: 'Job alert emails', ask: 'Stop the emails with new jobs that match your alert? You can turn them back on any time.', done: 'job alert emails', api: '/api/public/jobs/stop-alerts', where: <Link to="/me/settings#job-alerts">Profile & settings</Link> },
   vetting: { title: 'Skill check invites', ask: 'Stop the weekly invite to get a skill verified? You can still take skill checks any time.', done: 'skill check invites', api: '/api/public/vetting/stop-invites', where: <Link to="/me/skill-checks">Skill checks</Link> },
   learn: { title: 'Learning path reminders', ask: 'Stop the weekly reminder about your unfinished learning path? Your progress stays on the Learning paths page.', done: 'learning path reminders', api: '/api/public/learn/stop-nudges', where: <Link to="/me/learn">Learning paths</Link> },
@@ -21,7 +22,7 @@ const TrustLink = lazy(() => import('./me/trust/TrustLink')); // Vetting Trust T
 const trustKind = (hash) => ((/(?:^#|&)k=(consent|parent|book|join|cjoin|ratt|rstay|rme)(?:&|$)/.exec(hash || '') || [])[1] || ''); // T11: book · join · cjoin · T15: ratt · rstay · rme
 // A3: an employer's one-click opt-out from Auto Apply 2.0 emails (#k=employer&t=…) has its own page, loaded only here
 const AutoApplyOptOut = lazy(() => import('./AutoApplyOptOut'));
-const kindOf = (hash) => ((/(?:^#|&)k=(interviews|followups|alerts|autoapply|learn|progress|setup)(?:&|$)/.exec(hash || '') || [])[1] || 'health');
+const kindOf = (hash) => ((/(?:^#|&)k=(interviews|followups|alerts|searches|autoapply|learn|progress|setup)(?:&|$)/.exec(hash || '') || [])[1] || 'health');
 
 export default function StopAlerts() {
   const employer = typeof window !== 'undefined' && /(?:^#|&)k=employer(?:&|$)/.test(window.location.hash || '');
