@@ -128,6 +128,11 @@ SPECIAL = {"devops": "DevOps", "ios": "iOS", ".net": ".NET", "sharepoint": "Shar
            "mongodb": "MongoDB", "saas": "SaaS", "genai": "GenAI", "powerbi": "PowerBI", "nodejs": "NodeJS",
            "fp&a": "FP&A", "s/4hana": "S/4HANA", "e-commerce": "E-commerce", "ecommerce": "E-commerce"}  # fmt: skip
 _AMBIGUOUS = frozenset("pm it ar ca cs pr sd mm vi am".split())  # also everyday words or times when written small
+# short words that are words, not short forms (title case in a title written in capitals)
+_SHORT_WORDS = frozenset(
+    "sr jr sr. jr. key web app tax law new lab ops pay end art car bus hub top big day net gas oil air sea fix bar "
+    "spa tea guy man men job hr. cum all one two own pre non sub co sap".split()
+)
 _SMALL = frozenset("a an and or of the in on at to for with by from via".split())
 # the levels a job family prefix repeats around: "Specialist Senior Specialist" is a Senior Specialist
 _LEVEL = frozenset("senior sr sr. junior jr jr. lead principal staff associate assistant deputy chief head".split())
@@ -138,12 +143,15 @@ def _case_word(w: str, first: bool, all_caps: bool) -> str:
     low = w.lower()
     if low in SPECIAL:
         return SPECIAL[low]
-    if low.strip(".") in ACRONYMS and (all_caps or w[:1].isupper() or low.strip(".") not in _AMBIGUOUS):
+    plain = w[1:].islower() or w.islower()  # "Ai", "kyc": not "IoT" or "SoC", already written on purpose
+    if low.strip(".") in ACRONYMS and (all_caps or (plain and (w[:1].isupper() or low not in _AMBIGUOUS))):
         return w.upper()  # "Ai" -> "AI"; a small "pm" in "7:00pm" stays
     if not all_caps:
         return w
     if low in _SMALL and not first:
         return low
+    if len(low.strip(".")) <= 3 and low.strip(".") not in _SHORT_WORDS:
+        return w  # "EA", "PLM": an unknown short form stays in capitals
     return w[:1].upper() + w[1:].lower()
 
 
@@ -170,7 +178,7 @@ def _undouble(title: str) -> str:
         if out and out[-1].lower().strip(",") == w.lower().strip(","):
             continue
         out.append(w)
-    if len(out) >= 3:
+    if len(out) >= 3 and out[0].lower().strip(",") not in _LEVEL:
         head = out[0].lower().strip(",")
         for k in (2, 3):  # the first word again after one or two level words
             if (
@@ -197,8 +205,25 @@ def polish(title: str) -> str:
         if cut == t or len(cut) < 2:
             break
         t = cut
-    t = re.sub(r"\(\s*\)", "", t).strip(" -|,:")
+    t = _balance(re.sub(r"\(\s*\)", "", t)).strip(" -|,:")
     return fix_case(_undouble(t)) or t
+
+
+def _balance(t: str) -> str:
+    """No ")" without its "(" ("Engineer )"), and no "(" left open at the end ("Engineer (Python, Go")."""
+    out, depth = [], 0
+    for ch in t:
+        if ch == ")" and depth == 0:
+            continue
+        depth += (ch == "(") - (ch == ")")
+        out.append(ch)
+    t = "".join(out)
+    while depth > 0 and "(" in t:
+        cut = t[: t.rindex("(")].rstrip()
+        if len(cut) < 2:
+            break
+        t, depth = cut, depth - 1
+    return " ".join(t.split())
 
 
 def clean_title(title: str) -> str:
