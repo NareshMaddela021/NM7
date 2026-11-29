@@ -324,6 +324,12 @@ async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
             {"user_id": auth.user.id, "job_id": j["_id"]}, {"status": 1, "created_at": 1}
         )
         out["application"] = {"status": mine["status"], "at": ms(mine["created_at"])} if mine else None
+        from app.hire.vetting import access as vetting_access
+
+        if await vetting_access.for_user(db, auth.user.id):  # the 10-minute check prompt (data, support, sales jobs)
+            from app.hire.vetting.quick import for_job
+
+            out["quickCheck"] = await for_job(db, auth.user.id, j)
         if out.get("questions") and not mine:  # Vetting Trust T6: answers given before are shown, never asked again
             from app.trust import access as trust_access
 

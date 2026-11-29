@@ -39,6 +39,7 @@ from app.core.email import Email, MailerDep, send_safely
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import IST, now
+from app.hire.vetting.quick import application_out as quick_out
 from app.jobs import fit as fitmod
 from app.jobs.apply import status_change
 from app.me.service import ms
@@ -123,6 +124,7 @@ def _row(a, job, user, r, pooled: bool) -> dict[str, Any]:
         "timeline": [{"status": s["status"], "at": ms(s["at"])} for s in a.get("timeline") or []],
         "level": _level(user),  # Vetting V1: L0–L4 and ⚡ (never integrity details)
         "l4": l4_of(user),  # Vetting V4: "Nm7 verified" and the reference line
+        "verifiedTag": quick_out(a.get("verified_tag")),  # the 10-minute check's tag (only when the person added it)
         "auto": None,  # Auto Apply 2.0 (A2): "Sent by Auto Apply" with score, 3 reasons, cover note (_auto below)
     }
 

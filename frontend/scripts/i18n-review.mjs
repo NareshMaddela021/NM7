@@ -8,12 +8,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const FILES = ['home.json', 'pages.json', 'setup.json'].map((f) => join(here, '..', 'src', 'i18n', f));
+export const FILES = ['home.json', 'pages.json', 'setup.json', 'quick.json'].map((f) => join(here, '..', 'src', 'i18n', f));
 export const CSV_PATH = join(here, '..', '..', 'docs', 'translations-review.csv');
 export const STATUS = 'needs native review';
 
 /** Where a string is shown, for the reviewer (from its key). */
 export function pageOf(key, file) {
+  if (file.endsWith('quick.json')) return key.startsWith('verified.') ? '/verified (10-minute check: Verified tag link)' : '/jobs, /me/skill-checks, /company (10-minute check)';
   if (key === 'lang.label') return 'All translated pages · language switch';
   if (key.startsWith('nav.')) return 'Header (home, /for-orgs, /jobs)';
   if (key === 'org.start') return 'Home + /for-orgs';
