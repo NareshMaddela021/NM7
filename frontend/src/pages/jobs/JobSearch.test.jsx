@@ -131,4 +131,20 @@ describe('/jobs search page', () => {
     expect(saved).toEqual([{ query: 'q=analyst', name: '', alert: true, consent: true }]);
     expect(text()).toContain('Search saved.');
   });
+
+  it('p2d: Exclude staffing agencies and a chosen company go into the address (and so into a saved search)', async () => {
+    await open('/jobs?q=analyst');
+    await act(async () => { byTest('exclude-staffing').click(); });
+    await act(async () => {});
+    expect(where.search).toBe('?q=analyst&excludeStaffing=true');
+    window.history.replaceState(null, '', `/jobs${where.search}`); // what the browser's address bar would say
+    const box = host.querySelector('#js-exclude-co');
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    await act(async () => { setter.call(box, 'Acme'); box.dispatchEvent(new Event('input', { bubbles: true })); });
+    await act(async () => { byTest('exclude-add').click(); });
+    await act(async () => {});
+    expect(where.search).toBe('?q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    expect(calls.at(-1)).toBe('q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    expect(byTest('facet-exclude').textContent).toContain('Acme ×');
+  });
 });
