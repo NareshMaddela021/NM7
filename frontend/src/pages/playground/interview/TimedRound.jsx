@@ -180,7 +180,7 @@ export default function TimedRound() {
     <>
       <Header labels={headerLabels(t0)} lang={lang} />
       <main className="pg-page stack g12" data-testid="rd-page">
-        <p className="small"><Link to="/playground/interview">{t('rd.back')}</Link></p>
+        <p className="small"><Link to="/playground/interview">{t('rd.back')}</Link> · <Link to="/playground/tests">{t('rd.testsTitle')}</Link></p>
         {err && <p className="error" role="alert">{err}</p>}
         {!round && !err && <p className="muted" role="status">{t('rd.loading')}</p>}
         {round && (

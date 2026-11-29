@@ -22,7 +22,7 @@
 // when the answer carries `criteria`). The must-haves line shows first on each card.
 // Vetting Trust T15: work-test filters (typing / SJT / aptitude) and each person's badges + reliability record
 // (HireWorkTests.jsx; only when the answer carries `workTests`). No filter on the reliability record.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { rq } from '../../lib/company';
 import { reasons } from './CompanyApplicants';
 import HireSlots from './HireSlots';
@@ -47,6 +47,7 @@ import { BANDS, NOTICE, PART_MAX, lt } from '../../components/levelStrings';
 import '../../styles/company-hire.css';
 import { IcBolt, IcCalendar, IcCheck, IcMail } from '../../components/icons';
 import { showPhone } from '../../lib/phone';
+const CodingTests = lazy(() => import('../playground/interview/CompanyCodingTests')); // playground STEP D
 
 const rupees = (n) => (n == null ? '' : `₹${Math.round(n).toLocaleString('en-IN')}`);
 const day = (s) => (s ? new Date(`${s}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '');
@@ -365,6 +366,7 @@ export default function CompanyHire({ t, c }) {
           </ul>
         </section>
       )}
+      <Suspense fallback={null}><CodingTests c={c} /></Suspense>
     </section>
   );
 }

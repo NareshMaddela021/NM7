@@ -216,7 +216,7 @@ async def view(db, d: dict[str, Any], st: dict[str, Any] | None = None) -> dict[
     if d["kind"] == "mock":
         o["report"] = report(d)
     if d["kind"] == "company":
-        o["share"] = d.get("share") or {"on": False}
+        o["share"] = {"on": bool((d.get("share") or {}).get("on"))}
     return o
 
 
