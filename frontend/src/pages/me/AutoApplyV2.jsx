@@ -13,6 +13,7 @@ import { useToast } from '../../components/ui';
 import { EXPERIENCE, JOB_TYPES } from '../../lib/jobBoard';
 import { http } from '../../services/http';
 import OneTap from './AutoApplyOneTap';
+import TailoredVersion from '../../components/TailoredVersion';
 import { Inbox, Week } from './AutoApplyReplies';
 import { MeHead } from './MeLayout';
 import { Chip, Empty, FieldGroup, Skel, StickyBar } from './kit';
@@ -69,25 +70,6 @@ function Parts({ it }) {
   );
 }
 
-function Version({ v }) {
-  if (!v) return <p className="xs muted" style={{ margin: 0 }}>No tailored version yet.</p>;
-  return (
-    <div className="stack g8 aa2-version" data-testid="aa2-version">
-      <span className="xs muted">{v.source === 'ai' ? 'Tailored with AI, checked against your resume' : 'Your resume, reordered for this job (rules version)'}{v.truth.blocked ? ' · the AI draft added something not on your resume, so it was not used' : ''}</span>
-      {v.changes.length > 0 && <ul className="xs aa2-plain">{v.changes.map((c) => <li key={c.kind}>{c.label}</li>)}</ul>}
-      <strong className="small">Cover note</strong>
-      <div className="aa2-note small" data-testid="aa2-cover">{v.coverNote.map((l, i) => <p key={i}>{l}</p>)}</div>
-      {v.answers.length > 0 && (
-        <>
-          <strong className="small">Ready answers</strong>
-          <dl className="aa2-answers small">{v.answers.map((a) => <div key={a.question}><dt>{a.question}</dt><dd>{a.answer}</dd></div>)}</dl>
-        </>
-      )}
-      {v.resume?.summary && <><strong className="small">Summary on the resume</strong><p className="small" style={{ margin: 0 }}>{v.resume.summary}</p></>}
-    </div>
-  );
-}
-
 function WhatWasSent({ id }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
@@ -101,7 +83,7 @@ function WhatWasSent({ id }) {
       {d.form && <SentForm f={d.form} />}
       {d.followUp && <><strong className="small">Follow-up</strong><SentEmail e={d.followUp} /></>}
       {d.replies?.length > 0 && <Replies rows={d.replies} />}
-      <Version v={d.version} />
+      <TailoredVersion v={d.version} />
       {Object.keys(d.screening).length > 0 && <span className="xs muted">Screening answers sent: {Object.values(d.screening).join(', ')}</span>}
     </div>
   );
@@ -303,7 +285,7 @@ function Approvals({ toast, onChanged }) {
                 <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => act(it.id, `${BASE}/approvals/${it.id}/skip`, () => 'Skipped')}>Skip</button>
                 <button type="button" className="link-btn small" aria-expanded={open === it.id} onClick={() => setOpen(open === it.id ? null : it.id)}>{open === it.id ? 'Hide' : 'See what will be sent'}</button>
               </div>
-              {open === it.id && <Version v={it.version} />}
+              {open === it.id && <TailoredVersion v={it.version} />}
             </li>
           ))}
         </ul>

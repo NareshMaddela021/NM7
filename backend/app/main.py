@@ -26,6 +26,7 @@ from app.auth.roles import router as roles_router
 from app.auth.router import router as auth_router
 from app.autoapply import admin as auto_admin
 from app.autoapply import demo as auto_demo
+from app.autoapply import firstpick as auto_firstpick
 from app.autoapply import helper as auto_helper  # noqa: F401  (Apply helper 1.1.0: its routes join /api/helper and Admin)
 from app.autoapply import inbound as auto_inbound
 from app.autoapply import items as auto_items
@@ -387,6 +388,7 @@ def create_app() -> FastAPI:
     app.include_router(auto_onetap.router)  # /api/me/auto-apply/v2/onetap and /helper (A6 one tap, behind the switch)
     app.include_router(cws_reviewer.router)  # /api/admin/auto-apply/cws-reviewer (the Chrome Web Store reviewer)
     app.include_router(auto_jobkit.router)  # /api/apply-kit: "Make an apply kit for this job" (behind the 2.0 switch)
+    app.include_router(auto_firstpick.router)  # /api/first-pick: the best job and its kit after the quick start
     app.include_router(auto_onetap.helper)  # /api/helper: the Nm7 Apply helper (Chrome extension), its own token
     app.include_router(auto_inbound.router)  # /api/webhooks/resend (A3: replies, bounces, complaints)
     app.include_router(auto_inbound.public)  # /api/public/auto-apply/opt-out (A3: the employer's opt-out)

@@ -13,7 +13,7 @@ import { useAuth } from '../lib/auth';
 import { useLang } from '../lib/i18n';
 import { http } from '../services/http';
 
-const WORDS = {
+export const KIT_WORDS = {
   en: {
     make: 'Make an apply kit for this job', making: 'Making your kit…',
     askText: 'Sign in to get a resume tailored to this job, a cover note and ready answers.', signin: 'Sign in', create: 'Create free account',
@@ -90,7 +90,7 @@ export function KitDone({ d, w }) {
 /** "Make an apply kit for this job" (the job page and the job cards). */
 export default function ApplyKit({ job }) {
   const [, lang] = useLang();
-  const w = WORDS[lang] || WORDS.en;
+  const w = KIT_WORDS[lang] || KIT_WORDS.en;
   const { user } = useAuth();
   const s = useKitStatus(user);
   const [busy, setBusy] = useState(false);
