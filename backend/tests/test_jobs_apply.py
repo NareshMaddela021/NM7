@@ -34,7 +34,7 @@ async def test_apply_three_ways_and_my_applications(client, db, outbox, admin_cl
     assert r.json()["method"] == "nm7" and r.json()["created"] is True
     again = await client.post(f"/api/jobs/{nm7['_id']}/apply", json={})
     assert again.json()["created"] is False  # applying twice keeps one application
-    # company link: saved as applied outside Nm7, with the link to open
+    # company link: saved as Opened (not an application yet), with the link to open
     r = (await client.post(f"/api/jobs/{link['_id']}/apply", json={"resumeId": "r1"})).json()
     assert r["method"] == "link" and r["url"] == "https://acme.example/careers/9"
     # email: the address (only now), a subject and a letter for the mailto draft
@@ -46,13 +46,15 @@ async def test_apply_three_ways_and_my_applications(client, db, outbox, admin_cl
     apps = {a["role"]: a for a in (await client.get("/api/me/state")).json()["apps"]}
     assert set(apps) == {"QA Trainee", "Data Analyst", "Support Associate"}
     a = apps["Data Analyst"]
-    assert (a["status"], a["channel"], a["resumeId"], a["resumeName"]) == ("applied", "link", "r1", "Main")
-    assert [s["status"] for s in a["timeline"]] == ["applied"] and a["jobId"] == link["_id"]
-    assert a["url"] == f"https://nm7.si/jobs/{link['slug']}" and a["next"]  # follow-up date set
-    # the person moves an outside application; not one sent on Nm7; never to "Viewed"
+    assert (a["status"], a["channel"], a["resumeId"], a["resumeName"]) == ("opened", "link", "r1", "Main")
+    assert [s["status"] for s in a["timeline"]] == ["opened"] and a["jobId"] == link["_id"]
+    assert a["url"] == f"https://nm7.si/jobs/{link['slug']}" and not a["next"]  # no follow-up until they applied
+    # "Yes, I applied": Applied (outside Nm7); then the person moves it along; not one sent on Nm7; never to "Viewed"
     key = a["id"]
+    r = await client.patch(f"/api/me/applications/{key}", json={"status": "applied"})
+    assert r.status_code == 200 and r.json()["status"] == "applied"
     r = await client.patch(f"/api/me/applications/{key}", json={"status": "interview"})
-    assert r.status_code == 200 and [s["status"] for s in r.json()["timeline"]] == ["applied", "interview"]
+    assert r.status_code == 200 and [s["status"] for s in r.json()["timeline"]] == ["opened", "applied", "interview"]
     assert err(await client.patch(f"/api/me/applications/{key}", json={"status": "viewed"})) == "bad_status"
     nm7_key = apps["QA Trainee"]["id"]
     assert err(await client.patch(f"/api/me/applications/{nm7_key}", json={"status": "offer"})) == "managed"
@@ -89,15 +91,16 @@ async def test_follow_up_reminders(client, db, outbox):
     assert await applymod.followups(db, outbox) == 0
     week_ago = now() - timedelta(days=7, minutes=1)
     await db[APPLICATIONS].update_many({}, {"$set": {"created_at": week_ago}})
-    await db[APPLICATIONS].update_one({"role": "Support Associate"}, {"$set": {"status": "interview"}})  # moved on
+    await db[APPLICATIONS].update_one({"role": "Support Associate"}, {"$set": {"status": "applied"}})
     before = len(outbox.sent)
-    assert await applymod.followups(db, outbox) == 1  # one email for both
+    assert await applymod.followups(db, outbox) == 1  # one email for both real applications
     msg = outbox.sent[-1]
     assert len(outbox.sent) == before + 1 and msg.subject == "Time to follow up on your applications"
-    assert "QA Trainee at Acme Analytics" in msg.text and "Data Analyst at Acme Analytics" in msg.text
-    assert "Support Associate" not in msg.text and "/stop-alerts#t=" in msg.text and "&k=followups" in msg.text
+    assert "QA Trainee at Acme Analytics" in msg.text and "Support Associate at Acme Analytics" in msg.text
+    assert "Data Analyst" not in msg.text  # only opened the company's site: never a follow-up
+    assert "/stop-alerts#t=" in msg.text and "&k=followups" in msg.text
     apps = {a["role"]: a for a in (await client.get("/api/me/state")).json()["apps"]}
-    assert apps["QA Trainee"]["followUp"] and not apps["Support Associate"]["followUp"]  # in the app too
+    assert apps["QA Trainee"]["followUp"] and not apps["Data Analyst"]["followUp"]  # in the app too
     assert await applymod.followups(db, outbox) == 0  # each one reminded once
     # stop these emails (the signed link): in the app still, no email
     token = msg.text.split("#t=")[1].split("&")[0]

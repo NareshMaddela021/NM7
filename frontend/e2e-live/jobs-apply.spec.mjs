@@ -1,5 +1,6 @@
 // Manual Apply and My applications (J5) on a desktop and a 390 px phone, against the real API: apply on Nm7 (with a
-// "Send?" step), on the company's site (the link opens and the application is saved as outside Nm7), by email (a filled-in
+// "Send?" step), on the company's site (the link opens and the job is Opened; back on the tab "Yes, I applied" makes
+// it Applied outside Nm7), by email (a filled-in
 // mailto draft); My applications shows each with how it was sent; the admin opens the applications (Nm7 one → Viewed)
 // and shortlists it, and the person sees the steps; "Make my resume fit" opens the job match; the follow-up stop page.
 import { expect, test } from '@playwright/test';
@@ -46,12 +47,20 @@ for (const [label, opts] of SIZES) {
       await expect(page.getByRole('link', { name: 'See it in My applications' })).toBeVisible();
       await wide();
 
-      // company link: the company's page opens; the application is saved
+      // company link: the company's page opens; the job is saved as Opened (not applied), and back on this tab the
+      // question; only "Yes, I applied" makes it Applied (outside Nm7)
       await page.goto(`/jobs/${onLink.slug}`);
       await page.context().route('https://orbit.example/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Orbit careers</h1>' }));
       const [tab] = await Promise.all([page.context().waitForEvent('page'), page.getByTestId('apply').click()]);
       await expect.poll(() => tab.url()).toBe(`https://orbit.example/careers/${tag}`);
       await tab.close();
+      await page.bringToFront();
+      await page.evaluate(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); }); // back on this tab
+      const ask = page.getByRole('dialog', { name: `Did you apply to Test Analyst ${tag}?` });
+      await expect(ask).toBeVisible();
+      await expect(page.getByTestId('applied')).toHaveCount(0);
+      await expect.poll(async () => (await call(page, '/api/me/state')).body.apps.find((a) => a.role === `Test Analyst ${tag}`)?.status).toBe('opened');
+      await ask.getByTestId('opened-yes').click();
       await expect(page.getByTestId('applied')).toBeVisible();
 
       // email: the draft is filled in
@@ -75,7 +84,17 @@ for (const [label, opts] of SIZES) {
       await expect(card(`QA Trainee ${tag}`).getByRole('button', { name: /Move .* forward/ })).toHaveCount(0);
       // the person moves an outside one
       await card(`Test Analyst ${tag}`).getByRole('button', { name: /Move .* forward/ }).click();
-      await expect.poll(async () => (await call(page, '/api/me/state')).body.apps.find((a) => a.role === `Test Analyst ${tag}`).status).toBe('shortlisted');
+      const outside = async () => (await call(page, '/api/me/state')).body.apps.find((a) => a.role === `Test Analyst ${tag}`).status;
+      await expect.poll(outside).toBe('shortlisted');
+      // and back to Saved: the label follows the column (no "Applied (outside Nm7)" on a Saved card)
+      await card(`Test Analyst ${tag}`).getByRole('button', { name: /Move .* back/ }).click();
+      await expect.poll(outside).toBe('applied');
+      await card(`Test Analyst ${tag}`).getByRole('button', { name: /Move .* back/ }).click();
+      await expect.poll(outside).toBe('saved');
+      await expect(card(`Test Analyst ${tag}`).getByTestId('app-channel')).toHaveCount(0);
+      await page.reload();
+      await expect(card(`Test Analyst ${tag}`)).toBeVisible();
+      await expect(card(`Test Analyst ${tag}`).getByTestId('app-channel')).toHaveCount(0);
 
       // the admin opens the applications (→ Viewed) and shortlists the Nm7 one
       const owner = `ja-owner-${tag}@nm7.si`;

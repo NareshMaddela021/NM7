@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { HelperNumbers } from './ApplyHelper';
-import { KitCard } from '../../me/AutoApplyOneTap';
+import { HelperPanel, KitCard } from '../../me/AutoApplyOneTap';
 
 const D = {
   settings: { rupeesDay: 200, perUser: 20, promote: false, storeUrl: '', rupeesPerCall: 0.05 },
@@ -38,5 +38,22 @@ describe('Jobs ready: promote the helper', () => {
     expect(html).toContain('href="https://chromewebstore.google.com/detail/abc"');
     expect(card({ helper, it: { ...it0, byEmail: true, applyUrl: 'mailto:hr@zeta.in' } })).not.toContain('aa2-helper-promo');
     expect(card({ helper, it: { ...it0, closed: true } })).not.toContain('aa2-helper-promo');
+  });
+});
+
+describe('Jobs ready: the Nm7 Apply helper card', () => {
+  const panel = (d) => renderToStaticMarkup(<HelperPanel toast={vi.fn()} first={{ devices: [], tokenDays: 30, codeMinutes: 10, ...d }} />);
+  it('says "coming soon" with no store link saved', () => {
+    const html = panel({ storeUrl: '' });
+    expect(html).toContain('Coming to the Chrome Web Store soon.');
+    expect(html).not.toContain('aa2-helper-store');
+    expect(html).toContain('Make a pairing code');
+  });
+  it('shows "Add to Chrome" with the saved store link in a new tab, and no "coming soon"', () => {
+    const url = 'https://chromewebstore.google.com/detail/fnnkghfknidilobpjaeghighlonhbalj';
+    const html = panel({ storeUrl: url });
+    expect(html).toMatch(new RegExp(`<a[^>]*href="${url}"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*data-testid="aa2-helper-store"[^>]*>Add to Chrome`));
+    expect(html).not.toContain('soon');
+    expect(html).toContain('Make a pairing code');
   });
 });

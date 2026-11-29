@@ -456,7 +456,7 @@ export function payments(s = get()) {
 
 /* ---------- small helpers ---------- */
 export const newId = uid;
-export const APP_STAGES = [['saved', 'Saved'], ['applied', 'Applied'], ['viewed', 'Viewed'], ['shortlisted', 'Shortlisted'], ['interview', 'Interview'], ['offer', 'Offer'], ['rejected', 'Rejected'], ['no_reply', 'Closed (no reply)']]; // no_reply: set by Nm7 after 14 days of silence
+export const APP_STAGES = [['saved', 'Saved'], ['opened', 'Opened'], ['applied', 'Applied'], ['viewed', 'Viewed'], ['shortlisted', 'Shortlisted'], ['interview', 'Interview'], ['offer', 'Offer'], ['rejected', 'Rejected'], ['no_reply', 'Closed (no reply)']]; // no_reply: set by Nm7 after 14 days of silence; opened: a company's site opened from Nm7, not applied yet
 export const unreadCount = (s = get()) => s.orders.filter((o) => o.linked).reduce((n, o) => {
   const x = findOrder(o.id); if (!x) return n;
   const seen = s.seen?.[o.id] || 0;

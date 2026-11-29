@@ -3,7 +3,8 @@
 // own details, every one with a Copy button) and the job's apply link. "Apply now" opens the company's page in a new
 // tab and keeps the kit open here beside it; "I applied" moves the tracker to Applied (One tap); "Not applying" hides
 // it. A job that closed after it was listed shows as Closed. Copy mode (phones): one field at a time, big buttons.
-// The Nm7 Apply helper panel makes the short pairing code for the Chrome extension and signs browsers out.
+// The Nm7 Apply helper panel makes the short pairing code for the Chrome extension and signs browsers out; "Add to
+// Chrome" links to the store listing saved in Admin > Auto Apply > Apply helper (GET .../helper storeUrl) once it is set.
 // Part of the Auto Apply 2.0 page chunk (no new route, nothing in the Easy dashboard bundle). No pop-up dialogs;
 // nothing scrolls sideways at 390 px.
 import { useCallback, useEffect, useState } from 'react';
@@ -224,8 +225,8 @@ export function KitCard({ it, toast, onChanged, helper }) {
   );
 }
 
-function HelperPanel({ toast }) {
-  const [d, setD] = useState(null);
+export function HelperPanel({ toast, first = null }) {
+  const [d, setD] = useState(first); // first: what GET .../helper said (tests); loaded again on open
   const [code, setCode] = useState(null);
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState('');
@@ -244,7 +245,8 @@ function HelperPanel({ toast }) {
     <section className="mcard stack g12" aria-labelledby="aa2-helper-h" data-testid="aa2-helper">
       <h2 id="aa2-helper-h" className="mcard-title">Nm7 Apply helper</h2>
       <p className="small muted" style={{ margin: 0 }}>A Chrome extension that fills the company’s apply form from your kit and attaches your resume where the page allows it. You check everything and press Submit yourself. It never presses Submit, never signs in to other sites, never creates accounts, never touches “I’m not a robot” checks and does nothing on job boards.</p>
-      <p className="xs muted" style={{ margin: 0 }}>Works in Chrome on a laptop. On Android it needs a Chrome-based browser that allows extensions (such as Kiwi or Edge Canary); the normal Chrome app on phones doesn’t allow extensions. Coming to the Chrome Web Store soon.</p>
+      <p className="xs muted" style={{ margin: 0 }}>Works in Chrome on a laptop. On Android it needs a Chrome-based browser that allows extensions (such as Kiwi or Edge Canary); the normal Chrome app on phones doesn’t allow extensions.{d?.storeUrl ? '' : ' Coming to the Chrome Web Store soon.'}</p>
+      {d?.storeUrl && <a className="btn btn-signal btn-sm" style={{ alignSelf: 'flex-start' }} href={d.storeUrl} target="_blank" rel="noopener noreferrer" data-testid="aa2-helper-store">Add to Chrome<span className="sr-only"> (opens the Chrome Web Store in a new tab)</span></a>}
       {code ? (
         <div className="aa2-note stack g4" data-testid="aa2-helper-code">
           <span className="xs muted">Paste this code in the helper. It works once, for {code.minutes} minutes.</span>

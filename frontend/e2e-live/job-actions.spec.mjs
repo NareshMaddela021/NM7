@@ -63,15 +63,32 @@ for (const [label, opts] of SIZES) {
       const onCo = page.getByTestId('job-card').filter({ hasText: `Row Analyst ${tag}` });
       await oneRow(page, onCo);
 
-      // signed in: the company's site opens and the card says Applied, also after a reload
+      // signed in: the company's site opens and the job is only Opened (Apply stays); back on this tab, "Did you
+      // apply?": "Not yet" keeps it Opened, "Yes, I applied" makes the card say Applied, also after a reload
       await studentWith(page, label, STRONG, 'rows');
       await context.route(`https://row${tag}.example/**`, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Careers</h1>' }));
       await page.goto(`/jobs?q=${encodeURIComponent(tag)}`);
       const extCard = cards.filter({ hasText: `Row Tester ${tag}` });
       await oneRow(page, extCard);
-      const [tab] = await Promise.all([context.waitForEvent('page'), extCard.getByTestId('card-apply').click()]);
-      await expect.poll(() => tab.url()).toBe(site);
-      await tab.close();
+      const ask = page.getByRole('dialog', { name: `Did you apply to Row Tester ${tag}?` });
+      const openSite = async () => {
+        const [tab] = await Promise.all([context.waitForEvent('page'), extCard.getByTestId('card-apply').click()]);
+        await expect.poll(() => tab.url()).toBe(site);
+        await tab.close();
+        await page.bringToFront();
+        // back on this tab (a headless browser may not switch tabs for real: the same events a tab switch sends)
+        await page.evaluate(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); });
+        await expect(ask).toBeVisible();
+      };
+      await openSite();
+      await expect.poll(async () => (await call(page, '/api/me/applied-jobs')).body.items.find((x) => x.id === ext.id)?.status).toBe('opened');
+      await ask.getByTestId('opened-not-yet').click();
+      await expect(ask).toHaveCount(0);
+      await expect(extCard.getByTestId('card-apply')).toBeVisible();
+      await expect(extCard.getByTestId('card-applied')).toHaveCount(0);
+      await openSite();
+      await ask.getByTestId('opened-yes').click();
+      await expect(ask).toHaveCount(0);
       await expect(extCard.getByTestId('card-applied')).toHaveText('Applied');
       await expect(extCard.getByTestId('card-applied')).toBeDisabled();
       await page.reload();
