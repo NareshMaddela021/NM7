@@ -130,7 +130,8 @@ def test_work_type_only_when_the_posting_says_so():
 
 def test_city_from_title_or_summary_when_the_location_disagrees():
     assert city_for(["Kolkata"], "Area Service Engineer Hyderabad", "") == (["Hyderabad"], "title")
-    assert city_for(["Kolkata"], "Area Service Engineer", "Field support in Hyderabad.") == (["Hyderabad"], "summary")
+    assert city_for(["Kolkata"], "Service Engineer", "The job is based in Hyderabad.") == (["Hyderabad"], "summary")
+    assert city_for(["Kolkata"], "Service Engineer", "Field support in Hyderabad.") == (["Kolkata"], "")  # a mention
     assert city_for(["Bengaluru", "Pune"], "Data Engineer Pune", "") == (["Bengaluru", "Pune"], "")  # agrees
     assert city_for(["India"], "Engineer", "Based in Chennai.") == (["Chennai"], "summary")
     assert city_for(["Pune"], "Engineer", "We have offices in Mumbai, Delhi, Chennai and Kolkata.") == (["Pune"], "")

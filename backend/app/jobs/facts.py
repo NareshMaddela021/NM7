@@ -7,8 +7,8 @@ experience_from_text(): the years a posting asks for ("2-4 years of experience",
 work_type_for(): remote only when the posting says so (remote role, work from home, WFH), hybrid only when it says
   hybrid, else on-site. A "Remote" in the location field alone doesn't count when the words say field work, on-site
   or office.
-city_for(): the city the title or the summary names, when the location field names another one ("Area Service
-  Engineer Hyderabad" listed under Kolkata is in Hyderabad).
+city_for(): the city the title names (or the summary's "Location:" / "based in" line), when the location field names
+  another one ("Area Service Engineer Hyderabad" listed under Kolkata is in Hyderabad).
 """
 
 from __future__ import annotations
@@ -197,7 +197,9 @@ def city_for(current: list[str], title: str, summary: str) -> tuple[list[str], s
     named = city_from(title or "")
     if named:  # the title decides when it names a city (so the summary never undoes it on a second run)
         return (named, "title") if not _overlap(named, cur) else (list(current or []), "")
-    said = city_labelled(summary or "") or city_from(summary or "", most=2)
+    # the summary overrides a named city only on its own "Location:" / "based in" line; it fills a missing one from
+    # any one or two cities it names
+    said = city_labelled(summary or "") or ([] if cur else city_from(summary or "", most=2))
     if said and not _overlap(said, cur):
         return said, "summary"
     return list(current or []), ""
