@@ -25,6 +25,7 @@ from app.core.db import (
     ATS_CHECKS,
     ATS_DELIVERIES,
     AUTO_ALIASES,
+    AUTO_LINK_USES,
     AUTO_MAIL,
     AUTO_MORNINGS,
     AUTO_REPLIES,
@@ -145,6 +146,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["auto_apply_partner"] = await gone(ATS_DELIVERIES, mine)  # A4: deliveries to companies' hiring systems
     out["auto_apply_mornings"] = await gone(AUTO_MORNINGS, mine)  # A6: the morning "jobs ready" lists
     out["apply_helper"] = await gone(HELPER_TOKENS, mine) + await gone(HELPER_CODES, mine)  # A6: paired browsers
+    out["auto_apply_links"] = await gone(AUTO_LINK_USES, mine)  # one-tap approve links already used
     out["auto_apply_address"] = await gone(AUTO_ALIASES, mine)  # A3: the apply address (never reused: replies stop)
     out["program_apps"] = await gone(PROGRAM_APPS, mine)  # Phase 6 S8: certificates stop verifying
     out["certificates"] = await gone(CERTIFICATES, mine)

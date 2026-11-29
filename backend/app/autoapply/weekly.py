@@ -107,7 +107,8 @@ async def week(db, uid: str, t: datetime | None = None) -> dict[str, Any]:
     }
 
 
-def _lines(w: dict[str, Any]) -> list[str]:
+def _lines(w: dict[str, Any], links: bool = False) -> list[str]:
+    """links: the email lists this week's jobs with their own Approve / Skip links instead of plain lines."""
     parts = [f"{x['label']} {x['sent']}" for x in w["byChannel"] if x["sent"]]
     lines = [
         f"Last 7 days: {w['sent']} application{'s' if w['sent'] != 1 else ''} sent"
@@ -121,8 +122,12 @@ def _lines(w: dict[str, Any]) -> list[str]:
     if w["mode"] == "digest" and w["approvals"]:
         lines.append(f"This week's list: {w['approvals']} job{'s' if w['approvals'] != 1 else ''} waiting for your "
                      "approval. Nothing is sent until you approve.")  # fmt: skip
-        lines += [f"· {d['title']} at {d['company']}" + (f" (match {d['score']})" if d.get("score") is not None else "")
-                  for d in w["digest"]]  # fmt: skip
+        if not links:
+            for d in w["digest"]:
+                lines.append(
+                    f"· {d['title']} at {d['company']}"
+                    + (f" (match {d['score']})" if d.get("score") is not None else "")
+                )
     return lines
 
 
@@ -139,7 +144,14 @@ async def send_weekly(db, mailer, u: dict[str, Any], w: dict[str, Any]) -> bool:
     if w["ready"]:
         buttons.append(("Jobs ready", "/me/auto-apply/v2?tab=ready"))
     subject = "Your Auto Apply week" + (" · this week's list" if w["mode"] == "digest" and w["approvals"] else "")
-    return await send_safely(mailer, _mail(u, subject, _lines(w), buttons))
+    rows = []
+    if w["mode"] == "digest" and w["approvals"]:
+        from app.autoapply.approvelink import email_rows
+        from app.autoapply.summary import APPROVE_LINE
+
+        rows = await email_rows(db, u["_id"], DIGEST_SHOWN)
+    lines = _lines(w, links=bool(rows)) + ([APPROVE_LINE] if rows else [])
+    return await send_safely(mailer, _mail(u, subject, lines, buttons, rows))
 
 
 async def routine(db, u: dict[str, Any], site: dict[str, Any], day: str, mailer=None) -> dict[str, Any]:
