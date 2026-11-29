@@ -39,6 +39,7 @@ export function LiveAutoApply() {
       <PageHead title="Auto Apply" sub="Every morning Nm7 applies for students within their own rules. Only Auto Apply 2.0 sends simple forms, and only on companies’ own sites (see “company form sites”); never a CAPTCHA, a login or a job board." />
       <V2Admin toast={toast} />
       <V2Stats />
+      <Suspense fallback={<Spinner />}><WhatsAppUpdatesAdmin toast={toast} /></Suspense>
       <ApplyHelper toast={toast} />
       <EmailHealth toast={toast} />
       <PartnerHealth />
@@ -199,6 +200,7 @@ const PRICE_FIELDS = [
 const ALL_FIELDS = [...V2_FIELDS, ...PRICE_FIELDS];
 
 const AutoApplyNumbers = lazy(() => import('./AutoApplyNumbers'));
+const WhatsAppUpdatesAdmin = lazy(() => import('./WhatsAppUpdatesAdmin'));
 
 // A7: the per-channel numbers and the success measures, counted now (the same as Admin -> Daily report's section).
 function V2Stats() {

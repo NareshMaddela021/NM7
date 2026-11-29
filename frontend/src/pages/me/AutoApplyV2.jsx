@@ -14,6 +14,7 @@ import { EXPERIENCE, JOB_TYPES } from '../../lib/jobBoard';
 import { http } from '../../services/http';
 import OneTap from './AutoApplyOneTap';
 import { Inbox, Week } from './AutoApplyReplies';
+import WhatsAppUpdates from './WhatsAppUpdates';
 import { MeHead } from './MeLayout';
 import { Chip, Empty, FieldGroup, Skel, StickyBar } from './kit';
 import '../../styles/me-jobs.css';
@@ -266,6 +267,7 @@ function EmailPanel({ toast }) {
           {d.testMode && <li data-testid="aa2-email-testmode">While Auto Apply 2.0 is being tested, nothing goes to companies. Test emails go to a test inbox.</li>}
         </ul>
       </section>
+      <WhatsAppUpdates toast={toast} />
       <section className="mcard stack g8" aria-labelledby="aa2-replies-h">
         <h2 id="aa2-replies-h" className="mcard-title">Replies</h2>
         {!rows ? <Skel cards={1} lines={2} /> : rows.length === 0 ? <p className="small muted" style={{ margin: 0 }} data-testid="aa2-replies-empty">No replies yet. When a company answers an email, the reply shows here and the tracker says Replied.</p> : <Replies rows={rows} />}

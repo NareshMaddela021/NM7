@@ -173,6 +173,10 @@ TRUST_EMPLOYER_LOOKUPS = "trust_employer_lookups"  # T4: one row per paid regist
 TRUST_AGENT_PREFS = "trust_agent_prefs"  # T5: _id = user id: WhatsApp / call channels, language, quiet days, opt-outs
 TRUST_AGENT_CONVOS = "trust_agent_convos"  # T5: one per job × candidate: the WhatsApp / AI call flow, answers, slot
 TRUST_AGENT_EVENTS = "trust_agent_events"  # T5: one row per contact / reply / call / booking / opt-out (counts, caps)
+WA_UPDATE_PREFS = (
+    "wa_update_prefs"  # WhatsApp updates (job seekers): _id = user id: on, verified number, language, stop
+)
+WA_UPDATE_LOGS = "wa_update_logs"  # WhatsApp updates: each message sent / tapped (text, kind, day; consent, 90 days)
 TRUST_AGENT_LOGS = "trust_agent_logs"  # T5: "What we said": message and call transcript text (consent; 90 days)
 TRUST_WORK_PREFS = "trust_work_prefs"  # T6: _id = user id: Work preferences (self-declared) and the coarse location pin
 TRUST_CRITERIA = "trust_criteria"  # T7: _id = job id: the job's requirements (extracted once per JD version, editable)
@@ -332,6 +336,8 @@ COLLECTIONS = (
     TRUST_AGENT_CONVOS,
     TRUST_AGENT_EVENTS,
     TRUST_AGENT_LOGS,
+    WA_UPDATE_PREFS,
+    WA_UPDATE_LOGS,
     TRUST_WORK_PREFS,
     TRUST_CRITERIA,
     TRUST_CRITERIA_EVALS,
@@ -575,6 +581,12 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],  # fmt: skip
     TRUST_EMPLOYER_LOOKUPS: [IndexModel("at"), IndexModel([("company_id", ASCENDING), ("at", DESCENDING)])],
     TRUST_AGENT_PREFS: [IndexModel("wa_id"), IndexModel("updated_at")],
+    WA_UPDATE_PREFS: [IndexModel("wa_id"), IndexModel("on")],
+    WA_UPDATE_LOGS: [
+        IndexModel([("user_id", ASCENDING), ("day", ASCENDING), ("kind", ASCENDING)]),
+        IndexModel("msg_id", sparse=True),
+        IndexModel("created_at"),
+    ],
     TRUST_WORK_PREFS: [IndexModel("updated_at"), IndexModel("location.at", sparse=True)],
     TRUST_SPOKEN: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("created_at")],
     TRUST_SPOKEN_AUDIO: [IndexModel("user_id"), IndexModel("created_at")],

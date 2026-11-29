@@ -497,14 +497,19 @@ async def _partner_kick(db) -> None:
     await forms.kick(db)
 
 
+async def skip_item(db, uid: str, iid: str) -> bool:
+    """The candidate skipped this job (here, or with WhatsApp updates' Skip button): nothing is sent for it."""
+    r = await db[AUTO_ITEMS].update_one(
+        {"_id": iid, "user_id": uid, "state": {"$in": ["waiting_approval", "queued", "ready"]}},
+        {"$set": {"state": "skipped", "reason": "candidate", "updated_at": now()}, "$unset": {"counted_day": ""}},
+    )
+    return bool(r.modified_count)
+
+
 @router.post("/approvals/{iid}/skip")
 async def skip(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     await _allowed(db, auth.user.id)
-    r = await db[AUTO_ITEMS].update_one(
-        {"_id": iid, "user_id": auth.user.id, "state": {"$in": ["waiting_approval", "queued", "ready"]}},
-        {"$set": {"state": "skipped", "reason": "candidate", "updated_at": now()}, "$unset": {"counted_day": ""}},
-    )
-    if not r.modified_count:
+    if not await skip_item(db, auth.user.id, iid):
         raise ApiError(404, "not_found", "This job isn’t waiting for you any more.")
     return {"state": "skipped"}
 
