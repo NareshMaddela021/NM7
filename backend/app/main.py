@@ -333,6 +333,9 @@ def create_app() -> FastAPI:
 
     app.include_router(review_bulk.router)  # /api/admin/jobs/review/* (round W; before /api/admin/jobs/{id})
     app.include_router(jobs_admin.router)  # /api/admin/jobs (job board J1)
+    from app.jobs import quality as jobs_quality
+
+    app.include_router(jobs_quality.router)  # /api/admin/jobs-quality (round Q: the one-time data tidy)
     app.include_router(jobs_ingest.router)  # /api/jobs/ingest (the job collector, J2)
     from app.jobs import collector as jobs_collector
 

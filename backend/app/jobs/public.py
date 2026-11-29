@@ -70,8 +70,11 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
     out = {
         "id": j["_id"],
         "slug": j["slug"],
-        "title": display_title(j),  # Batch B: the human part of a careers-site title (search uses the full one)
-        **({"fullTitle": j["title"]} if display_title(j) != j["title"] else {}),
+        # round Q contract: `title` is the title as posted (search uses all of it); `displayTitle` (and the same in
+        # `display_title`) is the clean one pages show: display_title || title (frontend/src/lib/jobTitle.js)
+        "title": j["title"],
+        "displayTitle": (shown := display_title(j)),
+        "display_title": shown,
         # round J: a collector job never shows a company logo (and is never called a partner)
         "company": {**j["company"], "logo": ""} if j.get("source") == "collector" else j["company"],
         "fromCareersPage": j.get("source") == "collector",  # "Source: company careers page" + Request removal
@@ -80,6 +83,8 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
         "workType": j["work_type"],
         "jobType": j["job_type"],
         "experience": j["experience"],
+        "experienceMin": j.get("experience_min"),
+        "experienceMax": j.get("experience_max"),
         "salary": j.get("salary"),
         "education": j.get("education") or "",
         "skills": j.get("skills") or [],

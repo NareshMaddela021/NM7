@@ -84,10 +84,11 @@ async def test_board_shows_clean_titles_and_search_uses_the_full_title(client, d
     j = await add(db, title="Manager - SaT - National - CBS - MGT - Hyderabad", applyUrl="https://ey.example/1")
     await db[JOBS].update_one({"_id": j["_id"]}, {"$set": {"source": "collector"}})
     r = (await client.get("/api/jobs", params={"q": "CBS"})).json()  # the code still finds it
-    assert [x["title"] for x in r["items"]] == ["Manager"]
-    assert r["items"][0]["fullTitle"] == "Manager - SaT - National - CBS - MGT - Hyderabad"
+    # round Q contract: title as posted, displayTitle / display_title the clean one pages show
+    assert [x["title"] for x in r["items"]] == ["Manager - SaT - National - CBS - MGT - Hyderabad"]
+    assert r["items"][0]["displayTitle"] == r["items"][0]["display_title"] == "Manager"
     one = (await client.get(f"/api/jobs/{j['slug']}")).json()
-    assert one["title"] == "Manager"
+    assert one["displayTitle"] == "Manager" and one["title"].startswith("Manager - SaT")
 
 
 async def test_level_hides_senior_jobs_for_a_junior_person(client, db):

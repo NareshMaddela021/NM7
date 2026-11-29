@@ -26,6 +26,7 @@ import JobActions, { SaveButton } from '../../components/JobActions';
 import ShareButton from '../../components/ShareButton';
 import { ApplyBox } from './ApplyFlow';
 import { JobLayout, JobsBelow } from './JobLayout';
+import { jobTitle } from '../../lib/jobTitle';
 
 const lakh = (n) => `₹${n / 100000} L`;
 
@@ -63,7 +64,7 @@ export function JobCard({ job, t, extra, onOpen, picked }) {
       <div className="row g12" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
         <Logo name={job.company?.name} />
         <div className="stack g4" style={{ minWidth: 0, flex: 1 }}>
-          <h2 className="job-card-title" id={`jt-${job.id}`}><Link to={`/jobs/${job.slug}`} onClick={open} aria-current={picked ? 'true' : undefined}>{job.title}</Link></h2>
+          <h2 className="job-card-title" id={`jt-${job.id}`}><Link to={`/jobs/${job.slug}`} onClick={open} aria-current={picked ? 'true' : undefined}>{jobTitle(job)}</Link></h2>
           <span className="job-company">{job.company?.name}</span>
           <TrustLine trust={job.companyTrust} t={t} />
           <EmployerBadge v={job.employer} />
@@ -281,7 +282,6 @@ export function JobsList() {
 /* ---------------------------------------- /jobs/<slug> ---------------------------------------- */
 
 const dateText = (v) => new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-const titleOf = (job) => job.display_title || job.title; // the display title when the API sends one
 
 /** Logo, title, company, trust, open or closed, posted, where it was found. preview: a level-2 title that takes focus. */
 function JobHead({ job, t, preview, headRef }) {
@@ -292,8 +292,8 @@ function JobHead({ job, t, preview, headRef }) {
         <Logo name={job.company.name} />
         <div className="stack g4" style={{ minWidth: 0 }}>
           {preview
-              ? <h2 className="display jobs-h1" ref={headRef} tabIndex={-1}>{titleOf(job)}</h2>
-              : <h1 className="display jobs-h1">{titleOf(job)}</h1>}
+              ? <h2 className="display jobs-h1" ref={headRef} tabIndex={-1}>{jobTitle(job)}</h2>
+              : <h1 className="display jobs-h1">{jobTitle(job)}</h1>}
           <span className="job-company">
             {job.company.website ? <a href={job.company.website} target="_blank" rel="noopener noreferrer nofollow">{job.company.name}</a> : job.company.name}
           </span>
@@ -366,7 +366,7 @@ function JobApply({ job, t, setJob, autoStart, side }) {
     <div className={`row g8 job-apply${side ? ' job-apply-side card-sm' : ''}`}>
       <ApplyBox job={job} t={t} autoStart={autoStart} onApplied={(a) => setJob((x) => ({ ...x, application: a }))} />
       <SaveButton job={job} />
-      <ShareButton url={`${ORIGIN}/jobs/${job.slug}`} title={`${job.title} · ${job.company.name}`} text={t('jobs.share.text', { title: job.title, company: job.company.name, link: '' }).trim()} label={t('jobs.share')} testid="share-job" />
+      <ShareButton url={`${ORIGIN}/jobs/${job.slug}`} title={`${jobTitle(job)} · ${job.company.name}`} text={t('jobs.share.text', { title: jobTitle(job), company: job.company.name, link: '' }).trim()} label={t('jobs.share')} testid="share-job" />
     </div>
   );
 }
@@ -507,8 +507,8 @@ export function JobPage() {
   }, [slug]);
   useEffect(() => { if (user) loadSaved(); }, [user]);
   const closed = job?.status !== 'active';
-  const title = state === 'ok' ? `${closed ? `${t('jobs.closed')}: ` : ''}${job.title} · ${job.company.name}` : state === 'gone' ? t('jobs.gone.title') : t('jobs.meta.title');
-  const desc = state === 'ok' ? `${job.title} at ${job.company.name}${job.locations.length ? `, ${job.locations.join(', ')}` : ''}. ${job.description.replace(/\s+/g, ' ').slice(0, 120)}` : t('jobs.meta.desc');
+  const title = state === 'ok' ? `${closed ? `${t('jobs.closed')}: ` : ''}${jobTitle(job)} · ${job.company.name}` : state === 'gone' ? t('jobs.gone.title') : t('jobs.meta.title');
+  const desc = state === 'ok' ? `${jobTitle(job)} at ${job.company.name}${job.locations.length ? `, ${job.locations.join(', ')}` : ''}. ${job.description.replace(/\s+/g, ' ').slice(0, 120)}` : t('jobs.meta.desc');
   usePageMeta({ title, description: desc, noindex: state !== 'ok' || closed, path: `/jobs/${slug}` });
   useJsonLd(state === 'ok' ? jobPostingJsonLd(job) : null);
 
@@ -516,8 +516,8 @@ export function JobPage() {
   return (
     <>
       <Header labels={headerLabels(t)} lang={lang} />
-      <main id="main" className="app-wide stack g20 jobs-page job-page" lang={lang}>
-        <nav aria-label={t('jobs.crumbs')} className="xs"><Link to="/jobs">{t('jobs.crumb')}</Link>{job && state === 'ok' ? <> / <span>{titleOf(job)}</span></> : null}</nav>
+      <main id="main" className="container stack g20 jobs-page" lang={lang}>
+        <nav aria-label={t('jobs.crumbs')} className="xs"><Link to="/jobs">{t('jobs.crumb')}</Link>{job && state === 'ok' ? <> / <span>{jobTitle(job)}</span></> : null}</nav>
         {state === 'loading' && <p className="muted" aria-live="polite">{t('jobs.loading')}</p>}
         {state === 'error' && <p role="alert" className="card-sm">{t('jobs.error')}</p>}
         {state === 'gone' && (

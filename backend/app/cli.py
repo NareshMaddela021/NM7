@@ -5,6 +5,8 @@
     python -m app.cli reset-admin-2fa --email admin@nm7.si
     python -m app.cli expire-orders        # unpaid orders older than 24 h → expired (run hourly as a cron job)
     python -m app.cli demo-org [--remove]  # the demo organization "Demo Engineering College" (made-up students)
+    python -m app.cli jobs-quality --dry-run | --apply   # round Q: tidy careers-site jobs (titles, cities, work
+                                                          # type, experience); the dry run writes nothing
 
 Passwords are asked for on the terminal (or read from NM7_ADMIN_PASSWORD for scripts).
 """
@@ -63,6 +65,11 @@ async def run(argv: list[str]) -> None:
     sub.add_parser("expire-orders", help="mark orders unpaid for 24 hours as expired")
     d = sub.add_parser("demo-org", help="create or reset the demo organization (Demo Engineering College)")
     d.add_argument("--remove", action="store_true", help="delete it and every demo student instead")
+    q = sub.add_parser("jobs-quality", help="tidy careers-site jobs: a dry run (nothing written) or apply")
+    how = q.add_mutually_exclusive_group(required=True)
+    how.add_argument("--dry-run", action="store_true", help="report what would change; write nothing")
+    how.add_argument("--apply", action="store_true", help="write the changes (batched, resumable, idempotent)")
+    q.add_argument("--batch", type=int, default=200, help="jobs read at a time")
     args = p.parse_args(argv)
 
     db = get_database()
@@ -84,6 +91,14 @@ async def run(argv: list[str]) -> None:
                 f"{made['name']} ready: {made['students']} demo students in {made['groups']} groups "
                 f"(id {made['orgId']})."
             )
+    elif args.cmd == "jobs-quality":
+        from app.jobs import quality
+
+        st = await quality.run(db, "apply" if args.apply else "dry", batch=max(10, min(args.batch, 1000)))
+        if args.apply:
+            await audit(db, None, "job.quality_apply", data={"scanned": st["scanned"], "changed": st["changed"],
+                                                             **st["counts"]})  # fmt: skip
+        print(quality.report_text(st))
     elif args.cmd == "expire-orders":
         n = await expire_unpaid(db)
         print(f"{n} unpaid order(s) marked expired.")

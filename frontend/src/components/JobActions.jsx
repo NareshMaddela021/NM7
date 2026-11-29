@@ -14,6 +14,7 @@ import { IcCheck, IcExternal, IcStar } from './icons';
 import { useAuth } from '../lib/auth';
 import { useLang } from '../lib/i18n';
 import { applyToJob, loadApplied, loadSaved, markApplied, toggleSaved, useApplied, useSaved } from '../lib/jobBoard';
+import { jobTitle } from '../lib/jobTitle';
 
 const ApplyDialog = lazy(() => import('../pages/jobs/ApplyFlow'));
 
@@ -90,7 +91,7 @@ export function SaveButton({ job, testid }) {
   };
   return (
     <>
-      <button type="button" className="btn btn-outline" aria-pressed={on} disabled={busy} onClick={click} aria-label={`${on ? t('jobs.saved') : t('jobs.save')}: ${job.title}`} data-testid={testid}>
+      <button type="button" className="btn btn-outline" aria-pressed={on} disabled={busy} onClick={click} aria-label={`${on ? t('jobs.saved') : t('jobs.save')}: ${jobTitle(job)}`} data-testid={testid}>
         <IcStar size={16} fill={on ? 'currentColor' : 'none'} /> {on ? t('jobs.saved') : t('jobs.save')}
       </button>
       {err && <span role="alert" className="xs" style={{ color: 'var(--danger)' }}>{err}</span>}
@@ -120,7 +121,7 @@ export function ApplyAction({ job, desc }) {
   };
   const steps = flow && (
     <Suspense fallback={null}>
-      <ApplyDialog slug={job.slug} title={job.title} onClose={closeFlow} returnTo={flow} />
+      <ApplyDialog slug={job.slug} title={jobTitle(job)} onClose={closeFlow} returnTo={flow} />
     </Suspense>
   );
   if (isCustomer(user) && applied.has(job.id)) return <><AppliedButton />{steps}</>;
