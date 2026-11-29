@@ -69,6 +69,7 @@ from app.core.db import (
     RESUMES,
     REVIEW_COMMENTS,
     SAVED_JOBS,
+    SAVED_SEARCHES,
     SESSIONS,
     SHARES,
     SKILL_ATTEMPTS,
@@ -160,6 +161,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["job_profile"] = await gone(JOB_PROFILES, {"_id": user_id})
     out["job_posts"] = await gone(JOB_MATCHES, mine)  # the pasted posts, matches, tailoring and interview practice
     out["saved_jobs"] = await gone(SAVED_JOBS, mine)
+    out["saved_searches"] = await gone(SAVED_SEARCHES, mine)  # PR C
     out["job_fit"] = await gone(JOB_FIT, mine)  # cached match scores
     out["job_reports"] = await gone(JOB_REPORTS, mine)
     out["talent_pool"] = await gone(TALENT_POOL, mine)  # companies' saved-applicant marks

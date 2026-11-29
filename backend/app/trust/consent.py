@@ -146,11 +146,14 @@ async def require(db, uid: str, purpose: str) -> None:
         )
 
 
-async def grant(db, uid: str, purpose: str, channel: str = "settings") -> dict[str, Any]:
+async def grant(db, uid: str, purpose: str, channel: str = "settings", age_gate: bool = True) -> dict[str, Any]:
+    """age_gate=False: a purpose outside Vetting Trust that adults and minors alike may agree to (PR C's saved-search
+    alert emails, like the job alerts before them); the row and the audit entry are the same."""
     from app.trust import age
 
     p = _purpose(purpose)
-    await age.require_ok(db, uid)
+    if age_gate:
+        await age.require_ok(db, uid)
     if await has(db, uid, purpose):
         return {"purpose": purpose, "status": "granted"}
     t = now()

@@ -321,7 +321,11 @@ async def test_senior_jobs_accepted_with_their_level(client, db, key, ai, monkey
     pub = (await client.get(f"/api/jobs/{j['slug']}")).json()
     assert pub["experience"] == "not_stated"
     # the board's filters find them by band; "3–5 years" also finds older "3+ years" jobs
-    await db[JOBS].update_one({"title": "Senior Software Engineer"}, {"$set": {"experience": "3_plus"}})
+    # an older job: the "3+ years" level from before, and no years stored
+    await db[JOBS].update_one(
+        {"title": "Senior Software Engineer"},
+        {"$set": {"experience": "3_plus"}, "$unset": {"experience_min": "", "experience_max": ""}},
+    )
     titles = lambda r: sorted(x["title"] for x in r.json()["items"])  # noqa: E731
     assert titles(await client.get("/api/jobs?experience=3_5")) == ["Senior Software Engineer"]
     assert titles(await client.get("/api/jobs?experience=8_plus")) == ["Director of Engineering", "Production Manager"]

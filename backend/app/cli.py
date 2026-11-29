@@ -5,6 +5,8 @@
     python -m app.cli reset-admin-2fa --email admin@nm7.si
     python -m app.cli expire-orders        # unpaid orders older than 24 h → expired (run hourly as a cron job)
     python -m app.cli demo-org [--remove]  # the demo organization "Demo Engineering College" (made-up students)
+    python -m app.cli job-search-index     # PR C: every job's search tokens again (also done at start-up)
+    python -m app.cli job-search-atlas     # PR C: Atlas Search index + synonyms (then JOBS_SEARCH_ENGINE=atlas)
     python -m app.cli jobs-quality --dry-run | --apply   # round Q: tidy careers-site jobs (titles, cities, work
                                                           # type, experience); the dry run writes nothing
 
@@ -63,6 +65,8 @@ async def run(argv: list[str]) -> None:
     for name in ("reset-admin-password", "reset-admin-2fa"):
         sub.add_parser(name).add_argument("--email", required=True)
     sub.add_parser("expire-orders", help="mark orders unpaid for 24 hours as expired")
+    sub.add_parser("job-search-index", help="index every job for the job search again")
+    sub.add_parser("job-search-atlas", help="create the Atlas Search index and synonyms for the job search")
     d = sub.add_parser("demo-org", help="create or reset the demo organization (Demo Engineering College)")
     d.add_argument("--remove", action="store_true", help="delete it and every demo student instead")
     q = sub.add_parser("jobs-quality", help="tidy careers-site jobs: a dry run (nothing written) or apply")
@@ -91,6 +95,15 @@ async def run(argv: list[str]) -> None:
                 f"{made['name']} ready: {made['students']} demo students in {made['groups']} groups "
                 f"(id {made['orgId']})."
             )
+    elif args.cmd == "job-search-index":
+        from app.jobs import search as job_search
+
+        await db["jobs"].update_many({}, {"$unset": {"search": ""}})
+        print(f"Indexed {await job_search.reindex(db, limit=1_000_000)} jobs.")
+    elif args.cmd == "job-search-atlas":
+        from app.jobs import search as job_search
+
+        print(await job_search.atlas_setup(db))
     elif args.cmd == "jobs-quality":
         from app.jobs import quality
 

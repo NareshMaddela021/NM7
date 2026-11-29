@@ -1,6 +1,7 @@
 """Nm7 API — app factory."""
 
 import asyncio
+import gc
 import logging
 import os
 import time
@@ -92,6 +93,7 @@ from app.jobs import foryou as jobs_foryou
 from app.jobs import ingest as jobs_ingest
 from app.jobs import public as jobs_public
 from app.jobs import reports as jobs_reports
+from app.jobs import saved_searches as jobs_saved_searches
 from app.jobs import share as job_share
 from app.jobsearch.cover_router import router as jobs_cover_router
 from app.jobsearch.interview_router import router as jobs_interview_router
@@ -204,6 +206,17 @@ async def after_start(get_db) -> None:
         await startup_work(get_db())
     except Exception:  # noqa: BLE001  (the server keeps serving; the next start tries again)
         logging.getLogger("nm7").exception("start-up work failed")
+    try:
+        from app.jobs import search as job_search
+
+        await job_search.reindex(get_db(), limit=30000)  # PR C: jobs without (current) search tokens
+        await job_search.warm(get_db())  # and their ranking fields in memory, so the first searches are fast
+    except Exception:  # noqa: BLE001  (GET /api/jobs finds unindexed jobs the old way; the automation pass retries)
+        logging.getLogger("nm7").exception("job search indexing failed")
+    # PR C: everything loaded so far (modules, settings, the search's caches) lives as long as the process; frozen, the
+    # garbage collector stops walking it on every full collection (those took 200-400 ms with the job search's
+    # per-request objects on 10,000 jobs: see scripts/bench_job_search.py)
+    gc.freeze()
     from app.hire.vetting.store import banks_ready
 
     await banks_ready(get_db(), wait=600)  # the skill check banks before the first visitor (Batch A; never raises)
@@ -363,6 +376,7 @@ def create_app() -> FastAPI:
     app.include_router(company_demo.router)  # /api/admin/demo-company (Phase 2 demo)
     app.include_router(jobs_reports.admin)  # /api/admin/job-reports
     app.include_router(jobs_alerts.me)  # /api/me/job-alerts (C6)
+    app.include_router(jobs_saved_searches.me)  # /api/me/saved-searches (PR C)
     app.include_router(auto_settings.router)  # /api/me/auto-apply (Phase 3, A1)
     app.include_router(auto_items.router)  # /api/me/auto-apply/items (A2, A3)
     app.include_router(auto_v2.router)  # /api/me/auto-apply/v2 (Auto Apply 2.0, behind its launch switch)
@@ -482,6 +496,7 @@ def create_app() -> FastAPI:
     app.include_router(simple.router)  # /api/me/simple (Easy dashboard, Phase 4)
     app.include_router(simple.org)  # /api/org/{org_id}/simple (a college's Simple by default)
     app.include_router(jobs_alerts.public)  # /api/public/jobs/stop-alerts
+    app.include_router(jobs_saved_searches.public)  # /api/public/jobs/stop-search-alerts (PR C)
     app.include_router(org_feedback.portal)  # /api/recruiter/{token}/feedback (R4)
     app.include_router(org_feedback.account)  # /api/recruiter-account/drives/{id}/feedback
     app.include_router(org_feedback.staff)  # /api/org/{org_id}/recruiter-feedback

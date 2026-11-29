@@ -32,7 +32,7 @@ const blog = () => import('./pages/blog/Blog');
 const BlogList = named(blog, 'BlogList');
 const BlogPost = named(blog, 'BlogPost');
 const jobBoard = () => import('./pages/jobs/Jobs');
-const JobsList = named(jobBoard, 'JobsList');
+const JobsList = named(() => import('./pages/jobs/JobSearch'), 'JobsList'); // PR C: the search page
 const JobPage = named(jobBoard, 'JobPage');
 const Salaries = lazy(() => import('./pages/salaries/Salaries')); // Phase 6 S4: the salary guide
 const CompanySignup = lazy(() => import('./pages/company/CompanySignup'));
