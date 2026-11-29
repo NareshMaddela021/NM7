@@ -4,6 +4,8 @@
                                            where to pick up, done
   GET  /api/me/setup/{role}                one role
   PUT  /api/me/setup/{role} {answers?, skip?, step?, done?}   save one answer (or a skip) at once
+  GET  /api/me/setup/jobseeker/understood   Batch P1b: "What Nm7 understood" (app/setup/understood.py)
+  POST /api/me/setup/jobseeker/understood/dismiss   close that card
   POST /api/me/setup/nearest-city {lat, lng}   "Use my location": the nearest city nm7.si knows (nothing stored)
   GET  /api/me/setup/suggest?kind=job|college&q=   suggestions while typing
   POST /api/me/setup/roles-from-resume {text?}  up to 6 clean role names that fit a resume the browser just read (or,
@@ -139,6 +141,22 @@ async def nearest_city(body: PointIn, auth: CurrentAuth) -> dict[str, Any]:
 
     name, where = min(CITY_COORDS.items(), key=lambda kv: km(kv[1]))
     return {"city": canonical_city(name), "km": round(km(where))}
+
+
+@router.get("/jobseeker/understood")
+async def understood_get(auth: CurrentAuth, db: DB) -> dict[str, Any]:
+    from app.setup import understood
+
+    return await understood.card(db, auth.user.id if _role(auth, "jobseeker") else "")
+
+
+@router.post("/jobseeker/understood/dismiss")
+async def understood_dismiss(auth: CurrentAuth, db: DB) -> dict[str, Any]:
+    from app.setup import understood
+
+    _role(auth, "jobseeker")
+    await understood.close(db, auth.user.id)
+    return await understood.card(db, auth.user.id)
 
 
 @router.get("/{role}")
