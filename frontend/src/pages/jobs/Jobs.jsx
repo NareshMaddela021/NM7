@@ -24,6 +24,7 @@ import { EmployerBadge, FraudReport, NeverPay } from './EmployerTrust'; // Vetti
 import JobActions, { SaveButton } from '../../components/JobActions';
 import ShareButton from '../../components/ShareButton';
 import { ApplyBox } from './ApplyFlow';
+import { jobTitle } from '../../lib/jobTitle';
 
 const lakh = (n) => `₹${n / 100000} L`;
 
@@ -61,7 +62,7 @@ export function JobCard({ job, t, extra, onOpen, picked }) {
       <div className="row g12" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
         <Logo name={job.company?.name} />
         <div className="stack g4" style={{ minWidth: 0, flex: 1 }}>
-          <h2 className="job-card-title" id={`jt-${job.id}`}><Link to={`/jobs/${job.slug}`} onClick={open} aria-current={picked ? 'true' : undefined}>{job.title}</Link></h2>
+          <h2 className="job-card-title" id={`jt-${job.id}`}><Link to={`/jobs/${job.slug}`} onClick={open} aria-current={picked ? 'true' : undefined}>{jobTitle(job)}</Link></h2>
           <span className="job-company">{job.company?.name}</span>
           <TrustLine trust={job.companyTrust} t={t} />
           <EmployerBadge v={job.employer} />
@@ -288,8 +289,8 @@ function JobDetail({ job, t, setJob, preview, headRef, autoStart }) {
         <Logo name={job.company.name} />
         <div className="stack g4" style={{ minWidth: 0 }}>
           {preview
-              ? <h2 className="display jobs-h1" ref={headRef} tabIndex={-1}>{job.title}</h2>
-              : <h1 className="display jobs-h1">{job.title}</h1>}
+              ? <h2 className="display jobs-h1" ref={headRef} tabIndex={-1}>{jobTitle(job)}</h2>
+              : <h1 className="display jobs-h1">{jobTitle(job)}</h1>}
           <span className="job-company">
             {job.company.website ? <a href={job.company.website} target="_blank" rel="noopener noreferrer nofollow">{job.company.name}</a> : job.company.name}
           </span>
@@ -340,7 +341,7 @@ function JobDetail({ job, t, setJob, preview, headRef, autoStart }) {
         <div className="row g8">
           <ApplyBox job={job} t={t} autoStart={autoStart} onApplied={(a) => setJob((x) => ({ ...x, application: a }))} />
           <SaveButton job={job} />
-          <ShareButton url={`${ORIGIN}/jobs/${job.slug}`} title={`${job.title} · ${job.company.name}`} text={t('jobs.share.text', { title: job.title, company: job.company.name, link: '' }).trim()} label={t('jobs.share')} testid="share-job" />
+          <ShareButton url={`${ORIGIN}/jobs/${job.slug}`} title={`${jobTitle(job)} · ${job.company.name}`} text={t('jobs.share.text', { title: jobTitle(job), company: job.company.name, link: '' }).trim()} label={t('jobs.share')} testid="share-job" />
         </div>
       )}
       {job.skills.length > 0 && (
@@ -389,8 +390,8 @@ export function JobPage() {
   }, [slug]);
   useEffect(() => { if (user) loadSaved(); }, [user]);
   const closed = job?.status !== 'active';
-  const title = state === 'ok' ? `${closed ? `${t('jobs.closed')}: ` : ''}${job.title} · ${job.company.name}` : state === 'gone' ? t('jobs.gone.title') : t('jobs.meta.title');
-  const desc = state === 'ok' ? `${job.title} at ${job.company.name}${job.locations.length ? `, ${job.locations.join(', ')}` : ''}. ${job.description.replace(/\s+/g, ' ').slice(0, 120)}` : t('jobs.meta.desc');
+  const title = state === 'ok' ? `${closed ? `${t('jobs.closed')}: ` : ''}${jobTitle(job)} · ${job.company.name}` : state === 'gone' ? t('jobs.gone.title') : t('jobs.meta.title');
+  const desc = state === 'ok' ? `${jobTitle(job)} at ${job.company.name}${job.locations.length ? `, ${job.locations.join(', ')}` : ''}. ${job.description.replace(/\s+/g, ' ').slice(0, 120)}` : t('jobs.meta.desc');
   usePageMeta({ title, description: desc, noindex: state !== 'ok' || closed, path: `/jobs/${slug}` });
   useJsonLd(state === 'ok' ? jobPostingJsonLd(job) : null);
 
@@ -399,7 +400,7 @@ export function JobPage() {
     <>
       <Header labels={headerLabels(t)} lang={lang} />
       <main id="main" className="container stack g20 jobs-page" lang={lang}>
-        <nav aria-label={t('jobs.crumbs')} className="xs"><Link to="/jobs">{t('jobs.crumb')}</Link>{job && state === 'ok' ? <> / <span>{job.title}</span></> : null}</nav>
+        <nav aria-label={t('jobs.crumbs')} className="xs"><Link to="/jobs">{t('jobs.crumb')}</Link>{job && state === 'ok' ? <> / <span>{jobTitle(job)}</span></> : null}</nav>
         {state === 'loading' && <p className="muted" aria-live="polite">{t('jobs.loading')}</p>}
         {state === 'error' && <p role="alert" className="card-sm">{t('jobs.error')}</p>}
         {state === 'gone' && (
