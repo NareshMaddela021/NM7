@@ -13,7 +13,8 @@
   log of its uploads (sent, rejected with reasons).
 - GET /api/admin/daily-report: everything in one call — today's snapshot (computed now when it doesn't exist yet),
   yesterday's, the 30-day series per metric, the collector run status, site health, five plain lines written by
-  code (no AI), the "Needs attention" list and yesterday's Share taps by channel (app/jobs/share.py).
+  code (no AI), the "Needs attention" list, yesterday's Share taps by channel (app/jobs/share.py) and how many
+  fresher / 0-2 year jobs each source (company careers site) added per day for the last 7 days (freshBySource).
 
   GET  /api/admin/daily-report             the report
   POST /api/admin/daily-report/refresh     recompute today (and yesterday, and missing days) now → the report
@@ -201,6 +202,38 @@ async def collector_day(db: AsyncDatabase, day: date) -> tuple[dict[str, Any], d
         "byBand": await _top(db, {**mine, "created_at": w}, "experience"),
     }
     return m, details
+
+
+FRESHER_BANDS = ("internship", "fresher", "0_1", "1_3")  # 1_3 is only given when the years asked start at 1 or 2
+SOURCE_DAYS = 7
+SOURCE_ROWS = 60
+
+
+def fresher_match() -> dict[str, Any]:
+    """A fresher / 0-2 year job: its band says so, or the years asked start at 2 or less."""
+    return {"$or": [{"experience": {"$in": list(FRESHER_BANDS)}}, {"experience_min": {"$lte": 2}}]}
+
+
+async def fresher_by_source(db: AsyncDatabase, today: date, days: int = SOURCE_DAYS) -> dict[str, Any]:
+    """How many fresher / 0-2 year jobs each source (the company's careers site) added per IST day, for the last `days`
+    days: one aggregation over the collector's new jobs (demo left out), the busiest sources first."""
+    names = [(today - timedelta(days=i)).isoformat() for i in range(days - 1, -1, -1)]
+    start, _ = span(today - timedelta(days=days - 1))
+    _, end = span(today)
+    pipe: list[dict[str, Any]] = [
+        {"$match": {"source": "collector", "demo": NE, "created_at": {"$gte": start, "$lt": end}, **fresher_match()}},
+        {"$group": {"_id": {"s": "$company.name", "d": {"$dateToString": {"format": "%Y-%m-%d", "date": "$created_at", "timezone": "Asia/Kolkata"}}},
+                    "n": {"$sum": 1}}},
+    ]  # fmt: skip
+    per: dict[str, dict[str, int]] = {}
+    async for r in await db[JOBS].aggregate(pipe):
+        name = str(r["_id"].get("s") or "") or "not stated"
+        per.setdefault(name, {})[r["_id"]["d"]] = int(r["n"])
+    rows = [{"source": s, "days": [d.get(x, 0) for x in names], "today": d.get(names[-1], 0), "total": sum(d.values())}
+            for s, d in per.items()]  # fmt: skip
+    rows.sort(key=lambda r: (-r["total"], r["source"].lower()))
+    return {"days": names, "rows": rows[:SOURCE_ROWS], "sources": len(rows),
+            "perDay": [sum(r["days"][i] for r in rows) for i in range(days)]}  # fmt: skip
 
 
 async def run_status(db: AsyncDatabase, t: datetime | None = None) -> dict[str, Any]:
@@ -690,6 +723,7 @@ async def report(db: AsyncDatabase, t: datetime | None = None) -> dict[str, Any]
         "day": today.isoformat(), "generatedAt": ms(t), "busy": busy, "days": days,
         "today": _doc_out(doc), "yesterday": _doc_out(y), "metrics": metrics,
         "collectorRun": run_, "health": health, "attention": issues, "collectorAi": collector_ai,
+        "freshBySource": await fresher_by_source(db, today),  # fresher / 0-2 year jobs per source per day (7 days)
         "recentErrors": recent_errors,
         "shares": await shares_yesterday(db),  # "Shares yesterday: 12 (WhatsApp 7, Copy link 3, …)"
         "summary": summary(m, extra, run_, issues) if doc else ["Another big job is running on the server. The numbers appear in a minute."],

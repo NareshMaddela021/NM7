@@ -130,3 +130,12 @@ close one). Close by link: `POST /api/jobs/collector/close {"urls": [...]}`.
   Removal requests, and one click closes the job.
 
 The answer: `{created, updated, skipped, review, closed, rejected, rejectedBy: {reason: n}, results: [...]}`.
+
+## 5. Fresher volume sources (p2f)
+
+The collector repo keeps `data/fresher_sources.json`: companies that hire freshers in volume (IT services, BPO /
+customer support, banks, retail, logistics) in Bengaluru, Hyderabad, Chennai and Pune, public careers pages and public
+hiring-system job lists only. Each has `url_verified`, `robots_checked` and `terms_checked` flags (false until Naresh /
+PM has checked by hand). `run.py` reads every one of them with the polite session: robots.txt is checked before every
+request, a disallowed path is skipped, and the answer is kept in `state/source_checks.json`. Admin → Daily report →
+Job collector shows how many fresher / 0–2 year jobs each source added per day for the last 7 days.

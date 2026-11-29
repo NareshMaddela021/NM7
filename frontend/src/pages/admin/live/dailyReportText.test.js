@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandWord, change, inr, num, reasonList, shortCommit, sparkPoints, trendWords } from './dailyReportText';
+import { bandWord, change, dayShort, inr, num, reasonList, shortCommit, sourceRows, sparkPoints, trendWords } from './dailyReportText';
 
 describe('daily report helpers', () => {
   it('formats numbers and money', () => {
@@ -41,5 +41,14 @@ describe('daily report helpers', () => {
     expect(shortCommit('unknown')).toBe('unknown');
     expect(reasonList({ city_not_stated: 1, no_page_text: 9, odd_reason: 2 })).toEqual([['No page text to summarise', 9], ['odd reason', 2], ['City not stated', 1]]);
     expect(bandWord('1_3')).toBe('1–3 years');
+  });
+
+  it('names the days and filters the per-source fresher rows', () => {
+    expect(dayShort('2026-11-29')).toBe('29 Nov');
+    expect(dayShort('')).toBe('');
+    const fresh = { rows: [{ source: 'Acme', today: 3, days: [1, 3], total: 4 }, { source: 'Beta', today: 0, days: [2, 0], total: 2 }] };
+    expect(sourceRows(fresh).map((r) => r.source)).toEqual(['Acme', 'Beta']);
+    expect(sourceRows(fresh, { todayOnly: true }).map((r) => r.source)).toEqual(['Acme']);
+    expect(sourceRows(undefined)).toEqual([]);
   });
 });
