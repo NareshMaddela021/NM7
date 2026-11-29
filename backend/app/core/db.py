@@ -209,6 +209,10 @@ PRACTICE_ATTEMPTS = "practice_attempts"  # Phase 6 S3: practice tests (never a v
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
+# Squad invites (app/me/squad.py): invites sent per person per IST day (_id "user:YYYY-MM-DD", counts only, never a
+# friend's number), and the free expert review credits (_id = the invited friend: once per friend, ever)
+SQUAD_INVITES = "squad_invites"
+SQUAD_CREDITS = "squad_credits"
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
 COLLECTIONS = (
     USERS,
@@ -372,6 +376,8 @@ COLLECTIONS = (
     JOINING_REPORTS,
     DAILY_REPORTS,
     COLLECTOR_RUNS,
+    SQUAD_INVITES,
+    SQUAD_CREDITS,
 )
 
 DAY = 86_400
@@ -398,6 +404,8 @@ def _str(field: str) -> dict:
 
 INDEXES: dict[str, list[IndexModel]] = {
     AI_USAGE: [IndexModel("day"), IndexModel("expires_at", expireAfterSeconds=0)],
+    SQUAD_INVITES: [IndexModel("day"), IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
+    SQUAD_CREDITS: [IndexModel([("inviter_id", ASCENDING), ("month", ASCENDING)]), IndexModel([("at", DESCENDING)])],
     USERS: [
         IndexModel("email_lc", unique=True),
         IndexModel("role"),

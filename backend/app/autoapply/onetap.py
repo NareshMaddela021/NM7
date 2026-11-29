@@ -383,6 +383,9 @@ async def mark_applied(db, uid: str, iid: str, via: str) -> dict[str, Any]:
         },
     )  # fmt: skip
     await audit(db, uid, "auto_apply.v2_one_tap_applied", target=it["job_id"], data={"via": via})
+    from app.me.squad import on_application  # an invited friend's first application: free expert reviews
+
+    await on_application(db, uid)
     return {"state": "applied", "stage": "applied", "channel": "one_tap"}
 
 

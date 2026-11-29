@@ -171,6 +171,10 @@ async def apply(job_id: str, body: ApplyIn, auth: CustomerAuth, db: DB) -> dict[
         out["email"] = _letter(j, auth.user.name or "")
     if created:
         await audit(db, uid, "job.apply", target=job_id, data={"method": method, "title": j["title"]})
+        if first == "applied":  # an invited friend's first application: free expert reviews (app/me/squad.py)
+            from app.me.squad import on_application
+
+            await on_application(db, uid)
     return out
 
 
