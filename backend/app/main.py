@@ -32,6 +32,7 @@ from app.autoapply import items as auto_items
 from app.autoapply import jobkit as auto_jobkit
 from app.autoapply import onetap as auto_onetap
 from app.autoapply import replies as auto_replies
+from app.autoapply import review as auto_review  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
 from app.autoapply import reviewer as cws_reviewer
 from app.autoapply import settings as auto_settings
 from app.autoapply import summary as auto_summary
