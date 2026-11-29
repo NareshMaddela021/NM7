@@ -7,6 +7,8 @@
     python -m app.cli demo-org [--remove]  # the demo organization "Demo Engineering College" (made-up students)
     python -m app.cli job-search-index     # PR C: every job's search tokens again (also done at start-up)
     python -m app.cli job-search-atlas     # PR C: Atlas Search index + synonyms (then JOBS_SEARCH_ENGINE=atlas)
+    python -m app.cli jobs-quality --dry-run | --apply   # round Q: tidy careers-site jobs (titles, cities, work
+                                                          # type, experience); the dry run writes nothing
 
 Passwords are asked for on the terminal (or read from NM7_ADMIN_PASSWORD for scripts).
 """
@@ -67,6 +69,11 @@ async def run(argv: list[str]) -> None:
     sub.add_parser("job-search-atlas", help="create the Atlas Search index and synonyms for the job search")
     d = sub.add_parser("demo-org", help="create or reset the demo organization (Demo Engineering College)")
     d.add_argument("--remove", action="store_true", help="delete it and every demo student instead")
+    q = sub.add_parser("jobs-quality", help="tidy careers-site jobs: a dry run (nothing written) or apply")
+    how = q.add_mutually_exclusive_group(required=True)
+    how.add_argument("--dry-run", action="store_true", help="report what would change; write nothing")
+    how.add_argument("--apply", action="store_true", help="write the changes (batched, resumable, idempotent)")
+    q.add_argument("--batch", type=int, default=200, help="jobs read at a time")
     args = p.parse_args(argv)
 
     db = get_database()
@@ -97,6 +104,14 @@ async def run(argv: list[str]) -> None:
         from app.jobs import search as job_search
 
         print(await job_search.atlas_setup(db))
+    elif args.cmd == "jobs-quality":
+        from app.jobs import quality
+
+        st = await quality.run(db, "apply" if args.apply else "dry", batch=max(10, min(args.batch, 1000)))
+        if args.apply:
+            await audit(db, None, "job.quality_apply", data={"scanned": st["scanned"], "changed": st["changed"],
+                                                             **st["counts"]})  # fmt: skip
+        print(quality.report_text(st))
     elif args.cmd == "expire-orders":
         n = await expire_unpaid(db)
         print(f"{n} unpaid order(s) marked expired.")

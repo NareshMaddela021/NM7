@@ -14,6 +14,7 @@ import { pageQuery, placeText, searchJobs } from '../../lib/jobBoard';
 import { ROLE_NAMES } from '../../lib/roles';
 import { STATUS, loadExpert, useExpertReady } from '../../lib/expert';
 import { EXPERIENCE, LOOKING, RESULTS_TITLE, SERVICES, YEARS, getAllSetup, jobQueries, nextRole, startPath } from '../../lib/quickStart';
+import { jobTitle } from '../../lib/jobTitle';
 
 const label = (list, k) => list.find(([x]) => x === k)?.[1] || k;
 const words = (k) => ({ 'jobs.remote': 'Remote' }[k] || k);
@@ -23,7 +24,7 @@ function JobList({ items, testid }) {
     <ul className="qs-jobs" data-testid={testid}>
       {items.map((j) => (
         <li key={j.id} className="qs-job" data-testid="qs-job">
-          <Link to={`/jobs/${j.slug}`} className="qs-job-title" id={`qs-jt-${j.id}`}>{j.title}</Link>
+          <Link to={`/jobs/${j.slug}`} className="qs-job-title" id={`qs-jt-${j.id}`}>{jobTitle(j)}</Link>
           <span className="small">{j.company?.name}</span>
           <span className="xs muted">{[placeText(j, words), j.match?.score != null ? `Match ${j.match.score}%` : ''].filter(Boolean).join(' · ')}</span>
           <JobActions job={j} titleId={`qs-jt-${j.id}`} />

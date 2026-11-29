@@ -29,6 +29,7 @@ from app.core.time import now
 from app.jobs import service
 from app.jobs.apply import status_change
 from app.jobs.model import APPLY, EXPERIENCE, JOB_TYPES, SOURCES, STATUSES, WORK_TYPES, JobIn, to_doc
+from app.jobs.titles import clean_title
 from app.me.service import ms
 
 router = APIRouter(prefix="/api/admin/jobs", tags=["admin jobs"])
@@ -163,6 +164,11 @@ async def edit_job(job_id: str, body: JobIn, request: Request, db: DB, auth: Adm
         raise ApiError(409, "duplicate", "Another job on the board already has this company, title, places and "
                        "apply link.", extra={"id": other["_id"]})  # fmt: skip
     sets = {**fields, "status": body.status, "updated_at": now()}
+    if j.get("source") == "collector":  # round Q: the clean title pages show follows an edited title
+        sets["display_title"] = clean_title(body.title)
+    years = (j.get("experience_min"), j.get("experience_max"))
+    if body.experience != j.get("experience") and years != (None, None):
+        sets["experience_min"] = sets["experience_max"] = None  # the years read from the text no longer apply
     if body.posted_at:
         sets["posted_at"] = body.posted_at
     if body.status != "closed":

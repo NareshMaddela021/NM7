@@ -49,6 +49,7 @@ from app.core.errors import ApiError
 from app.core.time import now
 from app.jobs.ingest import BAD_KEY_RULES, _key_ok
 from app.jobs.model import JobIn, _fold, band_for_years, slug_for, to_doc
+from app.jobs.titles import clean_title
 from app.jobsearch import skills as dictionary
 from app.jobsearch.parse import CITIES, NOT_A_CITY, canonical_city
 
@@ -586,6 +587,25 @@ async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore) -> dict[str, A
         if wait:
             reasons.append(wait)
     desc = facts["summary"] if facts else (old["description"] if has_summary else PLACEHOLDER)
+    # round Q: the posting's own words decide the work type, the city the title or summary names wins over a location
+    # field that names another one, and the years come from the words when the collector sent none
+    from app.jobs import facts as said
+
+    summary = desc if (facts or has_summary) else ""
+    page = scrub(j.page_text)[:8000]
+    work = said.work_type_for(j.location, j.title, f"{summary}\n{page[:4000]}")
+    if cities:
+        fixed, src = said.city_for(cities, j.title, summary)
+        if src:
+            cities, city_src = fixed, src
+    missing_city = not cities and work != "remote"
+    exp_years: tuple[int | None, int | None] = (j.exp_min, j.exp_max) if exp_from == "years" else (None, None)
+    if exp is None or exp_from == "title":
+        for src, text, sure in (("exp_text", j.exp_text, True), ("description", summary, False), ("page", page, False)):
+            got = said.experience_from_text(text, sure=sure)
+            if got:
+                exp, exp_from, exp_years = got["band"], src, (got["min"], got["max"])
+                break
     if missing_city:  # Batch B: the title and the page's "Location:" line count too
         guess, src = city_fill(j.title, desc if (facts or has_summary) else "", scrub(j.page_text))
         if guess:
@@ -595,7 +615,7 @@ async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore) -> dict[str, A
     try:
         job = JobIn.model_validate({
             "title": j.title[:120], "company": {"name": j.company}, "locations": cities or ([] if work == "remote" else ["India"]),
-            "workType": (facts or {}).get("work") or work, "jobType": "internship" if exp == "internship" else "full_time",
+            "workType": work, "jobType": "internship" if exp == "internship" else "full_time",
             "experience": exp or "not_stated", "skills": (facts or {}).get("skills") or (old or {}).get("skills") or [],
             "description": desc, "applyMethod": "link", "applyUrl": j.apply_url,
             **({"salary": facts["salary"]} if facts and facts.get("salary") else {}),
@@ -604,6 +624,8 @@ async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore) -> dict[str, A
         return {**base, "result": "rejected", "reason": "invalid", "errors": [x["msg"] for x in e.errors()][:3]}
     fields = to_doc(job)
     fields["dedupe_key"] = "collector:" + hashlib.sha256(ukey.encode()).hexdigest()[:32]
+    fields["display_title"] = clean_title(job.title)  # round Q: what pages show; the title stays as sent
+    fields["experience_min"], fields["experience_max"] = exp_years
     t = now()
     meta = {"url_key": ukey, "ct_key": ckey, "system": j.system[:40], "posted_raw": j.posted[:40],
             "exp_text": scrub(j.exp_text)[:200], "exp_from": exp_from, "location": j.location[:300], "city_from": city_src, "summarised": bool(facts) or has_summary, "removed": False}  # fmt: skip

@@ -235,7 +235,16 @@ _VALUES: dict[str, tuple[Any, dict[str, list[str]]]] = {}  # job id -> (its last
 
 def _static_values(j: dict[str, Any]) -> dict[str, list[str]]:
     """A job's values for every facet but "posted" (which moves with the clock), cached per job and change."""
-    key = j.get("updated_at") or j.get("posted_at")
+    # the data-quality backfill (PR A) changes these without touching updated_at, so they are part of the key
+    key = (
+        j.get("updated_at") or j.get("posted_at"),
+        j.get("experience"),
+        j.get("experience_min"),
+        j.get("experience_max"),
+        j.get("work_type"),
+        j.get("remote"),
+        tuple(j.get("locations") or ()),
+    )
     hit = _VALUES.get(j["_id"])
     if hit and hit[0] == key:
         return hit[1]
@@ -300,7 +309,7 @@ _FIELDS_MAX = 40000
 
 
 def fields_cached(j: dict[str, Any]) -> T.Fields:
-    key = (j.get("updated_at"), j.get("title"), (j.get("search") or {}).get("v"))
+    key = (j.get("updated_at"), j.get("title"), j.get("display_title"), (j.get("search") or {}).get("v"))
     hit = _FIELDS.get(j["_id"])
     if hit and hit[0] == key:
         return hit[1]

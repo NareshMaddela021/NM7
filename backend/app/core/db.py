@@ -443,6 +443,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("status", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("source", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel("search.k"),  # PR C: the job search's tokens (app/jobs/searchtext.py), one entry per token
+        # the job page's "More from this company" (and the company page's job list)
+        IndexModel([("company_id", ASCENDING), ("posted_at", DESCENDING)]),
+        IndexModel([("company.name", ASCENDING), ("posted_at", DESCENDING)]),
     ],
     SAVED_JOBS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)])],
     SAVED_SEARCHES: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("alert")],
