@@ -30,6 +30,7 @@ from app.autoapply import helper as auto_helper  # noqa: F401  (Apply helper 1.1
 from app.autoapply import inbound as auto_inbound
 from app.autoapply import items as auto_items
 from app.autoapply import onetap as auto_onetap
+from app.autoapply import pill as auto_pill
 from app.autoapply import replies as auto_replies
 from app.autoapply import reviewer as cws_reviewer
 from app.autoapply import settings as auto_settings
@@ -390,6 +391,7 @@ def create_app() -> FastAPI:
     app.include_router(auto_inbound.public)  # /api/public/auto-apply/opt-out (A3: the employer's opt-out)
     app.include_router(auto_summary.router)  # /api/me/auto-apply/summary, /emails (A6)
     app.include_router(auto_summary.public)  # /api/public/auto-apply/stop-emails
+    app.include_router(auto_pill.router)  # /api/me/auto-apply/pill: the dashboard's status pill
     app.include_router(auto_admin.router)  # /api/admin/auto-apply (A7)
     app.include_router(auto_admin.company)  # /api/company/{id}/applicants/{app}/irrelevant
     app.include_router(auto_demo.admin)  # /api/admin/auto-apply/demo
