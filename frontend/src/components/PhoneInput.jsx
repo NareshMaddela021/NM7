@@ -6,7 +6,7 @@
 // onChange gets the box's text ("98765 43210"); send toE164(value) (lib/phone.js) to the server.
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useLang } from '../lib/i18n';
-import { maskPhone, phoneIssue } from '../lib/phone';
+import { finishPhone, phoneIssue, typePhone } from '../lib/phone';
 
 export default function PhoneInput({
   id, label, value, onChange, required = false, error = '', hint, testid, onBlur, describedBy, autoComplete = 'tel-national',
@@ -16,7 +16,7 @@ export default function PhoneInput({
   const [left, setLeft] = useState(false); // the person has left the box once
   const caret = useRef(null);
   const box = useRef(null);
-  const shown = maskPhone(value);
+  const shown = typePhone(value);
   useLayoutEffect(() => {
     // keep the caret after the same digit when the space moves (typing or deleting in the middle)
     const el = box.current;
@@ -42,12 +42,12 @@ export default function PhoneInput({
           onChange={(e) => {
             const el = e.target;
             caret.current = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/\D/g, '').length;
-            const next = maskPhone(el.value);
+            const next = typePhone(el.value);
             // a pasted number with +91 / 0 in front: the caret goes to the end
             if (next.replace(/\D/g, '').length < el.value.replace(/\D/g, '').length) caret.current = 10;
             onChange(next);
           }}
-          onBlur={(e) => { setLeft(true); onBlur?.(e); }}
+          onBlur={(e) => { setLeft(true); const done = finishPhone(e.target.value); if (done !== shown) onChange(done); onBlur?.(e); }}
         />
       </div>
       {(msg || help) && <span id={`${id}-m`} className={msgClass || (msg ? 'error' : 'help')} role={msg ? 'alert' : undefined}>{msg || help}</span>}

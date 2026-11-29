@@ -17,6 +17,28 @@ export const phoneDigits = (raw) => strip(raw).slice(0, 10);
 /** What the box shows: "98765 43210", or "9876" while typing. */
 export const maskPhone = (raw) => { const d = phoneDigits(raw); return d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d; };
 
+/** The box while someone types key by key. A number typed with "+91", "91" (12 digits) or "0" (11 digits) in front
+ * keeps that prefix on screen until the number is complete, then the prefix is dropped: "+91 98765-43210",
+ * "919876543210" and "09876543210" all end as "98765 43210" (cutting at 10 digits would keep the 91 and lose the
+ * real last digits). Up to 13 characters while typing; finishPhone() settles anything left when the box is left. */
+export function typePhone(raw) {
+  const s = String(raw ?? '');
+  const plus = /^\s*\+/.test(s);
+  let d = s.replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if ((plus || d.length > 10) && d.startsWith('91') && d.length >= 12) return maskPhone(d.slice(2, 12));
+  if (d.startsWith('0') && d.length >= 11) return maskPhone(d.slice(1, 11));
+  if (plus) return `+${d.slice(0, 12)}`; // still typing the country code and number
+  if (d.startsWith('0') || (d.startsWith('91') && d.length > 10)) return d.slice(0, 12);
+  return maskPhone(d);
+}
+
+/** When the box is left: whatever is still there becomes at most 10 digits (a leftover prefix: the last 10). */
+export function finishPhone(raw) {
+  const d = strip(raw);
+  return maskPhone(d.length > 10 ? d.slice(-10) : d);
+}
+
 /** A full Indian mobile: 10 digits, starting 6-9. */
 export const isPhone = (raw) => /^[6-9]\d{9}$/.test(strip(raw));
 

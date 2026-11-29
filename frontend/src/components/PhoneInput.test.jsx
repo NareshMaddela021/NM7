@@ -52,6 +52,24 @@ describe('PhoneInput', () => {
     expect(box().value).toBe('98765 43210');
     expect(last).toBe('98765 43210');
   });
+  it('typing key by key: +91 98765-43210, 919876543210 and 09876543210 all end as 98765 43210', () => {
+    act(() => root.render(createElement(Form)));
+    for (const raw of ['+91 98765-43210', '919876543210', '09876543210']) {
+      type('');
+      for (const ch of raw) type(box().value + ch);
+      expect(box().value).toBe('98765 43210');
+      expect(last).toBe('98765 43210');
+    }
+  });
+  it('leaving the box mid-way settles it to at most 10 digits', () => {
+    act(() => root.render(createElement(Form)));
+    type('');
+    for (const ch of '+9198765') type(box().value + ch);
+    expect(box().value).toBe('+9198765');
+    leave();
+    expect(box().value).toBe('91987 65');
+    expect(msg().textContent).toBe('Enter a 10-digit mobile number');
+  });
   it('shows a stored E.164 number in the box', () => {
     act(() => root.render(createElement(Form, { start: '+919876543210' })));
     expect(box().value).toBe('98765 43210');
