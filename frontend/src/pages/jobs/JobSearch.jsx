@@ -56,6 +56,11 @@ function Select({ id, label, value, onChange, options }) {
 /** A group of checkboxes with each value's count; values with no jobs are left out unless picked. */
 export function CheckGroup({ id, legend, values, picked, count, label, onToggle, s, limit = 0 }) {
   const [all, setAll] = useState(false);
+  // the box shows the tap at once; the address (and so `picked`) follows a moment later (React Router transition)
+  const [over, setOver] = useState({});
+  const pickedKey = picked.join('\u0001');
+  useEffect(() => { setOver({}); }, [pickedKey]);
+  const on = (v) => (v in over ? over[v] : picked.includes(v));
   const rows = values.filter((v) => picked.includes(v) || (count[v] || 0) > 0);
   if (!rows.length) return null;
   const shown = limit && !all ? rows.filter((v, i) => i < limit || picked.includes(v)) : rows;
@@ -64,7 +69,7 @@ export function CheckGroup({ id, legend, values, picked, count, label, onToggle,
       <legend className="label">{legend}</legend>
       {shown.map((v) => (
         <label key={v} className="check js-check">
-          <input type="checkbox" checked={picked.includes(v)} onChange={() => onToggle(v)} />
+          <input type="checkbox" checked={on(v)} onChange={() => { setOver((o) => ({ ...o, [v]: !on(v) })); onToggle(v); }} />
           <span>{label(v)}</span>
           <span className="xs muted js-n">{(count[v] || 0).toLocaleString('en-IN')}</span>
         </label>
