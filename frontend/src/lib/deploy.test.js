@@ -111,4 +111,8 @@ describe('code playground (/playground)', () => {
     expect(csp).toContain("worker-src 'none'");
     expect(final('/assets/index-abc.js', 'Content-Security-Policy')).toBe(header('Content-Security-Policy')); // other files keep the site's
   });
+  it('Pyodide files (versioned folder) are cached for a year and not indexed', () => {
+    expect(final('/engines/pyodide/314.0.7/pyodide.asm.wasm', 'Cache-Control')).toContain('immutable');
+    expect(final('/engines/pyodide/314.0.7/pyodide.asm.wasm', 'X-Robots-Tag')).toContain('noindex');
+  });
 });
