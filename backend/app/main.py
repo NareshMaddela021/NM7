@@ -91,6 +91,7 @@ from app.hire.vetting import router as vetting_router
 from app.hire.vetting import trust as vetting_trust
 from app.hire.vetting import verify as vetting_verify
 from app.integrations import router as integrations
+from app.integrations import site_password_api as integrations_sp
 from app.jobs import admin as jobs_admin
 from app.jobs import alerts as jobs_alerts
 from app.jobs import apply as jobs_apply
@@ -391,6 +392,8 @@ def create_app() -> FastAPI:
     app.include_router(auto_weekly.me)  # /api/me/weekly-report (P2e: the weekly report email, opt-in)
     app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
     app.include_router(auto_weekly.admin)  # /api/admin/weekly-report (sent counts, a preview for one person)
+    app.include_router(integrations_sp.router)  # /api/me/integrations/site-password (step B: the saved password)
+    app.include_router(integrations_sp.helper)  # /api/helper/site-password (the Apply helper 1.2 fills it on a tap)
     app.include_router(integrations.router)  # /api/me/integrations (Integrations: the Nm7 application address, ...)
     app.include_router(auto_onetap.router)  # /api/me/auto-apply/v2/onetap and /helper (A6 one tap, behind the switch)
     app.include_router(cws_reviewer.router)  # /api/admin/auto-apply/cws-reviewer (the Chrome Web Store reviewer)

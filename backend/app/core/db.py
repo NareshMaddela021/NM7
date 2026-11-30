@@ -121,6 +121,7 @@ HELPER_TOKENS = "auto_helper_tokens"  # one per paired browser: token hash, scop
 HELPER_ANSWERS = "auto_helper_answers"  # answers the candidate approved in the Apply helper (reused later)
 HELPER_MISSES = "auto_helper_misses"  # opt-in, anonymous: labels the helper couldn't fill, by host, counts
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
+SITE_SECRETS = "integration_site_secrets"  # _id = user id: the saved password for job sites (encrypted), sites used
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
 JOB_REMOVALS = "job_removals"  # round J: "remove this job" requests from companies (Admin → Jobs → Removal requests)
@@ -307,6 +308,7 @@ COLLECTIONS = (
     HELPER_ANSWERS,
     HELPER_MISSES,
     HELPER_STATS,
+    SITE_SECRETS,
     CWS_REVIEWER,
     HIRE_PROFILES,
     HIRE_INVITES,
@@ -469,6 +471,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("cache_key", unique=True, partialFilterExpression=_str("cache_key")),
     ],
     AUTO_ALIASES: [IndexModel("user_id", unique=True)],
+    SITE_SECRETS: [IndexModel("used_at")],  # retention: deleted after a year without use
     AUTO_MAIL: [
         # one first email and one follow-up per (candidate, job), ever
         IndexModel([("user_id", ASCENDING), ("job_id", ASCENDING), ("kind", ASCENDING)], unique=True),

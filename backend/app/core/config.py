@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     # The Chrome Web Store reviewer's password (app/autoapply/reviewer.py). Empty (the default): Admin → Auto Apply
     # makes a strong random one. Set: that one is used (Admin still shows it to the owner, never anyone else).
     cws_reviewer_password: str = ""
+    # Integrations, "Saved password for company job sites" (app/integrations/site_password.py): the master key that
+    # wraps each person's own data key (envelope encryption, AES-256-GCM). 32 random bytes, URL-safe base64 (44
+    # characters). Empty (the default): the card says "Coming soon" and nothing is stored. Changing it makes every
+    # saved password unreadable (people then make a new one); keep it only in the server's environment.
+    site_password_master_key: str = ""
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     # Extra allowed origins as a full-match regex, e.g. Vercel preview deployments. Keep it tied to your own
     # project and team, never all of *.vercel.app (anyone can deploy there). Empty = none.

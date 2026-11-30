@@ -774,6 +774,7 @@ class IntegrationsIn(CamelModel):
     """Integrations (/me/integrations): the Nm7 application address for everyone, or only for these testers."""
 
     address_on: bool
+    site_password_on: bool = False  # step B: the saved password card, the helper's fill and the helper card
     testers: list[str] = Field(default_factory=list, max_length=50)
 
     @field_validator("testers")
@@ -918,6 +919,7 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
         "vetting": {"public": bool(site["vetting"]["public"]), "testers": list(site["vetting"].get("testers") or [])},
         "integrations": {
             "addressOn": bool(site["integrations"].get("address_on")),
+            "sitePasswordOn": bool(site["integrations"].get("site_password_on")),
             "testers": list(site["integrations"].get("testers") or []),
         },
         "seek": {

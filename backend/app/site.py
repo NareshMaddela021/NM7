@@ -132,6 +132,10 @@ INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each liv
     # the Nm7 application address (name.x7k2@apply.nm7.si for company job sites). OFF: the card says "Coming soon"
     # for everyone except the testers below, and no mail is accepted for anyone else's address
     "address_on": False,
+    # the saved password for company job sites, the Apply helper 1.2 filling it on a tap, and the Chrome helper
+    # card's status. OFF: "Coming soon" for everyone except the testers below (it also needs the server's
+    # SITE_PASSWORD_MASTER_KEY)
+    "site_password_on": False,
     "testers": [],  # emails (lowercase) of real accounts that get it while it is off
 }
 

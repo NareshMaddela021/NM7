@@ -88,7 +88,8 @@ SCOPE = (
     "applied:write",
     "answers:write",
     "misses:write",
-)  # everything a helper token can do (1.1.0: drafts, the opt-in report)
+    "site_password:fill",
+)  # everything a helper token can do (1.1.0: drafts, the opt-in report; 1.2.0: the saved password, on a tap)
 MAX_DEVICES = 5
 PAIR_RULES = [(10, timedelta(minutes=10)), (40, timedelta(days=1))]  # pairing tries per IP
 CODE_RULES = [(10, timedelta(hours=1))]  # new codes per candidate
