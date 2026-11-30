@@ -85,8 +85,8 @@ for (const [label, opts] of SIZES) {
       await expect(page.getByTestId('onb-roles')).toContainText(title);
       await page.getByRole('button', { name: 'Visakhapatnam' }).click();
       await expect(page.getByRole('button', { name: 'Visakhapatnam' })).toHaveAttribute('aria-pressed', 'true');
-      await page.getByLabel('Expected pay').fill('25000');
-      await page.getByLabel('Notice period').selectOption('30_days');
+      await page.getByLabel('Expected pay', { exact: true }).fill('25000');
+      await page.getByLabel('Notice period', { exact: true }).selectOption('30_days');
       await page.getByRole('button', { name: 'Hybrid' }).click();
       expect(await noSideScroll(page)).toBe(true);
       await finish(page).click();
