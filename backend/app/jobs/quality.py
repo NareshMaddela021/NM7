@@ -21,6 +21,14 @@ found in the audit log).
 Batched (BATCH jobs a read, only the fields it needs), so memory stays flat on a small server; a run does as much as
 fits in a time budget and keeps its place in settings (_id "jobs_quality_<mode>"), so the next call carries on where
 it stopped (resumable). Idempotent: the rules read the job as it is, so a second Apply changes nothing.
+
+30 Nov (PM, live): Apply stopped partway and stayed stuck. The Dry run (same rules, no writes) always finished, so
+the rules were fine; the write was not. One job in a batch could not be written: the change sets "collector.city_from"
+(or "collector.exp_from") and that job's `collector` is empty (null) rather than an object, which MongoDB refuses.
+The batch write raised, the request failed before the run saved its place, so every next Apply retried the same
+batch and never reached the jobs after it (the 794 left). Now: such a job gets a whole `collector` object instead,
+any job that still can't be written is skipped and listed (id and reason, Admin shows them) instead of stopping the
+run, and the place is always saved. VERSION 3 starts a fresh run, so the old stuck place is dropped.
 """
 
 from __future__ import annotations
@@ -31,6 +39,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Request
 from pymongo import UpdateOne
+from pymongo.errors import BulkWriteError
 
 from app.admin.deps import AdminAuth
 from app.audit import audit
@@ -46,7 +55,8 @@ from app.jobs.titles import clean_title, split_title
 Mode = Literal["dry", "apply"]
 BATCH = 200
 SAMPLES = 30
-VERSION = 2  # 2: the biggest experience changes, safe-only apply, admin levels kept
+VERSION = 3  # 2: the biggest experience changes, safe-only apply, admin levels kept; 3: skip and list unwritable jobs
+FAILURES = 20  # how many jobs that could not be written are listed (all are counted)
 BIGGEST = 20
 FIELDS = {"title": 1, "display_title": 1, "description": 1, "locations": 1, "work_type": 1, "remote": 1,
           "experience": 1, "experience_min": 1, "experience_max": 1, "slug": 1, "company.name": 1,
@@ -130,7 +140,8 @@ def _fresh(mode: Mode) -> dict[str, Any]:
             "started_at": now(), "finished_at": None, "scanned": 0, "changed": 0,
             "counts": {"titles": 0, "cities": 0, "workTypes": 0, "experience": 0},
             "workMoves": {}, "bandsBefore": dict.fromkeys(REPORT_BANDS, 0),
-            "bandsAfter": dict.fromkeys(REPORT_BANDS, 0), "samples": [], "biggest": [], "parts": "all"}  # fmt: skip
+            "bandsAfter": dict.fromkeys(REPORT_BANDS, 0), "samples": [], "biggest": [], "parts": "all",
+            "failed": 0, "failures": []}  # fmt: skip
 
 
 def _low(experience: str, years_min: int | None) -> int | None:
@@ -189,6 +200,24 @@ def _tally(st: dict[str, Any], j: dict[str, Any], sets: dict[str, Any]) -> None:
                                   .get("name", ""), "before": before, "after": after})  # fmt: skip
 
 
+def write_sets(j: dict[str, Any], sets: dict[str, Any]) -> dict[str, Any]:
+    """The $set to write: "collector.x" keys become one whole `collector` object when the job's collector is missing,
+    null or not an object (MongoDB can't set a field inside null; 30 Nov, the stuck Apply)."""
+    meta = j.get("collector")
+    if isinstance(meta, dict) or not any(k.startswith("collector.") for k in sets):
+        return sets
+    out = {k: v for k, v in sets.items() if not k.startswith("collector.")}
+    out["collector"] = {k.split(".", 1)[1]: v for k, v in sets.items() if k.startswith("collector.")}
+    return out
+
+
+def _failed(st: dict[str, Any], job_id: Any, why: str) -> None:
+    st["failed"] = st.get("failed", 0) + 1
+    rows = st.setdefault("failures", [])
+    if len(rows) < FAILURES:
+        rows.append({"id": job_id, "why": why[:200]})
+
+
 async def state(db, mode: Mode) -> dict[str, Any] | None:
     return await db[SETTINGS].find_one({"_id": f"jobs_quality_{mode}"})
 
@@ -223,18 +252,31 @@ async def step(db, mode: Mode, *, restart: bool = False, budget_s: float = 20.0,
             if not rows:
                 st["done"], st["finished_at"] = True, now()
                 break
-            ops = []
+            ops, ids = [], []
             for r in rows:
                 why: dict[str, Any] = {}
-                sets = plan(r, admin_set=r["_id"] in admins, why=why)
+                try:
+                    sets = plan(r, admin_set=r["_id"] in admins, why=why)
+                except Exception as e:  # one odd job never stops the run: it is listed instead
+                    _failed(st, r["_id"], f"rules: {type(e).__name__}: {e}")
+                    continue
                 if parts == "safe":
                     sets = {k: v for k, v in sets.items() if k not in EXPERIENCE_KEYS}
                 _tally(st, r, sets)
                 _keep_biggest(st, r, sets, why)
                 if sets and mode == "apply":
-                    ops.append(UpdateOne({"_id": r["_id"]}, {"$set": {**sets, "quality": {"v": VERSION, "at": now()}}}))
+                    ops.append(
+                        UpdateOne(
+                            {"_id": r["_id"]}, {"$set": {**write_sets(r, sets), "quality": {"v": VERSION, "at": now()}}}
+                        )
+                    )
+                    ids.append(r["_id"])
             if ops:
-                await db[JOBS].bulk_write(ops, ordered=False)
+                try:
+                    await db[JOBS].bulk_write(ops, ordered=False)  # unordered: the others are written anyway
+                except BulkWriteError as e:
+                    for err in e.details.get("writeErrors") or []:
+                        _failed(st, ids[err["index"]], str(err.get("errmsg") or err.get("code")))
             st["last_id"] = rows[-1]["_id"]
             if len(rows) < batch:
                 st["done"], st["finished_at"] = True, now()
@@ -264,7 +306,8 @@ def out(st: dict[str, Any] | None) -> dict[str, Any] | None:
             "finishedAt": ms(st.get("finished_at")), "scanned": st["scanned"], "changed": st["changed"],
             "counts": st["counts"], "workMoves": st["workMoves"], "bandsBefore": st["bandsBefore"],
             "bandsAfter": st["bandsAfter"], "samples": st["samples"], "biggest": st.get("biggest") or [],
-            "parts": st.get("parts", "all")}  # fmt: skip
+            "parts": st.get("parts", "all"), "failed": st.get("failed", 0),
+            "failures": st.get("failures") or []}  # fmt: skip
 
 
 # --- Admin -> Jobs -> Data quality ------------------------------------------------------------------------------------
@@ -299,7 +342,8 @@ async def apply(body: StepIn, request: Request, db: DB, auth: AdminAuth("jobs"))
     st = await step(db, "apply", parts=body.parts)
     if st["done"]:
         await audit(db, auth.user.id, "job.quality_apply", target=None,
-                    data={"scanned": st["scanned"], "changed": st["changed"], "parts": body.parts, **st["counts"]},
+                    data={"scanned": st["scanned"], "changed": st["changed"], "parts": body.parts, **st["counts"],
+                          "failed": st.get("failed", 0)},
                     ip=client_ip(request))  # fmt: skip
     return out(st) or {}
 
@@ -320,6 +364,9 @@ def report_text(st: dict[str, Any]) -> str:
     ]
     for b in REPORT_BANDS:
         lines.append(f"    {b:<14} {st['bandsBefore'][b]:>7} {st['bandsAfter'][b]:>6}")
+    if st.get("failed"):
+        lines.append(f"  not written: {st['failed']} jobs")
+        lines += [f"    {f['id']}: {f['why']}" for f in st.get("failures") or []]
     lines.append(f"  samples ({len(st['samples'])}):")
     for s in st["samples"]:
         b, a = s["before"], s["after"]

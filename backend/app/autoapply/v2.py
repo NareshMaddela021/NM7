@@ -170,6 +170,13 @@ async def consent(body: AgreeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     site = await _allowed(db, uid)
     if not body.agree:
         raise ApiError(400, "consent", "Tick the box so Nm7 may apply for you.")
+    await give_consent(db, uid, site)
+    return await _status(db, uid, site)
+
+
+async def give_consent(db, uid: str, site: dict[str, Any], data: dict[str, Any] | None = None) -> None:
+    """The person's own explicit opt-in (they ticked the box or tapped the button themselves): rules saved, the ATS
+    gate passed, then consent stored with its exact words. Also used by the college default's one-tap prompt."""
     a = (await _user(db, uid)).get("auto_apply") or {}
     if not a.get("roles"):
         raise ApiError(400, "roles", "Save your rules first.")
@@ -192,8 +199,7 @@ async def consent(body: AgreeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     if not a.get("consent_at"):
         sets |= {"auto_apply.consent_at": t, "auto_apply.started_at": t}
     await db[USERS].update_one({"_id": uid}, {"$set": sets})
-    await audit(db, uid, "auto_apply.v2_consent", data={"text": CONSENT_TEXT})
-    return await _status(db, uid, site)
+    await audit(db, uid, "auto_apply.v2_consent", data={"text": CONSENT_TEXT, **(data or {})})
 
 
 @router.post("/pause")
@@ -501,16 +507,21 @@ async def _partner_kick(db) -> None:
     await forms.kick(db)
 
 
-@router.post("/approvals/{iid}/skip")
-async def skip(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    await _allowed(db, auth.user.id)
+async def skip_one(db, uid: str, iid: str, states: tuple[str, ...] = ("waiting_approval", "queued", "ready")) -> str:
+    """Skip one job (never sent). Also used by the one-tap Skip link (app/autoapply/approvelink.py)."""
+    await _allowed(db, uid)
     r = await db[AUTO_ITEMS].update_one(
-        {"_id": iid, "user_id": auth.user.id, "state": {"$in": ["waiting_approval", "queued", "ready"]}},
+        {"_id": iid, "user_id": uid, "state": {"$in": list(states)}},
         {"$set": {"state": "skipped", "reason": "candidate", "updated_at": now()}, "$unset": {"counted_day": ""}},
     )
     if not r.modified_count:
         raise ApiError(404, "not_found", "This job isn’t waiting for you any more.")
-    return {"state": "skipped"}
+    return "skipped"
+
+
+@router.post("/approvals/{iid}/skip")
+async def skip(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    return {"state": await skip_one(db, auth.user.id, iid)}
 
 
 @router.get("/sent/{iid}")
