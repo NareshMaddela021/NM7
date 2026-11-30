@@ -24,6 +24,22 @@ export default function AutoApplyNumbers({ aa }) {
           </li>
         ))}
       </ul>
+      {aa.responses && (
+        <div className="stack g8" data-testid="dr-aa-responses">
+          <h3 className="aan-h3">Response rate (last 30 days)</h3>
+          <span className="small">{aa.responses.rate == null ? '—' : `${aa.responses.rate}%`} <span className="xs muted">({num(aa.responses.replies)} of {num(aa.responses.sent)} applications sent on Nm7 or by email got any reply: conversation, task, interview, offer or not selected)</span></span>
+          {aa.responsePeople?.length > 0 && (
+            <ul className="aan-measures" data-testid="dr-aa-people">
+              {aa.responsePeople.map((p) => (
+                <li key={p.id} className="aan-measure" data-testid="dr-aa-person">
+                  <span className="aan-measure-l">{p.name || p.id}</span>
+                  <span className="aan-measure-v">{p.rate == null ? '—' : `${p.rate}%`}<span className="xs muted"> / {num(p.replies)} of {num(p.sent)}</span></span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <div className="stack g8">
         <h3 className="aan-h3">Success measures</h3>
         <ul className="aan-measures" data-testid="dr-aa-measures">

@@ -454,7 +454,11 @@ async def approvals(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         .to_list(100)
     )
     copies = {c["_id"]: c async for c in db[AUTO_COPIES].find({"_id": {"$in": [i.get("copy_id") for i in items]}})}
-    rows = [{**v2engine.row(i, None), "version": tailoring.public(copies.get(i.get("copy_id")))} for i in items]
+    from app.autoapply import review
+
+    left = await review.to_answer(db, uid, [i["_id"] for i in items])  # the review drawer's "N to answer"
+    rows = [{**v2engine.row(i, None), "version": tailoring.public(copies.get(i.get("copy_id"))),
+             "toAnswer": left.get(i["_id"], 0)} for i in items]  # fmt: skip
     return {"mode": rules.mode_of(a), "items": rows}
 
 
@@ -692,7 +696,9 @@ async def admin_stats(db: DB, _: AdminAuth("jobs")) -> dict[str, Any]:
     counted now)."""
     from app.autoapply import stats
 
-    return await stats.section(db)
+    out = await stats.section(db)
+    out["responsePeople"] = await stats.response_people(db, now())
+    return out
 
 
 @admin.put("/settings")

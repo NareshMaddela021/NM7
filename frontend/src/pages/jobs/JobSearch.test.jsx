@@ -18,6 +18,7 @@ vi.mock('../../components/Header', () => ({ default: () => null }));
 vi.mock('../../components/SiteFooter', () => ({ default: () => null }));
 vi.mock('../../components/LangSwitch', () => ({ default: () => null }));
 vi.mock('../../components/PageHero', () => ({ PageArt: () => null }));
+vi.mock('./HiringLane', () => ({ default: () => <section data-testid="hiring-lane" /> }));
 vi.mock('./Jobs', () => ({
   JobCard: ({ job, testId = 'job-card' }) => <article data-testid={testId}>{job.title}</article>,
   JobPreview: () => null,
@@ -112,11 +113,22 @@ describe('/jobs search page', () => {
     expect(byTest('jobs-empty').textContent).toContain('No jobs match these filters.');
   });
 
+  it('shows the Companies hiring on Nm7 lane first on the plain feed for a signed-in seeker only', async () => {
+    await open('/jobs');
+    expect(byTest('hiring-lane')).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(host);
+    who = { id: 'u1', role: 'customer' };
+    await open('/jobs');
+    expect(byTest('hiring-lane')).not.toBeNull();
+  });
+
   it('signed out: saving asks to sign in; signed in: the daily email needs the consent ticked', async () => {
     await open('/jobs?q=analyst');
     expect(text()).toContain('Sign in to save this search');
     who = { id: 'u1', role: 'customer' };
     await open('/jobs?q=analyst&sort=new');
+    expect(byTest('hiring-lane')).toBeNull(); // the Companies hiring on Nm7 lane: not over a search
     await act(async () => { byTest('save-search-open').click(); });
     await act(async () => {});
     const form = byTest('save-search');
