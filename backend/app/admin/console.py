@@ -775,6 +775,7 @@ class IntegrationsIn(CamelModel):
 
     address_on: bool
     testers: list[str] = Field(default_factory=list, max_length=50)
+    platforms_on: bool = False  # the Job platforms card (pasted jobs → apply kits, the tracker) for everyone
 
     @field_validator("testers")
     @classmethod
@@ -919,6 +920,7 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
         "integrations": {
             "addressOn": bool(site["integrations"].get("address_on")),
             "testers": list(site["integrations"].get("testers") or []),
+            "platformsOn": bool(site["integrations"].get("platforms_on")),
         },
         "seek": {
             "salaryMinJobs": int(site["seek"]["salary_min_jobs"]),

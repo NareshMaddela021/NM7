@@ -90,6 +90,7 @@ from app.hire.vetting import ladder as vetting_ladder
 from app.hire.vetting import router as vetting_router
 from app.hire.vetting import trust as vetting_trust
 from app.hire.vetting import verify as vetting_verify
+from app.integrations import platforms as integration_platforms
 from app.integrations import router as integrations
 from app.jobs import admin as jobs_admin
 from app.jobs import alerts as jobs_alerts
@@ -392,6 +393,7 @@ def create_app() -> FastAPI:
     app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
     app.include_router(auto_weekly.admin)  # /api/admin/weekly-report (sent counts, a preview for one person)
     app.include_router(integrations.router)  # /api/me/integrations (Integrations: the Nm7 application address, ...)
+    app.include_router(integration_platforms.router)  # /api/me/integrations/platforms (Job platforms card)
     app.include_router(auto_onetap.router)  # /api/me/auto-apply/v2/onetap and /helper (A6 one tap, behind the switch)
     app.include_router(cws_reviewer.router)  # /api/admin/auto-apply/cws-reviewer (the Chrome Web Store reviewer)
     app.include_router(auto_jobkit.router)  # /api/apply-kit: "Make an apply kit for this job" (behind the 2.0 switch)

@@ -133,6 +133,9 @@ INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each liv
     # for everyone except the testers below, and no mail is accepted for anyone else's address
     "address_on": False,
     "testers": [],  # emails (lowercase) of real accounts that get it while it is off
+    # Job platforms (Naukri, Foundit, Hirist, IIMjobs, Instahyre: pasted jobs → apply kits, the tracker). OFF: "Coming
+    # soon" except the testers above
+    "platforms_on": False,
 }
 
 
