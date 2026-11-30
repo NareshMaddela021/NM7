@@ -236,6 +236,9 @@ async def test_accounts_without_a_password_use_a_fresh_email_code(client, outbox
     uid = await saved(client, outbox, db)
     await db[USERS].update_one({"_id": uid}, {"$set": {"password_hash": ""}})
     assert card(ok(await client.get(API)))["reauth"] == "email"
+    from app.core import rate_limit
+
+    await rate_limit.clear(db, f"code:{EMAIL}")  # the sign-up code went out a moment ago (one code a minute)
     ok(await client.post(f"{SPW}/code"))
     code = outbox.last_code(EMAIL)
     assert outbox.sent[-1].subject == f"{code} is your Nm7 code"
@@ -243,8 +246,6 @@ async def test_accounts_without_a_password_use_a_fresh_email_code(client, outbox
     await db[EMAIL_CODES].update_many({"user_id": uid}, {"$set": {"created_at": now() - timedelta(minutes=6)}})
     r = await client.post(f"{SPW}/unlock", json={"code": code})
     assert r.status_code == 400 and r.json()["error"]["code"] == "invalid_code"
-    from app.core import rate_limit
-
     await rate_limit.clear(db, f"code:{EMAIL}")
     ok(await client.post(f"{SPW}/code"))
     wrong = "000000" if outbox.last_code(EMAIL) != "000000" else "111111"
