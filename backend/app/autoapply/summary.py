@@ -247,7 +247,12 @@ async def after_run(db, mailer, u: dict[str, Any], day: str, weekly: bool = True
             out["daily"] = True
     t = now().astimezone(IST)
     wk = f"{t.isocalendar().year}-W{t.isocalendar().week:02d}"
-    if weekly and t.weekday() == 0 and fresh.get("auto_week") != wk:
+    if (
+        weekly
+        and t.weekday() == 0
+        and fresh.get("auto_week") != wk
+        and (fresh.get("weekly_report") or {}).get("week") != wk
+    ):
         w = await week(db, u["_id"])
         if w["applied"]:
             lines = [
@@ -265,6 +270,9 @@ async def after_run(db, mailer, u: dict[str, Any], day: str, weekly: bool = True
             if await send_safely(
                 mailer, _mail(fresh, "Your Auto Apply week", lines, [("See my applications", "/me/jobs")])
             ):
-                await db[USERS].update_one({"_id": u["_id"]}, {"$set": {"auto_week": wk}})
+                await db[USERS].update_one({"_id": u["_id"]}, {"$set": {"auto_week": wk, "weekly_report.week": wk}})
+                from app.autoapply.weekly import count_sent
+
+                await count_sent(db, wk, "auto_apply")  # one weekly email a person (app/autoapply/weekly.py)
                 out["weekly"] = True
     return out

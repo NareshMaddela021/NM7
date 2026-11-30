@@ -194,10 +194,13 @@ async def morning_out(db, uid: str, open_count: int) -> dict[str, Any] | None:
 
 
 async def listing(db, uid: str) -> dict[str, Any]:
+    from app.autoapply import review
     from app.autoapply.helper import store_link
 
     rows = await cards(db, uid)
     n = sum(1 for c in rows if not c["closed"])
+    left = await review.to_answer(db, uid, [c["id"] for c in rows if not c["closed"]])
+    rows = [{**c, "toAnswer": left.get(c["id"], 0)} for c in rows]  # the review drawer: questions still for them
     out = {"morning": await morning_out(db, uid, n), "items": rows, "open": n}
     link = store_link(await get_site(db))
     if link:  # "Promote the helper" (Admin, OFF until the store listing is approved)
