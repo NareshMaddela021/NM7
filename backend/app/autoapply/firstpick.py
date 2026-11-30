@@ -9,7 +9,9 @@ The pick:
     (engine.skip_reason: dead links, scam flags, reports, low-trust or paused companies), their level (engine.level_ok:
     never a job asking for clearly more years) and their own choices: cities / remote and experience from their Auto
     Apply rules, else the job alert, else the quick start's answers; a job in the role they named ranks first;
-  - at least the "Suggested for you" score; below it, no pick: we say so plainly and link to Jobs.
+  - at least the "Suggested for you" score; below it, no pick: we say so plainly and link to Jobs;
+  - 30 Nov: never a job whose title is only a place or that is abroad (engine.skip_reason, app/jobs/placecheck.py);
+    a job in their cities or remote in India comes before one elsewhere.
 
 The kit is never made a second way:
   - a job on the company's own site: jobkit.make (app/autoapply/jobkit.py), the same kit, in Jobs ready, then "open the
@@ -108,6 +110,15 @@ async def _sendable(db, u: dict[str, Any], j: dict[str, Any], site: dict[str, An
     return answers
 
 
+def _near(j: dict[str, Any], a: dict[str, Any]) -> bool:
+    """In one of their cities, or remote (jobs abroad are already out: engine.skip_reason); True when they named no
+    city. 30 Nov: the pick prefers these over a slightly higher score elsewhere."""
+    cities = [c.lower() for c in a.get("cities") or []]
+    if not cities or j.get("remote"):
+        return True
+    return any(str(loc).lower().startswith(c) for loc in j.get("locations") or [] for c in cities)
+
+
 async def best(db, u: dict[str, Any], site: dict[str, Any], r: dict[str, Any]):
     """(job, its score parts, the answers for a job Nm7 sends (None: the company's own site), the skills found) for
     the best open match, else None."""
@@ -143,9 +154,9 @@ async def best(db, u: dict[str, Any], site: dict[str, Any], r: dict[str, Any]):
         parts = score.parts(j, fits[j["_id"]], a, level, pens, t)
         if score.band(parts["score"], site, a) == "skip":
             continue
-        picks.append((role_ok, parts["score"], j, parts))
-    picks.sort(key=lambda x: (not x[0], -x[1]))
-    for _, _, j, parts in picks[:10]:  # the best one Nm7 can make a kit for (a few tries, never the whole pool)
+        picks.append((role_ok, _near(j, a), parts["score"], j, parts))
+    picks.sort(key=lambda x: (not x[0], not x[1], -x[2]))  # their role, then their cities or remote (India), then score
+    for _, _, _, j, parts in picks[:10]:  # the best one Nm7 can make a kit for (a few tries, never the whole pool)
         found = fits[j["_id"]].get("found") or []
         if j["apply"]["method"] == "link":
             return j, parts, None, found
