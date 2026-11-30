@@ -161,6 +161,10 @@ export function Privacy() {
       ['Mail sent to it comes to Nm7 through Resend. We check it for spam (the provider’s spam and virus checks, the sender’s SPF, DKIM and DMARC results, and obvious spam), limit how many mails it can get, and refuse the rest without keeping them.', 'We keep the sender, subject and text of each mail, not its attachments. We sort it (interview, task, offer, rejected or conversation) with our rules, and with AI only when the rules can’t tell, show it in your dashboard and forward it to your own confirmed email.', 'If a mail asks you to verify your email or confirm an account, we show you the link so you can open it yourself. Nm7 never opens, follows or clicks links in your mails, and never signs in, signs up or applies anywhere for you.', 'Nm7 never asks for or keeps your passwords for job sites or your email.'],
       'Turn it off in Integrations or in Privacy & consent at any time: the address stops getting mail at once and the mails it got are deleted. Otherwise each mail is deleted 180 days after it arrived, and all of them when you delete your account.',
     ]],
+    ['Job sources (Integrations)', [
+      'Nm7 reads the public lists of open jobs that some companies publish on their own hiring systems (Greenhouse, Lever, Ashby, SmartRecruiters and Workday), only for companies our team has approved, and only India jobs. We obey each site’s robots.txt and read politely, at most once a day. Nm7 never reads job boards such as Naukri or LinkedIn.',
+      'These lists hold jobs, not personal data: nothing about you is sent to these companies when Nm7 reads them. You apply on the company’s own page.',
+    ]],
     ['What companies and colleges see', [
       [
         'When you apply to a job on Nm7 (yourself or through Auto Apply): the company sees your application, the resume you applied with, your answers and your match score. Your email and phone are shown once the company shortlists you. ID numbers are never shown. A company sees an application for 12 months after you apply; you can withdraw it any time.',

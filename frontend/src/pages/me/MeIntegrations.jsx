@@ -10,6 +10,7 @@ import { LIVE, http } from '../../services/http';
 import { MeHead } from './MeLayout';
 import { Chip, MeCard, Skel } from './kit';
 import { VerifyLink } from './AutoApplyReplies';
+import SourcesCard from './SourcesCard';
 
 /** What the page shows before the API answers, and in preview builds without an API: every card "Coming soon". */
 export const DEFAULT_CARDS = [
@@ -117,7 +118,7 @@ export function AddressCard({ c, busy, onOn, onOff, onCopy }) {
 }
 
 /** Live cards by key. A later step adds its card here when it goes live. */
-export const CARD_REGISTRY = { address: AddressCard };
+export const CARD_REGISTRY = { address: AddressCard, sources: SourcesCard };
 
 export function IntegrationCard({ c, ...actions }) {
   const Card = c.status === 'soon' ? SoonCard : CARD_REGISTRY[c.key] || SoonCard;
