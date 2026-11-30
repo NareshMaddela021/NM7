@@ -52,7 +52,7 @@ from app.autoapply import truth
 from app.core import ai_quota, claude
 from app.core.config import get_settings
 from app.core.db import AUTO_ALIASES, AUTO_REPLIES, DB, INT_REPLY_DRAFTS, RESUMES, USERS
-from app.core.email import Email, get_mailer, send_safely
+from app.core.email import Email, MailerDep, get_mailer, send_safely
 from app.core.errors import ApiError
 from app.core.reviewer import is_reviewer
 from app.core.schemas import CamelModel
@@ -507,8 +507,8 @@ async def draft(reply_id: str, body: DraftIn, auth: CustomerAuth, db: DB) -> dic
 
 
 @router.post("/drafts/{draft_id}/send")
-async def send_draft(draft_id: str, body: SendIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    return {"sent": await send(db, auth.user.id, draft_id[:200], body.body)}
+async def send_draft(draft_id: str, body: SendIn, auth: CustomerAuth, db: DB, mailer: MailerDep) -> dict[str, Any]:
+    return {"sent": await send(db, auth.user.id, draft_id[:200], body.body, mailer)}
 
 
 @router.delete("/drafts/{draft_id}")
