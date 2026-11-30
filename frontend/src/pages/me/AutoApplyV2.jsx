@@ -13,6 +13,7 @@ import { useToast } from '../../components/ui';
 import { EXPERIENCE, JOB_TYPES } from '../../lib/jobBoard';
 import { http } from '../../services/http';
 import OneTap from './AutoApplyOneTap';
+import { ReviewButton } from './ReviewDrawer';
 import { Inbox, Week } from './AutoApplyReplies';
 import { MeHead } from './MeLayout';
 import { Chip, Empty, FieldGroup, Skel, StickyBar } from './kit';
@@ -302,6 +303,7 @@ function Approvals({ toast, onChanged }) {
                 <button type="button" className="btn btn-signal btn-sm" disabled={!!busy} onClick={() => act(it.id, `${BASE}/approve/${it.id}`, () => 'Sent')} data-testid="aa2-approve">Approve</button>
                 <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => act(it.id, `${BASE}/approvals/${it.id}/skip`, () => 'Skipped')}>Skip</button>
                 <button type="button" className="link-btn small" aria-expanded={open === it.id} onClick={() => setOpen(open === it.id ? null : it.id)}>{open === it.id ? 'Hide' : 'See what will be sent'}</button>
+                <ReviewButton id={it.id} toast={toast} missing={it.toAnswer || 0} onChanged={load} />
               </div>
               {open === it.id && <Version v={it.version} />}
             </li>
