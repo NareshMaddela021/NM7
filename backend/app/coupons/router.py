@@ -194,7 +194,7 @@ async def _row(db, c: dict[str, Any], names: dict | None = None) -> dict[str, An
 
 async def _only_names(db, coupons: list[dict[str, Any]]) -> dict[tuple[str, str], str]:
     names: dict[tuple[str, str], str] = {}
-    for kind, coll in (("org", ORGANIZATIONS), ("group", ORG_GROUPS), ("user", USERS)):
+    for kind, coll in (("org", ORGANIZATIONS), ("group", ORG_GROUPS)):
         ids = list({c["only"]["id"] for c in coupons if (c.get("only") or {}).get("kind") == kind})
         if ids:
             async for d in db[coll].find({"_id": {"$in": ids}}, {"name": 1}):

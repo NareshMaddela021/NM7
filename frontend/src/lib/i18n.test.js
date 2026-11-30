@@ -135,15 +135,15 @@ describe('the review list (docs/translations-review.csv)', () => {
     expect(head).toEqual(['key', 'page', 'English', 'Telugu', 'Hindi', 'status']);
     const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(REPLIES.en), ...Object.keys(WEEKLY.en), ...Object.keys(SQUAD.en)];
     expect(rows.map((r) => r[0])).toEqual(all);
-    const te = { ...ALL.te, ...SETUP.te, ...REPLIES.te, ...WEEKLY.te, ...SQUAD.te }; // setup.json, replies.json, weekly.json and squad.json load with their own chunks
+    const te = { ...ALL.te, ...SETUP.te, ...REPLIES.te, ...WEEKLY.te, ...SQUAD.te }; // setup.json, replies.json, weekly.json and squad.json load with their own chunks (squad.json: English only)
     const hi = { ...ALL.hi, ...SETUP.hi, ...REPLIES.hi, ...WEEKLY.hi, ...SQUAD.hi };
     expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length);
     for (const r of rows) {
       expect(r, r[0]).toHaveLength(6);
       expect(r[5], r[0]).toBe(STATUS);
       expect(r[1], `${r[0]} has a page`).not.toBe('');
-      expect(r[3], r[0]).toBe(te[r[0]]);
-      expect(r[4], r[0]).toBe(hi[r[0]]);
+      expect(r[3], r[0]).toBe(te[r[0]] ?? ''); // squad.json is English only: empty Telugu / Hindi cells
+      expect(r[4], r[0]).toBe(hi[r[0]] ?? '');
     }
   });
 });

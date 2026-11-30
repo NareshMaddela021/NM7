@@ -156,6 +156,7 @@ export function Privacy() {
       'Replies that companies send to your apply address (Auto Apply 2.0) come to Nm7. We store them, read them (with our rules, and with AI only when the rules can’t tell) to show them in your dashboard and spot interview invitations, and forward them to your own email. We also read status updates from Nm7 companies and connected hiring systems.',
       'We do not track whether a company opens our emails.',
     ]],
+    ['Invites and rewards', ['When you invite friends with your link (for example on WhatsApp), we count how many invites you send, but we never see or keep a friend’s number. If a friend who joined with your link makes their first paid purchase, you both get extra Auto Apply applications for a few days. To stop people rewarding themselves, we compare the friend’s account and payment (phone, UPI ID, card type and last 4 digits, sign-in network) with yours; if they match, a person at Nm7 checks it first. If the payment is refunded, the reward ends.']],
     ['What companies and colleges see', [
       [
         'When you apply to a job on Nm7 (yourself or through Auto Apply): the company sees your application, the resume you applied with, your answers and your match score. Your email and phone are shown once the company shortlists you. ID numbers are never shown. A company sees an application for 12 months after you apply; you can withdraw it any time.',
@@ -217,6 +218,7 @@ export function Privacy() {
       'Raw IP addresses in our activity log and device codes from skill checks: 30 days.',
       'Integrity rating and the review by a person: 1 year after it was last worked out. Coding replays: 90 days; code from coding tasks: 1 year.',
       'Typing, situational and aptitude test results, joining-day answers and reliability records: 2 years.',
+      'Invite counts: about 13 months. Invite reward days: 90 days after they end.',
       'WhatsApp messages and call transcripts: 90 days. Location pin: 1 year. Work preferences: 2 years after the last change.',
       'Invoices and payment records: as long as Indian tax law requires, even after you delete your account.',
       L.supportRetention && `Support messages: ${L.supportRetention}.`,

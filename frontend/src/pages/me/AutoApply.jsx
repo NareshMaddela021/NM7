@@ -13,6 +13,7 @@ import AutoItems from './AutoItems';
 import AutoSummaryCard, { SummaryEmails } from './AutoSummaryCard';
 import { MeHead } from './MeLayout';
 import { FieldGroup, ScoreRing, Skel, StickyBar } from './kit';
+import { AutoBonus } from './AutoBonus';
 import '../../styles/me-jobs.css';
 import { IcSettings } from '../../components/icons';
 
@@ -57,12 +58,14 @@ function AutoApplyV1() {
   const [ideas, setIdeas] = useState(null);
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
+  const [bonus, setBonus] = useState(null); // squad invite bonus: +5 a day until a date (AutoBonus)
   const [v2, setV2] = useState(false); // Auto Apply 2.0: only while Admin's launch switch lets this person in
   const load = (x) => { setD(x); setF(toForm(x.settings)); };
   useEffect(() => {
     http('/api/me/auto-apply').then(load, (e) => setErr(e.message));
     http('/api/me/auto-apply/suggest').then(setIdeas, () => {});
     http('/api/me/auto-apply/v2').then(() => setV2(true), () => {});
+    http('/api/me/squad/bonus').then((x) => setBonus(x.bonus), () => {});
   }, []);
   if (err && !d) return <p className="error" role="alert">{err}</p>;
   if (!d) return <Skel cards={2} label={t('jobs.loading')} />;
@@ -152,6 +155,7 @@ function AutoApplyV1() {
   return (
     <div className="stack g16" lang={lang} data-testid="auto-apply">
       <MeHead title={t('aa.title')} sub={t('aa.sub')} right={<LangSwitch t={t} lang={lang} />} />
+      <AutoBonus bonus={bonus} />
       {v2 && (
         <p className="mcard mcard-tight mcard-accent" style={{ margin: 0, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }} data-testid="aa-v2-link" lang="en">
           <span className="small">New: Auto Apply 2.0, with match score parts, a tailored resume and cover note for each job, and one tracker for every channel.</span>

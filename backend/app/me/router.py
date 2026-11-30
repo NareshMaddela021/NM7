@@ -375,10 +375,6 @@ async def patch_application(key: str, body: ApplicationPatch, auth: CustomerAuth
         if fields := moved_fields(old, body.status, t):  # Applied from Opened: the follow-up week starts now
             change["$set"] = fields
         await db[APPLICATIONS].update_one({"_id": old["_id"]}, change)
-        if body.status == "applied":  # applied on the company's site: an invited friend's first counts (squad)
-            from app.me.squad import on_application
-
-            await on_application(db, auth.user.id)
     return app_out(await _patch(db, APPLICATIONS, auth.user.id, key, body, "application"))
 
 

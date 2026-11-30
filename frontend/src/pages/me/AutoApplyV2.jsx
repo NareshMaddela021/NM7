@@ -18,6 +18,7 @@ import { ReviewButton } from './ReviewDrawer';
 import { Inbox, Week } from './AutoApplyReplies';
 import { MeHead } from './MeLayout';
 import { AA_CHANGED } from './AutoSummaryCard';
+import { bonusText } from './AutoBonus';
 import { Chip, Empty, FieldGroup, Skel, StickyBar } from './kit';
 import '../../styles/me-jobs.css';
 import '../../styles/me-aa2.css';
@@ -488,7 +489,7 @@ export default function AutoApplyV2() {
         <section className="mcard mcard-tight aa2-status" aria-label="Status" data-testid="aa2-status">
           <span className="stack g4" style={{ minWidth: 0 }}>
             <strong data-testid="aa2-state">{d.on ? 'Auto Apply 2.0 is on' : 'Auto Apply 2.0 is paused'}</strong>
-            <span className="xs muted">{MODES.find(([m]) => m === d.rules.mode)?.[1]} · today {d.today.used} of {d.today.limit}</span>
+            <span className="xs muted">{MODES.find(([m]) => m === d.rules.mode)?.[1]} · today {d.today.used} of {d.today.limit}{d.today.bonus ? ` (invite bonus ${bonusText(d.today.bonus)})` : ''}</span>
           </span>
           <span className="row g8 aa2-actions">
             <button type="button" className={`btn ${d.on ? 'btn-outline' : 'btn-signal'} btn-sm`} disabled={busy} onClick={() => act(`${BASE}/pause`, { paused: d.on }, d.on ? 'Paused' : 'Resumed')} data-testid="aa2-pause">{d.on ? 'Pause' : 'Resume'}</button>

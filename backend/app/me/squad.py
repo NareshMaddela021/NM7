@@ -8,16 +8,25 @@ Behind its own switch, Admin → Settings → Squad invites (OFF by default; one
     who signs up from it is `referred_by` the inviter as before.
   - Each tap on "Send on WhatsApp" is counted (per person per IST day, counts only; kept KEEP_DAYS) for Admin and the
     Daily report's "invites per active user" (invites_between below).
-  - When an invited friend sends their FIRST application (on Nm7, by email, or a one-tap kit / company site marked
-    Applied in the tracker), both get one free expert resume review: a personal free code for the Expert rewrite
-    (app/coupons, kind "user": only that account can use it, once, within CODE_DAYS). Once per friend, ever (the
-    credit's _id is the friend). An inviter gets at most `monthly_cap` a month; the friend still gets theirs.
+  - Nothing is given for a sign-up alone. When an invited friend's FIRST paid plan payment succeeds through Razorpay
+    (the checkout /verify or the payment.captured / order.paid / payment_link.paid webhook, whichever comes first),
+    both get BONUS_DAYS days of EXTRA_A_DAY extra Auto Apply applications a day on top of their own daily limit (the
+    Auto Apply sending limit: app/autoapply engine, items and v2engine call extra_today). Once per friend, ever (the
+    credit's _id is the friend). An inviter gets at most `monthly_cap` rewards a month; the friend still gets theirs.
+    Organization orders, add-on orders and WhatsApp (manual) payments never count.
+  - Bonus days line up back to back: never more than +EXTRA_A_DAY on a day; a new reward while one is running starts
+    when the running one ends. Each reward is its own record (start, end) in squad_bonuses.
+  - A refund of that payment (refund.processed webhook, or a refund Razorpay processes at once) takes both rewards
+    back: the records end now (revoked_at), the credit becomes "refunded" and it is written to the audit log. Bonus
+    days queued after it keep their own dates.
   - Fraud guards, reusing the referral checks (app/me/rewards.py): a sign-up from the inviter's device or network or
-    with a throwaway email, a friend who signed in from the inviter's network, or a phone number that is the inviter's
-    or already earned a credit: no codes are given and the credit waits as "flagged" for Admin, who can give it
-    anyway. Nothing is banned or blocked automatically.
+    with a throwaway email, a friend who signed in from the inviter's network, the inviter's phone (account phone or
+    the phone typed at checkout), a phone that already earned a reward, or the inviter's own UPI ID, saved card token
+    or card (last 4 digits + network + issuer) on the payment: nothing is given and the credit waits as "flagged" for
+    Admin, who can give it anyway. Nothing is banned or blocked automatically.
+  - While Razorpay keys are not set there are no payments, so no rewards; nothing else changes.
 
-  GET  /api/me/squad                       on / off, the referral link, invites sent, the codes earned
+  GET  /api/me/squad                       on / off, the referral link, invites sent, each friend's status, the bonus
   POST /api/me/squad/invites {template}    one invite sent (counted)
   GET  /api/admin/squad                    the switch, counts and the latest credits
   PUT  /api/admin/squad {on, monthlyCap}
@@ -38,12 +47,21 @@ from app.admin.deps import AdminAuth
 from app.audit import audit
 from app.auth.deps import CustomerAuth
 from app.auth.sessions import client_ip
-from app.core.db import COUPONS, DB, SESSIONS, SETTINGS, SQUAD_CREDITS, SQUAD_INVITES, USERS
+from app.core.db import (
+    DB,
+    ORDERS,
+    PAYMENTS,
+    SESSIONS,
+    SETTINGS,
+    SQUAD_BONUSES,
+    SQUAD_CREDITS,
+    SQUAD_INVITES,
+    USERS,
+)
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.testusers import is_test_user
 from app.core.time import IST, now
-from app.coupons.service import personal_free_code
 from app.me.rewards import disposable
 from app.me.service import ms, referral_code
 
@@ -55,8 +73,9 @@ admin = APIRouter(prefix="/api/admin/squad", tags=["admin"])
 DOC = "squad"
 DEFAULTS = {"on": False, "monthly_cap": 10}
 TEMPLATES = ("college", "team", "general")
-ITEM = "expert"  # the expert resume review (Expert rewrite, app/orders/pricing.py)
-CODE_DAYS = 90  # a free review code works this long
+EXTRA_A_DAY = 5  # extra Auto Apply applications a day while a bonus runs
+BONUS_DAYS = 7  # one reward = this many days of the bonus
+BONUS_KEEP_DAYS = 90  # a bonus record is deleted this long after it ends (TTL index on expires_at)
 KEEP_DAYS = 400  # invite counts are deleted after this (TTL index on expires_at)
 MAX_COUNTED_A_DAY = 50  # taps beyond this in a day are not counted (the link still opens)
 
@@ -118,7 +137,104 @@ async def invites_between(db: AsyncDatabase, day_from: str, day_to: str) -> dict
     )
 
 
-# ---------- the credit on a friend's first application ----------
+# ---------- the Auto Apply bonus ----------
+
+
+async def _bonus_rows(db: AsyncDatabase, user_id: str, t: datetime) -> list[dict[str, Any]]:
+    q = {"user_id": user_id, "revoked_at": None, "ends_at": {"$gt": t}}
+    return await db[SQUAD_BONUSES].find(q).sort("starts_at", 1).to_list(200)
+
+
+async def active_bonus(db: AsyncDatabase, user_id: str, t: datetime | None = None) -> dict[str, Any] | None:
+    """{extra, until} while a bonus runs now (until = the end of the back-to-back run), else None."""
+    t = t or now()
+    rows = await _bonus_rows(db, user_id, t)
+    if not rows or rows[0]["starts_at"] > t:
+        return None
+    until = rows[0]["ends_at"]
+    for r in rows[1:]:
+        if r["starts_at"] > until:
+            break
+        until = max(until, r["ends_at"])
+    return {"extra": EXTRA_A_DAY, "until": until}
+
+
+async def extra_today(db: AsyncDatabase, user_id: str, t: datetime | None = None) -> int:
+    """Extra Auto Apply applications allowed today on top of the person's daily limit (0 or EXTRA_A_DAY)."""
+    return EXTRA_A_DAY if await active_bonus(db, user_id, t) else 0
+
+
+async def _add_bonus(db: AsyncDatabase, user_id: str, credit_id: str, why: str, by: str) -> str:
+    """BONUS_DAYS more days of the bonus, starting now or when the bonus already lined up ends."""
+    t = now()
+    rows = await _bonus_rows(db, user_id, t)
+    start = max([t, *(r["ends_at"] for r in rows)])
+    end = start + timedelta(days=BONUS_DAYS)
+    doc = {
+        "_id": f"{credit_id}:{why}",
+        "user_id": user_id,
+        "credit_id": credit_id,
+        "why": why,  # "joined" (the friend) or "friend" (the inviter)
+        "extra": EXTRA_A_DAY,
+        "starts_at": start,
+        "ends_at": end,
+        "revoked_at": None,
+        "created_at": t,
+        "created_by": by,
+        "expires_at": end + timedelta(days=BONUS_KEEP_DAYS),
+    }
+    try:
+        await db[SQUAD_BONUSES].insert_one(doc)
+    except DuplicateKeyError:
+        pass  # already given (a retried webhook)
+    return doc["_id"]
+
+
+# ---------- the reward on a friend's first paid plan payment ----------
+
+
+def _digits(phone: str | None) -> str:
+    d = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    return d[-10:] if len(d) >= 10 else ""
+
+
+def _instruments(p: dict[str, Any] | None) -> dict[str, set[str]]:
+    """What a Razorpay payment entity tells us about how it was paid (whatever is there)."""
+    p = p or {}
+    card = p.get("card") if isinstance(p.get("card"), dict) else {}
+    out: dict[str, set[str]] = {"phone": set(), "upi": set(), "card": set()}
+    if ph := _digits(p.get("contact")):
+        out["phone"].add(ph)
+    if vpa := str(p.get("vpa") or (p.get("upi") or {}).get("vpa") or "").strip().lower():
+        out["upi"].add(vpa)
+    for tok in (p.get("token_id"), card.get("token_iin")):
+        if tok:
+            out["card"].add(f"token:{tok}")
+    if card.get("last4"):
+        out["card"].add(f"card:{card.get('last4')}:{card.get('network') or ''}:{card.get('issuer') or ''}")
+    return out
+
+
+async def _payment_flags(db: AsyncDatabase, inviter: dict[str, Any], p: dict[str, Any] | None) -> list[str]:
+    """The friend's payment against the inviter's phone and the inviter's own Razorpay payments."""
+    mine = _instruments(p)
+    theirs: dict[str, set[str]] = {"phone": set(), "upi": set(), "card": set()}
+    if ph := _digits(inviter.get("phone")):
+        theirs["phone"].add(ph)
+    order_ids = [o["_id"] async for o in db[ORDERS].find({"customer_id": inviter["_id"]}, {"_id": 1}).limit(200)]
+    if order_ids:
+        q = {"order_id": {"$in": order_ids}, "status": {"$in": ["captured", "refunded"]}}
+        async for pay in db[PAYMENTS].find(q, {"raw.payment": 1}).limit(200):
+            for k, v in _instruments((pay.get("raw") or {}).get("payment")).items():
+                theirs[k] |= v
+    flags = []
+    if mine["phone"] & theirs["phone"]:
+        flags.append("same_phone")
+    if mine["upi"] & theirs["upi"]:
+        flags.append("same_upi")
+    if mine["card"] & theirs["card"]:
+        flags.append("same_card")
+    return flags
 
 
 async def _flags(db: AsyncDatabase, friend: dict[str, Any], inviter: dict[str, Any]) -> list[str]:
@@ -132,7 +248,7 @@ async def _flags(db: AsyncDatabase, friend: dict[str, Any], inviter: dict[str, A
             flags.append("same_network")
     phone = friend.get("phone")
     if phone:
-        if phone == inviter.get("phone"):
+        if _digits(phone) and _digits(phone) == _digits(inviter.get("phone")):
             flags.append("same_phone")
         else:
             others = [
@@ -147,84 +263,128 @@ async def _flags(db: AsyncDatabase, friend: dict[str, Any], inviter: dict[str, A
 
 
 async def _give(db: AsyncDatabase, row: dict[str, Any], by: str = "system") -> dict[str, Any]:
-    """Make the two codes for a credit (the inviter's only while under the monthly cap)."""
+    """Give the two bonuses for a credit (the inviter's only while under the monthly cap)."""
     s = await settings(db)
-    note = "Squad invite: free expert resume review"
-    friend_code = await personal_free_code(db, row["_id"], ITEM, prefix="SQUAD", days=CODE_DAYS, note=note, by=by)
+    friend_bonus = await _add_bonus(db, row["_id"], row["_id"], "joined", by)
     given = await db[SQUAD_CREDITS].count_documents(
-        {"inviter_id": row["inviter_id"], "month": row["month"], "inviter_code": {"$ne": None}}
+        {"inviter_id": row["inviter_id"], "month": row["month"], "inviter_bonus": {"$ne": None}}
     )
-    inviter_code = None
-    if given < int(s["monthly_cap"]):
-        inviter_code = await personal_free_code(
-            db, row["inviter_id"], ITEM, prefix="SQUAD", days=CODE_DAYS, note=note, by=by
-        )
+    inviter_bonus = None
+    if row.get("inviter_id") and given < int(s["monthly_cap"]):
+        inviter_bonus = await _add_bonus(db, row["inviter_id"], row["_id"], "friend", by)
     change = {
-        "status": "granted" if inviter_code else "capped",
-        "friend_code": friend_code,
-        "inviter_code": inviter_code,
+        "status": "granted" if inviter_bonus else "capped",
+        "friend_bonus": friend_bonus,
+        "inviter_bonus": inviter_bonus,
         "granted_at": now(),
         "granted_by": by,
     }
     await db[SQUAD_CREDITS].update_one({"_id": row["_id"]}, {"$set": change})
-    await audit(db, by if by != "system" else row["_id"], "squad.credit_given", target=row["_id"],
-                data={"inviter": row["inviter_id"], "inviterCode": bool(inviter_code)})  # fmt: skip
+    data = {"inviter": row["inviter_id"], "inviterBonus": bool(inviter_bonus), "order": row.get("order_id")}
+    await audit(db, by if by != "system" else row["_id"], "squad.reward_given", target=row["_id"], data=data)
     return {**row, **change}
 
 
-async def on_application(db: AsyncDatabase, user_id: str) -> None:
-    """The person just sent an application. If it is an invited friend's first one, give the free reviews. Never
-    raises: an application never fails because of this."""
+async def on_paid(db: AsyncDatabase, order: Any, payment: dict[str, Any] | None) -> None:
+    """An order was just paid through Razorpay (`payment` is Razorpay's payment entity). If it is an invited
+    friend's first paid plan, give both the Auto Apply bonus. Never raises: a payment never fails because of this."""
     try:
-        await _on_application(db, user_id)
+        await _on_paid(db, order, payment or {})
     except Exception:  # noqa: BLE001
-        log.exception("squad credit failed for %s", user_id)
+        log.exception("squad reward failed for order %s", getattr(order, "id", None))
 
 
-async def _on_application(db: AsyncDatabase, user_id: str) -> None:
-    fields = {"referred_by": 1, "ref_flags": 1, "email": 1, "phone": 1, "demo": 1, "disabled_at": 1}
-    friend = await db[USERS].find_one({"_id": user_id, "referred_by": {"$ne": None}}, fields)
-    if not friend or friend.get("demo") or is_test_user(user_id):
+async def _on_paid(db: AsyncDatabase, order: Any, payment: dict[str, Any]) -> None:
+    if getattr(order, "kind", None) != "customer" or not getattr(order, "customer_id", None):
+        return  # organization plans and add-ons never count
+    uid = order.customer_id
+    fields = {"referred_by": 1, "ref_flags": 1, "email": 1, "phone": 1, "demo": 1, "disabled_at": 1,
+              "email_verified_at": 1}  # fmt: skip
+    friend = await db[USERS].find_one({"_id": uid, "referred_by": {"$ne": None}}, fields)
+    if not friend or friend.get("demo") or is_test_user(uid) or not friend.get("email_verified_at"):
         return
-    if await db[SQUAD_CREDITS].find_one({"_id": user_id}, {"_id": 1}):
+    if friend["referred_by"] == uid:
+        return  # no self-invites
+    if await db[SQUAD_CREDITS].find_one({"_id": uid}, {"_id": 1}):
         return  # once per friend, ever
     if not (await settings(db))["on"]:
         return
+    earlier = {"customer_id": uid, "kind": "customer", "paid_at": {"$ne": None}, "_id": {"$ne": order.id}}
+    if await db[ORDERS].find_one(earlier, {"_id": 1}):
+        return  # only the friend's FIRST paid plan counts
     inviter = await db[USERS].find_one({"_id": friend["referred_by"]}, {"phone": 1, "demo": 1, "disabled_at": 1})
     if not inviter or inviter.get("demo") or inviter.get("disabled_at"):
         return
     t = now()
     flags = await _flags(db, friend, inviter)
+    flags += [f for f in await _payment_flags(db, inviter, payment) if f not in flags]
     row = {
-        "_id": user_id,
+        "_id": uid,
         "inviter_id": inviter["_id"],
         "at": t,
         "month": month_of(t),
         "status": "flagged" if flags else "pending",
         "flags": flags,
-        "friend_code": None,
-        "inviter_code": None,
+        "order_id": order.id,
+        "razorpay_payment_id": payment.get("id"),
+        "friend_bonus": None,
+        "inviter_bonus": None,
     }
     try:
         await db[SQUAD_CREDITS].insert_one(row)
     except DuplicateKeyError:
         return  # another request a moment ago
     if flags:
-        await audit(
-            db, user_id, "squad.credit_flagged", target=user_id, data={"inviter": inviter["_id"], "flags": flags}
-        )
+        await audit(db, uid, "squad.reward_flagged", target=uid, data={"inviter": inviter["_id"], "flags": flags})
         return
     await _give(db, row)
+
+
+async def on_refund(db: AsyncDatabase, *, razorpay_payment_id: str | None = None, order_id: str | None = None) -> None:
+    """A refund of a payment was processed: if that payment gave squad rewards, take both back. Never raises."""
+    try:
+        await _on_refund(db, razorpay_payment_id, order_id)
+    except Exception:  # noqa: BLE001
+        log.exception("squad take-back failed for %s / %s", razorpay_payment_id, order_id)
+
+
+async def _on_refund(db: AsyncDatabase, razorpay_payment_id: str | None, order_id: str | None) -> None:
+    ors = [{"razorpay_payment_id": razorpay_payment_id}] if razorpay_payment_id else []
+    ors += [{"order_id": order_id}] if order_id else []
+    if not ors:
+        return
+    t = now()
+    row = await db[SQUAD_CREDITS].find_one_and_update(
+        {"$or": ors, "status": {"$ne": "refunded"}},
+        {"$set": {"status": "refunded", "refunded_at": t}},
+        return_document=ReturnDocument.BEFORE,
+    )
+    if not row:
+        return
+    ended = await db[SQUAD_BONUSES].update_many(
+        {"credit_id": row["_id"], "revoked_at": None}, {"$set": {"revoked_at": t}}
+    )
+    await audit(db, None, "squad.reward_taken_back", target=row["_id"],
+                data={"inviter": row.get("inviter_id"), "was": row.get("status"), "bonuses": ended.modified_count,
+                      "order": row.get("order_id")})  # fmt: skip
 
 
 # ---------- the person ----------
 
 
-async def _code_view(db: AsyncDatabase, code: str | None) -> dict[str, Any] | None:
-    if not code:
-        return None
-    c = await db[COUPONS].find_one({"_id": code}, {"uses": 1, "valid_until": 1}) or {}
-    return {"code": code, "used": int(c.get("uses") or 0) > 0, "until": ms(c.get("valid_until"))}
+def _status(row: dict[str, Any] | None, me_inviter: bool) -> str:
+    """joined · purchased (reward given) · purchased_capped (the friend got theirs, the inviter is at the cap) ·
+    checking (flagged: our team looks first) · refunded (reward taken back)."""
+    if not row:
+        return "joined"
+    st = row.get("status")
+    if st == "refunded":
+        return "refunded"
+    if st in ("flagged", "pending"):
+        return "checking"
+    if st == "capped" and me_inviter:
+        return "purchased_capped"
+    return "purchased"
 
 
 @router.get("")
@@ -233,22 +393,32 @@ async def my_squad(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     if not s["on"]:
         return {"on": False}
     uid = auth.user.id
-    codes = []
-    mine = await db[SQUAD_CREDITS].find_one({"_id": uid})
-    if mine and (v := await _code_view(db, mine.get("friend_code"))):
-        codes.append({**v, "why": "joined"})
-    async for r in db[SQUAD_CREDITS].find({"inviter_id": uid, "inviter_code": {"$ne": None}}).sort("at", -1).limit(50):
-        if v := await _code_view(db, r["inviter_code"]):
-            codes.append({**v, "why": "friend"})
-    friends = await db[USERS].count_documents({"referred_by": uid})
+    friends = []
+    async for u in db[USERS].find({"referred_by": uid}, {"name": 1, "created_at": 1}).sort("created_at", -1).limit(100):
+        row = await db[SQUAD_CREDITS].find_one({"_id": u["_id"]}, {"status": 1})
+        first = (u.get("name") or "").split(" ")[0] or "Friend"
+        friends.append({"name": first, "joinedAt": ms(u.get("created_at")), "status": _status(row, True)})
+    mine = await db[SQUAD_CREDITS].find_one({"_id": uid}, {"status": 1})
+    bonus = await active_bonus(db, uid)
     return {
         "on": True,
         "code": await referral_code(db, auth.user),
         "sent": await invites_by(db, uid),
-        "friendsJoined": friends,
-        "codes": codes,
+        "friendsJoined": len(friends),
+        "friends": friends,
+        "mine": _status(mine, False) if mine else None,  # when I joined with a friend's invite
+        "bonus": {"extra": bonus["extra"], "until": ms(bonus["until"])} if bonus else None,
+        "extraADay": EXTRA_A_DAY,
+        "bonusDays": BONUS_DAYS,
         "monthlyCap": int(s["monthly_cap"]),
     }
+
+
+@router.get("/bonus")
+async def my_bonus(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    """The Auto Apply page's "+5 a day until 7 Dec" (shown whenever a bonus runs, even if the switch is off now)."""
+    bonus = await active_bonus(db, auth.user.id)
+    return {"bonus": {"extra": bonus["extra"], "until": ms(bonus["until"])} if bonus else None}
 
 
 class InviteIn(CamelModel):
@@ -284,9 +454,7 @@ async def overview(db: DB, _: AdminAuth("customers")) -> dict[str, Any]:
     month_start = t.astimezone(IST).replace(day=1).date().isoformat()
     by_status = {r["_id"]: r["n"] async for r in await db[SQUAD_CREDITS].aggregate(
         [{"$group": {"_id": "$status", "n": {"$sum": 1}}}])}  # fmt: skip
-    codes = await db[SQUAD_CREDITS].count_documents({"friend_code": {"$ne": None}}) + await db[
-        SQUAD_CREDITS
-    ].count_documents({"inviter_code": {"$ne": None}})
+    bonuses = await db[SQUAD_BONUSES].count_documents({})
     rows = []
     async for r in db[SQUAD_CREDITS].find({}).sort("at", -1).limit(200):
         rows.append(
@@ -297,8 +465,10 @@ async def overview(db: DB, _: AdminAuth("customers")) -> dict[str, Any]:
                 "at": ms(r["at"]),
                 "status": r["status"],
                 "flags": r.get("flags") or [],
-                "friendCode": r.get("friend_code"),
-                "inviterCode": r.get("inviter_code"),
+                "orderId": r.get("order_id"),
+                "friendBonus": bool(r.get("friend_bonus")),
+                "inviterBonus": bool(r.get("inviter_bonus")),
+                "refundedAt": ms(r.get("refunded_at")),
             }
         )
     return {
@@ -313,7 +483,8 @@ async def overview(db: DB, _: AdminAuth("customers")) -> dict[str, Any]:
             "granted": by_status.get("granted", 0),
             "capped": by_status.get("capped", 0),
             "flagged": by_status.get("flagged", 0),
-            "codes": codes,
+            "refunded": by_status.get("refunded", 0),
+            "bonuses": bonuses,
         },
         "rows": rows,
     }
@@ -330,7 +501,7 @@ async def save(body: SquadSettingsIn, request: Request, db: DB, auth: AdminAuth(
 
 @admin.post("/{friend_id}/grant")
 async def grant_anyway(friend_id: str, request: Request, db: DB, auth: AdminAuth("customers")) -> dict[str, Any]:
-    """An admin looked at a flagged credit and gives it (the codes are made now)."""
+    """An admin looked at a flagged credit and gives it (the bonus days start now)."""
     row = await db[SQUAD_CREDITS].find_one_and_update(
         {"_id": friend_id, "status": "flagged"}, {"$set": {"status": "pending", "reviewed_by": auth.user.id}}
     )
@@ -345,9 +516,10 @@ async def grant_anyway(friend_id: str, request: Request, db: DB, auth: AdminAuth
 
 
 async def forget_user(db: AsyncDatabase, user_id: str) -> int:
-    """Account deletion: the person's invite counts and their own credit go; credits they earned as an inviter stay
-    (the friend's side) without pointing to them."""
+    """Account deletion: the person's invite counts, their own reward record and their bonus days go; credits they
+    earned as an inviter stay (the friend's side) without pointing to them."""
     n = (await db[SQUAD_INVITES].delete_many({"user_id": user_id})).deleted_count
+    n += (await db[SQUAD_BONUSES].delete_many({"user_id": user_id})).deleted_count
     n += (await db[SQUAD_CREDITS].delete_many({"_id": user_id})).deleted_count
     await db[SQUAD_CREDITS].update_many({"inviter_id": user_id}, {"$set": {"inviter_id": None}})
     return n

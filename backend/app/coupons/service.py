@@ -8,8 +8,7 @@ organization plans. Managed in Admin → Codes; typed by a customer (or an organ
   ("<code>:<who>:<n>", n up to the per-person limit), so two people can never take the last use.
 - A use is "reserved" by an order waiting for payment and becomes "used" when it is paid; a cancelled order gives
   its use back. A free code is used at once.
-- Only for: anyone, or the members of one organization or one group (for an organization plan: that organization),
-  or one person (kind "user": a personal code Nm7 gives, e.g. the free expert review of a squad invite).
+- Only for: anyone, or the members of one organization or one group (for an organization plan: that organization).
 """
 
 import re
@@ -20,7 +19,7 @@ from typing import Any
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
-from app.core.db import COUPON_USES, COUPONS, MEMBERSHIPS, ORG_GROUPS, ORGANIZATIONS, USERS, Session
+from app.core.db import COUPON_USES, COUPONS, MEMBERSHIPS, ORG_GROUPS, ORGANIZATIONS, Session
 from app.core.errors import ApiError
 from app.core.time import IST, now
 
@@ -124,8 +123,6 @@ async def get(db: AsyncDatabase, code: str, session: Session = None) -> dict[str
 
 
 async def _member_of(db: AsyncDatabase, user_id: str, only: dict[str, Any]) -> bool:
-    if only["kind"] == "user":  # a personal code: that person only
-        return only["id"] == user_id
     q = {"user_id": user_id, "left_at": None, "consent.given": True, "approval": {"$ne": "rejected"}}
     q["org_id" if only["kind"] == "org" else "group_id"] = only["id"]
     return await db[MEMBERSHIPS].find_one(q, {"_id": 1}) is not None
@@ -155,8 +152,6 @@ async def check(db: AsyncDatabase, code: str, item: str, *, user_id: str, org_id
             )
         else:
             ok = await _member_of(db, user_id, only)
-        if not ok and only["kind"] == "user":
-            raise err("code_wrong_user", "This code belongs to another account.")
         if not ok:
             raise err("code_wrong_org", "This code isn’t valid for your organization.")
     who = f"org:{org_id}" if item in ORG_ITEMS else f"user:{user_id}"
@@ -250,40 +245,9 @@ def new_code(prefix: str = "") -> str:
     return f"{prefix}-{tail}" if prefix else tail
 
 
-async def personal_free_code(
-    db: AsyncDatabase, user_id: str, item: str, *, prefix: str, days: int, note: str, by: str = "system"
-) -> str:
-    """A free code (one use) that only this person can use for `item`, valid for `days`. Shown in Admin → Codes
-    like any other code (where it can be paused)."""
-    t = now()
-    doc = {
-        "type": "free",
-        "value": 0,
-        "items": [item],
-        "total_limit": 1,
-        "per_limit": 1,
-        "valid_from": None,
-        "valid_until": t + timedelta(days=days),
-        "only": {"kind": "user", "id": user_id},
-        "note": note,
-        "uses": 0,
-        "paused": False,
-        "created_at": t,
-        "created_by": by,
-    }
-    for _ in range(8):
-        code = f"{prefix}-{''.join(secrets.choice(ALPHABET) for _ in range(6))}"
-        try:
-            await db[COUPONS].insert_one({"_id": code, **doc})
-            return code
-        except DuplicateKeyError:
-            continue
-    raise RuntimeError("could not make a personal code")
-
-
 async def only_out(db: AsyncDatabase, only: dict[str, Any] | None) -> dict[str, Any] | None:
     if not only:
         return None
-    coll = {"org": ORGANIZATIONS, "user": USERS}.get(only["kind"], ORG_GROUPS)
+    coll = ORGANIZATIONS if only["kind"] == "org" else ORG_GROUPS
     doc = await db[coll].find_one({"_id": only["id"]}, {"name": 1})
     return {"kind": only["kind"], "id": only["id"], "name": (doc or {}).get("name", "(deleted)")}
