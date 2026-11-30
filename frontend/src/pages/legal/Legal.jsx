@@ -161,6 +161,11 @@ export function Privacy() {
       ['Mail sent to it comes to Nm7 through Resend. We check it for spam (the provider’s spam and virus checks, the sender’s SPF, DKIM and DMARC results, and obvious spam), limit how many mails it can get, and refuse the rest without keeping them.', 'We keep the sender, subject and text of each mail, not its attachments. We sort it (interview, task, offer, rejected or conversation) with our rules, and with AI only when the rules can’t tell, show it in your dashboard and forward it to your own confirmed email.', 'If a mail asks you to verify your email or confirm an account, we show you the link so you can open it yourself. Nm7 never opens, follows or clicks links in your mails, and never signs in, signs up or applies anywhere for you.', 'Nm7 never asks for or keeps your passwords for job sites or your email.'],
       'Turn it off in Integrations or in Privacy & consent at any time: the address stops getting mail at once and the mails it got are deleted. Otherwise each mail is deleted 180 days after it arrived, and all of them when you delete your account.',
     ]],
+    ['Job platforms (Integrations)', [
+      'Only if you turn on Job platforms in Integrations, with its own consent: you tick the job platforms you use (Naukri, Foundit, Hirist, IIMjobs, Instahyre). We keep only those ticks, never a password, and Nm7 never signs in to those sites.',
+      ['When you paste a job from one of them, we keep the job text and the link you paste, and make an apply kit (a tailored resume, a cover note and answers) from your resume, with our rules and with AI when today’s limit allows. Nm7 never opens the link, never visits or reads those sites and never fills forms or applies there for you. The Chrome helper does nothing on them.', 'When you tap “I applied”, or when your Nm7 application address gets a platform’s “application submitted” mail (sent straight to it, or forwarded by you from your own email), we add the company, role, platform and link to your tracker. Mails that only look like they come from a platform are ignored.'],
+      'Turn it off in Integrations or in Privacy & consent at any time: your ticks, pasted jobs and kits are deleted at once. Cards in your tracker stay until you delete them.',
+    ]],
     ['What companies and colleges see', [
       [
         'When you apply to a job on Nm7 (yourself or through Auto Apply): the company sees your application, the resume you applied with, your answers and your match score. Your email and phone are shown once the company shortlists you. ID numbers are never shown. A company sees an application for 12 months after you apply; you can withdraw it any time.',
@@ -216,6 +221,7 @@ export function Privacy() {
       `Files your expert creates: ${PROMISES.retentionDays} days after delivery, then deleted.`,
       'Your own resumes, cover letters, applications, Auto Apply history and the company replies to your apply address: until you delete them or your account.',
       'Mail to your Nm7 application address (Integrations): 180 days, or until you turn the address off or delete your account.',
+      'Jobs you paste from job platforms and their apply kits (Integrations): 90 days, or until you turn Job platforms off or delete your account.',
       'Skill check answers, scores, badges and what was watched during the checks: while your account is open (a badge stays valid for 90 days unless renewed); deleted with your account.',
       'Face-match results and webcam snapshots: 30 days. The ID + selfie result and face reference: 30 days after your hiring process ends.',
       'Photos of past work: 30 days. Voice recordings: 90 days. Spoken-English scores: 180 days.',

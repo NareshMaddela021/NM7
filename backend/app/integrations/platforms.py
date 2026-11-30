@@ -29,7 +29,7 @@ from datetime import datetime
 from typing import Any
 
 from bson import ObjectId
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from pydantic import Field, field_validator
 from pymongo.errors import DuplicateKeyError
 
@@ -480,3 +480,15 @@ async def get_kit(kid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
 async def post_applied(body: AppliedIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     u = await _on(db, auth)
     return await applied(db, u["_id"], body)
+
+
+@router.get("/kit/{kid}/resume.pdf")
+async def get_kit_pdf(kid: str, auth: CustomerAuth, db: DB) -> Response:
+    """The kit's tailored resume as a PDF (the same file as a Jobs ready kit's)."""
+    from app.autoapply.onetap import resume_pdf
+
+    u = await _on(db, auth)
+    k = await db[PLATFORM_KITS].find_one({"_id": kid, "user_id": u["_id"]})
+    if not k:
+        raise ApiError(404, "not_found", "This kit isn't here any more.")
+    return await resume_pdf(db, u["_id"], k)

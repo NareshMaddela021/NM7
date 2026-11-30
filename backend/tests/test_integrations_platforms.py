@@ -140,6 +140,8 @@ async def test_kit_from_pasted_text_makes_no_request_to_the_platform(client, out
     assert not await db[AUTO_ITEMS].find_one({"user_id": uid})  # not an Auto Apply job: nothing goes anywhere
     got = (await client.get(f"{API}/kit/{k['id']}")).json()
     assert got["version"]["coverNote"] == k["version"]["coverNote"]
+    pdf = await client.get(f"{API}/kit/{k['id']}/resume.pdf")
+    assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
     assert await db[AUDIT_LOG].count_documents({"action": "integrations.platform_kit"}) == 1
     c = card((await client.get(INT)).json())
     assert [x["id"] for x in c["kits"]] == [k["id"]] and c["kitsLeft"] == 9
