@@ -112,10 +112,11 @@ def experience_from_text(text: str, sure: bool = False) -> dict[str, Any] | None
     if not t.strip():
         return None
     fresher = bool(_FRESHER.search(t)) and not _NOT_FRESHER.search(t)
-    found = None
+    found, said = None, ""
     for sentence in _SENTENCE.split(t):
         found = _years(sentence, sure)
         if found:
+            said = " ".join(sentence.split())[:300]  # the sentence it read (Admin's dry run shows it)
             break
     if found:
         lo, hi = found
@@ -126,9 +127,11 @@ def experience_from_text(text: str, sure: bool = False) -> dict[str, Any] | None
         band = band_for_years(lo_i, hi_i if hi_i is not None else lo_i)
         if hi_i is None and lo_i == 0:
             band = "fresher"
-        return {"band": band, "min": lo_i, "max": hi_i, "fresher": lo_i == 0}
+        return {"band": band, "min": lo_i, "max": hi_i, "fresher": lo_i == 0, "sentence": said}
     if fresher:
-        return {"band": "fresher", "min": 0, "max": 0, "fresher": True}
+        m = _FRESHER.search(t)
+        said = " ".join(t[max(0, m.start() - 120) : m.end() + 120].split())[:300]
+        return {"band": "fresher", "min": 0, "max": 0, "fresher": True, "sentence": said}
     return None
 
 

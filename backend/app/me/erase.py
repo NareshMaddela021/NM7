@@ -4,8 +4,9 @@ window; see app/me/delete.py). Every feature that stores personal data adds it h
 `erase_user_data` removes what the person made or what is about them: resumes (with their versions), cover letters,
 applications, ATS checks, the job profile, job posts and interview practice, LinkedIn data, certificates, health
 alerts, the public resume link, stories, offers, alumni profile and requests, reviewer comments, referral rewards,
-support tickets, organization memberships (and their drive check-ins, reminder rows and recruiter shortlists),
-sessions and email codes. Code uses stay counted but no longer point to the person (coupons.service.forget_user).
+support tickets, Auto Apply jobs (Jobs ready kits included) with their tailored versions, organization memberships
+(and their drive check-ins, reminder rows and recruiter shortlists), sessions and email codes. Code uses stay counted
+but no longer point to the person (coupons.service.forget_user).
 
 `erase_account` also keeps what the law needs for paid orders (GST): the order, its amounts and invoice stay, but the
 order no longer points to the person and the invoice's email (and name, unless it is a business with a GSTIN) are
@@ -25,6 +26,8 @@ from app.core.db import (
     ATS_CHECKS,
     ATS_DELIVERIES,
     AUTO_ALIASES,
+    AUTO_COPIES,
+    AUTO_ITEMS,
     AUTO_MAIL,
     AUTO_MORNINGS,
     AUTO_REPLIES,
@@ -144,6 +147,8 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["auto_apply_emails"] = await gone(AUTO_MAIL, mine)  # A3: the log of Auto Apply 2.0 emails
     out["auto_apply_partner"] = await gone(ATS_DELIVERIES, mine)  # A4: deliveries to companies' hiring systems
     out["auto_apply_mornings"] = await gone(AUTO_MORNINGS, mine)  # A6: the morning "jobs ready" lists
+    out["auto_apply_items"] = await gone(AUTO_ITEMS, mine)  # every Auto Apply job, Jobs ready kits included
+    out["auto_apply_versions"] = await gone(AUTO_COPIES, mine)  # the tailored resumes, cover notes and answers
     out["apply_helper"] = await gone(HELPER_TOKENS, mine) + await gone(HELPER_CODES, mine)  # A6: paired browsers
     out["auto_apply_address"] = await gone(AUTO_ALIASES, mine)  # A3: the apply address (never reused: replies stop)
     out["program_apps"] = await gone(PROGRAM_APPS, mine)  # Phase 6 S8: certificates stop verifying
@@ -244,6 +249,7 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
                 "job_alert_ran_at": "",
                 "job_alert_sent_day": "",
                 "role_finder": "",
+                "active_days": "",  # the last 7 days the person used the site (app/auth/sessions.mark_active)
                 "setup": "",  # the quick-start answers and checklist skips (app/setup/store.py, checklist.py)
                 "setup_reminders_off": "",
                 "setup_reminded_at": "",
