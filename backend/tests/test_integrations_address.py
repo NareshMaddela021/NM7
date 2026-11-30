@@ -325,5 +325,9 @@ async def test_admin_turns_the_switch_on_audited(db, admin_client):
     assert s["integrations"] == {"addressOn": False, "testers": [], "boardsOn": False}
     body = {"integrations": {"addressOn": True, "testers": ["QA@Example.com"]}}
     r = await owner.put("/api/admin/settings", json=body)
-    assert r.status_code == 200 and r.json()["integrations"] == {"addressOn": True, "testers": ["qa@example.com"], "boardsOn": False}
+    assert r.status_code == 200 and r.json()["integrations"] == {
+        "addressOn": True,
+        "testers": ["qa@example.com"],
+        "boardsOn": False,
+    }
     assert await db[AUDIT_LOG].count_documents({"action": "settings.changed", "data.integrations": {"$exists": True}})

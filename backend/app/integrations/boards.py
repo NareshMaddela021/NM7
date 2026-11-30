@@ -140,9 +140,9 @@ def allowed_host(host: str) -> bool:
 class Polite:
     """One pass's HTTP: robots.txt, the per-host gap, the request budget, retries, blocked hosts."""
 
-    def __init__(self, db, budget: int = MAX_REQUESTS):
+    def __init__(self, db, budget: int | None = None):
         self.db = db
-        self.budget = budget
+        self.budget = MAX_REQUESTS if budget is None else budget
         self.used = 0
         self.last: dict[str, float] = {}
         self.blocked: set[str] = set()
