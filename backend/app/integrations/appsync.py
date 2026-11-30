@@ -50,8 +50,8 @@ _VIEWED = re.compile(
 _SENT_TO = re.compile(r"\b(?:sent to|appl(?:ied|ying) (?:to|at)|application (?:to|at|with))\s+([A-Z][\w&.' -]{1,60})")
 _AT = re.compile(r"\b(?:at|with)\s+([A-Z][\w&.' -]{1,60})")
 _ROLE = re.compile(
-    r"\b(?:application for|applying for|applied for|position of|role of|interview for|invitation for)\s+(?:the\s+)?(?:role of\s+|"
-    r"position of\s+)?([\w/&+.#() -]{2,80}?)(?:\s+(?:at|with|role|position)\b|[,|:!-]|$)",
+    r"\b(?:application for|applying for|applied for|position of|role of|interview for|invitation for)\s+"
+    r"(?:the\s+)?(?:role of\s+|position of\s+)?([\w/&+.#() -]{2,80}?)(?:\s+(?:at|with|role|position)\b|[,|:!-]|$)",
     re.I,
 )
 _NAME_NOISE = re.compile(r"\b(via|from|careers?|recruiting|recruitment|talent( acquisition)?|hiring|hr|team|"
