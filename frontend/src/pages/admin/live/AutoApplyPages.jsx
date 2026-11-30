@@ -18,6 +18,7 @@ const FIELDS = [
   ['companyCap', 'Applications to one company per 30 days', 1, 20], ['trustMin', 'Skip companies with a trust score under', 0, 100],
   ['borderline', 'Borderline band: points under the minimum that ask the student', 0, 30], ['atsMin', 'ATS score needed to start', 0, 100],
   ['emailDailyCap', 'Auto Apply emails a day, whole site (Resend free plan: 100)', 0, 10000], ['irrelevantStop', 'Company “Not relevant” marks before a student stops going there', 1, 20],
+  ['minutesPerApp', 'Minutes one application takes by hand (the dashboard’s “min saved”: sent × this)', 1, 60],
 ];
 const channels = (o) => Object.entries(o || {}).map(([k, v]) => `${k === 'nm7' ? 'Nm7' : k === 'email' ? 'Email' : k === 'link' ? 'Website' : k} ${v}`).join(' · ');
 const total = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);

@@ -31,6 +31,7 @@ export function pageOf(key, file) {
   if (key.startsWith('co.')) return '/for-companies, /company';
   if (key.startsWith('gr.')) return '/grievance';
   if (key.startsWith('aa.')) return '/me/auto-apply (Auto Apply)';
+  if (key.startsWith('pill.')) return 'Every /me page (status pill)';
   if (key.startsWith('simple.')) return '/me/simple (Easy dashboard)';
   if (key.startsWith('und.')) return '/start/jobseeker/results and /me (What Nm7 understood card)';
   if (key.startsWith('onb.')) return '/start/jobseeker (one-screen onboarding after sign-up)';
