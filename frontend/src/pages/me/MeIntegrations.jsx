@@ -5,11 +5,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../../components/ui';
-import { IcKey, IcLink, IcMail, IcSwap } from '../../components/icons';
+import { IcKey, IcLink, IcMail, IcMessage, IcSwap, IcUser } from '../../components/icons';
 import { LIVE, http } from '../../services/http';
 import { MeHead } from './MeLayout';
 import { Chip, MeCard, Skel } from './kit';
 import { VerifyLink } from './AutoApplyReplies';
+import ProfileImportCard from './ProfileImportCard';
+import { SmartReplyCard } from './SmartReply';
 
 /** What the page shows before the API answers, and in preview builds without an API: every card "Coming soon". */
 export const DEFAULT_CARDS = [
@@ -18,6 +20,8 @@ export const DEFAULT_CARDS = [
   { key: 'chrome_helper', title: 'Chrome helper', line: 'The Nm7 Apply helper fills forms on your screen. You check and press Submit.' },
   { key: 'platforms', title: 'Job platforms', line: 'See your applications from job platforms in one place.' },
   { key: 'sources', title: 'Job sources', line: 'Choose where Nm7 looks for jobs for you.' },
+  { key: 'profile_import', title: 'Profile import', line: 'Fill your resume from your LinkedIn PDF, a Naukri file or your public GitHub. You check every change first.' },
+  { key: 'smart_reply', title: 'Draft replies', line: 'Get a short draft answer to a company’s mail in your Replies. You edit it and tap Send.' },
 ].map((c) => ({ ...c, status: 'soon' }));
 
 /** The hard rules, in plain words (the same promises as the Privacy policy). */
@@ -27,6 +31,8 @@ export const RULES = {
     'Checks mails to that address for spam, sorts them and forwards them to your own email.',
     'Shows "verify your email" mails with the link, so you can open it yourself.',
     'Fills forms and prepares applications only when you ask, for you to check.',
+    'Fills your resume from a LinkedIn PDF, a Naukri file or your public GitHub, only the changes you tick.',
+    'Drafts a reply to a company that wrote to you. You edit it and tap Send.',
   ],
   never: [
     'Never asks for or keeps your Naukri, Foundit, LinkedIn or email password.',
@@ -46,7 +52,7 @@ const LABEL_TEXT = { conversation: 'Conversation', task: 'Task', interview: 'Int
 const LABEL_TONE = { interview: 'ok', offer: 'ok', task: 'info', rejected: 'neutral', conversation: 'info' };
 const fmtAt = (ms) => (ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 
-const ICONS = { address: <IcMail />, site_password: <IcKey />, chrome_helper: <IcSwap />, platforms: <IcLink />, sources: <IcLink /> };
+const ICONS = { address: <IcMail />, site_password: <IcKey />, chrome_helper: <IcSwap />, platforms: <IcLink />, sources: <IcLink />, profile_import: <IcUser />, smart_reply: <IcMessage /> };
 
 /** A card that is not live yet: its title, one line and "Coming soon". No buttons. */
 export function SoonCard({ c }) {
@@ -117,7 +123,7 @@ export function AddressCard({ c, busy, onOn, onOff, onCopy }) {
 }
 
 /** Live cards by key. A later step adds its card here when it goes live. */
-export const CARD_REGISTRY = { address: AddressCard };
+export const CARD_REGISTRY = { address: AddressCard, profile_import: ProfileImportCard, smart_reply: SmartReplyCard };
 
 export function IntegrationCard({ c, ...actions }) {
   const Card = c.status === 'soon' ? SoonCard : CARD_REGISTRY[c.key] || SoonCard;

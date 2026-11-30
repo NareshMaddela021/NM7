@@ -161,6 +161,11 @@ export function Privacy() {
       ['Mail sent to it comes to Nm7 through Resend. We check it for spam (the provider’s spam and virus checks, the sender’s SPF, DKIM and DMARC results, and obvious spam), limit how many mails it can get, and refuse the rest without keeping them.', 'We keep the sender, subject and text of each mail, not its attachments. We sort it (interview, task, offer, rejected or conversation) with our rules, and with AI only when the rules can’t tell, show it in your dashboard and forward it to your own confirmed email.', 'If a mail asks you to verify your email or confirm an account, we show you the link so you can open it yourself. Nm7 never opens, follows or clicks links in your mails, and never signs in, signs up or applies anywhere for you.', 'Nm7 never asks for or keeps your passwords for job sites or your email.'],
       'Turn it off in Integrations or in Privacy & consent at any time: the address stops getting mail at once and the mails it got are deleted. Otherwise each mail is deleted 180 days after it arrived, and all of them when you delete your account.',
     ]],
+    ['Profile import and draft replies (Integrations)', [
+      'Profile import, only when you use it, with its own consent: you can fill your resume from your LinkedIn profile PDF or a profile file you downloaded from Naukri. The file is read on your device; only what was read (headline, location, summary, skills, roles, education, projects, certificates and profile links) comes to Nm7. Phone numbers and email addresses in the file are never used. For GitHub, Nm7 reads only your public profile and public repositories through GitHub’s public API, with no sign-in. You see every change first and only the changes you tick are added to your resume. What waits for your confirm is deleted after 1 day.',
+      'Draft replies, only when you use them, with their own consent: for a mail a company sent you, AI (Anthropic) writes a short draft from your resume and what you type. Nm7 checks that it adds nothing that isn’t in your resume or your words, and never agrees to a date, time or salary for you. Nothing is sent until you edit it as you like and tap Send; then it goes from your Nm7 application address, through Resend, only to the address that wrote to you. Nm7 never writes to a recruiter who didn’t write to you first and has no setting that sends replies by itself. We keep your drafts and the replies you sent for 180 days.',
+      'Nm7 never asks for your LinkedIn, Naukri, GitHub or email password, never signs in to these sites and never copies pages from linkedin.com or naukri.com. Take either consent back in Integrations or in Privacy & consent: what it kept is deleted at once. All of it is deleted when you delete your account.',
+    ]],
     ['What companies and colleges see', [
       [
         'When you apply to a job on Nm7 (yourself or through Auto Apply): the company sees your application, the resume you applied with, your answers and your match score. Your email and phone are shown once the company shortlists you. ID numbers are never shown. A company sees an application for 12 months after you apply; you can withdraw it any time.',
@@ -201,7 +206,7 @@ export function Privacy() {
       'Companies you apply to, that you let see you, or whose jobs Auto Apply sends you to — as described above.',
       'Your college or organization, if you join its group.',
       'Your assigned expert — only for the order they work on.',
-      'AI: Anthropic (Claude models) reads resume text, job posts, skill-check and interview answers and company replies to suggest wording, tailor resumes, grade answers and sort replies.',
+      'AI: Anthropic (Claude models) reads resume text, job posts, skill-check and interview answers and company replies to suggest wording, tailor resumes, grade answers, sort replies and draft replies you choose to send.',
       'Sign-in: Google, if you choose “Continue with Google”.',
       `Payments: ${PROMISES.paymentProvider}, to take payments and refunds.`,
       'Email: Resend sends our emails, including Auto Apply emails, and receives companies’ replies and the mail sent to your Nm7 application address.',
@@ -216,6 +221,7 @@ export function Privacy() {
       `Files your expert creates: ${PROMISES.retentionDays} days after delivery, then deleted.`,
       'Your own resumes, cover letters, applications, Auto Apply history and the company replies to your apply address: until you delete them or your account.',
       'Mail to your Nm7 application address (Integrations): 180 days, or until you turn the address off or delete your account.',
+      'Draft replies and the replies you sent from Nm7: 180 days. A profile import waiting for your confirm: 1 day.',
       'Skill check answers, scores, badges and what was watched during the checks: while your account is open (a badge stays valid for 90 days unless renewed); deleted with your account.',
       'Face-match results and webcam snapshots: 30 days. The ID + selfie result and face reference: 30 days after your hiring process ends.',
       'Photos of past work: 30 days. Voice recordings: 90 days. Spoken-English scores: 180 days.',

@@ -13,6 +13,7 @@ import REPLIES from '../../i18n/replies.json';
 const useT = () => { const [, lang] = useLang(); return (key, vars) => translate(lang, key, vars, REPLIES); };
 import { Chip, Empty, Skel } from './kit';
 import { IcStar } from '../../components/icons';
+import { SmartReplyBox, useSmartReply } from './SmartReply';
 
 const BASE = '/api/me/auto-apply/v2';
 const STATUS = { viewed: 'Viewed', shortlisted: 'Shortlisted', interview: 'Interview invite', offer: 'Offer', rejected: 'Not selected', closed: 'Job closed', no_reply: 'No reply' };
@@ -45,7 +46,7 @@ export function VerifyLink({ href, testid }) {
   );
 }
 
-export function Entry({ e, onOpen, onRead, onLabel, onNotSelected }) {
+export function Entry({ e, onOpen, onRead, onLabel, onNotSelected, smart, onSmart }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const tag = e.source === 'email' ? e.kindText : STATUS[e.status] || 'Update';
@@ -87,6 +88,7 @@ export function Entry({ e, onOpen, onRead, onLabel, onNotSelected }) {
         </label>
       )}
       {e.source === 'email' && e.replyLabel === 'rejected' && <p className="xs muted aa2-wrap" style={{ margin: 0 }}>{t('aa.rep.notSelectedHint')}</p>}
+      <SmartReplyBox e={e} smart={smart} onSmart={onSmart} />
     </li>
   );
 }
@@ -95,6 +97,7 @@ export function Inbox({ toast, onOpen, onChanged }) {
   const t = useT();
   const [d, setD] = useState(null);
   const [only, setOnly] = useState('all');
+  const [smart, setSmart] = useSmartReply(); // Integrations E2: "Draft a reply" (null while off or loading)
   const load = useCallback(() => http(`${BASE}/inbox`).then(setD).catch(() => setD({ items: [], unread: 0, interviews: 0 })), []);
   useEffect(() => { load(); }, [load]);
   const read = async (ids) => {
@@ -122,7 +125,7 @@ export function Inbox({ toast, onOpen, onChanged }) {
         ))}
       </div>
       {rows.length === 0 ? <Empty compact title={d.items.length ? 'Nothing here' : 'No replies yet'} testid="aa2-inbox-empty">When a company answers by email, opens or moves your application on Nm7, or its hiring system updates it, it shows here.</Empty>
-        : <ul className="stack g8 aa2-list">{rows.map((e) => <Entry key={e.id} e={e} onOpen={onOpen} onRead={(id) => read([id])} onLabel={relabel} onNotSelected={notSelected} />)}</ul>}
+        : <ul className="stack g8 aa2-list">{rows.map((e) => <Entry key={e.id} e={e} onOpen={onOpen} onRead={(id) => read([id])} onLabel={relabel} onNotSelected={notSelected} smart={smart} onSmart={setSmart} />)}</ul>}
     </div>
   );
 }

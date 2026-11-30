@@ -396,6 +396,7 @@ async def entries(db, uid: str) -> list[dict[str, Any]]:
             "text": r.get("text") or "", "at": ms(r.get("received_at")), "kind": kind,
             "kindText": KIND_TEXT.get(kind, "Reply"), "replyLabel": label, "replyLabelBy": r.get("label_by") or "rules",
             "interview": label == "interview", "forwarded": bool(r.get("forwarded")), "demo": bool(r.get("demo")),
+            "answered": bool(r.get("answered_at")),  # Integrations E2: the person sent a reply from Nm7
         })  # fmt: skip
     q = {"user_id": uid, "v2": True, "notices.status": {"$in": list(STATUSES)}}
     proj = {"notices": 1, "company": 1, "title": 1, "channel_v2": 1, "partner": 1, "demo": 1}
