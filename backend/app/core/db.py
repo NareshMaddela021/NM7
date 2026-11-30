@@ -104,6 +104,7 @@ AUTO_ITEMS = "auto_items"  # Auto Apply: one per (user, job), unique: applied / 
 AUTO_COPIES = "auto_copies"  # the tailored resume copy Auto Apply sent for one job (the version on the application)
 EMAIL_BLOCKS = "email_blocks"  # _id = an address or "@domain": no Auto Apply email after a bounce / a complaint
 AUTO_RUNS = "auto_runs"  # _id = IST day: the daily Auto Apply run log
+WEEKLY_REPORTS = "weekly_reports"  # _id = ISO week ("2026-W48"): how many weekly report emails went (counts only)
 # Auto Apply 2.0 email applications (A3)
 AUTO_ALIASES = "auto_aliases"  # _id = the local part of a candidate's apply address (firstname.x7k2) → user_id
 AUTO_MAIL = "auto_mail"  # one row per Auto Apply 2.0 email sent (first / follow-up): to, source, day, delivery, reply
@@ -291,6 +292,7 @@ COLLECTIONS = (
     AUTO_ITEMS,
     AUTO_COPIES,
     AUTO_RUNS,
+    WEEKLY_REPORTS,
     EMAIL_BLOCKS,
     AUTO_ALIASES,
     AUTO_MAIL,
