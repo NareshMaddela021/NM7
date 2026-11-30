@@ -12,6 +12,7 @@ import { useAuth } from '../../lib/auth';
 import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell from '../../components/AppShell';
+import StatusPill from './StatusPill';
 import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcRefresh, IcScale, IcSettings, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs, TAB_LABELS } from '../../lib/meTabs';
@@ -146,6 +147,7 @@ export default function MeLayout() {
             <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} onClick={reloadMe}>Try again</button>
           </div>
         )}
+        {!me.loading && <StatusPill routeKey={pathname} />}
         {!me.loading && <Outlet />}
       </AppShell>
       {/* phones: bottom tabs */}
