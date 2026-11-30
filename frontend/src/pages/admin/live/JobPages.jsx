@@ -346,7 +346,32 @@ function Expired() {
 
 /** A company job waiting for review (scam signs / the AI check): why, then approve or reject with a reason typed here. */
 // round J: why a collector job waits for review
-const COLLECTOR_WHY = { no_page_text: 'No page text to summarise (the official page was empty or too short)', summary_failed: 'The summary failed a check (too long, copied the page, or had contact details)', summary_unavailable: 'AI summaries are off (no API key)', ai_error: 'The AI could not be reached (an API error); sent back to the collector, so its next run writes the summary', ai_daily_limit: "Today's AI summaries for the collector are used up", experience_not_stated: 'Experience not stated', city_not_stated: 'City not stated' };
+const COLLECTOR_WHY = { no_page_text: 'No page text to summarise (the official page was empty or too short)', summary_failed: 'The summary failed a check (too long, copied the page, or had contact details)', summary_unavailable: 'AI summaries are off (no API key)', ai_error: 'The AI could not be reached (an API error); sent back to the collector, so its next run writes the summary', ai_daily_limit: "Today's AI summaries for the collector are used up", experience_not_stated: 'Experience not stated', city_not_stated: 'City not stated', title_is_place: 'The title is only a place (fix the title, then approve)' };
+
+/** 30 Nov: live careers-site jobs whose title is only a place ("Vilnius, Lithuania"): count them, then move them here. */
+export function PlaceTitles({ run, busy, toast, onDone }) {
+  const [found, setFound] = useState(null);
+  const check = () => run(async () => setFound(await http('/api/admin/jobs/review/place-titles', { method: 'POST', body: {} })));
+  const move = () => run(async () => {
+    const r = await http('/api/admin/jobs/review/place-titles', { method: 'POST', body: { apply: true } });
+    toast(`${r.moved} moved here: fix each title (Edit), then approve`);
+    setFound(null);
+    onDone();
+  });
+  return (
+    <div className="stack g4" data-testid="rq-place">
+      <div className="row g8" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
+        <span className="small">Live jobs whose title is only a place</span>
+        {found === null
+          ? <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={check} data-testid="rq-place-check">Check</button>
+          : found.found > 0
+            ? <><button type="button" className="btn btn-signal btn-sm" disabled={busy} onClick={move} data-testid="rq-place-move">Move {found.found} here</button><button type="button" className="btn btn-outline btn-sm" onClick={() => setFound(null)}>Not now</button></>
+            : <span className="xs muted">None found.</span>}
+      </div>
+      {found?.examples?.length > 0 && <span className="xs muted" style={{ overflowWrap: 'anywhere' }}>{found.examples.map((x) => `${x.title || '(empty)'} · ${x.company}`).join('; ')}</span>}
+    </div>
+  );
+}
 
 function ReviewBox({ j, onDone }) {
   const toast = useToast();
@@ -522,6 +547,7 @@ function ReviewQueue({ reasons, onChanged }) {
           : <button type="button" className="btn btn-outline btn-sm" onClick={() => setSureCity(true)} data-testid="rq-city">Approve all that have a city ({st.data.cityReady})</button>)
           : <span className="xs muted">No job is held only for a city that can be filled.</span>)}
       </div>
+      <PlaceTitles run={run} busy={busy} toast={toast} onDone={refresh} />
       <span className="small muted">“Approve all that have a city” puts live the jobs whose only issue is a missing city, when the city is in their stored location, summary or title; the city is filled in. Jobs without a summary are never approved: Edit, write one in your own words, then Approve.</span>
       <form className="row g8 ad-toolbar" style={{ flexWrap: 'wrap', alignItems: 'flex-end' }} aria-label="Find waiting jobs" onSubmit={(e) => { e.preventDefault(); setPage(1); clear(); setApplied(f); }}>
         <div className="field" style={{ flex: '2 1 200px' }}><label className="label" htmlFor="rq-q">Find</label><input id="rq-q" className="input" placeholder="Title, company or place" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} /></div>
