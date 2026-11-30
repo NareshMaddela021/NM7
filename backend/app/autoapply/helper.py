@@ -76,6 +76,7 @@ PURPOSE = "helper_improvement"
 PAUSED = "Smart answers are paused for today, type this one yourself."
 RUPEES_PER_CALL = 0.05  # about: one small answer on the configured cheap model (≈2.5k input + 300 output tokens)
 SAVED_MAX = 60  # saved answers per person (the oldest go)
+KIT_WINDOW = timedelta(minutes=5)  # the labels go on the kit the helper filled this long ago at most
 SIMILAR = 0.6  # word overlap that counts as "the same question"
 MISS_RULES = [(40, timedelta(days=1))]  # miss reports per paired browser
 ANSWER_RULES = [(30, timedelta(hours=1))]  # draft requests per person (cached ones included)
@@ -99,12 +100,21 @@ STOP = {"the", "a", "an", "you", "your", "to", "for", "of", "in", "is", "are", "
 
 # ---------- consent and retention (DPDP) ----------
 
-C.add_purpose(C.Purpose(PURPOSE, "Help improve the Nm7 Apply helper",
-    "When the Apply helper can't fill a field on a company's form, it sends Nm7 only that field's label (like "
-    "“How did you hear about us?”), the kind of field and the hiring system's name and web address, so we can "
-    "teach the helper that field. Never what you typed, never the page address, never your name: we can't tell who "
-    "sent it. Labels are kept for {days} days after they were last seen, then deleted. Off unless you switch it on; "
-    "switch it off any time here or in the helper's Settings.", 1, "helper_misses"))  # fmt: skip
+C.add_purpose(
+    C.Purpose(
+        PURPOSE,
+        "Help improve the Nm7 Apply helper",
+        "When the Apply helper can't fill a field on a company's form, it sends Nm7 only that field's label (like "
+        "“How did you hear about us?”), the kind of field and the hiring system's name and web address, so we can "
+        "teach the helper that field. Never what you typed, never the page address. The labels we use to improve the "
+        "helper carry no name: we can't tell who sent them; they are kept for {days} days after they were last seen, then "
+        "deleted. The same labels are also put on your own kit for that job, so your review list on Nm7 can ask you "
+        "those questions once (they go with the kit). Off unless you switch it on; switch it off any time here or in the "
+        "helper's Settings.",
+        2,
+        "helper_misses",
+    )
+)  # version 2: the labels also go on your own kit
 
 
 async def _no_user_rows(_db, _uid: str) -> int:
@@ -422,6 +432,7 @@ async def misses(db, tok: dict[str, Any], host: str, adapter: str, items: list[d
     adapter = adapter if adapter in ADAPTERS else ""
     t = now()
     n = 0
+    kit_labels: list[dict[str, str]] = []
     for x in items[:30]:
         label = clean_label(x.get("label"))
         kind = str(x.get("type") or "text").lower()
@@ -439,7 +450,24 @@ async def misses(db, tok: dict[str, Any], host: str, adapter: str, items: list[d
             upsert=True,
         )  # fmt: skip  (counts and labels only: no user, no value, no address)
         n += 1
+        kit_labels.append({"label": label, "type": kind})
+    await _to_kit(db, uid, kit_labels, t)
     return {"stored": n}
+
+
+async def _to_kit(db, uid: str, labels: list[dict[str, str]], t: datetime) -> None:
+    """The review drawer: the labels go on the candidate's own kit the helper just filled (it sends the fill counts
+    first, then the labels), so Nm7 can ask them those questions once. The anonymous rows above stay anonymous."""
+    if not labels:
+        return
+    it = await db[AUTO_ITEMS].find_one(
+        {"user_id": uid, "v2": True, "state": {"$in": ["ready", "expired"]}, "helper_fill.at": {"$gte": t - KIT_WINDOW}},
+        {"_id": 1}, sort=[("helper_fill.at", -1)],
+    )  # fmt: skip
+    if it:
+        await db[AUTO_ITEMS].update_one(
+            {"_id": it["_id"]}, {"$set": {"helper_unfilled": labels[:30], "helper_unfilled_at": t}}
+        )
 
 
 # ---------- endpoints: the helper ----------
