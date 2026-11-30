@@ -767,6 +767,24 @@ class SettingsIn(CamelModel):
     vetting: "VettingIn | None" = None  # the vetting engine: public, or admins + demo + testers only
     hire: "HireSettingsIn | None" = None
     seek: "SeekSettingsIn | None" = None
+    integrations: "IntegrationsIn | None" = None  # Integrations: the Nm7 application address's launch switch
+
+
+class IntegrationsIn(CamelModel):
+    """Integrations (/me/integrations): the Nm7 application address for everyone, or only for these testers."""
+
+    address_on: bool
+    testers: list[str] = Field(default_factory=list, max_length=50)
+
+    @field_validator("testers")
+    @classmethod
+    def _emails(cls, v: list[str]) -> list[str]:
+        out = []
+        for e in v:
+            e = str(e).strip().lower()
+            if e and "@" in e and len(e) <= 254 and e not in out:
+                out.append(e)
+        return out
 
 
 class SeekSettingsIn(CamelModel):
@@ -898,6 +916,10 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
         },
         "languages": {"teHi": bool(site["languages"]["te_hi"])},
         "vetting": {"public": bool(site["vetting"]["public"]), "testers": list(site["vetting"].get("testers") or [])},
+        "integrations": {
+            "addressOn": bool(site["integrations"].get("address_on")),
+            "testers": list(site["integrations"].get("testers") or []),
+        },
         "seek": {
             "salaryMinJobs": int(site["seek"]["salary_min_jobs"]),
             "salariesMinRoles": int(site["seek"]["salaries_min_roles"]),
@@ -978,6 +1000,9 @@ async def put_settings(body: SettingsIn, request: Request, db: DB, auth: AdminAu
     if body.vetting and body.vetting.model_dump() != before["vetting"]:
         changes["vetting"] = body.vetting.model_dump()
         diff["vetting"] = {"from": before["vetting"], "to": changes["vetting"]}
+    if body.integrations and body.integrations.model_dump() != before["integrations"]:
+        changes["integrations"] = body.integrations.model_dump()
+        diff["integrations"] = {"from": before["integrations"], "to": changes["integrations"]}
     if body.languages and body.languages.model_dump() != before["languages"]:
         changes["languages"] = body.languages.model_dump()
         diff["languages"] = {"from": before["languages"], "to": changes["languages"]}
