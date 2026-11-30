@@ -150,6 +150,20 @@ export const TRUST = [
   { title: 'Help in the first 90 days', text: 'Support after you join: your weekly progress and help with the new job.', to: '/me/progress', link: 'See My progress' },
 ];
 
+/** The Integrations block (Integrations step A): what it is, in plain words. Signed out: sign up; signed in: the page. */
+export const INTEGRATIONS = {
+  kicker: 'New: Integrations',
+  title: 'Your job search, connected to Nm7',
+  text: 'Get your own Nm7 address to use on company job sites. Their mails come to Nm7, sorted into interviews, tasks and offers, and are sent on to your own email.',
+  points: [
+    'You turn it on, and you can turn it off any time.',
+    'Nm7 never asks for your job site or email passwords.',
+    'Nm7 never signs in, applies or opens links for you.',
+  ],
+  to: '/me/integrations',
+  link: 'See Integrations',
+};
+
 const en = (key, vars) => translate('en', key, vars);
 const JOB_REMOVAL = 'Some jobs on Nm7 come from companies’ own careers pages. A company can ask us to remove a job at nm7.si/contact?topic=job-removal; we remove it, usually within 2 working days.';
 

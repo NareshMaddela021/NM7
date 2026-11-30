@@ -34,6 +34,17 @@ export function rateText(rr, t) {
 
 const fmtAt = (ms) => (ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 
+/** A "verify your email" mail's link, for the person to tap. Nm7 itself never opens it. */
+export function VerifyLink({ href, testid }) {
+  if (!/^https:\/\//i.test(href || '')) return null;
+  return (
+    <p className="small aa2-wrap" style={{ margin: 0 }} data-testid={testid}>
+      <a href={href} target="_blank" rel="noopener noreferrer nofollow">Open this link to verify</a>
+      <span className="xs muted"> · {new URL(href).hostname} · Nm7 never opens it for you.</span>
+    </p>
+  );
+}
+
 export function Entry({ e, onOpen, onRead, onLabel, onNotSelected }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -59,6 +70,7 @@ export function Entry({ e, onOpen, onRead, onLabel, onNotSelected }) {
             : <p className="small muted aa2-wrap" style={{ margin: 0 }}>{(e.text || '').slice(0, 140)}{(e.text || '').length > 140 ? '…' : ''}</p>}
         </>
       ) : <p className="small aa2-wrap" style={{ margin: 0 }}>{e.text}</p>}
+      {e.verifyLink && <VerifyLink href={e.verifyLink} testid="aa2-inbox-verify" />}
       {e.interview && <p className="xs aa2-wrap" style={{ margin: 0 }} data-testid="aa2-inbox-interview">Reply to the company to confirm a time. Nm7 never answers for you.</p>}
       <div className="row g8 aa2-actions">
         {e.source === 'email' && <button type="button" className="link-btn small" aria-expanded={open} onClick={toggle} data-testid="aa2-inbox-open">{open ? 'Show less' : 'Read the reply'}</button>}

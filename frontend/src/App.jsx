@@ -109,6 +109,7 @@ const MeInterview = lazy(() => import('./pages/me/MeInterview'));
 const MeCovers = lazy(() => import('./pages/me/MeCovers'));
 const MeJobs = lazy(() => import('./pages/me/MeJobs'));
 const AutoApply = lazy(() => import('./pages/me/AutoApply'));
+const MeIntegrations = lazy(() => import('./pages/me/MeIntegrations')); // /me/integrations: the Nm7 address and more
 const MeHire = lazy(() => import('./pages/me/MeHire'));
 const MeSkillChecks = lazy(() => import('./pages/me/MeSkillChecks'));
 const MeInterviews = lazy(() => import('./pages/me/MeInterviews'));
@@ -492,6 +493,7 @@ export default function App() {
           <Route path="covers" element={<MeCovers />} />
           <Route path="jobs" element={<MeJobs />} />
           <Route path="auto-apply/*" element={<AutoApply />} />
+          <Route path="integrations" element={<MeIntegrations />} />
           <Route path="hire" element={<MeHire />} />
           <Route path="skill-checks" element={<MeSkillChecks />} />
           <Route path="skill-checks/:id" element={<MeSkillChecks />} />
