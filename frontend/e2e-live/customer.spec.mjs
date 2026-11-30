@@ -81,7 +81,7 @@ test('dashboard data is saved on the server and only shown to its owner', async 
   await phone.fill('+91 98765-43210'); // pasted with +91: cleaned to the 10 digits, a space after the 5th
   await expect(phone).toHaveValue('98765 43210');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText('Saved')).toBeVisible();
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Mobile (WhatsApp)')).toHaveValue('98765 43210'); // +91 sits outside the box
   const acct = await page.evaluate(async (api) => (await fetch(`${api}/api/auth/me`, { credentials: 'include' })).json(), API);
