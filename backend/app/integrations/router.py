@@ -19,10 +19,13 @@ from app.core.db import DB, USERS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.integrations import address as A
+from app.integrations import profile_import, smart_reply
 from app.site import get_site
 from app.trust import consent as C
 
 router = APIRouter(prefix="/api/me/integrations", tags=["integrations"])
+router.include_router(smart_reply.router)  # step E2 (I9): "Draft a reply" in the Replies inbox
+router.include_router(profile_import.router)  # step E2 (I10): Profile import
 
 # key → (title, one line). "soon" cards show "Coming soon" and no buttons until a later step makes them live.
 # ruff: noqa: E501
@@ -32,6 +35,8 @@ CARDS: list[tuple[str, str, str]] = [
     ("chrome_helper", "Chrome helper", "The Nm7 Apply helper fills forms on your screen. You check and press Submit."),
     ("platforms", "Job platforms", "See your applications from job platforms in one place."),
     ("sources", "Job sources", "Choose where Nm7 looks for jobs for you."),
+    ("profile_import", "Profile import", "Fill your resume from your LinkedIn PDF, a Naukri file or your public GitHub. You check every change first."),
+    ("smart_reply", "Draft replies", "Get a short draft answer to a company's mail in your Replies. You edit it and tap Send."),
 ]  # fmt: skip
 
 USER_FIELDS = {"name": 1, "email": 1, "email_lc": 1, "email_verified_at": 1, "demo": 1, "role": 1, "disabled_at": 1,
@@ -77,6 +82,10 @@ async def page(db, uid: str) -> dict[str, Any]:
         card: dict[str, Any] = {"key": key, "status": "soon"}
         if key == "address":
             card = await address_card(db, u, site)
+        elif key == "smart_reply":
+            card = {"key": key, **await smart_reply.state(db, u["_id"], site)}
+        elif key == "profile_import":
+            card = {"key": key, **await profile_import.state(db, u["_id"], site)}
         out.append({**card, "title": title, "line": line})
     return {"cards": out}
 

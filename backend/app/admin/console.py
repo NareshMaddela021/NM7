@@ -775,6 +775,10 @@ class IntegrationsIn(CamelModel):
 
     address_on: bool
     testers: list[str] = Field(default_factory=list, max_length=50)
+    # step E2: "Draft a reply" in the Replies inbox and Profile import (None: left as it is)
+    smart_reply_on: bool | None = None
+    smart_reply_per_day: int | None = Field(None, ge=0, le=50)
+    profile_import_on: bool | None = None
 
     @field_validator("testers")
     @classmethod
@@ -919,6 +923,9 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
         "integrations": {
             "addressOn": bool(site["integrations"].get("address_on")),
             "testers": list(site["integrations"].get("testers") or []),
+            "smartReplyOn": bool(site["integrations"].get("smart_reply_on")),
+            "smartReplyPerDay": int(site["integrations"].get("smart_reply_per_day", 10)),
+            "profileImportOn": bool(site["integrations"].get("profile_import_on")),
         },
         "seek": {
             "salaryMinJobs": int(site["seek"]["salary_min_jobs"]),
@@ -1000,9 +1007,13 @@ async def put_settings(body: SettingsIn, request: Request, db: DB, auth: AdminAu
     if body.vetting and body.vetting.model_dump() != before["vetting"]:
         changes["vetting"] = body.vetting.model_dump()
         diff["vetting"] = {"from": before["vetting"], "to": changes["vetting"]}
-    if body.integrations and body.integrations.model_dump() != before["integrations"]:
-        changes["integrations"] = body.integrations.model_dump()
-        diff["integrations"] = {"from": before["integrations"], "to": changes["integrations"]}
+    if (
+        body.integrations
+        and (new := {**before["integrations"], **body.integrations.model_dump(exclude_none=True)})
+        != before["integrations"]
+    ):
+        changes["integrations"] = new
+        diff["integrations"] = {"from": before["integrations"], "to": new}
     if body.languages and body.languages.model_dump() != before["languages"]:
         changes["languages"] = body.languages.model_dump()
         diff["languages"] = {"from": before["languages"], "to": changes["languages"]}

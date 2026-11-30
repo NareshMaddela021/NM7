@@ -133,6 +133,11 @@ INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each liv
     # for everyone except the testers below, and no mail is accepted for anyone else's address
     "address_on": False,
     "testers": [],  # emails (lowercase) of real accounts that get it while it is off
+    # step E2: "Draft a reply" in the Replies inbox (the person edits and taps Send) and Profile import (LinkedIn PDF,
+    # Naukri file, GitHub). OFF: only the testers above
+    "smart_reply_on": False,
+    "smart_reply_per_day": 10,  # replies one person may send in a day
+    "profile_import_on": False,
 }
 
 

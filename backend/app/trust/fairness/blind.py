@@ -279,4 +279,5 @@ NOT_GRADING: dict[str, str] = {
     "app.jobs.ai_health": "tests that the AI answers (fixed text)",
     "app.trust.agent.understand": "reads a WhatsApp reply into yes / no / a number (the answer, not the person)",
     "app.trust.criteria.extract": "reads a job description into requirements (no candidate)",
+    "app.integrations.smart_reply": "drafts the person's own reply to a company's mail from their own resume; they edit and send it (no evaluation)",
 }

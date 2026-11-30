@@ -30,10 +30,12 @@ from app.core.time import IST, now
 Feature = Literal[
     "photos", "summary", "linkedin", "jobs", "projects", "roles", "offers", "vetting", "interview", "autoapply_tailor",
     "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer",
+    "smart_reply",
 ]  # fmt: skip
 FEATURES: tuple[Feature, ...] = (
     "photos", "summary", "linkedin", "jobs", "projects", "roles", "offers", "vetting", "interview", "autoapply_tailor",
     "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer",
+    "smart_reply",
 )  # fmt: skip
 PER_PERSON: dict[str, int] = {
     "photos": 5,
@@ -53,6 +55,7 @@ PER_PERSON: dict[str, int] = {
     "spoken": 3,  # Vetting Trust T10: grammar and comprehension of the spoken-English score (one call per interview)
     "regrade": 3,  # Vetting Trust T12: the weekly second-opinion re-grade of an AI-graded answer (5% sample, capped)
     "helper_answer": 100,  # Apply helper smart answers: a backstop (the editable cap is in autoapply/helper.py)
+    "smart_reply": 10,  # Integrations E2: "Draft a reply" to a mail in the Replies inbox (the person sends it)
 }
 PER_KIOSK: dict[str, int] = {
     "photos": 300,
@@ -72,6 +75,7 @@ PER_KIOSK: dict[str, int] = {
     "spoken": 600,
     "regrade": 600,
     "helper_answer": 600,
+    "smart_reply": 600,
 }
 DAILY_CAP = 2000  # every AI call on the site, all features together
 OUTCOMES = ("fallback", "failed", "limited", "capped", "dropped")  # always present per feature in usage()
@@ -94,6 +98,7 @@ PERSON_MESSAGE = {
     "spoken": "Today's AI checks are used up, so your spoken English is scored by simple rules instead.",
     "regrade": "Today's second-opinion checks are used up; they run again next week.",
     "helper_answer": "Smart answers are paused for today, type this one yourself.",
+    "smart_reply": "You can draft replies with AI 10 times a day. Here is a short reply to start from instead.",
 }
 KIOSK_MESSAGE = "This kiosk has used today's AI limit. Please type your details instead."
 

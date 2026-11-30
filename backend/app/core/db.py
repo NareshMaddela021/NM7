@@ -110,6 +110,9 @@ AUTO_ALIASES = "auto_aliases"  # _id = the local part of a candidate's apply add
 AUTO_MAIL = "auto_mail"  # one row per Auto Apply 2.0 email sent (first / follow-up): to, source, day, delivery, reply
 AUTO_REPLIES = "auto_replies"  # a company's reply that came to a candidate's apply address (stored, forwarded)
 AUTO_MAIL_EVENTS = "auto_mail_events"  # _id = the webhook's message id: each Resend event handled once
+# Integrations step E2 (app/integrations/smart_reply.py, profile_import.py)
+INT_REPLY_DRAFTS = "int_reply_drafts"  # _id = auto_replies id: the person's drafted / sent answer to that one mail
+INT_IMPORTS = "int_imports"  # a profile import preview waiting for the person's confirm (kept 1 day)
 # Auto Apply 2.0 partner integrations (A4)
 ATS_CONNECTIONS = "ats_connections"  # _id = company id: its hiring system (partner, settings, the key encrypted)
 ATS_DELIVERIES = "ats_deliveries"  # one per application sent to a company's hiring system: state, tries, status
@@ -298,6 +301,8 @@ COLLECTIONS = (
     AUTO_MAIL,
     AUTO_REPLIES,
     AUTO_MAIL_EVENTS,
+    INT_REPLY_DRAFTS,
+    INT_IMPORTS,
     ATS_CONNECTIONS,
     ATS_DELIVERIES,
     FORM_SITES,
@@ -479,6 +484,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     AUTO_REPLIES: [IndexModel([("user_id", ASCENDING), ("received_at", DESCENDING)]), IndexModel("item_id")],
     AUTO_MAIL_EVENTS: [IndexModel("at", expireAfterSeconds=30 * DAY)],
+    INT_REPLY_DRAFTS: [
+        IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
+        IndexModel([("status", ASCENDING), ("day", ASCENDING)]),
+    ],
+    INT_IMPORTS: [IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
     ATS_CONNECTIONS: [IndexModel("partner")],
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],
