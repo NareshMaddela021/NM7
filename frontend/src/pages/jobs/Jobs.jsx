@@ -21,6 +21,8 @@ import ApplyKit from '../../components/ApplyKit';
 import { ApplyBox } from './ApplyFlow';
 import { JobLayout, JobsBelow } from './JobLayout';
 import { jobTitle } from '../../lib/jobTitle';
+import { searchStrings } from './searchStrings';
+import { companyTags, matchBand, whyLine } from './cardMatch';
 
 /** The facts line: "Acme · Hyderabad, Pune · Fresher · Full-time · ₹3,00,000 – ₹4,50,000 a year". */
 function facts(j, t) {
@@ -31,12 +33,45 @@ function Logo({ name }) {
   return <span className="job-logo" aria-hidden="true">{(name || '?').trim().charAt(0).toUpperCase()}</span>;
 }
 
+/** p2d: this chunk's own words (searchStrings.js) in the page's language. */
+function useS(t) {
+  const [, lang] = useLang();
+  return searchStrings(t, lang);
+}
+
+/** p2d: the match band ("Strong fit") and the one line of why, from the score's own parts. */
+const BAND_LOOK = { best: 'b-success', strong: 'b-signal', good: 'b-neutral', look: 'b-neutral' };
+
+function Band({ m, s }) {
+  const b = matchBand(m.score);
+  return <span className={`badge ${BAND_LOOK[b]}`} data-testid="match-band" data-band={b}>{s(`js.band.${b}`)}</span>;
+}
+
+function WhyLine({ m, s, t, className = 'xs' }) {
+  const why = whyLine(m, s, t);
+  return why ? <span className={className} data-testid="match-why"><span className="sr-only">{s('js.why.label')}: </span>{why}</span> : null;
+}
+
+/** p2d: the company's type where it is known (MNC, startup, staffing agency, listed); nothing when not known. */
+function CompanyTags({ types, s }) {
+  const tags = companyTags(types);
+  if (!tags.length) return null;
+  return (
+    <ul className="job-skills job-ctypes" aria-label={s('js.ctype.label')} data-testid="company-type">
+      {tags.map((k) => <li key={k} className="badge b-neutral">{s(`js.ctype.${k}`)}</li>)}
+    </ul>
+  );
+}
+
 function MatchLine({ m, t }) {
+  const s = useS(t);
   if (!m) return null;
   const { good, gaps } = matchReasons(m, t);
   return (
     <div className="job-match" data-testid="match">
+      <Band m={m} s={s} />
       <span className="badge b-signal">{t('jobs.match.pct', { n: m.score })}</span>
+      <WhyLine m={m} s={s} t={t} />
       <span className="xs">{good.join(' · ')}</span>
       {gaps.length > 0 && <span className="xs muted">{gaps.join(' · ')}</span>}
       {m.missing?.length > 0 && <span className="xs muted">{t('jobs.match.missing', { list: m.missing.join(', ') })}</span>}
@@ -47,6 +82,7 @@ function MatchLine({ m, t }) {
 /** onOpen (the board on a very wide screen): a click on the title shows the job in the preview pane instead of opening
  *  its page; a click with Ctrl / Cmd / Shift or the middle button still opens the page. picked: shown in the pane now. */
 export function JobCard({ job, t, extra, onOpen, picked, testId = 'job-card' }) {
+  const s = useS(t);
   const open = onOpen && ((e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (onOpen(job)) e.preventDefault();
@@ -58,6 +94,7 @@ export function JobCard({ job, t, extra, onOpen, picked, testId = 'job-card' }) 
         <div className="stack g4" style={{ minWidth: 0, flex: 1 }}>
           <h2 className="job-card-title" id={`jt-${job.id}`}><Link to={`/jobs/${job.slug}`} onClick={open} aria-current={picked ? 'true' : undefined}>{jobTitle(job)}</Link></h2>
           <span className="job-company">{job.company?.name}</span>
+          <CompanyTags types={job.companyType} s={s} />
           <TrustLine trust={job.companyTrust} t={t} />
           <EmployerBadge v={job.employer} />
           <span className="xs muted job-facts">{facts(job, t)}</span>
@@ -102,6 +139,7 @@ const dateText = (v) => new Date(v).toLocaleDateString('en-IN', { day: 'numeric'
 
 /** Logo, title, company, trust, open or closed, posted, where it was found. preview: a level-2 title that takes focus. */
 function JobHead({ job, t, preview, headRef }) {
+  const s = useS(t);
   const closed = job.status !== 'active';
   return (
     <div className="stack g12">
@@ -114,6 +152,7 @@ function JobHead({ job, t, preview, headRef }) {
           <span className="job-company">
             {job.company.website ? <a href={job.company.website} target="_blank" rel="noopener noreferrer nofollow">{job.company.name}</a> : job.company.name}
           </span>
+          <CompanyTags types={job.companyType} s={s} />
           <TrustLine trust={job.companyTrust} t={t} />
           <EmployerBadge v={job.employerTrust?.employer} full />
         </div>
@@ -159,6 +198,7 @@ function JobPolicies({ job, t }) {
 
 /** Signed in: the match score and why (what's on the resume, what's missing); prompt: with no resume yet, how to add one. */
 function JobMatch({ job, t, prompt }) {
+  const s = useS(t);
   if (!job.match) {
     if (!prompt || job.matchState !== 'no_resume') return null;
     return <p className="card-sm xs" style={{ margin: 0 }} data-testid="match-prompt">{t('jobs.match.noResume')} <Link to="/builder">{t('jobs.match.noResumeLink')}</Link></p>;
@@ -167,6 +207,7 @@ function JobMatch({ job, t, prompt }) {
   return (
     <section className="card-sm stack g8" aria-labelledby="job-match-h" data-testid="job-match">
       <h2 id="job-match-h" className="job-h2">{t('jobs.match.title')}: {t('jobs.match.pct', { n: job.match.score })}</h2>
+      <span className="row g8" style={{ alignItems: 'center', flexWrap: 'wrap' }}><Band m={job.match} s={s} /><WhyLine m={job.match} s={s} t={t} className="small" /></span>
       <span>{good.join(' · ')}</span>
       {gaps.length > 0 && <span className="xs muted">{gaps.join(' · ')}</span>}
       {job.match.found.length > 0 && <span className="xs">{t('jobs.match.found', { list: job.match.found.join(', ') })}</span>}
