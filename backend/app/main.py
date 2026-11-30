@@ -25,6 +25,7 @@ from app.auth.google_router import router as google_auth_router
 from app.auth.roles import router as roles_router
 from app.auth.router import router as auth_router
 from app.autoapply import admin as auto_admin
+from app.autoapply import approvelink as auto_approvelink
 from app.autoapply import demo as auto_demo
 from app.autoapply import firstpick as auto_firstpick
 from app.autoapply import helper as auto_helper  # noqa: F401  (Apply helper 1.1.0: its routes join /api/helper and Admin)
@@ -403,6 +404,7 @@ def create_app() -> FastAPI:
     app.include_router(auto_summary.router)  # /api/me/auto-apply/summary, /emails (A6)
     app.include_router(auto_summary.public)  # /api/public/auto-apply/stop-emails
     app.include_router(auto_pill.router)  # /api/me/auto-apply/pill: the dashboard's status pill
+    app.include_router(auto_approvelink.public)  # /api/public/auto-apply/link (one-tap Approve / Skip links)
     app.include_router(auto_admin.router)  # /api/admin/auto-apply (A7)
     app.include_router(auto_admin.company)  # /api/company/{id}/applicants/{app}/irrelevant
     app.include_router(auto_demo.admin)  # /api/admin/auto-apply/demo

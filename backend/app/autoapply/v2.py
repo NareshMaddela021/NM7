@@ -507,16 +507,21 @@ async def _partner_kick(db) -> None:
     await forms.kick(db)
 
 
-@router.post("/approvals/{iid}/skip")
-async def skip(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    await _allowed(db, auth.user.id)
+async def skip_one(db, uid: str, iid: str, states: tuple[str, ...] = ("waiting_approval", "queued", "ready")) -> str:
+    """Skip one job (never sent). Also used by the one-tap Skip link (app/autoapply/approvelink.py)."""
+    await _allowed(db, uid)
     r = await db[AUTO_ITEMS].update_one(
-        {"_id": iid, "user_id": auth.user.id, "state": {"$in": ["waiting_approval", "queued", "ready"]}},
+        {"_id": iid, "user_id": uid, "state": {"$in": list(states)}},
         {"$set": {"state": "skipped", "reason": "candidate", "updated_at": now()}, "$unset": {"counted_day": ""}},
     )
     if not r.modified_count:
         raise ApiError(404, "not_found", "This job isn’t waiting for you any more.")
-    return {"state": "skipped"}
+    return "skipped"
+
+
+@router.post("/approvals/{iid}/skip")
+async def skip(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    return {"state": await skip_one(db, auth.user.id, iid)}
 
 
 @router.get("/sent/{iid}")

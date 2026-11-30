@@ -120,6 +120,8 @@ HELPER_CODES = "auto_helper_codes"  # _id = keyed hash of a pairing code for the
 HELPER_TOKENS = "auto_helper_tokens"  # one per paired browser: token hash, scope (kits, mark applied), expiry, revoked
 HELPER_ANSWERS = "auto_helper_answers"  # answers the candidate approved in the Apply helper (reused later)
 HELPER_MISSES = "auto_helper_misses"  # opt-in, anonymous: labels the helper couldn't fill, by host, counts
+# Auto Apply 2.0 one-tap approve links (email, later WhatsApp): _id = keyed hash of a used link, gone after expiry
+AUTO_LINK_USES = "auto_link_uses"
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
@@ -307,6 +309,7 @@ COLLECTIONS = (
     HELPER_ANSWERS,
     HELPER_MISSES,
     HELPER_STATS,
+    AUTO_LINK_USES,
     CWS_REVIEWER,
     HIRE_PROFILES,
     HIRE_INVITES,
@@ -483,6 +486,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],
     HELPER_CODES: [IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
+    AUTO_LINK_USES: [IndexModel("expires_at", expireAfterSeconds=DAY)],  # kept a day past the link's own expiry
     HELPER_ANSWERS: [IndexModel([("user_id", ASCENDING), ("q_norm", ASCENDING)], unique=True), IndexModel("at")],
     HELPER_MISSES: [IndexModel([("count", DESCENDING)]), IndexModel("last_at")],
     HELPER_TOKENS: [
