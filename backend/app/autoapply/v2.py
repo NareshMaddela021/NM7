@@ -170,6 +170,13 @@ async def consent(body: AgreeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     site = await _allowed(db, uid)
     if not body.agree:
         raise ApiError(400, "consent", "Tick the box so Nm7 may apply for you.")
+    await give_consent(db, uid, site)
+    return await _status(db, uid, site)
+
+
+async def give_consent(db, uid: str, site: dict[str, Any], data: dict[str, Any] | None = None) -> None:
+    """The person's own explicit opt-in (they ticked the box or tapped the button themselves): rules saved, the ATS
+    gate passed, then consent stored with its exact words. Also used by the college default's one-tap prompt."""
     a = (await _user(db, uid)).get("auto_apply") or {}
     if not a.get("roles"):
         raise ApiError(400, "roles", "Save your rules first.")
@@ -192,8 +199,7 @@ async def consent(body: AgreeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     if not a.get("consent_at"):
         sets |= {"auto_apply.consent_at": t, "auto_apply.started_at": t}
     await db[USERS].update_one({"_id": uid}, {"$set": sets})
-    await audit(db, uid, "auto_apply.v2_consent", data={"text": CONSENT_TEXT})
-    return await _status(db, uid, site)
+    await audit(db, uid, "auto_apply.v2_consent", data={"text": CONSENT_TEXT, **(data or {})})
 
 
 @router.post("/pause")

@@ -42,6 +42,7 @@ import { stageCount, useBoardSaved } from './savedJobs'; // profile setup P1: "P
 
 const Understood = lazy(() => import('../start/Understood')); // Batch P1b: "What Nm7 understood", until closed
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup P2: the checklist, its own chunk
+const CollegeAutoApplyCard = lazy(() => import('./CollegeAutoApplyCard')); // a college's default: Auto Apply (approve each) + skill checks
 const FirstPick = lazy(() => import('../../components/FirstPick')); // Auto Apply 2.0: the best job and its kit, own chunk
 
 /** Skill checks taken, the best score and the "Skill verified" badges, from the person's own results (Vetting V2);
@@ -204,6 +205,8 @@ export default function MeHome() {
       )}
 
       <LevelCard />
+
+      {LIVE && user && <Suspense fallback={null}><CollegeAutoApplyCard /></Suspense>}
 
       <HealthCard />
 
