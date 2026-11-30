@@ -83,6 +83,17 @@ class Settings(BaseSettings):
     google_test_jwks: str = ""
     google_test_client_id: str = ""  # browser tests only, with the above: accepted but never shown in site flags
 
+    # Integrations step E1 (app/integrations/connect.py): connect Gmail / Outlook (read-only, job mail only) and
+    # Google / Outlook calendar. OAuth web clients from Google Cloud and Microsoft Entra
+    # (docs/integrations/google-microsoft-setup.md). The secrets are never printed, logged or returned. Without them
+    # the cards stay "Coming soon" even when Admin's switch is on.
+    # Redirect URI: api_public_url + /api/public/integrations/oauth/<provider>/callback.
+    int_google_client_id: str = ""
+    int_google_client_secret: str = ""
+    int_microsoft_client_id: str = ""
+    int_microsoft_client_secret: str = ""
+    int_microsoft_tenant: str = "common"  # "common": work, school and personal Microsoft accounts
+
     # Error reporting (optional): a Sentry DSN. Without it errors are only logged (with a request id).
     sentry_dsn: str = ""
 

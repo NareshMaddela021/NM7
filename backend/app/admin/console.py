@@ -775,6 +775,8 @@ class IntegrationsIn(CamelModel):
 
     address_on: bool
     testers: list[str] = Field(default_factory=list, max_length=50)
+    google_on: bool = False  # step E1: Gmail + Google Calendar
+    microsoft_on: bool = False  # step E1: Outlook mail + Outlook calendar
 
     @field_validator("testers")
     @classmethod
@@ -918,6 +920,8 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
         "vetting": {"public": bool(site["vetting"]["public"]), "testers": list(site["vetting"].get("testers") or [])},
         "integrations": {
             "addressOn": bool(site["integrations"].get("address_on")),
+            "googleOn": bool(site["integrations"].get("google_on")),
+            "microsoftOn": bool(site["integrations"].get("microsoft_on")),
             "testers": list(site["integrations"].get("testers") or []),
         },
         "seek": {

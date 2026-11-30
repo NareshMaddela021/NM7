@@ -133,6 +133,10 @@ INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each liv
     # for everyone except the testers below, and no mail is accepted for anyone else's address
     "address_on": False,
     "testers": [],  # emails (lowercase) of real accounts that get it while it is off
+    # step E1: connect Gmail + Google Calendar / Outlook mail + Outlook calendar (read-only mail, job mail only). OFF:
+    # "Coming soon" except the testers above; nothing is read or synced for anyone else
+    "google_on": False,
+    "microsoft_on": False,
 }
 
 
