@@ -14,8 +14,10 @@ import { EXPERIENCE, JOB_TYPES } from '../../lib/jobBoard';
 import { http } from '../../services/http';
 import OneTap from './AutoApplyOneTap';
 import TailoredVersion from '../../components/TailoredVersion';
+import { ReviewButton } from './ReviewDrawer';
 import { Inbox, Week } from './AutoApplyReplies';
 import { MeHead } from './MeLayout';
+import { AA_CHANGED } from './AutoSummaryCard';
 import { Chip, Empty, FieldGroup, Skel, StickyBar } from './kit';
 import '../../styles/me-jobs.css';
 import '../../styles/me-aa2.css';
@@ -284,6 +286,7 @@ function Approvals({ toast, onChanged }) {
                 <button type="button" className="btn btn-signal btn-sm" disabled={!!busy} onClick={() => act(it.id, `${BASE}/approve/${it.id}`, () => 'Sent')} data-testid="aa2-approve">Approve</button>
                 <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => act(it.id, `${BASE}/approvals/${it.id}/skip`, () => 'Skipped')}>Skip</button>
                 <button type="button" className="link-btn small" aria-expanded={open === it.id} onClick={() => setOpen(open === it.id ? null : it.id)}>{open === it.id ? 'Hide' : 'See what will be sent'}</button>
+                <ReviewButton id={it.id} toast={toast} missing={it.toAnswer || 0} onChanged={load} />
               </div>
               {open === it.id && <TailoredVersion v={it.version} />}
             </li>
@@ -466,6 +469,8 @@ export default function AutoApplyV2() {
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => http(BASE).then(setD).catch(() => setMissing(true)), []);
   useEffect(() => { load(); }, [load]);
+  // an action on a list: the page and the dashboard's status pill count again
+  const changed = useCallback(() => { load(); try { window.dispatchEvent(new Event(AA_CHANGED)); } catch { /* no window */ } }, [load]);
   if (missing) return <Empty title="Not available" testid="aa2-missing" action={<Link to="/me/auto-apply" className="btn btn-outline">Auto Apply</Link>}>This page isn’t open for your account yet.</Empty>;
   if (!d) return <Skel cards={3} />;
   const act = async (url, body, msg) => {
@@ -516,10 +521,10 @@ export default function AutoApplyV2() {
       {tab === 'tracker' && <Tracker toast={toast} focus={sp.get('item')} onAll={() => setSp({ tab: 'tracker' }, { replace: true })} />}
       {tab === 'replies' && <Inbox toast={toast} onOpen={(id) => setSp({ tab: 'tracker', item: id }, { replace: true })} onChanged={load} />}
       {tab === 'week' && <Week onTab={(k) => setSp({ tab: k }, { replace: true })} />}
-      {tab === 'ready' && <OneTap toast={toast} onChanged={load} />}
-      {tab === 'approve' && <Approvals toast={toast} onChanged={load} />}
-      {tab === 'waiting' && <Waiting toast={toast} onChanged={load} />}
-      {tab === 'suggested' && <Suggested toast={toast} onChanged={load} />}
+      {tab === 'ready' && <OneTap toast={toast} onChanged={changed} />}
+      {tab === 'approve' && <Approvals toast={toast} onChanged={changed} />}
+      {tab === 'waiting' && <Waiting toast={toast} onChanged={changed} />}
+      {tab === 'suggested' && <Suggested toast={toast} onChanged={changed} />}
       {tab === 'email' && <EmailPanel toast={toast} />}
       {tab === 'rules' && <Rules d={d} onSaved={setD} toast={toast} />}
     </div>

@@ -39,6 +39,7 @@ import { LIVE, useAuth } from '../../lib/auth';
 import ResumeCard from '../start/ResumeCard';
 import { stageCount, useBoardSaved } from './savedJobs'; // profile setup P1: "Pick up where you left off"
 
+const Understood = lazy(() => import('../start/Understood')); // Batch P1b: "What Nm7 understood", until closed
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup P2: the checklist, its own chunk
 const FirstPick = lazy(() => import('../../components/FirstPick')); // Auto Apply 2.0: the best job and its kit, own chunk
 
@@ -161,6 +162,7 @@ export default function MeHome() {
     <>
       <div className="stack g4"><span className="kicker">My dashboard</span><h1 className="display me-h1">Hi {first}</h1></div>
       {LIVE && user && <ResumeCard user={user} role="jobseeker" />}
+      {LIVE && user && <Suspense fallback={null}><Understood /></Suspense>}
       {LIVE && user && <Suspense fallback={null}><SetupChecklist onShown={setSetupOpen} /></Suspense>}
       {LIVE && user && <Suspense fallback={null}><FirstPick /></Suspense>}
       <MyNumbers apps={apps.length} interviews={me.apps.filter((a) => a.status === 'interview').length} tracked={me.apps.length} sk={sk} />
