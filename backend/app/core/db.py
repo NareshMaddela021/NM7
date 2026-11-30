@@ -405,6 +405,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("referral_code", unique=True, partialFilterExpression=_str("referral_code")),
         IndexModel("referred_by"),
         IndexModel("google.sub", unique=True, partialFilterExpression=_str("google.sub")),  # Sign in with Google
+        # Admin → Daily report's "Plan goals": sign-ups and active people of the last days are counted, never loaded
+        IndexModel("created_at"),
+        IndexModel("last_active_at", sparse=True),
+        IndexModel("active_days", sparse=True),
     ],
     EMAIL_CODES: [
         IndexModel([("user_id", ASCENDING), ("purpose", ASCENDING), ("used_at", ASCENDING)]),
@@ -781,6 +785,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("v2", ASCENDING), ("created_at", ASCENDING)], partialFilterExpression={"v2": True}),
         # T13: time to hire reads a company's applications per job (aggregations grouped by job)
         IndexModel([("company_id", ASCENDING), ("job_id", ASCENDING)], sparse=True),
+        IndexModel("created_at"),  # the Daily report's applications per day and "Plan goals"
     ],
     ATS_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     # _id is the owner's user id; short is the code of the short link

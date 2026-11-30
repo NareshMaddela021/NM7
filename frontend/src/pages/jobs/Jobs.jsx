@@ -17,6 +17,7 @@ import { ReportJob, TrustLine, TrustWhy } from './Trust';
 import { EmployerBadge, FraudReport, NeverPay } from './EmployerTrust'; // Vetting Trust T4 (only when the API sends it)
 import JobActions, { SaveButton } from '../../components/JobActions';
 import ShareButton from '../../components/ShareButton';
+import ApplyKit from '../../components/ApplyKit';
 import { ApplyBox } from './ApplyFlow';
 import { JobLayout, JobsBelow } from './JobLayout';
 import { jobTitle } from '../../lib/jobTitle';
@@ -175,7 +176,8 @@ function JobMatch({ job, t, prompt }) {
   );
 }
 
-/** Apply (on Nm7, the company's site or by email), Save and Share; a closed job says so instead. */
+/** Apply (on Nm7, the company's site or by email), Save, Share and, on a company-site job, "Make an apply kit for this
+ *  job" (ApplyKit.jsx); a closed job says so instead. */
 function JobApply({ job, t, setJob, autoStart, side }) {
   if (job.status !== 'active') return <p className="card-sm" role="status" style={{ margin: 0 }} data-testid="job-closed-note">{t('jobs.closedNote')}</p>;
   return (
@@ -183,6 +185,7 @@ function JobApply({ job, t, setJob, autoStart, side }) {
       <ApplyBox job={job} t={t} autoStart={autoStart} onApplied={(a) => setJob((x) => ({ ...x, application: a }))} />
       <SaveButton job={job} />
       <ShareButton url={`${ORIGIN}/jobs/${job.slug}`} title={`${jobTitle(job)} · ${job.company.name}`} text={t('jobs.share.text', { title: jobTitle(job), company: job.company.name, link: '' }).trim()} label={t('jobs.share')} testid="share-job" />
+      <ApplyKit job={job} />
     </div>
   );
 }
