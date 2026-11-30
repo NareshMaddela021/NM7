@@ -43,7 +43,7 @@ for (const [label, opts] of SIZES) {
 
     test('new job seeker after the quick start: next step, finishing it ticks it, Skip for now moves on', async ({ page }) => {
       await seeded(page, `sc-new-${label}`, ['jobseeker']);
-      const r = await call(page, '/api/me/setup/jobseeker', json('PUT', { answers: { job: 'Store manager', remote: true, experience: '1_3' }, skip: ['faster'], step: 'results', done: true }));
+      const r = await call(page, '/api/me/setup/jobseeker', json('PUT', { answers: { job: 'Store manager', remote: true, experience: '1_3', linkedin: 'linkedin.com/in/kiran-rao-sc' }, skip: ['faster'], step: 'results', done: true }));
       expect(r.status).toBe(200);
       await page.goto('/me');
       await expect(card(page)).toBeVisible();
