@@ -166,6 +166,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.jobs import search as job_search
 
         done["jobs_indexed"] = await job_search.reindex(db, limit=2000)  # PR C: new or changed jobs' search tokens
+        from app.integrations import boards as public_boards
+
+        done["public_boards"] = (await public_boards.run(db)).get("companies", 0)  # I6: OFF until Admin turns it on
         done["company_scores"] = await company_scores(db)  # trust scores, once a day
         done["no_reply_closed"] = await close_silent(db, mailer or get_mailer())  # Nm7 applications silent 14 days
         done["applicants_removed"] = await company_applicants_removed(db)  # 12 months on: out of the company's view

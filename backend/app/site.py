@@ -133,6 +133,9 @@ INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each liv
     # for everyone except the testers below, and no mail is accepted for anyone else's address
     "address_on": False,
     "testers": [],  # emails (lowercase) of real accounts that get it while it is off
+    # I6: read approved companies' PUBLIC job-board lists (Greenhouse, Lever, Ashby, SmartRecruiters, Workday) in the
+    # automation pass, into the collector's intake (app/integrations/boards.py). OFF: nothing is read
+    "boards_on": False,
 }
 
 

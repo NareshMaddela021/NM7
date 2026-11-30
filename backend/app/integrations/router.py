@@ -19,6 +19,7 @@ from app.core.db import DB, USERS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.integrations import address as A
+from app.integrations import boards as B
 from app.site import get_site
 from app.trust import consent as C
 
@@ -77,6 +78,8 @@ async def page(db, uid: str) -> dict[str, Any]:
         card: dict[str, Any] = {"key": key, "status": "soon"}
         if key == "address":
             card = await address_card(db, u, site)
+        elif key == "sources":
+            card = await B.card(db, site)  # I6: public company job boards (live counts)
         out.append({**card, "title": title, "line": line})
     return {"cards": out}
 
