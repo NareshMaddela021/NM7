@@ -161,6 +161,13 @@ export function putSetup(role, body) {
   return http(`/api/me/setup/${role}`, { method: 'PUT', body });
 }
 
+/** Batch P1b: "What Nm7 understood" (backend app/setup/understood.py) and closing it. */
+export function getUnderstood() {
+  if (!LIVE) return Promise.resolve({ show: false });
+  return http('/api/me/setup/jobseeker/understood');
+}
+export const closeUnderstood = () => (LIVE ? http('/api/me/setup/jobseeker/understood/dismiss', { method: 'POST' }) : Promise.resolve({ show: false }));
+
 export const nearestCity = (lat, lng) => http('/api/me/setup/nearest-city', { method: 'POST', body: { lat, lng } });
 
 /** Role names (from our role list) that fit a resume the browser just read; nothing is stored. */
