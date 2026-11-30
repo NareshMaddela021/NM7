@@ -96,7 +96,8 @@ async def test_address_made_once_unique_and_collision_safe(db, monkeypatch, emai
 async def test_switch_off_shows_coming_soon_and_turning_on_needs_consent(client, outbox, db, email_on):  # noqa: F811
     uid = await person(client, outbox, db, testers=False)
     page = (await client.get(API)).json()
-    assert [c["key"] for c in page["cards"]] == ["address", "site_password", "chrome_helper", "platforms", "sources"]
+    keys = [c["key"] for c in page["cards"]]
+    assert keys[:5] == ["address", "site_password", "chrome_helper", "platforms", "sources"]  # later steps add more
     assert all(c["status"] == "soon" for c in page["cards"])
     assert (await client.post(f"{API}/address", json={"consent": True})).status_code == 404
     assert await db[AUTO_ALIASES].count_documents({}) == 0
