@@ -8,10 +8,12 @@
 //   - a job on Nm7 (or by email): the job page's own apply step opens in a dialog (the "Send?" step, the company's
 //     questions and the consent box, or the email draft) — loaded only when it is needed
 //   - applied: "Applied" with a tick (disabled), here and on the job page, also after a reload (GET /api/me/applied-jobs)
+//   - a job on the company's own site also gets "Make an apply kit for this job" (ApplyKit.jsx), below the row
 // The words are here (English, Telugu, Hindi) so the strings bundle on every page stays small.
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Dialog } from './ui';
+import ApplyKit from './ApplyKit';
 import { IcCheck, IcExternal, IcStar } from './icons';
 import { useAuth } from '../lib/auth';
 import { useLang } from '../lib/i18n';
@@ -248,6 +250,7 @@ export default function JobActions({ job, save = true, titleId }) {
       <Link className="btn btn-outline" to={`/jobs/${job.slug}`} aria-describedby={desc} data-testid="card-view">{w.view}</Link>
       {open && <ApplyAction job={job} desc={desc} />}
       {open && save && <SaveButton job={job} testid="card-save" />}
+      {open && <ApplyKit job={job} />}
     </div>
   );
 }
