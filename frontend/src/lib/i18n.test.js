@@ -5,6 +5,7 @@ import PAGES from '../i18n/pages.json';
 import SETUP from '../i18n/setup.json';
 import REPLIES from '../i18n/replies.json';
 import WEEKLY from '../i18n/weekly.json';
+import APPROVE from '../i18n/approve.json';
 import { CSV_PATH, STATUS, buildCsv } from '../../scripts/i18n-review.mjs';
 import { STRINGS as ALL, langsShown, loadLang, pickLang, rich, translate } from './i18n';
 import { LIMITS, PLAN_FEATURES } from './orgBilling';
@@ -132,10 +133,10 @@ describe('the review list (docs/translations-review.csv)', () => {
     await Promise.all([loadLang('te'), loadLang('hi')]);
     const [head, ...rows] = parse(readFileSync(CSV_PATH, 'utf8'));
     expect(head).toEqual(['key', 'page', 'English', 'Telugu', 'Hindi', 'status']);
-    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(REPLIES.en), ...Object.keys(WEEKLY.en)];
+    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(REPLIES.en), ...Object.keys(WEEKLY.en), ...Object.keys(APPROVE.en)];
     expect(rows.map((r) => r[0])).toEqual(all);
-    const te = { ...ALL.te, ...SETUP.te, ...REPLIES.te, ...WEEKLY.te }; // setup.json, replies.json and weekly.json load with their own chunks
-    const hi = { ...ALL.hi, ...SETUP.hi, ...REPLIES.hi, ...WEEKLY.hi };
+    const te = { ...ALL.te, ...SETUP.te, ...REPLIES.te, ...WEEKLY.te, ...APPROVE.te }; // setup, replies, weekly and approve load with their own chunks
+    const hi = { ...ALL.hi, ...SETUP.hi, ...REPLIES.hi, ...WEEKLY.hi, ...APPROVE.hi };
     expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length);
     for (const r of rows) {
       expect(r, r[0]).toHaveLength(6);
