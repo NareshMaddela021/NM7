@@ -316,6 +316,14 @@ async def remove_site(host: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
 # ---------- the Chrome helper ----------
 
 
+async def helper_flag(db, tok: dict[str, Any]) -> bool:
+    """GET /api/helper/me: may this helper offer "Fill email and password"? (switch, server key, saved, scope)"""
+    if SCOPE not in (tok.get("scope") or []) or SP.server_off():
+        return False
+    u = await db[USERS].find_one({"_id": tok["user_id"]}, {"email": 1, "email_lc": 1, "demo": 1})
+    return SP.allowed(await get_site(db), u) and bool(await SP.get(db, tok["user_id"]))
+
+
 class FetchIn(CamelModel):
     host: str = Field(max_length=300)
     version: str = Field("", max_length=20)

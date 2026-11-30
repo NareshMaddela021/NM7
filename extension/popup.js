@@ -272,6 +272,50 @@ function appliedBlock(kit, tab) {
   return wrap;
 }
 
+// ---------- 1.2: a company's sign-up / sign-in page ----------
+
+// Only on the hiring systems in src/account.js, only on the candidate's tap: the saved password comes from Nm7 (while
+// it is unlocked there), is passed to the page script for this one fill and then dropped. Nothing is stored.
+function accountBlock(tab, host) {
+  if (!globalThis.Nm7Account || !globalThis.Nm7Account.system(host)) return null;
+  const msg = el('p', { class: 'small', role: 'status', 'data-testid': 'account-msg' });
+  const open = el('button', { class: 'link', type: 'button', on: { click: () => chrome.tabs.create({ url: `${SITE}/me/integrations` }) } }, 'Open Integrations on Nm7');
+  const b = el('button', { class: 'plain', type: 'button', 'data-testid': 'account-fill', on: { click: async () => {
+    b.disabled = true;
+    msg.className = 'small';
+    msg.textContent = 'Getting your saved password from Nm7…';
+    let creds = null;
+    try {
+      creds = await send({ type: 'site-password', host });
+      const noAddress = !creds.address;
+      await inject(tab.id, CFG.accountFiles);
+      const res = await run(tab.id, (c) => globalThis.Nm7Account && globalThis.Nm7Account.fill(c), [{ email: creds.address, password: creds.password }]);
+      creds = null;
+      const sum = res.filter((r) => !r.unsupported).reduce((a, r) => ({ email: a.email + (r.email || 0), password: a.password + (r.password || 0), fields: a.fields + (r.fields || 0) }), { email: 0, password: 0, fields: 0 });
+      if (!sum.email && !sum.password) {
+        msg.textContent = sum.fields ? 'Those boxes already have something in them, so nothing was changed.' : 'No email or password box on this page. Open the site’s sign-up or sign-in page, then tap again.';
+        return;
+      }
+      const parts = [];
+      if (sum.email) parts.push('your Nm7 application address');
+      if (sum.password) parts.push('your saved password');
+      msg.className = 'small ok';
+      msg.textContent = `Filled ${parts.join(' and ')}. Check them, then press the site’s own button yourself.${noAddress ? ' Your Nm7 application address is off, so the email box was left for you.' : ''}`;
+      send({ type: 'site-used', host }).catch(() => {});
+    } catch (x) {
+      msg.className = 'small warn';
+      msg.textContent = x.message;
+    } finally {
+      creds = null;
+      b.disabled = false;
+    }
+  } } }, 'Fill email and password');
+  return el('div', { class: 'stack', 'data-testid': 'account' },
+    el('p', { class: 'small' }, el('strong', {}, 'Company account page? '), 'The helper can fill your Nm7 application address and your saved password for company job sites.'),
+    el('p', { class: 'small muted' }, 'This is not your Naukri, LinkedIn or email password. Unlock it on nm7.si first. The helper never presses Sign in or Create account, never ticks a box and never types a code.'),
+    el('div', { class: 'row' }, b), open, msg);
+}
+
 function settingsView(status) {
   const box = el('input', { type: 'checkbox', id: 'misses', checked: !!status.me.missReports });
   const msg = el('p', { class: 'small', role: 'status' });
@@ -298,9 +342,10 @@ async function mainView(status) {
   const settings = el('button', { class: 'link', type: 'button', on: { click: () => settingsView(status) } }, 'Settings');
   if (!host) return show(head, el('p', {}, 'Open the company’s apply page, then tap the helper again.'), settings, out);
   if (globalThis.Nm7Blocklist.isBlocked(host)) return show(head, el('p', { class: 'warn' }, 'This is a job board. The Nm7 Apply helper does nothing on job boards.'), out);
+  const acct = status.me.sitePassword ? accountBlock(tab, host) : null;
   const { items } = await send({ type: 'kits' });
   if (!items.length) {
-    return show(head, el('p', {}, 'No jobs ready right now. New ones come each morning.'), el('button', { class: 'link', type: 'button', on: { click: () => chrome.tabs.create({ url: `${SITE}/me/auto-apply/v2?tab=ready` }) } }, 'Open Jobs ready on Nm7'), out);
+    return show(head, acct, el('p', {}, 'No jobs ready right now. New ones come each morning.'), el('button', { class: 'link', type: 'button', on: { click: () => chrome.tabs.create({ url: `${SITE}/me/auto-apply/v2?tab=ready` }) } }, 'Open Jobs ready on Nm7'), out);
   }
   const state = ((await send({ type: 'tab-state', tabId: tab.id })) || {}).state;
   const remembered = state && sameSite(state.host, host) ? items.find((k) => k.id === state.kitId) : null;
@@ -310,6 +355,7 @@ async function mainView(status) {
   const pending = status.submitted && status.submitted.tabId === tab.id ? items.find((k) => k.id === status.submitted.kitId) : null;
   show(
     head,
+    acct,
     pending ? el('div', { class: 'stack' }, el('p', { class: 'ok' }, `You pressed Submit for ${pending.job.title}.`), appliedBlock(pending, tab)) : null,
     el('label', { for: 'kit' }, 'Which job is this page for?'),
     pick,

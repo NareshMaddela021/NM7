@@ -739,11 +739,13 @@ async def helper_pair(body: PairIn, request: Request, db: DB) -> dict[str, Any]:
 async def helper_me(request: Request, db: DB) -> dict[str, Any]:
     tok = await helper_token(request, db, "kits:read")
     from app.autoapply import helper as plus
+    from app.integrations.site_password_api import helper_flag
 
     u = await _user(db, tok["user_id"])
     return {"firstName": (u.get("name") or "").split(" ")[0], "expiresAt": ms(tok["expires_at"]),
             "scope": tok.get("scope") or [], "missReports": await plus.consent_on(db, tok["user_id"]),
-            "storeUrl": plus.store_link(await get_site(db))}  # fmt: skip
+            "storeUrl": plus.store_link(await get_site(db)),
+            "sitePassword": await helper_flag(db, tok)}  # fmt: skip  # 1.2: show "Fill email and password"
 
 
 @helper.get("/kits")

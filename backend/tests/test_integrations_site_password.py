@@ -399,3 +399,10 @@ async def test_admin_switch_is_audited(db, admin_client):
     r = await owner.put("/api/admin/settings", json=body)
     assert r.status_code == 200 and r.json()["integrations"]["sitePasswordOn"] is True
     assert await db[AUDIT_LOG].count_documents({"action": "settings.changed", "data.integrations": {"$exists": True}})
+
+
+async def test_helper_me_says_when_to_offer_the_fill(client, outbox, db, master, make_client):
+    uid, ext = await helper_ready(client, outbox, db, make_client)
+    assert ok(await ext.get("/api/helper/me"))["sitePassword"] is True
+    ok(await client.delete(SPW))
+    assert ok(await ext.get("/api/helper/me"))["sitePassword"] is False
