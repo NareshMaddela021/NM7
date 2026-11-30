@@ -9,7 +9,7 @@ from app.auth.models import User, UserSession
 from app.core.config import get_settings
 from app.core.db import KIOSKS, SESSIONS, USERS, Session
 from app.core.security import hash_token, new_token
-from app.core.time import now
+from app.core.time import ist_day, now
 
 SESSION_COOKIE = "nm7_session"
 USER_TTL = timedelta(days=30)  # customers and experts, extended while they use the site
@@ -17,6 +17,7 @@ ADMIN_TTL = timedelta(hours=12)  # admins, fixed
 SLIDE_AFTER = timedelta(hours=1)  # refresh the expiry at most once an hour
 DEMO_TTL = timedelta(hours=3)  # the demo coordinator: a sales demo, then sign in again
 ACTIVE_EVERY = timedelta(days=1)  # users.last_active_at is refreshed at most this often
+ACTIVE_DAYS_KEPT = 7  # users.active_days keeps this many of the latest days a person was active
 KIOSK_TTL = timedelta(minutes=45)  # signed in at an event kiosk: fixed, never extended
 
 
@@ -81,11 +82,18 @@ async def start_session(
 
 
 async def mark_active(db: AsyncDatabase, user_id: str) -> None:
-    """users.last_active_at, at most once a day (Vetting Trust: erase after inactivity counts from it)."""
+    """users.last_active_at, at most once a day (Vetting Trust: erase after inactivity counts from it), and
+    users.active_days: the IST days this person used the site, the last ACTIVE_DAYS_KEPT only (dates, nothing else;
+    Admin → Daily report's "Active 3+ days a week"). Each is written once a day at most (the filters skip the rest)."""
     t = now()
     await db[USERS].update_one(
         {"_id": user_id, "$or": [{"last_active_at": {"$lt": t - ACTIVE_EVERY}}, {"last_active_at": None}]},
         {"$set": {"last_active_at": t}},
+    )
+    day = ist_day(t)
+    await db[USERS].update_one(
+        {"_id": user_id, "active_days": {"$ne": day}},
+        {"$push": {"active_days": {"$each": [day], "$slice": -ACTIVE_DAYS_KEPT}}},
     )
 
 
