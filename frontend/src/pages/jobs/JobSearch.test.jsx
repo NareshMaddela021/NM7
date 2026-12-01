@@ -18,6 +18,7 @@ vi.mock('../../components/Header', () => ({ default: () => null }));
 vi.mock('../../components/SiteFooter', () => ({ default: () => null }));
 vi.mock('../../components/LangSwitch', () => ({ default: () => null }));
 vi.mock('../../components/PageHero', () => ({ PageArt: () => null }));
+vi.mock('./HiringLane', () => ({ default: () => <section data-testid="hiring-lane" /> }));
 vi.mock('./Jobs', () => ({
   JobCard: ({ job, testId = 'job-card' }) => <article data-testid={testId}>{job.title}</article>,
   JobPreview: () => null,
@@ -112,11 +113,22 @@ describe('/jobs search page', () => {
     expect(byTest('jobs-empty').textContent).toContain('No jobs match these filters.');
   });
 
+  it('shows the Companies hiring on Nm7 lane first on the plain feed for a signed-in seeker only', async () => {
+    await open('/jobs');
+    expect(byTest('hiring-lane')).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(host);
+    who = { id: 'u1', role: 'customer' };
+    await open('/jobs');
+    expect(byTest('hiring-lane')).not.toBeNull();
+  });
+
   it('signed out: saving asks to sign in; signed in: the daily email needs the consent ticked', async () => {
     await open('/jobs?q=analyst');
     expect(text()).toContain('Sign in to save this search');
     who = { id: 'u1', role: 'customer' };
     await open('/jobs?q=analyst&sort=new');
+    expect(byTest('hiring-lane')).toBeNull(); // the Companies hiring on Nm7 lane: not over a search
     await act(async () => { byTest('save-search-open').click(); });
     await act(async () => {});
     const form = byTest('save-search');
@@ -130,5 +142,21 @@ describe('/jobs search page', () => {
     await act(async () => {});
     expect(saved).toEqual([{ query: 'q=analyst', name: '', alert: true, consent: true }]);
     expect(text()).toContain('Search saved.');
+  });
+
+  it('p2d: Exclude staffing agencies and a chosen company go into the address (and so into a saved search)', async () => {
+    await open('/jobs?q=analyst');
+    await act(async () => { byTest('exclude-staffing').click(); });
+    await act(async () => {});
+    expect(where.search).toBe('?q=analyst&excludeStaffing=true');
+    window.history.replaceState(null, '', `/jobs${where.search}`); // what the browser's address bar would say
+    const box = host.querySelector('#js-exclude-co');
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    await act(async () => { setter.call(box, 'Acme'); box.dispatchEvent(new Event('input', { bubbles: true })); });
+    await act(async () => { byTest('exclude-add').click(); });
+    await act(async () => {});
+    expect(where.search).toBe('?q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    expect(calls.at(-1)).toBe('q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    expect(byTest('facet-exclude').textContent).toContain('Acme ×');
   });
 });

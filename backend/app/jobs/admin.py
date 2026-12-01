@@ -169,6 +169,8 @@ async def edit_job(job_id: str, body: JobIn, request: Request, db: DB, auth: Adm
     years = (j.get("experience_min"), j.get("experience_max"))
     if body.experience != j.get("experience") and years != (None, None):
         sets["experience_min"] = sets["experience_max"] = None  # the years read from the text no longer apply
+    if body.experience != j.get("experience") and j.get("source") == "collector":
+        sets["collector.exp_from"] = "admin"  # round Q's tidy never changes a level an admin set (29 Nov)
     if body.posted_at:
         sets["posted_at"] = body.posted_at
     if body.status != "closed":

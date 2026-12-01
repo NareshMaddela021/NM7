@@ -746,7 +746,7 @@ async def reindex(db, limit: int = 4000) -> int:
 # --- a search's settings from its URL (the page, saved searches and their alerts) -------------------------------------
 
 PARAMS = ("q", "experience", "city", "remote", "jobType", "workType", "salary", "salaryMax", "posted", "company",
-          "skills", "education", "support", "level", "sort")  # fmt: skip
+          "skills", "education", "support", "level", "excludeStaffing", "excludeCompany", "sort")  # fmt: skip
 
 
 def clean_params(raw: dict[str, Any]) -> dict[str, str]:
@@ -791,7 +791,9 @@ def filters_from(p: dict[str, str]) -> Filters:
 
 
 async def base_query(db, p: dict[str, str]) -> dict[str, Any]:
-    """Live jobs, with Phase 6 support and the quick start's level (filters the database applies)."""
+    """Live jobs, with Phase 6 support, the quick start's level and the "Exclude" filter (staffing agencies, chosen
+    companies: app/companies/company_type.py), which the database applies."""
+    from app.companies import company_type as CT
     from app.jobs.public import live_filter
     from app.jobs.titles import level_filter
 
@@ -801,6 +803,10 @@ async def base_query(db, p: dict[str, str]) -> dict[str, Any]:
 
         and_ += await job_filters(db, p["support"])
     and_ += level_filter(p.get("level") or "")
+    if str(p.get("excludeStaffing") or "").lower() in ("true", "1"):
+        and_.append(await CT.staffing_exclusion(db))
+    if names := csv_of(p.get("excludeCompany"), None, 10):
+        and_.append(CT.company_exclusion(names))
     return {"$and": and_}
 
 

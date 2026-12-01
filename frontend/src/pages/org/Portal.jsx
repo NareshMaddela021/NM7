@@ -25,6 +25,7 @@ import Alumni from './Alumni';
 import Reviewers from './Reviewers';
 import { planBanners } from '../../lib/orgBilling';
 import RecruiterFeedback from './RecruiterFeedback';
+import CollegeAutoApply from './CollegeAutoApply';
 // Profile setup P3: the college's setup checklist on My groups and Dashboard (its own small chunk)
 const TeamChecklist = lazy(() => import('../me/TeamChecklist'));
 
@@ -229,11 +230,13 @@ function SimpleDefault({ orgId, canManage, toast }) {
 /** /org/:orgId/dashboard — the placement dashboard (whole organization or one group) */
 export function PortalPlacement() {
   const { ctx, home } = useOutletContext();
+  const toast = useToast();
   usePageMeta(portalMeta(`Dashboard · ${home.name}`));
   return (
     <>
       <Placement base={ctx.base} role={ctx.role} canManage={home.canManage} billingUrl={home.isOwner ? `/org/${ctx.orgId}/billing` : null} wa={!!home.features?.waReminders} />
       {home.features?.recruiterFeedback && <RecruiterFeedback base={ctx.base} />}
+      {home.type === 'college' && <CollegeAutoApply base={ctx.base} toast={toast} />}
     </>
   );
 }

@@ -29,6 +29,7 @@ from app.admin.deps import AdminAuth
 from app.audit import audit
 from app.auth.deps import CustomerAuth
 from app.auth.sessions import client_ip
+from app.autoapply import wa as wa_updates
 from app.companies.model import POST
 from app.companies.signup import company_for
 from app.core import rate_limit
@@ -216,7 +217,15 @@ async def whatsapp_hook(request: Request, db: DB, mailer: MailerDep) -> dict[str
     except ValueError:
         raise ApiError(400, "bad_body", "Not JSON.") from None
     msgs, _statuses = P.parse_meta(body if isinstance(body, dict) else {})
-    done = [await S.on_whatsapp(db, m, mailer) for m in msgs[:20]]
+    done = []
+    for m in msgs[:20]:
+        # Meta has one webhook per app: WhatsApp updates' buttons ("nm7u:…") are read there (app/autoapply/wa.py);
+        # a typed STOP is read by both, so it stops both channels
+        got = await wa_updates.on_inbound(db, m)
+        if got is not None:
+            done.append(got)
+        if not wa_updates.ours(m):
+            done.append(await S.on_whatsapp(db, m, mailer))
     return {"ok": True, "handled": done}
 
 
