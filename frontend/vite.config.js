@@ -37,6 +37,11 @@ export default defineConfig({
   plugins: [react(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
   build: { outDir: single ? 'dist-preview' : 'dist' },
+  // /playground: React's browser builds (react/umd, not in the package's exports) are served from nm7.si for the
+  // React preview; the engines' web workers are ES modules (they load chunks), and their files start with "engine-"
+  // so vercel.json can give them their own Content-Security-Policy (they run the visitor's code).
+  resolve: { alias: { 'nm7-umd': resolve('node_modules') } },
+  worker: { format: 'es' },
   // Unit tests (vitest). The Playwright end-to-end tests live in e2e/ and run with `npm run test:e2e`.
   test: { include: ['src/**/*.test.{js,jsx}', 'scripts/**/*.test.mjs'], environment: 'node' },
 });
