@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { jsonLdTags, siteJsonLd } from './src/lib/structuredData.js';
 
 // After the build:
 // - Vercel serves dist/404.html with a real 404 status for paths that aren't app routes (see vercel.json); it's the
@@ -11,6 +12,11 @@ import { resolve } from 'node:path';
 //   the public static routes get their own head tags (scripts/prerender-static.mjs).
 //   A Hygraph problem only logs a warning: the build still succeeds.
 export const withoutHomePreload = (html) => html.replace(/[^\n]*<!-- The home page's first hero image[^\n]*\n/, '').replace(/[^\n]*data-home-only[^\n]*\n/, '');
+
+// The sitewide Organization and WebSite JSON-LD (src/lib/structuredData.js) go in index.html's <head>, so every page
+// made from it (the app shell, the pre-rendered blog and static pages, 404.html) carries them in its raw HTML.
+export const withSiteJsonLd = (html) => (html.includes('data-nm7-ld="site"') ? html : html.replace('</head>', `    ${jsonLdTags(siteJsonLd(), ' data-nm7-ld="site"')}\n  </head>`));
+const siteJsonLdPlugin = () => ({ name: 'nm7-site-jsonld', transformIndexHtml: { order: 'post', handler: withSiteJsonLd } });
 
 const afterBuild = () => ({
   name: 'nm7-after-build',
@@ -34,7 +40,7 @@ const afterBuild = () => ({
 const single = process.env.SINGLE === '1';
 
 export default defineConfig({
-  plugins: [react(), ...(single ? [viteSingleFile()] : [afterBuild()])],
+  plugins: [react(), siteJsonLdPlugin(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
   build: { outDir: single ? 'dist-preview' : 'dist' },
   // Unit tests (vitest). The Playwright end-to-end tests live in e2e/ and run with `npm run test:e2e`.

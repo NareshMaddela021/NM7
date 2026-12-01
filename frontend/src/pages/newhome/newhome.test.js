@@ -81,10 +81,11 @@ describe('FAQ and structured data', () => {
     expect(FAQ.map(([g]) => g)).toEqual(['Companies', 'Colleges', 'Job seekers', 'Students']);
     FAQ.flatMap(([, qs]) => qs).forEach(([q, a]) => { expect(q.length).toBeGreaterThan(5); expect(a.length).toBeGreaterThan(20); expect(a).not.toMatch(/\{\w+\}/); });
   });
-  it('Organization, WebSite with the jobs search box, FAQPage', () => {
-    const [org, site, faq] = structuredData();
-    expect(org['@type']).toBe('Organization');
-    expect(site.potentialAction.target.urlTemplate).toBe('https://nm7.si/jobs?q={search_term_string}');
+  it('FAQPage from the FAQ on the page (Organization and WebSite are sitewide, in the raw HTML)', () => {
+    const sd = structuredData();
+    expect(sd).toHaveLength(1);
+    const [faq] = sd;
+    expect(faq['@type']).toBe('FAQPage');
     expect(faq.mainEntity).toHaveLength(FAQ.flatMap(([, qs]) => qs).length);
   });
 });

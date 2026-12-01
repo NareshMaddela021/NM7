@@ -15,7 +15,7 @@ import { useAuth } from '../../lib/auth';
 import { joinLink } from '../../lib/signupRoles';
 import ParticleStage from './ParticleStage';
 import GlassWidget, { reducedMotion } from './GlassWidget';
-import { AUDIENCES, EXPERIENCE_TEXT, FAQ, HERO_HEADLINE, HERO_HIGHLIGHT, HIRE_MINUTES, JOB_CHIPS, META, SECTIONS, TAGLINE, TRUST, audienceFor, structuredData, widgetFor } from './content';
+import { AUDIENCES, EXPERIENCE_TEXT, FAQ, HERO_HEADLINE, HERO_HIGHLIGHT, HIRE_MINUTES, JOB_CHIPS, META, SECTIONS, SUMMARY, TAGLINE, TRUST, audienceFor, structuredData, widgetFor } from './content';
 import './newhome.css';
 import { IcArrowRight } from '../../components/icons';
 
@@ -184,6 +184,7 @@ function Hero({ aud, onPick, live }) {
       <div className="nh-wrap nh-hero-in">
         <p className="nh-kicker nh-tagline" data-testid="nh-tagline">{TAGLINE}</p>
         <h1 id="nh-h1" className="nh-h1"><Headline /></h1>
+        <p className="nh-sub nh-summary" data-testid="nh-summary">{SUMMARY}</p>
         <Tabs current={aud.key} onPick={onPick} />
         <div className="nh-panel" role="tabpanel" id="nh-panel" aria-labelledby={`nh-tab-${aud.key}`}>
           <div className="nh-panel-text">

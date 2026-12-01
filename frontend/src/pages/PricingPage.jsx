@@ -27,7 +27,7 @@ export default function PricingPage() {
     <>
       <Header labels={headerLabels(t)} lang={lang} />
       <main id="main" tabIndex={-1} className="pp" lang={lang}>
-        <PageHero id="pricing-top" kicker="Pricing" title="Prices for job seekers, colleges and organizations" sub="Building your resume, the ATS scan and applying for jobs are free. Pay once for an expert or extras, with a GST invoice." shape="badge" />
+        <PageHero id="pricing-top" kicker="Pricing" title="Prices for job seekers, colleges and organizations" sub="On Nm7, building your resume, the ATS scan and applying for jobs are free. Pay once only for an expert or extras, with a GST invoice; colleges and organizations have their own plans." shape="badge" />
         <section id="pricing" className="h-pad" aria-labelledby="pricing-h"><div className="h-wrap stack g32" id="plans"><Pricing goPlan={goPlan} t={t} /></div></section>
         <section className="h-pad tint-lav" aria-label="Free ATS scan"><div className="h-wrap" style={{ maxWidth: 640 }}><ScanBox scanError={state?.scanError || null} t={t} /></div></section>
         <section id="org-plans" className="h-pad" aria-labelledby="orgplans-h"><div className="h-wrap"><OrgPlans t={t} /></div></section>

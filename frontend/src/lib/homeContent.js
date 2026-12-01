@@ -23,9 +23,8 @@ export const EXPERTS = [
   { initials: 'PM', name: '[Expert name]', role: 'Product Manager', years: '6 yrs, product & design hiring', domains: ['Product', 'Design'], rating: '4.7', placeholder: true },
 ];
 
-// Leave a link empty to hide that icon.
-export const SOCIAL = { linkedin: '', instagram: '', youtube: '', x: '' };
-export const SISTER_SITE = { name: 'asuraa.ai', url: 'https://asuraa.ai', blurb: 'Learn from creators and mentors' };
+// Social links (leave one empty to hide that icon) live in ./social.js: the build reads them for the Organization JSON-LD.
+export { SOCIAL, SISTER_SITE } from './social';
 
 // Placeholders show in the preview build and local preview-mode dev only — never when talking to the real API.
 export const showPlaceholders = !import.meta.env.VITE_API_BASE && (import.meta.env.VITE_PREVIEW === '1' || import.meta.env.DEV);
