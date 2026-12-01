@@ -150,6 +150,7 @@ SKILL_QUESTIONS = "skill_questions"  # Phase 5 H3: the skill check question bank
 SKILL_ATTEMPTS = "skill_attempts"  # Phase 5 H3: one skill check taken (questions, marks, tab switches, spoken text)
 VETTING_BANKS = "vetting_banks"  # Vetting V2: per role the bank version, topics, practical task and rubric history
 VETTING_VERIFIED = "vetting_verified"  # Vetting V2: "Skill verified" (L2) records: role, band, scores, expires_at
+VETTING_QUICK = "vetting_quick"  # the 10-minute check's "Verified" tags (deleted 30 days after they end)
 VETTING_QUEUE = "vetting_queue"  # Vetting V2: Admin review (task grades) and integrity queues
 VETTING_DEMAND = "vetting_demand"  # Vetting V1: the hourly demand watch (live jobs by role × city × band)
 VETTING_LEVEL_LOG = "vetting_level_log"  # Vetting V1: every change of a person's level or ⚡ (what changed it, when)
@@ -318,6 +319,7 @@ COLLECTIONS = (
     SKILL_ATTEMPTS,
     VETTING_BANKS,
     VETTING_VERIFIED,
+    VETTING_QUICK,
     VETTING_QUEUE,
     VETTING_PHOTOS,
     TRUST_CONSENTS,
@@ -543,6 +545,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     VETTING_VERIFIED: [
         IndexModel([("user_id", ASCENDING), ("test", ASCENDING)], unique=True),
         IndexModel([("test", ASCENDING), ("expires_at", ASCENDING)]),
+    ],
+    VETTING_QUICK: [
+        IndexModel([("user_id", ASCENDING), ("test", ASCENDING)], unique=True),
+        IndexModel("token", unique=True),
+        IndexModel("delete_at", expireAfterSeconds=0),
     ],
     VETTING_QUEUE: [IndexModel([("kind", ASCENDING), ("status", ASCENDING), ("created_at", DESCENDING)])],
     VETTING_PHOTOS: [IndexModel("delete_at", expireAfterSeconds=0), IndexModel("attempt_id")],

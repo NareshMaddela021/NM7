@@ -89,6 +89,7 @@ from app.hire.vetting import admin as vetting_admin
 from app.hire.vetting import interview as vetting_interview
 from app.hire.vetting import jobs as vetting_jobs
 from app.hire.vetting import ladder as vetting_ladder
+from app.hire.vetting import quick as vetting_quick
 from app.hire.vetting import router as vetting_router
 from app.hire.vetting import trust as vetting_trust
 from app.hire.vetting import verify as vetting_verify
@@ -445,6 +446,7 @@ def create_app() -> FastAPI:
     app.include_router(vetting_router.me)  # /api/me/skill-checks (Vetting V2: 50 roles, bands, tasks, integrity)
     app.include_router(vetting_admin.admin)  # /api/admin/vetting (rubrics, review / integrity queues, stats)
     app.include_router(vetting_jobs.public)  # /api/public/vetting/stop-invites
+    app.include_router(vetting_quick.public)  # /api/public/vetting/verified/{token} (the 10-minute check's tag link)
     app.include_router(vetting_interview.me)  # /api/me/interviews (Vetting V3: AI screening interview)
     app.include_router(vetting_interview.company)  # /api/company/{cid}/hire/interview/{uid}
     app.include_router(vetting_interview.admin)  # /api/admin/vetting/interviews
