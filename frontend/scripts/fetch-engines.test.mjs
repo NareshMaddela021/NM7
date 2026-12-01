@@ -19,4 +19,11 @@ describe('fetch-engines (Pyodide for /playground)', () => {
   it('an unknown package is an error, not a silent skip', () => {
     expect(() => closure(lock, ['no-such-package'])).toThrow(/no package/);
   });
+  it('every production build runs it first: npm run build and the CSP test build (else Python cannot start)', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    expect(pkg.scripts.build).toMatch(/^node scripts\/fetch-engines\.mjs && /);
+    const cspBuild = readFileSync(new URL('../e2e-live/build-with-blog.mjs', import.meta.url), 'utf8');
+    expect(cspBuild.indexOf("'scripts/fetch-engines.mjs'")).toBeGreaterThan(-1);
+    expect(cspBuild.indexOf("'scripts/fetch-engines.mjs'")).toBeLessThan(cspBuild.indexOf("'vite', 'build'"));
+  });
 });
