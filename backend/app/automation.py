@@ -156,6 +156,11 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         done["accounts_erased"] = await erase_due(db)  # self-serve deletions whose 7-day undo window is over
         done["daily_summary"] = await send_daily(db, mailer or get_mailer())  # 8:00 IST, once a day
         done["daily_report"] = await daily_report.daily_if_due(db)  # Admin → Daily report: 06:30 IST, once a day
+        from app.reports import api as public_reports
+
+        done["fresher_report_draft"] = await public_reports.monthly_if_due(
+            db
+        )  # G3: the 1st, 07:00 IST; Admin publishes
         from app.jobs import repair as job_repair
 
         done.update({f"repair_{k}": 1 for k in await job_repair.run_once(db)})  # one-time repairs (17 Nov outage)
