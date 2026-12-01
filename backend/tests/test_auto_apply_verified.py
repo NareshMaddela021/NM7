@@ -130,13 +130,15 @@ async def test_apply_kit_and_one_tap_application(client, outbox, db):
     await tick(client)
     k = ok(await client.get(f"{OT}/{items[0]['_id']}/kit"))
     assert "Verified by Nm7: I passed the 10-minute" in k["coverNote"] and TOKEN in k["coverNote"]
-    ok(await client.post(f"{OT}/{items[0]['_id']}/applied"))
-    app = await db[APPLICATIONS].find_one({"user_id": uid, "job_id": jobs[0]["_id"]})
-    assert app["channel_v2"] == "one_tap" and app["verified_tag"]["token"] == TOKEN
     # a held tag: the kit stops carrying it
     await give_tag(db, uid, status="held")
     k = ok(await client.get(f"{OT}/{items[0]['_id']}/kit"))
     assert "Verified by Nm7" not in k["coverNote"]
+    # valid again, then marked applied: the one-tap application carries the snapshot
+    await give_tag(db, uid)
+    ok(await client.post(f"{OT}/{items[0]['_id']}/applied"))
+    app = await db[APPLICATIONS].find_one({"user_id": uid, "job_id": jobs[0]["_id"]})
+    assert app["channel_v2"] == "one_tap" and app["verified_tag"]["token"] == TOKEN
     assert await db[AUTO_COPIES].count_documents({"user_id": uid}) == 1
 
 
