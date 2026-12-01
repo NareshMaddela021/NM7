@@ -29,8 +29,8 @@ export async function loadStatic() {
 /** The card fonts from public/fonts/og/. */
 export const diskFonts = () => OG_FONTS.map((f) => ({ ...f, data: readFileSync(join(PUBLIC, f.file)) }));
 
-/** The live open-jobs total from GET /api/jobs (signed out), or null. */
-export async function liveJobCount({ apiBase = process.env.NM7_API_BASE || process.env.VITE_API_BASE || API_DEFAULT, fetchImpl = globalThis.fetch, timeoutMs = 20000 } = {}) {
+/** The live open-jobs total from GET /api/jobs (signed out), or null. The free Render API can take ~40 s to wake. */
+export async function liveJobCount({ apiBase = process.env.NM7_API_BASE || process.env.VITE_API_BASE || API_DEFAULT, fetchImpl = globalThis.fetch, timeoutMs = 45000 } = {}) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {

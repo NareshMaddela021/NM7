@@ -12,6 +12,7 @@ import { handleOg, jobCardData, resetFontCache, slugOf } from './ogImage.js';
 import { listMeta, postMeta } from '../blog/seo.js';
 import { staticMeta, STATIC_ROUTES } from '../../../scripts/prerender-static.mjs';
 import { TAGLINE } from '../../pages/newhome/content.js';
+import { liveJobCount } from '../../../scripts/og-images.mjs';
 
 const ROOT = new URL('../../../', import.meta.url).pathname;
 const PUBLIC = join(ROOT, 'public');
@@ -111,6 +112,15 @@ describe('the live jobs number is never invented', () => {
     expect(roundedCount(99)).toBe('');
     expect(roundedCount(null)).toBe('');
     expect(roundedCount('x')).toBe('');
+  });
+  it('reads the live total from the public jobs API, or nothing', async () => {
+    const calls = [];
+    const ok = async (url) => { calls.push(url); return Response.json({ total: 8875, items: [] }); };
+    expect(await liveJobCount({ apiBase: 'https://api.test/', fetchImpl: ok })).toBe(8875);
+    expect(calls).toEqual(['https://api.test/api/jobs']);
+    expect(await liveJobCount({ apiBase: 'https://api.test', fetchImpl: async () => new Response('', { status: 503 }) })).toBeNull();
+    expect(await liveJobCount({ apiBase: 'https://api.test', fetchImpl: async () => { throw new Error('down'); } })).toBeNull();
+    expect(await liveJobCount({ apiBase: 'https://api.test', fetchImpl: async () => Response.json({ total: 'lots' }) })).toBeNull();
   });
   it('shows no number at all when the count is unknown', () => {
     expect(countFoot(null).map(([t]) => t).join('')).not.toMatch(/\d,\d/);
