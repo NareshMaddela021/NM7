@@ -4,6 +4,7 @@
 // same code. The job page's JobPosting stays in lib/jobBoard.js (jobPostingJsonLd).
 import { LEGAL } from './legal.js';
 import { SOCIAL } from './social.js';
+import { TAGLINE } from '../pages/newhome/tagline.js';
 
 export const ORIGIN = 'https://nm7.si';
 export const LOGO = `${ORIGIN}/logo-512.png`;
@@ -22,10 +23,11 @@ export function organizationJsonLd({ origin = ORIGIN, social = SOCIAL } = {}) {
     '@type': 'Organization',
     '@id': `${origin}/#organization`,
     name: 'Nm7',
+    slogan: TAGLINE,
     legalName: LEGAL.company,
     url: `${origin}/`,
     logo: { '@type': 'ImageObject', url: `${origin}/logo-512.png`, width: 512, height: 512 },
-    description: `${NM7_SUMMARY} Nm7 is a brand of ${LEGAL.company}, a DPIIT-recognised startup based in Bengaluru.`,
+    description: `Nm7: ${TAGLINE}. ${NM7_SUMMARY} Nm7 is a brand of ${LEGAL.company}, a DPIIT-recognised startup based in Bengaluru.`,
     email: LEGAL.email,
     address: {
       '@type': 'PostalAddress',

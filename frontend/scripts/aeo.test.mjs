@@ -13,6 +13,7 @@ import { LEGAL } from '../src/lib/legal.js';
 import { SOCIAL } from '../src/lib/social.js';
 import { fromQuery } from '../src/lib/jobSearch.js';
 import { withSiteJsonLd } from '../vite.config.js';
+import { TAGLINE } from '../src/pages/newhome/content.js';
 import { SEARCH_BOTS, SITEMAPS, TRAINING_BOTS, robotsTxt } from '../src/lib/robots.js';
 import { readSetting, robotsResponse } from '../api/robots.js';
 
@@ -311,5 +312,24 @@ describe('llms.txt', () => {
   it('the jobs search pattern matches the WebSite SearchAction', () => {
     expect(text).toContain('https://nm7.si/jobs?q={query}');
     expect(websiteJsonLd().potentialAction.target.urlTemplate.split('?')[0]).toBe('https://nm7.si/jobs');
+  });
+});
+
+/* ---------- the brand line ---------- */
+
+describe('the tagline is "Blink-it for hiring", never "Blinkit"', () => {
+  const NEW_COPY = ['public/llms.txt', 'src/lib/structuredData.js', 'src/lib/pageJsonLd.js', 'src/lib/robots.js', 'api/robots.js', 'src/pages/newhome/tagline.js'];
+  it('llms.txt and the Organization JSON-LD use the TAGLINE constant', () => {
+    expect(TAGLINE).toBe('Blink-it for hiring');
+    expect(read('public/llms.txt')).toContain(TAGLINE);
+    const o = organizationJsonLd();
+    expect(o.slogan).toBe(TAGLINE);
+    expect(o.description).toContain(TAGLINE);
+  });
+  it('no new copy says "Blinkit"', () => {
+    NEW_COPY.forEach((f) => expect(read(f), f).not.toMatch(/blinkit/i));
+    const out = [JSON.stringify(siteJsonLd()), robotsTxt({ aiTraining: true }), robotsTxt({ aiTraining: false }), withSiteJsonLd('<head></head>')].join('\n');
+    expect(out).not.toMatch(/blinkit/i);
+    ['jobs.sub', 'co.sub', 'orgs.hero.lead'].forEach((k) => expect(JSON.parse(read('src/i18n/pages.json')).en[k]).not.toMatch(/blinkit/i));
   });
 });

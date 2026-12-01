@@ -6,8 +6,9 @@ import { faqPageJsonLd } from '../../lib/structuredData';
 import { PROMISES } from '../../lib/pricing';
 import { TEMPLATE_COUNT } from '../home/templateMeta';
 
-/** The small brand line above the hero headline (Naresh's choice). To change it, change it here, in this one place. */
-export const TAGLINE = 'Blink-it for hiring';
+/** The small brand line above the hero headline (Naresh's choice): defined in ./tagline.js (no imports, so the build's
+ *  JSON-LD can read it too). To change it, change it there, in that one place. */
+export { TAGLINE } from './tagline.js';
 /** The hero headline (the same for every tab; each tab has its own line under it). */
 export const HERO_HEADLINE = 'Hire in 60 minutes. Get hired fast.';
 /** The words of the headline shown in the purple gradient. */
