@@ -222,6 +222,10 @@ async def after_start(get_db) -> None:
 
         await job_search.reindex(get_db(), limit=30000)  # PR C: jobs without (current) search tokens
         await job_search.warm(get_db())  # and their ranking fields in memory, so the first searches are fast
+        from app.jobs.public import board_cities
+
+        await job_search.warm_board(get_db(), get_settings().jobs_search_engine)  # hotfix 2: /jobs from memory
+        await board_cities(get_db())
     except Exception:  # noqa: BLE001  (GET /api/jobs finds unindexed jobs the old way; the automation pass retries)
         logging.getLogger("nm7").exception("job search indexing failed")
     # PR C: everything loaded so far (modules, settings, the search's caches) lives as long as the process; frozen, the
