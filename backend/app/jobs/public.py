@@ -17,6 +17,7 @@ from xml.sax.saxutils import escape
 from fastapi import APIRouter, Query, Response
 
 from app.auth.deps import CustomerAuth, MaybeAuth
+from app.companies import company_type
 from app.core.config import get_settings
 from app.core.db import APPLICATIONS, COMPANIES, DB, JOBS, SAVED_JOBS
 from app.core.errors import ApiError
@@ -160,13 +161,16 @@ async def search(
     page: int = Query(1, ge=1, le=500),
     support: str = Query("", max_length=60),  # Phase 6 S9: returners,immediate,inclusive,accessible
     level: str = Query("", max_length=10),  # Batch B: the person's own level (quick start): hides jobs far above it
+    exclude_staffing: bool = Query(False, alias="excludeStaffing"),  # p2d: no staffing agencies' jobs
+    exclude_company: str = Query("", alias="excludeCompany", max_length=300),  # p2d: comma-separated company names
 ) -> dict[str, Any]:
     """PR C: ranked search with role families and typo fixes, filters that combine, counts per filter value, and
     nearby jobs when nothing (or almost nothing) matches exactly (app/jobs/search.py)."""
     params = S.clean_params(
         {"q": q, "experience": experience, "city": city, "remote": "true" if remote else "", "jobType": job_type,
          "workType": work_type, "salary": salary or "", "salaryMax": salary_max or "", "posted": posted,
-         "company": company, "skills": skills, "education": education, "support": support, "level": level}
+         "company": company, "skills": skills, "education": education, "support": support, "level": level,
+         "excludeStaffing": "true" if exclude_staffing else "", "excludeCompany": exclude_company}
     )  # fmt: skip
     f = S.filters_from(params)
     state, person = await _person(db, auth)
@@ -190,7 +194,8 @@ async def search(
     page_rows = [full[i] for i in ids if i in full]
     near_rows = [full[i] for i in near_ids if i in full]
     fits = await fitmod.fits(db, auth.user.id, person, page_rows) if person else {}
-    if not q.strip() and not f.keys_set() and not support and not level:  # the board as a whole: its own counts
+    excluding = "excludeStaffing" in params or "excludeCompany" in params
+    if not q.strip() and not f.keys_set() and not support and not level and not excluding:  # the whole board
         cities = [c["value"] for c in res.facets["city"]]
     else:  # the city list stays the whole board's
         found = await db[JOBS].aggregate(
@@ -207,9 +212,13 @@ async def search(
     from app.trust.employer.router import card_badges  # Vetting Trust T4: only where the switch allows
 
     employers = await card_badges(db, auth, page_rows + near_rows)
+    # p2d: the company's known type (MNC, startup, staffing agency, listed) for signed-in job seekers only
+    kinds = await company_type.for_jobs(db, page_rows + near_rows) if state != "signed_out" else {}
 
     def card(j: dict[str, Any]) -> dict[str, Any]:
         out = {**public_out(j), **({"match": fits[j["_id"]]} if j["_id"] in fits else {})}
+        if j["_id"] in kinds:
+            out["companyType"] = kinds[j["_id"]]
         return with_employer(with_badge(out, j, marks), j, employers)
 
     out = {
@@ -324,6 +333,12 @@ async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
             {"user_id": auth.user.id, "job_id": j["_id"]}, {"status": 1, "created_at": 1}
         )
         out["application"] = {"status": mine["status"], "at": ms(mine["created_at"])} if mine else None
+        from app.hire.vetting import access as vetting_access
+
+        if await vetting_access.for_user(db, auth.user.id):  # the 10-minute check prompt (data, support, sales jobs)
+            from app.hire.vetting.quick import for_job
+
+            out["quickCheck"] = await for_job(db, auth.user.id, j)
         if out.get("questions") and not mine:  # Vetting Trust T6: answers given before are shown, never asked again
             from app.trust import access as trust_access
 
@@ -333,6 +348,8 @@ async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
                 out["known"] = await workprefs.known_answers(db, auth.user.id, j)
     if person:
         out["match"] = (await fitmod.fits(db, auth.user.id, person, [j]))[j["_id"]]
+    if state != "signed_out" and (kinds := await company_type.for_jobs(db, [j])):
+        out["companyType"] = kinds[j["_id"]]
     return out
 
 

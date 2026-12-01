@@ -63,6 +63,7 @@ const Checkout = lazy(() => import('./pages/Checkout'));
 const StopAlerts = lazy(() => import('./pages/StopAlerts'));
 const Reference = lazy(() => import('./pages/Reference')); // Vetting V4: a referee's 5 questions (#t=…)
 const HireStillReady = lazy(() => import('./pages/HireStillReady'));
+const AutoApplyConfirm = lazy(() => import('./pages/AutoApplyConfirm')); // one-tap Approve / Skip links (no sign-in)
 const HireWalkin = lazy(() => import('./pages/HireWalkin'));
 const Intake = lazy(() => import('./pages/Intake'));
 const Refund = lazy(() => import('./pages/Refund'));
@@ -122,6 +123,7 @@ const MePrograms = lazy(() => import('./pages/me/MePrograms'));
 const MeGuidance = lazy(() => import('./pages/me/MeGuidance'));
 const MeProgress = lazy(() => import('./pages/me/MeProgress'));
 const Verify = lazy(() => import('./pages/Verify')); // Phase 6 S8: certificate check
+const VerifiedTag = lazy(() => import('./pages/VerifiedTag')); // the 10-minute check's Verified tag link
 const meShare = () => import('./pages/me/MeShare');
 const MeShare = named(meShare, 'default');
 const RecruiterPortal = lazy(() => import('./pages/recruit/RecruiterPortal')); // /recruiter/<token>: college recruiter invites
@@ -397,6 +399,7 @@ export default function App() {
         <Route path="/stop-alerts" element={<StopAlerts />} />
         <Route path="/reference" element={<Reference />} />
         <Route path="/hire/still-ready" element={<HireStillReady />} />
+        <Route path="/auto-apply/confirm" element={<AutoApplyConfirm />} />
         <Route path="/hire/walkin/:token" element={<RequireAuth role="customer"><HireWalkin /></RequireAuth>} />
         <Route path="/orders/:id" element={<OrderRedirect />} />
         <Route path="/orders/:id/intake" element={C(<Intake />)} />
@@ -410,6 +413,7 @@ export default function App() {
         <Route path="/salaries" element={<Salaries />} />
         <Route path="/salaries/:role" element={<Salaries />} />
         <Route path="/verify/:token" element={<Verify />} />
+        <Route path="/verified/:token" element={<VerifiedTag />} />
         <Route path="/for-companies" element={<CompanySignup />} />
         <Route path="/company" element={<CompanyHome />} />
         <Route path="/companies/:slug" element={<CompanyPublic />} />

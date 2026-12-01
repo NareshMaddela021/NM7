@@ -177,6 +177,30 @@ numbers, counted at the moment, are on Admin → Auto Apply.
     7 days before. With no week before it shows No data yet.
 - **Auto Apply 2.0 switch**: "public" or "testers only". Information only.
 
+## Plan goals
+
+Worked out in today's snapshot (like the other sections; nothing is counted per page view). Each number has a
+plain definition next to it (the "?" button). When the number it is divided by is under 5 the page says
+**Not enough data** instead of a number. Demo, test and persona accounts, admins, deleted and disabled accounts are
+never counted. Backend: `app/admin/plan_goals.py`.
+
+- **Minutes from sign-up to first ready application**: median, for people who signed up in the last 7 days and have
+  one (an Auto Apply application ready to send, waiting for approval, queued, sent or applied, or an application
+  made on Nm7).
+- **Onboarding finished**: of the last 7 days' sign-ups, the share who finished their quick start.
+- **Active 3+ days a week**: people who used the site on 3 or more different days of the last 7. Recorded from the
+  day this shipped (`users.active_days`: the last 7 dates only, erased with the account), so it says
+  "Collecting since <day>" for the first week.
+- **Applications per active user per week**: last 7 days' applications ÷ people active in the last 7 days.
+- **Reply rate**: Auto Apply applications sent through Nm7 or by email in the last 30 days that got a reply.
+- **Interviews from companies on Nm7 per week**: interview times booked in the last 7 days.
+- **WhatsApp on**: active people with WhatsApp job messages on ÷ active people; 0 while the WhatsApp gateway is not
+  connected.
+- **Apply helper fill rate**: the Apply helper's own fill rate, last 7 days.
+- **AI cost per application**: last 7 days' AI calls × ₹0.05 (the estimate the Apply helper and vetting pages use)
+  ÷ last 7 days' applications.
+- **Invites per active user**: friends who signed up with someone's invite link in the last 7 days ÷ active people.
+
 ## Not included
 
 - Vercel deploy status.
