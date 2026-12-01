@@ -21,6 +21,7 @@ def job(title="Data Analyst", company="Northwind", city="Hyderabad", exp="freshe
     d = {
         "_id": f"j{i}",
         "slug": f"j-{i}",
+        "dedupe_key": f"k{i}",  # the board's own key is unique per stored job (the report's dedupe is its own)
         "title": title,
         "company": {"name": company},
         "locations": [city] if city else [],
