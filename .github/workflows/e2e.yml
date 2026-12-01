@@ -102,10 +102,11 @@ jobs:
             frontend/e2e-live/.api.log
           retention-days: 7
 
+  # The whole suite is split over 5 runners that run at the same time, each with its own MongoDB, API and database
+  # name, so nothing is shared. With specs= set it is one runner, as before. "e2e result" below is the one pass/fail
+  # for the whole suite and merges the 5 reports into one.
   live:
-    # the whole suite, split over 5 runners that run at the same time (each with its own MongoDB and API, so nothing
-    # is shared): nightly, by hand, and on pull requests when CI_MODE=full. With specs= set it is one runner, as before.
-    # "e2e result" below is the one pass/fail for the whole suite and merges the 5 reports into one.
+    # the whole suite (5 shards): nightly, by hand, and on pull requests when CI_MODE=full
     if: (github.event_name != 'pull_request' || vars.CI_MODE == 'full') && !inputs.shots_ref && !inputs.loadtest_smoke
     name: live (shard ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-24.04 # pinned: Playwright has no Chromium for ubuntu-26.04 yet (18 Nov)
