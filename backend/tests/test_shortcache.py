@@ -113,3 +113,50 @@ def test_seconds_only_in_production_with_an_off_switch(monkeypatch):
     monkeypatch.setenv("JOBS_CACHE_SECONDS", "junk")
     assert SC.seconds() == 60
     assert get_settings  # the real one is untouched outside this test
+
+
+async def test_stale_answer_is_served_at_once_while_one_refresh_runs(monkeypatch):
+    """Hotfix 2: after expiry the old answer comes back straight away and ONE background load refreshes it."""
+    c = ShortCache(ttl=60, stale=1800)
+    t = [1000.0]
+    monkeypatch.setattr(SC.time, "monotonic", lambda: t[0])
+    n = 0
+    gate = asyncio.Event()
+
+    async def load():
+        nonlocal n
+        n += 1
+        if n > 1:
+            await gate.wait()  # the refresh is slow (the database)
+        return n
+
+    assert await c.get("k", load) == 1
+    t[0] += 61  # expired, inside the stale window
+    got = await asyncio.gather(*(c.get("k", load) for _ in range(10)))
+    assert got == [1] * 10  # nobody waits
+    await asyncio.sleep(0)
+    assert n == 2  # one refresh, not ten
+    gate.set()
+    await asyncio.sleep(0.01)
+    assert await c.get("k", load) == 2  # refreshed
+    t[0] += 61 + 1800  # past the stale window: a normal (waiting) load
+    gate.set()
+    assert await c.get("k", load) == 3
+
+
+async def test_a_failed_refresh_keeps_the_old_answer(monkeypatch):
+    c = ShortCache(ttl=60, stale=1800)
+    t = [1000.0]
+    monkeypatch.setattr(SC.time, "monotonic", lambda: t[0])
+
+    async def ok():
+        return "old"
+
+    async def bad():
+        raise RuntimeError("db slow")
+
+    assert await c.get("k", ok) == "old"
+    t[0] += 61
+    assert await c.get("k", bad) == "old"
+    await asyncio.sleep(0.01)
+    assert await c.get("k", bad) == "old"  # still served; the next visit tries again

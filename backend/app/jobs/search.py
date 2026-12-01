@@ -489,7 +489,7 @@ def atlas_pipeline(qry: T.Query, base: dict[str, Any], cap: int, index: str = "j
 # Hotfix 1 Dec: every search read up to 15,000 jobs from the database, so a busy minute moved the whole board many
 # times over (slow answers while the server's CPU stayed low). The same candidates are now shared for 60 s, one load
 # per key at a time, and at most 4 different heavy loads run together (app/core/shortcache.py).
-CANDIDATES = ShortCache(ttl=60, max_entries=200, limit=4)  # ttl set from seconds() at the first search
+CANDIDATES = ShortCache(ttl=60, max_entries=200, limit=4, stale=1800)  # ttl from seconds(); stale: served, refreshed
 
 
 async def retrieve(db, qry: T.Query, base: dict[str, Any], engine: str, any_word: bool = False,
@@ -823,6 +823,14 @@ async def base_query(db, p: dict[str, str]) -> dict[str, Any]:
     if names := csv_of(p.get("excludeCompany"), None, 10):
         and_.append(CT.company_exclusion(names))
     return {"$and": and_}
+
+
+async def warm_board(db, engine: str = "builtin") -> int:
+    """Hotfix 2: load the whole board's candidates (what /jobs and the home page count ask for first) into the shared
+    cache right after a start, so the first visitors don't wait on the database. Returns how many jobs."""
+    base = await base_query(db, clean_params({}))
+    rows, _ = await retrieve(db, T.parse_query(""), base, engine)
+    return len(rows)
 
 
 async def warm(db) -> int:

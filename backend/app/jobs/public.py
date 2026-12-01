@@ -260,8 +260,8 @@ async def sitemap(db: DB) -> Response:
 
 # Hotfix 1 Dec: shared reads for the board's city list and each job page's side lists (crawlers open thousands of
 # job pages; each one read up to 100 other jobs). Kept 60 s for the board, 10 min per job page; production only.
-BOARD = ShortCache(ttl=60, max_entries=4)
-SIDE = ShortCache(ttl=600, max_entries=2000, limit=4)
+BOARD = ShortCache(ttl=60, max_entries=4, stale=1800)
+SIDE = ShortCache(ttl=600, max_entries=2000, limit=4, stale=3600)
 SLIM = {"description": 0, "search": 0}  # never needed for a card; the search tokens are the biggest field
 
 

@@ -45,11 +45,16 @@ def key_of(*parts: Any) -> str:
 
 
 class ShortCache:
-    def __init__(self, ttl: float, max_entries: int = 256, limit: int | None = None) -> None:
+    """`stale`: for this many seconds after an entry expires it is still served at once while ONE background load
+    refreshes it (stale-while-revalidate), so after the first load visitors never wait on the database. 0 = off."""
+
+    def __init__(self, ttl: float, max_entries: int = 256, limit: int | None = None, stale: float = 0) -> None:
         self.ttl = ttl
+        self.stale = stale
         self.max_entries = max_entries
         self._data: OrderedDict[str, tuple[float, Any]] = OrderedDict()
         self._inflight: dict[str, asyncio.Future] = {}
+        self._tasks: set[asyncio.Task] = set()
         self._limit = asyncio.Semaphore(limit) if limit else None
         self.hits = 0
         self.misses = 0
@@ -57,23 +62,44 @@ class ShortCache:
     def clear(self) -> None:
         self._data.clear()
 
-    def _fresh(self, key: str) -> tuple[bool, Any]:
+    def _lookup(self, key: str) -> tuple[str, Any]:
+        """("fresh" | "stale" | "none", value)."""
         got = self._data.get(key)
-        if got and got[0] > time.monotonic():
-            return True, got[1]
-        if got:
-            self._data.pop(key, None)
-        return False, None
+        if not got:
+            return "none", None
+        t = time.monotonic()
+        if got[0] > t:
+            return "fresh", got[1]
+        if self.ttl > 0 and self.stale > 0 and got[0] + self.stale > t:
+            return "stale", got[1]
+        self._data.pop(key, None)
+        return "none", None
 
     async def get(self, key: str, load: Callable[[], Awaitable[Any]]) -> Any:
-        ok, value = self._fresh(key)
-        if ok:
+        state, value = self._lookup(key)
+        if state == "fresh":
             self.hits += 1
+            return value
+        if state == "stale":  # answer now, refresh behind the scenes (once)
+            self.hits += 1
+            if key not in self._inflight:
+                task = asyncio.create_task(self._refresh(key, load))
+                self._tasks.add(task)
+                task.add_done_callback(self._tasks.discard)
             return value
         if (waiting := self._inflight.get(key)) is not None:  # someone is loading it: share their answer
             self.hits += 1
             return await asyncio.shield(waiting)
         self.misses += 1
+        return await self._load(key, load)
+
+    async def _refresh(self, key: str, load: Callable[[], Awaitable[Any]]) -> None:
+        try:
+            await self._load(key, load)
+        except Exception:  # a failed refresh keeps the old answer until it is too old; the next visit tries again
+            pass
+
+    async def _load(self, key: str, load: Callable[[], Awaitable[Any]]) -> Any:
         fut: asyncio.Future = asyncio.get_running_loop().create_future()
         self._inflight[key] = fut
         try:
