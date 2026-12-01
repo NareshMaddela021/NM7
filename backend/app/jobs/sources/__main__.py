@@ -116,7 +116,9 @@ def main(argv: list[str] | None = None) -> int:
         if getattr(a, "raw", None) and http.kept:
             d = pathlib.Path(a.raw)
             d.mkdir(parents=True, exist_ok=True)
-            raw = [{"url": u, "json": trim(j)} for u, j in http.kept[:4]]
+            lists = [(u, j) for u, j in http.kept if u.endswith("/jobs") or "search.json" in u][:2]
+            pages = [(u, j) for u, j in http.kept if not (u.endswith("/jobs") or "search.json" in u)][:1]
+            raw = [{"url": u, "json": trim(j)} for u, j in lists + pages]
             (d / f"{s.key}.json").write_text(json.dumps(raw, indent=1, ensure_ascii=False), encoding="utf-8")
         results.append(out)
         all_rows += rows
