@@ -83,6 +83,10 @@ describe('pre-rendering the blog at build time', async () => {
     expect(ats).toContain('/blog/ats-keywords');
     expect(ats).not.toContain('href="/blog/first-resume-fresher"');
     expect(read(d, 'blog/category/interviews/index.html')).toContain('content="noindex, follow"'); // no posts yet
+    // ... and nothing links to it (Search Console "Excluded by noindex"): not in the filters, not in data.json
+    expect(read(d, 'blog/index.html')).not.toContain('href="/blog/category/interviews"');
+    expect(read(d, 'blog/index.html')).toContain('href="/blog/category/ats"');
+    expect(JSON.parse(read(d, 'blog/data.json')).categories.map((c) => c.slug)).not.toContain('interviews');
     const built = JSON.parse(read(d, 'blog/data.json'));
     expect(built.posts).toHaveLength(3);
     expect(Date.now() - Date.parse(built.builtAt)).toBeLessThan(60_000); // the browser goes live when it gets old
@@ -90,7 +94,7 @@ describe('pre-rendering the blog at build time', async () => {
   });
 
   it('builds the sitemap with every post (lastmod = updatedAt), used categories and the existing pages', () => {
-    const xml = read(d, 'sitemap.xml');
+    const xml = read(d, 'sitemap-pages.xml');
     expect(xml).toContain('<loc>https://nm7.si/blog/ats-friendly-resume</loc><lastmod>2026-10-12T08:30:00.000Z</lastmod>');
     for (const p of POSTS) expect(xml).toContain(`<loc>https://nm7.si/blog/${p.slug}</loc>`);
     expect(xml).toContain('<loc>https://nm7.si/blog/category/ats</loc>');
@@ -122,7 +126,7 @@ describe('when Hygraph fails', () => {
     expect(read(d, 'blog/index.html')).toContain('<link rel="canonical" href="https://nm7.si/blog" />');
     expect(read(d, 'blog/index.html')).not.toContain('nm7-blog-data'); // the app fetches in the browser
     expect(JSON.parse(read(d, 'blog/data.json'))).toMatchObject({ posts: null, categories: null }); // no 404
-    expect(read(d, 'sitemap.xml')).toContain('<loc>https://nm7.si/blog</loc>');
+    expect(read(d, 'sitemap-pages.xml')).toContain('<loc>https://nm7.si/blog</loc>');
   });
 
   it('a failing posts query is never written as an empty list, even when categories work', async () => {
@@ -217,11 +221,11 @@ describe('the older articles (Team Nm7, through the API) merged in', async () =>
   it('no page, data file or sitemap entry contains "asuraa.in"', () => {
     expect(files.length).toBeGreaterThan(10);
     for (const f of files) expect(read(d, f), f).not.toMatch(/asuraa\.in/i);
-    expect(read(d, 'sitemap.xml')).not.toMatch(/asuraa\.in/i);
+    expect(read(d, 'sitemap-pages.xml')).not.toMatch(/asuraa\.in/i);
   });
 
   it('the sitemap lists every article and the categories in use', () => {
-    const xml = read(d, 'sitemap.xml');
+    const xml = read(d, 'sitemap-pages.xml');
     for (const s of ['first-resume-fresher', 'ats-friendly-resume', 'ats-keywords', 'psu-interview-tips', 'govt-job-resume']) expect(xml).toContain(`<loc>https://nm7.si/blog/${s}</loc>`);
     expect(xml).toContain('<loc>https://nm7.si/blog/category/govt-jobs</loc>');
     expect(xml).not.toContain('ats-friendly-resume-guide');
@@ -258,7 +262,7 @@ describe('800 articles: pages of 12, a light list page', async () => {
 
   it('every article is pre-rendered and in the sitemap', () => {
     expect(res.posts).toBe(803);
-    expect((read(d, 'sitemap.xml').match(/<loc>https:\/\/nm7\.si\/blog\/(?!category)[a-z0-9-]+<\/loc>/g) || []).length).toBe(803);
+    expect((read(d, 'sitemap-pages.xml').match(/<loc>https:\/\/nm7\.si\/blog\/(?!category)[a-z0-9-]+<\/loc>/g) || []).length).toBe(803);
     expect(read(d, 'blog/older-article-799/index.html')).toContain('<link rel="canonical" href="https://nm7.si/blog/older-article-799" />');
   });
 

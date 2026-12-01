@@ -12,7 +12,7 @@ import LangSwitch from '../../components/LangSwitch';
 import SiteFooter from '../../components/SiteFooter';
 import { LIVE, useAuth } from '../../lib/auth';
 import { headerLabels, rich, useLang } from '../../lib/i18n';
-import { usePageMeta } from '../../lib/meta';
+import { metaFor, usePageMeta } from '../../lib/meta';
 import { refFromSearch } from '../../lib/orgBilling';
 import { PlansSkeleton, PlansTable, orgFaq, useOrgPlans } from './OrgPlans';
 import DemoVideo from './DemoVideo';
@@ -147,7 +147,7 @@ function TalkToUs({ refCode, t }) {
 }
 
 export default function ForOrgs() {
-  usePageMeta({ title: 'Nm7 for Organizations — plans for colleges, institutes and job fairs', description: 'Collect consent-based, ATS-safe resumes from your students or candidates, approve, print and share them with recruiters. Free plan, Drive and Campus plans.', path: '/for-orgs' });
+  usePageMeta(metaFor('/for-orgs')); // the words are in lib/meta.js ROUTE_META (one place)
   const { search } = useLocation();
   const refCode = useRef90();
   const [start, setStart] = useState(() => new URLSearchParams(search).get('start') === '1');

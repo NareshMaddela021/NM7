@@ -1,4 +1,6 @@
 // Page <title> and meta description per route (issue: every page had the home page's title).
+// Search titles: the searched words first, at most 60 characters with " · Nm7" (meta.test.js checks the public ones);
+// blog articles' search titles are in src/lib/seo/titles.js.
 import { useEffect } from 'react';
 
 const SITE = 'Nm7';
@@ -8,20 +10,20 @@ const DEFAULT_DESC = 'Free ATS resume scan in seconds. Fix it in our builder wit
 export const ROUTE_META = [
   [/^\/$/, 'Nm7 — Hire in 60 minutes. Get hired fast.', 'Companies hire any role in 60 minutes. Job seekers from freshers to 15+ years and college students get 360° support, and colleges run placements, all on Nm7.'],
   [/^\/old-home/, 'Previous home page', 'The previous Nm7 home page, kept to compare.'],
-  [/^\/pricing/, 'Pricing — free to start, pay only for what you need', 'Free resume builder, free ATS scan and free job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges and organizations.'],
+  [/^\/pricing/, 'Pricing — free to start, pay only for what you need', 'Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges and organizations.'],
   [/^\/scan/, 'Your ATS scan report', 'See how applicant tracking systems read your resume and what to fix first.'],
-  [/^\/templates/, 'Resume templates — 18 free, ATS-safe designs · see them with your own details', 'Browse 18 ATS-safe resume templates for freshers, tech, govt and healthcare jobs. Preview each with a sample or with your own resume, then use it free in the Nm7 builder.'],
+  [/^\/templates/, 'Resume Templates: 18 Free, ATS-Safe Designs', 'Browse 18 ATS-safe resume templates for freshers, tech, govt and healthcare jobs. Preview each with your own details, then use it free in the Nm7 builder.'],
   [/^\/for-companies/, 'Post jobs on Nm7 — free for verified companies', 'Hire interns, freshers and experienced professionals. Sign up your company in 5 steps: email check, GSTIN or CIN, your team. Verified companies post jobs free.'],
   [/^\/company(\/|$)/, 'Company account', 'Your company on Nm7.'],
   [/^\/companies\/./, 'Company', 'A company hiring on Nm7.'],
-  [/^\/jobs\/?$/, 'Jobs in India for freshers and experienced professionals (0 to 15+ years)', 'Find internships, fresher jobs and experienced roles (0 to 15+ years) in India by role, skill, company and city. Filter by experience, salary and remote work. Free on Nm7.'],
+  [/^\/jobs\/?$/, 'Jobs in India: Freshers to 15+ Years, by Role and City', 'Find internships, fresher jobs and experienced roles (0 to 15+ years) in India by role, skill, company and city. Filter by salary and remote work. Free.'],
   [/^\/jobs\/./, 'Job', 'A job on the Nm7 job board.'],
   [/^\/salaries(\/|$)/, 'Salary guide for freshers in India', 'Starting salaries by role, city and experience, from real jobs on Nm7 only.'],
   [/^\/linkedin/, 'LinkedIn profile check and headlines, free', 'Get a free score for your LinkedIn profile with a fix for each section, or create a new profile with 5 headline options and a step-by-step guide in English, Telugu and Hindi.'],
-  [/^\/for-orgs/, 'Nm7 for Organizations — plans for colleges, institutes and job fairs', 'Collect consent-based, ATS-safe resumes from your students or candidates, approve, print and share them with recruiters. Free plan, Drive and Campus plans.'],
-  [/^\/partners/, 'Nm7 partner programme — earn by bringing colleges and job fairs', 'Refer colleges, training institutes and job fairs to Nm7 for Organizations and earn commission on their plans. Apply in a minute.'],
+  [/^\/for-orgs/, 'Nm7 for Organizations: Colleges, Institutes, Job Fairs', 'Collect consent-based, ATS-safe resumes from your students or candidates, approve, print and share them with recruiters. Free plan, Drive and Campus plans.'],
+  [/^\/partners/, 'Nm7 Partner Programme: Earn by Referring Colleges', 'Refer colleges, training institutes and job fairs to Nm7 for Organizations and earn commission on their plans. Apply in a minute.'],
   [/^\/partner(\/|$)/, 'Your partner page', 'Your Nm7 partner code, link, referred organizations and commission.'],
-  [/^\/builder/, 'Resume builder', 'Build an ATS-safe resume with live preview, then download PDF or Word.'],
+  [/^\/builder/, 'Free Resume Builder: ATS-Safe, PDF and Word', 'Build an ATS-safe resume free with a live preview and 18 templates, then download it as PDF or Word. For freshers and experienced job seekers in India.'],
   [/^\/editor/, 'Resume editor', 'Edit your scanned resume in the builder.'],
   [/^\/checkout/, 'Checkout', 'Pay securely for your resume service.'],
   [/^\/login/, 'Sign in', 'Sign in to track orders, edit resumes and chat with your expert.'],
@@ -79,7 +81,7 @@ export const ROUTE_META = [
   [/^\/delivery-policy/, 'Delivery policy', 'How and when Nm7 delivers your resume.'],
   [/^\/expert-terms/, 'Expert terms', 'Terms for resume experts working with Nm7.'],
   [/^\/company-terms/, 'Terms for companies and colleges', 'The terms for companies hiring on Nm7 and for colleges and organizations using it.'],
-  [/^\/contact/, 'Contact us', 'How to reach Nm7.'],
+  [/^\/contact/, 'Contact us', 'Contact Nm7 by email for help with jobs, resumes, orders, refunds and company or college accounts. Support hours: Monday to Saturday, 10 am to 7 pm IST.'],
   [/^\/blog(\/|$)/, 'Resume & job-search blog', 'Practical resume, ATS and interview advice for India from the Nm7 team.'],
 ];
 
@@ -100,8 +102,12 @@ export function applyMeta({ title, description = DEFAULT_DESC, noindex = false, 
   setMeta('description', description);
   setMeta('robots', robotsFor({ noindex, follow }));
   const canonical = document.head.querySelector('link[rel="canonical"]');
-  if (canonical) canonical.setAttribute('href', `https://nm7.si${path}`);
+  if (canonical) canonical.setAttribute('href', canonicalUrl(path));
 }
+
+/** One address per page (duplicate-canonical fix): https://nm7.si, no trailing slash (vercel.json trailingSlash: false
+ * redirects /jobs/ to /jobs), no query string or #part. */
+export const canonicalUrl = (path = '/') => `https://nm7.si${String(path).split(/[?#]/)[0].replace(/\/+$/, '') || '/'}`;
 
 /** The title and description for a path (unknown paths: "Page not found", not indexed). */
 // pages that start as "noindex, follow" until they know better (the salary guide, while it is hidden: round D1)

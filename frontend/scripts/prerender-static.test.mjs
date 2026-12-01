@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { metaFor } from '../src/lib/meta.js';
 import { describe, expect, it } from 'vitest';
 import { prerenderStatic, STATIC_ROUTES, staticMeta } from './prerender-static.mjs';
 
@@ -15,9 +16,9 @@ describe('static routes get their own head', () => {
     writeFileSync(join(dist, 'index.html'), TEMPLATE);
     expect(prerenderStatic({ dist, log: {} })).toHaveLength(14);
     const html = readFileSync(join(dist, 'builder', 'index.html'), 'utf8');
-    expect(html).toContain('<title>Resume builder · Nm7</title>');
+    expect(html).toContain('<title>Free Resume Builder: ATS-Safe, PDF and Word · Nm7</title>');
     expect(html).toContain('<link rel="canonical" href="https://nm7.si/builder" />');
-    expect(html).toContain('<meta property="og:title" content="Resume builder · Nm7" />');
+    expect(html).toContain('<meta property="og:title" content="Free Resume Builder: ATS-Safe, PDF and Word · Nm7" />');
     expect(html).toContain('<meta property="og:url" content="https://nm7.si/builder" />');
     expect(html).toContain('<meta name="robots" content="index, follow" />');
     expect(html).not.toContain('content="home"');
@@ -30,7 +31,7 @@ describe('static routes get their own head', () => {
     expect(legal).toContain('<title>Refund &amp; cancellation policy · Nm7</title>');
   });
   it('uses the same text the app sets in the browser', () => {
-    expect(staticMeta('/contact')).toMatchObject({ title: 'Contact us · Nm7', description: 'How to reach Nm7.', canonical: 'https://nm7.si/contact', noindex: false });
+    expect(staticMeta('/contact')).toMatchObject({ title: 'Contact us · Nm7', description: metaFor('/contact').description, canonical: 'https://nm7.si/contact', noindex: false });
   });
 });
 

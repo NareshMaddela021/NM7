@@ -1,4 +1,5 @@
 // SEO for blog pages: titles, descriptions, canonical URLs and JSON-LD. Shared by the pre-render and the app.
+import { POST_SEO } from '../seo/titles.js';
 export const ORIGIN = 'https://nm7.si';
 export const DEFAULT_IMAGE = `${ORIGIN}/og-image.png`;
 const SITE = 'Nm7';
@@ -13,9 +14,10 @@ export const categoryUrl = (slug) => `${ORIGIN}/blog/category/${slug}`;
 
 /** { title, description, canonical, image, type, noindex, published, modified } for a post. */
 export function postMeta(p) {
+  const o = POST_SEO[p.slug]; // Search Console fix: hand-written title and description for high-impression pages
   return {
-    title: `${clip(p.seoTitle || p.title, 70)} · ${SITE}`,
-    description: clip(p.seoDescription || p.excerpt, 160),
+    title: `${clip(o?.title || p.seoTitle || p.title, 70)} · ${SITE}`,
+    description: clip(o?.description || p.seoDescription || p.excerpt, 160),
     canonical: postUrl(p.slug),
     image: p.cover?.url || DEFAULT_IMAGE,
     type: 'article',

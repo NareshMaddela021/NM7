@@ -141,7 +141,10 @@ async def test_hidden_under_the_threshold_shown_at_it(client, db):
     await _jobs(db, 19, title="CNC operator", tag="e")  # the 15th role is one job short: not ready
     st = (await client.get("/api/public/salaries/status")).json()
     assert st["visible"] is False and len(st["readyRoles"]) == 14
-    assert "<url>" not in (await client.get("/api/public/salaries/sitemap.xml")).text  # empty while hidden
+    hidden = await client.get("/api/public/salaries/sitemap.xml")
+    assert hidden.status_code == 404 and "<urlset" not in hidden.text  # hidden: never an empty <urlset> (GSC error)
+    info = (await client.get("/api/jobs/sitemap-info")).json()
+    assert info["salaries"] == {"count": 0, "lastmod": ""}  # the build's sitemap index leaves it out
     g = (await client.get("/api/public/salaries")).json()
     assert g["visible"] is False and sum(r["ready"] for r in g["roles"]) == 14
     await _jobs(db, 1, title="CNC operator", tag="e2")  # the 15th role reaches 20 jobs
@@ -152,6 +155,11 @@ async def test_hidden_under_the_threshold_shown_at_it(client, db):
     assert "<loc>https://nm7.si/salaries</loc>" in xml or "/salaries</loc>" in xml
     assert "/salaries/cnc-operator</loc>" in xml and xml.count("<url>") == 16  # the guide + 15 ready roles
     assert "/salaries/staff-nurse</loc>" not in xml  # not enough data: never in the sitemap
+    day = (now() - timedelta(days=1)).date().isoformat()
+    assert xml.count("<lastmod>") == 16 and f"/salaries/cnc-operator</loc><lastmod>{day}</lastmod>" in xml
+    assert f"<loc>https://nm7.si/salaries</loc><lastmod>{day}</lastmod>" in xml  # the newest role's day
+    info = (await client.get("/api/jobs/sitemap-info")).json()
+    assert info["salaries"] == {"count": 16, "lastmod": day}
 
 
 async def test_live_or_recent_jobs_count(client, db):

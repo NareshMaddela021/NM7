@@ -108,6 +108,24 @@ async def test_job_page_closed_similar_demo_and_sitemap(client, db):
     for gone in (shut, paused, analyst, demo):
         assert gone["slug"] not in xml
     assert xml.count("<url>") == 3
+    assert xml.count("<lastmod>") == 3  # every entry has the day the job was added or last changed
+    info = (await client.get("/api/jobs/sitemap-info")).json()
+    assert info["jobs"]["count"] == 3 and info["jobs"]["lastmod"] == now().date().isoformat()
+
+
+async def test_no_sitemap_is_ever_served_empty(client, db):
+    """Search Console calls an empty <urlset> an error ("Missing XML tag"): with nothing to list, 404 instead."""
+    for path in ("/api/jobs/sitemap.xml", "/api/public/salaries/sitemap.xml"):
+        r = await client.get(path)
+        assert r.status_code == 404, path
+        assert "<urlset" not in r.text
+    assert (await client.get("/api/jobs/sitemap-info")).json() == {
+        "jobs": {"count": 0, "lastmod": ""},
+        "salaries": {"count": 0, "lastmod": ""},
+    }
+    await add(db)
+    r = await client.get("/api/jobs/sitemap.xml")
+    assert r.status_code == 200 and r.text.count("<url>") == 1
 
 
 async def test_job_page_more_from_company(client, db):
