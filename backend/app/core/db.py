@@ -115,6 +115,7 @@ ATS_CONNECTIONS = "ats_connections"  # _id = company id: its hiring system (part
 ATS_DELIVERIES = "ats_deliveries"  # one per application sent to a company's hiring system: state, tries, status
 FORM_SITES = "auto_form_sites"  # A5: _id = a company site (host, no www): form / one-tap only, robots, terms, counts
 # Auto Apply 2.0 one-tap (A6)
+AUTO_PREP = "auto_prep"  # _id = job:lang: AI "likely questions" from one job post (the post only, no person), 90 days
 AUTO_MORNINGS = "auto_mornings"  # _id = user:day: the morning "N jobs ready" list (items, count, seen, mailed)
 HELPER_CODES = "auto_helper_codes"  # _id = keyed hash of a pairing code for the Nm7 Apply helper: 10 minutes, one use
 HELPER_TOKENS = "auto_helper_tokens"  # one per paired browser: token hash, scope (kits, mark applied), expiry, revoked
@@ -305,6 +306,7 @@ COLLECTIONS = (
     ATS_DELIVERIES,
     FORM_SITES,
     AUTO_MORNINGS,
+    AUTO_PREP,
     HELPER_CODES,
     HELPER_TOKENS,
     HELPER_ANSWERS,
@@ -487,6 +489,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     ATS_CONNECTIONS: [IndexModel("partner")],
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],
+    AUTO_PREP: [IndexModel("at", expireAfterSeconds=90 * DAY)],
     HELPER_CODES: [IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
     AUTO_LINK_USES: [IndexModel("expires_at", expireAfterSeconds=DAY)],  # kept a day past the link's own expiry
     HELPER_ANSWERS: [IndexModel([("user_id", ASCENDING), ("q_norm", ASCENDING)], unique=True), IndexModel("at")],

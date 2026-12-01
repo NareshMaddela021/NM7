@@ -34,6 +34,7 @@ from app.autoapply import items as auto_items
 from app.autoapply import jobkit as auto_jobkit
 from app.autoapply import onetap as auto_onetap
 from app.autoapply import pill as auto_pill
+from app.autoapply import prep as auto_prep
 from app.autoapply import replies as auto_replies
 from app.autoapply import review as auto_review  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
 from app.autoapply import reviewer as cws_reviewer
@@ -391,6 +392,7 @@ def create_app() -> FastAPI:
     app.include_router(auto_v2.router)  # /api/me/auto-apply/v2 (Auto Apply 2.0, behind its launch switch)
     app.include_router(auto_v2.admin)  # /api/admin/auto-apply/v2
     app.include_router(auto_replies.router)  # /api/me/auto-apply/v2/inbox (A7 replies inbox, behind the switch)
+    app.include_router(auto_prep.router)  # /api/me/auto-apply/v2/prep/{id} (interview prep for an interview reply)
     app.include_router(auto_weekly.router)  # /api/me/auto-apply/v2/week (A7 weekly summary, behind the switch)
     app.include_router(auto_weekly.me)  # /api/me/weekly-report (P2e: the weekly report email, opt-in)
     app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
