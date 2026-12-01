@@ -324,6 +324,9 @@ def related(idx: Index, k: Key) -> list[dict[str, Any]]:
     city_order = list(dict.fromkeys([*NEAR.get(k.city, ()), *(x.city for x in by_count if x.kind == "city")]))
     rel_roles = roles()[k.role]["related"] if k.role else []
     want: list[Key] = []
+    # the roles in this city, busiest first; one whose jobs are the same as a broader page links to that page
+    here = [idx.same.get(x, x) for x in (Key("role_city", role=r, city=k.city) for r in roles()) if k.city]
+    here = sorted((x for x in here if x in idx.pages), key=lambda x: -len(idx.pages[x]))
     if k.kind == "role_city":
         want += [Key("role", role=k.role), Key("city", city=k.city)]
         want += [Key("role_city", role=r, city=k.city) for r in rel_roles]
@@ -334,12 +337,12 @@ def related(idx: Index, k: Key) -> list[dict[str, Any]]:
         want += [Key("role", role=r) for r in rel_roles]
     elif k.kind == "city":
         want += [Key("level_city", level=lv, city=k.city) for lv in LEVELS]
-        want += [x for x in by_count if x.kind == "role_city" and x.city == k.city]
+        want += here
         want += [Key("city", city=c) for c in NEAR.get(k.city, ())]
     else:
         want += [Key("city", city=k.city)] + [Key("level_city", level=lv, city=k.city) for lv in LEVELS]
         want += [Key("level_city", level=k.level, city=c) for c in city_order]
-        want += [x for x in by_count if x.kind == "role_city" and x.city == k.city]
+        want += here
     out, seen = [], {k}
     for w in want:
         w = idx.same.get(w, w)
