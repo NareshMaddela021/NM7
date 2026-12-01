@@ -4,7 +4,7 @@
 // sitemap is still listed (without lastmod) and the salaries one is left out, with a warning in the build log.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LANDING, ORIGIN, SITEMAP, newestOf, pageEntries, sitemapIndex, urlset } from '../src/lib/seo/sitemaps.js';
+import { API_SLOTS, LANDING, ORIGIN, SITEMAP, newestOf, pageEntries, sitemapIndex, urlset } from '../src/lib/seo/sitemaps.js';
 
 /** { jobs: { count, lastmod }, salaries: { count, lastmod } } from the API, or null (with the reason logged). */
 export async function fetchSitemapInfo(apiBase, { fetchImpl = globalThis.fetch, timeout = 90_000, log = console } = {}) {
@@ -23,10 +23,24 @@ export async function fetchSitemapInfo(apiBase, { fetchImpl = globalThis.fetch, 
   } finally { clearTimeout(t); }
 }
 
+/** [count, newest lastmod] of a sitemap the API serves (0 on a 404, an empty <urlset> or any problem). */
+export async function readApiSitemap(apiBase, api, { fetchImpl = globalThis.fetch, timeout = 60_000 } = {}) {
+  if (!apiBase) return [0, ''];
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const res = await fetchImpl(`${apiBase.replace(/\/+$/, '')}${api}`, { headers: { Accept: 'application/xml' }, signal: ctl.signal });
+    if (!res.ok) return [0, ''];
+    const xml = await res.text();
+    const days = [...xml.matchAll(/<url>[\s\S]*?<\/url>/g)].map((m) => (m[0].match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1] || '');
+    return [days.length, days.filter(Boolean).sort().pop() || ''];
+  } catch { return [0, '']; } finally { clearTimeout(t); }
+}
+
 const write = (file, text) => { mkdirSync(join(file, '..'), { recursive: true }); writeFileSync(file, text); };
 
 /** Writes the pages sitemap, the landing sitemap (only with pages) and the index. Returns what the index lists. */
-export async function writeSitemaps({ dist, staticPages, posts, categories, apiBase = '', apiFetch = globalThis.fetch, now = Date.now(), log = console, landing = LANDING }) {
+export async function writeSitemaps({ dist, staticPages, posts, categories, apiBase = '', apiFetch = globalThis.fetch, now = Date.now(), log = console, landing = LANDING, apiSlots = API_SLOTS }) {
   const info = await fetchSitemapInfo(apiBase, { fetchImpl: apiFetch, log });
   const pages = pageEntries(staticPages, posts, categories, { jobsLastmod: info?.jobs?.lastmod || '', now });
   write(join(dist, SITEMAP.pages.slice(1)), urlset(pages));
@@ -38,6 +52,10 @@ export async function writeSitemaps({ dist, staticPages, posts, categories, apiB
   if (land.length) {
     write(join(dist, SITEMAP.landing.slice(1)), urlset(land));
     files.push([SITEMAP.landing, newestOf(land)]);
+  }
+  for (const slot of apiSlots) {
+    const [count, day] = await readApiSitemap(apiBase, slot.api, { fetchImpl: apiFetch });
+    if (count > 0) files.push([slot.path, day]);
   }
   write(join(dist, SITEMAP.index.slice(1)), sitemapIndex(files));
   log.info?.(`[sitemap] index: ${files.map(([p, d]) => `${p}${d ? ` (${d.slice(0, 10)})` : ''}`).join(', ')}; ${pages.length} pages in ${SITEMAP.pages}`);

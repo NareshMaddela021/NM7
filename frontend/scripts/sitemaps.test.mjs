@@ -85,6 +85,19 @@ describe('the salaries sitemap and the landing slot', () => {
     expect(read(d, 'sitemap-landing.xml')).toContain('<loc>https://nm7.si/jobs-in-pune</loc><lastmod>2026-11-20</lastmod>');
   });
 
+  it('the reports sitemap (#354) is listed only once a report is published: never while empty or missing', async () => {
+    const empty = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n';
+    for (const reportsXml of [null, empty]) {
+      const res = await writeSitemaps({ dist: dist(), staticPages: ['/'], posts: [], categories: [], apiBase: 'https://api.test', apiFetch: fakeOlderApi({ sitemapInfo: INFO, reportsXml }), log: quiet });
+      expect(res.files).not.toContain('/sitemap-reports.xml');
+    }
+    const one = '<urlset><url><loc>https://nm7.si/reports</loc><lastmod>2026-12-01</lastmod></url><url><loc>https://nm7.si/reports/fresher-hiring/2026-11</loc><lastmod>2026-12-01</lastmod></url></urlset>';
+    const d = dist();
+    const res = await writeSitemaps({ dist: d, staticPages: ['/'], posts: [], categories: [], apiBase: 'https://api.test', apiFetch: fakeOlderApi({ sitemapInfo: INFO, reportsXml: one }), log: quiet });
+    expect(res.files).toContain('/sitemap-reports.xml');
+    expect(read(d, 'sitemap.xml')).toContain('<loc>https://nm7.si/sitemap-reports.xml</loc><lastmod>2026-12-01</lastmod>');
+  });
+
   it('a jobs sitemap with no open jobs is left out; an API problem keeps it (without lastmod) and warns', async () => {
     const d = dist();
     const res = await writeSitemaps({ dist: d, staticPages: ['/'], posts: [], categories: [], apiBase: 'https://api.test', apiFetch: fakeOlderApi({ sitemapInfo: { jobs: { count: 0, lastmod: '' }, salaries: { count: 0, lastmod: '' } } }), log: quiet });

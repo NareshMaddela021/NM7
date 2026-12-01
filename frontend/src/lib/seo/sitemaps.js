@@ -4,6 +4,7 @@
 //   /sitemap-jobs.xml       every open job (the API: /api/jobs/sitemap.xml)
 //   /sitemap-salaries.xml   the salary guide, only while it is shown (the API; 404 while hidden, so not listed)
 //   /sitemap-landing.xml    a slot for landing pages (a later step fills LANDING); not listed while empty
+//   /sitemap-reports.xml    a slot for the Fresher Hiring Reports (PR #354, on the API): listed only once it has URLs
 // A sitemap is never written or listed empty (Search Console calls an empty <urlset> an error). Every URL has a
 // lastmod from real data. robots.txt lists ROBOTS_SITEMAPS.
 import { LEGAL, LEGAL_UPDATED } from '../legal.js';
@@ -12,9 +13,13 @@ export const ORIGIN = 'https://nm7.si';
 /** Under the 50,000 URLs a sitemap file may hold (and far under 50 MB at about 150 bytes a URL). */
 export const MAX_URLS = 45_000;
 
-export const SITEMAP = { index: '/sitemap.xml', pages: '/sitemap-pages.xml', jobs: '/sitemap-jobs.xml', salaries: '/sitemap-salaries.xml', landing: '/sitemap-landing.xml' };
+export const SITEMAP = { index: '/sitemap.xml', pages: '/sitemap-pages.xml', jobs: '/sitemap-jobs.xml', salaries: '/sitemap-salaries.xml', landing: '/sitemap-landing.xml', reports: '/sitemap-reports.xml' };
 /** The Sitemap: lines of robots.txt: the index and the files that always have URLs. */
 export const ROBOTS_SITEMAPS = [SITEMAP.index, SITEMAP.pages, SITEMAP.jobs].map((p) => `${ORIGIN}${p}`);
+
+/** Sitemaps that other steps serve from the API: the build reads each one and lists it only when it has URLs (its
+ * newest lastmod is the index entry's). A 404 or an empty <urlset> (nothing published yet) is left out. */
+export const API_SLOTS = [{ path: SITEMAP.reports, api: '/api/public/reports/sitemap.xml' }];
 
 /** Landing pages for /sitemap-landing.xml: [path, lastmod (YYYY-MM-DD)]. Empty until the landing-pages step. */
 export const LANDING = [];

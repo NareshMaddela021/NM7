@@ -109,12 +109,15 @@ export const OLDER_API = [
 ];
 
 /** fetch() stand-in for the API's GET /api/blog/legacy (pages of `per_page`) and GET /api/jobs/sitemap-info. */
-export function fakeOlderApi({ posts = OLDER_API, aliases = { 'what-is-asuraa': 'what-is-nm7' }, configured = true, fail = false, sitemapInfo = null } = {}) {
+export function fakeOlderApi({ posts = OLDER_API, aliases = { 'what-is-asuraa': 'what-is-nm7' }, configured = true, fail = false, sitemapInfo = null, reportsXml = null } = {}) {
   const calls = [];
   const fn = async (url) => {
     calls.push(url);
     if (fail) throw new Error('connect ECONNREFUSED');
     const u = new URL(url);
+    if (u.pathname === '/api/public/reports/sitemap.xml') { // the Fresher Hiring Reports sitemap (#354); 404 before it
+      return reportsXml === null ? { ok: false, status: 404, text: async () => '' } : { ok: true, status: 200, text: async () => reportsXml };
+    }
     if (u.pathname === '/api/jobs/sitemap-info') { // the sitemap index's counts (scripts/sitemaps.mjs)
       return sitemapInfo ? { ok: true, status: 200, json: async () => sitemapInfo } : { ok: false, status: 404, json: async () => ({}) };
     }
