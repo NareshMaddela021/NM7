@@ -87,6 +87,7 @@ for (let i = 0; i < cfg.size; i += 1) {
             continue;
           }
           for (const def of JOURNEYS) {
+            if (sample.local && def.localSetup) await def.localSetup(user);
             const r = await runJourney(ctx, def, { user, size, api, call, approve, setCurrent: (x) => { current = x; } });
             res.journeys.push(r);
             save();

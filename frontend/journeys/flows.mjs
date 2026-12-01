@@ -109,7 +109,9 @@ export const JOURNEYS = [
         const toggle = page.locator('.js-filters-toggle');
         if (await toggle.isVisible()) await toggle.click();
         const box = page.getByTestId('facet-experience').getByRole('checkbox').first();
-        await box.check({ timeout: T });
+        await expect(box).toBeVisible({ timeout: T });
+        await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+        await box.click({ timeout: T }); // the list reloads at once, so the box is not re-read here
         await expect(page).toHaveURL(/experience=/, { timeout: T });
       });
       await j.step('results, nearby jobs or a plain "no jobs" show', () => expect(page.getByTestId('jobs-list').or(page.getByTestId('jobs-nearby-note')).or(page.getByTestId('jobs-empty')).first()).toBeVisible({ timeout: T }));
@@ -175,6 +177,12 @@ export const JOURNEYS = [
     id: 'auto-apply',
     name: 'Auto Apply 2.0 approve (demo jobs only)',
     timeout: 180_000,
+    // the local CI copy only: two items on the demo company's demo jobs, made just before (the API's automation pass
+    // expires waiting items whose job is not on the board, and demo jobs never are)
+    async localSetup(user) {
+      const { seed } = await import('../e2e-live/helpers.mjs');
+      seed('journey-approvals', user.id);
+    },
     async run(j) {
       const { page } = j;
       await j.step('open Auto Apply 2.0', async () => {
