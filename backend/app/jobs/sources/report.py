@@ -47,10 +47,12 @@ def summarise(rows: list[dict]) -> dict[str, Any]:
     fams = Counter(family_of(r["title"]) for r in rows)
     cities = Counter(city_of(r["location"]) for r in rows)
     it = sum(n for f, n in fams.items() if f in IT)
+    other = fams.get("other", 0)
     return {
         "india": len(rows),
-        "nonIt": len(rows) - it,
+        "nonIt": len(rows) - it - other,  # a named non-IT family (warehouse, nurse, delivery, BPO ...)
         "it": it,
+        "other": other,  # no family in the title
         "families": dict(fams.most_common()),
         "cities": dict(cities.most_common(12)),
         "withPageText": sum(1 for r in rows if len(r.get("page_text") or "") >= 300),

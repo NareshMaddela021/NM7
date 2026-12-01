@@ -101,8 +101,11 @@ def main(argv: list[str] | None = None) -> int:
             (d / f"{s.key}.json").write_text(json.dumps(raw, indent=1, ensure_ascii=False), encoding="utf-8")
         results.append(out)
         all_rows += rows
-        print(f"{s.key}: robots {out['robots']['note']}; India {out.get('india', 0)} (non-IT {out.get('nonIt', 0)})"
+        print(f"{s.key}: robots {out['robots']['status']} {out['robots']['note']}; India {out.get('india', 0)} "
+              f"(non-IT {out.get('nonIt', 0)}, IT {out.get('it', 0)}, other {out.get('other', 0)})"
               f"{' - ' + out['error'] if out.get('error') else ''}")  # fmt: skip
+        if out.get("india"):
+            print(f"  families {json.dumps(out['families'])}\n  cities {json.dumps(out['cities'])}")
         if a.cmd == "report" and a.samples and rows:
             d = pathlib.Path(a.samples)
             d.mkdir(parents=True, exist_ok=True)
