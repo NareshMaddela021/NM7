@@ -176,7 +176,7 @@ async function runJourney(ctx, def, { user, size, api, call, approve, setCurrent
         return v;
       } catch (e) {
         if (e instanceof Skip) throw e;
-        r.steps.push({ name, ok: false, detail: plain(e.message.split('\n').filter(Boolean).slice(0, 4).join(' ')).slice(0, 500) });
+        r.steps.push({ name, ok: false, detail: plain(e.message.split('\n').filter(Boolean).slice(0, 12).join(' ')).slice(0, 1200) });
         throw new StepFailed(name);
       }
     },
