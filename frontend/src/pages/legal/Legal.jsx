@@ -208,6 +208,7 @@ export function Privacy() {
         'A mock interview, its report and your notes are seen only by you.',
         'A company coding test (sent to you only after the company shortlisted you) shows that company your score. Your final code and the replay of your typing go to that company only if you turn on “Share my code” for that test; you can turn it off any time and the company then no longer sees them.',
         'Your college’s practice sets and drive-day coding rounds show your coordinator your score, under the same rules as your shared resume (only while you are an active member who agreed to share). Your college never sees your code.',
+        'A company coding test can use a coding challenge the company wrote itself. Nm7 checks every such challenge before it can be used, and the same rules apply: the company sees your score, and your code only if you share it. A college can also share Nm7’s ready practice sets with its groups; it then sees how many students started and finished and the average score.',
       ],
     ], 'playground'],
     ['Who we share it with', [[

@@ -149,6 +149,7 @@ const PortalRecruiters = named(portal, 'PortalRecruiters');
 const PortalBilling = named(portal, 'PortalBilling');
 const PortalTeam = named(portal, 'PortalTeam');
 const PortalDrives = named(portal, 'PortalDrives');
+const PortalPractice = named(portal, 'PortalPractice');
 const PortalOffers = named(portal, 'PortalOffers');
 const PortalAlumni = named(portal, 'PortalAlumni');
 const PortalReviewers = named(portal, 'PortalReviewers');
@@ -188,7 +189,7 @@ const MeSettings = named(meSettings, 'MeSettings');
 const MeHelp = named(meSettings, 'MeHelp');
 
 // Admin console: real data on the live site; the sample console only in the preview build.
-const liveAdmin = { billing: () => import('./pages/admin/live/BillingPages'), partners: () => import('./pages/admin/live/PartnerPages'), orgs: () => import('./pages/admin/live/OrgPages'), common: () => import('./pages/admin/live/common'), ops: () => import('./pages/admin/live/OpsPages'), people: () => import('./pages/admin/live/PeoplePages'), setup: () => import('./pages/admin/live/SetupPages'), codes: () => import('./pages/admin/live/CodePages'), courses: () => import('./pages/admin/live/CoursePages'), campuses: () => import('./pages/admin/live/CollegeGroups'), stories: () => import('./pages/admin/live/StoryPages'), jobs: () => import('./pages/admin/live/JobPages'), companies: () => import('./pages/admin/live/CompanyPages'), autoapply: () => import('./pages/admin/live/AutoApplyPages'), skilltests: () => import('./pages/admin/live/SkillTestPages'), learn: () => import('./pages/admin/live/LearnPathPages'), programs: () => import('./pages/admin/live/ProgramPages'), joining: () => import('./pages/admin/live/JoiningPages'), daily: () => import('./pages/admin/live/DailyReport') };
+const liveAdmin = { billing: () => import('./pages/admin/live/BillingPages'), partners: () => import('./pages/admin/live/PartnerPages'), orgs: () => import('./pages/admin/live/OrgPages'), common: () => import('./pages/admin/live/common'), ops: () => import('./pages/admin/live/OpsPages'), people: () => import('./pages/admin/live/PeoplePages'), setup: () => import('./pages/admin/live/SetupPages'), codes: () => import('./pages/admin/live/CodePages'), courses: () => import('./pages/admin/live/CoursePages'), campuses: () => import('./pages/admin/live/CollegeGroups'), stories: () => import('./pages/admin/live/StoryPages'), jobs: () => import('./pages/admin/live/JobPages'), companies: () => import('./pages/admin/live/CompanyPages'), autoapply: () => import('./pages/admin/live/AutoApplyPages'), skilltests: () => import('./pages/admin/live/SkillTestPages'), learn: () => import('./pages/admin/live/LearnPathPages'), programs: () => import('./pages/admin/live/ProgramPages'), joining: () => import('./pages/admin/live/JoiningPages'), daily: () => import('./pages/admin/live/DailyReport'), coding: () => import('./pages/admin/live/CodingTestsAdmin') };
 const ADMIN = LIVE ? {
   Layout: named(liveAdmin.common, 'LiveAdminLayout'), Dashboard: named(liveAdmin.ops, 'LiveDashboard'), Orders: named(liveAdmin.ops, 'LiveOrders'),
   Experts: named(liveAdmin.people, 'LiveExperts'), Refunds: named(liveAdmin.ops, 'LiveRefunds'), Payments: named(liveAdmin.ops, 'LivePayments'),
@@ -196,7 +197,7 @@ const ADMIN = LIVE ? {
   Settings: named(liveAdmin.setup, 'LiveSettings'), Automation: named(liveAdmin.setup, 'LiveAutomation'), Team: named(liveAdmin.setup, 'LiveTeam'),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'),
   Plans: named(liveAdmin.billing, 'LivePlans'), BillingSettings: named(liveAdmin.billing, 'LiveBillingSettings'), OrgInvoices: named(liveAdmin.billing, 'LiveOrgInvoices'), Partners: named(liveAdmin.partners, 'LivePartners'),
-  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily),
+  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), CodingTests: named(liveAdmin.coding, 'LiveCodingTests'),
 } : {
   Layout: lazy(() => import('./pages/admin/AdminLayout')), Dashboard: lazy(() => import('./pages/admin/Dashboard')), Orders: lazy(() => import('./pages/admin/Orders')),
   Experts: lazy(() => import('./pages/admin/ExpertsAdmin')), Refunds: lazy(() => import('./pages/admin/Refunds')), Payments: lazy(() => import('./pages/admin/Payments')),
@@ -204,7 +205,7 @@ const ADMIN = LIVE ? {
   Settings: lazy(() => import('./pages/admin/Settings')), Automation: lazy(() => import('./pages/admin/Automation')), Team: lazy(() => import('./pages/admin/Team')),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'), // live API only
   Plans: named(liveAdmin.billing, 'LivePlans'), BillingSettings: named(liveAdmin.billing, 'LiveBillingSettings'), OrgInvoices: named(liveAdmin.billing, 'LiveOrgInvoices'), Partners: named(liveAdmin.partners, 'LivePartners'),
-  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), // live API only
+  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), CodingTests: named(liveAdmin.coding, 'LiveCodingTests'), // live API only
 };
 
 if (!LIVE && import.meta.env.VITE_PREVIEW === '1') {
@@ -474,6 +475,7 @@ export default function App() {
           <Route path="companies" element={<ADMIN.Companies />} />
           <Route path="auto-apply" element={<ADMIN.AutoApply />} />
           <Route path="skill-tests" element={<ADMIN.SkillTests />} />
+          <Route path="coding-tests" element={<ADMIN.CodingTests />} />
           <Route path="learn-paths" element={<ADMIN.LearnPaths />} />
           <Route path="programs" element={<ADMIN.Programs />} />
           <Route path="joining-reports" element={<ADMIN.JoiningReports />} />
@@ -545,6 +547,7 @@ export default function App() {
           <Route path="billing" element={<PortalBilling />} />
           <Route path="team" element={<PortalTeam />} />
           <Route path="drives" element={<PortalDrives />} />
+          <Route path="practice" element={<PortalPractice />} />
           <Route path="offers" element={<PortalOffers />} />
           <Route path="alumni" element={<PortalAlumni />} />
           <Route path="reviewers" element={<PortalReviewers />} />
