@@ -8,7 +8,7 @@ Rules every source here follows:
 - robots.txt is read before the list, every run (polite.Polite.robots_check), and `robots` below records what it
   said when the source was added;
 - 3 s between two requests to one host, 403 / 429 leaves the host alone for the day (as the existing collector);
-- only non-IT jobs are taken from these lists (a title in an IT role family is left out: report.IT);
+- only non-IT jobs are taken from these lists (an IT role family or an IT word in the title is left out: report.is_it);
 - each source has a key; Admin -> Settings -> Job collector can switch any of them off (site setting
   seek.collector_sources_off). A switched-off source is skipped by the collector and its jobs are refused by nm7.si.
 """

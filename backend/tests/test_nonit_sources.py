@@ -15,7 +15,7 @@ from app.jobs import collector as col
 from app.jobs import sources as pack
 from app.jobs.sources import adapters as A
 from app.jobs.sources.polite import UA, Polite
-from app.jobs.sources.report import IT, city_of, family_of, summarise
+from app.jobs.sources.report import IT, city_of, family_of, is_it, summarise
 
 FIX = pathlib.Path(__file__).parent / "fixtures" / "nonit_sources"
 KEY = "s" * 48
@@ -240,13 +240,23 @@ def test_role_families(title, family):
     assert family_of(title) == family
 
 
+@pytest.mark.parametrize(
+    ("title", "it"),
+    [("Applied Science Manager, Advertising Trust", True), ("Solutions Architect, AWS", True), ("IT Intern", True),
+     ("Software Development Engineer II", True), ("Area Manager, Sort center", False), ("Compressor Service Engineer", False),
+     ("Customer Experience Agent/Associate", False), ("Electrical Technican", False), ("Claims Manager", False)],
+)  # fmt: skip
+def test_it_jobs_are_left_out(title, it):
+    assert is_it(title) is it
+
+
 def test_summary_counts_by_family_and_city():
     rows = [{"title": "Warehouse Associate", "location": "Pune, India"},
             {"title": "Software Engineer", "location": "Bengaluru, Karnataka, India"},
             {"title": "Legal Counsel", "location": "India"}]  # fmt: skip
     s = summarise(rows)
     assert (s["india"], s["nonIt"], s["it"], s["other"]) == (3, 1, 1, 1)
-    assert s["cities"] == {"Pune": 1, "Bengaluru": 1, "not stated": 1}
+    assert s["cities"] == {"Pune": 1, "not stated": 1}  # the non-IT jobs only
     assert "warehouse" not in IT and "software_developer" in IT
 
 

@@ -19,7 +19,7 @@ import urllib.request
 from app.jobs.sources import SOURCES, Source
 from app.jobs.sources.adapters import fetch
 from app.jobs.sources.polite import UA, Polite
-from app.jobs.sources.report import IT, family_of, summarise
+from app.jobs.sources.report import is_it, summarise
 
 FIELDS = ["company", "title", "url", "location", "posted", "exp_min", "exp_max", "exp_text", "system", "source_key",
           "page_text"]  # fmt: skip
@@ -78,7 +78,7 @@ def run_one(s: Source, http: Polite, details: int) -> tuple[list[dict], dict]:
         return [], out
 
     def non_it(r: dict) -> bool:
-        return family_of(r["title"]) not in IT
+        return not is_it(r["title"])
 
     rows, info = fetch(s.kind, s.board, s.employer, http, details=details, want=non_it)
     out.update(info)
