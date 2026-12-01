@@ -115,6 +115,7 @@ ATS_CONNECTIONS = "ats_connections"  # _id = company id: its hiring system (part
 ATS_DELIVERIES = "ats_deliveries"  # one per application sent to a company's hiring system: state, tries, status
 FORM_SITES = "auto_form_sites"  # A5: _id = a company site (host, no www): form / one-tap only, robots, terms, counts
 # Auto Apply 2.0 one-tap (A6)
+AUTO_PREP = "auto_prep"  # _id = job:lang: AI "likely questions" from one job post (the post only, no person), 90 days
 AUTO_MORNINGS = "auto_mornings"  # _id = user:day: the morning "N jobs ready" list (items, count, seen, mailed)
 HELPER_CODES = "auto_helper_codes"  # _id = keyed hash of a pairing code for the Nm7 Apply helper: 10 minutes, one use
 HELPER_TOKENS = "auto_helper_tokens"  # one per paired browser: token hash, scope (kits, mark applied), expiry, revoked
@@ -150,6 +151,7 @@ SKILL_QUESTIONS = "skill_questions"  # Phase 5 H3: the skill check question bank
 SKILL_ATTEMPTS = "skill_attempts"  # Phase 5 H3: one skill check taken (questions, marks, tab switches, spoken text)
 VETTING_BANKS = "vetting_banks"  # Vetting V2: per role the bank version, topics, practical task and rubric history
 VETTING_VERIFIED = "vetting_verified"  # Vetting V2: "Skill verified" (L2) records: role, band, scores, expires_at
+VETTING_QUICK = "vetting_quick"  # the 10-minute check's "Verified" tags (deleted 30 days after they end)
 VETTING_QUEUE = "vetting_queue"  # Vetting V2: Admin review (task grades) and integrity queues
 VETTING_DEMAND = "vetting_demand"  # Vetting V1: the hourly demand watch (live jobs by role × city × band)
 VETTING_LEVEL_LOG = "vetting_level_log"  # Vetting V1: every change of a person's level or ⚡ (what changed it, when)
@@ -308,6 +310,7 @@ COLLECTIONS = (
     ATS_DELIVERIES,
     FORM_SITES,
     AUTO_MORNINGS,
+    AUTO_PREP,
     HELPER_CODES,
     HELPER_TOKENS,
     HELPER_ANSWERS,
@@ -322,6 +325,7 @@ COLLECTIONS = (
     SKILL_ATTEMPTS,
     VETTING_BANKS,
     VETTING_VERIFIED,
+    VETTING_QUICK,
     VETTING_QUEUE,
     VETTING_PHOTOS,
     TRUST_CONSENTS,
@@ -491,6 +495,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     ATS_CONNECTIONS: [IndexModel("partner")],
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],
+    AUTO_PREP: [IndexModel("at", expireAfterSeconds=90 * DAY)],
     HELPER_CODES: [IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
     AUTO_LINK_USES: [IndexModel("expires_at", expireAfterSeconds=DAY)],  # kept a day past the link's own expiry
     HELPER_ANSWERS: [IndexModel([("user_id", ASCENDING), ("q_norm", ASCENDING)], unique=True), IndexModel("at")],
@@ -549,6 +554,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     VETTING_VERIFIED: [
         IndexModel([("user_id", ASCENDING), ("test", ASCENDING)], unique=True),
         IndexModel([("test", ASCENDING), ("expires_at", ASCENDING)]),
+    ],
+    VETTING_QUICK: [
+        IndexModel([("user_id", ASCENDING), ("test", ASCENDING)], unique=True),
+        IndexModel("token", unique=True),
+        IndexModel("delete_at", expireAfterSeconds=0),
     ],
     VETTING_QUEUE: [IndexModel([("kind", ASCENDING), ("status", ASCENDING), ("created_at", DESCENDING)])],
     VETTING_PHOTOS: [IndexModel("delete_at", expireAfterSeconds=0), IndexModel("attempt_id")],

@@ -425,6 +425,12 @@ async def tracker(db, uid: str) -> dict[str, Any]:
         )
     }
     rows = [row(i, apps.get(i["job_id"])) for i in items]
+    from app.autoapply import replies
+
+    # the Interview prep card: an email reply labelled "interview", or the company's own "interview" move
+    invited = await replies.latest_interviews(db, uid, [i["_id"] for i in items])
+    for x in rows:
+        x["prep"] = x["id"] in invited or x["outcome"] == "interview"
     counts = {k: 0 for k, _ in STAGES}
     for x in rows:
         counts[x["stage"]] += 1

@@ -123,6 +123,7 @@ const MePrograms = lazy(() => import('./pages/me/MePrograms'));
 const MeGuidance = lazy(() => import('./pages/me/MeGuidance'));
 const MeProgress = lazy(() => import('./pages/me/MeProgress'));
 const Verify = lazy(() => import('./pages/Verify')); // Phase 6 S8: certificate check
+const VerifiedTag = lazy(() => import('./pages/VerifiedTag')); // the 10-minute check's Verified tag link
 const meShare = () => import('./pages/me/MeShare');
 const MeShare = named(meShare, 'default');
 const RecruiterPortal = lazy(() => import('./pages/recruit/RecruiterPortal')); // /recruiter/<token>: college recruiter invites
@@ -412,6 +413,7 @@ export default function App() {
         <Route path="/salaries" element={<Salaries />} />
         <Route path="/salaries/:role" element={<Salaries />} />
         <Route path="/verify/:token" element={<Verify />} />
+        <Route path="/verified/:token" element={<VerifiedTag />} />
         <Route path="/for-companies" element={<CompanySignup />} />
         <Route path="/company" element={<CompanyHome />} />
         <Route path="/companies/:slug" element={<CompanyPublic />} />

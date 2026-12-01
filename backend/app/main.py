@@ -34,6 +34,7 @@ from app.autoapply import items as auto_items
 from app.autoapply import jobkit as auto_jobkit
 from app.autoapply import onetap as auto_onetap
 from app.autoapply import pill as auto_pill
+from app.autoapply import prep as auto_prep
 from app.autoapply import replies as auto_replies
 from app.autoapply import review as auto_review  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
 from app.autoapply import reviewer as cws_reviewer
@@ -90,6 +91,7 @@ from app.hire.vetting import admin as vetting_admin
 from app.hire.vetting import interview as vetting_interview
 from app.hire.vetting import jobs as vetting_jobs
 from app.hire.vetting import ladder as vetting_ladder
+from app.hire.vetting import quick as vetting_quick
 from app.hire.vetting import router as vetting_router
 from app.hire.vetting import trust as vetting_trust
 from app.hire.vetting import verify as vetting_verify
@@ -391,12 +393,13 @@ def create_app() -> FastAPI:
     app.include_router(auto_v2.router)  # /api/me/auto-apply/v2 (Auto Apply 2.0, behind its launch switch)
     app.include_router(auto_v2.admin)  # /api/admin/auto-apply/v2
     app.include_router(auto_replies.router)  # /api/me/auto-apply/v2/inbox (A7 replies inbox, behind the switch)
+    app.include_router(auto_prep.router)  # /api/me/auto-apply/v2/prep/{id} (interview prep for an interview reply)
     app.include_router(auto_weekly.router)  # /api/me/auto-apply/v2/week (A7 weekly summary, behind the switch)
-    app.include_router(auto_wa.me)  # /api/me/whatsapp-updates (job seeker WhatsApp updates, behind its own switch)
-    app.include_router(auto_wa.admin)  # /api/admin/whatsapp-updates (the switch, counts, templates)
     app.include_router(auto_weekly.me)  # /api/me/weekly-report (P2e: the weekly report email, opt-in)
     app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
     app.include_router(auto_weekly.admin)  # /api/admin/weekly-report (sent counts, a preview for one person)
+    app.include_router(auto_wa.me)  # /api/me/whatsapp-updates (job seeker WhatsApp updates, behind its own switch)
+    app.include_router(auto_wa.admin)  # /api/admin/whatsapp-updates (the switch, counts, templates)
     app.include_router(auto_onetap.router)  # /api/me/auto-apply/v2/onetap and /helper (A6 one tap, behind the switch)
     app.include_router(cws_reviewer.router)  # /api/admin/auto-apply/cws-reviewer (the Chrome Web Store reviewer)
     app.include_router(auto_jobkit.router)  # /api/apply-kit: "Make an apply kit for this job" (behind the 2.0 switch)
@@ -448,6 +451,7 @@ def create_app() -> FastAPI:
     app.include_router(vetting_router.me)  # /api/me/skill-checks (Vetting V2: 50 roles, bands, tasks, integrity)
     app.include_router(vetting_admin.admin)  # /api/admin/vetting (rubrics, review / integrity queues, stats)
     app.include_router(vetting_jobs.public)  # /api/public/vetting/stop-invites
+    app.include_router(vetting_quick.public)  # /api/public/vetting/verified/{token} (the 10-minute check's tag link)
     app.include_router(vetting_interview.me)  # /api/me/interviews (Vetting V3: AI screening interview)
     app.include_router(vetting_interview.company)  # /api/company/{cid}/hire/interview/{uid}
     app.include_router(vetting_interview.admin)  # /api/admin/vetting/interviews

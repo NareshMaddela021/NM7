@@ -7,6 +7,7 @@
 // A3: the Email tab (the email channel on / off, the follow-up opt-in, the candidate's own apply address, replies that
 // came back) and, in "What was sent", the exact email with its attachment, any follow-up and the replies.
 // A7: the Replies tab (every channel, unread markers, interview invites) and This week (the weekly summary).
+// Interview prep (?tab=prep&item=<id>, AutoApplyPrep.jsx): opened from the card on an interview reply or tracker row.
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../components/ui';
@@ -16,6 +17,7 @@ import OneTap from './AutoApplyOneTap';
 import TailoredVersion from '../../components/TailoredVersion';
 import { ReviewButton } from './ReviewDrawer';
 import { Inbox, Week } from './AutoApplyReplies';
+import Prep, { PrepCard, useT as usePrepT } from './AutoApplyPrep';
 import WhatsAppUpdates from './WhatsAppUpdates';
 import { MeHead } from './MeLayout';
 import { AA_CHANGED } from './AutoSummaryCard';
@@ -144,7 +146,8 @@ function Replies({ rows }) {
   );
 }
 
-function TrackerRow({ it, onChanged, toast }) {
+function TrackerRow({ it, onChanged, toast, onPrep }) {
+  const [pt] = usePrepT();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const mark = async (status) => {
@@ -164,6 +167,7 @@ function TrackerRow({ it, onChanged, toast }) {
       {it.notice && <span className="xs muted aa2-wrap" data-testid="aa2-row-notice">{it.notice.text}</span>}
       {it.replies > 0 && <span className="xs aa2-wrap" data-testid="aa2-row-replies"><IcMail size={14} /> {it.replies} {it.replies === 1 ? 'reply' : 'replies'} to your apply address: open “What was sent”</span>}
       {it.applyTo && <span className="xs muted aa2-wrap" data-testid="aa2-row-applyto">Apply by email yourself: <a href={`mailto:${it.applyTo}`}>{it.applyTo}</a> (attach your tailored resume)</span>}
+      {it.prep && onPrep && <PrepCard t={pt} onOpen={() => onPrep(it.id)} />}
       <Parts it={it} />
       <div className="row g8 aa2-actions">
         {it.hasVersion && <button type="button" className="link-btn small" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="aa2-what">{open ? 'Hide what was sent' : 'What was sent'}</button>}
@@ -178,7 +182,7 @@ function TrackerRow({ it, onChanged, toast }) {
 }
 const TABS_STAGE = { ready: 'Ready', waiting: 'Waiting for you', applied: 'Applied', viewed: 'Viewed', replied: 'Replied / Interview', closed: 'Closed' };
 
-function Tracker({ toast, focus, onAll }) {
+function Tracker({ toast, focus, onAll, onPrep }) {
   const [d, setD] = useState(null);
   const [pick, setPick] = useState(null);
   const load = useCallback(() => http(`${BASE}/tracker`).then(setD).catch(() => setD({ stages: [], items: [] })), []);
@@ -205,7 +209,7 @@ function Tracker({ toast, focus, onAll }) {
       </div>
       {focused && <div className="aa2-bar"><span className="small muted">The application this reply is about.</span><button type="button" className="link-btn small" onClick={onAll} data-testid="aa2-tracker-all">Show all</button></div>}
       {rows.length === 0 ? <Empty compact title="Nothing here yet">The morning run fills this in. Every channel shows up here.</Empty>
-        : <ul className="stack g8 aa2-list">{rows.map((it) => <TrackerRow key={it.id} it={it} onChanged={load} toast={toast} />)}</ul>}
+        : <ul className="stack g8 aa2-list">{rows.map((it) => <TrackerRow key={it.id} it={it} onChanged={load} toast={toast} onPrep={onPrep} />)}</ul>}
     </div>
   );
 }
@@ -466,7 +470,7 @@ export default function AutoApplyV2() {
   const [d, setD] = useState(null);
   const [missing, setMissing] = useState(false);
   const [sp, setSp] = useSearchParams();
-  const tab = TABS.some(([k]) => k === sp.get('tab')) ? sp.get('tab') : 'tracker';
+  const tab = sp.get('tab') === 'prep' && sp.get('item') ? 'prep' : TABS.some(([k]) => k === sp.get('tab')) ? sp.get('tab') : 'tracker';
   const [stopAsk, setStopAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => http(BASE).then(setD).catch(() => setMissing(true)), []);
@@ -520,8 +524,9 @@ export default function AutoApplyV2() {
         ))}
       </nav>
       {d.pricing?.on && <p className="xs muted" style={{ margin: 0 }} data-testid="aa2-pricing">{d.pricing.weekLimit == null ? 'No weekly limit on your plan.' : `This week: ${d.pricing.usedThisWeek} of ${d.pricing.weekLimit} ${d.pricing.plan === 'paid' ? '' : 'free '}applications used.`}</p>}
-      {tab === 'tracker' && <Tracker toast={toast} focus={sp.get('item')} onAll={() => setSp({ tab: 'tracker' }, { replace: true })} />}
-      {tab === 'replies' && <Inbox toast={toast} onOpen={(id) => setSp({ tab: 'tracker', item: id }, { replace: true })} onChanged={load} />}
+      {tab === 'tracker' && <Tracker toast={toast} focus={sp.get('item')} onAll={() => setSp({ tab: 'tracker' }, { replace: true })} onPrep={(id) => setSp({ tab: 'prep', item: id, from: 'tracker' })} />}
+      {tab === 'replies' && <Inbox toast={toast} onOpen={(id) => setSp({ tab: 'tracker', item: id }, { replace: true })} onChanged={load} onPrep={(id) => setSp({ tab: 'prep', item: id, from: 'replies' })} />}
+      {tab === 'prep' && <Prep id={sp.get('item')} onBack={() => setSp({ tab: sp.get('from') === 'tracker' ? 'tracker' : 'replies' }, { replace: true })} />}
       {tab === 'week' && <Week onTab={(k) => setSp({ tab: k }, { replace: true })} />}
       {tab === 'ready' && <OneTap toast={toast} onChanged={changed} />}
       {tab === 'approve' && <Approvals toast={toast} onChanged={changed} />}
