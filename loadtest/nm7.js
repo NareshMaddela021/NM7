@@ -1,5 +1,5 @@
 // Nm7 load test (k6). Read loadtest/README.md before running it. Safe by design:
-// - public read pages, plus test users only (the 100 made-up accounts on @test.nm7.invalid);
+// - public read pages, plus test users only (the made-up accounts on @test.nm7.invalid that Admin creates);
 // - the only change it makes is saving a test user's OWN resume with the same content it already has;
 // - never payments, emails, AI calls, applications or a real person's account: every request goes through `call`,
 //   which refuses anything not on the short list below, and the run stops before it starts if any signed-in account
@@ -18,7 +18,7 @@ import http from 'k6/http';
 import exec from 'k6/execution';
 import { check, sleep, fail } from 'k6';
 import { Counter } from 'k6/metrics';
-import { TEST_DOMAIN, TEST_USER_IDS, WITH_RESUME } from './test-users.js';
+import { KNOWN, isTestUser, uidOf } from './test-users.js';
 
 const BASE = (__ENV.BASE_URL || 'https://nm7.si').replace(/\/+$/, '');
 const API = (__ENV.API_URL || 'https://nm7-api.onrender.com').replace(/\/+$/, '');
@@ -28,7 +28,7 @@ const RAMP = __ENV.RAMP || '10m';
 const HOLD = __ENV.HOLD || '1m';
 const THINK = Math.max(0, parseFloat(__ENV.THINK || '2'));
 const ORIGIN = BASE.match(/^https?:\/\/[^/]+/)[0]; // the site: the API's origin check accepts changes from it only
-const SIGN_IN = Math.min(MAX_VUS, WITH_RESUME.length); // test users with a resume, shared by the virtual users
+const WANT = MAX_VUS; // signed-in test users wanted (with a resume): one per virtual user, or all there are
 
 export const ENDPOINTS = ['home', 'search', 'job', 'me', 'resume_save'];
 const LIMIT_P95 = 3000; // ms
@@ -98,33 +98,39 @@ function call(method, url, body, params) {
 const jsonHeaders = (extra) => ({ 'Content-Type': 'application/json', ...extra });
 
 // ---------- setup: sign test users in and prove every account is a test user ----------
+const setupTags = { ep: 'setup', phase: 'setup' };
+
+function refuse(why) {
+  refused.add(1);
+  exec.test.abort(`Refused: ${why}. Nothing was changed.`);
+}
+
+// test user n, signed in; null when there is no test user n (the last one was n - 1)
 function signIn(n) {
   const link = call('POST', `${API}/api/public/loadtest/sign-in-link`, JSON.stringify({ n }), {
     headers: jsonHeaders({ 'X-Loadtest-Key': KEY }),
-    tags: { ep: 'setup', phase: 'setup' },
+    tags: setupTags,
   });
-  if (link.status !== 200) fail(`Test user ${n}: no sign-in link (HTTP ${link.status}). Is LOADTEST_KEY set in Render and are the test users created?`);
+  const code = link.status === 404 || link.status === 422 ? (link.json('error.code') || '') : '';
+  if (link.status === 422 || code === 'no_test_user') return null;
+  if (link.status !== 200) fail(`Test user ${n}: no sign-in link (HTTP ${link.status}). Is LOADTEST_KEY set in Render?`);
   const { token, user } = link.json();
-  if (!TEST_USER_IDS.includes(user)) {
-    refused.add(1);
-    exec.test.abort(`Refused: the API offered account ${user}, which is not a test user`);
-  }
+  if (user !== uidOf(n)) refuse(`the API offered account ${user} for test user ${n}, which is not that test user`);
   const res = call('POST', `${API}/api/public/demo-student`, JSON.stringify({ token }), {
     headers: jsonHeaders(),
-    tags: { ep: 'setup', phase: 'setup' },
+    tags: setupTags,
     redirects: 0,
   });
   const cookie = (res.cookies.nm7_session || [])[0];
   if (res.status !== 200 || !cookie) fail(`Test user ${n}: sign-in failed (HTTP ${res.status})`);
   const session = `nm7_session=${cookie.value}`;
-  const me = call('GET', `${API}/api/auth/me`, null, { headers: { Cookie: session }, tags: { ep: 'setup', phase: 'setup' } });
+  const me = call('GET', `${API}/api/auth/me`, null, { headers: { Cookie: session }, tags: setupTags });
   const who = me.status === 200 ? me.json() : {};
-  // the safety lock: only a made-up test user, never a real person
-  if (!TEST_USER_IDS.includes(who.id) || !String(who.email || '').toLowerCase().endsWith(TEST_DOMAIN) || who.role !== 'customer') {
-    refused.add(1);
-    exec.test.abort(`Refused: a signed-in account is not a test user (${who.id || 'unknown'}). Nothing was changed.`);
-  }
-  return { n, id: who.id, session };
+  // the safety lock: only a made-up test user (its fixed id and a @test.nm7.invalid address), never a real person
+  if (!isTestUser(n, who)) refuse(`a signed-in account is not a test user (${who.id || 'unknown'})`);
+  const resumes = call('GET', `${API}/api/me/resumes`, null, { headers: { Cookie: session }, tags: setupTags });
+  const hasResume = resumes.status === 200 && (resumes.json() || []).length > 0;
+  return { n, id: who.id, session, hasResume };
 }
 
 export function setup() {
@@ -134,7 +140,17 @@ export function setup() {
   const slugs = (s.json().items || []).map((j) => j.slug).filter(Boolean).slice(0, 10);
   if (!slugs.length) fail('No live jobs found: the job page cannot be tested');
   if (!KEY) fail('LOADTEST_KEY is not set: the signed-in steps (/me, resume save) need it. See loadtest/README.md');
-  const users = WITH_RESUME.slice(0, SIGN_IN).map(signIn);
+  // the id check itself first: test-users.js must make the same ids as the backend
+  for (const [n, id] of Object.entries(KNOWN)) if (uidOf(Number(n)) !== id) refuse(`test user id check is broken (${n})`);
+  // test users 1, 2, 3 ... until there is no next one, or enough with a resume were found (however many Admin made)
+  const users = [];
+  for (let n = 1; users.length < WANT; n += 1) {
+    const u = signIn(n);
+    if (!u) break;
+    if (u.hasResume) users.push(u);
+  }
+  if (!users.length) fail('No test users with a resume: create the test users in Admin first (Admin → Settings → Test users)');
+  console.log(`Signed in ${users.length} test users with a resume (shared by up to ${MAX_VUS} virtual users)`);
   return { slugs, users };
 }
 

@@ -30,10 +30,12 @@ The report says where it stopped (seconds run and about how many VUs were runnin
 
 ## Safety
 
-- **Test users only.** The signed-in steps use the 100 made-up test users (Admin → Settings → "Test users"; addresses
-  on `@test.nm7.invalid`, marked demo, never emailed). Before the first visit the test checks every signed-in account
-  with `/api/auth/me`: its id must be one of the 100 fixed test user ids (`test-users.js`, checked against the backend
-  by `backend/tests/test_loadtest.py`) and its address must end in `@test.nm7.invalid`. If not, nothing runs.
+- **Test users only.** The signed-in steps use the made-up test users (Admin → Settings → "Test users", however many
+  Admin made; addresses on `@test.nm7.invalid`, marked demo, never emailed). Setup signs in test users 1, 2, 3 ... until
+  there is no next one or there is one with a resume per virtual user. Each signed-in account is checked with
+  `/api/auth/me`: its id must be test user n's fixed id (computed in `test-users.js` exactly like
+  `backend/app/core/testusers.py`; `backend/tests/test_loadtest.py` checks they agree) and its address must end in
+  `@test.nm7.invalid`. If not, nothing runs.
 - **A short list of requests.** Every request goes through one function that refuses anything else (and stops the
   run): no payments, orders, emails, AI, applications, admin pages or anyone else's data.
 - **The only change** is saving a test user's own resume with the content it already has (only its "last saved"
@@ -49,9 +51,11 @@ have. So the API has the same link behind a key: `POST /api/public/loadtest/sign
 `X-Loadtest-Key` (`backend/app/admin/loadtest.py`). It:
 
 - is **off** (404) unless `LOADTEST_KEY` is set in Render (at least 32 characters);
-- signs in **only** the 100 test users, and only while they are still marked demo and test user;
+- signs in **only** test users (the fixed ids in `app/core/testusers.py`, up to its cap), and only while they are
+  still marked demo and test user with an address on `@test.nm7.invalid`;
 - answers 404 to a wrong key, and stops an address after 10 wrong keys in an hour;
-- gives at most 300 links an hour (a run needs up to 80: the test users that have a resume);
+- gives at most 500 links an hour (a run uses one per test user it checks: up to the number of test users, so about
+  two full runs an hour);
 - writes every link to the audit log (`loadtest_sign_in_link`, actor `loadtest`).
 
 The load test then opens the link at `POST /api/public/demo-student`, exactly like a browser.
@@ -74,7 +78,8 @@ The load test then opens the link at `POST /api/public/demo-student`, exactly li
 2. **Render** → nm7-api → Environment: add `LOADTEST_KEY` = that key. (Remove it after the run to switch the sign-in
    link off again.)
 3. **GitHub** → Settings → Secrets and variables → Actions → New repository secret: `LOADTEST_KEY` = the same key.
-4. **Admin → Settings → Test users**: create the 100 test users if they don't exist.
+4. **Admin → Settings → Test users**: create the test users if they don't exist (with 200 VUs, more test users means
+   fewer VUs sharing one account; VUs share accounts when there are fewer test users than VUs).
 5. Run **Actions → loadtest → Run workflow** (base URL `https://nm7.si`, API `https://nm7-api.onrender.com`, max VUs
    200, duration 10m). Best at a quiet hour: real visitors share the same server.
 6. Afterwards: Admin → Settings → Test users → remove or create again (erases what the run made), and remove

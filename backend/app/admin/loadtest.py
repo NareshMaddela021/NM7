@@ -1,6 +1,6 @@
-"""One-time sign-in links for the load test (loadtest/README.md), for the 100 test users only.
+"""One-time sign-in links for the load test (loadtest/README.md), for the test users only.
 
-  POST /api/public/loadtest/sign-in-link   {"n": 1..100} with the header X-Loadtest-Key: <LOADTEST_KEY>
+  POST /api/public/loadtest/sign-in-link   {"n": 1..COUNT} with the header X-Loadtest-Key: <LOADTEST_KEY>
                                             → {"token", "user"}: the same one-time token Admin → Settings → "Test
                                             users" → Open makes; the load test signs in with it at
                                             POST /api/public/demo-student, like a person opening that link.
@@ -10,14 +10,16 @@ can't have. This is the same link, unlocked by a key the owner sets in Render in
 
 Safe:
 - off unless LOADTEST_KEY is set in Render (at least 32 characters); then it answers 404 like any unknown address;
-- only the 100 test users (app/core/testusers.py): a number is turned into a test user's fixed id, and the account
-  must still be marked demo and test_user, so no real person can ever be signed in this way;
+- only test users (app/core/testusers.py, however many Admin made): a number is turned into a test user's fixed id,
+  and the account must still be marked demo and test_user with an address on @test.nm7.invalid, so no real person
+  can ever be signed in this way;
 - a wrong key looks the same as "off" (404), and 10 wrong keys from one address in an hour stop that address;
-- at most 300 links an hour in all (a full run needs at most 100);
+- at most 500 links an hour in all (a run needs one per virtual user, up to the number of test users);
 - every link is written to the audit log (actor "loadtest").
 """
 
 import hmac
+import re
 import secrets
 from datetime import timedelta
 from typing import Any
@@ -33,15 +35,18 @@ from app.core.config import get_settings
 from app.core.db import DB, USERS
 from app.core.errors import ApiError
 from app.core.security import hash_token
-from app.core.testusers import COUNT, uid_of
+from app.core.testusers import COUNT, DOMAIN, is_test_user, uid_of
 from app.core.time import now
 
 router = APIRouter(prefix="/api/public/loadtest", tags=["load test"])
 
 MIN_KEY = 32
-LINKS_PER_HOUR = 300
+LINKS_PER_HOUR = 500
 BAD_KEYS_PER_HOUR = 10
 NOT_FOUND = ApiError(404, "not_found", "Not found.")
+# the load test reads up from test user 1 and stops at the first number that doesn't exist
+NO_SUCH = ApiError(404, "no_test_user", "No such test user. Create the test users in Admin first.")
+TEST_ADDRESS = f"@{re.escape(DOMAIN)}$"
 
 
 class LinkIn(BaseModel):
@@ -70,10 +75,13 @@ async def sign_in_link(
     await rate_limit.check(db, "loadtest-link:all", [(LINKS_PER_HOUR, timedelta(hours=1))])
     await rate_limit.record(db, "loadtest-link:all")
     uid = uid_of(body.n)
+    if not is_test_user(uid):  # the fixed test user ids only (app/core/testusers.py), however many there are
+        raise NO_SUCH
     token = secrets.token_urlsafe(32)
     t = now()
     done = await db[USERS].update_one(
-        {"_id": uid, "demo": True, "test_user": True},  # a test user, and still made-up
+        # a test user that is still made-up: marked demo and test user, with an address on @test.nm7.invalid
+        {"_id": uid, "demo": True, "test_user": True, "email_lc": {"$regex": TEST_ADDRESS}},
         {
             "$set": {
                 "demo_login_hash": hash_token(token),
@@ -84,6 +92,6 @@ async def sign_in_link(
         },
     )
     if not done.matched_count:
-        raise ApiError(404, "not_found", "No such test user. Create the test users in Admin first.")
+        raise NO_SUCH
     await audit(db, "loadtest", "loadtest_sign_in_link", target=uid, ip=ip)
     return {"token": token, "user": uid}

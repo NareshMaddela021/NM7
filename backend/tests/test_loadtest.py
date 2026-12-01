@@ -1,6 +1,6 @@
 """The load test's one-time sign-in links (app/admin/loadtest.py): off without LOADTEST_KEY, test users only, a wrong
 key looks like "off", brute force and floods are stopped, every link is audited, and the k6 script's list of test
-user ids (loadtest/test-users.js) is the real one."""
+user ids (loadtest/test-users.js) matches the backend."""
 
 import re
 from pathlib import Path
@@ -10,7 +10,7 @@ import pytest
 from app.admin import loadtest, test_users
 from app.core.config import get_settings
 from app.core.db import AUDIT_LOG, USERS
-from app.core.testusers import IDS, uid_of
+from app.core.testusers import COUNT, IDS, uid_of
 
 URL = "/api/public/loadtest/sign-in-link"
 KEY = "k" * 40
@@ -55,7 +55,7 @@ async def test_link_signs_in_a_test_user_once(client, db, make_client, key_on):
 
 
 async def test_never_a_real_person(client, db, key_on):
-    for n in (0, 101, -1):
+    for n in (0, COUNT + 1, -1):
         assert (await client.post(URL, json={"n": n}, headers={"X-Loadtest-Key": KEY})).status_code == 422
     # test users not created (or removed): nothing to sign in as
     assert (await client.post(URL, json={"n": 1}, headers={"X-Loadtest-Key": KEY})).status_code == 404
@@ -63,6 +63,24 @@ async def test_never_a_real_person(client, db, key_on):
     await db[USERS].insert_one({"_id": uid_of(5), "email": "real@example.com", "role": "customer", "demo": False})
     assert (await client.post(URL, json={"n": 5}, headers={"X-Loadtest-Key": KEY})).status_code == 404
     assert (await db[USERS].find_one({"_id": uid_of(5)})).get("demo_login_hash") is None
+    # marked demo and test user, but not on @test.nm7.invalid: refused too
+    await db[USERS].insert_one(
+        {"_id": uid_of(6), "email": "x@example.com", "email_lc": "x@example.com", "demo": True, "test_user": True}
+    )
+    r = await client.post(URL, json={"n": 6}, headers={"X-Loadtest-Key": KEY})
+    assert r.status_code == 404 and r.json()["error"]["code"] == "no_test_user"
+
+
+async def test_every_test_user_up_to_the_cap(client, db, key_on):
+    """However many test users Admin made (COUNT is the cap), each one gets a link; past the last one the answer is
+    no_test_user, which is where the load test stops counting."""
+    await test_users.create(db)
+    made = await db[USERS].count_documents({"_id": {"$in": list(IDS)}, "demo": True})
+    last = await client.post(URL, json={"n": made}, headers={"X-Loadtest-Key": KEY})
+    assert last.status_code == 200 and last.json()["user"] == uid_of(made)
+    if made < COUNT:
+        past = await client.post(URL, json={"n": made + 1}, headers={"X-Loadtest-Key": KEY})
+        assert past.status_code == 404 and past.json()["error"]["code"] == "no_test_user"
 
 
 async def test_wrong_key_looks_off_and_is_limited(client, db, key_on):
@@ -82,7 +100,10 @@ async def test_links_per_hour_capped(client, db, key_on, monkeypatch):
     assert codes == [200, 200, 200, 429]
 
 
-def test_k6_script_knows_the_real_test_user_ids():
+def test_k6_script_makes_the_backend_ids():
+    """loadtest/test-users.js computes test user ids itself (uuid5, any number); its known ids are the backend's."""
     js = (Path(__file__).resolve().parents[2] / "loadtest" / "test-users.js").read_text()
-    assert tuple(re.findall(r"'([0-9a-f-]{36})'", js)) == IDS
+    known = dict(re.findall(r"(\d+): '([0-9a-f-]{36})'", js))
+    assert known and all(uid_of(int(n)) == i for n, i in known.items())
+    assert "https://nm7.si/test-user/" in js and "6ba7b811-9dad-11d1-80b4-00c04fd430c8" in js
     assert "test.nm7.invalid" in js
