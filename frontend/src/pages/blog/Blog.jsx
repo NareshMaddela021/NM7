@@ -12,6 +12,8 @@ import { usePageMeta } from '../../lib/meta';
 import { freshIndex, getIndex, getPost, liveIndex, mergeIndex, needsLive } from '../../lib/blog/data';
 import { PER_PAGE, fmtDate, relatedPosts } from '../../lib/blog/hygraph';
 import { faqToHtml, richTextToHtml } from '../../lib/blog/richtext';
+import { bylineHtml } from '../../lib/blog/byline';
+import { faqHtmlFor } from '../../lib/blog/faq';
 import { BLOG_DESC, BLOG_TITLE, categoryMeta, pagePath, postMeta } from '../../lib/blog/seo';
 
 function useAsync(fn, deps) {
@@ -182,7 +184,7 @@ export function BlogPost() {
   const p = st.data?.post;
   const m = p ? postMeta(p) : null;
   usePageMeta(p ? { title: m.title.replace(/ · Nm7$/, ''), description: m.description } : { title: 'Blog', description: BLOG_DESC });
-  const html = useMemo(() => (p ? richTextToHtml(p.content) + faqToHtml(p.faq) : ''), [p]);
+  const html = useMemo(() => (p ? richTextToHtml(p.content) + faqHtmlFor(p, faqToHtml) : ''), [p]);
   const body = useRef(null);
   const toc = useToc(body, html);
   if (st.data?.moved) return <Navigate to={`/blog/${st.data.moved}`} replace />;
@@ -213,7 +215,8 @@ export function BlogPost() {
             <article className="blog-article">
               <nav className="blog-crumbs" aria-label="Breadcrumb"><Link to="/blog">Blog</Link>{p.category && <> / <Link to={`/blog/category/${p.category.slug}`}>{p.category.name}</Link></>}</nav>
               <h1 className="display h2">{p.title}</h1>
-              <p className="blog-byline">{p.author ? `${p.author.name} · ` : ''}{fmtDate(p.publishedAt)} · {p.minutes} min read</p>
+              {/* safe: bylineHtml escapes every text (lib/blog/byline.js); the same markup as the pre-render */}
+              <p className="blog-byline" dangerouslySetInnerHTML={{ __html: bylineHtml(p) }} />
               <Cover p={p} className="blog-cover" eager />
               {/* safe: richTextToHtml escapes every text and only emits known tags (see lib/blog/richtext.js) */}
               <div ref={body} className="blog-content" dangerouslySetInnerHTML={{ __html: html }} />
