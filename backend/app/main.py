@@ -133,6 +133,7 @@ from app.partners import router as partners
 from app.payments.admin import admin as payments_admin
 from app.payments.router import router as payments_router
 from app.photos.router import router as photos_router
+from app.playground import snippets as playground_snippets
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
 from app.runner import router as runner
@@ -389,6 +390,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_reports.admin)  # /api/admin/job-reports
     app.include_router(jobs_alerts.me)  # /api/me/job-alerts (C6)
     app.include_router(jobs_saved_searches.me)  # /api/me/saved-searches (PR C)
+    app.include_router(playground_snippets.me)  # /api/me/playground: saved code on /playground
     app.include_router(auto_settings.router)  # /api/me/auto-apply (Phase 3, A1)
     app.include_router(auto_items.router)  # /api/me/auto-apply/items (A2, A3)
     app.include_router(auto_v2.router)  # /api/me/auto-apply/v2 (Auto Apply 2.0, behind its launch switch)
@@ -522,6 +524,7 @@ def create_app() -> FastAPI:
     app.include_router(simple.org)  # /api/org/{org_id}/simple (a college's Simple by default)
     app.include_router(jobs_alerts.public)  # /api/public/jobs/stop-alerts
     app.include_router(jobs_saved_searches.public)  # /api/public/jobs/stop-search-alerts (PR C)
+    app.include_router(playground_snippets.public)  # /api/public/playground/{token}: a shared snippet, read only
     app.include_router(org_feedback.portal)  # /api/recruiter/{token}/feedback (R4)
     app.include_router(org_feedback.account)  # /api/recruiter-account/drives/{id}/feedback
     app.include_router(org_feedback.staff)  # /api/org/{org_id}/recruiter-feedback
