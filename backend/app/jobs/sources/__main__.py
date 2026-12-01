@@ -50,12 +50,15 @@ def trim(data, n: int = 3):
 
 
 def country_facets(facets):
-    """Workday facets kept in a sample: only the country filter (with India and two others)."""
+    """Workday filters kept in a sample: the country and location ones, India's values and two others."""
     out = []
     for f in facets if isinstance(facets, list) else []:
-        if "country" in str(f.get("facetParameter", "")).lower():
-            vals = f.get("values") or []
-            india = [v for v in vals if str(v.get("descriptor", "")).lower() == "india"]
+        name = str(f.get("facetParameter", "")).lower()
+        vals = f.get("values") or []
+        if any(v.get("facetParameter") for v in vals):
+            out += country_facets(vals)
+        elif "country" in name or "location" in name:
+            india = [v for v in vals if "india" in str(v.get("descriptor", "")).lower()][:3]
             out.append({**f, "values": india + [v for v in vals if v not in india][:2]})
     return out
 

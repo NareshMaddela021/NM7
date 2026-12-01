@@ -77,18 +77,33 @@ def workday_parts(board: str) -> tuple[str, str, str]:
     return host, tenant, site
 
 
-def workday_india_facet(data: dict) -> dict | None:
-    """The list's own country filter set to India ({"locationCountry": ["<id>"]}), found in the first page's facets
-    (nested one level on some sites), or None."""
-    stack = list(data.get("facets") or [])
+def _facets(data: dict) -> list[tuple[str, dict]]:
+    """Every (facetParameter, value) of a Workday list's filters, nested groups opened."""
+    out, stack = [], list(data.get("facets") or [])
     while stack:
         f = stack.pop(0)
-        param = f.get("facetParameter") or ""
         for v in f.get("values") or []:
             if v.get("facetParameter"):
                 stack.append(v)
-            elif "country" in param.lower() and (v.get("descriptor") or "").strip().lower() == "india":
-                return {param: [v.get("id")]}
+            else:
+                out.append((f.get("facetParameter") or "", v))
+    return out
+
+
+def workday_india_facet(data: dict) -> dict | None:
+    """The list's own filter for India: its country filter set to India ({"Location_Country": ["<id>"]}); without a
+    country filter, every location value that names India ({"locations": [...]}). None when it has neither."""
+    pairs = _facets(data)
+    for param, v in pairs:
+        if "country" in param.lower() and (v.get("descriptor") or "").strip().lower() == "india":
+            return {param: [v.get("id")]}
+    places: dict[str, list[str]] = {}
+    for param, v in pairs:
+        if "location" in param.lower() and INDIA.search(v.get("descriptor") or "") and v.get("id"):
+            places.setdefault(param, []).append(v["id"])
+    if places:
+        param = max(places, key=lambda k: len(places[k]))
+        return {param: places[param]}
     return None
 
 
@@ -99,8 +114,8 @@ def workday_place(text: str) -> str:
 
 
 def parse_workday(data: dict, company: str, board: str, all_india: bool = False) -> tuple[list[dict], int]:
-    """all_india: the list was filtered by its own India country filter, so "2 Locations" is still India (the city
-    comes from the job's page). A job that names a place abroad is left out either way (a job based abroad can be
+    """all_india: the list was filtered by its own India filter, so "2 Locations" or a plant's name ("Ranjangaon") is
+    still India. A job that names a place abroad is left out either way (a job based abroad can be
     listed under India too)."""
     host, _, site = workday_parts(board)
     rows = []
@@ -111,7 +126,9 @@ def parse_workday(data: dict, company: str, board: str, all_india: bool = False)
         if INDIA.search(loc) or _indian_city(loc):
             place = workday_place(loc)
         elif all_india and re.fullmatch(r"\d+ Locations", loc.strip(), re.I):
-            place = "India"
+            place = "India"  # the city comes from the job's page
+        elif all_india and loc.strip():
+            place = workday_place(loc)  # a plant or campus name ("Ranjangaon"): India, by the list's own filter
         else:
             continue  # unknown: left out rather than guessed
         url = f"https://{host}/en-US/{site}{j.get('externalPath', '')}"
