@@ -385,6 +385,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_reports.admin)  # /api/admin/job-reports
     app.include_router(jobs_alerts.me)  # /api/me/job-alerts (C6)
     app.include_router(jobs_saved_searches.me)  # /api/me/saved-searches (PR C)
+    app.include_router(jobs_saved_searches.default)  # /api/me/job-search-default: the Exclude filter saved as default
     app.include_router(auto_settings.router)  # /api/me/auto-apply (Phase 3, A1)
     app.include_router(auto_items.router)  # /api/me/auto-apply/items (A2, A3)
     app.include_router(auto_v2.router)  # /api/me/auto-apply/v2 (Auto Apply 2.0, behind its launch switch)

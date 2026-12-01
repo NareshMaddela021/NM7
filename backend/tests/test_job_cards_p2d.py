@@ -95,3 +95,53 @@ async def test_admin_sets_company_type(client, db, outbox, admin_client, make_cl
     r = await owner.put(f"/api/admin/companies/{cid}/company-type", json={"types": []})
     assert r.json()["companyType"] == [] and "company_type" not in await db[COMPANIES].find_one({"_id": cid})
     assert "companyType" not in by_title(await seeker.get("/api/jobs"))["Support Executive"]
+
+
+DEFAULT = "/api/me/job-search-default"
+
+
+async def test_exclusions_saved_as_my_default(client, db, outbox, make_client):
+    """'Save as my default': kept on the person's own record, cleaned, cleared, signed-in job seekers only, a limit
+    on saves, and removed with the account."""
+    from app.core.db import USERS
+    from app.me.erase import erase_account
+
+    assert (await client.get(DEFAULT)).status_code == 401  # signed out
+    await signup(client, outbox)
+    uid = (await db[USERS].find_one({"email": "sai@example.com"}))["_id"]
+    assert (await client.get(DEFAULT)).json() == {"excludeStaffing": False, "excludeCompany": [], "at": None}
+    r = await client.put(
+        DEFAULT,
+        json={"excludeStaffing": True, "excludeCompany": ["  TeamLease ,  Services ", "teamlease services", ""]},
+    )
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["excludeStaffing"] is True and d["excludeCompany"] == ["TeamLease Services"] and d["at"]
+    assert (await client.get(DEFAULT)).json()["excludeCompany"] == ["TeamLease Services"]
+    row = (await db[USERS].find_one({"_id": uid}))["job_search_default"]
+    assert row["exclude_staffing"] is True and row["exclude_company"] == ["TeamLease Services"]
+    # too many companies, or a name that is not text: refused
+    r = await client.put(DEFAULT, json={"excludeCompany": [f"Co {i}" for i in range(11)]})
+    assert r.status_code == 422
+    r = await client.put(DEFAULT, json={"excludeCompany": [{"$gt": ""}]})
+    assert r.status_code == 422
+    # a long name is cut to 60 characters
+    d = (await client.put(DEFAULT, json={"excludeCompany": ["A" * 200]})).json()
+    assert d["excludeCompany"] == ["A" * 60] and d["excludeStaffing"] is False
+    # nothing excluded = no default; DELETE clears
+    assert (await client.put(DEFAULT, json={"excludeStaffing": False, "excludeCompany": []})).json()["at"] is None
+    assert "job_search_default" not in await db[USERS].find_one({"_id": uid})
+    await client.put(DEFAULT, json={"excludeStaffing": True})
+    assert (await client.delete(DEFAULT)).json() == {"excludeStaffing": False, "excludeCompany": [], "at": None}
+    assert "job_search_default" not in await db[USERS].find_one({"_id": uid})
+    # saving over and over is limited
+    codes = [(await client.put(DEFAULT, json={"excludeStaffing": True})).status_code for _ in range(30)]
+    assert 429 in codes
+    # another person never sees it
+    other = make_client()
+    await signup(other, outbox, email="ravi@example.com", name="Ravi Kumar")
+    assert (await other.get(DEFAULT)).json()["excludeStaffing"] is False
+    # deleting the account removes it
+    await db[USERS].update_one({"_id": uid}, {"$set": {"job_search_default": {"exclude_staffing": True}}})
+    await erase_account(db, uid)
+    assert "job_search_default" not in await db[USERS].find_one({"_id": uid})

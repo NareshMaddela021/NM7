@@ -141,7 +141,7 @@ export function Privacy() {
       'Account details: name, email, mobile number, password (stored encrypted).',
       'If you sign in with Google: your Google account ID, email, name and picture link. Never your Google password.',
       'Resume content you add or upload — this can include education, work history, photo, date of birth, family names and address if you choose to add them.',
-      'Job search details: your job profile, saved jobs, applications, the answers you give to companies’ questions, and your Auto Apply rules.',
+      'Job search details: your job profile, saved jobs, applications, the answers you give to companies’ questions, your Auto Apply rules, and the job search exclusions you save as your default (staffing agencies, companies you hide).',
       'Ready to join details, if you turn it on: when you can join, cities, expected salary, notice period and job types.',
       'Skill checks and vetting, if you take them: your answers, scores and what is watched during a check (see “Skill checks and vetting” below).',
       'Your date of birth, once, before skill checks or AI interviews (only to check your age).',

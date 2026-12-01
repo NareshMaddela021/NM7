@@ -98,6 +98,11 @@ const EN = {
   'js.exclude.addBtn': 'Exclude',
   'js.exclude.remove': 'Stop excluding {name}',
   'js.exclude.note': 'Saved with a saved search.',
+  'js.exclude.saveDefault': 'Save as my default',
+  'js.exclude.clearDefault': 'Clear my default',
+  'js.exclude.defaultOn': 'Your default: {list}. It is used each time you open Jobs.',
+  'js.exclude.saved': 'Saved. Jobs will use this each time.',
+  'js.exclude.cleared': 'Your default is cleared.',
 };
 
 const TE = {
