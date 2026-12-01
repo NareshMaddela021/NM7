@@ -122,6 +122,9 @@ jobs:
       E2E_SHARD: ${{ matrix.shard }}
       E2E_DB: nm7_s${{ matrix.shard }}_e2e # e2e_seed.py only touches a database whose name ends in _e2e
       PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.shard }}.zip
+      # Playwright splits by number of tests; these weights (from the 1 Dec timings) give each shard ~12 min of tests
+      # instead of 8-19 min. If a Playwright update drops this setting it splits evenly: slower, still correct.
+      PWTEST_SHARD_WEIGHTS: ${{ !inputs.specs && '8:11:14:9:6' || '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -213,7 +216,7 @@ jobs:
             for (const su of r.suites || []) walk(su, su.file);
             const flaky = out.filter((t) => t.status === "flaky"), bad = out.filter((t) => t.status === "unexpected");
             const lines = [`### e2e: ${s.expected || 0} passed, ${s.unexpected || 0} failed, ${s.flaky || 0} flaky (passed on retry), ${s.skipped || 0} skipped`,
-              `Shard reports merged: ${require("fs").readdirSync("all-blob-reports").length}`];
+              `Shard reports merged: ${require("fs").readdirSync("all-blob-reports").filter((f) => f.endsWith(".zip")).length}`];
             if (bad.length) lines.push("", "Failed:", ...bad.map((t) => `- ${t.file}: ${t.title}`));
             if (flaky.length) lines.push("", "Flaky (failed, then passed on retry):", ...flaky.map((t) => `- ${t.file}: ${t.title}`));
             require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n"); console.log(lines.join("\n"));'
