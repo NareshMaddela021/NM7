@@ -24,6 +24,7 @@ from app.core.errors import ApiError
 from app.core.time import now
 from app.jobs import fit as fitmod
 from app.jobs import search as S
+from app.jobs import searchtext as T
 from app.jobs.titles import display_title
 from app.me.service import ms
 
@@ -141,6 +142,16 @@ async def _person(db, auth) -> tuple[str, fitmod.Person | None]:
     return ("on", p) if p else ("no_resume", None)
 
 
+def _prefer(auth, person: fitmod.Person | None) -> set[str]:
+    """searchsense: the signed-in person's own role families (target role, else the resume's headline or latest
+    role), the sense of a word that means two jobs when it is searched on its own."""
+    if not auth:
+        return set()
+    r = person.r if person else None
+    return T.profile_families(getattr(auth.user, "target_role", "") or "", r.headline if r else "",
+                              r.roles[0] if r and r.roles else "")  # fmt: skip
+
+
 @router.get("")
 async def search(
     db: DB,
@@ -176,7 +187,9 @@ async def search(
     state, person = await _person(db, auth)
     asked = sort if sort in ("relevance", "new", "match") else ""
     base = await S.base_query(db, params)
-    res = await S.run(db, q, f, base, "" if asked == "match" else asked, get_settings().jobs_search_engine)
+    prefer = _prefer(auth, person) if q.strip() else set()
+    res = await S.run(db, q, f, base, "" if asked == "match" else asked, get_settings().jobs_search_engine,
+                      prefer=prefer)  # fmt: skip
     eff = res.sort
     rows = res.rows
     if person and (asked == "match" or (not asked and eff == "new")):  # Batch B: best match first when signed in

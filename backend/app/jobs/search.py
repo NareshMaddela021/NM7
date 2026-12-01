@@ -440,7 +440,7 @@ def _concept_filter(c: T.Concept) -> dict[str, Any]:
 def _legacy(c: T.Concept) -> dict[str, Any]:
     """A job not indexed yet: the concept's words (or its first typo fix) at a word start in the title, company or
     skills, as the search did before."""
-    opts = [a.toks for a in c.alts if a.kind in ("words", "typo")]
+    opts = list(dict.fromkeys(tuple(map(T.plain, a.toks)) for a in c.alts if a.kind in ("words", "typo")))
     rx = "|".join(r"\s*".join(r"\b" + re.escape(w) for w in toks) for toks in opts)
     pat = {"$regex": rx, "$options": "i"}
     return {"$or": [{"title": pat}, {"company.name": pat}, {"skills": pat}]}
@@ -467,7 +467,7 @@ def atlas_pipeline(qry: T.Query, base: dict[str, Any], cap: int, index: str = "j
                    synonyms: str = "job_terms") -> list[dict[str, Any]]:  # fmt: skip
     """$search over the words: fuzzy on the titles and skills, synonyms on the titles, skills and description; the
     usual filters after it. The app ranks the result (Atlas's score is added to it)."""
-    text = " ".join(" ".join(c.words) for c in qry.concepts)
+    text = " ".join(" ".join(map(T.plain, c.words)) for c in qry.concepts)
     should = [
         {"text": {"query": text, "path": ["display_title", "title"], "fuzzy": {"maxEdits": 1, "prefixLength": 1},
                   "score": {"boost": {"value": 3}}}},
@@ -517,7 +517,7 @@ async def typo_fixes(db, qry: T.Query, base: dict[str, Any]) -> dict[str, str]:
     known job word is close to ("analist" -> analyst, "devloper" -> developer, "custmer" -> customer)."""
     sp = speller()
     todo = [c.words[0] for c in qry.concepts if len(c.words) == 1 and T.max_edits(c.words[0])
-            and not any(a.kind == "fam" for a in c.alts)]  # fmt: skip
+            and T.SENSE not in c.words[0] and not any(a.kind == "fam" for a in c.alts)]  # fmt: skip
     if not todo:
         return {}
 
@@ -541,8 +541,8 @@ async def typo_fixes(db, qry: T.Query, base: dict[str, Any]) -> dict[str, str]:
 def corrected(qry: T.Query, fixes: dict[str, str]) -> T.Query:
     """The search again with the typo fixes in place, so fixed words can form a role family ("custmer support"); the
     fixed words count a little less than typed ones."""
-    words = [fixes.get(w, w) for c in qry.concepts for w in c.words]
-    again = T.parse_query(" ".join(words))
+    words = [fixes.get(w, T.plain(w)) for c in qry.concepts for w in c.words]
+    again = T.parse_query(" ".join(words), qry.prefer)
     fixed = set(fixes.values())
     for c in again.concepts:
         if fixed & set(c.words):
@@ -601,9 +601,11 @@ def rank(rows: list[dict[str, Any]], qry: T.Query, sort: str, t: datetime, score
 
 
 async def run(db, q: str, f: Filters, base: dict[str, Any], sort: str = "", engine: str = "builtin",
-              t: datetime | None = None) -> Result:  # fmt: skip
+              t: datetime | None = None, prefer: set[str] | frozenset[str] = frozenset()) -> Result:  # fmt: skip
+    """`prefer`: the searcher's own role families (searchsense): the sense of a word that means two jobs, typed on
+    its own ("warehouse" for a warehouse associate, a data warehouse for a data engineer)."""
     t = t or now()
-    qry = T.parse_query(q)
+    qry = T.parse_query(q, prefer)
     f, hints = merge_hints(f, qry)
     understood: dict[str, Any] = {**hints}
     if qry.typed and not T.words(qry.raw):  # only punctuation ("("): nothing to look for

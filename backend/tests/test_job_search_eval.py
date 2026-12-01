@@ -5,6 +5,11 @@ are relevant), how many are relevant. The old search (the words as one piece of 
 first) is scored too, for the before / after numbers in the PR.
 
     TEST_MONGODB_DB=nm7_eval_test python -m pytest tests/test_job_search_eval.py -s   # prints the table
+
+searchsense: 16 more searches (noted "searchsense") for words that mean two different jobs: warehouse / data
+warehouse, sales / Salesforce Sales Cloud, support / support engineer, driver / device driver, operator / computer
+operator, security / cyber security, delivery / delivery manager, architect / solution architect. Each can list
+`wrong` jobs (the other sense) that must not be in its first five.
 """
 
 import json
@@ -17,6 +22,7 @@ from app.core.time import now
 from app.jobs import service
 from app.jobs.model import JobIn
 from app.jobs.public import live_filter
+from tests.conftest import signup
 
 DATA = json.loads((Path(__file__).parent / "fixtures" / "job_search_eval.json").read_text())
 K = 5
@@ -53,7 +59,7 @@ async def old_search(db, q: str) -> list[dict]:
     return await db[JOBS].find(query).sort([("posted_at", -1), ("_id", 1)]).to_list(50)
 
 
-async def scores(client, db) -> tuple[list[tuple[str, float, float, int, int]], float, float]:
+async def scores(client, db) -> tuple[list[tuple[str, float, float, int, int, list[str]]], float, float]:
     ids = await load(db)
     rows = []
     for item in DATA["queries"]:
@@ -62,8 +68,9 @@ async def scores(client, db) -> tuple[list[tuple[str, float, float, int, int]], 
         if not new and r.get("nearby"):
             new = [ids[j["id"]] for j in r["nearby"]["items"]]
         old = [ids[j["_id"]] for j in await old_search(db, item["q"])]
+        wrong = [x for x in new[:K] if x in item.get("wrong", [])]
         rows.append((item["q"], precision(old, item["relevant"]), precision(new, item["relevant"]), len(old),
-                     r["total"]))  # fmt: skip
+                     r["total"], wrong))  # fmt: skip
     before = sum(x[1] for x in rows) / len(rows)
     after = sum(x[2] for x in rows) / len(rows)
     return rows, before, after
@@ -71,14 +78,20 @@ async def scores(client, db) -> tuple[list[tuple[str, float, float, int, int]], 
 
 async def test_eval_precision_at_5_before_and_after(client, db):
     rows, before, after = await scores(client, db)
-    print(f"\n{'search':32} {'P@5 before':>10} {'P@5 after':>10} {'found before':>13} {'found after':>12}")
-    for q, b, a, nb, na in rows:
-        print(f"{q:32} {b:10.2f} {a:10.2f} {nb:13d} {na:12d}")
+    print(f"\n{'search':32} {'P@5 before':>10} {'P@5 after':>10} {'found before':>13} {'found after':>12}  wrong")
+    for q, b, a, nb, na, wrong in rows:
+        print(f"{q:32} {b:10.2f} {a:10.2f} {nb:13d} {na:12d}  {' '.join(wrong)}")
     print(f"{'mean':32} {before:10.2f} {after:10.2f}")
     assert after >= 0.85, after
     assert after > before + 0.3
-    weak = [q for q, _b, a, _nb, _na in rows if a < 0.6]
+    weak = [q for q, _b, a, _nb, _na, _w in rows if a < 0.6]
     assert len(weak) <= 2, weak
+    # searchsense: the other sense of a two-job word is never in a first five
+    assert not [(q, w) for q, *_x, w in rows if w], [(q, w) for q, *_x, w in rows if w]
+    sense = {x["q"] for x in DATA["queries"] if x.get("note", "").startswith("searchsense")}
+    assert len(sense) >= 16
+    mean = sum(a for q, _b, a, *_x in rows if q in sense) / len(sense)
+    assert mean >= 0.9, mean
 
 
 async def test_pm_examples(client, db):
@@ -97,3 +110,50 @@ async def test_pm_examples(client, db):
     # "telecaller hyderabad": Hyderabad's telecallers; the Pune one is not an exact match
     first, r = await top("telecaller hyderabad")
     assert set(first) == {"tc1", "tc2", "tc3"} and r["understood"]["cities"] == ["Hyderabad"]
+
+
+IT_WAREHOUSE = {"itw1", "itw2", "itw3", "itw4"}
+WAREHOUSE = {"wh1", "wh2", "wh3", "x082"}
+
+
+async def test_warehouse_in_pune_is_never_a_data_warehouse_job(client, db):
+    """The live bug: "warehouse" in Pune showed "Advisor, Software Development Engineering" and "DevOps Architect" (a
+    data warehouse in their skills or description). Not as matches, and not as nearby jobs either."""
+    ids = await load(db)
+    for params in ({"q": "warehouse", "city": "Pune"}, {"q": "warehouse pune"},
+                   {"q": "warehouse", "city": "Pune", "experience": "fresher"},
+                   {"q": "warehouse", "city": "Pune", "experience": "5_plus"}):  # fmt: skip
+        r = (await client.get("/api/jobs", params=params)).json()
+        found = [ids[j["id"]] for j in r["items"]] + [ids[j["id"]] for j in (r.get("nearby") or {}).get("items", [])]
+        assert found and not IT_WAREHOUSE & set(found), (params, found)
+        assert set(found) <= WAREHOUSE | {"x003", "x007", "x028", "x032", "x053", "x057", "x078", "x103", "x107"}
+    # "data warehouse" still finds the IT jobs (and no warehouse associate)
+    r = (await client.get("/api/jobs", params={"q": "data warehouse"})).json()
+    found = [ids[j["id"]] for j in r["items"]]
+    assert set(found[:4]) == IT_WAREHOUSE and not WAREHOUSE & set(found)
+
+
+async def test_the_searchers_own_role_breaks_the_tie(make_client, outbox, db):
+    """A two-job word on its own takes the sense of the searcher's own role family (their target role): a warehouse
+    associate's "warehouse" is the logistics job, a data engineer's the data warehouse. Signed out: the plain sense."""
+    from app.core.db import USERS
+
+    ids = await load(db)
+
+    async def first(role: str | None, q: str, n: int = 3) -> list[str]:
+        c = make_client()
+        if role is not None:
+            email = f"{role.replace(' ', '').lower() or 'none'}@example.com"
+            await signup(c, outbox, email=email, name="Suresh Kumar")
+            await db[USERS].update_one({"email_lc": email}, {"$set": {"target_role": role}})
+        r = (await c.get("/api/jobs", params={"q": q})).json()
+        return [ids[j["id"]] for j in r["items"]][:n]
+
+    assert set(await first(None, "warehouse")) <= WAREHOUSE | {"x003", "x007", "x028", "x053", "x078", "x103"}
+    assert not IT_WAREHOUSE & set(await first("Warehouse Associate", "warehouse", 10))
+    assert set(await first("Data Engineer", "warehouse")) <= IT_WAREHOUSE
+    # the context in the words wins over the role: a warehouse associate who types "data warehouse" gets the IT jobs
+    assert set(await first("Warehouse Associate", "data warehouse")) <= IT_WAREHOUSE
+    # "support": customer support first signed out; technical support first for an IT support person
+    assert (await first(None, "support", 1))[0] in {"cs1", "cs2", "cs3", "cs4", "cs5", "csS", "csL", "sup3"}
+    assert (await first("System Administrator", "support", 1))[0] in {"sup1", "sup2", "it1", "it2"}
