@@ -10,6 +10,7 @@ MONGODB_DB=nm7_e2e uv run python -m tests.e2e_seed reset
                                           without calling Razorpay (the browser tests run without Razorpay keys)
 ... company-verify COMPANY_ID              → {"ok": true} (as if an admin approved it: Verified for a year)
 ... job JSON [STATUS] [AGE_HOURS]       → {"id", "slug"} (a job-board job, as an admin would add it)
+... test-users                        → {"created": 100, "resumes": 80} (the 100 test users, loadtest/)
 ... aa2-tester EMAIL                   → Auto Apply 2.0 shown to this email while hidden
 ... trust-agent-person EMAIL PHONE     → T5: that person's mobile number, an adult age check and a resume (no consent)
 ... trust-t11-book EMAIL CID JOB      → T11: a shortlisted application + its one-tap booking link token
@@ -292,6 +293,10 @@ async def main(cmd: str, *args: str) -> dict:
         await get_client().drop_database(name)
         await ensure_indexes(db)
         return {"ok": True}
+    if cmd == "test-users":  # the 100 test users (Admin → Settings → "Test users"), for the load test's CI run
+        from app.admin import test_users
+
+        return await test_users.create(db)
     if cmd == "site-langs":  # Admin → Settings → "Show Telugu and Hindi" (item 41): on | off
         (state,) = args
         await db["settings"].update_one({"_id": "site"}, {"$set": {"languages.te_hi": state == "on"}}, upsert=True)

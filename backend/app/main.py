@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from app import automation, home_events, stories
 from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
+from app.admin import loadtest as loadtest_links
 from app.admin import test_users
 from app.admin import views as admin_views
 from app.admin.console import router as admin_console_router
@@ -323,6 +324,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_setup_router)  # before admin_router: /api/admin/setup is public
     app.include_router(admin_views.router)  # /api/admin/views (Switch to …, View as this user, Back to Admin)
     app.include_router(test_users.router)  # /api/admin/test-users (100 test users for checking the live site)
+    app.include_router(loadtest_links.router)  # /api/public/loadtest (test users only, off without LOADTEST_KEY)
     app.include_router(admin_router)
     app.include_router(org_demo_login.admin)  # /api/admin/demo-org/coordinator (before orgs.admin)
     app.include_router(org_demo_login.public)  # /api/public/demo-coordinator
