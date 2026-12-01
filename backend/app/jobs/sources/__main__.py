@@ -106,6 +106,10 @@ def main(argv: list[str] | None = None) -> int:
               f"{' - ' + out['error'] if out.get('error') else ''}")  # fmt: skip
         if out.get("india"):
             print(f"  families {json.dumps(out['families'])}\n  cities {json.dumps(out['cities'])}")
+            if a.cmd == "report":
+                from app.jobs.sources.report import family_of
+
+                print("  titles " + json.dumps(sorted({f"{family_of(r['title'])}: {r['title']}" for r in rows})[:400]))
         if a.cmd == "report" and a.samples and rows:
             d = pathlib.Path(a.samples)
             d.mkdir(parents=True, exist_ok=True)

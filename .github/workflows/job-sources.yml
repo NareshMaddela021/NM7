@@ -33,12 +33,6 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --frozen --no-dev
-      - name: PROBE robots (temporary)
-        run: |
-          for h in api.smartrecruiters.com jobs.smartrecruiters.com www.amazon.jobs philips.wd3.myworkdayjobs.com api.lever.co boards-api.greenhouse.io; do
-            echo "== $h"; curl -s -m 20 -A 'Nm7JobCollector/1.0 (+https://nm7.si/contact)' "https://$h/robots.txt" | head -60; echo
-          done
-          curl -s -m 20 'https://www.amazon.jobs/en/search.json?country=IND&result_limit=2&offset=0&sort=recent' | head -c 2500; echo
       - name: Report (robots.txt, India jobs today by role family)
         env:
           CANDIDATES: --candidates  # PROBE: temporary
@@ -46,6 +40,8 @@ jobs:
           mkdir -p out
           uv run python -m app.jobs.sources report $CANDIDATES --json out/report.json --samples out/rows --raw out/raw | tee out/report.txt
           { echo '### Non-IT sources: India jobs today'; echo '```'; cat out/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: PROBE raw samples (temporary)
+        run: for f in out/raw/amazon-in.json out/raw/maersk-wd.json out/raw/jci-wd.json; do echo "== $f"; head -c 30000 "$f"; echo; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
