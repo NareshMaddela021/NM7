@@ -7,6 +7,7 @@ import asyncio
 from app.admin import test_users
 from app.core.db import APPLICATIONS, AUDIT_LOG, RESUMES, SESSIONS, USERS
 from app.core.email import Email, send_safely
+from app.core.resume_blank import is_blank_resume
 from app.core.testusers import BATCH, COUNT, IDS, is_test_user, uid_of
 from tests.test_companies_apply import company_job
 from tests.test_companies_posting import no_ai, verified  # noqa: F401
@@ -222,3 +223,90 @@ async def test_new_users_keep_every_safety_rule(client, outbox, db, admin_client
     await db[USERS].update_one({"_id": uid_of(133)}, {"$set": {"demo": False}})
     out = (await client.get(url, params={"job": j}, headers=H(session))).json()
     assert len(out["items"]) == 2
+
+
+# ---------- "No resume" test users have no resume at all ----------
+
+
+def blank(name="", email="", phone=""):
+    """What the builder saves on a first visit to the dashboard (frontend builder/schema.js EMPTY + the account)."""
+    return {
+        "personal": {"name": name, "headline": "", "email": email, "phone": phone, "location": "", "level": ""},
+        "hobbies": "", "strengths": "",
+        "pinfo": {"father": "", "mother": "", "dob": "", "gender": "", "marital": "", "nationality": "",
+                  "languages": "", "address": ""},
+        "decl": {"text": "I hereby declare that the information given above is true.", "place": "", "date": "",
+                 "name": ""},
+        "summary": "", "exp": [], "edu": [],
+        "skillGroups": [{"id": "core", "label": "Core Technologies / Languages", "value": ""}],
+        "proj": [], "certs": [], "ach": [], "langs": [],
+        "links": {"linkedin": "", "github": ""}, "linkStyle": "icon", "linkExtras": [], "custom": [],
+        "hidden": {"hobbies": True}, "showPhoto": False, "titles": {}, "design": None,
+        "cover": {"company": "", "role": "", "subject": True},
+    }  # fmt: skip
+
+
+def test_blank_resume_rule():
+    assert is_blank_resume(None) and is_blank_resume({}) and is_blank_resume(blank())
+    assert is_blank_resume(blank("Asha Rao (test)", "user001@test.nm7.invalid", "+91 90000 00000"))  # the account's
+    assert not is_blank_resume({**blank(), "summary": "Fresher looking for data work."})
+    assert not is_blank_resume({**blank(), "edu": [{"institution": "JNTU", "degree": ""}]})
+    assert not is_blank_resume({**blank(), "skillGroups": [{"id": "core", "label": "Core", "value": "SQL"}]})
+    assert not is_blank_resume({**blank(), "personal": {**blank()["personal"], "headline": "Data Analyst"}})
+    assert not is_blank_resume({**blank(), "links": {"linkedin": "https://linkedin.com/in/asha"}})
+    started = test_users.resume_data(test_users.person(1))  # a "Started" test user: name and studies typed
+    assert test_users.person(1)["stage"] == "started" and not is_blank_resume(started)
+
+
+async def test_no_resume_test_users_have_none_and_the_quick_start_asks(db, admin_client, make_client):
+    owner = await admin_client("owner")
+    await owner.post(ADMIN)
+    await owner.post(f"{ADMIN}/more")
+    none = [test_users.person(i) for i in range(test_users.COUNT) if test_users.person(i)["stage"] == "none"]
+    assert len(none) == 40 and {p["n"] for p in none} >= {1, 101}  # 20 in the first 100, 20 in the next 100
+    assert await db[RESUMES].count_documents({"user_id": {"$in": [p["id"] for p in none]}}) == 0
+    # open "No resume" test user 101: the quick start asks for a resume, also after the dashboard saved a blank one
+    r = (await owner.post(f"{ADMIN}/101/open")).json()
+    phone = make_client()
+    await phone.post("/api/public/demo-student", json={"token": r["path"].split("#t=")[1]})
+    s = (await phone.get("/api/me/setup")).json()["setup"]["jobseeker"]
+    assert "resume" not in s["answers"] and "resume" not in s["prefilled"]
+    me = (await phone.get("/api/auth/me")).json()
+    made = await phone.post("/api/me/resumes", json={"id": "r1blank", "name": "My resume", "active": True,
+                                                     "data": blank(me["name"], me["email"])})  # fmt: skip
+    assert made.status_code == 201, made.text
+    s = (await phone.get("/api/me/setup")).json()["setup"]["jobseeker"]
+    assert "resume" not in s["answers"] and "resume" not in s["prefilled"]
+    finish = await phone.put("/api/me/setup/jobseeker", json={"answers": {}, "done": True})
+    assert finish.status_code == 400 and finish.json()["error"]["code"] == "resume_needed"
+    # a test user with a complete resume (test user 103): the quick start knows it
+    r = (await owner.post(f"{ADMIN}/103/open")).json()
+    other = make_client()
+    await other.post("/api/public/demo-student", json={"token": r["path"].split("#t=")[1]})
+    s = (await other.get("/api/me/setup")).json()["setup"]["jobseeker"]
+    assert s["answers"].get("resume") == "uploaded" and "resume" in s["prefilled"]
+
+
+async def test_repair_removes_blank_resumes_of_no_resume_test_users_only(db, admin_client):
+    assert (await (await admin_client("support")).post(f"{ADMIN}/repair-resumes")).status_code == 403
+    owner = await admin_client("owner")
+    await owner.post(ADMIN)
+    t = test_users.now()
+    doc = lambda uid, key, data: {"key": key, "user_id": uid, "name": "My resume", "data": data, "active": True,  # noqa: E731
+                                  "versions": [], "created_at": t, "updated_at": t}  # fmt: skip
+    typed = {**blank(), "summary": "I typed this myself."}
+    await db[USERS].insert_one({"_id": "real", "email_lc": "real@example.com", "name": "Real", "role": "customer"})
+    await db[RESUMES].insert_many([
+        doc(uid_of(1), "rb", blank("Asha (test)")),  # "No resume" test user, blank: goes
+        doc(uid_of(6), "rb", blank()),  # "No resume" test user, blank: goes
+        doc(uid_of(11), "rt", typed),  # "No resume" test user who typed something: stays
+        doc(uid_of(2), "rb", blank()),  # a "Started" test user: never touched
+        doc("real", "rb", blank()),  # a real person's blank resume: never touched
+    ])  # fmt: skip
+    assert (await owner.post(f"{ADMIN}/repair-resumes")).json() == {"removed": 2}
+    left = {(r["user_id"], r["key"]) async for r in db[RESUMES].find({"key": {"$in": ["rb", "rt"]}})}
+    assert left == {(uid_of(11), "rt"), (uid_of(2), "rb"), ("real", "rb")}
+    assert await db[RESUMES].count_documents({"user_id": "real"}) == 1
+    assert (await owner.post(f"{ADMIN}/repair-resumes")).json() == {"removed": 0}  # safe to press again
+    logged = [a["data"] async for a in db[AUDIT_LOG].find({"action": "test_users_repair_resumes"})]
+    assert logged == [{"removed": 2}, {"removed": 0}]

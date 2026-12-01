@@ -7,7 +7,7 @@ import { TestUsersPanel, askText, countText, toAdd } from './TestUsers';
 const row = (n) => ({ n, id: `id${n}`, name: `P${n} (test)`, kind: 'student', years: 0, resume: 'full', role: 'Data Analyst', city: 'Pune', opened: false });
 const data = (count, more) => ({ count, total: 200, batch: 100, more, users: Array.from({ length: count }, (_, i) => row(i + 1)) });
 const noop = () => {};
-const panel = (d, ask = null) => renderToStaticMarkup(<TestUsersPanel d={d} busy={false} ask={ask} setAsk={noop} onCreate={noop} onMore={noop} onRemove={noop} onOpen={noop} />);
+const panel = (d, ask = null) => renderToStaticMarkup(<TestUsersPanel d={d} busy={false} ask={ask} setAsk={noop} onCreate={noop} onMore={noop} onRemove={noop} onOpen={noop} onRepair={noop} />);
 
 describe('Admin: test users', () => {
   it('shows the count out of 200', () => {
@@ -37,6 +37,10 @@ describe('Admin: test users', () => {
     expect(askText(data(200, false), 'create')).toContain('removes all 200 test users and everything they made, then creates 100 fresh ones');
     expect(askText(data(200, false), 'remove')).toContain('removes all 200 test users');
     expect(panel(data(0, false), 'create')).toContain('test-users-create-confirm');
+  });
+  it('offers to clear empty resumes of No resume users once there are test users', () => {
+    expect(panel(data(0, false))).not.toContain('test-users-repair');
+    expect(panel(data(100, true))).toContain('Clear empty resumes of No resume users');
   });
   it('lists every test user', () => {
     expect(panel(data(200, false)).match(/data-testid="test-user-row"/g)).toHaveLength(200);

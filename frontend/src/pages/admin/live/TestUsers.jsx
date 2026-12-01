@@ -36,7 +36,7 @@ export function askText(d, ask) {
 const DO = { create: 'Create', more: 'Add them', remove: 'Remove' };
 
 /** The page part that shows the count, the buttons and the on-page check (props only, so it can be tested). */
-export function TestUsersPanel({ d, busy, ask, setAsk, onCreate, onMore, onRemove, onOpen }) {
+export function TestUsersPanel({ d, busy, ask, setAsk, onCreate, onMore, onRemove, onOpen, onRepair }) {
   const go = { create: onCreate, more: onMore, remove: onRemove }[ask];
   return (
     <div className="stack g8">
@@ -45,6 +45,7 @@ export function TestUsersPanel({ d, busy, ask, setAsk, onCreate, onMore, onRemov
         {!ask && <button type="button" className="btn btn-signal" disabled={busy} onClick={() => setAsk('create')} data-testid="test-users-create">{d.count === 0 ? `Create ${d.batch || 100} test users` : 'Start fresh (create again)'}</button>}
         {!ask && d.more && <button type="button" className="btn btn-signal" disabled={busy} onClick={() => setAsk('more')} data-testid="test-users-more">Add {toAdd(d)} more</button>}
         {!ask && d.count > 0 && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setAsk('remove')} data-testid="test-users-remove">Remove test users</button>}
+        {!ask && d.count > 0 && <button type="button" className="link-btn small" disabled={busy} onClick={onRepair} data-testid="test-users-repair" title="Only test users made with No resume, and only resumes with nothing typed in">Clear empty resumes of No resume users</button>}
       </div>
       {ask && (
         <div className="row g8 well" role="alert" style={{ flexWrap: 'wrap' }} data-testid="test-users-ask">
@@ -82,13 +83,14 @@ export function TestUsers() {
   const create = () => run(async () => { await http('/api/admin/test-users', { method: 'POST' }); done(); }, '100 test users are ready');
   const more = () => run(async () => { const r = await http('/api/admin/test-users/more', { method: 'POST' }); done(); return r; }, 'Test users added');
   const remove = () => run(async () => { await http('/api/admin/test-users', { method: 'DELETE' }); done(); }, 'Test users removed');
+  const repair = () => run(async () => { const r = await http('/api/admin/test-users/repair-resumes', { method: 'POST' }); st.reload(); toast(r.removed ? `${r.removed} empty resumes removed` : 'No empty resumes found'); });
   const open = (n) => run(async () => { const r = await http(`/api/admin/test-users/${n}/open`, { method: 'POST' }); window.location.assign(r.path); });
   return (
     <section className="mcard as-sec" id="set-test-users" aria-label="Test users" data-testid="test-users">
       <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true"><IcUsers /></span><span className="mcard-ht"><h2 className="mcard-title">Test users</h2></span></header>
       <span className="xs muted">Up to 200 made-up people for checking the site, 100 at a time: students, freshers, experienced and senior people, with no resume, a started one or a complete one. Not counted in your numbers, never emailed, never shown to a real company, and they can’t apply to a real company’s job on Nm7. Opening one shows the site as that person; you stay signed in as admin and Back to Admin at the top brings you back.</span>
       <Loading st={st}>{(d) => (
-        <TestUsersPanel d={d} busy={busy} ask={ask} setAsk={setAsk} onCreate={create} onMore={more} onRemove={remove} onOpen={open} />
+        <TestUsersPanel d={d} busy={busy} ask={ask} setAsk={setAsk} onCreate={create} onMore={more} onRemove={remove} onOpen={open} onRepair={repair} />
       )}</Loading>
     </section>
   );

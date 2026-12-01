@@ -8,6 +8,8 @@ and senior people, IT and non-IT, with no resume, a started resume or a full one
   POST   /api/admin/test-users/more        once users 1-100 exist: add the missing ones of users 101-200 ("Add 100
                                            more"). Idempotent: a second press or a double click adds nothing, and
                                            there are never more than COUNT (200) test users
+  POST   /api/admin/test-users/repair-resumes  remove blank resumes from the test users made with "No resume" only
+                                           (the builder saves a blank "My resume" when one is first opened)
   DELETE /api/admin/test-users             remove them and everything they made
   POST   /api/admin/test-users/{n}/open    a one-time link (5 minutes; only a hash is stored) that signs this browser
                                            in as test user n (the same /demo-student page the demo students use)
@@ -36,6 +38,7 @@ from app.core import rate_limit
 from app.core.db import DB, EMAIL_CODES, RESUMES, SESSIONS, USERS
 from app.core.errors import ApiError
 from app.core.heavy import heavy_or_busy
+from app.core.resume_blank import is_blank_resume
 from app.core.security import hash_token
 from app.core.testusers import BATCH, COUNT, DOMAIN, IDS, uid_of
 from app.core.time import now
@@ -278,6 +281,36 @@ async def add_more_test_users(request: Request, db: DB, auth: AdminAuth("setting
     async with heavy_or_busy(db):  # one at a time: a double click gets "busy", or finds nothing left to add
         out = await add_more(db)
     await audit(db, auth.user.id, "test_users_add_more", data=out, ip=client_ip(request))
+    return out
+
+
+async def repair_resumes(db) -> dict[str, Any]:
+    """Blank resumes of the test users made with "No resume" go, so they have no resume at all (the quick start asks
+    for one). Only those test users (fixed ids, marked test_user and demo), and only resumes with nothing typed in:
+    a resume the tester filled in stays, and no other account is ever touched."""
+    seeded_none = [p["id"] for p in (person(i) for i in range(COUNT)) if p["stage"] == "none"]
+    mine = [
+        u["_id"]
+        async for u in db[USERS].find({"_id": {"$in": seeded_none}, "test_user": True, "demo": True}, {"_id": 1})
+    ]
+    blank = [
+        r["_id"]
+        async for r in db[RESUMES].find({"user_id": {"$in": mine}}, {"data": 1})
+        if is_blank_resume(r.get("data"))
+    ]
+    removed = (
+        (await db[RESUMES].delete_many({"_id": {"$in": blank}, "user_id": {"$in": mine}})).deleted_count if blank else 0
+    )
+    return {"removed": removed}
+
+
+@router.post("/repair-resumes")
+async def repair_test_user_resumes(request: Request, db: DB, auth: AdminAuth("settings")) -> dict[str, Any]:
+    await rate_limit.check(db, f"test-users:{auth.user.id}", [(10, timedelta(hours=1))])
+    await rate_limit.record(db, f"test-users:{auth.user.id}")
+    async with heavy_or_busy(db):
+        out = await repair_resumes(db)
+    await audit(db, auth.user.id, "test_users_repair_resumes", data=out, ip=client_ip(request))
     return out
 
 
