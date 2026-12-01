@@ -199,7 +199,10 @@ never counted. Backend: `app/admin/plan_goals.py`.
 - **Apply helper fill rate**: the Apply helper's own fill rate, last 7 days.
 - **AI cost per application**: last 7 days' AI calls × ₹0.05 (the estimate the Apply helper and vetting pages use)
   ÷ last 7 days' applications.
-- **Invites per active user**: friends who signed up with someone's invite link in the last 7 days ÷ active people.
+- **Invites per active user**: Squad invites sent on WhatsApp in the last 7 days ÷ active people (0 while Squad
+  invites are off). Under it, the squad funnel from `app/me/squad.funnel` (the same records as Admin → Squad invites):
+  invited (and by how many people), joined (friends who signed up with an invite link), bought a plan (reward given,
+  or waiting for a check when flagged) and rewards taken back after a refund in the window.
 
 ## Not included
 
