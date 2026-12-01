@@ -2,7 +2,7 @@
 // screenshots), from journeys-report/results/*.json. Prints the Markdown summary (for the GitHub job summary) and
 // writes journeys-report/status.txt: "passed", or "failed N" when N journeys failed (skipped ones are not failures).
 //   node journeys/report.mjs
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPORT, RESULTS, SAMPLE_FILE } from './paths.mjs';
 import { hide } from './lib.mjs';
@@ -62,6 +62,9 @@ export function build(users, meta = {}) {
     for (const [name, why] of [...new Set(skipped.map((r) => `${r.name}\u0000${r.notes[0] || ''}`))].map((x) => x.split('\u0000'))) md.push(`- ${name}: ${why}`);
     md.push('');
   }
+  const blocked = [...new Set(users.flatMap((u) => SIZES.flatMap((sz) => u.sizes?.[sz]?.blocked || [])))];
+  md.push('## Writes the browser stopped', '');
+  md.push(blocked.length ? blocked.map((b) => `- ${b}`).join('\n') : 'None.', '');
   md.push('## Each test user', '');
   for (const u of users) {
     md.push(`### ${who(u.user)}`, '');
@@ -124,7 +127,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(join(REPORT, 'report.md'), out.md);
   writeFileSync(join(REPORT, 'index.html'), out.html);
   writeFileSync(join(REPORT, 'status.txt'), out.status);
-  // the job summary: everything up to the per-user tables (those are in the artifact)
-  console.log(out.md.split('\n## Each test user')[0]);
+  // the whole report in the log; the job summary gets everything up to the per-user tables (those are in the artifact)
+  console.log(out.md);
   console.log(`\nStatus: ${out.status}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${out.md.split('\n## Each test user')[0]}\n`);
 }

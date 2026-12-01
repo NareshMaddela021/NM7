@@ -37,6 +37,7 @@ const allowed = (m, p, approve) => ALLOW.some((r) => r.test(`${m} ${p}`))
 
 const IGNORE_CONSOLE = [/favicon/i, /google-analytics|googletagmanager|gtag/i, /^Failed to load resource:/i, /accounts\.google\.com/i, /ERR_BLOCKED_BY_CLIENT/];
 const safe = (s) => s.replace(/[^a-z0-9-]+/gi, '_');
+const plain = (s) => hide(String(s).replace(new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g'), '')); // no colour codes, no tokens
 
 class Skip extends Error {}
 class StepFailed extends Error {}
@@ -174,7 +175,7 @@ async function runJourney(ctx, def, { user, size, api, call, approve, setCurrent
         return v;
       } catch (e) {
         if (e instanceof Skip) throw e;
-        r.steps.push({ name, ok: false, detail: hide(e.message.split('\n').filter(Boolean).slice(0, 4).join(' ')).slice(0, 500) });
+        r.steps.push({ name, ok: false, detail: plain(e.message.split('\n').filter(Boolean).slice(0, 4).join(' ')).slice(0, 500) });
         throw new StepFailed(name);
       }
     },

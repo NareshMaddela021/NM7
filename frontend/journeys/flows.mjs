@@ -47,7 +47,7 @@ export const JOURNEYS = [
     async run(j) {
       const { page } = j;
       const status = page.getByTestId('save-status');
-      const headline = page.getByLabel('Headline');
+      const headline = page.locator('#personal-headline');
       let before = '';
       await j.step('open the builder', async () => {
         await j.open('/builder');
@@ -183,6 +183,7 @@ export const JOURNEYS = [
         await expect(page.getByTestId('aa2-tab-approve')).toBeVisible({ timeout: T });
       });
       const st = (await j.api('/api/me/auto-apply/v2')).body || {};
+      let gated = '';
       if (!st.consent?.at) {
         await j.step('rules: "Approve each" is the default; save', async () => {
           await page.getByTestId('aa2-tab-rules').click();
@@ -195,9 +196,14 @@ export const JOURNEYS = [
         });
         await j.step('opt in (explicit consent)', async () => {
           await page.getByTestId('aa2-agree').check();
+          const answer = page.waitForResponse((r) => r.url().endsWith('/api/me/auto-apply/v2/consent'), { timeout: T });
           await page.getByTestId('aa2-turn-on').click();
+          const r = await answer;
+          if (r.status() === 409) { gated = (await r.json().catch(() => null))?.error?.message || 'the resume check'; return; }
+          expect(r.status(), 'opt-in answer').toBe(200);
           await expect(page.getByTestId('aa2-state')).toHaveText('Auto Apply 2.0 is on', { timeout: T });
         });
+        if (gated) j.note(`Opt-in refused until the resume is better, as designed: ${gated}`);
       } else j.note('Already opted in to Auto Apply 2.0.');
       let items = [];
       await j.step('open the approval list', async () => {
@@ -207,7 +213,9 @@ export const JOURNEYS = [
         await expect(page.getByTestId('aa2-approval')).toHaveCount(items.length, { timeout: T });
       });
       const demo = items.find(isDemoItem);
-      if (!demo) {
+      if (demo && gated) {
+        j.note(`A demo job is waiting ("${demo.job.title}") but was not approved: Auto Apply 2.0 is not on for this test user.`);
+      } else if (!demo) {
         j.note(`Nothing from a demo job is waiting for approval (${items.length} other item(s) left alone), so nothing was approved.`);
       } else {
         const others = items.filter((x) => !isDemoItem(x)).length;
@@ -305,7 +313,7 @@ export const JOURNEYS = [
         await expect(mail).toHaveAttribute('readonly', '');
       });
       await j.step('save', async () => {
-        await page.getByRole('button', { name: 'Save', exact: true }).click();
+        await page.getByRole('form', { name: 'Profile' }).getByRole('button', { name: 'Save', exact: true }).click();
         await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: T });
       });
     },
