@@ -69,6 +69,7 @@ class ApplyIn(CamelModel):
     resume_id: str | None = Field(None, max_length=40)
     consent: bool = False  # company jobs on Nm7: "share my resume and answers with <company>" (C5)
     answers: dict[str, str | int] = Field(default_factory=dict, max_length=8)  # T6: up to 8 questions
+    share_verified: bool = False  # "Add my Verified tag" (the 10-minute check): the person's consent, per application
 
 
 async def _resume(db, user_id: str, key: str | None) -> dict[str, Any] | None:
@@ -82,12 +83,15 @@ async def _resume(db, user_id: str, key: str | None) -> dict[str, Any] | None:
     ].find_one({"user_id": user_id}, {"key": 1, "name": 1}, sort=[("updated_at", -1)])
 
 
-def _letter(j: dict[str, Any], name: str) -> dict[str, str]:
+def _letter(j: dict[str, Any], name: str, tag: dict[str, Any] | None = None) -> dict[str, str]:
     title, company = j["title"], j["company"]["name"]
+    from app.hire.vetting.quick import letter_line
+
+    verified = f"{letter_line(tag)}\n\n" if tag else ""  # only when the person chose to add their Verified tag
     body = (
         f"Dear Hiring Team,\n\nI would like to apply for the {title} role at {company} that I found on Nm7 "
         f"({job_page(j)}).\n\nI have attached my resume. I would be glad to talk about how I can help your team.\n\n"
-        f"Thank you for your time.\n\n{name}"
+        f"{verified}Thank you for your time.\n\n{name}"
     )
     return {"to": j["apply"].get("email") or "", "subject": f"Application for {title}", "body": body}
 
@@ -138,6 +142,13 @@ async def apply(job_id: str, body: ApplyIn, auth: CustomerAuth, db: DB) -> dict[
             new = {k: v for k, v in answers.items() if k in body.answers}
             await workprefs.remember(db, uid, qs, new)
         extra = {"consent_at": t, "answers": answers, "company_id": j["company_id"], "fit": fit}
+    tag = None
+    if body.share_verified and method in ("nm7", "email"):  # the 10-minute check's tag, with the person's consent
+        from app.hire.vetting.quick import for_application
+
+        tag = await for_application(db, uid, j, t)
+        if tag:
+            extra["verified_tag"] = tag
     doc = {
         "key": key,
         "user_id": uid,
@@ -168,7 +179,7 @@ async def apply(job_id: str, body: ApplyIn, auth: CustomerAuth, db: DB) -> dict[
     if method == "link":
         out["url"] = j["apply"].get("url") or ""
     elif method == "email":
-        out["email"] = _letter(j, auth.user.name or "")
+        out["email"] = _letter(j, auth.user.name or "", doc.get("verified_tag"))
     if created:
         await audit(db, uid, "job.apply", target=job_id, data={"method": method, "title": j["title"]})
     return out

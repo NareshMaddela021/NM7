@@ -15,7 +15,8 @@ Who is shown: "Ready to join" is available (H1: on, consent, not paused, confirm
 candidate can work where the job is (a city in common, or the job is remote), takes this kind of job (when they said),
 and has a resume whose years fit the job's level (round J2). Demo candidates are shown only to demo companies, and
 real ones never to demo companies. Ranked by the match score (the job board's rules: skills, experience, place),
-strictly; on the same score, a salary within the job's range comes first, then the soonest join date. Each row:
+strictly; on the same score, "Verified" people come first (p3a, app/hire/verified_first.py), then a salary within the
+job's range, then the soonest join date. Each row:
 first name and initial, match score and reasons, availability, salary fit, skill check (H3) and reliability (H4);
 never email or phone until the candidate accepts.
 
@@ -60,6 +61,7 @@ from app.core.errors import ApiError
 from app.core.reviewer import is_reviewer
 from app.core.schemas import CamelModel
 from app.core.time import IST, now
+from app.hire import verified_first as VF
 from app.hire.available import JOB_TYPES, available, wants_email
 from app.hire.reliability import reliability_for
 from app.hire.skillcheck import best_for, shared_results
@@ -135,21 +137,21 @@ SALARY_ORDER = {"within": 0, "below": 0, "unknown": 1, "above": 2}
 
 
 def rank_key(row: dict[str, Any]) -> tuple:
-    """Vetting V1 default order: level (L4 first) → match score → reliability (no history counts as neutral) →
+    """Vetting V1 default order: level (L4 first) → match score → Verified first (p3a) → reliability (no history counts as neutral) →
     salary fit → distance (can work in the job's city or remotely first), then the soonest join date. The level
     includes "Skill verified" (L2), and an expired badge no longer counts toward it."""
     join = row["availability"]["joinDate"] or "9999-12-31"
     rel = (row.get("reliability") or {}).get("score")
     lvl = (row.get("level") or {}).get("level", 0)
-    return (-lvl, -row["match"]["score"], -(rel if rel is not None else 70), SALARY_ORDER.get(row["salary"]["fit"], 1),
-            0 if row.get("where") else 1, join, row["key"])  # fmt: skip
+    return (-lvl, -row["match"]["score"], VF.first(row), -(rel if rel is not None else 70),
+            SALARY_ORDER.get(row["salary"]["fit"], 1), 0 if row.get("where") else 1, join, row["key"])  # fmt: skip
 
 
 def rank_key_classic(row: dict[str, Any]) -> tuple:
     """Hire now's order before Vetting V1 (while the vetting engine is hidden): by match score; on the same score,
-    salary within the range first, then the soonest join date."""
+    Verified first (p3a), then salary within the range, then the soonest join date."""
     join = row["availability"]["joinDate"] or "9999-12-31"
-    return (-row["match"]["score"], SALARY_ORDER.get(row["salary"]["fit"], 1), join, row["key"])
+    return (-row["match"]["score"], VF.first(row), SALARY_ORDER.get(row["salary"]["fit"], 1), join, row["key"])
 
 
 def vetted_for(records: list[dict[str, Any]], wanted: list[str], t: datetime) -> dict[str, Any] | None:
@@ -287,6 +289,7 @@ async def candidates(
         {"user_id": {"$in": uids if vetting else []}}
     ):  # Vetting V2: "Skill verified" (L2)
         vetted.setdefault(v["user_id"], []).append(v)
+    shared = await VF.shared_skills(db, vetted, t)  # p3a: badges the candidate agreed to share
     wanted = fitmod.job_skills(job)
     fits: list[tuple[dict[str, Any], dict[str, Any], str]] = []
     for p in profiles:
@@ -370,6 +373,8 @@ async def candidates(
                 "reliability": {k: v for k, v in reliable[p["_id"]].items() if k != "tips"},  # H4, real events only
                 "verified": [{"skill": v["skill"], "at": ms(v["at"])} for v in u.get("verified_skills") or []],  # S2
                 "skillVerified": badge,  # V2: test + practical task
+                "verifiedLabel": VF.label(shared.get(p["_id"]), lvl),  # p3a: "Verified" (shared badge + full profile)
+                "readyInDays": VF.ready_in_days(p, t),  # p3a: "Ready to join in N days"; None when unknown
                 "applied": p["_id"] in applied,
                 "invite": invite_state(inv, t) if inv else None,
             }
@@ -424,6 +429,7 @@ async def shortlist(
     size: int = Query(TOP, ge=1, le=BULK_TOP),
     support: str = Query("", max_length=40),  # Phase 6 S9: immediate,returners
     verified: bool = False,  # Vetting V2: only people with a current "Skill verified" badge
+    verified_only: bool = Query(False, alias="verifiedOnly"),  # p3a: only people with the "Verified" label
     min_level: int = Query(0, ge=0, le=4, alias="minLevel"),  # V1
     ready_now: bool = Query(False, alias="readyNow"),  # V1: ⚡ only
     notice_max: int = Query(-1, ge=-1, le=180, alias="noticeMax"),  # V1: notice period at most (days); -1 = any
@@ -477,6 +483,8 @@ async def shortlist(
     rows = await candidates(db, c, j, started, support, vetting)
     if vetting and (verified or role or min_score):
         rows = [r for r in rows if keep_vetted(r, role, min_score)]
+    if verified_only:  # p3a: optional; by default unverified people are shown too
+        rows = [r for r in rows if r.get("verifiedLabel")]
     if vetting:
         rows = [r for r in rows if keep_v1(r, min_level, ready_now, notice_max, salary_max, city, band)]
     from app.trust import access as trust_access

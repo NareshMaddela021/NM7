@@ -269,6 +269,8 @@ export const mailtoLink = ({ to, subject, body }) => `mailto:${encodeURIComponen
 
 /** The dashboard card: { state: on | no_resume, items (top 3 with match), saved, applications }. Offline: nothing. */
 export const jobsForYou = () => (LIVE ? http('/api/me/jobs-for-you') : Promise.resolve(null));
+// "Companies hiring on Nm7": open jobs companies posted on Nm7 themselves, best match first (HiringLane)
+export const hiringOnNm7 = () => (LIVE ? http('/api/me/hiring-on-nm7') : Promise.resolve({ items: [] }));
 
 /** "Report this job" (C4): one report per person per job; three from different people pause it for our team. */
 export const REPORT_REASONS = ['scam', 'fake', 'unfair', 'wrong_info', 'expired', 'other'];

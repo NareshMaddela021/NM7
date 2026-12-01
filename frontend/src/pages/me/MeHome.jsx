@@ -13,6 +13,7 @@ import { ResumeThumb, downloadResume, countdown, templateName, ago } from './sha
 import HealthCard from './HealthCard';
 import LinkedInCard from './LinkedInCard';
 import JobsForYouCard from './JobsForYouCard';
+import HiringLane from '../jobs/HiringLane';
 import AutoSummaryCard from './AutoSummaryCard';
 import { HireCard } from './MeHire';
 import LevelCard from './LevelCard';
@@ -39,7 +40,10 @@ import { LIVE, useAuth } from '../../lib/auth';
 import ResumeCard from '../start/ResumeCard';
 import { stageCount, useBoardSaved } from './savedJobs'; // profile setup P1: "Pick up where you left off"
 
+const Understood = lazy(() => import('../start/Understood')); // Batch P1b: "What Nm7 understood", until closed
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup P2: the checklist, its own chunk
+const CollegeAutoApplyCard = lazy(() => import('./CollegeAutoApplyCard')); // a college's default: Auto Apply (approve each) + skill checks
+const FirstPick = lazy(() => import('../../components/FirstPick')); // Auto Apply 2.0: the best job and its kit, own chunk
 
 /** Skill checks taken, the best score and the "Skill verified" badges, from the person's own results (Vetting V2);
  * nothing until it has loaded. */
@@ -160,7 +164,9 @@ export default function MeHome() {
     <>
       <div className="stack g4"><span className="kicker">My dashboard</span><h1 className="display me-h1">Hi {first}</h1></div>
       {LIVE && user && <ResumeCard user={user} role="jobseeker" />}
+      {LIVE && user && <Suspense fallback={null}><Understood /></Suspense>}
       {LIVE && user && <Suspense fallback={null}><SetupChecklist onShown={setSetupOpen} /></Suspense>}
+      {LIVE && user && <Suspense fallback={null}><FirstPick /></Suspense>}
       <MyNumbers apps={apps.length} interviews={me.apps.filter((a) => a.status === 'interview').length} tracked={me.apps.length} sk={sk} />
       <ScoresExplained score={score} profilePct={jp.data ? profileCompleteness(jp.data).pct : null} />
       <PassActive />
@@ -200,7 +206,11 @@ export default function MeHome() {
 
       <LevelCard />
 
+      {LIVE && user && <Suspense fallback={null}><CollegeAutoApplyCard /></Suspense>}
+
       <HealthCard />
+
+      <HiringLane />
 
       <div className="row g16" style={{ alignItems: 'stretch' }}><JobsForYouCard /></div>
 
