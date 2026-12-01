@@ -4,10 +4,11 @@ app/jobs/service.py / the backfill store `search` on each job.
 
 The words (role families, variants, abbreviations, filter hints, stop words) are in search_terms.json, one file.
 
-A job's `search` field is {"v": VERSION, "k": [tokens]}: every token of its title (as posted and as shown, PR A's
-`display_title` when the job has one), skills, company and the known job words of its description (the words of the
-families, the variants, the skills dictionary; at most DESC_WORDS), plus a "fam:<id>" token for each role family the
-job belongs to. `k` has a multikey index; a search finds candidates with it and ranks them in the app.
+A job's `search` field is {"v": VERSION, "k": [tokens], "d": fingerprint}. `k`: every token of its title (as posted
+and as shown, PR A's `display_title` when the job has one), skills, company and the known job words of its description
+(the words of the families, the variants, the skills dictionary; at most DESC_WORDS), plus a "fam:<id>" token for each
+role family the job belongs to. `k` has a multikey index; a search finds candidates with it and ranks them in the app.
+`d`: the description's fingerprint (text_key), so identical postings are shown once.
 
     tokens("Sr. Java Dev (Hyderabad)")      -> ["senior", "java", "developer", "hyderabad"]
     parse_query("fresher accounts tally")   -> concepts accounts|fam:accountant, tally|fam:accountant; fresher filter
@@ -404,7 +405,15 @@ def search_field(j: dict[str, Any]) -> dict[str, Any]:
     desc_fams = family_hits(by_job(tokens(j.get("description") or ""), senses), single=False)
     fams = f.fam_title | f.fam_raw | f.fam_skills | {FAM + x for x in desc_fams}
     k = {w for w in [*f.dt, *f.t, *f.s, *f.c, *kept] if w not in stop} | fams
-    return {"v": VERSION, "k": sorted(k)}
+    return {"v": VERSION, "k": sorted(k), "d": text_key(j.get("description"))}
+
+
+def text_key(text: Any) -> str:
+    """A short fingerprint of a description's words (case, spacing and punctuation ignored): two postings with the
+    same company, title, places and this are the same posting (app/jobs/search.collapse)."""
+    import hashlib
+
+    return hashlib.sha1(" ".join(_WORD.findall(fold(text))).encode()).hexdigest()[:16] if text else ""
 
 
 # --- the query --------------------------------------------------------------------------------------------------------

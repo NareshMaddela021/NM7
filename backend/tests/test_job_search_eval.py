@@ -47,9 +47,22 @@ async def load(db) -> dict[str, str]:
     return ids
 
 
+JOB = {j["id"]: j for j in DATA["jobs"]}
+
+
+def same_job(x: str) -> tuple[str, str]:
+    return JOB[x]["company"].lower(), JOB[x]["title"].lower()
+
+
 def precision(found: list[str], relevant: list[str]) -> float:
-    top = found[:K]
-    return sum(x in relevant for x in top) / min(K, len(relevant))
+    """Of the first K results, how many are relevant, over min(K, the relevant jobs). The same job (title and company)
+    in more cities is one job here, as on the page (one card), so it counts once (a list showing it five times is
+    no better than one showing it once)."""
+    top, hit = found[:K], set()
+    for x in top:
+        if x in relevant:
+            hit.add(same_job(x))
+    return len(hit) / min(K, len({same_job(x) for x in relevant}))
 
 
 async def old_search(db, q: str) -> list[dict]:
@@ -69,6 +82,9 @@ async def scores(client, db) -> tuple[list[tuple[str, float, float, int, int, li
             new = [ids[j["id"]] for j in r["nearby"]["items"]]
         old = [ids[j["_id"]] for j in await old_search(db, item["q"])]
         wrong = [x for x in new[:K] if x in item.get("wrong", [])]
+        if item.get("distinct"):  # the same job never twice in a first five (one card, its other cities on it)
+            jobs = [same_job(x) for x in new[:K]]
+            wrong += [f"{x}(again)" for x, sj in zip(new[:K], jobs, strict=True) if jobs.count(sj) > 1]
         rows.append((item["q"], precision(old, item["relevant"]), precision(new, item["relevant"]), len(old),
                      r["total"], wrong))  # fmt: skip
     before = sum(x[1] for x in rows) / len(rows)
@@ -105,8 +121,10 @@ async def test_pm_examples(client, db):
     first, _ = await top("data analyst")
     assert first[:2] == ["da1", "da2"] and "daX" not in first
     # "customer support": the family (customer service, care, helpdesk, chat support), entry jobs above senior ones
+    # (searchsense / diversity added the entry jobs sup3 and Teleperformance's tp1-tp5, shown as one card)
     first, r = await top("customer support", 7)
-    assert first[0] == "cs1" and len({"cs1", "cs2", "cs3", "cs4", "cs5"} & set(first)) >= 4 and r["total"] >= 9
+    entry = {"cs1", "cs2", "cs3", "cs4", "cs5", "sup3", "tp1", "tp2", "tp3", "tp4", "tp5"}
+    assert first[0] == "cs1" and len(entry & set(first)) >= 5 and r["total"] >= 9
     # "telecaller hyderabad": Hyderabad's telecallers; the Pune one is not an exact match
     first, r = await top("telecaller hyderabad")
     assert set(first) == {"tc1", "tc2", "tc3"} and r["understood"]["cities"] == ["Hyderabad"]

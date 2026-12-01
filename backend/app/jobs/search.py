@@ -57,7 +57,7 @@ FIELD_W = {"dt": 10.0, "t": 3.5, "s": 5.0, "c": 4.0, "k": 2.0}
 PROJ = {
     "title": 1, "display_title": 1, "source": 1, "company.name": 1, "locations": 1, "remote": 1, "work_type": 1,
     "job_type": 1, "experience": 1, "experience_min": 1, "experience_max": 1, "salary": 1, "education": 1,
-    "skills": 1, "posted_at": 1, "updated_at": 1, "created_at": 1, "search.v": 1,
+    "skills": 1, "posted_at": 1, "updated_at": 1, "created_at": 1, "search.v": 1, "search.d": 1, "slug": 1,
 }  # fmt: skip
 
 
@@ -454,7 +454,7 @@ def builtin_query(qry: T.Query, any_word: bool = False, extra: list[T.Concept] |
     return {"$or": [indexed, legacy]}
 
 
-_BROWSE = {k: v for k, v in PROJ.items() if k not in ("title", "display_title", "source", "created_at", "search.v")}
+_BROWSE = {k: v for k, v in PROJ.items() if k not in ("source", "created_at", "search.v")}  # titles: for collapse
 
 
 async def _find(db, query: dict[str, Any], cap: int, words: bool) -> list[dict[str, Any]]:
@@ -707,6 +707,61 @@ async def nearby(db, qry: T.Query, f: Filters, base: dict[str, Any], cands: list
         else sorted(rows, key=newest_key)
     )
     return {"relaxed": relaxed, "total": len(rows), "rows": rows[:NEARBY]}
+
+
+# --- one card per job: identical postings, and the same job in more places ------------------------------------------
+# PM live test: "customer support" showed "Customer Support Executive / Teleperformance" nine times in a row, Mohali
+# three times. Identical postings (same company, title, places and description) are shown once; the same job (title
+# and company) in other places is folded into its best-ranked card, which lists the other places.
+
+
+def _fold(v: Any) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", str(v or "").lower()))
+
+
+def _same_job(j: dict[str, Any]) -> tuple[str, str]:
+    return _fold((j.get("company") or {}).get("name")), _fold(j.get("display_title") or j.get("title"))
+
+
+def _same_posting(j: dict[str, Any]) -> tuple[Any, ...] | None:
+    d = (j.get("search") or {}).get("d")
+    if not d:  # not indexed with a fingerprint yet: never taken for a copy
+        return None
+    places = tuple(sorted(_fold(x) for x in j.get("locations") or [])) or ("remote",)
+    return (*_same_job(j), places, d)
+
+
+@dataclass
+class Collapsed:
+    rows: list[dict[str, Any]]  # one per job, in order; each with "_places": the same job's other postings
+    postings: int  # the postings these cards stand for (copies not counted)
+    copies: int  # identical postings left out
+
+
+def collapse(rows: list[dict[str, Any]], group: bool = True) -> Collapsed:
+    """The rows in the same order, identical postings once, and (group) the same job in other places folded into
+    the first card of it as `_places` (nothing else is hidden: every place stays one click away)."""
+    seen: set[tuple[Any, ...]] = set()
+    first: dict[tuple[str, str], dict[str, Any]] = {}
+    out: list[dict[str, Any]] = []
+    postings = copies = 0
+    for j in rows:
+        key = _same_posting(j)
+        if key is not None:
+            if key in seen:
+                copies += 1
+                continue
+            seen.add(key)
+        postings += 1
+        sj = _same_job(j)
+        if group and sj[0] and sj[1] and sj in first:
+            first[sj]["_places"].append(j)
+            continue
+        j = {**j, "_places": []}
+        if group:
+            first[sj] = j
+        out.append(j)
+    return Collapsed(out, postings, copies)
 
 
 # --- keeping each job's search tokens up to date ----------------------------------------------------------------------

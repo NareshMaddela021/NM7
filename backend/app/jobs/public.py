@@ -106,6 +106,7 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
     return out
 
 
+MAX_PLACES = 30  # the other places listed on one card
 PER_COMPANY = 2  # Batch B: at most this many jobs of one company on a page while other companies have jobs left
 
 
@@ -200,8 +201,18 @@ async def search(
         rows = spread(pool) + rows[fitmod.MAX_RANKED :]
     elif eff == "new":  # the first pages: newest first, companies spread out
         rows = spread(rows[: fitmod.MAX_RANKED]) + rows[fitmod.MAX_RANKED :]
+    # one card per job: identical postings once, the same job in other places on its best card ("Also in 3 cities")
+    cards = S.collapse(rows)
+    rows = cards.rows
+    if eff == "relevance":  # and at most PER_COMPANY cards of one company on a page while others have jobs
+        rows = spread(rows[: fitmod.MAX_RANKED]) + rows[fitmod.MAX_RANKED :]
     total = len(rows)
     ids = [j["_id"] for j in rows[(page - 1) * PAGE : page * PAGE]]
+    if res.nearby:
+        res.nearby["rows"] = [j for j in S.collapse(res.nearby["rows"]).rows if j["_id"] not in set(ids)]
+    places = {
+        j["_id"]: j["_places"] for j in rows[(page - 1) * PAGE : page * PAGE] + (res.nearby or {}).get("rows", [])
+    }
     near_ids = [j["_id"] for j in (res.nearby or {}).get("rows", [])]
     full = {j["_id"]: j async for j in db[JOBS].find({"_id": {"$in": ids + near_ids}}, {"description": 0})}
     page_rows = [full[i] for i in ids if i in full]
@@ -232,12 +243,17 @@ async def search(
         out = {**public_out(j), **({"match": fits[j["_id"]]} if j["_id"] in fits else {})}
         if j["_id"] in kinds:
             out["companyType"] = kinds[j["_id"]]
+        if more := places.get(j["_id"]):  # the same job in other places: each one's own page
+            out["places"] = [{"slug": x["slug"], "city": ", ".join(x.get("locations") or []) or "Remote"}
+                             for x in more[:MAX_PLACES]]  # fmt: skip
+            out["placesTotal"] = len(more)
         return with_employer(with_badge(out, j, marks), j, employers)
 
     out = {
         "items": [card(j) for j in page_rows],
         "match": state,
-        "total": total,
+        "total": total,  # cards: one per job (identical postings once, the same job in more places on one card)
+        "postings": cards.postings,  # the postings those cards stand for (identical copies not counted)
         "page": page,
         "pages": max(1, -(-total // PAGE)),
         "cities": cities,
