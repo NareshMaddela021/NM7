@@ -5,7 +5,7 @@
 # and npm. Prints nothing secret: LOADTEST_KEY here is a made-up CI value.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-export APP_ENV=dev MONGODB_DB=nm7_e2e SECRET_KEY=loadtest-ci-only ENCRYPTION_KEY= CORS_ORIGINS=http://localhost:4173 \
+export APP_ENV=dev MONGODB_DB=nm7_e2e SECRET_KEY=loadtest-ci-only ENCRYPTION_KEY= CORS_ORIGINS=http://127.0.0.1:4173 \
   COOKIE_SAMESITE=lax EMAIL_PROVIDER=resend RESEND_API_KEY= RAZORPAY_KEY_ID= RAZORPAY_KEY_SECRET= \
   RAZORPAY_WEBHOOK_SECRET=loadtest-ci-only ADMIN_SETUP_TOKEN= ANTHROPIC_API_KEY= HYGRAPH_TOKEN=
 export MONGODB_URI="${TEST_MONGODB_URI:-mongodb://127.0.0.1:27017/?replicaSet=rs0}"
@@ -21,12 +21,12 @@ nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8001 --limit-concurren
   > "$root/loadtest/out/api.log" 2>&1 &
 
 cd "$root/frontend"
-VITE_API_BASE=http://localhost:8001 npm run -s build >/dev/null
-nohup npx vite preview --port 4173 --strictPort > "$root/loadtest/out/site.log" 2>&1 &
+VITE_API_BASE=http://127.0.0.1:8001 npm run -s build >/dev/null
+nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > "$root/loadtest/out/site.log" 2>&1 &
 
 for i in $(seq 1 60); do
-  if curl -fsS http://localhost:8001/health >/dev/null 2>&1 && curl -fsS http://localhost:4173/ >/dev/null 2>&1; then
-    echo "CI stack ready: site http://localhost:4173, API http://localhost:8001"
+  if curl -fsS http://127.0.0.1:8001/health >/dev/null 2>&1 && curl -fsS http://127.0.0.1:4173/ >/dev/null 2>&1; then
+    echo "CI stack ready: site http://127.0.0.1:4173, API http://127.0.0.1:8001"
     exit 0
   fi
   sleep 2
