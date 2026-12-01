@@ -600,10 +600,26 @@ def rank(rows: list[dict[str, Any]], qry: T.Query, sort: str, t: datetime, score
     return sorted(rows, key=newest_key)
 
 
+HOME_BOOST = 4.0  # signed in: a job in the person's own city ranks above an equal one elsewhere
+REMOTE_BOOST = 2.0  # then remote jobs; never enough to lift a weak match over a strong one (a boost, not a filter)
+
+
+def place_boost(j: dict[str, Any], home: set[str]) -> float:
+    """The person's own city first, then remote jobs, then the rest (home: their cities in lower case)."""
+    if not home:
+        return 0.0
+    if any(str(c).lower() in home for c in j.get("locations") or ()):
+        return HOME_BOOST
+    return REMOTE_BOOST if j.get("remote") or j.get("work_type") == "remote" else 0.0
+
+
 async def run(db, q: str, f: Filters, base: dict[str, Any], sort: str = "", engine: str = "builtin",
-              t: datetime | None = None, prefer: set[str] | frozenset[str] = frozenset()) -> Result:  # fmt: skip
+              t: datetime | None = None, prefer: set[str] | frozenset[str] = frozenset(),
+              home: set[str] | frozenset[str] = frozenset()) -> Result:  # fmt: skip
     """`prefer`: the searcher's own role families (searchsense): the sense of a word that means two jobs, typed on
-    its own ("warehouse" for a warehouse associate, a data warehouse for a data engineer)."""
+    its own ("warehouse" for a warehouse associate, a data warehouse for a data engineer). `home`: the signed-in
+    person's own cities (lower case): with words, their city's jobs rank first, then remote, then the rest."""
+    home = {c.lower() for c in home}
     t = t or now()
     qry = T.parse_query(q, prefer)
     f, hints = merge_hints(f, qry)
@@ -625,7 +641,7 @@ async def run(db, q: str, f: Filters, base: dict[str, Any], sort: str = "", engi
         kept, loose = [], []
         for j in cands:
             atl = float(j.get("_atlas") or 0)
-            s, ok, every = score(j, qry, t, 5 * atl / top if top else 0.0, idf)
+            s, ok, every = score(j, qry, t, (5 * atl / top if top else 0.0) + place_boost(j, home), idf)
             scores[j["_id"]] = s
             if ok or (used == "atlas" and top and atl >= 0.5 * top):
                 kept.append(j)
@@ -638,13 +654,13 @@ async def run(db, q: str, f: Filters, base: dict[str, Any], sort: str = "", engi
     res = Result(rank(exact, qry, sort, t, scores), facets(cands, f, t), understood, sort, used, scores=scores)
     if len(exact) < FEW and (qry.concepts or f.keys_set()):
         mine = {j["_id"] for j in exact}
-        res.nearby = await nearby(db, qry, f, base, cands, loose, mine, t, FEW - len(exact), scores)
+        res.nearby = await nearby(db, qry, f, base, cands, loose, mine, t, FEW - len(exact), scores, home)
     return res
 
 
 async def nearby(db, qry: T.Query, f: Filters, base: dict[str, Any], cands: list[dict[str, Any]],
                  loose: list[dict[str, Any]], exact: set[str], t: datetime, need: int,
-                 scores: dict[str, float]) -> dict[str, Any] | None:  # fmt: skip
+                 scores: dict[str, float], home: set[str] | None = None) -> dict[str, Any] | None:  # fmt: skip
     """Jobs close to the search, and what was let go to find them: nearby experience levels, then the filters
     (least important first), then jobs with the words only in their description, then any of the words and the
     role families next to them."""
@@ -691,13 +707,13 @@ async def nearby(db, qry: T.Query, f: Filters, base: dict[str, Any], cands: list
             more, _ = await retrieve(db, qry, base, "builtin", any_word=True, extra=rel)
             wide = T.Query(raw=qry.raw, concepts=[*qry.concepts, *rel])
             for j in more:
-                scores[j["_id"]] = score(j, wide, t)[0]
+                scores[j["_id"]] = score(j, wide, t, place_boost(j, home or set()))[0]
             rows = apply(more, cur, t)
             relaxed.append({"kind": "words", "related": [T.families()[r].label for r in T.related_families(qry)]})
     if qry.concepts:
         for j in rows:
             if j["_id"] not in scores:
-                scores[j["_id"]] = score(j, qry, t)[0]
+                scores[j["_id"]] = score(j, qry, t, place_boost(j, home or set()))[0]
     rows = found(rows)
     if not rows:
         return None

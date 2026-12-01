@@ -16,6 +16,7 @@ import json
 import re
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
 from app.core.db import JOBS
 from app.core.time import now
@@ -72,11 +73,27 @@ async def old_search(db, q: str) -> list[dict]:
     return await db[JOBS].find(query).sort([("posted_at", -1), ("_id", 1)]).to_list(50)
 
 
-async def scores(client, db) -> tuple[list[tuple[str, float, float, int, int, list[str]]], float, float]:
+async def scores(client, db, make_client=None, outbox=None):
+    """[(search, P@5 before, P@5 after, found before, found after, wrong jobs in the first five)], the means. A search
+    with `as` runs signed in as a person with that target role and city (the searcher's role breaks a two-job word's
+    tie; their city ranks first); `first` lists the jobs one of which must come first."""
+    from app.core.db import USERS
+
     ids = await load(db)
     rows = []
+    people: dict[str, Any] = {}
     for item in DATA["queries"]:
-        r = (await client.get("/api/jobs", params={"q": item["q"]})).json()
+        c = client
+        if who := item.get("as"):
+            key = f"{who.get('targetRole', '')}|{who.get('cities', '')}"
+            if key not in people:
+                people[key] = c = make_client()
+                email = f"eval{len(people)}@example.com"
+                await signup(c, outbox, email=email, name="Eval Person")
+                profile = {"target_role": who.get("targetRole", ""), "cities": who.get("cities", "")}
+                await db[USERS].update_one({"email_lc": email}, {"$set": profile})
+            c = people[key]
+        r = (await c.get("/api/jobs", params={"q": item["q"]})).json()
         new = [ids[j["id"]] for j in r["items"]]
         if not new and r.get("nearby"):
             new = [ids[j["id"]] for j in r["nearby"]["items"]]
@@ -85,6 +102,9 @@ async def scores(client, db) -> tuple[list[tuple[str, float, float, int, int, li
         if item.get("distinct"):  # the same job never twice in a first five (one card, its other cities on it)
             jobs = [same_job(x) for x in new[:K]]
             wrong += [f"{x}(again)" for x, sj in zip(new[:K], jobs, strict=True) if jobs.count(sj) > 1]
+        for n, key in enumerate(("first", "second")):
+            if item.get(key) and (len(new) <= n or new[n] not in item[key]):
+                wrong.append(f"{new[n] if len(new) > n else 'nothing'}({key})")
         rows.append((item["q"], precision(old, item["relevant"]), precision(new, item["relevant"]), len(old),
                      r["total"], wrong))  # fmt: skip
     before = sum(x[1] for x in rows) / len(rows)
@@ -92,8 +112,8 @@ async def scores(client, db) -> tuple[list[tuple[str, float, float, int, int, li
     return rows, before, after
 
 
-async def test_eval_precision_at_5_before_and_after(client, db):
-    rows, before, after = await scores(client, db)
+async def test_eval_precision_at_5_before_and_after(client, db, make_client, outbox):
+    rows, before, after = await scores(client, db, make_client, outbox)
     print(f"\n{'search':32} {'P@5 before':>10} {'P@5 after':>10} {'found before':>13} {'found after':>12}  wrong")
     for q, b, a, nb, na, wrong in rows:
         print(f"{q:32} {b:10.2f} {a:10.2f} {nb:13d} {na:12d}  {' '.join(wrong)}")
@@ -119,7 +139,8 @@ async def test_pm_examples(client, db):
 
     # "data analyst": real data analyst titles first; the careers-site "Engineering" title is not in the first five
     first, _ = await top("data analyst")
-    assert first[:2] == ["da1", "da2"] and "daX" not in first
+    # (daP / daR: the Pune and remote "Data Analyst" jobs the signed-in city cases added)
+    assert first[0] == "da1" and set(first[:3]) <= {"da1", "da2", "daP", "daR"} and "daX" not in first
     # "customer support": the family (customer service, care, helpdesk, chat support), entry jobs above senior ones
     # (searchsense / diversity added the entry jobs sup3 and Teleperformance's tp1-tp5, shown as one card)
     first, r = await top("customer support", 7)

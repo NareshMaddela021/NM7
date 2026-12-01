@@ -1,5 +1,5 @@
 {
- "_about": "PR C eval: a fixed set of jobs and 30 searches with the jobs that should come first (any order). postedDaysAgo is counted from the test's own clock. tests/test_job_search_eval.py scores the search against it. searchsense: the queries noted \"searchsense\" are words that mean two different jobs (warehouse / data warehouse); `wrong` lists jobs that must not be in their first five. distinct: the first five never show the same job (title and company) twice.",
+ "_about": "PR C eval: a fixed set of jobs and 30 searches with the jobs that should come first (any order). postedDaysAgo is counted from the test's own clock. tests/test_job_search_eval.py scores the search against it. searchsense: the queries noted \"searchsense\" are words that mean two different jobs (warehouse / data warehouse); `wrong` lists jobs that must not be in their first five. distinct: the first five never show the same job (title and company) twice. as: the search runs signed in with that target role and city; first: one of these must come first.",
  "jobs": [
   {
    "id": "da1",
@@ -4782,6 +4782,44 @@
    "source": "admin",
    "education": "",
    "salary": null
+  },
+  {
+   "id": "daP",
+   "title": "Data Analyst",
+   "skills": [
+    "SQL",
+    "Excel"
+   ],
+   "locations": [
+    "Pune"
+   ],
+   "workType": "onsite",
+   "jobType": "full_time",
+   "experience": "1_3",
+   "company": "Deccan Analytics",
+   "description": "Data analyst for our Pune office. SQL and Excel reports.",
+   "postedDaysAgo": 25,
+   "source": "admin",
+   "education": "",
+   "salary": null
+  },
+  {
+   "id": "daR",
+   "title": "Data Analyst",
+   "skills": [
+    "SQL",
+    "Power BI"
+   ],
+   "locations": [],
+   "workType": "remote",
+   "jobType": "full_time",
+   "experience": "1_3",
+   "company": "Remotely Data",
+   "description": "Remote data analyst. SQL and Power BI dashboards for clients.",
+   "postedDaysAgo": 20,
+   "source": "admin",
+   "education": "",
+   "salary": null
   }
  ],
  "queries": [
@@ -4794,7 +4832,9 @@
     "da4",
     "da5",
     "daX",
-    "daS"
+    "daS",
+    "daP",
+    "daR"
    ],
    "note": "PM example: before, a job titled just 'Engineering' came up"
   },
@@ -4856,7 +4896,9 @@
     "da4",
     "da5",
     "daX",
-    "daS"
+    "daS",
+    "daP",
+    "daR"
    ],
    "note": "typo"
   },
@@ -5450,6 +5492,113 @@
    ],
    "distinct": true,
    "note": "diversity: the same job (title and company) in more cities is one card, identical postings once"
+  },
+  {
+   "q": "warehouse",
+   "as": {
+    "targetRole": "Warehouse Associate",
+    "cities": "Pune"
+   },
+   "relevant": [
+    "wh1",
+    "wh2",
+    "wh3",
+    "x082",
+    "x003",
+    "x028",
+    "x053",
+    "x078",
+    "x103",
+    "x007",
+    "x032",
+    "x057",
+    "x107"
+   ],
+   "first": [
+    "wh1",
+    "wh2",
+    "wh3",
+    "x082"
+   ],
+   "wrong": [
+    "itw1",
+    "itw2",
+    "itw3",
+    "itw4"
+   ],
+   "note": "signed in (Suresh Kumar, Warehouse Associate, Pune): Pune's warehouse jobs first, never a data warehouse"
+  },
+  {
+   "q": "fitter",
+   "as": {
+    "targetRole": "ITI Fitter",
+    "cities": "Pune"
+   },
+   "relevant": [
+    "fit1",
+    "x024",
+    "x049",
+    "x074",
+    "x099",
+    "x124"
+   ],
+   "first": [
+    "fit1",
+    "x024"
+   ],
+   "wrong": [
+    "med1",
+    "med2",
+    "x005"
+   ],
+   "note": "signed in (Nisha Iyer, ITI Fitter, Pune): Pune's fitters first, never a medical technician"
+  },
+  {
+   "q": "data analyst",
+   "as": {
+    "targetRole": "Data Analyst",
+    "cities": "Pune"
+   },
+   "relevant": [
+    "da1",
+    "da2",
+    "da3",
+    "da4",
+    "da5",
+    "daX",
+    "daS",
+    "daP",
+    "daR"
+   ],
+   "first": [
+    "daP"
+   ],
+   "note": "signed in in Pune: the Pune data analyst first, then the remote one, then the rest (a boost, not a filter)",
+   "second": [
+    "daR"
+   ]
+  },
+  {
+   "q": "warehouse",
+   "as": {
+    "targetRole": "Data Engineer",
+    "cities": "Hyderabad"
+   },
+   "relevant": [
+    "itw1",
+    "itw2",
+    "itw3",
+    "itw4"
+   ],
+   "first": [
+    "itw3"
+   ],
+   "wrong": [
+    "wh1",
+    "wh2",
+    "wh3"
+   ],
+   "note": "signed in as a data engineer in Hyderabad: 'warehouse' alone is a data warehouse, the Hyderabad one first"
   }
  ]
 }

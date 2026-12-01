@@ -11,6 +11,7 @@
 An email-apply job's address is not in the public answer: it is given to a signed-in person when they apply.
 """
 
+import re
 from typing import Any
 from xml.sax.saxutils import escape
 
@@ -153,6 +154,18 @@ def _prefer(auth, person: fitmod.Person | None) -> set[str]:
                               r.roles[0] if r and r.roles else "")  # fmt: skip
 
 
+def _home(auth, person: fitmod.Person | None) -> set[str]:
+    """The signed-in person's own cities (their profile's cities, else the resume's location), lower case: their
+    city's jobs rank first in a search, then remote ones (a boost, not a filter)."""
+    from app.jobsearch.parse import canonical_city
+
+    if not auth:
+        return set()
+    raw = str(getattr(auth.user, "cities", "") or "") or (person.place if person else "")
+    out = {canonical_city(x).lower() for x in re.split(r"[,;/|]", raw)}
+    return {c for c in out if c and c not in ("india", "remote")}
+
+
 @router.get("")
 async def search(
     db: DB,
@@ -189,8 +202,9 @@ async def search(
     asked = sort if sort in ("relevance", "new", "match") else ""
     base = await S.base_query(db, params)
     prefer = _prefer(auth, person) if q.strip() else set()
+    home = _home(auth, person)
     res = await S.run(db, q, f, base, "" if asked == "match" else asked, get_settings().jobs_search_engine,
-                      prefer=prefer)  # fmt: skip
+                      prefer=prefer, home=home)  # fmt: skip
     eff = res.sort
     rows = res.rows
     if person and (asked == "match" or (not asked and eff == "new")):  # Batch B: best match first when signed in
@@ -201,6 +215,9 @@ async def search(
         rows = spread(pool) + rows[fitmod.MAX_RANKED :]
     elif eff == "new":  # the first pages: newest first, companies spread out
         rows = spread(rows[: fitmod.MAX_RANKED]) + rows[fitmod.MAX_RANKED :]
+    if home and not asked and eff in ("new", "match"):  # the order picked for them: their city, remote, the rest
+        pool = sorted(rows[: fitmod.MAX_RANKED], key=lambda j: -S.place_boost(j, home))  # stable within each
+        rows = pool + rows[fitmod.MAX_RANKED :]
     # one card per job: identical postings once, the same job in other places on its best card ("Also in 3 cities")
     cards = S.collapse(rows)
     rows = cards.rows
