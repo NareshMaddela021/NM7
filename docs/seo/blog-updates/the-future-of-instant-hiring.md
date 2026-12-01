@@ -1,4 +1,4 @@
-# Blog update: the-future-of-instant-hiring (and 7 sister articles)
+# Blog update: the-future-of-instant-hiring (and 9 sister articles)
 
 Date: 1 December 2026. Why: Perplexity answered "what is nm7.si?" from these older articles. They said Nm7's hiring
 flow was "not live" and that nm7.si offered only "AI job matching, an AI resume reviewer and a jobs page". That is no
@@ -26,7 +26,9 @@ The site picks this up on the next deploy of the API and the next site build (th
 - what-is-on-demand-hiring
 - from-job-posting-to-hiring-how-ai-automates-recruitment
 - how-ai-can-reduce-hiring-time
-- ai-hiring-and-recruitment-guide (check: it links to the others and may repeat a sentence below)
+- why-traditional-hiring-takes-too-long
+- what-is-an-ai-interview
+- ai-candidate-screening
 
 ## Optional: fix the source in Hygraph too (exact paste steps)
 
@@ -68,6 +70,16 @@ Do not share or paste the Hygraph token anywhere; these steps need only your nor
 | nm7.si does not offer an on-demand shift marketplace, and its long-term vision of a faster path from job discovery to hiring is not yet live. | nm7.si does not offer an on-demand shift marketplace. Its faster path from job discovery to hiring is partly live: companies can use Hire in 60 minutes. |
 | nm7.si does not offer an on-demand shift marketplace, and the full flow is not live. | nm7.si does not offer an on-demand shift marketplace. Its faster path from job discovery to hiring is partly live: companies can use Hire in 60 minutes. |
 | On-demand hiring is not the same as NM7's Blinkit for hiring vision, which is a long-term idea and not a live feature. | On-demand hiring is not the same as Nm7's Blink-it for hiring, which is about hiring for real jobs faster, not filling shifts, and is partly live today. |
+| Instant hiring is part of NM7's long-term vision, not a live feature, and we claim no hiring speed. | As of 1 December 2026, companies on Nm7 can use Hire in 60 minutes to get a shortlist of candidates who are ready to join; a person still makes every hiring decision. |
+| NM7's long-term vision includes an AI interview step between AI screening and a human interview, but that is a vision and not a shipped feature. | Nm7's flow has AI screening and an AI interview step before a human interview; which of these steps are open to everyone is listed on nm7.si/about. |
+| NM7's long-term vision includes AI screening and AI interviews as steps between matching and a human interview, and that is a vision, not a shipped feature. | Nm7's flow has AI screening and an AI interview step before a human interview; which of these steps are open to everyone is listed on nm7.si/about. |
+| NM7's Blinkit for hiring flow, from Job Discovery to Hiring, is a long-term vision and not something we claim to have delivered. | Nm7's Blink-it for hiring flow, from Job Discovery to Hiring, is partly live: companies can use Hire in 60 minutes, and a person still makes every hiring decision. |
+| These sources are dated or mostly non-Indian, and NM7's Blinkit for hiring idea is a long-term vision, not a solution we claim to have delivered. | These sources are dated or mostly non-Indian. Nm7's Blink-it for hiring is partly live today, with Hire in 60 minutes for companies. |
+| NM7's Blinkit for hiring idea is a long-term vision, and fairness checks and human interviews stay in it. | Nm7's Blink-it for hiring is partly live today, and fairness checks and human interviews stay in it. |
 
 The brand line is always spelled "Blink-it for hiring" (with the hyphen) in new text. The old sentences on the left
 say "Blinkit" because that is how the articles were written.
+
+Left as written (a goal, not a claim that something is missing): sentences such as "NM7's long-term vision is a flow
+from job discovery ... to a human interview" in ai-in-talent-acquisition, what-is-recruitment-automation,
+ai-recruiting-vs-traditional-recruiting and how-to-reduce-time-to-hire.

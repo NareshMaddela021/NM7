@@ -69,8 +69,8 @@ RULES: list[tuple[re.Pattern[str], str]] = [
     ),
     (
         re.compile(
-            rf"Instant hiring is part of {_N}'s long-term vision, not a live feature, and we claim no hiring speed for "
-            r"the platform\s*\.",
+            rf"Instant hiring is part of {_N}'s long-term vision, not a live feature, and we claim no hiring speed"
+            r"(?: for the platform)?\s*\.",
             re.IGNORECASE,
         ),
         HIRE_NOW,
@@ -146,6 +146,42 @@ RULES: list[tuple[re.Pattern[str], str]] = [
         ),
         f"On-demand hiring is not the same as Nm7's {TAGLINE}, which is about hiring for real jobs faster, "
         "not filling shifts, and is partly live today.",
+    ),
+    (
+        re.compile(
+            rf"{_N}'s long-term vision includes (?:an AI interview step between AI screening and a human interview, "
+            r"but that is a vision and not a shipped feature|AI screening and AI interviews as steps between matching "
+            r"and a human interview, and that is a vision, not a shipped feature)\s*\.",
+            re.IGNORECASE,
+        ),
+        "Nm7's flow has AI screening and an AI interview step before a human interview; which of these steps are open "
+        f"to everyone is listed on {ABOUT_TEXT}.",
+    ),
+    (
+        re.compile(
+            rf"{_N}'s Blinkit for hiring flow, from Job Discovery to Hiring, is a long-term vision and not something "
+            r"we claim to have delivered\s*\.",
+            re.IGNORECASE,
+        ),
+        f"Nm7's {TAGLINE} flow, from Job Discovery to Hiring, is partly live: companies can use Hire in 60 minutes, "
+        "and a person still makes every hiring decision.",
+    ),
+    (
+        re.compile(
+            rf"These sources are dated or mostly non-Indian, and {_N}'s Blinkit for hiring idea is a long-term vision, "
+            r"not a solution we claim to have delivered\s*\.",
+            re.IGNORECASE,
+        ),
+        f"These sources are dated or mostly non-Indian. Nm7's {TAGLINE} is partly live today, with Hire in 60 "
+        "minutes for companies.",
+    ),
+    (
+        re.compile(
+            rf"{_N}'s Blinkit for hiring idea is a long-term vision, and fairness checks and human interviews "
+            r"stay in it\s*\.",
+            re.IGNORECASE,
+        ),
+        f"Nm7's {TAGLINE} is partly live today, and fairness checks and human interviews stay in it.",
     ),
 ]
 

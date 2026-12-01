@@ -10,7 +10,8 @@ from app.blog import corrections as C
 from app.blog.legacy import build
 
 OUTDATED = re.compile(
-    r"not (?:yet )?live|not a live|long-term vision|offers AI job matching|claim no hiring speed|instant hiring exists",
+    r"not (?:yet )?live|not a live|long-term vision|offers AI job matching|claim no hiring speed|instant hiring exists"
+    r"|not a shipped|claim to have delivered",
     re.IGNORECASE,
 )
 
@@ -43,6 +44,16 @@ LIVE_SENTENCES = [
     "nm7.si does not offer an on-demand shift marketplace, and the full flow is not live.",
     "On-demand hiring is not the same as NM7's Blinkit for hiring vision, which is a long-term idea and not a live "
     "feature.",
+    "Instant hiring is part of NM7's long-term vision, not a live feature, and we claim no hiring speed.",
+    "NM7's long-term vision includes an AI interview step between AI screening and a human interview, but that is a "
+    "vision and not a shipped feature.",
+    "NM7's long-term vision includes AI screening and AI interviews as steps between matching and a human interview, "
+    "and that is a vision, not a shipped feature.",
+    "NM7's Blinkit for hiring flow, from Job Discovery to Hiring, is a long-term vision and not something we claim to "
+    "have delivered.",
+    "These sources are dated or mostly non-Indian, and NM7's Blinkit for hiring idea is a long-term vision, not a "
+    "solution we claim to have delivered.",
+    "NM7's Blinkit for hiring idea is a long-term vision, and fairness checks and human interviews stay in it.",
 ]
 
 

@@ -71,7 +71,7 @@ async def facts(db) -> dict[str, Any]:
 
     site = await get_site(db)
     live = live_flags(site)
-    rows = db[JOBS].aggregate(
+    rows = await db[JOBS].aggregate(
         [{"$match": live_filter()}, {"$group": {"_id": "$experience", "n": {"$sum": 1}}}]  # fmt: skip
     )
     per = {r["_id"]: r["n"] async for r in rows}
