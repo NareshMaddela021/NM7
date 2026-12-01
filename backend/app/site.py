@@ -50,6 +50,7 @@ AUTO_APPLY = {
     "ats_min": 60,  # the resume's ATS score needed to turn Auto Apply on
     "email_daily_cap": 80,  # Auto Apply emails a day across the site (the Resend free plan sends 100)
     "irrelevant_stop": 2,  # a company's "Not relevant" marks before one student's auto applications there stop
+    "minutes_per_app": 6,  # minutes one application takes by hand: the dashboard pill's "N min saved" (sent x this)
 }
 
 # Auto Apply 2.0 (A1 "Engine"): hidden behind its own launch switch, like the vetting engine. OFF: only admins, demo

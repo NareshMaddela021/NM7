@@ -104,6 +104,11 @@ def skip_reason(j: dict[str, Any], a: dict[str, Any], companies: dict[str, dict]
         return "dead_link"
     if j.get("reports_hold"):
         return "reported"
+    from app.jobs.placecheck import bad_job
+
+    bad = bad_job(j)  # 30 Nov: a title that is only a place, or a job abroad, is never picked or scored
+    if bad:
+        return bad
     if (j.get("review") or {}).get("reasons"):
         return "scam_flag"
     name = (j.get("company") or {}).get("name", "").lower()

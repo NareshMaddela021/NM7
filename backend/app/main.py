@@ -25,12 +25,17 @@ from app.auth.google_router import router as google_auth_router
 from app.auth.roles import router as roles_router
 from app.auth.router import router as auth_router
 from app.autoapply import admin as auto_admin
+from app.autoapply import approvelink as auto_approvelink
 from app.autoapply import demo as auto_demo
+from app.autoapply import firstpick as auto_firstpick
 from app.autoapply import helper as auto_helper  # noqa: F401  (Apply helper 1.1.0: its routes join /api/helper and Admin)
 from app.autoapply import inbound as auto_inbound
 from app.autoapply import items as auto_items
+from app.autoapply import jobkit as auto_jobkit
 from app.autoapply import onetap as auto_onetap
+from app.autoapply import pill as auto_pill
 from app.autoapply import replies as auto_replies
+from app.autoapply import review as auto_review  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
 from app.autoapply import reviewer as cws_reviewer
 from app.autoapply import settings as auto_settings
 from app.autoapply import summary as auto_summary
@@ -44,6 +49,7 @@ from app.billing import router as billing
 from app.blog import legacy as blog_legacy
 from app.certs.router import router as certs_router
 from app.college import alumni as college_alumni
+from app.college import autoapply as college_autoapply
 from app.college import campuses as college_campuses
 from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
@@ -91,6 +97,7 @@ from app.jobs import admin as jobs_admin
 from app.jobs import alerts as jobs_alerts
 from app.jobs import apply as jobs_apply
 from app.jobs import foryou as jobs_foryou
+from app.jobs import hiring_lane as jobs_hiring_lane
 from app.jobs import ingest as jobs_ingest
 from app.jobs import public as jobs_public
 from app.jobs import reports as jobs_reports
@@ -364,6 +371,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_apply.me_router)  # /api/me/job-followups
     app.include_router(jobs_apply.public)  # /api/public/jobs/stop-followups
     app.include_router(jobs_foryou.router)  # /api/me/jobs-for-you (J6)
+    app.include_router(jobs_hiring_lane.router)  # /api/me/hiring-on-nm7 (Companies hiring on Nm7 lane)
     app.include_router(company_signup.router)  # /api/company/... sign-up and the company's own pages (Phase 2)
     app.include_router(company_security.router)  # /api/company-account/... 2-step, devices
     app.include_router(company_admin.router)  # /api/admin/companies (trust queue)
@@ -386,13 +394,20 @@ def create_app() -> FastAPI:
     app.include_router(auto_weekly.router)  # /api/me/auto-apply/v2/week (A7 weekly summary, behind the switch)
     app.include_router(auto_wa.me)  # /api/me/whatsapp-updates (job seeker WhatsApp updates, behind its own switch)
     app.include_router(auto_wa.admin)  # /api/admin/whatsapp-updates (the switch, counts, templates)
+    app.include_router(auto_weekly.me)  # /api/me/weekly-report (P2e: the weekly report email, opt-in)
+    app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
+    app.include_router(auto_weekly.admin)  # /api/admin/weekly-report (sent counts, a preview for one person)
     app.include_router(auto_onetap.router)  # /api/me/auto-apply/v2/onetap and /helper (A6 one tap, behind the switch)
     app.include_router(cws_reviewer.router)  # /api/admin/auto-apply/cws-reviewer (the Chrome Web Store reviewer)
+    app.include_router(auto_jobkit.router)  # /api/apply-kit: "Make an apply kit for this job" (behind the 2.0 switch)
+    app.include_router(auto_firstpick.router)  # /api/first-pick: the best job and its kit after the quick start
     app.include_router(auto_onetap.helper)  # /api/helper: the Nm7 Apply helper (Chrome extension), its own token
     app.include_router(auto_inbound.router)  # /api/webhooks/resend (A3: replies, bounces, complaints)
     app.include_router(auto_inbound.public)  # /api/public/auto-apply/opt-out (A3: the employer's opt-out)
     app.include_router(auto_summary.router)  # /api/me/auto-apply/summary, /emails (A6)
     app.include_router(auto_summary.public)  # /api/public/auto-apply/stop-emails
+    app.include_router(auto_pill.router)  # /api/me/auto-apply/pill: the dashboard's status pill
+    app.include_router(auto_approvelink.public)  # /api/public/auto-apply/link (one-tap Approve / Skip links)
     app.include_router(auto_admin.router)  # /api/admin/auto-apply (A7)
     app.include_router(auto_admin.company)  # /api/company/{id}/applicants/{app}/irrelevant
     app.include_router(auto_demo.admin)  # /api/admin/auto-apply/demo
@@ -539,6 +554,8 @@ def create_app() -> FastAPI:
     app.include_router(college_report.staff)  # /api/org/{org_id}/report/year.pdf, …/drives/{id}/report.pdf
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
+    app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)
+    app.include_router(college_autoapply.staff)  # /api/org/{org_id}/auto-apply (progress, default on / off)
     app.include_router(college_campuses.admin)  # /api/admin/college-groups
     app.include_router(stories.admin)  # /api/admin/stories
     app.include_router(stories.public)  # /api/public/stories

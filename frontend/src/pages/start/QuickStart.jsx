@@ -5,6 +5,8 @@
 // Every answer is saved at once (lib/quickStart.js -> PUT /api/me/setup/<role>); a reload or a later visit picks up at
 // the same step. Every step has "Skip for now", and "Browse jobs" is always there. Steps already answered by the
 // person's existing data are passed (pre-filled when going through all of them). Its own lazy chunk.
+// Batch P1a: a job seeker gets one screen with five questions instead (./Onboarding.jsx), resume or LinkedIn link
+// required to finish; /start/jobseeker?all=1 opens that screen again with the saved answers.
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Logo, ThemeToggle } from '../../components/Header';
@@ -19,6 +21,7 @@ import {
 } from '../../lib/quickStart';
 import { AgeGate, ParentAsk } from '../me/trust/AgeParent';
 import Results from './Results';
+import Onboarding from './Onboarding';
 import '../../styles/quick-start.css';
 
 const FillFaster = lazy(() => import('../me/MeProfile').then((m) => ({ default: m.FillFaster })));
@@ -94,6 +97,7 @@ function Flow({ role, results, all, user }) {
   if (!st) return <Frame role={role}><div className="row g8 muted" aria-busy="true"><Spinner />Loading…</div></Frame>;
   if (results) return <Frame role={role} wide><Results role={role} answers={answers} user={user} /></Frame>;
   if (!step) return <Frame role={role}><div className="row g8 muted" aria-busy="true"><Spinner />Loading…</div></Frame>;
+  if (role === 'jobseeker') return <Frame role={role}><Onboarding st={st} user={user} save={save} status={status} readOnly={readOnly} onDone={() => nav(resultsPath(role))} /></Frame>;
 
   const switches = st.switches || {};
   const steps = stepsFor(role, answers, switches);

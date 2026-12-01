@@ -14,6 +14,10 @@ Channels: Nm7 (internal), email, partner (a company's hiring system), company fo
               interview or offer (a "not selected" isn't counted as a reply)
   interviews  reached interview (or offer), or an email reply read as an interview invite
 
+Response rate (the Replies inbox header and Admin → Auto Apply): of the applications sent on Nm7 or by email, the
+share that got any reply at all (an email reply of any label, or the company moved it to shortlisted, interview, offer
+or not selected). Per person over all time; site-wide and the busiest people over the last 30 days.
+
 The success measures and their targets (plain met / not met; "No data yet" when there is nothing to count):
   reply / interview rate ≥ 10 %          applications of the last 30 days that got a reply or an interview
   10–25 applications a week per seeker   last 7 days ÷ people with 2.0 on (not paused, not demo)
@@ -51,6 +55,12 @@ _REPLIED = {
         {"$gt": ["$it.replied_at", None]},
     ]
 }
+
+
+_RESPONDED = {"$or": [_REPLIED, {"$eq": ["$status", "rejected"]}, {"$in": ["rejected", _TL]}]}
+RESPONSE_CHANNELS = ("internal", "email")
+EPOCH = datetime(2000, 1, 1)
+TOP_PEOPLE = 20
 
 
 def _pct(a: int, b: int) -> float | None:
@@ -95,6 +105,7 @@ async def by_channel(db, since: datetime, until: datetime, user_id: str | None =
                 "sent": {"$sum": 1},
                 "replied": {"$sum": {"$cond": [_REPLIED, 1, 0]}},
                 "interviews": {"$sum": {"$cond": [_INTERVIEW, 1, 0]}},
+                "responded": {"$sum": {"$cond": [_RESPONDED, 1, 0]}},
                 "auto": {"$sum": {"$cond": [{"$eq": ["$it.auto_full", True]}, 1, 0]}},
                 "partner_delivered": {"$sum": {"$cond": [{"$eq": ["$it.partner.state", "delivered"]}, 1, 0]}},
                 "partner_kept": {"$sum": {"$cond": [{"$eq": ["$it.partner.state", "kept"]}, 1, 0]}},
@@ -109,6 +120,40 @@ async def by_channel(db, since: datetime, until: datetime, user_id: str | None =
         for f, v in r.items():
             row[f] = row.get(f, 0) + int(v or 0)
     return out
+
+
+def _rate(rows: dict[str, dict[str, int]]) -> dict[str, Any]:
+    sent = sum(int((rows.get(k) or {}).get("sent", 0)) for k in RESPONSE_CHANNELS)
+    got = sum(int((rows.get(k) or {}).get("responded", 0)) for k in RESPONSE_CHANNELS)
+    return {"replies": got, "sent": sent, "rate": _pct(got, sent)}
+
+
+async def response_rate(db, user_id: str, t: datetime | None = None) -> dict[str, Any]:
+    """One person's response rate over all time: {replies, sent, rate (None when nothing was sent)}."""
+    return _rate(await by_channel(db, EPOCH, t or now(), user_id))
+
+
+async def response_people(db, t: datetime, days: int = 30) -> list[dict[str, Any]]:
+    """The people who sent the most on Nm7 or by email in the window, each with their response rate (demo never)."""
+    pipe = [
+        {"$match": {"v2": True, "demo": NE, "created_at": {"$gte": t - timedelta(days=days), "$lt": t}}},
+        {"$project": {"user_id": 1, "status": 1, "timeline.status": 1, "channel_v2": 1, "auto_item_id": 1}},
+        {"$lookup": {"from": AUTO_ITEMS, "localField": "auto_item_id", "foreignField": "_id", "as": "it",
+                     "pipeline": [{"$project": {"channel_v2": 1, "replied_at": 1, "interview_at": 1}}]}},
+        {"$set": {"it": {"$first": "$it"}}},
+        {"$set": {"ch": {"$ifNull": ["$it.channel_v2", {"$ifNull": ["$channel_v2", "internal"]}]}}},
+        {"$match": {"ch": {"$in": list(RESPONSE_CHANNELS)}}},
+        {"$group": {"_id": "$user_id", "sent": {"$sum": 1}, "replies": {"$sum": {"$cond": [_RESPONDED, 1, 0]}}}},
+        {"$sort": {"sent": -1, "_id": 1}},
+        {"$limit": TOP_PEOPLE},
+    ]  # fmt: skip
+    rows = [r async for r in await db[APPLICATIONS].aggregate(pipe)]
+    names = {u["_id"]: u async for u in db[USERS].find({"_id": {"$in": [r["_id"] for r in rows]}}, {"name": 1})}
+    return [
+        {"id": r["_id"], "name": (names.get(r["_id"]) or {}).get("name") or "", "sent": int(r["sent"]),
+         "replies": int(r["replies"]), "rate": _pct(int(r["replies"]), int(r["sent"]))}
+        for r in rows
+    ]  # fmt: skip
 
 
 async def _mail(db, since: datetime, until: datetime) -> dict[str, int]:
@@ -248,4 +293,5 @@ async def section(db, t: datetime | None = None) -> dict[str, Any]:
         "channels": rows,
         "totals": {k: sum(r[k] for r in rows) for k in ("sent", "delivered", "failed", "replied", "interviews")},
         "measures": await measures(db, t),
+        "responses": _rate(await by_channel(db, t - timedelta(days=30), t)),
     }
