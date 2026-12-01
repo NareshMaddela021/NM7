@@ -130,7 +130,6 @@ JOB_REMOVALS = "job_removals"  # round J: "remove this job" requests from compan
 JOB_REPORTS = "job_reports"  # _id = user:job: a student's report of a job (3 from different people pause it)
 COMPANIES = "companies"  # company accounts (Phase 2): details, registration, emails, team, trust level, review, flags
 SAVED_JOBS = "saved_jobs"  # _id = user:job: a job someone saved on the job board (removed with the account)
-PLAYGROUND_SNIPPETS = "playground_snippets"  # /playground: a person's saved code (files, versions, share token)
 SAVED_SEARCHES = "saved_searches"  # PR C: a person's saved /jobs searches (URL values) and their daily alert email
 JOBS = "jobs"  # the job board: one job post (company, places, type, experience, salary, apply, status, link check)
 RECRUITER_FEEDBACK = "recruiter_feedback"  # _id = the invite: a recruiter's rating, common gaps, visit again
@@ -294,7 +293,6 @@ COLLECTIONS = (
     JOBS,
     SAVED_JOBS,
     SAVED_SEARCHES,
-    PLAYGROUND_SNIPPETS,
     JOB_FIT,
     COMPANIES,
     JOB_REPORTS,
@@ -472,10 +470,6 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     SAVED_JOBS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)])],
     SAVED_SEARCHES: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("alert")],
-    PLAYGROUND_SNIPPETS: [
-        IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]),
-        IndexModel("share_token", unique=True, partialFilterExpression={"share_token": {"$type": "string"}}),
-    ],
     JOB_FIT: [IndexModel("user_id"), IndexModel("at", expireAfterSeconds=30 * DAY)],
     AUTO_ITEMS: [
         IndexModel([("user_id", ASCENDING), ("job_id", ASCENDING)], unique=True),  # never the same job twice

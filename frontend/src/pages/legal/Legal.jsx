@@ -145,7 +145,6 @@ export function Privacy() {
       'Ready to join details, if you turn it on: when you can join, cities, expected salary, notice period and job types.',
       'Skill checks and vetting, if you take them: your answers, scores and what is watched during a check (see “Skill checks and vetting” below).',
       'Your date of birth, once, before skill checks or AI interviews (only to check your age).',
-      'Code you choose to save in the code playground (see “Code playground” below).',
       'Order details: plan, intake answers, messages with your expert, drafts and ratings.',
       `Payment records: amount, date, ${PROMISES.paymentProvider} payment ID and GST invoice. ${PROMISES.paymentProvider} processes payments; Nm7 never sees your card, UPI or bank details.`,
       'Usage data: pages visited, device and browser type, and error logs, to keep the site working. Some taps are counted without cookies or any ID.',
@@ -193,16 +192,6 @@ export function Privacy() {
       ],
       'The use of information received from Nm7 Apply helper will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.',
     ], 'extension'],
-    ['Code playground', [
-      'The code playground (nm7.si/playground) runs your code in your own browser, with open-source engines that nm7.si serves itself. Your code is never sent to another company to run, and the code you run can’t read your Nm7 account, cookies or other pages.',
-      [
-        'Saving is optional and needs your agreement (consent “Save my code in the playground”, given with your first Save). We then keep the code you save: its files, its title and up to 20 earlier versions. While a saved snippet is open, changes are saved automatically.',
-        'Only you see your saved code. If you turn on a read-only link for a snippet, anyone with the link can read it and make their own copy until you turn the link off. The link does not show your name or email.',
-        'A copy someone makes of your shared code is theirs: it stays when you turn your link off or delete your snippet.',
-        'What you type in the Input box and what your code prints are not saved.',
-      ],
-      'You can delete a snippet any time. Taking back the consent in Profile & settings > Privacy & consent deletes all your saved code at once.',
-    ], 'playground'],
     ['Who we share it with', [[
       'Companies you apply to, that you let see you, or whose jobs Auto Apply sends you to — as described above.',
       'Your college or organization, if you join its group.',
@@ -228,7 +217,6 @@ export function Privacy() {
       'Raw IP addresses in our activity log and device codes from skill checks: 30 days.',
       'Integrity rating and the review by a person: 1 year after it was last worked out. Coding replays: 90 days; code from coding tasks: 1 year.',
       'Typing, situational and aptitude test results, joining-day answers and reliability records: 2 years.',
-      'Code saved in the playground: 1 year after you last change it, or until you delete it or take back the consent.',
       'WhatsApp messages and call transcripts: 90 days. Location pin: 1 year. Work preferences: 2 years after the last change.',
       'Invoices and payment records: as long as Indian tax law requires, even after you delete your account.',
       L.supportRetention && `Support messages: ${L.supportRetention}.`,
