@@ -24,7 +24,7 @@ def fresh_index():
 async def add(db, n: int, **over):
     over.setdefault("company", {"name": f"Company {n}"})
     job = JobIn.model_validate(
-        {**JOB, "applyUrl": f"https://acme.example/careers/{n}-{over.get('title', 'x')}", **over}
+        {**JOB, "applyUrl": f"https://acme.example/careers/{n}-{abs(hash(over.get('title', 'x')))}", **over}
     )
     outcome, doc = await service.save(db, job, "admin")
     assert outcome == "created", outcome
