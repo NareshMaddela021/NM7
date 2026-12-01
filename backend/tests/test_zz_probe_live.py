@@ -24,7 +24,9 @@ def test_probe():
     out = []
     with httpx.Client(timeout=120) as c:
         for pg in range(1, 9):
-            d = c.get("https://nm7-api.onrender.com/api/blog/legacy", params={"per_page": 100, "page": pg, "content": 1}).json()
+            d = c.get(
+                "https://nm7-api.onrender.com/api/blog/legacy", params={"per_page": 100, "page": pg, "content": 1}
+            ).json()
             for p in d["posts"]:
                 full = " ".join([text(p["content"]), p.get("excerpt") or "", p.get("seoDescription") or "",
                                  " ".join(q["answer"] for q in p.get("faq") or [])])  # fmt: skip
