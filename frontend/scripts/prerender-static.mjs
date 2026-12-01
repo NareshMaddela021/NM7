@@ -6,12 +6,18 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { metaFor } from '../src/lib/meta.js';
 import { page, STATIC_PAGES } from './prerender-blog.mjs';
+import { PAGES } from '../src/content/featurePages.js';
 
 const ORIGIN = 'https://nm7.si';
 const IMAGE = `${ORIGIN}/og-image.png`;
 
-/** The routes that get their own file: every static page except the home page (index.html itself) and the blog. */
-export const STATIC_ROUTES = STATIC_PAGES.map(([p]) => p).filter((p) => p !== '/' && p !== '/blog');
+// the official pages about Nm7 (/about, the feature pages, /pricing) get their words and JSON-LD too:
+// scripts/prerender-features.mjs writes them
+const FEATURE_PATHS = new Set(Object.values(PAGES).map((p) => p.path));
+
+/** The routes that get their own file: every static page except the home page (index.html itself), the blog and the
+ * official pages about Nm7. */
+export const STATIC_ROUTES = STATIC_PAGES.map(([p]) => p).filter((p) => p !== '/' && p !== '/blog' && !FEATURE_PATHS.has(p));
 
 /** The head meta for one route, in the shape `page()` takes. */
 export function staticMeta(path) {

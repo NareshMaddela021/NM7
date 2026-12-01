@@ -8,6 +8,12 @@ const DEFAULT_DESC = 'Free ATS resume scan in seconds. Fix it in our builder wit
 export const ROUTE_META = [
   [/^\/$/, 'Nm7 — Hire in 60 minutes. Get hired fast.', 'Companies hire any role in 60 minutes. Job seekers from freshers to 15+ years and college students get 360° support, and colleges run placements, all on Nm7.'],
   [/^\/old-home/, 'Previous home page', 'The previous Nm7 home page, kept to compare.'],
+  // rounds G1/G2: the official pages about Nm7 (the same words as src/content/featurePages.js: a test checks)
+  [/^\/about\/?$/, 'What is Nm7? The hiring and career platform for India', 'Nm7 (nm7.si) is a hiring and career platform for India by AsuraaX AI Private Limited, Bengaluru: jobs with a match score, resume tools, skill checks and fast hiring.'],
+  [/^\/auto-apply\/?$/, 'Auto Apply 2.0: job applications you approve first', 'How Nm7 Auto Apply 2.0 works: it matches jobs to your resume, prepares a tailored resume, cover note and answers, and waits for your approval before sending.'],
+  [/^\/chrome-helper\/?$/, 'Nm7 Apply helper: fill job forms, you press Submit', 'The Nm7 Apply helper Chrome extension fills a company’s job application form from your Nm7 apply kit. It never signs in, never presses Submit and never touches CAPTCHAs.'],
+  [/^\/skill-checks\/?$/, 'Skill checks: show companies what you can do', 'Nm7 skill checks are 10-minute online tests on one skill. You decide whether companies see the result, there is no camera, and no one is rejected automatically.'],
+  [/^\/playground\/?$/, 'Free online code playground: run code in your browser', 'Write and run code free in your browser on Nm7: HTML, CSS and JavaScript, React and TypeScript. Save, see versions and share a read-only link.'],
   [/^\/pricing/, 'Pricing — free to start, pay only for what you need', 'Free resume builder, free ATS scan and free job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges and organizations.'],
   [/^\/scan/, 'Your ATS scan report', 'See how applicant tracking systems read your resume and what to fix first.'],
   [/^\/templates/, 'Resume templates — 18 free, ATS-safe designs · see them with your own details', 'Browse 18 ATS-safe resume templates for freshers, tech, govt and healthcare jobs. Preview each with a sample or with your own resume, then use it free in the Nm7 builder.'],
