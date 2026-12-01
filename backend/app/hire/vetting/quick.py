@@ -12,7 +12,8 @@ clears it (the tag is added) or holds it.
 The tag is shown to a company only with the person's consent, per application: the apply step's "Add my Verified tag"
 box (unticked by default). Then the application the company sees carries it, and an email application's letter gets
 one line with a verification link (/verified/<token>: first name, role, score, date, still valid or not; nothing
-else). Tags are kept until 30 days after they end (a TTL index), and removed with the account.
+else). Auto Apply 2.0 has the same tick for all its applications (Rules → "Add my Verified tag",
+app/autoapply/verified.py): every channel it sends then carries the current tag. Tags are kept until 30 days after they end (a TTL index), and removed with the account.
 
   GET /api/public/vetting/verified/{token}     what the verification link shows
 """

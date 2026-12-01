@@ -13,6 +13,7 @@ import { useToast } from '../../components/ui';
 import { EXPERIENCE, JOB_TYPES } from '../../lib/jobBoard';
 import { http } from '../../services/http';
 import OneTap from './AutoApplyOneTap';
+import VerifiedTagSetting from './AutoApplyVerifiedTag';
 import TailoredVersion from '../../components/TailoredVersion';
 import { ReviewButton } from './ReviewDrawer';
 import { Inbox, Week } from './AutoApplyReplies';
@@ -526,7 +527,7 @@ export default function AutoApplyV2() {
       {tab === 'waiting' && <Waiting toast={toast} onChanged={changed} />}
       {tab === 'suggested' && <Suggested toast={toast} onChanged={changed} />}
       {tab === 'email' && <EmailPanel toast={toast} />}
-      {tab === 'rules' && <Rules d={d} onSaved={setD} toast={toast} />}
+      {tab === 'rules' && <><Rules d={d} onSaved={setD} toast={toast} /><VerifiedTagSetting toast={toast} /></>}
     </div>
   );
 }
