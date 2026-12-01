@@ -21,6 +21,11 @@ from datetime import date, datetime
 from typing import Any
 
 
+def _clock() -> float:
+    """The cache's clock (tests replace this, never time.monotonic itself: asyncio's own timers use that)."""
+    return time.monotonic()
+
+
 def seconds(default: int = 60) -> int:
     """How long heavy public reads are kept: JOBS_CACHE_SECONDS (0 turns keeping off), and only in production, where
     a result up to a minute old is fine; tests and the e2e stack add jobs and search for them straight away."""
@@ -67,7 +72,7 @@ class ShortCache:
         got = self._data.get(key)
         if not got:
             return "none", None
-        t = time.monotonic()
+        t = _clock()
         if got[0] > t:
             return "fresh", got[1]
         if self.ttl > 0 and self.stale > 0 and got[0] + self.stale > t:
@@ -82,7 +87,8 @@ class ShortCache:
             return value
         if state == "stale":  # answer now, refresh behind the scenes (once)
             self.hits += 1
-            if key not in self._inflight:
+            if key not in self._inflight:  # claim the refresh now, so the next visitor doesn't start another
+                self._inflight[key] = asyncio.get_running_loop().create_future()
                 task = asyncio.create_task(self._refresh(key, load))
                 self._tasks.add(task)
                 task.add_done_callback(self._tasks.discard)
@@ -100,8 +106,10 @@ class ShortCache:
             pass
 
     async def _load(self, key: str, load: Callable[[], Awaitable[Any]]) -> Any:
-        fut: asyncio.Future = asyncio.get_running_loop().create_future()
-        self._inflight[key] = fut
+        fut = self._inflight.get(key)  # a background refresh claimed it already
+        if fut is None or fut.done():
+            fut = asyncio.get_running_loop().create_future()
+            self._inflight[key] = fut
         try:
             if self._limit:
                 async with self._limit:
@@ -116,7 +124,7 @@ class ShortCache:
         finally:
             self._inflight.pop(key, None)
         if self.ttl > 0:  # ttl 0: no keeping, only the shared load and the limit
-            self._data[key] = (time.monotonic() + self.ttl, value)
+            self._data[key] = (_clock() + self.ttl, value)
             self._data.move_to_end(key)
             while len(self._data) > self.max_entries:
                 self._data.popitem(last=False)

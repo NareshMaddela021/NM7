@@ -33,7 +33,7 @@ async def test_expires_and_ttl_zero_keeps_nothing(monkeypatch):
         return n
 
     t = [1000.0]
-    monkeypatch.setattr(SC.time, "monotonic", lambda: t[0])
+    monkeypatch.setattr(SC, "_clock", lambda: t[0])
     assert await c.get("k", load) == 1
     t[0] += 59
     assert await c.get("k", load) == 1
@@ -119,7 +119,7 @@ async def test_stale_answer_is_served_at_once_while_one_refresh_runs(monkeypatch
     """Hotfix 2: after expiry the old answer comes back straight away and ONE background load refreshes it."""
     c = ShortCache(ttl=60, stale=1800)
     t = [1000.0]
-    monkeypatch.setattr(SC.time, "monotonic", lambda: t[0])
+    monkeypatch.setattr(SC, "_clock", lambda: t[0])
     n = 0
     gate = asyncio.Event()
 
@@ -147,7 +147,7 @@ async def test_stale_answer_is_served_at_once_while_one_refresh_runs(monkeypatch
 async def test_a_failed_refresh_keeps_the_old_answer(monkeypatch):
     c = ShortCache(ttl=60, stale=1800)
     t = [1000.0]
-    monkeypatch.setattr(SC.time, "monotonic", lambda: t[0])
+    monkeypatch.setattr(SC, "_clock", lambda: t[0])
 
     async def ok():
         return "old"
