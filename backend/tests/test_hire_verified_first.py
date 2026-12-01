@@ -94,10 +94,9 @@ async def test_hire_now_verified_first_label_and_filter(client, outbox, db, make
     out = (await client.get(url, params={"job": job}, headers=H(session))).json()
     rows = out["items"]
     assert [r["key"] for r in rows] == [b["_id"], a["_id"]]  # Verified first; the other is still shown
-    assert (
-        rows[0]["level"]["level"] == rows[1]["level"]["level"]
-        and rows[0]["match"]["score"] == rows[1]["match"]["score"]
-    )
+    assert rows[0]["match"]["score"] == rows[1]["match"]["score"]
+    # #310: a badge that isn't shared is hidden from companies, so it doesn't lift the level shown either
+    assert rows[1]["level"]["level"] < rows[0]["level"]["level"]
     assert rows[0]["verifiedLabel"] == {"skills": ["SQL"]} and rows[1]["verifiedLabel"] is None  # no consent: no label
     assert rows[0]["readyInDays"] == 20  # from the notice period
     only = (await client.get(url, params={"job": job, "verifiedOnly": True}, headers=H(session))).json()["items"]
