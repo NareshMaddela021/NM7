@@ -149,6 +149,7 @@ export function Privacy() {
       'Order details: plan, intake answers, messages with your expert, drafts and ratings.',
       `Payment records: amount, date, ${PROMISES.paymentProvider} payment ID and GST invoice. ${PROMISES.paymentProvider} processes payments; Nm7 never sees your card, UPI or bank details.`,
       'Usage data: pages visited, device and browser type, and error logs, to keep the site working. Some taps are counted without cookies or any ID.',
+      'Visits from AI assistants: if you arrive from an AI assistant such as ChatGPT or Perplexity and are not signed in on this browser, we count the visit by the assistant’s site name (for example chatgpt.com) and the public page you land on. We never keep the full link you came from, your IP address or any ID, only daily totals.',
     ]]],
     ['Why we use it', [['To provide what you ask for: the job board, applications, Auto Apply, scans, the builder, expert orders, downloads and share links.', 'To show your profile to companies when you apply or turn on Ready to join, and to your college when you join its group.', 'To run skill checks and vetting, and to keep their results honest.', 'To match you with an expert and let them work on your order.', 'To take payments, send invoices and process refunds.', 'To send order and job updates by email (order emails stay on because they carry invoices), and on WhatsApp or SMS if you turn them on in Settings.', 'To prevent fraud and keep accounts secure, and to meet legal and tax duties.'], 'We use your data for these purposes because you consent to them when you sign up, turn a feature on or place an order, or because the law requires it. You can withdraw consent any time — some services may then stop working.']],
     ['Auto Apply', [
@@ -226,6 +227,7 @@ export function Privacy() {
       'Photos of past work: 30 days. Voice recordings: 90 days. Spoken-English scores: 180 days.',
       'AI interview transcripts: 180 days. DigiLocker documents: 180 days (or sooner when the check ends).',
       'Raw IP addresses in our activity log and device codes from skill checks: 30 days.',
+      'Daily totals of visits from AI assistants (no personal data): 13 months.',
       'Integrity rating and the review by a person: 1 year after it was last worked out. Coding replays: 90 days; code from coding tasks: 1 year.',
       'Typing, situational and aptitude test results, joining-day answers and reliability records: 2 years.',
       'Code saved in the playground: 1 year after you last change it, or until you delete it or take back the consent.',
