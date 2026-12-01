@@ -123,8 +123,10 @@ from app.partners import router as partners
 from app.payments.admin import admin as payments_admin
 from app.payments.router import router as payments_router
 from app.photos.router import router as photos_router
+from app.playground import challenges as playground_challenges
 from app.playground import college_tests as playground_college
 from app.playground import company_tests as playground_company
+from app.playground import overview as playground_overview
 from app.playground import rounds as playground_rounds
 from app.playground import snippets as playground_snippets
 from app.profile.router import router as profile_router
@@ -388,6 +390,9 @@ def create_app() -> FastAPI:
     app.include_router(playground_company.me)  # /api/me/playground/tests: my company tests and college sets
     app.include_router(playground_college.staff)  # /api/org/{org_id}/playground/sets: college sets, drive round
     app.include_router(playground_college.me)  # /api/me/playground/sets/{sid}/start
+    app.include_router(playground_challenges.company)  # /api/company/{cid}/playground/challenges: own challenges
+    app.include_router(playground_challenges.admin)  # /api/admin/playground/challenges: review (approve / send back)
+    app.include_router(playground_overview.admin)  # /api/admin/playground/tests: every coding test round, read only
     app.include_router(auto_settings.router)  # /api/me/auto-apply (Phase 3, A1)
     app.include_router(auto_items.router)  # /api/me/auto-apply/items (A2, A3)
     app.include_router(auto_v2.router)  # /api/me/auto-apply/v2 (Auto Apply 2.0, behind its launch switch)

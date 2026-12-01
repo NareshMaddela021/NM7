@@ -128,6 +128,7 @@ COMPANIES = "companies"  # company accounts (Phase 2): details, registration, em
 SAVED_JOBS = "saved_jobs"  # _id = user:job: a job someone saved on the job board (removed with the account)
 PLAYGROUND_SNIPPETS = "playground_snippets"  # /playground: a person's saved code (files, versions, share token)
 PLAYGROUND_TEST_SETS = "playground_test_sets"  # STEP D: a company coding test or a college set / drive round
+PLAYGROUND_CHALLENGES = "playground_challenges"  # pg-hij: a company's own coding challenge (Nm7 reviews it)
 PLAYGROUND_TESTS = "playground_tests"  # playground STEP D: one timed coding round (mock, company, college, drive)
 SAVED_SEARCHES = "saved_searches"  # PR C: a person's saved /jobs searches (URL values) and their daily alert email
 JOBS = "jobs"  # the job board: one job post (company, places, type, experience, salary, apply, status, link check)
@@ -289,6 +290,7 @@ COLLECTIONS = (
     PLAYGROUND_SNIPPETS,
     PLAYGROUND_TESTS,
     PLAYGROUND_TEST_SETS,
+    PLAYGROUND_CHALLENGES,
     JOB_FIT,
     COMPANIES,
     JOB_REPORTS,
@@ -475,6 +477,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("org_id", ASCENDING), ("created_at", DESCENDING)], sparse=True),
         IndexModel("sent.user_id", sparse=True),
         IndexModel("group_ids", sparse=True),
+        IndexModel([("kind", ASCENDING), ("created_at", DESCENDING)]),
+    ],
+    PLAYGROUND_CHALLENGES: [
+        IndexModel([("company_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel([("status", ASCENDING), ("updated_at", DESCENDING)]),
     ],
     JOB_FIT: [IndexModel("user_id"), IndexModel("at", expireAfterSeconds=30 * DAY)],
     AUTO_ITEMS: [
