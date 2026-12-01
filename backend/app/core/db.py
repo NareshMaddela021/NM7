@@ -467,9 +467,6 @@ INDEXES: dict[str, list[IndexModel]] = {
         # the job page's "More from this company" (and the company page's job list)
         IndexModel([("company_id", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("company.name", ASCENDING), ("posted_at", DESCENDING)]),
-        # hotfix 1 Dec: the job page's "Similar jobs" ($or of shared skills / same experience) without a full scan
-        IndexModel([("skills", ASCENDING), ("posted_at", DESCENDING)]),
-        IndexModel([("experience", ASCENDING), ("posted_at", DESCENDING)]),
     ],
     SAVED_JOBS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)])],
     SAVED_SEARCHES: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("alert")],
