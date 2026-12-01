@@ -90,7 +90,9 @@ function call(method, url, body, params) {
     refused.add(1);
     exec.test.abort(`Refused: ${method} ${url} is not on the load test's list`);
   }
-  return http.request(method, url, body, params);
+  // a fresh, empty cookie jar for every request: a session is only ever sent on purpose (the Cookie header), and
+  // setup's sign-ins never leak one test user's session into the next request
+  return http.request(method, url, body, { ...params, jar: new http.CookieJar() });
 }
 
 const jsonHeaders = (extra) => ({ 'Content-Type': 'application/json', ...extra });
@@ -197,7 +199,8 @@ export function report(data) {
     const f = (m[`http_req_failed{ep:${ep}}`] || {}).values || {};
     const errors = f.rate === undefined ? null : f.rate;
     const pass = d['p(95)'] !== undefined && d['p(95)'] < LIMIT_P95 && errors !== null && errors < LIMIT_ERRORS;
-    return { ep, requests: d.count || 0, p50: d.med, p95: d['p(95)'], errors, pass };
+    const requests = d.count || 0;
+    return requests ? { ep, requests, p50: d.med, p95: d['p(95)'], errors, pass } : { ep, requests, p50: null, p95: null, errors: null, pass: false };
   });
   const failed = [];
   for (const [name, metric] of Object.entries(m)) {
