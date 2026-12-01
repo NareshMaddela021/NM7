@@ -151,11 +151,10 @@ async def _onboarding_found(db, u: dict[str, Any], jp: dict[str, Any]) -> dict[s
     out: dict[str, Any] = {}
     uid = u["_id"]
     # a blank resume (the builder's empty "My resume" from a first visit to the dashboard) is no resume
-    if any(
-        not is_blank_resume(r.get("data"))
-        async for r in db[RESUMES].find({"user_id": uid}, {"data": 1}).limit(MAX_RESUMES_SEEN)
-    ):
-        out["resume"] = "uploaded"
+    async for r in db[RESUMES].find({"user_id": uid}, {"data": 1}).limit(MAX_RESUMES_SEEN):
+        if not is_blank_resume(r.get("data")):
+            out["resume"] = "uploaded"
+            break
     if (link := str((jp.get("links") or {}).get("linkedin") or "")) and S.LINKEDIN.match(link):
         out["linkedin"] = link
     aa = u.get("auto_apply") or {}

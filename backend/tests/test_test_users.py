@@ -10,7 +10,7 @@ from app.core.email import Email, send_safely
 from app.core.resume_blank import is_blank_resume
 from app.core.testusers import BATCH, COUNT, IDS, is_test_user, uid_of
 from tests.test_companies_apply import company_job
-from tests.test_companies_posting import no_ai, verified  # noqa: F401
+from tests.test_companies_posting import no_ai  # noqa: F401
 from tests.test_companies_signup import H, no_network  # noqa: F401
 from tests.test_hire_shortlist import READY, post_job, ready
 from tests.test_jobs_public import add
@@ -207,21 +207,21 @@ async def test_new_users_keep_every_safety_rule(client, outbox, db, admin_client
     assert (await phone.post("/api/public/demo-student", json={"token": r["path"].split("#t=")[1]})).status_code == 200
     assert (await phone.get("/api/auth/me")).json()["name"].endswith("(test)")
     # can't apply to a real company's job on Nm7
-    _, cid, job = await company_job(make_client(), outbox, db)
+    co = make_client()
+    session, cid, job = await company_job(co, outbox, db)
     no = await phone.post(f"/api/jobs/{job['id']}/apply", json={"consent": True, "resumeId": "r1"})
     assert no.status_code == 409 and no.json()["error"]["code"] == "test_user"
     assert await db[APPLICATIONS].count_documents({"company_id": cid}) == 0
     # never in a company's candidate search (Hire now), even when they say they are available
     assert (await phone.put("/api/me/hire", json=READY)).status_code == 200
-    session, hid = await verified(client, outbox, db, email="hr@gmail.com", site="hire.com")
-    j = await post_job(client, session, hid)
+    j = await post_job(co, session, cid)  # the same Verified company: a plain job for Hire now
     await ready(make_client, outbox, "asha@example.com", "Asha Rao")
-    url = f"/api/company/{hid}/hire/shortlist"
-    out = (await client.get(url, params={"job": j}, headers=H(session))).json()
+    url = f"/api/company/{cid}/hire/shortlist"
+    out = (await co.get(url, params={"job": j}, headers=H(session))).json()
     assert [x["name"] for x in out["items"]] == ["Asha R."]
     # (only the demo flag keeps them out: without it the same person would be shown)
     await db[USERS].update_one({"_id": uid_of(133)}, {"$set": {"demo": False}})
-    out = (await client.get(url, params={"job": j}, headers=H(session))).json()
+    out = (await co.get(url, params={"job": j}, headers=H(session))).json()
     assert len(out["items"]) == 2
 
 
