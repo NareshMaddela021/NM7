@@ -157,3 +157,21 @@ async def test_the_searchers_own_role_breaks_the_tie(make_client, outbox, db):
     # "support": customer support first signed out; technical support first for an IT support person
     assert (await first(None, "support", 1))[0] in {"cs1", "cs2", "cs3", "cs4", "cs5", "csS", "csL", "sup3"}
     assert (await first("System Administrator", "support", 1))[0] in {"sup1", "sup2", "it1", "it2"}
+
+
+async def test_fitter_as_an_iti_fitter_never_shows_medical_technicians(make_client, outbox, db):
+    """PM live test: "fitter" as Nisha Iyer (ITI Fitter) ranked "Technician - Cardiology" (Apollo) first. The ITI trades
+    and the medical / lab technicians are separate families now; similar roles stay inside the right one."""
+    from app.core.db import USERS
+
+    ids = await load(db)
+    c = make_client()
+    await signup(c, outbox, email="nisha@example.com", name="Nisha Iyer")
+    await db[USERS].update_one({"email_lc": "nisha@example.com"}, {"$set": {"target_role": "ITI Fitter"}})
+    medical = {"med1", "med2", "x005", "x030", "x055", "x080", "x105"}
+    for q in ("fitter", "technician", "iti fitter"):
+        r = (await c.get("/api/jobs", params={"q": q})).json()
+        found = [ids[j["id"]] for j in r["items"]] + [ids[j["id"]] for j in (r.get("nearby") or {}).get("items", [])]
+        assert found and not medical & set(found), (q, found)
+    r = (await c.get("/api/jobs", params={"q": "lab technician"})).json()
+    assert {ids[j["id"]] for j in r["items"][:5]} <= medical

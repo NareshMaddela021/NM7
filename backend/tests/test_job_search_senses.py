@@ -149,3 +149,42 @@ def test_fast_no_ai_calls():
         T.parse_query("data warehouse jobs in pune")
         T.tokens("Senior Linux Device Driver Engineer - Embedded, Bengaluru")
     assert (time.perf_counter() - start) / 500 < 0.002
+
+
+# --- the technician family split (PM live test: "fitter" as an ITI fitter ranked "Technician - Cardiology" first) ---
+
+
+def test_iti_trades_and_medical_technicians_are_separate_families():
+    fams = T.families()
+    assert "medical_technician" in fams and fams["technician"].label == "ITI trades / technician"
+    for title, want, never in (("Technician - Cardiology", "medical_technician", "technician"),
+                               ("Lab Technician", "medical_technician", "technician"),
+                               ("Radiology Technician", "medical_technician", "technician"),
+                               ("X-Ray Technician", "medical_technician", "technician"),
+                               ("OT Technician", "medical_technician", "technician"),
+                               ("Maintenance Technician", "technician", "medical_technician"),
+                               ("ITI Fitter", "technician", "medical_technician"),
+                               ("Welder", "technician", "medical_technician"),
+                               ("Technician", "technician", "medical_technician")):  # fmt: skip
+        hits = T.family_hits(T.tokens(title))
+        assert want in hits and never not in hits, (title, hits)
+    # similar-role expansion stays inside the family: "fitter" reaches the ITI trades, never the medical ones
+    alts = {a.toks for a in T.parse_query("fitter").concepts[0].alts}
+    assert ("fam:technician",) in alts and ("fam:medical_technician",) not in alts
+    assert "medical_technician" not in fams["technician"].related
+    assert "technician" not in fams["medical_technician"].related
+
+
+def test_fitter_never_ranks_a_cardiology_technician():
+    t = now()
+
+    def job(i, title, skills=(), desc=""):
+        d = {"_id": i, "title": title, "skills": list(skills), "company": {"name": "Acme"}, "description": desc,
+             "posted_at": t - timedelta(days=1 if i == "med" else 20), "updated_at": t}  # fmt: skip
+        return {**d, "search": T.search_field(d)}
+
+    med = job("med", "Technician - Cardiology", ["ECG"], "Assist cardiologists at our hospital.")
+    weld = job("weld", "Welder", ["Arc welding"], "ITI welder for fabrication.")
+    q = T.parse_query("fitter", T.profile_families("ITI Fitter"))
+    assert not S.score(med, q, t)[2]  # not a match, not even nearby
+    assert S.score(weld, q, t)[1]  # a similar ITI trade is
