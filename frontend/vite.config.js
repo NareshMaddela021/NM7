@@ -12,6 +12,23 @@ import { resolve } from 'node:path';
 //   A Hygraph problem only logs a warning: the build still succeeds.
 export const withoutHomePreload = (html) => html.replace(/[^\n]*<!-- The home page's first hero image[^\n]*\n/, '').replace(/[^\n]*data-home-only[^\n]*\n/, '');
 
+// The app's header (and the box of the picture beside the list heading) as static HTML, for the pre-rendered blog
+// pages: rendered from the app's own components (src/pages/blog/chrome.jsx), so the static page and the app have the
+// same layout and nothing moves when the app takes over. A problem only logs a warning (a plain header is used).
+async function blogChrome() {
+  let server;
+  try {
+    const { createServer } = await import('vite');
+    server = await createServer({ configFile: false, root: resolve('.'), plugins: [react()], logLevel: 'error', appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false } });
+    return (await server.ssrLoadModule('/src/pages/blog/chrome.jsx')).blogChrome();
+  } catch (e) {
+    console.warn(`[blog] WARNING: could not render the page header for the blog pages (${e.message}); using a plain one.`);
+    return null;
+  } finally {
+    await server?.close();
+  }
+}
+
 const afterBuild = () => ({
   name: 'nm7-after-build',
   apply: 'build',
@@ -22,7 +39,7 @@ const afterBuild = () => ({
     writeFileSync(resolve('dist/index.html'), withoutHomePreload(home));
     copyFileSync(resolve('dist/index.html'), resolve('dist/404.html'));
     const { prerenderBlog } = await import('./scripts/prerender-blog.mjs');
-    await prerenderBlog({ dist: resolve('dist') });
+    await prerenderBlog({ dist: resolve('dist'), chrome: await blogChrome() });
     const { prerenderStatic } = await import('./scripts/prerender-static.mjs');
     prerenderStatic({ dist: resolve('dist') });
     writeFileSync(resolve('dist/index.html'), home);

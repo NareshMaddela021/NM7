@@ -173,9 +173,16 @@ describe('large blogs: post pages do not embed the whole list', async () => {
   const p = { slug: 'a' };
   it('small blog: list + post; large blog: post only (the app reads /blog/data.json)', () => {
     const small = { builtAt: 'b', posts: [p], categories: [] };
-    expect(postData(small, p)).toEqual({ ...small, post: p });
+    expect(postData(small, p)).toEqual({ ...small, post: p, related: [] });
     const big = { builtAt: 'b', posts: Array.from({ length: EMBED_LIST_MAX + 1 }, () => p), categories: [] };
-    expect(postData(big, p)).toEqual({ builtAt: 'b', post: p });
+    expect(postData(big, p)).toEqual({ builtAt: 'b', post: p, related: [] });
+  });
+  it('always carries the related posts (summaries, no bodies), so the app needs no list to draw them', () => {
+    const r = { slug: 'r', title: 'R', excerpt: 'e', content: { children: [] }, faq: [], publishedAt: '2026-01-01T00:00:00.000Z' };
+    const big = { builtAt: 'b', posts: Array.from({ length: EMBED_LIST_MAX + 1 }, () => p), categories: [] };
+    const out = postData(big, p, [r]);
+    expect(out.related.map((x) => x.slug)).toEqual(['r']);
+    expect(out.related[0].content).toBeUndefined();
   });
 });
 
@@ -278,5 +285,45 @@ describe('800 articles: pages of 12, a light list page', async () => {
     expect(read(d, 'blog/category/govt-jobs/page/2/index.html')).toContain('<link rel="canonical" href="https://nm7.si/blog/category/govt-jobs/page/2" />');
     expect(first.length).toBeLessThan(60_000);
     expect(read(d, 'blog/older-article-5/index.html')).not.toContain('"posts":['); // a post page carries only itself
+  });
+});
+
+describe('the static page has the same layout as the app (nothing moves when the app takes over: CLS)', async () => {
+  const { setChrome, PLAIN_CHROME } = await import('./prerender-blog.mjs');
+  const { headingCount } = await import('../src/lib/blog/richtext.js');
+  const chrome = { header: '<header class="site-header" data-variant="public"><div class="bar">APP HEADER</div></header>', art: '<div class="ph-art" aria-hidden="true"><svg class="ph-still"></svg></div>' };
+  const d = dist();
+  await prerenderBlog({ dist: d, endpoint: 'https://hygraph.test/content', fetchImpl: fakeHygraph(), log: quiet, chrome });
+  const d2 = dist();
+  const many = Array.from({ length: 13 }, (_, i) => ({ ...POSTS[1], id: `m${i}`, slug: `many-${i}`, title: `Many ${i}` }));
+  await prerenderBlog({ dist: d2, endpoint: 'https://hygraph.test/content', fetchImpl: fakeHygraph({ posts: many }), log: quiet, chrome });
+
+  it('uses the app header and the heading row with the picture box, like the app', () => {
+    const html = read(d, 'blog/index.html');
+    expect(html).toContain('<div id="root"><header class="site-header" data-variant="public"><div class="bar">APP HEADER</div></header><main id="main" class="container blog">');
+    expect(html).toContain('<div class="ph-row"><div class="stack g12"><h1 class="display h2">Resume &amp; job-search blog</h1><p class="lead">');
+    expect(html).toContain('</p></div><div class="ph-art" aria-hidden="true"><svg class="ph-still"></svg></div></div>');
+    expect(read(d, 'blog/ats-friendly-resume/index.html')).toContain('APP HEADER');
+  });
+  it('shows the search box when the app does (more than one page of articles), not before', () => {
+    expect(read(d, 'blog/index.html')).not.toContain('blog-search');
+    expect(read(d2, 'blog/index.html')).toContain('<form class="blog-search" role="search" action="/blog"><input type="search" name="q" aria-label="Search articles" placeholder="Search articles"><button type="submit" class="btn btn-outline">Search</button></form>');
+  });
+  it('keeps the wide-screen column of a post when the app shows one; related cards use h3 like the app', () => {
+    const html = read(d, 'blog/ats-friendly-resume/index.html');
+    expect(html).toContain('<div class="blog-layout has-toc"><div class="blog-toc"></div><article class="blog-article">');
+    expect(html.slice(html.indexOf('Related articles'))).toContain('<h3 class="blog-card-title">');
+    const data = JSON.parse(html.match(/<script type="application\/json" id="nm7-blog-data">([\s\S]*?)<\/script>/)[1]);
+    expect(data.related.map((r) => r.slug)).toEqual(['ats-keywords']);
+  });
+  it('counts the headings the "On this page" list is made from', () => {
+    expect(headingCount('<h2>A</h2><p>x</p><h3 id="b">B</h3><h4>C</h4><header>no</header>')).toBe(2);
+    expect(headingCount('')).toBe(0);
+  });
+  it('no chrome given (or an empty one): the plain header', async () => {
+    setChrome(null);
+    const d3 = dist();
+    await prerenderBlog({ dist: d3, endpoint: 'https://hygraph.test/content', fetchImpl: fakeHygraph(), log: quiet });
+    expect(read(d3, 'blog/index.html')).toContain(PLAIN_CHROME.header);
   });
 });
