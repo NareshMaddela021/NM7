@@ -206,6 +206,13 @@ export function Privacy() {
         'AI tutor: when you press Explain, Hint or Review, the code you are looking at and its error are sent to our AI provider to write the answer, within the daily AI limits. Neither the code nor the answer is kept. Hidden tests are never sent. The debugger, the notebook and the SQL lab run only in your browser.',
       ],
       'You can delete a snippet any time. Taking back the consent in Profile & settings > Privacy & consent deletes all your saved code at once.',
+      [
+        'Timed coding rounds (a mock interview at nm7.si/playground/interview, a company coding test or a college coding round) are different: the code you submit is checked against hidden tests in Nm7’s code sandbox, the same one used for coding tasks in skill checks, and the clock and the score are kept by Nm7’s server. We keep your code as you type it (so nothing is lost), the code you submit and its score.',
+        'Your typing in the round’s editor is recorded only if you agreed to “Coding replay”, as for coding tasks.',
+        'A mock interview, its report and your notes are seen only by you.',
+        'A company coding test (sent to you only after the company shortlisted you) shows that company your score. Your final code and the replay of your typing go to that company only if you turn on “Share my code” for that test; you can turn it off any time and the company then no longer sees them.',
+        'Your college’s practice sets and drive-day coding rounds show your coordinator your score, under the same rules as your shared resume (only while you are an active member who agreed to share). Your college never sees your code.',
+      ],
     ], 'playground'],
     ['Who we share it with', [[
       'Companies you apply to, that you let see you, or whose jobs Auto Apply sends you to — as described above.',
@@ -232,7 +239,7 @@ export function Privacy() {
       'Raw IP addresses in our activity log and device codes from skill checks: 30 days.',
       'Integrity rating and the review by a person: 1 year after it was last worked out. Coding replays: 90 days; code from coding tasks: 1 year.',
       'Typing, situational and aptitude test results, joining-day answers and reliability records: 2 years.',
-      'Code saved in the playground: 1 year after you last change it, or until you delete it or take back the consent (snippets and projects). Playground scores: 1 year.',
+      'Code saved in the playground: 1 year after you last change it, or until you delete it or take back the consent (snippets and projects). Playground scores, and code and scores from timed coding rounds: 1 year.',
       'WhatsApp messages and call transcripts: 90 days. Location pin: 1 year. Work preferences: 2 years after the last change.',
       'Invoices and payment records: as long as Indian tax law requires, even after you delete your account.',
       L.supportRetention && `Support messages: ${L.supportRetention}.`,

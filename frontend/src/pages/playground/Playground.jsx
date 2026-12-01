@@ -71,8 +71,8 @@ export function OutItem({ item, n, t }) {
 /** /playground/* (App.jsx): the snippet playground, or a STEP C mode (/playground/project, ...). One route, so the
  * main bundle doesn't grow with the modes. */
 export default function Playground() {
-  const { '*': sub } = useParams();
-  return sub ? <Suspense fallback={null}><Modes /></Suspense> : <SnippetPlayground />;
+  const { '*': sub, token } = useParams(); // Entry.jsx: s/<token> keeps the parent's splat, so check token first
+  return sub && !token ? <Suspense fallback={null}><Modes /></Suspense> : <SnippetPlayground />;
 }
 
 function SnippetPlayground() {
@@ -348,7 +348,7 @@ function SnippetPlayground() {
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
               <h1 className="pg-title">{t('pg.title')}</h1>
-              {!full && <p className="muted xs pg-intro">{t('pg.intro')}</p>}
+              {!full && <p className="muted xs pg-intro">{t('pg.intro')} <Link to="/playground/interview" data-testid="pg-mock">{t('pg.mock')}</Link></p>}
               {!full && !readOnly && <ModeNav lang={lang} />}
             </div>
             <label className="pg-field">

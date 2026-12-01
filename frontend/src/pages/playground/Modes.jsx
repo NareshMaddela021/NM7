@@ -3,7 +3,7 @@
 //   /playground/project        project mode          /playground/p/<pub>   a published project (read only)
 //   /playground/notebook       the Python notebook   /playground/sql       the SQL lab
 //   /playground/debug          the debugger          /playground/challenges the daily challenge (and practice)
-// (/playground and /playground/s/<token> are the snippet playground, App.jsx's own routes.)
+// (/playground and /playground/s/<token> are the snippet playground; Entry.jsx also routes the timed rounds.)
 import { Suspense, lazy } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 

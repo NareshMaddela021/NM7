@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const FILES = ['home.json', 'pages.json', 'setup.json', 'playground.json', 'playground-learn.json'].map((f) => join(here, '..', 'src', 'i18n', f));
+export const FILES = ['home.json', 'pages.json', 'setup.json', 'playground.json', 'playground-learn.json', 'rounds.json'].map((f) => join(here, '..', 'src', 'i18n', f));
 export const CSV_PATH = join(here, '..', '..', 'docs', 'translations-review.csv');
 export const STATUS = 'needs native review';
 
@@ -35,6 +35,7 @@ export function pageOf(key, file) {
   if (key.startsWith('setup.')) return '/me/simple, /me/simple/setup (Easy dashboard: profile setup steps)';
   if (key.startsWith('pg.')) return '/playground (code playground)';
   if (key.startsWith('pgl.')) return '/playground/project and the other playground modes (STEP C)';
+  if (key.startsWith('rd.')) return '/playground/interview, /playground/round, /playground/tests (timed coding rounds)';
   if (key.startsWith('phone.')) return 'Every phone box (sign-up, profile, Easy dashboard resume questions)';
   return '';
 }

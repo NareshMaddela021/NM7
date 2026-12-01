@@ -252,6 +252,10 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         code = await trust_code.pass_(db)  # T14: queued coding submissions the sandbox couldn't run yet, heavy, capped
         done.update({f"trust_code_{k}": v for k, v in code.items()})
+        from app.playground import coding as playground_coding
+
+        rounds = await playground_coding.pass_(db)  # playground STEP D: rounds past their time, queued submissions
+        done.update({f"playground_rounds_{k}": v for k, v in rounds.items()})
         from app.trust.reliability import service as trust_reliability
 
         rel = await trust_reliability.run(db, mailer or get_mailer())  # T15: 48 h windows, day 30 / 90 asks
