@@ -7,6 +7,14 @@
             "hint"     the next small step for a practice problem / challenge, never the full answer
             "review"   a short review: what is good, what to improve (readability, edge cases, approach)
        -> {lines: [...], ai: true}
+  GET  /api/me/playground/tutor/status  -> {on, reason?, message?}: whether the tutor may answer me right now
+
+Hints off: while the person is in a timed coding round (a mock interview, a company coding test, a college practice
+set or a drive-day round: app/playground/coding.py, `hints` is never on there) or in a skill check (its questions or
+its practical / coding task), the tutor refuses with 403 "hints_off". The server decides from its own records and
+clock (the round's ends_at + GRACE, not sent or finished), never from anything in the request, so a crafted call from
+another tab or a script gets the same answer. It comes back on its own when the round ends or is sent. The page hides
+the tutor's buttons then (status), but the server is what enforces it.
 
 The answer is checked before it is sent: 1-6 short lines, no code blocks and no long code (a hint or an explanation
 must not hand over a solution), no promises. A problem's statement and visible samples go to the AI; its hidden tests
@@ -24,9 +32,11 @@ from pydantic import Field
 from app.auth.deps import CurrentAuth
 from app.core import ai_quota, claude
 from app.core.config import get_settings
-from app.core.db import DB
+from app.core.db import DB, PLAYGROUND_TESTS, SKILL_ATTEMPTS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
+from app.core.time import now
+from app.playground import coding as RK
 from app.playground import problems as PB
 
 log = logging.getLogger("nm7.playground.tutor")
@@ -48,6 +58,11 @@ CODEY = re.compile(
     r"|^\s*[A-Za-z_][\w, ]*\s*[-+*/]?=\s*\S"  # an assignment
     r"|\b\w+\([^)]*\)\.\w+\("  # chained calls: input().split(
 )
+
+HINTS_OFF = {
+    "round": "Hints are off during this round. The AI tutor comes back when the round ends.",
+    "skill_check": "Hints are off during your skill check. The AI tutor comes back when it ends.",
+}
 
 ASK = {
     "explain": "Explain this error to a beginner: what it means, and which line or idea to look at. Do NOT write the corrected code or a full solution; at most one short code word in backticks.",
@@ -99,8 +114,33 @@ def prompt(body: TutorIn) -> str:
     return "\n\n".join(parts)
 
 
+async def hints_off(db, uid: str) -> str | None:
+    """Why the tutor may not answer this person now ("round" / "skill_check"), or None. The server's records only."""
+    t = now()
+    if await db[PLAYGROUND_TESTS].find_one(
+        {"user_id": uid, "submission": None, "hints": {"$ne": True}, "ends_at": {"$gt": t - RK.GRACE}}, {"_id": 1}
+    ):
+        return "round"  # a timed round not sent yet whose time (with the network's grace) is not over
+    if await db[SKILL_ATTEMPTS].find_one(
+        {"user_id": uid, "$or": [{"submitted_at": None, "ends_at": {"$gt": t}},  # the questions
+                                 {"task.status": "started", "task.ends_at": {"$gt": t - RK.GRACE}}]},  # the task
+        {"_id": 1},
+    ):  # fmt: skip
+        return "skill_check"
+    return None
+
+
+@me.get("/tutor/status")
+async def tutor_status(auth: CurrentAuth, db: DB) -> dict[str, Any]:
+    why = await hints_off(db, auth.user.id)
+    return {"on": False, "reason": why, "message": HINTS_OFF[why]} if why else {"on": True}
+
+
 @me.post("/tutor")
 async def tutor(body: TutorIn, auth: CurrentAuth, db: DB) -> dict[str, Any]:
+    why = await hints_off(db, auth.user.id)  # first: before the AI limits are touched
+    if why:
+        raise ApiError(403, "hints_off", HINTS_OFF[why])
     if body.mode not in MODES:
         raise ApiError(400, "mode", "Pick explain, hint or review.")
     if not body.code.strip():
