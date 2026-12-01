@@ -152,7 +152,17 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
-      - run: npx playwright install --with-deps chromium
+      # the browser's system packages (mostly fonts, ~22 MB): the Ubuntu mirror sometimes sends them at 60 KB/s (5 min
+      # on one shard, 1 Dec), so the .deb files are kept too; apt still checks and installs them the same way
+      - name: Cache the browser's system packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pw-debs
+          key: pw-debs-${{ runner.os }}-ubuntu-24.04-${{ hashFiles('frontend/package-lock.json') }}
+      - run: |
+          sudo cp ~/.cache/pw-debs/*.deb /var/cache/apt/archives/ 2>/dev/null || true
+          npx playwright install --with-deps chromium
+          mkdir -p ~/.cache/pw-debs && cp /var/cache/apt/archives/*.deb ~/.cache/pw-debs/ 2>/dev/null || true
       - name: Browser tests against the real API, shard ${{ matrix.shard }} of ${{ strategy.job-total }} (a failed test is retried once)
         run: npx playwright test -c playwright.live.config.mjs --retries=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=list,blob ${{ inputs.specs }}
       - name: Production build with the vercel.json headers (CSP, 404)
