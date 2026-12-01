@@ -245,3 +245,143 @@ async def test_public_job_keeps_title_and_adds_display_title(client, db):
     [j] = r["items"]
     assert j["title"] == "Specialist Senior Specialist Kyc Legal Compliance 7446"
     assert j["displayTitle"] == j["display_title"] == "Senior Specialist KYC Legal Compliance"
+
+
+# --- 29 Nov: the biggest experience changes, safe-only apply, admin levels kept ---------------------------------------
+
+BANK = "Relationship Manager role in our retail branch. Candidates need 1-3 years of experience in sales. Apply now."
+
+
+async def _seed_jumps(db):
+    await db[JOBS].insert_many([
+        # the collector's title guess (Manager -> 8-12 years); the summary asks 1-3
+        _job(21, title="Relationship Manager", company={"name": "Bajaj Finance"}, experience="8_12",
+             description=BANK, collector={"location": "Pune", "exp_from": "title"}),
+        # a smaller jump: Senior (5-8) -> 3-5
+        _job(22, title="Senior Analyst", company={"name": "EXL"}, experience="5_8",
+             description="We need 3-5 years of experience in analytics.",
+             collector={"location": "Pune", "exp_from": "title"}),
+        # an admin set this level (marked): never changed
+        _job(23, title="Branch Manager", company={"name": "IDFC First Bank"}, experience="8_12", description=BANK,
+             collector={"location": "Pune", "exp_from": "admin"}),
+        # an admin set this level before edits were marked: found in the audit log, never changed
+        _job(24, title="Sales Manager", company={"name": "IDFC First Bank"}, experience="8_12", description=BANK,
+             collector={"location": "Pune", "exp_from": "title"}),
+        # a title that needs cleaning and a level the title guessed
+        _job(25, title="Data Engineer Bengaluru", company={"name": "GSK"}, experience="8_12",
+             description="Lead Data Engineer. Minimum 15 years of experience required.",
+             collector={"location": "Pune", "exp_from": "title"}),
+    ])  # fmt: skip
+    await db["audit_log"].insert_one(
+        {
+            "_id": 9001,
+            "actor_id": "a1",
+            "action": "job.edit",
+            "target": "q0024",
+            "data": {"changed": ["experience", "updated_at"]},
+            "ip": "",
+            "at": now(),
+        }
+    )
+
+
+async def test_biggest_experience_changes_with_where_the_old_level_came_from(db):
+    await _seed_jumps(db)
+    st = await quality.run(db, "dry")
+    big = st["biggest"]
+    assert [r["company"] for r in big] == ["Bajaj Finance", "GSK", "EXL"]  # largest first (ties by id); no admin
+    bajaj, gsk, exl = big
+    assert (gsk["before"], gsk["after"], gsk["jump"]) == ("8_12", "15_plus", 7)
+    assert (bajaj["before"], bajaj["after"], bajaj["jump"]) == ("8_12", "1_3", 7)
+    assert bajaj["from"] == "collector guess (from the title)"
+    assert bajaj["sentence"] == "Candidates need 1-3 years of experience in sales."
+    assert bajaj["title"] == "Relationship Manager" and bajaj["applyUrl"].startswith("https://careers.acme")
+    assert bajaj["slug"] == "job-21" and exl["jump"] == 2
+    assert quality.out(st)["biggest"] == big
+    assert "biggest experience changes (3)" in quality.report_text(st)
+
+
+async def test_admin_set_levels_are_never_changed(db):
+    await _seed_jumps(db)
+    await quality.run(db, "apply")
+    assert (await db[JOBS].find_one({"_id": "q0023"}))["experience"] == "8_12"
+    assert (await db[JOBS].find_one({"_id": "q0024"}))["experience"] == "8_12"
+    assert (await db[JOBS].find_one({"_id": "q0021"}))["experience"] == "1_3"
+
+
+async def test_apply_titles_cities_and_work_types_only(db):
+    await _seed_jumps(db)
+    st = await quality.run(db, "apply", parts="safe")
+    assert st["parts"] == "safe" and st["counts"]["experience"] == 0 and st["counts"]["titles"] == 1
+    gsk = await db[JOBS].find_one({"_id": "q0025"})
+    assert gsk["display_title"] == "Data Engineer" and gsk["experience"] == "8_12"  # experience left for later
+    assert gsk["collector"]["exp_from"] == "title"
+    assert (await db[JOBS].find_one({"_id": "q0021"}))["experience"] == "8_12"
+    later = await quality.run(db, "apply")  # experience later: a full apply starts from the top
+    assert later["parts"] == "all" and later["counts"]["experience"] == 3 and later["counts"]["titles"] == 0
+    assert (await db[JOBS].find_one({"_id": "q0025"}))["experience"] == "15_plus"
+
+
+async def test_admin_dry_run_list_and_safe_apply(admin_client, db):
+    await _seed_jumps(db)
+    owner = await admin_client("owner")
+    r = (await owner.post("/api/admin/jobs-quality/dry-run", json={"restart": True})).json()
+    assert len(r["biggest"]) == 3 and r["parts"] == "all"
+    r = (await owner.post("/api/admin/jobs-quality/apply", json={"confirm": "apply", "parts": "safe"})).json()
+    assert r["done"] and r["parts"] == "safe" and r["counts"]["experience"] == 0
+    assert (await db[JOBS].find_one({"_id": "q0021"}))["experience"] == "8_12"
+    a = await db["audit_log"].find_one({"action": "job.quality_apply"})
+    assert a["data"]["parts"] == "safe"
+    bad = await owner.post("/api/admin/jobs-quality/apply", json={"confirm": "apply", "parts": "experience"})
+    assert bad.status_code in (400, 422)
+
+
+async def test_an_admin_edit_of_the_level_marks_it_admin(admin_client, db):
+    from tests.test_jobs_admin import JOB
+
+    owner = await admin_client("owner")
+    job = (await owner.post("/api/admin/jobs", json={**JOB, "experience": "8_12"})).json()
+    await db[JOBS].update_one({"_id": job["id"]}, {"$set": {"source": "collector", "collector.exp_from": "title"}})
+    r = await owner.put(f"/api/admin/jobs/{job['id']}", json={**JOB, "experience": "1_3"})
+    assert r.status_code == 200, r.text
+    assert (await db[JOBS].find_one({"_id": job["id"]}))["collector"]["exp_from"] == "admin"
+
+
+async def _seed_null_collector(db):
+    # 30 Nov (PM, live): Apply stopped partway. A job whose `collector` is null, with a city change
+    # ("collector.city_from"), sits in the middle; jobs after it still need changes.
+    await db[JOBS].insert_many([
+        _job(31, title="Data Analyst Hyderabad", locations=["Kolkata"]),
+        _job(32, title="Field Engineer Chennai", locations=["Kolkata"], collector=None),
+        _job(33, title="Data Analyst Mumbai", locations=["Kolkata"]),
+        _job(34, title="Specialist Senior Specialist Kyc Legal Compliance 7446"),
+    ])  # fmt: skip
+
+
+async def test_apply_writes_a_job_whose_collector_is_null_and_finishes(db):
+    await _seed_null_collector(db)
+    st = await quality.run(db, "apply", batch=2)
+    assert st["done"] and st["failed"] == 0 and st["changed"] == 4
+    odd = await db[JOBS].find_one({"_id": "q0032"})
+    assert odd["locations"] == ["Chennai"] and odd["collector"] == {"city_from": "title"}
+    assert (await db[JOBS].find_one({"_id": "q0033"}))["locations"] == ["Mumbai"]  # the jobs after it are reached
+    dry = await quality.run(db, "dry")
+    assert dry["changed"] == 0 and dry["counts"] == {"titles": 0, "cities": 0, "workTypes": 0, "experience": 0}
+
+
+async def test_a_job_that_cannot_be_written_is_listed_and_the_run_goes_on(db, monkeypatch):
+    await _seed_null_collector(db)
+    monkeypatch.setattr(quality, "write_sets", lambda j, sets: sets)  # the old write: MongoDB refuses q0032
+    st = await quality.run(db, "apply", batch=2)
+    assert st["done"] and st["failed"] == 1 and st["failures"][0]["id"] == "q0032"
+    assert (await db[JOBS].find_one({"_id": "q0031"}))["locations"] == ["Hyderabad"]  # same batch: still written
+    assert (await db[JOBS].find_one({"_id": "q0033"}))["locations"] == ["Mumbai"]  # the next batch is reached
+    assert (await db[JOBS].find_one({"_id": "q0032"}))["locations"] == ["Kolkata"]
+    assert quality.out(st)["failed"] == 1 and "not written: 1 jobs" in quality.report_text(st)
+
+
+async def test_an_old_stuck_apply_starts_again(db):
+    await _seed_null_collector(db)
+    await db[SETTINGS].insert_one({**quality._fresh("apply"), "version": 2, "last_id": "q0031"})  # stuck, v2
+    st = await quality.step(db, "apply")
+    assert st["done"] and st["scanned"] == 4  # from the top, not from the old place

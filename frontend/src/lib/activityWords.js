@@ -22,6 +22,7 @@ const WORDS = {
   'company.applicants_viewed': 'Applicants viewed', 'company.pool': 'Talent pool changed',
   'company.device_signed_out': 'Device signed out', 'company.unusual_login': 'Unusual sign-in',
   'company.hire_features': 'Hiring features changed',
+  'company.company_type': 'Company type changed',
   org_create: 'Organization created', group_create: 'Group created', group_update: 'Group changed',
   member_update: 'Member changed', member_leave: 'Member left', export_csv: 'CSV file downloaded',
   print_bulk: 'Resumes printed in bulk', placement_export: 'Placement report downloaded', kiosk_create: 'Kiosk created', kiosk_revoke: 'Kiosk turned off',

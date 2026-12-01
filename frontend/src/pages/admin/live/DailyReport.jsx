@@ -27,6 +27,7 @@ export async function waitForNewer(before, still, get = () => http('/api/admin/d
 
 const AutoApplyNumbers = lazy(() => import('./AutoApplyNumbers'));
 const SetupFunnel = lazy(() => import('./SetupFunnel')); // profile setup P4: users reaching each checklist step, per role
+const PlanGoals = lazy(() => import('./PlanGoals')); // the plan's ten numbers, each with its definition
 const TimeToHireNumbers = lazy(() => import('./TimeToHireNumbers')); // Vetting Trust T13 (internal: admins, demo left out)
 
 function Sparkline({ series, fmt = num, label }) {
@@ -175,6 +176,10 @@ function Report({ d, toast }) {
           {vet.switchOn === false && <span className="xs muted">For information: the vetting switch is OFF (new skill checks are hidden from the public).</span>}
         </section>
       </div>
+
+      <Section id="dr-pg-h" title="Plan goals" sub="The numbers the plan is judged by. Press ? for what each one counts. Demo and test accounts are never counted.">
+        <Suspense fallback={<Spinner />}><PlanGoals p={t.planGoals} /></Suspense>
+      </Section>
 
       <Section id="dr-col" title="Job collector" right={<RunChip run={d.collectorRun} />}
         sub={col.fromRuns ? 'From the collector’s run reports.' : 'From nm7.si’s own records (the collector hasn’t sent run reports today).'}>

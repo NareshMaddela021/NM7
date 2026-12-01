@@ -17,8 +17,10 @@ export const SUPPORT = ['returners', 'immediate', 'inclusive', 'accessible'];
 export const SORTS = ['relevance', 'new', 'match'];
 
 // the address's keys, in this order; the list ones hold comma-separated values
-export const LISTS = ['experience', 'city', 'workType', 'jobType', 'company', 'skills'];
-const KEYS = ['q', 'experience', 'city', 'workType', 'jobType', 'salary', 'salaryMax', 'posted', 'company', 'skills', 'education', 'support', 'level', 'sort'];
+export const LISTS = ['experience', 'city', 'workType', 'jobType', 'company', 'skills', 'excludeCompany'];
+// p2d: excludeStaffing (true: no staffing agencies' jobs) and excludeCompany (companies to leave out); a saved search
+// keeps them like any other filter
+const KEYS = ['q', 'experience', 'city', 'workType', 'jobType', 'salary', 'salaryMax', 'posted', 'company', 'skills', 'education', 'support', 'level', 'excludeStaffing', 'excludeCompany', 'sort'];
 const MAX_LIST = 10;
 
 const clean = (v, n = 60) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -46,6 +48,9 @@ export function fromQuery(search) {
   if (SUPPORT.includes(p.get('support'))) s.support = p.get('support');
   if (['internship', 'fresher', '0_1', '1_3', '3_5'].includes(p.get('level'))) s.level = p.get('level');
   if (SORTS.includes(p.get('sort'))) s.sort = p.get('sort');
+  if (p.get('excludeStaffing') === 'true') s.excludeStaffing = 'true';
+  const out = list(p.get('excludeCompany'));
+  if (out.length) s.excludeCompany = out;
   return s;
 }
 

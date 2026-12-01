@@ -16,3 +16,13 @@ describe('Admin > Jobs > Data quality', () => {
     ]);
   });
 });
+
+describe('Data quality: biggest experience changes (29 Nov)', () => {
+  it('names the levels in plain words', async () => {
+    const { level } = await import('./JobQuality');
+    expect(level('8_12')).toBe('8–12 years');
+    expect(level('1_3')).toBe('1–3 years');
+    expect(level('15_plus')).toBe('15+ years');
+    expect(level('not_stated')).toBe('Not stated');
+  });
+});

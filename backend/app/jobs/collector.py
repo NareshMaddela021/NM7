@@ -612,6 +612,10 @@ async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore) -> dict[str, A
             cities, city_src, missing_city = guess, src, False
     if missing_city:
         reasons.insert(0, "city_not_stated")
+    from app.jobs.placecheck import title_is_place
+
+    if title_is_place(j.title):  # 30 Nov: "Vilnius, Lithuania" is a place, not a job: an admin fixes the title first
+        reasons.append("title_is_place")
     try:
         job = JobIn.model_validate({
             "title": j.title[:120], "company": {"name": j.company}, "locations": cities or ([] if work == "remote" else ["India"]),

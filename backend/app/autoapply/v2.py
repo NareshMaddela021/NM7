@@ -170,6 +170,13 @@ async def consent(body: AgreeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     site = await _allowed(db, uid)
     if not body.agree:
         raise ApiError(400, "consent", "Tick the box so Nm7 may apply for you.")
+    await give_consent(db, uid, site)
+    return await _status(db, uid, site)
+
+
+async def give_consent(db, uid: str, site: dict[str, Any], data: dict[str, Any] | None = None) -> None:
+    """The person's own explicit opt-in (they ticked the box or tapped the button themselves): rules saved, the ATS
+    gate passed, then consent stored with its exact words. Also used by the college default's one-tap prompt."""
     a = (await _user(db, uid)).get("auto_apply") or {}
     if not a.get("roles"):
         raise ApiError(400, "roles", "Save your rules first.")
@@ -192,8 +199,7 @@ async def consent(body: AgreeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     if not a.get("consent_at"):
         sets |= {"auto_apply.consent_at": t, "auto_apply.started_at": t}
     await db[USERS].update_one({"_id": uid}, {"$set": sets})
-    await audit(db, uid, "auto_apply.v2_consent", data={"text": CONSENT_TEXT})
-    return await _status(db, uid, site)
+    await audit(db, uid, "auto_apply.v2_consent", data={"text": CONSENT_TEXT, **(data or {})})
 
 
 @router.post("/pause")
@@ -454,7 +460,11 @@ async def approvals(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         .to_list(100)
     )
     copies = {c["_id"]: c async for c in db[AUTO_COPIES].find({"_id": {"$in": [i.get("copy_id") for i in items]}})}
-    rows = [{**v2engine.row(i, None), "version": tailoring.public(copies.get(i.get("copy_id")))} for i in items]
+    from app.autoapply import review
+
+    left = await review.to_answer(db, uid, [i["_id"] for i in items])  # the review drawer's "N to answer"
+    rows = [{**v2engine.row(i, None), "version": tailoring.public(copies.get(i.get("copy_id"))),
+             "toAnswer": left.get(i["_id"], 0)} for i in items]  # fmt: skip
     return {"mode": rules.mode_of(a), "items": rows}
 
 
@@ -498,7 +508,7 @@ async def _partner_kick(db) -> None:
 
 
 async def skip_item(db, uid: str, iid: str) -> bool:
-    """The candidate skipped this job (here, or with WhatsApp updates' Skip button): nothing is sent for it."""
+    """The candidate skipped this job with WhatsApp updates' Skip button (the caller checks access): nothing is sent."""
     r = await db[AUTO_ITEMS].update_one(
         {"_id": iid, "user_id": uid, "state": {"$in": ["waiting_approval", "queued", "ready"]}},
         {"$set": {"state": "skipped", "reason": "candidate", "updated_at": now()}, "$unset": {"counted_day": ""}},
@@ -506,12 +516,21 @@ async def skip_item(db, uid: str, iid: str) -> bool:
     return bool(r.modified_count)
 
 
+async def skip_one(db, uid: str, iid: str, states: tuple[str, ...] = ("waiting_approval", "queued", "ready")) -> str:
+    """Skip one job (never sent). Also used by the one-tap Skip link (app/autoapply/approvelink.py)."""
+    await _allowed(db, uid)
+    r = await db[AUTO_ITEMS].update_one(
+        {"_id": iid, "user_id": uid, "state": {"$in": list(states)}},
+        {"$set": {"state": "skipped", "reason": "candidate", "updated_at": now()}, "$unset": {"counted_day": ""}},
+    )
+    if not r.modified_count:
+        raise ApiError(404, "not_found", "This job isn’t waiting for you any more.")
+    return "skipped"
+
+
 @router.post("/approvals/{iid}/skip")
 async def skip(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    await _allowed(db, auth.user.id)
-    if not await skip_item(db, auth.user.id, iid):
-        raise ApiError(404, "not_found", "This job isn’t waiting for you any more.")
-    return {"state": "skipped"}
+    return {"state": await skip_one(db, auth.user.id, iid)}
 
 
 @router.get("/sent/{iid}")
@@ -697,7 +716,9 @@ async def admin_stats(db: DB, _: AdminAuth("jobs")) -> dict[str, Any]:
     counted now)."""
     from app.autoapply import stats
 
-    return await stats.section(db)
+    out = await stats.section(db)
+    out["responsePeople"] = await stats.response_people(db, now())
+    return out
 
 
 @admin.put("/settings")
