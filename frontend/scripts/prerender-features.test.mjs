@@ -12,6 +12,7 @@ import { llmsFull, pageHtml, pageJsonLd, pageMarkdown, priceRows, pricingMarkdow
 import { ROUTE_META, metaFor } from '../src/lib/meta.js';
 import { FEATURE_ROUTES, featureFile, prerenderFeatures, readLive } from './prerender-features.mjs';
 import { STATIC_PAGES } from './prerender-blog.mjs';
+import { TAGLINE } from '../src/pages/newhome/content.js';
 
 const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
 const ALL_ON = Object.fromEntries(FEATURES.map((f) => [f.key, true]).concat([['codeRunner', true]]));
@@ -222,5 +223,33 @@ describe('the build output', () => {
     expect(type('/llms-full.txt')).toBe('text/plain; charset=utf-8');
     expect(type('/pricing.md')).toBe('text/markdown; charset=utf-8');
     expect(vercel.rewrites).toContainEqual({ source: '/playground/s/:token', destination: '/index.html' }); // shared snippets stay app-only
+  });
+});
+
+describe('the brand line (Naresh: "Blink-it for hiring", with the hyphen)', () => {
+  it('comes from the one constant and is on every page, its meta description and both text files', () => {
+    expect(TAGLINE).toBe('Blink-it for hiring');
+    for (const k of PAGE_ORDER) {
+      const p = PAGES[k];
+      expect(p.description).toContain(TAGLINE);
+      expect(metaFor(p.path).description).toContain(TAGLINE);
+      expect(pageMarkdown(p, CTX)).toContain(TAGLINE);
+      expect(pageHtml(p, CTX)).toContain(TAGLINE);
+    }
+    expect(llmsFull(CTX).split('\n')[0]).toContain(TAGLINE);
+    expect(pricingMarkdown(CTX)).toContain(TAGLINE);
+  });
+
+  it('never spells it "Blinkit" on the pages, in the meta, the JSON-LD or the built files', async () => {
+    const dist = mkdtempSync(join(tmpdir(), 'nm7-brand-'));
+    writeFileSync(join(dist, 'index.html'), TEMPLATE);
+    for (const ctx of [CTX, {}]) {
+      await prerenderFeatures({ dist, ctx, log: {} });
+      const files = [...PAGE_ORDER.map((k) => join(dist, PAGES[k].path, 'index.html')), join(dist, 'llms-full.txt'), join(dist, 'pricing.md')];
+      for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/blinkit/i);
+    }
+    const src = readFileSync(new URL('../src/content/featurePages.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/lib/featurePages.js', import.meta.url), 'utf8');
+    expect(src).not.toMatch(/blinkit/i);
+    for (const k of PAGE_ORDER) expect(JSON.stringify(pageJsonLd(PAGES[k], CTX))).not.toMatch(/blinkit/i);
   });
 });

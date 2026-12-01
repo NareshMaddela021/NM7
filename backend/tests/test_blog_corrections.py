@@ -130,3 +130,18 @@ def test_correction_runs_in_the_legacy_pipeline():
     text = " ".join(C._plain(n.get("children") or []) for n in post["content"]["children"])
     assert not OUTDATED.search(text)
     assert "Hire in 60 minutes" in text and post["updatedAt"] == C.CORRECTED_AT
+
+
+def test_brand_line_has_the_hyphen_never_blinkit():
+    """Naresh's rule: "Blink-it for hiring". The new sentences and the note never say "Blinkit"."""
+    from pathlib import Path
+
+    for _, new in C.RULES:
+        assert "blinkit" not in new.lower()
+    assert "blinkit" not in C.NOTE.lower()
+    for s in LIVE_SENTENCES:
+        assert "blinkit" not in C.correct_text(s).lower(), s
+    assert "Nm7's Blink-it for hiring flow is partly live" in C.correct_text(LIVE_SENTENCES[11])
+    home = Path(__file__).resolve().parents[2] / "frontend/src/pages/newhome/content.js"
+    if home.exists():  # the same spelling as the site's one constant
+        assert f"export const TAGLINE = '{C.TAGLINE}';" in home.read_text(encoding="utf-8")

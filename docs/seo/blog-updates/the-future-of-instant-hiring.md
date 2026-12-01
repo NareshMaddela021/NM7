@@ -58,8 +58,8 @@ Do not share or paste the Hygraph token anywhere; these steps need only your nor
 | The full flow from job discovery to hiring is not live. | Parts of the flow from job discovery to hiring are live on Nm7 today; see nm7.si/about. |
 | NM7's full flow from Job Discovery to Hiring is a long-term vision and is not live. | Parts of Nm7's flow from Job Discovery to Hiring are live today (see nm7.si/about); the rest is still being built. |
 | The flow from Job Discovery to Hiring is NM7's long-term vision, with a human interview before any hire, and it is not live. | The flow from Job Discovery to Hiring keeps a human interview before any hire, and parts of it are live on Nm7 today. |
-| NM7's Blinkit for hiring flow is a long-term vision, not a claim that instant hiring exists. | Nm7's Blinkit for hiring flow is partly live: companies can use Hire in 60 minutes, and a person still makes every hiring decision. |
-| NM7's Blinkit for hiring flow is a long-term vision and not a live instant hiring feature. | Nm7's Blinkit for hiring flow is partly live: companies can use Hire in 60 minutes, and a person still makes every hiring decision. |
+| NM7's Blinkit for hiring flow is a long-term vision, not a claim that instant hiring exists. | Nm7's Blink-it for hiring flow is partly live: companies can use Hire in 60 minutes, and a person still makes every hiring decision. |
+| NM7's Blinkit for hiring flow is a long-term vision and not a live instant hiring feature. | Nm7's Blink-it for hiring flow is partly live: companies can use Hire in 60 minutes, and a person still makes every hiring decision. |
 | NM7's AI Screening and AI Interview steps are part of a long-term vision, not live features. | Nm7 now runs skill checks before applying; which screening steps are open to everyone is listed on nm7.si/about. |
 | AI Screening and AI Interview are steps in NM7's long-term vision and are not live features. | Nm7 now runs skill checks before applying; which screening steps are open to everyone is listed on nm7.si/about. |
 | For NM7 it is a long-term vision, not a finished product. | For Nm7 it is the goal behind Hire in 60 minutes, which is live for companies today. |
@@ -67,4 +67,7 @@ Do not share or paste the Hygraph token anywhere; these steps need only your nor
 | NM7 describes a flow from job discovery to hiring as a long-term vision, not a shipped feature. | Nm7 describes a flow from job discovery to hiring; parts of it, like Hire in 60 minutes for companies, are live today. |
 | nm7.si does not offer an on-demand shift marketplace, and its long-term vision of a faster path from job discovery to hiring is not yet live. | nm7.si does not offer an on-demand shift marketplace. Its faster path from job discovery to hiring is partly live: companies can use Hire in 60 minutes. |
 | nm7.si does not offer an on-demand shift marketplace, and the full flow is not live. | nm7.si does not offer an on-demand shift marketplace. Its faster path from job discovery to hiring is partly live: companies can use Hire in 60 minutes. |
-| On-demand hiring is not the same as NM7's Blinkit for hiring vision, which is a long-term idea and not a live feature. | On-demand hiring is not the same as Nm7's Blinkit for hiring, which is about hiring for real jobs faster, not filling shifts, and is partly live today. |
+| On-demand hiring is not the same as NM7's Blinkit for hiring vision, which is a long-term idea and not a live feature. | On-demand hiring is not the same as Nm7's Blink-it for hiring, which is about hiring for real jobs faster, not filling shifts, and is partly live today. |
+
+The brand line is always spelled "Blink-it for hiring" (with the hyphen) in new text. The old sentences on the left
+say "Blinkit" because that is how the articles were written.

@@ -1,11 +1,11 @@
 // The parts every official page has (rounds G1/G2): the direct answer, "How it works" as numbered steps, the safety
 // facts, the questions (also FAQPage JSON-LD) and "Last updated". Words from src/content/featurePages.js.
-import { SAFETY, UPDATED, UPDATED_ISO, shownFacts, shownFaq, shownSteps, statusNote } from '../../content/featurePages';
+import { BRAND_LINE, SAFETY, UPDATED, UPDATED_ISO, shownFacts, shownFaq, shownSteps, statusNote } from '../../content/featurePages';
 import { pageJsonLd } from '../../lib/featurePages';
 import { useJsonLd } from './featureHooks';
 
 export function LastUpdated() {
-  return <span className="kicker" data-testid="last-updated">Last updated · <time dateTime={UPDATED_ISO}>{UPDATED}</time></span>;
+  return <span className="kicker" data-testid="last-updated">{BRAND_LINE} · Last updated · <time dateTime={UPDATED_ISO}>{UPDATED}</time></span>;
 }
 
 export function Answer({ page }) {

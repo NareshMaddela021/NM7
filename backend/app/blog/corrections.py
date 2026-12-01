@@ -27,6 +27,9 @@ ABOUT = "https://nm7.si/about"
 ABOUT_TEXT = "nm7.si/about"
 
 _N = r"(?:NM7|Nm7|nm7\.si)"  # how the articles name Nm7 (after rebranding)
+# Naresh's brand line, always with the hyphen (frontend/src/pages/newhome/content.js TAGLINE): the new sentences use it;
+# the old ones they replace say "Blinkit", which is the patterns' business only
+TAGLINE = "Blink-it for hiring"
 
 TODAY = (
     f"As of {CORRECTED_ON}, Nm7 offers job seekers a free job board with a match score on every job, a free resume "
@@ -96,7 +99,7 @@ RULES: list[tuple[re.Pattern[str], str]] = [
             r"| and not a live instant hiring feature)\s*\.",
             re.IGNORECASE,
         ),
-        "Nm7's Blinkit for hiring flow is partly live: companies can use Hire in 60 minutes, and a person still makes "
+        f"Nm7's {TAGLINE} flow is partly live: companies can use Hire in 60 minutes, and a person still makes "
         "every hiring decision.",
     ),
     (
@@ -141,7 +144,7 @@ RULES: list[tuple[re.Pattern[str], str]] = [
             r"not a live feature\s*\.",
             re.IGNORECASE,
         ),
-        "On-demand hiring is not the same as Nm7's Blinkit for hiring, which is about hiring for real jobs faster, "
+        f"On-demand hiring is not the same as Nm7's {TAGLINE}, which is about hiring for real jobs faster, "
         "not filling shifts, and is partly live today.",
     ),
 ]

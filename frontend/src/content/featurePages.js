@@ -8,6 +8,11 @@
 // open when the live switch says so (`live` below: a key of /api/public/about's `live`).
 import { LEGAL } from '../lib/legal.js';
 import { LANGUAGES } from '../lib/playground/templates.js';
+import { TAGLINE } from '../pages/newhome/content.js';
+
+/** Naresh's brand line, spelled with the hyphen ("Blink-it for hiring"), from the one place it is kept. */
+export { TAGLINE };
+export const BRAND_LINE = `Nm7 · ${TAGLINE}`;
 
 /** "Last updated" on every page here: change it with the words. */
 export const UPDATED = '1 December 2026';
@@ -74,7 +79,7 @@ export const PAGES = {
     path: '/about',
     h1: 'What is Nm7?',
     metaTitle: 'What is Nm7? The hiring and career platform for India',
-    description: 'Nm7 (nm7.si) is a hiring and career platform for India by AsuraaX AI Private Limited, Bengaluru: jobs with a match score, resume tools, skill checks and fast hiring.',
+    description: `Nm7 (nm7.si), ${TAGLINE}: the hiring and career platform for India by AsuraaX AI Private Limited, Bengaluru. Jobs with a match score, skill checks and fast hiring.`,
     live: null,
     answer: 'Nm7 (nm7.si) is a hiring and career platform for India, run by AsuraaX AI Private Limited in Bengaluru. Job seekers at every experience level get a free job board with a match score, resume tools, skill checks and interview practice. Companies hire with Hire in 60 minutes, and colleges run placement drives on Nm7.',
     steps: [
@@ -97,7 +102,7 @@ export const PAGES = {
     path: '/auto-apply',
     h1: 'Auto Apply 2.0',
     metaTitle: 'Auto Apply 2.0: job applications you approve first',
-    description: 'How Nm7 Auto Apply 2.0 works: it matches jobs to your resume, prepares a tailored resume, cover note and answers, and waits for your approval before sending.',
+    description: `How Nm7 Auto Apply 2.0 works: it matches jobs to your resume, prepares each application and waits for your approval before sending. Nm7, ${TAGLINE}.`,
     live: 'autoApplyV2',
     answer: 'Auto Apply 2.0 is Nm7’s job application assistant for India. It matches open jobs to your resume, prepares a tailored resume copy, a short cover note and ready answers for each one, and waits for your approval before anything is sent. Approve each is the default, and it never adds skills you do not have.',
     steps: [
@@ -126,7 +131,7 @@ export const PAGES = {
     path: '/chrome-helper',
     h1: 'Nm7 Apply helper for Chrome',
     metaTitle: 'Nm7 Apply helper: fill job forms, you press Submit',
-    description: 'The Nm7 Apply helper Chrome extension fills a company’s job application form from your Nm7 apply kit. It never signs in, never presses Submit and never touches CAPTCHAs.',
+    description: `The Nm7 Apply helper for Chrome fills a company’s job form from your apply kit. It never signs in, never presses Submit, never touches CAPTCHAs. Nm7, ${TAGLINE}.`,
     live: 'chromeHelper',
     answer: 'The Nm7 Apply helper is a free Chrome extension that fills a company’s job application form from your Nm7 apply kit, one step at a time. It fills a page only when you tap Fill. It never presses Submit or Next, never signs in anywhere, and leaves CAPTCHAs and personal questions to you.',
     steps: [
@@ -154,7 +159,7 @@ export const PAGES = {
     path: '/skill-checks',
     h1: 'Skill checks',
     metaTitle: 'Skill checks: show companies what you can do',
-    description: 'Nm7 skill checks are 10-minute online tests on one skill. You decide whether companies see the result, there is no camera, and no one is rejected automatically.',
+    description: `Nm7 skill checks are 10-minute tests on one skill. You decide who sees the result, there is no camera, and no one is rejected automatically. Nm7, ${TAGLINE}.`,
     live: 'skillChecks',
     answer: 'Skill checks on Nm7 are short online tests that show companies what you can do. A check takes about 10 minutes, with 10 questions on one skill. You are told up front what is watched, there is no camera, you decide whether companies see your result, and no one is rejected automatically by a check.',
     steps: [
@@ -184,7 +189,7 @@ export const PAGES = {
     path: '/playground',
     h1: 'Code playground',
     metaTitle: 'Free online code playground: run code in your browser',
-    description: 'Write and run code free in your browser on Nm7: HTML, CSS and JavaScript, React and TypeScript. Save, see versions and share a read-only link.',
+    description: `Write and run code free in your browser on Nm7: HTML, CSS and JavaScript, React and TypeScript. Save and share a read-only link. Nm7, ${TAGLINE}.`,
     live: 'playground',
     get answer() {
       return `The Nm7 code playground is a free online code editor for running code in your browser: ${playgroundLanguages()}. No account is needed to run code; sign in to save, keep versions and share a read-only link. Each run uses a fresh sandbox that is thrown away afterwards.`;
@@ -212,7 +217,7 @@ export const PAGES = {
     path: '/pricing',
     h1: 'Pricing',
     metaTitle: 'Pricing — free to start, pay only for what you need',
-    description: 'Free resume builder, free ATS scan and free job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges and organizations.',
+    description: `Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges. Nm7, ${TAGLINE}.`,
     live: null,
     answer: 'Nm7 is free to start. Building a resume, the ATS scan, the job board and applying for jobs are free. You pay once, only for extras you choose: an expert rewrite, the Tailor, Interview or LinkedIn packs, or the annual student pass. Every payment gets a GST invoice. Colleges and organizations have their own plans.',
     steps: [

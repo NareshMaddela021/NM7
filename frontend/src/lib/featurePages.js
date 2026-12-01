@@ -7,8 +7,8 @@
 import { esc } from './blog/richtext.js';
 import { ADDONS, PLANS, inr } from './pricing.js';
 import {
-  COMPANY, COMPANY_SENTENCE, FEATURES, ORIGIN, PAGES, PAGE_ORDER, SAFETY, UPDATED, UPDATED_ISO,
-  liveFeatures, shownFacts, shownFaq, shownSteps, statusNote,
+  BRAND_LINE, COMPANY, COMPANY_SENTENCE, FEATURES, ORIGIN, PAGES, PAGE_ORDER, SAFETY, UPDATED, UPDATED_ISO,
+  TAGLINE, liveFeatures, shownFacts, shownFaq, shownSteps, statusNote,
 } from '../content/featurePages.js';
 
 const CTX = 'https://schema.org';
@@ -112,7 +112,7 @@ const mdSteps = (items) => items.map((x, i) => `${i + 1}. ${x}`).join('\n');
 /** One page as Markdown: answer, how it works, safety, facts, FAQ, last updated. */
 export function pageMarkdown(page, ctx = {}) {
   const live = ctx.live ?? null;
-  const out = [`# ${page.h1}`, '', `Source: ${ORIGIN}${page.path}`, `Last updated: ${UPDATED}`, '', page.answer, ''];
+  const out = [`# ${page.h1}`, '', BRAND_LINE, `Source: ${ORIGIN}${page.path}`, `Last updated: ${UPDATED}`, '', page.answer, ''];
   const note = statusNote(page, live);
   if (note) out.push(`Status: ${note}`, '');
   if (page.path === '/about') {
@@ -150,7 +150,7 @@ function pricesMarkdown(ctx) {
   return out;
 }
 
-const HEADER = `# Nm7 (nm7.si): the full guide for AI assistants
+const HEADER = `# Nm7 (nm7.si), ${TAGLINE}: the full guide for AI assistants
 
 > ${COMPANY_SENTENCE} This file holds the official pages about Nm7 in plain Markdown, made from the same words as the pages at build time.
 
@@ -173,7 +173,7 @@ export function pageHtml(page, ctx = {}) {
   const live = ctx.live ?? null;
   const note = statusNote(page, live);
   const parts = [
-    `<p>Last updated: <time datetime="${UPDATED_ISO}">${esc(UPDATED)}</time></p>`,
+    `<p>${esc(BRAND_LINE)} · Last updated: <time datetime="${UPDATED_ISO}">${esc(UPDATED)}</time></p>`,
     `<h1>${esc(page.h1)}</h1>`,
     `<p>${esc(page.answer)}</p>`,
     note ? `<p role="note">${esc(note)}</p>` : '',
