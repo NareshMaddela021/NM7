@@ -25,6 +25,7 @@ import httpx
 from fastapi import APIRouter, Query, Response
 
 from app.admin.deps import AdminAuth
+from app.blog import corrections
 from app.blog.markdown import markdown_to_ast
 from app.blog.rebrand import RENAMED_SLUGS, Linker, find_mentions, norm_title, scrub, walk_strings
 from app.core.config import get_settings
@@ -158,7 +159,8 @@ def normalize(p: dict[str, Any], linker: Linker) -> dict[str, Any]:
         "faq": faq,
         "source": "legacy",
     }
-    return scrub(post)
+    # sentences about Nm7 that are no longer true get a dated correction (app/blog/corrections.py)
+    return corrections.apply(scrub(post))
 
 
 def flags(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
