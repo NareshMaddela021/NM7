@@ -1,0 +1,48 @@
+name: job-sources
+
+# The non-IT source pack (backend/app/jobs/sources): reads robots.txt and each source's public job list, and reports
+# how many India jobs it shows today by role family and city. Read-only: it sends nothing to nm7.si and needs no
+# secret. Runs by hand (Actions -> job-sources -> Run workflow) and when the source pack changes. The report is the
+# run's summary and the "job-sources-report" download.
+on:
+  workflow_dispatch:
+    inputs:
+      candidates:
+        description: "Also try the candidate sources (not yet added)"
+        type: boolean
+        default: false
+  push:
+    paths: ["backend/app/jobs/sources/**", ".github/workflows/job-sources.yml"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen --no-dev
+      - name: Report (robots.txt, India jobs today by role family)
+        env:
+          CANDIDATES: --candidates  # PROBE: temporary
+        run: |
+          mkdir -p out
+          uv run python -m app.jobs.sources report $CANDIDATES --json out/report.json --samples out/rows --raw out/raw | tee out/report.txt
+          { echo '### Non-IT sources: India jobs today'; echo '```'; cat out/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: job-sources-report
+          path: backend/out
+          retention-days: 14
