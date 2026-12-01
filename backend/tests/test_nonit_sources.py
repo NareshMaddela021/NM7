@@ -138,16 +138,34 @@ def test_amazon_skips_jobs_outside_india():
     assert A.parse_amazon(data, "Amazon")[0] == []
 
 
-def test_workday_sample_finds_the_india_filter_and_reads_places():
-    first = sample("workday_first.json")
-    facet = A.workday_india_facet(first)
-    assert facet and list(facet.values())[0][0]
-    rows, total = A.parse_workday(sample("workday_india.json"), "Maersk", "maersk.wd3.myworkdayjobs.com/maersk/Maersk_Careers", all_india=True)
-    assert total > 0 and rows
+def test_workday_finds_the_india_filter_country_or_locations():
+    country = A.workday_india_facet(sample("workday_first.json"))  # Jabil: a country filter
+    assert country == {"Location_Country": ["c4f78be1a8f14da0ab49ce1162348a5e"]}
+    places = A.workday_india_facet(sample("workday_first_locations.json"))  # Maersk: locations only
+    assert list(places) == ["locations"] and len(places["locations"]) == 3  # the three Indian ones, not Algiers
+    assert A.workday_india_facet({"facets": []}) is None
+
+
+@pytest.mark.parametrize(
+    ("fixture", "board"),
+    [("workday_india.json", "maersk.wd3.myworkdayjobs.com/maersk/Maersk_Careers"),
+     ("workday_india_jci.json", "jci.wd5.myworkdayjobs.com/jci/JCI")],
+)  # fmt: skip
+def test_workday_samples_read_indian_cities(fixture, board):
+    host, _, site = A.workday_parts(board)
+    rows, total = A.parse_workday(sample(fixture), "X", board, all_india=True)
+    assert total > 100 and len(rows) == 3
     for r in rows:
-        assert r["url"].startswith("https://maersk.wd3.myworkdayjobs.com/en-US/Maersk_Careers/job/")
-        assert r["location"].endswith("India") and r["system"] == "Workday"
-        assert not col.outside_india(r["location"])
+        assert r["url"].startswith(f"https://{host}/en-US/{site}/job/") and r["system"] == "Workday"
+        assert r["location"].endswith(", India") and city_of(r["location"]) not in ("not stated", "Remote")
+        assert not col.refusal(col.CollectorJob.model_validate({**r, "apply_url": r["url"]}))
+
+
+def test_plant_names_go_under_the_nearest_city():
+    assert A.workday_place("Ranjangaon") == "Ranjangaon, Pune, India"
+    assert city_of(A.workday_place("India, Haryana, Farukh Nagar, 122506")) == "Gurugram"
+    assert A.workday_place("Pune-Maharashtra-India") == "Pune, Maharashtra, India"
+    assert A.workday_place("India, Mumbai, 400083") == "Mumbai, India"
 
 
 def test_workday_leaves_out_jobs_abroad_and_unknown_places():
@@ -158,9 +176,10 @@ def test_workday_leaves_out_jobs_abroad_and_unknown_places():
         {"title": "Box Truck Driver", "externalPath": "/job/x/4", "locationsText": "Somewhere"}]}  # fmt: skip
     rows, _ = A.parse_workday(page, "Maersk", "m.wd3.myworkdayjobs.com/m/S", all_india=True)
     assert [(r["title"], r["location"]) for r in rows] == [
-        ("Warehouse Associate", "Haryana, Farukh Nagar, India"), ("Inventory Controller", "India")]  # fmt: skip
+        ("Warehouse Associate", "Haryana, Farukh Nagar, Gurugram, India"), ("Inventory Controller", "India"),
+        ("Box Truck Driver", "Somewhere, India")]  # fmt: skip
     rows, _ = A.parse_workday(page, "Maersk", "m.wd3.myworkdayjobs.com/m/S", all_india=False)
-    assert [r["title"] for r in rows] == ["Warehouse Associate"]  # without the India filter "2 Locations" is unknown
+    assert [r["title"] for r in rows] == ["Warehouse Associate"]  # without the India filter the others are unknown
 
 
 def test_workday_job_page_fills_text_and_city_or_drops_the_job():
@@ -168,20 +187,22 @@ def test_workday_job_page_fills_text_and_city_or_drops_the_job():
     row = {"location": "India", "page_text": "", "posted": ""}
     assert A.workday_detail(row, detail) is True
     assert len(row["page_text"]) >= 300 and "<p>" not in row["page_text"]
-    assert row["location"] != "India" and row["location"].endswith("India")
+    assert row["location"] == "Pune, Maharashtra, India" and row["posted"] == "2026-12-01"
+    plant = {"location": "India", "page_text": "", "posted": ""}
+    assert A.workday_detail(plant, sample("workday_detail_plant.json")) and city_of(plant["location"]) == "Pune"
     abroad = {**detail, "jobPostingInfo": {**detail["jobPostingInfo"], "country": {"descriptor": "Singapore"}}}
     assert A.workday_detail({"location": "India", "page_text": ""}, abroad) is False
 
 
 def test_fetch_walks_workday_pages_with_the_india_filter():
-    board = "maersk.wd3.myworkdayjobs.com/maersk/Maersk_Careers"
-    api = "https://maersk.wd3.myworkdayjobs.com/wday/cxs/maersk/Maersk_Careers"
+    board = "jabil.wd5.myworkdayjobs.com/jabil/Jabil_Careers"
+    api = "https://jabil.wd5.myworkdayjobs.com/wday/cxs/jabil/Jabil_Careers"
     first, india, detail = sample("workday_first.json"), sample("workday_india.json"), sample("workday_detail.json")
     bodies = []
 
     def opener(req, timeout):
         if req.full_url.endswith("/robots.txt"):
-            return 200, b"User-agent: *\nAllow: /Maersk_Careers/\nDisallow: /refreshFacet/\n"
+            return 200, b"User-agent: *\nAllow: /Jabil_Careers/\nDisallow: /refreshFacet/\n"
         if req.full_url == f"{api}/jobs":
             body = json.loads(req.data)
             bodies.append(body)
@@ -191,7 +212,7 @@ def test_fetch_walks_workday_pages_with_the_india_filter():
         return 200, json.dumps(detail).encode()
 
     http = Polite(opener=opener, sleep=lambda s: None)
-    rows, info = A.fetch("workday", board, "Maersk", http, details=1)
+    rows, info = A.fetch("workday", board, "Jabil", http, details=1)
     assert rows and info["pages"] == 1 and not info.get("error")
     assert bodies[0]["appliedFacets"] == {} and bodies[1]["appliedFacets"] == A.workday_india_facet(first)
     assert len(rows[0]["page_text"]) >= 300  # the first job's page was opened
@@ -220,12 +241,12 @@ def test_role_families(title, family):
 
 
 def test_summary_counts_by_family_and_city():
-    rows = [{"title": "Warehouse Associate", "location": "Haryana, Farukh Nagar, India"},
+    rows = [{"title": "Warehouse Associate", "location": "Pune, India"},
             {"title": "Software Engineer", "location": "Bengaluru, Karnataka, India"},
             {"title": "Legal Counsel", "location": "India"}]  # fmt: skip
     s = summarise(rows)
     assert (s["india"], s["nonIt"], s["it"], s["other"]) == (3, 1, 1, 1)
-    assert s["cities"]["Bengaluru"] == 1 and s["cities"]["not stated"] == 1
+    assert s["cities"] == {"Pune": 1, "Bengaluru": 1, "not stated": 1}
     assert "warehouse" not in IT and "software_developer" in IT
 
 
@@ -275,10 +296,16 @@ async def test_admin_turns_the_pack_on_and_one_source_off(client, key, db, admin
     assert r.status_code == 200 and r.json()["seek"]["collectorSourcesOff"] == [b]
     got = (await client.get("/api/jobs/collector/sources", headers=key)).json()
     assert got["on"] is True and got["off"] == [b]
-    out = (await client.post("/api/jobs/collector", json={"jobs": [pack_job(a, 1), pack_job(b, 2)], "dryRun": True}, headers=key)).json()
+    out = (
+        await client.post(
+            "/api/jobs/collector", json={"jobs": [pack_job(a, 1), pack_job(b, 2)], "dryRun": True}, headers=key
+        )
+    ).json()
     assert [x["result"] for x in out["results"]] == ["review", "rejected"] and out["rejectedBy"] == {"source_off": 1}
     # unknown keys are refused; the change is in the audit log
-    assert (await owner.put("/api/admin/settings", json={"seek": {"collectorSourcesOff": ["naukri"]}})).status_code == 422
+    assert (
+        await owner.put("/api/admin/settings", json={"seek": {"collectorSourcesOff": ["naukri"]}})
+    ).status_code == 422
     from app.core.db import AUDIT_LOG
 
     assert await db[AUDIT_LOG].find_one({"action": "settings.changed", "data.seek.to.nonit_sources_on": True})

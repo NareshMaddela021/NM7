@@ -107,9 +107,26 @@ def workday_india_facet(data: dict) -> dict | None:
     return None
 
 
+# Industrial areas the big employers name instead of a city: the city nm7.si files the job under (jobs near Pune are
+# found in Pune). Only places seen on these lists, each next to the city it belongs to.
+NEAR = {
+    "ranjangaon": "Pune", "chakan": "Pune", "talegaon": "Pune", "farukh nagar": "Gurugram", "farukhnagar": "Gurugram",
+    "manesar": "Gurugram", "airoli": "Navi Mumbai", "hoskote": "Bengaluru", "sriperumbudur": "Chennai",
+    "oragadam": "Chennai", "bhiwandi": "Thane",
+}  # fmt: skip
+
+
 def workday_place(text: str) -> str:
-    """'India, Mumbai, 400083' -> 'Mumbai, India'; 'Pune' -> 'Pune, India'."""
-    parts = [p for p in (x.strip() for x in (text or "").split(",")) if p]
+    """'India, Mumbai, 400083' -> 'Mumbai, India'; 'Pune-Maharashtra-India' -> 'Pune, Maharashtra, India';
+    'Ranjangaon' -> 'Ranjangaon, Pune, India' (NEAR)."""
+    t = text or ""
+    if re.search(r"-\s*India\s*$", t, re.I):
+        t = re.sub(r"\s*-\s*", ", ", t)  # JCI writes City-State-Country
+    parts = [p for p in (x.strip() for x in t.split(",")) if p]
+    if not _indian_city(t):
+        near = next((c for k, c in NEAR.items() if k in t.lower()), None)
+        if near:
+            parts = [*parts, near]
     return india_location(*parts)
 
 
