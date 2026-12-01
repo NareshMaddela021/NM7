@@ -123,8 +123,7 @@ for (const [label, opts] of SIZES) {
       await expect(admin.getByTestId('aa2-admin').getByTestId('aa2-autoMin')).toHaveValue('70');
       // the demo student
       await admin.getByTestId('aa-demo-open').click();
-      await expect(admin).toHaveURL(/\/me\/auto-apply$/);
-      await admin.getByTestId('aa-v2-link').getByRole('link', { name: 'Open Auto Apply 2.0' }).click();
+      await expect(admin).toHaveURL(/\/me\/auto-apply\/v2$/); // the one Auto Apply page
       await expect(admin.getByTestId('aa2-state')).toHaveText('Auto Apply 2.0 is on');
       for (const k of ['ready', 'waiting', 'applied', 'viewed', 'replied', 'closed']) {
         await expect(admin.getByTestId(`aa2-stage-${k}`)).not.toContainText(/^0/);
