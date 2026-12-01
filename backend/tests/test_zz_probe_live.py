@@ -38,4 +38,4 @@ def test_probe():
                         out.append(f"  LEFT: {s[:400]}")
             if pg >= d["pages"]:
                 break
-    print("PROBESTART\n" + "\n".join(out) + "\nPROBEEND")
+    raise AssertionError("PROBESTART\n" + "\n".join(out) + "\nPROBEEND")
