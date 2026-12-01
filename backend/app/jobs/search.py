@@ -32,6 +32,7 @@ from typing import Any
 from pymongo.errors import PyMongoError
 
 from app.core.db import JOBS
+from app.core.shortcache import ShortCache, key_of, seconds
 from app.core.time import now
 from app.jobs import searchtext as T
 from app.jobs.model import BAND_YEARS, BANDS, EXPERIENCE, JOB_TYPES, WORK_TYPES, with_older
@@ -485,9 +486,23 @@ def atlas_pipeline(qry: T.Query, base: dict[str, Any], cap: int, index: str = "j
     ]
 
 
+# Hotfix 1 Dec: every search read up to 15,000 jobs from the database, so a busy minute moved the whole board many
+# times over (slow answers while the server's CPU stayed low). The same candidates are now shared for 60 s, one load
+# per key at a time, and at most 4 different heavy loads run together (app/core/shortcache.py).
+CANDIDATES = ShortCache(ttl=60, max_entries=200, limit=4)  # ttl set from seconds() at the first search
+
+
 async def retrieve(db, qry: T.Query, base: dict[str, Any], engine: str, any_word: bool = False,
                    extra: list[T.Concept] | None = None) -> tuple[list[dict[str, Any]], str]:  # fmt: skip
-    """(candidates, the engine that found them)."""
+    """(candidates, the engine that found them), shared for 60 s between requests that ask for the same thing.
+    The list is shared: callers never change it in place."""
+    CANDIDATES.ttl = seconds()
+    key = key_of("retrieve", repr(qry.concepts), base, engine, any_word, repr(extra))
+    return await CANDIDATES.get(key, lambda: _retrieve(db, qry, base, engine, any_word, extra))
+
+
+async def _retrieve(db, qry: T.Query, base: dict[str, Any], engine: str, any_word: bool = False,
+                    extra: list[T.Concept] | None = None) -> tuple[list[dict[str, Any]], str]:  # fmt: skip
     if not qry.concepts and not extra:
         return await _find(db, base, CAP_ALL, False), "builtin"
     if engine == "atlas" and not any_word:
