@@ -211,9 +211,7 @@ for (const [label, opts] of SIZES) {
       await page.goto('/admin/companies');
       await page.getByTestId('demo-company').getByTestId('demo-as-company').click();
       await expect(page).toHaveURL(/\/company$/);
-      // the demo applicants (made by the reset above) may not all be saved yet on a fresh database (a CI shard's
-      // first demo-company open); asking again is harmless (the seed only sets the same values)
-      await expect.poll(() => seed('trust-face', '@demo-applicants', 'same').n, { timeout: 30_000 }).toBeGreaterThan(0);
+      expect(seed('trust-face', '@demo-applicants', 'same').n).toBeGreaterThan(0);
       await page.reload();
       await page.getByRole('tab', { name: 'Applicants' }).click();
       const first = page.getByTestId('co-applicant').first();
