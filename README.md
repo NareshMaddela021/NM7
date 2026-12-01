@@ -35,7 +35,7 @@ expert rewrite are supporting features further down ("Make it stronger").
 - **Images** are static WebP files in `frontend/public/home/` (each under 40 KB; lazy-loaded except the first hero
   image, which `index.html` preloads on the home page only). They are drawn from the real templates with invented
   sample people: after changing a template or a sample, run `node scripts/home-images/make.mjs` (and
-  `scripts/home-images/og.mjs` for the link-preview image) from `frontend/`.
+  `scripts/og-images.mjs` for the share images) from `frontend/`.
 - **Template count** comes from `src/pages/home/templateMeta.js`, which a unit test keeps identical to the builder's
   templates, so "{n} templates" is always right.
 - **Languages (phase 1):** English / తెలుగు / हिन्दी switch on the home page for the hero, "Start from where you are",
