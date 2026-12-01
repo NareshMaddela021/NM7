@@ -219,6 +219,7 @@ LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
+RUNNER_RUNS = "runner_runs"  # Playground B: one row per program run on Nm7's runner (language, time, status; no code)
 COLLECTIONS = (
     USERS,
     EMAIL_CODES,
@@ -387,6 +388,7 @@ COLLECTIONS = (
     JOINING_REPORTS,
     DAILY_REPORTS,
     COLLECTOR_RUNS,
+    RUNNER_RUNS,
 )
 
 DAY = 86_400
@@ -513,6 +515,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("user_id"),
     ],
     HIRE_PROFILES: [IndexModel([("on", ASCENDING), ("confirmed_at", DESCENDING)])],
+    RUNNER_RUNS: [IndexModel([("at", DESCENDING)]), IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     LEARN_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)])],
     PRACTICE_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("started_at", DESCENDING)])],
     OFFER_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],

@@ -135,6 +135,7 @@ from app.payments.router import router as payments_router
 from app.photos.router import router as photos_router
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
+from app.runner import router as runner
 from app.seek import demo as seek_demo
 from app.seek import feedback as seek_feedback
 from app.seek import first90 as seek_first90
@@ -497,6 +498,8 @@ def create_app() -> FastAPI:
     app.include_router(trust_code.me)  # /api/me/trust/code/{aid} (T14: coding task: draft, run, submit)
     app.include_router(trust_code.company)  # /api/company/{cid}/trust/code/{uid} (T14: coding result + editor replay)
     app.include_router(trust_code.admin)  # /api/admin/trust/code (T14: sandbox, limits, problems, results, replays)
+    app.include_router(runner.me)  # /api/runner/status, /run (Playground B: C, C++, Java, Go, Node on Nm7's runner)
+    app.include_router(runner.admin)  # /api/admin/runner (switch, rate limits, queue, runs, errors, cost)
     app.include_router(trust_tth.admin)  # /api/admin/trust/tth (T13: "Needs attention" thresholds)
     app.include_router(trust_worktests.me)  # /api/me/trust/worktests, /reliability (T15)
     app.include_router(trust_worktests.public)  # /api/public/trust/rel/att|stay|me (T15: one-tap reliability links)
