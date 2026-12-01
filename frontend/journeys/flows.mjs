@@ -104,6 +104,12 @@ export const JOURNEYS = [
         await box.press('Enter');
         await expect(page).toHaveURL(/[?&]q=analyst/i, { timeout: T });
         await expect(page.getByTestId('jobs-count')).toBeVisible({ timeout: T });
+        await page.waitForTimeout(800);
+        if (await page.getByTestId('job-suggest').isVisible()) { // seen in CI: late suggestions open again after Enter
+          j.note('The search suggestions were still open after pressing Enter (closed with Escape).');
+          await box.press('Escape');
+          await expect(page.getByTestId('job-suggest')).toBeHidden({ timeout: 5_000 });
+        }
       });
       await j.step('tick an experience filter', async () => {
         const toggle = page.locator('.js-filters-toggle');
