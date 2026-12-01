@@ -4,6 +4,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { jsonLdTags, siteJsonLd } from './src/lib/structuredData.js';
+import { robotsTxt } from './src/lib/robots.js';
 
 // After the build:
 // - Vercel serves dist/404.html with a real 404 status for paths that aren't app routes (see vercel.json); it's the
@@ -17,6 +18,15 @@ export const withoutHomePreload = (html) => html.replace(/[^\n]*<!-- The home pa
 // made from it (the app shell, the pre-rendered blog and static pages, 404.html) carries them in its raw HTML.
 export const withSiteJsonLd = (html) => (html.includes('data-nm7-ld="site"') ? html : html.replace('</head>', `    ${jsonLdTags(siteJsonLd(), ' data-nm7-ld="site"')}\n  </head>`));
 const siteJsonLdPlugin = () => ({ name: 'nm7-site-jsonld', transformIndexHtml: { order: 'post', handler: withSiteJsonLd } });
+
+// /robots.txt is a Vercel function on the live site (api/robots.js, with Admin's AI-training setting); `vite` and
+// `vite preview` answer with the same file's default (training crawlers allowed).
+const robotsMiddleware = (req, res, next) => {
+  if (req.url?.split('?')[0] !== '/robots.txt') return next();
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.end(robotsTxt());
+};
+const robotsPlugin = () => ({ name: 'nm7-robots', configureServer: (s) => { s.middlewares.use(robotsMiddleware); }, configurePreviewServer: (s) => { s.middlewares.use(robotsMiddleware); } });
 
 const afterBuild = () => ({
   name: 'nm7-after-build',
@@ -40,7 +50,7 @@ const afterBuild = () => ({
 const single = process.env.SINGLE === '1';
 
 export default defineConfig({
-  plugins: [react(), siteJsonLdPlugin(), ...(single ? [viteSingleFile()] : [afterBuild()])],
+  plugins: [react(), siteJsonLdPlugin(), robotsPlugin(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
   build: { outDir: single ? 'dist-preview' : 'dist' },
   // Unit tests (vitest). The Playwright end-to-end tests live in e2e/ and run with `npm run test:e2e`.

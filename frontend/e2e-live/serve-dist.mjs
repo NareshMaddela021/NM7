@@ -3,12 +3,15 @@
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { robotsTxt } from '../src/lib/robots.js';
 const root = process.argv[2];
 const v = JSON.parse(readFileSync(join(root, '..', 'vercel.json'), 'utf8'));
 const hs = v.headers[0].headers.map(({ key, value }) => [key, key === 'Content-Security-Policy' ? value.replace('connect-src', 'connect-src http://localhost:8001 http://localhost:5199').replace('; upgrade-insecure-requests', '') : value]);
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json' };
 createServer((req, res) => {
   const p = decodeURIComponent(req.url.split('?')[0]);
+  // on Vercel /robots.txt is a function (api/robots.js); here: its fallback answer (training crawlers allowed)
+  if (p === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(robotsTxt()); return; }
   let f = join(root, p);
   let status = 200;
   // a rewrite's destination with its :params filled in (/blog/:slug → /blog/<slug>/index.html)

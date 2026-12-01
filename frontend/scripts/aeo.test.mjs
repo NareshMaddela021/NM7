@@ -1,5 +1,6 @@
-// Round P4 (AI search / AEO): the sitewide and per-page JSON-LD shapes, robots.txt (AI crawlers on public pages only,
-// private paths closed to every bot, sitemaps kept) and /llms.txt (every link it gives is a real route).
+// Round P4 (AI search / AEO): the sitewide and per-page JSON-LD shapes, robots.txt (AI search crawlers on public pages,
+// AI training crawlers by Admin's setting, private paths closed to every bot in both states, sitemaps kept, served by
+// a Vercel function with a fallback) and /llms.txt (every link it gives is a real route).
 import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -12,6 +13,8 @@ import { LEGAL } from '../src/lib/legal.js';
 import { SOCIAL } from '../src/lib/social.js';
 import { fromQuery } from '../src/lib/jobSearch.js';
 import { withSiteJsonLd } from '../vite.config.js';
+import { SEARCH_BOTS, SITEMAPS, TRAINING_BOTS, robotsTxt } from '../src/lib/robots.js';
+import { readSetting, robotsResponse } from '../api/robots.js';
 
 const root = resolve(import.meta.dirname, '..');
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
@@ -175,33 +178,91 @@ function allowed(robots, agent, path) {
   return best ? best[0] : true;
 }
 
-describe('robots.txt', () => {
-  const robots = parseRobots(read('public/robots.txt'));
-  const AI = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bingbot'];
-  const BOTS = ['*', 'Googlebot', ...AI];
-  const PRIVATE = ['/me', '/me/jobs', '/me/simple', '/admin', '/admin/orders', '/api/jobs', '/company', '/company/jobs', '/org', '/org/abc/dashboard', '/partner', '/partner/home',
-    '/expert', '/expert/orders', '/checkout', '/orders/1', '/editor', '/r/someone', '/recruiter', '/recruiter/tok', '/join/abc', '/groups/stop', '/checkin', '/continue',
-    '/review/org1', '/college-group/1', '/alumni/join/t', '/verify/t', '/hire/walkin/t', '/auto-apply/confirm', '/stop-alerts', '/reference', '/welcome', '/login', '/signup', '/signup/company', '/forgot-password'];
-  const PUBLIC = ['/', '/jobs', '/jobs/python-developer-zensar-rpg-38deed', '/companies/acme', '/salaries', '/salaries/data-analyst', '/blog', '/blog/ats-resume', '/pricing', '/for-companies',
-    '/for-orgs', '/partners', '/builder', '/templates', '/contact', '/terms', '/privacy', '/expert-terms', '/company-terms', '/llms.txt', '/media/hero.webp', '/og-image.png', '/logo-512.png',
-    '/demo/apply/framed-portal', '/start/x', '/verified/t']; // the last three send their own noindex header: crawlable to read it
+const PRIVATE = ['/me', '/me/jobs', '/me/simple', '/admin', '/admin/orders', '/api/jobs', '/api/public/crawlers', '/company', '/company/jobs', '/org', '/org/abc/dashboard', '/partner', '/partner/home',
+  '/expert', '/expert/orders', '/checkout', '/orders/1', '/editor', '/r/someone', '/recruiter', '/recruiter/tok', '/join/abc', '/groups/stop', '/checkin', '/continue',
+  '/review/org1', '/college-group/1', '/alumni/join/t', '/verify/t', '/hire/walkin/t', '/auto-apply/confirm', '/stop-alerts', '/reference', '/welcome', '/login', '/signup', '/signup/company', '/forgot-password'];
+const PUBLIC = ['/', '/jobs', '/jobs?q=python', '/jobs/python-developer-zensar-rpg-38deed', '/companies/acme', '/salaries', '/salaries/data-analyst', '/blog', '/blog/ats-resume', '/blog/category/ats', '/pricing', '/for-companies',
+  '/for-orgs', '/partners', '/builder', '/templates', '/linkedin', '/contact', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms', '/accessibility', '/status',
+  '/llms.txt', '/sitemap.xml', '/media/hero.webp', '/og-image.png', '/logo-512.png',
+  '/demo/apply/framed-portal', '/start/x', '/verified/t']; // the last three send their own noindex header: crawlable to read it
+const SEARCH = ['*', 'Googlebot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User', 'Bingbot'];
+const TRAINING = ['GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot', 'Applebot-Extended'];
 
-  it('names every major AI crawler', () => {
-    AI.forEach((a) => expect(robots.groups.some((g) => g.agents.includes(a.toLowerCase())), a).toBe(true));
+describe.each([true, false])('robots.txt with "Allow AI training crawlers" %s', (aiTraining) => {
+  const text = robotsTxt({ aiTraining });
+  const robots = parseRobots(text);
+
+  it('names every AI search and training crawler in its own group', () => {
+    expect(SEARCH_BOTS).toEqual(SEARCH.slice(2));
+    expect(TRAINING_BOTS).toEqual(TRAINING);
+    [...SEARCH.slice(2), ...TRAINING].forEach((a) => expect(robots.groups.some((g) => g.agents.includes(a.toLowerCase())), a).toBe(true));
   });
-  it.each(BOTS)('%s: private paths blocked', (bot) => {
+  it.each([...SEARCH, ...TRAINING])('%s: private paths blocked', (bot) => {
     PRIVATE.forEach((p) => expect(allowed(robots, bot, p), `${bot} ${p}`).toBe(false));
   });
-  it.each(BOTS)('%s: public pages allowed', (bot) => {
+  it.each(SEARCH)('%s: public pages allowed', (bot) => {
     PUBLIC.forEach((p) => expect(allowed(robots, bot, p), `${bot} ${p}`).toBe(true));
   });
-  it('every group has the same rules (a named bot ignores the * group)', () => {
-    const sets = robots.groups.map((g) => JSON.stringify(g.rules));
-    expect(new Set(sets).size).toBe(1);
+  it.each(TRAINING)(`%s: public pages ${aiTraining ? 'allowed' : 'blocked'}`, (bot) => {
+    PUBLIC.forEach((p) => expect(allowed(robots, bot, p), `${bot} ${p}`).toBe(aiTraining));
+  });
+  it('the * and search groups have the same rules (a named bot ignores the * group)', () => {
+    const star = robots.groups.find((g) => g.agents.includes('*'));
+    const search = robots.groups.find((g) => g.agents.includes('oai-searchbot'));
+    expect(search.rules).toEqual(star.rules);
+    const train = robots.groups.find((g) => g.agents.includes('gptbot'));
+    expect(train.rules).toEqual(aiTraining ? star.rules : [[false, '/']]);
+    expect(text).toContain(`"Allow AI training crawlers" is ${aiTraining ? 'ON' : 'OFF'}`);
   });
   it('keeps the sitemap lines (on nm7.si, the main sitemap first)', () => {
+    expect(robots.sitemaps).toEqual(SITEMAPS);
     expect(robots.sitemaps[0]).toBe('https://nm7.si/sitemap.xml');
     robots.sitemaps.forEach((u) => expect(u).toMatch(/^https:\/\/nm7\.si\/sitemap[\w-]*\.xml$/));
+  });
+});
+
+describe('robots.txt is served by a Vercel function from the Admin setting, with a fallback', () => {
+  const vercel = JSON.parse(read('vercel.json'));
+  const ok = (body) => async () => ({ ok: true, json: async () => body });
+
+  it('vercel.json sends /robots.txt to the function and no static file shadows it', () => {
+    expect(vercel.rewrites[0]).toEqual({ source: '/robots.txt', destination: '/api/robots' });
+    expect(existsSync(resolve(root, 'public/robots.txt'))).toBe(false);
+    expect(existsSync(resolve(root, 'api/robots.js'))).toBe(true);
+  });
+  it('setting OFF from the API: training crawlers blocked; cached at the CDN', async () => {
+    const r = await robotsResponse({ fetchImpl: ok({ aiTraining: false }) });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toMatch(/^text\/plain/);
+    expect(r.headers.get('cache-control')).toMatch(/s-maxage=600/);
+    expect(await r.text()).toBe(robotsTxt({ aiTraining: false }));
+  });
+  it('setting ON from the API: training crawlers allowed', async () => {
+    expect(await (await robotsResponse({ fetchImpl: ok({ aiTraining: true }) })).text()).toBe(robotsTxt({ aiTraining: true }));
+  });
+  it.each([
+    ['API down', async () => { throw new Error('ECONNREFUSED'); }],
+    ['API error', async () => ({ ok: false, status: 503, json: async () => ({}) })],
+    ['bad JSON', async () => ({ ok: true, json: async () => { throw new Error('bad'); } })],
+    ['odd value', ok({ aiTraining: 'no' })],
+  ])('%s: the fallback (training allowed, private paths closed), still 200', async (_, fetchImpl) => {
+    const r = await robotsResponse({ fetchImpl });
+    expect(r.status).toBe(200);
+    const text = await r.text();
+    expect(text).toBe(robotsTxt());
+    const robots = parseRobots(text);
+    PRIVATE.forEach((p) => expect(allowed(robots, 'GPTBot', p)).toBe(false));
+  });
+  it('a slow API (sleeping server) times out to the fallback quickly', async () => {
+    const hang = (_, { signal }) => new Promise((_r, rej) => signal.addEventListener('abort', () => rej(new Error('aborted'))));
+    const t = Date.now();
+    expect(await readSetting({ fetchImpl: hang, timeoutMs: 50 })).toEqual({ aiTraining: true, source: 'fallback' });
+    expect(Date.now() - t).toBeLessThan(1000);
+  });
+  it('asks the public API endpoint', async () => {
+    let url = '';
+    await readSetting({ fetchImpl: async (u) => { url = u; return { ok: true, json: async () => ({ aiTraining: true }) }; }, base: 'https://api.example' });
+    expect(url).toBe('https://api.example/api/public/crawlers');
   });
 });
 
@@ -237,7 +298,7 @@ describe('llms.txt', () => {
   });
 
   it('every link is a real route that Vercel serves and robots.txt lets bots read', () => {
-    const robots = parseRobots(read('public/robots.txt'));
+    const robots = parseRobots(robotsTxt());
     expect(links.length).toBeGreaterThan(15);
     links.forEach((u) => {
       expect(u.origin).toBe(ORIGIN);
