@@ -22,7 +22,7 @@ export default function TutorPanel({ language, code, error, problem, lang, t }) 
     let live = true;
     tutorStatus().then((s) => { if (live) setOff(s && s.on === false ? s.message || 'Hints are off right now.' : ''); }, () => {});
     return () => { live = false; };
-  }, [can]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [can]);
 
   const ask = async (mode) => {
     setBusy(mode);
