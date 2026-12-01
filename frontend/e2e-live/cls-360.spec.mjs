@@ -9,8 +9,13 @@ test.use({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true
 const slowFonts = async (page) => {
   await page.route(/\/fonts\/.+\.woff2$/, async (route) => { await new Promise((r) => { setTimeout(r, 800); }); await route.continue(); });
   await page.addInitScript(() => {
-    window.__cls = 0;
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true });
+    window.__cls = 0; window.__shifts = [];
+    const name = (n) => (n ? `${n.nodeName.toLowerCase()}${n.className && typeof n.className === 'string' ? `.${n.className.split(' ').join('.')}` : ''}` : '?');
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => {
+      if (e.hadRecentInput) return;
+      window.__cls += e.value;
+      window.__shifts.push(`${Math.round(e.startTime)}ms ${e.value.toFixed(3)} ${(e.sources || []).map((x) => `${name(x.node)} ${x.previousRect.y}->${x.currentRect.y}`).join(', ')}`);
+    })).observe({ type: 'layout-shift', buffered: true });
   });
 };
 
@@ -23,7 +28,7 @@ for (const [name, path] of [['home', '/'], ['jobs', '/jobs']]) {
     await page.waitForTimeout(800);
     const bar = await page.locator('.site-header .bar').boundingBox();
     expect(bar.height).toBeLessThan(70); // one row (two rows were ~108 px)
-    const cls = await page.evaluate(() => window.__cls);
-    expect(cls, `CLS at 360 px: ${cls}`).toBeLessThan(0.05);
+    const [cls, shifts] = await page.evaluate(() => [window.__cls, window.__shifts]);
+    expect(cls, `CLS at 360 px: ${cls}; shifts: ${shifts.join(' | ')}`).toBeLessThan(0.05);
   });
 }
