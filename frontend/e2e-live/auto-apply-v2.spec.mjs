@@ -23,16 +23,22 @@ for (const [label, opts] of SIZES) {
       const me = await studentWith(page, label, STRONG, 'aa2');
       // a real user while the switch is OFF: nothing
       expect((await call(page, '/api/me/auto-apply/v2')).status).toBe(404);
-      await page.goto('/me/auto-apply');
+      // the old URL (with a tab) lands on the one page; without 2.0 it is the first Auto Apply, never a dead end
+      await page.goto('/me/auto-apply?tab=settings');
+      await expect(page).toHaveURL(/\/me\/auto-apply\/v2\?tab=rules$/);
       await expect(page.getByTestId('auto-apply')).toBeVisible();
-      await expect(page.getByTestId('aa-v2-link')).toHaveCount(0);
-      await page.goto('/me/auto-apply/v2');
-      await expect(page.getByTestId('aa2-missing')).toBeVisible();
-      // a tester
+      await expect(page.getByTestId('aa-form')).toBeVisible();
+      await expect(page.getByTestId('aa2-missing')).toHaveCount(0);
+      await expect(page.getByTestId('aa2')).toHaveCount(0);
+      // a tester: the same URL is Auto Apply 2.0
       seed('aa2-tester', me);
       await page.goto('/me/auto-apply');
-      await page.getByTestId('aa-v2-link').getByRole('link', { name: 'Open Auto Apply 2.0' }).click();
-      await expect(page).toHaveURL(/\/me\/auto-apply\/v2/);
+      await expect(page).toHaveURL(/\/me\/auto-apply\/v2$/);
+      await expect(page.getByTestId('aa2')).toBeVisible();
+      // the resume check lives in 2.0 too
+      await page.getByTestId('aa2-tab-fix').click();
+      await expect(page.getByTestId('aa-fix-ok')).toBeVisible();
+      await page.getByTestId('aa2-tab-tracker').click();
       await expect(page.getByTestId('aa2-consent')).toBeVisible();
       await expect(page.getByTestId('aa2-turn-on')).toBeDisabled();
       expect(await noSideScroll(page)).toBe(true);

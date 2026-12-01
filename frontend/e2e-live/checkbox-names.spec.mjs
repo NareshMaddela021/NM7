@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import { PASSWORD, adminLogin, asTestPerson, email, login, seed } from './helpers.mjs';
 import { SIZES, call, college, json } from './college.mjs';
 
-const ME = ['/me', '/me/profile', '/me/settings', '/me/jobs', '/me/auto-apply', '/me/learn', '/me/practice', '/me/roles', '/me/skill-checks', '/me/programs', '/me/hire', '/me/simple'];
+const ME = ['/me', '/me/profile', '/me/settings', '/me/jobs', '/me/auto-apply/v2', '/me/learn', '/me/practice', '/me/roles', '/me/skill-checks', '/me/programs', '/me/hire', '/me/simple'];
 const ADMIN = ['/admin', '/admin/orders', '/admin/customers', '/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/settings', '/admin/team', '/admin/orgs', '/admin/shared-resumes'];
 const CO_TABS = ['Jobs', 'Applicants', 'Hire now', 'Internships & projects', 'Talent pool', 'Team', 'Settings', 'Security'];
 

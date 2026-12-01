@@ -43,7 +43,7 @@ PATHS = {
     "linkedin": "/linkedin",
     "interview": "/me/ats",
     "skills": "/builder",
-    "roles": "/me/auto-apply",
+    "roles": "/me/auto-apply/v2",
     "certs": "/me/certificates",
     "feedback": "/me/feedback",  # Phase 6 S6: recent interview feedback to work on (no points; a pointer)
 }
