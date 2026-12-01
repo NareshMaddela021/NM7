@@ -1,13 +1,15 @@
 // Serves dist/ like Vercel would: the vercel.json headers (the CSP also allows the local test API and Hygraph stand-in) and a real 404
-// for paths the rewrites do not cover. Used by playwright.csp.config.mjs.
+// for paths the rewrites do not cover, and api/page.js (the bot-ready job, company and salary pages) run against the
+// local test API. Used by playwright.csp.config.mjs.
 import { createServer } from 'node:http';
+import { handle } from '../src/lib/seo/botReady.js';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 const root = process.argv[2];
 const v = JSON.parse(readFileSync(join(root, '..', 'vercel.json'), 'utf8'));
 const hs = v.headers[0].headers.map(({ key, value }) => [key, key === 'Content-Security-Policy' ? value.replace('connect-src', 'connect-src http://localhost:8001 http://localhost:5199').replace('; upgrade-insecure-requests', '') : value]);
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json' };
-createServer((req, res) => {
+createServer(async (req, res) => {
   const p = decodeURIComponent(req.url.split('?')[0]);
   let f = join(root, p);
   let status = 200;
@@ -23,6 +25,12 @@ createServer((req, res) => {
   };
   if (!existsSync(f) || statSync(f).isDirectory()) {
     const dest = v.rewrites.map(target).find(Boolean);
+    if (dest?.startsWith('/api/page?')) { // the Vercel Edge Function, as on nm7.si
+      const r = await handle(new Request(`http://localhost:5182${dest}`), { env: { NM7_API_BASE: 'http://localhost:8001' } });
+      hs.forEach(([k, val]) => res.setHeader(k, val));
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      return res.end(await r.text());
+    }
     if (dest && existsSync(join(root, dest)) && !statSync(join(root, dest)).isDirectory()) f = join(root, dest);
     else { f = join(root, '404.html'); status = 404; }
   }

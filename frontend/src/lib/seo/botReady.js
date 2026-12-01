@@ -71,7 +71,7 @@ export function jobPage(j, now = Date.now()) {
   const crumbs = `<nav aria-label="Breadcrumb"><a href="/jobs">Jobs</a> / <span>${esc(title)}</span></nav>`;
   const head = `<h1>${esc(title)}</h1><p>${esc(company)}${facts.length ? ` · ${esc(facts.join(' · '))}` : ''}</p>`;
   if (!open) {
-    const body = `${crumbs}<article>${head}<p role="status" data-testid="job-closed-note">This job has closed and no longer takes applications.</p><p><a href="/jobs">See open jobs on Nm7</a></p></article>`;
+    const body = `${crumbs}<article>${head}<p role="status">This job has closed and no longer takes applications.</p><p><a href="/jobs">See open jobs on Nm7</a></p></article>`;
     return { status: 410, meta: meta(`Closed: ${title} · ${company} · Nm7`, `This job has closed: ${title} at ${company}. See open jobs on Nm7.`, path, true), body: wrap(body), jsonLd: [] };
   }
   const pay = salaryText(j.salary);
