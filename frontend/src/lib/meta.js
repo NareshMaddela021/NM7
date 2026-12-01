@@ -2,6 +2,7 @@
 // Search titles: the searched words first, at most 60 characters with " · Nm7" (meta.test.js checks the public ones);
 // blog articles' search titles are in src/lib/seo/titles.js.
 import { useEffect } from 'react';
+import { TAGLINE } from '../pages/newhome/tagline.js'; // the brand line, spelled "Blink-it for hiring"
 
 const SITE = 'Nm7';
 const DEFAULT_DESC = 'Free ATS resume scan in seconds. Fix it in our builder with ATS-safe templates, or get a verified expert rewrite.';
@@ -13,7 +14,7 @@ export const ROUTE_META = [
   [/^\/pricing/, 'Pricing — free to start, pay only for what you need', 'Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges and organizations.'],
   [/^\/scan/, 'Your ATS scan report', 'See how applicant tracking systems read your resume and what to fix first.'],
   [/^\/templates/, 'Resume Templates: 18 Free, ATS-Safe Designs', 'Browse 18 ATS-safe resume templates for freshers, tech, govt and healthcare jobs. Preview each with your own details, then use it free in the Nm7 builder.'],
-  [/^\/for-companies/, 'Post jobs on Nm7 — free for verified companies', 'Hire interns, freshers and experienced professionals. Sign up your company in 5 steps: email check, GSTIN or CIN, your team. Verified companies post jobs free.'],
+  [/^\/for-companies/, 'Post jobs on Nm7 — free for verified companies', `${TAGLINE}: hire interns, freshers and experienced people. Sign up your company in 5 steps. Verified companies post jobs free.`],
   [/^\/company(\/|$)/, 'Company account', 'Your company on Nm7.'],
   [/^\/companies\/./, 'Company', 'A company hiring on Nm7.'],
   [/^\/jobs\/?$/, 'Jobs in India: Freshers to 15+ Years, by Role and City', 'Find internships, fresher jobs and experienced roles (0 to 15+ years) in India by role, skill, company and city. Filter by salary and remote work. Free.'],

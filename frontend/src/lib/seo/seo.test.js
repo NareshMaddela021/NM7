@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { REDIRECTS, redirectFor } from './redirects';
 import { DESC_MAX, POST_SEO, TITLE_MAX, fullTitle } from './titles';
 import { ROUTE_META, canonicalUrl, metaFor } from '../meta';
-import { postMeta } from '../blog/seo';
+import { BLOG_DESC, BLOG_TITLE, postMeta } from '../blog/seo';
+import { TAGLINE } from '../../pages/newhome/content';
 import { fixHref, fixLinks } from '../../../scripts/seo-links.mjs';
 import { STATIC_PAGES } from '../../../scripts/prerender-blog.mjs';
 
@@ -104,5 +105,17 @@ describe('search titles and descriptions', () => {
       expect(m.description.length, path).toBeLessThanOrEqual(DESC_MAX);
     }
     expect(ROUTE_META.find(([re]) => re.test('/'))[1].length).toBeLessThanOrEqual(TITLE_MAX); // the home title has no suffix
+  });
+
+  it('the brand line is "Blink-it for hiring" (hyphen) wherever a title or description uses it, never "Blinkit"', () => {
+    expect(TAGLINE).toBe('Blink-it for hiring');
+    expect(metaFor('/for-companies').description.startsWith(`${TAGLINE}:`)).toBe(true);
+    const texts = [
+      ...ROUTE_META.flatMap(([, t, d]) => [t, d]),
+      ...Object.values(POST_SEO).flatMap((o) => [o.title, o.description]),
+      BLOG_TITLE, BLOG_DESC,
+      readFileSync(new URL('../../../index.html', import.meta.url), 'utf8'), // the first HTML's title and meta tags
+    ];
+    for (const t of texts) expect(t, t.slice(0, 80)).not.toMatch(/blinkit/i);
   });
 });
