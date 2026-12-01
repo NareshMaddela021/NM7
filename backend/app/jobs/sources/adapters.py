@@ -1,32 +1,35 @@
-"""Readers for the public job lists of hiring systems (the official, documented-for-career-sites JSON each one serves
-without a sign-in). Each reader turns one page of JSON into rows in the collector's shape:
+"""Readers for the public job lists of the employers' own hiring sites: the JSON their careers pages load in the
+browser, without a sign-in. Each reader turns one page of JSON into rows in the collector's shape:
 
   {company, title, url, location, posted, exp_min, exp_max, exp_text, system, page_text}
 
 `parse_*` are pure (tested with saved, trimmed samples in tests/fixtures/nonit_sources); `fetch` walks the pages
-through Polite (robots.txt, pauses), stopping at MAX_PAGES.
+through Polite (robots.txt, 3 s pauses), at most MAX_PAGES.
 
-- SmartRecruiters  GET https://api.smartrecruiters.com/v1/companies/{id}/postings?country=in&limit=100&offset=N
-- Greenhouse       GET https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true
-- Lever            GET https://api.lever.co/v0/postings/{site}?mode=json
-- Workday          POST https://{host}/wday/cxs/{tenant}/{site}/jobs  {limit: 20, offset, searchText, appliedFacets}
-- Amazon jobs      GET https://www.amazon.jobs/en/search.json?country=IND&result_limit=100&offset=N
+- Workday       POST https://{tenant}.wdN.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs
+                {limit: 20, offset, searchText: "", appliedFacets: {<country facet>: [<India>]}}; a job's page:
+                GET  …/wday/cxs/{tenant}/{site}{externalPath}
+- Amazon jobs   GET https://www.amazon.jobs/en/search.json?country=IND&result_limit=100&offset=N&sort=recent
+
+(SmartRecruiters, Greenhouse and Lever were tried on 1 Dec: api.smartrecruiters.com's robots.txt allows only
+LinkedInBot, and none of the Indian employers tried has a public Greenhouse or Lever board with India jobs.)
 """
 
 import html
 import re
-from datetime import UTC, datetime
+from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from app.jobs.sources.polite import Polite
 
-MAX_PAGES = 30
-INDIA = re.compile(r"\b(india|ind)\b", re.I)
+MAX_PAGES = 40
+INDIA = re.compile(r"\bindia\b", re.I)
 
 
 def plain(text: str | None) -> str:
-    """HTML (sometimes escaped twice, as Greenhouse sends it) to plain text."""
-    t = html.unescape(html.unescape(text or ""))
+    """HTML to plain text."""
+    t = html.unescape(text or "")
     t = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", t)
     t = re.sub(r"(?i)<br\s*/?>|</(p|li|div|h\d)>", "\n", t)
     t = re.sub(r"<[^>]+>", " ", t)
@@ -41,89 +44,28 @@ def _row(company: str, title: str, url: str, location: str, posted: str, system:
 
 
 def india_location(*parts: str | None) -> str:
-    """'City, Region, India' from the parts a system gives (country codes and repeats dropped), always ending in
-    India so nm7.si knows the country."""
+    """'City, Region, India' from the parts a system gives (country codes, PIN codes and repeats dropped), always
+    ending in India so nm7.si knows the country."""
     seen: list[str] = []
     for p in parts:
         p = " ".join(str(p or "").split()).strip(" ,")
-        if not p or p.lower() in ("in", "ind", "india") or p.lower() in (x.lower() for x in seen):
+        if not p or p.lower() in ("in", "ind", "india") or re.fullmatch(r"\d{6}", p):
             continue
-        seen.append(p)
+        if p.lower() not in (x.lower() for x in seen):
+            seen.append(p)
     return ", ".join([*seen, "India"])
 
 
-def _ms_date(ms: Any) -> str:
-    try:
-        return datetime.fromtimestamp(int(ms) / 1000, UTC).strftime("%Y-%m-%d")
-    except (TypeError, ValueError, OverflowError, OSError):
-        return ""
+def _indian_city(text: str) -> bool:
+    from app.jobs.collector import cities_of
+
+    return bool(cities_of(text)[0])
 
 
-# --- SmartRecruiters --------------------------------------------------------------------------------------------------
+def _abroad(text: str) -> bool:
+    from app.jobs.collector import outside_india
 
-SR = "https://api.smartrecruiters.com/v1/companies"
-
-
-def parse_smartrecruiters(data: dict, company: str, board: str) -> tuple[list[dict], int]:
-    rows = []
-    for p in data.get("content") or []:
-        loc = p.get("location") or {}
-        if (loc.get("country") or "").lower() not in ("in", "ind", "india"):
-            continue
-        place = india_location(loc.get("city"), loc.get("region"))
-        if loc.get("remote"):
-            place = f"Remote, {place}"
-        url = f"https://jobs.smartrecruiters.com/{board}/{p.get('id')}"
-        rows.append(_row(company, p.get("name", ""), url, place, (p.get("releasedDate") or "")[:10],
-                         "SmartRecruiters"))  # fmt: skip
-    return rows, int(data.get("totalFound") or 0)
-
-
-def page_smartrecruiters(detail: dict) -> str:
-    secs = ((detail.get("jobAd") or {}).get("sections")) or {}
-    keys = ("jobDescription", "qualifications", "additionalInformation")
-    return "\n".join(plain((secs.get(k) or {}).get("text")) for k in keys).strip()
-
-
-# --- Greenhouse -------------------------------------------------------------------------------------------------------
-
-GH = "https://boards-api.greenhouse.io/v1/boards"
-
-
-def parse_greenhouse(data: dict, company: str) -> tuple[list[dict], int]:
-    rows = []
-    jobs = data.get("jobs") or []
-    for j in jobs:
-        loc = (j.get("location") or {}).get("name") or ""
-        if not INDIA.search(loc) and not _indian_city(loc):
-            continue
-        place = loc if INDIA.search(loc) else f"{loc}, India"
-        rows.append(_row(company, j.get("title", ""), j.get("absolute_url", ""), place,
-                         (j.get("updated_at") or "")[:10], "Greenhouse", plain(j.get("content"))))  # fmt: skip
-    return rows, len(jobs)
-
-
-# --- Lever ------------------------------------------------------------------------------------------------------------
-
-LEVER = "https://api.lever.co/v0/postings"
-
-
-def parse_lever(data: list, company: str) -> tuple[list[dict], int]:
-    rows = []
-    for p in data or []:
-        cats = p.get("categories") or {}
-        locs = cats.get("allLocations") or [cats.get("location") or ""]
-        loc = " / ".join(x for x in locs if x)
-        if (p.get("country") or "").upper() != "IN" and not INDIA.search(loc) and not _indian_city(loc):
-            continue
-        place = loc if INDIA.search(loc) else f"{loc}, India" if loc else "India"
-        if (p.get("workplaceType") or "") == "remote":
-            place = f"Remote, {place}"
-        lists = "\n".join(f"{x.get('text', '')}\n{plain(x.get('content'))}" for x in p.get("lists") or [])
-        page = "\n".join(x for x in (p.get("descriptionPlain"), lists, p.get("additionalPlain")) if x)
-        rows.append(_row(company, p.get("text", ""), p.get("hostedUrl", ""), place, _ms_date(p.get("createdAt")),
-                         "Lever", page))  # fmt: skip
-    return rows, len(data or [])
+    return outside_india(text)
 
 
 # --- Workday ----------------------------------------------------------------------------------------------------------
@@ -137,7 +79,7 @@ def workday_parts(board: str) -> tuple[str, str, str]:
 
 def workday_india_facet(data: dict) -> dict | None:
     """The list's own country filter set to India ({"locationCountry": ["<id>"]}), found in the first page's facets
-    (nested one level for some sites), or None."""
+    (nested one level on some sites), or None."""
     stack = list(data.get("facets") or [])
     while stack:
         f = stack.pop(0)
@@ -150,23 +92,49 @@ def workday_india_facet(data: dict) -> dict | None:
     return None
 
 
+def workday_place(text: str) -> str:
+    """'India, Mumbai, 400083' -> 'Mumbai, India'; 'Pune' -> 'Pune, India'."""
+    parts = [p for p in (x.strip() for x in (text or "").split(",")) if p]
+    return india_location(*parts)
+
+
 def parse_workday(data: dict, company: str, board: str, all_india: bool = False) -> tuple[list[dict], int]:
-    """all_india: the list was filtered to India by its own country filter, so "2 Locations" is still India."""
+    """all_india: the list was filtered by its own India country filter, so "2 Locations" is still India (the city
+    comes from the job's page). A job that names a place abroad is left out either way (a job based abroad can be
+    listed under India too)."""
     host, _, site = workday_parts(board)
     rows = []
     for j in data.get("jobPostings") or []:
         loc = j.get("locationsText") or ""
-        if INDIA.search(loc):
-            place = loc
-        elif _indian_city(loc):
-            place = f"{loc}, India"
-        elif all_india:
-            place = "India"  # "2 Locations": the city is filled from the job's page on nm7.si
+        if _abroad(loc):
+            continue
+        if INDIA.search(loc) or _indian_city(loc):
+            place = workday_place(loc)
+        elif all_india and re.fullmatch(r"\d+ Locations", loc.strip(), re.I):
+            place = "India"
         else:
-            continue  # unknown or abroad: left out rather than guessed
+            continue  # unknown: left out rather than guessed
         url = f"https://{host}/en-US/{site}{j.get('externalPath', '')}"
         rows.append(_row(company, j.get("title", ""), url, place, "", "Workday"))
     return rows, int(data.get("total") or 0)
+
+
+def workday_detail(row: dict, detail: dict) -> bool:
+    """Fill a Workday row from its job page: page_text, and the city when the list said only "2 Locations". False
+    when the page says the job is not in India (the row is then dropped)."""
+    info = detail.get("jobPostingInfo") or {}
+    country = ((info.get("country") or {}).get("descriptor") or "").strip()
+    if country and country.lower() != "india":
+        return False
+    row["page_text"] = plain(info.get("jobDescription"))[:60000]
+    if row["location"] == "India":
+        places = [info.get("location") or "", *(info.get("additionalLocations") or [])]
+        indian = [p for p in places if p and not _abroad(p)]
+        if indian:
+            row["location"] = " / ".join(workday_place(p) for p in indian[:3])
+    if (info.get("startDate") or "")[:10]:
+        row["posted"] = info["startDate"][:10]
+    return True
 
 
 # --- Amazon jobs ------------------------------------------------------------------------------------------------------
@@ -174,89 +142,73 @@ def parse_workday(data: dict, company: str, board: str, all_india: bool = False)
 AMAZON = "https://www.amazon.jobs/en/search.json"
 
 
+def amazon_date(text: str) -> str:
+    """'December  1, 2026' -> '2026-12-01' ('' when it isn't a date)."""
+    try:
+        return datetime.strptime(" ".join((text or "").split()), "%B %d, %Y").strftime("%Y-%m-%d")
+    except ValueError:
+        return ""
+
+
 def parse_amazon(data: dict, company: str) -> tuple[list[dict], int]:
     rows = []
     for j in data.get("jobs") or []:
         if (j.get("country_code") or "").upper() not in ("IND", "IN"):
             continue
-        place = india_location(j.get("city"), j.get("state"))
+        norm = [x.strip() for x in (j.get("normalized_location") or "").split(",")]
+        place = india_location(*norm) if any(norm) else india_location(j.get("city"), j.get("state"))
         page = "\n".join(plain(j.get(k)) for k in ("description", "basic_qualifications", "preferred_qualifications"))
         rows.append(_row(company, j.get("title", ""), f"https://www.amazon.jobs{j.get('job_path', '')}", place,
-                         j.get("posted_date") or "", "Amazon jobs", page.strip()))  # fmt: skip
+                         amazon_date(j.get("posted_date") or ""), "Amazon jobs", page.strip()))  # fmt: skip
     return rows, int(data.get("hits") or 0)
-
-
-def _indian_city(text: str) -> bool:
-    from app.jobs.collector import cities_of
-
-    return bool(cities_of(text)[0])
 
 
 # --- walking the pages ------------------------------------------------------------------------------------------------
 
 
-def fetch(kind: str, board: str, company: str, http: Polite, details: int = 0) -> tuple[list[dict], dict]:
-    """All India rows of one source, and what happened ({pages, listed, error?}). `details`: how many job pages to
-    open for page_text where the list itself has none (SmartRecruiters, Workday), 0 for none."""
+def fetch(
+    kind: str, board: str, company: str, http: Polite, details: int = 0, want: Callable[[dict], bool] | None = None
+) -> tuple[list[dict], dict]:
+    """All India rows of one source, and what happened ({pages, listed, error?}). `details`: how many Workday job
+    pages to open for page_text (the list has none), 0 for none, only for rows `want` keeps. Amazon's list carries
+    the text itself."""
     rows: list[dict] = []
     info: dict[str, Any] = {"pages": 0, "listed": 0}
-    if kind == "smartrecruiters":
-        for n in range(MAX_PAGES):
-            data = http.get(f"{SR}/{board}/postings?country=in&limit=100&offset={n * 100}")
-            if not isinstance(data, dict):
-                info["error"] = "no answer" if n == 0 else info.get("error")
-                break
-            got, total = parse_smartrecruiters(data, company, board)
-            rows += got
-            info["pages"], info["listed"] = n + 1, total
-            if (n + 1) * 100 >= total or not data.get("content"):
-                break
-        for r in rows[:details]:
-            d = http.get(f"{SR}/{board}/postings/{r['url'].rsplit('/', 1)[-1]}")
-            r["page_text"] = page_smartrecruiters(d) if isinstance(d, dict) else ""
-    elif kind == "greenhouse":
-        data = http.get(f"{GH}/{board}/jobs?content=true")
-        if isinstance(data, dict):
-            rows, info["listed"] = parse_greenhouse(data, company)
-            info["pages"] = 1
-        else:
-            info["error"] = "no answer"
-    elif kind == "lever":
-        data = http.get(f"{LEVER}/{board}?mode=json")
-        if isinstance(data, list):
-            rows, info["listed"] = parse_lever(data, company)
-            info["pages"] = 1
-        else:
-            info["error"] = "no answer"
-    elif kind == "workday":
+    if kind == "workday":
         host, tenant, site = workday_parts(board)
         api = f"https://{host}/wday/cxs/{tenant}/{site}"
         first = http.get(f"{api}/jobs", data={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""})
-        facets = workday_india_facet(first) if isinstance(first, dict) else None
-        info["facet"] = bool(facets)
+        if not isinstance(first, dict):
+            return [], {**info, "error": "no answer"}
+        facets = workday_india_facet(first)
+        if not facets:
+            return [], {**info, "error": "no India filter on this list"}
         for n in range(MAX_PAGES):
-            search = "" if facets else "India"
-            body = {"appliedFacets": facets or {}, "limit": 20, "offset": n * 20, "searchText": search}
+            body = {"appliedFacets": facets, "limit": 20, "offset": n * 20, "searchText": ""}
             data = http.get(f"{api}/jobs", data=body)
             if not isinstance(data, dict):
-                info["error"] = "no answer" if n == 0 else info.get("error")
+                info["error"] = f"stopped at page {n + 1}"
                 break
-            got, total = parse_workday(data, company, board, all_india=bool(facets))
+            got, total = parse_workday(data, company, board, all_india=True)
             rows += got
             info["pages"] = n + 1
-            info["listed"] = total or info["listed"]
-            if (n + 1) * 20 >= (total or info["listed"]) or not data.get("jobPostings"):
+            info["listed"] = total or info["listed"]  # Workday gives the total on the first page only
+            if (n + 1) * 20 >= info["listed"] or not data.get("jobPostings"):
                 break
-        for r in rows[:details]:
-            path = r["url"].split(f"/{site}", 1)[-1]
-            d = http.get(f"{api}{path}")
-            info_ = (d or {}).get("jobPostingInfo") if isinstance(d, dict) else None
-            r["page_text"] = plain((info_ or {}).get("jobDescription"))
+        keep, opened = [], 0
+        for r in rows:
+            if opened < details and (want is None or want(r)):
+                opened += 1
+                d = http.get(f"{api}{r['url'].split(f'/{site}', 1)[-1]}")
+                if isinstance(d, dict) and not workday_detail(r, d):
+                    continue  # its page says it is not in India
+            keep.append(r)
+        rows = keep
     elif kind == "amazon":
         for n in range(MAX_PAGES):
             data = http.get(f"{AMAZON}?country=IND&result_limit=100&offset={n * 100}&sort=recent")
             if not isinstance(data, dict):
-                info["error"] = "no answer" if n == 0 else info.get("error")
+                info["error"] = "no answer" if n == 0 else f"stopped at page {n + 1}"
                 break
             got, total = parse_amazon(data, company)
             rows += got
