@@ -214,7 +214,7 @@ async def test_new_users_keep_every_safety_rule(client, outbox, db, admin_client
     assert await db[APPLICATIONS].count_documents({"company_id": cid}) == 0
     # never in a company's candidate search (Hire now), even when they say they are available
     assert (await phone.put("/api/me/hire", json=READY)).status_code == 200
-    j = await post_job(co, session, cid)  # the same Verified company: a plain job for Hire now
+    j = await post_job(co, session, cid, title="Junior Data Analyst (Hire now)")  # same Verified company, new job
     await ready(make_client, outbox, "asha@example.com", "Asha Rao")
     url = f"/api/company/{cid}/hire/shortlist"
     out = (await co.get(url, params={"job": j}, headers=H(session))).json()
