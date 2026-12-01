@@ -18,6 +18,7 @@ import {
 } from '../../lib/jobSearch';
 import { liveParams } from '../../lib/liveParams';
 import { usePageMeta } from '../../lib/meta';
+import HiringLane from './HiringLane';
 import { JobCard, JobPreview } from './Jobs';
 import SearchBox from './SearchBox';
 import { searchStrings } from './searchStrings';
@@ -79,6 +80,44 @@ export function CheckGroup({ id, legend, values, picked, count, label, onToggle,
           {all ? s('js.fewerValues') : s('js.moreValues', { n: rows.length - shown.length })}
         </button>
       )}
+    </fieldset>
+  );
+}
+
+/** p2d: "Exclude": staffing agencies (where the company's type is known) and companies the person picks. */
+export function ExcludeGroup({ st, set, s, options }) {
+  const [name, setName] = useState('');
+  const picked = st.excludeCompany || [];
+  const add = () => {
+    const v = name.replace(/\s+/g, ' ').trim();
+    if (v && !picked.some((x) => x.toLowerCase() === v.toLowerCase())) set({ excludeCompany: [...picked, v].slice(0, 10) });
+    setName('');
+  };
+  return (
+    <fieldset className="js-group stack g8" data-testid="facet-exclude">
+      <legend className="label">{s('js.exclude')}</legend>
+      <label className="check js-check">
+        <input type="checkbox" checked={st.excludeStaffing === 'true'} onChange={() => set({ excludeStaffing: st.excludeStaffing === 'true' ? '' : 'true' })} data-testid="exclude-staffing" />
+        <span>{s('js.exclude.staffing')}</span>
+      </label>
+      {picked.length > 0 && (
+        <div className="row g8" style={{ flexWrap: 'wrap' }} role="group" aria-label={s('js.exclude.companies')}>
+          {picked.map((c) => (
+            <button key={c} type="button" className="chip" aria-pressed="true" aria-label={s('js.exclude.remove', { name: c })} style={{ minHeight: 36, fontSize: 13 }}
+              onClick={() => set({ excludeCompany: picked.filter((x) => x !== c) })}>{c} ×</button>
+          ))}
+        </div>
+      )}
+      <div className="row g8" style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}>
+        <div className="field" style={{ flex: 1, minWidth: 0 }}>
+          <label className="label xs" htmlFor="js-exclude-co">{s('js.exclude.add')}</label>
+          <input id="js-exclude-co" className="input" list="js-exclude-list" maxLength={60} value={name} onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+          <datalist id="js-exclude-list">{options.filter((o) => !picked.includes(o)).slice(0, 30).map((o) => <option key={o} value={o} />)}</datalist>
+        </div>
+        <button type="button" className="btn btn-outline" onClick={add} data-testid="exclude-add">{s('js.exclude.addBtn')}</button>
+      </div>
+      <span className="xs muted">{s('js.exclude.note')}</span>
     </fieldset>
   );
 }
@@ -283,6 +322,7 @@ export function JobsList() {
       </div>
       <CheckGroup id="company" legend={s('js.company')} values={[...new Set([...st.company, ...facetValues('company')])]} picked={st.company} count={companies} label={(v) => v} onToggle={(v) => flip('company', v)} s={s} limit={SHOW.company} />
       <CheckGroup id="skills" legend={s('js.skills')} values={[...new Set([...st.skills, ...facetValues('skills')])]} picked={st.skills} count={skills} label={(v) => v} onToggle={(v) => flip('skills', v)} s={s} limit={SHOW.skills} />
+      <ExcludeGroup st={st} set={set} s={s} options={facetValues('company')} />
     </div>
   );
 
@@ -298,6 +338,8 @@ export function JobsList() {
           <LangSwitch t={t} lang={lang} />
           <PageArt shape="briefcase" />
         </div>
+        {/* signed-in job seekers: companies hiring on Nm7 first, on the plain feed (not over a search or filters) */}
+        {user?.role === 'customer' && listView && !anyFilter && <HiringLane />}
 
         <div className={`jobs-layout${listView ? '' : ' no-filters'}${wide && listView ? ' has-preview' : ''}`}>
         {listView && (

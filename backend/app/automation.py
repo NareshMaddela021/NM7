@@ -209,6 +209,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         done["setup_team_reminders"] = await setup_teams.remind(db, mailer or get_mailer())  # P3: companies, colleges
         done["joining_checkins"] = await joining_checkins(db, mailer or get_mailer())  # Phase 6 S10: day 7 and day 30
         done["weekly_progress"] = await weekly_progress(db, mailer or get_mailer())  # Phase 6 S10: ≤ 1 a week a person
+        from app.autoapply import weekly as auto_weekly
+
+        done["weekly_reports"] = await auto_weekly.send_reports(db, mailer or get_mailer())  # P2e: Mondays, opt-in
         done["vetting_expired"] = await vetting_jobs.nightly(db)  # V2: badges past 90 days, device hashes past 30
         done["vetting_invites"] = await vetting_jobs.send_invites(db, mailer or get_mailer())  # V2: ≤ 1 a week a person
         done.update({f"vetting_{k}": v for k, v in (await vetting_ladder.hourly_if_due(db)).items()})  # V1: hourly
@@ -236,6 +239,10 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         agent = await trust_agent.run(db, mailer or get_mailer())  # T5: WhatsApp / AI calls for new jobs, heavy, capped
         done.update({f"trust_agent_{k}": v for k, v in agent.items()})
+        from app.autoapply import wa as wa_updates
+
+        wa = await wa_updates.run(db)  # WhatsApp updates for job seekers: OFF until Meta approves; ≤ per_day a person
+        done.update({f"wa_updates_{k}": v for k, v in wa.items()})
         from app.trust.booking import service as trust_booking
 
         booking = await trust_booking.run(db, mailer or get_mailer())  # T11: booking links, reminders, joining day
