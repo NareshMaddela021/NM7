@@ -179,13 +179,16 @@ async def test_the_searchers_own_role_breaks_the_tie(make_client, outbox, db):
 
     ids = await load(db)
 
+    people: dict[str | None, object] = {}
+
     async def first(role: str | None, q: str, n: int = 3) -> list[str]:
-        c = make_client()
-        if role is not None:
-            email = f"{role.replace(' ', '').lower() or 'none'}@example.com"
-            await signup(c, outbox, email=email, name="Suresh Kumar")
-            await db[USERS].update_one({"email_lc": email}, {"$set": {"target_role": role}})
-        r = (await c.get("/api/jobs", params={"q": q})).json()
+        if role not in people:  # one signed-in person per role
+            people[role] = c = make_client()
+            if role is not None:
+                email = f"{role.replace(' ', '').lower()}@example.com"
+                await signup(c, outbox, email=email, name="Suresh Kumar")
+                await db[USERS].update_one({"email_lc": email}, {"$set": {"target_role": role}})
+        r = (await people[role].get("/api/jobs", params={"q": q})).json()
         return [ids[j["id"]] for j in r["items"]][:n]
 
     assert set(await first(None, "warehouse")) <= WAREHOUSE | {"x003", "x007", "x028", "x053", "x078", "x103"}

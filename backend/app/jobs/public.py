@@ -215,7 +215,8 @@ async def search(
         rows = spread(pool) + rows[fitmod.MAX_RANKED :]
     elif eff == "new":  # the first pages: newest first, companies spread out
         rows = spread(rows[: fitmod.MAX_RANKED]) + rows[fitmod.MAX_RANKED :]
-    if home and not asked and eff in ("new", "match"):  # the order picked for them: their city, remote, the rest
+    # the newest-first order picked for them: their city, remote, the rest (best match already weighs the place)
+    if home and not asked and eff == "new":
         pool = sorted(rows[: fitmod.MAX_RANKED], key=lambda j: -S.place_boost(j, home))  # stable within each
         rows = pool + rows[fitmod.MAX_RANKED :]
     # one card per job: identical postings once, the same job in other places on its best card ("Also in 3 cities")
