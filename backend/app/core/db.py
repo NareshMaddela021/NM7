@@ -104,6 +104,7 @@ AUTO_ITEMS = "auto_items"  # Auto Apply: one per (user, job), unique: applied / 
 AUTO_COPIES = "auto_copies"  # the tailored resume copy Auto Apply sent for one job (the version on the application)
 EMAIL_BLOCKS = "email_blocks"  # _id = an address or "@domain": no Auto Apply email after a bounce / a complaint
 AUTO_RUNS = "auto_runs"  # _id = IST day: the daily Auto Apply run log
+WEEKLY_REPORTS = "weekly_reports"  # _id = ISO week ("2026-W48"): how many weekly report emails went (counts only)
 # Auto Apply 2.0 email applications (A3)
 AUTO_ALIASES = "auto_aliases"  # _id = the local part of a candidate's apply address (firstname.x7k2) → user_id
 AUTO_MAIL = "auto_mail"  # one row per Auto Apply 2.0 email sent (first / follow-up): to, source, day, delivery, reply
@@ -119,6 +120,8 @@ HELPER_CODES = "auto_helper_codes"  # _id = keyed hash of a pairing code for the
 HELPER_TOKENS = "auto_helper_tokens"  # one per paired browser: token hash, scope (kits, mark applied), expiry, revoked
 HELPER_ANSWERS = "auto_helper_answers"  # answers the candidate approved in the Apply helper (reused later)
 HELPER_MISSES = "auto_helper_misses"  # opt-in, anonymous: labels the helper couldn't fill, by host, counts
+# Auto Apply 2.0 one-tap approve links (email, later WhatsApp): _id = keyed hash of a used link, gone after expiry
+AUTO_LINK_USES = "auto_link_uses"
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
@@ -292,6 +295,7 @@ COLLECTIONS = (
     AUTO_ITEMS,
     AUTO_COPIES,
     AUTO_RUNS,
+    WEEKLY_REPORTS,
     EMAIL_BLOCKS,
     AUTO_ALIASES,
     AUTO_MAIL,
@@ -306,6 +310,7 @@ COLLECTIONS = (
     HELPER_ANSWERS,
     HELPER_MISSES,
     HELPER_STATS,
+    AUTO_LINK_USES,
     CWS_REVIEWER,
     HIRE_PROFILES,
     HIRE_INVITES,
@@ -407,6 +412,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("referral_code", unique=True, partialFilterExpression=_str("referral_code")),
         IndexModel("referred_by"),
         IndexModel("google.sub", unique=True, partialFilterExpression=_str("google.sub")),  # Sign in with Google
+        # Admin → Daily report's "Plan goals": sign-ups and active people of the last days are counted, never loaded
+        IndexModel("created_at"),
+        IndexModel("last_active_at", sparse=True),
+        IndexModel("active_days", sparse=True),
     ],
     EMAIL_CODES: [
         IndexModel([("user_id", ASCENDING), ("purpose", ASCENDING), ("used_at", ASCENDING)]),
@@ -479,6 +488,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],
     HELPER_CODES: [IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
+    AUTO_LINK_USES: [IndexModel("expires_at", expireAfterSeconds=DAY)],  # kept a day past the link's own expiry
     HELPER_ANSWERS: [IndexModel([("user_id", ASCENDING), ("q_norm", ASCENDING)], unique=True), IndexModel("at")],
     HELPER_MISSES: [IndexModel([("count", DESCENDING)]), IndexModel("last_at")],
     HELPER_TOKENS: [
@@ -788,6 +798,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("v2", ASCENDING), ("created_at", ASCENDING)], partialFilterExpression={"v2": True}),
         # T13: time to hire reads a company's applications per job (aggregations grouped by job)
         IndexModel([("company_id", ASCENDING), ("job_id", ASCENDING)], sparse=True),
+        # the "Usually replies in N days" badge reads a company's Nm7 applications of the last 90 days
+        IndexModel([("company_id", ASCENDING), ("created_at", ASCENDING)], partialFilterExpression={"channel": "nm7"}),
+        IndexModel("created_at"),  # the Daily report's applications per day and "Plan goals"
     ],
     ATS_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     # _id is the owner's user id; short is the code of the short link

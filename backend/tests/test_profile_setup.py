@@ -33,24 +33,22 @@ async def trust_tester(db, email):
 
 
 def test_step_rules():
-    assert S.steps_for("jobseeker", {}, {}) == ["job", "city", "experience", "faster"]
-    assert S.steps_for("jobseeker", {"experience": "fresher"}, {}) == [
-        "job",
-        "city",
-        "experience",
-        "college",
-        "course",
-        "faster",
-    ]
+    # Batch P1a: the job seeker's one screen, the same five questions for everyone
+    assert S.steps_for("jobseeker", {}, {}) == ["resume", "roles", "city", "pay", "style"]
+    assert S.steps_for("jobseeker", {"experience": "fresher"}, {}) == ["resume", "roles", "city", "pay", "style"]
     assert S.steps_for("student", {}, {"trust": False}) == ["college", "course", "looking", "faster"]
     assert S.steps_for("student", {}, {"trust": True}) == ["college", "course", "looking", "age", "faster"]
     assert S.steps_for("expert", {}, {}) == ["expertise", "years", "services", "faster"]
     steps = S.steps_for("jobseeker", {}, {})
-    assert S.resume(steps, {}, [], None, False) == "job"
-    assert S.resume(steps, {"job": "Driver", "remote": True}, [], None, False) == "experience"
-    assert S.resume(steps, {}, ["job"], "city", False) == "city"
-    assert S.resume(steps, {"experience": "1_3"}, ["job", "city", "faster"], "job", False) == "results"
+    assert S.resume(steps, {}, [], None, False) == "resume"
+    assert S.resume(steps, {"linkedin": "https://linkedin.com/in/asha", "job": "Driver", "remote": True}, [], None,
+                    False) == "pay"  # fmt: skip
+    assert S.resume(steps, {}, ["resume"], "city", False) == "city"
+    assert S.resume(steps, {"resume": "uploaded"}, ["roles", "city", "pay", "style"], None, False) == "results"
     assert S.resume(steps, {}, [], "city", True) == "results"
+    assert S.answered("style", {"relocate": False}) and not S.answered("style", {})
+    assert not S.can_finish("jobseeker", {"roles": ["Driver"]}) and S.can_finish("jobseeker", {"resume": "uploaded"})
+    assert S.can_finish("student", {})
 
 
 # ---------- save at once, resume ----------
@@ -59,16 +57,16 @@ def test_step_rules():
 async def test_save_and_resume(client, outbox, db):
     me = await person(client, outbox)
     st = (await client.get("/api/me/setup")).json()
-    assert st["roles"] == ["jobseeker"] and st["setup"]["jobseeker"]["step"] == "job"
+    assert st["roles"] == ["jobseeker"] and st["setup"]["jobseeker"]["step"] == "resume"
     s = await put(client, "jobseeker", answers={"job": "  Data   analyst "}, step="city")
     assert s["answers"]["job"] == "Data analyst" and s["step"] == "city" and s["startedAt"]
     # a reload (or coming back later) picks up at the same step
     s = (await client.get("/api/me/setup/jobseeker")).json()
-    assert s["step"] == "city" and s["pending"] == 3
-    s = await put(client, "jobseeker", skip=["city"], step="experience")
-    assert s["skipped"] == ["city"] and s["step"] == "experience"
-    s = await put(client, "jobseeker", answers={"experience": "3_5"}, step="faster")
-    s = await put(client, "jobseeker", skip=["faster"], step="results", done=True)
+    assert s["step"] == "city" and s["pending"] == 4
+    s = await put(client, "jobseeker", skip=["city"], step="pay")
+    assert s["skipped"] == ["city"] and s["step"] == "pay"
+    s = await put(client, "jobseeker", answers={"linkedin": "linkedin.com/in/asha-rao"}, skip=["pay", "style"])
+    s = await put(client, "jobseeker", step="results", done=True)
     assert s["done"] and s["step"] == "results"
     u = await db[USERS].find_one({"_id": me["id"]})
     assert u["setup"]["jobseeker"]["done_at"] is not None
@@ -109,10 +107,14 @@ async def test_needs_sign_in_and_individual(client, admin_client):
 
 
 async def test_only_name_contact_and_role_are_required(client, outbox, db):
-    me = await person(client, outbox)
-    # every step skipped, nothing answered: done, and the jobs page opens all the same
-    s = await put(client, "jobseeker", skip=["job", "city", "experience", "faster"], step="results", done=True)
+    """Students and experts can skip everything; a job seeker's one screen needs a resume or a LinkedIn link."""
+    me = await person(client, outbox, roles=("jobseeker", "student"))
+    s = await put(client, "student", skip=["college", "course", "looking", "faster"], step="results", done=True)
     assert s["done"] and s["answers"] == {} and s["pending"] == 0
+    r = await client.put("/api/me/setup/jobseeker", json={"skip": ["roles", "city", "pay", "style"], "done": True})
+    assert r.status_code == 400 and err(r) == "resume_needed"
+    s = await put(client, "jobseeker", skip=["roles", "city", "pay", "style"])  # skipping is fine, finishing is not
+    assert s["done"] is False and s["step"] == "resume"
     assert (await client.get("/api/jobs")).status_code == 200
     u = await db[USERS].find_one({"_id": me["id"]})
     assert u["target_role"] == "" and u["cities"] == "" and "job_alert" not in u
@@ -163,7 +165,7 @@ async def test_never_overwrites_existing_data(client, outbox, db):
     assert (
         s["answers"]["job"] == "Nurse" and s["answers"]["cities"] == ["Chennai"] and s["answers"]["experience"] == "5_8"
     )
-    assert set(s["prefilled"]) >= {"job", "cities", "experience"} and s["step"] == "faster"
+    assert set(s["prefilled"]) >= {"job", "cities", "experience", "roles"} and s["step"] == "resume"
     await put(client, "jobseeker", answers={"job": "Data analyst", "cities": ["Pune"], "experience": "fresher"})
     await put(client, "jobseeker", answers={"college": "Another College", "course": "BCA", "year": 2026})
     u = await db[USERS].find_one({"_id": uid})
@@ -200,13 +202,13 @@ async def test_answers_fill_the_job_profile_and_ready_to_join(client, outbox, db
 
 async def test_fresher_education_goes_to_the_job_profile(client, outbox, db):
     me = await person(client, outbox)
-    s = await put(client, "jobseeker", answers={"experience": "fresher"}, step="college")
-    assert s["steps"] == ["job", "city", "experience", "college", "course", "faster"] and s["step"] == "college"
-    await put(client, "jobseeker", answers={"college": "Lakeview Institute"}, step="course")
+    # older answers (the step-by-step quick start before the one screen) are still saved and mapped
+    await put(client, "jobseeker", answers={"experience": "fresher"})
+    await put(client, "jobseeker", answers={"college": "Lakeview Institute"})
     jp = await db[JOB_PROFILES].find_one({"_id": me["id"]})
     # version 1 is the experience level the first answer filled in (Batch C item 15)
     assert jp["version"] == 2 and jp["data"]["edu"][0]["institution"] == "Lakeview Institute"
-    await put(client, "jobseeker", answers={"course": "B.Tech CSE", "year": 2026}, step="faster")
+    await put(client, "jobseeker", answers={"course": "B.Tech CSE", "year": 2026})
     jp = await db[JOB_PROFILES].find_one({"_id": me["id"]})
     e = jp["data"]["edu"][0]
     assert (e["institution"], e["degree"], e["to"]) == ("Lakeview Institute", "B.Tech CSE", "2026-05")
@@ -323,7 +325,7 @@ async def test_job_suggestions(client, outbox):
 
 async def test_each_role_has_its_own_quick_start(client, outbox):
     await person(client, outbox, roles=("jobseeker", "student"))
-    await put(client, "jobseeker", skip=["job", "city", "experience", "faster"], step="results", done=True)
+    await put(client, "jobseeker", answers={"resume": "uploaded"}, step="results", done=True)
     st = (await client.get("/api/me/setup")).json()["setup"]
     assert st["jobseeker"]["done"] is True and st["student"]["done"] is False and st["student"]["step"] == "college"
 

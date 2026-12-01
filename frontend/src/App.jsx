@@ -63,6 +63,7 @@ const Checkout = lazy(() => import('./pages/Checkout'));
 const StopAlerts = lazy(() => import('./pages/StopAlerts'));
 const Reference = lazy(() => import('./pages/Reference')); // Vetting V4: a referee's 5 questions (#t=…)
 const HireStillReady = lazy(() => import('./pages/HireStillReady'));
+const AutoApplyConfirm = lazy(() => import('./pages/AutoApplyConfirm')); // one-tap Approve / Skip links (no sign-in)
 const HireWalkin = lazy(() => import('./pages/HireWalkin'));
 const Intake = lazy(() => import('./pages/Intake'));
 const Refund = lazy(() => import('./pages/Refund'));
@@ -398,6 +399,7 @@ export default function App() {
         <Route path="/stop-alerts" element={<StopAlerts />} />
         <Route path="/reference" element={<Reference />} />
         <Route path="/hire/still-ready" element={<HireStillReady />} />
+        <Route path="/auto-apply/confirm" element={<AutoApplyConfirm />} />
         <Route path="/hire/walkin/:token" element={<RequireAuth role="customer"><HireWalkin /></RequireAuth>} />
         <Route path="/orders/:id" element={<OrderRedirect />} />
         <Route path="/orders/:id/intake" element={C(<Intake />)} />

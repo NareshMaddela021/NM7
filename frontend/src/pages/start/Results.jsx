@@ -4,6 +4,7 @@
 //   student    -> Internships and projects for you: open internships, guided projects and courses, the role finder;
 //   expert     -> Your expert application: its status (paid work only after Nm7 approves it) and the next step.
 // Each job has View / Apply / Save like every other job card (Batch C item 17).
+// A job seeker first sees "What Nm7 understood" (./Understood.jsx, Batch P1b).
 // Then: the next role to set up (people with several roles do each one once), the dashboard, "Change my answers".
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -15,6 +16,7 @@ import { ROLE_NAMES } from '../../lib/roles';
 import { STATUS, loadExpert, useExpertReady } from '../../lib/expert';
 import { EXPERIENCE, LOOKING, RESULTS_TITLE, SERVICES, YEARS, getAllSetup, jobQueries, nextRole, startPath } from '../../lib/quickStart';
 import { jobTitle } from '../../lib/jobTitle';
+import Understood from './Understood';
 
 const label = (list, k) => list.find(([x]) => x === k)?.[1] || k;
 const words = (k) => ({ 'jobs.remote': 'Remote' }[k] || k);
@@ -52,7 +54,7 @@ function JobsResults({ answers }) {
   const exact = r?.t && JSON.stringify(r.t) === JSON.stringify(first);
   const city = r?.t?.places?.[0] || '';
   const board = `/jobs?${pageQuery({ q: r?.t?.q || '', city, experience: r?.t?.experience ? answers.experience : '' })}`;
-  const what = [answers.job, answers.cities?.join(', ') || (answers.remote ? 'Remote' : ''), answers.experience ? label(EXPERIENCE, answers.experience) : ''].filter(Boolean).join(' · ');
+  const what = [answers.roles?.length ? answers.roles.join(', ') : answers.job, answers.cities?.join(', ') || (answers.remote ? 'Remote' : ''), answers.experience ? label(EXPERIENCE, answers.experience) : ''].filter(Boolean).join(' · ');
   return (
     <section className="stack g12" aria-labelledby="qs-r-jobs">
       <h2 id="qs-r-jobs" className="h4" style={{ margin: 0 }}>Jobs</h2>
@@ -138,6 +140,7 @@ export default function Results({ role, answers, user }) {
         <h1 className="display qs-results-h">{RESULTS_TITLE[role]}</h1>
         {role === 'student' && answers.looking?.length > 0 && <span className="small muted">Looking for: {answers.looking.map((k) => label(LOOKING, k).toLowerCase()).join(', ')}</span>}
       </div>
+      {role === 'jobseeker' && <Understood />}
       {role === 'jobseeker' && <JobsResults answers={answers} />}
       {role === 'student' && <StudentResults answers={answers} setup={all?.setup?.student} />}
       {role === 'expert' && <ExpertResults answers={answers} user={user} />}
