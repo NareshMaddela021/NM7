@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """TEMPORARY probe, removed before review: applies the corrections to the live older articles and prints the result."""
 
 import re
