@@ -4,6 +4,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { http, LIVE } from '../services/http';
 import { jobTitle } from './jobTitle';
+import { takeJob } from './jobPrefetch';
 
 export const ORIGIN = 'https://nm7.si';
 // round J2: every level from internship to 15+ years (older jobs may still say 3_plus or not_stated; never offered)
@@ -27,7 +28,7 @@ export function searchJobs(filters = {}, page = 1) {
   return http(`/api/jobs${s ? `?${s}` : ''}`);
 }
 
-export const getJob = (slug) => http(`/api/jobs/${encodeURIComponent(slug)}`);
+export const getJob = (slug) => takeJob(slug) || http(`/api/jobs/${encodeURIComponent(slug)}`); // the job page's early answer first (lib/jobPrefetch.js)
 
 /* ---------- filters <-> URL ---------- */
 

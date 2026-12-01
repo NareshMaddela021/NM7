@@ -106,7 +106,12 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 40px; 
 .toast { background: var(--ink); color: #fff; border-radius: 999px; padding: 10px 12px 10px 20px; box-shadow: var(--shadow); }
 
 /* ---------- skeleton & empty state ---------- */
-.shimmer, .skeleton { background: linear-gradient(90deg, #ece8fb, #f8f6ff, #ece8fb); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; border-radius: 10px; }
+/* P2 speed: the shine slides a wider strip with transform (on the compositor, no repaint per frame); its tiles match the
+   old background-position animation, and with "reduce motion" it rests where the old background did */
+.shimmer, .skeleton { position: relative; overflow: hidden; background: #ece8fb; animation: none; border-radius: 10px; }
+.shimmer::after, .skeleton::after { content: ""; position: absolute; top: 0; bottom: 0; left: -200%; width: 500%; pointer-events: none;
+  background: linear-gradient(90deg, #ece8fb, #f8f6ff, #ece8fb) 0 0 / 40% 100%; animation: shimmer-x 1.3s linear infinite; }
+@keyframes shimmer-x { from { transform: translateX(-40%); } to { transform: translateX(40%); } }
 .skeleton { display: block; height: 14px; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 40px 20px; border-radius: var(--r-panel);
   border: 1px dashed var(--border2); background: var(--surface); color: var(--text2); }
