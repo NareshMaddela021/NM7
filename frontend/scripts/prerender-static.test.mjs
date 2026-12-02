@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { prerenderStatic, STATIC_ROUTES, staticMeta } from './prerender-static.mjs';
+import { STATIC_PAGES } from './prerender-blog.mjs';
 
 const TEMPLATE = '<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="description" content="home" /><meta property="og:title" content="home" /><link rel="canonical" href="https://nm7.si/" /><title>Home | Nm7</title></head><body><div id="root"></div><script type="module" src="/assets/index-abc.js"></script></body></html>';
 
@@ -11,10 +12,10 @@ describe('static routes get their own head', () => {
     // /pricing, /about and the feature pages: scripts/prerender-features.mjs (their words and JSON-LD too)
     expect(STATIC_ROUTES).toEqual(['/builder', '/templates', '/jobs', '/for-companies', '/contact', '/for-orgs', '/partners', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms']);
   });
-  it('writes one file per route with that route’s title, description, canonical and OpenGraph tags', () => {
+  it('writes one file per route with that route’s title, description, canonical and OpenGraph tags', async () => {
     const dist = mkdtempSync(join(tmpdir(), 'nm7-static-'));
     writeFileSync(join(dist, 'index.html'), TEMPLATE);
-    expect(prerenderStatic({ dist, log: {} })).toHaveLength(13);
+    expect(await prerenderStatic({ dist, log: {} })).toHaveLength(13);
     const html = readFileSync(join(dist, 'builder', 'index.html'), 'utf8');
     expect(html).toContain('<title>Resume builder · Nm7</title>');
     expect(html).toContain('<link rel="canonical" href="https://nm7.si/builder" />');
@@ -26,9 +27,26 @@ describe('static routes get their own head', () => {
     expect(html).toContain('/assets/index-abc.js'); // the app shell is kept
     const gallery = readFileSync(join(dist, 'templates', 'index.html'), 'utf8'); // no personal data: the shell and its meta
     expect(gallery).toContain('<link rel="canonical" href="https://nm7.si/templates" />');
-    expect(gallery).toContain('<meta property="og:image" content="https://nm7.si/og-image.png" />');
+    expect(gallery).toContain('<meta property="og:image" content="https://nm7.si/og-home-v2.png" />');
+    expect(gallery).toContain('<meta property="og:image:alt" content="Nm7, Blink-it for hiring. Hire in 60 minutes. Get hired fast." />');
+    // their own share images: /jobs, /for-companies and /for-orgs (the colleges page)
+    const img = (route) => readFileSync(join(dist, route, 'index.html'), 'utf8').match(/property="og:image" content="([^"]+)"/)[1];
+    expect(img('jobs')).toBe('https://nm7.si/og-jobs-v2.png');
+    expect(img('for-companies')).toBe('https://nm7.si/og-companies-v2.png');
+    expect(img('for-orgs')).toBe('https://nm7.si/og-colleges-v2.png');
+    expect(img('pricing')).toBe('https://nm7.si/og-home-v2.png');
     const legal = readFileSync(join(dist, 'refund-policy', 'index.html'), 'utf8');
     expect(legal).toContain('<title>Refund &amp; cancellation policy · Nm7</title>');
+    const pg = readFileSync(join(dist, 'playground', 'index.html'), 'utf8'); // was served the home page's head
+    expect(pg).toContain('<title>Code playground');
+    expect(pg).toContain('<link rel="canonical" href="https://nm7.si/playground" />');
+    expect(pg).toContain('<meta name="robots" content="index, follow" />');
+    expect(pg).not.toContain('Page not found');
+  });
+  it('the code playground has its own page title, never "Page not found", and is not in the sitemap', () => {
+    for (const p of ['/playground', '/playground/s/abc123']) expect(staticMeta(p).title, p).not.toMatch(/Page not found/);
+    expect(staticMeta('/playground')).toMatchObject({ noindex: false, canonical: 'https://nm7.si/playground' });
+    expect(STATIC_PAGES.map(([p]) => p)).not.toContain('/playground');
   });
   it('uses the same text the app sets in the browser', () => {
     expect(staticMeta('/contact')).toMatchObject({ title: 'Contact us · Nm7', description: 'How to reach Nm7.', canonical: 'https://nm7.si/contact', noindex: false });

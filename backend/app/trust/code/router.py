@@ -68,6 +68,7 @@ class SubmitIn(CodeIn):
     replay: dict[str, Any] | None = None  # checked (size cap, format) in replay.clean
     blurs: int = Field(0, ge=0, le=10000)
     blur_ms: int = Field(0, ge=0, le=86_400_000)
+    client_score: int | None = Field(None, ge=0, le=100)  # STEP D: what the browser says it got: kept, never used
 
     @field_validator("stats")
     @classmethod
@@ -93,7 +94,16 @@ async def run(aid: str, body: CodeIn, db: DB, auth: CustomerAuth) -> dict[str, A
 @me.post("/{aid}/submit")
 async def submit(aid: str, body: SubmitIn, db: DB, auth: CustomerAuth) -> dict[str, Any]:
     return await S.submit(
-        db, auth.user.id, _oid(aid), body.language, body.source, body.stats, body.replay, body.blurs, body.blur_ms
+        db,
+        auth.user.id,
+        _oid(aid),
+        body.language,
+        body.source,
+        body.stats,
+        body.replay,
+        body.blurs,
+        body.blur_ms,
+        body.client_score,
     )
 
 

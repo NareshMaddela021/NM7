@@ -21,7 +21,7 @@ for (const [label, opts] of SIZES) {
       await page.goto('/old-home'); // round P: the previous home page has this section
       const jobs = page.getByTestId('home-jobs');
       await expect(jobs.getByRole('heading', { name: 'Jobs on Nm7' })).toBeVisible();
-      for (const [k, href] of [['board', '/jobs'], ['auto', '/me/auto-apply'], ['simple', '/me/simple'], ['companies', '/for-companies']]) await expect(jobs.getByTestId(`home-jobs-${k}`)).toHaveAttribute('href', href);
+      for (const [k, href] of [['board', '/jobs'], ['auto', '/me/auto-apply/v2'], ['simple', '/me/simple'], ['companies', '/for-companies']]) await expect(jobs.getByTestId(`home-jobs-${k}`)).toHaveAttribute('href', href);
       expect(await noSideScroll(page)).toBe(true);
       // 26 + 30: /pricing lands on the pricing section, which says what is free
       await page.goto('/pricing');

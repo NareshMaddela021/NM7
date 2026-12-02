@@ -10,7 +10,9 @@ import { resolve } from 'node:path';
 // - the blog is pre-rendered from Hygraph into static pages, and dist/sitemap.xml is written (scripts/prerender-blog.mjs);
 //   the public static routes get their own head tags (scripts/prerender-static.mjs); the official pages about Nm7
 //   (/about and the feature pages) get their words and JSON-LD, plus /llms-full.txt and /pricing.md
-//   (scripts/prerender-features.mjs).
+//   (scripts/prerender-features.mjs); the home and /jobs share images are drawn again with the live jobs count
+//   (scripts/og-images.mjs).
+// - dist/app-shell.html: the app shell that api/page.js fills with a job's, company's or salary page's words.
 //   A Hygraph problem only logs a warning: the build still succeeds.
 export const withoutHomePreload = (html) => html.replace(/[^\n]*<!-- The home page's first hero image[^\n]*\n/, '').replace(/[^\n]*data-home-only[^\n]*\n/, '');
 
@@ -23,13 +25,18 @@ const afterBuild = () => ({
     const home = readFileSync(resolve('dist/index.html'), 'utf8');
     writeFileSync(resolve('dist/index.html'), withoutHomePreload(home));
     copyFileSync(resolve('dist/index.html'), resolve('dist/404.html'));
+    // the shell the bot-ready job, company and salary pages are made from (api/page.js reads it)
+    copyFileSync(resolve('dist/index.html'), resolve('dist/app-shell.html'));
     const { prerenderBlog } = await import('./scripts/prerender-blog.mjs');
     await prerenderBlog({ dist: resolve('dist') });
     const { prerenderStatic } = await import('./scripts/prerender-static.mjs');
-    prerenderStatic({ dist: resolve('dist') });
+    await prerenderStatic({ dist: resolve('dist') });
     // the official pages about Nm7, /llms-full.txt and /pricing.md, from src/content/featurePages.js (rounds G1/G2)
     const { prerenderFeatures } = await import('./scripts/prerender-features.mjs');
     await prerenderFeatures({ dist: resolve('dist') });
+    // the home and /jobs share images, drawn again with today's live jobs count (scripts/og-images.mjs)
+    const { buildOgImages } = await import('./scripts/og-images.mjs');
+    await buildOgImages({ dist: resolve('dist') });
     writeFileSync(resolve('dist/index.html'), home);
   },
 });

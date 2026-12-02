@@ -15,9 +15,10 @@ import { join } from 'node:path';
 import { PAGES, PAGE_ORDER } from '../src/content/featurePages.js';
 import { llmsFull, pageHtml, pageJsonLd, pricingMarkdown } from '../src/lib/featurePages.js';
 import { olderBase, page } from './prerender-blog.mjs';
+import { ogUrl } from '../src/lib/seo/ogMeta.js';
+import { loadStatic } from './og-images.mjs';
 
 const ORIGIN = 'https://nm7.si';
-const IMAGE = `${ORIGIN}/og-image.png`;
 const TIMEOUT_MS = 20_000;
 // the same "show only without scripts" wrapper the bot-ready pages use (round P1)
 const HIDE = '<style>.nm7-ssr{display:none}@media (scripting:none){.nm7-ssr{display:block}}</style>';
@@ -25,8 +26,9 @@ const jsonForScript = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(
 
 export const FEATURE_ROUTES = PAGE_ORDER.map((k) => PAGES[k].path);
 
-/** The head meta for one page, in the shape `page()` takes. */
-export const featureMeta = (p) => ({ title: `${p.metaTitle} · Nm7`, description: p.description, noindex: false, canonical: `${ORIGIN}${p.path}`, type: 'website', image: IMAGE });
+/** The head meta for one page, in the shape `page()` takes. img: { image, imageAlt } (src/lib/seo/ogStatic.js
+ * staticImage(): /playground and /auto-apply have their own share image, the rest the home one). */
+export const featureMeta = (p, img = { image: ogUrl('home'), imageAlt: 'Nm7' }) => ({ title: `${p.metaTitle} · Nm7`, description: p.description, noindex: false, canonical: `${ORIGIN}${p.path}`, type: 'website', ...img });
 
 async function getJson(fetchImpl, url) {
   const ctl = new AbortController();
@@ -64,11 +66,11 @@ export async function readLive({ base = olderBase(), fetchImpl = globalThis.fetc
 }
 
 /** One page's HTML file. */
-export function featureFile(template, p, ctx) {
+export function featureFile(template, p, ctx, img) {
   const blocks = pageJsonLd(p, ctx);
   const tags = blocks.map((j) => `<script type="application/ld+json" data-nm7="feature">${jsonForScript(j)}</script>`).join('\n    ');
   const body = `<div class="nm7-ssr"><main id="main" class="container">${pageHtml(p, ctx)}</main></div>`;
-  const html = page(template, featureMeta(p), body);
+  const html = page(template, featureMeta(p, img), body);
   return html.replace('</head>', () => `    ${tags}\n    ${HIDE}\n  </head>`);
 }
 
@@ -76,11 +78,12 @@ export function featureFile(template, p, ctx) {
 export async function prerenderFeatures({ dist, log = console, ctx = null, ...opts } = {}) {
   const live = ctx || (await readLive({ log, ...opts }));
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
+  const { staticImage, imageKeyFor } = await loadStatic();
   for (const k of PAGE_ORDER) {
     const p = PAGES[k];
     const file = join(dist, p.path, 'index.html');
     mkdirSync(join(file, '..'), { recursive: true });
-    writeFileSync(file, featureFile(template, p, live));
+    writeFileSync(file, featureFile(template, p, live, staticImage(imageKeyFor(p.path))));
   }
   writeFileSync(join(dist, 'llms-full.txt'), llmsFull(live));
   writeFileSync(join(dist, 'pricing.md'), pricingMarkdown(live));
