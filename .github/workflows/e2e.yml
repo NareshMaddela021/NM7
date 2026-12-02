@@ -2,7 +2,8 @@ name: e2e
 
 # Browser tests against the real API, desktop + 390 px. Two modes, set by the repository variable CI_MODE (Settings →
 # Secrets and variables → Actions → Variables):
-#   full: every pull request runs the whole suite (job "live", about 35 min);
+#   full: every pull request runs the whole suite (job "live": 5 shards side by side, about 15 min; one pass/fail in
+#         "e2e result");
 #   light (the default when CI_MODE isn't set): every pull request runs only the quick check (job "quick", about
 #          10 min): a smoke set plus the specs
 #          related to the changed files (.github/scripts/pick-e2e.mjs). The whole suite ("live", plus the production
@@ -105,16 +106,30 @@ jobs:
             frontend/e2e-live/.api.log
           retention-days: 7
 
+  # The whole suite is split over 5 runners that run at the same time, each with its own MongoDB, API and database
+  # name, so nothing is shared. With specs= set it is one runner, as before. "e2e result" below is the one pass/fail
+  # for the whole suite and merges the 5 reports into one.
   live:
-    # the whole suite: nightly, by hand, and on pull requests when CI_MODE=full
+    # the whole suite (5 shards): nightly, by hand, and on pull requests when CI_MODE=full
     if: (github.event_name != 'pull_request' || vars.CI_MODE == 'full') && !inputs.shots_ref && !inputs.loadtest_smoke
+    name: live (shard ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-24.04 # pinned: Playwright has no Chromium for ubuntu-26.04 yet (18 Nov)
-    timeout-minutes: 100 # the full live suite takes ~57 min with Auto Apply 2.0 + Vetting Trust
+    timeout-minutes: 45 # one shard takes ~12-15 min; the specs= run (one runner) can take as long as the old suite
+    strategy:
+      fail-fast: false # every shard finishes, so one run shows every failing test
+      matrix:
+        shard: ${{ fromJSON(inputs.specs && '[1]' || '[1, 2, 3, 4, 5]') }}
     defaults:
       run:
         working-directory: frontend
     env:
       TEST_MONGODB_URI: mongodb://localhost:27017/?directConnection=true
+      E2E_SHARD: ${{ matrix.shard }}
+      E2E_DB: nm7_s${{ matrix.shard }}_e2e # e2e_seed.py only touches a database whose name ends in _e2e
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.shard }}.zip
+      # Playwright splits by number of tests; these weights (from the 1 Dec timings) give each shard ~12 min of tests
+      # instead of 8-19 min. If a Playwright update drops this setting it splits evenly: slower, still correct.
+      PWTEST_SHARD_WEIGHTS: ${{ !inputs.specs && '8:11:14:9:6' || '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -141,24 +156,96 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
-      - run: npx playwright install --with-deps chromium
-      - name: Browser tests against the real API (a failed test is retried once)
-        run: npx playwright test -c playwright.live.config.mjs --retries=1 ${{ inputs.specs }}
+      # the browser's system packages (mostly fonts, ~22 MB): the Ubuntu mirror sometimes sends them at 60 KB/s (5 min
+      # on one shard, 1 Dec), so the .deb files are kept too; apt still checks and installs them the same way
+      - name: Cache the browser's system packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pw-debs
+          key: pw-debs-${{ runner.os }}-ubuntu-24.04-${{ hashFiles('frontend/package-lock.json') }}
+      - run: |
+          sudo cp ~/.cache/pw-debs/*.deb /var/cache/apt/archives/ 2>/dev/null || true
+          npx playwright install --with-deps chromium
+          mkdir -p ~/.cache/pw-debs && cp /var/cache/apt/archives/*.deb ~/.cache/pw-debs/ 2>/dev/null || true
+      - name: Browser tests against the real API, shard ${{ matrix.shard }} of ${{ strategy.job-total }} (a failed test is retried once)
+        run: npx playwright test -c playwright.live.config.mjs --retries=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=list,blob ${{ inputs.specs }}
       - name: Production build with the vercel.json headers (CSP, 404)
+        if: matrix.shard == 1
         run: npm run test:e2e:csp
       - name: Browser tests on the preview build (sample data)
+        if: matrix.shard == 1
         run: npm run test:e2e
       - name: API log (on failure)
         if: failure()
         run: tail -n 400 e2e-live/.api.log || true  # the last lines only, so the test results above stay in the reachable log; the full log is in the artifact
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: frontend/blob-report
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-live-results
+          name: playwright-live-results-${{ matrix.shard }}
           path: |
             frontend/test-results
             frontend/e2e-live/.api.log
           retention-days: 7
+
+  live-result:
+    # ONE pass/fail for the whole suite (go-live and scripts/ci/e2e-already-passed.sh read it) and ONE merged HTML
+    # report (artifact "playwright-report"). The name says whether this was the full suite or a specs= run.
+    if: always() && (github.event_name != 'pull_request' || vars.CI_MODE == 'full') && !inputs.shots_ref && !inputs.loadtest_smoke
+    name: ${{ inputs.specs && 'e2e result (specs only)' || 'e2e result (full, 5 shards)' }}
+    needs: live
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || '' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: blob-report-*
+          path: frontend/all-blob-reports
+          merge-multiple: true
+      - name: Merge the shard reports (HTML + a summary)
+        continue-on-error: true # a broken report never hides the result below
+        run: |
+          PLAYWRIGHT_JSON_OUTPUT_NAME=merged.json npx playwright merge-reports -c playwright.live.config.mjs --reporter=html,json ./all-blob-reports
+          node -e '
+            const r = require("./merged.json"); const s = r.stats || {};
+            const out = [];
+            const walk = (su, file) => { for (const sp of su.specs || []) for (const t of sp.tests || []) out.push({ file: file || su.file, title: sp.title, status: t.status });
+              for (const c of su.suites || []) walk(c, file || su.file); };
+            for (const su of r.suites || []) walk(su, su.file);
+            const flaky = out.filter((t) => t.status === "flaky"), bad = out.filter((t) => t.status === "unexpected");
+            const lines = [`### e2e: ${s.expected || 0} passed, ${s.unexpected || 0} failed, ${s.flaky || 0} flaky (passed on retry), ${s.skipped || 0} skipped`,
+              `Shard reports merged: ${require("fs").readdirSync("all-blob-reports").filter((f) => f.endsWith(".zip")).length}`];
+            if (bad.length) lines.push("", "Failed:", ...bad.map((t) => `- ${t.file}: ${t.title}`));
+            if (flaky.length) lines.push("", "Flaky (failed, then passed on retry):", ...flaky.map((t) => `- ${t.file}: ${t.title}`));
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n"); console.log(lines.join("\n"));'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 14
+      - name: The whole suite passed (every shard)
+        run: |
+          echo "shards: ${{ needs.live.result }}"
+          [ "${{ needs.live.result }}" = success ]
 
   shots:
     # by hand only, with shots_ref set: screenshots of every dashboard page (e2e-live/zz-shots.spec.mjs)

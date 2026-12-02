@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answered, jobQueries, nextRole, nextStep, prevStep, resumeStep, stepsFor, withAnswer } from './quickStart';
+import { answered, jobQueries, nextRole, nextStep, orderJobs, prevStep, resumeStep, stepsFor, withAnswer } from './quickStart';
 
 describe('quick start steps', () => {
   it('job seeker: the one screen\'s five questions (Batch P1a), the same for a fresher', () => {
@@ -74,6 +74,19 @@ describe('results', () => {
     expect(mid.every((t) => t.level === '1_3')).toBe(true);
     expect(new Set(jobQueries({}).map((x) => JSON.stringify(x))).size).toBe(jobQueries({}).length);
     expect(jobQueries({ roles: ['BI developer', 'Analyst'], job: 'Old' })[0].q).toBe('BI developer'); // the first target role
+    // 1 Dec: the one-screen onboarding asks no experience: the server works the level out ('me') on every try
+    const asha = jobQueries({ roles: ['Junior Data Analyst'], cities: ['Hyderabad'] });
+    expect(asha.every((t) => t.level === 'me')).toBe(true);
+  });
+  it('jobs at the person\u2019s own level come first, then the best match', () => {
+    const items = [
+      { id: 'senior-ish', levelRank: 2, match: { score: 95 } },
+      { id: 'unsaid', levelRank: 1, match: { score: 90 } },
+      { id: 'intern', levelRank: 0, match: { score: 60 } },
+      { id: 'fresher', levelRank: 0, match: { score: 70 } },
+      { id: 'old', match: { score: 80 } },
+    ];
+    expect(orderJobs(items).map((j) => j.id)).toEqual(['fresher', 'intern', 'unsaid', 'old', 'senior-ish']);
   });
   it('the next role to set up, in the picker’s order', () => {
     const all = { roles: ['jobseeker', 'student', 'expert'], setup: { jobseeker: { done: true }, student: { done: false }, expert: { done: false } } };
