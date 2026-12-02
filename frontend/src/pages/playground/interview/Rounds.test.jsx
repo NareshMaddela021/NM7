@@ -99,3 +99,33 @@ describe('strings and chunks', () => {
     expect(simple).not.toMatch(/rounds\.json|playground\/interview/);
   });
 });
+
+describe('My coding tests, company and college views', async () => {
+  const { TestRow } = await import('./MyTests');
+  const CompanyCodingTests = (await import('./CompanyCodingTests')).default;
+  const OrgCodingSets = (await import('./OrgCodingSets')).default;
+  const row = (x) => renderToStaticMarkup(<MemoryRouter><TestRow x={x} t={t} lang="en" onStart={() => {}} onShare={() => {}} /></MemoryRouter>);
+  const base = { id: 't1', kind: 'company', title: 'Backend screen', by: 'Acme', problem: 'Sum', minutes: 40, state: 'not_started', roundId: null, share: { on: false } };
+  it('the share choice shows only once the test is started, off until the person turns it on', () => {
+    expect(row(base)).not.toContain('data-testid="rd-share"');
+    expect(row(base)).toContain('data-testid="rd-start-test"');
+    const started = row({ ...base, roundId: 'r1', state: 'started' });
+    expect(started).toContain('data-testid="rd-share"');
+    expect(started).not.toContain('checked=""');
+    expect(started).toContain('with Acme. They always see my score');
+    expect(row({ ...base, roundId: 'r1', state: 'done', share: { on: true } })).toContain('checked=""');
+  });
+  it('a college set shows its kind and a drive-day window', () => {
+    const out = row({ ...base, kind: 'drive', by: 'JNTU', opensAt: Date.UTC(2026, 10, 3, 4), closesAt: Date.UTC(2026, 10, 3, 6) });
+    expect(out).toContain('Drive-day coding round');
+    expect(out).not.toContain('data-testid="rd-share"');
+  });
+  it('the company card shows nothing until the server answers, and the org card says code stays private', () => {
+    expect(renderToStaticMarkup(<CompanyCodingTests c={{ id: 'c1' }} />)).toBe('');
+    expect(renderToStaticMarkup(<OrgCodingSets orgId="o1" groups={[{ id: 'g', name: 'B.Tech' }]} canManage />)).toContain('not their code');
+  });
+  it('company and college pages load them lazily', () => {
+    expect(readFileSync(new URL('../../company/CompanyHire.jsx', import.meta.url), 'utf8')).toMatch(/lazy\(\(\) => import\('\.\.\/playground\/interview\/CompanyCodingTests'\)\)/);
+    expect(readFileSync(new URL('../../org/Drives.jsx', import.meta.url), 'utf8')).toMatch(/lazy\(\(\) => import\('\.\.\/playground\/interview\/OrgCodingSets'\)\)/);
+  });
+});

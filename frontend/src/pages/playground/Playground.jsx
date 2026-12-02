@@ -6,7 +6,7 @@
 // Signed-in people can save (with the "playground_code" consent), autosave, see versions, share a read-only link,
 // fork and delete (backend app/playground/snippets.py). This page, the editor and the strings
 // (src/i18n/playground.json) are their own chunks: nothing here is in the main bundle.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
 import { headerLabels, translate, useLang } from '../../lib/i18n';
@@ -19,6 +19,9 @@ import * as api from '../../lib/playground/api';
 import PG from '../../i18n/playground.json';
 import CodeEditor from './CodeEditor';
 import OutItem from './OutItem';
+import ModeNav from './ModeNav';
+
+const Modes = lazy(() => import('./Modes')); // STEP C: /playground/<mode> (project, notebook, ...), each its own chunk
 import '../../styles/playground.css';
 
 const PREFS = 'nm7-playground-prefs';
@@ -30,7 +33,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 
 /** The preview: a fresh sandboxed frame per run. It sends the job when the frame says it is ready, and passes on
  * console lines, errors and "done" (only from that frame: see preview.fromFrame). */
-function PreviewFrame({ job, onEvent, title }) {
+export function PreviewFrame({ job, onEvent, title }) {
   const frame = useRef(null);
   const ev = useRef(onEvent);
   ev.current = onEvent;
@@ -49,7 +52,16 @@ function PreviewFrame({ job, onEvent, title }) {
   return <iframe key={job.id} ref={frame} className="pg-frame" src={FRAME_SRC} sandbox={SANDBOX} title={title} referrerPolicy="no-referrer" data-testid="pg-frame" />;
 }
 
+export { OutItem }; // the project page reuses it
+
+/** /playground/* (App.jsx): the snippet playground, or a STEP C mode (/playground/project, ...). One route, so the
+ * main bundle doesn't grow with the modes. */
 export default function Playground() {
+  const { '*': sub } = useParams();
+  return sub ? <Suspense fallback={null}><Modes /></Suspense> : <SnippetPlayground />;
+}
+
+function SnippetPlayground() {
   const [t0, lang] = useLang();
   const t = useCallback((k, v) => translate(lang, k, v, PG), [lang]);
   const { token } = useParams();
@@ -326,6 +338,7 @@ export default function Playground() {
             <div className="stack g4 pg-head">
               <h1 className="pg-title">{t('pg.title')}</h1>
               {!full && <p className="muted xs pg-intro">{t('pg.intro')} <Link to="/playground/interview" data-testid="pg-mock">{t('pg.mock')}</Link></p>}
+              {!full && !readOnly && <ModeNav lang={lang} />}
             </div>
             <label className="pg-field">
               <span className="xs muted">{t('pg.language')}</span>
