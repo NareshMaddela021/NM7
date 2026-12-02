@@ -6,25 +6,9 @@
 import { lockdown } from './lockdown';
 import { capped } from './format';
 import { pythonError } from './engine-py-error';
+import { FIGURES } from './engine-py-figures';
 
 const post = self.postMessage.bind(self);
-
-const FIGURES = `
-def _nm7_figures():
-    import sys
-    plt = sys.modules.get("matplotlib.pyplot")
-    if plt is None:
-        return []
-    import io, base64
-    out = []
-    for n in plt.get_fignums()[:10]:
-        buf = io.BytesIO()
-        plt.figure(n).savefig(buf, format="png", dpi=96, bbox_inches="tight")
-        out.append(base64.b64encode(buf.getvalue()).decode())
-    plt.close("all")
-    return out
-_nm7_figures()
-`;
 
 self.onmessage = async (ev) => {
   self.onmessage = null;

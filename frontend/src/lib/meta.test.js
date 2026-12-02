@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ROUTE_META, metaFor, robotsFor } from './meta';
 
@@ -23,6 +24,17 @@ describe('page titles', () => {
     ]) expect(metaFor(path)).toMatchObject({ title, noindex: true });
     expect(metaFor('/me/upgrade').title).toBe('Upgrade & add-ons');
     expect(metaFor('/expert/orders')).toMatchObject({ title: 'Expert workspace', noindex: true });
+    // the code playground had no entry, so its tab said "Page not found" although the page works
+    expect(metaFor('/playground')).toMatchObject({ noindex: false });
+    expect(metaFor('/playground').title).toMatch(/^Code playground/);
+    expect(metaFor('/playground/s/abc123')).toMatchObject({ title: 'Shared code · Code playground', noindex: true }); // a person's shared code
+  });
+
+  it('every /playground route in the app has a title (none says "Page not found")', () => {
+    const app = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
+    const paths = [...app.matchAll(/<Route\s+path="(\/playground[^"]*)"/g)].map((m) => m[1].replace(/:[^/]+/g, 'x'));
+    expect(paths.length).toBeGreaterThanOrEqual(2);
+    for (const p of paths) expect(metaFor(p).title, p).not.toBe('Page not found');
   });
 });
 

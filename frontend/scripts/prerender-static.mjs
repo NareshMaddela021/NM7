@@ -10,8 +10,12 @@ import { page, STATIC_PAGES } from './prerender-blog.mjs';
 const ORIGIN = 'https://nm7.si';
 const IMAGE = `${ORIGIN}/og-image.png`;
 
-/** The routes that get their own file: every static page except the home page (index.html itself) and the blog. */
-export const STATIC_ROUTES = STATIC_PAGES.map(([p]) => p).filter((p) => p !== '/' && p !== '/blog');
+/** Public pages that get their own file but are not in the sitemap (the code playground: not linked from the menus yet). */
+export const UNLISTED_ROUTES = ['/playground'];
+
+/** The routes that get their own file: every static page except the home page (index.html itself) and the blog,
+ * then the unlisted ones. */
+export const STATIC_ROUTES = [...STATIC_PAGES.map(([p]) => p).filter((p) => p !== '/' && p !== '/blog'), ...UNLISTED_ROUTES];
 
 /** The head meta for one route, in the shape `page()` takes. */
 export function staticMeta(path) {
