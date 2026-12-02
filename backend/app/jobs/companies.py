@@ -150,7 +150,10 @@ _logos: dict[str, Any] = {"at": -1e9, "map": {}}
 
 
 async def refresh_logos(db) -> None:
-    if time.monotonic() - _logos["at"] < LOGO_TTL:
+    from app.core.config import get_settings
+
+    ttl = 0 if get_settings().app_env == "test" else LOGO_TTL  # tests: never a map left over from another test
+    if time.monotonic() - _logos["at"] < ttl:
         return
     _logos["at"] = time.monotonic()  # one load at a time; a failed load keeps the old map
     m: dict[str, str] = {}
