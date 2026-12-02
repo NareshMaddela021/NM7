@@ -43,3 +43,33 @@ describe('runWorker', () => {
     expect(res).toMatchObject({ status: 'error', error: 'no workers' });
   });
 });
+
+describe('runWorker: engines that load a runtime first', () => {
+  it('loading has its own limit; the code gets its limit after "ready"; tables and PNG pictures pass, other pictures do not', async () => {
+    vi.useFakeTimers();
+    const got = [];
+    let ready = 0;
+    let w;
+    const r = runWorker(() => (w = new FakeWorker(() => {})), {}, { timeoutMs: 1000, loadTimeoutMs: 60_000, onOut: (m) => got.push(m), onReady: () => { ready += 1; } });
+    vi.advanceTimersByTime(30_000); // still loading: not stopped
+    w.emit({ type: 'ready' });
+    w.emit({ type: 'table', columns: ['a', 'b'], rows: [[1, { x: 1 }], [null, 'y']], total: 2 });
+    w.emit({ type: 'image', src: 'data:image/png;base64,iVBORw0KGgo=' });
+    w.emit({ type: 'image', src: 'https://evil.example/x.png' });
+    w.emit({ type: 'image', src: 'data:text/html;base64,PHNjcmlwdD4=' });
+    vi.advanceTimersByTime(1000);
+    const res = await r.done;
+    expect(res.status).toBe('timeout');
+    expect(ready).toBe(1);
+    expect(got).toEqual([
+      { kind: 'table', columns: ['a', 'b'], rows: [[1, '{"x":1}'], [null, 'y']], total: 2 },
+      { kind: 'image', src: 'data:image/png;base64,iVBORw0KGgo=' },
+    ]);
+  });
+  it('a runtime that never loads ends as "loadfail"', async () => {
+    vi.useFakeTimers();
+    const r = runWorker(() => new FakeWorker(() => {}), {}, { timeoutMs: 1000, loadTimeoutMs: 5000 });
+    vi.advanceTimersByTime(5000);
+    expect((await r.done).status).toBe('loadfail');
+  });
+});

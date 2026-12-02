@@ -108,3 +108,44 @@ test('TypeScript and React run', async ({ page }) => {
   await expect(frame.getByRole('button', { name: 'Clicked 1 times' })).toBeVisible();
   expect(await page.evaluate(() => window.__csp)).toEqual([]);
 });
+
+test('Python (Pyodide, self-hosted): input, pandas, a Matplotlib picture, locked down, killed on an endless loop', async ({ page }) => {
+  test.setTimeout(240_000);
+  await open(page);
+  await page.getByTestId('pg-language').selectOption('python');
+  await page.getByTestId('pg-stdin').fill('Priya');
+  await page.getByTestId('pg-run').click();
+  const out = page.getByTestId('pg-out');
+  await expect(out).toContainText('Hello, Priya!', { timeout: 180_000 });
+  await expect(page.getByTestId('pg-status')).toBeVisible({ timeout: 120_000 });
+  await expect(out).toContainText('Average: 85.33');
+  await expect(out.locator('img.pg-img')).toHaveCount(1);
+  expect(await out.locator('img.pg-img').getAttribute('src')).toMatch(/^data:image\/png;base64,/);
+  await setCode(page, 'import js\nprint("fetch", js.fetch, "idb", js.indexedDB)\nimport sklearn, numpy\nprint("sklearn", sklearn.__version__)');
+  await page.getByTestId('pg-run').click();
+  await expect(out).toContainText('sklearn 1.', { timeout: 180_000 });
+  expect(await out.innerText()).toContain('fetch None idb None');
+  await setCode(page, 'while True:\n    pass');
+  await page.getByTestId('pg-run').click();
+  await expect(page.getByTestId('pg-status')).toContainText('Stopped after 30 seconds', { timeout: 120_000 });
+  expect(await page.evaluate(() => window.__csp)).toEqual([]);
+});
+
+test('SQL: SQLite and PostgreSQL run on the sample tables', async ({ page }) => {
+  test.setTimeout(180_000);
+  await open(page);
+  await page.getByTestId('pg-language').selectOption('sqlite');
+  await page.getByTestId('pg-run').click();
+  const out = page.getByTestId('pg-out');
+  await expect(out.locator('table.pg-table')).toHaveCount(2, { timeout: 60_000 });
+  await expect(out).toContainText('Hyderabad');
+  await page.getByTestId('pg-language').selectOption('postgres');
+  await page.getByTestId('pg-run').click();
+  await expect(out.locator('table.pg-table')).toHaveCount(2, { timeout: 120_000 });
+  await expect(out).toContainText('Seq Scan on students');
+  await expect(out).toContainText('Flipkart');
+  await setCode(page, 'WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) SELECT count(*) FROM r;');
+  await page.getByTestId('pg-run').click();
+  await expect(page.getByTestId('pg-status')).toContainText('Stopped after 10 seconds', { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__csp)).toEqual([]);
+});

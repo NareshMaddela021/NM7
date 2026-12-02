@@ -9,7 +9,7 @@ const local = (key, value) => (key === 'Content-Security-Policy' && !value.inclu
 // every rule whose source matches the path, in order (a later rule's header replaces an earlier one's, as on Vercel)
 const rules = v.headers.map((r) => ({ re: new RegExp(`^${r.source.replace(/:path\*/g, '(.*)').replace(/:([a-z]+)/g, '([^/]+)')}$`), hs: r.headers }));
 const headersFor = (p) => { const out = new Map(); rules.filter((r) => r.re.test(p)).forEach((r) => r.hs.forEach(({ key, value }) => out.set(key, local(key, value)))); return out; };
-const types = { '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json' };
+const types = { '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.mjs': 'text/javascript', '.zip': 'application/zip', '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json' };
 createServer((req, res) => {
   const p = decodeURIComponent(req.url.split('?')[0]);
   let f = join(root, p);
