@@ -12,6 +12,10 @@
   POST /api/me/skill-checks/{id}/task/submit {text | transcript+seconds | situations, photo?, signals}
   PUT  /api/me/skill-checks/{id}/share {share}    companies may see it (the badge is always shown once earned)
 
+The 10-minute check before applying (quick.py): POST start {quick: true} for the data analyst, customer support and
+sales checks: 10 questions, 10 minutes, no practical task; its own retake window. A pass gives a "Verified" tag;
+"Needs retest" sends it to a person (the integrity queue), never an automatic no.
+
 Monitoring (told up front, consent first): leaving the page (how often, how long), copy / paste, right-click and
 developer tools, answer timing, a salted hash of the device and network. No camera; the microphone only in voice
 tasks, and the browser turns speech into text, so no audio ever reaches the server. Companies never see integrity
@@ -39,7 +43,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.hire import skillcheck_classic as classic
-from app.hire.vetting import access, grade
+from app.hire.vetting import access, grade, quick
 from app.hire.vetting import engine as E
 from app.hire.vetting.roles import BY_TEST, ROLES
 from app.hire.vetting.store import bank_meta, banks_ready, localized
@@ -93,7 +97,9 @@ def verified_out(v: dict[str, Any] | None, t: datetime | None = None) -> dict[st
     }  # fmt: skip
 
 
-def task_out(a: dict[str, Any], lang: str = "en") -> dict[str, Any]:
+def task_out(a: dict[str, Any], lang: str = "en") -> dict[str, Any] | None:
+    if a.get("kind") == "quick":  # the 10-minute check has no practical task
+        return None
     tk = a.get("task") or {}
     st = tk.get("status") or ("open" if a.get("score", 0) >= E.PASS_MCQ and a.get("submitted_at") else "locked")
     out: dict[str, Any] = {
@@ -121,6 +127,7 @@ def result_out(a: dict[str, Any], v: dict[str, Any] | None = None, t: datetime |
     integ = (a.get("integrity") or {}).get("level", "clean")
     role = BY_TEST.get(a["skill"]) or {}
     topics = a.get("topics") or {}
+    is_quick = a.get("kind") == "quick"
     return {
         "id": str(a["_id"]), "skill": a["skill"], "slug": role.get("slug", ""), "role": role.get("role", ""),
         "v": a.get("v", 1), "band": a.get("band", "fresher"), "bandLabel": E.BANDS.get(a.get("band", "fresher"), E.BANDS["fresher"])["label"],
@@ -128,13 +135,14 @@ def result_out(a: dict[str, Any], v: dict[str, Any] | None = None, t: datetime |
         "score": a.get("score") if done else None, "right": a.get("right") if done else None, "total": a.get("total"),
         "topics": topics if done else {}, **(E.strengths(topics) if done else {"strong": [], "improve": []}),
         "pass": done and (a.get("score") or 0) >= E.PASS_MCQ, "late": bool(a.get("late")),
-        "retest": done and integ == "retest",  # shown to the candidate politely; the reasons never are
+        "retest": done and integ == "retest" and not is_quick,  # shown to the candidate politely; the reasons never are
         "freeRetest": bool(a.get("retest_offered")) and not a.get("retest_used"),
         "task": task_out(a, a.get("lang", "en")) if a.get("v") == 2 else None,
         "verified": verified_out(v, t), "share": bool(a.get("share")), "tabSwitches": int(a.get("tab_switches") or 0),
         "againAt": ms(a["started_at"] + E.RETAKE), "canRetry": a["started_at"] + E.RETAKE <= t,
         "strict": bool(a.get("strict")), "kind": a.get("kind", "full"),
-        "integrityNote": ("We couldn't confirm this result, so a free retest is offered. This doesn't mean anything is wrong."
+        "integrityNote": ("A few things were noticed, so a person will look at this attempt before the Verified tag is added. Nothing is decided automatically."
+                          if is_quick and done and integ == "retest" else "We couldn't confirm this result, so a free retest is offered. This doesn't mean anything is wrong."
                           if integ == "retest" else "A few things were noticed, so a person may look at this attempt. Nothing is decided by this, and your result stands."
                           if integ == "watch" and done else "Nothing unusual was noticed." if done else None),
         "improve": [{"topic": k, "score": v, "learn": f"/me/learn?skill={k}", "practice": "/me/practice"}
@@ -234,8 +242,8 @@ async def catalog(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     counts = {g["_id"]: g["n"] async for g in await db[SKILL_QUESTIONS].aggregate(
         [{"$match": {"active": True}}, {"$group": {"_id": "$skill", "n": {"$sum": 1}}}])}  # fmt: skip
     last: dict[str, dict[str, Any]] = {}
-    async for a in db[SKILL_ATTEMPTS].find({"user_id": uid}).sort("started_at", -1):
-        last.setdefault(a["skill"], a)
+    async for a in db[SKILL_ATTEMPTS].find({"user_id": uid, "kind": {"$ne": "quick"}}).sort("started_at", -1):
+        last.setdefault(a["skill"], a)  # the 10-minute check (quick.py) keeps its own tries
     badges = {v["test"]: v async for v in db[VETTING_VERIFIED].find({"user_id": uid})}
     want = await demand(db)
     mine = await suggested_for(db, uid)
@@ -293,6 +301,7 @@ class StartIn(CamelModel):
     pledge: int | None = (
         None  # Vetting Trust T9: the honesty pledge version ticked (asked only while Trust is on for them)
     )
+    quick: bool = False  # the 10-minute check before applying (quick.py): 10 questions, no practical task
     no_camera: bool = False  # "No camera right now": the test goes ahead, the face check is marked pending for later
 
 
@@ -326,11 +335,14 @@ async def start(body: StartIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     role = BY_TEST.get(body.skill)
     if not role:
         raise ApiError(404, "no_test", "There is no test for this skill yet.")
+    if body.quick and (body.refresh or body.skill not in quick.TESTS):
+        raise ApiError(404, "no_test", "There is no 10-minute check for this role.")
     u = await db[USERS].find_one({"_id": uid}, {"vetting_consent_at": 1}) or {}
     if not u.get("vetting_consent_at"):
         raise ApiError(409, "consent", "Please read what the test checks and tick “I understand” first.")
     lang = body.lang if body.lang in role["langs"] else "en"
-    last = await db[SKILL_ATTEMPTS].find_one({"user_id": uid, "skill": body.skill}, sort=[("started_at", -1)])
+    kind_q = {"kind": "quick"} if body.quick else {"kind": {"$ne": "quick"}}  # each keeps its own tries
+    last = await db[SKILL_ATTEMPTS].find_one({"user_id": uid, "skill": body.skill, **kind_q}, sort=[("started_at", -1)])
     if last and not last.get("submitted_at") and last.get("v") == 2:
         if t - last["last_seen"] <= E.RESUME_WITHIN and last["remaining_ms"] > 0:
             picked = await db[SKILL_QUESTIONS].find({"_id": {"$in": last["question_ids"]}}).to_list(100)
@@ -364,7 +376,7 @@ async def start(body: StartIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
             )
     elif last and pol["trust"] and not free:
         w = RK.window(
-            (await RK.skill_starts(db, uid, t, pol["days"], body.skill)).get(body.skill, []),
+            (await RK.skill_starts(db, uid, t, pol["days"], body.skill, quick=body.quick)).get(body.skill, []),
             t,
             pol["attempts"],
             pol["days"],
@@ -386,11 +398,12 @@ async def start(body: StartIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     rng = random.SystemRandom()
     avoid = set(last["question_ids"]) if free else set()
     band = badge["band"] if badge else body.band
-    picked = E.build_paper(pool, band, n=8 if badge else E.QUESTIONS, avoid=avoid, rng=rng)
-    total = E.total_seconds(picked, body.extra_time) * 1000
+    n = 8 if badge else quick.QUESTIONS if body.quick else E.QUESTIONS
+    picked = E.build_paper(pool, band, n=n, avoid=avoid, rng=rng)
+    total = quick.total_ms(body.extra_time) if body.quick else E.total_seconds(picked, body.extra_time) * 1000
     a = {
         "_id": ObjectId(), "v": 2, "user_id": uid, "skill": body.skill, "slug": role["slug"], "band": band,
-        "kind": "refresh" if badge else "full",
+        "kind": "refresh" if badge else "quick" if body.quick else "full",
         "lang": lang, "extra_time": body.extra_time, "strict": free, "question_ids": [q["_id"] for q in picked],
         "order": {str(q["_id"]): E.option_order(q, rng) for q in picked}, "started_at": t, "last_seen": t,
         "ends_at": t + timedelta(milliseconds=total) + E.RESUME_WITHIN, "total_ms": total, "remaining_ms": total,
@@ -529,7 +542,7 @@ async def _finish(db, a: dict[str, Any], answers: dict[str, int], times: dict[st
         "wrong": wrong, "signals": signals, "integrity": integ, "tab_switches": int(signals.get("blurs") or 0),
         "pauses": int(a.get("pauses") or 0),
     }  # fmt: skip
-    if integ["level"] == "retest":
+    if integ["level"] == "retest" and a.get("kind") != "quick":  # the 10-minute check goes to a person instead
         sets["retest_offered"] = not a.get("strict")  # one free retest; a second "needs retest" goes to a person
     r = await db[SKILL_ATTEMPTS].update_one({"_id": a["_id"], "submitted_at": None}, {"$set": sets})
     if not r.modified_count:
@@ -547,7 +560,7 @@ async def _finish(db, a: dict[str, Any], answers: dict[str, int], times: dict[st
         if m["score"] >= 80:
             inc |= {"stats.top_shown": 1, "stats.top_right": int(ok)}
         await db[SKILL_QUESTIONS].update_one({"_id": q["_id"]}, {"$inc": inc})
-    if integ["level"] == "retest" and (a.get("strict") or integ["serious"]):
+    if integ["level"] == "retest" and (a.get("strict") or integ["serious"]) and a.get("kind") != "quick":
         await _queue(db, "integrity", a, {"reasons": integ["reasons"], "points": integ["points"], "stage": "test"})
     await audit(db, a["user_id"], "hire.skill_check_done",
                 data={"skill": a["skill"], "score": m["score"], "late": late, "v": 2, "integrity": integ["level"]})  # fmt: skip
@@ -559,7 +572,17 @@ async def _finish(db, a: dict[str, Any], answers: dict[str, int], times: dict[st
         from app.hire.vetting.trust import renew
 
         await renew(db, done)
+    if a.get("kind") == "quick":  # the 10-minute check: the Verified tag, or a person looks first
+        await quick.on_finish(db, done, _queue)
+        return await quick_result(db, done, t)
     return result_out(done, await db[VETTING_VERIFIED].find_one({"user_id": a["user_id"], "test": a["skill"]}), t)
+
+
+async def quick_result(db, a: dict[str, Any], t: datetime | None = None) -> dict[str, Any]:
+    """A 10-minute check's result: the usual result and the Verified tag's state."""
+    r = result_out(a, None, t)
+    r["quickTag"] = quick.tag_out(await quick.tag_of(db, a["user_id"], a["skill"]), t)
+    return r
 
 
 async def _queue(db, kind: str, a: dict[str, Any], data: dict[str, Any]) -> None:
@@ -574,16 +597,24 @@ async def _queue(db, kind: str, a: dict[str, Any], data: dict[str, Any]) -> None
 @me.get("/{aid}", dependencies=V2_ONLY)
 async def result(aid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     a = await _mine(db, aid, auth.user.id)
-    r = result_out(a, await db[VETTING_VERIFIED].find_one({"user_id": a["user_id"], "test": a["skill"]}))
+    if a.get("kind") == "quick":
+        r = await quick_result(db, a)
+    else:
+        r = result_out(a, await db[VETTING_VERIFIED].find_one({"user_id": a["user_id"], "test": a["skill"]}))
     from app.trust.honesty import pledge as PL
     from app.trust.honesty import retake as RK
 
     pol = await RK.policy(db, a["user_id"], "skill")
     if pol["trust"]:  # Vetting Trust T9: the real limits, and the pledges recorded with this attempt
         last = await db[SKILL_ATTEMPTS].find_one(
-            {"user_id": a["user_id"], "skill": a["skill"]}, sort=[("started_at", -1)]
+            {
+                "user_id": a["user_id"],
+                "skill": a["skill"],
+                "kind": "quick" if r["kind"] == "quick" else {"$ne": "quick"},
+            },
+            sort=[("started_at", -1)],
         )
-        rk = await RK.skill_status(db, a["user_id"], a["skill"], now(), last, pol)
+        rk = await RK.skill_status(db, a["user_id"], a["skill"], now(), last, pol, quick=r["kind"] == "quick")
         r.update(retake=rk, againAt=rk["nextAt"], canRetry=rk["canStart"], pledge=PL.out(a.get("pledge")),
                  taskPledge=PL.out((a.get("task") or {}).get("pledge")))  # fmt: skip
         if (
@@ -606,6 +637,8 @@ class TaskStartIn(CamelModel):
 @me.post("/{aid}/task/start", dependencies=V2_ONLY)
 async def task_start(aid: str, auth: CustomerAuth, db: DB, body: TaskStartIn | None = None) -> dict[str, Any]:
     a = await _mine(db, aid, auth.user.id)
+    if a.get("kind") == "quick":
+        raise ApiError(409, "locked", "The 10-minute check has no practical task.")
     if not a.get("submitted_at") or (a.get("score") or 0) < E.PASS_MCQ:
         raise ApiError(409, "locked", f"The practical task opens after scoring {E.PASS_MCQ} or more in the test.")
     if (a.get("integrity") or {}).get("level") == "retest":

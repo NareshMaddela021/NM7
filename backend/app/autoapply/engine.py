@@ -36,6 +36,7 @@ from app.core import reviewer
 from app.core.db import APPLICATIONS, AUTO_COPIES, AUTO_ITEMS, AUTO_RUNS, COMPANIES, JOB_REPORTS, JOBS, USERS
 from app.core.time import IST, now
 from app.jobs import fit as fitmod
+from app.jobs import levelfit
 from app.jobs.apply import FOLLOW_AFTER, app_key, job_page
 from app.jobs.model import with_older
 from app.jobs.public import live_filter
@@ -104,6 +105,11 @@ def skip_reason(j: dict[str, Any], a: dict[str, Any], companies: dict[str, dict]
         return "dead_link"
     if j.get("reports_hold"):
         return "reported"
+    from app.jobs.placecheck import bad_job
+
+    bad = bad_job(j)  # 30 Nov: a title that is only a place, or a job abroad, is never picked or scored
+    if bad:
+        return bad
     if (j.get("review") or {}).get("reasons"):
         return "scam_flag"
     name = (j.get("company") or {}).get("name", "").lower()
@@ -124,13 +130,22 @@ def skip_reason(j: dict[str, Any], a: dict[str, Any], companies: dict[str, dict]
     return None
 
 
-def level_ok(f: dict[str, Any], a: dict[str, Any]) -> bool:
+def level_ok(f: dict[str, Any], a: dict[str, Any], job: dict[str, Any] | None = None) -> bool:
     """Only jobs that fit the person's own experience (round J2): never one asking for clearly more years than the
     resume shows. One clearly below their experience (a fresher job for someone with 8 years) only when they picked
-    that level in their Auto Apply rules themselves."""
+    that level in their Auto Apply rules themselves.
+    1 Dec, with the job: the shared level rule too (app/jobs/levelfit.py), so a student or fresher never gets a
+    Senior / Lead / Manager title or a 3+ year job (also when the job gives no years), and a senior person no
+    internship. Used by Auto Apply 1.0 and 2.0, "Your first pick" and Instant apply."""
+    picked = a.get("experience") or []
+    if job is not None:
+        lv = levelfit.person_level(f.get("years"), f.get("work"), picked, a.get("roles") or [], bool(a.get("student")),
+                                   bool(f.get("edu")))  # fmt: skip
+        if levelfit.hidden(lv, job, picked):
+            return False
     if fitmod.level_fits(f):
         return True
-    return f.get("experience") == "over" and f.get("level") in (a.get("experience") or [])
+    return f.get("experience") == "over" and f.get("level") in picked
 
 
 async def _reported(db, job_ids: list[str]) -> set[str]:
@@ -518,7 +533,7 @@ async def run_user(db, u: dict[str, Any], site: dict[str, Any], day: str, counts
             why = "reported"
         if not why and j.get("company_id") in blocked:
             why = "company_marks"
-        if not why and not level_ok(fits[j["_id"]], a):
+        if not why and not level_ok(fits[j["_id"]], a, j):
             why = "experience"
         if why:
             counts[f"skip_{why}"] = counts.get(f"skip_{why}", 0) + 1

@@ -8,12 +8,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const FILES = ['home.json', 'pages.json', 'setup.json', 'replies.json', 'weekly.json', 'squad.json'].map((f) => join(here, '..', 'src', 'i18n', f));
+export const FILES = ['home.json', 'pages.json', 'setup.json', 'replies.json', 'weekly.json', 'approve.json', 'quick.json', 'playground.json', 'rounds.json', 'playground-learn.json', 'squad.json'].map((f) => join(here, '..', 'src', 'i18n', f));
 export const CSV_PATH = join(here, '..', '..', 'docs', 'translations-review.csv');
 export const STATUS = 'needs native review';
 
 /** Where a string is shown, for the reviewer (from its key). */
 export function pageOf(key, file) {
+  if (file.endsWith('quick.json')) return key.startsWith('verified.') ? '/verified (10-minute check: Verified tag link)' : '/jobs, /me/skill-checks, /company (10-minute check)';
   if (key === 'lang.label') return 'All translated pages · language switch';
   if (key.startsWith('nav.')) return 'Header (home, /for-orgs, /jobs)';
   if (key === 'org.start') return 'Home + /for-orgs';
@@ -30,6 +31,7 @@ export function pageOf(key, file) {
   if (key.startsWith('verify.')) return '/verify (certificate check)';
   if (key.startsWith('co.')) return '/for-companies, /company';
   if (key.startsWith('gr.')) return '/grievance';
+  if (key.startsWith('aa.link.')) return '/auto-apply/confirm (one-tap Approve / Skip link from Auto Apply emails)';
   if (key.startsWith('aa.')) return '/me/auto-apply (Auto Apply)';
   if (key.startsWith('pill.')) return 'Every /me page (status pill)';
   if (key.startsWith('simple.')) return '/me/simple (Easy dashboard)';
@@ -38,6 +40,9 @@ export function pageOf(key, file) {
   if (key.startsWith('setup.')) return '/me/simple, /me/simple/setup (Easy dashboard: profile setup steps)';
   if (key.startsWith('weekly.')) return '/me/settings (Notifications: weekly report email)';
   if (key.startsWith('squad.')) return '/me/help (Help & referral: squad invites on WhatsApp)';
+  if (key.startsWith('pg.')) return '/playground (code playground)';
+  if (key.startsWith('pgl.')) return '/playground/project and the other playground modes (STEP C)';
+  if (key.startsWith('rd.')) return '/playground/interview, /playground/round, /playground/tests (timed coding rounds)';
   if (key.startsWith('phone.')) return 'Every phone box (sign-up, profile, Easy dashboard resume questions)';
   return '';
 }

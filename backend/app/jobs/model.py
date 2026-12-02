@@ -240,10 +240,40 @@ class JobIn(BaseModel):
         return self
 
 
-def dedupe_key(company: str, title: str, locations: list[str], remote: bool, apply_to: str) -> str:
+# tracking added to a link by job boards and newsletters ("?utm_source=naukri"): the same posting, not another one
+_TRACKING = re.compile(r"^(utm_\w+|gclid|fbclid|msclkid|mc_\w+|ref|referrer|refid|src|source|trk|trackingid|campaign)$")
+
+
+def apply_key(apply_to: str) -> str:
+    """The apply link or email as the dedupe key uses it: lower case, no fragment, no tracking parameters (the other
+    parameters stay: "?jobId=123" names the posting), no trailing slash."""
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+    v = apply_to.strip().lower()
+    if "://" not in v:
+        return v.rstrip("/")
+    u = urlsplit(v)
+    query = urlencode([(k, x) for k, x in parse_qsl(u.query, keep_blank_values=True) if not _TRACKING.match(k)])
+    return urlunsplit((u.scheme, u.netloc, u.path, query, "")).rstrip("/")
+
+
+def dedupe_key(
+    company: str, title: str, locations: list[str], remote: bool, apply_to: str, legacy: bool = False
+) -> str:
+    """The same posting sent again has the same key. legacy: the key before tracking parameters were ignored (a job
+    stored then is still found by it: app/jobs/service.save)."""
     places = "remote" if remote and not locations else "|".join(sorted(_fold(x) for x in locations))
-    raw = "\x1f".join([_fold(company), _fold(title), places, apply_to.strip().lower().rstrip("/")])
+    link = apply_to.strip().lower().rstrip("/") if legacy else apply_key(apply_to)
+    raw = "\x1f".join([_fold(company), _fold(title), places, link])
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
+
+
+def dedupe_keys(job: "JobIn") -> list[str]:
+    """[the key, the legacy key when it differs]."""
+    remote = job.work_type == "remote"
+    apply_to = job.apply_url if job.apply_method == "link" else job.apply_email if job.apply_method == "email" else ""
+    keys = [dedupe_key(job.company.name, job.title, job.locations, remote, apply_to or "", legacy=x) for x in (0, 1)]
+    return list(dict.fromkeys(keys))
 
 
 def slug_for(title: str, company: str) -> str:
