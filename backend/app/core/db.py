@@ -104,6 +104,7 @@ AUTO_ITEMS = "auto_items"  # Auto Apply: one per (user, job), unique: applied / 
 AUTO_COPIES = "auto_copies"  # the tailored resume copy Auto Apply sent for one job (the version on the application)
 EMAIL_BLOCKS = "email_blocks"  # _id = an address or "@domain": no Auto Apply email after a bounce / a complaint
 AUTO_RUNS = "auto_runs"  # _id = IST day: the daily Auto Apply run log
+WEEKLY_REPORTS = "weekly_reports"  # _id = ISO week ("2026-W48"): how many weekly report emails went (counts only)
 # Auto Apply 2.0 email applications (A3)
 AUTO_ALIASES = "auto_aliases"  # _id = the local part of a candidate's apply address (firstname.x7k2) → user_id
 AUTO_MAIL = "auto_mail"  # one row per Auto Apply 2.0 email sent (first / follow-up): to, source, day, delivery, reply
@@ -114,11 +115,14 @@ ATS_CONNECTIONS = "ats_connections"  # _id = company id: its hiring system (part
 ATS_DELIVERIES = "ats_deliveries"  # one per application sent to a company's hiring system: state, tries, status
 FORM_SITES = "auto_form_sites"  # A5: _id = a company site (host, no www): form / one-tap only, robots, terms, counts
 # Auto Apply 2.0 one-tap (A6)
+AUTO_PREP = "auto_prep"  # _id = job:lang: AI "likely questions" from one job post (the post only, no person), 90 days
 AUTO_MORNINGS = "auto_mornings"  # _id = user:day: the morning "N jobs ready" list (items, count, seen, mailed)
 HELPER_CODES = "auto_helper_codes"  # _id = keyed hash of a pairing code for the Nm7 Apply helper: 10 minutes, one use
 HELPER_TOKENS = "auto_helper_tokens"  # one per paired browser: token hash, scope (kits, mark applied), expiry, revoked
 HELPER_ANSWERS = "auto_helper_answers"  # answers the candidate approved in the Apply helper (reused later)
 HELPER_MISSES = "auto_helper_misses"  # opt-in, anonymous: labels the helper couldn't fill, by host, counts
+# Auto Apply 2.0 one-tap approve links (email, later WhatsApp): _id = keyed hash of a used link, gone after expiry
+AUTO_LINK_USES = "auto_link_uses"
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
@@ -128,6 +132,8 @@ COMPANIES = "companies"  # company accounts (Phase 2): details, registration, em
 SAVED_JOBS = "saved_jobs"  # _id = user:job: a job someone saved on the job board (removed with the account)
 PLAYGROUND_SNIPPETS = "playground_snippets"  # /playground: a person's saved code (files, versions, share token)
 PLAYGROUND_TEST_SETS = "playground_test_sets"  # STEP D: a company coding test or a college set / drive round
+PLAYGROUND_PROJECTS = "playground_projects"  # /playground/project: a file tree, its tests, published on the profile
+PLAYGROUND_RESULTS = "playground_results"  # _id = user:key: best hidden-test score of a problem / challenge
 PLAYGROUND_CHALLENGES = "playground_challenges"  # pg-hij: a company's own coding challenge (Nm7 reviews it)
 PLAYGROUND_TESTS = "playground_tests"  # playground STEP D: one timed coding round (mock, company, college, drive)
 SAVED_SEARCHES = "saved_searches"  # PR C: a person's saved /jobs searches (URL values) and their daily alert email
@@ -151,6 +157,7 @@ SKILL_QUESTIONS = "skill_questions"  # Phase 5 H3: the skill check question bank
 SKILL_ATTEMPTS = "skill_attempts"  # Phase 5 H3: one skill check taken (questions, marks, tab switches, spoken text)
 VETTING_BANKS = "vetting_banks"  # Vetting V2: per role the bank version, topics, practical task and rubric history
 VETTING_VERIFIED = "vetting_verified"  # Vetting V2: "Skill verified" (L2) records: role, band, scores, expires_at
+VETTING_QUICK = "vetting_quick"  # the 10-minute check's "Verified" tags (deleted 30 days after they end)
 VETTING_QUEUE = "vetting_queue"  # Vetting V2: Admin review (task grades) and integrity queues
 VETTING_DEMAND = "vetting_demand"  # Vetting V1: the hourly demand watch (live jobs by role × city × band)
 VETTING_LEVEL_LOG = "vetting_level_log"  # Vetting V1: every change of a person's level or ⚡ (what changed it, when)
@@ -177,6 +184,10 @@ TRUST_EMPLOYER_LOOKUPS = "trust_employer_lookups"  # T4: one row per paid regist
 TRUST_AGENT_PREFS = "trust_agent_prefs"  # T5: _id = user id: WhatsApp / call channels, language, quiet days, opt-outs
 TRUST_AGENT_CONVOS = "trust_agent_convos"  # T5: one per job × candidate: the WhatsApp / AI call flow, answers, slot
 TRUST_AGENT_EVENTS = "trust_agent_events"  # T5: one row per contact / reply / call / booking / opt-out (counts, caps)
+WA_UPDATE_PREFS = (
+    "wa_update_prefs"  # WhatsApp updates (job seekers): _id = user id: on, verified number, language, stop
+)
+WA_UPDATE_LOGS = "wa_update_logs"  # WhatsApp updates: each message sent / tapped (text, kind, day; consent, 90 days)
 TRUST_AGENT_LOGS = "trust_agent_logs"  # T5: "What we said": message and call transcript text (consent; 90 days)
 TRUST_WORK_PREFS = "trust_work_prefs"  # T6: _id = user id: Work preferences (self-declared) and the coarse location pin
 TRUST_CRITERIA = "trust_criteria"  # T7: _id = job id: the job's requirements (extracted once per JD version, editable)
@@ -213,7 +224,9 @@ PRACTICE_ATTEMPTS = "practice_attempts"  # Phase 6 S3: practice tests (never a v
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
+PAGESPEED_RUNS = "pagespeed_runs"  # Daily report: weekly PageSpeed (6 pages) + Search Console checks; last 26
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
+RUNNER_RUNS = "runner_runs"  # Playground B: one row per program run on Nm7's runner (language, time, status; no code)
 COLLECTIONS = (
     USERS,
     EMAIL_CODES,
@@ -288,6 +301,8 @@ COLLECTIONS = (
     SAVED_JOBS,
     SAVED_SEARCHES,
     PLAYGROUND_SNIPPETS,
+    PLAYGROUND_PROJECTS,
+    PLAYGROUND_RESULTS,
     PLAYGROUND_TESTS,
     PLAYGROUND_TEST_SETS,
     PLAYGROUND_CHALLENGES,
@@ -299,6 +314,7 @@ COLLECTIONS = (
     AUTO_ITEMS,
     AUTO_COPIES,
     AUTO_RUNS,
+    WEEKLY_REPORTS,
     EMAIL_BLOCKS,
     AUTO_ALIASES,
     AUTO_MAIL,
@@ -308,11 +324,13 @@ COLLECTIONS = (
     ATS_DELIVERIES,
     FORM_SITES,
     AUTO_MORNINGS,
+    AUTO_PREP,
     HELPER_CODES,
     HELPER_TOKENS,
     HELPER_ANSWERS,
     HELPER_MISSES,
     HELPER_STATS,
+    AUTO_LINK_USES,
     CWS_REVIEWER,
     HIRE_PROFILES,
     HIRE_INVITES,
@@ -321,6 +339,7 @@ COLLECTIONS = (
     SKILL_ATTEMPTS,
     VETTING_BANKS,
     VETTING_VERIFIED,
+    VETTING_QUICK,
     VETTING_QUEUE,
     VETTING_PHOTOS,
     TRUST_CONSENTS,
@@ -340,6 +359,8 @@ COLLECTIONS = (
     TRUST_AGENT_CONVOS,
     TRUST_AGENT_EVENTS,
     TRUST_AGENT_LOGS,
+    WA_UPDATE_PREFS,
+    WA_UPDATE_LOGS,
     TRUST_WORK_PREFS,
     TRUST_CRITERIA,
     TRUST_CRITERIA_EVALS,
@@ -380,6 +401,8 @@ COLLECTIONS = (
     JOINING_REPORTS,
     DAILY_REPORTS,
     COLLECTOR_RUNS,
+    PAGESPEED_RUNS,
+    RUNNER_RUNS,
 )
 
 DAY = 86_400
@@ -413,6 +436,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("referral_code", unique=True, partialFilterExpression=_str("referral_code")),
         IndexModel("referred_by"),
         IndexModel("google.sub", unique=True, partialFilterExpression=_str("google.sub")),  # Sign in with Google
+        # Admin → Daily report's "Plan goals": sign-ups and active people of the last days are counted, never loaded
+        IndexModel("created_at"),
+        IndexModel("last_active_at", sparse=True),
+        IndexModel("active_days", sparse=True),
     ],
     EMAIL_CODES: [
         IndexModel([("user_id", ASCENDING), ("purpose", ASCENDING), ("used_at", ASCENDING)]),
@@ -454,6 +481,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         # the job page's "More from this company" (and the company page's job list)
         IndexModel([("company_id", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("company.name", ASCENDING), ("posted_at", DESCENDING)]),
+        # hotfix 1 Dec: the job page's "Similar jobs" ($or of shared skills / same experience) without a full scan
+        IndexModel([("skills", ASCENDING), ("posted_at", DESCENDING)]),
+        IndexModel([("experience", ASCENDING), ("posted_at", DESCENDING)]),
     ],
     SAVED_JOBS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)])],
     SAVED_SEARCHES: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("alert")],
@@ -461,6 +491,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]),
         IndexModel("share_token", unique=True, partialFilterExpression={"share_token": {"$type": "string"}}),
     ],
+    PLAYGROUND_PROJECTS: [
+        IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]),
+        IndexModel("pub", unique=True, partialFilterExpression={"pub": {"$type": "string"}}),
+    ],
+    PLAYGROUND_RESULTS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     PLAYGROUND_TESTS: [
         IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel(
@@ -510,7 +545,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     ATS_CONNECTIONS: [IndexModel("partner")],
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],
+    AUTO_PREP: [IndexModel("at", expireAfterSeconds=90 * DAY)],
     HELPER_CODES: [IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
+    AUTO_LINK_USES: [IndexModel("expires_at", expireAfterSeconds=DAY)],  # kept a day past the link's own expiry
     HELPER_ANSWERS: [IndexModel([("user_id", ASCENDING), ("q_norm", ASCENDING)], unique=True), IndexModel("at")],
     HELPER_MISSES: [IndexModel([("count", DESCENDING)]), IndexModel("last_at")],
     HELPER_TOKENS: [
@@ -526,6 +563,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("user_id"),
     ],
     HIRE_PROFILES: [IndexModel([("on", ASCENDING), ("confirmed_at", DESCENDING)])],
+    RUNNER_RUNS: [IndexModel([("at", DESCENDING)]), IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     LEARN_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)])],
     PRACTICE_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("started_at", DESCENDING)])],
     OFFER_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
@@ -568,6 +606,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("user_id", ASCENDING), ("test", ASCENDING)], unique=True),
         IndexModel([("test", ASCENDING), ("expires_at", ASCENDING)]),
     ],
+    VETTING_QUICK: [
+        IndexModel([("user_id", ASCENDING), ("test", ASCENDING)], unique=True),
+        IndexModel("token", unique=True),
+        IndexModel("delete_at", expireAfterSeconds=0),
+    ],
     VETTING_QUEUE: [IndexModel([("kind", ASCENDING), ("status", ASCENDING), ("created_at", DESCENDING)])],
     VETTING_PHOTOS: [IndexModel("delete_at", expireAfterSeconds=0), IndexModel("attempt_id")],
     VETTING_LEVEL_LOG: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
@@ -609,6 +652,12 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],  # fmt: skip
     TRUST_EMPLOYER_LOOKUPS: [IndexModel("at"), IndexModel([("company_id", ASCENDING), ("at", DESCENDING)])],
     TRUST_AGENT_PREFS: [IndexModel("wa_id"), IndexModel("updated_at")],
+    WA_UPDATE_PREFS: [IndexModel("wa_id"), IndexModel("on")],
+    WA_UPDATE_LOGS: [
+        IndexModel([("user_id", ASCENDING), ("day", ASCENDING), ("kind", ASCENDING)]),
+        IndexModel("msg_id", sparse=True),
+        IndexModel("created_at"),
+    ],
     TRUST_WORK_PREFS: [IndexModel("updated_at"), IndexModel("location.at", sparse=True)],
     TRUST_SPOKEN: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("created_at")],
     TRUST_SPOKEN_AUDIO: [IndexModel("user_id"), IndexModel("created_at")],
@@ -734,6 +783,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("org_id", ASCENDING), ("created_at", DESCENDING)]),
     ],
     COLLECTOR_RUNS: [IndexModel([("day", ASCENDING), ("started_at", DESCENDING)])],
+    PAGESPEED_RUNS: [IndexModel([("started_at", DESCENDING)])],
     AUDIT_LOG: [
         IndexModel([("at", DESCENDING)]),
         IndexModel("action"),
@@ -815,6 +865,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("v2", ASCENDING), ("created_at", ASCENDING)], partialFilterExpression={"v2": True}),
         # T13: time to hire reads a company's applications per job (aggregations grouped by job)
         IndexModel([("company_id", ASCENDING), ("job_id", ASCENDING)], sparse=True),
+        # the "Usually replies in N days" badge reads a company's Nm7 applications of the last 90 days
+        IndexModel([("company_id", ASCENDING), ("created_at", ASCENDING)], partialFilterExpression={"channel": "nm7"}),
+        IndexModel("created_at"),  # the Daily report's applications per day and "Plan goals"
     ],
     ATS_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     # _id is the owner's user id; short is the code of the short link

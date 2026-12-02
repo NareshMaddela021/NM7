@@ -38,6 +38,7 @@ export const NAV = [
   ['settings', '/admin/courses', 'Courses', <IcBook key="i" />],
   ['settings', '/admin/learn-paths', 'Learning paths', <IcTrend key="i" />],
   ['automation', '/admin/automation', 'Automation', <IcBolt key="i" />],
+  ['jobs', '/admin/code-runner', 'Code runner', <IcPlay key="i" />],
   ['team', '/admin/team', 'Team & audit log', <IcLock key="i" />],
   ['organizations', '/admin/orgs', 'Organizations', <IcCap key="i" />],
   ['organizations', '/admin/college-groups', 'College groups', <IcGlobe key="i" />],
@@ -112,7 +113,7 @@ export const NAV_GROUPS = [
   ['People', ['/admin/customers', '/admin/experts', '/admin/stories', '/admin/team']],
   ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/coding-tests', '/admin/programs', '/admin/joining-reports']],
   ['Colleges', ['/admin/orgs', '/admin/college-groups', '/admin/shared-resumes', '/admin/plans']],
-  ['Setup', ['/admin/settings', '/admin/codes', '/admin/courses', '/admin/learn-paths', '/admin/automation']],
+  ['Setup', ['/admin/settings', '/admin/codes', '/admin/courses', '/admin/learn-paths', '/admin/automation', '/admin/code-runner']],
 ];
 
 export const KEYS_MISSING = 'Razorpay keys missing: add RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET in Render';

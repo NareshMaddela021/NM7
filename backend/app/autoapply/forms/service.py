@@ -80,6 +80,7 @@ REASONS = {
     "server": "The company’s site had a problem, so it’s ready for you to apply.",
     "form_error": "The company’s form didn’t accept the application, so it’s ready for you to apply.",
     "no_answer": "The company’s site didn’t answer, so it’s ready for you to apply.",
+    "asked": "You made this kit from the job. Apply on the company’s own page.",  # app/autoapply/jobkit.py
     "private": "The link doesn’t lead to a public website.",
     "site_one_tap": "Nm7 leaves this company’s site to you: apply with one tap.",
     "no_form": "Nm7 couldn’t find a simple application form on the page.",

@@ -6,7 +6,7 @@ import RD from '../../../i18n/rounds.json';
 import { clock, leftMs, practiceScore, sameOutput } from '../../../lib/playground/rounds';
 
 vi.mock('../CodeEditor', () => ({ default: () => <div data-testid="pg-editor" /> })); // Monaco loads in the browser only
-const { default: MockInterview, RoundList } = await import('./MockInterview');
+const { default: MockInterview, MockSetup, RoundList } = await import('./MockInterview');
 const { default: TimedRound, Report } = await import('./TimedRound');
 const { translate } = await import('../../../lib/i18n');
 
@@ -38,6 +38,21 @@ describe('pages', () => {
     expect(out).toContain('Mock coding interview');
     expect(out).toContain('data-testid="rd-signin"');
   });
+  it('no code sandbox yet: "open soon" with the way to the playground, and no Start or pickers; ready: the setup', () => {
+    const props = { list: [{ id: 'sum-even', title: 'Sum of even numbers' }], pick: 'sum-even', minutes: 30, busy: false, msg: '', t,
+      onPick: () => {}, onMinutes: () => {}, onStart: () => {}, practice: <a href="/playground" data-testid="rd-practice">{t('rd.soonLink')}</a> };
+    const soon = renderToStaticMarkup(<MockSetup {...props} ready={false} />);
+    expect(soon).toContain('data-testid="rd-soon"');
+    expect(soon).toContain('Mock interviews open soon');
+    expect(soon).toContain('data-testid="rd-practice"');
+    expect(soon).not.toMatch(/rd-start|rd-problem|rd-minutes|paused/);
+    const ready = renderToStaticMarkup(<MockSetup {...props} ready />);
+    expect(ready).not.toContain('rd-soon');
+    expect(ready).toMatch(/<button[^>]*data-testid="rd-start"/);
+    expect(ready).not.toMatch(/<button[^>]*disabled[^>]*data-testid="rd-start"/);
+    expect(ready).toContain('Sum of even numbers');
+    expect(renderToStaticMarkup(<MockSetup {...props} ready={null} />)).toMatch(/<button[^>]*disabled[^>]*data-testid="rd-start"/); // still asking
+  });
   it('a round shows loading first, and the list shows each round\'s state', () => {
     expect(at('/playground/round/abc', <TimedRound />, '/playground/round/:id')).toContain('Loading the round');
     const out = renderToStaticMarkup(<MemoryRouter><RoundList t={t} rounds={[
@@ -68,6 +83,10 @@ describe('strings and chunks', () => {
     for (const kind of ['mock', 'company', 'college', 'drive']) for (const l of ['en', 'te', 'hi']) expect(RD[l][`rd.kind.${kind}`]).toBeTruthy();
     expect(Object.keys(RD.te).sort()).toEqual(Object.keys(RD.en).sort());
     expect(Object.keys(RD.hi).sort()).toEqual(Object.keys(RD.en).sort());
+  });
+  it('no empty band above the setup card: the heading in the page column does not take .pg-head\'s 260px flex-basis', () => {
+    expect(readFileSync(new URL('./MockInterview.jsx', import.meta.url), 'utf8')).toContain('className="pg-head rd-head"');
+    expect(readFileSync(new URL('../../../styles/rounds.css', import.meta.url), 'utf8')).toMatch(/\.rd-head \{ flex: none; \}/);
   });
   it('the pages are their own chunks and the Easy dashboard never imports them', () => {
     const entry = readFileSync(new URL('../Entry.jsx', import.meta.url), 'utf8');

@@ -13,6 +13,9 @@ export const getRound = (id) => http(`${BASE}/${enc(id)}`);
 export const saveDraft = (id, language, source) => http(`${BASE}/${enc(id)}/draft`, { method: 'PUT', body: { language, source } });
 export const runSamples = (id, language, source) => http(`${BASE}/${enc(id)}/run`, { method: 'POST', body: { language, source }, timeout: 70_000 });
 export const submitRound = (id, body) => http(`${BASE}/${enc(id)}/submit`, { method: 'POST', body, timeout: 120_000 });
+/** Can timed rounds run now? Nm7's code runner answers GET /api/runner/status {state, ready}; while it is not set
+ *  up the mock interview says "open soon" instead of a Start button that would fail. */
+export const sandboxReady = () => http('/api/runner/status').then((r) => r?.ready === true);
 export const saveReview = (id, body) => http(`${BASE}/${enc(id)}/review`, { method: 'PUT', body });
 
 /** The file name the editor gets for a language (it picks the highlighting). */
