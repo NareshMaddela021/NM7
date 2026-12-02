@@ -39,6 +39,7 @@ from app.core.email import Email, MailerDep, send_safely
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import IST, now
+from app.hire.vetting.quick import application_out as quick_out
 from app.jobs import fit as fitmod
 from app.jobs.apply import status_change
 from app.me.service import ms
@@ -123,6 +124,7 @@ def _row(a, job, user, r, pooled: bool) -> dict[str, Any]:
         "timeline": [{"status": s["status"], "at": ms(s["at"])} for s in a.get("timeline") or []],
         "level": _level(user),  # Vetting V1: L0–L4 and ⚡ (never integrity details)
         "l4": l4_of(user),  # Vetting V4: "Nm7 verified" and the reference line
+        "verifiedTag": quick_out(a.get("verified_tag")),  # the 10-minute check's tag (only when the person added it)
         "auto": None,  # Auto Apply 2.0 (A2): "Sent by Auto Apply" with score, 3 reasons, cover note (_auto below)
     }
 
@@ -156,6 +158,22 @@ def _level(user: dict[str, Any] | None) -> dict[str, Any] | None:
         "readyNow": bool(v.get("ready_now")),
         "skillVerified": v.get("skill_verified") or [],
     }
+
+
+async def _shared_badges_only(db, rows: list[dict[str, Any]]) -> None:
+    """Privacy: a "Skill verified" badge shows to the company only when the candidate shares that skill check
+    (the share switch on their result). Runs before _auto, so the Auto Apply block follows the same rule."""
+    from app.hire.skillcheck import shared_skills
+    from app.hire.vetting.levels import LEVELS, for_company
+
+    have = [r for r in rows if r.get("level") and r["level"].get("skillVerified")]
+    sharing = await shared_skills(db, [r["userId"] for r in have])
+    for r in have:
+        ok = sharing.get(r["userId"], set())
+        lv = r["level"]
+        lv["skillVerified"] = [x for x in lv["skillVerified"] if (x.get("test") if isinstance(x, dict) else x) in ok]
+        lv["level"] = for_company(lv["level"], bool(lv["skillVerified"]))  # no shared badge: not shown as L2
+        lv["label"] = LEVELS[lv["level"]]
 
 
 def _contact(user: dict[str, Any] | None, r: dict[str, Any] | None) -> dict[str, str]:
@@ -224,6 +242,7 @@ async def applicants(
     if not shown:  # the vetting engine hidden from this company: no level chips
         for row in rows:
             row["level"] = row["l4"] = None
+    await _shared_badges_only(db, rows)
     for row, a in zip(rows, apps, strict=True):
         _auto(row, a, shown)
     from app.trust.digilocker.router import add_badges
@@ -280,6 +299,7 @@ async def applicant(cid: str, app_id: str, db: DB, x_recruiter_account: str | No
     shown = await access.for_company(db, c, acc)
     if not shown:
         out["level"] = out["l4"] = None
+    await _shared_badges_only(db, [out])
     _auto(out, a, shown)
     from app.trust.digilocker.router import add_badges
 

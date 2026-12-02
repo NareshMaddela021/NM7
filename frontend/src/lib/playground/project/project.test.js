@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { transform } from 'sucrase';
 import { add, allFolders, buildTree, cleanPath, remove, rename, starterProject, STARTERS } from './tree';
@@ -124,5 +124,18 @@ describe('ZIP', () => {
     expect(unzipProject(new Uint8Array([1, 2, 3])).error).toBe('bad');
     expect(unzipProject(new Uint8Array(3 * 1024 * 1024)).error).toBe('big');
     expect(unzipProject(zipSync({ 'a.png': new Uint8Array([0, 1]) })).error).toBe('empty');
+  });
+});
+
+// Run on the sample Python project, in a local Python (NM7_PYTHON, else python3) the way engine-py.js runs the bundle:
+// main.py imports lib/greet.py and reads the Input box. Skipped when there is no Python.
+const PY_BIN = process.env.NM7_PYTHON || 'python3';
+const HAS_PYTHON = spawnSync(PY_BIN, ['-c', 'import sys']).status === 0;
+describe.skipIf(!HAS_PYTHON)('Run on the sample Python project (local Python)', () => {
+  it('prints hello(input()) from main.py through lib/greet.py', () => {
+    const code = bundlePython(STARTERS.python.files, 'main.py', '__import__("tempfile").mkdtemp()');
+    const r = spawnSync(PY_BIN, ['-c', code], { input: 'Asha\n', encoding: 'utf8' });
+    expect(r.stderr).toBe('');
+    expect(r.stdout).toBe('Hello, Asha!\n');
   });
 });

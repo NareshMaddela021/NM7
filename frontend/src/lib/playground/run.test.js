@@ -66,6 +66,17 @@ describe('runWorker: engines that load a runtime first', () => {
       { kind: 'image', src: 'data:image/png;base64,iVBORw0KGgo=' },
     ]);
   });
+  it('Python says which packages it is loading; anything malformed is ignored', async () => {
+    const got = [];
+    const r = runWorker(() => new FakeWorker((w) => {
+      w.emit({ type: 'loading', packages: ['NumPy', 'scikit-learn'] });
+      w.emit({ type: 'loading', packages: 'NumPy' });
+      w.emit({ type: 'ready' });
+      w.emit({ type: 'done' });
+    }), {}, { loadTimeoutMs: 5000, onLoading: (p) => got.push(p) });
+    expect((await r.done).status).toBe('ok');
+    expect(got).toEqual([['NumPy', 'scikit-learn']]);
+  });
   it('a runtime that never loads ends as "loadfail"', async () => {
     vi.useFakeTimers();
     const r = runWorker(() => new FakeWorker(() => {}), {}, { timeoutMs: 1000, loadTimeoutMs: 5000 });

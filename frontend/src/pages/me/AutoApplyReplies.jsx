@@ -1,17 +1,43 @@
 // Auto Apply 2.0, phase A7: the Replies tab (every reply across channels, newest first, unread dots, each linked to its
 // tracker row; interview invites stand out) and the This week tab (the last 7 days by channel, the weekly digest list
 // and the one-email-a-day rule). Part of the Auto Apply 2.0 page's chunk (no new route). Nothing scrolls sideways at
-// 390 px; no pop-up dialogs.
+// 390 px; no pop-up dialogs. Each email reply carries a label (conversation / task / interview / offer / rejected) the
+// candidate can change (their choice is final); tabs filter by label; the header says the response rate. A "rejected"
+// label never changes the application: only the "Mark as not selected" tap does. An interview reply carries the
+// Interview prep card (AutoApplyPrep.jsx).
 import { useCallback, useEffect, useState } from 'react';
 import { http } from '../../services/http';
+import { translate, useLang } from '../../lib/i18n';
+import REPLIES from '../../i18n/replies.json';
+
+// this file's strings (src/i18n/replies.json, all three languages, in this chunk only)
+const useT = () => { const [, lang] = useLang(); return (key, vars) => translate(lang, key, vars, REPLIES); };
 import { Chip, Empty, Skel } from './kit';
 import { IcStar } from '../../components/icons';
+import { PrepCard } from './AutoApplyPrep';
 
 const BASE = '/api/me/auto-apply/v2';
 const STATUS = { viewed: 'Viewed', shortlisted: 'Shortlisted', interview: 'Interview invite', offer: 'Offer', rejected: 'Not selected', closed: 'Job closed', no_reply: 'No reply' };
+export const LABELS = ['conversation', 'task', 'interview', 'offer', 'rejected'];
+const LTONE = { interview: 'ok', offer: 'ok', task: 'info', rejected: 'neutral', conversation: 'info' };
+
+/** The rows a filter tab shows: all, unread, or one label. */
+export function filterRows(items, only) {
+  if (only === 'unread') return items.filter((e) => e.unread);
+  if (LABELS.includes(only)) return items.filter((e) => e.replyLabel === only);
+  return items;
+}
+
+/** The header's response rate line. */
+export function rateText(rr, t) {
+  if (!rr || rr.rate == null) return t('aa.rep.rateNone');
+  return t('aa.rep.rate', { rate: rr.rate, n: rr.replies, sent: rr.sent });
+}
+
 const fmtAt = (ms) => (ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 
-function Entry({ e, onOpen, onRead }) {
+export function Entry({ e, onOpen, onRead, onLabel, onNotSelected, onPrep }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const tag = e.source === 'email' ? e.kindText : STATUS[e.status] || 'Update';
   const tone = e.interview ? 'ok' : e.kind === 'rejection' ? 'neutral' : 'info';
@@ -23,7 +49,10 @@ function Entry({ e, onOpen, onRead }) {
           <strong className="small aa2-wrap">{e.unread && <span className="aa2-dot" aria-label="Unread" />}{e.company || 'A company'}{e.title ? <span className="muted"> · {e.title}</span> : null}</strong>
           <span className="xs muted aa2-wrap">{e.label} · {fmtAt(e.at)}</span>
         </span>
-        <Chip tone={tone} testid="aa2-inbox-tag">{e.interview ? <IcStar size={14} fill="currentColor" /> : null}{e.interview ? ' ' : ''}{tag}</Chip>
+        <span className="row g4" style={{ flexWrap: 'wrap' }}>
+          {e.replyLabel && <Chip tone={LTONE[e.replyLabel]} testid="aa2-inbox-label">{t(`aa.rep.l.${e.replyLabel}`)}</Chip>}
+          <Chip tone={tone} testid="aa2-inbox-tag">{e.interview ? <IcStar size={14} fill="currentColor" /> : null}{e.interview ? ' ' : ''}{tag}</Chip>
+        </span>
       </div>
       {e.source === 'email' ? (
         <>
@@ -33,16 +62,28 @@ function Entry({ e, onOpen, onRead }) {
         </>
       ) : <p className="small aa2-wrap" style={{ margin: 0 }}>{e.text}</p>}
       {e.interview && <p className="xs aa2-wrap" style={{ margin: 0 }} data-testid="aa2-inbox-interview">Reply to the company to confirm a time. Nm7 never answers for you.</p>}
+      {e.prep && e.itemId && onPrep && <PrepCard t={t} onOpen={() => onPrep(e.itemId)} />}
       <div className="row g8 aa2-actions">
         {e.source === 'email' && <button type="button" className="link-btn small" aria-expanded={open} onClick={toggle} data-testid="aa2-inbox-open">{open ? 'Show less' : 'Read the reply'}</button>}
         {e.itemId && <button type="button" className="link-btn small" onClick={() => { if (e.unread) onRead(e.id); onOpen(e.itemId); }} data-testid="aa2-inbox-tracker">See it in the tracker</button>}
+        {e.source === 'email' && e.replyLabel === 'rejected' && e.itemId && <button type="button" className="link-btn small" onClick={() => onNotSelected(e.itemId)} data-testid="aa2-inbox-notselected">{t('aa.rep.notSelected')}</button>}
         {e.unread && e.source !== 'email' && <button type="button" className="link-btn small" onClick={() => onRead(e.id)} data-testid="aa2-inbox-read">Mark as read</button>}
       </div>
+      {e.source === 'email' && (
+        <label className="row g8 xs muted" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
+          <span>{t('aa.rep.labelIs')} <span data-testid="aa2-inbox-by">({t(`aa.rep.by.${e.replyLabelBy || 'rules'}`)})</span></span>
+          <select className="input" style={{ width: 'auto', minWidth: 0 }} value={e.replyLabel || 'conversation'} onChange={(x) => onLabel(e.id, x.target.value)} data-testid="aa2-inbox-relabel" aria-label={t('aa.rep.change')}>
+            {LABELS.map((k) => <option key={k} value={k}>{t(`aa.rep.l.${k}`)}</option>)}
+          </select>
+        </label>
+      )}
+      {e.source === 'email' && e.replyLabel === 'rejected' && <p className="xs muted aa2-wrap" style={{ margin: 0 }}>{t('aa.rep.notSelectedHint')}</p>}
     </li>
   );
 }
 
-export function Inbox({ toast, onOpen, onChanged }) {
+export function Inbox({ toast, onOpen, onChanged, onPrep }) {
+  const t = useT();
   const [d, setD] = useState(null);
   const [only, setOnly] = useState('all');
   const load = useCallback(() => http(`${BASE}/inbox`).then(setD).catch(() => setD({ items: [], unread: 0, interviews: 0 })), []);
@@ -50,21 +91,29 @@ export function Inbox({ toast, onOpen, onChanged }) {
   const read = async (ids) => {
     try { setD(await http(`${BASE}/inbox/read`, { method: 'POST', body: { ids } })); onChanged?.(); } catch (x) { toast(x.message); }
   };
+  const relabel = async (id, label) => {
+    try { setD(await http(`${BASE}/inbox/label`, { method: 'POST', body: { id, label } })); toast(t('aa.rep.saved')); } catch (x) { toast(x.message); }
+  };
+  const notSelected = async (itemId) => {
+    try { await http(`${BASE}/tracker/${itemId}/status`, { method: 'POST', body: { status: 'rejected' } }); toast(t('aa.rep.markedNot')); onChanged?.(); } catch (x) { toast(x.message); }
+  };
   if (!d) return <Skel cards={2} />;
-  const rows = d.items.filter((e) => (only === 'interview' ? e.interview : only === 'unread' ? e.unread : true));
+  const rows = filterRows(d.items, only);
+  const n = d.labels || {};
   return (
     <div className="stack g12" data-testid="aa2-inbox">
+      <p className="small" style={{ margin: 0 }} data-testid="aa2-inbox-rate"><strong>{rateText(d.responseRate, t)}</strong></p>
       <div className="aa2-bar">
         <span className="small muted" data-testid="aa2-inbox-count">{d.unread} unread · {d.interviews} interview invite{d.interviews === 1 ? '' : 's'}. Email replies, companies’ updates on Nm7 and hiring-system updates, newest first.</span>
         {d.unread > 0 && <button type="button" className="btn btn-outline btn-sm" onClick={() => read([])} data-testid="aa2-inbox-allread">Mark all as read</button>}
       </div>
       <div className="row g8" role="radiogroup" aria-label="Show" style={{ flexWrap: 'wrap' }}>
-        {[['all', 'All'], ['unread', 'Unread'], ['interview', 'Interview invites']].map(([k, l]) => (
-          <button key={k} type="button" role="radio" aria-checked={only === k} className={`aa2-tab ${only === k ? 'on' : ''}`} onClick={() => setOnly(k)} data-testid={`aa2-inbox-f-${k}`}>{l}</button>
+        {['all', 'unread', ...LABELS].map((k) => (
+          <button key={k} type="button" role="radio" aria-checked={only === k} className={`aa2-tab ${only === k ? 'on' : ''}`} onClick={() => setOnly(k)} data-testid={`aa2-inbox-f-${k}`}>{k === 'all' ? t('aa.rep.f.all') : k === 'unread' ? t('aa.rep.f.unread') : t(`aa.rep.l.${k}`)}{n[k] ? ` (${n[k]})` : ''}</button>
         ))}
       </div>
       {rows.length === 0 ? <Empty compact title={d.items.length ? 'Nothing here' : 'No replies yet'} testid="aa2-inbox-empty">When a company answers by email, opens or moves your application on Nm7, or its hiring system updates it, it shows here.</Empty>
-        : <ul className="stack g8 aa2-list">{rows.map((e) => <Entry key={e.id} e={e} onOpen={onOpen} onRead={(id) => read([id])} />)}</ul>}
+        : <ul className="stack g8 aa2-list">{rows.map((e) => <Entry key={e.id} e={e} onOpen={onOpen} onRead={(id) => read([id])} onLabel={relabel} onNotSelected={notSelected} onPrep={onPrep} />)}</ul>}
     </div>
   );
 }

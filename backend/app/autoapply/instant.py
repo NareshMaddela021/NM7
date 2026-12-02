@@ -371,7 +371,7 @@ async def consider(db, u: dict[str, Any], j: dict[str, Any], c: dict[str, Any], 
     if not p or not p.usable():
         return "skip_gate"
     f = (await fitmod.fits(db, uid, p, [j]))[j["_id"]]
-    if not engine.level_ok(f, a):
+    if not engine.level_ok(f, a, j):
         return "skip_experience"
     parts = score.parts(j, f, a, _level(u), await learning.penalties(db, uid))
     band = score.band(parts["score"], site, a)

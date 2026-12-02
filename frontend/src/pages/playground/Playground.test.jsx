@@ -35,7 +35,8 @@ describe('/playground', () => {
   });
   it('the page is its own chunk: App.jsx loads it lazily and nothing in the main code imports it', () => {
     const app = readFileSync(new URL('../../App.jsx', import.meta.url), 'utf8');
-    expect(app).toMatch(/lazy\(\(\) => import\('\.\/pages\/playground\/Playground'\)\)/);
+    expect(app).toMatch(/lazy\(\(\) => import\('\.\/pages\/playground\/Entry'\)\)/); // Entry.jsx routes /playground/* (STEP D)
+    expect(readFileSync(new URL('./Entry.jsx', import.meta.url), 'utf8')).toMatch(/lazy\(\(\) => import\('\.\/Playground'\)\)/);
     const editor = readFileSync(new URL('./CodeEditor.jsx', import.meta.url), 'utf8');
     expect(editor).toMatch(/import\('\.\/monaco'\)/); // Monaco only when the editor mounts
     expect(editor).not.toMatch(/from 'monaco-editor/);

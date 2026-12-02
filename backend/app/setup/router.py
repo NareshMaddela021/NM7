@@ -4,10 +4,15 @@
                                            where to pick up, done
   GET  /api/me/setup/{role}                one role
   PUT  /api/me/setup/{role} {answers?, skip?, step?, done?}   save one answer (or a skip) at once
+  GET  /api/me/setup/jobseeker/understood   Batch P1b: "What Nm7 understood" (app/setup/understood.py)
+  POST /api/me/setup/jobseeker/understood/dismiss   close that card
   POST /api/me/setup/nearest-city {lat, lng}   "Use my location": the nearest city nm7.si knows (nothing stored)
   GET  /api/me/setup/suggest?kind=job|college&q=   suggestions while typing
+  POST /api/me/setup/roles-from-resume {text?}  up to 6 clean role names that fit a resume the browser just read (or,
+                                           with no text, the Job Profile); nothing is stored
 
-Only name, contact and role are required (sign-up and the picker); every quick-start answer is optional. A view's
+Only name, contact and role are required (sign-up and the picker); every quick-start answer is optional, except that a
+job seeker finishes the one screen only with a resume or a LinkedIn profile link (steps.can_finish). A view's
 read-only mode refuses the PUT (app/auth/deps.py); an admin's personas (demo people) walk through it like anyone.
 """
 
@@ -38,6 +43,10 @@ class SetupIn(CamelModel):
     skip: list[str] = Field(default_factory=list, max_length=6)
     step: str | None = Field(None, max_length=20)
     done: bool = False
+
+
+class ResumeTextIn(CamelModel):
+    text: str = Field("", max_length=30_000)
 
 
 class PointIn(CamelModel):
@@ -98,6 +107,21 @@ async def suggest(
     return {"items": out}
 
 
+@router.post("/roles-from-resume")
+async def roles_from_resume(body: ResumeTextIn, auth: CurrentAuth, db: DB) -> dict[str, Any]:
+    """Role names that fit the resume (app/jobs/titles.roles_for_resume: only names from our role list)."""
+    _individual(auth)
+    from app.jobs.titles import roles_for_resume
+    from app.jobsearch import skills as dictionary
+    from app.jobsearch.facts import resume_text
+
+    text = body.text.strip() or resume_text(await store._job_profile(db, auth.user.id))
+    if not text:
+        return {"roles": [], "skills": []}
+    mine = dictionary.find(text)[:20]
+    return {"roles": roles_for_resume(set(mine), text), "skills": mine}
+
+
 @router.post("/nearest-city")
 async def nearest_city(body: PointIn, auth: CurrentAuth) -> dict[str, Any]:
     """The nearest city to a point the browser gave. Nothing is stored: the person sees the city and picks it."""
@@ -117,6 +141,22 @@ async def nearest_city(body: PointIn, auth: CurrentAuth) -> dict[str, Any]:
 
     name, where = min(CITY_COORDS.items(), key=lambda kv: km(kv[1]))
     return {"city": canonical_city(name), "km": round(km(where))}
+
+
+@router.get("/jobseeker/understood")
+async def understood_get(auth: CurrentAuth, db: DB) -> dict[str, Any]:
+    from app.setup import understood
+
+    return await understood.card(db, auth.user.id if _role(auth, "jobseeker") else "")
+
+
+@router.post("/jobseeker/understood/dismiss")
+async def understood_dismiss(auth: CurrentAuth, db: DB) -> dict[str, Any]:
+    from app.setup import understood
+
+    _role(auth, "jobseeker")
+    await understood.close(db, auth.user.id)
+    return await understood.card(db, auth.user.id)
 
 
 @router.get("/{role}")
@@ -139,6 +179,12 @@ async def put_one(role: str, body: SetupIn, auth: CurrentAuth, db: DB) -> dict[s
     if "l4_reviewer" in (new.get("services") or []) and not (await store.switches_for(db, auth.user.id))["vetting"]:
         new["services"] = [x for x in new["services"] if x != "l4_reviewer"]  # hidden while its switch is off
     u = await db[USERS].find_one({"_id": auth.user.id}) or {}
+    if body.done:
+        saved = ((u.get("setup") or {}).get(role) or {}).get("answers") or {}
+        found = await store.existing(db, u, role, await store.switches_for(db, auth.user.id))
+        merged = {k: v for k, v in {**found, **saved, **new}.items() if v not in (None, [])}
+        if not S.can_finish(role, merged):
+            raise ApiError(400, "resume_needed", "Add your resume or your LinkedIn profile link to finish.")
     await store.save(db, u, role, new, body.skip, body.step, body.done)
     from app.setup.checklist import forget
 

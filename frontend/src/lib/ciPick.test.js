@@ -25,7 +25,23 @@ describe('quick e2e pick', () => {
     // light is the default (CI_MODE unset or light); CI_MODE=full brings the whole suite back to every pull request
     expect(y).toMatch(/quick:\n\s+# [^\n]*\n\s+if: github.event_name == 'pull_request' && vars.CI_MODE != 'full'/);
     expect(y).toMatch(/live:\n\s+# [^\n]*\n\s+if: \(github.event_name != 'pull_request' \|\| vars.CI_MODE == 'full'\) && !inputs.shots_ref/); // not on a screenshots-only run
+    // the whole suite runs on 5 shards; one job needs them all and is the single pass/fail (go-live reads it)
+    expect(y).toMatch(/--shard=\$\{\{ matrix.shard \}\}\/\$\{\{ strategy.job-total \}\}/);
+    expect(y).toContain("fromJSON(inputs.specs && '[1]' || '[1, 2, 3, 4, 5]')");
+    expect(y).toMatch(/live-result:\n(?:\s+#[^\n]*\n)*\s+if: always\(\) && \(github.event_name != 'pull_request' \|\| vars.CI_MODE == 'full'\) && !inputs.shots_ref/);
+    expect(y).toContain("name: ${{ inputs.specs && 'e2e result (specs only)' || 'e2e result (full, 5 shards)' }}");
+    expect(y).toMatch(/needs: live\n/);
+    expect(y).toContain('[ "${{ needs.live.result }}" = success ]');
     expect(y).toContain('workflow_dispatch:');
     expect(y).toMatch(/schedule:\n\s+- cron:/);
+  });
+  it('the e2e reuse check (scripts/ci/e2e-already-passed.sh) looks for the job names e2e.yml really gives', () => {
+    const root = join(__dirname, '..', '..', '..');
+    const y = readFileSync(join(root, '.github', 'workflows', 'e2e.yml'), 'utf8');
+    const sh = readFileSync(join(root, 'scripts', 'ci', 'e2e-already-passed.sh'), 'utf8');
+    expect(y).toContain('name: live (shard ${{ matrix.shard }}/${{ strategy.job-total }})');
+    expect(sh).toContain('"live (shard $i/5)\tsuccess"'); // a tab between the job name and its result
+    expect(sh).toContain('e2e result (full, 5 shards)');
+    expect(sh).toContain('git -C "$G" merge-base --is-ancestor origin/main "$S"');
   });
 });

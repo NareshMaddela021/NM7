@@ -16,6 +16,14 @@ export const YEARS = [['1_3', '1–3 years'], ['3_5', '3–5 years'], ['5_8', '5
 export const SERVICES = [['resume_review', 'Resume review'], ['mock_interview', 'Mock interview'], ['career_guidance', 'Career guidance'], ['l4_reviewer', 'Skill verification reviewer (L4)']];
 export const CITIES = ['Hyderabad', 'Bengaluru', 'Chennai', 'Pune', 'Mumbai', 'Delhi', 'Kolkata', 'Visakhapatnam'];
 export const MAX_CITIES = 3;
+export const MAX_ROLES = 3;
+// the job seeker's one screen (Batch P1a; backend app/setup/steps.py has the same lists)
+export const JOBSEEKER_STEPS = ['resume', 'roles', 'city', 'pay', 'style'];
+export const NOTICE = ['immediate', '15_days', '30_days', '60_days', '90_days'];
+export const STYLES = ['on_site', 'hybrid', 'remote'];
+/** A public LinkedIn profile address (only the link is kept; nm7.si never opens or reads LinkedIn). */
+export const LINKEDIN_RE = /^(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\/in\/[A-Za-z0-9\-_%.]{2,100}\/?$/i;
+export const linkedinOk = (v) => LINKEDIN_RE.test(String(v || '').replace(/\s+/g, ''));
 export const COURSES = ['B.Tech', 'B.Com', 'B.Sc', 'BCA', 'BBA', 'B.A', 'Diploma', 'ITI', 'Intermediate / 12th', 'MBA', 'MCA', 'M.Tech'];
 
 /** The question and its one-line reward (never a made-up number). */
@@ -37,17 +45,30 @@ export const RESULTS_TITLE = { jobseeker: 'Jobs matched for you', student: 'Inte
 /* ---------- the step machine (pure: tested in quickStart.test.js) ---------- */
 
 /** The steps this person sees now, in order. switches: { trust, vetting } from the server. */
-export function stepsFor(role, a = {}, switches = {}) {
-  if (role === 'jobseeker') return ['job', 'city', 'experience', ...(a.experience === 'fresher' ? ['college', 'course'] : []), 'faster'];
+export function stepsFor(role, _a = {}, switches = {}) {
+  if (role === 'jobseeker') return [...JOBSEEKER_STEPS];
   if (role === 'student') return ['college', 'course', 'looking', ...(switches.trust ? ['age'] : []), 'faster'];
   return ['expertise', 'years', 'services', 'faster'];
 }
 
 export function answered(step, a = {}) {
   if (step === 'city') return !!(a.cities?.length || a.remote);
+  if (step === 'resume') return !!(a.resume || a.linkedin || a.faster);
+  if (step === 'roles') return !!(a.roles?.length || a.job);
+  if (step === 'pay') return !!(a.pay?.amount || a.notice);
+  if (step === 'style') return !!a.style || typeof a.relocate === 'boolean';
   if (step === 'age') return ['adult', 'parent_ok', 'parent_asked'].includes(a.age);
   const v = a[step];
   return Array.isArray(v) ? v.length > 0 : !!v;
+}
+
+/** A job seeker finishes the one screen only with a resume or a LinkedIn link; everyone else can skip it all. */
+export const canFinish = (role, a = {}) => role !== 'jobseeker' || answered('resume', a);
+
+/** The experience band for the months of work a resume shows (none when it shows no dated work: never a guess). */
+export function bandOfMonths(months) {
+  if (!months) return null;
+  return months < 12 ? '0_1' : months < 36 ? '1_3' : months < 60 ? '3_5' : months < 96 ? '5_8' : '8_plus';
 }
 
 /** Where the person picks up: the saved step (or the first), past steps already answered or skipped; 'results' when
@@ -84,11 +105,13 @@ export const NEAR = {
 
 /** The job board filters for a job seeker's answers, from the closest match to the widest (each one only when it
  * differs from the one before): the first that finds jobs is shown. `level` (the person's experience) hides jobs far
- * above it on every try. */
+ * from it on every try; without an answer it is 'me': the server works it out from the profile (1 Dec, backend
+ * app/jobs/levelfit.py: a student or fresher never sees Senior / Lead / Manager titles or 3+ year jobs). */
 export function jobQueries(a = {}) {
+  a = { ...a, job: a.roles?.[0] || a.job || '' };
   const exp = a.experience === 'fresher' ? 'fresher,0_1' : a.experience || '';
   const near = NEAR[a.experience] || '';
-  const level = a.experience || '';
+  const level = a.experience || 'me';
   const places = a.cities?.length ? a.cities.slice(0, MAX_CITIES) : a.remote ? ['remote'] : [''];
   const tries = [
     { q: a.job || '', experience: exp, places, level },
@@ -99,6 +122,11 @@ export function jobQueries(a = {}) {
   const seen = new Set();
   return tries.filter((t) => { const k = JSON.stringify(t); if (seen.has(k)) return false; seen.add(k); return true; });
 }
+
+/** The results' order: jobs at the person's own level first (levelRank 0 from the server: for a student or fresher,
+ * internship, fresher and 0-2 year jobs), then the best match, then the newest. */
+export const orderJobs = (items) => [...items].sort((a, b) => (a.levelRank ?? 1) - (b.levelRank ?? 1)
+  || (b.match?.score ?? -1) - (a.match?.score ?? -1) || (b.postedAt || 0) - (a.postedAt || 0));
 
 /* ---------- the API (preview builds keep it in this browser) ---------- */
 
@@ -139,7 +167,20 @@ export function putSetup(role, body) {
   return http(`/api/me/setup/${role}`, { method: 'PUT', body });
 }
 
+/** Batch P1b: "What Nm7 understood" (backend app/setup/understood.py) and closing it. */
+export function getUnderstood() {
+  if (!LIVE) return Promise.resolve({ show: false });
+  return http('/api/me/setup/jobseeker/understood');
+}
+export const closeUnderstood = () => (LIVE ? http('/api/me/setup/jobseeker/understood/dismiss', { method: 'POST' }) : Promise.resolve({ show: false }));
+
 export const nearestCity = (lat, lng) => http('/api/me/setup/nearest-city', { method: 'POST', body: { lat, lng } });
+
+/** Role names (from our role list) that fit a resume the browser just read; nothing is stored. */
+export function rolesFromResume(text) {
+  if (!LIVE) return Promise.resolve({ roles: [], skills: [] });
+  return http('/api/me/setup/roles-from-resume', { method: 'POST', body: { text: String(text || '').slice(0, 30000) } });
+}
 
 export function suggest(kind, q) {
   if (!LIVE) return Promise.resolve({ items: [] });
