@@ -12,12 +12,13 @@ import Header from '../../components/Header';
 import { headerLabels, translate, useLang } from '../../lib/i18n';
 import { LIVE, useAuth } from '../../lib/auth';
 import { DEFAULT_INPUT, LANGUAGES, languageOf, starter } from '../../lib/playground/templates';
-import { runWorker } from '../../lib/playground/run';
+import { TIMEOUT_MS, runWorker } from '../../lib/playground/run';
 import { ENGINES, PYODIDE_BASE } from '../../lib/playground/engines';
 import { FRAME_SRC, SANDBOX, fromFrame, reactJob, reactLibs, webJob } from '../../lib/playground/preview';
 import * as api from '../../lib/playground/api';
 import PG from '../../i18n/playground.json';
 import CodeEditor from './CodeEditor';
+import OutItem from './OutItem';
 import '../../styles/playground.css';
 
 const PREFS = 'nm7-playground-prefs';
@@ -48,23 +49,6 @@ function PreviewFrame({ job, onEvent, title }) {
   return <iframe key={job.id} ref={frame} className="pg-frame" src={FRAME_SRC} sandbox={SANDBOX} title={title} referrerPolicy="no-referrer" data-testid="pg-frame" />;
 }
 
-/** One piece of output: a printed line, a result table (SQL) or a picture (a Matplotlib figure, PNG only). */
-function OutItem({ item, n, t }) {
-  if (item.kind === 'image') return <img className="pg-img" src={item.src} alt={t('pg.figure', { n })} />;
-  if (item.kind === 'table') {
-    return (
-      <div className="pg-table-wrap">
-        <table className="pg-table">
-          <thead><tr>{item.columns.map((c, i) => <th key={i} scope="col">{c}</th>)}</tr></thead>
-          <tbody>{item.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j}>{v === null ? 'NULL' : String(v)}</td>)}</tr>)}</tbody>
-        </table>
-        <p className="xs muted pg-rows">{item.total > item.rows.length ? t('pg.rowsOf', { shown: item.rows.length, n: item.total }) : t('pg.rows', { n: item.total })}</p>
-      </div>
-    );
-  }
-  return <div className="pg-line">{item.text}</div>;
-}
-
 export default function Playground() {
   const [t0, lang] = useLang();
   const t = useCallback((k, v) => translate(lang, k, v, PG), [lang]);
@@ -84,6 +68,7 @@ export default function Playground() {
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [phase, setPhase] = useState(''); // 'starting': Python / SQLite / PostgreSQL is loading
+  const [loadingPkgs, setLoadingPkgs] = useState(null); // Python packages being loaded: ['NumPy', 'scikit-learn']
   const [job, setJob] = useState(null);
   const [prefs, setPrefs] = useState(readPrefs);
   const [full, setFull] = useState(false);
@@ -213,6 +198,7 @@ export default function Playground() {
     runningRef.current = false;
     setRunning(false);
     setPhase('');
+    setLoadingPkgs(null);
     stopRef.current = null;
     setResult(r);
   };
@@ -233,6 +219,7 @@ export default function Playground() {
     setResult(null);
     setRunning(true);
     setPhase('');
+    setLoadingPkgs(null);
     runningRef.current = true;
     runStart.current = performance.now();
     const fm = asMap(files);
@@ -255,7 +242,7 @@ export default function Playground() {
         }
         if (eng.loadTimeoutMs) setPhase('starting');
         const r = runWorker(eng.make, { code, stdin: eng.stdin ? stdin : '', base: PYODIDE_BASE },
-          { timeoutMs: eng.timeoutMs, loadTimeoutMs: eng.loadTimeoutMs, onOut: addItem, onReady: () => setPhase('') });
+          { timeoutMs: eng.timeoutMs, loadTimeoutMs: eng.loadTimeoutMs, onOut: addItem, onReady: () => { setPhase(''); setLoadingPkgs(null); }, onLoading: setLoadingPkgs });
         stopRef.current = r.stop;
         finish(await r.done);
       }
@@ -324,7 +311,7 @@ export default function Playground() {
   const outItems = useMemo(() => out.filter((l) => l.kind || l.stream === 'stdout'), [out]);
   const errLines = useMemo(() => out.filter((l) => l.stream === 'stderr'), [out]);
   const engineName = ENGINES[language]?.name || languageOf(language)?.label || language;
-  const status = result && (result.status === 'timeout' ? t('pg.timeout', { s: (ENGINES[language]?.timeoutMs || 10_000) / 1000 })
+  const status = result && (result.status === 'timeout' ? t('pg.timeout', { s: (ENGINES[language]?.timeoutMs || TIMEOUT_MS) / 1000 })
     : result.status === 'loadfail' ? t('pg.engineFailed', { name: engineName })
     : result.status === 'stopped' ? t('pg.stopped') : t('pg.time', { ms: result.ms }));
   const saveText = { saving: t('pg.saving'), saved: t('pg.saved'), autosaved: t('pg.autosaved'), failed: t('pg.saveFailed'), consent: t('pg.consentNeeded') }[saveState] || '';
@@ -402,7 +389,7 @@ export default function Playground() {
                 <h2 className="pg-pane-title">{engine === 'frame' ? t('pg.console') : t('pg.output')}</h2>
                 <div className="pg-out" data-testid="pg-out" aria-live="polite">
                   {outItems.length ? outItems.map((l, i) => <OutItem key={i} item={l} n={i + 1} t={t} />)
-                    : (phase === 'starting' ? t('pg.starting', { name: engineName }) : running ? t('pg.running') : result ? t('pg.nothing') : t('pg.noOutput'))}
+                    : (phase === 'starting' ? (loadingPkgs?.length ? t('pg.loadingPackages', { names: loadingPkgs.join(', ') }) : t('pg.starting', { name: engineName })) : running ? t('pg.running') : result ? t('pg.nothing') : t('pg.noOutput'))}
                 </div>
               </section>
               {(errLines.length > 0 || result?.error) && (

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { SAMPLE_POSTGRES, SAMPLE_SQLITE, SAMPLE_TABLES } from './samples';
 import { TEMPLATES } from './templates';
 import { pythonError } from './engine-py-error';
-import { FIGURES } from './engine-py-figures';
+import { SETUP } from './engine-py-figures';
 
 const require = createRequire(import.meta.url);
 
@@ -33,17 +33,14 @@ describe('Python errors', () => {
   });
 });
 
-// The Python starter's chart showed a red "The x parameter as float was deprecated in Matplotlib 3.10" in Errors: Pyodide's
-// Matplotlib warns for every text it draws into a PNG. Only that warning is hidden, and only while figures are saved.
-describe('saving Matplotlib figures', () => {
-  it('hides only the Agg "parameter as float" warning, inside catch_warnings, never all warnings', () => {
-    expect(FIGURES).toContain('with warnings.catch_warnings():');
-    expect(FIGURES).toMatch(/filterwarnings\("ignore", message=r"The \[xy\] parameter as float", category=MatplotlibDeprecationWarning\)/);
-    expect(FIGURES).not.toMatch(/simplefilter|filterwarnings\("ignore"\)/);
-    const lines = FIGURES.split('\n');
-    const save = lines.findIndex((l) => l.includes('.savefig('));
-    expect(lines[save - 1]).toContain('filterwarnings'); // the filter is the line right before the save, in the same block
-    expect(lines[save].search(/\S/)).toBe(lines[save - 1].search(/\S/));
+// Every Python chart showed red warnings in Errors that the learner's code does not cause (Pyodide's Matplotlib).
+// Only those two are hidden, by category and message; engine-py-figures.test.js runs it in a real Python.
+describe('Matplotlib charts in Python', () => {
+  it('hides exactly the two engine warnings, never all warnings', () => {
+    expect(SETUP).toContain('filterwarnings("ignore", message=r"FigureCanvasAgg is non-interactive, and thus cannot be shown", category=UserWarning)');
+    expect(SETUP).toContain('filterwarnings("ignore", message=r"The [xy] parameter as float was deprecated in Matplotlib 3\\.10", category=DeprecationWarning)');
+    expect(SETUP.match(/filterwarnings\(/g)).toHaveLength(2);
+    expect(SETUP).not.toMatch(/simplefilter|filterwarnings\("ignore"\)/);
   });
   it('the Python starter still shows a pandas table and a Matplotlib chart', () => {
     const py = TEMPLATES.python[0].text;
