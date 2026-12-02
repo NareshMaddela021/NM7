@@ -74,6 +74,12 @@ def level_of(f: dict[str, Any]) -> dict[str, Any]:
     return {"level": level, "label": LEVELS[level], "readyNow": ready, "next": nxt, "steps": steps}
 
 
+def for_company(level: int, shared_badge: bool) -> int:
+    """The level a company sees: L2 "Skill verified" only with a current badge the candidate shares; without one,
+    L1 "Profile ready" (L3 and L4 are their own checks and stay). The candidate's own level is unchanged."""
+    return 1 if level == 2 and not shared_badge else level
+
+
 def visible(f: dict[str, Any]) -> bool:
     """Shown in Hire now at all: available and confirmed within HIDE_DAYS."""
     return bool(f["available"] and f["confirmedDays"] is not None and f["confirmedDays"] < HIDE_DAYS)

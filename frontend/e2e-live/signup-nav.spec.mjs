@@ -114,7 +114,7 @@ for (const [label, opts] of SIZES) {
           return;
         }
         await expect(tabs.getByRole('link')).toHaveText([/Home$/, /Auto Apply$/, /Resumes$/, /Jobs$/]);
-        await expect(tabs.getByRole('link', { name: 'Auto Apply' })).toHaveAttribute('href', '/me/auto-apply');
+        await expect(tabs.getByRole('link', { name: 'Auto Apply' })).toHaveAttribute('href', '/me/auto-apply/v2');
         await noSideScroll(page);
         await tabs.getByRole('button', { name: 'More' }).click();
         let more = page.getByRole('dialog', { name: 'More' });
@@ -123,7 +123,7 @@ for (const [label, opts] of SIZES) {
         await more.getByRole('link', { name: 'My orders' }).click();
         await expect(page).toHaveURL(/\/me\/orders$/);
         await tabs.getByRole('link', { name: 'Auto Apply' }).click();
-        await expect(page).toHaveURL(/\/me\/auto-apply$/);
+        await expect(page).toHaveURL(/\/me\/auto-apply\/v2$/);
 
         // Admin turns Auto Apply off: the bar is as before, and My orders is not in More twice
         seed('site-autoapply', 'off');

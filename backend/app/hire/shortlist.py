@@ -64,7 +64,7 @@ from app.core.time import IST, now
 from app.hire import verified_first as VF
 from app.hire.available import JOB_TYPES, available, wants_email
 from app.hire.reliability import reliability_for
-from app.hire.skillcheck import best_for, shared_results
+from app.hire.skillcheck import best_for, shared_results, shared_skills
 from app.jobs import fit as fitmod
 from app.jobs.apply import FOLLOW_AFTER, app_key, job_page, status_change
 from app.me.service import ms
@@ -289,6 +289,8 @@ async def candidates(
         {"user_id": {"$in": uids if vetting else []}}
     ):  # Vetting V2: "Skill verified" (L2)
         vetted.setdefault(v["user_id"], []).append(v)
+    sharing = await shared_skills(db, uids)  # badges only for skill checks the candidate shares (privacy)
+    vetted = {k: [v for v in vs if v["test"] in sharing.get(k, ())] for k, vs in vetted.items()}
     shared = await VF.shared_skills(db, vetted, t)  # p3a: badges the candidate agreed to share
     wanted = fitmod.job_skills(job)
     fits: list[tuple[dict[str, Any], dict[str, Any], str]] = []
@@ -325,7 +327,6 @@ async def candidates(
             continue  # round J2: never a fresher for a 10-year job, nor someone with 10 years for a fresher job
         inv = invites.get(p["_id"])
         vt = u.get("vetting") or {}
-        lvl = int(vt.get("level") or 0)
         ready = available(p, site, t)
         badge = vetted_for(vetted.get(p["_id"], []), wanted, t)
         rel = reliable[p["_id"]].get("score")
@@ -336,6 +337,7 @@ async def candidates(
         from app.hire.vetting import engine as V
         from app.hire.vetting import levels as LV
 
+        lvl = LV.for_company(int(vt.get("level") or 0), bool(badge and not badge["expired"]))  # shared badges only
         rd = LV.readiness(skill=int(m.get("score") or 0), level=lvl, reliability=rel, confirmed_days=conf_days,
                           salary_fit=sf["fit"], same_city=same, remote=where == "remote")  # fmt: skip
         rows.append(
@@ -371,7 +373,11 @@ async def candidates(
                     results.get(p["_id"], []), wanted, test_covers()
                 ),  # shared by the candidate (H3)
                 "reliability": {k: v for k, v in reliable[p["_id"]].items() if k != "tips"},  # H4, real events only
-                "verified": [{"skill": v["skill"], "at": ms(v["at"])} for v in u.get("verified_skills") or []],  # S2
+                "verified": [
+                    {"skill": v["skill"], "at": ms(v["at"])}
+                    for v in u.get("verified_skills") or []
+                    if v["skill"] in sharing.get(p["_id"], ())
+                ],  # S2, only when the candidate shares it
                 "skillVerified": badge,  # V2: test + practical task
                 "verifiedLabel": VF.label(shared.get(p["_id"]), lvl),  # p3a: "Verified" (shared badge + full profile)
                 "readyInDays": VF.ready_in_days(p, t),  # p3a: "Ready to join in N days"; None when unknown

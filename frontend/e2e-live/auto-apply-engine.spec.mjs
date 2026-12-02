@@ -37,7 +37,7 @@ for (const [label, opts] of SIZES) {
       const me = await studentWith(page, label, STRONG, 'eng');
       expect((await call(page, '/api/me/auto-apply', json('PUT', { roles: [`Analyst ${tag}`], cities: ['Hyderabad'], remote: true, minScore: 60, dailyLimit: 5, consent: true }))).status).toBe(200);
       seed('auto-apply-run', me, 'past');
-      await page.goto('/me/auto-apply');
+      await page.goto('/me/auto-apply/v2');
       await expect(page.getByTestId('aa-applied')).toContainText(`Data Analyst ${tag}`);
       const need = page.getByTestId('aa-need').filter({ hasText: `Reporting Analyst ${tag}` });
       await expect(need).toContainText('What is your notice period in days?');
@@ -72,7 +72,7 @@ for (const [label, opts] of SIZES) {
       expect((await call(p2, '/api/me/auto-apply', json('PUT', { roles: [`Analyst ${tag}`], cities: ['Hyderabad'], minScore: 60, dailyLimit: 5, consent: true }))).status).toBe(200);
       await call(p2, '/api/me/auto-apply', json('PUT', { roles: [`Analyst ${tag}`], cities: ['Hyderabad'], minScore: 60, dailyLimit: 5 }));
       seed('auto-apply-run', me2);
-      await p2.goto('/me/auto-apply');
+      await p2.goto('/me/auto-apply/v2');
       await expect(p2.getByTestId('aa-preview')).toBeVisible();
       await expect(p2.getByTestId('aa-wait')).toHaveCount(1); // the question job needs an answer first
       await expect(p2.getByTestId('aa-wait')).toContainText(`Data Analyst ${tag}`);

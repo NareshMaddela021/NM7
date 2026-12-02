@@ -11,18 +11,23 @@
 An email-apply job's address is not in the public answer: it is given to a signed-in person when they apply.
 """
 
+import re
 from typing import Any
 from xml.sax.saxutils import escape
 
 from fastapi import APIRouter, Query, Response
 
 from app.auth.deps import CustomerAuth, MaybeAuth
+from app.companies import company_type
 from app.core.config import get_settings
-from app.core.db import APPLICATIONS, COMPANIES, DB, JOBS, SAVED_JOBS
+from app.core.db import APPLICATIONS, COMPANIES, DB, JOBS, SAVED_JOBS, USERS
 from app.core.errors import ApiError
+from app.core.shortcache import ShortCache, key_of, seconds
 from app.core.time import now
 from app.jobs import fit as fitmod
+from app.jobs import levelfit
 from app.jobs import search as S
+from app.jobs import searchtext as T
 from app.jobs.titles import display_title
 from app.me.service import ms
 
@@ -104,6 +109,7 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
     return out
 
 
+MAX_PLACES = 30  # the other places listed on one card
 PER_COMPANY = 2  # Batch B: at most this many jobs of one company on a page while other companies have jobs left
 
 
@@ -140,6 +146,35 @@ async def _person(db, auth) -> tuple[str, fitmod.Person | None]:
     return ("on", p) if p else ("no_resume", None)
 
 
+async def _my_level(db, auth) -> str:
+    if not auth:
+        return ""
+    u = await db[USERS].find_one({"_id": auth.user.id})
+    return await levelfit.level_for(db, u) if u else ""
+
+
+def _prefer(auth, person: fitmod.Person | None) -> set[str]:
+    """searchsense: the signed-in person's own role families (target role, else the resume's headline or latest
+    role), the sense of a word that means two jobs when it is searched on its own."""
+    if not auth:
+        return set()
+    r = person.r if person else None
+    return T.profile_families(getattr(auth.user, "target_role", "") or "", r.headline if r else "",
+                              r.roles[0] if r and r.roles else "")  # fmt: skip
+
+
+def _home(auth, person: fitmod.Person | None) -> set[str]:
+    """The signed-in person's own cities (their profile's cities, else the resume's location), lower case: their
+    city's jobs rank first in a search, then remote ones (a boost, not a filter)."""
+    from app.jobsearch.parse import canonical_city
+
+    if not auth:
+        return set()
+    raw = str(getattr(auth.user, "cities", "") or "") or (person.place if person else "")
+    out = {canonical_city(x).lower() for x in re.split(r"[,;/|]", raw)}
+    return {c for c in out if c and c not in ("india", "remote")}
+
+
 @router.get("")
 async def search(
     db: DB,
@@ -159,20 +194,30 @@ async def search(
     education: str = Query("", max_length=20),  # the person's level: jobs open to it
     page: int = Query(1, ge=1, le=500),
     support: str = Query("", max_length=60),  # Phase 6 S9: returners,immediate,inclusive,accessible
-    level: str = Query("", max_length=10),  # Batch B: the person's own level (quick start): hides jobs far above it
+    # Batch B: the person's own level (quick start): hides jobs far from it (app/jobs/levelfit.py); "me": the
+    # signed-in person's level, worked out from their profile (1 Dec)
+    level: str = Query("", max_length=10),
+    exclude_staffing: bool = Query(False, alias="excludeStaffing"),  # p2d: no staffing agencies' jobs
+    exclude_company: str = Query("", alias="excludeCompany", max_length=300),  # p2d: comma-separated company names
 ) -> dict[str, Any]:
     """PR C: ranked search with role families and typo fixes, filters that combine, counts per filter value, and
     nearby jobs when nothing (or almost nothing) matches exactly (app/jobs/search.py)."""
+    if level == "me":
+        level = await _my_level(db, auth)
     params = S.clean_params(
         {"q": q, "experience": experience, "city": city, "remote": "true" if remote else "", "jobType": job_type,
          "workType": work_type, "salary": salary or "", "salaryMax": salary_max or "", "posted": posted,
-         "company": company, "skills": skills, "education": education, "support": support, "level": level}
+         "company": company, "skills": skills, "education": education, "support": support, "level": level,
+         "excludeStaffing": "true" if exclude_staffing else "", "excludeCompany": exclude_company}
     )  # fmt: skip
     f = S.filters_from(params)
     state, person = await _person(db, auth)
     asked = sort if sort in ("relevance", "new", "match") else ""
     base = await S.base_query(db, params)
-    res = await S.run(db, q, f, base, "" if asked == "match" else asked, get_settings().jobs_search_engine)
+    prefer = _prefer(auth, person) if q.strip() else set()
+    home = _home(auth, person)
+    res = await S.run(db, q, f, base, "" if asked == "match" else asked, get_settings().jobs_search_engine,
+                      prefer=prefer, home=home)  # fmt: skip
     eff = res.sort
     rows = res.rows
     if person and (asked == "match" or (not asked and eff == "new")):  # Batch B: best match first when signed in
@@ -183,39 +228,56 @@ async def search(
         rows = spread(pool) + rows[fitmod.MAX_RANKED :]
     elif eff == "new":  # the first pages: newest first, companies spread out
         rows = spread(rows[: fitmod.MAX_RANKED]) + rows[fitmod.MAX_RANKED :]
+    # the newest-first order picked for them: their city, remote, the rest (best match already weighs the place)
+    if home and not asked and eff == "new":
+        pool = sorted(rows[: fitmod.MAX_RANKED], key=lambda j: -S.place_boost(j, home))  # stable within each
+        rows = pool + rows[fitmod.MAX_RANKED :]
+    # one card per job: identical postings once, the same job in other places on its best card ("Also in 3 cities")
+    cards = S.collapse(rows)
+    rows = cards.rows
+    if eff == "relevance":  # and at most PER_COMPANY cards of one company on a page while others have jobs
+        rows = spread(rows[: fitmod.MAX_RANKED]) + rows[fitmod.MAX_RANKED :]
     total = len(rows)
     ids = [j["_id"] for j in rows[(page - 1) * PAGE : page * PAGE]]
+    if res.nearby:
+        res.nearby["rows"] = [j for j in S.collapse(res.nearby["rows"]).rows if j["_id"] not in set(ids)]
+    places = {
+        j["_id"]: j["_places"] for j in rows[(page - 1) * PAGE : page * PAGE] + (res.nearby or {}).get("rows", [])
+    }
     near_ids = [j["_id"] for j in (res.nearby or {}).get("rows", [])]
     full = {j["_id"]: j async for j in db[JOBS].find({"_id": {"$in": ids + near_ids}}, {"description": 0})}
     page_rows = [full[i] for i in ids if i in full]
     near_rows = [full[i] for i in near_ids if i in full]
     fits = await fitmod.fits(db, auth.user.id, person, page_rows) if person else {}
-    if not q.strip() and not f.keys_set() and not support and not level:  # the board as a whole: its own counts
+    excluding = "excludeStaffing" in params or "excludeCompany" in params
+    if not q.strip() and not f.keys_set() and not support and not level and not excluding:  # the whole board
         cities = [c["value"] for c in res.facets["city"]]
-    else:  # the city list stays the whole board's
-        found = await db[JOBS].aggregate(
-            [
-                {"$match": live_filter()},
-                {"$unwind": "$locations"},
-                {"$group": {"_id": "$locations", "n": {"$sum": 1}}},
-                {"$sort": {"n": -1, "_id": 1}},
-                {"$limit": 30},
-            ]  # fmt: skip
-        )
-        cities = [c["_id"] async for c in found]
+    else:  # the city list stays the whole board's (shared for a minute: hotfix 1 Dec)
+        cities = await board_cities(db)
     marks = await badges(db, page_rows + near_rows)
     from app.trust.employer.router import card_badges  # Vetting Trust T4: only where the switch allows
 
     employers = await card_badges(db, auth, page_rows + near_rows)
+    # p2d: the company's known type (MNC, startup, staffing agency, listed) for signed-in job seekers only
+    kinds = await company_type.for_jobs(db, page_rows + near_rows) if state != "signed_out" else {}
 
     def card(j: dict[str, Any]) -> dict[str, Any]:
         out = {**public_out(j), **({"match": fits[j["_id"]]} if j["_id"] in fits else {})}
+        if j["_id"] in kinds:
+            out["companyType"] = kinds[j["_id"]]
+        if level:  # 0: at the person's own level (the quick start shows these first), 1: not stated, 2: nearby
+            out["levelRank"] = levelfit.rank(level, j)
+        if more := places.get(j["_id"]):  # the same job in other places: each one's own page
+            out["places"] = [{"slug": x["slug"], "city": ", ".join(x.get("locations") or []) or "Remote"}
+                             for x in more[:MAX_PLACES]]  # fmt: skip
+            out["placesTotal"] = len(more)
         return with_employer(with_badge(out, j, marks), j, employers)
 
     out = {
         "items": [card(j) for j in page_rows],
         "match": state,
-        "total": total,
+        "total": total,  # cards: one per job (identical postings once, the same job in more places on one card)
+        "postings": cards.postings,  # the postings those cards stand for (identical copies not counted)
         "page": page,
         "pages": max(1, -(-total // PAGE)),
         "cities": cities,
@@ -257,14 +319,43 @@ async def sitemap(db: DB) -> Response:
     return Response(xml, media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
 
 
+# Hotfix 1 Dec: shared reads for the board's city list and each job page's side lists (crawlers open thousands of
+# job pages; each one read up to 100 other jobs). Kept 60 s for the board, 10 min per job page; production only.
+BOARD = ShortCache(ttl=60, max_entries=4, stale=1800)
+SIDE = ShortCache(ttl=600, max_entries=2000, limit=4, stale=3600)
+SLIM = {"description": 0, "search": 0}  # never needed for a card; the search tokens are the biggest field
+
+
+async def board_cities(db) -> list[str]:
+    async def load() -> list[str]:
+        found = await db[JOBS].aggregate(
+            [
+                {"$match": live_filter()},
+                {"$unwind": "$locations"},
+                {"$group": {"_id": "$locations", "n": {"$sum": 1}}},
+                {"$sort": {"n": -1, "_id": 1}},
+                {"$limit": 30},
+            ]  # fmt: skip
+        )
+        return [c["_id"] async for c in found]
+
+    BOARD.ttl = seconds()
+    return list(await BOARD.get("cities", load))
+
+
 async def similar(db, j: dict[str, Any], n: int = SIMILAR) -> list[dict[str, Any]]:
+    """Active jobs most like this one, shared for 10 minutes per job (production)."""
+    SIDE.ttl = seconds(600)
+    return list(await SIDE.get(key_of("similar", j["_id"], n), lambda: _similar(db, j, n)))
+
+
+async def _similar(db, j: dict[str, Any], n: int = SIMILAR) -> list[dict[str, Any]]:
     """Active jobs most like this one: shared skills first, then the same experience level; newest wins ties."""
     base = {"$and": [live_filter(), {"_id": {"$ne": j["_id"]}}]}
     skills = j.get("skills") or []
     pool = await (
         db[JOBS]
-        .find({"$and": [base, {"$or": [{"skills": {"$in": skills}}, {"experience": j["experience"]}]}]},
-              {"description": 0})
+        .find({"$and": [base, {"$or": [{"skills": {"$in": skills}}, {"experience": j["experience"]}]}]}, SLIM)
         .sort("posted_at", -1)
         .limit(100)
     ).to_list(None)  # fmt: skip
@@ -280,6 +371,12 @@ async def similar(db, j: dict[str, Any], n: int = SIMILAR) -> list[dict[str, Any
 
 
 async def from_company(db, j: dict[str, Any], n: int = FROM_COMPANY) -> list[dict[str, Any]]:
+    """More from this company, shared for 10 minutes per job (production)."""
+    SIDE.ttl = seconds(600)
+    return list(await SIDE.get(key_of("company", j["_id"], n), lambda: _from_company(db, j, n)))
+
+
+async def _from_company(db, j: dict[str, Any], n: int = FROM_COMPANY) -> list[dict[str, Any]]:
     """Other active jobs of the same company, newest first: by its company account when it has one, else by the exact
     company name (collected and admin-posted jobs)."""
     name = (j.get("company") or {}).get("name")
@@ -287,7 +384,7 @@ async def from_company(db, j: dict[str, Any], n: int = FROM_COMPANY) -> list[dic
     if not same:
         return []
     found = await (
-        db[JOBS].find({"$and": [live_filter(), {"_id": {"$ne": j["_id"]}}, same]}, {"description": 0})
+        db[JOBS].find({"$and": [live_filter(), {"_id": {"$ne": j["_id"]}}, same]}, SLIM)
         .sort("posted_at", -1)
         .limit(n)
     ).to_list(None)  # fmt: skip
@@ -324,6 +421,12 @@ async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
             {"user_id": auth.user.id, "job_id": j["_id"]}, {"status": 1, "created_at": 1}
         )
         out["application"] = {"status": mine["status"], "at": ms(mine["created_at"])} if mine else None
+        from app.hire.vetting import access as vetting_access
+
+        if await vetting_access.for_user(db, auth.user.id):  # the 10-minute check prompt (data, support, sales jobs)
+            from app.hire.vetting.quick import for_job
+
+            out["quickCheck"] = await for_job(db, auth.user.id, j)
         if out.get("questions") and not mine:  # Vetting Trust T6: answers given before are shown, never asked again
             from app.trust import access as trust_access
 
@@ -333,6 +436,8 @@ async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
                 out["known"] = await workprefs.known_answers(db, auth.user.id, j)
     if person:
         out["match"] = (await fitmod.fits(db, auth.user.id, person, [j]))[j["_id"]]
+    if state != "signed_out" and (kinds := await company_type.for_jobs(db, [j])):
+        out["companyType"] = kinds[j["_id"]]
     return out
 
 

@@ -345,3 +345,43 @@ async def test_an_admin_edit_of_the_level_marks_it_admin(admin_client, db):
     r = await owner.put(f"/api/admin/jobs/{job['id']}", json={**JOB, "experience": "1_3"})
     assert r.status_code == 200, r.text
     assert (await db[JOBS].find_one({"_id": job["id"]}))["collector"]["exp_from"] == "admin"
+
+
+async def _seed_null_collector(db):
+    # 30 Nov (PM, live): Apply stopped partway. A job whose `collector` is null, with a city change
+    # ("collector.city_from"), sits in the middle; jobs after it still need changes.
+    await db[JOBS].insert_many([
+        _job(31, title="Data Analyst Hyderabad", locations=["Kolkata"]),
+        _job(32, title="Field Engineer Chennai", locations=["Kolkata"], collector=None),
+        _job(33, title="Data Analyst Mumbai", locations=["Kolkata"]),
+        _job(34, title="Specialist Senior Specialist Kyc Legal Compliance 7446"),
+    ])  # fmt: skip
+
+
+async def test_apply_writes_a_job_whose_collector_is_null_and_finishes(db):
+    await _seed_null_collector(db)
+    st = await quality.run(db, "apply", batch=2)
+    assert st["done"] and st["failed"] == 0 and st["changed"] == 4
+    odd = await db[JOBS].find_one({"_id": "q0032"})
+    assert odd["locations"] == ["Chennai"] and odd["collector"] == {"city_from": "title"}
+    assert (await db[JOBS].find_one({"_id": "q0033"}))["locations"] == ["Mumbai"]  # the jobs after it are reached
+    dry = await quality.run(db, "dry")
+    assert dry["changed"] == 0 and dry["counts"] == {"titles": 0, "cities": 0, "workTypes": 0, "experience": 0}
+
+
+async def test_a_job_that_cannot_be_written_is_listed_and_the_run_goes_on(db, monkeypatch):
+    await _seed_null_collector(db)
+    monkeypatch.setattr(quality, "write_sets", lambda j, sets: sets)  # the old write: MongoDB refuses q0032
+    st = await quality.run(db, "apply", batch=2)
+    assert st["done"] and st["failed"] == 1 and st["failures"][0]["id"] == "q0032"
+    assert (await db[JOBS].find_one({"_id": "q0031"}))["locations"] == ["Hyderabad"]  # same batch: still written
+    assert (await db[JOBS].find_one({"_id": "q0033"}))["locations"] == ["Mumbai"]  # the next batch is reached
+    assert (await db[JOBS].find_one({"_id": "q0032"}))["locations"] == ["Kolkata"]
+    assert quality.out(st)["failed"] == 1 and "not written: 1 jobs" in quality.report_text(st)
+
+
+async def test_an_old_stuck_apply_starts_again(db):
+    await _seed_null_collector(db)
+    await db[SETTINGS].insert_one({**quality._fresh("apply"), "version": 2, "last_id": "q0031"})  # stuck, v2
+    st = await quality.step(db, "apply")
+    assert st["done"] and st["scanned"] == 4  # from the top, not from the old place
