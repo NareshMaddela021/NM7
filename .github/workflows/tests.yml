@@ -70,6 +70,10 @@ jobs:
           cp .test_durations durations-new.json 2>/dev/null || echo '{}' > durations-new.json
           uv run pytest -q --splits 4 --group ${{ matrix.group }} --splitting-algorithm least_duration \
             --durations-path durations-new.json --store-durations
+      # the same times as one line in the log (gzip + base64 after DURATIONS:), readable where artifacts are not
+      - name: Print this shard's test times
+        if: always()
+        run: echo "DURATIONS:$(gzip -c durations-new.json | base64 -w0)"
       - name: Keep this shard's test times (to refresh backend/.test_durations by hand)
         if: always()
         uses: actions/upload-artifact@v7
