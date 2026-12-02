@@ -1,0 +1,31 @@
+// Admin > Jobs > Companies: each careers-page company with its open jobs, the other ways its name is written, and its
+// website: checked (from its apply links or set here), "to check" (the jobs link to a site that may not be its own), or
+// none yet.
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { CompanyRow } from './JobCompanies';
+
+const c = (over = {}) => ({ key: 'gsk', slug: 'gsk', name: 'GSK', aliases: ['GSK'], mergedInto: null, jobs: 91, website: 'https://gsk.com', websiteFrom: 'apply', websiteSuggested: '', ...over });
+const row = (over) => renderToStaticMarkup(<CompanyRow c={c(over)} onSaved={() => {}} />);
+
+describe('Admin > Jobs > Companies', () => {
+  it('shows the company, its open jobs and a checked website', () => {
+    const out = row();
+    expect(out).toContain('GSK');
+    expect(out).toContain('91 open jobs');
+    expect(out).toContain('gsk.com</a> (from its apply links)');
+    expect(out).toContain('Save website');
+    expect(out).toContain('Clear');
+  });
+  it('lists other spellings, and a website to check is never shown as the company’s own', () => {
+    const out = row({ key: 'blue-dart', name: 'Blue Dart', aliases: ['Blue Dart', 'BLUE DART LTD'], jobs: 1, website: '', websiteFrom: '', websiteSuggested: 'https://dhl.com' });
+    expect(out).toContain('1 open job<');
+    expect(out).toContain('Also written: BLUE DART LTD');
+    expect(out).toContain('To check: its jobs link to <strong>dhl.com</strong>');
+    expect(out).toContain('Confirm website');
+    expect(out).not.toContain('Clear');
+  });
+  it('says when there is no website yet', () => {
+    expect(row({ website: '', websiteFrom: '', websiteSuggested: '' })).toContain('No website yet (its jobs are on a hiring system)');
+  });
+});
