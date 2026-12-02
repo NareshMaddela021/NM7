@@ -1,0 +1,17 @@
+# HTTPS in front of the proxy (Let's Encrypt certificate, renewed by Caddy). Only port 443 is open on the firewall;
+# Caddy proves the domain with the TLS-ALPN challenge on 443, so port 80 can stay closed.
+{
+	admin off
+}
+
+{$RUNNER_DOMAIN} {
+	request_body {
+		max_size 200KB
+	}
+	reverse_proxy proxy:8080
+	header -Server
+	log {
+		output stdout
+		format console
+	}
+}

@@ -1,30 +1,18 @@
 // The Python engine (a web worker): Pyodide, CPython compiled to WebAssembly (open source), served from nm7.si
 // (public/engines/pyodide/<version>/, put there at build time by scripts/fetch-engines.mjs). Each run:
-//   1. load Python, then the packages the code imports (NumPy, pandas, Matplotlib, scikit-learn: only what is used)
+//   1. load Python, then the packages the code imports (NumPy, pandas, Matplotlib, scikit-learn: only what is used;
+//      { type: 'loading', packages } names them while they load, see engine-py-load.js), then SETUP (see
+//      engine-py-figures.js: charts, two hidden engine warnings, the big imports done before the time limit)
 //   2. lockdown() (see lockdown.js), then { type: 'ready' }: the time limit for the code starts now
 //   3. run the code: print() -> output, input() -> the next line of the Input box, Matplotlib figures -> pictures
+//      (at plt.show(), and after the code for figures not shown yet)
 import { lockdown } from './lockdown';
 import { capped } from './format';
 import { pythonError } from './engine-py-error';
+import { AFTER, SETUP } from './engine-py-figures';
+import { loadingNames } from './engine-py-load';
 
 const post = self.postMessage.bind(self);
-
-const FIGURES = `
-def _nm7_figures():
-    import sys
-    plt = sys.modules.get("matplotlib.pyplot")
-    if plt is None:
-        return []
-    import io, base64
-    out = []
-    for n in plt.get_fignums()[:10]:
-        buf = io.BytesIO()
-        plt.figure(n).savefig(buf, format="png", dpi=96, bbox_inches="tight")
-        out.append(base64.b64encode(buf.getvalue()).decode())
-    plt.close("all")
-    return out
-_nm7_figures()
-`;
 
 self.onmessage = async (ev) => {
   self.onmessage = null;
@@ -41,8 +29,13 @@ self.onmessage = async (ev) => {
       stdout: (s) => out('stdout', s), stderr: (s) => out('stderr', s),
       stdin: () => (at < lines.length ? lines[at++] : null),
     });
-    py.runPython("import os\nos.environ['MPLBACKEND'] = 'AGG'");
-    await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: (m) => out('stderr', m) });
+    const loading = (m) => { const packages = loadingNames(m); if (packages) post({ type: 'loading', packages }); };
+    await py.loadPackagesFromImports(code, { messageCallback: loading, errorCallback: (m) => out('stderr', m) });
+    py.runPython(SETUP);
+    const setup = py.globals.get('_nm7_setup');
+    setup((b64) => post({ type: 'image', src: `data:image/png;base64,${b64}` }), code);
+    setup.destroy();
+    py.runPython('del _nm7_setup');
   } catch (e) {
     post({ type: 'error', text: `Python could not start: ${e?.message || e}` });
     return;
@@ -51,9 +44,7 @@ self.onmessage = async (ev) => {
   post({ type: 'ready' });
   try {
     await py.runPythonAsync(code);
-    const figs = py.runPython(FIGURES);
-    for (const b64 of figs.toJs()) post({ type: 'image', src: `data:image/png;base64,${b64}` });
-    figs.destroy?.();
+    py.runPython(AFTER);
     post({ type: 'done' });
   } catch (e) {
     post({ type: 'error', text: pythonError(e?.message || e) });

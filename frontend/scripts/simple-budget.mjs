@@ -1,5 +1,6 @@
 // The Easy dashboard's size budget (Phase 4): the JavaScript a phone downloads to open /me/simple, gzipped, must stay
-// under 150 KB, in English and in Telugu / Hindi (their strings load when that language is on). Run after the build:
+// under 150 KB in English. Telugu / Hindi (their strings load when that language is on) are hidden on nm7.si for now,
+// so their size is printed but no longer blocks a build; the translations stay in the code. Run after the build:
 //   npm run build && npm run budget
 // It follows the built files: the entry script in dist/index.html and everything it imports statically, plus the
 // /me/simple chunk (SimpleApp) and its static imports, plus the largest language's strings (pages.json and home.json). The resume questions
@@ -59,12 +60,13 @@ export const slow3g = (bytes) => 3 * 0.4 + bytes / (400_000 / 8); // seconds
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const m = measure();
-  console.log(`/me/simple JavaScript (gzip): English ${kb(m.english)} · Telugu / Hindi ${kb(m.telugu)} (budget ${kb(BUDGET)})`);
+  console.log(`/me/simple JavaScript (gzip): English ${kb(m.english)} · Telugu / Hindi ${kb(m.telugu)} (budget ${kb(BUDGET)}, English only)`);
   console.log(`  later, when opened: resume questions ${kb(m.later.GuidedResume)} · jobs screens ${kb(m.later.SimpleJobs)}`);
   console.log(`  slow 3G estimate: English ${slow3g(m.english).toFixed(1)} s · Telugu / Hindi ${slow3g(m.telugu).toFixed(1)} s (first visit, nothing cached)`);
   console.log(`  files: ${m.files.join(', ')}`);
   console.log(`/new-home JavaScript (gzip): the page ${kb(m.newHome.page)} (budget ${kb(NEW_HOME_BUDGET)}) · 3D, loaded after the first paint ${kb(m.newHome.threeD)}`);
   if (m.newHome.leaked.length) { console.error(`The new home page or its 3D is in the main bundle: ${m.newHome.leaked.join(', ')}`); process.exit(1); }
   if (m.newHome.page > NEW_HOME_BUDGET) { console.error('Over the new home page budget.'); process.exit(1); }
-  if (m.english > BUDGET || m.telugu > BUDGET) { console.error('Over the Easy dashboard budget.'); process.exit(1); }
+  if (m.telugu > BUDGET) console.warn('Telugu / Hindi is over 150 KB (not blocking: those languages are hidden on nm7.si).');
+  if (m.english > BUDGET) { console.error('Over the Easy dashboard budget.'); process.exit(1); }
 }

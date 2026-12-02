@@ -6,7 +6,7 @@ the demo company; invites go to testers only. The owner turns it on in Admin set
 
 from datetime import timedelta
 
-from app.core.db import USERS, VETTING_VERIFIED
+from app.core.db import SKILL_ATTEMPTS, USERS, VETTING_VERIFIED
 from app.core.time import now
 from app.hire.vetting import access
 from tests.test_companies_apply import student
@@ -61,6 +61,9 @@ async def test_companies_see_no_badges_or_filters_while_hidden(client, outbox, d
     t = now()
     await db[VETTING_VERIFIED].insert_one({"user_id": u["_id"], "test": "SQL", "band": "1-3", "score": 82, "task_score": 80,
                                             "at": t, "expires_at": t + timedelta(days=90)})  # fmt: skip
+    await db[SKILL_ATTEMPTS].insert_one(
+        {"user_id": u["_id"], "skill": "SQL", "share": True, "submitted_at": t, "score": 82}
+    )
     url = f"/api/company/{cid}/hire/shortlist"
     out = (await client.get(url, params={"job": job, "verified": "true"}, headers=H(session))).json()
     assert out["vetting"] is False and out["items"] and out["items"][0]["skillVerified"] is None  # filter ignored too

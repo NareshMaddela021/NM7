@@ -144,6 +144,7 @@ function CompanyReview({ id, onClose, onChanged }) {
             {c.details.about && <p className="small" style={{ margin: 0, whiteSpace: 'pre-line' }}>{c.details.about}</p>}
             <Policies c={c} onSaved={st.reload} />
             <HireFeatures c={c} onSaved={st.reload} />
+            <CompanyType c={c} onSaved={st.reload} />
             {ask ? (
               <Reason busy={busy} onCancel={() => setAsk('')}
                 label={{ reject: 'Why can’t we verify it?', reverify: 'Why does it need a new check?', block: 'Why is it blocked?' }[ask]}
@@ -189,6 +190,27 @@ function HireFeatures({ c, onSaved }) {
       <legend className="small"><strong>Hiring features for this company</strong></legend>
       <span className="xs muted">Needed only for features Admin &gt; Plans &gt; Company hiring doesn’t open to every Verified company.</span>
       {HIRE_FEATURES.map(([k, l]) => <label key={k} className="row g8 small"><input type="checkbox" disabled={busy} checked={on.includes(k)} onChange={(e) => flip(k, e.target.checked)} data-testid={`co-hf-${k}`} />{l}</label>)}
+    </fieldset>
+  );
+}
+
+const COMPANY_TYPES = [['mnc', 'MNC'], ['startup', 'Startup'], ['staffing', 'Staffing agency'], ['listed', 'Listed company']];
+
+/** p2d: the company's type as tags on its job cards (signed-in job seekers), and for "Exclude staffing agencies".
+ * Tick only what you know; none ticked = not known, so no tag is shown. */
+function CompanyType({ c, onSaved }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const on = c.companyType || [];
+  const flip = async (k, yes) => {
+    setBusy(true);
+    try { await http(`/api/admin/companies/${c.id}/company-type`, { method: 'PUT', body: { types: yes ? [...on, k] : on.filter((x) => x !== k) } }); toast('Saved'); onSaved(); } catch (e) { toast(e.message); } finally { setBusy(false); }
+  };
+  return (
+    <fieldset className="card-sm stack g4" style={{ margin: 0 }} data-testid="co-company-type">
+      <legend className="small"><strong>Company type on job cards</strong></legend>
+      <span className="xs muted">Tick only what you know for sure (for example from its stock exchange listing or its own site). None ticked: no tag.</span>
+      {COMPANY_TYPES.map(([k, l]) => <label key={k} className="row g8 small"><input type="checkbox" disabled={busy} checked={on.includes(k)} onChange={(e) => flip(k, e.target.checked)} data-testid={`co-ct-${k}`} />{l}</label>)}
     </fieldset>
   );
 }

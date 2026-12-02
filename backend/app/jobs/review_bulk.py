@@ -226,3 +226,37 @@ async def approve_with_city(request: Request, db: DB, auth: AdminAuth("jobs")) -
     await audit(db, auth.user.id, "job.review_city", target=None, data={"approved": done, "noCity": no_city},
                 ip=client_ip(request))  # fmt: skip
     return {"approved": done, "noCity": no_city}
+
+
+class PlaceTitlesIn(CamelModel):
+    apply: bool = False  # False: only count them (and show a few); True: move them to review
+
+
+@router.post("/place-titles")
+async def place_titles(body: PlaceTitlesIn, request: Request, db: DB, auth: AdminAuth("jobs")) -> dict[str, Any]:
+    """30 Nov: live careers-site jobs whose title is only a place ("Vilnius, Lithuania") or empty-ish. Count them, or
+    move them to review (reason "title_is_place") so an admin fixes the title (Edit) and approves, or closes them."""
+    from app.jobs.placecheck import title_is_place
+
+    found: list[dict[str, Any]] = []
+    t = now()
+    async with heavy_or_busy(db):
+        rows = db[JOBS].find({"source": "collector", "status": "active"}, {"title": 1, "company.name": 1})
+        async for j in rows.batch_size(CHUNK):
+            if title_is_place(str(j.get("title") or "")):
+                found.append(j)
+        moved = 0
+        if body.apply:
+            for j in found:
+                r = await db[JOBS].update_one(
+                    {"_id": j["_id"], "status": "active"},
+                    {"$set": {"status": "review", "updated_at": t,
+                              "review": {"reasons": ["title_is_place"], "note": "title is only a place"}}},
+                )  # fmt: skip
+                moved += r.modified_count
+    if body.apply:
+        await audit(db, auth.user.id, "job.review_place_titles", target=None, data={"moved": moved},
+                    ip=client_ip(request))  # fmt: skip
+    return {"found": len(found), "moved": moved,
+            "examples": [{"id": j["_id"], "title": j.get("title") or "", "company": (j.get("company") or {}).get(
+                "name", "")} for j in found[:10]]}  # fmt: skip
