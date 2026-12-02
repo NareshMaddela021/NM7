@@ -41,7 +41,9 @@ async def mine(
     out: dict[str, Any] = {"pledge": P.texts()}
     if test and kind in ("skill", "interview"):
         if kind == "skill":
-            last = await db[SKILL_ATTEMPTS].find_one({"user_id": uid, "skill": test[:80]}, sort=[("started_at", -1)])
+            last = await db[SKILL_ATTEMPTS].find_one(
+                {"user_id": uid, "skill": test[:80], "kind": {"$ne": "quick"}}, sort=[("started_at", -1)]
+            )
             out["retake"] = await RK.skill_status(db, uid, test[:80], t, last)
         else:
             last = await db[VETTING_INTERVIEWS].find_one({"user_id": uid, "test": test[:80]}, sort=[("started_at", -1)])

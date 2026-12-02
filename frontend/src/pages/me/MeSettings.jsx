@@ -28,6 +28,7 @@ import '../../styles/me-account.css';
 import { IcAlert, IcArrowRight, IcBell, IcHeart, IcKey, IcLock, IcMail } from '../../components/icons';
 
 const GoogleCard = lazy(() => import('./GoogleCard')); // Sign in with Google: connect / remove (live only)
+const WeeklyReport = lazy(() => import('./WeeklyReport')); // P2e: the weekly report email (opt-in, en / te / hi)
 
 /** Resume health alert emails (at most one every two weeks); the same switch as the email's "Stop these emails". */
 function HealthEmails() {
@@ -187,6 +188,7 @@ export function MeSettings() {
         <span className="xs faint">Order emails stay on — they carry your receipts and refund updates.</span>
         <HealthEmails />
         <SetupReminders />
+        {LIVE && <Suspense fallback={null}><WeeklyReport /></Suspense>}
       </MeCard>
 
       <JobAlerts />

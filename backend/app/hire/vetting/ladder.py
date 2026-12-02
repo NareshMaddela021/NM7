@@ -213,6 +213,10 @@ async def build_shortlists(db) -> int:
                 {"user_id": {"$in": uids}, "test": role, "expires_at": {"$gt": t}}, {"user_id": 1}
             )
         }
+        from app.hire.skillcheck import shared_skills
+
+        sharing = await shared_skills(db, list(badges))  # a badge ranks someone first only when they share it
+        badges = {u for u in badges if role in sharing.get(u, ())}
         rel = await reliability_for(db, uids, t)
         ranked = sorted(
             (u for u in uids if u in users),

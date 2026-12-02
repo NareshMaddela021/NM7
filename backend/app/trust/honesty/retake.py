@@ -109,8 +109,12 @@ def out(
     }  # fmt: skip
 
 
-async def skill_starts(db, uid: str, t: datetime, days: int, skill: str | None = None) -> dict[str, list[datetime]]:
-    q: dict[str, Any] = {"user_id": uid, "started_at": {"$gt": t - timedelta(days=days)}}
+async def skill_starts(
+    db, uid: str, t: datetime, days: int, skill: str | None = None, *, quick: bool = False
+) -> dict[str, list[datetime]]:
+    """`quick`: the 10-minute check's starts (its own window), else every other start (full, refresher, retest)."""
+    q: dict[str, Any] = {"user_id": uid, "started_at": {"$gt": t - timedelta(days=days)},
+                         "kind": "quick" if quick else {"$ne": "quick"}}  # fmt: skip
     if skill:
         q["skill"] = skill
     got: dict[str, list[datetime]] = {}
@@ -130,10 +134,18 @@ async def interview_starts(db, uid: str, t: datetime, days: int, test: str | Non
 
 
 async def skill_status(
-    db, uid: str, skill: str, t: datetime, last: dict[str, Any] | None = None, pol: dict[str, Any] | None = None
+    db,
+    uid: str,
+    skill: str,
+    t: datetime,
+    last: dict[str, Any] | None = None,
+    pol: dict[str, Any] | None = None,
+    *,
+    quick: bool = False,
 ) -> dict[str, Any]:
     pol = pol or await policy(db, uid, "skill")
-    w = window((await skill_starts(db, uid, t, pol["days"], skill)).get(skill, []), t, pol["attempts"], pol["days"])
+    starts = (await skill_starts(db, uid, t, pol["days"], skill, quick=quick)).get(skill, [])
+    w = window(starts, t, pol["attempts"], pol["days"])
     free = bool(last and last.get("retest_offered") and not last.get("retest_used"))
     running = bool(last and not last.get("submitted_at"))
     return out("skill", pol, w, free=free, running=running)
