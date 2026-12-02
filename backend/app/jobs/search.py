@@ -32,6 +32,7 @@ from typing import Any
 from pymongo.errors import PyMongoError
 
 from app.core.db import JOBS
+from app.core.shortcache import ShortCache, key_of, seconds
 from app.core.time import now
 from app.jobs import searchtext as T
 from app.jobs.model import BAND_YEARS, BANDS, EXPERIENCE, JOB_TYPES, WORK_TYPES, with_older
@@ -57,7 +58,7 @@ FIELD_W = {"dt": 10.0, "t": 3.5, "s": 5.0, "c": 4.0, "k": 2.0}
 PROJ = {
     "title": 1, "display_title": 1, "source": 1, "company.name": 1, "locations": 1, "remote": 1, "work_type": 1,
     "job_type": 1, "experience": 1, "experience_min": 1, "experience_max": 1, "salary": 1, "education": 1,
-    "skills": 1, "posted_at": 1, "updated_at": 1, "created_at": 1, "search.v": 1,
+    "skills": 1, "posted_at": 1, "updated_at": 1, "created_at": 1, "search.v": 1, "search.d": 1, "slug": 1,
 }  # fmt: skip
 
 
@@ -440,7 +441,7 @@ def _concept_filter(c: T.Concept) -> dict[str, Any]:
 def _legacy(c: T.Concept) -> dict[str, Any]:
     """A job not indexed yet: the concept's words (or its first typo fix) at a word start in the title, company or
     skills, as the search did before."""
-    opts = [a.toks for a in c.alts if a.kind in ("words", "typo")]
+    opts = list(dict.fromkeys(tuple(map(T.plain, a.toks)) for a in c.alts if a.kind in ("words", "typo")))
     rx = "|".join(r"\s*".join(r"\b" + re.escape(w) for w in toks) for toks in opts)
     pat = {"$regex": rx, "$options": "i"}
     return {"$or": [{"title": pat}, {"company.name": pat}, {"skills": pat}]}
@@ -454,7 +455,7 @@ def builtin_query(qry: T.Query, any_word: bool = False, extra: list[T.Concept] |
     return {"$or": [indexed, legacy]}
 
 
-_BROWSE = {k: v for k, v in PROJ.items() if k not in ("title", "display_title", "source", "created_at", "search.v")}
+_BROWSE = {k: v for k, v in PROJ.items() if k not in ("source", "created_at", "search.v")}  # titles: for collapse
 
 
 async def _find(db, query: dict[str, Any], cap: int, words: bool) -> list[dict[str, Any]]:
@@ -467,7 +468,7 @@ def atlas_pipeline(qry: T.Query, base: dict[str, Any], cap: int, index: str = "j
                    synonyms: str = "job_terms") -> list[dict[str, Any]]:  # fmt: skip
     """$search over the words: fuzzy on the titles and skills, synonyms on the titles, skills and description; the
     usual filters after it. The app ranks the result (Atlas's score is added to it)."""
-    text = " ".join(" ".join(c.words) for c in qry.concepts)
+    text = " ".join(" ".join(map(T.plain, c.words)) for c in qry.concepts)
     should = [
         {"text": {"query": text, "path": ["display_title", "title"], "fuzzy": {"maxEdits": 1, "prefixLength": 1},
                   "score": {"boost": {"value": 3}}}},
@@ -485,9 +486,23 @@ def atlas_pipeline(qry: T.Query, base: dict[str, Any], cap: int, index: str = "j
     ]
 
 
+# Hotfix 1 Dec: every search read up to 15,000 jobs from the database, so a busy minute moved the whole board many
+# times over (slow answers while the server's CPU stayed low). The same candidates are now shared for 60 s, one load
+# per key at a time, and at most 4 different heavy loads run together (app/core/shortcache.py).
+CANDIDATES = ShortCache(ttl=60, max_entries=200, limit=4, stale=1800)  # ttl from seconds(); stale: served, refreshed
+
+
 async def retrieve(db, qry: T.Query, base: dict[str, Any], engine: str, any_word: bool = False,
                    extra: list[T.Concept] | None = None) -> tuple[list[dict[str, Any]], str]:  # fmt: skip
-    """(candidates, the engine that found them)."""
+    """(candidates, the engine that found them), shared for 60 s between requests that ask for the same thing.
+    The list is shared: callers never change it in place."""
+    CANDIDATES.ttl = seconds()
+    key = key_of("retrieve", repr(qry.concepts), base, engine, any_word, repr(extra))
+    return await CANDIDATES.get(key, lambda: _retrieve(db, qry, base, engine, any_word, extra))
+
+
+async def _retrieve(db, qry: T.Query, base: dict[str, Any], engine: str, any_word: bool = False,
+                    extra: list[T.Concept] | None = None) -> tuple[list[dict[str, Any]], str]:  # fmt: skip
     if not qry.concepts and not extra:
         return await _find(db, base, CAP_ALL, False), "builtin"
     if engine == "atlas" and not any_word:
@@ -517,7 +532,7 @@ async def typo_fixes(db, qry: T.Query, base: dict[str, Any]) -> dict[str, str]:
     known job word is close to ("analist" -> analyst, "devloper" -> developer, "custmer" -> customer)."""
     sp = speller()
     todo = [c.words[0] for c in qry.concepts if len(c.words) == 1 and T.max_edits(c.words[0])
-            and not any(a.kind == "fam" for a in c.alts)]  # fmt: skip
+            and T.SENSE not in c.words[0] and not any(a.kind == "fam" for a in c.alts)]  # fmt: skip
     if not todo:
         return {}
 
@@ -541,8 +556,8 @@ async def typo_fixes(db, qry: T.Query, base: dict[str, Any]) -> dict[str, str]:
 def corrected(qry: T.Query, fixes: dict[str, str]) -> T.Query:
     """The search again with the typo fixes in place, so fixed words can form a role family ("custmer support"); the
     fixed words count a little less than typed ones."""
-    words = [fixes.get(w, w) for c in qry.concepts for w in c.words]
-    again = T.parse_query(" ".join(words))
+    words = [fixes.get(w, T.plain(w)) for c in qry.concepts for w in c.words]
+    again = T.parse_query(" ".join(words), qry.prefer)
     fixed = set(fixes.values())
     for c in again.concepts:
         if fixed & set(c.words):
@@ -600,10 +615,28 @@ def rank(rows: list[dict[str, Any]], qry: T.Query, sort: str, t: datetime, score
     return sorted(rows, key=newest_key)
 
 
+HOME_BOOST = 4.0  # signed in: a job in the person's own city ranks above an equal one elsewhere
+REMOTE_BOOST = 2.0  # then remote jobs; never enough to lift a weak match over a strong one (a boost, not a filter)
+
+
+def place_boost(j: dict[str, Any], home: set[str]) -> float:
+    """The person's own city first, then remote jobs, then the rest (home: their cities in lower case)."""
+    if not home:
+        return 0.0
+    if any(str(c).lower() in home for c in j.get("locations") or ()):
+        return HOME_BOOST
+    return REMOTE_BOOST if j.get("remote") or j.get("work_type") == "remote" else 0.0
+
+
 async def run(db, q: str, f: Filters, base: dict[str, Any], sort: str = "", engine: str = "builtin",
-              t: datetime | None = None) -> Result:  # fmt: skip
+              t: datetime | None = None, prefer: set[str] | frozenset[str] = frozenset(),
+              home: set[str] | frozenset[str] = frozenset()) -> Result:  # fmt: skip
+    """`prefer`: the searcher's own role families (searchsense): the sense of a word that means two jobs, typed on
+    its own ("warehouse" for a warehouse associate, a data warehouse for a data engineer). `home`: the signed-in
+    person's own cities (lower case): with words, their city's jobs rank first, then remote, then the rest."""
+    home = {c.lower() for c in home}
     t = t or now()
-    qry = T.parse_query(q)
+    qry = T.parse_query(q, prefer)
     f, hints = merge_hints(f, qry)
     understood: dict[str, Any] = {**hints}
     if qry.typed and not T.words(qry.raw):  # only punctuation ("("): nothing to look for
@@ -623,7 +656,7 @@ async def run(db, q: str, f: Filters, base: dict[str, Any], sort: str = "", engi
         kept, loose = [], []
         for j in cands:
             atl = float(j.get("_atlas") or 0)
-            s, ok, every = score(j, qry, t, 5 * atl / top if top else 0.0, idf)
+            s, ok, every = score(j, qry, t, (5 * atl / top if top else 0.0) + place_boost(j, home), idf)
             scores[j["_id"]] = s
             if ok or (used == "atlas" and top and atl >= 0.5 * top):
                 kept.append(j)
@@ -636,13 +669,13 @@ async def run(db, q: str, f: Filters, base: dict[str, Any], sort: str = "", engi
     res = Result(rank(exact, qry, sort, t, scores), facets(cands, f, t), understood, sort, used, scores=scores)
     if len(exact) < FEW and (qry.concepts or f.keys_set()):
         mine = {j["_id"] for j in exact}
-        res.nearby = await nearby(db, qry, f, base, cands, loose, mine, t, FEW - len(exact), scores)
+        res.nearby = await nearby(db, qry, f, base, cands, loose, mine, t, FEW - len(exact), scores, home)
     return res
 
 
 async def nearby(db, qry: T.Query, f: Filters, base: dict[str, Any], cands: list[dict[str, Any]],
                  loose: list[dict[str, Any]], exact: set[str], t: datetime, need: int,
-                 scores: dict[str, float]) -> dict[str, Any] | None:  # fmt: skip
+                 scores: dict[str, float], home: set[str] | None = None) -> dict[str, Any] | None:  # fmt: skip
     """Jobs close to the search, and what was let go to find them: nearby experience levels, then the filters
     (least important first), then jobs with the words only in their description, then any of the words and the
     role families next to them."""
@@ -689,13 +722,13 @@ async def nearby(db, qry: T.Query, f: Filters, base: dict[str, Any], cands: list
             more, _ = await retrieve(db, qry, base, "builtin", any_word=True, extra=rel)
             wide = T.Query(raw=qry.raw, concepts=[*qry.concepts, *rel])
             for j in more:
-                scores[j["_id"]] = score(j, wide, t)[0]
+                scores[j["_id"]] = score(j, wide, t, place_boost(j, home or set()))[0]
             rows = apply(more, cur, t)
             relaxed.append({"kind": "words", "related": [T.families()[r].label for r in T.related_families(qry)]})
     if qry.concepts:
         for j in rows:
             if j["_id"] not in scores:
-                scores[j["_id"]] = score(j, qry, t)[0]
+                scores[j["_id"]] = score(j, qry, t, place_boost(j, home or set()))[0]
     rows = found(rows)
     if not rows:
         return None
@@ -705,6 +738,61 @@ async def nearby(db, qry: T.Query, f: Filters, base: dict[str, Any], cands: list
         else sorted(rows, key=newest_key)
     )
     return {"relaxed": relaxed, "total": len(rows), "rows": rows[:NEARBY]}
+
+
+# --- one card per job: identical postings, and the same job in more places ------------------------------------------
+# PM live test: "customer support" showed "Customer Support Executive / Teleperformance" nine times in a row, Mohali
+# three times. Identical postings (same company, title, places and description) are shown once; the same job (title
+# and company) in other places is folded into its best-ranked card, which lists the other places.
+
+
+def _fold(v: Any) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", str(v or "").lower()))
+
+
+def _same_job(j: dict[str, Any]) -> tuple[str, str]:
+    return _fold((j.get("company") or {}).get("name")), _fold(j.get("display_title") or j.get("title"))
+
+
+def _same_posting(j: dict[str, Any]) -> tuple[Any, ...] | None:
+    d = (j.get("search") or {}).get("d")
+    if not d:  # not indexed with a fingerprint yet: never taken for a copy
+        return None
+    places = tuple(sorted(_fold(x) for x in j.get("locations") or [])) or ("remote",)
+    return (*_same_job(j), places, d)
+
+
+@dataclass
+class Collapsed:
+    rows: list[dict[str, Any]]  # one per job, in order; each with "_places": the same job's other postings
+    postings: int  # the postings these cards stand for (copies not counted)
+    copies: int  # identical postings left out
+
+
+def collapse(rows: list[dict[str, Any]], group: bool = True) -> Collapsed:
+    """The rows in the same order, identical postings once, and (group) the same job in other places folded into
+    the first card of it as `_places` (nothing else is hidden: every place stays one click away)."""
+    seen: set[tuple[Any, ...]] = set()
+    first: dict[tuple[str, str], dict[str, Any]] = {}
+    out: list[dict[str, Any]] = []
+    postings = copies = 0
+    for j in rows:
+        key = _same_posting(j)
+        if key is not None:
+            if key in seen:
+                copies += 1
+                continue
+            seen.add(key)
+        postings += 1
+        sj = _same_job(j)
+        if group and sj[0] and sj[1] and sj in first:
+            first[sj]["_places"].append(j)
+            continue
+        j = {**j, "_places": []}
+        if group:
+            first[sj] = j
+        out.append(j)
+    return Collapsed(out, postings, copies)
 
 
 # --- keeping each job's search tokens up to date ----------------------------------------------------------------------
@@ -808,6 +896,14 @@ async def base_query(db, p: dict[str, str]) -> dict[str, Any]:
     if names := csv_of(p.get("excludeCompany"), None, 10):
         and_.append(CT.company_exclusion(names))
     return {"$and": and_}
+
+
+async def warm_board(db, engine: str = "builtin") -> int:
+    """Hotfix 2: load the whole board's candidates (what /jobs and the home page count ask for first) into the shared
+    cache right after a start, so the first visitors don't wait on the database. Returns how many jobs."""
+    base = await base_query(db, clean_params({}))
+    rows, _ = await retrieve(db, T.parse_query(""), base, engine)
+    return len(rows)
 
 
 async def warm(db) -> int:

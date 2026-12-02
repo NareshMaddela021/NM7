@@ -1,21 +1,27 @@
 // Code playground STEP A: /playground (and /playground/s/<token>, a shared snippet, read only). Write code in Monaco,
 // press Run, see the output. Every engine is open source and served from nm7.si, loaded only when it is needed:
 //   HTML / CSS / JS and React -> the sandboxed preview frame (lib/playground/preview.js, public/engines/preview)
-//   JavaScript and TypeScript -> a web worker that is thrown away after each run (lib/playground/engine-js.js)
+//   JavaScript, TypeScript, Python (Pyodide), SQLite (sql.js), PostgreSQL (PGlite) -> a web worker that is thrown away
+//   after each run (lib/playground/engines.js, engine-*.js)
 // Signed-in people can save (with the "playground_code" consent), autosave, see versions, share a read-only link,
 // fork and delete (backend app/playground/snippets.py). This page, the editor and the strings
 // (src/i18n/playground.json) are their own chunks: nothing here is in the main bundle.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
 import { headerLabels, translate, useLang } from '../../lib/i18n';
 import { LIVE, useAuth } from '../../lib/auth';
 import { DEFAULT_INPUT, LANGUAGES, languageOf, starter } from '../../lib/playground/templates';
-import { runWorker, TIMEOUT_MS } from '../../lib/playground/run';
+import { TIMEOUT_MS, runWorker } from '../../lib/playground/run';
+import { ENGINES, PYODIDE_BASE } from '../../lib/playground/engines';
 import { FRAME_SRC, SANDBOX, fromFrame, reactJob, reactLibs, webJob } from '../../lib/playground/preview';
 import * as api from '../../lib/playground/api';
 import PG from '../../i18n/playground.json';
 import CodeEditor from './CodeEditor';
+import OutItem from './OutItem';
+import ModeNav from './ModeNav';
+
+const Modes = lazy(() => import('./Modes')); // STEP C: /playground/<mode> (project, notebook, ...), each its own chunk
 import '../../styles/playground.css';
 
 const PREFS = 'nm7-playground-prefs';
@@ -27,7 +33,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 
 /** The preview: a fresh sandboxed frame per run. It sends the job when the frame says it is ready, and passes on
  * console lines, errors and "done" (only from that frame: see preview.fromFrame). */
-function PreviewFrame({ job, onEvent, title }) {
+export function PreviewFrame({ job, onEvent, title }) {
   const frame = useRef(null);
   const ev = useRef(onEvent);
   ev.current = onEvent;
@@ -46,7 +52,16 @@ function PreviewFrame({ job, onEvent, title }) {
   return <iframe key={job.id} ref={frame} className="pg-frame" src={FRAME_SRC} sandbox={SANDBOX} title={title} referrerPolicy="no-referrer" data-testid="pg-frame" />;
 }
 
+export { OutItem }; // the project page reuses it
+
+/** /playground/* (App.jsx): the snippet playground, or a STEP C mode (/playground/project, ...). One route, so the
+ * main bundle doesn't grow with the modes. */
 export default function Playground() {
+  const { '*': sub } = useParams();
+  return sub ? <Suspense fallback={null}><Modes /></Suspense> : <SnippetPlayground />;
+}
+
+function SnippetPlayground() {
   const [t0, lang] = useLang();
   const t = useCallback((k, v) => translate(lang, k, v, PG), [lang]);
   const { token } = useParams();
@@ -64,6 +79,8 @@ export default function Playground() {
   const [out, setOut] = useState([]);
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
+  const [phase, setPhase] = useState(''); // 'starting': Python / SQLite / PostgreSQL is loading
+  const [loadingPkgs, setLoadingPkgs] = useState(null); // Python packages being loaded: ['NumPy', 'scikit-learn']
   const [job, setJob] = useState(null);
   const [prefs, setPrefs] = useState(readPrefs);
   const [full, setFull] = useState(false);
@@ -188,9 +205,12 @@ export default function Playground() {
 
   // --- running ---------------------------------------------------------------------------------------------------
   const add = (stream, text) => setOut((o) => [...o, { stream, text }]);
+  const addItem = (m) => setOut((o) => [...o, m.kind ? m : { stream: m.stream, text: m.text }]);
   const finish = (r) => {
     runningRef.current = false;
     setRunning(false);
+    setPhase('');
+    setLoadingPkgs(null);
     stopRef.current = null;
     setResult(r);
   };
@@ -210,6 +230,8 @@ export default function Playground() {
     setOut([]);
     setResult(null);
     setRunning(true);
+    setPhase('');
+    setLoadingPkgs(null);
     runningRef.current = true;
     runStart.current = performance.now();
     const fm = asMap(files);
@@ -222,15 +244,17 @@ export default function Playground() {
         try { code = fromJsx(fm['App.jsx'] || ''); } catch (e) { finish({ status: 'error', error: String(e.message || e), ms: 0 }); return; }
         setJob(reactJob(code, libs, fm['style.css'], newId()));
       } else {
-        let code = fm['main.js'] || '';
-        if (language === 'typescript') {
+        const eng = ENGINES[language];
+        let code = fm[eng.file] || '';
+        if (eng.ts) {
           const { fromTypeScript } = await import('../../lib/playground/transpile');
           const typeErrors = editor.current?.errors('main.ts') || [];
           if (typeErrors.length) add('stderr', [t('pg.typeErrors'), ...typeErrors].join('\n'));
           try { code = fromTypeScript(fm['main.ts'] || ''); } catch (e) { finish({ status: 'error', error: String(e.message || e), ms: 0 }); return; }
         }
-        const r = runWorker(() => new Worker(new URL('../../lib/playground/engine-js.js', import.meta.url), { type: 'module' }),
-          { code, stdin }, { onOut: (m) => add(m.stream, m.text) });
+        if (eng.loadTimeoutMs) setPhase('starting');
+        const r = runWorker(eng.make, { code, stdin: eng.stdin ? stdin : '', base: PYODIDE_BASE },
+          { timeoutMs: eng.timeoutMs, loadTimeoutMs: eng.loadTimeoutMs, onOut: addItem, onReady: () => { setPhase(''); setLoadingPkgs(null); }, onLoading: setLoadingPkgs });
         stopRef.current = r.stop;
         finish(await r.done);
       }
@@ -296,9 +320,11 @@ export default function Playground() {
     refreshMine();
   };
 
-  const outLines = useMemo(() => out.filter((l) => l.stream === 'stdout'), [out]);
+  const outItems = useMemo(() => out.filter((l) => l.kind || l.stream === 'stdout'), [out]);
   const errLines = useMemo(() => out.filter((l) => l.stream === 'stderr'), [out]);
-  const status = result && (result.status === 'timeout' ? t('pg.timeout', { s: TIMEOUT_MS / 1000 })
+  const engineName = ENGINES[language]?.name || languageOf(language)?.label || language;
+  const status = result && (result.status === 'timeout' ? t('pg.timeout', { s: (ENGINES[language]?.timeoutMs || TIMEOUT_MS) / 1000 })
+    : result.status === 'loadfail' ? t('pg.engineFailed', { name: engineName })
     : result.status === 'stopped' ? t('pg.stopped') : t('pg.time', { ms: result.ms }));
   const saveText = { saving: t('pg.saving'), saved: t('pg.saved'), autosaved: t('pg.autosaved'), failed: t('pg.saveFailed'), consent: t('pg.consentNeeded') }[saveState] || '';
   const fmtWhen = (ms) => new Date(ms).toLocaleString(lang === 'en' ? 'en-IN' : `${lang}-IN`, { dateStyle: 'medium', timeStyle: 'short' });
@@ -311,7 +337,8 @@ export default function Playground() {
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
               <h1 className="pg-title">{t('pg.title')}</h1>
-              {!full && <p className="muted xs pg-intro">{t('pg.intro')}</p>}
+              {!full && <p className="muted xs pg-intro">{t('pg.intro')} <Link to="/playground/interview" data-testid="pg-mock">{t('pg.mock')}</Link></p>}
+              {!full && !readOnly && <ModeNav lang={lang} />}
             </div>
             <label className="pg-field">
               <span className="xs muted">{t('pg.language')}</span>
@@ -365,7 +392,7 @@ export default function Playground() {
                   <h2 className="pg-pane-title">{t('pg.preview')}</h2>
                   <PreviewFrame job={job} onEvent={onFrame} title={t('pg.preview')} />
                 </section>
-              ) : (
+              ) : ENGINES[language]?.stdin && (
                 <label className="pg-pane stack g4">
                   <span className="pg-pane-title">{t('pg.input')} <span className="xs muted">{t('pg.inputHint')}</span></span>
                   <textarea className="input pg-stdin" rows={3} value={stdin} onChange={(e) => setStdin(e.target.value)} data-testid="pg-stdin" spellCheck={false} />
@@ -373,7 +400,10 @@ export default function Playground() {
               )}
               <section className="pg-pane" aria-label={engine === 'frame' ? t('pg.console') : t('pg.output')}>
                 <h2 className="pg-pane-title">{engine === 'frame' ? t('pg.console') : t('pg.output')}</h2>
-                <pre className="pg-out" data-testid="pg-out" aria-live="polite">{outLines.length ? outLines.map((l) => l.text).join('\n') : (running ? t('pg.running') : result ? t('pg.nothing') : t('pg.noOutput'))}</pre>
+                <div className="pg-out" data-testid="pg-out" aria-live="polite">
+                  {outItems.length ? outItems.map((l, i) => <OutItem key={i} item={l} n={i + 1} t={t} />)
+                    : (phase === 'starting' ? (loadingPkgs?.length ? t('pg.loadingPackages', { names: loadingPkgs.join(', ') }) : t('pg.starting', { name: engineName })) : running ? t('pg.running') : result ? t('pg.nothing') : t('pg.noOutput'))}
+                </div>
               </section>
               {(errLines.length > 0 || result?.error) && (
                 <section className="pg-pane" aria-label={t('pg.errors')}>

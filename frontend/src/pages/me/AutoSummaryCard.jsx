@@ -29,12 +29,12 @@ export default function AutoSummaryCard({ week = false, refreshKey }) {
       <header className="mcard-h">
         <span className="mcard-ic violet" aria-hidden="true">⟳</span>
         <span className="mcard-ht"><h2 id="aa-sum-h" className="mcard-title">{t('aa.sum.title')}</h2><span className="mcard-sub" data-testid="aa-sum-today">{t('aa.sum.today', { applied: c.applied, needs: c.needsAnswer, ready: c.ready })}</span></span>
-        <Link to="/me/auto-apply" className="mchip mchip-accent" style={{ textDecoration: 'none' }}>{d.on ? t('aa.on') : t('aa.off')}</Link>
+        <Link to="/me/auto-apply/v2" className="mchip mchip-accent" style={{ textDecoration: 'none' }}>{d.on ? t('aa.on') : t('aa.off')}</Link>
       </header>
       <div className="maa-today">
         <Link className="mstat mcard-link" to="/me/jobs"><strong className="mstat-v">{c.applied}</strong><span className="mstat-l">{t('aa.sum.applied')}</span></Link>
-        <Link className={`mstat mcard-link ${c.needsAnswer ? 'mstat-warn' : ''}`} to="/me/auto-apply#needs"><strong className="mstat-v">{c.needsAnswer}</strong><span className="mstat-l">{t('aa.items.needs')}</span></Link>
-        <Link className="mstat mcard-link" to="/me/auto-apply#ready"><strong className="mstat-v">{c.ready}</strong><span className="mstat-l">{t('aa.items.ready')}</span></Link>
+        <Link className={`mstat mcard-link ${c.needsAnswer ? 'mstat-warn' : ''}`} to="/me/auto-apply/v2?tab=applied#needs"><strong className="mstat-v">{c.needsAnswer}</strong><span className="mstat-l">{t('aa.items.needs')}</span></Link>
+        <Link className="mstat mcard-link" to="/me/auto-apply/v2?tab=applied#ready"><strong className="mstat-v">{c.ready}</strong><span className="mstat-l">{t('aa.items.ready')}</span></Link>
       </div>
       {c.waiting > 0 && <span className="mchip mchip-warn" style={{ alignSelf: 'flex-start', whiteSpace: 'normal' }}>{t('aa.sum.waiting', { n: c.waiting })}</span>}
       {week && (

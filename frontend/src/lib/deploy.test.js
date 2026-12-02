@@ -65,6 +65,19 @@ describe('fix round item 26', () => {
   });
 });
 
+describe('bot-ready pages: the first HTML of job, company and salary pages comes from api/page.js', () => {
+  it('every visitor (no user-agent check) is sent to the function, which exists as an Edge Function', () => {
+    const want = { '/jobs/:slug': '/api/page?kind=job&slug=:slug', '/companies/:slug': '/api/page?kind=company&slug=:slug', '/salaries': '/api/page?kind=salaries', '/salaries/:role': '/api/page?kind=salaries&slug=:role' };
+    for (const [source, destination] of Object.entries(want)) {
+      const plain = vercel.rewrites.filter((r) => r.source === source && !r.has);
+      expect(plain, source).toEqual([{ source, destination }]);
+    }
+    const fn = readFileSync(new URL('../../api/page.js', import.meta.url), 'utf8');
+    expect(fn).toContain("runtime: 'edge'");
+    expect(vercel.headers.find((h) => h.source === '/app-shell.html')?.headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
+  });
+});
+
 describe('shared job links show a preview card', () => {
   const rules = vercel.rewrites.filter((r) => r.source === '/jobs/:slug');
   const robots = new RegExp(`^${rules[0].has?.[0]?.value}$`);
@@ -72,7 +85,7 @@ describe('shared job links show a preview card', () => {
     expect(rules).toHaveLength(2);
     expect(rules[0].destination).toBe('https://nm7-api.onrender.com/api/jobs/:slug/preview');
     expect(rules[0].has[0]).toMatchObject({ type: 'header', key: 'user-agent' });
-    expect(rules[1]).toEqual({ source: '/jobs/:slug', destination: '/index.html' });
+    expect(rules[1]).toEqual({ source: '/jobs/:slug', destination: '/api/page?kind=job&slug=:slug' });
     for (const ua of ['WhatsApp/2.23.20.0', 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'LinkedInBot/1.0 (compatible; Mozilla/5.0)', 'Twitterbot/1.0', 'TelegramBot (like TwitterBot)', 'Mozilla/5.0 (compatible; Discordbot/2.0)']) expect(robots.test(ua), ua).toBe(true);
     for (const ua of ['Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1']) expect(robots.test(ua), ua).toBe(false);
   });
@@ -110,5 +123,9 @@ describe('code playground (/playground)', () => {
     expect(dir(csp, 'connect-src')).toBe("connect-src 'self'");
     expect(csp).toContain("worker-src 'none'");
     expect(final('/assets/index-abc.js', 'Content-Security-Policy')).toBe(header('Content-Security-Policy')); // other files keep the site's
+  });
+  it('Pyodide files (versioned folder) are cached for a year and not indexed', () => {
+    expect(final('/engines/pyodide/314.0.7/pyodide.asm.wasm', 'Cache-Control')).toContain('immutable');
+    expect(final('/engines/pyodide/314.0.7/pyodide.asm.wasm', 'X-Robots-Tag')).toContain('noindex');
   });
 });
