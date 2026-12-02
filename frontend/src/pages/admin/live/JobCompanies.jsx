@@ -92,7 +92,7 @@ function Duplicates() {
             <span className="small">Same website: <strong>{g.website.replace('https://', '')}</strong>. Merge only if these are one company written two ways, not sister brands.</span>
             {g.companies.slice(1).map((c) => (
               <div key={c.key} className="row g8" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
-                <span className="small">{c.name} ({c.jobs}) → {g.companies[0].name} ({g.companies[0].jobs})</span>
+                <span className="small">{c.name} ({c.jobs} jobs), same website as {g.companies[0].name} ({g.companies[0].jobs} jobs)</span>
                 <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => merge(c, g.companies[0])} data-testid="job-company-merge">Merge into {g.companies[0].name}</button>
               </div>
             ))}
