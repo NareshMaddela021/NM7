@@ -275,7 +275,7 @@ STEPS: dict[str, tuple[Step, ...]] = {
             "Turn on Auto Apply",
             "Nm7 applies for you every morning, only within your own rules.",
             3,
-            "/me/auto-apply",
+            "/me/auto-apply/v2",
             auto_apply,
         ),
     ),

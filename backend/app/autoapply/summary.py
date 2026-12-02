@@ -237,8 +237,8 @@ async def after_run(db, mailer, u: dict[str, Any], day: str, weekly: bool = True
             lines,
             [
                 ("Applied", "/me/jobs"),
-                ("Needs your answer", "/me/auto-apply#needs"),
-                ("Ready to apply", "/me/auto-apply#ready"),
+                ("Needs your answer", "/me/auto-apply/v2?tab=applied#needs"),
+                ("Ready to apply", "/me/auto-apply/v2?tab=applied#ready"),
             ],
             rows,
         )
