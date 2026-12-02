@@ -11,7 +11,7 @@ import { guard, recorder, menuLinks, linksUnder } from './journeys-common.mjs';
 const info = () => { try { return JSON.parse(readFileSync(join(STATE, 'info.json'), 'utf8')); } catch { return { demos: {} }; } };
 const ready = (who) => { const i = info(); const d = i.demos?.[who]; test.skip(!d?.ok, i.adminError ? `admin sign-in failed: ${i.adminError}` : d?.error ? `demo not opened: ${d.error}` : 'no live admin secrets'); return d; };
 const ALLOW404 = ['/api/me/offer', '/api/me/drive'];
-const ME = ['/me', '/me/orders', '/me/messages', '/me/profile', '/me/certificates', '/me/resumes', '/me/ats', '/me/covers', '/me/jobs', '/me/auto-apply', '/me/auto-apply/v2',
+const ME = ['/me', '/me/orders', '/me/messages', '/me/profile', '/me/certificates', '/me/resumes', '/me/ats', '/me/covers', '/me/jobs', '/me/auto-apply/v2', '/me/auto-apply/v2',
   '/me/hire', '/me/skill-checks', '/me/interviews', '/me/verification', '/me/roles', '/me/learn', '/me/practice', '/me/offer-check', '/me/feedback', '/me/programs', '/me/guidance',
   '/me/progress', '/me/share', '/me/groups', '/me/launch', '/me/payments', '/me/upgrade', '/me/settings', '/me/help', '/me/drive', '/me/alumni', '/builder', '/jobs', '/start/jobseeker'];
 
@@ -69,7 +69,7 @@ test.describe('journey seeker', () => {
     const writes = await guard(page, { mode: 'log' });
     await sweep(page, r, ME);
     // Auto Apply: every screen linked from it
-    await page.goto('/me/auto-apply'); await page.waitForLoadState('networkidle').catch(() => {});
+    await page.goto('/me/auto-apply/v2'); await page.waitForLoadState('networkidle').catch(() => {});
     for (const l of (await linksUnder(page, '/me/auto-apply/')).slice(0, 12)) await r.visit(page, l, `auto apply screen ${l}`);
     r.finish(writes);
   });
@@ -199,7 +199,7 @@ test.describe('journey student', () => {
     const r = recorder(ti, { role: 'student', signedIn: true, allow404: ALLOW404 });
     r.watch(page);
     const writes = await guard(page, { mode: 'log' });
-    await sweep(page, r, ['/me', '/me/learn', '/me/auto-apply', '/me/progress', '/me/jobs', '/me/groups', '/me/resumes', '/me/skill-checks', '/me/practice', '/me/roles', '/me/programs', '/start/student']);
+    await sweep(page, r, ['/me', '/me/learn', '/me/auto-apply/v2', '/me/progress', '/me/jobs', '/me/groups', '/me/resumes', '/me/skill-checks', '/me/practice', '/me/roles', '/me/programs', '/start/student']);
     await setupCard(page, r, '/me');
     await setupCard(page, r, '/me/learn', { optional: true }); // the Auto Apply demo student is an older account without the student role: its home is /me
     r.finish(writes);

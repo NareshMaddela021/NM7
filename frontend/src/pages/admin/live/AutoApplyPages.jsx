@@ -202,8 +202,8 @@ const PRICE_FIELDS = [
 const ALL_FIELDS = [...V2_FIELDS, ...PRICE_FIELDS];
 
 const AutoApplyNumbers = lazy(() => import('./AutoApplyNumbers'));
-const WeeklyReportAdmin = lazy(() => import('./WeeklyReportAdmin')); // P2e: weekly report email counts and preview
 const WhatsAppUpdatesAdmin = lazy(() => import('./WhatsAppUpdatesAdmin'));
+const WeeklyReportAdmin = lazy(() => import('./WeeklyReportAdmin')); // P2e: weekly report email counts and preview
 
 // A7: the per-channel numbers and the success measures, counted now (the same as Admin -> Daily report's section).
 function V2Stats() {

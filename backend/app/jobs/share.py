@@ -5,10 +5,11 @@
                                       no IP address, no cookie, no link. The rate limit keeps a salted hash of the
                                       address for a day, like every other public form; over the limit it is not counted.
   GET  /api/jobs/{slug}/preview       a small HTML page with the job's Open Graph and Twitter tags (title, company,
-                                      city, the Nm7 logo) for the link-preview robots of WhatsApp, LinkedIn, Telegram,
-                                      Facebook, X … nm7.si/jobs/<slug> is sent here by vercel.json only for those robots
-                                      (by their user agent); people get the normal page. Someone who opens this address
-                                      directly is sent on to nm7.si/jobs/<slug>. Every job text is HTML-escaped.
+                                      city, the job's own share card) for the link-preview robots of WhatsApp,
+                                      LinkedIn, Telegram, Facebook, X … nm7.si/jobs/<slug> is sent here by vercel.json
+                                      only for those robots (by their user agent); people get the normal page.
+                                      Someone who opens this address directly is sent on to nm7.si/jobs/<slug>.
+                                      Every job text is HTML-escaped.
 
 Admin → Daily report shows yesterday's shares by channel ("Shares yesterday: 12 (WhatsApp 7, Copy link 3, …)").
 """
@@ -43,7 +44,14 @@ CHANNELS = {
     "copy": "Copy link",
 }
 RULES = [(120, timedelta(hours=1))]
-LOGO = "/og-image.png"  # frontend/public/og-image.png (1200 × 630)
+# The share images (frontend/src/lib/seo/ogMeta.js): an open job has its own card, drawn by the Vercel Edge Function
+# frontend/api/og.js at /og/job/<slug>.png; a closed or missing job gets the /jobs card. All are 1200 × 630 PNG.
+JOBS_IMAGE = "/og-jobs-v2.png"  # frontend/public/og-jobs-v2.png
+JOBS_ALT = "Jobs on Nm7: jobs in India for freshers to 15+ years"
+
+
+def job_image(slug: str) -> str:
+    return f"/og/job/{quote(slug, safe='')}.png"
 
 
 class ShareIn(CamelModel):
@@ -88,8 +96,8 @@ def _clip(s: Any, n: int) -> str:
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
 
 
-def _page(*, title: str, desc: str, url: str, image: str, status: int, body: str) -> Response:
-    t, d, u, i = (escape(x, quote=True) for x in (title, desc, url, image))
+def _page(*, title: str, desc: str, url: str, image: str, alt: str, status: int, body: str) -> Response:
+    t, d, u, i, a = (escape(x, quote=True) for x in (title, desc, url, image, alt))
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>{t}</title>
@@ -105,11 +113,13 @@ def _page(*, title: str, desc: str, url: str, image: str, status: int, body: str
 <meta property="og:image" content="{i}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nm7">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="{a}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{t}">
 <meta name="twitter:description" content="{d}">
 <meta name="twitter:image" content="{i}">
+<meta name="twitter:image:alt" content="{a}">
 </head><body>
 {body}
 <p><a href="{u}">Open on Nm7</a></p>
@@ -130,14 +140,14 @@ def _js_string(s: str) -> str:
 @preview_router.get("/{slug}/preview", include_in_schema=False)
 async def preview(slug: str, db: DB) -> Response:
     site = get_settings().site_url.rstrip("/")
-    image = site + LOGO
+    image = site + JOBS_IMAGE
     j = await db[JOBS].find_one({"slug": slug[:120], "demo": {"$ne": True}})
     hidden = (
         j and j.get("source") == "collector" and (j["status"] == "review" or j.get("closed_reason") == "outside India")
     )
     if not j or hidden:
         return _page(title="This job isn’t on Nm7 any more · Nm7", desc="See the newest real jobs on Nm7.",
-                     url=f"{site}/jobs", image=image, status=404,
+                     url=f"{site}/jobs", image=image, alt=JOBS_ALT, status=404,
                      body="<h1>This job isn’t on Nm7 any more</h1>")  # fmt: skip
     title, company = _clip(display_title(j), 90), _clip((j.get("company") or {}).get("name"), 60)
     places = [_clip(x, 30) for x in (j.get("locations") or [])[:3]]
@@ -156,4 +166,8 @@ async def preview(slug: str, db: DB) -> Response:
     )
     url = f"{site}/jobs/{quote(j['slug'], safe='')}"
     body = f"<h1>{escape(title)}</h1><p>{escape(company)}{(' · ' + escape(' · '.join(facts))) if facts else ''}</p>"
-    return _page(title=head, desc=_clip(desc, 200), url=url, image=image, status=200, body=body)
+    if closed:
+        img, alt = image, JOBS_ALT
+    else:
+        img, alt = site + job_image(j["slug"]), _clip(f"{title} at {company}. Apply on Nm7", 200)
+    return _page(title=head, desc=_clip(desc, 200), url=url, image=img, alt=alt, status=200, body=body)

@@ -1,7 +1,11 @@
 // SEO for blog pages: titles, descriptions, canonical URLs and JSON-LD. Shared by the pre-render and the app.
 import { breadcrumbJsonLd } from '../structuredData.js';
+import { BLOG_ALT, blogImagePath, ogUrl } from '../seo/ogMeta.js';
+
 export const ORIGIN = 'https://nm7.si';
-export const DEFAULT_IMAGE = `${ORIGIN}/og-image.png`;
+/** The blog's share image (lists and categories); each post has its own card (api/og.js draws it). */
+export const DEFAULT_IMAGE = ogUrl('blog');
+const BLOG_IMAGE = { image: DEFAULT_IMAGE, imageAlt: BLOG_ALT };
 const SITE = 'Nm7';
 
 export const BLOG_TITLE = 'Resume & job-search blog';
@@ -18,7 +22,9 @@ export function postMeta(p) {
     title: `${clip(p.seoTitle || p.title, 70)} · ${SITE}`,
     description: clip(p.seoDescription || p.excerpt, 160),
     canonical: postUrl(p.slug),
-    image: p.cover?.url || DEFAULT_IMAGE,
+    // the post's own card ("Nm7 Blog" and its title), 1200 x 630 like every share image; the cover stays in JSON-LD
+    image: `${ORIGIN}${blogImagePath(p.slug)}`,
+    imageAlt: clip(`${p.title}, on the Nm7 Blog`, 200),
     type: 'article',
     published: p.publishedAt,
     modified: p.updatedAt,
@@ -27,12 +33,12 @@ export function postMeta(p) {
 /** Page 2 and on of a list: /blog/page/2, /blog/category/ats/page/2 (page 1 is the list itself). */
 export const pagePath = (base, page = 1) => (page > 1 ? `${base}/page/${page}` : base);
 const pageNote = (page) => (page > 1 ? ` · Page ${page}` : '');
-export const listMeta = (page = 1) => ({ title: `${BLOG_TITLE}${pageNote(page)} · ${SITE}`, description: BLOG_DESC, canonical: `${ORIGIN}${pagePath('/blog', page)}`, image: DEFAULT_IMAGE, type: 'website' });
+export const listMeta = (page = 1) => ({ title: `${BLOG_TITLE}${pageNote(page)} · ${SITE}`, description: BLOG_DESC, canonical: `${ORIGIN}${pagePath('/blog', page)}`, ...BLOG_IMAGE, type: 'website' });
 export const categoryMeta = (c, count, page = 1) => ({
   title: `${c.name}${pageNote(page)} · Blog · ${SITE}`,
   description: clip(`Articles on ${c.name.toLowerCase()} from the Nm7 blog: practical resume and job-search advice for India.`, 160),
   canonical: `${ORIGIN}${pagePath(`/blog/category/${c.slug}`, page)}`,
-  image: DEFAULT_IMAGE,
+  ...BLOG_IMAGE,
   type: 'website',
   noindex: count === 0,
 });
@@ -47,11 +53,11 @@ export function postJsonLd(p) {
       '@type': 'BlogPosting',
       headline: clip(p.title, 110),
       description: m.description,
-      image: [m.image],
+      image: [...(p.cover?.url ? [p.cover.url] : []), m.image],
       datePublished: p.publishedAt,
       dateModified: p.updatedAt || p.publishedAt,
       author: { '@type': p.author?.name && p.author.name !== 'Nm7 Team' ? 'Person' : 'Organization', name: p.author?.name || 'Nm7 Team' },
-      publisher: { '@type': 'Organization', name: SITE, url: ORIGIN, logo: { '@type': 'ImageObject', url: DEFAULT_IMAGE } },
+      publisher: { '@type': 'Organization', name: SITE, url: ORIGIN, logo: { '@type': 'ImageObject', url: ogUrl('home') } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': m.canonical },
       ...(p.category ? { articleSection: p.category.name } : {}),
     },

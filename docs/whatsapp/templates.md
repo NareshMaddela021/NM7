@@ -212,6 +212,10 @@ Button payloads (set by the app when sending, in order): `nm7u:stop`
 
 ## Messages inside the 24-hour window (no template needed)
 
-After the person taps Show jobs, the app answers with ordinary interactive messages: one per job (up to 5) with two
-reply buttons, Approve and Skip (payloads `nm7u:a:<item>` and `nm7u:s:<item>`). One tap acts on that one Auto Apply
-2.0 item through the same code as the buttons on Nm7. These need no approval from Meta, only an open window.
+After the person taps Show jobs, the app answers with ordinary text messages: one per job (up to 5) with two links,
+Approve and Skip. Each is a one-tap signed link (app/autoapply/approvelink.py, the same links as the emails): for that
+one person, that one item and that one action, good for 48 hours and only once. Opening it shows the job and what will
+be sent; nothing happens until the person taps Confirm on that page (so WhatsApp's link preview never acts). Confirm
+goes through the same code as the buttons on Nm7. The message log keeps the card without the links. An Approve or
+Skip reply button on an older card (payloads `nm7u:a:<item>` / `nm7u:s:<item>`) acts on nothing: it only sends that
+job's card again with fresh links. These need no approval from Meta, only an open window.
