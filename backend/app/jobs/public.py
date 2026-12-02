@@ -25,6 +25,8 @@ from app.core.shortcache import ShortCache, key_of, seconds
 from app.core.time import now
 from app.jobs import fit as fitmod
 from app.jobs import search as S
+from app.jobs.companies import card as company_card
+from app.jobs.companies import logo_for, refresh_logos
 from app.jobs.titles import display_title
 from app.me.service import ms
 
@@ -77,7 +79,10 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
         "displayTitle": (shown := display_title(j)),
         "display_title": shown,
         # round J: a collector job never shows a company logo (and is never called a partner)
-        "company": {**j["company"], "logo": ""} if j.get("source") == "collector" else j["company"],
+        # a careers-page job: the logo is the company's own, from its record (app/jobs/companies.py; "" = the letter)
+        "company": {**j["company"], "logo": logo_for(j.get("company_key"))}
+        if j.get("source") == "collector"
+        else j["company"],
         "fromCareersPage": j.get("source") == "collector",  # "Source: company careers page" + Request removal
         "companyKey": j.get("company_key") or "",  # a careers-page company's record (/api/job-companies/{key})
         "locations": j.get("locations") or [],
@@ -207,6 +212,8 @@ async def search(
     employers = await card_badges(db, auth, page_rows + near_rows)
     # p2d: the company's known type (MNC, startup, staffing agency, listed) for signed-in job seekers only
     kinds = await company_type.for_jobs(db, page_rows + near_rows) if state != "signed_out" else {}
+
+    await refresh_logos(db)
 
     def card(j: dict[str, Any]) -> dict[str, Any]:
         out = {**public_out(j), **({"match": fits[j["_id"]]} if j["_id"] in fits else {})}
@@ -342,7 +349,12 @@ async def one(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
         raise ApiError(404, "not_found", "This job isn’t on Nm7 any more.")
     if j["status"] == "active" and j.get("closes_at") and j["closes_at"] <= now():
         j["status"] = "closed"  # the daily pass hasn't run yet
+    await refresh_logos(db)
     out = public_out(j, full=True)
+    if j.get("source") == "collector":  # step 4: About the company (logo, 2-3 lines, facts, all its jobs)
+        out["aboutCompany"] = await SIDE.get(
+            key_of("about_company", j.get("company_key") or "", 0), lambda: company_card(db, j.get("company_key"))
+        )
     out["similar"] = await similar(db, j)
     out["moreFromCompany"] = await from_company(db, j)  # the job page's "More from this company"
     if j.get("company_id"):  # Phase 6 S9: what the company declares, in its own words

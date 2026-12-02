@@ -98,6 +98,7 @@ export function companyPage(c) {
   const org = { '@context': 'https://schema.org/', '@type': 'Organization', name: c.name, url: `${ORIGIN}${path}` };
   if (site) org.sameAs = site;
   if (/^https:\/\//i.test(c.logo || '')) org.logo = c.logo;
+  else if (/^\/co-logo\/[a-z0-9-]+\.webp(\?v=\d+)?$/.test(c.logo || '')) org.logo = `${ORIGIN}${c.logo}`; // a careers-page company's logo
   return { status: 200, meta: meta(`Jobs at ${c.name} · Nm7`, c.about || `Open jobs at ${c.name} on Nm7, for freshers and experienced candidates.`, path), body: wrap(body), jsonLd: [org] };
 }
 
