@@ -1,4 +1,4 @@
-name: measure-jobs (temporary, read-only timings of the live site)
+name: measure-jobs (temporary, read-only checks of the live site)
 on:
   push:
     branches: [claude/confident-knuth-pu6nd3-measure]
@@ -6,37 +6,15 @@ permissions: {}
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Timed requests (signed out), 5 rounds
+      - name: Python engine served by Vercel
         run: |
-          API=https://nm7-api.onrender.com
-          t() { curl -s -o /tmp/b -w "%{http_code} %{time_total}s %{size_download}B" --max-time 60 "$1"; echo "  $2"; }
-          for i in 1 2 3 4 5; do
-            echo "== round $i $(date -u +%T)"
-            t "$API/api/jobs" "GET /api/jobs (board, home count)"
-            t "$API/api/jobs?posted=1d" "GET /api/jobs?posted=1d (home: today)"
-            t "$API/api/jobs?q=python" "GET /api/jobs?q=python"
-            t "$API/api/jobs?q=customer%20support&city=Hyderabad" "GET /api/jobs?q=customer support&city=Hyderabad"
-            slug=$(python3 -c "import json;print(json.load(open('/tmp/b'))['items'][0]['slug'])" 2>/dev/null || true)
-            [ -n "$slug" ] && t "$API/api/jobs/$slug" "GET /api/jobs/<slug> (job page)"
-            t "https://nm7.si/jobs" "GET nm7.si/jobs (HTML)"
-            sleep 20
-          done
-      - name: Browser - /jobs and home until jobs show (signed out), 3 rounds
+          V=314.0.7; B=https://nm7.si/engines/pyodide/$V
+          for f in pyodide.mjs pyodide.asm.wasm pyodide.asm.js python_stdlib.zip pyodide-lock.json; do
+            curl -s -o /dev/null -w "%{http_code} %{size_download}B %{content_type}  $f\n" --max-time 60 "$B/$f"; done
+          curl -s https://nm7.si/playground -o p.html -w "%{http_code} /playground\n"
+          for s in $(grep -o '/assets/index-[^"]*\.js' p.html | sort -u); do curl -s "https://nm7.si$s" | gzip -c | wc -c | awk -v s=$s '{printf "main %s gzip %.1f KB\n", s, $1/1024}'; done
+      - name: Runner switch (signed out)
         run: |
-          npm i -s playwright@1 >/dev/null 2>&1 && npx -y playwright install chromium >/dev/null 2>&1
-          cat > m.mjs <<'JS'
-          import { chromium } from 'playwright';
-          const b = await chromium.launch();
-          for (let i = 1; i <= 3; i++) for (const [name, url, sel] of [['/jobs', 'https://nm7.si/jobs', 'a[href^="/jobs/"]'], ['home job count', 'https://nm7.si/', 'text=/See all [0-9,]+ jobs/']]) {
-            for (const vp of [{ width: 1366, height: 800 }, { width: 390, height: 844 }]) {
-              const p = await b.newPage({ viewport: vp }); const t0 = Date.now();
-              try { await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }); await p.locator(sel).first().waitFor({ timeout: 60000 }); console.log(`${name} ${vp.width}px round ${i}: ${((Date.now() - t0) / 1000).toFixed(1)} s`); }
-              catch (e) { console.log(`${name} ${vp.width}px round ${i}: NOT within 60 s`); }
-              await p.close();
-            }
-          }
-          await b.close();
-          JS
-          node m.mjs
+          curl -s -w "\n%{http_code}\n" --max-time 60 https://nm7-api.onrender.com/api/runner/status | head -c 600; echo
