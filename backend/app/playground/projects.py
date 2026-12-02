@@ -54,7 +54,10 @@ public = APIRouter(prefix="/api/public/playground", tags=["playground"])
 
 PUBLISH = "playground_publish"
 LANGUAGES = ("web", "javascript", "python")  # project mode: a page, or code with an entry file (main.js / main.py)
-KINDS = ("project",)
+KINDS = (
+    "project",
+    "notebook",
+)  # a notebook: python, one file notebook.json (its cells), opened on /playground/notebook
 MAX = 20
 FILES = 60
 FOLDERS = 30
