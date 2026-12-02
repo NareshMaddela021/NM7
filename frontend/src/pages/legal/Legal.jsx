@@ -209,6 +209,8 @@ export function Privacy() {
         'Timed coding rounds (a mock interview at nm7.si/playground/interview, a company coding test or a college coding round) are different: the code you submit is checked against hidden tests in Nm7’s code sandbox, the same one used for coding tasks in skill checks, and the clock and the score are kept by Nm7’s server. We keep your code as you type it (so nothing is lost), the code you submit and its score.',
         'Your typing in the round’s editor is recorded only if you agreed to “Coding replay”, as for coding tasks.',
         'A mock interview, its report and your notes are seen only by you.',
+        'A company coding test (sent to you only after the company shortlisted you) shows that company your score. Your final code and the replay of your typing go to that company only if you turn on “Share my code” for that test; you can turn it off any time and the company then no longer sees them.',
+        'Your college’s practice sets and drive-day coding rounds show your coordinator your score, under the same rules as your shared resume (only while you are an active member who agreed to share). Your college never sees your code.',
       ],
     ], 'playground'],
     ['Who we share it with', [[
