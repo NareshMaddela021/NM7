@@ -33,7 +33,9 @@ for (const [label, opts] of SIZES) {
       await page.goto('/builder');
       await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
       await page.reload();
-      await expect(page.getByRole('article', { name: 'Resume preview' })).toBeVisible();
+      // the saved resume (with its 1 link) has loaded, not only the empty preview: on a cold server (the first specs
+      // of a CI shard) the check could open before it and say "No links to check"
+      await expect(page.getByRole('article', { name: 'Resume preview' })).toContainText('Data analyst who builds dashboards.');
       const open = page.getByRole('button', { name: 'Download PDF', exact: true }).first();
       const check = page.getByRole('dialog', { name: 'Check before you download' });
       await open.click();

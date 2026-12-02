@@ -1,10 +1,15 @@
-"""100 test users for checking the live site (Admin → Settings → "Test users").
+"""Test users for checking the live site (Admin → Settings → "Test users"): 100 at first, up to 200 in total.
 
 Made-up people for trying every customer page with many different accounts: a mix of students, freshers, experienced
 and senior people, IT and non-IT, with no resume, a started resume or a full one.
 
   GET    /api/admin/test-users             how many exist, and the list (number, name, kind, resume, opened)
-  POST   /api/admin/test-users             remove the old ones and create 100 fresh ones
+  POST   /api/admin/test-users             remove the old ones and create 100 fresh ones (users 1-100)
+  POST   /api/admin/test-users/more        once users 1-100 exist: add the missing ones of users 101-200 ("Add 100
+                                           more"). Idempotent: a second press or a double click adds nothing, and
+                                           there are never more than COUNT (200) test users
+  POST   /api/admin/test-users/repair-resumes  remove blank resumes from the test users made with "No resume" only
+                                           (the builder saves a blank "My resume" when one is first opened)
   DELETE /api/admin/test-users             remove them and everything they made
   POST   /api/admin/test-users/{n}/open    a one-time link (5 minutes; only a hash is stored) that signs this browser
                                            in as test user n (the same /demo-student page the demo students use)
@@ -24,6 +29,7 @@ from datetime import timedelta
 from typing import Any
 
 from fastapi import APIRouter, Request
+from pymongo.errors import BulkWriteError
 
 from app.admin.deps import AdminAuth
 from app.audit import audit
@@ -32,8 +38,9 @@ from app.core import rate_limit
 from app.core.db import DB, EMAIL_CODES, RESUMES, SESSIONS, USERS
 from app.core.errors import ApiError
 from app.core.heavy import heavy_or_busy
+from app.core.resume_blank import is_blank_resume
 from app.core.security import hash_token
-from app.core.testusers import COUNT, DOMAIN, IDS, uid_of
+from app.core.testusers import BATCH, COUNT, DOMAIN, IDS, uid_of
 from app.core.time import now
 from app.hire.templates import TEMPLATES
 
@@ -48,15 +55,18 @@ FIRST = ["Asha", "Ravi", "Meena", "Arjun", "Divya", "Kiran", "Sana", "Vikram", "
 LAST = ["Rao", "Kumar", "Reddy", "Sharma", "Naidu", "Khan", "Iyer", "Patel", "Das", "Varma"]
 CITIES = ["Hyderabad", "Bengaluru", "Vijayawada", "Pune", "Chennai", "Anantapur", "Visakhapatnam", "Mumbai"]
 KINDS = ("student", "fresher", "experienced", "senior")
-STAGES = ("none", "started", "full", "full", "full")  # 20 without a resume, 20 just started, 60 complete
+STAGES = ("none", "started", "full", "full", "full")  # per 100: 20 without a resume, 20 just started, 60 complete
 EDU = {"10th": "SSC (10th)", "12th": "Intermediate (12th)", "iti": "ITI", "diploma": "Diploma",
        "graduate": "B.Tech", "postgraduate": "MBA"}  # fmt: skip
 
 
 def person(i: int) -> dict[str, Any]:
-    """Test user number i + 1: always the same person, so a bug report can say "test user 37"."""
-    kind = KINDS[i % len(KINDS)]
-    years = {"student": 0, "fresher": 0, "experienced": 1 + (i // 4) % 5, "senior": 6 + (i // 4) % 11}[kind]
+    """Test user number i + 1: always the same person, so a bug report can say "test user 37". Users 101-200 have the
+    same mix as users 1-100 (kind, years, resume, the kind of job, so IT and non-IT too): those come from i % BATCH.
+    Name, address, phone and city come from i, so no two of the 200 share them."""
+    m = i % BATCH
+    kind = KINDS[m % len(KINDS)]
+    years = {"student": 0, "fresher": 0, "experienced": 1 + (m // 4) % 5, "senior": 6 + (m // 4) % 11}[kind]
     return {
         "n": i + 1,
         "id": uid_of(i + 1),
@@ -64,9 +74,9 @@ def person(i: int) -> dict[str, Any]:
         "email": f"user{i + 1:03d}@{DOMAIN}",
         "kind": kind,
         "years": years,
-        "stage": STAGES[i % len(STAGES)],
+        "stage": STAGES[m % len(STAGES)],
         "city": CITIES[i % len(CITIES)],
-        "tpl": TEMPLATES[i % len(TEMPLATES)],
+        "tpl": TEMPLATES[m % len(TEMPLATES)],
     }
 
 
@@ -141,12 +151,10 @@ async def remove(db) -> int:
     return (await db[USERS].delete_many({"_id": mine, "demo": True})).deleted_count
 
 
-async def create(db) -> dict[str, Any]:
-    await remove(db)
-    t = now()
+def _docs(people: list[dict[str, Any]], t) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     users, resumes = [], []
-    for i in range(COUNT):
-        p = person(i)
+    for p in people:
+        i = p["n"] - 1
         users.append(
             {
                 "_id": p["id"],
@@ -181,9 +189,59 @@ async def create(db) -> dict[str, Any]:
                     "updated_at": t,
                 }
             )
+    return users, resumes
+
+
+async def create(db) -> dict[str, Any]:
+    """Start fresh: remove every test user (all 200) and create users 1-100."""
+    await remove(db)
+    users, resumes = _docs([person(i) for i in range(BATCH)], now())
     await db[USERS].insert_many(users)
     await db[RESUMES].insert_many(resumes)
     return {"created": len(users), "resumes": len(resumes)}
+
+
+async def _present(db) -> set[str]:
+    return {u["_id"] async for u in db[USERS].find({"_id": {"$in": list(IDS)}, "demo": True}, {"_id": 1})}
+
+
+async def add_more(db) -> dict[str, Any]:
+    """ "Add 100 more": once users 1-100 exist, add whichever of users 101-200 are missing. Never more than COUNT test
+    users: the room left is counted from every account marked test_user, and the ids are fixed (users 101-200 only),
+    so a second press, a double click or two admins at once can only find nothing left to add."""
+    have = await _present(db)
+    if any(uid_of(n) not in have for n in range(1, BATCH + 1)):
+        raise ApiError(409, "first_batch_missing", "Create the first 100 test users first.")
+    room = COUNT - await db[USERS].count_documents({"test_user": True})
+    todo = [person(i) for i in range(BATCH, COUNT) if uid_of(i + 1) not in have][: max(room, 0)]
+    if not todo:
+        return {"created": 0, "resumes": 0, "count": len(have)}
+    # never take an address or a name someone else already has (a real person, a demo person, anyone)
+    ids = [p["id"] for p in todo]
+    clash = await db[USERS].find_one(
+        {
+            "_id": {"$nin": ids},
+            "$or": [{"email_lc": {"$in": [p["email"] for p in todo]}}, {"name": {"$in": [p["name"] for p in todo]}}],
+        },
+        {"_id": 1},
+    )
+    if clash:
+        raise ApiError(409, "taken", "A test user's name or address is already used. Nothing was added.")
+    await db[RESUMES].delete_many({"user_id": {"$in": ids}})  # leftovers of an account that is not there
+    await db[SESSIONS].delete_many({"user_id": {"$in": ids}})
+    users, resumes = _docs(todo, now())
+    try:
+        await db[USERS].insert_many(users, ordered=False)
+        made = set(ids)
+    except BulkWriteError as e:  # someone added the same user a moment ago: theirs stays, nothing is doubled
+        if any(w.get("code") != 11000 for w in e.details.get("writeErrors", [])):
+            raise
+        dup = {w["index"] for w in e.details["writeErrors"]}
+        made = {u["_id"] for k, u in enumerate(users) if k not in dup}
+    resumes = [r for r in resumes if r["user_id"] in made]
+    if resumes:
+        await db[RESUMES].insert_many(resumes)
+    return {"created": len(made), "resumes": len(resumes), "count": len(have) + len(made)}
 
 
 def _row(p: dict[str, Any], u: dict[str, Any]) -> dict[str, Any]:
@@ -196,7 +254,14 @@ def _row(p: dict[str, Any], u: dict[str, Any]) -> dict[str, Any]:
 async def test_users(db: DB, _: AdminAuth("settings")) -> dict[str, Any]:
     have = {u["_id"]: u async for u in db[USERS].find({"_id": {"$in": list(IDS)}, "demo": True}, {"test_opened_at": 1})}
     people = [person(i) for i in range(COUNT)]
-    return {"count": len(have), "total": COUNT, "users": [_row(p, have[p["id"]]) for p in people if p["id"] in have]}
+    first = all(uid_of(n) in have for n in range(1, BATCH + 1))
+    return {
+        "count": len(have),
+        "total": COUNT,
+        "batch": BATCH,
+        "more": first and len(have) < COUNT,  # "Add 100 more" is shown
+        "users": [_row(p, have[p["id"]]) for p in people if p["id"] in have],
+    }
 
 
 @router.post("")
@@ -206,6 +271,46 @@ async def create_test_users(request: Request, db: DB, auth: AdminAuth("settings"
     async with heavy_or_busy(db):  # one heavy job at a time (app/core/heavy.py)
         out = await create(db)
     await audit(db, auth.user.id, "test_users_create", data=out, ip=client_ip(request))
+    return out
+
+
+@router.post("/more")
+async def add_more_test_users(request: Request, db: DB, auth: AdminAuth("settings")) -> dict[str, Any]:
+    await rate_limit.check(db, f"test-users:{auth.user.id}", [(10, timedelta(hours=1))])
+    await rate_limit.record(db, f"test-users:{auth.user.id}")
+    async with heavy_or_busy(db):  # one at a time: a double click gets "busy", or finds nothing left to add
+        out = await add_more(db)
+    await audit(db, auth.user.id, "test_users_add_more", data=out, ip=client_ip(request))
+    return out
+
+
+async def repair_resumes(db) -> dict[str, Any]:
+    """Blank resumes of the test users made with "No resume" go, so they have no resume at all (the quick start asks
+    for one). Only those test users (fixed ids, marked test_user and demo), and only resumes with nothing typed in:
+    a resume the tester filled in stays, and no other account is ever touched."""
+    seeded_none = [p["id"] for p in (person(i) for i in range(COUNT)) if p["stage"] == "none"]
+    mine = [
+        u["_id"]
+        async for u in db[USERS].find({"_id": {"$in": seeded_none}, "test_user": True, "demo": True}, {"_id": 1})
+    ]
+    blank = [
+        r["_id"]
+        async for r in db[RESUMES].find({"user_id": {"$in": mine}}, {"data": 1})
+        if is_blank_resume(r.get("data"))
+    ]
+    removed = (
+        (await db[RESUMES].delete_many({"_id": {"$in": blank}, "user_id": {"$in": mine}})).deleted_count if blank else 0
+    )
+    return {"removed": removed}
+
+
+@router.post("/repair-resumes")
+async def repair_test_user_resumes(request: Request, db: DB, auth: AdminAuth("settings")) -> dict[str, Any]:
+    await rate_limit.check(db, f"test-users:{auth.user.id}", [(10, timedelta(hours=1))])
+    await rate_limit.record(db, f"test-users:{auth.user.id}")
+    async with heavy_or_busy(db):
+        out = await repair_resumes(db)
+    await audit(db, auth.user.id, "test_users_repair_resumes", data=out, ip=client_ip(request))
     return out
 
 

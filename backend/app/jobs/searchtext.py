@@ -4,10 +4,11 @@ app/jobs/service.py / the backfill store `search` on each job.
 
 The words (role families, variants, abbreviations, filter hints, stop words) are in search_terms.json, one file.
 
-A job's `search` field is {"v": VERSION, "k": [tokens]}: every token of its title (as posted and as shown, PR A's
-`display_title` when the job has one), skills, company and the known job words of its description (the words of the
-families, the variants, the skills dictionary; at most DESC_WORDS), plus a "fam:<id>" token for each role family the
-job belongs to. `k` has a multikey index; a search finds candidates with it and ranks them in the app.
+A job's `search` field is {"v": VERSION, "k": [tokens], "d": fingerprint}. `k`: every token of its title (as posted
+and as shown, PR A's `display_title` when the job has one), skills, company and the known job words of its description
+(the words of the families, the variants, the skills dictionary; at most DESC_WORDS), plus a "fam:<id>" token for each
+role family the job belongs to. `k` has a multikey index; a search finds candidates with it and ranks them in the app.
+`d`: the description's fingerprint (text_key), so identical postings are shown once.
 
     tokens("Sr. Java Dev (Hyderabad)")      -> ["senior", "java", "developer", "hyderabad"]
     parse_query("fresher accounts tally")   -> concepts accounts|fam:accountant, tally|fam:accountant; fresher filter
@@ -24,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 DATA = Path(__file__).with_name("search_terms.json")
-VERSION = 1  # part of each job's search field: a change to how jobs are indexed re-indexes every job
+VERSION = 2  # part of each job's search field: a change to how jobs are indexed re-indexes every job
 DESC_WORDS = 40  # known job words kept from a description (keeps the index small on the 512 MB database)
 FAM = "fam:"
 # words never stemmed: "accounts executive" is not "account executive", "sales" is not "sale"
@@ -87,8 +88,8 @@ def words(text: Any) -> list[str]:
     return [stem(w) for w in _WORD.findall(fold(text))]
 
 
-def tokens(text: Any) -> list[str]:
-    """The words, with abbreviations written out ("Sr. Dev" -> senior developer), singular."""
+def expanded(text: Any) -> list[str]:
+    """The words, with abbreviations written out ("Sr. Dev" -> senior developer), singular; no senses."""
     abbr = terms()["abbreviations"]
     out: list[str] = []
     for w in _WORD.findall(fold(text)):
@@ -97,10 +98,156 @@ def tokens(text: Any) -> list[str]:
     return out
 
 
+def tokens(text: Any) -> list[str]:
+    """The words, with abbreviations written out ("Sr. Dev" -> senior developer), singular, and a word that means two
+    jobs marked with the sense the words around it pick ("data warehouse" -> data, warehouse~it)."""
+    return pick_senses(expanded(text))[0]
+
+
 def content(toks: list[str]) -> list[str]:
     """Without the stop words ("jobs", "in", "for", "hiring")."""
     stop = terms()["stop"]
     return [t for t in toks if t not in stop]
+
+
+# --- words that mean two different jobs (searchsense) -----------------------------------------------------------------
+# "warehouse" is a logistics job, "data warehouse" an IT skill; "sales" vs "Salesforce Sales Cloud"; "support" vs
+# "support engineer"; "driver" vs "device driver". The table is search_terms.json "senses". A word in a sense other
+# than its plain one is written word~sense ("warehouse~it") in jobs and searches alike, so a plain search for the word
+# does not find it. Pure lookups: no AI call, nothing per search beyond a scan of the words.
+
+SENSE = "~"
+NEAR = 3  # a plain context word counts within this many words
+
+
+@dataclass(frozen=True)
+class Sense:
+    id: str
+    families: frozenset[str]
+    before: tuple[tuple[str, ...], ...]  # "data _": these words right before the word
+    after: tuple[tuple[str, ...], ...]  # "_ engineer": these words right after it
+    near: frozenset[str]  # any of these within NEAR words
+
+
+@dataclass(frozen=True)
+class Ambiguous:
+    word: str
+    senses: tuple[Sense, ...]  # the first is the plain meaning
+    other_weight: float  # how much a plain search also counts the other senses
+
+    def tag(self, s: Sense) -> str:
+        return self.word if s is self.senses[0] else f"{self.word}{SENSE}{s.id}"
+
+    def sense_for(self, fams: set[str] | frozenset[str]) -> Sense | None:
+        """The sense these role families point to, when it is not the plain one (None: keep the plain word)."""
+        hits = [s for s in self.senses if s.families & fams]
+        if not hits or hits[0] is self.senses[0]:
+            return None
+        return hits[0]
+
+
+@cache
+def ambiguous() -> dict[str, Ambiguous]:
+    raw = terms().get("senses") or {}
+    groups = raw.get("groups") or {}
+    out = {}
+    for item in raw.get("words") or []:
+        word = stem(item["word"].lower())
+        senses = []
+        for s in item["senses"]:
+            fams: set[str] = set()
+            for f in s.get("families") or []:
+                fams |= set(groups.get(f[1:], ())) if f.startswith("@") else {f}
+            before, after, near = [], [], set()
+            for c in s.get("context") or []:
+                if "_" in c.split():
+                    left, _, right = c.partition("_")
+                    if left.strip():
+                        before.append(tuple(expanded(left)))
+                    if right.strip():
+                        after.append(tuple(expanded(right)))
+                else:
+                    near.update(expanded(c))
+            senses.append(Sense(s["id"], frozenset(fams), tuple(before), tuple(after), frozenset(near)))
+        out[word] = Ambiguous(word, tuple(senses), float(item.get("other_weight") or 0))
+    return out
+
+
+def plain(tok: str) -> str:
+    """The word without its sense mark: warehouse~it -> warehouse."""
+    return tok.split(SENSE, 1)[0]
+
+
+def pick_senses(toks: list[str]) -> tuple[list[str], list[bool], list[int]]:
+    """(the tokens with each two-job word marked by the sense its context picks, whether the context picked it, and
+    for each token the position of the two-job word whose sense it picked, else -1). The words right before the word
+    count most, then right after it, then the nearest one within NEAR words; with no context the word keeps its plain
+    meaning (a tie goes to the earlier sense in the table)."""
+    amb = ambiguous()
+    out = list(toks)
+    decided = [False] * len(toks)
+    group = [-1] * len(toks)
+    for i, w in enumerate(toks):
+        a = amb.get(w)
+        if not a:
+            continue
+        best: tuple[int, Sense, range] | None = None
+        for s in a.senses:
+            hit: tuple[int, range] | None = None
+            if p := next((p for p in s.before if i >= len(p) and tuple(toks[i - len(p) : i]) == p), None):
+                hit = (0, range(i - len(p), i))
+            elif p := next((p for p in s.after if tuple(toks[i + 1 : i + 1 + len(p)]) == p), None):
+                hit = (1, range(i + 1, i + 1 + len(p)))
+            else:
+                ds = [j for j in range(max(0, i - NEAR), min(len(toks), i + NEAR + 1)) if j != i and toks[j] in s.near]
+                if ds:
+                    j = min(ds, key=lambda j: abs(j - i))
+                    hit = (1 + abs(j - i), range(j, j + 1))
+            if hit and (best is None or hit[0] < best[0]):
+                best = (hit[0], s, hit[1])
+        if best:
+            out[i] = a.tag(best[1])
+            decided[i] = True
+            if best[1] is not a.senses[0]:
+                for j in [i, *best[2]]:
+                    group[j] = i if group[j] < 0 else group[j]
+    return out, decided, group
+
+
+def job_senses(title: list[str], fams: set[str]) -> dict[str, str]:
+    """For a job: the sense each two-job word takes in its skills and description when nothing around it says, from
+    the job's title. A sense the title itself uses ("Data Warehouse Engineer"); else the one the title's role family
+    points to (a DevOps Architect's "warehouse" is a data warehouse); else the one a context word in the title points
+    to ("Salesforce Developer" -> Sales Cloud). A title that uses the plain word, or a family of the plain sense,
+    keeps the plain sense. {word: the word as marked}."""
+    out: dict[str, str] = {}
+    for w, a in ambiguous().items():
+        used = [t for t in title if plain(t) == w]
+        if used:
+            if used[0] != w:
+                out[w] = used[0]
+            continue
+        if a.senses[0].families & fams:
+            continue
+        s = a.sense_for(fams) or next((x for x in a.senses[1:] if x.near & set(title)), None)
+        if s:
+            out[w] = a.tag(s)
+    return out
+
+
+def by_job(toks: list[str], senses: dict[str, str]) -> list[str]:
+    """The words with each two-job word that has no context of its own in the job's sense (job_senses)."""
+    return [senses.get(w, w) for w in toks] if senses else toks
+
+
+def profile_families(*texts: Any) -> set[str]:
+    """The role families of the searcher's own role (their target role, headline or latest job title): the first text
+    that names a family."""
+    for t in texts:
+        fams = family_hits(tokens(t or ""))
+        if fams:
+            return fams
+    return set()
 
 
 # --- role families and variants ---------------------------------------------------------------------------------------
@@ -189,7 +336,7 @@ def known_words() -> frozenset[str]:
 
     for name in role_names():
         out.update(tokens(name))
-    return frozenset(w for w in out if w not in terms()["stop"] and len(w) > 1)
+    return frozenset(plain(w) for w in out if w not in terms()["stop"] and len(w) > 1)
 
 
 # --- one job's fields -------------------------------------------------------------------------------------------------
@@ -222,15 +369,16 @@ class Fields:
 def fields_of(j: dict[str, Any]) -> Fields:
     dt = tokens(shown_title(j))
     t = tokens(j.get("title") or "")
+    fam_title = family_hits(dt)
+    fam_raw = family_hits(t)
+    senses = job_senses(dt + t, fam_title | fam_raw)
     s: set[str] = set()
     skill_toks: list[list[str]] = []
     for x in j.get("skills") or []:
-        tk = tokens(x)
+        tk = by_job(tokens(x), senses)
         skill_toks.append(tk)
         s.update(tk)
     c = set(tokens((j.get("company") or {}).get("name") or ""))
-    fam_title = family_hits(dt)
-    fam_raw = family_hits(t)
     fam_skills: set[str] = set()
     for tk in skill_toks:
         fam_skills |= family_hits(tk)
@@ -244,30 +392,40 @@ def search_field(j: dict[str, Any]) -> dict[str, Any]:
     f = fields_of({**j, "search": None})
     stop = terms()["stop"]
     known = known_words()
-    desc = words(j.get("description") or "")
+    senses = job_senses(f.dt + f.t, {x[len(FAM) :] for x in f.fam_title | f.fam_raw})
+    desc = by_job(pick_senses(words(j.get("description") or ""))[0], senses)
     kept: list[str] = []
     seen = set(f.dt) | set(f.t) | f.s | f.c
     for w in desc:
-        if w in known and w not in seen and w not in stop:
+        if plain(w) in known and w not in seen and w not in stop:
             seen.add(w)
             kept.append(w)
             if len(kept) >= DESC_WORDS:
                 break
-    desc_fams = family_hits(tokens(j.get("description") or ""), single=False)
+    desc_fams = family_hits(by_job(tokens(j.get("description") or ""), senses), single=False)
     fams = f.fam_title | f.fam_raw | f.fam_skills | {FAM + x for x in desc_fams}
     k = {w for w in [*f.dt, *f.t, *f.s, *f.c, *kept] if w not in stop} | fams
-    return {"v": VERSION, "k": sorted(k)}
+    return {"v": VERSION, "k": sorted(k), "d": text_key(j.get("description"))}
+
+
+def text_key(text: Any) -> str:
+    """A short fingerprint of a description's words (case, spacing and punctuation ignored): two postings with the
+    same company, title, places and this are the same posting (app/jobs/search.collapse)."""
+    import hashlib
+
+    return hashlib.sha1(" ".join(_WORD.findall(fold(text))).encode()).hexdigest()[:16] if text else ""
 
 
 # --- the query --------------------------------------------------------------------------------------------------------
 
 W_WORDS, W_FAMILY, W_FAMILY_NAME, W_VARIANT, W_TYPO = 1.0, 0.5, 0.65, 0.7, 0.75
 W_RELATED = 0.25  # a family next to the one searched (only for nearby jobs)
+W_SENSE_ALONE = 0.8  # "device driver": a job with the word in that sense but not the other words ("Driver Development")
 
 
 @dataclass
 class Alt:
-    kind: str  # words | fam | variant | typo
+    kind: str  # words | fam | variant | typo | sense (another sense of a two-job word)
     toks: tuple[str, ...]
     weight: float
 
@@ -291,6 +449,7 @@ class Query:
     experience: list[str] = field(default_factory=list)  # fresher / internship from the words
     job_type: list[str] = field(default_factory=list)  # part_time / internship
     typed: bool = False  # something was typed, even if it had no words ("(")
+    prefer: frozenset[str] = frozenset()  # the searcher's own role families: the sense of a two-job word on its own
 
     @property
     def literal(self) -> list[str]:
@@ -334,35 +493,64 @@ def _match_at(toks: list[str], i: int, table: dict[tuple[str, ...], str], n: int
     return None
 
 
-def parse_query(q: str) -> Query:
+def parse_query(q: str, prefer: set[str] | frozenset[str] = frozenset()) -> Query:
     """The search words as concepts (each must match), and the filter words found in them (cities, fresher, work
-    from home). Typo fixes are worked out later (they need the jobs): app/jobs/search.typo_fixes."""
+    from home). Typo fixes are worked out later (they need the jobs): app/jobs/search.typo_fixes. A word that means
+    two jobs takes the sense its neighbours pick ("data warehouse"); on its own ("warehouse") the plain sense, or the
+    one of the searcher's own role family (`prefer`), and the other senses count only by their other_weight."""
     raw = " ".join(str(q or "").split())[:80]
-    out = Query(raw=raw, concepts=[], typed=bool(raw))
-    plain = words(raw)
+    out = Query(raw=raw, concepts=[], typed=bool(raw), prefer=frozenset(prefer))
+    bare = words(raw)
     # 1. filter words (on the plain words, before stop words go: "work from home")
     rest: list[str] = []
     i = 0
-    while i < len(plain):
-        hit = _match_at(plain, i, _hints(), 4)
+    while i < len(bare):
+        hit = _match_at(bare, i, _hints(), 4)
         if hit:
             kind, val = _HINT_TO[hit[1]]
             getattr(out, kind).append(val)
             i += hit[0]
             continue
-        city = _match_at(plain, i, _cities())
+        city = _match_at(bare, i, _cities())
         if city:
             out.cities.append(city[1])
             i += city[0]
             continue
-        rest.append(plain[i])
+        rest.append(bare[i])
         i += 1
     # 2. the rest as concepts: abbreviations written out, stop words dropped, the longest family term first
-    toks = content(tokens(" ".join(rest)))
+    marked, decided, group = pick_senses(expanded(" ".join(rest)))
+    stop = terms()["stop"]
+    amb = ambiguous()
+    toks: list[str] = []
+    groups: list[int] = []
+    open_: set[int] = set()  # the two-job words no neighbour decided
+    for w, d, g in zip(marked, decided, group, strict=True):
+        if w in stop:
+            continue
+        a = amb.get(w)
+        if a and not d:
+            s = a.sense_for(out.prefer)
+            w = a.tag(s) if s else w
+            open_.add(len(toks))
+        toks.append(w)
+        groups.append(g)
     idx = term_index()
     n = max_term_len()
     i = 0
     while i < len(toks):
+        run = 1
+        while groups[i] >= 0 and i + run < len(toks) and groups[i + run] == groups[i]:
+            run += 1
+        if run > 1 and not any(idx.get(tuple(toks[i : i + k])) for k in range(2, min(n, len(toks) - i) + 1)):
+            # a two-job word with the words that picked its sense ("device driver", "cyber security"): one concept,
+            # met by all of them or by the word in that sense alone ("Driver Development Engineer")
+            seg = tuple(toks[i : i + run])
+            alts = [Alt("words", seg, W_WORDS)]
+            alts += [Alt("sense", (t,), W_SENSE_ALONE) for t in seg if SENSE in t]
+            out.concepts.append(Concept(" ".join(map(plain, seg)), alts))
+            i += run
+            continue
         for k in range(min(n, len(toks) - i), 0, -1):
             seg = tuple(toks[i : i + k])
             fams = idx.get(seg)
@@ -372,7 +560,11 @@ def parse_query(q: str) -> Query:
                          for f in fams or ()]  # fmt: skip
                 if k == 1:
                     alts += [Alt("variant", v, W_VARIANT) for v in variants().get(seg[0], ())]
-                out.concepts.append(Concept(" ".join(seg), alts))
+                    a = amb.get(plain(seg[0]))
+                    if a and i in open_ and a.other_weight > 0:  # the other senses, ranked lower
+                        alts += [Alt("sense", (a.tag(x),), W_WORDS * a.other_weight) for x in a.senses
+                                 if a.tag(x) != seg[0]]  # fmt: skip
+                out.concepts.append(Concept(" ".join(map(plain, seg)), alts))
                 i += k
                 break
     out.cities = list(dict.fromkeys(out.cities))
