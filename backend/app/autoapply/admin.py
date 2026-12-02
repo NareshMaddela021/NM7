@@ -6,7 +6,8 @@ Admin (permission "jobs": Owner, Operations):
                                               company "Not relevant" marks; the run log with errors; the settings
   PUT  /api/admin/auto-apply/settings {...}   the off switch and every default (match score, daily limit and its
                                               maximum, preview days, company 30-day cap, trust threshold, borderline
-                                              band, ATS gate, site email cap, marks before stopping)
+                                              band, ATS gate, site email cap, marks before stopping,
+                                              minutes saved per application for the dashboard pill)
   GET  /api/admin/auto-apply/users?q=         students with Auto Apply, their state and today's numbers
   POST /api/admin/auto-apply/users/{id}/pause {paused, reason}
   GET  /api/admin/auto-apply/companies        companies receiving auto applications, marks, paused or not
@@ -51,6 +52,7 @@ class SettingsIn(CamelModel):
     ats_min: int = Field(ge=0, le=100)
     email_daily_cap: int = Field(ge=0, le=10_000)
     irrelevant_stop: int = Field(2, ge=1, le=20)
+    minutes_per_app: int = Field(6, ge=1, le=60)  # the dashboard pill's "min saved" per application sent
 
 
 def _settings_out(d: dict[str, Any]) -> dict[str, Any]:
@@ -66,9 +68,11 @@ def _settings_out(d: dict[str, Any]) -> dict[str, Any]:
         "ats_min",
         "email_daily_cap",
         "irrelevant_stop",
+        "minutes_per_app",
     )
     camel = {k: "".join(w.capitalize() if i else w for i, w in enumerate(k.split("_"))) for k in keys}
-    return {camel[k]: d.get(k, 2 if k == "irrelevant_stop" else None) for k in keys}
+    fallback = {"irrelevant_stop": 2, "minutes_per_app": 6}
+    return {camel[k]: d.get(k, fallback.get(k)) for k in keys}
 
 
 def _day(t: datetime) -> str:
@@ -142,6 +146,10 @@ async def put_settings(body: SettingsIn, request: Request, db: DB, auth: AdminAu
     await save_site(db, {"auto_apply": {**before, **new}})
     if diff:
         await audit(db, auth.user.id, "auto_apply.admin_settings", data=diff, ip=client_ip(request))
+    if "minutes_per_app" in diff:
+        from app.autoapply import pill
+
+        pill.forget()  # the pills show the new minutes at once
     return _settings_out({**before, **new})
 
 

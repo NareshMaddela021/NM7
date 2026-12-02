@@ -19,7 +19,7 @@ for (const [label, opts] of SIZES) {
       await studentWith(page, label, { personal: { name: 'Asha Rao', email: 'a@example.com' }, summary: '' });
       await page.goto('/me/jobs');
       await page.getByTestId('jobs-auto-apply').click();
-      await expect(page).toHaveURL(/\/me\/auto-apply$/);
+      await expect(page).toHaveURL(/\/me\/auto-apply\/v2$/);
       // the gate: what to fix, and Start is off
       const gate = page.getByTestId('aa-gate');
       await expect(gate).toContainText('Auto Apply starts at 60');
@@ -61,7 +61,7 @@ for (const [label, opts] of SIZES) {
       await page.getByRole('button', { name: 'English' }).click();
       // the dashboard link
       await page.goto('/me');
-      await expect(page.getByTestId('home-auto-apply')).toHaveAttribute('href', '/me/auto-apply');
+      await expect(page.getByTestId('home-auto-apply')).toHaveAttribute('href', '/me/auto-apply/v2');
     });
   });
 }

@@ -18,10 +18,26 @@ import {
 } from '../../lib/jobSearch';
 import { liveParams } from '../../lib/liveParams';
 import { usePageMeta } from '../../lib/meta';
+import HiringLane from './HiringLane';
 import { JobCard, JobPreview } from './Jobs';
 import SearchBox from './SearchBox';
 import { searchStrings } from './searchStrings';
 import './jobSearch.css';
+
+/** The same job (title and company) in more places: one card, with each other place's own page. */
+function Places({ job, s }) {
+  const list = job.places || [];
+  if (!list.length) return null;
+  const n = job.placesTotal || list.length;
+  return (
+    <details className="xs js-places" data-testid="job-places">
+      <summary>{s(n === 1 ? 'js.places.one' : 'js.places', { n })}</summary>
+      <ul className="js-places-list">
+        {list.map((p) => <li key={p.slug}><Link to={`/jobs/${p.slug}`}>{p.city}</Link></li>)}
+      </ul>
+    </details>
+  );
+}
 
 const lakh = (n) => `₹${n / 100000} L`;
 const PREVIEW_MQ = '(min-width: 1600px)';
@@ -79,6 +95,44 @@ export function CheckGroup({ id, legend, values, picked, count, label, onToggle,
           {all ? s('js.fewerValues') : s('js.moreValues', { n: rows.length - shown.length })}
         </button>
       )}
+    </fieldset>
+  );
+}
+
+/** p2d: "Exclude": staffing agencies (where the company's type is known) and companies the person picks. */
+export function ExcludeGroup({ st, set, s, options }) {
+  const [name, setName] = useState('');
+  const picked = st.excludeCompany || [];
+  const add = () => {
+    const v = name.replace(/\s+/g, ' ').trim();
+    if (v && !picked.some((x) => x.toLowerCase() === v.toLowerCase())) set({ excludeCompany: [...picked, v].slice(0, 10) });
+    setName('');
+  };
+  return (
+    <fieldset className="js-group stack g8" data-testid="facet-exclude">
+      <legend className="label">{s('js.exclude')}</legend>
+      <label className="check js-check">
+        <input type="checkbox" checked={st.excludeStaffing === 'true'} onChange={() => set({ excludeStaffing: st.excludeStaffing === 'true' ? '' : 'true' })} data-testid="exclude-staffing" />
+        <span>{s('js.exclude.staffing')}</span>
+      </label>
+      {picked.length > 0 && (
+        <div className="row g8" style={{ flexWrap: 'wrap' }} role="group" aria-label={s('js.exclude.companies')}>
+          {picked.map((c) => (
+            <button key={c} type="button" className="chip" aria-pressed="true" aria-label={s('js.exclude.remove', { name: c })} style={{ minHeight: 36, fontSize: 13 }}
+              onClick={() => set({ excludeCompany: picked.filter((x) => x !== c) })}>{c} ×</button>
+          ))}
+        </div>
+      )}
+      <div className="row g8" style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}>
+        <div className="field" style={{ flex: 1, minWidth: 0 }}>
+          <label className="label xs" htmlFor="js-exclude-co">{s('js.exclude.add')}</label>
+          <input id="js-exclude-co" className="input" list="js-exclude-list" maxLength={60} value={name} onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+          <datalist id="js-exclude-list">{options.filter((o) => !picked.includes(o)).slice(0, 30).map((o) => <option key={o} value={o} />)}</datalist>
+        </div>
+        <button type="button" className="btn btn-outline" onClick={add} data-testid="exclude-add">{s('js.exclude.addBtn')}</button>
+      </div>
+      <span className="xs muted">{s('js.exclude.note')}</span>
     </fieldset>
   );
 }
@@ -283,6 +337,7 @@ export function JobsList() {
       </div>
       <CheckGroup id="company" legend={s('js.company')} values={[...new Set([...st.company, ...facetValues('company')])]} picked={st.company} count={companies} label={(v) => v} onToggle={(v) => flip('company', v)} s={s} limit={SHOW.company} />
       <CheckGroup id="skills" legend={s('js.skills')} values={[...new Set([...st.skills, ...facetValues('skills')])]} picked={st.skills} count={skills} label={(v) => v} onToggle={(v) => flip('skills', v)} s={s} limit={SHOW.skills} />
+      <ExcludeGroup st={st} set={set} s={s} options={facetValues('company')} />
     </div>
   );
 
@@ -298,6 +353,8 @@ export function JobsList() {
           <LangSwitch t={t} lang={lang} />
           <PageArt shape="briefcase" />
         </div>
+        {/* signed-in job seekers: companies hiring on Nm7 first, on the plain feed (not over a search or filters) */}
+        {user?.role === 'customer' && listView && !anyFilter && <HiringLane />}
 
         <div className={`jobs-layout${listView ? '' : ' no-filters'}${wide && listView ? ' has-preview' : ''}`}>
         {listView && (
@@ -328,6 +385,7 @@ export function JobsList() {
         <div className="row g12" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <p className="xs muted" aria-live="polite" style={{ margin: 0 }} data-testid="jobs-count">
             {data ? t(data.total === 1 ? 'jobs.count.one' : 'jobs.count', { n: data.total.toLocaleString('en-IN') }) : error ? '' : t('jobs.loading')}
+            {data?.postings > data?.total && <> <span data-testid="jobs-postings">{s('js.postings', { n: data.postings.toLocaleString('en-IN') })}</span></>}
           </p>
           <span className="row g12" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
             {listView && data && (
@@ -367,7 +425,7 @@ export function JobsList() {
         )}
         {data && data.items.length > 0 && !showSearches && (
           <div className="stack g12" data-testid="jobs-list">
-            {data.items.map((j) => <JobCard key={j.id} job={j} t={t} onOpen={wide && listView ? openPreview : undefined} picked={wide && listView && pickedSlug === j.slug} />)}
+            {data.items.map((j) => <JobCard key={j.id} job={j} t={t} extra={<Places job={j} s={s} />} onOpen={wide && listView ? openPreview : undefined} picked={wide && listView && pickedSlug === j.slug} />)}
           </div>
         )}
         {data && data.page < data.pages && listView && (
@@ -379,7 +437,7 @@ export function JobsList() {
           <section className="stack g12" aria-labelledby="js-nearby-h" data-testid="jobs-nearby">
             <h2 id="js-nearby-h" className="job-h2">{s('js.nearbyTitle')}</h2>
             {data.items.length > 0 && <p className="xs muted" style={{ margin: 0 }}>{s('js.nearbyAlso', { what: nearWhat })}</p>}
-            {near.items.map((j) => <JobCard key={j.id} job={j} t={t} testId="job-card-nearby" />)}
+            {near.items.map((j) => <JobCard key={j.id} job={j} t={t} extra={<Places job={j} s={s} />} testId="job-card-nearby" />)}
           </section>
         )}
         </div>

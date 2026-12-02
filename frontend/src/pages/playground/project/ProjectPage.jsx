@@ -63,6 +63,7 @@ export default function ProjectPage() {
   const [phase, setPhase] = useState('');
   const [job, setJob] = useState(null);
   const [testResults, setTestResults] = useState(null);
+  const [lastRun, setLastRun] = useState(''); // 'tests': the Output pane says the results are in the Tests panel
   const [hiddenResult, setHiddenResult] = useState(null);
   const [title, setTitle] = useState('');
   const [proj, setProj] = useState(null);
@@ -170,6 +171,7 @@ export default function ProjectPage() {
   const run = async () => {
     if (running) return;
     begin();
+    setLastRun('run');
     try {
       if (language === 'web') { setJob({ type: 'nm7-run', id: newId(), html: bundleWeb(files), css: '', js: '', libs: [] }); return; }
       const code = language === 'python' ? bundlePython(files) : bundleJs(files, await commonJs());
@@ -182,6 +184,7 @@ export default function ProjectPage() {
   const runTests = async () => {
     if (running || !tests.length) return;
     begin();
+    setLastRun('tests');
     setTestResults(null);
     const lines = [];
     try {
@@ -343,7 +346,7 @@ export default function ProjectPage() {
                 <h2 className="pg-pane-title">{language === 'web' ? t('pg.console') : t('pg.output')}</h2>
                 <div className="pg-out" data-testid="pg-out" aria-live="polite">
                   {outItems.length ? outItems.map((l, i) => <OutItem key={i} item={l} n={i + 1} t={t} />)
-                    : (phase === 'starting' ? t('pg.starting', { name: engineName }) : running ? t('pg.running') : result ? t('pg.nothing') : t('pg.noOutput'))}
+                    : (phase === 'starting' ? t('pg.starting', { name: engineName }) : running ? t('pg.running') : result ? (lastRun === 'tests' ? t('pgl.tests.outNote') : t('pg.nothing')) : t('pg.noOutput'))}
                 </div>
               </section>
               {(errLines.length > 0 || result?.error) && (

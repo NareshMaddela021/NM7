@@ -6,7 +6,8 @@ Sources (each line is something the person or Nm7 wrote, so a quote can be check
                (2021-06 – present)" and its lines), projects, skills, certificates they listed, languages, education
                (degree, field and year only, never the college)
   skill_check  shared skill check results ("Excel: skill check score 82/100 on 12 Nov 2026") and Skill verified badges
-               (test + practical task: "Excel: Skill verified · 3–5 years · test 82/100 · practical task 80/100 on …")
+               (test + practical task: "Excel: Skill verified · 3–5 years · test 82/100 · practical task 80/100 on …"),
+               badges only for the skills whose check they share
   interview    the candidate's own answers in their latest graded AI screening interview (V3)
   documents    DigiLocker documents that are verified now (T2): "Driving licence (MCWG, LMV) · verified via DigiLocker",
                "B.Com · passed · 2019 · verified via DigiLocker" (never the university or board)
@@ -256,6 +257,8 @@ async def bundles(db, uids: list[str], resumes: dict[str, dict[str, Any] | None]
             b.years = Resume(data).years if b.exp_lines else 0.0
         sc: list[str] = []
         for v in verified.get(uid) or []:
+            if v["test"] not in (checks.get(uid) or {}):
+                continue  # privacy: a badge counts as evidence only when the candidate shares that skill check
             band = V.BANDS.get(v.get("band"), {}).get("label", "")
             task = f" · practical task {int(v['task_score'])}/100" if v.get("task_score") is not None else ""
             sc.append(
