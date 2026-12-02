@@ -105,12 +105,13 @@ export const NEAR = {
 
 /** The job board filters for a job seeker's answers, from the closest match to the widest (each one only when it
  * differs from the one before): the first that finds jobs is shown. `level` (the person's experience) hides jobs far
- * above it on every try. */
+ * from it on every try; without an answer it is 'me': the server works it out from the profile (1 Dec, backend
+ * app/jobs/levelfit.py: a student or fresher never sees Senior / Lead / Manager titles or 3+ year jobs). */
 export function jobQueries(a = {}) {
   a = { ...a, job: a.roles?.[0] || a.job || '' };
   const exp = a.experience === 'fresher' ? 'fresher,0_1' : a.experience || '';
   const near = NEAR[a.experience] || '';
-  const level = a.experience || '';
+  const level = a.experience || 'me';
   const places = a.cities?.length ? a.cities.slice(0, MAX_CITIES) : a.remote ? ['remote'] : [''];
   const tries = [
     { q: a.job || '', experience: exp, places, level },
@@ -121,6 +122,11 @@ export function jobQueries(a = {}) {
   const seen = new Set();
   return tries.filter((t) => { const k = JSON.stringify(t); if (seen.has(k)) return false; seen.add(k); return true; });
 }
+
+/** The results' order: jobs at the person's own level first (levelRank 0 from the server: for a student or fresher,
+ * internship, fresher and 0-2 year jobs), then the best match, then the newest. */
+export const orderJobs = (items) => [...items].sort((a, b) => (a.levelRank ?? 1) - (b.levelRank ?? 1)
+  || (b.match?.score ?? -1) - (a.match?.score ?? -1) || (b.postedAt || 0) - (a.postedAt || 0));
 
 /* ---------- the API (preview builds keep it in this browser) ---------- */
 

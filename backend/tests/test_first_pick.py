@@ -109,3 +109,17 @@ async def test_hidden_behind_the_switch_and_after_a_kit(client, outbox, db, make
     ok(await client.post(f"{KIT}/{other['_id']}"))  # a kit made from the job page first
     assert ok(await client.get(FP)) == {"on": True, "hasKit": True, "pick": None}
     assert (await make_client().get(FP)).status_code == 401
+
+
+async def test_pick_fits_the_persons_level(client, outbox, db):
+    """1 Dec (the PM's test user Asha): a person starting out (half a year of internship) is never picked a Senior /
+    Lead title, even when the job gives no years and its skills match; the junior job is picked instead. With only
+    senior jobs open, there is no pick."""
+    uid = await seeker(client, outbox, db)
+    await db[USERS].update_one({"_id": uid}, {"$set": {"target_role": "Junior Data Analyst", "cities": "Hyderabad"}})
+    for n, t in enumerate(["RTR Senior Analyst", "Senior Consultant", "Automation Engineer Lead Analyst"]):
+        await site_job(db, title=t, url=f"https://zeta.in/careers/sr-{n}", experience="not_stated")
+    d = ok(await client.post(FP))
+    assert d["pick"] is None and "No open job matches" in d["none"]
+    j = await site_job(db, title="Data Analyst Trainee", url="https://zeta.in/careers/jr", experience="fresher")
+    assert ok(await client.post(FP))["pick"]["job"]["id"] == j["_id"]
