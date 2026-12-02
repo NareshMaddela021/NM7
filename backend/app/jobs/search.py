@@ -32,6 +32,7 @@ from typing import Any
 from pymongo.errors import PyMongoError
 
 from app.core.db import JOBS
+from app.core.shortcache import ShortCache, key_of, seconds
 from app.core.time import now
 from app.jobs import searchtext as T
 from app.jobs.model import BAND_YEARS, BANDS, EXPERIENCE, JOB_TYPES, WORK_TYPES, with_older
@@ -485,9 +486,23 @@ def atlas_pipeline(qry: T.Query, base: dict[str, Any], cap: int, index: str = "j
     ]
 
 
+# Hotfix 1 Dec: every search read up to 15,000 jobs from the database, so a busy minute moved the whole board many
+# times over (slow answers while the server's CPU stayed low). The same candidates are now shared for 60 s, one load
+# per key at a time, and at most 4 different heavy loads run together (app/core/shortcache.py).
+CANDIDATES = ShortCache(ttl=60, max_entries=200, limit=4, stale=1800)  # ttl from seconds(); stale: served, refreshed
+
+
 async def retrieve(db, qry: T.Query, base: dict[str, Any], engine: str, any_word: bool = False,
                    extra: list[T.Concept] | None = None) -> tuple[list[dict[str, Any]], str]:  # fmt: skip
-    """(candidates, the engine that found them)."""
+    """(candidates, the engine that found them), shared for 60 s between requests that ask for the same thing.
+    The list is shared: callers never change it in place."""
+    CANDIDATES.ttl = seconds()
+    key = key_of("retrieve", repr(qry.concepts), base, engine, any_word, repr(extra))
+    return await CANDIDATES.get(key, lambda: _retrieve(db, qry, base, engine, any_word, extra))
+
+
+async def _retrieve(db, qry: T.Query, base: dict[str, Any], engine: str, any_word: bool = False,
+                    extra: list[T.Concept] | None = None) -> tuple[list[dict[str, Any]], str]:  # fmt: skip
     if not qry.concepts and not extra:
         return await _find(db, base, CAP_ALL, False), "builtin"
     if engine == "atlas" and not any_word:
@@ -746,7 +761,7 @@ async def reindex(db, limit: int = 4000) -> int:
 # --- a search's settings from its URL (the page, saved searches and their alerts) -------------------------------------
 
 PARAMS = ("q", "experience", "city", "remote", "jobType", "workType", "salary", "salaryMax", "posted", "company",
-          "skills", "education", "support", "level", "sort")  # fmt: skip
+          "skills", "education", "support", "level", "excludeStaffing", "excludeCompany", "sort")  # fmt: skip
 
 
 def clean_params(raw: dict[str, Any]) -> dict[str, str]:
@@ -791,7 +806,9 @@ def filters_from(p: dict[str, str]) -> Filters:
 
 
 async def base_query(db, p: dict[str, str]) -> dict[str, Any]:
-    """Live jobs, with Phase 6 support and the quick start's level (filters the database applies)."""
+    """Live jobs, with Phase 6 support, the quick start's level and the "Exclude" filter (staffing agencies, chosen
+    companies: app/companies/company_type.py), which the database applies."""
+    from app.companies import company_type as CT
     from app.jobs.public import live_filter
     from app.jobs.titles import level_filter
 
@@ -801,7 +818,19 @@ async def base_query(db, p: dict[str, str]) -> dict[str, Any]:
 
         and_ += await job_filters(db, p["support"])
     and_ += level_filter(p.get("level") or "")
+    if str(p.get("excludeStaffing") or "").lower() in ("true", "1"):
+        and_.append(await CT.staffing_exclusion(db))
+    if names := csv_of(p.get("excludeCompany"), None, 10):
+        and_.append(CT.company_exclusion(names))
     return {"$and": and_}
+
+
+async def warm_board(db, engine: str = "builtin") -> int:
+    """Hotfix 2: load the whole board's candidates (what /jobs and the home page count ask for first) into the shared
+    cache right after a start, so the first visitors don't wait on the database. Returns how many jobs."""
+    base = await base_query(db, clean_params({}))
+    rows, _ = await retrieve(db, T.parse_query(""), base, engine)
+    return len(rows)
 
 
 async def warm(db) -> int:

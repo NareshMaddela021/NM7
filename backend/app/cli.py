@@ -74,6 +74,7 @@ async def run(argv: list[str]) -> None:
     how.add_argument("--dry-run", action="store_true", help="report what would change; write nothing")
     how.add_argument("--apply", action="store_true", help="write the changes (batched, resumable, idempotent)")
     q.add_argument("--batch", type=int, default=200, help="jobs read at a time")
+    q.add_argument("--safe", action="store_true", help="with --apply: titles, cities and work types only")
     args = p.parse_args(argv)
 
     db = get_database()
@@ -107,10 +108,11 @@ async def run(argv: list[str]) -> None:
     elif args.cmd == "jobs-quality":
         from app.jobs import quality
 
-        st = await quality.run(db, "apply" if args.apply else "dry", batch=max(10, min(args.batch, 1000)))
+        parts = "safe" if args.safe else "all"
+        st = await quality.run(db, "apply" if args.apply else "dry", batch=max(10, min(args.batch, 1000)), parts=parts)
         if args.apply:
             await audit(db, None, "job.quality_apply", data={"scanned": st["scanned"], "changed": st["changed"],
-                                                             **st["counts"]})  # fmt: skip
+                                                             "parts": parts, **st["counts"]})  # fmt: skip
         print(quality.report_text(st))
     elif args.cmd == "expire-orders":
         n = await expire_unpaid(db)

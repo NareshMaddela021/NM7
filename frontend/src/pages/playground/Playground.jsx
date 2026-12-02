@@ -348,7 +348,7 @@ function SnippetPlayground() {
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
               <h1 className="pg-title">{t('pg.title')}</h1>
-              {!full && <p className="muted xs pg-intro">{t('pg.intro')}</p>}
+              {!full && <p className="muted xs pg-intro">{t('pg.intro')} <Link to="/playground/interview" data-testid="pg-mock">{t('pg.mock')}</Link></p>}
               {!full && !readOnly && <ModeNav lang={lang} />}
             </div>
             <label className="pg-field">

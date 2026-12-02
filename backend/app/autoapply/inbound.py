@@ -277,9 +277,10 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
     # A7: what kind of reply it is (rules first, then the cheap model if there is one), kept on the reply
     from app.autoapply import replies
 
-    kind, by = await replies.classify(db, uid, subject, text)
-    doc |= {"kind": kind, "kind_by": by}
-    await db[AUTO_REPLIES].update_one({"_id": doc["_id"]}, {"$set": {"kind": kind, "kind_by": by}})
+    label, by = await replies.classify(db, uid, subject, text)
+    kind = replies.kind_of(label, subject, text)
+    doc |= {"kind": kind, "kind_by": by, "label": label, "label_by": by}
+    await replies.store_label(db, doc["_id"], label, by, subject, text)
     # forwarded to the candidate's own inbox, by the 2.0 email rule (while OFF: testers only; demo: never)
     v2 = (await get_site(db))["auto_apply_v2"]
     why = "ok"
@@ -313,6 +314,10 @@ def forward_email(u: dict[str, Any], r: dict[str, Any], apply_addr: str) -> Emai
         "--",
         f"Reply to this email to answer them directly. You can also see it in Nm7: {site}/me/auto-apply/v2",
     ]
+    if r.get("kind") == "interview" and r.get("item_id"):  # the interview alert: a link to the prep page
+        from app.autoapply import prep
+
+        lines.append(f"Get ready: practice questions for this role and company: {prep.link(r['item_id'])}")
     text = "\n".join(lines)
     from html import escape
 

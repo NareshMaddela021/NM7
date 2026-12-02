@@ -58,6 +58,9 @@ PER_PASS = 20
 CONCURRENT = 2  # sandbox calls at once from this server (each waits on the network only)
 _slots = asyncio.Semaphore(CONCURRENT)
 SHOW_OUT = 2000  # characters of a visible sample's output shown back
+GRACE = timedelta(
+    minutes=1
+)  # STEP D: after ends_at + GRACE the clock is over (the server's clock, never the browser's)
 
 DEFAULTS: dict[str, Any] = {
     "on": True, "provider": "mock", "cpu_s": 2.0, "wall_s": 5.0, "memory_mb": 128, "output_kb": 64, "processes": 30,
@@ -172,6 +175,7 @@ def _sub_out(sub: dict[str, Any] | None) -> dict[str, Any] | None:
         "language": sub.get("language"),
         "queuedAt": ms(sub.get("queued_at")),
         "tries": int(sub.get("tries") or 0),
+        "timedOut": bool(sub.get("timed_out")),  # STEP D: sent after the time: the last draft in time was graded
     }
     if sub["status"] == "done":
         o.update(
@@ -216,6 +220,10 @@ async def _mine(db, aid: ObjectId, uid: str) -> tuple[dict[str, Any], dict[str, 
     return a, d
 
 
+def _time_up(tk: dict[str, Any], t: datetime) -> bool:
+    return bool(tk.get("ends_at")) and t > tk["ends_at"] + GRACE
+
+
 def _check_source(language: str, source: str, d: dict[str, Any]) -> None:
     if language not in d["problem"]["languages"]:
         raise ApiError(400, "language", "That language isn’t offered for this problem.")
@@ -229,6 +237,8 @@ async def save_draft(db, uid: str, aid: ObjectId, language: str, source: str) ->
     if (a.get("task") or {}).get("status") != "started":
         raise ApiError(409, "done", "You have sent this task already.")
     t = now()
+    if _time_up(a["task"], t):  # STEP D: no saving after the time (the last draft in time is what Submit sends)
+        raise ApiError(409, "time_up", "The time is up. Please submit: your last saved code is sent.")
     await db[TRUST_CODE].update_one(
         {"_id": aid}, {"$set": {"draft": {"language": language, "source": source, "at": t}}}
     )
@@ -245,6 +255,8 @@ async def run_samples(db, uid: str, aid: ObjectId, language: str, source: str) -
     if tk.get("status") != "started":
         raise ApiError(409, "done", "You have sent this task already.")
     t = now()
+    if _time_up(tk, t):
+        raise ApiError(409, "time_up", "The time is up. Please submit: your last saved code is sent.")
     await db[TRUST_CODE].update_one(
         {"_id": aid}, {"$set": {"draft": {"language": language, "source": source, "at": t}}}
     )
@@ -298,17 +310,28 @@ async def submit(
     replay: Any,
     blurs: int,
     blur_ms: int,
+    client_score: int | None = None,
 ) -> dict[str, Any]:
     """Store first (queued: no lost work), keep the replay only with the consent and under the size cap, then try to run
-    the hidden tests now; a sandbox outage leaves it queued."""
+    the hidden tests now; a sandbox outage leaves it queued.
+
+    STEP D: the clock is the server's. A Submit after ends_at + GRACE grades the last draft saved in time, not the code
+    sent late. `client_score` (what the browser says it got) is kept for reviewers and never used: the hidden tests
+    always run here; a different number only adds the flag "client_score_mismatch" for a person to look at."""
     a, d = await _mine(db, aid, uid)
-    _check_source(language, source, d)
     tk = a.get("task") or {}
+    t = now()
+    timed_out = _time_up(tk, t)
+    if timed_out:
+        dr = d.get("draft") or {}
+        language = dr.get("language") or language
+        source = dr.get("source") or d["problem"]["languages"].get(language, "")
+        replay = None  # the replay sent after the time is not of the code that is graded
+    _check_source(language, source, d)
     if tk.get("status") != "started" or d.get("submission"):
         raise ApiError(409, "done", "You have sent this task already.")
     if not source.strip():
         raise ApiError(400, "empty", "Please write some code before submitting.")
-    t = now()
     from app.site import get_site
 
     st = settings_of(await get_site(db))
@@ -334,7 +357,8 @@ async def submit(
     counters = rstats or {k: int(stats.get(k) or 0) for k in ("typed", "pasted", "largestPaste")}
     flags = RP.flags(counters, source, starter, st["big_paste"])
     sub = {"status": "queued", "language": language, "source": source, "queued_at": t, "next_at": t, "tries": 0,
-           "flags": flags, "counters": {k: int(counters.get(k) or 0) for k in ("typed", "pasted", "largestPaste")}, "replay": rep_state}  # fmt: skip
+           "flags": flags, "counters": {k: int(counters.get(k) or 0) for k in ("typed", "pasted", "largestPaste")}, "replay": rep_state,
+           "timed_out": timed_out, "client_score": None if client_score is None else max(0, min(100, int(client_score)))}  # fmt: skip
     r = await db[TRUST_CODE].update_one(
         {"_id": aid, "submission": {"$exists": False}},
         {"$set": {"submission": sub, "draft": {"language": language, "source": source, "at": t}}},
@@ -485,9 +509,12 @@ async def finish(db, d: dict[str, Any], res: list[P.CaseResult], st: dict[str, A
             feedback += [{**s, "label": labels[s["key"]]} for s in g["scores"]]
         except grade.Pending as e:
             review = {"pending": e.why}
+    flags = list(sub.get("flags") or [])
+    if sub.get("client_score") is not None and sub["client_score"] != score:
+        flags.append("client_score_mismatch")  # STEP D: never used, never a rejection; a person may look at why
     await db[TRUST_CODE].update_one({"_id": d["_id"]}, {"$set": {
         "submission.status": "done", "submission.passed": passed, "submission.total": total, "submission.failing_samples": failing,
-        "submission.cases": cases, "submission.done_at": t, "submission.review": review}})  # fmt: skip
+        "submission.cases": cases, "submission.done_at": t, "submission.review": review, "submission.flags": flags}})  # fmt: skip
     tk = {**(a.get("task") or {}), "status": "graded", "score": score, "feedback": feedback,
           "coding": {"language": sub["language"], "status": "done", "passed": passed, "total": total, "failing_samples": failing}}  # fmt: skip
     integ = E.integrity(a.get("signals") or {})
