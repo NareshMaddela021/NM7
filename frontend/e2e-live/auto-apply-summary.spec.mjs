@@ -27,7 +27,7 @@ for (const [label, opts] of SIZES) {
       await expect(card.getByTestId('aa-sum-today')).toHaveText('Applied 1 · 1 need your answer · 0 ready to apply');
       expect(await noSideScroll(page)).toBe(true);
       await card.getByRole('link', { name: /Needs your answer/ }).click();
-      await expect(page).toHaveURL(/\/me\/auto-apply#needs$/);
+      await expect(page).toHaveURL(/\/me\/auto-apply\/v2\?tab=applied#needs$/);
       await expect(page.getByTestId('aa-needs')).toContainText(`Report Analyst ${tag}`);
       const week = page.getByTestId('aa-week');
       await expect(week).toContainText('Applied 1 · viewed 0 · shortlisted 0 · interviews 0');

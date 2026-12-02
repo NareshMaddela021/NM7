@@ -290,7 +290,8 @@ async def test_run_with_mocked_runner_and_records_without_code(client, outbox, r
         ("c", "done", None), ("c", "done", "compile_error"), ("go", "done", "time_limit"),
         ("java", "failed", "status_502"), ("java", "failed", "sandbox")]  # fmt: skip
     assert all(x["user_id"] == me["id"] and isinstance(x["duration_ms"], int) for x in rows)
-    text = json.dumps(rows, default=str)
+    # isoformat ("…-01T21:…"), not str ("…-01 21:…"): a timestamp alone must not look like the stdin "1 2"
+    text = json.dumps(rows, default=lambda v: v.isoformat())
     assert "SECRET-CODE" not in text and "source" not in text and "stdout" not in text and "1 2" not in text
 
 

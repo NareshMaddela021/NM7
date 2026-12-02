@@ -12,7 +12,7 @@ const OUT = process.env.SHOTS_DIR || 'shots';
 const PEOPLE = [
   ['kavya', '/api/admin/auto-apply/demo', undefined, [
     ['home', '/me'], ['resumes', '/me/resumes'], ['profile', '/me/profile'], ['ats', '/me/ats'], ['covers', '/me/covers'],
-    ['share', '/me/share'], ['jobs', '/me/jobs'], ['auto-apply', '/me/auto-apply'], ['hire', '/me/hire'],
+    ['share', '/me/share'], ['jobs', '/me/jobs'], ['auto-apply', '/me/auto-apply/v2'], ['hire', '/me/hire'],
     ['orders', '/me/orders'], ['payments', '/me/payments'], ['upgrade', '/me/upgrade'], ['settings', '/me/settings'],
     ['help', '/me/help'], ['messages', '/me/messages'], ['groups', '/me/groups'], ['builder', '/builder'],
   ]],
