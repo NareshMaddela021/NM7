@@ -1,8 +1,9 @@
 # ruff: noqa: E501
 """WhatsApp updates (the job seeker channel): the Admin switch (OFF by default: hidden, nothing sent), opt-in with a
 code sent over WhatsApp (the existing one-time code store) and its own consent purpose with withdraw and retention,
-the daily "N new jobs fit you" with Show jobs → one card per job with Approve / Skip acting on Auto Apply 2.0 items
-(one tap = one application), "one question needs you", reply alerts, the weekly summary, quiet hours, the daily cap,
+the daily "N new jobs fit you" with Show jobs → one card per job with the one-tap signed Approve / Skip links
+(app/autoapply/approvelink.py: that person, that item, that action; tampered or used links refused; one confirm = one
+application), "one question needs you", reply alerts, the weekly summary, quiet hours, the daily cap,
 STOP, the signed webhook, the Meta client's request (mocked, no network) and the template texts for Meta."""
 
 import hashlib
@@ -14,6 +15,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from app.autoapply import approvelink as AL
 from app.autoapply import wa as W
 from app.autoapply import wa_texts as WT
 from app.autoapply import weekly
@@ -86,6 +88,17 @@ def interactive(phone: str, payload: str, title: str = "") -> dict:
         "object": "whatsapp_business_account",
         "entry": [{"id": "1", "changes": [{"field": "messages", "value": {"messages": [m]}}]}],
     }
+
+
+VIEW = "/api/public/auto-apply/link/view"
+CONFIRM = "/api/public/auto-apply/link/confirm"
+
+
+def card_links(text: str) -> dict[str, str]:
+    """The Approve and Skip tokens in a job card (the full nm7.si links of approvelink.approve_link)."""
+    urls = re.findall(r"(https?://\S+/auto-apply/confirm#t=(\S+))", text)
+    assert len(urls) == 2, text
+    return {"approve": urls[0][1], "skip": urls[1][1]}
 
 
 async def hook(client, body: dict) -> list[str]:
@@ -214,22 +227,43 @@ async def test_daily_jobs_approve_and_skip_each(client, outbox, db):
     P.SENT.clear()
     assert "jobs_today" not in await W.run(db, at(hour=15))
     assert not P.SENT
-    # Show jobs → one card per job, each with Approve / Skip for that one item
+    # Show jobs → one card per job, each with a signed Approve link and a signed Skip link for that one item
     assert await hook(client, wa_msg(WA_ID, payload="nm7u:show", text="Show jobs")) == ["shown"]
-    cards = [s for s in P.SENT if s["kind"] == "text" and s["buttons"]]
-    assert len(cards) == 2 and all(len(c["buttons"]) == 2 for c in cards)
-    approve = cards[0]["buttons"][0][0]
-    skip = cards[1]["buttons"][1][0]
-    assert approve.startswith("nm7u:a:") and skip.startswith("nm7u:s:")
-    assert await db[APPLICATIONS].count_documents({"user_id": uid}) == 0  # showing is not approving
-    assert await hook(client, interactive(WA_ID, approve, "Approve")) == ["approved"]
+    cards = [s for s in P.SENT if s["kind"] == "text" and "#t=" in s["text"]]
+    assert len(cards) == 2 and all(not c["buttons"] for c in cards)  # links, not reply buttons
+    waiting = {i["_id"] async for i in db[AUTO_ITEMS].find({"user_id": uid, "state": "waiting_approval"})}
+    tokens = [card_links(c["text"]) for c in cards]
+    for t in tokens:
+        assert {AL.read_token(t["approve"])[1]["a"], AL.read_token(t["skip"])[1]["a"]} == {"approve", "skip"}
+        pa, ps = AL.read_token(t["approve"])[1], AL.read_token(t["skip"])[1]
+        assert pa["u"] == ps["u"] == uid and pa["i"] == ps["i"] and pa["i"] in waiting
+        assert (pa["a"], ps["a"]) == ("approve", "skip")
+    assert {AL.read_token(t["approve"])[1]["i"] for t in tokens} == waiting  # one card per waiting job
+    # the message log keeps the card without its links
+    logged = [r["text"] async for r in db[WA_UPDATE_LOGS].find({"user_id": uid, "kind": "card"})]
+    assert len(logged) == 2 and all("#t=" not in x and "[Approve link]" in x for x in logged)
+    assert await db[APPLICATIONS].count_documents({"user_id": uid}) == 0  # showing (or opening a link) is not approving
+    assert (await client.post(VIEW, json={"token": tokens[0]["approve"]})).json()["status"] == "ok"
+    assert await db[APPLICATIONS].count_documents({"user_id": uid}) == 0
+    r = await client.post(CONFIRM, json={"token": tokens[0]["approve"]})
+    assert r.status_code == 200, r.text
     assert await db[APPLICATIONS].count_documents({"user_id": uid}) == 1
-    assert "Sent:" in P.SENT[-1]["text"]
-    assert await hook(client, interactive(WA_ID, skip, "Skip")) == ["skipped"]
-    it = await db[AUTO_ITEMS].find_one({"_id": skip.removeprefix("nm7u:s:")})
+    r = await client.post(CONFIRM, json={"token": tokens[1]["skip"]})
+    assert r.status_code == 200 and r.json()["state"] == "skipped"
+    it = await db[AUTO_ITEMS].find_one({"_id": AL.read_token(tokens[1]["skip"])[1]["i"]})
     assert it["state"] == "skipped" and it["reason"] == "candidate"
-    # the same tap again (or a made-up id) does nothing
-    assert await hook(client, interactive(WA_ID, approve)) == ["gone"]
+    # a used link, a tampered link, or another item's link with this signature is refused
+    assert (await client.post(CONFIRM, json={"token": tokens[0]["approve"]})).status_code == 410
+    body, _, sig = tokens[1]["approve"].partition(".")
+    forged = AL._b64(json.dumps({**AL.read_token(tokens[1]["approve"])[1], "a": "approve", "i": "other-item"}).encode())
+    assert (await client.post(CONFIRM, json={"token": f"{forged}.{sig}"})).status_code == 404
+    assert (
+        await client.post(CONFIRM, json={"token": body + "." + sig[:-1] + ("A" if sig[-1] != "A" else "B")})
+    ).status_code == 404
+    assert await db[APPLICATIONS].count_documents({"user_id": uid}) == 1
+    # an Approve reply button from an older card acts on nothing: it only sends a fresh card with signed links
+    P.SENT.clear()
+    assert await hook(client, interactive(WA_ID, f"nm7u:a:{pa['i']}", "Approve")) in (["card_resent"], ["gone"])
     assert await hook(client, interactive(WA_ID, "nm7u:a:no-such-item")) == ["gone"]
     assert await db[APPLICATIONS].count_documents({"user_id": uid}) == 1
     # Meta retries a webhook: the same message id is handled once
@@ -389,7 +423,27 @@ async def test_admin_paused_user_gets_no_approve(client, outbox, db):
     await switch(db)
     await opt_in(client)
     await hook(client, interactive(WA_ID, "nm7u:show"))
-    approve = next(s for s in P.SENT if s["kind"] == "text" and s["buttons"])["buttons"][0][0]
+    approve = card_links(next(s for s in P.SENT if s["kind"] == "text" and "#t=" in s["text"])["text"])["approve"]
     await db[USERS].update_one({"_id": uid}, {"$set": {"auto_apply.admin_paused": True}})
-    assert await hook(client, interactive(WA_ID, approve)) == ["approve_refused"]
+    assert (await client.post(CONFIRM, json={"token": approve})).status_code >= 400
     assert await db[APPLICATIONS].count_documents({"user_id": uid}) == 0
+
+
+async def test_card_links_are_for_that_person_and_item_only(client, outbox, db, make_client):
+    """Signed out the link still does its one action; another account's session is refused; the switch OFF means no
+    cards at all (nothing new goes out)."""
+    uid = await seeker(client, outbox, db, jobs=1)
+    await switch(db)
+    await opt_in(client)
+    await hook(client, interactive(WA_ID, "nm7u:show"))
+    t = card_links(next(s for s in P.SENT if s["kind"] == "text" and "#t=" in s["text"])["text"])
+    assert AL.read_token(t["approve"])[1]["u"] == uid
+    # expired: 48 hours
+    assert AL.read_token(t["approve"], at=now().timestamp() + 49 * 3600)[0] == "expired"
+    anon = make_client()
+    r = await anon.post(CONFIRM, json={"token": t["skip"]})
+    assert r.status_code == 200 and r.json()["state"] == "skipped"
+    await switch(db, on=False)
+    P.SENT.clear()
+    assert await hook(client, interactive(WA_ID, "nm7u:show")) == ["updates_off"]
+    assert not P.SENT

@@ -2,7 +2,8 @@
 // terminated, so an endless loop stops). Output arrives through onOut while it runs: lines { stream, text }, tables
 // { kind: 'table', columns, rows, total } and pictures { kind: 'image', src } (a PNG data URL, nothing else).
 // An engine that first loads a runtime (Python, SQLite, PostgreSQL) gets loadTimeoutMs for that, then sends
-// { type: 'ready' } and has timeoutMs for the visitor's code.
+// { type: 'ready' } and has timeoutMs for the visitor's code. While it loads, Python may send
+// { type: 'loading', packages: ['NumPy', ...] }: passed to onLoading so the page can say what it is waiting for.
 //   const { done, stop } = runWorker(() => new Worker(...), { code, stdin }, { timeoutMs: 10_000, onOut })
 //   await done -> { status: 'ok' | 'error' | 'timeout' | 'loadfail' | 'stopped', error?, ms }
 
@@ -11,7 +12,7 @@ export const TIMEOUT_MS = 10_000;
 const PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
 const cell = (v) => (v === null || v === undefined ? null : typeof v === 'object' ? JSON.stringify(v) : v);
 
-export function runWorker(make, payload, { timeoutMs = TIMEOUT_MS, loadTimeoutMs, onOut, onReady, now = () => performance.now() } = {}) {
+export function runWorker(make, payload, { timeoutMs = TIMEOUT_MS, loadTimeoutMs, onOut, onReady, onLoading, now = () => performance.now() } = {}) {
   let finish;
   const done = new Promise((resolve) => {
     let w;
@@ -35,6 +36,8 @@ export function runWorker(make, payload, { timeoutMs = TIMEOUT_MS, loadTimeoutMs
         t1 = now();
         timer = setTimeout(() => finish({ status: 'timeout' }), timeoutMs);
         onReady?.();
+      } else if (m.type === 'loading' && Array.isArray(m.packages)) {
+        onLoading?.(m.packages.map(String));
       } else if (m.type === 'table' && Array.isArray(m.columns) && Array.isArray(m.rows)) {
         onOut?.({ kind: 'table', columns: m.columns.map(String), rows: m.rows.map((r) => (Array.isArray(r) ? r.map(cell) : [])), total: Number(m.total) || m.rows.length });
       } else if (m.type === 'image' && PNG.test(String(m.src))) {

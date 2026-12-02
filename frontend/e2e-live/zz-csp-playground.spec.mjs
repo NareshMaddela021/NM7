@@ -127,7 +127,7 @@ test('Python (Pyodide, self-hosted): input, pandas, a Matplotlib picture, locked
   expect(await out.innerText()).toContain('fetch None idb None');
   await setCode(page, 'while True:\n    pass');
   await page.getByTestId('pg-run').click();
-  await expect(page.getByTestId('pg-status')).toContainText('Stopped after 30 seconds', { timeout: 120_000 });
+  await expect(page.getByTestId('pg-status')).toContainText('Stopped after 10 seconds', { timeout: 120_000 });
   expect(await page.evaluate(() => window.__csp)).toEqual([]);
 });
 

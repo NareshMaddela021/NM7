@@ -78,3 +78,32 @@ async def test_demo_samples_approve_and_domain_warning(client, db, admin_client)
     assert r.status_code == 200 and r.json()["trust"] == "verified"
     r = await owner.post(f"/api/admin/companies/{dupe['id']}/approve")
     assert r.status_code == 400 and r.json()["error"]["code"] == "emails"
+
+
+async def test_demo_company_first_open_has_applicants(db, admin_client):
+    """Fresh database: the very first "Reset and open as company" has applicants, the same people and count as the
+    second open, even when other demos' people (no resume) were made first. Demo data stays marked demo."""
+    from app.core.db import USERS
+    from app.hire import demo as hire_demo
+
+    assert await db[USERS].count_documents({"_id": {"$regex": "^demo-u-"}}) == 0  # the demo college isn't made yet
+    await hire_demo.seed_people(db)  # demo people without a resume, made before the demo college
+    real = {"_id": "real-user-1", "email": "real@example.com", "role": "customer", "name": "Real Person"}
+    await db[USERS].insert_one(real)
+    owner = await admin_client("owner")
+
+    async def opened():
+        r = (await owner.post("/api/admin/demo-company/open")).json()
+        uids = sorted(await db[APPLICATIONS].distinct("user_id", {"company_id": demo.COMPANY_ID}))
+        return r, uids
+
+    first, first_uids = await opened()
+    second, second_uids = await opened()
+    assert first["applicants"] > 0
+    assert first["applicants"] == second["applicants"] == len(demo.PLAN) + first["auto"]
+    assert first["auto"] == second["auto"] > 0
+    assert first_uids == second_uids and len(first_uids) == first["applicants"]
+    assert all(u.startswith("demo-u-") for u in first_uids)  # the demo college's students only
+    assert await db[APPLICATIONS].count_documents({"company_id": demo.COMPANY_ID, "demo": {"$ne": True}}) == 0
+    assert await db[USERS].find_one({"_id": "real-user-1"}) == real
+    assert await db[APPLICATIONS].count_documents({"user_id": "real-user-1"}) == 0
