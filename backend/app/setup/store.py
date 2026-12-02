@@ -30,12 +30,14 @@ from typing import Any
 from pymongo.errors import DuplicateKeyError
 
 from app.core.db import EXPERT_PROFILES, HIRE_PROFILES, JOB_PROFILES, MEMBERSHIPS, ORGANIZATIONS, RESUMES, USERS
+from app.core.resume_blank import is_blank_resume
 from app.core.time import now
 from app.me.service import ms
 from app.setup import steps as S
 
 # the Job Profile's experience levels (frontend pages/builder/schema.js EXP_LEVELS) → a quick-start band
 LEVEL_BAND = {"fresher": "fresher", "junior": "1_3", "mid": "3_5", "senior": "5_8", "lead": "8_plus"}
+MAX_RESUMES_SEEN = 20  # a person keeps at most 20 resumes (app/me/router.py MAX_RESUMES)
 ALERT_BANDS = {"8_plus": ["8_12", "12_15", "15_plus"]}
 
 
@@ -148,8 +150,11 @@ async def _onboarding_found(db, u: dict[str, Any], jp: dict[str, Any]) -> dict[s
     period, work style and relocation."""
     out: dict[str, Any] = {}
     uid = u["_id"]
-    if await db[RESUMES].count_documents({"user_id": uid}, limit=1):
-        out["resume"] = "uploaded"
+    # a blank resume (the builder's empty "My resume" from a first visit to the dashboard) is no resume
+    async for r in db[RESUMES].find({"user_id": uid}, {"data": 1}).limit(MAX_RESUMES_SEEN):
+        if not is_blank_resume(r.get("data")):
+            out["resume"] = "uploaded"
+            break
     if (link := str((jp.get("links") or {}).get("linkedin") or "")) and S.LINKEDIN.match(link):
         out["linkedin"] = link
     aa = u.get("auto_apply") or {}

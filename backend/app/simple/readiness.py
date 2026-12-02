@@ -27,6 +27,7 @@ from fastapi import APIRouter
 from app.auth.deps import CustomerAuth
 from app.autoapply.settings import resume_for
 from app.core.db import CERTIFICATES, DB, JOB_MATCHES, JOBS, LINKEDIN, USERS
+from app.core.resume_blank import is_blank_resume
 from app.core.time import now
 from app.jobs.public import live_filter
 from app.orgs.ats import _list, all_skills, ats_score, printed
@@ -136,7 +137,7 @@ async def read_inputs(db, uid: str) -> dict[str, Any]:
         "resume": r,
         "raw": raw,
         "data": d,
-        "has_resume": bool(r),
+        "has_resume": bool(r) and not is_blank_resume(r.get("data")),  # a blank builder doc is no resume
         "roles": roles,
         "linkedin": bool(links.get("linkedin") or li.get("url")),
         "practised": practised,

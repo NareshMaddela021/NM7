@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<!-- The code playground's preview (see src/lib/playground/preview.js). It is always loaded in an iframe with
+     sandbox="allow-scripts" (an opaque origin: no nm7.si cookies, storage or parent page). vercel.json sends the same
+     policy as a header, with frame-ancestors; this copy also covers the dev server. No connections at all. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob: https:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Preview</title>
+<script>
+(function () {
+  var parentWin = window.parent;
+  if (parentWin === window) return; // opened on its own: nothing to do
+
+  // Runs at the top of the visitor's page: console lines and errors go to the playground (capped).
+  function relay(target, id) {
+    var sent = 0;
+    var cut = false;
+    function send(type, level, text) {
+      if (cut) return;
+      if (++sent > 2000) { cut = true; type = 'nm7-console'; level = 'warn'; text = '[output cut: too much was printed]'; }
+      try { parent.postMessage({ type: type, id: id, level: level, text: String(text).slice(0, 20000) }, target); } catch (e) { /* the playground is gone */ }
+    }
+    function show(v) {
+      if (typeof v === 'string') return v;
+      if (v instanceof Error) return v.name + ': ' + v.message;
+      try { var s = JSON.stringify(v); return s === undefined ? String(v) : s; } catch (e) { return String(v); }
+    }
+    ['log', 'info', 'debug', 'warn', 'error'].forEach(function (k) {
+      console[k] = function () {
+        var parts = [];
+        for (var i = 0; i < arguments.length; i++) parts.push(show(arguments[i]));
+        send('nm7-console', k === 'warn' || k === 'error' ? k : 'log', parts.join(' '));
+      };
+    });
+    window.addEventListener('error', function (e) { send('nm7-error', 'error', (e.message || 'Error') + (e.lineno ? ' (line ' + e.lineno + ')' : '')); });
+    window.addEventListener('unhandledrejection', function (e) { send('nm7-error', 'error', show(e.reason)); });
+    window.__nm7done = function () { send('nm7-done', 'log', ''); };
+  }
+
+  function onMessage(ev) {
+    if (ev.source !== parentWin) return; // only the playground that holds this frame
+    var d = ev.data;
+    if (!d || d.type !== 'nm7-run') return;
+    window.removeEventListener('message', onMessage); // one run per frame
+    var target = typeof d.origin === 'string' && /^https?:\/\//.test(d.origin) ? d.origin : '*';
+    var esc = function (s) { return String(s || '').replace(/<\/(script)/gi, '<\\/$1'); };
+    var prelude = '(' + relay.toString() + ')(' + JSON.stringify(target) + ',' + JSON.stringify(String(d.id || '')) + ');';
+    var libs = (d.libs || []).map(function (l) { return '<script>' + esc(l) + '<\/script>'; }).join('');
+    var css = String(d.css || '').replace(/<\/(style)/gi, '<\\/$1');
+    var doc = '<!doctype html><html><head><meta charset="utf-8"><script>' + esc(prelude) + '<\/script>' + libs +
+      '<style>' + css + '</style></head><body>' + String(d.html || '') +
+      '<script>' + esc(d.js) + '\n<\/script><script>window.__nm7done && window.__nm7done();<\/script></body></html>';
+    document.open();
+    document.write(doc);
+    document.close();
+  }
+  window.addEventListener('message', onMessage);
+  parentWin.postMessage({ type: 'nm7-ready' }, '*'); // carries nothing: the playground checks it came from this frame
+})();
+</script>
+</head>
+<body></body>
+</html>

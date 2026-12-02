@@ -380,7 +380,7 @@ async def sign_in(body: TokenIn, request: Request, response: Response, db: DB) -
         {
             "$or": [
                 {"_id": {"$in": [STUDENT_ID, simple_demo.STUDENT_ID, seek_demo.MEERA, seek_demo.ARJUN]}},
-                {"_id": {"$in": list(TEST_USERS)}},  # the 100 test users (app/admin/test_users.py)
+                {"_id": {"$in": list(TEST_USERS)}},  # the test users, up to 200 (app/admin/test_users.py)
             ],
             "demo": True,
             "demo_login_hash": hash_token(body.token),
