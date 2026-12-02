@@ -158,19 +158,38 @@ def _member(email: str, name: str, role: str) -> dict[str, Any]:
     return {"email_lc": email, "name": name, "role": role, "status": "active", "at": now()}
 
 
+# the demo's applicants: (job index, status), one demo college student (with a resume) each
+PLAN = [
+    (0, "viewed"),
+    (0, "shortlisted"),
+    (0, "applied"),
+    (0, "interview"),
+    (0, "rejected"),
+    (0, "applied"),
+    (1, "applied"),
+    (1, "shortlisted"),
+    (1, "viewed"),
+    (1, "offer"),
+    (2, "applied"),
+    (2, "viewed"),
+    (3, "applied"),
+    (3, "shortlisted"),
+]
+
+
 async def create(db) -> dict[str, Any]:
     from app.companies.trust import refresh
     from app.orgs.demo import create_demo
 
     await remove(db)
     t = now()
-    # applicants come from the demo college's made-up students (made first: resetting it clears demo jobs)
-    students = [u async for u in db[USERS].find({"demo": True, "role": "customer"}, {"name": 1}).limit(60)]
-    with_resume = {r["user_id"] async for r in db[RESUMES].find({"user_id": {"$in": [u["_id"] for u in students]}})}
-    if not with_resume:
+    # applicants come from the demo college's made-up students who have a resume (made first: resetting it clears
+    # demo jobs). Picked by resume, not "the first 60 demo users": other demos' people (Hire in 60 minutes) have no
+    # resume, so on a fresh database the first open used to get none
+    people = await _students_with_resume(db)
+    if len(people) < APPLICANTS:
         await create_demo(db)
-        students = [u async for u in db[USERS].find({"demo": True, "role": "customer"}, {"name": 1}).limit(60)]
-        with_resume = {r["user_id"] async for r in db[RESUMES].find({"user_id": {"$in": [u["_id"] for u in students]}})}
+        people = await _students_with_resume(db)
     company = _company(
         COMPANY_ID,
         NAME,
@@ -269,23 +288,7 @@ async def create(db) -> dict[str, Any]:
         }
         jobs.append(doc)
     await db[JOBS].insert_many(jobs)
-    pool = [u for u in students if u["_id"] in with_resume][:14]
-    plan = [
-        (0, "viewed"),
-        (0, "shortlisted"),
-        (0, "applied"),
-        (0, "interview"),
-        (0, "rejected"),
-        (0, "applied"),
-        (1, "applied"),
-        (1, "shortlisted"),
-        (1, "viewed"),
-        (1, "offer"),
-        (2, "applied"),
-        (2, "viewed"),
-        (3, "applied"),
-        (3, "shortlisted"),
-    ]
+    pool = people[: len(PLAN)]
     answers = [
         {"q1": "yes", "q2": 12},
         {"q1": "yes", "q2": 6},
@@ -299,7 +302,7 @@ async def create(db) -> dict[str, Any]:
         {"q1": "Day"},
     ]
     apps = []
-    for k, (u, (ji, status)) in enumerate(zip(pool, plan, strict=False)):
+    for k, (u, (ji, status)) in enumerate(zip(pool, PLAN, strict=False)):
         j = jobs[ji]
         at = t - timedelta(days=ji + 1, hours=k)
         ans = answers[k] if ji in (0, 1) and k < len(answers) else {}
@@ -335,7 +338,7 @@ async def create(db) -> dict[str, Any]:
         )
     if apps:
         await db[APPLICATIONS].insert_many(apps)
-    rest = [u for u in students if u["_id"] in with_resume][len(pool) : len(pool) + len(AUTO_PLAN)]
+    rest = people[len(pool) : len(pool) + len(AUTO_PLAN)]
     auto = await _auto_applicants(db, jobs, rest, t)
     await _partner_demo(db, jobs, t)
     await refresh(db, COMPANY_ID)
@@ -356,6 +359,21 @@ AUTO_PLAN = [
     (1, "applied", "15_days", None),
 ]
 AUTO_CONTROLS = [{"accept": True, "max": 50, "min_level": 0}, {"accept": True, "max": 20, "min_level": 0}]
+# students with a resume the demo needs: PLAN's applicants plus the Auto Apply ones (the same on every open)
+APPLICANTS = len(PLAN) + len(AUTO_PLAN)
+
+
+async def _students_with_resume(db) -> list[dict[str, Any]]:
+    """The demo college's made-up students who have a resume, in a fixed order (by id), so every open, the first on a
+    fresh database included, gets the same applicants. Only demo accounts (demo: true, ids demo-u-...): real users and
+    other demos' people are never picked."""
+    ids = sorted({r["user_id"] async for r in db[RESUMES].find({"user_id": {"$regex": r"^demo-u-"}}, {"user_id": 1})})
+    if not ids:
+        return []
+    found = {
+        u["_id"]: u async for u in db[USERS].find({"_id": {"$in": ids}, "demo": True, "role": "customer"}, {"name": 1})
+    }
+    return [found[i] for i in ids if i in found][:APPLICANTS]
 
 
 async def _auto_applicants(db, jobs: list[dict[str, Any]], people: list[dict[str, Any]], t) -> int:

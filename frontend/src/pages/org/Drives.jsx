@@ -1,7 +1,7 @@
 // Org > Drives (Drive and Campus plans): drive days with companies, time slots, rooms and rounds; students placed
 // in slots (auto, or by hand); a check-in QR per room (shown full screen on a laptop or a kiosk tablet); live
 // attendance with late and absent lists; CSV. The server checks the plan, the scope and the role; viewers only look.
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Link, useParams } from 'react-router-dom';
 import { Dialog, Spinner, useToast } from '../../components/ui';
@@ -13,6 +13,8 @@ import { Bar, Chip, Empty } from '../me/kit';
 import { Still } from '../newhome/ParticleStage';
 import '../../styles/me-kit.css';
 import '../../styles/org-drives.css';
+
+const CodingSets = lazy(() => import('../playground/interview/OrgCodingSets')); // playground STEP D
 
 export const ROUND_NAMES = { test: 'Test', gd: 'Group discussion', interview: 'Interview' };
 const STATUS = { present: ['Present', 'b-success'], late: ['Late', 'b-warning'], absent: ['Absent', 'b-danger'], waiting: ['Not yet', 'b-neutral'] };
@@ -263,6 +265,7 @@ export default function Drives({ orgId, groups, canManage, features }) {
           })}
         </ul>
       ))}</Loading>
+      <Suspense fallback={null}><CodingSets orgId={orgId} groups={groups} canManage={canManage} /></Suspense>
     </div>
   );
 }
