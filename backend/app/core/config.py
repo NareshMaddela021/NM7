@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     # token is set (GITHUB_STATUS_TOKEN, optional; without it the report says "not connected").
     github_status_token: str = ""
     github_status_repo: str = "NareshMaddela021/NM7"
+    # Admin → Daily report → PageSpeed: weekly Google PageSpeed Insights (mobile) for 6 key pages
+    # (app/admin/pagespeed.py). PAGESPEED_API_KEY is optional (a free Google Cloud API key raises the daily quota);
+    # PAGESPEED_WEEKLY=false stops the weekly run (the admin "Measure now" button still works).
+    pagespeed_api_key: str = ""
+    pagespeed_weekly: bool = True
 
     # "Continue with Google" (optional): the OAuth web client ID from Google Cloud Console (GOOGLE_CLIENT_ID). It is
     # public, not a secret: the site-flags endpoint hands it to the browser. Empty (default) hides the Google button.
@@ -140,6 +145,18 @@ class Settings(BaseSettings):
     judge0_url: str = "https://judge0-ce.p.rapidapi.com"
     judge0_rapidapi_key: str = ""
     judge0_auth_token: str = ""
+
+    # Code Playground step B: Nm7's own code runner (Piston behind a signing proxy) on a SEPARATE server, for C, C++,
+    # Java, Go and Node (docs/playground/runner-setup.md). RUNNER_URL is its HTTPS address (e.g. https://runner.nm7.si),
+    # RUNNER_SECRET the shared signing secret (the same value as on the runner; 32+ characters). Without both the
+    # runner reads "not set up yet". RUNNER_MONTHLY_COST is the server's monthly bill, only for Admin's cost estimate.
+    # RUNNER_CONCURRENT programs run at once from this API; RUNNER_QUEUE_MAX more may wait (then "busy, try again").
+    runner_url: str = ""
+    runner_secret: str = ""
+    runner_monthly_cost: float = 0.0
+    runner_cost_currency: str = "EUR"
+    runner_concurrent: int = 2
+    runner_queue_max: int = 8
 
     # Blog: the older articles in the Hygraph project "Team Nm7" (model BlogPost), read-only and published content only,
     # merged into nm7.si/blog by the site build (GET /api/blog/legacy, app/blog). HYGRAPH_TOKEN is a read-only Permanent

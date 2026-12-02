@@ -8,8 +8,10 @@ Trust score 0–100, with the reasons in plain words (shown on every job card / 
                  at least 3 to judge by)
 It is worked out again on every company decision, report and once a day (automation pass), and kept on the company.
 
-Response badge: "Usually replies in N days" — the median days from applying to the company's first answer
-(shortlisted, interview, offer or not selected) over the last 90 days, only with at least 3 answers. Never made up.
+Response badge: "Usually replies in N days" — the median days from applying to the company's first action on the
+application (viewed, shortlisted, interview, offer or not selected: what the applicant pipeline records in its
+timeline) over the last 90 days, only with at least 5 applications that had a first action. Never made up. It is
+kept on the company with the score (worked out on each decision and once a day), so pages only read it.
 
 No silent rejections: an application sent on Nm7 that the company hasn't moved for 14 days (Admin → Settings, "no
 reply after") becomes Closed (no reply). The student sees it in My applications and gets a polite email (at most one a
@@ -29,32 +31,44 @@ from app.core.time import IST, now
 from app.site import get_site
 
 ANSWERED = ("shortlisted", "interview", "offer", "rejected")
+FIRST_ACTION = ("viewed", *ANSWERED)  # anything the company did on an application (there are no company messages)
+MIN_FIRST_ACTIONS = 5  # fewer than this: no "Usually replies in N days"
 WINDOW = timedelta(days=90)
 
 
+def median_days(days: list[float]) -> int | None:
+    """The badge's number: the median of the days to a first action, rounded (at least 1); None with too few."""
+    if len(days) < MIN_FIRST_ACTIONS:
+        return None
+    return max(1, round(statistics.median(days)))
+
+
 async def reply_stats(db, cid: str) -> dict[str, Any]:
-    """{answered, asked, rate, days}: Nm7 applications to this company's jobs in the last 90 days and how fast it
-    answered (days = the median, None with fewer than 3 answers)."""
+    """{answered, asked, rate, acted, days}: Nm7 applications to this company's jobs in the last 90 days, how many it
+    answered within 14 days (rate) and how fast it first acted (days = the median, None below MIN_FIRST_ACTIONS).
+    Reads the applications by the (company_id, created_at) index and only their timelines."""
     t = now()
-    job_ids = [j["_id"] async for j in db[JOBS].find({"company_id": cid}, {"_id": 1})]
-    if not job_ids:
-        return {"answered": 0, "asked": 0, "rate": None, "days": None}
-    asked = answered_fast = 0
+    asked = answered_fast = answered = 0
     days: list[float] = []
-    async for a in db[APPLICATIONS].find(
-        {"job_id": {"$in": job_ids}, "channel": "nm7", "created_at": {"$gte": t - WINDOW}}
-    ):
+    q = {"company_id": cid, "channel": "nm7", "created_at": {"$gte": t - WINDOW}}
+    async for a in db[APPLICATIONS].find(q, {"created_at": 1, "timeline": 1}):
         asked += 1
-        first = next((s for s in a.get("timeline") or [] if s["status"] in ANSWERED), None)
+        tl = a.get("timeline") or []
+        first = next((s for s in tl if s["status"] in ANSWERED), None)
         if first:
-            d = (first["at"] - a["created_at"]).total_seconds() / 86400
-            days.append(d)
-            answered_fast += d <= 14
+            answered += 1
+            answered_fast += (first["at"] - a["created_at"]) <= timedelta(days=14)
+        # only applications the person sent (an accepted invite starts shortlisted: the company acted first)
+        sent = bool(tl) and tl[0]["status"] == "applied"
+        acted = next((s for s in tl[1:] if s["status"] in FIRST_ACTION), None) if sent else None
+        if acted:
+            days.append(max(0.0, (acted["at"] - a["created_at"]).total_seconds() / 86400))
     return {
-        "answered": len(days),
+        "answered": answered,
         "asked": asked,
         "rate": answered_fast / asked if asked else None,
-        "days": max(1, round(statistics.median(days))) if len(days) >= 3 else None,
+        "acted": len(days),
+        "days": median_days(days),
     }
 
 

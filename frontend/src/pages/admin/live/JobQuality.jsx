@@ -4,6 +4,7 @@
 // time on the server and carry on where they stopped, so this page keeps asking until the run is done.
 // 29 Nov: the dry run also lists the 20 biggest experience changes (old and new level, where the old one came from,
 // the sentence the new one was read from), and Apply can write titles, cities and work types only (experience later).
+// 30 Nov: a job the server can't write no longer stops Apply; it is listed under "Not written".
 import { useState } from 'react';
 import { useToast } from '../../../components/ui';
 import { Kpi } from '../AdminUI';
@@ -55,6 +56,20 @@ export function Biggest({ rows }) {
   );
 }
 
+/** Jobs Apply could not write (the run went on without them). */
+export function NotWritten({ r }) {
+  if (!(r?.failed > 0)) return null;
+  return (
+    <section className="card stack g8" aria-label="Jobs not written" data-testid="dq-failed" role="alert">
+      <strong>Not written: {num(r.failed)} jobs</strong>
+      <span className="small muted">The run went on without them. Open one, fix it by hand or send it to the developer.</span>
+      <ul className="stack g4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {(r.failures || []).map((f) => <li key={f.id} className="xs" style={{ overflowWrap: 'anywhere' }}><strong>{f.id}</strong>: {f.why}</li>)}
+      </ul>
+    </section>
+  );
+}
+
 function Report({ r }) {
   const what = r.mode === 'dry' ? 'would change' : 'changed';
   return (
@@ -74,6 +89,7 @@ function Report({ r }) {
           <tbody>{BANDS.map((b) => <tr key={b} data-testid={`dq-band-${b}`}><td>{BAND_NAME[b]}</td><td style={{ textAlign: 'right' }}>{num(r.bandsBefore[b])}</td><td style={{ textAlign: 'right' }}>{num(r.bandsAfter[b])}</td></tr>)}</tbody>
         </table>
       </section>
+      <NotWritten r={r} />
       {r.mode === 'dry' && <Biggest rows={r.biggest} />}
       <section className="card stack g8" aria-label="Sample jobs">
         <strong>Sample jobs ({r.samples.length})</strong>

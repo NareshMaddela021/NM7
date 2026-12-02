@@ -82,6 +82,12 @@ export default function AutoItems({ t, toast, refreshKey }) {
   const [err, setErr] = useState('');
   const load = useCallback(() => { http(BASE).then(setD, (e) => setErr(e.message)); }, []);
   useEffect(() => { load(); }, [load, refreshKey]);
+  // a link to #needs or #ready (the dashboard card, the emails): scroll there once the lists are in
+  const loaded = !!d;
+  useEffect(() => {
+    const h = typeof window !== 'undefined' ? window.location.hash : '';
+    if (loaded && (h === '#needs' || h === '#ready')) document.getElementById(h.slice(1))?.scrollIntoView?.();
+  }, [loaded]);
   // after an answer, an approval or a tap: the lists and the "Auto Apply today" card both refresh (item 18)
   const changed = () => { load(); try { window.dispatchEvent(new Event(AA_CHANGED)); } catch { /* no window */ } };
   const said = (r) => toast(r.state === 'applied' ? t('aa.items.applied') : r.state === 'queued' ? t('aa.items.queued') : r.state === 'waiting_approval' ? t('aa.items.waitingToast') : r.state === 'skipped' ? t('aa.items.skipped') : t('aa.items.saved'));

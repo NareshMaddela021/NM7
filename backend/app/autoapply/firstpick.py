@@ -7,9 +7,13 @@ The pick:
     Auto Apply already has;
   - the Auto Apply 2.0 match score (app/autoapply/score.py, on the job board's own fit), the hard rules
     (engine.skip_reason: dead links, scam flags, reports, low-trust or paused companies), their level (engine.level_ok:
-    never a job asking for clearly more years) and their own choices: cities / remote and experience from their Auto
-    Apply rules, else the job alert, else the quick start's answers; a job in the role they named ranks first;
-  - at least the "Suggested for you" score; below it, no pick: we say so plainly and link to Jobs.
+    never a job asking for clearly more years; 1 Dec: app/jobs/levelfit.py, so a student or fresher never gets a
+    Senior / Lead / Manager title or a 3+ year job, and a senior person no internship) and their own choices:
+    cities / remote and experience from their Auto Apply rules, else the job alert, else the quick start's answers;
+    a job in the role they named ranks first, a job at their own level before one next to it;
+  - at least the "Suggested for you" score; below it, no pick: we say so plainly and link to Jobs;
+  - 30 Nov: never a job whose title is only a place or that is abroad (engine.skip_reason, app/jobs/placecheck.py);
+    a job in their cities or remote in India comes before one elsewhere.
 
 The kit is never made a second way:
   - a job on the company's own site: jobkit.make (app/autoapply/jobkit.py), the same kit, in Jobs ready, then "open the
@@ -44,6 +48,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import ist_day, now
 from app.jobs import fit as fitmod
+from app.jobs import levelfit
 from app.jobs.public import live_filter
 from app.orgs.ats import ats_score
 from app.site import get_site
@@ -77,7 +82,9 @@ def prefs(u: dict[str, Any]) -> dict[str, Any]:
     if not exp and s.get("experience"):
         exp = [s["experience"]]
     roles = a.get("roles") or alert.get("roles") or [x for x in [u.get("target_role") or s.get("job")] if x]
-    return {**a, "cities": list(cities), "remote": remote, "experience": list(exp), "roles": list(roles)}
+    student = "student" in (u.get("roles") or []) or bool((u.get("setup") or {}).get("student"))
+    out = {**a, "cities": list(cities), "remote": remote, "experience": list(exp), "roles": list(roles)}
+    return {**out, "student": student}
 
 
 async def _taken(db, uid: str) -> list[str]:
@@ -108,6 +115,15 @@ async def _sendable(db, u: dict[str, Any], j: dict[str, Any], site: dict[str, An
     return answers
 
 
+def _near(j: dict[str, Any], a: dict[str, Any]) -> bool:
+    """In one of their cities, or remote (jobs abroad are already out: engine.skip_reason); True when they named no
+    city. 30 Nov: the pick prefers these over a slightly higher score elsewhere."""
+    cities = [c.lower() for c in a.get("cities") or []]
+    if not cities or j.get("remote"):
+        return True
+    return any(str(loc).lower().startswith(c) for loc in j.get("locations") or [] for c in cities)
+
+
 async def best(db, u: dict[str, Any], site: dict[str, Any], r: dict[str, Any]):
     """(job, its score parts, the answers for a job Nm7 sends (None: the company's own site), the skills found) for
     the best open match, else None."""
@@ -133,19 +149,25 @@ async def best(db, u: dict[str, Any], site: dict[str, Any], r: dict[str, Any]):
     }
     blocked = set(a.get("blocked_companies") or [])
     picks = []
+    lvl = levelfit.person_level(  # 1 Dec: the person's level, for "a job at their own level first"
+        p.r.years, bool(p.r.roles), a["experience"], a["roles"], a["student"], bool(p.r.edu)
+    )
     for j in pool:
         role_ok = bool(a["roles"]) and rules.check(j, a) != "role"  # the role they named ranks first, never hides
         why = rules.check(j, {**a, "roles": [""]}) or engine.skip_reason(j, a, companies, site)  # every other rule
-        if why or j["_id"] in reported or j.get("company_id") in blocked or not engine.level_ok(fits[j["_id"]], a):
+        if why or j["_id"] in reported or j.get("company_id") in blocked:
+            continue
+        if not engine.level_ok(fits[j["_id"]], a, j):  # their level (app/jobs/levelfit.py): never too senior
             continue
         if j["apply"]["method"] == "link" and (not jobkit.company_site_job(j) or onetap.closed_reason(j)):
             continue
         parts = score.parts(j, fits[j["_id"]], a, level, pens, t)
         if score.band(parts["score"], site, a) == "skip":
             continue
-        picks.append((role_ok, parts["score"], j, parts))
-    picks.sort(key=lambda x: (not x[0], -x[1]))
-    for _, _, j, parts in picks[:10]:  # the best one Nm7 can make a kit for (a few tries, never the whole pool)
+        picks.append((role_ok, _near(j, a), levelfit.rank(lvl, j) >= 2, parts["score"], j, parts))
+    # their role, then their cities or remote (India), then a job at their own level, then score
+    picks.sort(key=lambda x: (not x[0], not x[1], x[2], -x[3]))
+    for _, _, _, _, j, parts in picks[:10]:  # the best one Nm7 can make a kit for (a few tries, never the whole pool)
         found = fits[j["_id"]].get("found") or []
         if j["apply"]["method"] == "link":
             return j, parts, None, found

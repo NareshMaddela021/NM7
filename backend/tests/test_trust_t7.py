@@ -11,6 +11,7 @@ from app.core import ai_quota, claude
 from app.core.db import (
     APPLICATIONS,
     CERTIFICATES,
+    SKILL_ATTEMPTS,
     TRUST_CRITERIA,
     TRUST_CRITERIA_CLAIMS,
     TRUST_CRITERIA_EVALS,
@@ -289,6 +290,9 @@ async def test_rules_quotes_resort_without_reevaluating_and_never_reject(client,
     await apply(ca, job)
     await db[VETTING_VERIFIED].insert_one({"user_id": bala, "test": "Excel", "role": "MIS", "band": "1-3", "score": 84, "task_score": 80,
                                            "at": now(), "expires_at": now() + timedelta(days=60)})  # fmt: skip
+    await db[SKILL_ATTEMPTS].insert_one(
+        {"user_id": bala, "skill": "Excel", "share": True, "submitted_at": now(), "score": 84}
+    )  # shared
     items = [{"kind": "skill", "text": "Tally", "must": True}, {"kind": "experience", "text": "At least 2 years of experience", "must": True},
              {"kind": "skill", "text": "Excel", "must": False}, {"kind": "education", "text": "A graduate degree", "must": False},
              {"kind": "language", "text": "Speaks Telugu", "must": False}, {"kind": "other", "text": "Handles customer complaints calmly", "must": False}]  # fmt: skip
