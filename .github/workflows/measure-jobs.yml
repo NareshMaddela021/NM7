@@ -1,4 +1,4 @@
-name: measure-jobs (temporary, read-only checks of the live site)
+name: measure-jobs (temporary, read-only checks)
 on:
   push:
     branches: [claude/confident-knuth-pu6nd3-measure]
@@ -8,27 +8,64 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: JavaScript project Run on live
+      - name: Distinct companies behind the live jobs (read-only user; prints totals and public company names only)
+        env:
+          URI: ${{ secrets.MONGODB_BACKUP_URI }}
         run: |
-          mkdir m && cd m && npm i --no-save --no-audit --no-fund playwright@1.49.1 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-          cat > js.cjs <<'JS'
-          const { chromium } = require('playwright');
-          (async () => { const b = await chromium.launch(); const p = await b.newPage();
-            p.on('console', (m) => { if (!/editorWorker/.test(m.text())) console.log('CONSOLE', m.type(), m.text().slice(0, 400)); });
-            p.on('pageerror', (e) => console.log('PAGEERR', e.message.slice(0, 300)));
-            p.on('requestfailed', (r) => console.log('REQFAIL', r.url().slice(0, 120), r.failure()?.errorText));
-            p.on('response', (r) => { if (/sucrase|engine-js|assets\/.*worker/i.test(r.url())) console.log('RESP', r.status(), r.url().slice(0, 140)); });
-            const run = async (label) => { await p.click('[data-testid=pg-run]'); await p.waitForTimeout(4000); console.log(label, JSON.stringify(await p.locator('[data-testid=pg-out]').innerText()), JSON.stringify(((await p.locator('main').innerText()).match(/Ran in [^\n]*|Nothing[^\n]*/g) || []).slice(0,3))); };
-            await p.goto('https://nm7.si/playground/project', { waitUntil: 'networkidle' });
-            await p.waitForSelector('[data-testid=pg-run]'); await p.waitForTimeout(2000);
-            await p.selectOption('[data-testid=pgl-language]', 'javascript'); await p.waitForTimeout(1500);
-            console.log('stdin', JSON.stringify(await p.inputValue('[data-testid=pg-stdin]')));
-            await run('RUN 1');
-            await p.getByRole('button', { name: /run tests/i }).click(); await p.waitForTimeout(4000);
-            console.log('TESTS', JSON.stringify(await p.locator('[data-testid=pg-out]').innerText()));
-            await run('RUN 2');
-            const w = await p.evaluate(async () => { try { const r = await fetch('/playground/project'); return r.headers.get('content-security-policy'); } catch (e) { return String(e); } });
-            console.log('CSP', w);
-            await b.close(); })();
-          JS
-          node js.cjs
+          [ -n "$URI" ] || { echo "MONGODB_BACKUP_URI not set"; exit 1; }
+          pip install -q "pymongo[srv]==4.10.1" tldextract==5.1.3
+          cat > count.py <<'PY'
+          import os, re, collections
+          from urllib.parse import urlsplit
+          import tldextract
+          from pymongo import MongoClient
+          db = MongoClient(os.environ["URI"]).get_default_database()
+          ATS = {"myworkdayjobs.com": "workday", "greenhouse.io": "greenhouse", "lever.co": "lever", "smartrecruiters.com": "smartrecruiters",
+                 "icims.com": "icims", "taleo.net": "taleo", "successfactors.com": "successfactors", "successfactors.eu": "successfactors",
+                 "zohorecruit.com": "zoho", "zohorecruit.in": "zoho", "darwinbox.in": "darwinbox", "keka.com": "keka", "ashbyhq.com": "ashby",
+                 "oraclecloud.com": "oracle", "workable.com": "workable", "jobvite.com": "jobvite", "freshteam.com": "freshteam",
+                 "recruitee.com": "recruitee", "bamboohr.com": "bamboohr", "phenompeople.com": "phenom", "eightfold.ai": "eightfold",
+                 "brassring.com": "brassring", "avature.net": "avature", "turbohire.co": "turbohire", "hirist.tech": "board", "naukri.com": "board",
+                 "linkedin.com": "board", "indeed.com": "board", "foundit.in": "board", "instahyre.com": "board", "cutshort.io": "board", "wellfound.com": "board"}
+          def norm(n):
+              n = (n or "").lower()
+              n = re.sub(r"\(.*?\)", " ", n)
+              n = re.sub(r"\b(private|pvt|ltd|limited|llp|inc|corp|corporation|co|company|india|technologies|technology|solutions|services|global)\b\.?", " ", n)
+              return re.sub(r"[^a-z0-9]+", " ", n).strip()
+          def key(url):
+              try: host = (urlsplit(url).hostname or "").lower()
+              except Exception: return ("none", "")
+              ex = tldextract.extract(host); reg = ex.registered_domain
+              kind = ATS.get(reg)
+              if not kind: return ("site", reg)
+              if kind == "board": return ("board", reg)
+              path = [p for p in urlsplit(url).path.split("/") if p]
+              tenant = ex.subdomain.split(".")[0] if ex.subdomain and ex.subdomain.split(".")[0] not in ("www", "boards", "jobs", "careers", "apply", "job-boards") else (path[0] if path else "")
+              return ("ats", f"{kind}:{tenant.lower()}")
+          q = {"status": "active"}
+          total = db.jobs.count_documents(q); allj = db.jobs.estimated_document_count()
+          names, normed, keys, kinds = set(), collections.defaultdict(set), collections.Counter(), collections.Counter()
+          perkey_names = collections.defaultdict(collections.Counter); src = collections.Counter()
+          for j in db.jobs.find(q, {"company.name": 1, "applyUrl": 1, "source": 1, "applyMethod": 1}):
+              n = (j.get("company") or {}).get("name") or ""
+              names.add(n.strip()); normed[norm(n)].add(n.strip()); src[j.get("source") or "?"] += 1
+              k = key(j.get("applyUrl") or "") if j.get("applyUrl") else ("nm7", "org:" + norm(n))
+              kinds[k[0]] += 1
+              kk = k if k[0] in ("site", "ats", "nm7") else ("name", norm(n))
+              keys[kk] += 1; perkey_names[kk][n.strip()] += 1
+          print(f"jobs in collection: {allj}; active: {total}; sources: {dict(src)}")
+          print(f"apply link kinds (jobs): {dict(kinds)}")
+          print(f"distinct company names as written: {len(names)}")
+          print(f"distinct after cleaning names (Pvt Ltd, India, case...): {len(normed)}")
+          print(f"distinct companies by website / hiring-system account (board links grouped by name): {len(keys)}")
+          by = collections.Counter({k: v for k, v in keys.items()})
+          print("companies with N jobs:", {b: sum(1 for v in keys.values() if lo <= v <= hi) for b, (lo, hi) in {"1": (1, 1), "2-5": (2, 5), "6-20": (6, 20), "21-100": (21, 100), "100+": (101, 10**9)}.items()})
+          print("top 25 by jobs:")
+          for k, v in by.most_common(25): print(f"  {v:5d}  {k[0]}:{k[1]}  names={list(perkey_names[k])[:3]}")
+          dup = [(k, c) for k, c in perkey_names.items() if len(c) > 1]
+          print(f"companies written more than one way: {len(dup)}; examples:")
+          for k, c in sorted(dup, key=lambda x: -sum(x[1].values()))[:12]: print(f"  {k[1]}: {list(c)[:5]}")
+          multi = [(k, len(s)) for k, s in normed.items() if len({key2 for key2 in s}) > 0 and sum(1 for kk in keys if kk[0]=='name' and kk[1]==k) == 0]
+          print("dbstats MB:", round(db.command("dbstats")["dataSize"] / 1048576, 1))
+          PY
+          python count.py
