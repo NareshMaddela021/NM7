@@ -6,9 +6,13 @@ messages only get "paused" (a Stop always works).
 
 What it sends (templates, so they reach people outside WhatsApp's 24-hour window):
   nm7_jobs_today  once a day: "N new jobs fit you" with Show jobs / Stop. Show jobs answers with one message per job
-                  (up to CARDS), each with Approve / Skip reply buttons that act on that one Auto Apply 2.0 item through
-                  the same code as the Approve / Skip buttons on Nm7 (app/autoapply/v2.py). "Approve each" stays the
-                  rule: one tap is one application, nothing is approved in bulk and nothing is sent without a tap.
+                  (up to CARDS), each with an Approve link and a Skip link: the one-tap signed links of
+                  app/autoapply/approvelink.py (one person, one item, one action; 48 hours; work once; the page asks
+                  to Confirm, so a link preview never acts). Confirming goes through the same code as the Approve /
+                  Skip buttons on Nm7 (app/autoapply/v2.py). "Approve each" stays the rule: one confirm is one
+                  application, nothing is approved in bulk and nothing is sent without it. The links themselves are
+                  never kept in the message log. An Approve / Skip reply button tapped on an older card only gets a
+                  fresh card with signed links back (nothing acts without the signed link).
   nm7_question    "one question needs you" when a job waits for an answer Nm7 doesn't have (once per job)
   nm7_reply       a company replied (the A7 replies inbox, app/autoapply/replies.py; once per new reply)
   nm7_week        the weekly summary (app/autoapply/weekly.py) on the weekly day
@@ -39,6 +43,7 @@ from typing import Any
 from app.audit import audit
 from app.autoapply import access
 from app.autoapply import wa_texts as T
+from app.autoapply.approvelink import approve_link
 from app.core.db import AUTO_ITEMS, USERS, WA_UPDATE_LOGS, WA_UPDATE_PREFS
 from app.core.time import ist_day, now
 from app.me.service import ms
@@ -60,7 +65,7 @@ USER_FIELDS = {**S.USER_FIELDS, "email_bounced": 1}
 
 C.add_purpose(C.Purpose(PURPOSE, "WhatsApp updates",
     "Nm7 sends WhatsApp messages to the number you proved with a code: once a day how many new jobs fit your Auto Apply rules, "
-    "with Approve and Skip buttons for each job (nothing is sent to a company until you tap Approve), when one question needs your answer, "
+    "with an Approve link and a Skip link for each job (nothing is sent to a company until you open Approve and confirm), when one question needs your answer, "
     "when a company replies, and a weekly summary. Never between 9 PM and 9 AM and at most 3 a day. Reply STOP any time and they stop at once. "
     "We keep the text of these messages for {days} days. If you take this back, those texts are deleted now and the messages stop.",
     1, "wa_update_logs"))  # fmt: skip
@@ -181,8 +186,9 @@ async def _template(
 
 
 async def _text(db, u: dict[str, Any], p: dict[str, Any], site: dict[str, Any], kind: str, text: str,
-                buttons: list[tuple[str, str]] | None = None) -> bool:  # fmt: skip
-    """A reply inside the 24-hour window the person's tap opened (no template needed; not counted in the daily cap)."""
+                buttons: list[tuple[str, str]] | None = None, log_text: str | None = None) -> bool:  # fmt: skip
+    """A reply inside the 24-hour window the person's tap opened (no template needed; not counted in the daily cap).
+    `log_text`: what the message log keeps instead of the text (a job card's signed links are never kept)."""
     wa = S.whatsapp_for(site, u)
     if wa is None or not p["wa_id"]:
         return False
@@ -191,7 +197,9 @@ async def _text(db, u: dict[str, Any], p: dict[str, Any], site: dict[str, Any], 
     except P.SendError:
         log.warning("whatsapp updates: a reply failed")
         return False
-    await _log(db, u["_id"], kind, text + "".join(f"\n[{b[1]}]" for b in buttons or []))
+    await _log(
+        db, u["_id"], kind, (text if log_text is None else log_text) + "".join(f"\n[{b[1]}]" for b in buttons or [])
+    )
     return True
 
 
@@ -365,10 +373,12 @@ async def _card(db, u, p, site, it: dict[str, Any]) -> bool:
 
         j = await db[JOBS].find_one({"_id": it["job_id"]}, {"locations": 1, "remote": 1}) or {}
         where = ", ".join(j.get("locations") or []) or ("Remote" if j.get("remote") else "")
-    text = T.msg(p["lang"], "card", title=it.get("title") or "", company=it.get("company") or "", where=f" ({where})" if where else "",
-                 score=it.get("score") if it.get("score") is not None else "-")  # fmt: skip
-    yes, no = T.CARD_BUTTONS[p["lang"]]
-    return await _text(db, u, p, site, "card", text, [(f"nm7u:a:{it['_id']}", yes), (f"nm7u:s:{it['_id']}", no)])
+    kw = {"title": it.get("title") or "", "company": it.get("company") or "", "where": f" ({where})" if where else "",
+          "score": it.get("score") if it.get("score") is not None else "-"}  # fmt: skip
+    links = {"approve": approve_link(u["_id"], it["_id"], "approve"), "skip": approve_link(u["_id"], it["_id"], "skip")}
+    text = T.msg(p["lang"], "card", **kw, **links)
+    kept = T.msg(p["lang"], "card", **kw, approve="[Approve link]", skip="[Skip link]")
+    return await _text(db, u, p, site, "card", text, log_text=kept)
 
 
 async def _show(db, u, p, site) -> str:
@@ -388,50 +398,15 @@ async def _show(db, u, p, site) -> str:
     return "shown"
 
 
-async def _approve(db, u, p, site, iid: str) -> str:
-    """One tap = one application, through Auto Apply 2.0's own Approve (its checks, today's limit, the send)."""
-    from app.autoapply import v2
-    from app.core.errors import ApiError
-
-    it = await db[AUTO_ITEMS].find_one({"_id": iid, "user_id": u["_id"]}, {"title": 1, "company": 1})
-    if not it:
+async def _old_button(db, u, p, site, iid: str) -> str:
+    """An Approve / Skip reply button on an older card: nothing acts without a signed link, so the job comes back as a
+    fresh card with its own Approve and Skip links (or "not waiting any more")."""
+    it = await db[AUTO_ITEMS].find_one({"_id": iid, "user_id": u["_id"], "state": "waiting_approval"})
+    if not it or not await access.for_user(db, u["_id"], site):
         await _text(db, u, p, site, "gone", T.msg(p["lang"], "gone"))
         return "gone"
-    kw = {"title": it.get("title") or "", "company": it.get("company") or ""}
-    try:
-        state = await v2._approve_one(db, u["_id"], iid)
-    except ApiError as e:
-        if e.status == 404:
-            await _text(db, u, p, site, "gone", T.msg(p["lang"], "gone"))
-            return "gone"
-        await _text(db, u, p, site, "not_now", T.msg(p["lang"], "not_now", why=e.message))
-        return "approve_refused"
-    await audit(db, u["_id"], "auto_apply.v2_approve", target=iid, data={"state": state, "via": "whatsapp"})
-    try:
-        await v2._partner_kick(db)
-    except Exception:  # noqa: BLE001 — the application is approved either way; the background passes retry
-        log.exception("whatsapp updates: the partner pass after an approval failed")
-    await _text(db, u, p, site, "approved", T.msg(p["lang"], "queued" if state == "queued" else "approved", **kw))
-    return "approved"
-
-
-async def _skip(db, u, p, site, iid: str) -> str:
-    from app.autoapply import v2
-
-    it = await db[AUTO_ITEMS].find_one({"_id": iid, "user_id": u["_id"]}, {"title": 1, "company": 1})
-    if not it or not await access.for_user(db, u["_id"], site) or not await v2.skip_item(db, u["_id"], iid):
-        await _text(db, u, p, site, "gone", T.msg(p["lang"], "gone"))
-        return "gone"
-    await audit(db, u["_id"], "auto_apply.v2_skip", target=iid, data={"via": "whatsapp"})
-    await _text(
-        db,
-        u,
-        p,
-        site,
-        "skipped",
-        T.msg(p["lang"], "skipped", title=it.get("title") or "", company=it.get("company") or ""),
-    )
-    return "skipped"
+    await _card(db, u, p, site, it)
+    return "card_resent"
 
 
 async def on_inbound(db, inb: P.Inbound) -> str | None:
@@ -470,7 +445,7 @@ async def on_inbound(db, inb: P.Inbound) -> str | None:
     if action == "show":
         return await _show(db, u, p, site)
     if action in ("a", "s") and m and m.group(2):
-        return await (_approve if action == "a" else _skip)(db, u, p, site, m.group(2))
+        return await _old_button(db, u, p, site, m.group(2))
     return "unknown_button"
 
 

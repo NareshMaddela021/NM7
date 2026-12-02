@@ -3,10 +3,10 @@
 // structured data for a job page. Demo jobs never come from these calls; an email-apply address is not public.
 import { useEffect, useSyncExternalStore } from 'react';
 import { http, LIVE } from '../services/http';
-import { jobTitle } from './jobTitle';
 import { takeJob } from './jobPrefetch';
+import { ORIGIN } from './seo/jobPosting.js';
 
-export const ORIGIN = 'https://nm7.si';
+export { ORIGIN };
 // round J2: every level from internship to 15+ years (older jobs may still say 3_plus or not_stated; never offered)
 export const EXPERIENCE = ['internship', 'fresher', '0_1', '1_3', '3_5', '5_8', '8_12', '12_15', '15_plus'];
 // the quick chips on /jobs; 8_plus finds 8–12, 12–15 and 15+ years
@@ -95,71 +95,17 @@ export function placeText(j, t) {
   return cities ? `${t('jobs.remote')} · ${cities}` : t('jobs.remote');
 }
 
-/* ---------- Google JobPosting (https://developers.google.com/search/docs/appearance/structured-data/job-posting) ---------- */
+/* ---------- Google JobPosting: src/lib/seo/jobPosting.js (shared with the bot-ready first HTML, api/page.js) ---------- */
 
-const EMPLOYMENT = { full_time: 'FULL_TIME', internship: 'INTERN', contract: 'CONTRACTOR', part_time: 'PART_TIME' };
-const MONTHS = { '1_3': 12, '3_5': 36, '5_8': 60, '8_12': 96, '12_15': 144, '15_plus': 180, '3_plus': 36 };
-const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const iso = (ms) => new Date(ms).toISOString();
-
-/** Plain text with line breaks -> simple HTML paragraphs (Google shows the description as HTML). */
-export const descriptionHtml = (text) => String(text || '').trim().split(/\n\s*\n/).map((p) => `<p>${escHtml(p).replace(/\n/g, '<br>')}</p>`).join('');
-
-/** The JobPosting for an active job; null for a closed one (Google: take the markup off a job that has ended). */
-export function jobPostingJsonLd(j, origin = ORIGIN) {
-  if (!j || j.status !== 'active') return null;
-  const org = { '@type': 'Organization', name: j.company.name };
-  if (j.company.website) org.sameAs = j.company.website;
-  if (j.company.logo) org.logo = j.company.logo;
-  const ld = {
-    '@context': 'https://schema.org/',
-    '@type': 'JobPosting',
-    title: jobTitle(j),
-    description: descriptionHtml(j.description),
-    datePosted: iso(j.postedAt),
-    employmentType: EMPLOYMENT[j.jobType] || 'FULL_TIME',
-    hiringOrganization: org,
-    identifier: { '@type': 'PropertyValue', name: 'Nm7', value: j.id },
-    url: `${origin}/jobs/${j.slug}`,
-  };
-  if (j.closesAt) ld.validThrough = iso(j.closesAt);
-  const places = (j.locations || []).map((city) => ({ '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: 'IN' } }));
-  if (places.length) ld.jobLocation = places.length === 1 ? places[0] : places;
-  if (j.remote) {
-    ld.jobLocationType = 'TELECOMMUTE';
-    ld.applicantLocationRequirements = { '@type': 'Country', name: 'India' };
-  }
-  const s = j.salary;
-  if (s && (s.min != null || s.max != null)) {
-    const value = { '@type': 'QuantitativeValue', unitText: s.period === 'monthly' ? 'MONTH' : 'YEAR' };
-    if (s.min != null && s.max != null && s.min !== s.max) Object.assign(value, { minValue: s.min, maxValue: s.max });
-    else value.value = s.min ?? s.max;
-    ld.baseSalary = { '@type': 'MonetaryAmount', currency: 'INR', value };
-  }
-  ld.experienceRequirements = MONTHS[j.experience]
-    ? { '@type': 'OccupationalExperienceRequirements', monthsOfExperience: MONTHS[j.experience] }
-    : 'no requirements';
-  if (j.apply?.method === 'nm7') ld.directApply = true;
-  if (j.skills?.length) ld.skills = j.skills.join(', ');
-  return ld;
-}
-
-/** What Google's Rich Results test needs before it shows a job (used by the tests): missing field names. */
-export function jobPostingProblems(ld) {
-  const need = ['title', 'description', 'datePosted', 'hiringOrganization'];
-  const out = need.filter((k) => !ld?.[k]);
-  if (ld && !ld.jobLocation && ld.jobLocationType !== 'TELECOMMUTE') out.push('jobLocation');
-  if (ld?.jobLocationType === 'TELECOMMUTE' && !ld.applicantLocationRequirements) out.push('applicantLocationRequirements');
-  if (ld?.hiringOrganization && !ld.hiringOrganization.name) out.push('hiringOrganization.name');
-  if (ld?.validThrough && Number.isNaN(Date.parse(ld.validThrough))) out.push('validThrough');
-  return out;
-}
+export { descriptionHtml, jobPostingJsonLd, jobPostingProblems, jobPostingWarnings } from './seo/jobPosting.js';
 
 /** Puts one JSON-LD block in <head> while the page shows (none when `data` is null). */
 export function useJsonLd(data) {
   const json = data ? JSON.stringify(data) : '';
   useEffect(() => {
     if (!json) return undefined;
+    // the first HTML from the server may carry the same block already (api/page.js): replace it, never two copies
+    document.head.querySelectorAll('script[type="application/ld+json"][data-nm7="jobposting"]').forEach((x) => x.remove());
     const el = document.createElement('script');
     el.type = 'application/ld+json';
     el.dataset.nm7 = 'jobposting';

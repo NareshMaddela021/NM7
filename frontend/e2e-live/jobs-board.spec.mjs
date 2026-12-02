@@ -95,7 +95,7 @@ for (const [label, opts] of SIZES) {
       const ld = JSON.parse(await page.locator('script[type="application/ld+json"][data-nm7="jobposting"]').textContent());
       expect(ld).toMatchObject({ '@type': 'JobPosting', title: `Data Analyst ${tag}`, employmentType: 'FULL_TIME', hiringOrganization: { name: `Acme ${tag}` } });
       expect(ld.baseSalary).toEqual({ '@type': 'MonetaryAmount', currency: 'INR', value: { '@type': 'QuantitativeValue', minValue: 300000, maxValue: 450000, unitText: 'YEAR' } });
-      expect(ld.jobLocation.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Hyderabad', addressCountry: 'IN' });
+      expect(ld.jobLocation.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Hyderabad', addressRegion: 'Telangana', addressCountry: 'IN' });
       expect(Date.parse(ld.datePosted)).toBeGreaterThan(Date.now() - 3_600_000);
       expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(`https://nm7.si/jobs/${analyst.slug}`);
       // round X layout: full width like the board; the sidebar (an <aside>) beside the job on a desktop, under the

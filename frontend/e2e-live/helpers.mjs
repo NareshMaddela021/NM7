@@ -9,11 +9,19 @@ const here = dirname(fileURLToPath(import.meta.url));
 const backend = join(here, '..', '..', 'backend');
 export const API = 'http://localhost:8001';
 export const PASSWORD = 'Strong-pass-123';
+/**
+ * CI splits the suite over 5 runners (e2e.yml "live", --shard=i/5). Each shard has its own database (E2E_DB, e.g.
+ * nm7_s3_e2e; api.sh starts the API on the same one) and its own test emails (s3-...), so no two shards share data.
+ * Locally neither is set: nm7_e2e and no prefix, as before.
+ */
+export const SHARD = process.env.E2E_SHARD || '';
+export const DB = process.env.E2E_DB || 'nm7_e2e';
+if (!DB.endsWith('_e2e')) throw new Error(`E2E_DB must end with _e2e (got ${DB})`);
 
 export function seed(...args) {
   const out = execFileSync('uv', ['run', 'python', '-m', 'tests.e2e_seed', ...args], {
     cwd: backend,
-    env: { ...process.env, MONGODB_DB: 'nm7_e2e', SECRET_KEY: 'e2e-only-secret', ENCRYPTION_KEY: '', APP_ENV: 'dev', MONGODB_URI: process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/?replicaSet=rs0' },
+    env: { ...process.env, MONGODB_DB: DB, SECRET_KEY: 'e2e-only-secret', ENCRYPTION_KEY: '', APP_ENV: 'dev', MONGODB_URI: process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/?replicaSet=rs0' },
   }).toString();
   return JSON.parse(out.trim().split('\n').pop());
 }
@@ -25,8 +33,8 @@ export function teluguHindi(test) {
 }
 
 let n = 0;
-/** A unique email per test run. */
-export const email = (who) => `${who}-${Date.now().toString(36)}-${(n += 1)}@example.com`;
+/** A unique email per test run (and per shard in CI). */
+export const email = (who) => `${who}-${SHARD ? `s${SHARD}-` : ''}${Date.now().toString(36)}-${(n += 1)}@example.com`;
 
 /** The last 6-digit code emailed to `to` (dev mode prints emails into the API log). */
 export function lastCode(to) {

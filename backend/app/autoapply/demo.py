@@ -6,7 +6,7 @@ demo students are left out of the real morning run, so no email ever goes to the
 
   POST /api/admin/auto-apply/demo        Admin → Auto Apply → "Reset and open as student (Auto Apply)": resets the
                                          demo, returns a one-time link (5 minutes; only a hash is stored)
-  POST /api/public/demo-student {token}  signs this browser in as the demo student → then /me/auto-apply (the Easy
+  POST /api/public/demo-student {token}  signs this browser in as the demo student → then /me/auto-apply/v2 (the Easy
                                          dashboard's demo student, app/simple/demo.py, → /me/simple)
 """
 
@@ -380,7 +380,7 @@ async def sign_in(body: TokenIn, request: Request, response: Response, db: DB) -
         {
             "$or": [
                 {"_id": {"$in": [STUDENT_ID, simple_demo.STUDENT_ID, seek_demo.MEERA, seek_demo.ARJUN]}},
-                {"_id": {"$in": list(TEST_USERS)}},  # the 100 test users (app/admin/test_users.py)
+                {"_id": {"$in": list(TEST_USERS)}},  # the test users, up to 200 (app/admin/test_users.py)
             ],
             "demo": True,
             "demo_login_hash": hash_token(body.token),
@@ -390,7 +390,7 @@ async def sign_in(body: TokenIn, request: Request, response: Response, db: DB) -
     )
     if not doc:
         raise ApiError(400, "link_used", "This demo link has been used or has expired. Open it again from Admin.")
-    path = doc.get("demo_path") or "/me/auto-apply"
+    path = doc.get("demo_path") or "/me/auto-apply/v2"
     from app.admin.views import demo_as_view
 
     role = "jobseeker" if doc["_id"] in TEST_USERS else "student"
