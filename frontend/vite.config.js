@@ -8,7 +8,8 @@ import { resolve } from 'node:path';
 // - Vercel serves dist/404.html with a real 404 status for paths that aren't app routes (see vercel.json); it's the
 //   app itself, which then shows its "page doesn't exist" screen.
 // - the blog is pre-rendered from Hygraph into static pages, and dist/sitemap.xml is written (scripts/prerender-blog.mjs);
-//   the public static routes get their own head tags (scripts/prerender-static.mjs).
+//   the public static routes get their own head tags (scripts/prerender-static.mjs); the home and /jobs share images
+//   are drawn again with the live jobs count (scripts/og-images.mjs).
 // - dist/app-shell.html: the app shell that api/page.js fills with a job's, company's or salary page's words.
 //   A Hygraph problem only logs a warning: the build still succeeds.
 export const withoutHomePreload = (html) => html.replace(/[^\n]*<!-- The home page's first hero image[^\n]*\n/, '').replace(/[^\n]*data-home-only[^\n]*\n/, '');
@@ -27,7 +28,10 @@ const afterBuild = () => ({
     const { prerenderBlog } = await import('./scripts/prerender-blog.mjs');
     await prerenderBlog({ dist: resolve('dist') });
     const { prerenderStatic } = await import('./scripts/prerender-static.mjs');
-    prerenderStatic({ dist: resolve('dist') });
+    await prerenderStatic({ dist: resolve('dist') });
+    // the home and /jobs share images, drawn again with today's live jobs count (scripts/og-images.mjs)
+    const { buildOgImages } = await import('./scripts/og-images.mjs');
+    await buildOgImages({ dist: resolve('dist') });
     writeFileSync(resolve('dist/index.html'), home);
   },
 });

@@ -6,26 +6,29 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { metaFor } from '../src/lib/meta.js';
 import { page, STATIC_PAGES } from './prerender-blog.mjs';
+import { ogUrl } from '../src/lib/seo/ogMeta.js';
+import { loadStatic } from './og-images.mjs';
 
 const ORIGIN = 'https://nm7.si';
-const IMAGE = `${ORIGIN}/og-image.png`;
 
 /** The routes that get their own file: every static page except the home page (index.html itself) and the blog. */
 export const STATIC_ROUTES = STATIC_PAGES.map(([p]) => p).filter((p) => p !== '/' && p !== '/blog');
 
-/** The head meta for one route, in the shape `page()` takes. */
-export function staticMeta(path) {
+/** The head meta for one route, in the shape `page()` takes. img: { image, imageAlt } (src/lib/seo/ogStatic.js
+ * staticImage(): /jobs, /for-companies and /for-orgs have their own share image, the rest the home one). */
+export function staticMeta(path, img = { image: ogUrl('home'), imageAlt: 'Nm7' }) {
   const m = metaFor(path);
-  return { title: `${m.title} · Nm7`, description: m.description, noindex: m.noindex, canonical: `${ORIGIN}${path}`, type: 'website', image: IMAGE };
+  return { title: `${m.title} · Nm7`, description: m.description, noindex: m.noindex, canonical: `${ORIGIN}${path}`, type: 'website', ...img };
 }
 
 /** Writes dist/<route>/index.html for each static route. Returns the routes written. */
-export function prerenderStatic({ dist, log = console } = {}) {
+export async function prerenderStatic({ dist, log = console } = {}) {
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
+  const { staticImage, imageKeyFor } = await loadStatic();
   for (const route of STATIC_ROUTES) {
     const file = join(dist, route, 'index.html');
     mkdirSync(join(file, '..'), { recursive: true });
-    writeFileSync(file, page(template, staticMeta(route), ''));
+    writeFileSync(file, page(template, staticMeta(route, staticImage(imageKeyFor(route))), ''));
   }
   log.info?.(`[static] pre-rendered ${STATIC_ROUTES.length} pages with their own meta: ${STATIC_ROUTES.join(' ')}`);
   return STATIC_ROUTES;

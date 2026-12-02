@@ -10,10 +10,10 @@ describe('static routes get their own head', () => {
   it('covers the builder, /templates, contact, /for-orgs, /partners and the legal pages, never the home page or the blog', () => {
     expect(STATIC_ROUTES).toEqual(['/builder', '/templates', '/jobs', '/for-companies', '/contact', '/for-orgs', '/partners', '/pricing', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms']);
   });
-  it('writes one file per route with that route’s title, description, canonical and OpenGraph tags', () => {
+  it('writes one file per route with that route’s title, description, canonical and OpenGraph tags', async () => {
     const dist = mkdtempSync(join(tmpdir(), 'nm7-static-'));
     writeFileSync(join(dist, 'index.html'), TEMPLATE);
-    expect(prerenderStatic({ dist, log: {} })).toHaveLength(14);
+    expect(await prerenderStatic({ dist, log: {} })).toHaveLength(14);
     const html = readFileSync(join(dist, 'builder', 'index.html'), 'utf8');
     expect(html).toContain('<title>Resume builder · Nm7</title>');
     expect(html).toContain('<link rel="canonical" href="https://nm7.si/builder" />');
@@ -25,7 +25,14 @@ describe('static routes get their own head', () => {
     expect(html).toContain('/assets/index-abc.js'); // the app shell is kept
     const gallery = readFileSync(join(dist, 'templates', 'index.html'), 'utf8'); // no personal data: the shell and its meta
     expect(gallery).toContain('<link rel="canonical" href="https://nm7.si/templates" />');
-    expect(gallery).toContain('<meta property="og:image" content="https://nm7.si/og-image.png" />');
+    expect(gallery).toContain('<meta property="og:image" content="https://nm7.si/og-home-v2.png" />');
+    expect(gallery).toContain('<meta property="og:image:alt" content="Nm7, Blink-it for hiring. Hire in 60 minutes. Get hired fast." />');
+    // their own share images: /jobs, /for-companies and /for-orgs (the colleges page)
+    const img = (route) => readFileSync(join(dist, route, 'index.html'), 'utf8').match(/property="og:image" content="([^"]+)"/)[1];
+    expect(img('jobs')).toBe('https://nm7.si/og-jobs-v2.png');
+    expect(img('for-companies')).toBe('https://nm7.si/og-companies-v2.png');
+    expect(img('for-orgs')).toBe('https://nm7.si/og-colleges-v2.png');
+    expect(img('pricing')).toBe('https://nm7.si/og-home-v2.png');
     const legal = readFileSync(join(dist, 'refund-policy', 'index.html'), 'utf8');
     expect(legal).toContain('<title>Refund &amp; cancellation policy · Nm7</title>');
   });
