@@ -28,13 +28,20 @@ describe('page titles', () => {
     expect(metaFor('/playground')).toMatchObject({ noindex: false });
     expect(metaFor('/playground').title).toMatch(/^Code playground/);
     expect(metaFor('/playground/s/abc123')).toMatchObject({ title: 'Shared code · Code playground', noindex: true }); // a person's shared code
+    expect(metaFor('/playground/interview')).toMatchObject({ title: 'Mock coding interview · Code playground', noindex: false });
+    expect(metaFor('/playground/round/65f0c0ffee')).toMatchObject({ title: 'Coding round · Code playground', noindex: true }); // a person's own round
   });
 
   it('every /playground route in the app has a title (none says "Page not found")', () => {
     const app = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
     const paths = [...app.matchAll(/<Route\s+path="(\/playground[^"]*)"/g)].map((m) => m[1].replace(/:[^/]+/g, 'x'));
-    expect(paths.length).toBeGreaterThanOrEqual(2);
+    expect(paths.length).toBeGreaterThanOrEqual(1); // /playground/* (one lazy chunk)
     for (const p of paths) expect(metaFor(p).title, p).not.toBe('Page not found');
+    // and every page inside /playground/* (pages/playground/Entry.jsx)
+    const entry = readFileSync(new URL('../pages/playground/Entry.jsx', import.meta.url), 'utf8');
+    const inner = [...entry.matchAll(/<Route\s+(index|path="([^"]*)")/g)].map((m) => (m[1] === 'index' ? '/playground' : `/playground/${m[2].replace(/:[^/]+/g, 'x').replace('*', 'anything')}`));
+    expect(inner).toEqual(expect.arrayContaining(['/playground', '/playground/s/x', '/playground/interview', '/playground/round/x']));
+    for (const p of inner) expect(metaFor(p).title, p).not.toBe('Page not found');
   });
 });
 
