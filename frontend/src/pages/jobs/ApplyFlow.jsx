@@ -3,6 +3,8 @@
 // (company jobs: their questions and the consent box), the company's own site (opens in a new tab and is saved as
 // "Opened"; back on this tab "Did you apply?", and only "Yes" makes it Applied outside Nm7), or by email (a filled-in mailto draft). Signed out: create a free account or sign in, then back to
 // /jobs/<slug>?apply=1 to carry on. Applied: "Applied", on this page and on every card for the job.
+// The 10-minute check (QuickCheck.jsx): an optional prompt for data / support / sales jobs, and once passed the
+// unticked "Add my Verified tag" box; the tag goes with the application only when ticked.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Dialog } from '../../components/ui';
@@ -15,6 +17,7 @@ import { applyToJob, getJob, mailtoLink, markApplied, useApplied } from '../../l
 import { NeverPay } from './EmployerTrust';
 import { IcExternal } from '../../components/icons';
 import { jobTitle } from '../../lib/jobTitle';
+import { QuickCheck } from './QuickCheck';
 
 export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }) {
   const { user } = useAuth();
@@ -28,6 +31,7 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
   const [mail, setMail] = useState(null);
   const [asking, setAsking] = useState(false); // company jobs: the questions and the consent box first (C5)
   const [confirm, setConfirm] = useState(false); // other jobs on Nm7: one "Send?" step first (item 19)
+  const [shareTag, setShareTag] = useState(false); // "Add my Verified tag": the person's own tick, never preset
   const signedIn = user?.role === 'customer';
   const [arm, prompt] = useOpenedAsk(job);
   const go = async (extra, sure) => {
@@ -36,7 +40,7 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
     setConfirm(false);
     setBusy('apply'); setErr('');
     try {
-      const r = await applyToJob(job.id, null, extra || {});
+      const r = await applyToJob(job.id, null, { ...(extra || {}), ...(shareTag ? { shareVerified: true } : {}) });
       setAsking(false);
       if (r.method === 'email') setMail(r.email);
       onApplied({ status: r.application.status, at: Date.now() });
@@ -87,6 +91,7 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
         )}
         {!inDialog && <button type="button" className="btn btn-outline" disabled={!!busy} onClick={fit} data-testid="make-fit">{busy === 'fit' ? t('jobs.loading') : t('jobs.apply.fit')}</button>}
       </div>
+      {!applied && <QuickCheck job={job} share={shareTag} onShare={setShareTag} />}
       {autoStart && linkJob && !applied && <p className="card-sm small" role="status" style={{ margin: 0 }} data-testid="apply-finish">{w.finish}</p>}
       {confirm && !applied && (
         <div className="card-sm row g8" role="group" aria-label={t('jobs.apply.confirmTitle')} data-testid="apply-confirm" style={{ flexWrap: 'wrap', alignItems: 'center' }}>

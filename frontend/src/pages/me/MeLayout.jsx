@@ -38,7 +38,7 @@ export const ME_NAV = [
   ['covers', '/me/covers', 'Cover letters', IcMail],
   ['certificates', '/me/certificates', 'Certificates', IcCap],
   ['jobs', '/me/jobs', 'Applications', IcBriefcase],
-  ['auto', '/me/auto-apply', 'Auto Apply', IcRefresh],
+  ['auto', '/me/auto-apply/v2', 'Auto Apply', IcRefresh],
   ['hire', '/me/hire', 'Ready to join', IcBolt],
   ['skills', '/me/skill-checks', 'Skill checks', IcCheckCircle],
   ['share', '/me/share', 'Share link', IcLink],

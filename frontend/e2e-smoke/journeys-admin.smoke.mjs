@@ -14,7 +14,7 @@ const ADMIN = ['', 'daily-report', 'orders', 'experts', 'refunds', 'payments', '
   'plans', 'billing-settings', 'org-invoices', 'partners', 'codes', 'courses', 'college-groups', 'stories', 'jobs', 'companies', 'auto-apply', 'skill-tests',
   'learn-paths', 'programs', 'joining-reports'].map((s) => `/admin${s ? `/${s}` : ''}`);
 const VIEW_PAGES = {
-  jobseeker: ['/me', '/me/simple', '/me/jobs', '/me/resumes', '/me/auto-apply', '/me/skill-checks', '/me/hire', '/me/upgrade', '/jobs'],
+  jobseeker: ['/me', '/me/simple', '/me/jobs', '/me/resumes', '/me/auto-apply/v2', '/me/skill-checks', '/me/hire', '/me/upgrade', '/jobs'],
   student: ['/me/learn', '/me/simple', '/me/progress', '/me/skill-checks', '/me/practice'],
   expert: ['/expert', '/expert/orders', '/expert/snippets', '/expert/performance', '/expert/help', '/expert/earnings', '/expert/profile', '/expert/test', '/expert/reviewer'],
   company: ['/company'],

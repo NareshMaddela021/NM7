@@ -89,6 +89,7 @@ from app.core.db import (
     VETTING_LEVEL_LOG,
     VETTING_PHOTOS,
     VETTING_QUEUE,
+    VETTING_QUICK,
     VETTING_VERIFIED,
     WEBHOOK_EVENTS,
 )
@@ -131,6 +132,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["hire_events"] = await gone(HIRE_EVENTS, mine)  # reliability events (Phase 5)
     out["skill_checks"] = await gone(SKILL_ATTEMPTS, mine)  # skill check results and spoken text (Phase 5)
     out["skill_verified"] = await gone(VETTING_VERIFIED, mine)  # Vetting V2: "Skill verified" badges
+    out["skill_quick"] = await gone(VETTING_QUICK, mine)  # the 10-minute check's "Verified" tags
     out["vetting_queue"] = await gone(VETTING_QUEUE, mine)  # Vetting V2: review / integrity items about them
     out["vetting_photos"] = await gone(VETTING_PHOTOS, mine)  # Vetting V2: photos of past work
     out["vetting_levels"] = await gone(VETTING_LEVEL_LOG, mine)  # Vetting V1: level history

@@ -3,7 +3,8 @@
 // and the one-email-a-day rule). Part of the Auto Apply 2.0 page's chunk (no new route). Nothing scrolls sideways at
 // 390 px; no pop-up dialogs. Each email reply carries a label (conversation / task / interview / offer / rejected) the
 // candidate can change (their choice is final); tabs filter by label; the header says the response rate. A "rejected"
-// label never changes the application: only the "Mark as not selected" tap does.
+// label never changes the application: only the "Mark as not selected" tap does. An interview reply carries the
+// Interview prep card (AutoApplyPrep.jsx).
 import { useCallback, useEffect, useState } from 'react';
 import { http } from '../../services/http';
 import { translate, useLang } from '../../lib/i18n';
@@ -13,6 +14,7 @@ import REPLIES from '../../i18n/replies.json';
 const useT = () => { const [, lang] = useLang(); return (key, vars) => translate(lang, key, vars, REPLIES); };
 import { Chip, Empty, Skel } from './kit';
 import { IcStar } from '../../components/icons';
+import { PrepCard } from './AutoApplyPrep';
 
 const BASE = '/api/me/auto-apply/v2';
 const STATUS = { viewed: 'Viewed', shortlisted: 'Shortlisted', interview: 'Interview invite', offer: 'Offer', rejected: 'Not selected', closed: 'Job closed', no_reply: 'No reply' };
@@ -34,7 +36,7 @@ export function rateText(rr, t) {
 
 const fmtAt = (ms) => (ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 
-export function Entry({ e, onOpen, onRead, onLabel, onNotSelected }) {
+export function Entry({ e, onOpen, onRead, onLabel, onNotSelected, onPrep }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const tag = e.source === 'email' ? e.kindText : STATUS[e.status] || 'Update';
@@ -60,6 +62,7 @@ export function Entry({ e, onOpen, onRead, onLabel, onNotSelected }) {
         </>
       ) : <p className="small aa2-wrap" style={{ margin: 0 }}>{e.text}</p>}
       {e.interview && <p className="xs aa2-wrap" style={{ margin: 0 }} data-testid="aa2-inbox-interview">Reply to the company to confirm a time. Nm7 never answers for you.</p>}
+      {e.prep && e.itemId && onPrep && <PrepCard t={t} onOpen={() => onPrep(e.itemId)} />}
       <div className="row g8 aa2-actions">
         {e.source === 'email' && <button type="button" className="link-btn small" aria-expanded={open} onClick={toggle} data-testid="aa2-inbox-open">{open ? 'Show less' : 'Read the reply'}</button>}
         {e.itemId && <button type="button" className="link-btn small" onClick={() => { if (e.unread) onRead(e.id); onOpen(e.itemId); }} data-testid="aa2-inbox-tracker">See it in the tracker</button>}
@@ -79,7 +82,7 @@ export function Entry({ e, onOpen, onRead, onLabel, onNotSelected }) {
   );
 }
 
-export function Inbox({ toast, onOpen, onChanged }) {
+export function Inbox({ toast, onOpen, onChanged, onPrep }) {
   const t = useT();
   const [d, setD] = useState(null);
   const [only, setOnly] = useState('all');
@@ -110,7 +113,7 @@ export function Inbox({ toast, onOpen, onChanged }) {
         ))}
       </div>
       {rows.length === 0 ? <Empty compact title={d.items.length ? 'Nothing here' : 'No replies yet'} testid="aa2-inbox-empty">When a company answers by email, opens or moves your application on Nm7, or its hiring system updates it, it shows here.</Empty>
-        : <ul className="stack g8 aa2-list">{rows.map((e) => <Entry key={e.id} e={e} onOpen={onOpen} onRead={(id) => read([id])} onLabel={relabel} onNotSelected={notSelected} />)}</ul>}
+        : <ul className="stack g8 aa2-list">{rows.map((e) => <Entry key={e.id} e={e} onOpen={onOpen} onRead={(id) => read([id])} onLabel={relabel} onNotSelected={notSelected} onPrep={onPrep} />)}</ul>}
     </div>
   );
 }

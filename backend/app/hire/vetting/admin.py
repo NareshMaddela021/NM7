@@ -204,6 +204,10 @@ async def decide(iid: str, body: DecideIn, db: DB, auth: AdminAuth("jobs")) -> d
         from app.hire.vetting.router import award
 
         v = await award(db, {**a, "integrity": integ})
+    if a.get("kind") == "quick":  # the 10-minute check: clear adds the Verified tag, hold keeps it off
+        from app.hire.vetting import quick
+
+        await quick.decided(db, a, body.decision)
     await db[VETTING_QUEUE].update_one({"_id": x["_id"]}, {"$set": {"status": "done", "decision": body.decision,
                                                                     "note": body.note, "by": auth.user.id, "done_at": now()}})  # fmt: skip
     await audit(db, auth.user.id, "vetting.integrity_decide", target=str(a["_id"]), data={"decision": body.decision})

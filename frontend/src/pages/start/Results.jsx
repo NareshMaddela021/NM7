@@ -16,7 +16,7 @@ import { homeFor } from '../../lib/auth';
 import { pageQuery, placeText, searchJobs } from '../../lib/jobBoard';
 import { ROLE_NAMES } from '../../lib/roles';
 import { STATUS, loadExpert, useExpertReady } from '../../lib/expert';
-import { EXPERIENCE, LOOKING, RESULTS_TITLE, SERVICES, YEARS, getAllSetup, jobQueries, nextRole, startPath } from '../../lib/quickStart';
+import { EXPERIENCE, LOOKING, RESULTS_TITLE, SERVICES, YEARS, getAllSetup, jobQueries, nextRole, orderJobs, startPath } from '../../lib/quickStart';
 import { jobTitle } from '../../lib/jobTitle';
 import Understood from './Understood';
 
@@ -44,8 +44,7 @@ async function firstJobs(tries) {
   for (const t of tries) {
     const lists = await Promise.all(t.places.map((city) => searchJobs({ q: t.q, experience: t.experience, city, sort: 'match', level: t.level }).catch(() => null)));
     const seen = new Set();
-    const items = lists.flatMap((l) => l?.items || []).filter((j) => !seen.has(j.id) && seen.add(j.id));
-    items.sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1) || (b.postedAt || 0) - (a.postedAt || 0));
+    const items = orderJobs(lists.flatMap((l) => l?.items || []).filter((j) => !seen.has(j.id) && seen.add(j.id)));
     if (items.length) return { items: items.slice(0, 10), t };
   }
   return { items: [], t: null };

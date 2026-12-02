@@ -239,6 +239,10 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         agent = await trust_agent.run(db, mailer or get_mailer())  # T5: WhatsApp / AI calls for new jobs, heavy, capped
         done.update({f"trust_agent_{k}": v for k, v in agent.items()})
+        from app.autoapply import wa as wa_updates
+
+        wa = await wa_updates.run(db)  # WhatsApp updates for job seekers: OFF until Meta approves; ≤ per_day a person
+        done.update({f"wa_updates_{k}": v for k, v in wa.items()})
         from app.trust.booking import service as trust_booking
 
         booking = await trust_booking.run(db, mailer or get_mailer())  # T11: booking links, reminders, joining day
@@ -255,6 +259,10 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         code = await trust_code.pass_(db)  # T14: queued coding submissions the sandbox couldn't run yet, heavy, capped
         done.update({f"trust_code_{k}": v for k, v in code.items()})
+        from app.playground import coding as playground_coding
+
+        rounds = await playground_coding.pass_(db)  # playground STEP D: rounds past their time, queued submissions
+        done.update({f"playground_rounds_{k}": v for k, v in rounds.items()})
         from app.trust.reliability import service as trust_reliability
 
         rel = await trust_reliability.run(db, mailer or get_mailer())  # T15: 48 h windows, day 30 / 90 asks

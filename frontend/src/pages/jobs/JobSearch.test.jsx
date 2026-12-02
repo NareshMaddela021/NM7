@@ -22,7 +22,7 @@ vi.mock('../../components/LangSwitch', () => ({ default: () => null }));
 vi.mock('../../components/PageHero', () => ({ PageArt: () => null }));
 vi.mock('./HiringLane', () => ({ default: () => <section data-testid="hiring-lane" /> }));
 vi.mock('./Jobs', () => ({
-  JobCard: ({ job, testId = 'job-card' }) => <article data-testid={testId}>{job.title}</article>,
+  JobCard: ({ job, extra, testId = 'job-card' }) => <article data-testid={testId}>{job.title}{extra}</article>,
   JobPreview: () => null,
 }));
 vi.mock('../../lib/jobBoard', () => ({ listSaved: () => Promise.resolve({ items: [] }), loadSaved: () => {}, useSaved: () => ({ count: 0 }) }));
@@ -111,6 +111,16 @@ describe('/jobs search page', () => {
     expect(byTest('jobs-count').textContent).toBe('1 job');
     expect(byTest('jobs-nearby').textContent).toContain('Only a few exact matches. More jobs like this: remote jobs, other cities.');
     expect(host.querySelectorAll('[data-testid="job-card-nearby"]')).toHaveLength(1);
+  });
+
+  it('the same job in more places is one card that lists them, and the count says what it counts', async () => {
+    answer = { ...answer, items: [{ ...job('a', 'Customer Support Executive'), places: [{ slug: 'cse-mohali', city: 'Mohali' }, { slug: 'cse-noida', city: 'Noida' }], placesTotal: 2 }, job('b', 'Helpdesk Executive')], total: 2, postings: 4 };
+    await open('/jobs?q=customer+support');
+    expect(byTest('jobs-count').textContent).toBe('2 jobs (4 postings: the same job in more places is one card)');
+    const places = byTest('job-places');
+    expect(places.querySelector('summary').textContent).toBe('Also in 2 more places');
+    expect([...places.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([['Mohali', '/jobs/cse-mohali'], ['Noida', '/jobs/cse-noida']]);
+    expect(host.querySelectorAll('[data-testid="job-places"]')).toHaveLength(1);
   });
 
   it('nothing at all: the plain empty message', async () => {

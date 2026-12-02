@@ -25,6 +25,21 @@ import SearchBox from './SearchBox';
 import { searchStrings } from './searchStrings';
 import './jobSearch.css';
 
+/** The same job (title and company) in more places: one card, with each other place's own page. */
+function Places({ job, s }) {
+  const list = job.places || [];
+  if (!list.length) return null;
+  const n = job.placesTotal || list.length;
+  return (
+    <details className="xs js-places" data-testid="job-places">
+      <summary>{s(n === 1 ? 'js.places.one' : 'js.places', { n })}</summary>
+      <ul className="js-places-list">
+        {list.map((p) => <li key={p.slug}><Link to={`/jobs/${p.slug}`}>{p.city}</Link></li>)}
+      </ul>
+    </details>
+  );
+}
+
 const lakh = (n) => `₹${n / 100000} L`;
 const PREVIEW_MQ = '(min-width: 1600px)';
 const SIDE_MQ = '(min-width: 1024px)';
@@ -424,6 +439,7 @@ export function JobsList() {
         <div className="row g12" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <p className="xs muted" aria-live="polite" style={{ margin: 0 }} data-testid="jobs-count">
             {data ? t(data.total === 1 ? 'jobs.count.one' : 'jobs.count', { n: data.total.toLocaleString('en-IN') }) : error ? '' : t('jobs.loading')}
+            {data?.postings > data?.total && <> <span data-testid="jobs-postings">{s('js.postings', { n: data.postings.toLocaleString('en-IN') })}</span></>}
           </p>
           <span className="row g12" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
             {listView && data && (
@@ -463,7 +479,7 @@ export function JobsList() {
         )}
         {data && data.items.length > 0 && !showSearches && (
           <div className="stack g12" data-testid="jobs-list">
-            {data.items.map((j) => <JobCard key={j.id} job={j} t={t} onOpen={wide && listView ? openPreview : undefined} picked={wide && listView && pickedSlug === j.slug} />)}
+            {data.items.map((j) => <JobCard key={j.id} job={j} t={t} extra={<Places job={j} s={s} />} onOpen={wide && listView ? openPreview : undefined} picked={wide && listView && pickedSlug === j.slug} />)}
           </div>
         )}
         {data && data.page < data.pages && listView && (
@@ -475,7 +491,7 @@ export function JobsList() {
           <section className="stack g12" aria-labelledby="js-nearby-h" data-testid="jobs-nearby">
             <h2 id="js-nearby-h" className="job-h2">{s('js.nearbyTitle')}</h2>
             {data.items.length > 0 && <p className="xs muted" style={{ margin: 0 }}>{s('js.nearbyAlso', { what: nearWhat })}</p>}
-            {near.items.map((j) => <JobCard key={j.id} job={j} t={t} testId="job-card-nearby" />)}
+            {near.items.map((j) => <JobCard key={j.id} job={j} t={t} extra={<Places job={j} s={s} />} testId="job-card-nearby" />)}
           </section>
         )}
         </div>
