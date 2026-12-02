@@ -127,7 +127,7 @@ async def site_text(site: str) -> tuple[str, str]:
             if "html" not in kind and not body.lstrip()[:20].lower().startswith((b"<!doctype", b"<html")):
                 continue
             text = page_text(body.decode("utf-8", "replace"))
-            if len(text) >= 200:
+            if len(text) >= 120:  # a page with real words, not a cookie notice or an empty shell
                 return final, text
     raise fetcher.NoLogo("no readable About or home page")
 
