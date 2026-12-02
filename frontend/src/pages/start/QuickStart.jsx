@@ -93,11 +93,12 @@ function Flow({ role, results, all, user }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (step) head.current?.focus({ preventScroll: false }); }, [step]);
 
-  if (err) return <Frame role={role}><div className="qs-card stack g12" role="alert"><strong>We couldn’t open your quick start.</strong><span className="small muted">{err}</span><div className="row g8"><button type="button" className="btn btn-ink" onClick={() => window.location.reload()}>Try again</button><Link to="/jobs" className="btn btn-outline">Browse jobs</Link></div></div></Frame>;
-  if (!st) return <Frame role={role}><div className="row g8 muted" aria-busy="true"><Spinner />Loading…</div></Frame>;
-  if (results) return <Frame role={role} wide><Results role={role} answers={answers} user={user} /></Frame>;
-  if (!step) return <Frame role={role}><div className="row g8 muted" aria-busy="true"><Spinner />Loading…</div></Frame>;
-  if (role === 'jobseeker') return <Frame role={role}><Onboarding st={st} user={user} save={save} status={status} readOnly={readOnly} onDone={() => nav(resultsPath(role))} /></Frame>;
+  const full = role === 'jobseeker'; // 1 Dec: the job seeker's screen and results use the page's width, like /jobs
+  if (err) return <Frame role={role} full={full}><div className="qs-card stack g12" role="alert"><strong>We couldn’t open your quick start.</strong><span className="small muted">{err}</span><div className="row g8"><button type="button" className="btn btn-ink" onClick={() => window.location.reload()}>Try again</button><Link to="/jobs" className="btn btn-outline">Browse jobs</Link></div></div></Frame>;
+  if (!st) return <Frame role={role} full={full}><div className="row g8 muted" aria-busy="true"><Spinner />Loading…</div></Frame>;
+  if (results) return <Frame role={role} wide full={full}><Results role={role} answers={answers} user={user} /></Frame>;
+  if (!step) return <Frame role={role} full={full}><div className="row g8 muted" aria-busy="true"><Spinner />Loading…</div></Frame>;
+  if (role === 'jobseeker') return <Frame role={role} full><Onboarding st={st} user={user} save={save} status={status} readOnly={readOnly} onDone={() => nav(resultsPath(role))} /></Frame>;
 
   const switches = st.switches || {};
   const steps = stepsFor(role, answers, switches);
@@ -142,8 +143,9 @@ function SaveNote({ status }) {
   return <span className={`xs ${status === 'error' ? 'error' : 'muted'}`} aria-live="polite" data-testid="qs-saved">{text || ''}</span>;
 }
 
-/** The page: a small header (logo, step count, "Browse jobs" always) and the card. */
-function Frame({ role, progress, wide, children }) {
+/** The page: a small header (logo, step count, "Browse jobs" always) and the card. full: the whole width, in the same
+ * container as /jobs (app-wide); phones stay one column. */
+function Frame({ role, progress, wide, full, children }) {
   return (
     <div className="qs-page">
       <header className="site-header"><div className="bar">
@@ -153,7 +155,7 @@ function Frame({ role, progress, wide, children }) {
           <ThemeToggle />
         </span>
       </div></header>
-      <main id="main" className={`container qs-main${wide ? ' qs-wide' : ''}`}>
+      <main id="main" className={full ? 'app-wide qs-main qs-full' : `container qs-main${wide ? ' qs-wide' : ''}`} data-testid="qs-main">
         {progress && (
           <div className="qs-progress" data-testid="qs-progress">
             <span className="xs muted">{ROLE_NAMES[role]} · step {progress.at} of {progress.of}</span>

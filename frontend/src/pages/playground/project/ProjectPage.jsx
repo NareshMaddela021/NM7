@@ -424,7 +424,7 @@ export default function ProjectPage() {
               <div className="row g8"><button type="button" className="btn btn-outline pg-small" onClick={() => { setPanel(''); pickLanguage(language); }}>{t('pgl.p.new')}</button></div>
               {mine?.length ? mine.map((p) => (
                 <div key={p.id} className="row g8">
-                  <Link to={`/playground/project?id=${encodeURIComponent(p.id)}`} onClick={() => setPanel('')}>{p.title}</Link>
+                  <Link to={`/playground/${p.kind === 'notebook' ? 'notebook' : 'project'}?id=${encodeURIComponent(p.id)}`} onClick={() => setPanel('')}>{p.title}</Link>
                   <span className="xs muted">{t(`pgl.lang.${p.language}`)} · {fmtWhen(p.updatedAt)}{p.pub ? ` · ${t('pgl.pub.isOn')}` : ''}</span>
                   <button type="button" className="btn btn-ghost pg-small" onClick={() => removeProject(p.id)}>{t('pg.delete')}</button>
                 </div>

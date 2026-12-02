@@ -53,4 +53,4 @@ async def test_ravi_demo(client, outbox, db, admin_client, make_client):
     assert await db[AUTO_ITEMS].count_documents({"user_id": demo.STUDENT_ID}) == 1
     kavya = (await owner.post("/api/admin/auto-apply/demo")).json()["path"].split("#t=")[1]
     other = make_client()
-    assert (await other.post("/api/public/demo-student", json={"token": kavya})).json() == {"path": "/me/auto-apply"}
+    assert (await other.post("/api/public/demo-student", json={"token": kavya})).json() == {"path": "/me/auto-apply/v2"}
