@@ -261,7 +261,7 @@ async def run_user(db, u: dict[str, Any], site: dict[str, Any], day: str, counts
             why = "reported"
         if not why and j.get("company_id") in blocked:
             why = "company_marks"
-        if not why and not engine.level_ok(fits[j["_id"]], a):
+        if not why and not engine.level_ok(fits[j["_id"]], a, j):
             why = "experience"
         if why:
             counts[f"v2_skip_{why}"] = counts.get(f"v2_skip_{why}", 0) + 1

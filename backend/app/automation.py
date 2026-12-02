@@ -156,6 +156,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         done["accounts_erased"] = await erase_due(db)  # self-serve deletions whose 7-day undo window is over
         done["daily_summary"] = await send_daily(db, mailer or get_mailer())  # 8:00 IST, once a day
         done["daily_report"] = await daily_report.daily_if_due(db)  # Admin → Daily report: 06:30 IST, once a day
+        from app.admin import pagespeed
+
+        done["pagespeed"] = await pagespeed.weekly_if_due(db)  # Daily report → PageSpeed: weekly, in the background
         from app.jobs import repair as job_repair
 
         done.update({f"repair_{k}": 1 for k in await job_repair.run_once(db)})  # one-time repairs (17 Nov outage)
@@ -259,6 +262,10 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         code = await trust_code.pass_(db)  # T14: queued coding submissions the sandbox couldn't run yet, heavy, capped
         done.update({f"trust_code_{k}": v for k, v in code.items()})
+        from app.playground import coding as playground_coding
+
+        rounds = await playground_coding.pass_(db)  # playground STEP D: rounds past their time, queued submissions
+        done.update({f"playground_rounds_{k}": v for k, v in rounds.items()})
         from app.trust.reliability import service as trust_reliability
 
         rel = await trust_reliability.run(db, mailer or get_mailer())  # T15: 48 h windows, day 30 / 90 asks

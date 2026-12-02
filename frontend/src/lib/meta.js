@@ -83,11 +83,15 @@ export const ROUTE_META = [
   [/^\/expert-terms/, 'Expert terms', 'Terms for resume experts working with Nm7.'],
   [/^\/company-terms/, 'Terms for companies and colleges', 'The terms for companies hiring on Nm7 and for colleges and organizations using it.'],
   [/^\/contact/, 'Contact us', 'Contact Nm7 by email for help with jobs, resumes, orders, refunds and company or college accounts. Support hours: Monday to Saturday, 10 am to 7 pm IST.'],
+  [/^\/playground\/interview\/?$/, 'Mock coding interview · Code playground', 'Practise a timed coding interview: one problem, a timer, hints off, and a self-review report at the end.'],
+  [/^\/playground\/round\//, 'Coding round · Code playground', 'A timed coding round on Nm7.'],
+  [/^\/playground\/s\//, 'Shared code · Code playground', 'Code shared from the Nm7 code playground. Open it, run it in your browser and make your own copy.'],
+  [/^\/playground(\/|$)/, 'Code playground — run Python, JavaScript, SQL and web code free in your browser', 'Write and run Python (pandas, NumPy, Matplotlib), JavaScript, React, SQL and HTML in your browser. Free, with nothing to install.'],
   [/^\/blog(\/|$)/, 'Resume & job-search blog', 'Practical resume, ATS and interview advice for India from the Nm7 team.'],
 ];
 
 // whole path segments only: /expert-terms is a public page, /expert/orders is not
-const PRIVATE = /^\/(new-home|old-home|me|admin|expert|orders|checkout|login|signup|forgot-password|r|org|join|groups|kiosk|continue|partner|company)(\/|$)/;
+const PRIVATE = /^\/(new-home|old-home|me|admin|expert|orders|checkout|login|signup|forgot-password|r|org|join|groups|kiosk|continue|partner|company|playground\/s|playground\/round)(\/|$)/; // shared playground code and a person's coding rounds are their own
 
 function setMeta(name, content) {
   let el = document.head.querySelector(`meta[name="${name}"]`);
