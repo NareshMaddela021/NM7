@@ -18,6 +18,7 @@ const EXP = { internship: 'Internship', fresher: 'Fresher', '0_1': '0–1 years'
 const EXP_OLD = { '3_plus': '3+ years (older jobs)' }; // shown and filterable, never offered for a new job (round J2)
 const APPLY = { link: 'Company website', email: 'By email', nm7: 'Apply on Nm7' };
 const SOURCE = { collector: 'Job collector', admin: 'Added here', bulk: 'Bulk import', company: 'Company' };
+const WHAT = { job: 'the job', company_info: 'the company’s logo and About text', both: 'the job, and the company’s logo and About text' };
 const STATUS = { active: ['Active', 'b-success'], paused: ['Paused', 'b-neutral'], closed: ['Closed', 'b-warning'], review: ['Waiting for review', 'b-danger'] };
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 export const salaryText = (s) => (!s ? '' : `${s.min ? inr(s.min) : ''}${s.min && s.max ? ' – ' : ''}${s.max ? inr(s.max) : ''} ${s.period === 'monthly' ? 'a month' : 'a year'}`.trim());
@@ -628,6 +629,7 @@ function Removals() {
   const st = useApi(`/api/admin/jobs/removals?status=${status}`);
   const [busy, run] = useAction(toast);
   const closeJob = (r) => run(async () => { await http(`/api/admin/jobs/removals/${r.id}/close-job`, { method: 'POST' }); st.reload(); }, 'Job closed: removed on request');
+  const removeInfo = (r) => run(async () => { await http(`/api/admin/jobs/removals/${r.id}/remove-company-info`, { method: 'POST' }); st.reload(); }, 'Company logo and About text removed (they stay off)');
   const dismiss = (r) => run(async () => { await http(`/api/admin/jobs/removals/${r.id}/dismiss`, { method: 'POST', body: { note: '' } }); st.reload(); }, 'Request dismissed');
   return (
     <div className="stack g12">
@@ -640,10 +642,12 @@ function Removals() {
               <strong className="small">{r.company}{r.jobTitle ? ` · ${r.jobTitle}` : ''}</strong>
               <a className="xs" href={r.jobLink} target="_blank" rel="noopener noreferrer nofollow" style={{ overflowWrap: 'anywhere' }}>{r.jobLink}</a>
               <span className="xs muted">{r.email} · {day(r.at)}{r.jobId ? '' : ' · job not found on Nm7'}</span>
+              <span className="xs">Asks to remove: {WHAT[r.what] || WHAT.job}{r.what === 'both' && r.status === 'open' ? ` (${[r.jobClosed && 'job closed', r.companyInfoRemoved && 'logo and About removed'].filter(Boolean).join(', ') || 'nothing done yet'})` : ''}</span>
               {r.reason && <span className="small" style={{ whiteSpace: 'pre-line' }}>{r.reason}</span>}
               {r.status === 'open' && (
                 <div className="row g8" style={{ flexWrap: 'wrap' }}>
-                  <button type="button" className="btn btn-signal btn-sm" disabled={busy || !r.jobId} onClick={() => closeJob(r)} data-testid="removal-close">Close the job</button>
+                  {r.what !== 'company_info' && !r.jobClosed && <button type="button" className="btn btn-signal btn-sm" disabled={busy || !r.jobId} onClick={() => closeJob(r)} data-testid="removal-close">Close the job</button>}
+                  {!r.companyInfoRemoved && <button type="button" className={`btn ${r.what === 'job' ? 'btn-outline' : 'btn-signal'} btn-sm`} disabled={busy || !r.jobId} onClick={() => removeInfo(r)} data-testid="removal-company-info">Remove logo and About</button>}
                   <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => dismiss(r)}>Dismiss</button>
                 </div>
               )}
