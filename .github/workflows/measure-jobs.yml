@@ -13,11 +13,11 @@ jobs:
           curl -s https://nm7.si/jobs -o jobs.html -w "%{http_code} /jobs %{time_total}s\n"
           J=$(grep -o 'href="/jobs/[^"?#]*"' jobs.html | grep -v '/jobs/"' | head -1 | cut -d'"' -f2)
           echo "job link from /jobs: $J"
-          if [ -z "$J" ]; then J=$(curl -s https://nm7.si/sitemap.xml | grep -o 'https://nm7.si/jobs/[^<]*' | head -1 | sed 's#https://nm7.si##'); echo "from sitemap: $J"; fi
+          if [ -z "$J" ]; then J=$(curl -s https://nm7.si/sitemap-jobs.xml | grep -o 'https://nm7.si/jobs/[^<]*' | head -1 | sed 's#https://nm7.si##'); echo "from sitemap: $J"; fi
           for u in / /jobs "$J"; do
             curl -s "https://nm7.si$u" -o page.html -w "== %{http_code} $u %{time_total}s\n"
             grep -o '<title>[^<]*</title>' page.html | head -1
-            grep -o '"@type":"JobPosting"' page.html | head -1
+            grep -oE '"@type": ?"JobPosting"' page.html | head -1
             grep -o '<meta[^>]*og:image"[^>]*>' page.html | head -2
             grep -o '<meta[^>]*og:image[^>]*>' page.html | head -2
           done
