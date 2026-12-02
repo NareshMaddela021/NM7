@@ -17,8 +17,8 @@ const URL = '/api/me/auto-apply/pill';
 export function pillLinks(d) {
   const v2 = '/me/auto-apply/v2?tab=';
   return {
-    ready: d.v2 ? `${v2}ready` : '/me/auto-apply#ready',
-    needYou: d.v2 ? `${v2}${d.needsAnswer > 0 || !d.needYou ? 'waiting' : 'approve'}` : '/me/auto-apply#needs',
+    ready: d.v2 ? `${v2}ready` : '/me/auto-apply/v2?tab=applied#ready',
+    needYou: d.v2 ? `${v2}${d.needsAnswer > 0 || !d.needYou ? 'waiting' : 'approve'}` : '/me/auto-apply/v2?tab=applied#needs',
     sent: '/me/jobs',
     minutes: '/me/jobs',
   };

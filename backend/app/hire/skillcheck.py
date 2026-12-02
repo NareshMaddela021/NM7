@@ -158,6 +158,19 @@ async def shared_results(db, user_ids: list[str]) -> dict[str, list[dict[str, An
     return {k: list(v.values()) for k, v in out.items()}
 
 
+async def shared_skills(db, user_ids: list[str]) -> dict[str, set[str]]:
+    """For companies: user -> the skills whose skill check the person chose to share (a finished attempt with the
+    share switch on). A "Skill verified" badge (V2, or the S2 learning path one) is shown to a company only for these
+    skills: no share, no badge, no score (the candidate's own pages are not affected)."""
+    out: dict[str, set[str]] = {}
+    if not user_ids:
+        return out
+    q = {"user_id": {"$in": list(user_ids)}, "share": True, "submitted_at": {"$ne": None}}
+    async for a in db[SKILL_ATTEMPTS].find(q, {"user_id": 1, "skill": 1}):
+        out.setdefault(a["user_id"], set()).add(a["skill"])
+    return out
+
+
 def best_for(
     results: list[dict[str, Any]], wanted: list[str], covers: dict[str, set[str]] | None = None
 ) -> dict | None:

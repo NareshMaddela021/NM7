@@ -6,6 +6,10 @@ import SETUP from '../i18n/setup.json';
 import REPLIES from '../i18n/replies.json';
 import WEEKLY from '../i18n/weekly.json';
 import APPROVE from '../i18n/approve.json';
+import QUICK from '../i18n/quick.json';
+import PLAYGROUND from '../i18n/playground.json';
+import PLAYGROUND_LEARN from '../i18n/playground-learn.json';
+import ROUNDS from '../i18n/rounds.json';
 import { CSV_PATH, STATUS, buildCsv } from '../../scripts/i18n-review.mjs';
 import { STRINGS as ALL, langsShown, loadLang, pickLang, rich, translate } from './i18n';
 import { LIMITS, PLAN_FEATURES } from './orgBilling';
@@ -133,10 +137,10 @@ describe('the review list (docs/translations-review.csv)', () => {
     await Promise.all([loadLang('te'), loadLang('hi')]);
     const [head, ...rows] = parse(readFileSync(CSV_PATH, 'utf8'));
     expect(head).toEqual(['key', 'page', 'English', 'Telugu', 'Hindi', 'status']);
-    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(REPLIES.en), ...Object.keys(WEEKLY.en), ...Object.keys(APPROVE.en)];
+    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(REPLIES.en), ...Object.keys(WEEKLY.en), ...Object.keys(APPROVE.en), ...Object.keys(QUICK.en), ...Object.keys(PLAYGROUND.en), ...Object.keys(ROUNDS.en), ...Object.keys(PLAYGROUND_LEARN.en)];
     expect(rows.map((r) => r[0])).toEqual(all);
-    const te = { ...ALL.te, ...SETUP.te, ...REPLIES.te, ...WEEKLY.te, ...APPROVE.te }; // setup, replies, weekly and approve load with their own chunks
-    const hi = { ...ALL.hi, ...SETUP.hi, ...REPLIES.hi, ...WEEKLY.hi, ...APPROVE.hi };
+    const te = { ...ALL.te, ...SETUP.te, ...REPLIES.te, ...WEEKLY.te, ...APPROVE.te, ...QUICK.te, ...PLAYGROUND.te, ...ROUNDS.te, ...PLAYGROUND_LEARN.te }; // setup, replies, weekly, approve, quick and playground load with their own chunks
+    const hi = { ...ALL.hi, ...SETUP.hi, ...REPLIES.hi, ...WEEKLY.hi, ...APPROVE.hi, ...QUICK.hi, ...PLAYGROUND.hi, ...ROUNDS.hi, ...PLAYGROUND_LEARN.hi };
     expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length);
     for (const r of rows) {
       expect(r, r[0]).toHaveLength(6);
