@@ -25,7 +25,7 @@ for (const [label, opts] of SIZES) {
       expect((await call(page, '/api/me/auto-apply', json('PUT', { roles: [`Analyst ${tag}`], cities: ['Hyderabad'], minScore: 60, dailyLimit: 5, consent: true }))).status).toBe(200);
       seed('auto-apply-run', me, 'past');
 
-      await page.goto('/me/auto-apply');
+      await page.goto('/me/auto-apply/v2');
       await expect(page.getByTestId('aa-applied')).toContainText(`Mail Analyst ${tag}`);
       await expect(page.getByTestId('aa-sent')).toContainText(`Sent by email to hr@mail${tag}.example`);
       const ready = page.getByTestId('aa-ready-item').filter({ hasText: `Site Analyst ${tag}` });

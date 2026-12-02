@@ -27,7 +27,7 @@ export function CollegeAutoApplyView({ d, lang = 'en', roles = '', setRoles = ()
         </span>
       </header>
       {d.on ? (
-        <Link to="/me/auto-apply" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start', minHeight: 44 }} data-testid="ca-open"><IcCheckCircle size={16} /> {t('ca.open')}</Link>
+        <Link to="/me/auto-apply/v2" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start', minHeight: 44 }} data-testid="ca-open"><IcCheckCircle size={16} /> {t('ca.open')}</Link>
       ) : !d.gate?.ok ? (
         <div className="stack g8">
           <span className="small" data-testid="ca-gate">{t('ca.gate', { score: d.gate?.score ?? 0, need: d.gate?.need ?? 60 })}</span>

@@ -8,9 +8,15 @@
 // came back) and, in "What was sent", the exact email with its attachment, any follow-up and the replies.
 // A7: the Replies tab (every channel, unread markers, interview invites) and This week (the weekly summary).
 // Interview prep (?tab=prep&item=<id>, AutoApplyPrep.jsx): opened from the card on an interview reply or tracker row.
+// The first Auto Apply page was merged in (AutoApplyClassic.jsx): "Resume score" (the ATS gate and what to fix) and
+// "Earlier" (the first Auto Apply's lists, Pause and rules, for people who set it up). People the launch switch doesn't
+// let in see `fallback` (the first Auto Apply as tabs) on this same URL.
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../components/ui';
+import { useLang } from '../../lib/i18n';
+import { AA_PATH } from '../../lib/autoApplyPath';
+import { ClassicEarlier, ResumeFix, V1 } from './AutoApplyClassic';
 import { EXPERIENCE, JOB_TYPES } from '../../lib/jobBoard';
 import { http } from '../../services/http';
 import OneTap from './AutoApplyOneTap';
@@ -40,7 +46,9 @@ const MODES = [
 const NOTICE = [['', 'Not set'], ['immediate', 'Immediately'], ['15_days', '15 days'], ['30_days', '30 days'], ['60_days', '60 days'], ['90_days', '90 days']];
 const EXP_LABEL = { internship: 'Internship', fresher: 'Fresher', '0_1': '0–1 years', '1_3': '1–3 years', '3_5': '3–5 years', '5_8': '5–8 years', '8_12': '8–12 years', '12_15': '12–15 years', '15_plus': '15+ years' };
 const TYPE_LABEL = { full_time: 'Full-time', internship: 'Internship', contract: 'Contract', part_time: 'Part-time' };
-const TABS = [['tracker', 'Tracker'], ['replies', 'Replies'], ['week', 'This week'], ['ready', 'Jobs ready'], ['approve', 'Approve'], ['waiting', 'Waiting for you'], ['suggested', 'Suggested'], ['email', 'Email'], ['rules', 'Rules']];
+const TABS = [['tracker', 'Tracker'], ['replies', 'Replies'], ['week', 'This week'], ['ready', 'Jobs ready'], ['approve', 'Approve'], ['waiting', 'Waiting for you'], ['suggested', 'Suggested'], ['email', 'Email'], ['rules', 'Rules'], ['fix', 'Resume score'], ['applied', 'Earlier']];
+/** The tabs shown: "Earlier" only for people who set up the first Auto Apply (or who were sent to it). */
+export const shownTabs = (v1, tab) => TABS.filter(([k]) => k !== 'applied' || tab === 'applied' || !!v1?.settings?.setUp);
 const fmtAt = (ms) => (ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 const list = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -456,7 +464,7 @@ function Consent({ d, onSaved, toast }) {
   return (
     <section className="mcard mcard-accent stack g12" aria-labelledby="aa2-consent-h" data-testid="aa2-consent">
       <h2 id="aa2-consent-h" className="mcard-title">Turn on Auto Apply 2.0</h2>
-      {!d.gate.ok && <p className="small" style={{ margin: 0 }}>Your resume scores {d.gate.score ?? 0}; it needs {d.gate.need}. <Link to="/me/auto-apply">See what to fix</Link></p>}
+      {!d.gate.ok && <p className="small" style={{ margin: 0 }}>Your resume scores {d.gate.score ?? 0}; it needs {d.gate.need}. <Link to={`${AA_PATH}?tab=fix`} data-testid="aa2-see-fix">See what to fix</Link></p>}
       {d.rules.roles.length === 0 && <p className="small" style={{ margin: 0 }}>Save your rules first (the Rules tab).</p>}
       <label className="maa-consent"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} data-testid="aa2-agree" /><span>{d.consent.text}</span></label>
       {err && <p className="error" role="alert" style={{ margin: 0 }}>{err}</p>}
@@ -465,26 +473,28 @@ function Consent({ d, onSaved, toast }) {
   );
 }
 
-export default function AutoApplyV2() {
+export default function AutoApplyV2({ fallback = null }) {
   const toast = useToast();
+  const [t] = useLang();
   const [d, setD] = useState(null);
+  const [v1, setV1] = useState(null); // the first Auto Apply: the resume gate with what to fix, its lists and rules
   const [missing, setMissing] = useState(false);
   const [sp, setSp] = useSearchParams();
   const tab = sp.get('tab') === 'prep' && sp.get('item') ? 'prep' : TABS.some(([k]) => k === sp.get('tab')) ? sp.get('tab') : 'tracker';
   const [stopAsk, setStopAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => http(BASE).then(setD).catch(() => setMissing(true)), []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); http(V1).then(setV1, () => {}); }, [load]);
   // an action on a list: the page and the dashboard's status pill count again
   const changed = useCallback(() => { load(); try { window.dispatchEvent(new Event(AA_CHANGED)); } catch { /* no window */ } }, [load]);
-  if (missing) return <Empty title="Not available" testid="aa2-missing" action={<Link to="/me/auto-apply" className="btn btn-outline">Auto Apply</Link>}>This page isn’t open for your account yet.</Empty>;
+  if (missing) return fallback || <Empty title="Not available" testid="aa2-missing">This page isn’t open for your account yet.</Empty>;
   if (!d) return <Skel cards={3} />;
   const act = async (url, body, msg) => {
     setBusy(true);
     try { setD(await http(url, { method: 'POST', body })); toast(msg); setStopAsk(false); } catch (x) { toast(x.message); } finally { setBusy(false); }
   };
   const setUp = !!d.consent.at;
-  const badge = { replies: d.inboxUnread, ready: d.morning?.count ?? d.counts.ready, approve: d.counts.approvals, waiting: d.counts.waiting, suggested: d.counts.suggested };
+  const badge = { replies: d.inboxUnread, ready: d.morning?.count ?? d.counts.ready, approve: d.counts.approvals, waiting: d.counts.waiting, suggested: d.counts.suggested, fix: v1 && !v1.gate.ok ? v1.gate.fixes.length : 0 };
   return (
     <div className="stack g16 aa2" data-testid="aa2">
       <MeHead title="Auto Apply 2.0" sub="Nm7 finds jobs that fit your rules, tailors your resume for each (reorder and rephrase only) and applies the way you choose." />
@@ -517,7 +527,7 @@ export default function AutoApplyV2() {
       )}
       {d.learning.length > 0 && <p className="xs muted" style={{ margin: 0 }} data-testid="aa2-learning">{d.learning.map((x) => x.text).join(' ')}</p>}
       <nav className="aa2-tabs" aria-label="Auto Apply 2.0">
-        {TABS.map(([k, l]) => (
+        {shownTabs(v1, tab).map(([k, l]) => (
           <button key={k} type="button" className={`aa2-tab ${tab === k ? 'on' : ''}`} aria-current={tab === k ? 'page' : undefined} onClick={() => setSp({ tab: k }, { replace: true })} data-testid={`aa2-tab-${k}`}>
             {l}{badge[k] ? <span className="aa2-badge">{badge[k]}</span> : null}
           </button>
@@ -534,6 +544,8 @@ export default function AutoApplyV2() {
       {tab === 'suggested' && <Suggested toast={toast} onChanged={changed} />}
       {tab === 'email' && <EmailPanel toast={toast} />}
       {tab === 'rules' && <Rules d={d} onSaved={setD} toast={toast} />}
+      {tab === 'fix' && (v1 ? <ResumeFix g={v1.gate} t={t} always /> : <Skel cards={1} />)}
+      {tab === 'applied' && (v1 ? <ClassicEarlier d={v1} onSaved={setV1} t={t} toast={toast} /> : <Skel cards={2} />)}
     </div>
   );
 }

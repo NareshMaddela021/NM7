@@ -11,6 +11,7 @@
 An email-apply job's address is not in the public answer: it is given to a signed-in person when they apply.
 """
 
+import re
 from typing import Any
 from xml.sax.saxutils import escape
 
@@ -19,12 +20,14 @@ from fastapi import APIRouter, Query, Response
 from app.auth.deps import CustomerAuth, MaybeAuth
 from app.companies import company_type
 from app.core.config import get_settings
-from app.core.db import APPLICATIONS, COMPANIES, DB, JOBS, SAVED_JOBS
+from app.core.db import APPLICATIONS, COMPANIES, DB, JOBS, SAVED_JOBS, USERS
 from app.core.errors import ApiError
 from app.core.shortcache import ShortCache, key_of, seconds
 from app.core.time import now
 from app.jobs import fit as fitmod
+from app.jobs import levelfit
 from app.jobs import search as S
+from app.jobs import searchtext as T
 from app.jobs.titles import display_title
 from app.me.service import ms
 
@@ -106,6 +109,7 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
     return out
 
 
+MAX_PLACES = 30  # the other places listed on one card
 PER_COMPANY = 2  # Batch B: at most this many jobs of one company on a page while other companies have jobs left
 
 
@@ -142,6 +146,35 @@ async def _person(db, auth) -> tuple[str, fitmod.Person | None]:
     return ("on", p) if p else ("no_resume", None)
 
 
+async def _my_level(db, auth) -> str:
+    if not auth:
+        return ""
+    u = await db[USERS].find_one({"_id": auth.user.id})
+    return await levelfit.level_for(db, u) if u else ""
+
+
+def _prefer(auth, person: fitmod.Person | None) -> set[str]:
+    """searchsense: the signed-in person's own role families (target role, else the resume's headline or latest
+    role), the sense of a word that means two jobs when it is searched on its own."""
+    if not auth:
+        return set()
+    r = person.r if person else None
+    return T.profile_families(getattr(auth.user, "target_role", "") or "", r.headline if r else "",
+                              r.roles[0] if r and r.roles else "")  # fmt: skip
+
+
+def _home(auth, person: fitmod.Person | None) -> set[str]:
+    """The signed-in person's own cities (their profile's cities, else the resume's location), lower case: their
+    city's jobs rank first in a search, then remote ones (a boost, not a filter)."""
+    from app.jobsearch.parse import canonical_city
+
+    if not auth:
+        return set()
+    raw = str(getattr(auth.user, "cities", "") or "") or (person.place if person else "")
+    out = {canonical_city(x).lower() for x in re.split(r"[,;/|]", raw)}
+    return {c for c in out if c and c not in ("india", "remote")}
+
+
 @router.get("")
 async def search(
     db: DB,
@@ -161,12 +194,16 @@ async def search(
     education: str = Query("", max_length=20),  # the person's level: jobs open to it
     page: int = Query(1, ge=1, le=500),
     support: str = Query("", max_length=60),  # Phase 6 S9: returners,immediate,inclusive,accessible
-    level: str = Query("", max_length=10),  # Batch B: the person's own level (quick start): hides jobs far above it
+    # Batch B: the person's own level (quick start): hides jobs far from it (app/jobs/levelfit.py); "me": the
+    # signed-in person's level, worked out from their profile (1 Dec)
+    level: str = Query("", max_length=10),
     exclude_staffing: bool = Query(False, alias="excludeStaffing"),  # p2d: no staffing agencies' jobs
     exclude_company: str = Query("", alias="excludeCompany", max_length=300),  # p2d: comma-separated company names
 ) -> dict[str, Any]:
     """PR C: ranked search with role families and typo fixes, filters that combine, counts per filter value, and
     nearby jobs when nothing (or almost nothing) matches exactly (app/jobs/search.py)."""
+    if level == "me":
+        level = await _my_level(db, auth)
     params = S.clean_params(
         {"q": q, "experience": experience, "city": city, "remote": "true" if remote else "", "jobType": job_type,
          "workType": work_type, "salary": salary or "", "salaryMax": salary_max or "", "posted": posted,
@@ -177,7 +214,10 @@ async def search(
     state, person = await _person(db, auth)
     asked = sort if sort in ("relevance", "new", "match") else ""
     base = await S.base_query(db, params)
-    res = await S.run(db, q, f, base, "" if asked == "match" else asked, get_settings().jobs_search_engine)
+    prefer = _prefer(auth, person) if q.strip() else set()
+    home = _home(auth, person)
+    res = await S.run(db, q, f, base, "" if asked == "match" else asked, get_settings().jobs_search_engine,
+                      prefer=prefer, home=home)  # fmt: skip
     eff = res.sort
     rows = res.rows
     if person and (asked == "match" or (not asked and eff == "new")):  # Batch B: best match first when signed in
@@ -188,8 +228,22 @@ async def search(
         rows = spread(pool) + rows[fitmod.MAX_RANKED :]
     elif eff == "new":  # the first pages: newest first, companies spread out
         rows = spread(rows[: fitmod.MAX_RANKED]) + rows[fitmod.MAX_RANKED :]
+    # the newest-first order picked for them: their city, remote, the rest (best match already weighs the place)
+    if home and not asked and eff == "new":
+        pool = sorted(rows[: fitmod.MAX_RANKED], key=lambda j: -S.place_boost(j, home))  # stable within each
+        rows = pool + rows[fitmod.MAX_RANKED :]
+    # one card per job: identical postings once, the same job in other places on its best card ("Also in 3 cities")
+    cards = S.collapse(rows)
+    rows = cards.rows
+    if eff == "relevance":  # and at most PER_COMPANY cards of one company on a page while others have jobs
+        rows = spread(rows[: fitmod.MAX_RANKED]) + rows[fitmod.MAX_RANKED :]
     total = len(rows)
     ids = [j["_id"] for j in rows[(page - 1) * PAGE : page * PAGE]]
+    if res.nearby:
+        res.nearby["rows"] = [j for j in S.collapse(res.nearby["rows"]).rows if j["_id"] not in set(ids)]
+    places = {
+        j["_id"]: j["_places"] for j in rows[(page - 1) * PAGE : page * PAGE] + (res.nearby or {}).get("rows", [])
+    }
     near_ids = [j["_id"] for j in (res.nearby or {}).get("rows", [])]
     full = {j["_id"]: j async for j in db[JOBS].find({"_id": {"$in": ids + near_ids}}, {"description": 0})}
     page_rows = [full[i] for i in ids if i in full]
@@ -211,12 +265,19 @@ async def search(
         out = {**public_out(j), **({"match": fits[j["_id"]]} if j["_id"] in fits else {})}
         if j["_id"] in kinds:
             out["companyType"] = kinds[j["_id"]]
+        if level:  # 0: at the person's own level (the quick start shows these first), 1: not stated, 2: nearby
+            out["levelRank"] = levelfit.rank(level, j)
+        if more := places.get(j["_id"]):  # the same job in other places: each one's own page
+            out["places"] = [{"slug": x["slug"], "city": ", ".join(x.get("locations") or []) or "Remote"}
+                             for x in more[:MAX_PLACES]]  # fmt: skip
+            out["placesTotal"] = len(more)
         return with_employer(with_badge(out, j, marks), j, employers)
 
     out = {
         "items": [card(j) for j in page_rows],
         "match": state,
-        "total": total,
+        "total": total,  # cards: one per job (identical postings once, the same job in more places on one card)
+        "postings": cards.postings,  # the postings those cards stand for (identical copies not counted)
         "page": page,
         "pages": max(1, -(-total // PAGE)),
         "cities": cities,

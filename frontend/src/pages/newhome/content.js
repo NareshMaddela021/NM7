@@ -110,7 +110,7 @@ export const SECTIONS = [
       { step: 'First 90 days', text: 'Real numbers from your week, and help in your new job.', to: '/me/progress', shape: 'handshake' },
     ],
     cards: [
-      { title: 'Auto Apply', text: 'Every morning Nm7 applies for you to new jobs that fit your rules. Manual Apply always works too.', to: '/me/auto-apply', link: 'Turn on Auto Apply' },
+      { title: 'Auto Apply', text: 'Every morning Nm7 applies for you to new jobs that fit your rules. Manual Apply always works too.', to: '/me/auto-apply/v2', link: 'Turn on Auto Apply' },
       { title: 'Offer checker', text: 'Free. Spot fees, bonds and missing basics, and compare offers side by side.', to: '/me/offer-check', link: 'Check an offer' },
       { title: 'Every experience level', text: 'Internships, freshers, 1–3, 3–5, 5–8 and 8+ years: filter jobs by your level.', to: '/jobs', link: 'Browse jobs' },
     ],
