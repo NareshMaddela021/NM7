@@ -120,11 +120,19 @@ def looks_like(name: str, domain: str) -> bool:
     return any((len(w) >= 4 and w in label) or (len(w) >= 2 and w == label) for w in words)
 
 
+def logo_url(c: dict[str, Any]) -> str:
+    """The logo's address on our own site (app/jobs/company_logos.py), or "" (pages show the letter tile)."""
+    lg = c.get("logo") or {}
+    return f"/co-logo/{c['_id']}.webp?v={lg['v']}" if lg.get("v") and not c.get("logo_off") else ""
+
+
 def out(c: dict[str, Any]) -> dict[str, Any]:
     return {
         "key": c["_id"], "slug": c["_id"], "name": c["name"], "aliases": c.get("aliases") or [],
         "mergedInto": c.get("merged_into"), "jobs": c.get("jobs", 0), "website": c.get("website") or "",
         "websiteFrom": c.get("website_from") or "", "websiteSuggested": c.get("website_suggested") or "",
+        "logo": logo_url(c), "logoFrom": (c.get("logo") or {}).get("from") or "", "logoOff": bool(c.get("logo_off")),
+        "logoError": (c.get("logo_try") or {}).get("error") or "",
         "updatedAt": ms(c.get("updated_at")),
     }  # fmt: skip
 
@@ -358,7 +366,7 @@ async def company_page(slug: str, db: DB, page: int = Query(1, ge=1, le=100)) ->
     total = await db[JOBS].count_documents(f)
     cur = db[JOBS].find(f).sort("posted_at", -1).skip((page - 1) * PUBLIC_PAGE).limit(PUBLIC_PAGE)
     return {
-        "slug": c["_id"], "name": c["name"], "website": c.get("website") or "",
+        "slug": c["_id"], "name": c["name"], "website": c.get("website") or "", "logo": logo_url(c),
         "jobs": total, "page": page, "pages": max(1, -(-total // PUBLIC_PAGE)),
         "items": [public_out(j) async for j in cur],
     }  # fmt: skip
