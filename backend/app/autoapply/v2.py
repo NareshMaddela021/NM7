@@ -507,14 +507,22 @@ async def _partner_kick(db) -> None:
     await forms.kick(db)
 
 
-async def skip_one(db, uid: str, iid: str, states: tuple[str, ...] = ("waiting_approval", "queued", "ready")) -> str:
-    """Skip one job (never sent). Also used by the one-tap Skip link (app/autoapply/approvelink.py)."""
-    await _allowed(db, uid)
+SKIPPABLE = ("waiting_approval", "queued", "ready")
+
+
+async def skip_item(db, uid: str, iid: str, states: tuple[str, ...] = SKIPPABLE) -> bool:
+    """The candidate skipped this job (here, with the one-tap Skip link or WhatsApp updates' Skip): nothing is sent."""
     r = await db[AUTO_ITEMS].update_one(
         {"_id": iid, "user_id": uid, "state": {"$in": list(states)}},
         {"$set": {"state": "skipped", "reason": "candidate", "updated_at": now()}, "$unset": {"counted_day": ""}},
     )
-    if not r.modified_count:
+    return bool(r.modified_count)
+
+
+async def skip_one(db, uid: str, iid: str, states: tuple[str, ...] = SKIPPABLE) -> str:
+    """Skip one job (never sent). Also used by the one-tap Skip link (app/autoapply/approvelink.py)."""
+    await _allowed(db, uid)
+    if not await skip_item(db, uid, iid, states):
         raise ApiError(404, "not_found", "This job isn’t waiting for you any more.")
     return "skipped"
 

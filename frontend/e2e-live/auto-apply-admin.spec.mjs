@@ -52,7 +52,7 @@ for (const [label, opts] of SIZES) {
       await admin.getByRole('button', { name: 'Turn off for everyone' }).click();
       await admin.getByTestId('aa-off-confirm').click();
       await expect(admin.getByTestId('aa-switch-state')).toHaveText('Auto Apply is OFF: nothing is applied or sent');
-      await admin.getByRole('button', { name: 'Turn on' }).click();
+      await admin.getByTestId('aa-switch').getByRole('button', { name: 'Turn on' }).click();
       await expect(admin.getByTestId('aa-switch-state')).toHaveText('Auto Apply is on for everyone');
       // a default
       await admin.getByTestId('aa-emailDailyCap').fill('75');
@@ -73,7 +73,8 @@ for (const [label, opts] of SIZES) {
       await admin.getByRole('button', { name: 'Save defaults' }).click();
       // the demo student
       await admin.getByTestId('aa-demo-open').click();
-      await expect(admin).toHaveURL(/\/me\/auto-apply$/);
+      await expect(admin).toHaveURL(/\/me\/auto-apply\/v2$/); // the one Auto Apply page
+      await admin.getByTestId('aa2-tab-applied').click(); // the first Auto Apply's lists ("Earlier" in 2.0)
       await expect(admin.getByTestId('aa-applied')).toContainText('Junior Data Analyst');
       await expect(admin.getByTestId('aa-sent')).toContainText('Sent by email to hr@demotech.demo.nm7.invalid');
       await expect(admin.getByTestId('aa-need')).toHaveCount(1);

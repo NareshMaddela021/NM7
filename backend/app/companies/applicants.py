@@ -160,6 +160,22 @@ def _level(user: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
+async def _shared_badges_only(db, rows: list[dict[str, Any]]) -> None:
+    """Privacy: a "Skill verified" badge shows to the company only when the candidate shares that skill check
+    (the share switch on their result). Runs before _auto, so the Auto Apply block follows the same rule."""
+    from app.hire.skillcheck import shared_skills
+    from app.hire.vetting.levels import LEVELS, for_company
+
+    have = [r for r in rows if r.get("level") and r["level"].get("skillVerified")]
+    sharing = await shared_skills(db, [r["userId"] for r in have])
+    for r in have:
+        ok = sharing.get(r["userId"], set())
+        lv = r["level"]
+        lv["skillVerified"] = [x for x in lv["skillVerified"] if (x.get("test") if isinstance(x, dict) else x) in ok]
+        lv["level"] = for_company(lv["level"], bool(lv["skillVerified"]))  # no shared badge: not shown as L2
+        lv["label"] = LEVELS[lv["level"]]
+
+
 def _contact(user: dict[str, Any] | None, r: dict[str, Any] | None) -> dict[str, str]:
     personal = ((r or {}).get("data") or {}).get("personal") or {}
     return {"email": (user or {}).get("email", ""), "phone": str(personal.get("phone") or "")}
@@ -226,6 +242,7 @@ async def applicants(
     if not shown:  # the vetting engine hidden from this company: no level chips
         for row in rows:
             row["level"] = row["l4"] = None
+    await _shared_badges_only(db, rows)
     for row, a in zip(rows, apps, strict=True):
         _auto(row, a, shown)
     from app.trust.digilocker.router import add_badges
@@ -282,6 +299,7 @@ async def applicant(cid: str, app_id: str, db: DB, x_recruiter_account: str | No
     shown = await access.for_company(db, c, acc)
     if not shown:
         out["level"] = out["l4"] = None
+    await _shared_badges_only(db, [out])
     _auto(out, a, shown)
     from app.trust.digilocker.router import add_badges
 

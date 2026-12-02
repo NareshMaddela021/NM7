@@ -273,8 +273,8 @@ async def seed_people(db) -> list[str]:
         prefs.append({"_id": uid, "shifts": ["day", "rotational"] if night else ["day"], "night_shift": night,
                       "languages": cv.get("langs") or CITY_LANGS.get(city, ["English"]), "notice_days": notice,
                       "available_now": notice == 0, "created_at": t, "updated_at": t, "demo": True})  # fmt: skip
-        if tpl["test"] and i % 2 == 0:  # a shared skill check for half of those with a test
-            right = 6 + i % 5
+        if tpl["test"] and (i % 2 == 0 or i in VERIFIED):  # a shared skill check for half, and for every badge
+            right = VERIFIED[i][0] // 10 if i in VERIFIED else 6 + i % 5  # (a badge shows only when shared)
             attempts.append({"_id": ObjectId(), "user_id": uid, "skill": tpl["test"],
                              "question_ids": qids.get(tpl["test"], []), "order": {}, "total": 10,
                              "started_at": t - timedelta(days=3), "ends_at": t - timedelta(days=3) + timedelta(minutes=10),

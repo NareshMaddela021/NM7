@@ -115,6 +115,7 @@ ATS_CONNECTIONS = "ats_connections"  # _id = company id: its hiring system (part
 ATS_DELIVERIES = "ats_deliveries"  # one per application sent to a company's hiring system: state, tries, status
 FORM_SITES = "auto_form_sites"  # A5: _id = a company site (host, no www): form / one-tap only, robots, terms, counts
 # Auto Apply 2.0 one-tap (A6)
+AUTO_PREP = "auto_prep"  # _id = job:lang: AI "likely questions" from one job post (the post only, no person), 90 days
 AUTO_MORNINGS = "auto_mornings"  # _id = user:day: the morning "N jobs ready" list (items, count, seen, mailed)
 HELPER_CODES = "auto_helper_codes"  # _id = keyed hash of a pairing code for the Nm7 Apply helper: 10 minutes, one use
 HELPER_TOKENS = "auto_helper_tokens"  # one per paired browser: token hash, scope (kits, mark applied), expiry, revoked
@@ -129,6 +130,11 @@ JOB_REMOVALS = "job_removals"  # round J: "remove this job" requests from compan
 JOB_REPORTS = "job_reports"  # _id = user:job: a student's report of a job (3 from different people pause it)
 COMPANIES = "companies"  # company accounts (Phase 2): details, registration, emails, team, trust level, review, flags
 SAVED_JOBS = "saved_jobs"  # _id = user:job: a job someone saved on the job board (removed with the account)
+PLAYGROUND_SNIPPETS = "playground_snippets"  # /playground: a person's saved code (files, versions, share token)
+PLAYGROUND_TEST_SETS = "playground_test_sets"  # STEP D: a company coding test or a college set / drive round
+PLAYGROUND_PROJECTS = "playground_projects"  # /playground/project: a file tree, its tests, published on the profile
+PLAYGROUND_RESULTS = "playground_results"  # _id = user:key: best hidden-test score of a problem / challenge
+PLAYGROUND_TESTS = "playground_tests"  # playground STEP D: one timed coding round (mock, company, college, drive)
 SAVED_SEARCHES = "saved_searches"  # PR C: a person's saved /jobs searches (URL values) and their daily alert email
 JOBS = "jobs"  # the job board: one job post (company, places, type, experience, salary, apply, status, link check)
 RECRUITER_FEEDBACK = "recruiter_feedback"  # _id = the invite: a recruiter's rating, common gaps, visit again
@@ -177,6 +183,10 @@ TRUST_EMPLOYER_LOOKUPS = "trust_employer_lookups"  # T4: one row per paid regist
 TRUST_AGENT_PREFS = "trust_agent_prefs"  # T5: _id = user id: WhatsApp / call channels, language, quiet days, opt-outs
 TRUST_AGENT_CONVOS = "trust_agent_convos"  # T5: one per job × candidate: the WhatsApp / AI call flow, answers, slot
 TRUST_AGENT_EVENTS = "trust_agent_events"  # T5: one row per contact / reply / call / booking / opt-out (counts, caps)
+WA_UPDATE_PREFS = (
+    "wa_update_prefs"  # WhatsApp updates (job seekers): _id = user id: on, verified number, language, stop
+)
+WA_UPDATE_LOGS = "wa_update_logs"  # WhatsApp updates: each message sent / tapped (text, kind, day; consent, 90 days)
 TRUST_AGENT_LOGS = "trust_agent_logs"  # T5: "What we said": message and call transcript text (consent; 90 days)
 TRUST_WORK_PREFS = "trust_work_prefs"  # T6: _id = user id: Work preferences (self-declared) and the coarse location pin
 TRUST_CRITERIA = "trust_criteria"  # T7: _id = job id: the job's requirements (extracted once per JD version, editable)
@@ -214,6 +224,7 @@ LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
+RUNNER_RUNS = "runner_runs"  # Playground B: one row per program run on Nm7's runner (language, time, status; no code)
 COLLECTIONS = (
     USERS,
     EMAIL_CODES,
@@ -287,6 +298,11 @@ COLLECTIONS = (
     JOBS,
     SAVED_JOBS,
     SAVED_SEARCHES,
+    PLAYGROUND_SNIPPETS,
+    PLAYGROUND_PROJECTS,
+    PLAYGROUND_RESULTS,
+    PLAYGROUND_TESTS,
+    PLAYGROUND_TEST_SETS,
     JOB_FIT,
     COMPANIES,
     JOB_REPORTS,
@@ -305,6 +321,7 @@ COLLECTIONS = (
     ATS_DELIVERIES,
     FORM_SITES,
     AUTO_MORNINGS,
+    AUTO_PREP,
     HELPER_CODES,
     HELPER_TOKENS,
     HELPER_ANSWERS,
@@ -339,6 +356,8 @@ COLLECTIONS = (
     TRUST_AGENT_CONVOS,
     TRUST_AGENT_EVENTS,
     TRUST_AGENT_LOGS,
+    WA_UPDATE_PREFS,
+    WA_UPDATE_LOGS,
     TRUST_WORK_PREFS,
     TRUST_CRITERIA,
     TRUST_CRITERIA_EVALS,
@@ -379,6 +398,7 @@ COLLECTIONS = (
     JOINING_REPORTS,
     DAILY_REPORTS,
     COLLECTOR_RUNS,
+    RUNNER_RUNS,
 )
 
 DAY = 86_400
@@ -457,9 +477,38 @@ INDEXES: dict[str, list[IndexModel]] = {
         # the job page's "More from this company" (and the company page's job list)
         IndexModel([("company_id", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("company.name", ASCENDING), ("posted_at", DESCENDING)]),
+        # hotfix 1 Dec: the job page's "Similar jobs" ($or of shared skills / same experience) without a full scan
+        IndexModel([("skills", ASCENDING), ("posted_at", DESCENDING)]),
+        IndexModel([("experience", ASCENDING), ("posted_at", DESCENDING)]),
     ],
     SAVED_JOBS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)])],
     SAVED_SEARCHES: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("alert")],
+    PLAYGROUND_SNIPPETS: [
+        IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]),
+        IndexModel("share_token", unique=True, partialFilterExpression={"share_token": {"$type": "string"}}),
+    ],
+    PLAYGROUND_PROJECTS: [
+        IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]),
+        IndexModel("pub", unique=True, partialFilterExpression={"pub": {"$type": "string"}}),
+    ],
+    PLAYGROUND_RESULTS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
+    PLAYGROUND_TESTS: [
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel(
+            [("user_id", ASCENDING), ("kind", ASCENDING), ("ref", ASCENDING)],
+            unique=True,
+            partialFilterExpression={"ref": {"$type": "string"}},
+        ),
+        IndexModel([("kind", ASCENDING), ("ref", ASCENDING)]),
+        IndexModel("ends_at"),
+        IndexModel("submission.next_at", sparse=True),
+    ],
+    PLAYGROUND_TEST_SETS: [
+        IndexModel([("company_id", ASCENDING), ("created_at", DESCENDING)], sparse=True),
+        IndexModel([("org_id", ASCENDING), ("created_at", DESCENDING)], sparse=True),
+        IndexModel("sent.user_id", sparse=True),
+        IndexModel("group_ids", sparse=True),
+    ],
     JOB_FIT: [IndexModel("user_id"), IndexModel("at", expireAfterSeconds=30 * DAY)],
     AUTO_ITEMS: [
         IndexModel([("user_id", ASCENDING), ("job_id", ASCENDING)], unique=True),  # never the same job twice
@@ -487,6 +536,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     ATS_CONNECTIONS: [IndexModel("partner")],
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],
+    AUTO_PREP: [IndexModel("at", expireAfterSeconds=90 * DAY)],
     HELPER_CODES: [IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
     AUTO_LINK_USES: [IndexModel("expires_at", expireAfterSeconds=DAY)],  # kept a day past the link's own expiry
     HELPER_ANSWERS: [IndexModel([("user_id", ASCENDING), ("q_norm", ASCENDING)], unique=True), IndexModel("at")],
@@ -504,6 +554,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("user_id"),
     ],
     HIRE_PROFILES: [IndexModel([("on", ASCENDING), ("confirmed_at", DESCENDING)])],
+    RUNNER_RUNS: [IndexModel([("at", DESCENDING)]), IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     LEARN_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)])],
     PRACTICE_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("started_at", DESCENDING)])],
     OFFER_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
@@ -592,6 +643,12 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],  # fmt: skip
     TRUST_EMPLOYER_LOOKUPS: [IndexModel("at"), IndexModel([("company_id", ASCENDING), ("at", DESCENDING)])],
     TRUST_AGENT_PREFS: [IndexModel("wa_id"), IndexModel("updated_at")],
+    WA_UPDATE_PREFS: [IndexModel("wa_id"), IndexModel("on")],
+    WA_UPDATE_LOGS: [
+        IndexModel([("user_id", ASCENDING), ("day", ASCENDING), ("kind", ASCENDING)]),
+        IndexModel("msg_id", sparse=True),
+        IndexModel("created_at"),
+    ],
     TRUST_WORK_PREFS: [IndexModel("updated_at"), IndexModel("location.at", sparse=True)],
     TRUST_SPOKEN: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("created_at")],
     TRUST_SPOKEN_AUDIO: [IndexModel("user_id"), IndexModel("created_at")],
