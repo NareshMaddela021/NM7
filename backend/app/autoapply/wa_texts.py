@@ -109,7 +109,7 @@ PAYLOADS = {
 # Replies inside the 24-hour window (a tap opened it, so no template is needed). {x} placeholders.
 MSG: dict[str, dict[str, str]] = {
     "en": {
-        "card": "{title} at {company}{where} · match {score}\nApprove sends this one application now. Skip hides it.",
+        "card": "{title} at {company}{where} · match {score}\nApprove (sends this one application after you confirm): {approve}\nSkip (nothing is sent): {skip}\nEach link works once, for 48 hours.",
         "approved": "Sent: your application for {title} at {company}. It is in your Nm7 tracker.",
         "queued": "Approved: your application for {title} at {company} goes first thing tomorrow (today's limit is used).",
         "skipped": "Skipped: {title} at {company}. Nothing was sent.",
@@ -121,7 +121,7 @@ MSG: dict[str, dict[str, str]] = {
         "off": "WhatsApp updates are paused right now. Please use Nm7: " + LINK,
     },
     "hi": {
-        "card": "{company} में {title}{where} · मेल {score}\nApprove यह एक आवेदन अभी भेजता है। Skip इसे छिपा देता है।",
+        "card": "{company} में {title}{where} · मेल {score}\nApprove (पुष्टि करने पर यह एक आवेदन भेजता है): {approve}\nSkip (कुछ नहीं भेजा जाता): {skip}\nहर लिंक एक बार, 48 घंटे तक चलता है।",
         "approved": "भेज दिया: {company} में {title} के लिए आपका आवेदन। यह आपके Nm7 ट्रैकर में है।",
         "queued": "मंज़ूर: {company} में {title} का आपका आवेदन कल सुबह सबसे पहले जाएगा (आज की सीमा पूरी हो गई)।",
         "skipped": "छोड़ दिया: {company} में {title}। कुछ नहीं भेजा गया।",
@@ -133,7 +133,7 @@ MSG: dict[str, dict[str, str]] = {
         "off": "WhatsApp अपडेट अभी रुके हुए हैं। कृपया Nm7 इस्तेमाल करें: " + LINK,
     },
     "te": {
-        "card": "{company}లో {title}{where} · మ్యాచ్ {score}\nApprove ఈ ఒక్క అప్లికేషన్‌ను ఇప్పుడే పంపుతుంది. Skip దీన్ని దాచేస్తుంది.",
+        "card": "{company}లో {title}{where} · మ్యాచ్ {score}\nApprove (మీరు నిర్ధారించాక ఈ ఒక్క అప్లికేషన్ పంపుతుంది): {approve}\nSkip (ఏదీ పంపం): {skip}\nప్రతి లింక్ ఒక్కసారి, 48 గంటల వరకు పనిచేస్తుంది.",
         "approved": "పంపాం: {company}లో {title} కోసం మీ అప్లికేషన్. ఇది మీ Nm7 ట్రాకర్‌లో ఉంది.",
         "queued": "ఆమోదించారు: {company}లో {title} కోసం మీ అప్లికేషన్ రేపు ఉదయం మొదట వెళ్తుంది (ఈరోజు పరిమితి అయిపోయింది).",
         "skipped": "వదిలేశాం: {company}లో {title}. ఏదీ పంపలేదు.",
@@ -145,7 +145,7 @@ MSG: dict[str, dict[str, str]] = {
         "off": "WhatsApp అప్‌డేట్‌లు ఇప్పుడు ఆపివేయబడ్డాయి. దయచేసి Nm7 వాడండి: " + LINK,
     },
 }
-# reply buttons on a job card (WhatsApp: at most 3, a title at most 20 characters)
+# the words for Approve / Skip (a job card now carries signed links, app/autoapply/approvelink.py, not reply buttons)
 CARD_BUTTONS = {"en": ("Approve", "Skip"), "hi": ("मंज़ूर करें", "छोड़ें"), "te": ("ఆమోదించు", "వదిలేయి")}
 
 

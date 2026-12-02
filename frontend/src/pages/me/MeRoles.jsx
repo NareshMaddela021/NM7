@@ -116,7 +116,7 @@ export default function MeRoles() {
             </div>
             <div className="ml-actions">
               <button type="button" className="btn btn-outline" onClick={() => setEdit(true)} data-testid="rf-retake">Change my answers</button>
-              <Link className="btn btn-outline" to="/me/auto-apply">Use these roles in Auto Apply</Link>
+              <Link className="btn btn-outline" to="/me/auto-apply/v2">Use these roles in Auto Apply</Link>
             </div>
           </MeCard>
           <ol className="mgrid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>{d.roles.map((r, i) => <Role key={r.id} r={r} i={i} />)}</ol>

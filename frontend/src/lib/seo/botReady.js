@@ -22,10 +22,10 @@ import { page } from './page.js';
 import { ORIGIN, descriptionHtml, jobIsOpen, jobPostingJsonLd } from './jobPosting.js';
 import { jobTitle } from '../jobTitle.js';
 import { isLandingSlug, landingDescription, landingIntro, landingJsonLd, landingTitle } from './landing.js';
+import { JOBS_ALT, jobImagePath, ogUrl } from './ogMeta.js';
 
 export const API_DEFAULT = 'https://nm7-api.onrender.com';
 export const SHELL_PATH = '/app-shell.html';
-const IMAGE = `${ORIGIN}/og-image.png`;
 const API_TIMEOUT_MS = 4000;
 const SHELL_TIMEOUT_MS = 3000;
 
@@ -41,12 +41,16 @@ export const CACHE = {
 const HIDE = '<style>.nm7-ssr{display:none}@media (scripting:none){.nm7-ssr{display:block}}</style>';
 const wrap = (inner) => `<div class="nm7-ssr"><main id="main" class="container">${inner}</main></div>`;
 
-const EXPERIENCE = { internship: 'Internship', fresher: 'Fresher', '0_1': '0–1 years', '1_3': '1–3 years', '3_5': '3–5 years', '5_8': '5–8 years', '8_12': '8–12 years', '12_15': '12–15 years', '15_plus': '15+ years', '3_plus': '3+ years' };
-const JOB_TYPES = { full_time: 'Full-time', internship: 'Internship', contract: 'Contract', part_time: 'Part-time' };
+export const EXPERIENCE = { internship: 'Internship', fresher: 'Fresher', '0_1': '0–1 years', '1_3': '1–3 years', '3_5': '3–5 years', '5_8': '5–8 years', '8_12': '8–12 years', '12_15': '12–15 years', '15_plus': '15+ years', '3_plus': '3+ years' };
+export const JOB_TYPES = { full_time: 'Full-time', internship: 'Internship', contract: 'Contract', part_time: 'Part-time' };
 const clip = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length <= n ? t : `${t.slice(0, n - 1).trimEnd()}…`; };
 const day = (ms) => new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
-const meta = (title, description, path, noindex = false, type = 'website') => ({ title, description: clip(description, 160), canonical: `${ORIGIN}${path}`, noindex, type, image: IMAGE });
+// the share image: an open job has its own card (api/og.js draws it); every other page here the /jobs card
+const JOBS_IMAGE = { image: ogUrl('jobs'), imageAlt: JOBS_ALT };
+const meta = (title, description, path, noindex = false, type = 'website', img = JOBS_IMAGE) => ({ title, description: clip(description, 160), canonical: `${ORIGIN}${path}`, noindex, type, ...img });
+/** A job's own share card and its alt text. */
+export const jobImage = (j) => ({ image: `${ORIGIN}${jobImagePath(j.slug)}`, imageAlt: clip(`${jobTitle(j)}${j.company?.name ? ` at ${j.company.name}` : ''}. Apply on Nm7`, 200) });
 
 function salaryText(s) {
   if (!s || (s.min == null && s.max == null)) return '';
@@ -83,7 +87,7 @@ export function jobPage(j, now = Date.now()) {
   const body = `${crumbs}<article>${head}${dates ? `<p>${esc(dates)}</p>` : ''}${pay ? `<p>Salary: ${esc(pay)}</p>` : ''}<h2>About the job</h2>${descriptionHtml(j.description)}${skills}${edu}<p><a href="${esc(path)}?apply=1">Apply on Nm7</a></p></article>`;
   const where = (j.locations || []).length ? `, ${j.locations.join(', ')}` : '';
   const description = `${title} at ${company}${where}. ${String(j.description || '').replace(/\s+/g, ' ').slice(0, 120)}`;
-  return { status: 200, meta: meta(`${title} · ${company} · Nm7`, description, path), body: wrap(body), jsonLd: [jobPostingJsonLd(j, ORIGIN, now)].filter(Boolean) };
+  return { status: 200, meta: meta(`${title} · ${company} · Nm7`, description, path, false, 'website', jobImage(j)), body: wrap(body), jsonLd: [jobPostingJsonLd(j, ORIGIN, now)].filter(Boolean) };
 }
 
 /** A company's public page: its name, about and open jobs, with Organization JSON-LD. */
