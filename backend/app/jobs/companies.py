@@ -52,6 +52,7 @@ public = APIRouter(prefix="/api/job-companies", tags=["job board"])
 admin = APIRouter(prefix="/api/admin/job-companies", tags=["job board"])
 
 PAGE = 50
+SIZES = ("1-50", "51-200", "201-1,000", "1,001-5,000", "5,001-10,000", "10,000+")  # employees (About the company)
 PUBLIC_PAGE = 20
 LEGAL = re.compile(r"\b(private|pvt|limited|ltd|llp|inc|incorporated|corp|corporation|plc|gmbh|co|company)\b\.?", re.I)
 # hiring systems and careers-site hosts that serve many companies: never a company's own website
@@ -133,6 +134,9 @@ def out(c: dict[str, Any]) -> dict[str, Any]:
         "websiteFrom": c.get("website_from") or "", "websiteSuggested": c.get("website_suggested") or "",
         "logo": logo_url(c), "logoFrom": (c.get("logo") or {}).get("from") or "", "logoOff": bool(c.get("logo_off")),
         "logoError": (c.get("logo_try") or {}).get("error") or "",
+        "about": c.get("about") or "", "facts": c.get("facts") or {}, "aboutFrom": c.get("about_from") or "",
+        "aboutOff": bool(c.get("about_off")), "aboutError": (c.get("about_try") or {}).get("error") or "",
+        "aboutSources": c.get("about_sources") or [],
         "updatedAt": ms(c.get("updated_at")),
     }  # fmt: skip
 
@@ -269,6 +273,12 @@ async def list_duplicates(db: DB, _: AdminAuth("jobs")) -> list[dict[str, Any]]:
 class CompanyIn(CamelModel):
     name: str | None = Field(None, min_length=1, max_length=100)
     website: str | None = Field(None, max_length=200)  # "" clears it
+    # About the company (Admin's text is never replaced by the AI; "" clears it)
+    about: str | None = Field(None, max_length=600)
+    industry: str | None = Field(None, max_length=40)
+    size: str | None = Field(None, max_length=20)
+    hq: str | None = Field(None, max_length=60)
+    founded: int | None = Field(None, ge=1600, le=2100)
 
 
 def web(v: str) -> str:
@@ -294,6 +304,22 @@ async def edit(key: str, body: CompanyIn, request: Request, db: DB, auth: AdminA
     if body.website is not None:
         w = web(body.website)
         sets.update(website=w, website_from="admin" if w else "", website_suggested="")
+    if body.about is not None:
+        about = " ".join(body.about.split())
+        sets.update(about=about, about_from="admin" if about else "", about_off=False)
+    fact_fields = {"industry", "size", "hq", "founded"} & body.model_fields_set
+    if fact_fields:
+        if body.size and body.size not in SIZES:
+            raise ApiError(400, "bad_size", f"Size is one of: {', '.join(SIZES)}.")
+        facts = dict(c.get("facts") or {})
+        for f in fact_fields:
+            v = getattr(body, f)
+            v = " ".join(v.split()) if isinstance(v, str) else v
+            if v in (None, ""):
+                facts.pop(f, None)
+            else:
+                facts[f] = v
+        sets.update(facts=facts, about_from="admin")
     await db[JOB_COMPANIES].update_one({"_id": c["_id"]}, {"$set": sets})
     await audit(db, auth.user.id, "job_company.edited", target=c["_id"],
                 data={k: v for k, v in sets.items() if k != "updated_at"}, ip=client_ip(request))  # fmt: skip
@@ -367,6 +393,8 @@ async def company_page(slug: str, db: DB, page: int = Query(1, ge=1, le=100)) ->
     cur = db[JOBS].find(f).sort("posted_at", -1).skip((page - 1) * PUBLIC_PAGE).limit(PUBLIC_PAGE)
     return {
         "slug": c["_id"], "name": c["name"], "website": c.get("website") or "", "logo": logo_url(c),
+        "about": "" if c.get("about_off") else c.get("about") or "",
+        "facts": {} if c.get("about_off") else c.get("facts") or {},
         "jobs": total, "page": page, "pages": max(1, -(-total // PUBLIC_PAGE)),
         "items": [public_out(j) async for j in cur],
     }  # fmt: skip

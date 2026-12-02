@@ -361,7 +361,7 @@ def create_app() -> FastAPI:
     app.include_router(job_removals.public)  # /api/public/job-removal (round J)
     app.include_router(job_removals.admin)  # /api/admin/jobs/removals (before /api/admin/jobs/{id})
     from app.jobs import companies as job_companies
-    from app.jobs import company_logos  # noqa: F401  (its routes join the two routers below)
+    from app.jobs import company_about, company_logos  # noqa: F401  (their routes join the two routers below)
 
     app.include_router(job_companies.public)  # /api/job-companies/{slug}
     app.include_router(job_companies.admin)  # /api/admin/job-companies

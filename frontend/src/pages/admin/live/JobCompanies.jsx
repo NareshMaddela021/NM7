@@ -29,6 +29,7 @@ function CompanyList({ filter }) {
   const st = useApi(`/api/admin/job-companies?filter=${filter}&page=${page}&q=${encodeURIComponent(query)}`);
   const [busy, run] = useAction(toast);
   const sync = () => run(async () => { const r = await http('/api/admin/job-companies/sync', { method: 'POST' }); st.reload(); return r; }, 'Companies brought up to date');
+  const writeAbout = () => run(async () => { const r = await http('/api/admin/job-companies/about/write', { method: 'POST' }); st.reload(); toast(`${r.written} About texts written, ${r.failed} not (20 at a time, most jobs first)`); });
   const fetchLogos = () => run(async () => { const r = await http('/api/admin/job-companies/logos/fetch', { method: 'POST' }); st.reload(); toast(`${r.fetched} logos found, ${r.failed} not found (20 at a time, most jobs first)`); });
   return (
     <div className="stack g12">
@@ -37,6 +38,7 @@ function CompanyList({ filter }) {
         <button type="submit" className="btn btn-outline btn-sm">Search</button>
         <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={sync} data-testid="job-companies-sync">Update now</button>
         <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={fetchLogos} data-testid="job-companies-logos">Fetch missing logos</button>
+        <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={writeAbout} data-testid="job-companies-about">Write missing About texts</button>
       </form>
       <Loading st={st} empty={emptyIf((d) => !d.items.length, filter === 'all' ? 'No companies yet. They appear after the job collector runs, or press Update now.' : 'Nothing here.')}>{(d) => (
         <>
@@ -94,6 +96,7 @@ export function CompanyRow({ c, onSaved }) {
         <button type="button" className="btn btn-outline btn-sm" disabled={busy || !c.website} onClick={refetch}>Fetch from website</button>
         {c.logo && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={removeLogo}>Remove logo</button>}
       </div>
+      <About c={c} onSaved={onSaved} />
       <form className="row g8" style={{ flexWrap: 'wrap' }} onSubmit={(e) => { e.preventDefault(); save(site); }}>
         <input className="input input-sm" style={{ maxWidth: 280 }} value={site} onChange={(e) => setSite(e.target.value)} placeholder="example.com" aria-label={`Website of ${c.name}`} />
         <button type="submit" className="btn btn-outline btn-sm" disabled={busy}>{c.websiteSuggested && !c.website && site === c.websiteSuggested ? 'Confirm website' : 'Save website'}</button>
@@ -124,5 +127,55 @@ function Duplicates() {
         ))}
       </ul>
     )}</Loading>
+  );
+}
+
+const SIZES = ['1-50', '51-200', '201-1,000', '1,001-5,000', '5,001-10,000', '10,000+'];
+const FACTS = [['industry', 'Industry'], ['size', 'Employees'], ['hq', 'Headquarters'], ['founded', 'Founded']];
+
+/** About the company: the text and facts (AI-written from its own site, or written here), edit, write again, remove. */
+export function About({ c, onSaved }) {
+  const toast = useToast();
+  const [busy, run] = useAction(toast);
+  const [edit, setEdit] = useState(false);
+  const [f, setF] = useState({ about: c.about, industry: c.facts.industry || '', size: c.facts.size || '', hq: c.facts.hq || '', founded: c.facts.founded || '' });
+  const base = `/api/admin/job-companies/${encodeURIComponent(c.key)}`;
+  const save = () => run(async () => { await http(base, { method: 'PUT', body: { ...f, founded: f.founded ? Number(f.founded) : null } }); setEdit(false); onSaved(); }, 'About saved (the AI won’t replace it)');
+  const write = () => run(async () => { await http(`${base}/about/write`, { method: 'POST' }); onSaved(); }, 'About written from its website');
+  const remove = () => window.confirm(`Remove ${c.name}’s About text? It stays off until you write it again.`) && run(async () => { await http(`${base}/about`, { method: 'DELETE' }); onSaved(); }, 'About removed');
+  const facts = FACTS.filter(([k]) => c.facts[k]).map(([k, label]) => `${label}: ${c.facts[k]}`).join(' · ');
+  return (
+    <div className="stack g4" data-testid="job-company-about">
+      <span className="xs muted">
+        About: {c.about ? (c.aboutFrom === 'admin' ? 'written here' : 'written by AI from its website') : c.aboutOff ? 'removed here (stays off)' : c.aboutError ? `not written (${c.aboutError})` : 'none yet'}
+      </span>
+      {c.about && !edit && <span className="small" style={{ whiteSpace: 'pre-line' }}>{c.about}</span>}
+      {facts && !edit && <span className="xs">{facts}</span>}
+      {c.aboutSources.length > 0 && !edit && <span className="xs muted">Sources: {c.aboutSources.map((u) => <a key={u} href={u} target="_blank" rel="noopener noreferrer nofollow" style={{ marginRight: 8 }}>{u.replace(/^https?:\/\//, '')}</a>)}</span>}
+      {edit ? (
+        <form className="stack g8" onSubmit={(e) => { e.preventDefault(); save(); }}>
+          <textarea className="input" rows={3} maxLength={600} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} aria-label={`About ${c.name}`} placeholder="2 or 3 short sentences on what the company does" />
+          <div className="row g8" style={{ flexWrap: 'wrap' }}>
+            <input className="input input-sm" style={{ maxWidth: 160 }} maxLength={40} value={f.industry} onChange={(e) => setF({ ...f, industry: e.target.value })} placeholder="Industry" aria-label="Industry" />
+            <select className="input input-sm" style={{ maxWidth: 150 }} value={f.size} onChange={(e) => setF({ ...f, size: e.target.value })} aria-label="Employees">
+              <option value="">Employees: not stated</option>
+              {SIZES.map((x) => <option key={x} value={x}>{x}</option>)}
+            </select>
+            <input className="input input-sm" style={{ maxWidth: 180 }} maxLength={60} value={f.hq} onChange={(e) => setF({ ...f, hq: e.target.value })} placeholder="Headquarters" aria-label="Headquarters" />
+            <input className="input input-sm" style={{ maxWidth: 100 }} inputMode="numeric" value={f.founded} onChange={(e) => setF({ ...f, founded: e.target.value.replace(/\D/g, '').slice(0, 4) })} placeholder="Founded" aria-label="Founded" />
+          </div>
+          <div className="row g8">
+            <button type="submit" className="btn btn-signal btn-sm" disabled={busy}>Save</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEdit(false)}>Cancel</button>
+          </div>
+        </form>
+      ) : (
+        <div className="row g8" style={{ flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setEdit(true)}>{c.about ? 'Edit About' : 'Write About'}</button>
+          <button type="button" className="btn btn-outline btn-sm" disabled={busy || !c.website || c.aboutFrom === 'admin'} onClick={write}>Write with AI</button>
+          {c.about && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={remove}>Remove About</button>}
+        </div>
+      )}
+    </div>
   );
 }

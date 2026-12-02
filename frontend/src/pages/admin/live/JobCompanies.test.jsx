@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CompanyRow } from './JobCompanies';
 
-const c = (over = {}) => ({ key: 'gsk', slug: 'gsk', name: 'GSK', aliases: ['GSK'], mergedInto: null, jobs: 91, website: 'https://gsk.com', websiteFrom: 'apply', websiteSuggested: '', logo: '', logoFrom: '', logoOff: false, logoError: '', ...over });
+const c = (over = {}) => ({ key: 'gsk', slug: 'gsk', name: 'GSK', aliases: ['GSK'], mergedInto: null, jobs: 91, website: 'https://gsk.com', websiteFrom: 'apply', websiteSuggested: '', logo: '', logoFrom: '', logoOff: false, logoError: '', about: '', facts: {}, aboutFrom: '', aboutOff: false, aboutError: '', aboutSources: [], ...over });
 const row = (over) => renderToStaticMarkup(<CompanyRow c={c(over)} onSaved={() => {}} />);
 
 describe('Admin > Jobs > Companies', () => {
@@ -39,5 +39,18 @@ describe('Admin > Jobs > Companies', () => {
     expect(none).toContain('Logo: none yet');
     expect(none).toContain('Replace logo');
     expect(none).not.toContain('Remove logo');
+  });
+  it('shows the About text, its facts and sources, or why there is none', () => {
+    const got = row({ about: 'GSK makes medicines and vaccines.', aboutFrom: 'ai', facts: { industry: 'Pharmaceuticals', size: '10,000+', hq: 'London', founded: 2000 }, aboutSources: ['https://gsk.com/about'] });
+    expect(got).toContain('About: written by AI from its website');
+    expect(got).toContain('GSK makes medicines and vaccines.');
+    expect(got).toContain('Industry: Pharmaceuticals · Employees: 10,000+ · Headquarters: London · Founded: 2000');
+    expect(got).toContain('gsk.com/about');
+    expect(got).toContain('Edit About');
+    expect(got).toContain('Remove About');
+    expect(row({ about: 'Ours.', aboutFrom: 'admin' })).toContain('About: written here');
+    expect(row({ aboutOff: true })).toContain('About: removed here (stays off)');
+    expect(row({ aboutError: 'no readable About or home page' })).toContain('About: not written (no readable About or home page)');
+    expect(row()).toContain('Write About');
   });
 });
