@@ -79,6 +79,7 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
         # round J: a collector job never shows a company logo (and is never called a partner)
         "company": {**j["company"], "logo": ""} if j.get("source") == "collector" else j["company"],
         "fromCareersPage": j.get("source") == "collector",  # "Source: company careers page" + Request removal
+        "companyKey": j.get("company_key") or "",  # a careers-page company's record (/api/job-companies/{key})
         "locations": j.get("locations") or [],
         "remote": bool(j.get("remote")),
         "workType": j["work_type"],

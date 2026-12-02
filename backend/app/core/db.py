@@ -126,6 +126,7 @@ AUTO_LINK_USES = "auto_link_uses"
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
+JOB_COMPANIES = "job_companies"  # companies behind the careers-page jobs: one per name (app/jobs/companies.py)
 JOB_REMOVALS = "job_removals"  # round J: "remove this job" requests from companies (Admin → Jobs → Removal requests)
 JOB_REPORTS = "job_reports"  # _id = user:job: a student's report of a job (3 from different people pause it)
 COMPANIES = "companies"  # company accounts (Phase 2): details, registration, emails, team, trust level, review, flags
@@ -307,6 +308,7 @@ COLLECTIONS = (
     COMPANIES,
     JOB_REPORTS,
     JOB_REMOVALS,
+    JOB_COMPANIES,
     TALENT_POOL,
     AUTO_ITEMS,
     AUTO_COPIES,
@@ -477,6 +479,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         # the job page's "More from this company" (and the company page's job list)
         IndexModel([("company_id", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("company.name", ASCENDING), ("posted_at", DESCENDING)]),
+        # a careers-page company's page: its open jobs, newest first (app/jobs/companies.py)
+        IndexModel([("company_key", ASCENDING), ("status", ASCENDING), ("posted_at", DESCENDING)]),
         # hotfix 1 Dec: the job page's "Similar jobs" ($or of shared skills / same experience) without a full scan
         IndexModel([("skills", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("experience", ASCENDING), ("posted_at", DESCENDING)]),
@@ -732,6 +736,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     TALENT_POOL: [IndexModel([("company_id", ASCENDING), ("user_id", ASCENDING)], unique=True), IndexModel("user_id")],
     JOB_REMOVALS: [IndexModel([("status", ASCENDING), ("at", DESCENDING)])],
+    JOB_COMPANIES: [IndexModel([("merged_into", ASCENDING), ("jobs", DESCENDING)])],
     JOB_REPORTS: [
         IndexModel([("job_id", ASCENDING), ("state", ASCENDING)]),
         IndexModel([("state", ASCENDING), ("at", DESCENDING)]),
