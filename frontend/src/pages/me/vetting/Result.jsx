@@ -5,8 +5,11 @@
 // Vetting V5: a calm line on how the test went (integrityNote), the top 3 topics to improve with Learn / Practice links,
 // "I think this is wrong" on the check and on a graded task (Appeal.jsx), and a refresher result (kind "refresh") that
 // renews the badge instead of opening a task.
+// The 10-minute check (kind "quick"): no task; the Verified tag's state (added, with a person, or not this time) and
+// "Back to the job" when it was started from one (English, Telugu and Hindi: me.quick.*).
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useQuickT } from '../../jobs/quickWords';
 import { useToast } from '../../../components/ui';
 import { http } from '../../../services/http';
 import { lazyRetry } from '../../../lib/chunks';
@@ -103,6 +106,15 @@ function TaskState({ r, onOpen, appeals, onRefresh }) {
   );
 }
 
+function QuickTag({ r, next }) {
+  const t = useQuickT();
+  const tag = r.quickTag;
+  const back = next && <div className="mrow"><Link className="btn btn-signal" to={next} data-testid="vt-quick-back">{t('me.quick.back')}</Link></div>;
+  if (tag?.status === 'verified') return <MeCard tone="ok" icon={<IcCheckCircle />} title={t('me.quick.tagOk')} sub={t('me.quick.tagOkSub', { date: day(tag.expiresAt) })} testid="vt-quick-tag">{back}</MeCard>;
+  if (tag?.status === 'review' && r.pass) return <MeCard tone="flat" icon={<IcClock />} title={t('me.quick.tagReview')} sub={t('me.quick.tagReviewSub')} testid="vt-quick-tag">{back}</MeCard>;
+  return <MeCard tone="flat" icon={<IcInfo />} title={t('me.quick.tagNo')} sub={t('me.quick.tagNoSub')} testid="vt-quick-tag">{back}</MeCard>;
+}
+
 /** `improve` is [{ topic, score, learn, practice }] (V5); older results had plain topic names. */
 const improveList = (r) => (r.improve || []).map((x) => (typeof x === 'string' ? { topic: x } : x)).filter((x) => x?.topic);
 
@@ -114,7 +126,7 @@ function Refreshed({ r }) {
     : <MeCard tone="flat" icon={<IcInfo />} title="Not renewed this time" sub="The refresher needs 70 or more. You can take the full skill check to earn the badge again." testid="vt-renewed" />;
 }
 
-export default function Result({ id, initial, onRetest }) {
+export default function Result({ id, initial, onRetest, next = '' }) {
   const toast = useToast();
   const appeals = useAppeals();
   const [r, setR] = useState(initial || null);
@@ -160,6 +172,7 @@ export default function Result({ id, initial, onRetest }) {
       </section>
 
       {r.kind === 'refresh' && <Refreshed r={r} />}
+      {r.kind === 'quick' && <QuickTag r={r} next={next} />}
 
       {!r.retest && r.integrityNote && (
         <div className="vet-calm" data-testid="vt-integrity-note"><IcInfo /><span className="small"><strong>How the test went:</strong> {r.integrityNote}</span></div>
@@ -215,7 +228,7 @@ export default function Result({ id, initial, onRetest }) {
         </div>
       </MeCard>
 
-      {!r.retest && (
+      {!r.retest && r.kind !== 'quick' && (
         <label className="vet-toggle">
           <input type="checkbox" checked={!!r.share} onChange={(e) => share(e.target.checked)} aria-label="Show this score to companies hiring now" data-testid="vt-share" />
           <span>Show this score to companies hiring now <span className="xs muted">(a “Skill verified” badge is always shown once earned)</span></span>

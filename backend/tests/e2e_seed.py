@@ -64,6 +64,9 @@ MONGODB_DB=nm7_e2e uv run python -m tests.e2e_seed reset
 ... aa6-onetap-run EMAIL TAG           → A6: three jobs on a company's own site (found by the collector, so Ready
                                           for one tap while the switch is OFF), that tester's run and morning list,
                                           then the third job closes (shown as Closed): {"items": {title: id}}
+... journey-approvals UID...           → the user journeys (frontend/journeys): for each test user id, two Auto Apply
+                                          2.0 items waiting for approval on the made-up demo company's demo jobs (the
+                                          Auto Apply demo's jobs are made first when missing) → {"items": n}
 ... aa7-replies EMAIL TAG              → A7: that tester's 2.0 applications on every channel this week with replies:
                                           an email reply inviting to an interview, Nm7 "viewed" and "interview"
                                           moves, a hiring system's "shortlisted", and a waiting question
@@ -1141,6 +1144,30 @@ async def main(cmd: str, *args: str) -> dict:
         from app.autoapply import emailing
 
         return {"token": emailing.optout_token(args[0])}
+    if cmd == "journey-approvals":
+        from bson import ObjectId
+
+        from app.autoapply import demo as aa_demo
+        from app.core.testusers import is_test_user
+
+        jobs = ["demo-tech-solutions-job-approve", "demo-tech-solutions-job-approve2"]
+        if await db["jobs"].count_documents({"_id": {"$in": jobs}, "demo": True}) < len(jobs):
+            await aa_demo.create(db)
+        t, n = now(), 0
+        for uid in args:
+            if not is_test_user(uid):
+                raise SystemExit(f"not a test user: {uid}")
+            await db["auto_items"].delete_many({"user_id": uid, "job_id": {"$in": jobs}})
+            async for j in db["jobs"].find({"_id": {"$in": jobs}, "demo": True}):
+                await db["auto_items"].insert_one({
+                    "_id": str(ObjectId()), "user_id": uid, "job_id": j["_id"], "company_id": j.get("company_id"),
+                    "company": j["company"]["name"], "title": j["title"], "slug": j["slug"],
+                    "channel": j["apply"]["method"], "state": "waiting_approval", "score": 75,
+                    "reasons": ["Made-up demo job for the user journeys"], "demo": True,
+                    "created_at": t, "updated_at": t,
+                })  # fmt: skip
+                n += 1
+        return {"items": n}
     if cmd == "admin":
         email, role, password = args
         _, secret, _ = await create_admin(db, email, role.title(), role, password)

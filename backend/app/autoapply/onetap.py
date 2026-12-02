@@ -467,8 +467,16 @@ async def _mail_morning(db, uid: str, site: dict[str, Any], day: str, n: int, ma
         lines.append(f"Today Auto Apply sent {c['applied']} · {c['needsAnswer']} question(s) wait for your answer"
                      + (f" · {c['waiting']} wait for your approval" if c["waiting"] else "") + ".")  # fmt: skip
     lines += await helper_lines(db, site, ids or [])
+    rows = []
+    if c["waiting"]:  # one-tap Approve / Skip links for the jobs waiting for approval
+        from app.autoapply.approvelink import email_rows
+        from app.autoapply.summary import APPROVE_LINE
+
+        rows = await email_rows(db, uid)
+        if rows:
+            lines.append(APPROVE_LINE)
     mail = _mail(fresh, f"{n} job{'s' if n != 1 else ''} ready to apply", lines,
-                 [("Open my jobs ready list", "/me/auto-apply/v2?tab=ready")])  # fmt: skip
+                 [("Open my jobs ready list", "/me/auto-apply/v2?tab=ready")], rows)  # fmt: skip
     if await send_safely(mailer, mail):
         await db[AUTO_MORNINGS].update_one({"_id": f"{uid}:{day}"}, {"$set": {"mailed_at": now()}})
         await db[USERS].update_one({"_id": uid}, {"$set": {"auto_summary_day": day}})  # no second summary today

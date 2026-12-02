@@ -6,7 +6,7 @@ demo and real never mix."""
 
 from datetime import timedelta
 
-from app.core.db import APPLICATIONS, COMPANIES, HIRE_PROFILES, USERS
+from app.core.db import APPLICATIONS, COMPANIES, HIRE_PROFILES, SKILL_ATTEMPTS, USERS
 from app.core.time import now
 from app.hire import shortlist as sl
 from app.site import get_site, save_site
@@ -91,6 +91,10 @@ async def test_verified_only_and_ranking_and_privacy(client, outbox, db, make_cl
     await db[USERS].update_one(
         {"_id": asha["_id"]}, {"$set": {"verified_skills": [{"skill": "SQL", "role": "data-analyst", "at": now()}]}}
     )
+    out = (await client.get(f"/api/company/{cid}/hire/shortlist", params={"job": job}, headers=H(session))).json()
+    assert out["items"][0]["verified"] == []  # privacy: hidden until Asha shares that skill check
+    shared = {"user_id": asha["_id"], "skill": "SQL", "share": True, "submitted_at": now(), "score": 80}
+    await db[SKILL_ATTEMPTS].insert_one(shared)
     out = (await client.get(f"/api/company/{cid}/hire/shortlist", params={"job": job}, headers=H(session))).json()
     assert out["items"][0]["verified"][0]["skill"] == "SQL" and out["items"][0]["verified"][0]["at"]
     # stale (7 days without Still ready) drops out (the vetting engine hidden: as before; V1's 21 days are in

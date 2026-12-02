@@ -13,6 +13,7 @@ import { ResumeThumb, downloadResume, countdown, templateName, ago } from './sha
 import HealthCard from './HealthCard';
 import LinkedInCard from './LinkedInCard';
 import JobsForYouCard from './JobsForYouCard';
+import HiringLane from '../jobs/HiringLane';
 import AutoSummaryCard from './AutoSummaryCard';
 import { HireCard } from './MeHire';
 import LevelCard from './LevelCard';
@@ -41,6 +42,7 @@ import { stageCount, useBoardSaved } from './savedJobs'; // profile setup P1: "P
 
 const Understood = lazy(() => import('../start/Understood')); // Batch P1b: "What Nm7 understood", until closed
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup P2: the checklist, its own chunk
+const CollegeAutoApplyCard = lazy(() => import('./CollegeAutoApplyCard')); // a college's default: Auto Apply (approve each) + skill checks
 const FirstPick = lazy(() => import('../../components/FirstPick')); // Auto Apply 2.0: the best job and its kit, own chunk
 
 /** Skill checks taken, the best score and the "Skill verified" badges, from the person's own results (Vetting V2);
@@ -204,7 +206,11 @@ export default function MeHome() {
 
       <LevelCard />
 
+      {LIVE && user && <Suspense fallback={null}><CollegeAutoApplyCard /></Suspense>}
+
       <HealthCard />
+
+      <HiringLane />
 
       <div className="row g16" style={{ alignItems: 'stretch' }}><JobsForYouCard /></div>
 
@@ -247,7 +253,7 @@ export default function MeHome() {
 
       <div className="row g16" style={{ alignItems: 'stretch' }}>
         <section className="card stack g12" style={{ flex: '1 1 300px' }} aria-label="Applications">
-          <div className="row between"><strong>Applications</strong><span className="row g12"><Link to="/me/auto-apply" className="small" data-testid="home-auto-apply">{t('aa.link')}</Link><Link to="/me/jobs" className="small">Board</Link></span></div>
+          <div className="row between"><strong>Applications</strong><span className="row g12"><Link to="/me/auto-apply/v2" className="small" data-testid="home-auto-apply">{t('aa.link')}</Link><Link to="/me/jobs" className="small">Board</Link></span></div>
           <div className="row g8">{APP_STAGES.filter(([k]) => k !== 'opened' || stageCount(me.apps, boardSaved, k) > 0).map(([k, l]) => <span key={k} className="badge b-neutral" data-testid={`home-stage-${k}`}>{l} · {stageCount(me.apps, boardSaved, k)}</span>)}</div>
           {followUps.length > 0 && <div className="well small"><IcClock size={14} /> {followUps.length} application{followUps.length > 1 ? 's' : ''} sent over a week ago — time to follow up. <Link to="/me/jobs">See which</Link></div>}
         </section>
