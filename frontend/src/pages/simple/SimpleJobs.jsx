@@ -206,7 +206,7 @@ export function AutoOn({ t, lang, setSay }) {
         </>
       )}
       {note && <p className="sx-note" role="alert">{note}</p>}
-      <Link to="/me/auto-apply" className="sx-hint">{t('simple.a.all')}</Link>
+      <Link to="/me/auto-apply/v2" className="sx-hint">{t('simple.a.all')}</Link>
       <Big to="/me/simple/jobs" icon="back" label={t('simple.back')} />
     </section>
   );

@@ -1,0 +1,106 @@
+name: journeys
+
+# User journeys for the test users (frontend/journeys, see the README there). Started by hand only: Actions ->
+# journeys -> Run workflow. A sample of test users from Admin > Settings > Test users (demo accounts on
+# @test.nm7.invalid) signs in with Admin's one-time link and walks onboarding, the resume builder, ATS check, jobs
+# search and filters, a job page, "Your first pick", Auto Apply 2.0 approve (demo jobs only), the tracker, skill
+# checks, the code playground (Web and Python) and settings, on a desktop and a 390 px phone. The report (Markdown,
+# an HTML index and screenshots) is uploaded as the artifact "journeys-report"; the job fails when a journey failed.
+#
+# Never applies to a real company's job, never pays, never sends email and never touches real users: it refuses to
+# run for any account that is not a test user, and the browser blocks every write a journey does not need.
+#
+# base_url "local": a throwaway copy started here (the real API on an empty database and the site, like e2e.yml),
+# with its own admin and freshly made test users. No secrets needed.
+# base_url https://nm7.si (or another copy): needs three repository secrets (Settings -> Secrets and variables ->
+# Actions) for a live admin who may open Admin > Settings:
+#   JOURNEYS_ADMIN_EMAIL     the admin's work email
+#   JOURNEYS_ADMIN_PASSWORD  the admin's password
+#   JOURNEYS_ADMIN_TOTP      the admin's 2-step secret (base32, the text behind the authenticator QR code)
+# (when these are not set, the smoke check's SMOKE_ADMIN_EMAIL / _PASSWORD / _TOTP are used). The test users must
+# exist first (Admin > Settings > Test users > Create). For a site other than nm7.si, set the repository variable
+# JOURNEYS_API_URL to its API address.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site to test: https://nm7.si, or local (a throwaway copy started in CI)"
+        required: true
+        default: https://nm7.si
+      sample_size:
+        description: "How many test users (1-100, a mix of students, freshers, experienced and senior)"
+        required: true
+        default: "10"
+
+concurrency:
+  group: journeys-${{ inputs.base_url || 'local' }}
+  cancel-in-progress: false
+
+jobs:
+  journeys:
+    runs-on: ubuntu-24.04 # pinned: Playwright has no Chromium for ubuntu-26.04 yet (18 Nov)
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: frontend
+        shell: bash
+    env:
+      LOCAL: ${{ (inputs.base_url || 'local') == 'local' && '1' || '' }}
+      JOURNEYS_URL: ${{ (inputs.base_url || 'local') != 'local' && inputs.base_url || '' }}
+      JOURNEYS_SAMPLE: ${{ inputs.sample_size || '10' }}
+      JOURNEYS_API: ${{ vars.JOURNEYS_API_URL }}
+      TEST_MONGODB_URI: mongodb://localhost:27017/?directConnection=true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start MongoDB (replica set; local copy only)
+        if: env.LOCAL == '1'
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/start-mongo.sh"
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v7
+        if: env.LOCAL == '1'
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: npm ci
+      - name: Install the API (local copy only)
+        if: env.LOCAL == '1'
+        working-directory: backend
+        run: uv sync --frozen
+      - name: Cache the Playwright browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - name: Walk the journeys
+        id: run
+        continue-on-error: true
+        env:
+          JOURNEYS_LOCAL: ${{ env.LOCAL }}
+          JOURNEYS_ADMIN_EMAIL: ${{ env.LOCAL != '1' && (secrets.JOURNEYS_ADMIN_EMAIL || secrets.SMOKE_ADMIN_EMAIL) || '' }}
+          JOURNEYS_ADMIN_PASSWORD: ${{ env.LOCAL != '1' && (secrets.JOURNEYS_ADMIN_PASSWORD || secrets.SMOKE_ADMIN_PASSWORD) || '' }}
+          JOURNEYS_ADMIN_TOTP: ${{ env.LOCAL != '1' && (secrets.JOURNEYS_ADMIN_TOTP || secrets.SMOKE_ADMIN_TOTP) || '' }}
+        run: npx playwright test -c playwright.journeys.config.mjs
+      - name: Report
+        if: always()
+        run: node journeys/report.mjs
+      - name: API log (local copy, on failure)
+        if: always() && env.LOCAL == '1' && steps.run.outcome != 'success'
+        run: tail -n 300 e2e-live/.api.log || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: journeys-report
+          path: frontend/journeys-report
+          retention-days: 14
+      - name: Fail when a journey failed
+        if: always()
+        run: |
+          status=$(cat journeys-report/status.txt 2>/dev/null || echo "failed setup")
+          echo "Journeys: $status"
+          [ "$status" = "passed" ] && [ "${{ steps.run.outcome }}" = "success" ]

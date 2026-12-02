@@ -23,8 +23,8 @@ describe('StatusPill', () => {
     expect(out).toContain('1 needs you');
     expect(out).toContain('12 sent');
     expect(out).toContain('72 min saved');
-    expect(out).toContain('href="/me/auto-apply#ready"');
-    expect(out).toContain('href="/me/auto-apply#needs"');
+    expect(out).toContain('href="/me/auto-apply/v2?tab=applied#ready"');
+    expect(out).toContain('href="/me/auto-apply/v2?tab=applied#needs"');
     expect(out).toContain('href="/me/jobs"');
     expect(out).toContain('aria-label="Your Auto Apply status"');
     expect(html({ ...D, needYou: 2 })).toContain('2 need you');

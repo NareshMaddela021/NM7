@@ -18,8 +18,9 @@ vi.mock('../../components/Header', () => ({ default: () => null }));
 vi.mock('../../components/SiteFooter', () => ({ default: () => null }));
 vi.mock('../../components/LangSwitch', () => ({ default: () => null }));
 vi.mock('../../components/PageHero', () => ({ PageArt: () => null }));
+vi.mock('./HiringLane', () => ({ default: () => <section data-testid="hiring-lane" /> }));
 vi.mock('./Jobs', () => ({
-  JobCard: ({ job, testId = 'job-card' }) => <article data-testid={testId}>{job.title}</article>,
+  JobCard: ({ job, extra, testId = 'job-card' }) => <article data-testid={testId}>{job.title}{extra}</article>,
   JobPreview: () => null,
 }));
 vi.mock('../../lib/jobBoard', () => ({ listSaved: () => Promise.resolve({ items: [] }), loadSaved: () => {}, useSaved: () => ({ count: 0 }) }));
@@ -106,10 +107,30 @@ describe('/jobs search page', () => {
     expect(host.querySelectorAll('[data-testid="job-card-nearby"]')).toHaveLength(1);
   });
 
+  it('the same job in more places is one card that lists them, and the count says what it counts', async () => {
+    answer = { ...answer, items: [{ ...job('a', 'Customer Support Executive'), places: [{ slug: 'cse-mohali', city: 'Mohali' }, { slug: 'cse-noida', city: 'Noida' }], placesTotal: 2 }, job('b', 'Helpdesk Executive')], total: 2, postings: 4 };
+    await open('/jobs?q=customer+support');
+    expect(byTest('jobs-count').textContent).toBe('2 jobs (4 postings: the same job in more places is one card)');
+    const places = byTest('job-places');
+    expect(places.querySelector('summary').textContent).toBe('Also in 2 more places');
+    expect([...places.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([['Mohali', '/jobs/cse-mohali'], ['Noida', '/jobs/cse-noida']]);
+    expect(host.querySelectorAll('[data-testid="job-places"]')).toHaveLength(1);
+  });
+
   it('nothing at all: the plain empty message', async () => {
     answer = { ...answer, items: [], total: 0, understood: {}, nearby: null };
     await open('/jobs?q=zzzz');
     expect(byTest('jobs-empty').textContent).toContain('No jobs match these filters.');
+  });
+
+  it('shows the Companies hiring on Nm7 lane first on the plain feed for a signed-in seeker only', async () => {
+    await open('/jobs');
+    expect(byTest('hiring-lane')).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(host);
+    who = { id: 'u1', role: 'customer' };
+    await open('/jobs');
+    expect(byTest('hiring-lane')).not.toBeNull();
   });
 
   it('signed out: saving asks to sign in; signed in: the daily email needs the consent ticked', async () => {
@@ -117,6 +138,7 @@ describe('/jobs search page', () => {
     expect(text()).toContain('Sign in to save this search');
     who = { id: 'u1', role: 'customer' };
     await open('/jobs?q=analyst&sort=new');
+    expect(byTest('hiring-lane')).toBeNull(); // the Companies hiring on Nm7 lane: not over a search
     await act(async () => { byTest('save-search-open').click(); });
     await act(async () => {});
     const form = byTest('save-search');
@@ -130,5 +152,21 @@ describe('/jobs search page', () => {
     await act(async () => {});
     expect(saved).toEqual([{ query: 'q=analyst', name: '', alert: true, consent: true }]);
     expect(text()).toContain('Search saved.');
+  });
+
+  it('p2d: Exclude staffing agencies and a chosen company go into the address (and so into a saved search)', async () => {
+    await open('/jobs?q=analyst');
+    await act(async () => { byTest('exclude-staffing').click(); });
+    await act(async () => {});
+    expect(where.search).toBe('?q=analyst&excludeStaffing=true');
+    window.history.replaceState(null, '', `/jobs${where.search}`); // what the browser's address bar would say
+    const box = host.querySelector('#js-exclude-co');
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    await act(async () => { setter.call(box, 'Acme'); box.dispatchEvent(new Event('input', { bubbles: true })); });
+    await act(async () => { byTest('exclude-add').click(); });
+    await act(async () => {});
+    expect(where.search).toBe('?q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    expect(calls.at(-1)).toBe('q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    expect(byTest('facet-exclude').textContent).toContain('Acme ×');
   });
 });
