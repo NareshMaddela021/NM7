@@ -15,6 +15,7 @@ import { PER_PAGE, buildEndpoint, fetchCategories, fetchPosts, fmtDate, relatedP
 import { esc, faqToHtml, headingCount, richTextToHtml } from '../src/lib/blog/richtext.js';
 import { BLOG_DESC, BLOG_TITLE, ORIGIN, categoryJsonLd, categoryMeta, listJsonLd, listMeta, pagePath, postJsonLd, postMeta } from '../src/lib/blog/seo.js';
 import { fetchOlder, mergePosts, scrubOldDomain, withPostCategories } from '../src/lib/blog/merge.js';
+import { page } from '../src/lib/seo/page.js';
 
 /** Where the older articles come from: the API (BLOG_API_BASE, else VITE_API_BASE); empty = not read. */
 export const olderBase = () => String(process.env.BLOG_API_BASE || process.env.VITE_API_BASE || '').trim();
@@ -25,37 +26,8 @@ export const STATIC_PAGES = [
   ['/terms', 'yearly', '0.3'], ['/privacy', 'yearly', '0.3'], ['/refund-policy', 'yearly', '0.3'], ['/delivery-policy', 'yearly', '0.3'], ['/expert-terms', 'yearly', '0.3'], ['/company-terms', 'yearly', '0.3'],
 ];
 
-/** JSON safe to put inside a <script> element (no "</script>", no HTML comments). */
-const jsonForScript = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-
-/** The built index.html with this page's head tags and content. */
-export function page(template, meta, bodyHtml, { jsonLd = [], data = null } = {}) {
-  let html = template
-    .replace(/<title>[\s\S]*?<\/title>/i, '')
-    .replace(/\s*<meta\s+(name="(description|robots|twitter:[^"]*)"|property="(og|article):[^"]*")[^>]*>/gi, '')
-    .replace(/\s*<link\s+rel="canonical"[^>]*>/gi, '');
-  const tags = [
-    `<title>${esc(meta.title)}</title>`,
-    `<meta name="description" content="${esc(meta.description)}" />`,
-    `<meta name="robots" content="${meta.noindex ? 'noindex, follow' : 'index, follow'}" />`,
-    `<link rel="canonical" href="${esc(meta.canonical)}" />`,
-    `<meta property="og:type" content="${meta.type}" />`,
-    `<meta property="og:title" content="${esc(meta.title)}" />`,
-    `<meta property="og:description" content="${esc(meta.description)}" />`,
-    `<meta property="og:url" content="${esc(meta.canonical)}" />`,
-    `<meta property="og:image" content="${esc(meta.image)}" />`,
-    ...(meta.published ? [`<meta property="article:published_time" content="${esc(meta.published)}" />`] : []),
-    ...(meta.modified ? [`<meta property="article:modified_time" content="${esc(meta.modified)}" />`] : []),
-    '<meta name="twitter:card" content="summary_large_image" />',
-    `<meta name="twitter:title" content="${esc(meta.title)}" />`,
-    `<meta name="twitter:description" content="${esc(meta.description)}" />`,
-    `<meta name="twitter:image" content="${esc(meta.image)}" />`,
-    ...jsonLd.map((j) => `<script type="application/ld+json">${jsonForScript(j)}</script>`),
-  ].map((t) => `    ${t}`).join('\n');
-  html = html.replace('</head>', `${tags}\n  </head>`);
-  const dataTag = data ? `\n    <script type="application/json" id="nm7-blog-data">${jsonForScript(data)}</script>` : '';
-  return html.replace(/<div id="root"><\/div>/, `<div id="root">${bodyHtml}</div>${dataTag}`);
-}
+// the head tags + content injector is shared with the bot-ready job, company and salary pages (api/page.js)
+export { page };
 
 /* ---------- the page content (the same classes the app uses, so nothing jumps when it takes over) ---------- */
 /** The page chrome: the app's own header and the empty box of the picture beside the list heading, rendered from
