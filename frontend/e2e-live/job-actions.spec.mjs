@@ -181,12 +181,13 @@ for (const [label, opts] of SIZES) {
       const j = job({ title: `Share Analyst ${tag}`, company: { name: `Shareco ${tag}` }, applyMethod: 'link', applyUrl: `https://share${tag}.example/jobs` });
       const url = `https://nm7.si/jobs/${j.slug}`;
       await own(page, label === 'phone' ? 4 : 3);
-      // the link-preview robots' page: the job's title, company, city and the Nm7 logo
+      // the link-preview robots' page: the job's title, company, city and the job's own share card
       const pre = await request.get(`${API}/api/jobs/${j.slug}/preview`);
       expect(pre.status()).toBe(200);
       const html = await pre.text();
       expect(html).toContain(`<meta property="og:title" content="Share Analyst ${tag} · Shareco ${tag} · Hyderabad">`);
-      expect(html).toContain('<meta property="og:image" content="https://nm7.si/og-image.png">');
+      expect(html).toContain(`<meta property="og:image" content="https://nm7.si/og/job/${j.slug}.png">`);
+      expect(html).toContain('<meta property="og:image:width" content="1200">');
       expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
       expect(html).toContain(`<meta property="og:url" content="${url}">`);
       const before = seed('share-count');
