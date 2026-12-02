@@ -9,7 +9,8 @@ role_names() / suggest_roles(): the quick start's "What job do you want?" and Au
 clean common role names (the role finder's list, the skill-check roles and a short list of common jobs), never raw
 titles from the board.
 
-SENIOR / is_senior_for(): the levels a junior person (fresher to 3 years) is not shown in the quick start's results.
+SENIOR: the title words the search ranks a little lower for an entry search. The quick start's level rule (what a
+person at each level is never shown) is app/jobs/levelfit.py.
 """
 
 from __future__ import annotations
@@ -307,17 +308,15 @@ SENIOR = re.compile(
     r"\b(lead|senior|sr|manager|head|principal|director|architect|vp|vice\s+president|chief|avp|staff\s+engineer)\b",
     re.I,
 )
-TOP = re.compile(r"\b(head|principal|director|vp|vice\s+president|chief|avp)\b", re.I)
-JUNIOR = ("internship", "fresher", "0_1", "1_3")
 
 
 def level_filter(level: str) -> list[dict]:
-    """Extra job board filters for a person at this level (the quick start's results): nothing for other levels."""
-    if level in JUNIOR:
-        return [{"title": {"$not": SENIOR}}, {"experience": {"$nin": ["5_8", "8_12", "12_15", "15_plus"]}}]
-    if level == "3_5":
-        return [{"title": {"$not": TOP}}, {"experience": {"$nin": ["8_12", "12_15", "15_plus"]}}]
-    return []
+    """Extra job board filters for a person at this level (the quick start's results): the shared rule in
+    app/jobs/levelfit.py (senior titles and 3+ year jobs never shown to freshers, internships never to senior
+    people)."""
+    from app.jobs.levelfit import db_filter
+
+    return db_filter(level)
 
 
 def display_title(j: dict) -> str:
