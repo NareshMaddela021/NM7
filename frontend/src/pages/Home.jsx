@@ -44,7 +44,7 @@ function HeroSample({ t }) {
   );
 }
 
-const JOBS = [['board', '/jobs', <IcBriefcase key="i" size={22} />], ['auto', '/me/auto-apply', <IcBolt key="i" size={22} />], ['simple', '/me/simple', <IcUser key="i" size={22} />], ['companies', '/for-companies', <IcBuilding key="i" size={22} />]];
+const JOBS = [['board', '/jobs', <IcBriefcase key="i" size={22} />], ['auto', '/me/auto-apply/v2', <IcBolt key="i" size={22} />], ['simple', '/me/simple', <IcUser key="i" size={22} />], ['companies', '/for-companies', <IcBuilding key="i" size={22} />]];
 const START = [
   ['resume', 'start_resume', <IcFile key="i" size={22} />],
   ['papers', 'start_papers', <IcCamera key="i" size={22} />, 'photos'],

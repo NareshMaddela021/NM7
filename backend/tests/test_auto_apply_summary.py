@@ -28,7 +28,8 @@ async def test_daily_summary_once_and_only_with_news(client, outbox, db):
     assert len(mine) == 1
     m = mine[0]
     assert m.subject == "Auto Apply today: Applied 1 · 1 need your answer · 0 ready to apply"
-    assert "/me/auto-apply#needs" in m.text and "Stop these emails: " in m.text and "k=autoapply" in m.text
+    assert "/me/auto-apply/v2?tab=applied#needs" in m.text
+    assert "Stop these emails: " in m.text and "k=autoapply" in m.text
     # the card
     s = (await client.get(f"{URL}/summary")).json()
     assert s["today"]["applied"] == 1 and s["today"]["needsAnswer"] == 1 and s["setUp"] and s["emails"]

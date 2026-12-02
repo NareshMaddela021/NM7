@@ -124,6 +124,7 @@ const MeGuidance = lazy(() => import('./pages/me/MeGuidance'));
 const MeProgress = lazy(() => import('./pages/me/MeProgress'));
 const Verify = lazy(() => import('./pages/Verify')); // Phase 6 S8: certificate check
 const VerifiedTag = lazy(() => import('./pages/VerifiedTag')); // the 10-minute check's Verified tag link
+const Playground = lazy(() => import('./pages/playground/Entry')); // code playground, shared links, timed rounds (Entry.jsx)
 const meShare = () => import('./pages/me/MeShare');
 const MeShare = named(meShare, 'default');
 const RecruiterPortal = lazy(() => import('./pages/recruit/RecruiterPortal')); // /recruiter/<token>: college recruiter invites
@@ -189,7 +190,7 @@ const MeSettings = named(meSettings, 'MeSettings');
 const MeHelp = named(meSettings, 'MeHelp');
 
 // Admin console: real data on the live site; the sample console only in the preview build.
-const liveAdmin = { billing: () => import('./pages/admin/live/BillingPages'), partners: () => import('./pages/admin/live/PartnerPages'), orgs: () => import('./pages/admin/live/OrgPages'), common: () => import('./pages/admin/live/common'), ops: () => import('./pages/admin/live/OpsPages'), people: () => import('./pages/admin/live/PeoplePages'), setup: () => import('./pages/admin/live/SetupPages'), codes: () => import('./pages/admin/live/CodePages'), courses: () => import('./pages/admin/live/CoursePages'), campuses: () => import('./pages/admin/live/CollegeGroups'), stories: () => import('./pages/admin/live/StoryPages'), jobs: () => import('./pages/admin/live/JobPages'), companies: () => import('./pages/admin/live/CompanyPages'), autoapply: () => import('./pages/admin/live/AutoApplyPages'), skilltests: () => import('./pages/admin/live/SkillTestPages'), learn: () => import('./pages/admin/live/LearnPathPages'), programs: () => import('./pages/admin/live/ProgramPages'), joining: () => import('./pages/admin/live/JoiningPages'), daily: () => import('./pages/admin/live/DailyReport') };
+const liveAdmin = { billing: () => import('./pages/admin/live/BillingPages'), partners: () => import('./pages/admin/live/PartnerPages'), orgs: () => import('./pages/admin/live/OrgPages'), common: () => import('./pages/admin/live/common'), ops: () => import('./pages/admin/live/OpsPages'), people: () => import('./pages/admin/live/PeoplePages'), setup: () => import('./pages/admin/live/SetupPages'), codes: () => import('./pages/admin/live/CodePages'), courses: () => import('./pages/admin/live/CoursePages'), campuses: () => import('./pages/admin/live/CollegeGroups'), stories: () => import('./pages/admin/live/StoryPages'), jobs: () => import('./pages/admin/live/JobPages'), companies: () => import('./pages/admin/live/CompanyPages'), autoapply: () => import('./pages/admin/live/AutoApplyPages'), skilltests: () => import('./pages/admin/live/SkillTestPages'), learn: () => import('./pages/admin/live/LearnPathPages'), programs: () => import('./pages/admin/live/ProgramPages'), joining: () => import('./pages/admin/live/JoiningPages'), daily: () => import('./pages/admin/live/DailyReport'), runner: () => import('./pages/admin/live/RunnerPage') };
 const ADMIN = LIVE ? {
   Layout: named(liveAdmin.common, 'LiveAdminLayout'), Dashboard: named(liveAdmin.ops, 'LiveDashboard'), Orders: named(liveAdmin.ops, 'LiveOrders'),
   Experts: named(liveAdmin.people, 'LiveExperts'), Refunds: named(liveAdmin.ops, 'LiveRefunds'), Payments: named(liveAdmin.ops, 'LivePayments'),
@@ -197,7 +198,7 @@ const ADMIN = LIVE ? {
   Settings: named(liveAdmin.setup, 'LiveSettings'), Automation: named(liveAdmin.setup, 'LiveAutomation'), Team: named(liveAdmin.setup, 'LiveTeam'),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'),
   Plans: named(liveAdmin.billing, 'LivePlans'), BillingSettings: named(liveAdmin.billing, 'LiveBillingSettings'), OrgInvoices: named(liveAdmin.billing, 'LiveOrgInvoices'), Partners: named(liveAdmin.partners, 'LivePartners'),
-  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily),
+  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), CodeRunner: named(liveAdmin.runner, 'LiveCodeRunner'),
 } : {
   Layout: lazy(() => import('./pages/admin/AdminLayout')), Dashboard: lazy(() => import('./pages/admin/Dashboard')), Orders: lazy(() => import('./pages/admin/Orders')),
   Experts: lazy(() => import('./pages/admin/ExpertsAdmin')), Refunds: lazy(() => import('./pages/admin/Refunds')), Payments: lazy(() => import('./pages/admin/Payments')),
@@ -205,7 +206,7 @@ const ADMIN = LIVE ? {
   Settings: lazy(() => import('./pages/admin/Settings')), Automation: lazy(() => import('./pages/admin/Automation')), Team: lazy(() => import('./pages/admin/Team')),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'), // live API only
   Plans: named(liveAdmin.billing, 'LivePlans'), BillingSettings: named(liveAdmin.billing, 'LiveBillingSettings'), OrgInvoices: named(liveAdmin.billing, 'LiveOrgInvoices'), Partners: named(liveAdmin.partners, 'LivePartners'),
-  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), // live API only
+  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), CodeRunner: named(liveAdmin.runner, 'LiveCodeRunner'), // live API only
 };
 
 if (!LIVE && import.meta.env.VITE_PREVIEW === '1') {
@@ -414,6 +415,7 @@ export default function App() {
         <Route path="/salaries/:role" element={<Salaries />} />
         <Route path="/verify/:token" element={<Verify />} />
         <Route path="/verified/:token" element={<VerifiedTag />} />
+        <Route path="/playground/*" element={<Playground />} />
         <Route path="/for-companies" element={<CompanySignup />} />
         <Route path="/company" element={<CompanyHome />} />
         <Route path="/companies/:slug" element={<CompanyPublic />} />
@@ -479,6 +481,7 @@ export default function App() {
           <Route path="learn-paths" element={<ADMIN.LearnPaths />} />
           <Route path="programs" element={<ADMIN.Programs />} />
           <Route path="joining-reports" element={<ADMIN.JoiningReports />} />
+          <Route path="code-runner" element={<ADMIN.CodeRunner />} />
         </Route>
         <Route path="/me/simple/*" element={<RequireAuth role="customer" keep><SimpleApp /></RequireAuth>} />
         <Route path="/me" element={C(<MeLayout />)}>
