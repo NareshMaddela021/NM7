@@ -19,6 +19,7 @@ tried again later (no lost work). Keys come from app/core/config.py and are neve
 
   mock     deterministic, no network, runs nothing (tests, demo, local) — markers below
   judge0   Judge0 CE (RapidAPI or self-hosted on its own VM), judge0.py
+  nm7runner  Nm7's own runner server (Piston behind a signing proxy, Code Playground step B), nm7runner.py
 """
 
 from dataclasses import dataclass, field
@@ -165,8 +166,9 @@ class Mock:
 
 def registry() -> dict[str, Provider]:
     from app.trust.code.judge0 import Judge0
+    from app.trust.code.nm7runner import Nm7Runner
 
-    return {"mock": Mock(), "judge0": Judge0()}
+    return {"mock": Mock(), "judge0": Judge0(), "nm7runner": Nm7Runner()}
 
 
 def get(key: str) -> Provider | None:

@@ -7,6 +7,7 @@
 // Vetting V3: the profile of someone at L3+ opens their screening interview (ScreeningInterview.jsx).
 // Vetting V4: and can ask for the Nm7 human check (NmCheck.jsx).
 // Vetting Trust T2: "Verified via DigiLocker" document badges (DocBadges.jsx; only where the Trust switch allows).
+// The 10-minute check: the Verified tag (and its check link) on applications the person chose to add it to.
 // Auto Apply 2.0 (A2): "Sent by Auto Apply" with the score, 3 reasons, badges, notice, salary and cover note.
 // Vetting Trust T7 (only when the list carries `criteria`: one job picked and the Trust switch lets the company in): the
 // job's requirements (CriteriaEditor) and on each card Met / Not met / Unknown with the quoted evidence; the server
@@ -29,6 +30,7 @@ import NmCheck from './NmCheck';
 
 const CompanyCode = lazy(lazyRetry(() => import('./CompanyCode'))); // Vetting Trust T14: coding result + editor replay
 import DocBadges from './DocBadges';
+import { VerifiedTagChip } from '../jobs/QuickCheck';
 import { AutoBlock, AutoChip } from './AutoApplyBits';
 import { CriteriaEditor, CriteriaStrip, useEvaluating } from './CriteriaBits';
 import LevelBadge from '../../components/LevelBadge';
@@ -179,6 +181,7 @@ function Profile({ t, c, can, a, rank, onClose, onChanged }) {
           </div>
         </div>
         <ApLevel lv={a.level} />
+        <VerifiedTagChip v={a.verifiedTag} />
         <SkillBadge sv={a.skillVerified} t={t} />
         {a.level?.level >= 3 && <div className="row g8"><ScreeningInterview c={c} uid={a.userId} name={a.name} level={a.level.level} job={a.jobId} appId={a.id} top
           canInvite={can && !['interview', 'offer', 'rejected'].includes(a.status)} onInvited={onChanged} /></div>}
@@ -230,6 +233,7 @@ function Applicant({ t, c, a, rank, can, picked, canPick, onPick, open, onOpen, 
         </div>
       </div>
       <ApLevel lv={a.level} />
+      <VerifiedTagChip v={a.verifiedTag} />
       <DocBadges docs={a.docs} face={a.face} integrity={a.integrity} compact />
       <CriteriaStrip cr={a.criteria} />
       <p className="ca-why">{reasons(a.match, t).join(' · ')}</p>

@@ -336,9 +336,12 @@ async def alert_interview(db, item_id: str, text: str, mailer=None, emailed: boo
     if not u or u.get("disabled_at") or u.get("demo") or not access.may_mail(u, v2):
         out["why"] = "switch_off"  # while hidden: testers only (admins never); demo accounts never at all
     else:
+        from app.autoapply import prep
+
         link = f"{get_settings().site_url.rstrip('/')}/me/auto-apply/v2?tab=replies"
         if not emailed and u.get("email") and not u.get("email_bounced") and followups_on(u):
-            out["email"] = await send_safely(mailer or get_mailer(), _alert_email(u, text, link))
+            mail = _alert_email(u, text, link, prep.link(item_id))
+            out["email"] = await send_safely(mailer or get_mailer(), mail)
         gw = _gateway()
         phone = _phone(u.get("phone"))
         if not whatsapp_on(u):
@@ -357,13 +360,17 @@ async def alert_interview(db, item_id: str, text: str, mailer=None, emailed: boo
     return out
 
 
-def _alert_email(u: dict[str, Any], text: str, link: str) -> Email:
+def _alert_email(u: dict[str, Any], text: str, link: str, prep_link: str = "") -> Email:
     from html import escape
 
     first = (u.get("name") or "").split(" ")[0] or "there"
-    body = "\n".join([f"Hi {first},", "", text, "", f"See it in your Auto Apply replies: {link}", "", "Nm7 · nm7.si"])
+    prep = [f"Get ready: practice questions for this role and company: {prep_link}", ""] if prep_link else []
+    body = "\n".join(
+        [f"Hi {first},", "", text, "", *prep, f"See it in your Auto Apply replies: {link}", "", "Nm7 · nm7.si"]
+    )
+    prep_html = f'<p><a href="{escape(prep_link)}">Interview prep: practice questions</a></p>' if prep_link else ""
     html = (
-        f'<div style="{STYLE}"><p>Hi {escape(first)},</p><p>{escape(text)}</p>'
+        f'<div style="{STYLE}"><p>Hi {escape(first)},</p><p>{escape(text)}</p>{prep_html}'
         f'<p><a href="{escape(link)}">See it in your Auto Apply replies</a></p></div>'
     )
     return Email(to=u["email"], to_name=u.get("name", ""), subject="Interview invitation"[:150], text=body, html=html)
@@ -397,6 +404,7 @@ async def entries(db, uid: str) -> list[dict[str, Any]]:
             "kindText": KIND_TEXT.get(kind, "Reply"), "replyLabel": label, "replyLabelBy": r.get("label_by") or "rules",
             "interview": label == "interview", "forwarded": bool(r.get("forwarded")), "demo": bool(r.get("demo")),
             "answered": bool(r.get("answered_at")),  # Integrations E2: the person sent a reply from Nm7
+            "prep": bool(label == "interview" and r.get("item_id")),  # the Interview prep card (app/autoapply/prep)
         })  # fmt: skip
     q = {"user_id": uid, "v2": True, "notices.status": {"$in": list(STATUSES)}}
     proj = {"notices": 1, "company": 1, "title": 1, "channel_v2": 1, "partner": 1, "demo": 1}
@@ -414,7 +422,7 @@ async def entries(db, uid: str) -> list[dict[str, Any]]:
                 "kind": "interview" if st == "interview" else "rejection" if st == "rejected" else "status",
                 "kindText": "Interview invite" if st == "interview" else "", "interview": st == "interview",
                 "replyLabel": STATUS_LABEL.get(st), "replyLabelBy": "company",
-                "forwarded": False, "demo": bool(it.get("demo")),
+                "forwarded": False, "demo": bool(it.get("demo")), "prep": st == "interview",
             })  # fmt: skip
     out.sort(key=lambda e: -(e["at"] or 0))
     return out[:MAX_ENTRIES]

@@ -37,7 +37,7 @@ def test_score_maths_and_things_left():
     none = compute(inputs(has_resume=False, data={}, ats=0, linkedin=False, practised=0, certs=0, roles=[]), WEIGHTS)
     assert none["score"] == 0
     assert [x["key"] for x in none["left"]] == ["score", "resume", "roles"]  # 25, 20, 20 (roles before interview)
-    assert none["left"][2]["path"] == "/me/auto-apply"
+    assert none["left"][2]["path"] == "/me/auto-apply/v2"
     # Admin's weights
     w = {"resume": 0, "score": 0, "linkedin": 50, "interview": 0, "skills": 0, "certs": 50}
     assert compute(inputs(linkedin=False), w)["score"] == 50

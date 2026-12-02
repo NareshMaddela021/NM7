@@ -32,7 +32,7 @@ MAX_RANKED = 300  # "Best match" ranks the newest jobs that pass the filters, up
 # years past a level's top before a resume counts as clearly more experienced than the job is for
 OVER = {"internship": 3, "fresher": 3, "0_1": 3, "1_3": 3, "3_5": 3, "5_8": 4, "8_12": 4, "12_15": 5}
 CACHE_WRITES = 60  # scores saved per request at most (the rest are cheap to work out again)
-VERSION = "j2"  # part of each cached score's key: a change to the rules works every score out again
+VERSION = "j3"  # part of each cached score's key: a change to the rules works every score out again
 
 
 class Person:
@@ -191,6 +191,8 @@ def fit(job: dict[str, Any], p: Person) -> dict[str, Any]:
         "experience": exp,
         "level": job["experience"],
         "years": p.r.years,
+        "work": bool(p.r.roles),  # the resume lists a job (with or without dates): app/jobs/levelfit.py
+        "edu": bool(p.r.edu),
         "place": place,
         "city": city,
         "education": edu,
