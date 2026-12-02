@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CompanyRow } from './JobCompanies';
 
-const c = (over = {}) => ({ key: 'gsk', slug: 'gsk', name: 'GSK', aliases: ['GSK'], mergedInto: null, jobs: 91, website: 'https://gsk.com', websiteFrom: 'apply', websiteSuggested: '', ...over });
+const c = (over = {}) => ({ key: 'gsk', slug: 'gsk', name: 'GSK', aliases: ['GSK'], mergedInto: null, jobs: 91, website: 'https://gsk.com', websiteFrom: 'apply', websiteSuggested: '', logo: '', logoFrom: '', logoOff: false, logoError: '', ...over });
 const row = (over) => renderToStaticMarkup(<CompanyRow c={c(over)} onSaved={() => {}} />);
 
 describe('Admin > Jobs > Companies', () => {
@@ -27,5 +27,17 @@ describe('Admin > Jobs > Companies', () => {
   });
   it('says when there is no website yet', () => {
     expect(row({ website: '', websiteFrom: '', websiteSuggested: '' })).toContain('No website yet (its jobs are on a hiring system)');
+  });
+  it('shows the logo and where it came from, or why there is none', () => {
+    const got = row({ logo: '/co-logo/gsk.webp?v=7', logoFrom: 'site' });
+    expect(got).toContain('src="/co-logo/gsk.webp?v=7"');
+    expect(got).toContain('Logo: from its website');
+    expect(got).toContain('Remove logo');
+    expect(row({ logoOff: true })).toContain('Logo: removed here (stays off)');
+    expect(row({ logoError: 'the site answered 403' })).toContain('Logo: not found (the site answered 403)');
+    const none = row();
+    expect(none).toContain('Logo: none yet');
+    expect(none).toContain('Replace logo');
+    expect(none).not.toContain('Remove logo');
   });
 });
