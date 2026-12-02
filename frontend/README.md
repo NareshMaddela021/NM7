@@ -154,7 +154,10 @@ orders (checkout writes the server's order id, invoice number and payment id int
 ## Home page
 - Sections: hero (upload + animated scan demo), numbers, how it works, "Try it" line improver, templates rail (opens the builder with that template), before/after, experts, pricing (+ compare table, promise), reviews, who it's for, FAQ (searchable, with Google FAQ markup), final call to action.
 - Edit numbers, reviews, expert cards and social links in `src/lib/homeContent.js`. Items marked `placeholder: true` show a "Sample" tag in the preview and are hidden in the live build until you replace them with real ones.
-- Share preview (WhatsApp/LinkedIn): add `public/og-image.png` (1200×630).
+- Share previews (WhatsApp/LinkedIn/X): 1200×630 PNG cards in one design (`src/lib/seo/ogCard.js`). The fixed ones
+  (`public/og-*-v2.png`) are drawn by `node scripts/og-images.mjs`; each job and blog post gets its own card from the
+  Edge Function `api/og.js` (`/og/job/<slug>.png`, `/og/blog/<slug>.png`). New design: bump `OG_VERSION` in
+  `src/lib/seo/ogMeta.js` so LinkedIn and WhatsApp fetch the new picture.
 
 ## Blog (`/blog`, content in Hygraph)
 - Posts, categories and authors are written in Hygraph (project **nm7-blog**). One module (`src/lib/blog/hygraph.js`)
