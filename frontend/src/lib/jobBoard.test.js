@@ -72,8 +72,8 @@ describe('Google JobPosting', () => {
       experienceRequirements: 'no requirements', url: 'https://nm7.si/jobs/junior-data-analyst-acme-ab12cd',
     });
     expect(ld.jobLocation).toEqual([
-      { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Hyderabad', addressCountry: 'IN' } },
-      { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Pune', addressCountry: 'IN' } },
+      { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Hyderabad', addressRegion: 'Telangana', addressCountry: 'IN' } },
+      { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Pune', addressRegion: 'Maharashtra', addressCountry: 'IN' } },
     ]);
     expect(ld.description).toBe('<p>Build dashboards &lt;weekly&gt;.<br>Use SQL &amp; Power BI.</p><p>Freshers welcome.</p>');
     expect(ld.hiringOrganization.logo).toBeUndefined();
@@ -83,7 +83,7 @@ describe('Google JobPosting', () => {
   it('remote jobs: TELECOMMUTE with India as the applicant location; monthly pay; experience in months', () => {
     const ld = jobPostingJsonLd({ ...JOB, locations: [], remote: true, workType: 'remote', jobType: 'internship', experience: '1_3', salary: { min: 15000, max: null, period: 'monthly' }, closesAt: null, apply: { method: 'nm7', url: '' } });
     expect(jobPostingProblems(ld)).toEqual([]);
-    expect(ld).toMatchObject({ jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'India' }, employmentType: 'INTERN', directApply: true });
+    expect(ld).toMatchObject({ jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'India' }, employmentType: 'INTERN', directApply: false });
     expect(ld.baseSalary.value).toEqual({ '@type': 'QuantitativeValue', value: 15000, unitText: 'MONTH' });
     expect(ld.experienceRequirements).toEqual({ '@type': 'OccupationalExperienceRequirements', monthsOfExperience: 12 });
     expect(ld.jobLocation).toBeUndefined();

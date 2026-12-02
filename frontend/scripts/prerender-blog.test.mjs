@@ -35,8 +35,14 @@ describe('pre-rendering the blog at build time', async () => {
     expect(html).toContain('<link rel="canonical" href="https://nm7.si/blog/ats-friendly-resume" />');
     expect(html.match(/rel="canonical"/g)).toHaveLength(1);
     expect(html).toContain('<meta property="og:type" content="article" />');
-    expect(html).toContain('<meta property="og:image" content="https://ap-south-1.graphassets.com/abc/ats-friendly-resume.jpg" />');
+    // the post's own share card (api/og.js), with the full image tag set
+    expect(html).toContain('<meta property="og:image" content="https://nm7.si/og/blog/ats-friendly-resume.png" />');
+    expect(html).toContain('<meta property="og:image:width" content="1200" />');
+    expect(html).toContain('<meta property="og:image:height" content="630" />');
+    expect(html).toContain('<meta property="og:image:type" content="image/png" />');
+    expect(html).toContain('<meta property="og:image:alt" content="How to make an ATS-friendly resume, on the Nm7 Blog" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    expect(html).toContain('<meta name="twitter:image" content="https://nm7.si/og/blog/ats-friendly-resume.png" />');
     // the article itself is in the page (not only after JavaScript runs)
     expect(html).toContain('<h1 class="display h2">How to make an ATS-friendly resume</h1>');
     expect(html).toContain('ATS software reads your resume before a person does.');
@@ -57,7 +63,7 @@ describe('pre-rendering the blog at build time', async () => {
     expect(post).toMatchObject({
       '@type': 'BlogPosting', headline: 'How to make an ATS-friendly resume',
       description: 'The five rules that get an ATS to read your resume — with examples for Indian job seekers.',
-      image: ['https://ap-south-1.graphassets.com/abc/ats-friendly-resume.jpg'],
+      image: ['https://ap-south-1.graphassets.com/abc/ats-friendly-resume.jpg', 'https://nm7.si/og/blog/ats-friendly-resume.png'],
       datePublished: '2026-10-10T05:00:00.000Z', dateModified: '2026-10-12T08:30:00.000Z',
       author: { name: 'Nm7 Team' }, publisher: { '@type': 'Organization', name: 'Nm7' },
       mainEntityOfPage: { '@id': 'https://nm7.si/blog/ats-friendly-resume' },
@@ -66,10 +72,13 @@ describe('pre-rendering the blog at build time', async () => {
     expect(crumbs.itemListElement.map((i) => i.name)).toEqual(['Home', 'Blog', 'ATS', 'How to make an ATS-friendly resume']);
   });
 
-  it('falls back to the excerpt and the site image', () => {
+  it('falls back to the excerpt; a post without a cover still has its own card, the lists the blog card', () => {
     const html = read(d, 'blog/ats-keywords/index.html');
     expect(html).toContain('<meta name="description" content="Find the words recruiters search for." />');
-    expect(html).toContain('<meta property="og:image" content="https://nm7.si/og-image.png" />');
+    expect(html).toContain('<meta property="og:image" content="https://nm7.si/og/blog/ats-keywords.png" />');
+    const list = read(d, 'blog/index.html');
+    expect(list).toContain('<meta property="og:image" content="https://nm7.si/og-blog-v2.png" />');
+    expect(list).toContain('<meta property="og:image:alt" content="Nm7 Blog: resume and job-search advice for India" />');
   });
 
   it('writes the list and category pages, newest first', () => {
