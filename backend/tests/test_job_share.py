@@ -82,11 +82,16 @@ async def test_preview_page_has_the_tags_and_escapes_job_text(client, db):
     assert r.headers["content-type"].startswith("text/html")
     html = r.text
     tags = ['property="og:title"', 'property="og:description"', 'property="og:image"', 'property="og:url"',
+            'property="og:image:width" content="1200"', 'property="og:image:height" content="630"',
+            'property="og:image:type" content="image/png"', 'property="og:image:alt"',
             'name="twitter:card" content="summary_large_image"', 'name="twitter:title"',
-            'name="twitter:image"']  # fmt: skip
+            'name="twitter:description"', 'name="twitter:image"', 'name="twitter:image:alt"']  # fmt: skip
     for tag in tags:
         assert tag in html, tag
-    assert 'content="https://nm7.si/og-image.png"' in html
+    # an open job: its own share card (drawn by the Vercel Edge Function), absolute https
+    assert f'property="og:image" content="https://nm7.si/og/job/{j["slug"]}.png"' in html
+    assert f'name="twitter:image" content="https://nm7.si/og/job/{j["slug"]}.png"' in html
+    assert "og-image.png" not in html and "Blinkit" not in html
     assert f'property="og:url" content="https://nm7.si/jobs/{j["slug"]}"' in html
     assert "<script>alert(1)</script>" not in html and "<b>" not in html
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html and "Acme &amp; Sons &lt;b&gt;" in html
@@ -105,6 +110,11 @@ async def test_preview_unknown_demo_and_closed_jobs(client, db):
     c = await add(db, title="Closed Role", status="closed")
     r = await client.get(f"/api/jobs/{c['slug']}/preview")
     assert r.status_code == 200 and "Closed: Closed Role" in r.text
+    # a closed or missing job never points at a per-job card: the /jobs share image instead
+    assert 'property="og:image" content="https://nm7.si/og-jobs-v2.png"' in r.text and "/og/job/" not in r.text
+    r = await client.get("/api/jobs/no-such-job-000/preview")
+    assert 'property="og:image" content="https://nm7.si/og-jobs-v2.png"' in r.text
+    assert 'property="og:image:width" content="1200"' in r.text and 'name="twitter:image:alt"' in r.text
 
 
 async def test_applied_jobs_ids(client, db, outbox):
