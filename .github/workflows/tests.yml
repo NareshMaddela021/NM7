@@ -4,6 +4,7 @@ name: tests
 # tests and build. The browser tests are e2e.yml: only the quick check on pull requests in light mode (the default:
 # CI_MODE unset or "light"; the whole suite then runs nightly and by hand), the whole suite with CI_MODE=full. Docs-only
 # changes skip both; a newer commit on the same branch or PR cancels the older run.
+# The API's tests run in 4 shards side by side (about 7 min instead of ~26); "tests result" is the one pass/fail.
 on:
   pull_request:
     paths-ignore: ["**/*.md", "docs/**"]
@@ -17,9 +18,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    # the API's lint, once (the test shards below only run tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+
+  # The API's tests are split over 4 runners that run at the same time (pytest-split), each with its own MongoDB, so
+  # nothing is shared. backend/.test_durations holds each test's time from a full run, so the 4 groups take about the
+  # same time; a test that is not in the file yet counts as the average test, so new tests need no step. "tests result"
+  # below is the one pass/fail for the whole workflow.
   backend:
+    name: backend (shard ${{ matrix.group }}/4)
     runs-on: ubuntu-24.04 # pinned: Playwright has no Chromium for ubuntu-26.04 yet (18 Nov)
-    timeout-minutes: 35 # the backend suite takes ~19 min (Auto Apply 2.0 + Vetting Trust)
+    timeout-minutes: 20 # one shard takes ~7 min; the whole suite on one runner took ~26 min (2 Dec)
+    strategy:
+      fail-fast: false # every shard finishes, so one run shows every failing test
+      matrix:
+        group: [1, 2, 3, 4]
     defaults:
       run:
         working-directory: backend
@@ -36,9 +64,19 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --frozen
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run pytest -q
+      # --store-durations writes this shard's fresh times into a copy (uploaded below), never into the checked-in file
+      - name: Tests (shard ${{ matrix.group }} of 4)
+        run: |
+          cp .test_durations durations-new.json 2>/dev/null || echo '{}' > durations-new.json
+          uv run pytest -q --splits 4 --group ${{ matrix.group }} --splitting-algorithm least_duration \
+            --durations-path durations-new.json --store-durations
+      - name: Keep this shard's test times (to refresh backend/.test_durations by hand)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-durations-${{ matrix.group }}
+          path: backend/durations-new.json
+          retention-days: 7
 
   frontend:
     runs-on: ubuntu-24.04 # pinned: Playwright has no Chromium for ubuntu-26.04 yet (18 Nov)
@@ -58,3 +96,17 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run budget  # the Easy dashboard: /me/simple under 150 KB of JavaScript (gzip)
+
+  # The one pass/fail for the workflow (the go-live script reads the workflow's result; a required check, if one is
+  # added later, should be this job): green only when the lint, every backend shard and the frontend passed.
+  result:
+    name: tests result
+    if: always()
+    needs: [lint, backend, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: All test jobs passed
+        run: |
+          echo "lint: ${{ needs.lint.result }}  backend: ${{ needs.backend.result }}  frontend: ${{ needs.frontend.result }}"
+          [ "${{ needs.lint.result }}" = success ] && [ "${{ needs.backend.result }}" = success ] && [ "${{ needs.frontend.result }}" = success ]
