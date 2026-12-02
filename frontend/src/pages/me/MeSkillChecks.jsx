@@ -8,6 +8,9 @@
 // Vetting V5 re-verify: from 15 days before a badge ends (and up to 30 days after), the badge list and the role card
 // offer "Renew your badge: 8 questions, ~5 min" (POST start with refresh: true; the same test runner); the reminder
 // email's link ?refresh=<test> opens that prompt.
+// The 10-minute check before applying (data analyst, customer support, sales): ?quick=<slug>[&next=/jobs/<slug>] from a
+// job page opens QuickDialog (10 questions, 10 minutes, no practical task; POST start with quick: true; the same test
+// runner, consent and pledge). The result shows the Verified tag's state and "Back to the job".
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Dialog } from '../../components/ui';
@@ -16,6 +19,7 @@ import { lazyRetry } from '../../lib/chunks';
 import { useLang } from '../../lib/i18n';
 import { useVettingOn } from '../../lib/vettingAccess';
 import { useTrustOn } from '../../lib/trustAccess';
+import { useQuickT } from '../jobs/quickWords';
 import { MeHead } from './MeLayout';
 import { Chip, Empty, MeCard, Skel, Stat } from './kit';
 import { API, GROUPS, LANGS, RUN_KEY, TASKS, badgeLine, day, readStore, renewState, writeStore } from './vetting/lib';
@@ -189,6 +193,61 @@ function StartDialog({ r, cat, preset, needConsent, onConsent, onClose, onGo }) 
   );
 }
 
+/** The 10-minute check's start (from a job page). English, Telugu and Hindi (me.quick.*). */
+function QuickDialog({ r, needConsent, onConsent, onClose, onGo }) {
+  const [, siteLang] = useLang();
+  const t = useQuickT();
+  const [lang, setLang] = useState(r.langs.includes(siteLang) ? siteLang : 'en');
+  const [extra, setExtra] = useState(false);
+  const [ok, setOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [pledge, setPledge] = useState(); // T9 (see StartDialog)
+  const go = async () => {
+    setBusy(true); setErr('');
+    try {
+      if (needConsent) onConsent((await http(`${API}/consent`, { method: 'POST' })).consentAt);
+      await onGo({ skill: r.test, band: 'fresher', lang, extraTime: extra, quick: true, ...(pledge ? { pledge } : {}) });
+    } catch (e) { setErr(e.message); setBusy(false); }
+  };
+  return (
+    <Dialog title={t('me.quick.title', { role: r.role })} onClose={onClose} showTitle>
+      <div className="stack g16" data-testid="vt-quick">
+        <p className="small" style={{ margin: 0 }}>{t('me.quick.text', { questions: 10, minutes: extra ? 15 : 10 })}</p>
+        {r.langs.length > 1 && (
+          <div className="vet-chips" role="radiogroup">
+            {r.langs.map((l) => (
+              <label key={l} className={`vet-pill ${lang === l ? 'on' : ''}`}>
+                <input type="radio" name="vt-qlang" value={l} checked={lang === l} onChange={() => setLang(l)} />
+                <span>{LANGS[l]}</span>
+              </label>
+            ))}
+          </div>
+        )}
+        <label className="vet-check">
+          <input type="checkbox" checked={extra} onChange={(e) => setExtra(e.target.checked)} aria-label={t('me.quick.extra')} />
+          <span><strong>{t('me.quick.extra')}</strong><span className="xs muted" style={{ display: 'block' }}>{t('me.quick.extraHint')}</span></span>
+        </label>
+        {needConsent && (
+          <div className="stack g8">
+            <details className="vet-more"><summary className="small"><strong>What the test page checks</strong> (read more)</summary><ConsentList /></details>
+            <label className="vet-check">
+              <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} aria-label={t('me.quick.consent')} data-testid="vt-quick-consent" />
+              <span>{t('me.quick.consent')}</span>
+            </label>
+          </div>
+        )}
+        <Suspense fallback={null}><Pledge kind="skill" lang={lang} onChange={setPledge} /></Suspense>
+        {err && <p className="error" role="alert">{err}</p>}
+        <div className="vet-actions">
+          <button type="button" className="btn btn-signal btn-lg" disabled={busy || (needConsent && !ok) || pledge === null} onClick={go} data-testid="vt-quick-go">{busy ? t('me.quick.starting') : t('me.quick.go')}</button>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>{t('me.quick.notNow')}</button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
 function RenewDialog({ r, needConsent, onConsent, onClose, onGo }) {
   const [, siteLang] = useLang();
   const v = r.verified;
@@ -257,6 +316,7 @@ export default function MeSkillChecks() {
 }
 
 function MeSkillChecksV2() {
+  const t = useQuickT();
   const trust = useTrustOn(); // Vetting Trust T15: the work tests card
   const { id } = useParams();
   const loc = useLocation();
@@ -267,6 +327,7 @@ function MeSkillChecksV2() {
   const [paper, setPaper] = useState(null);
   const [dialog, setDialog] = useState(null); // { r, preset }
   const [renewing, setRenewing] = useState(null); // a role whose badge is being renewed
+  const [quickFor, setQuickFor] = useState(null); // a role whose 10-minute check is being started
   const [notice, setNotice] = useState('');
   const [q, setQ] = useState('');
   const [group, setGroup] = useState('all');
@@ -278,14 +339,16 @@ function MeSkillChecksV2() {
   const [face, setFace] = useState(null); // Vetting Trust T3: the start body waiting for the ID + selfie check
   const begin = async (body) => {
     let p;
-    try { p = await http(`${API}/start`, { method: 'POST', body }); } catch (e) {
-      if (e.code === 'face_check_needed') { setDialog(null); setRenewing(null); setFace(body); return; }
+    const { next: _back, ...send } = body; // `next`: where the 10-minute check goes back to (never sent)
+    try { p = await http(`${API}/start`, { method: 'POST', body: send }); } catch (e) {
+      if (e.code === 'face_check_needed') { setDialog(null); setRenewing(null); setQuickFor(null); setFace(body); return; }
       throw e;
     }
     writeStore(RUN_KEY, { ...body, id: p.id });
     setDialog(null);
     setRenewing(null);
-    setPaper({ ...p, refresh: !!body.refresh });
+    setQuickFor(null);
+    setPaper({ ...p, refresh: !!body.refresh, quick: !!body.quick, next: body.next });
     window.scrollTo?.(0, 0);
   };
 
@@ -295,7 +358,8 @@ function MeSkillChecksV2() {
     resumed.current = true;
     const run = readStore(RUN_KEY);
     const role = run && cat.roles.find((r) => r.test === run.skill);
-    if (run && role?.last && !role.last.done && role.last.id === run.id) begin(run).catch((e) => { writeStore(RUN_KEY, null); setErr(e.message); });
+    if (run?.quick) begin(run).catch(() => writeStore(RUN_KEY, null)); // the 10-minute check isn't on the role cards
+    else if (run && role?.last && !role.last.done && role.last.id === run.id) begin(run).catch((e) => { writeStore(RUN_KEY, null); setErr(e.message); });
     else if (run) writeStore(RUN_KEY, null);
   }, [cat]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -321,6 +385,16 @@ function MeSkillChecksV2() {
     setParams({}, { replace: true });
   }, [cat, id, wantRefresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ?quick=<slug> (a job page's "Take a 10-minute check"): open that role's 10-minute check
+  const wantQuick = params.get('quick');
+  const next = /^\/jobs\/[\w-]+$/.test(params.get('next') || '') ? params.get('next') : ''; // only back to a job page
+  useEffect(() => {
+    if (!cat || id || !wantQuick) return;
+    const r = cat.roles.find((x) => x.slug === wantQuick || x.test.toLowerCase() === wantQuick.toLowerCase());
+    if (r) setQuickFor(r);
+  }, [cat, id, wantQuick]);
+  const closeQuick = () => { setQuickFor(null); setParams({}, { replace: true }); };
+
   const onRenew = (r) => { setErr(''); setNotice(''); setRenewing(r); };
   const closeRenew = () => { setRenewing(null); if (wantRefresh) setParams({}, { replace: true }); };
 
@@ -336,7 +410,8 @@ function MeSkillChecksV2() {
     writeStore(RUN_KEY, null);
     setPaper(null);
     load();
-    nav(`/me/skill-checks/${pid}`, { state: result ? { result } : null });
+    const back = paper.next ? `?next=${encodeURIComponent(paper.next)}` : '';
+    nav(`/me/skill-checks/${pid}${back}`, { state: result ? { result } : null });
   };
 
   const verifiedCount = cat ? cat.roles.filter((r) => r.verified && !r.verified.expired).length : 0;
@@ -356,7 +431,7 @@ function MeSkillChecksV2() {
   if (paper) {
     return (
       <>
-        <MeHead title={paper.refresh ? 'Badge refresher' : 'Skill check'} sub={`${paper.role || paper.skill} · ${paper.questions.length} questions. Pick one answer for each; it is sent by itself when the time ends.`} />
+        <MeHead title={paper.refresh ? 'Badge refresher' : paper.quick ? t('me.quick.head') : 'Skill check'} sub={`${paper.role || paper.skill} · ${paper.questions.length} questions. Pick one answer for each; it is sent by itself when the time ends.`} />
         <Suspense fallback={<Skel cards={1} lines={5} label="Opening the test" />}>
           <TestRunner paper={paper} onDone={finished} onError={(m) => { writeStore(RUN_KEY, null); setPaper(null); setErr(m); load(); }} />
         </Suspense>
@@ -370,7 +445,7 @@ function MeSkillChecksV2() {
       <>
         <MeHead title="Your skill check result" right={<Link className="btn btn-ghost" to="/me/skill-checks"><IcArrowLeft size={16} /> All skill checks</Link>} />
         <Suspense fallback={<Skel cards={1} lines={4} label="Loading your result" />}>
-          <Result key={id} id={id} initial={loc.state?.result} onRetest={retest} />
+          <Result key={id} id={id} initial={loc.state?.result} onRetest={retest} next={next} />
         </Suspense>
       </>
     );
@@ -473,6 +548,7 @@ function MeSkillChecksV2() {
 
       {trust && <Suspense fallback={null}><WorkTests /></Suspense>}
       <MeCard tone="flat" className="mcard-tight" icon={<IcLock />} title="Fair and private" sub="No camera and no screen recording. Companies see only your badge and scores, and only if you choose to show the score." headingLevel={2} />
+      {quickFor && <QuickDialog r={quickFor} needConsent={!cat.consentAt} onConsent={(at) => setCat({ ...cat, consentAt: at })} onClose={closeQuick} onGo={(body) => begin({ ...body, ...(next ? { next } : {}) })} />}
       {renewing && <RenewDialog r={renewing} needConsent={!cat.consentAt} onConsent={(at) => setCat({ ...cat, consentAt: at })} onClose={closeRenew} onGo={begin} />}
       {face && (
         <Suspense fallback={null}>

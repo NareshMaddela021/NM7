@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from app import automation, home_events, stories
 from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
+from app.admin import pagespeed as admin_pagespeed
 from app.admin import test_users
 from app.admin import views as admin_views
 from app.admin.console import router as admin_console_router
@@ -25,6 +26,7 @@ from app.auth.google_router import router as google_auth_router
 from app.auth.roles import router as roles_router
 from app.auth.router import router as auth_router
 from app.autoapply import admin as auto_admin
+from app.autoapply import approvelink as auto_approvelink
 from app.autoapply import demo as auto_demo
 from app.autoapply import firstpick as auto_firstpick
 from app.autoapply import helper as auto_helper  # noqa: F401  (Apply helper 1.1.0: its routes join /api/helper and Admin)
@@ -33,12 +35,14 @@ from app.autoapply import items as auto_items
 from app.autoapply import jobkit as auto_jobkit
 from app.autoapply import onetap as auto_onetap
 from app.autoapply import pill as auto_pill
+from app.autoapply import prep as auto_prep
 from app.autoapply import replies as auto_replies
 from app.autoapply import review as auto_review  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
 from app.autoapply import reviewer as cws_reviewer
 from app.autoapply import settings as auto_settings
 from app.autoapply import summary as auto_summary
 from app.autoapply import v2 as auto_v2
+from app.autoapply import wa_router as auto_wa
 from app.autoapply import weekly as auto_weekly
 from app.autoapply.ats import router as ats_router
 from app.billing import invoice_router as billing_docs
@@ -47,6 +51,7 @@ from app.billing import router as billing
 from app.blog import legacy as blog_legacy
 from app.certs.router import router as certs_router
 from app.college import alumni as college_alumni
+from app.college import autoapply as college_autoapply
 from app.college import campuses as college_campuses
 from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
@@ -87,6 +92,7 @@ from app.hire.vetting import admin as vetting_admin
 from app.hire.vetting import interview as vetting_interview
 from app.hire.vetting import jobs as vetting_jobs
 from app.hire.vetting import ladder as vetting_ladder
+from app.hire.vetting import quick as vetting_quick
 from app.hire.vetting import router as vetting_router
 from app.hire.vetting import trust as vetting_trust
 from app.hire.vetting import verify as vetting_verify
@@ -96,6 +102,7 @@ from app.jobs import admin as jobs_admin
 from app.jobs import alerts as jobs_alerts
 from app.jobs import apply as jobs_apply
 from app.jobs import foryou as jobs_foryou
+from app.jobs import hiring_lane as jobs_hiring_lane
 from app.jobs import ingest as jobs_ingest
 from app.jobs import public as jobs_public
 from app.jobs import reports as jobs_reports
@@ -129,8 +136,14 @@ from app.partners import router as partners
 from app.payments.admin import admin as payments_admin
 from app.payments.router import router as payments_router
 from app.photos.router import router as photos_router
+from app.playground import college_tests as playground_college
+from app.playground import company_tests as playground_company
+from app.playground import rounds as playground_rounds
+from app.playground import snippets as playground_snippets
+from app.playground import stepc as playground_stepc
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
+from app.runner import router as runner
 from app.seek import demo as seek_demo
 from app.seek import feedback as seek_feedback
 from app.seek import first90 as seek_first90
@@ -217,6 +230,10 @@ async def after_start(get_db) -> None:
 
         await job_search.reindex(get_db(), limit=30000)  # PR C: jobs without (current) search tokens
         await job_search.warm(get_db())  # and their ranking fields in memory, so the first searches are fast
+        from app.jobs.public import board_cities
+
+        await job_search.warm_board(get_db(), get_settings().jobs_search_engine)  # hotfix 2: /jobs from memory
+        await board_cities(get_db())
     except Exception:  # noqa: BLE001  (GET /api/jobs finds unindexed jobs the old way; the automation pass retries)
         logging.getLogger("nm7").exception("job search indexing failed")
     # PR C: everything loaded so far (modules, settings, the search's caches) lives as long as the process; frozen, the
@@ -369,6 +386,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_apply.me_router)  # /api/me/job-followups
     app.include_router(jobs_apply.public)  # /api/public/jobs/stop-followups
     app.include_router(jobs_foryou.router)  # /api/me/jobs-for-you (J6)
+    app.include_router(jobs_hiring_lane.router)  # /api/me/hiring-on-nm7 (Companies hiring on Nm7 lane)
     app.include_router(company_signup.router)  # /api/company/... sign-up and the company's own pages (Phase 2)
     app.include_router(company_security.router)  # /api/company-account/... 2-step, devices
     app.include_router(company_admin.router)  # /api/admin/companies (trust queue)
@@ -383,11 +401,19 @@ def create_app() -> FastAPI:
     app.include_router(jobs_reports.admin)  # /api/admin/job-reports
     app.include_router(jobs_alerts.me)  # /api/me/job-alerts (C6)
     app.include_router(jobs_saved_searches.me)  # /api/me/saved-searches (PR C)
+    app.include_router(playground_snippets.me)  # /api/me/playground: saved code on /playground
+    app.include_router(playground_rounds.me)  # /api/me/playground/rounds: timed coding rounds, mock interview (STEP D)
+    app.include_router(playground_rounds.admin)  # /api/admin/playground/rounds: rounds with integrity flags
+    app.include_router(playground_company.company)  # /api/company/{cid}/playground/tests: company coding tests
+    app.include_router(playground_company.me)  # /api/me/playground/tests: my company tests and college sets
+    app.include_router(playground_college.staff)  # /api/org/{org_id}/playground/sets: college sets, drive round
+    app.include_router(playground_college.me)  # /api/me/playground/sets/{sid}/start
     app.include_router(auto_settings.router)  # /api/me/auto-apply (Phase 3, A1)
     app.include_router(auto_items.router)  # /api/me/auto-apply/items (A2, A3)
     app.include_router(auto_v2.router)  # /api/me/auto-apply/v2 (Auto Apply 2.0, behind its launch switch)
     app.include_router(auto_v2.admin)  # /api/admin/auto-apply/v2
     app.include_router(auto_replies.router)  # /api/me/auto-apply/v2/inbox (A7 replies inbox, behind the switch)
+    app.include_router(auto_prep.router)  # /api/me/auto-apply/v2/prep/{id} (interview prep for an interview reply)
     app.include_router(auto_weekly.router)  # /api/me/auto-apply/v2/week (A7 weekly summary, behind the switch)
     app.include_router(auto_weekly.me)  # /api/me/weekly-report (P2e: the weekly report email, opt-in)
     app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
@@ -395,6 +421,8 @@ def create_app() -> FastAPI:
     app.include_router(integrations_sp.router)  # /api/me/integrations/site-password (step B: the saved password)
     app.include_router(integrations_sp.helper)  # /api/helper/site-password (the Apply helper 1.2 fills it on a tap)
     app.include_router(integrations.router)  # /api/me/integrations (Integrations: the Nm7 application address, ...)
+    app.include_router(auto_wa.me)  # /api/me/whatsapp-updates (job seeker WhatsApp updates, behind its own switch)
+    app.include_router(auto_wa.admin)  # /api/admin/whatsapp-updates (the switch, counts, templates)
     app.include_router(auto_onetap.router)  # /api/me/auto-apply/v2/onetap and /helper (A6 one tap, behind the switch)
     app.include_router(cws_reviewer.router)  # /api/admin/auto-apply/cws-reviewer (the Chrome Web Store reviewer)
     app.include_router(auto_jobkit.router)  # /api/apply-kit: "Make an apply kit for this job" (behind the 2.0 switch)
@@ -405,6 +433,7 @@ def create_app() -> FastAPI:
     app.include_router(auto_summary.router)  # /api/me/auto-apply/summary, /emails (A6)
     app.include_router(auto_summary.public)  # /api/public/auto-apply/stop-emails
     app.include_router(auto_pill.router)  # /api/me/auto-apply/pill: the dashboard's status pill
+    app.include_router(auto_approvelink.public)  # /api/public/auto-apply/link (one-tap Approve / Skip links)
     app.include_router(auto_admin.router)  # /api/admin/auto-apply (A7)
     app.include_router(auto_admin.company)  # /api/company/{id}/applicants/{app}/irrelevant
     app.include_router(auto_demo.admin)  # /api/admin/auto-apply/demo
@@ -445,6 +474,7 @@ def create_app() -> FastAPI:
     app.include_router(vetting_router.me)  # /api/me/skill-checks (Vetting V2: 50 roles, bands, tasks, integrity)
     app.include_router(vetting_admin.admin)  # /api/admin/vetting (rubrics, review / integrity queues, stats)
     app.include_router(vetting_jobs.public)  # /api/public/vetting/stop-invites
+    app.include_router(vetting_quick.public)  # /api/public/vetting/verified/{token} (the 10-minute check's tag link)
     app.include_router(vetting_interview.me)  # /api/me/interviews (Vetting V3: AI screening interview)
     app.include_router(vetting_interview.company)  # /api/company/{cid}/hire/interview/{uid}
     app.include_router(vetting_interview.admin)  # /api/admin/vetting/interviews
@@ -490,6 +520,8 @@ def create_app() -> FastAPI:
     app.include_router(trust_code.me)  # /api/me/trust/code/{aid} (T14: coding task: draft, run, submit)
     app.include_router(trust_code.company)  # /api/company/{cid}/trust/code/{uid} (T14: coding result + editor replay)
     app.include_router(trust_code.admin)  # /api/admin/trust/code (T14: sandbox, limits, problems, results, replays)
+    app.include_router(runner.me)  # /api/runner/status, /run (Playground B: C, C++, Java, Go, Node on Nm7's runner)
+    app.include_router(runner.admin)  # /api/admin/runner (switch, rate limits, queue, runs, errors, cost)
     app.include_router(trust_tth.admin)  # /api/admin/trust/tth (T13: "Needs attention" thresholds)
     app.include_router(trust_worktests.me)  # /api/me/trust/worktests, /reliability (T15)
     app.include_router(trust_worktests.public)  # /api/public/trust/rel/att|stay|me (T15: one-tap reliability links)
@@ -512,6 +544,9 @@ def create_app() -> FastAPI:
     app.include_router(simple.org)  # /api/org/{org_id}/simple (a college's Simple by default)
     app.include_router(jobs_alerts.public)  # /api/public/jobs/stop-alerts
     app.include_router(jobs_saved_searches.public)  # /api/public/jobs/stop-search-alerts (PR C)
+    for r in playground_stepc.ROUTERS:  # /playground STEP C: projects, hidden tests, notebooks, tutor, challenges
+        app.include_router(r)  # (before the snippet links: /api/public/playground/{token} would catch /problems)
+    app.include_router(playground_snippets.public)  # /api/public/playground/{token}: a shared snippet, read only
     app.include_router(org_feedback.portal)  # /api/recruiter/{token}/feedback (R4)
     app.include_router(org_feedback.account)  # /api/recruiter-account/drives/{id}/feedback
     app.include_router(org_feedback.staff)  # /api/org/{org_id}/recruiter-feedback
@@ -551,11 +586,14 @@ def create_app() -> FastAPI:
     app.include_router(college_report.staff)  # /api/org/{org_id}/report/year.pdf, …/drives/{id}/report.pdf
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
+    app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)
+    app.include_router(college_autoapply.staff)  # /api/org/{org_id}/auto-apply (progress, default on / off)
     app.include_router(college_campuses.admin)  # /api/admin/college-groups
     app.include_router(stories.admin)  # /api/admin/stories
     app.include_router(stories.public)  # /api/public/stories
     app.include_router(admin_daily.router)  # /api/admin/today (Dashboard → Today, Share to WhatsApp)
     app.include_router(admin_daily_report.router)  # /api/admin/daily-report (Admin → Daily report)
+    app.include_router(admin_pagespeed.router)  # /api/admin/daily-report/pagespeed (weekly PageSpeed + SEO checks)
     app.include_router(account_delete.admin)  # /api/admin/deletion-requests
     app.include_router(referral_rewards.admin)  # /api/admin/referral-rewards (see, revoke)
     app.include_router(college_campuses.owner)  # /api/college-group/{id} (roll-up, shared format, drives, invites)

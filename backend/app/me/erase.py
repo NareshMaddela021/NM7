@@ -28,6 +28,7 @@ from app.core.db import (
     AUTO_ALIASES,
     AUTO_COPIES,
     AUTO_ITEMS,
+    AUTO_LINK_USES,
     AUTO_MAIL,
     AUTO_MORNINGS,
     AUTO_REPLIES,
@@ -89,6 +90,7 @@ from app.core.db import (
     VETTING_LEVEL_LOG,
     VETTING_PHOTOS,
     VETTING_QUEUE,
+    VETTING_QUICK,
     VETTING_VERIFIED,
     WEBHOOK_EVENTS,
 )
@@ -131,6 +133,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["hire_events"] = await gone(HIRE_EVENTS, mine)  # reliability events (Phase 5)
     out["skill_checks"] = await gone(SKILL_ATTEMPTS, mine)  # skill check results and spoken text (Phase 5)
     out["skill_verified"] = await gone(VETTING_VERIFIED, mine)  # Vetting V2: "Skill verified" badges
+    out["skill_quick"] = await gone(VETTING_QUICK, mine)  # the 10-minute check's "Verified" tags
     out["vetting_queue"] = await gone(VETTING_QUEUE, mine)  # Vetting V2: review / integrity items about them
     out["vetting_photos"] = await gone(VETTING_PHOTOS, mine)  # Vetting V2: photos of past work
     out["vetting_levels"] = await gone(VETTING_LEVEL_LOG, mine)  # Vetting V1: level history
@@ -152,6 +155,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["auto_apply_versions"] = await gone(AUTO_COPIES, mine)  # the tailored resumes, cover notes and answers
     out["apply_helper"] = await gone(HELPER_TOKENS, mine) + await gone(HELPER_CODES, mine)  # A6: paired browsers
     out["site_password"] = await gone(SITE_SECRETS, mine)  # Integrations: the saved password for company job sites
+    out["auto_apply_links"] = await gone(AUTO_LINK_USES, mine)  # one-tap approve links already used
     out["auto_apply_address"] = await gone(AUTO_ALIASES, mine)  # A3: the apply address (never reused: replies stop)
     out["program_apps"] = await gone(PROGRAM_APPS, mine)  # Phase 6 S8: certificates stop verifying
     out["certificates"] = await gone(CERTIFICATES, mine)

@@ -366,6 +366,10 @@ def forward_email(u: dict[str, Any], r: dict[str, Any], apply_addr: str) -> Emai
         "--",
         f"Reply to this email to answer them directly. You can also see it in Nm7: {site}/me/auto-apply/v2",
     ]
+    if r.get("kind") == "interview" and r.get("item_id"):  # the interview alert: a link to the prep page
+        from app.autoapply import prep
+
+        lines.append(f"Get ready: practice questions for this role and company: {prep.link(r['item_id'])}")
     text = "\n".join(lines)
     from html import escape
 

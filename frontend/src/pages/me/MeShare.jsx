@@ -1,6 +1,6 @@
 // Shareable resume link (nm7.si/r/<name>): on/off, which resume, hide phone, views.
 // Also the public page that recruiters open.
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useToast } from '../../components/ui';
 import { Logo } from '../../components/Header';
@@ -17,6 +17,8 @@ import ShareResume from '../../components/ShareResume';
 import { downloadQrPng, qrFileName } from '../../lib/qr';
 import { namedUrl, shareUrl } from '../../lib/shareLink';
 import { IcCheck } from '../../components/icons';
+
+const ProfileProjects = lazy(() => import('../playground/project/ProfileProjects')); // published playground projects
 
 const DAY = 864e5;
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
@@ -133,6 +135,7 @@ function LivePublicResume({ slug }) {
             </div>
           )}
           <ResumePreview data={st.r.data} design={designOf(st.r.data)} />
+          <Suspense fallback={null}><ProfileProjects slug={slug} /></Suspense>
           <span className="xs faint" style={{ textAlign: 'center' }}>Made with Nm7 · <Link to="/">Build yours free</Link></span>
         </>
       )}

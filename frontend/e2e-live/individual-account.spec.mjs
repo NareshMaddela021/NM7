@@ -9,6 +9,9 @@
 import { expect, test } from '@playwright/test';
 import { PASSWORD, email, lastCode, login, seed } from './helpers.mjs';
 import { SIZES, call, json, noSideScroll } from './college.mjs';
+// finish a quick start: the job seeker one needs a resume or a LinkedIn link, and the builder's empty first resume no
+// longer counts (No resume means no resume), so the job seeker gives a LinkedIn link like a person would
+const finishSetup = (role) => ({ step: 'results', done: true, ...(role === 'jobseeker' ? { answers: { linkedin: 'https://www.linkedin.com/in/asha-e2e' } } : {}) });
 
 const ORG_LINK = 'Hiring or placements? Go to Nm7 for companies / colleges';
 
@@ -70,7 +73,7 @@ for (const [label, opts] of SIZES) {
       await switchTo(page, name, 'Job seeker');
       await page.waitForURL('**/start/jobseeker');
       // once both are done: switch to the job seeker dashboard and back to the student one
-      for (const r of ['jobseeker', 'student']) expect((await call(page, `/api/me/setup/${r}`, json('PUT', { step: 'results', done: true }))).status).toBe(200);
+      for (const r of ['jobseeker', 'student']) expect((await call(page, `/api/me/setup/${r}`, json('PUT', finishSetup(r)))).status).toBe(200);
       await page.goto('/me');
       await page.waitForURL(/\/me$/);
       await expect(page.getByRole('heading', { level: 1, name: /^Hi Asha/ })).toBeVisible();
@@ -109,7 +112,7 @@ for (const [label, opts] of SIZES) {
       expect(await noSideScroll(page)).toBe(true);
       const me = (await call(page, '/api/auth/me')).body;
       expect(me).toMatchObject({ roles: ['jobseeker', 'expert'], activeRole: 'expert', role: 'expert', expertStatus: 'draft' });
-      for (const r of ['jobseeker', 'expert']) expect((await call(page, `/api/me/setup/${r}`, json('PUT', { step: 'results', done: true }))).status).toBe(200);
+      for (const r of ['jobseeker', 'expert']) expect((await call(page, `/api/me/setup/${r}`, json('PUT', finishSetup(r)))).status).toBe(200);
 
       // the gate: paid-work pages send an unapproved expert back to the application; no orders reach them
       await page.goto('/expert/orders');

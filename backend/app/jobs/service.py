@@ -20,7 +20,7 @@ from pymongo.errors import DuplicateKeyError
 from app.auth.models import new_id
 from app.core.db import JOBS
 from app.core.time import now
-from app.jobs.model import CONTENT, JobIn, errors_of, slug_for, to_doc
+from app.jobs.model import CONTENT, JobIn, dedupe_keys, errors_of, slug_for, to_doc
 from app.jobs.search import indexed
 
 Outcome = Literal["created", "updated", "skipped"]
@@ -32,8 +32,11 @@ async def save(
 ) -> tuple[Outcome, dict]:
     t = now()
     fields = to_doc(job)
-    old = await db[JOBS].find_one({"dedupe_key": fields["dedupe_key"]})
+    old = await db[JOBS].find_one({"dedupe_key": {"$in": dedupe_keys(job)}})
     if old:
+        if old["dedupe_key"] != fields["dedupe_key"]:  # stored under the legacy key: it takes the new one (no copy)
+            await db[JOBS].update_one({"_id": old["_id"]}, {"$set": {"dedupe_key": fields["dedupe_key"]}})
+            old = {**old, "dedupe_key": fields["dedupe_key"]}
         changed = {k: fields[k] for k in CONTENT if old.get(k) != fields[k]}
         if not changed:
             return "skipped", old
@@ -87,7 +90,7 @@ async def save_batch(
             row["id"] = doc["_id"]
         else:
             fields = to_doc(job)
-            old = await db[JOBS].find_one({"dedupe_key": fields["dedupe_key"]})
+            old = await db[JOBS].find_one({"dedupe_key": {"$in": dedupe_keys(job)}})
             result = "created" if not old else "skipped" if all(old.get(k) == fields[k] for k in CONTENT) else "updated"
             if old:
                 row["id"] = old["_id"]

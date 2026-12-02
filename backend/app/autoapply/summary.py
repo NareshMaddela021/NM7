@@ -37,6 +37,9 @@ public = APIRouter(prefix="/api/public/auto-apply", tags=["auto apply"])
 STYLE = "font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111"
 UNSUB_RULES = [(30, timedelta(hours=1))]
 OPEN = ("needs_answer",)
+APPROVE_LINE = (
+    "Waiting for your approval (each link opens Nm7 and asks you to confirm; nothing is sent until you tap Confirm):"
+)
 
 
 def emails_on(u: dict[str, Any]) -> bool:
@@ -155,7 +158,11 @@ async def stop_emails(body: TokenIn, request: Request, db: DB) -> dict[str, Any]
 # ---------- the emails ----------
 
 
-def _mail(u: dict[str, Any], subject: str, lines: list[str], buttons: list[tuple[str, str]]) -> Email:
+Rows = list[tuple[str, list[tuple[str, str]]]]
+
+
+def _mail(u: dict[str, Any], subject: str, lines: list[str], buttons: list[tuple[str, str]], rows: Rows = ()) -> Email:
+    """`rows`: jobs listed one per line, each with its own full links (the one-tap Approve / Skip links)."""
     site = get_settings().site_url.rstrip("/")
     first = (u.get("name") or "").split(" ")[0] or "there"
     stop = f"{site}/stop-alerts#t={unsub_token(u['_id'])}&k=autoapply"
@@ -164,6 +171,7 @@ def _mail(u: dict[str, Any], subject: str, lines: list[str], buttons: list[tuple
             f"Hi {first},",
             "",
             *lines,
+            *[f"- {name}\n" + "\n".join(f"  {label}: {url}" for label, url in links) for name, links in rows],
             "",
             *[f"{label}: {site}{path}" for label, path in buttons],
             "",
@@ -180,6 +188,18 @@ def _mail(u: dict[str, Any], subject: str, lines: list[str], buttons: list[tuple
     html = (
         f'<div style="{STYLE}"><p>Hi {escape(first)},</p>'
         + "".join(f"<p>{escape(x)}</p>" for x in lines)
+        + (
+            '<ul style="padding-left:18px">'
+            + "".join(
+                f'<li style="margin-bottom:10px">{escape(name)}<br>'
+                + " · ".join(f'<a href="{escape(url)}">{escape(label)}</a>' for label, url in links)
+                + "</li>"
+                for name, links in rows
+            )
+            + "</ul>"
+            if rows
+            else ""
+        )
         + f"<p>{btn}</p>"
         + f'<p style="color:#666;font-size:13px"><a href="{escape(stop)}" style="color:#666">Stop these emails</a></p>'
         + "</div>"
@@ -202,17 +222,25 @@ async def after_run(db, mailer, u: dict[str, Any], day: str, weekly: bool = True
     c = await today_counts(db, u["_id"], day)
     if fresh.get("auto_summary_day") != day and (c["applied"] or c["newToday"]):
         parts = [f"Applied {c['applied']}", f"{c['needsAnswer']} need your answer", f"{c['ready']} ready to apply"]
+        rows: Rows = []
         if c["waiting"]:
+            from app.autoapply.approvelink import email_rows
+
             parts.append(f"{c['waiting']} waiting for your approval")
+            rows = await email_rows(db, u["_id"])
+        lines = ["Here is what Auto Apply did today:", " · ".join(parts) + "."]
+        if rows:
+            lines.append(APPROVE_LINE)
         mail = _mail(
             fresh,
             "Auto Apply today: " + " · ".join(parts[:3]),
-            ["Here is what Auto Apply did today:", " · ".join(parts) + "."],
+            lines,
             [
                 ("Applied", "/me/jobs"),
-                ("Needs your answer", "/me/auto-apply#needs"),
-                ("Ready to apply", "/me/auto-apply#ready"),
+                ("Needs your answer", "/me/auto-apply/v2?tab=applied#needs"),
+                ("Ready to apply", "/me/auto-apply/v2?tab=applied#ready"),
             ],
+            rows,
         )
         if await send_safely(mailer, mail):
             await db[USERS].update_one({"_id": u["_id"]}, {"$set": {"auto_summary_day": day}})
