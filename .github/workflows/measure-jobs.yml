@@ -6,20 +6,27 @@ permissions: {}
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
-      - name: Distinct companies behind the live jobs (read-only user; prints totals and public company names only)
-        env:
-          URI: ${{ secrets.MONGODB_BACKUP_URI }}
+      - name: Distinct companies behind the live jobs (public jobs API only)
         run: |
-          [ -n "$URI" ] || { echo "MONGODB_BACKUP_URI not set"; exit 1; }
-          pip install -q "pymongo[srv]==4.10.1" tldextract==5.1.3
+          pip install -q tldextract==5.1.3 requests==2.32.3
           cat > count.py <<'PY'
           import os, re, collections
           from urllib.parse import urlsplit
           import tldextract
-          from pymongo import MongoClient
-          db = MongoClient(os.environ["URI"]).get_default_database()
+          import requests, time
+          API = "https://nm7-api.onrender.com/api/jobs"
+          def all_jobs():
+              first = requests.get(API, params={"page": 1, "sort": "new"}, timeout=60).json()
+              print("list keys:", list(first)[:12], "total:", first.get("total"), "per page:", len(first.get("jobs") or first.get("items") or []))
+              items = first.get("jobs") or first.get("items") or []
+              yield from items
+              page = 2
+              while items and page <= 500:
+                  r = requests.get(API, params={"page": page, "sort": "new"}, timeout=60)
+                  items = (r.json().get("jobs") or r.json().get("items") or []) if r.ok else []
+                  yield from items; page += 1; time.sleep(0.25)
           ATS = {"myworkdayjobs.com": "workday", "greenhouse.io": "greenhouse", "lever.co": "lever", "smartrecruiters.com": "smartrecruiters",
                  "icims.com": "icims", "taleo.net": "taleo", "successfactors.com": "successfactors", "successfactors.eu": "successfactors",
                  "zohorecruit.com": "zoho", "zohorecruit.in": "zoho", "darwinbox.in": "darwinbox", "keka.com": "keka", "ashbyhq.com": "ashby",
@@ -42,18 +49,21 @@ jobs:
               path = [p for p in urlsplit(url).path.split("/") if p]
               tenant = ex.subdomain.split(".")[0] if ex.subdomain and ex.subdomain.split(".")[0] not in ("www", "boards", "jobs", "careers", "apply", "job-boards") else (path[0] if path else "")
               return ("ats", f"{kind}:{tenant.lower()}")
-          q = {"status": "active"}
-          total = db.jobs.count_documents(q); allj = db.jobs.estimated_document_count()
+          total = 0
           names, normed, keys, kinds = set(), collections.defaultdict(set), collections.Counter(), collections.Counter()
           perkey_names = collections.defaultdict(collections.Counter); src = collections.Counter()
-          for j in db.jobs.find(q, {"company.name": 1, "applyUrl": 1, "source": 1, "applyMethod": 1}):
+          seen = set()
+          for j in all_jobs():
+              if j["id"] in seen: continue
+              seen.add(j["id"]); total += 1
               n = (j.get("company") or {}).get("name") or ""
-              names.add(n.strip()); normed[norm(n)].add(n.strip()); src[j.get("source") or "?"] += 1
-              k = key(j.get("applyUrl") or "") if j.get("applyUrl") else ("nm7", "org:" + norm(n))
+              names.add(n.strip()); normed[norm(n)].add(n.strip()); src["careers page" if j.get("fromCareersPage") else "posted on Nm7"] += 1
+              url = (j.get("apply") or {}).get("url") or ""
+              k = key(url) if url else ("nm7", "org:" + norm(n))
               kinds[k[0]] += 1
               kk = k if k[0] in ("site", "ats", "nm7") else ("name", norm(n))
               keys[kk] += 1; perkey_names[kk][n.strip()] += 1
-          print(f"jobs in collection: {allj}; active: {total}; sources: {dict(src)}")
+          print(f"active jobs read: {total}; sources: {dict(src)}")
           print(f"apply link kinds (jobs): {dict(kinds)}")
           print(f"distinct company names as written: {len(names)}")
           print(f"distinct after cleaning names (Pvt Ltd, India, case...): {len(normed)}")
@@ -65,7 +75,7 @@ jobs:
           dup = [(k, c) for k, c in perkey_names.items() if len(c) > 1]
           print(f"companies written more than one way: {len(dup)}; examples:")
           for k, c in sorted(dup, key=lambda x: -sum(x[1].values()))[:12]: print(f"  {k[1]}: {list(c)[:5]}")
-          multi = [(k, len(s)) for k, s in normed.items() if len({key2 for key2 in s}) > 0 and sum(1 for kk in keys if kk[0]=='name' and kk[1]==k) == 0]
-          print("dbstats MB:", round(db.command("dbstats")["dataSize"] / 1048576, 1))
+          sites = sum(1 for k in keys if k[0] == "site"); ats = sum(1 for k in keys if k[0] == "ats"); nm = sum(1 for k in keys if k[0] in ("name", "nm7"))
+          print(f"of those companies: own website known from the apply link {sites}; hiring-system account only {ats}; name only (job boards / Nm7 posts) {nm}")
           PY
           python count.py
