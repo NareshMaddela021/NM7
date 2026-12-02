@@ -57,10 +57,11 @@ export const MIN_SCORES = [0, 60, 70, 80, 90];
 /** The shortlist's query: job, size, support, the Vetting V2 filters (verified only, test, minimum score) and the V1
  * ones (minimum level, ready now only, notice period at most, salary at most, city, experience band). */
 export function shortlistQuery(job, { support = '', verified = false, role = '', minScore = 0, minLevel = 0, readyNow = false,
-  noticeMax = -1, salaryMax = '', city = '', band = '' } = {}, nonTech = NT_NONE, work = WT_NONE) {
+  noticeMax = -1, salaryMax = '', city = '', band = '', verifiedOnly = false } = {}, nonTech = NT_NONE, work = WT_NONE) {
   const q = new URLSearchParams({ job, size: '100' });
   if (support) q.set('support', support);
   if (verified) q.set('verified', 'true');
+  if (verifiedOnly) q.set('verifiedOnly', 'true'); // p3a: only people with the "Verified" label
   if (role) q.set('role', role);
   if (Number(minScore) > 0) q.set('minScore', String(minScore));
   if (Number(minLevel) > 0) q.set('minLevel', String(minLevel));
@@ -74,7 +75,7 @@ export function shortlistQuery(job, { support = '', verified = false, role = '',
   workQuery(q, work);
   return q.toString();
 }
-export const NO_FILTERS = { verified: false, role: '', minScore: 0, minLevel: 0, readyNow: false, noticeMax: -1, salaryMax: '', city: '', band: '' };
+export const NO_FILTERS = { verifiedOnly: false, verified: false, role: '', minScore: 0, minLevel: 0, readyNow: false, noticeMax: -1, salaryMax: '', city: '', band: '' };
 const filtered = (f) => Object.keys(NO_FILTERS).some((k) => String(f[k]) !== String(NO_FILTERS[k]));
 
 /** The readiness score, its top 3 reasons as one line, and a fold listing the parts (out of their weights). */
@@ -112,6 +113,20 @@ export function whenLine(a, t) {
   const where = [...(a.cities || []), ...(a.remote ? [t('co.hire.remote')] : [])].join(', ');
   if (where) parts.push(where);
   return parts.join(' · ');
+}
+
+/** p3a: "Ready to join now / in 1 day / in N days" from the candidate's join date or notice period; '' when unknown
+ * (never guessed). */
+export function readyInLine(n, t) {
+  if (n == null || !Number.isFinite(Number(n))) return '';
+  const d = Number(n);
+  return d <= 0 ? t('co.hire.vf.now') : t('co.hire.vf.in', { n: d }); // n = 1: "in 1 day" (co.hire.vf.in.one)
+}
+
+/** p3a: the "Verified" chip (a skill badge the candidate shared, and a complete profile), or null. */
+export function VerifiedChip({ v, t }) {
+  if (!v) return null;
+  return <span className="mchip mchip-ok" title={t('co.hire.vf.why', { skills: (v.skills || []).join(', ') })} data-testid="co-hire-vf"><IcCheck size={14} /> {t('co.hire.vf.label')}</span>;
 }
 
 /** "Expects ₹25,000 a month · within your range" (or above / below / no range). */
@@ -225,6 +240,10 @@ export default function CompanyHire({ t, c }) {
         {d?.vetting && <fieldset className="hn-sv" data-testid="co-hire-sv-filters">
           <legend className="hn-sv-legend">{t('co.hire.sv.filters')}</legend>
           <label className="hn-sv-only">
+            <input type="checkbox" checked={vf.verifiedOnly} onChange={setV('verifiedOnly')} data-testid="co-hire-vf-only" />
+            <span>{t('co.hire.vf.only')}</span>
+          </label>
+          <label className="hn-sv-only">
             <input type="checkbox" checked={vf.verified} onChange={setV('verified')} data-testid="co-hire-sv-only" />
             <span>{t('co.hire.sv.only')}</span>
           </label>
@@ -318,10 +337,11 @@ export default function CompanyHire({ t, c }) {
                 {x.criteria?.mustTotal > 0 && <span className="xs muted" data-testid="co-hire-skills">Skills {x.match.score}% · must-haves count for half the match</span>}
                 <CriteriaStrip cr={x.criteria} />
                 {x.level && <LevelBadge level={x.level.level} label={x.level.label} readyNow={x.readyNow} lang={lang} />}
+                <VerifiedChip v={x.verifiedLabel} t={t} />
                 <Readiness x={x} lv={lv} />
                 <ul className="hn-chips">{reasons(x.match, t).map((r) => <li key={r} className="mchip mchip-neutral">{r}</li>)}</ul>
                 <dl className="hn-facts">
-                  <div><dt aria-hidden="true"><IcCalendar size={16} /></dt><dd data-testid="co-hire-when">{whenLine(x.availability, t)}</dd></div>
+                  <div><dt aria-hidden="true"><IcCalendar size={16} /></dt><dd data-testid="co-hire-when">{whenLine(x.availability, t)}{readyInLine(x.readyInDays, t) && <> · <strong data-testid="co-hire-ready-in">{readyInLine(x.readyInDays, t)}</strong></>}</dd></div>
                   <div><dt aria-hidden="true">₹</dt><dd data-testid="co-hire-salary">{salaryLine(x.salary, t)}</dd></div>
                   {x.verified?.length > 0 && <div><dt aria-hidden="true"><IcCheck size={16} /></dt><dd data-testid="co-hire-verified">{x.verified.map((v) => t('co.hire.verified', { skill: v.skill, date: new Date(v.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })).join(' · ')}</dd></div>}
                 </dl>

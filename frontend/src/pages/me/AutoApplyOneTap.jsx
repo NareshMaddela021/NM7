@@ -11,6 +11,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { API_BASE, http } from '../../services/http';
 import { Chip, Empty, Skel } from './kit';
 import { IcCheck } from '../../components/icons';
+import { ReviewButton } from './ReviewDrawer';
+import { rt } from './reviewStrings';
+import { useLang } from '../../lib/i18n';
 
 const BASE = '/api/me/auto-apply/v2';
 
@@ -175,7 +178,7 @@ function Kit({ id, toast }) {
   );
 }
 
-export function KitCard({ it, toast, onChanged, helper }) {
+export function KitCard({ it, toast, onChanged, helper, review = false }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState('');
   const act = async (what, msg) => {
@@ -212,6 +215,7 @@ export function KitCard({ it, toast, onChanged, helper }) {
       <div className="row g8 aa2-actions">
         {!it.closed && it.applyUrl && <button type="button" className="btn btn-signal btn-sm" disabled={!!busy} onClick={applyNow} data-testid="aa2-apply-now">{it.byEmail ? 'Write the email' : 'Apply now'}</button>}
         {!it.closed && <button type="button" className="btn btn-outline btn-sm" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="aa2-kit-open">{open ? 'Hide kit' : 'Open kit'}</button>}
+        {!it.closed && <ReviewButton id={it.id} toast={toast} missing={it.toAnswer || 0} open={review} onChanged={onChanged} />}
         <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => act('applied', 'Moved to Applied')} data-testid="aa2-i-applied">{it.closed ? 'I applied before it closed' : 'I applied'}</button>
         <button type="button" className="link-btn small" disabled={!!busy} onClick={() => act('dismiss', it.closed ? 'Removed' : 'Hidden. It won’t come back.')} data-testid="aa2-not-applying">{it.closed ? 'Remove' : 'Not applying'}</button>
       </div>
@@ -226,6 +230,7 @@ export function KitCard({ it, toast, onChanged, helper }) {
 }
 
 export function HelperPanel({ toast, first = null }) {
+  const [, lang] = useLang();
   const [d, setD] = useState(first); // first: what GET .../helper said (tests); loaded again on open
   const [code, setCode] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -267,13 +272,18 @@ export function HelperPanel({ toast, first = null }) {
           ))}
         </ul>
       )}
+      <span className="xs muted" data-testid="aa2-helper-review">{rt(lang)('rv.helperNote')}</span>
       {d && <span className="xs muted">The helper can only read your jobs-ready kits and mark a job applied. A browser stays signed in for {d.tokenDays} days at most.</span>}
     </section>
   );
 }
 
+// ?review=<id> (the helper's flow): that kit's review drawer opens at once
+const deepReview = () => { try { return new URLSearchParams(window.location.search).get('review') || ''; } catch { return ''; } };
+
 export default function OneTap({ toast, onChanged }) {
   const [d, setD] = useState(null);
+  const [deep] = useState(deepReview);
   const load = useCallback(() => http(`${BASE}/onetap`).then(setD).catch(() => setD({ items: [], open: 0, morning: null })), []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -290,7 +300,7 @@ export default function OneTap({ toast, onChanged }) {
         </span>
       </div>
       {d.items.length === 0 ? <Empty compact title="No jobs ready right now" testid="aa2-onetap-empty">When a job can only be applied to on the company’s own page, it comes here each morning with its kit.</Empty> : (
-        <ul className="stack g8 aa2-list">{d.items.map((it) => <KitCard key={it.id} it={it} toast={toast} onChanged={changed} helper={d.helper} />)}</ul>
+        <ul className="stack g8 aa2-list">{d.items.map((it) => <KitCard key={it.id} it={it} toast={toast} onChanged={changed} helper={d.helper} review={it.id === deep} />)}</ul>
       )}
       <HelperPanel toast={toast} />
     </div>

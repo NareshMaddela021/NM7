@@ -94,9 +94,12 @@ async def test_reports_pause_and_admin(client, outbox, db, make_client, admin_cl
     assert (await (await admin_client("support")).get("/api/admin/job-reports")).status_code == 403
 
 
-async def apply_nm7(db, uid, job_id, days_ago, answered_after=None, status="applied", key=None):
+async def apply_nm7(db, uid, job_id, days_ago, answered_after=None, status="applied", key=None, viewed_after=None):
     t = now() - timedelta(days=days_ago)
     tl = [{"status": "applied", "at": t}]
+    if viewed_after is not None:  # opening the applicants list marks it Viewed: the company's first action
+        tl.append({"status": "viewed", "at": t + timedelta(days=viewed_after)})
+        status = "viewed"
     if answered_after is not None:
         tl.append({"status": "shortlisted", "at": t + timedelta(days=answered_after)})
         status = "shortlisted"
@@ -112,6 +115,12 @@ async def apply_nm7(db, uid, job_id, days_ago, answered_after=None, status="appl
             "timeline": tl,
             "created_at": t,
             "updated_at": t,
+            # as app/jobs/apply.py: an Nm7 application to a company job carries the company
+            **(
+                {"company_id": j["company_id"]}
+                if (j := await db[JOBS].find_one({"_id": job_id})) and j.get("company_id")
+                else {}
+            ),  # fmt: skip
         }
     )
 
@@ -123,10 +132,16 @@ async def test_response_badge_and_no_silent_rejections(client, outbox, db):
     ).json()
     await apply_nm7(db, "u1", job["id"], 10, answered_after=2)
     await apply_nm7(db, "u2", job["id"], 9, answered_after=4)
-    assert (await trust.reply_stats(db, cid))["days"] is None  # only 2 answers: no badge
     await apply_nm7(db, "u3", job["id"], 8, answered_after=3)
+    await apply_nm7(db, "u4", job["id"], 7, viewed_after=1, answered_after=6)  # first action: viewed after 1 day
+    await apply_nm7(db, "u5", job["id"], 6)  # no action yet: asked, not counted
+    await apply_nm7(db, "u6", job["id"], 120, answered_after=1)  # older than 90 days: not counted
     rs = await trust.reply_stats(db, cid)
-    assert (rs["days"], rs["answered"], rs["asked"]) == (3, 3, 3)
+    assert (rs["acted"], rs["days"]) == (4, None)  # only 4 with a first action: no badge (never a made-up number)
+    await apply_nm7(db, "u7", job["id"], 5, viewed_after=5)
+    rs = await trust.reply_stats(db, cid)
+    # first actions after 2, 4, 3, 1 and 5 days: the median is 3
+    assert (rs["days"], rs["acted"], rs["answered"], rs["asked"]) == (3, 5, 4, 6)
     assert (await trust.refresh(db, cid))["replyDays"] == 3
     # silent for 15 days: closed, the student told (once a day; not when follow-up emails are off)
     await signup(client, outbox, email="silent@example.com", name="Sai Kumar")
