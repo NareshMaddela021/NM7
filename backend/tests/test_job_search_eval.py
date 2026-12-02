@@ -29,11 +29,11 @@ DATA = json.loads((Path(__file__).parent / "fixtures" / "job_search_eval.json").
 K = 5
 
 
-async def load(db) -> dict[str, str]:
+async def load(db, jobs=None) -> dict[str, str]:
     """The fixture's jobs in the database: fixture id -> job id."""
     t = now()
     ids = {}
-    for j in DATA["jobs"]:
+    for j in DATA["jobs"] if jobs is None else jobs:
         body = {
             "title": j["title"], "company": {"name": j["company"]}, "locations": j["locations"],
             "workType": j["workType"], "jobType": j["jobType"], "experience": j["experience"], "skills": j["skills"],
@@ -149,6 +149,22 @@ async def test_pm_examples(client, db):
     # "telecaller hyderabad": Hyderabad's telecallers; the Pune one is not an exact match
     first, r = await top("telecaller hyderabad")
     assert set(first) == {"tc1", "tc2", "tc3"} and r["understood"]["cities"] == ["Hyderabad"]
+
+
+async def test_level_cases(client, db):
+    """1 Dec: the person's level (app/jobs/levelfit.py) on the board's level filter, the quick start's results: the PM's
+    test user Asha (a student looking for Junior Data Analyst jobs) never gets "RTR Senior Analyst", "Senior
+    Consultant" or "Automation Engineer Lead Analyst"; a fresher, an experienced and a senior person each get their own
+    level first. "Senior Living", "Lead Generation" and a company called "Senior Infotech" are not senior jobs."""
+    ids = await load(db, DATA["levels"]["jobs"])
+    for case in DATA["levels"]["cases"]:
+        r = (await client.get("/api/jobs", params={"level": case["level"]})).json()
+        got = {ids[j["id"]]: j["levelRank"] for j in r["items"]}
+        assert not set(case["never"]) & set(got), (case["name"], set(case["never"]) & set(got))
+        assert set(case["shown"]) <= set(got), (case["name"], set(case["shown"]) - set(got))
+        assert all(got[i] == 0 for i in case["first"]), (case["name"], got)
+        assert all(got[i] > 0 for i in case["later"]), (case["name"], got)
+    assert all("levelRank" not in j for j in (await client.get("/api/jobs")).json()["items"])  # the board as it was
 
 
 IT_WAREHOUSE = {"itw1", "itw2", "itw3", "itw4"}
