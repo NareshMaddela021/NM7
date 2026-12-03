@@ -47,7 +47,8 @@ describe('pre-rendering the blog at build time', async () => {
     expect(html).toContain('<h1 class="display h2">How to make an ATS-friendly resume</h1>');
     expect(html).toContain('ATS software reads your resume before a person does.');
     expect(html).toContain('<h2>Use standard headings</h2>');
-    expect(html).toContain('Nm7 Team · 10 Oct 2026 · 2 min read');
+    // byline: named author, the published and (when later) the updated date, both as <time>
+    expect(html).toContain('<p class="blog-byline">By Nm7 Team · Published <time datetime="2026-10-10T05:00:00.000Z">10 Oct 2026</time> · Updated <time datetime="2026-10-12T08:30:00.000Z">12 Oct 2026</time> · 2 min read</p>');
     expect(html).toContain('href="/pricing#scan">Scan your resume free</a>');
     expect(html).not.toMatch(/<script>alert/);
     // related: the other ATS post, not the fresher one

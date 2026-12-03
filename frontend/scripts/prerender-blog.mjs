@@ -18,6 +18,8 @@ import { fetchOlder, mergePosts, scrubOldDomain, withPostCategories } from '../s
 import { pageEntries, urlset } from '../src/lib/seo/sitemaps.js';
 import { fixLinks } from './seo-links.mjs';
 import { writeSitemaps } from './sitemaps.mjs';
+import { bylineHtml } from '../src/lib/blog/byline.js';
+import { faqHtmlFor } from '../src/lib/blog/faq.js';
 import { page } from '../src/lib/seo/page.js';
 
 /** Where the older articles come from: the API (BLOG_API_BASE, else VITE_API_BASE); empty = not read. */
@@ -82,9 +84,9 @@ export const movedPage = (to) => `<!doctype html>
 `;
 
 export function postBody(p, related) {
-  const by = `<p class="blog-byline">${p.author ? `${esc(p.author.name)} · ` : ''}${esc(fmtDate(p.publishedAt))} · ${p.minutes} min read</p>`;
+  const by = `<p class="blog-byline">${bylineHtml(p)}</p>`;
   const crumbs = `<nav class="blog-crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a>${p.category ? ` / <a href="/blog/category/${esc(p.category.slug)}">${esc(p.category.name)}</a>` : ''}</nav>`;
-  const html = richTextToHtml(p.content) + faqToHtml(p.faq);
+  const html = richTextToHtml(p.content) + faqHtmlFor(p, faqToHtml);
   const art = `<article class="blog-article">${crumbs}<h1 class="display h2">${esc(p.title)}</h1>${by}${p.cover ? `<img class="blog-cover" src="${esc(p.cover.url)}" alt="" decoding="async"${p.cover.width && p.cover.height ? ` width="${p.cover.width}" height="${p.cover.height}"` : ''}>` : ''}<div class="blog-content">${html}</div></article>`;
   const cta = '<aside class="blog-cta" aria-label="Free resume scan"><strong>Is your resume ATS-ready?</strong><span>See your score and every issue in seconds.</span><a class="btn btn-ink" href="/pricing#scan">Scan your resume free</a></aside>';
   const rel = related.length ? `<section class="blog-related" aria-labelledby="blog-related-h"><h2 id="blog-related-h">Related articles</h2><div class="blog-grid">${related.map((r) => card(r, 'h3')).join('')}</div></section>` : '';
