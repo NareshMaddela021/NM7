@@ -115,7 +115,7 @@ from app.linkedin.router import router as linkedin_router
 from app.maintenance.router import router as maintenance_router
 from app.me import delete as account_delete
 from app.me import rewards as referral_rewards
-from app.me import student_pass
+from app.me import squad, student_pass
 from app.me.router import public as public_router
 from app.me.router import router as me_router
 from app.orders.router import router as orders_router
@@ -361,6 +361,11 @@ def create_app() -> FastAPI:
 
     app.include_router(job_removals.public)  # /api/public/job-removal (round J)
     app.include_router(job_removals.admin)  # /api/admin/jobs/removals (before /api/admin/jobs/{id})
+    from app.jobs import companies as job_companies
+    from app.jobs import company_about, company_logos  # noqa: F401  (their routes join the two routers below)
+
+    app.include_router(job_companies.public)  # /api/job-companies/{slug}
+    app.include_router(job_companies.admin)  # /api/admin/job-companies
     from app.jobs import collector_admin
 
     app.include_router(collector_admin.router)  # /api/admin/jobs/collector/* (round M; before /api/admin/jobs/{id})
@@ -400,6 +405,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_reports.admin)  # /api/admin/job-reports
     app.include_router(jobs_alerts.me)  # /api/me/job-alerts (C6)
     app.include_router(jobs_saved_searches.me)  # /api/me/saved-searches (PR C)
+    app.include_router(jobs_saved_searches.default)  # /api/me/job-search-default: the Exclude filter saved as default
     app.include_router(playground_snippets.me)  # /api/me/playground: saved code on /playground
     app.include_router(playground_rounds.me)  # /api/me/playground/rounds: timed coding rounds, mock interview (STEP D)
     app.include_router(playground_rounds.admin)  # /api/admin/playground/rounds: rounds with integrity flags
@@ -594,6 +600,8 @@ def create_app() -> FastAPI:
     app.include_router(admin_pagespeed.router)  # /api/admin/daily-report/pagespeed (weekly PageSpeed + SEO checks)
     app.include_router(account_delete.admin)  # /api/admin/deletion-requests
     app.include_router(referral_rewards.admin)  # /api/admin/referral-rewards (see, revoke)
+    app.include_router(squad.admin)  # /api/admin/squad (switch, counts, credits)
+    app.include_router(squad.router)  # /api/me/squad (WhatsApp invites, invite status, Auto Apply bonus)
     app.include_router(college_campuses.owner)  # /api/college-group/{id} (roll-up, shared format, drives, invites)
     app.include_router(college_campuses.me)  # /api/me/college-groups
     app.include_router(college_reviews.staff)  # /api/org/{org_id}/reviewers (invite, assign)

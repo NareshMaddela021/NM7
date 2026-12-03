@@ -100,6 +100,26 @@ export const saveSearch = (body) => http('/api/me/saved-searches', { method: 'PO
 export const changeSearch = (id, body) => http(`/api/me/saved-searches/${encodeURIComponent(id)}`, { method: 'PATCH', body });
 export const deleteSearch = (id) => http(`/api/me/saved-searches/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
+/* ---------- the Exclude filter saved as the person's default ---------- */
+
+const DEFAULT_URL = '/api/me/job-search-default';
+/** {excludeStaffing, excludeCompany, at}: at is null when nothing is saved. Offline: nothing saved. */
+export const getExcludeDefault = () => (LIVE ? http(DEFAULT_URL) : Promise.resolve({ excludeStaffing: false, excludeCompany: [], at: null }));
+export const saveExcludeDefault = (s) => http(DEFAULT_URL, { method: 'PUT', body: { excludeStaffing: s.excludeStaffing === 'true', excludeCompany: s.excludeCompany || [] } });
+export const clearExcludeDefault = () => http(DEFAULT_URL, { method: 'DELETE' });
+/** The default as the search's state ({} when nothing is saved). */
+export function excludeState(d) {
+  const out = {};
+  if (d?.excludeStaffing) out.excludeStaffing = 'true';
+  if (d?.excludeCompany?.length) out.excludeCompany = d.excludeCompany.slice(0, MAX_LIST);
+  return out;
+}
+/** The same exclusions (case aside, order aside)? */
+export function sameExclusions(a = {}, b = {}) {
+  const key = (x) => `${x.excludeStaffing === 'true' ? 1 : 0}|${(x.excludeCompany || []).map((c) => c.toLowerCase()).sort().join(',')}`;
+  return key(a) === key(b);
+}
+
 /* ---------- "No exact match" ---------- */
 
 /** The parts of "Showing nearby: ..." for what the API let go of, in the page's words. */

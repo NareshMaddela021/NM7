@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } fr
 import Header from './components/Header';
 import { notePage, onCheck, onGate } from './lib/downloads';
 import { Spinner } from './components/ui';
+import { prerendered } from './lib/blog/prerendered';
 import { useAuth, previewSignIn, previewUsers, LIVE } from './lib/auth';
 import { RequireAuth } from './pages/auth/RequireAuth';
 import { applyMeta, currentMeta, usePageMeta } from './lib/meta';
@@ -326,7 +327,13 @@ function NotFound() {
   );
 }
 
-const Fallback = () => <div className="row g12 muted" role="status" style={{ padding: '96px 24px', justifyContent: 'center' }}><Spinner /> Loading…</div>;
+// A blog address opened straight from the server: its pre-rendered page stays on screen while the blog's code
+// loads (no blank "Loading" screen, nothing moves; see lib/blog/prerendered.js). Other pages: the "Loading" line.
+function Fallback() {
+  const pre = prerendered(useLocation().pathname);
+  if (pre) return <div className="blog-static" dangerouslySetInnerHTML={{ __html: pre.page }} />; // safe: the page's own pre-rendered HTML
+  return <div className="row g12 muted" role="status" style={{ padding: '96px 24px', justifyContent: 'center' }}><Spinner /> Loading…</div>;
+}
 
 /** "Waking up the server": shown while any API request has been running for more than 3 s (the free plan sleeps
  * when idle and the first request takes up to a minute). */
