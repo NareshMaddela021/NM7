@@ -77,6 +77,10 @@ async def page(db, uid: str) -> dict[str, Any]:
         card: dict[str, Any] = {"key": key, "status": "soon"}
         if key == "address":
             card = await address_card(db, u, site)
+        elif key in ("site_password", "chrome_helper"):  # step B (app/integrations/site_password_api.py)
+            from app.integrations import site_password_api as SPA
+
+            card = await (SPA.password_card if key == "site_password" else SPA.helper_card)(db, u, site)
         out.append({**card, "title": title, "line": line})
     return {"cards": out}
 

@@ -126,6 +126,7 @@ HELPER_MISSES = "auto_helper_misses"  # opt-in, anonymous: labels the helper cou
 # Auto Apply 2.0 one-tap approve links (email, later WhatsApp): _id = keyed hash of a used link, gone after expiry
 AUTO_LINK_USES = "auto_link_uses"
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
+SITE_SECRETS = "integration_site_secrets"  # _id = user id: the saved password for job sites (encrypted), sites used
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
 JOB_COMPANIES = "job_companies"  # companies behind the careers-page jobs: one per name (app/jobs/companies.py)
@@ -343,6 +344,7 @@ COLLECTIONS = (
     HELPER_ANSWERS,
     HELPER_MISSES,
     HELPER_STATS,
+    SITE_SECRETS,
     AUTO_LINK_USES,
     CWS_REVIEWER,
     HIRE_PROFILES,
@@ -558,6 +560,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("cache_key", unique=True, partialFilterExpression=_str("cache_key")),
     ],
     AUTO_ALIASES: [IndexModel("user_id", unique=True)],
+    SITE_SECRETS: [IndexModel("used_at")],  # retention: deleted after a year without use
     AUTO_MAIL: [
         # one first email and one follow-up per (candidate, job), ever
         IndexModel([("user_id", ASCENDING), ("job_id", ASCENDING), ("kind", ASCENDING)], unique=True),
