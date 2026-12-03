@@ -22,6 +22,7 @@ import { modeOf } from '../Modes';
 import { OutItem, PreviewFrame } from '../Playground';
 import FileTree from './FileTree';
 import TestsPanel from './TestsPanel';
+import TutorPanel from '../tutor/TutorPanel';
 import '../../../styles/playground.css';
 import '../../../styles/playground-learn.css';
 
@@ -355,6 +356,10 @@ export default function ProjectPage() {
                 </section>
               )}
               {status && <p className="xs muted" role="status">{status}</p>}
+              {language !== 'web' && !readOnly && (
+                <TutorPanel language={language} code={files.find((f) => f.path === active)?.text || ''} lang={lang} t={t}
+                  error={[...errLines.map((l) => l.text), result?.error].filter(Boolean).join('\n')} />
+              )}
               {language !== 'web' && (
                 <TestsPanel tests={tests} onChange={(x) => { touch(); setTests(x); }} results={testResults} running={running} onRun={runTests}
                   readOnly={readOnly} hiddenCount={view?.hiddenCount || 0} canCheckHidden={!!proj?.source && canSave}
