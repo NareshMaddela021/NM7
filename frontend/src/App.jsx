@@ -76,6 +76,9 @@ const StopAlerts = lazy(() => import('./pages/StopAlerts'));
 const Reference = lazy(() => import('./pages/Reference')); // Vetting V4: a referee's 5 questions (#t=…)
 const HireStillReady = lazy(() => import('./pages/HireStillReady'));
 const AutoApplyConfirm = lazy(() => import('./pages/AutoApplyConfirm')); // one-tap Approve / Skip links (no sign-in)
+// rounds G1/G2: the official pages about Nm7 (words in src/content/featurePages.js)
+const AboutPage = lazy(() => import('./pages/features/About'));
+const FeaturePage = lazy(() => import('./pages/features/FeaturePage'));
 const HireWalkin = lazy(() => import('./pages/HireWalkin'));
 const Intake = lazy(() => import('./pages/Intake'));
 const Refund = lazy(() => import('./pages/Refund'));
@@ -421,6 +424,10 @@ export default function App() {
         <Route path="/reference" element={<Reference />} />
         <Route path="/hire/still-ready" element={<HireStillReady />} />
         <Route path="/auto-apply/confirm" element={<AutoApplyConfirm />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/auto-apply" element={<FeaturePage pageKey="autoApply" />} />
+        <Route path="/chrome-helper" element={<FeaturePage pageKey="chromeHelper" />} />
+        <Route path="/skill-checks" element={<FeaturePage pageKey="skillChecks" />} />
         <Route path="/hire/walkin/:token" element={<RequireAuth role="customer"><HireWalkin /></RequireAuth>} />
         <Route path="/orders/:id" element={<OrderRedirect />} />
         <Route path="/orders/:id/intake" element={C(<Intake />)} />

@@ -9,6 +9,7 @@ const TEMPLATE = '<!doctype html><html lang="en"><head><meta charset="UTF-8" /><
 
 describe('static routes get their own head', () => {
   it('covers the builder, /templates, contact, /for-orgs, /partners and the legal pages, never the home page or the blog', () => {
+    // /about and the feature pages: scripts/prerender-features.mjs (it also writes /pricing and /playground again, with their words)
     expect(STATIC_ROUTES).toEqual(['/builder', '/templates', '/jobs', '/for-companies', '/contact', '/for-orgs', '/partners', '/pricing', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms', '/playground']);
   });
   it('writes one file per route with that route’s title, description, canonical and OpenGraph tags', async () => {
