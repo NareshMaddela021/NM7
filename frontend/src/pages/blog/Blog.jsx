@@ -4,19 +4,23 @@
 // takes over with the same markup.
 import { PageArt } from '../../components/PageHero';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
 import SiteFooter from '../../components/SiteFooter';
-import { Spinner } from '../../components/ui';
 import { usePageMeta } from '../../lib/meta';
-import { freshIndex, getIndex, getPost, liveIndex, mergeIndex, needsLive } from '../../lib/blog/data';
+import { builtIndexNow, builtPostNow, freshIndex, getIndex, getPost, liveIndex, mergeIndex, needsLive } from '../../lib/blog/data';
+import { prerendered } from '../../lib/blog/prerendered';
 import { PER_PAGE, fmtDate, relatedPosts } from '../../lib/blog/hygraph';
-import { faqToHtml, richTextToHtml } from '../../lib/blog/richtext';
+import { faqToHtml, headingCount, richTextToHtml } from '../../lib/blog/richtext';
+import { bylineHtml } from '../../lib/blog/byline';
+import { faqHtmlFor } from '../../lib/blog/faq';
 import { BLOG_DESC, BLOG_TITLE, categoryMeta, pagePath, postMeta } from '../../lib/blog/seo';
 
-function useAsync(fn, deps) {
-  const [st, setSt] = useState({ loading: true });
+/** `ready`: the answer when the page already carries it (then nothing is fetched and there is no loading frame). */
+function useAsync(fn, deps, ready = null) {
+  const [st, setSt] = useState(ready || { loading: true });
   useEffect(() => {
+    if (ready) { setSt(ready); return undefined; }
     let off = false;
     setSt({ loading: true });
     fn().then((data) => !off && setSt({ data }), (error) => !off && setSt({ error }));
@@ -28,9 +32,15 @@ function useAsync(fn, deps) {
 /** The post list: what the build saw at once; when that is empty or old, topped up (merged by slug) from Hygraph.
  * A live answer never removes built posts, so a stale or empty CDN answer can't turn the page into "coming soon". */
 function useBlogIndex() {
-  const [st, setSt] = useState({ loading: true });
+  // the list the page carries is used in the very first frame, so the app draws exactly the pre-rendered page
+  const [st, setSt] = useState(() => { const built = builtIndexNow(); return built ? { data: built } : { loading: true }; });
   useEffect(() => {
     let off = false;
+    const now = builtIndexNow();
+    if (now) {
+      if (needsLive(now)) liveIndex().then((fresh) => !off && setSt({ data: mergeIndex(now, fresh) }), () => {});
+      return () => { off = true; };
+    }
     getIndex().then((built) => {
       if (off) return;
       setSt({ data: built });
@@ -77,7 +87,23 @@ function useToc(ref, html) {
   }, [ref, html]);
   return items;
 }
-const Loading = () => <div className="row g12 muted" role="status" style={{ padding: '48px 0' }}><Spinner /> Loading…</div>;
+/* While the blog loads: the pre-rendered page itself when this is the address it was built for (same HTML, so nothing
+   moves), else grey placeholders the size of the real content (no "Loading" line that the content then pushes down). */
+const Static = ({ html }) => <div className="blog-static" dangerouslySetInnerHTML={{ __html: html }} />; // safe: the page's own pre-rendered HTML
+const Bar = ({ w, h = 16 }) => <span className="blog-skel" style={{ width: w, height: h }} />;
+const CardSkeleton = () => (
+  <div className="blog-card-skel"><span className="blog-card-img" /><span className="blog-card-body"><Bar w={72} h={24} /><Bar w="90%" h={26} /><Bar w="70%" h={26} /><Bar w="100%" /><Bar w="85%" /><Bar w={140} h={14} /></span></div>
+);
+const FiltersLoading = () => <div className="blog-filters" aria-hidden="true">{[48, 64, 88, 96].map((w) => <Bar key={w} w={w} h={44} />)}</div>;
+const ListLoading = () => <div className="blog-grid" role="status" aria-label="Loading articles">{Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)}</div>;
+function PostLoading() {
+  return (
+    <div className="blog-article blog-loading" role="status" aria-label="Loading the article">
+      <Bar w={120} /><Bar w="90%" h={40} /><Bar w="60%" h={40} /><Bar w={220} /><span className="blog-skel blog-cover-skel" />
+      {[100, 95, 98, 80, 100, 92].map((w, i) => <Bar key={i} w={`${w}%`} />)}
+    </div>
+  );
+}
 const Failed = () => <div className="card stack g8" role="alert"><strong>We couldn’t load the blog.</strong><span className="muted">Check your internet and try again.</span></div>;
 
 export function BlogNotFound() {
@@ -117,6 +143,7 @@ export function BlogList() {
   const q = (params.get('q') || '').trim();
   const page = pageParam ? Number(pageParam) : 1;
   const st = useBlogIndex();
+  const pre = prerendered(useLocation().pathname);
   const [shown, setShown] = useState(PER_PAGE);
   useEffect(() => setShown(PER_PAGE), [slug, page, q]);
   const cat = slug && st.data?.categories.find((c) => c.slug === slug);
@@ -134,11 +161,13 @@ export function BlogList() {
     const v = new FormData(e.currentTarget).get('q')?.toString().trim() || '';
     setParams(v ? { q: v } : {});
   };
+  if (st.loading && pre) return <Frame><Static html={pre.main} /></Frame>;
   return (
     <Frame>
       <div className="stack g16">
         <div className="ph-row"><div className="stack g12"><h1 className="display h2">{cat ? cat.name : BLOG_TITLE}</h1>
         <p className="lead">{cat ? `Articles on ${cat.name.toLowerCase()}.` : BLOG_DESC}</p></div><PageArt shape="magnifier" /></div>
+        {st.loading && <FiltersLoading />}
         {st.data && (
           <nav className="blog-filters" aria-label="Categories">
             <Link to="/blog" aria-current={!slug ? 'page' : undefined}>All</Link>
@@ -154,7 +183,7 @@ export function BlogList() {
         )}
         {q && st.data && <p className="blog-found" role="status">{posts.length === 1 ? '1 article found' : `${posts.length} articles found`} for “{q}”</p>}
       </div>
-      {st.loading && <Loading />}
+      {st.loading && <ListLoading />}
       {st.error && <Failed />}
       {st.data && (posts.length === 0
         ? <p className="blog-empty">{q ? 'No articles match your search. Try other words.' : cat ? `No articles on ${cat.name.toLowerCase()} yet — first articles coming soon.` : 'First articles coming soon.'}</p>
@@ -172,29 +201,34 @@ export function BlogList() {
 /** /blog/:slug */
 export function BlogPost() {
   const { slug } = useParams();
+  const pre = prerendered(useLocation().pathname);
+  const built = builtPostNow(slug); // the post (and its related posts) this page was built for: no loading frame
   const st = useAsync(async () => {
     const idx0 = await getIndex().catch(() => null);
     const moved = idx0?.aliases?.[slug];
     if (moved) return { moved, post: null, related: [] }; // an old slug: the article it moved to
     const [post, idx] = await Promise.all([getPost(slug), freshIndex().catch(() => null)]);
     return { post, related: post && idx ? relatedPosts(post, idx.posts) : [] };
-  }, [slug]);
+  }, [slug], built?.related ? { data: built } : null);
   const p = st.data?.post;
   const m = p ? postMeta(p) : null;
   usePageMeta(p ? { title: m.title.replace(/ · Nm7$/, ''), description: m.description } : { title: 'Blog', description: BLOG_DESC });
-  const html = useMemo(() => (p ? richTextToHtml(p.content) + faqToHtml(p.faq) : ''), [p]);
+  const html = useMemo(() => (p ? richTextToHtml(p.content) + faqHtmlFor(p, faqToHtml) : ''), [p]);
   const body = useRef(null);
   const toc = useToc(body, html);
+  // decided from the article itself (not after it is on screen), so the wide-screen column is there from the first frame
+  const hasToc = headingCount(html) > 1 || (st.data?.related.length ?? 0) > 0;
   if (st.data?.moved) return <Navigate to={`/blog/${st.data.moved}`} replace />;
   if (st.data && !p) return <BlogNotFound />;
+  if (st.loading && pre) return <Frame><Static html={pre.main} /></Frame>;
   return (
     <Frame>
-      {st.loading && <Loading />}
+      {st.loading && <PostLoading />}
       {st.error && <Failed />}
       {p && (
         <>
-          <div className={`blog-layout${toc.length > 1 || st.data.related.length ? ' has-toc' : ''}`}>
-            {(toc.length > 1 || st.data.related.length > 0) && (
+          <div className={`blog-layout${hasToc ? ' has-toc' : ''}`}>
+            {hasToc && (
               <div className="blog-toc">
                 {toc.length > 1 && (
                   <nav className="blog-toc-list" aria-label="On this page">
@@ -213,7 +247,8 @@ export function BlogPost() {
             <article className="blog-article">
               <nav className="blog-crumbs" aria-label="Breadcrumb"><Link to="/blog">Blog</Link>{p.category && <> / <Link to={`/blog/category/${p.category.slug}`}>{p.category.name}</Link></>}</nav>
               <h1 className="display h2">{p.title}</h1>
-              <p className="blog-byline">{p.author ? `${p.author.name} · ` : ''}{fmtDate(p.publishedAt)} · {p.minutes} min read</p>
+              {/* safe: bylineHtml escapes every text (lib/blog/byline.js); the same markup as the pre-render */}
+              <p className="blog-byline" dangerouslySetInnerHTML={{ __html: bylineHtml(p) }} />
               <Cover p={p} className="blog-cover" eager />
               {/* safe: richTextToHtml escapes every text and only emits known tags (see lib/blog/richtext.js) */}
               <div ref={body} className="blog-content" dangerouslySetInnerHTML={{ __html: html }} />

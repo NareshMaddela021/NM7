@@ -29,6 +29,15 @@ describe('plan goals on the Daily report', () => {
     expect(out).toContain('aria-expanded="false"');
     expect(out).toContain('What &quot;Reply rate&quot; means');
   });
+  it('shows the squad invite funnel under Invites per active user', () => {
+    const parts = { invited: 12, senders: 2, joined: 4, purchased: 4, rewardGiven: 2, checking: 1, takenBack: 1 };
+    const out = renderToStaticMarkup(<PlanGoals p={{ goals: [g({ key: 'invitesPerActive', label: 'Invites per active user', unit: 'per person', value: 2, note: '12 invites sent, 6 active people', parts })] }} />);
+    expect(out).toContain('Invited: 12 (by 2 people)');
+    expect(out).toContain('Joined: 4');
+    expect(out).toContain('Bought a plan: 4 (2 reward given, 1 waiting for a check)');
+    expect(out).toContain('Taken back after a refund: 1');
+    expect(renderToStaticMarkup(<PlanGoals p={{ goals: [g()] }} />)).not.toContain('pg-parts');
+  });
   it('says when the snapshot has no plan goals yet', () => {
     expect(renderToStaticMarkup(<PlanGoals p={null} />)).toContain('No numbers yet');
   });

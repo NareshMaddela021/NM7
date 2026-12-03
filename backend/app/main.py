@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from app import automation, home_events, stories
 from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
+from app.admin import loadtest as loadtest_links
 from app.admin import pagespeed as admin_pagespeed
 from app.admin import test_users
 from app.admin import views as admin_views
@@ -98,6 +99,7 @@ from app.hire.vetting import trust as vetting_trust
 from app.hire.vetting import verify as vetting_verify
 from app.integrations import platforms as integration_platforms
 from app.integrations import router as integrations
+from app.integrations import site_password_api as integrations_sp
 from app.jobs import admin as jobs_admin
 from app.jobs import alerts as jobs_alerts
 from app.jobs import apply as jobs_apply
@@ -117,7 +119,7 @@ from app.linkedin.router import router as linkedin_router
 from app.maintenance.router import router as maintenance_router
 from app.me import delete as account_delete
 from app.me import rewards as referral_rewards
-from app.me import student_pass
+from app.me import squad, student_pass
 from app.me.router import public as public_router
 from app.me.router import router as me_router
 from app.orders.router import router as orders_router
@@ -143,6 +145,7 @@ from app.playground import snippets as playground_snippets
 from app.playground import stepc as playground_stepc
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
+from app.reports import api as public_reports
 from app.runner import router as runner
 from app.seek import demo as seek_demo
 from app.seek import feedback as seek_feedback
@@ -155,6 +158,7 @@ from app.seek import programs as seek_programs
 from app.seek import roles as seek_roles
 from app.seek import salary as seek_salary
 from app.seek import support as seek_support
+from app.seo import router as seo_router
 from app.setup.checklist import public as setup_public_router
 from app.setup.checklist import router as checklist_router
 from app.setup.router import router as setup_router
@@ -335,6 +339,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_setup_router)  # before admin_router: /api/admin/setup is public
     app.include_router(admin_views.router)  # /api/admin/views (Switch to …, View as this user, Back to Admin)
     app.include_router(test_users.router)  # /api/admin/test-users (100 test users for checking the live site)
+    app.include_router(loadtest_links.router)  # /api/public/loadtest (test users only, off without LOADTEST_KEY)
     app.include_router(admin_router)
     app.include_router(org_demo_login.admin)  # /api/admin/demo-org/coordinator (before orgs.admin)
     app.include_router(org_demo_login.public)  # /api/public/demo-coordinator
@@ -362,6 +367,11 @@ def create_app() -> FastAPI:
 
     app.include_router(job_removals.public)  # /api/public/job-removal (round J)
     app.include_router(job_removals.admin)  # /api/admin/jobs/removals (before /api/admin/jobs/{id})
+    from app.jobs import companies as job_companies
+    from app.jobs import company_about, company_logos  # noqa: F401  (their routes join the two routers below)
+
+    app.include_router(job_companies.public)  # /api/job-companies/{slug}
+    app.include_router(job_companies.admin)  # /api/admin/job-companies
     from app.jobs import collector_admin
 
     app.include_router(collector_admin.router)  # /api/admin/jobs/collector/* (round M; before /api/admin/jobs/{id})
@@ -401,6 +411,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_reports.admin)  # /api/admin/job-reports
     app.include_router(jobs_alerts.me)  # /api/me/job-alerts (C6)
     app.include_router(jobs_saved_searches.me)  # /api/me/saved-searches (PR C)
+    app.include_router(jobs_saved_searches.default)  # /api/me/job-search-default: the Exclude filter saved as default
     app.include_router(playground_snippets.me)  # /api/me/playground: saved code on /playground
     app.include_router(playground_rounds.me)  # /api/me/playground/rounds: timed coding rounds, mock interview (STEP D)
     app.include_router(playground_rounds.admin)  # /api/admin/playground/rounds: rounds with integrity flags
@@ -418,6 +429,8 @@ def create_app() -> FastAPI:
     app.include_router(auto_weekly.me)  # /api/me/weekly-report (P2e: the weekly report email, opt-in)
     app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
     app.include_router(auto_weekly.admin)  # /api/admin/weekly-report (sent counts, a preview for one person)
+    app.include_router(integrations_sp.router)  # /api/me/integrations/site-password (step B: the saved password)
+    app.include_router(integrations_sp.helper)  # /api/helper/site-password (the Apply helper 1.2 fills it on a tap)
     app.include_router(integrations.router)  # /api/me/integrations (Integrations: the Nm7 application address, ...)
     app.include_router(integration_platforms.router)  # /api/me/integrations/platforms (Job platforms card)
     app.include_router(auto_wa.me)  # /api/me/whatsapp-updates (job seeker WhatsApp updates, behind its own switch)
@@ -459,6 +472,8 @@ def create_app() -> FastAPI:
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)
     app.include_router(seek_salary.me)  # /api/me/salary-hint
+    app.include_router(public_reports.public)  # /api/public/reports (G3: the monthly Fresher Hiring Report)
+    app.include_router(public_reports.admin)  # /api/admin/public-reports (preview, Publish)
     app.include_router(seek_offers.me)  # /api/me/offer-check (offer checker, Phase 6 S5)
     app.include_router(seek_feedback.company)  # /api/company/{cid}/applicants/{id}/feedback (Phase 6 S6)
     app.include_router(seek_feedback.me)  # /api/me/feedback
@@ -564,6 +579,8 @@ def create_app() -> FastAPI:
     app.include_router(partners.admin)
     app.include_router(home_events.public)
     app.include_router(home_events.admin)
+    app.include_router(seo_router.public)  # /api/public/ai-visit (AI referral counters, off by default)
+    app.include_router(seo_router.admin)  # /api/admin/seo (Admin → SEO: AI visibility log, AI referrals)
     app.include_router(job_share.public)  # /api/public/shares (Share button taps per channel, no personal data)
     app.include_router(coupons.me)  # /api/me/codes (Admin → Codes)
     app.include_router(coupons.admin)
@@ -595,6 +612,8 @@ def create_app() -> FastAPI:
     app.include_router(admin_pagespeed.router)  # /api/admin/daily-report/pagespeed (weekly PageSpeed + SEO checks)
     app.include_router(account_delete.admin)  # /api/admin/deletion-requests
     app.include_router(referral_rewards.admin)  # /api/admin/referral-rewards (see, revoke)
+    app.include_router(squad.admin)  # /api/admin/squad (switch, counts, credits)
+    app.include_router(squad.router)  # /api/me/squad (WhatsApp invites, invite status, Auto Apply bonus)
     app.include_router(college_campuses.owner)  # /api/college-group/{id} (roll-up, shared format, drives, invites)
     app.include_router(college_campuses.me)  # /api/me/college-groups
     app.include_router(college_reviews.staff)  # /api/org/{org_id}/reviewers (invite, assign)

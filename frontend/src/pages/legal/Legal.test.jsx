@@ -111,4 +111,13 @@ describe('legal pages', () => {
     expect(out).toContain('Nm7 never opens the link, never visits or reads those sites');
     expect(out).toContain('apply kits (Integrations): 90 days');
   });
+  it('/privacy covers the saved password for company job sites and the helper 1.2 filling it', () => {
+    const out = html(Privacy);
+    expect(out).toContain('Saved password for company job sites (Integrations)');
+    expect(out).toContain('It is not your Naukri, Foundit, LinkedIn or email password');
+    expect(out).toContain('only after you confirm it is you again');
+    expect(out).toContain('never stores it');
+    expect(out).toContain('a year after it was last used');
+    expect(out).not.toContain('never fills passwords');
+  });
 });
