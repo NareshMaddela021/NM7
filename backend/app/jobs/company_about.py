@@ -20,6 +20,7 @@ remove it (it stays off: a company asked, or it was wrong).
 
   write_one(db, key)          one company now (Admin)
   write_missing(db, limit)    companies with a checked website and no About, not tried in 30 days; most jobs first
+  clean_saved(db)             once (app/jobs/repair.py): saved texts that talk about their sources lose that sentence
   fill_if_due(db)             step 5, the automation pass, once an hour: FILL_EACH_HOUR missing logos and About texts
                               (most jobs first), so every company, new ones included, gets them without anyone asking;
                               at most 8 AI calls an hour (about $0.15 a day at most)
@@ -176,13 +177,30 @@ def copied(about: str, sources: str, name: str) -> bool:
     return any(tuple(aw[i : i + COPY_RUN]) in grams for i in range(len(aw) - COPY_RUN + 1))
 
 
+# the AI talking about its sources, missing facts or itself ("The sources provided do not describe its activities in
+# India"): never shown to job seekers, so any such sentence is dropped before the text is checked and saved
+SELF_TALK = re.compile(
+    r"\b(?<!open-)(?<!open )sources?\b|\bprovided\b|\bnot (?:describe|described|mention|mentioned|state|stated|specify|"
+    r"specified|say|said|include|included|clear)\b|\bno (?:information|details|data|mention)\b|\binformation (?:is|was|"
+    r"about|on) (?:not|limited|unavailable)|\b(?:not|isn't|is not) (?:available|known)\b|\bunavailable\b|\bwikipedia\b|"
+    r"\bas an ai\b|\bi (?:cannot|can't|could not|do not|don't)\b",
+    re.I,
+)
+
+
+def drop_self_talk(about: str) -> str:
+    """The text without any sentence about the sources, missing information or the AI itself."""
+    keep = [s for s in re.split(r"(?<=[.!?])\s+", about.strip()) if s and not SELF_TALK.search(s)]
+    return " ".join(keep)
+
+
 def check(sources: str, name: str):
     low = sources.lower()
 
     def ok(raw: Any) -> dict[str, Any]:
         if not isinstance(raw, dict):
             raise claude.Unusable("not_object")
-        about = " ".join(str(raw.get("about") or "").split())
+        about = drop_self_talk(" ".join(str(raw.get("about") or "").split()))
         if not ABOUT_MIN <= len(about) <= ABOUT_MAX:
             raise claude.Unusable("length")
         if EMAIL.search(about) or PHONE.search(about):
@@ -250,7 +268,9 @@ def prompt(name: str, site: tuple[str, str], wiki: tuple[str, str]) -> list[dict
         f"size: one of {', '.join(SIZES)} employees, only if a source states the number of employees; else null.\n"
         "hq: the headquarters city (and country if outside India), only if a source states it; else null.\n"
         "founded: the year the company was founded, only if a source states it; else null.\n"
-        "Use only the sources below. If a fact is not in them, use null.\n\n" + src
+        "Use only the sources below. If a fact is not in them, use null.\n"
+        "Write only about the company. Never mention the sources, the website, Wikipedia, information that is missing "
+        "or not described, or yourself: if you don't know something, leave it out without saying so.\n\n" + src
     )}]  # fmt: skip
 
 
@@ -291,6 +311,23 @@ async def write_one(db, key: str) -> dict[str, Any]:
                   "about_try": {"at": now(), "error": ""}}, "$unset": {"about_off": ""}},
     )  # fmt: skip
     return {"ok": True, "about": got["about"], "facts": got["facts"]}
+
+
+async def clean_saved(db) -> dict[str, int]:
+    """Saved AI texts with such a sentence (EY, 3 Dec): the sentence is removed; when too little is left, the text goes
+    and the next hourly fill writes it again. Admin's own texts are never touched."""
+    cleaned = rewrite = 0
+    async for c in db[JOB_COMPANIES].find({"about_from": "ai", "about": {"$nin": [None, ""]}}, {"about": 1}):
+        if not SELF_TALK.search(c["about"]):
+            continue
+        about = drop_self_talk(c["about"])
+        if len(about) >= ABOUT_MIN:
+            await db[JOB_COMPANIES].update_one({"_id": c["_id"]}, {"$set": {"about": about}})
+            cleaned += 1
+        else:
+            await db[JOB_COMPANIES].update_one({"_id": c["_id"]}, {"$set": {"about": ""}, "$unset": {"about_try": ""}})
+            rewrite += 1
+    return {"cleaned": cleaned, "to_rewrite": rewrite}
 
 
 async def write_missing(db, limit: int = BATCH) -> dict[str, int]:
