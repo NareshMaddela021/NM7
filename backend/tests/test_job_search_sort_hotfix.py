@@ -11,18 +11,20 @@ from app.jobs import searchtext as T
 from tests.test_jobs_public import add as add_job
 
 LIMIT = "internalQueryMaxBlockingSortMemoryUsageBytes"
+DISK = "allowDiskUseByDefault"
 
 
 @pytest.fixture
 async def tiny_sort_memory(db):
     """The database's in-memory sort limit cut to 1 KB: the live failure, with a handful of jobs."""
     admin = db.client.admin
-    old = (await admin.command({"getParameter": 1, LIMIT: 1}))[LIMIT]
-    await admin.command({"setParameter": 1, LIMIT: 1024})
+    old = await admin.command({"getParameter": 1, LIMIT: 1, DISK: 1})
+    # and no spilling to disk, as on the free Atlas tier (a local server spills by default since 6.0)
+    await admin.command({"setParameter": 1, LIMIT: 1024, DISK: False})
     try:
         yield
     finally:
-        await admin.command({"setParameter": 1, LIMIT: old})
+        await admin.command({"setParameter": 1, LIMIT: old[LIMIT], DISK: old[DISK]})
 
 
 async def _board(db, n=8):
