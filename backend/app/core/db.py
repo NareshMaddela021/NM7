@@ -225,6 +225,12 @@ PRACTICE_ATTEMPTS = "practice_attempts"  # Phase 6 S3: practice tests (never a v
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
+# Squad invites (app/me/squad.py): invites sent per person per IST day (_id "user:YYYY-MM-DD", counts only, never a
+# friend's number), the reward records (_id = the invited friend: once per friend, ever; given on the friend's first
+# paid plan payment), and the Auto Apply bonus days they give (+5 applications a day, start / end, ended on a refund)
+SQUAD_INVITES = "squad_invites"
+SQUAD_CREDITS = "squad_credits"
+SQUAD_BONUSES = "squad_bonuses"
 PAGESPEED_RUNS = "pagespeed_runs"  # Daily report: weekly PageSpeed (6 pages) + Search Console checks; last 26
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
 RUNNER_RUNS = "runner_runs"  # Playground B: one row per program run on Nm7's runner (language, time, status; no code)
@@ -403,6 +409,9 @@ COLLECTIONS = (
     JOINING_REPORTS,
     DAILY_REPORTS,
     COLLECTOR_RUNS,
+    SQUAD_INVITES,
+    SQUAD_CREDITS,
+    SQUAD_BONUSES,
     PAGESPEED_RUNS,
     RUNNER_RUNS,
 )
@@ -431,6 +440,18 @@ def _str(field: str) -> dict:
 
 INDEXES: dict[str, list[IndexModel]] = {
     AI_USAGE: [IndexModel("day"), IndexModel("expires_at", expireAfterSeconds=0)],
+    SQUAD_INVITES: [IndexModel("day"), IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
+    SQUAD_CREDITS: [
+        IndexModel([("inviter_id", ASCENDING), ("month", ASCENDING)]),
+        IndexModel([("at", DESCENDING)]),
+        IndexModel("razorpay_payment_id"),
+        IndexModel("order_id"),
+    ],
+    SQUAD_BONUSES: [
+        IndexModel([("user_id", ASCENDING), ("ends_at", ASCENDING)]),
+        IndexModel("credit_id"),
+        IndexModel("expires_at", expireAfterSeconds=0),
+    ],
     USERS: [
         IndexModel("email_lc", unique=True),
         IndexModel("role"),

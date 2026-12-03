@@ -115,7 +115,7 @@ from app.linkedin.router import router as linkedin_router
 from app.maintenance.router import router as maintenance_router
 from app.me import delete as account_delete
 from app.me import rewards as referral_rewards
-from app.me import student_pass
+from app.me import squad, student_pass
 from app.me.router import public as public_router
 from app.me.router import router as me_router
 from app.orders.router import router as orders_router
@@ -597,6 +597,8 @@ def create_app() -> FastAPI:
     app.include_router(admin_pagespeed.router)  # /api/admin/daily-report/pagespeed (weekly PageSpeed + SEO checks)
     app.include_router(account_delete.admin)  # /api/admin/deletion-requests
     app.include_router(referral_rewards.admin)  # /api/admin/referral-rewards (see, revoke)
+    app.include_router(squad.admin)  # /api/admin/squad (switch, counts, credits)
+    app.include_router(squad.router)  # /api/me/squad (WhatsApp invites, invite status, Auto Apply bonus)
     app.include_router(college_campuses.owner)  # /api/college-group/{id} (roll-up, shared format, drives, invites)
     app.include_router(college_campuses.me)  # /api/me/college-groups
     app.include_router(college_reviews.staff)  # /api/org/{org_id}/reviewers (invite, assign)
