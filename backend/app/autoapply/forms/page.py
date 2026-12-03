@@ -407,6 +407,7 @@ class Facts:
     profile: str
     saved: dict[str, Any]
     resume_name: str
+    verified: str = ""  # the Verified tag line (in `cover` too), only when the person ticked it for Auto Apply
 
 
 # (pattern on the field's label / name / id / placeholder / autocomplete) → the fact it asks for. First match wins.

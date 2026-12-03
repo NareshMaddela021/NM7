@@ -23,7 +23,8 @@ that would mislead. A goal whose records only started recently says "collecting 
                      connected)
   helperFillRate     the Apply helper's fill rate over the last 7 days (app/autoapply/helper.fill_rate)
   aiPerApplication   AI calls of the last 7 days × the estimated ₹ per call ÷ applications of the last 7 days
-  invitesPerActive   friends who signed up with someone's invite (referral) link in the last 7 days ÷ active people
+  invitesPerActive   squad invites sent on WhatsApp in the last 7 days ÷ active people, with the squad funnel beside
+                     it (app/me/squad.funnel): invited / joined / purchased - reward given / taken back on a refund
 """
 
 import logging
@@ -66,7 +67,7 @@ DEFINITIONS = {
     "aiPerApplication": ("AI cost per application",
                          "Estimated AI spend of the last 7 days (AI calls × the estimated cost of one call), divided by the applications made in the last 7 days."),
     "invitesPerActive": ("Invites per active user",
-                         "Friends who signed up with someone's invite link in the last 7 days, divided by the people who used the site in the last 7 days. 0 until invites are used."),
+                         "Squad invites sent on WhatsApp in the last 7 days, divided by the people who used the site in the last 7 days. Beside it: invites sent, friends who joined with an invite link, friends who bought a plan (reward given, or waiting for a check) and rewards taken back after a refund. 0 until Squad invites are on."),
 }  # fmt: skip
 
 
@@ -77,12 +78,16 @@ def people() -> dict[str, Any]:
 
 
 def goal(key: str, value: float | None, unit: str, base: int | None = None, note: str = "",
-         collecting_since: str | None = None) -> dict[str, Any]:  # fmt: skip
-    """One goal. With a `base` (the denominator) under MIN_BASE the value is withheld: "not enough data"."""
+         collecting_since: str | None = None, parts: dict[str, int] | None = None) -> dict[str, Any]:  # fmt: skip
+    """One goal. With a `base` (the denominator) under MIN_BASE the value is withheld: "not enough data". `parts`: the
+    counts behind it, when the tile shows them (the squad invite funnel)."""
     label, definition = DEFINITIONS[key]
     enough = base is None or base >= MIN_BASE
-    return {"key": key, "label": label, "definition": definition, "unit": unit, "value": value if enough else None,
-            "enough": enough, "base": base, "note": note, "collectingSince": collecting_since}  # fmt: skip
+    out = {"key": key, "label": label, "definition": definition, "unit": unit, "value": value if enough else None,
+           "enough": enough, "base": base, "note": note, "collectingSince": collecting_since}  # fmt: skip
+    if parts is not None:
+        out["parts"] = parts
+    return out
 
 
 def _ratio(a: float, b: int, digits: int = 1) -> float | None:
@@ -139,6 +144,7 @@ async def section(db, t: datetime | None = None) -> dict[str, Any]:
     from app.autoapply import stats as aa_stats
     from app.autoapply.helper import RUPEES_PER_CALL, fill_rate, fill_totals
     from app.college import reminders
+    from app.me import squad
 
     t = t or now()
     since = t - timedelta(days=DAYS)
@@ -178,9 +184,8 @@ async def section(db, t: datetime | None = None) -> dict[str, Any]:
     )
     spend = calls * RUPEES_PER_CALL
 
-    invited = await db[USERS].count_documents(
-        {**who, "created_at": {"$gte": since}, "referred_by": {"$type": "string"}}
-    )
+    squad_funnel = await squad.funnel(db, since, t, people=who)
+    invites = squad_funnel["invited"]
 
     goals = [
         goal("firstReadyMinutes", median, "minutes", len(waits), f"{len(waits)} of {len(signups)} sign-ups have one"),
@@ -194,7 +199,8 @@ async def section(db, t: datetime | None = None) -> dict[str, Any]:
         goal("helperFillRate", fill_rate(ff, ft), "%", ft, f"{ff} of {ft} fields"),
         goal("aiPerApplication", _ratio(spend, apps, 2), "₹", apps,
              f"{calls} AI calls (about ₹{spend:,.2f}), {apps} applications"),
-        goal("invitesPerActive", _ratio(invited, active, 2), "per person", active, f"{invited} friends joined, {active} active people"),
+        goal("invitesPerActive", _ratio(invites, active, 2), "per person", active,
+             f"{invites} invites sent, {active} active people", parts=squad_funnel),
     ]  # fmt: skip
     return {"windowDays": DAYS, "replyDays": REPLY_DAYS, "minBase": MIN_BASE, "at": int(t.timestamp() * 1000),
             "goals": goals}  # fmt: skip

@@ -120,6 +120,7 @@ async def _send_now(db, site, u, it, j, answers: dict[str, Any]) -> str:
     day = engine.today()
     d = site["auto_apply"]
     limit = min(int((u.get("auto_apply") or {}).get("daily_limit", d["daily_limit"])), int(d["max_daily_limit"]))
+    limit += await engine.bonus_today(db, u["_id"])  # squad invite bonus (app/me/squad.py)
     if await engine.used_today(db, u["_id"], day) >= limit:
         await db[AUTO_ITEMS].update_one(
             {"_id": it["_id"]}, {"$set": {"state": "queued", "answers": answers, "updated_at": now()}}
