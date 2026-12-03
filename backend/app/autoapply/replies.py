@@ -395,7 +395,9 @@ async def entries(db, uid: str) -> list[dict[str, Any]]:
         kind = r.get("kind") or "other"
         label = label_of(r)
         out.append({
-            "id": f"r:{r['_id']}", "source": "email", "channel": "email", "label": "Email to your apply address",
+            "id": f"r:{r['_id']}", "source": "email", "channel": "email",
+            "label": "Mail to your Nm7 address" if r.get("source") == "address" else "Email to your apply address",
+            "verifyLink": r.get("verify_link") or "",
             "itemId": r.get("item_id"), "company": r.get("company") or "", "title": r.get("title") or "",
             "from": r.get("from") or "", "fromName": r.get("from_name") or "", "subject": r.get("subject") or "",
             "text": r.get("text") or "", "at": ms(r.get("received_at")), "kind": kind,

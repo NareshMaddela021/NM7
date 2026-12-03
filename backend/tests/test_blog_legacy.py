@@ -246,3 +246,20 @@ def test_rebrand_rules():
     assert link.href("#part") == "#part"
     assert norm_title("ATS Keywords Guide!") == norm_title("ats keywords guide")
     assert norm_title("What is Asuraa?") == norm_title("What is Nm7")
+
+
+def test_duplicate_guides_redirect_to_the_page_that_owns_the_query():
+    """docs/seo/blog-updates: one page per Search Console query. The older duplicates are dropped and their slugs
+    point to the site's own post, and links to them inside other articles follow."""
+    raw = [
+        post("how-to-list-projects-on-a-resume", "How to List Projects on a Resume: Format and Examples"),
+        post("what-is-a-good-ats-score", "What Is a Good ATS Score?"),
+        post("resume-tips", "Resume tips", "See [projects](https://asuraa.in/blog/how-to-list-projects-on-a-resume)."),
+    ]
+    b = legacy.build(raw)
+    assert [p["slug"] for p in b["posts"]] == ["resume-tips"]
+    assert b["aliases"] == {
+        "how-to-list-projects-on-a-resume": "projects-on-resume",
+        "what-is-a-good-ats-score": "ats-score-explained",
+    }
+    assert "https://nm7.si/blog/projects-on-resume" in json.dumps(b["posts"][0]["content"])

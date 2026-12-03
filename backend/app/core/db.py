@@ -126,6 +126,7 @@ HELPER_MISSES = "auto_helper_misses"  # opt-in, anonymous: labels the helper cou
 # Auto Apply 2.0 one-tap approve links (email, later WhatsApp): _id = keyed hash of a used link, gone after expiry
 AUTO_LINK_USES = "auto_link_uses"
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
+SITE_SECRETS = "integration_site_secrets"  # _id = user id: the saved password for job sites (encrypted), sites used
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
 JOB_COMPANIES = "job_companies"  # companies behind the careers-page jobs: one per name (app/jobs/companies.py)
@@ -138,6 +139,7 @@ PLAYGROUND_SNIPPETS = "playground_snippets"  # /playground: a person's saved cod
 PLAYGROUND_TEST_SETS = "playground_test_sets"  # STEP D: a company coding test or a college set / drive round
 PLAYGROUND_PROJECTS = "playground_projects"  # /playground/project: a file tree, its tests, published on the profile
 PLAYGROUND_RESULTS = "playground_results"  # _id = user:key: best hidden-test score of a problem / challenge
+PLAYGROUND_CHALLENGES = "playground_challenges"  # pg-hij: a company's own coding challenge (Nm7 reviews it)
 PLAYGROUND_TESTS = "playground_tests"  # playground STEP D: one timed coding round (mock, company, college, drive)
 SAVED_SEARCHES = "saved_searches"  # PR C: a person's saved /jobs searches (URL values) and their daily alert email
 JOBS = "jobs"  # the job board: one job post (company, places, type, experience, salary, apply, status, link check)
@@ -235,6 +237,7 @@ SQUAD_CREDITS = "squad_credits"
 SQUAD_BONUSES = "squad_bonuses"
 PAGESPEED_RUNS = "pagespeed_runs"  # Daily report: weekly PageSpeed (6 pages) + Search Console checks; last 26
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
+PUBLIC_REPORTS = "public_reports"  # G3: Nm7's own reports (_id "fresher-hiring:YYYY-MM"): frozen once published
 RUNNER_RUNS = "runner_runs"  # Playground B: one row per program run on Nm7's runner (language, time, status; no code)
 COLLECTIONS = (
     USERS,
@@ -316,6 +319,7 @@ COLLECTIONS = (
     PLAYGROUND_RESULTS,
     PLAYGROUND_TESTS,
     PLAYGROUND_TEST_SETS,
+    PLAYGROUND_CHALLENGES,
     JOB_FIT,
     COMPANIES,
     JOB_REPORTS,
@@ -342,6 +346,7 @@ COLLECTIONS = (
     HELPER_ANSWERS,
     HELPER_MISSES,
     HELPER_STATS,
+    SITE_SECRETS,
     AUTO_LINK_USES,
     CWS_REVIEWER,
     HIRE_PROFILES,
@@ -418,6 +423,7 @@ COLLECTIONS = (
     SQUAD_BONUSES,
     PAGESPEED_RUNS,
     RUNNER_RUNS,
+    PUBLIC_REPORTS,
 )
 
 DAY = 86_400
@@ -541,6 +547,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("org_id", ASCENDING), ("created_at", DESCENDING)], sparse=True),
         IndexModel("sent.user_id", sparse=True),
         IndexModel("group_ids", sparse=True),
+        IndexModel([("kind", ASCENDING), ("created_at", DESCENDING)]),
+    ],
+    PLAYGROUND_CHALLENGES: [
+        IndexModel([("company_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel([("status", ASCENDING), ("updated_at", DESCENDING)]),
     ],
     JOB_FIT: [IndexModel("user_id"), IndexModel("at", expireAfterSeconds=30 * DAY)],
     AUTO_ITEMS: [
@@ -556,6 +567,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("cache_key", unique=True, partialFilterExpression=_str("cache_key")),
     ],
     AUTO_ALIASES: [IndexModel("user_id", unique=True)],
+    SITE_SECRETS: [IndexModel("used_at")],  # retention: deleted after a year without use
     AUTO_MAIL: [
         # one first email and one follow-up per (candidate, job), ever
         IndexModel([("user_id", ASCENDING), ("job_id", ASCENDING), ("kind", ASCENDING)], unique=True),
@@ -808,6 +820,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("org_id", ASCENDING), ("created_at", DESCENDING)]),
     ],
     COLLECTOR_RUNS: [IndexModel([("day", ASCENDING), ("started_at", DESCENDING)])],
+    PUBLIC_REPORTS: [IndexModel([("kind", ASCENDING), ("status", ASCENDING), ("month", DESCENDING)])],
     PAGESPEED_RUNS: [IndexModel([("started_at", DESCENDING)])],
     AUDIT_LOG: [
         IndexModel([("at", DESCENDING)]),

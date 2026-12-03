@@ -88,7 +88,8 @@ SCOPE = (
     "applied:write",
     "answers:write",
     "misses:write",
-)  # everything a helper token can do (1.1.0: drafts, the opt-in report)
+    "site_password:fill",
+)  # everything a helper token can do (1.1.0: drafts, the opt-in report; 1.2.0: the saved password, on a tap)
 MAX_DEVICES = 5
 PAIR_RULES = [(10, timedelta(minutes=10)), (40, timedelta(days=1))]  # pairing tries per IP
 CODE_RULES = [(10, timedelta(hours=1))]  # new codes per candidate
@@ -752,11 +753,13 @@ async def helper_pair(body: PairIn, request: Request, db: DB) -> dict[str, Any]:
 async def helper_me(request: Request, db: DB) -> dict[str, Any]:
     tok = await helper_token(request, db, "kits:read")
     from app.autoapply import helper as plus
+    from app.integrations.site_password_api import helper_flag
 
     u = await _user(db, tok["user_id"])
     return {"firstName": (u.get("name") or "").split(" ")[0], "expiresAt": ms(tok["expires_at"]),
             "scope": tok.get("scope") or [], "missReports": await plus.consent_on(db, tok["user_id"]),
-            "storeUrl": plus.store_link(await get_site(db))}  # fmt: skip
+            "storeUrl": plus.store_link(await get_site(db)),
+            "sitePassword": await helper_flag(db, tok)}  # fmt: skip  # 1.2: show "Fill email and password"
 
 
 @helper.get("/kits")

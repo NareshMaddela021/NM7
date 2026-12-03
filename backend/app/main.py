@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from app import about, automation, home_events, stories
 from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
+from app.admin import loadtest as loadtest_links
 from app.admin import pagespeed as admin_pagespeed
 from app.admin import test_users
 from app.admin import views as admin_views
@@ -96,6 +97,8 @@ from app.hire.vetting import quick as vetting_quick
 from app.hire.vetting import router as vetting_router
 from app.hire.vetting import trust as vetting_trust
 from app.hire.vetting import verify as vetting_verify
+from app.integrations import router as integrations
+from app.integrations import site_password_api as integrations_sp
 from app.jobs import admin as jobs_admin
 from app.jobs import alerts as jobs_alerts
 from app.jobs import apply as jobs_apply
@@ -134,13 +137,16 @@ from app.partners import router as partners
 from app.payments.admin import admin as payments_admin
 from app.payments.router import router as payments_router
 from app.photos.router import router as photos_router
+from app.playground import challenges as playground_challenges
 from app.playground import college_tests as playground_college
 from app.playground import company_tests as playground_company
+from app.playground import overview as playground_overview
 from app.playground import rounds as playground_rounds
 from app.playground import snippets as playground_snippets
 from app.playground import stepc as playground_stepc
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
+from app.reports import api as public_reports
 from app.runner import router as runner
 from app.seek import demo as seek_demo
 from app.seek import feedback as seek_feedback
@@ -334,6 +340,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_setup_router)  # before admin_router: /api/admin/setup is public
     app.include_router(admin_views.router)  # /api/admin/views (Switch to …, View as this user, Back to Admin)
     app.include_router(test_users.router)  # /api/admin/test-users (100 test users for checking the live site)
+    app.include_router(loadtest_links.router)  # /api/public/loadtest (test users only, off without LOADTEST_KEY)
     app.include_router(admin_router)
     app.include_router(org_demo_login.admin)  # /api/admin/demo-org/coordinator (before orgs.admin)
     app.include_router(org_demo_login.public)  # /api/public/demo-coordinator
@@ -413,6 +420,9 @@ def create_app() -> FastAPI:
     app.include_router(playground_company.me)  # /api/me/playground/tests: my company tests and college sets
     app.include_router(playground_college.staff)  # /api/org/{org_id}/playground/sets: college sets, drive round
     app.include_router(playground_college.me)  # /api/me/playground/sets/{sid}/start
+    app.include_router(playground_challenges.company)  # /api/company/{cid}/playground/challenges: own challenges
+    app.include_router(playground_challenges.admin)  # /api/admin/playground/challenges: review (approve / send back)
+    app.include_router(playground_overview.admin)  # /api/admin/playground/tests: every coding test round, read only
     app.include_router(auto_settings.router)  # /api/me/auto-apply (Phase 3, A1)
     app.include_router(auto_items.router)  # /api/me/auto-apply/items (A2, A3)
     app.include_router(auto_v2.router)  # /api/me/auto-apply/v2 (Auto Apply 2.0, behind its launch switch)
@@ -423,6 +433,9 @@ def create_app() -> FastAPI:
     app.include_router(auto_weekly.me)  # /api/me/weekly-report (P2e: the weekly report email, opt-in)
     app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
     app.include_router(auto_weekly.admin)  # /api/admin/weekly-report (sent counts, a preview for one person)
+    app.include_router(integrations_sp.router)  # /api/me/integrations/site-password (step B: the saved password)
+    app.include_router(integrations_sp.helper)  # /api/helper/site-password (the Apply helper 1.2 fills it on a tap)
+    app.include_router(integrations.router)  # /api/me/integrations (Integrations: the Nm7 application address, ...)
     app.include_router(auto_wa.me)  # /api/me/whatsapp-updates (job seeker WhatsApp updates, behind its own switch)
     app.include_router(auto_wa.admin)  # /api/admin/whatsapp-updates (the switch, counts, templates)
     app.include_router(auto_onetap.router)  # /api/me/auto-apply/v2/onetap and /helper (A6 one tap, behind the switch)
@@ -462,6 +475,8 @@ def create_app() -> FastAPI:
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)
     app.include_router(seek_salary.me)  # /api/me/salary-hint
+    app.include_router(public_reports.public)  # /api/public/reports (G3: the monthly Fresher Hiring Report)
+    app.include_router(public_reports.admin)  # /api/admin/public-reports (preview, Publish)
     app.include_router(seek_offers.me)  # /api/me/offer-check (offer checker, Phase 6 S5)
     app.include_router(seek_feedback.company)  # /api/company/{cid}/applicants/{id}/feedback (Phase 6 S6)
     app.include_router(seek_feedback.me)  # /api/me/feedback

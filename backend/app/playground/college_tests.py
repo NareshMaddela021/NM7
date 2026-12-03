@@ -16,12 +16,20 @@ organization's Activity log.
 
 Staff (/api/org/{org_id}/playground/sets; coordinators manage, viewers only look):
   GET  ""                      the sets
-  POST ""                      {title, kind, problem, languages, minutes, groupIds, opensAt?, closesAt?}
+  POST ""                      {title, kind, problem, languages, minutes, groupIds, opensAt?, closesAt?}  (Drives plan)
   GET  /{sid}/results          per student: name, roll, group, state, score
+  GET  /ready                  Nm7's ready practice sets (every plan)
+  POST /ready                  {problem, groupIds}: share a ready set with these groups (every plan)
+  GET  /simple                 the practice sets with simple counts (students, started, done, average)
+
+pg-hij (item j): a college WITHOUT the Drives feature gets the simple screen only (Org > Coding practice): it picks
+from Nm7's ready practice sets (the active, validated problems with their own time limit and every language), shares
+them with its groups and sees simple counts. It can't make its own sets or a drive-day round (both need Drives:
+404 without). With Drives everything is as before (and the ready sets work there too).
 Students: listed in GET /api/me/playground/tests (company_tests.py); POST /api/me/playground/sets/{sid}/start
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Literal
 
 from bson import ObjectId
@@ -30,12 +38,13 @@ from pydantic import Field
 
 from app.auth.deps import CustomerAuth
 from app.college.common import log, members_of, org_with, public, scoped_groups
+from app.core import rate_limit
 from app.core.db import DB, MEMBERSHIPS, ORGANIZATIONS, PLAYGROUND_TEST_SETS, PLAYGROUND_TESTS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.me.service import ms
-from app.orgs.scope import NOT_FOUND, OrgScope
+from app.orgs.scope import NOT_FOUND, OrgScope, features_of
 from app.playground import coding as K
 
 staff = APIRouter(prefix="/api/org/{org_id}/playground/sets", tags=["playground"])
@@ -82,7 +91,7 @@ async def list_sets(db: DB, scope: OrgScope) -> list[dict[str, Any]]:
 
 @staff.post("", status_code=201)
 async def create_set(body: SetIn, request: Request, db: DB, scope: OrgScope) -> dict[str, Any]:
-    await _feature(db, scope, body.kind)
+    await _feature(db, scope, "drive")  # own sets and drive-day rounds: the Drives plan (without: the ready sets)
     scope.require("manage")
     groups = await scoped_groups(db, scope, body.group_ids)  # ids outside the scope: 404
     p = await K.problem(db, body.problem)
@@ -102,6 +111,74 @@ async def create_set(body: SetIn, request: Request, db: DB, scope: OrgScope) -> 
     await db[PLAYGROUND_TEST_SETS].insert_one(s)
     await log(db, scope, request, "playground_set_create", s["_id"], kind=s["kind"], title=s["title"])
     return set_out(s, {g["_id"]: g["name"] for g in groups})
+
+
+class ReadyIn(CamelModel):
+    problem: str = Field(min_length=1, max_length=60)
+    group_ids: list[str] = Field(min_length=1, max_length=50)
+
+
+READY_RULES = [(30, timedelta(days=1))]
+
+
+@staff.get("/ready")
+async def ready_sets(db: DB, scope: OrgScope) -> dict[str, Any]:
+    o = await _feature(db, scope, "college")
+    return {"sets": [{"id": p["id"], "title": p["title"], "minutes": p["minutes"], "languages": p["languages"], "skills": p["skills"]}
+                     for p in await K.problems(db)], "drives": features_of(o)["drives"]}  # fmt: skip
+
+
+@staff.post("/ready", status_code=201)
+async def share_ready(body: ReadyIn, request: Request, db: DB, scope: OrgScope) -> dict[str, Any]:
+    await _feature(db, scope, "college")
+    scope.require("manage")
+    groups = await scoped_groups(db, scope, body.group_ids)  # ids outside the scope: 404
+    p = await K.problem(db, body.problem)  # only Nm7's active, validated problems
+    gids = [g["_id"] for g in groups]
+    if await db[PLAYGROUND_TEST_SETS].find_one(
+        {"owner": "org", "org_id": scope.org_id, "ready": p["_id"], "group_ids": {"$all": gids, "$size": len(gids)}},
+        {"_id": 1},
+    ):
+        raise ApiError(409, "shared", "This practice set is already shared with these groups.")
+    await rate_limit.check(
+        db, f"pg-ready:{scope.org_id}", READY_RULES, "You shared many practice sets today. Please try again tomorrow."
+    )
+    snap = K.snapshot(p)
+    s: dict[str, Any] = {"_id": str(ObjectId()), "owner": "org", "org_id": scope.org_id, "kind": "college", "ready": p["_id"], "title": p["title"],
+                         "problem_id": p["_id"], "problem_title": p["title"], "languages": list(snap["languages"]),
+                         "minutes": K.minutes_ok(int(p.get("minutes") or 30)), "group_ids": gids, "created_by": scope.actor_id, "created_at": now()}  # fmt: skip
+    await db[PLAYGROUND_TEST_SETS].insert_one(s)
+    await rate_limit.record(db, f"pg-ready:{scope.org_id}")
+    await log(db, scope, request, "playground_set_create", s["_id"], kind="college", title=s["title"], ready=True)
+    return set_out(s, {g["_id"]: g["name"] for g in groups})
+
+
+@staff.get("/simple")
+async def simple(db: DB, scope: OrgScope) -> dict[str, Any]:
+    """The practice sets with simple counts only (no per-student rows): the screen for colleges without Drives."""
+    await _feature(db, scope, "college")
+    q: dict[str, Any] = {"owner": "org", "org_id": scope.org_id, "kind": "college"}
+    if scope.group_ids is not None:
+        q["group_ids"] = {"$in": scope.group_ids}
+    visible = await scoped_groups(db, scope)
+    names = {g["_id"]: g["name"] for g in visible}
+    out = []
+    for s in await db[PLAYGROUND_TEST_SETS].find(q).sort("created_at", -1).limit(100).to_list(None):
+        groups = [g for g in visible if g["_id"] in s["group_ids"]]
+        members = {m["user_id"] for m in await members_of(db, groups)} if groups else set()  # consenting, active
+        started = done = 0
+        scores: list[int] = []
+        async for d in db[PLAYGROUND_TESTS].find(
+            {"kind": "college", "ref": s["_id"], "user_id": {"$in": list(members)}}, {"submission": 1}
+        ):
+            started += 1
+            sub = d.get("submission") or {}
+            if sub.get("status") == "done":
+                done += 1
+                scores.append(int(sub.get("score") or 0))
+        out.append({**set_out(s, names), "ready": bool(s.get("ready")),
+                    "counts": {"students": len(members), "started": started, "done": done, "average": round(sum(scores) / len(scores)) if scores else None}})  # fmt: skip
+    return {"sets": out}
 
 
 @staff.get("/{sid}/results")
