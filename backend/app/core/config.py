@@ -71,6 +71,10 @@ class Settings(BaseSettings):
     # Job board: the bearer key the morning job-collector sends to POST /api/jobs/ingest (JOB_INGEST_KEY, set in
     # Render by the owner; at least 32 characters). Without it the upload answers 503 and nothing else changes.
     job_ingest_key: str = ""
+    # Load test (loadtest/README.md): the key the k6 load test sends to POST /api/public/loadtest/sign-in-link to get a
+    # one-time sign-in link for one of the 100 test users (never anyone else). LOADTEST_KEY, set in Render by the owner
+    # only for the time of a run (at least 32 characters). Empty (the default): the endpoint answers 404.
+    loadtest_key: str = ""
     # Job search (PR C): "builtin" (default) works on any MongoDB: a search-token index on each job, ranked in the app.
     # "atlas" uses Atlas Search ($search with fuzzy and synonyms) and falls back to builtin on any error. Set it only
     # once the Atlas Search index exists (python -m app.cli job-search-atlas; app/jobs/search.py says how it works).

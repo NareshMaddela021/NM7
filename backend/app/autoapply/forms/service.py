@@ -212,7 +212,10 @@ async def facts(db, u: dict[str, Any], j: dict[str, Any], copy: dict[str, Any]) 
     f = await instant.facts(db, u)
     lines = [str(x) for x in copy.get("cover_note") or []]
     prof = await profile_link(db, u["_id"])
-    cover = "\n".join([*lines, "", *([f"Nm7 profile: {prof}"] if prof else []),
+    from app.autoapply import verified as vt
+
+    tag_line = await vt.line_for(db, u, j)
+    cover = "\n".join([*lines, "", *([tag_line] if tag_line else []), *([f"Nm7 profile: {prof}"] if prof else []),
                        "Sent by Nm7 Auto Apply on the candidate’s behalf."]).strip()  # fmt: skip
     return page.Facts(
         first=name[0] if name else "",
@@ -233,6 +236,7 @@ async def facts(db, u: dict[str, Any], j: dict[str, Any], copy: dict[str, Any]) 
         profile=prof,
         saved=(u.get("auto_apply") or {}).get("answers") or {},
         resume_name=pdf.file_name(data),
+        verified=tag_line,
     )
 
 

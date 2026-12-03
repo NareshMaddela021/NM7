@@ -209,8 +209,10 @@ async def listing(db, uid: str) -> dict[str, Any]:
     return out
 
 
-def _cover_text(copy: dict[str, Any], profile: str) -> str:
+def _cover_text(copy: dict[str, Any], profile: str, verified: str = "") -> str:
     lines = [str(x) for x in copy.get("cover_note") or []]
+    if verified:  # the Verified tag line, only when the person ticked it for Auto Apply (app/autoapply/verified.py)
+        lines += ["", verified]
     if profile:
         lines += ["", f"My Nm7 profile: {profile}"]
     return "\n".join(lines).strip()
@@ -264,7 +266,7 @@ async def kit(db, u: dict[str, Any], it: dict[str, Any], j: dict[str, Any] | Non
         "byEmail": card["byEmail"],
         "state": it["state"],
         "resume": {"name": pdf.file_name(data), "ready": bool(data)} if data else None,
-        "coverNote": _cover_text(copy, f.profile if f else ""),
+        "coverNote": _cover_text(copy, f.profile if f else "", f.verified if f else ""),
         "answers": [
             {"question": str(x.get("question") or ""), "answer": str(x.get("answer") or "")}
             for x in copy.get("answers") or []
@@ -371,6 +373,10 @@ async def mark_applied(db, uid: str, iid: str, via: str) -> dict[str, Any]:
         "updated_at": t,
         **({"demo": True} if it.get("demo") else {}),
     }
+    from app.autoapply import verified
+
+    if tag := await verified.tag_for(db, {"_id": uid}, j or {"title": it.get("title")}, t):
+        doc["verified_tag"] = tag  # the kit's cover note carried it (ticked for Auto Apply)
     try:
         await db[APPLICATIONS].insert_one(doc)
     except DuplicateKeyError:  # saved before (by hand on the job board): keep it, note the channel
