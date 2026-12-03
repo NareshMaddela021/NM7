@@ -175,6 +175,7 @@ def to_nm7(job: dict, details: dict[str, str]) -> dict:
         "location": job.get("location") or "", "posted": str(job.get("posted") or ""),
         "exp_min": job.get("exp_min"), "exp_max": job.get("exp_max"), "exp_text": job.get("exp_text") or "",
         "system": job.get("system") or "",
+        "source_key": job.get("source_key") or "",  # the non-IT source pack (Admin can switch each one off)
         "page_text": (details.get(url) or job.get("page_text") or job.get("text") or "")[:60000],
     }
 

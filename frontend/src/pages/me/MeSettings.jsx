@@ -61,6 +61,7 @@ function SetupReminders() {
 const PrivacyConsent = lazy(() => import('./trust/PrivacyConsent')); // Vetting Trust T1, only when the switch says yes
 const DigiLockerCard = lazy(() => import('./trust/DigiLockerCard')); // Vetting Trust T2: Verify with DigiLocker
 const FaceCard = lazy(() => import('./trust/FaceCard')); // Vetting Trust T3: ID + selfie check
+const SquadCard = lazy(() => import('./SquadCard')); // squad invites on WhatsApp (live only, behind an admin switch)
 const NeverPayHelp = lazy(() => import('./trust/HireSafety').then((m) => ({ default: m.NeverPayHelp }))); // Vetting Trust T4
 
 const LEVELS = [['internship', 'Internship'], ['fresher', 'Fresher'], ['0_1', '0–1 years'], ['1_3', '1–3 years'], ['3_5', '3–5 years'], ['5_8', '5–8 years'], ['8_12', '8–12 years'], ['12_15', '12–15 years'], ['15_plus', '15+ years']];
@@ -357,6 +358,7 @@ export function MeHelp() {
           </form>
         </div>
         <div className="mstack">
+          {LIVE && <Suspense fallback={null}><SquadCard /></Suspense>}
           <section className="mcard mcard-accent acc-ref" aria-label="Refer a friend">
             <header className="mcard-h"><span className="mcard-ic" aria-hidden="true"><IcHeart /></span><span className="mcard-ht"><h2 className="mcard-title">Refer a friend</h2><span className="mcard-sub">Share your link. Friends get a resume that works.</span></span></header>
             <ReferralProgress reward={me.referralReward} />

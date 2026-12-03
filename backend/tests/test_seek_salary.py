@@ -106,8 +106,12 @@ async def test_ready_to_join_hint_and_admin_setting(client, outbox, admin_client
     assert h["role"]["id"] == "data-analyst" and h["range"] is None  # 6 < 20
     owner = await admin_client("owner")
     s = (await owner.get("/api/admin/settings")).json()
-    assert s["seek"] == {"salaryMinJobs": 20, "salariesMinRoles": 15, "salariesMode": "auto", "passScore": 60,
-                         "collectorAiDaily": 3000}  # fmt: skip
+    seek = {
+        k: v for k, v in s["seek"].items() if k not in ("nonitSourcesOn", "collectorSourcesOff", "collectorSources")
+    }
+    assert seek == {"salaryMinJobs": 20, "salariesMinRoles": 15, "salariesMode": "auto", "passScore": 60,
+                    "collectorAiDaily": 3000}  # fmt: skip
+    assert s["seek"]["nonitSourcesOn"] is False and s["seek"]["collectorSourcesOff"] == []  # the non-IT pack: off
     assert (await owner.put("/api/admin/settings", json={"seek": {"salaryMinJobs": 5}})).status_code == 200
     assert (
         await owner.put("/api/admin/settings", json={"seek": {"salaryMinJobs": 1}})
