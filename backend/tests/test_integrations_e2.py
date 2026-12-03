@@ -511,8 +511,10 @@ async def test_admin_switches_are_off_by_default_and_audited(db, admin_client):
     assert site["integrations"]["smart_reply_per_day"] == 10
     owner = await admin_client()
     s = (await owner.get("/api/admin/settings")).json()["integrations"]
-    assert s == {"addressOn": False, "testers": [], "smartReplyOn": False, "smartReplyPerDay": 10,
-                 "profileImportOn": False}  # fmt: skip
+    # this step's switches (the other integration steps add their own, all off too)
+    mine = {"addressOn": False, "testers": [], "smartReplyOn": False, "smartReplyPerDay": 10, "profileImportOn": False}
+    assert {k: s[k] for k in mine} == mine
+    assert not any(v for k, v in s.items() if k.endswith("On"))
     body = {"integrations": {"addressOn": False, "testers": [], "profileImportOn": True, "smartReplyPerDay": 5}}
     r = await owner.put("/api/admin/settings", json=body)
     assert r.status_code == 200, r.text
