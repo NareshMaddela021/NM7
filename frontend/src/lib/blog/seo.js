@@ -1,4 +1,6 @@
 // SEO for blog pages: titles, descriptions, canonical URLs and JSON-LD. Shared by the pre-render and the app.
+import { DEFAULT_AUTHOR, byline } from './byline.js';
+import { faqFromContent } from './faq.js';
 import { breadcrumbJsonLd } from '../structuredData.js';
 import { BLOG_ALT, blogImagePath, ogUrl } from '../seo/ogMeta.js';
 
@@ -47,6 +49,8 @@ const crumbs = (items) => breadcrumbJsonLd(items); // the shared builder (lib/st
 
 export function postJsonLd(p) {
   const m = postMeta(p);
+  // the older articles carry `faq`; the site's own posts write their FAQ in the body (lib/blog/faq.js)
+  const faq = p.faq?.length ? p.faq : faqFromContent(p.content);
   return [
     {
       '@context': 'https://schema.org',
@@ -56,16 +60,16 @@ export function postJsonLd(p) {
       image: [...(p.cover?.url ? [p.cover.url] : []), m.image],
       datePublished: p.publishedAt,
       dateModified: p.updatedAt || p.publishedAt,
-      author: { '@type': p.author?.name && p.author.name !== 'Nm7 Team' ? 'Person' : 'Organization', name: p.author?.name || 'Nm7 Team' },
+      author: { '@type': p.author?.name && p.author.name !== DEFAULT_AUTHOR ? 'Person' : 'Organization', name: byline(p).author },
       publisher: { '@type': 'Organization', name: SITE, url: ORIGIN, logo: { '@type': 'ImageObject', url: ogUrl('home') } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': m.canonical },
       ...(p.category ? { articleSection: p.category.name } : {}),
     },
     crumbs([['Home', `${ORIGIN}/`], ['Blog', `${ORIGIN}/blog`], ...(p.category ? [[p.category.name, categoryUrl(p.category.slug)]] : []), [p.title, m.canonical]]),
-    ...(p.faq?.length ? [{
+    ...(faq.length ? [{
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: p.faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })),
+      mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })),
     }] : []),
   ];
 }

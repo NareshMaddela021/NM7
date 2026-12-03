@@ -15,7 +15,7 @@ import { useAuth } from '../../lib/auth';
 import { joinLink } from '../../lib/signupRoles';
 import ParticleStage from './ParticleStage';
 import GlassWidget, { reducedMotion } from './GlassWidget';
-import { AUDIENCES, EXPERIENCE_TEXT, FAQ, HERO_HEADLINE, HERO_HIGHLIGHT, HIRE_MINUTES, JOB_CHIPS, META, SECTIONS, SUMMARY, TAGLINE, TRUST, audienceFor, structuredData, widgetFor } from './content';
+import { AUDIENCES, EXPERIENCE_TEXT, FAQ, HERO_HEADLINE, HERO_HIGHLIGHT, HIRE_MINUTES, INTEGRATIONS, JOB_CHIPS, META, SECTIONS, SUMMARY, TAGLINE, TRUST, audienceFor, structuredData, widgetFor } from './content';
 import './newhome.css';
 import { IcArrowRight } from '../../components/icons';
 
@@ -339,6 +339,28 @@ function Trust() {
   );
 }
 
+/** Integrations, in a few plain lines: signed out, "Create free account" (sign up first); signed in, the page. */
+function Integrations() {
+  const { user } = useAuth();
+  return (
+    <section id="integrations" className="nh-sec" aria-labelledby="int-h" data-testid="nh-integrations">
+      <div className="nh-wrap">
+        <div data-shape="handshake" data-side="1" data-dim="1" data-spot="integrations">
+          <p className="nh-kicker">{INTEGRATIONS.kicker}</p>
+          <h2 id="int-h" className="nh-h2">{INTEGRATIONS.title}</h2>
+        </div>
+        <p className="nh-sub">{INTEGRATIONS.text}</p>
+        <ul className="nh-sub">{INTEGRATIONS.points.map((p) => <li key={p}>{p}</li>)}</ul>
+        <div className="nh-final-btns" style={{ justifyContent: 'flex-start' }}>
+          {user
+            ? <Link to={INTEGRATIONS.to} className="nh-btn nh-btn-solid" data-testid="nh-integrations-open">{INTEGRATIONS.link}</Link>
+            : <Link to={joinLink('seeker')} className="nh-btn nh-btn-solid" data-testid="nh-integrations-join">Create free account</Link>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const NODES = [
   ['Colleges', 'Run drives and share ready resumes, with consent.'],
   ['Students & job seekers', 'Learn, prove skills, build a resume and apply.'],
@@ -454,6 +476,7 @@ export default function NewHome() {
         <Hero aud={aud} onPick={pick} live={live} />
         {SECTIONS.map((s, i) => <AudienceSection key={s.id} s={s} side={i % 2 === 0 ? 1 : -1} />)}
         <LiveJobs live={live} />
+        <Integrations />
         <Trust />
         <Connect />
         <Faq />

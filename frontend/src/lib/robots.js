@@ -24,7 +24,7 @@ export const PRIVATE_PATHS = [
   '/login', '/signup', '/forgot-password',
 ];
 
-export const SITEMAPS = [`${ORIGIN}/sitemap.xml`, `${ORIGIN}/sitemap-jobs.xml`, `${ORIGIN}/sitemap-salaries.xml`];
+export const SITEMAPS = [`${ORIGIN}/sitemap.xml`, `${ORIGIN}/sitemap-jobs.xml`, `${ORIGIN}/sitemap-salaries.xml`, `${ORIGIN}/sitemap-reports.xml`];
 
 /** "Allow: /" + "Allow: /media/" ("Disallow: /me" would otherwise also catch /media/) + the private paths. */
 const PUBLIC_RULES = ['Allow: /', 'Allow: /media/', ...PRIVATE_PATHS.map((p) => `Disallow: ${p}`)];
