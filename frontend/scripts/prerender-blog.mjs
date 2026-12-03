@@ -28,6 +28,9 @@ export const olderBase = () => String(process.env.BLOG_API_BASE || process.env.V
 /** Pages that are always in the sitemap (the blog adds its own). */
 export const STATIC_PAGES = [
   ['/', 'weekly', '1.0'], ['/builder', 'monthly', '0.8'], ['/templates', 'monthly', '0.8'], ['/blog', 'daily', '0.8'], ['/jobs', 'daily', '0.9'], ['/for-companies', 'monthly', '0.6'], ['/contact', 'yearly', '0.4'], ['/for-orgs', 'monthly', '0.7'], ['/partners', 'monthly', '0.5'], ['/pricing', 'monthly', '0.6'],
+  // rounds G1/G2: the official pages about Nm7 (scripts/prerender-features.mjs writes their files). The code
+  // playground has its page too, but stays out of the sitemap (prerender-static.mjs UNLISTED_ROUTES).
+  ['/about', 'monthly', '0.7'], ['/auto-apply', 'monthly', '0.7'], ['/chrome-helper', 'monthly', '0.6'], ['/skill-checks', 'monthly', '0.6'],
   ['/terms', 'yearly', '0.3'], ['/privacy', 'yearly', '0.3'], ['/refund-policy', 'yearly', '0.3'], ['/delivery-policy', 'yearly', '0.3'], ['/expert-terms', 'yearly', '0.3'], ['/company-terms', 'yearly', '0.3'],
 ];
 
