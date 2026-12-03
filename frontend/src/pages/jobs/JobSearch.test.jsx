@@ -13,6 +13,8 @@ let who = null;
 let answer;
 const calls = [];
 const saved = [];
+let mine = { excludeStaffing: false, excludeCompany: [], at: null };
+const mineCalls = [];
 vi.mock('../../lib/auth', () => ({ useAuth: () => ({ user: who }) }));
 vi.mock('../../components/Header', () => ({ default: () => null }));
 vi.mock('../../components/SiteFooter', () => ({ default: () => null }));
@@ -32,6 +34,9 @@ vi.mock('../../lib/jobSearch', async (orig) => {
     listSearches: () => Promise.resolve({ items: [], max: 10, consent: { purpose: 'job_search_alerts', text: 'We email new jobs for your saved search at most once a day.', granted: false } }),
     saveSearch: (body) => { saved.push(body); return Promise.resolve({ item: { id: 's1' } }); },
     suggestWords: () => Promise.resolve({ items: [] }),
+    getExcludeDefault: () => { mineCalls.push(['get']); return Promise.resolve(mine); },
+    saveExcludeDefault: (st) => { mineCalls.push(['put', st]); mine = { excludeStaffing: st.excludeStaffing === 'true', excludeCompany: st.excludeCompany || [], at: 1 }; return Promise.resolve(mine); },
+    clearExcludeDefault: () => { mineCalls.push(['delete']); mine = { excludeStaffing: false, excludeCompany: [], at: null }; return Promise.resolve(mine); },
   };
 });
 
@@ -60,7 +65,8 @@ const byTest = (id) => host.querySelector(`[data-testid="${id}"]`);
 
 describe('/jobs search page', () => {
   beforeEach(() => {
-    who = null; calls.length = 0; saved.length = 0;
+    who = null; calls.length = 0; saved.length = 0; mineCalls.length = 0;
+    mine = { excludeStaffing: false, excludeCompany: [], at: null };
     answer = { items: [job('a', 'Data Analyst'), job('b', 'MIS Executive')], total: 2, page: 1, pages: 1, facets: FACETS, sort: 'relevance', match: 'signed_out',
       understood: { corrected: [{ from: 'analist', to: 'analyst' }], cities: ['Hyderabad'], families: ['Data analyst'] }, nearby: null };
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
@@ -168,5 +174,47 @@ describe('/jobs search page', () => {
     expect(where.search).toBe('?q=analyst&excludeStaffing=true&excludeCompany=Acme');
     expect(calls.at(-1)).toBe('q=analyst&excludeStaffing=true&excludeCompany=Acme');
     expect(byTest('facet-exclude').textContent).toContain('Acme ×');
+  });
+
+  it('Save as my default: saves the current exclusions, used next time, and can be cleared', async () => {
+    await open('/jobs?q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    expect(byTest('exclude-default')).toBeNull(); // signed out: no default
+    expect(mineCalls).toHaveLength(0);
+    act(() => root.unmount()); root = createRoot(host);
+    who = { id: 'u1', role: 'customer' };
+    await open('/jobs?q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    expect(byTest('exclude-default-on')).toBeNull();
+    await act(async () => { byTest('exclude-save-default').click(); });
+    expect(mineCalls.at(-1)[0]).toBe('put');
+    expect(mineCalls.at(-1)[1]).toMatchObject({ excludeStaffing: 'true', excludeCompany: ['Acme'] });
+    expect(byTest('exclude-default-msg').textContent).toBe('Saved. Jobs will use this each time.');
+    expect(byTest('exclude-default-on').textContent).toBe('Your default: Staffing agencies, Acme. It is used each time you open Jobs.');
+    expect(byTest('exclude-save-default')).toBeNull(); // the same as the default: nothing to save
+    // next visit, with no Exclude in the address: the default goes on the search
+    act(() => root.unmount()); root = createRoot(host);
+    calls.length = 0;
+    await open('/jobs?q=analyst');
+    expect(where.search).toBe('?q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    expect(calls.at(-1)).toBe('q=analyst&excludeStaffing=true&excludeCompany=Acme');
+    // a link with its own Exclude keeps it
+    act(() => root.unmount()); root = createRoot(host);
+    await open('/jobs?q=analyst&excludeStaffing=true');
+    expect(where.search).toBe('?q=analyst&excludeStaffing=true');
+    expect(byTest('exclude-save-default')).not.toBeNull(); // differs from the default
+    // clear it
+    await act(async () => { byTest('exclude-clear-default').click(); });
+    expect(mineCalls.at(-1)).toEqual(['delete']);
+    expect(byTest('exclude-default-on')).toBeNull();
+    expect(byTest('exclude-default-msg').textContent).toBe('Your default is cleared.');
+    act(() => root.unmount()); root = createRoot(host);
+    await open('/jobs?q=analyst');
+    expect(where.search).toBe('?q=analyst');
+  });
+
+  it('other accounts (companies, experts) get no default', async () => {
+    who = { id: 'c1', role: 'company' };
+    await open('/jobs?q=analyst&excludeStaffing=true');
+    expect(byTest('exclude-default')).toBeNull();
+    expect(mineCalls).toHaveLength(0);
   });
 });

@@ -10,7 +10,7 @@ const NUM = { textAlign: 'right', fontVariantNumeric: 'tabular-nums' };
 export function WeeklyCounts({ d }) {
   return (
     <div className="stack g8" data-testid="weekly-counts">
-      <span className="xs muted">{d.optedIn} job seeker{d.optedIn === 1 ? '' : 's'} opted in. Sent on Mondays from 10:00 IST, only when there is something to report. Time saved = applications x {d.minutesPerApplication} minutes.</span>
+      <span className="xs muted">{d.optedIn} job seeker{d.optedIn === 1 ? '' : 's'} opted in. Sent on Mondays from 10:00 IST, only when there is something to report. Time saved = applications x {d.minutesPerApplication} minutes (change it on this page: “Minutes one application takes by hand”).</span>
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Weekly emails sent">
         <table className="table"><thead><tr><th scope="col">Week</th><th scope="col" style={NUM}>Weekly report</th><th scope="col" style={NUM}>Auto Apply week</th><th scope="col" style={NUM}>Nothing to report</th><th scope="col" style={NUM}>Failed</th></tr></thead>
           <tbody>{d.weeks.length === 0 ? <tr><td colSpan={5} className="small muted">None sent yet.</td></tr> : d.weeks.map((w) => (
