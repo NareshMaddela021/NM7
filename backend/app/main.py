@@ -12,7 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import automation, home_events, stories
+from app import about, automation, home_events, stories
 from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
 from app.admin import loadtest as loadtest_links
@@ -614,6 +614,7 @@ def create_app() -> FastAPI:
     app.include_router(college_campuses.admin)  # /api/admin/college-groups
     app.include_router(stories.admin)  # /api/admin/stories
     app.include_router(stories.public)  # /api/public/stories
+    app.include_router(about.router)  # /api/public/about: live numbers and open features for /about (round G1)
     app.include_router(admin_daily.router)  # /api/admin/today (Dashboard → Today, Share to WhatsApp)
     app.include_router(admin_daily_report.router)  # /api/admin/daily-report (Admin → Daily report)
     app.include_router(admin_pagespeed.router)  # /api/admin/daily-report/pagespeed (weekly PageSpeed + SEO checks)

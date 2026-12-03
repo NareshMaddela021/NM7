@@ -118,3 +118,29 @@ async def test_admin_upload_fetch_remove(db, client, admin_client):
     assert (await client.get("/api/job-companies/acme/logo.webp")).status_code == 200
     batch = await a.post("/api/admin/job-companies/logos/fetch")
     assert batch.status_code == 200 and batch.json() == {"fetched": 0, "failed": 0}
+
+
+async def test_slow_logo_work_does_not_block_the_site(monkeypatch):
+    """The image work runs in a thread: while a slow logo is converted, other requests (here a ticker) keep running."""
+    import asyncio
+    import time
+
+    monkeypatch.setattr(cl, "TRANSPORT", httpx.MockTransport(site))
+    real = cl.small_webp
+
+    def slow(raw, square_only=False):
+        time.sleep(0.5)  # a big image at WebP's slowest setting
+        return real(raw, square_only)
+
+    monkeypatch.setattr(cl, "small_webp", slow)
+    t0 = time.monotonic()
+    done_at = {}
+
+    async def ticker():
+        for _ in range(4):
+            await asyncio.sleep(0.05)
+        done_at["ticker"] = time.monotonic() - t0
+
+    await asyncio.gather(cl.find_logo("https://acme.com"), ticker())
+    assert time.monotonic() - t0 >= 0.5  # the slow work did run
+    assert done_at["ticker"] < 0.4  # and the ticker was not kept waiting behind it (on the main loop: >= 0.5 s)
