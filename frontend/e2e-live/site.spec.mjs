@@ -16,7 +16,7 @@ test('phones: the logo and Sign in stay in view; the menu links are behind a Men
   const students = nav.getByRole('button', { name: 'For students' });
   await students.click();
   await expect(students).toHaveAttribute('aria-expanded', 'true');
-  for (const [name, href] of [['Student home', '/?for=student'], ['Build a resume', '/builder'], ['Templates', '/templates'], ['LinkedIn', '/linkedin'], ['Free scan', '/pricing#scan'], ['Code playground', '/playground']]) {
+  for (const [name, href] of [['Student home', '/?for=student'], ['Build a resume', '/builder'], ['Templates', '/templates'], ['LinkedIn', '/linkedin'], ['Free scan', '/pricing#scan']]) {
     await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
   }
   await pricing.click();

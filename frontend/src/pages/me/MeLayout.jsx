@@ -13,7 +13,7 @@ import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell from '../../components/AppShell';
 import StatusPill from './StatusPill';
-import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcRefresh, IcScale, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs, TAB_LABELS } from '../../lib/meTabs';
 import { usePageMeta } from '../../lib/meta';
@@ -29,7 +29,6 @@ export const ME_NAV = [
   ['roles', '/me/roles', 'Find my role', IcTarget],
   ['learn', '/me/learn', 'Learning paths', IcBook],
   ['practice', '/me/practice', 'Practice tests', IcEdit],
-  ['playground', '/playground', 'Code playground', IcPlay],
   ['offercheck', '/me/offer-check', 'Offer checker', IcScale],
   ['feedback', '/me/feedback', 'Interview feedback', IcThumb],
   ['programs', '/me/programs', 'Internships & projects', IcGrid],
@@ -59,7 +58,7 @@ export const MORE_GROUP = 'More';
 export function meGroups(student = false) {
   return student ? [
     ['Overview', ['home', 'orders', 'messages']],
-    ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground', 'roles']],
+    ['Learning', ['learn', 'programs', 'skills', 'practice', 'roles']],
     ['Resume tools', ['resumes', 'profile', 'ats']],
     ['Jobs', ['jobs', 'hire', 'auto', 'integrations']],
     [MORE_GROUP, MORE_KEYS],
@@ -67,7 +66,7 @@ export function meGroups(student = false) {
     ['Overview', ['home', 'orders', 'messages']],
     ['Jobs', ['jobs', 'auto', 'integrations', 'hire']],
     ['Resume tools', ['resumes', 'profile', 'ats']],
-    ['Learning', ['skills', 'practice', 'playground', 'learn', 'roles', 'programs']],
+    ['Learning', ['skills', 'practice', 'learn', 'roles', 'programs']],
     [MORE_GROUP, MORE_KEYS],
   ];
 }
