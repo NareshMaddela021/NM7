@@ -96,6 +96,9 @@ SEEK = {  # Phase 6: job seekers
     "salaries_mode": "auto",  # auto (the rule above) · show (always) · hide (always)
     "pass_score": 60,  # S2: the skill check score (%) that, with the project sent, gives "Skill verified"
     "collector_ai_daily": 3000,  # J2: AI summaries a day for the morning job collector (over it: jobs wait for review)
+    # 1 Dec: the non-IT source pack (app/jobs/sources). Off until Admin turns it on; any one source can be switched off
+    "nonit_sources_on": False,
+    "collector_sources_off": [],
 }
 
 HIRE = {
