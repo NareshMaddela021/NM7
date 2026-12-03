@@ -201,6 +201,29 @@ never counted. Backend: `app/admin/plan_goals.py`.
   ÷ last 7 days' applications.
 - **Invites per active user**: friends who signed up with someone's invite link in the last 7 days ÷ active people.
 
+## PageSpeed and Search Console
+
+Once a week the server (the same automation pass that writes the daily snapshot) measures 6 key pages with Google
+PageSpeed Insights (API v5, mobile): home, `/jobs`, one live job (the newest job the public jobs list shows, so it is
+never a 404), `/blog`, one blog post (the first article in `sitemap.xml`) and `/for-companies`. It runs in the
+background, one page at a time (about 5 minutes), never twice at once. "Measure now" starts a run by hand (audit log:
+`pagespeed.run`).
+
+- Kept per page: performance, LCP, CLS, TBT (lab), INP (real users, only when Google has field data), SEO and
+  accessibility. The table shows the latest run; the small line is the performance trend over the last 12 runs.
+- Search Console checks (plain fetches of the raw HTML, no JavaScript): every sitemap in robots.txt answers and is
+  valid XML with at least one URL; the sitemap index (`sitemap.xml` as an index, or `/sitemap-index.xml`) lists every
+  sitemap in robots.txt; robots.txt lets Googlebot fetch the 6 pages (Google's longest-match rule); each page has a
+  `<title>` and a canonical link (a canonical pointing somewhere else is shown, not failed).
+- Flags: performance below 85, CLS above 0.1, a page PageSpeed could not measure, and every failed check go to
+  "Needs attention", and the Owner admins get one email per run that has flags.
+- Stored in `pagespeed_runs`, the last 26 runs (about half a year). Only public page URLs and scores: no personal data.
+- Settings: `PAGESPEED_API_KEY` (optional; a Google Cloud API key with the PageSpeed Insights API enabled raises the
+  free daily quota; without it Google's shared quota can run out and the run shows "daily quota used up").
+  `PAGESPEED_WEEKLY=false` stops the weekly run. A run where every page failed is tried again a day later.
+- Why the server and not a GitHub Action: the scheduler, the alert path and the storage already live there, so no new
+  secret, workflow or ingest endpoint is needed.
+
 ## Not included
 
 - Vercel deploy status.

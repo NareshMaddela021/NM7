@@ -673,6 +673,9 @@ async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore, off: frozenset
            "posted_at": posted_at(j.posted) or t, "source": "collector", "collector": meta, "review": review or {"reasons": []},
            "link_check": {"at": None, "ok": None, "status": None, "fails": 0, "error": ""}, "demo": False,
            "created_by": None, "created_at": t, "updated_at": t}  # fmt: skip
+    from app.jobs.companies import link_job
+
+    doc["company_key"] = await link_job(db, j.company)  # the company's record (logo, About) for every job of it
     try:
         await db[JOBS].insert_one(doc)
     except Exception:  # noqa: BLE001  (the same link arrived twice at once)
