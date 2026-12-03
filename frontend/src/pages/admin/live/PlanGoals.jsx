@@ -3,6 +3,7 @@
 // misleading number; a goal whose records started this week says "Collecting since <day>". Backend:
 // app/admin/plan_goals.py. Its own chunk; the tiles reuse the report's stylesheet.
 import { useId, useState } from 'react';
+import { squadLines } from './dailyReportText';
 
 const num = (v, digits = 0) => Number(v).toLocaleString('en-IN', { maximumFractionDigits: digits });
 
@@ -35,6 +36,7 @@ function Goal({ g }) {
       </span>
       <span className="dr-tile-v">{v == null ? <span className="dr-tile-none" data-testid="pg-none">Not enough data</span> : v}</span>
       {g.note && <span className="xs muted">{g.note}</span>}
+      {g.parts && <span className="xs muted" data-testid="pg-parts">{squadLines(g.parts).map((l) => <span key={l} style={{ display: 'block' }}>{l}</span>)}</span>}
       {g.collectingSince && <span className="xs muted" data-testid="pg-collecting">Collecting since {dayText(g.collectingSince)}</span>}
       <span id={id} role="note" className="xs pg-tip" hidden={!open}>{g.definition}</span>
     </div>
