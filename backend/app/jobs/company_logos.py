@@ -48,7 +48,7 @@ from app.core.db import DB, JOB_COMPANIES, JOB_COMPANY_LOGOS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
-from app.jobs.companies import SHARED_HOSTS, admin, public
+from app.jobs.companies import SHARED_HOSTS, admin, forget_logos, public
 
 UA = "Nm7LogoFetch/1.0 (+https://nm7.si/contact)"
 TIMEOUT = httpx.Timeout(10.0, connect=6.0)
@@ -205,6 +205,7 @@ async def _save(db, key: str, data: bytes, w: int, h: int, source: str, by: str)
     await db[JOB_COMPANIES].update_one(
         {"_id": key}, {"$set": {"logo": {"v": v, "from": by, "w": w, "h": h}, "logo_try": {"at": t, "error": ""}}}
     )
+    forget_logos()
     return v
 
 
@@ -291,6 +292,7 @@ async def remove(key: str, request: Request, db: DB, auth: AdminAuth("jobs")) ->
     if not r.matched_count:
         raise ApiError(404, "not_found", "No such company.")
     await db[JOB_COMPANY_LOGOS].delete_one({"_id": key[:80]})
+    forget_logos()
     await audit(db, auth.user.id, "job_company.logo_removed", target=key[:80], data={}, ip=client_ip(request))
     return {"status": "removed"}
 
