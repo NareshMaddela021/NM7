@@ -184,6 +184,9 @@ async def test_refund_takes_both_back(inviter, make_client, outbox, db, admin_cl
     assert (await inviter.get("/api/me/squad")).json()["friends"][0]["status"] == "refunded"
     assert (await f.get("/api/me/squad")).json()["mine"] == "refunded"
     assert (await owner.get("/api/admin/squad")).json()["credits"]["refunded"] == 1
+    # the Daily report's invite funnel (plan goals) counts it as purchased and taken back, no longer given
+    week = await squad.funnel(db, now() - timedelta(days=7))
+    assert week["joined"] == 1 and week["purchased"] == 1 and week["takenBack"] == 1 and week["rewardGiven"] == 0
     # the same refund event again, or another payment, changes nothing
     await refund_webhook(make_client, pid)
     await pay(f, make_client, db)
@@ -217,6 +220,8 @@ async def test_monthly_cap_for_the_inviter(inviter, make_client, outbox, db, adm
     assert await db[SQUAD_BONUSES].count_documents({"why": "joined"}) == 2  # friends still get theirs
     statuses = sorted(x["status"] for x in (await inviter.get("/api/me/squad")).json()["friends"])
     assert statuses == ["purchased", "purchased_capped"]
+    week = await squad.funnel(db, now() - timedelta(days=7))
+    assert week["purchased"] == 2 and week["rewardGiven"] == 2 and week["takenBack"] == 0  # capped still given
 
 
 async def test_same_phone_or_card_is_flagged_never_banned(inviter, make_client, outbox, db, admin_client, razorpay):

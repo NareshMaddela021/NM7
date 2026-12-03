@@ -7,7 +7,8 @@ Behind its own switch, Admin → Settings → Squad invites (OFF by default; one
     The message carries the person's referral link (nm7.si/?ref=CODE), the same code as Help & referral, so a friend
     who signs up from it is `referred_by` the inviter as before.
   - Each tap on "Send on WhatsApp" is counted (per person per IST day, counts only; kept KEEP_DAYS) for Admin and the
-    Daily report's "invites per active user" (invites_between below).
+    Daily report's "invites per active user" (invites_between and funnel below: invited / joined / purchased - reward
+    given / taken back on a refund).
   - Nothing is given for a sign-up alone. When an invited friend's FIRST paid plan payment succeeds through Razorpay
     (the checkout /verify or the payment.captured / order.paid / payment_link.paid webhook, whichever comes first),
     both get BONUS_DAYS days of EXTRA_A_DAY extra Auto Apply applications a day on top of their own daily limit (the
@@ -135,6 +136,45 @@ async def invites_between(db: AsyncDatabase, day_from: str, day_to: str) -> dict
     return (
         {"invites": int(got[0]["invites"]), "senders": int(got[0]["senders"])} if got else {"invites": 0, "senders": 0}
     )
+
+
+REWARD_GIVEN = ("granted", "capped")  # capped: the friend got theirs, the inviter was at the monthly cap
+CHECKING = ("flagged", "pending")
+
+
+async def credit_counts(db: AsyncDatabase, match: dict[str, Any] | None = None) -> dict[str, int]:
+    """{status: n} of the reward records matching `match` (all of them by default)."""
+    pipeline = [{"$match": match or {}}, {"$group": {"_id": "$status", "n": {"$sum": 1}}}]
+    return {r["_id"]: int(r["n"]) async for r in await db[SQUAD_CREDITS].aggregate(pipeline)}
+
+
+async def funnel(
+    db: AsyncDatabase, since: datetime, until: datetime | None = None, people: dict[str, Any] | None = None
+) -> dict[str, int]:
+    """The squad invite funnel for a window (for the Daily report):
+    invited: invites sent on WhatsApp on the IST days since..until, and senders: how many people sent them;
+    joined: friends who signed up with someone's invite link in the window (`people`: an extra filter on the friend,
+            e.g. the setup funnel's PEOPLE rule that leaves demo and test accounts out);
+    purchased: invited friends whose first paid plan payment came in the window (each is a reward record);
+    rewardGiven: of those, the ones whose reward was given and still stands; checking: waiting for an Admin look
+            (flagged); takenBack: rewards taken back because of a refund processed in the window."""
+    until = until or now()
+    sent = await invites_between(db, day_of(since), day_of(until))
+    joined = await db[USERS].count_documents(
+        {**(people or {}), "created_at": {"$gte": since, "$lte": until}, "referred_by": {"$type": "string"}}
+    )
+    window = {"$gte": since, "$lte": until}
+    by_status = await credit_counts(db, {"at": window})
+    taken_back = await db[SQUAD_CREDITS].count_documents({"status": "refunded", "refunded_at": window})
+    return {
+        "invited": sent["invites"],
+        "senders": sent["senders"],
+        "joined": joined,
+        "purchased": sum(by_status.values()),
+        "rewardGiven": sum(by_status.get(k, 0) for k in REWARD_GIVEN),
+        "checking": sum(by_status.get(k, 0) for k in CHECKING),
+        "takenBack": taken_back,
+    }
 
 
 # ---------- the Auto Apply bonus ----------
@@ -452,8 +492,7 @@ async def overview(db: DB, _: AdminAuth("customers")) -> dict[str, Any]:
     t = now()
     today = day_of(t)
     month_start = t.astimezone(IST).replace(day=1).date().isoformat()
-    by_status = {r["_id"]: r["n"] async for r in await db[SQUAD_CREDITS].aggregate(
-        [{"$group": {"_id": "$status", "n": {"$sum": 1}}}])}  # fmt: skip
+    by_status = await credit_counts(db)
     bonuses = await db[SQUAD_BONUSES].count_documents({})
     rows = []
     async for r in db[SQUAD_CREDITS].find({}).sort("at", -1).limit(200):
