@@ -20,6 +20,7 @@ export default function SiteFooter() {
           <Link to="/for-companies">For companies: post jobs</Link>
           {salaries?.visible && <Link to="/salaries" data-testid="footer-salaries">Salary guide</Link>}
           <Link to="/blog">Blog</Link>
+          <Link to="/playground" data-testid="footer-playground">Code playground</Link>
           <Link to="/contact">Contact us</Link>
           <Link to="/contact?topic=job-removal">Request job removal</Link>
           <Link to="/terms">Terms</Link>
