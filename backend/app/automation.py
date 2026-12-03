@@ -177,6 +177,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.jobs import search as job_search
 
         done["jobs_indexed"] = await job_search.reindex(db, limit=2000)  # PR C: new or changed jobs' search tokens
+        from app.integrations import boards as public_boards
+
+        done["public_boards"] = (await public_boards.run(db)).get("companies", 0)  # I6: OFF until Admin turns it on
         from app.jobs import companies as job_companies
 
         done["job_companies_linked"] = await job_companies.sync_if_due(db)  # once a day: careers-page companies
@@ -208,6 +211,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         got = await onetap.run(db)  # Auto Apply 2.0: one reminder the day after a one-tap kit (A6)
         done["auto_apply_one_tap_reminded"] = int(got.get("reminded", 0))
+        from app.integrations import mailbox as int_mailbox
+
+        done["integrations_mail_synced"] = await int_mailbox.run(db)  # step E1: Gmail / Outlook job mail, every 3 h
         done["job_alerts"] = await job_alerts(db, mailer or get_mailer())  # daily / weekly matches; ≤ 1 email a day
         from app.jobs import saved_searches
 

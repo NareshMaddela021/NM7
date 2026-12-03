@@ -15,14 +15,14 @@ const address = (over) => ({
 });
 
 describe('Integrations page', () => {
-  it('shows the five cards in order, all "Coming soon" without buttons by default, and the rules panel', () => {
-    expect(DEFAULT_CARDS.map((c) => c.key)).toEqual(['address', 'site_password', 'chrome_helper', 'platforms', 'sources']);
+  it('shows the cards in order, all "Coming soon" without buttons by default, and the rules panel', () => {
+    expect(DEFAULT_CARDS.map((c) => c.key)).toEqual(['address', 'site_password', 'chrome_helper', 'platforms', 'sources', 'profile_import', 'smart_reply']);
     const h = html(<MeIntegrationsView cards={DEFAULT_CARDS} {...noop} />);
     for (const c of DEFAULT_CARDS) {
       expect(h).toContain(`data-testid="int-card-${c.key}"`);
       expect(h).toContain(`data-testid="int-soon-${c.key}"`);
     }
-    expect(h.match(/Coming soon/g)).toHaveLength(5);
+    expect(h.match(/Coming soon/g)).toHaveLength(DEFAULT_CARDS.length);
     expect(h).not.toContain('<button');
     expect(h).toContain('What Nm7 does');
     expect(h).toContain('What Nm7 never does');
@@ -33,7 +33,7 @@ describe('Integrations page', () => {
   });
 
   it('a later step adds a live card through the registry; unknown or "soon" cards stay "Coming soon"', () => {
-    expect(Object.keys(CARD_REGISTRY)).toEqual(['address', 'site_password', 'chrome_helper', 'platforms']);
+    expect(Object.keys(CARD_REGISTRY)).toEqual(['address', 'site_password', 'chrome_helper', 'platforms', 'sources', 'google', 'microsoft', 'control', 'profile_import', 'smart_reply']);
     const h = html(<MeIntegrationsView cards={[{ key: 'new_thing', title: 'New thing', line: 'x', status: 'on' }]} {...noop} />);
     expect(h).toContain('int-soon-new_thing');
   });

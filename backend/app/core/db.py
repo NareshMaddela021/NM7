@@ -113,6 +113,15 @@ AUTO_MAIL = "auto_mail"  # one row per Auto Apply 2.0 email sent (first / follow
 AUTO_REPLIES = "auto_replies"  # a company's reply that came to a candidate's apply address (stored, forwarded)
 AUTO_MAIL_EVENTS = "auto_mail_events"  # _id = the webhook's message id: each Resend event handled once
 PLATFORM_KITS = "platform_kits"  # Integrations (job platforms): an apply kit from a pasted Naukri / Foundit / ... job
+# Integrations step E1 (app/integrations/connect.py): Gmail / Outlook read-only and Google / Outlook calendar
+INT_CONNECTIONS = "int_connections"  # one per (user, provider, kind): account email, tokens encrypted, last sync
+INT_OAUTH = "int_oauth_states"  # _id = hash of an OAuth state: user, provider, kind, PKCE verifier (15 minutes)
+INT_MAIL = "int_mail"  # job mails read from a connected mailbox (only company / job-site senders), 180 days
+INT_EVENTS = "int_events"  # the integrations activity log per person (connected, synced, card moved, ...)
+INT_CALENDAR = "int_calendar"  # calendar events Nm7 added after the person's tap: provider event id, source mail
+# Integrations step E2 (app/integrations/smart_reply.py, profile_import.py)
+INT_REPLY_DRAFTS = "int_reply_drafts"  # _id = auto_replies id: the person's drafted / sent answer to that one mail
+INT_IMPORTS = "int_imports"  # a profile import preview waiting for the person's confirm (kept 1 day)
 # Auto Apply 2.0 partner integrations (A4)
 ATS_CONNECTIONS = "ats_connections"  # _id = company id: its hiring system (partner, settings, the key encrypted)
 ATS_DELIVERIES = "ats_deliveries"  # one per application sent to a company's hiring system: state, tries, status
@@ -230,6 +239,9 @@ PRACTICE_ATTEMPTS = "practice_attempts"  # Phase 6 S3: practice tests (never a v
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
+BOARD_COMPANIES = "board_companies"  # Integrations I6: Admin's choice per company (approved / off) + verify, last read
+BOARD_ROBOTS = "board_robots"  # Integrations I6: robots.txt per host (_id = host), cached a day
+INTEGRATION_STATS = "integration_stats"  # Integrations: counts only, per IST day (mails refused, board jobs read)
 # Squad invites (app/me/squad.py): invites sent per person per IST day (_id "user:YYYY-MM-DD", counts only, never a
 # friend's number), the reward records (_id = the invited friend: once per friend, ever; given on the friend's first
 # paid plan payment), and the Auto Apply bonus days they give (+5 applications a day, start / end, ended on a refund)
@@ -338,6 +350,13 @@ COLLECTIONS = (
     AUTO_REPLIES,
     AUTO_MAIL_EVENTS,
     PLATFORM_KITS,
+    INT_CONNECTIONS,
+    INT_OAUTH,
+    INT_MAIL,
+    INT_EVENTS,
+    INT_CALENDAR,
+    INT_REPLY_DRAFTS,
+    INT_IMPORTS,
     ATS_CONNECTIONS,
     ATS_DELIVERIES,
     FORM_SITES,
@@ -352,6 +371,9 @@ COLLECTIONS = (
     AUTO_LINK_USES,
     CWS_REVIEWER,
     HIRE_PROFILES,
+    BOARD_COMPANIES,
+    BOARD_ROBOTS,
+    INTEGRATION_STATS,
     HIRE_INVITES,
     HIRE_USAGE,
     SKILL_QUESTIONS,
@@ -585,6 +607,23 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("user_id", ASCENDING), ("kit_day", ASCENDING)]),
         IndexModel("created_at"),
     ],
+    INT_CONNECTIONS: [
+        IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("kind", ASCENDING)], unique=True),
+        IndexModel([("kind", ASCENDING), ("last_sync_at", ASCENDING)]),
+    ],
+    INT_OAUTH: [IndexModel("created_at", expireAfterSeconds=900), IndexModel("user_id")],
+    INT_MAIL: [
+        IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("msg_id", ASCENDING)], unique=True),
+        IndexModel([("user_id", ASCENDING), ("received_at", DESCENDING)]),
+        IndexModel([("provider", ASCENDING), ("stored_at", ASCENDING)]),
+    ],
+    INT_EVENTS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]), IndexModel("at")],
+    INT_CALENDAR: [IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("source", ASCENDING)], unique=True)],
+    INT_REPLY_DRAFTS: [
+        IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
+        IndexModel([("status", ASCENDING), ("day", ASCENDING)]),
+    ],
+    INT_IMPORTS: [IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
     ATS_CONNECTIONS: [IndexModel("partner")],
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],
@@ -605,6 +644,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("company_id", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel("user_id"),
     ],
+    BOARD_COMPANIES: [IndexModel("status")],
+    INTEGRATION_STATS: [IndexModel("expires_at", expireAfterSeconds=0)],
     HIRE_PROFILES: [IndexModel([("on", ASCENDING), ("confirmed_at", DESCENDING)])],
     RUNNER_RUNS: [IndexModel([("at", DESCENDING)]), IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     LEARN_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)])],

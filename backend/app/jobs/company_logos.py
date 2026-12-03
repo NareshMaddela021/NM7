@@ -104,7 +104,8 @@ class _Find(HTMLParser):
 
 
 def small_webp(raw: bytes, square_only: bool = False) -> tuple[bytes, int, int]:
-    """Any PNG / JPEG / WebP / GIF / ICO → a WebP that fits BOX x BOX (aspect kept), at most KEEP_MAX bytes."""
+    """Any PNG / JPEG / WebP / GIF / ICO → a WebP that fits BOX x BOX (aspect kept), at most KEEP_MAX bytes.
+    Slow (decode + WebP encode): callers run it in a thread (asyncio.to_thread) so the site keeps answering."""
     from PIL import Image, UnidentifiedImageError
 
     try:
@@ -185,7 +186,7 @@ async def find_logo(site: str) -> dict[str, Any]:
                 if not await _allowed(http, site, url):
                     continue
                 _, raw, _ = await _get(http, url, IMAGE_MAX)
-                data, w, h = small_webp(raw, square_only=kind in ("og:image", "logo image"))
+                data, w, h = await asyncio.to_thread(small_webp, raw, kind in ("og:image", "logo image"))
                 return {"data": data, "w": w, "h": h, "source": url, "kind": kind}
             except NoLogo as e:
                 tried.append(f"{kind}: {e}")
@@ -264,7 +265,7 @@ async def upload(key: str, body: LogoIn, request: Request, db: DB, auth: AdminAu
     if len(raw) > UPLOAD_MAX:
         raise ApiError(413, "too_large", "That image is too large (400 KB at most).")
     try:
-        data, w, h = small_webp(raw)
+        data, w, h = await asyncio.to_thread(small_webp, raw)
     except NoLogo as e:
         raise ApiError(400, "bad_image", f"That image can't be used: {e}.") from e
     v = await _save(db, key[:80], data, w, h, "uploaded in Admin", "admin")

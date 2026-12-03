@@ -32,6 +32,7 @@ Admin ("jobs"):
   (editing: PUT /api/admin/job-companies/{key} {about, industry, size, hq, founded}, app/jobs/companies.py)
 """
 
+import asyncio
 import re
 from datetime import timedelta
 from html.parser import HTMLParser
@@ -131,7 +132,7 @@ async def site_text(site: str) -> tuple[str, str]:
                 continue
             if "html" not in kind and not body.lstrip()[:20].lower().startswith((b"<!doctype", b"<html")):
                 continue
-            text = page_text(body.decode("utf-8", "replace"))
+            text = await asyncio.to_thread(page_text, body.decode("utf-8", "replace"))  # off the main loop
             if len(text) >= 120:  # a page with real words, not a cookie notice or an empty shell
                 return final, text
     raise fetcher.NoLogo("no readable About or home page")
