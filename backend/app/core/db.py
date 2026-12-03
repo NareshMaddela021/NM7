@@ -230,6 +230,9 @@ PRACTICE_ATTEMPTS = "practice_attempts"  # Phase 6 S3: practice tests (never a v
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
+BOARD_COMPANIES = "board_companies"  # Integrations I6: Admin's choice per company (approved / off) + verify, last read
+BOARD_ROBOTS = "board_robots"  # Integrations I6: robots.txt per host (_id = host), cached a day
+INTEGRATION_STATS = "integration_stats"  # Integrations: counts only, per IST day (mails refused, board jobs read)
 # Squad invites (app/me/squad.py): invites sent per person per IST day (_id "user:YYYY-MM-DD", counts only, never a
 # friend's number), the reward records (_id = the invited friend: once per friend, ever; given on the friend's first
 # paid plan payment), and the Auto Apply bonus days they give (+5 applications a day, start / end, ended on a refund)
@@ -352,6 +355,9 @@ COLLECTIONS = (
     AUTO_LINK_USES,
     CWS_REVIEWER,
     HIRE_PROFILES,
+    BOARD_COMPANIES,
+    BOARD_ROBOTS,
+    INTEGRATION_STATS,
     HIRE_INVITES,
     HIRE_USAGE,
     SKILL_QUESTIONS,
@@ -605,6 +611,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("company_id", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel("user_id"),
     ],
+    BOARD_COMPANIES: [IndexModel("status")],
+    INTEGRATION_STATS: [IndexModel("expires_at", expireAfterSeconds=0)],
     HIRE_PROFILES: [IndexModel([("on", ASCENDING), ("confirmed_at", DESCENDING)])],
     RUNNER_RUNS: [IndexModel([("at", DESCENDING)]), IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     LEARN_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)])],

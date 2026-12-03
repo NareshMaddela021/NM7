@@ -11,6 +11,7 @@ import { MeHead } from './MeLayout';
 import { Chip, MeCard, Skel } from './kit';
 import { VerifyLink } from './AutoApplyReplies';
 import PlatformsCard from './PlatformsCard';
+import SourcesCard from './SourcesCard';
 import { ChromeHelperCard, SitePasswordCard } from './IntegrationsSitePassword';
 
 /** What the page shows before the API answers, and in preview builds without an API: every card "Coming soon". */
@@ -121,7 +122,7 @@ export function AddressCard({ c, busy, onOn, onOff, onCopy }) {
 }
 
 /** Live cards by key. A later step adds its card here when it goes live. */
-export const CARD_REGISTRY = { address: AddressCard, site_password: SitePasswordCard, chrome_helper: ChromeHelperCard, platforms: PlatformsCard };
+export const CARD_REGISTRY = { address: AddressCard, site_password: SitePasswordCard, chrome_helper: ChromeHelperCard, platforms: PlatformsCard, sources: SourcesCard };
 
 export function IntegrationCard({ c, ...actions }) {
   const Card = c.status === 'soon' ? SoonCard : CARD_REGISTRY[c.key] || SoonCard;

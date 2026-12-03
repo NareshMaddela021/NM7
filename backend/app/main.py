@@ -97,6 +97,7 @@ from app.hire.vetting import quick as vetting_quick
 from app.hire.vetting import router as vetting_router
 from app.hire.vetting import trust as vetting_trust
 from app.hire.vetting import verify as vetting_verify
+from app.integrations import admin as integrations_admin
 from app.integrations import platforms as integration_platforms
 from app.integrations import router as integrations
 from app.integrations import site_password_api as integrations_sp
@@ -436,6 +437,7 @@ def create_app() -> FastAPI:
     app.include_router(auto_weekly.me)  # /api/me/weekly-report (P2e: the weekly report email, opt-in)
     app.include_router(auto_weekly.public)  # /api/public/weekly-report/stop (its "Stop these emails" link)
     app.include_router(auto_weekly.admin)  # /api/admin/weekly-report (sent counts, a preview for one person)
+    app.include_router(integrations_admin.router)  # /api/admin/integrations (I6: Admin → Integrations)
     app.include_router(integrations_sp.router)  # /api/me/integrations/site-password (step B: the saved password)
     app.include_router(integrations_sp.helper)  # /api/helper/site-password (the Apply helper 1.2 fills it on a tap)
     app.include_router(integrations.router)  # /api/me/integrations (Integrations: the Nm7 application address, ...)

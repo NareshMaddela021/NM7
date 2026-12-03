@@ -177,6 +177,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.jobs import search as job_search
 
         done["jobs_indexed"] = await job_search.reindex(db, limit=2000)  # PR C: new or changed jobs' search tokens
+        from app.integrations import boards as public_boards
+
+        done["public_boards"] = (await public_boards.run(db)).get("companies", 0)  # I6: OFF until Admin turns it on
         from app.jobs import companies as job_companies
 
         done["job_companies_linked"] = await job_companies.sync_if_due(db)  # once a day: careers-page companies

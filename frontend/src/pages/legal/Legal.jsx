@@ -173,6 +173,10 @@ export function Privacy() {
       ['When you paste a job from one of them, we keep the job text and the link you paste, and make an apply kit (a tailored resume, a cover note and answers) from your resume, with our rules and with AI when today’s limit allows. Nm7 never opens the link, never visits or reads those sites and never fills forms or applies there for you. The Chrome helper does nothing on them.', 'When you tap “I applied”, or when your Nm7 application address gets a platform’s “application submitted” mail (sent straight to it, or forwarded by you from your own email), we add the company, role, platform and link to your tracker. Mails that only look like they come from a platform are ignored.'],
       'Turn it off in Integrations or in Privacy & consent at any time: your ticks, pasted jobs and kits are deleted at once. Cards in your tracker stay until you delete them.',
     ]],
+    ['Job sources (Integrations)', [
+      'Nm7 reads the public lists of open jobs that some companies publish on their own hiring systems (Greenhouse, Lever, Ashby, SmartRecruiters and Workday), only for companies our team has approved, and only India jobs. We obey each site’s robots.txt and read politely, at most once a day. Nm7 never reads job boards such as Naukri or LinkedIn.',
+      'These lists hold jobs, not personal data: nothing about you is sent to these companies when Nm7 reads them. You apply on the company’s own page.',
+    ]],
     ['Invites and rewards', ['When you invite friends with your link (for example on WhatsApp), we count how many invites you send, but we never see or keep a friend’s number. If a friend who joined with your link makes their first paid purchase, you both get extra Auto Apply applications for a few days. To stop people rewarding themselves, we compare the friend’s account and payment (phone, UPI ID, card type and last 4 digits, sign-in network) with yours; if they match, a person at Nm7 checks it first. If the payment is refunded, the reward ends.']],
     ['What companies and colleges see', [
       [
