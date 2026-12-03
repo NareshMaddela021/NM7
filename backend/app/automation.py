@@ -175,6 +175,10 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.jobs import companies as job_companies
 
         done["job_companies_linked"] = await job_companies.sync_if_due(db)  # once a day: careers-page companies
+        from app.jobs import company_about
+
+        fill = await company_about.fill_if_due(db)  # once an hour: missing logos and About texts, most jobs first
+        done["job_company_logos"], done["job_company_about"] = fill.get("logos", 0), fill.get("about", 0)
         done["company_scores"] = await company_scores(db)  # trust scores, once a day
         done["no_reply_closed"] = await close_silent(db, mailer or get_mailer())  # Nm7 applications silent 14 days
         done["applicants_removed"] = await company_applicants_removed(db)  # 12 months on: out of the company's view

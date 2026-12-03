@@ -20,6 +20,9 @@ remove it (it stays off: a company asked, or it was wrong).
 
   write_one(db, key)          one company now (Admin)
   write_missing(db, limit)    companies with a checked website and no About, not tried in 30 days; most jobs first
+  fill_if_due(db)             step 5, the automation pass, once an hour: FILL_EACH_HOUR missing logos and About texts
+                              (most jobs first), so every company, new ones included, gets them without anyone asking;
+                              at most 8 AI calls an hour (about $0.15 a day at most)
 
 Admin ("jobs"):
   POST   /api/admin/job-companies/{key}/about/write
@@ -42,9 +45,9 @@ from app.audit import audit
 from app.auth.sessions import client_ip
 from app.core import ai_quota, claude
 from app.core.config import get_settings
-from app.core.db import DB, JOB_COMPANIES
+from app.core.db import DB, JOB_COMPANIES, SETTINGS
 from app.core.errors import ApiError
-from app.core.time import now
+from app.core.time import IST, now
 from app.jobs import company_logos as fetcher
 from app.jobs.companies import SIZES, admin
 
@@ -63,6 +66,7 @@ ABOUT_MIN, ABOUT_MAX = 80, 420  # characters
 COPY_RUN = 8  # words in a row shared with a source = copied
 RETRY = timedelta(days=30)
 BATCH = 20
+FILL_EACH_HOUR = 8
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE = re.compile(r"(?<!\d)(?:\+?\d[\s-]?){10,}(?!\d)")
 WIKI = "https://en.wikipedia.org"
@@ -301,6 +305,19 @@ async def write_missing(db, limit: int = BATCH) -> dict[str, int]:
         else:
             failed += 1
     return {"written": done, "failed": failed}
+
+
+async def fill_if_due(db) -> dict[str, int]:
+    """Once an IST hour: logos, then About texts, for the companies still missing them (most jobs first)."""
+    if get_settings().app_env == "test" and fetcher.TRANSPORT is None:
+        return {}  # never real websites from the tests (a test that wants it installs a fake site)
+    hour = now().astimezone(IST).strftime("%Y-%m-%dT%H")
+    if ((await db[SETTINGS].find_one({"_id": "job_companies_fill"})) or {}).get("hour") == hour:
+        return {}
+    await db[SETTINGS].update_one({"_id": "job_companies_fill"}, {"$set": {"hour": hour}}, upsert=True)
+    logos = await fetcher.fetch_missing(db, FILL_EACH_HOUR)
+    about = await write_missing(db, FILL_EACH_HOUR) if get_settings().anthropic_api_key else {"written": 0, "failed": 0}
+    return {"logos": logos["fetched"], "about": about["written"]}
 
 
 # --- Admin ---------------------------------------------------------------------------------------------------------

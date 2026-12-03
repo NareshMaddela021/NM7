@@ -43,6 +43,8 @@ export const regionFor = (city) => REGION[String(city || '').trim().toLowerCase(
 /** Plain text with line breaks -> simple HTML paragraphs (Google shows the description as HTML). */
 export const descriptionHtml = (text) => String(text || '').trim().split(/\n\s*\n/).map((p) => `<p>${escHtml(p).replace(/\n/g, '<br>')}</p>`).join('');
 
+/** "/co-logo/acme.webp?v=7" (a careers-page company's logo, served by nm7.si) -> the full address; else "". */
+const ownLogo = (u, origin) => (/^\/co-logo\/[a-z0-9-]+\.webp(\?v=\d+)?$/.test(String(u || '')) ? `${origin}${u}` : '');
 const webUrl = (u) => (/^https:\/\/[^\s"<>]+$/i.test(String(u || '')) ? String(u) : '');
 
 /** Is this job open right now? (status active and its closing date, if any, not passed) */
@@ -53,8 +55,11 @@ export const jobIsOpen = (j, now = Date.now()) => Boolean(j) && j.status === 'ac
 export function jobPostingJsonLd(j, origin = ORIGIN, now = null) {
   if (!j || j.status !== 'active' || (now != null && !jobIsOpen(j, now))) return null;
   const org = { '@type': 'Organization', name: j.company.name };
-  if (webUrl(j.company.website)) org.sameAs = j.company.website;
-  if (webUrl(j.company.logo)) org.logo = j.company.logo; // a logo kept as a data: URL is not a crawlable image
+  const site = j.company.website || j.aboutCompany?.website; // a careers-page company: its checked website
+  if (webUrl(site)) org.sameAs = site;
+  // a logo kept as a data: URL is not a crawlable image; a careers-page company's logo is on our own site
+  const logo = webUrl(j.company.logo) || ownLogo(j.company.logo, origin);
+  if (logo) org.logo = logo;
   const ld = {
     '@context': 'https://schema.org/',
     '@type': 'JobPosting',

@@ -1,0 +1,141 @@
+name: loadtest
+
+# The Nm7 load test (loadtest/README.md), started by hand only: Actions → loadtest → Run workflow.
+# Ramps from 0 to "max VUs" virtual users over "duration", holds 1 minute, and stops the whole run at once if the
+# error rate goes over 5 % or p95 over 3 s. Public pages plus the 100 test users only (never real people, payments,
+# emails, AI or applications). Report: the job summary and the artifact "loadtest-report".
+# base_url "ci" runs it against a throwaway Nm7 started on the runner (no secret needed) to check the test itself.
+# Live runs need the repository secret LOADTEST_KEY, the same value as LOADTEST_KEY in Render (see the README).
+# workflow_call: e2e.yml calls this with base_url "ci" and small numbers (its input loadtest_smoke) so the test can be
+# checked from a branch; it never runs on its own.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site to test (https://nm7.si), or ci = a throwaway copy on the runner"
+        required: true
+        default: https://nm7.si
+      api_url:
+        description: "API (ignored for ci)"
+        required: true
+        default: https://nm7-api.onrender.com
+      max_vus:
+        description: "Virtual users at the top of the ramp"
+        required: true
+        default: "200"
+      duration:
+        description: "Time to ramp up to max VUs (k6 duration: 10m, 90s ...)"
+        required: true
+        default: 10m
+  workflow_call:
+    inputs:
+      base_url: { type: string, default: ci }
+      api_url: { type: string, default: "" }
+      max_vus: { type: string, default: "10" }
+      duration: { type: string, default: 1m }
+
+concurrency:
+  group: loadtest # never two runs at once
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  K6_VERSION: v1.0.0
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TEST_MONGODB_URI: mongodb://localhost:27017/?directConnection=true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the inputs
+        id: cfg
+        env:
+          BASE: ${{ inputs.base_url }}
+          API: ${{ inputs.api_url }}
+          VUS: ${{ inputs.max_vus }}
+          DUR: ${{ inputs.duration }}
+          SECRET_KEY_SET: ${{ secrets.LOADTEST_KEY != '' }}
+        run: |
+          [[ "$VUS" =~ ^[0-9]+$ ]] && [ "$VUS" -ge 1 ] && [ "$VUS" -le 500 ] || { echo "::error::max VUs must be 1-500"; exit 1; }
+          [[ "$DUR" =~ ^([0-9]+h)?([0-9]+m)?([0-9]+s)?$ ]] && [ -n "$DUR" ] || { echo "::error::duration must look like 10m or 90s"; exit 1; }
+          if [ "$BASE" = "ci" ]; then
+            echo "base=http://127.0.0.1:4173" >> "$GITHUB_OUTPUT"
+            echo "api=http://127.0.0.1:8001" >> "$GITHUB_OUTPUT"
+            echo "ci=1" >> "$GITHUB_OUTPUT"
+          else
+            # only Nm7's own hosts: this workflow never points load at anyone else
+            [[ "$BASE" =~ ^https://(nm7\.si|www\.nm7\.si|nm7-[a-z0-9-]+-nm-8\.vercel\.app|nm7-omega\.vercel\.app)/?$ ]] || { echo "::error::base URL must be nm7.si or an Nm7 Vercel address"; exit 1; }
+            [[ "$API" =~ ^https://(nm7-api\.onrender\.com|nm7-api-staging\.onrender\.com|api\.nm7\.si)/?$ ]] || { echo "::error::API must be nm7-api(-staging).onrender.com or api.nm7.si"; exit 1; }
+            [ "$SECRET_KEY_SET" = "true" ] || { echo "::error::Add the repository secret LOADTEST_KEY first (loadtest/README.md)"; exit 1; }
+            echo "base=$BASE" >> "$GITHUB_OUTPUT"
+            echo "api=$API" >> "$GITHUB_OUTPUT"
+            echo "ci=" >> "$GITHUB_OUTPUT"
+          fi
+          mkdir -p loadtest/out
+      - name: Install k6
+        run: |
+          curl -fsSL --retry 3 -o /tmp/k6.tgz "https://github.com/grafana/k6/releases/download/${K6_VERSION}/k6-${K6_VERSION}-linux-amd64.tar.gz"
+          tar -xzf /tmp/k6.tgz -C /tmp && sudo mv "/tmp/k6-${K6_VERSION}-linux-amd64/k6" /usr/local/bin/k6 && k6 version
+
+      # --- the throwaway copy (base_url ci only) ---
+      - name: Start MongoDB (ci)
+        if: steps.cfg.outputs.ci
+        run: bash .github/scripts/start-mongo.sh
+      - uses: actions/setup-node@v7
+        if: steps.cfg.outputs.ci
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v7
+        if: steps.cfg.outputs.ci
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Start the throwaway Nm7 (ci)
+        if: steps.cfg.outputs.ci
+        run: |
+          (cd frontend && npm ci) && (cd backend && uv sync --frozen)
+          key="ci-$(openssl rand -hex 24)"; echo "::add-mask::$key"; echo "LOADTEST_KEY=$key" >> "$GITHUB_ENV"
+          LOADTEST_KEY="$key" bash loadtest/ci-stack.sh
+
+      - name: Load test
+        id: k6
+        env:
+          BASE_URL: ${{ steps.cfg.outputs.base }}
+          API_URL: ${{ steps.cfg.outputs.api }}
+          MAX_VUS: ${{ inputs.max_vus }}
+          RAMP: ${{ inputs.duration }}
+          HOLD: 1m
+          LIVE_KEY: ${{ secrets.LOADTEST_KEY }}
+        run: |
+          if [ -z "${{ steps.cfg.outputs.ci }}" ]; then export LOADTEST_KEY="$LIVE_KEY"; fi
+          set +e
+          k6 run --quiet loadtest/nm7.js
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "k6 exit code: $code (0 pass, 99 limits crossed, 107/108 setup stopped or refused)"
+      - name: Report
+        if: always()
+        run: |
+          if [ -f loadtest/out/summary.md ]; then cat loadtest/out/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else printf '# Nm7 load test: FAIL\n\nNo report: k6 stopped before it could write one (see the "Load test" step log).\n' | tee loadtest/out/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: API log (ci, on failure)
+        if: failure() || steps.k6.outputs.code != '0'
+        run: tail -n 100 loadtest/out/api.log 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: loadtest-report
+          path: |
+            loadtest/out/summary.md
+            loadtest/out/summary.json
+          retention-days: 30
+      - name: Pass or fail
+        run: test "${{ steps.k6.outputs.code }}" = "0"
