@@ -32,6 +32,7 @@ Public:
 """
 
 import re
+import time
 from collections import Counter, defaultdict
 from typing import Any
 from urllib.parse import urlsplit
@@ -138,6 +139,71 @@ def out(c: dict[str, Any]) -> dict[str, Any]:
         "aboutOff": bool(c.get("about_off")), "aboutError": (c.get("about_try") or {}).get("error") or "",
         "aboutSources": c.get("about_sources") or [],
         "updatedAt": ms(c.get("updated_at")),
+    }  # fmt: skip
+
+
+# --- what pages show (step 4) ---------------------------------------------------------------------------------------
+# /jobs shows 20 cards a page: each card's logo comes from this small map (one entry per company with a logo, at most a
+# few hundred), loaded at most every LOGO_TTL seconds per server, so the list costs no extra database reads.
+LOGO_TTL = 300
+_logos: dict[str, Any] = {"at": -1e9, "map": {}}
+
+
+async def refresh_logos(db) -> None:
+    from app.core.config import get_settings
+
+    ttl = 0 if get_settings().app_env == "test" else LOGO_TTL  # tests: never a map left over from another test
+    if time.monotonic() - _logos["at"] < ttl:
+        return
+    _logos["at"] = time.monotonic()  # one load at a time; a failed load keeps the old map
+    m: dict[str, str] = {}
+    async for c in db[JOB_COMPANIES].find({"logo.v": {"$exists": True}}, {"logo": 1, "logo_off": 1, "merged_into": 1}):
+        if (u := logo_url(c)) and not c.get("merged_into"):
+            m[c["_id"]] = u
+    _logos["map"] = m
+
+
+def logo_for(key: str | None) -> str:
+    return _logos["map"].get(key or "", "")
+
+
+def forget_logos() -> None:
+    """After an Admin change: the next page load reads the map again (this server; others within LOGO_TTL)."""
+    _logos["at"] = -1e9
+
+
+async def card(db, key: str | None) -> dict[str, Any] | None:
+    """The job page's "About the company": logo, name, website, the 2-3 lines and facts, and how many open jobs."""
+    if not key:
+        return None
+    c = await db[JOB_COMPANIES].find_one({"_id": key})
+    if c and c.get("merged_into"):
+        c = await db[JOB_COMPANIES].find_one({"_id": c["merged_into"]})
+    if not c:
+        return None
+    off = bool(c.get("about_off"))
+    return {
+        "slug": c["_id"], "name": c["name"], "logo": logo_url(c), "website": c.get("website") or "",
+        "about": "" if off else c.get("about") or "", "facts": {} if off else c.get("facts") or {},
+        "jobs": c.get("jobs", 0),
+    }  # fmt: skip
+
+
+async def company_page_for(db, slug: str) -> dict[str, Any] | None:
+    """/companies/<slug> for a careers-page company (no Nm7 account): the same shape the account page uses
+    (app/companies/dashboard.py company_page), trust "careers"; None when there is no such company."""
+    from app.jobs.public import public_out
+
+    c = await card(db, slug[:80])
+    if not c:
+        return None
+    f = {"company_key": c["slug"], "status": "active", "demo": {"$ne": True}}
+    jobs = [public_out(j) async for j in db[JOBS].find(f).sort("posted_at", -1).limit(60)]
+    return {
+        "slug": c["slug"], "name": c["name"], "about": c["about"], "website": c["website"], "logo": c["logo"],
+        "industry": c["facts"].get("industry") or "", "size": "", "facts": c["facts"], "kind": "company",
+        "trust": "careers", "score": None, "parts": [], "replyDays": None, "jobs": jobs, "jobsTotal": c["jobs"],
+        "hiredIn30": False, "fromCareersPage": True,
     }  # fmt: skip
 
 

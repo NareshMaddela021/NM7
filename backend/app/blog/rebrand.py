@@ -23,6 +23,9 @@ RENAMED_SLUGS = {
     "what-is-asuraa": "what-is-nm7",
     "how-to-use-asuraa-to-find-jobs": "how-to-use-nm7-to-find-jobs",
     "is-asuraa-free-and-how-we-verify-jobs": "is-nm7-free-and-how-we-verify-jobs",
+    # one page per search query (docs/seo/blog-updates): these older articles duplicated a site post
+    "how-to-list-projects-on-a-resume": "projects-on-resume",
+    "what-is-a-good-ats-score": "ats-score-explained",
 }
 
 # never rewritten: the separate asuraa.ai product (any URL on it) and the names "Asuraa AI" / "AsuraaX"
