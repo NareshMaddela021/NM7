@@ -112,7 +112,8 @@ async def pricing_of(db, u: dict[str, Any], site: dict[str, Any]) -> dict[str, A
 
 async def left_today(db, u: dict[str, Any], site: dict[str, Any], day: str) -> int:
     a = u.get("auto_apply") or {}
-    left = rules.limit_of(a, site) - await engine.used_today(db, u["_id"], day)
+    limit = rules.limit_of(a, site) + await engine.bonus_today(db, u["_id"])  # squad invite bonus
+    left = limit - await engine.used_today(db, u["_id"], day)
     t = now()
     cap = week_cap(a, site["auto_apply_v2"], t)
     if cap is not None:  # pricing ON: the free allowance (or the paid plan's limit) for the last 7 days

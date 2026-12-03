@@ -7,6 +7,8 @@ import PGL from '../../i18n/playground-learn.json';
 export const MODES = [
   { to: '/playground', key: 'pgl.mode.snippet', end: true },
   { to: '/playground/project', key: 'pgl.mode.project' },
+  { to: '/playground/notebook', key: 'pgl.mode.notebook' },
+  { to: '/playground/sql', key: 'pgl.mode.sql' },
 ];
 
 /** The STEP C strings (src/i18n/playground-learn.json), with the playground's own as the fallback table. */
