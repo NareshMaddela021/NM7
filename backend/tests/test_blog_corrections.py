@@ -153,6 +153,6 @@ def test_brand_line_has_the_hyphen_never_blinkit():
     for s in LIVE_SENTENCES:
         assert "blinkit" not in C.correct_text(s).lower(), s
     assert "Nm7's Blink-it for hiring flow is partly live" in C.correct_text(LIVE_SENTENCES[11])
-    home = Path(__file__).resolve().parents[2] / "frontend/src/pages/newhome/content.js"
+    home = Path(__file__).resolve().parents[2] / "frontend/src/pages/newhome/tagline.js"  # content.js re-exports it
     if home.exists():  # the same spelling as the site's one constant
         assert f"export const TAGLINE = '{C.TAGLINE}';" in home.read_text(encoding="utf-8")
