@@ -425,7 +425,7 @@ export function JobsList() {
             {filters}
           </form>
         )}
-        <div className="stack g20 jobs-results" data-loading={!data && !error && !showSearches ? '1' : undefined}>
+        <div className="stack g20 jobs-results">
         {showSearches && <SavedSearches s={s} />}
         {listView && <Understood u={data?.understood} t={t} s={s} />}
         {listView && data?.match === 'signed_out' && (

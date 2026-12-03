@@ -3,7 +3,6 @@
 // structured data for a job page. Demo jobs never come from these calls; an email-apply address is not public.
 import { useEffect, useSyncExternalStore } from 'react';
 import { http, LIVE } from '../services/http';
-import { takeJob } from './jobPrefetch';
 import { ORIGIN } from './seo/jobPosting.js';
 
 export { ORIGIN };
@@ -28,7 +27,7 @@ export function searchJobs(filters = {}, page = 1) {
   return http(`/api/jobs${s ? `?${s}` : ''}`);
 }
 
-export const getJob = (slug) => takeJob(slug) || http(`/api/jobs/${encodeURIComponent(slug)}`); // the job page's early answer first (lib/jobPrefetch.js)
+export const getJob = (slug) => http(`/api/jobs/${encodeURIComponent(slug)}`);
 
 /* ---------- filters <-> URL ---------- */
 

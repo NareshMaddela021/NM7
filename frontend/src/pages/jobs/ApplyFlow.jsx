@@ -10,6 +10,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Dialog } from '../../components/ui';
 import { AuthAsk, useOpenedAsk, useWords } from '../../components/JobActions';
 import { useAuth } from '../../lib/auth';
+import { reloadMe } from '../../lib/customerStore';
+import { matchJob } from '../../lib/jobs';
 import { useLang } from '../../lib/i18n';
 import { applyToJob, getJob, mailtoLink, markApplied, useApplied } from '../../lib/jobBoard';
 import { NeverPay } from './EmployerTrust';
@@ -43,15 +45,13 @@ export function ApplyBox({ job, t, onApplied, autoStart = '', inDialog = false }
       if (r.method === 'email') setMail(r.email);
       onApplied({ status: r.application.status, at: Date.now() });
       markApplied(job.id, r.application.status);
-      // P2 speed: the account store and the resume matcher load when needed, not with the job page
-      import('../../lib/customerStore').then((m) => m.reloadMe(), () => {});
+      reloadMe();
     } catch (e) { arm(null); setErr(e.message); } finally { setBusy(''); }
   };
   const fit = async () => {
     setBusy('fit'); setErr('');
     try {
       // item 7, 8: this job's own skills and the same number as its card; an earlier match for it opens again
-      const { matchJob } = await import('../../lib/jobs');
       const m = await matchJob({ text: `${job.title}\n${job.company.name}\n${job.description}`, title: jobTitle(job), company: job.company.name, jobId: job.id });
       nav(`/me/ats?match=${encodeURIComponent(m.id)}`);
     } catch (e) { setErr(e.message); setBusy(''); }

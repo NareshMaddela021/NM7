@@ -1,11 +1,11 @@
 // The 3D dots behind the new home page, or a still picture of the same shape when 3D isn't a good idea: no WebGL,
 // "reduce motion" switched on, data saver, or a low-power phone. The page paints with the still picture first; the
-// three.js chunk (particles.js) loads only after the page's load event, when the browser is idle. ?fx=static forces the picture.
+// three.js chunk (particles.js) loads only after that, when the browser is idle. ?fx=static forces the picture.
 import { memo, useEffect, useRef, useState } from 'react';
 import { TINTS, colorsFor, projectPoints } from './shapes';
 
-/** Why 3D is off on this device ('' when it can run). probe: false skips the WebGL check (it makes a GL context). */
-export function why3dOff(win = typeof window !== 'undefined' ? window : null, { probe = true } = {}) {
+/** Why 3D is off on this device ('' when it can run). */
+export function why3dOff(win = typeof window !== 'undefined' ? window : null) {
   if (!win) return 'server';
   if (new URLSearchParams(win.location.search).get('fx') === 'static') return 'forced';
   if (win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'reduced-motion';
@@ -13,7 +13,6 @@ export function why3dOff(win = typeof window !== 'undefined' ? window : null, { 
   if (nav.connection?.saveData) return 'save-data';
   const coarse = win.matchMedia?.('(pointer: coarse)').matches;
   if (coarse && ((nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 2)) return 'low-power';
-  if (!probe) return '';
   try {
     const c = win.document.createElement('canvas');
     const opts = { failIfMajorPerformanceCaveat: true };
@@ -24,19 +23,6 @@ export function why3dOff(win = typeof window !== 'undefined' ? window : null, { 
     return 'no-webgl';
   }
   return '';
-}
-
-/** Runs `fn` after the window's load event, when the browser is idle (at most `timeout` ms later). Returns a cancel function. */
-export function afterLoadIdle(fn, win = window, timeout = 2000) {
-  let idle = null;
-  const idleNow = () => { idle = win.requestIdleCallback ? win.requestIdleCallback(fn, { timeout }) : win.setTimeout(fn, 700); };
-  const loaded = win.document.readyState === 'complete';
-  if (loaded) idleNow(); else win.addEventListener('load', idleNow, { once: true });
-  return () => {
-    win.removeEventListener('load', idleNow);
-    if (idle === null) return;
-    if (win.cancelIdleCallback) win.cancelIdleCallback(idle); else win.clearTimeout(idle);
-  };
 }
 
 const STILL_DOTS = 650;
@@ -71,16 +57,11 @@ export default function ParticleStage({ shape, side = 0, dim = false }) {
   latest.current = { shape, side };
 
   useEffect(() => {
-    const quick = why3dOff(window, { probe: false });
-    if (quick) { setOff(quick); return undefined; }
+    const reason = why3dOff();
+    setOff(reason);
+    if (reason) return undefined;
     let dead = false;
-    const go = () => {
-      // the WebGL check makes a GL context: it waits with the rest, off the first paint
-      const reason = why3dOff();
-      setOff(reason);
-      if (!reason) start();
-    };
-    const start = () => import('./particles').then(({ startParticles }) => {
+    const go = () => import('./particles').then(({ startParticles }) => {
       if (dead || !host.current) return;
       try {
         const phone = window.innerWidth < 700;
@@ -91,12 +72,11 @@ export default function ParticleStage({ shape, side = 0, dim = false }) {
         setOff('no-webgl');
       }
     }).catch(() => setOff('load-failed'));
-    // P2 speed: only once the page has loaded (its scripts, styles and fonts) and then when the browser has a moment, so
-    // the 3D never competes with the first paint or the page's own requests
-    const later = afterLoadIdle(go);
+    // after the first paint, when the browser has a moment
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 2000 }) : window.setTimeout(go, 700);
     return () => {
       dead = true;
-      later();
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle); else window.clearTimeout(idle);
       scene.current?.stop();
       scene.current = null;
     };
