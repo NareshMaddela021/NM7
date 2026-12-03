@@ -13,8 +13,8 @@ free resume builder and ATS scan, skill checks, interview practice, Hire in 60 m
 drives) and send readers to nm7.si/about, which lists every open feature from the live site settings.
 
 A paragraph with a corrected sentence is rebuilt as plain text (its other links are kept when their words are still
-in it) with a link to nm7.si/about where the new sentence mentions it. docs/seo/blog-updates/ has the same new text
-for a person to paste into Hygraph, after which the rules simply stop matching.
+in it) with a link to nm7.si/about where the new sentence mentions it. docs/seo/legacy-corrections/ has the same new
+text for a person to paste into Hygraph, after which the rules simply stop matching.
 """
 
 import re
