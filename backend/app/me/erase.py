@@ -261,6 +261,7 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
                 "progress_snap": "",
                 "progress_emails_off": "",
                 "progress_mailed_at": "",
+                "job_search_default": "",  # the job search's saved Exclude default (app/jobs/saved_searches.py)
             },
         },
     )

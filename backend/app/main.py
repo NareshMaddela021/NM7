@@ -404,6 +404,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_reports.admin)  # /api/admin/job-reports
     app.include_router(jobs_alerts.me)  # /api/me/job-alerts (C6)
     app.include_router(jobs_saved_searches.me)  # /api/me/saved-searches (PR C)
+    app.include_router(jobs_saved_searches.default)  # /api/me/job-search-default: the Exclude filter saved as default
     app.include_router(playground_snippets.me)  # /api/me/playground: saved code on /playground
     app.include_router(playground_rounds.me)  # /api/me/playground/rounds: timed coding rounds, mock interview (STEP D)
     app.include_router(playground_rounds.admin)  # /api/admin/playground/rounds: rounds with integrity flags
