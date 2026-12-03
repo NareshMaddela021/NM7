@@ -493,6 +493,15 @@ function CollectorReview() {
             : <button type="button" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setSure(true)} data-testid="cr-abroad">Close jobs outside India ({d.outsideIndia})</button>)
             : <span className="small">None waiting.</span>}
         </section>
+        {(d.bySource || []).length > 0 && (
+          <section className="card stack g8" aria-label="Non-IT sources" data-testid="cr-sources">
+            <strong>Non-IT sources</strong>
+            <span className="small muted">Jobs on nm7.si now from each non-IT source. Turn them on or off in Settings &gt; Job collector.</span>
+            <ul className="stack g4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {d.bySource.map((x) => <li key={x.key} className="small" data-testid={`cr-src-${x.key}`}><strong>{x.employer}</strong> ({x.sector}): {x.live} live, {x.review} waiting</li>)}
+            </ul>
+          </section>
+        )}
         <ReviewQueue reasons={Object.keys(d.byReason)} onChanged={st.reload} />
       </div>
     )}</Loading>

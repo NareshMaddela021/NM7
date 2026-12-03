@@ -4,6 +4,7 @@ import STRINGS from '../i18n/home.json';
 import PAGES from '../i18n/pages.json';
 import SETUP from '../i18n/setup.json';
 import REPLIES from '../i18n/replies.json';
+import SQUAD from '../i18n/squad.json';
 import WEEKLY from '../i18n/weekly.json';
 import APPROVE from '../i18n/approve.json';
 import QUICK from '../i18n/quick.json';
@@ -137,17 +138,17 @@ describe('the review list (docs/translations-review.csv)', () => {
     await Promise.all([loadLang('te'), loadLang('hi')]);
     const [head, ...rows] = parse(readFileSync(CSV_PATH, 'utf8'));
     expect(head).toEqual(['key', 'page', 'English', 'Telugu', 'Hindi', 'status']);
-    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(REPLIES.en), ...Object.keys(WEEKLY.en), ...Object.keys(APPROVE.en), ...Object.keys(QUICK.en), ...Object.keys(PLAYGROUND.en), ...Object.keys(ROUNDS.en), ...Object.keys(PLAYGROUND_LEARN.en)];
+    const all = [...Object.keys(STRINGS.en), ...Object.keys(PAGES.en), ...Object.keys(SETUP.en), ...Object.keys(REPLIES.en), ...Object.keys(WEEKLY.en), ...Object.keys(APPROVE.en), ...Object.keys(QUICK.en), ...Object.keys(PLAYGROUND.en), ...Object.keys(ROUNDS.en), ...Object.keys(PLAYGROUND_LEARN.en), ...Object.keys(SQUAD.en)];
     expect(rows.map((r) => r[0])).toEqual(all);
-    const te = { ...ALL.te, ...SETUP.te, ...REPLIES.te, ...WEEKLY.te, ...APPROVE.te, ...QUICK.te, ...PLAYGROUND.te, ...ROUNDS.te, ...PLAYGROUND_LEARN.te }; // setup, replies, weekly, approve, quick and playground load with their own chunks
-    const hi = { ...ALL.hi, ...SETUP.hi, ...REPLIES.hi, ...WEEKLY.hi, ...APPROVE.hi, ...QUICK.hi, ...PLAYGROUND.hi, ...ROUNDS.hi, ...PLAYGROUND_LEARN.hi };
+    const te = { ...ALL.te, ...SETUP.te, ...REPLIES.te, ...WEEKLY.te, ...APPROVE.te, ...QUICK.te, ...PLAYGROUND.te, ...ROUNDS.te, ...PLAYGROUND_LEARN.te, ...SQUAD.te }; // setup, replies, weekly, approve, quick and playground load with their own chunks
+    const hi = { ...ALL.hi, ...SETUP.hi, ...REPLIES.hi, ...WEEKLY.hi, ...APPROVE.hi, ...QUICK.hi, ...PLAYGROUND.hi, ...ROUNDS.hi, ...PLAYGROUND_LEARN.hi, ...SQUAD.hi };
     expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length);
     for (const r of rows) {
       expect(r, r[0]).toHaveLength(6);
       expect(r[5], r[0]).toBe(STATUS);
       expect(r[1], `${r[0]} has a page`).not.toBe('');
-      expect(r[3], r[0]).toBe(te[r[0]]);
-      expect(r[4], r[0]).toBe(hi[r[0]]);
+      expect(r[3], r[0]).toBe(te[r[0]] ?? ''); // squad.json is English only: empty Telugu / Hindi cells
+      expect(r[4], r[0]).toBe(hi[r[0]] ?? '');
     }
   });
 });
