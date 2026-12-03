@@ -120,4 +120,19 @@ describe('legal pages', () => {
     expect(out).toContain('a year after it was last used');
     expect(out).not.toContain('never fills passwords');
   });
+  it('/privacy covers Gmail / Outlook (read-only, job mail only) and the calendar (Integrations step E1)', () => {
+    const out = html(Privacy);
+    expect(out).toContain('Gmail, Outlook and your calendar (Integrations)');
+    expect(out).toContain('Nm7 never sends, deletes, labels, moves or changes your mail');
+    expect(out).toContain('Limited Use requirements');
+    expect(out).toContain('Job mails read from your connected Gmail or Outlook (Integrations): 180 days');
+  });
+  it('/privacy covers Profile import and draft replies: on-device files, public GitHub, sent only on your tap', () => {
+    const out = html(Privacy);
+    expect(out).toContain('Profile import and draft replies (Integrations)');
+    expect(out).toContain('The file is read on your device');
+    expect(out).toContain('Nothing is sent until you edit it as you like and tap Send');
+    expect(out).toContain('never writes to a recruiter who didn’t write to you first');
+    expect(out).toContain('A profile import waiting for your confirm: 1 day.');
+  });
 });
