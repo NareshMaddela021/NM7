@@ -787,6 +787,12 @@ class IntegrationsIn(CamelModel):
         return out
 
 
+def _collector_sources() -> list[dict[str, str]]:
+    from app.jobs.sources import SOURCES
+
+    return [{"key": s.key, "employer": s.employer, "sector": s.sector} for s in SOURCES]
+
+
 class SeekSettingsIn(CamelModel):
     """Job seekers (Phase 6): the salary guide's minimum jobs (S4) and the skill check pass mark for the badge (S2)."""
 
@@ -795,6 +801,21 @@ class SeekSettingsIn(CamelModel):
     salaries_mode: Literal["auto", "show", "hide"] | None = None
     pass_score: int | None = Field(None, ge=30, le=100)
     collector_ai_daily: int | None = Field(None, ge=0, le=20000)
+    nonit_sources_on: bool | None = None  # the non-IT source pack (app/jobs/sources)
+    collector_sources_off: list[str] | None = Field(None, max_length=200)  # its sources switched off, by key
+
+    @field_validator("collector_sources_off")
+    @classmethod
+    def _known_sources(cls, v: list[str] | None) -> list[str] | None:
+        if v is None:
+            return v
+        from app.jobs.sources import SOURCES
+
+        known = {s.key for s in SOURCES}
+        bad = [k for k in v if k not in known]
+        if bad:
+            raise ValueError(f"unknown source: {', '.join(bad[:3])}")
+        return sorted(set(v))
 
 
 class HireSettingsIn(CamelModel):
@@ -926,6 +947,9 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
             "salariesMode": site["seek"]["salaries_mode"],
             "passScore": int(site["seek"]["pass_score"]),
             "collectorAiDaily": int(site["seek"]["collector_ai_daily"]),
+            "nonitSourcesOn": bool(site["seek"].get("nonit_sources_on")),
+            "collectorSourcesOff": list(site["seek"].get("collector_sources_off") or []),
+            "collectorSources": _collector_sources(),
         },
         "hire": {
             "on": bool(site["hire"]["on"]),

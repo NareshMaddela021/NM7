@@ -8,6 +8,7 @@ import { Kpi, PageHead, Panel, Tabs } from '../AdminUI';
 import { Loading, day, emptyIf, http, useAction, useApi, when } from './common';
 import { SortTh, useSort } from './sort';
 import JobQuality from './JobQuality';
+import JobCompanies from './JobCompanies';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -17,6 +18,7 @@ const EXP = { internship: 'Internship', fresher: 'Fresher', '0_1': '0–1 years'
 const EXP_OLD = { '3_plus': '3+ years (older jobs)' }; // shown and filterable, never offered for a new job (round J2)
 const APPLY = { link: 'Company website', email: 'By email', nm7: 'Apply on Nm7' };
 const SOURCE = { collector: 'Job collector', admin: 'Added here', bulk: 'Bulk import', company: 'Company' };
+const WHAT = { job: 'the job', company_info: 'the company’s logo and About text', both: 'the job, and the company’s logo and About text' };
 const STATUS = { active: ['Active', 'b-success'], paused: ['Paused', 'b-neutral'], closed: ['Closed', 'b-warning'], review: ['Waiting for review', 'b-danger'] };
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 export const salaryText = (s) => (!s ? '' : `${s.min ? inr(s.min) : ''}${s.min && s.max ? ' – ' : ''}${s.max ? inr(s.max) : ''} ${s.period === 'monthly' ? 'a month' : 'a year'}`.trim());
@@ -51,7 +53,7 @@ export function LiveJobs() {
   return (
     <div className="adx adx-jobs stack g16">
       <PageHead title="Jobs" sub="Every job on nm7.si/jobs: from the morning job collector, added here, or bulk imported. Changes are in the audit log." />
-      <Tabs label="Show" tabs={[['jobs', 'Jobs'], ['collector', 'Collector review'], ['reports', 'Reports'], ['removals', 'Removal requests'], ['import', 'Bulk import'], ['expired', 'Expired links'], ['quality', 'Data quality']]} value={tab} onChange={setTab} />
+      <Tabs label="Show" tabs={[['jobs', 'Jobs'], ['collector', 'Collector review'], ['reports', 'Reports'], ['removals', 'Removal requests'], ['companies', 'Companies'], ['import', 'Bulk import'], ['expired', 'Expired links'], ['quality', 'Data quality']]} value={tab} onChange={setTab} />
       {tab === 'jobs' && <JobList />}
       {tab === 'import' && <BulkImport onDone={() => setTab('jobs')} />}
       {tab === 'expired' && <Expired />}
@@ -59,6 +61,7 @@ export function LiveJobs() {
       {tab === 'removals' && <Removals />}
       {tab === 'collector' && <CollectorReview />}
       {tab === 'quality' && <JobQuality />}
+      {tab === 'companies' && <JobCompanies />}
     </div>
   );
 }
@@ -490,6 +493,15 @@ function CollectorReview() {
             : <button type="button" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setSure(true)} data-testid="cr-abroad">Close jobs outside India ({d.outsideIndia})</button>)
             : <span className="small">None waiting.</span>}
         </section>
+        {(d.bySource || []).length > 0 && (
+          <section className="card stack g8" aria-label="Non-IT sources" data-testid="cr-sources">
+            <strong>Non-IT sources</strong>
+            <span className="small muted">Jobs on nm7.si now from each non-IT source. Turn them on or off in Settings &gt; Job collector.</span>
+            <ul className="stack g4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {d.bySource.map((x) => <li key={x.key} className="small" data-testid={`cr-src-${x.key}`}><strong>{x.employer}</strong> ({x.sector}): {x.live} live, {x.review} waiting</li>)}
+            </ul>
+          </section>
+        )}
         <ReviewQueue reasons={Object.keys(d.byReason)} onChanged={st.reload} />
       </div>
     )}</Loading>
@@ -626,6 +638,7 @@ function Removals() {
   const st = useApi(`/api/admin/jobs/removals?status=${status}`);
   const [busy, run] = useAction(toast);
   const closeJob = (r) => run(async () => { await http(`/api/admin/jobs/removals/${r.id}/close-job`, { method: 'POST' }); st.reload(); }, 'Job closed: removed on request');
+  const removeInfo = (r) => run(async () => { await http(`/api/admin/jobs/removals/${r.id}/remove-company-info`, { method: 'POST' }); st.reload(); }, 'Company logo and About text removed (they stay off)');
   const dismiss = (r) => run(async () => { await http(`/api/admin/jobs/removals/${r.id}/dismiss`, { method: 'POST', body: { note: '' } }); st.reload(); }, 'Request dismissed');
   return (
     <div className="stack g12">
@@ -638,10 +651,12 @@ function Removals() {
               <strong className="small">{r.company}{r.jobTitle ? ` · ${r.jobTitle}` : ''}</strong>
               <a className="xs" href={r.jobLink} target="_blank" rel="noopener noreferrer nofollow" style={{ overflowWrap: 'anywhere' }}>{r.jobLink}</a>
               <span className="xs muted">{r.email} · {day(r.at)}{r.jobId ? '' : ' · job not found on Nm7'}</span>
+              <span className="xs">Asks to remove: {WHAT[r.what] || WHAT.job}{r.what === 'both' && r.status === 'open' ? ` (${[r.jobClosed && 'job closed', r.companyInfoRemoved && 'logo and About removed'].filter(Boolean).join(', ') || 'nothing done yet'})` : ''}</span>
               {r.reason && <span className="small" style={{ whiteSpace: 'pre-line' }}>{r.reason}</span>}
               {r.status === 'open' && (
                 <div className="row g8" style={{ flexWrap: 'wrap' }}>
-                  <button type="button" className="btn btn-signal btn-sm" disabled={busy || !r.jobId} onClick={() => closeJob(r)} data-testid="removal-close">Close the job</button>
+                  {r.what !== 'company_info' && !r.jobClosed && <button type="button" className="btn btn-signal btn-sm" disabled={busy || !r.jobId} onClick={() => closeJob(r)} data-testid="removal-close">Close the job</button>}
+                  {!r.companyInfoRemoved && <button type="button" className={`btn ${r.what === 'job' ? 'btn-outline' : 'btn-signal'} btn-sm`} disabled={busy || !r.jobId} onClick={() => removeInfo(r)} data-testid="removal-company-info">Remove logo and About</button>}
                   <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => dismiss(r)}>Dismiss</button>
                 </div>
               )}
