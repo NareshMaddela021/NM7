@@ -18,6 +18,9 @@ import { FRAME_SRC, SANDBOX, fromFrame, reactJob, reactLibs, webJob } from '../.
 import * as api from '../../lib/playground/api';
 import PG from '../../i18n/playground.json';
 import CodeEditor from './CodeEditor';
+import { PAGES } from '../../content/featurePages';
+import FeatureSections, { Answer, LastUpdated } from '../features/FeatureSections';
+import { useLiveAbout } from '../features/featureHooks';
 import OutItem from './OutItem';
 import ModeNav from './ModeNav';
 
@@ -474,7 +477,24 @@ function SnippetPlayground() {
 
           {!full && <p className="xs muted pg-foot">{t('pg.privacy')} <Link to="/privacy">{t('pg.privacyLink')}</Link></p>}
         </div>
+        {!full && !token && <PlaygroundAbout />}
       </main>
     </>
+  );
+}
+
+/** Round G2: what the playground is, how it works, safety and questions, under the editor (words in
+ * src/content/featurePages.js, the same as /llms-full.txt). English only, like the other official pages. */
+function PlaygroundAbout() {
+  const live = useLiveAbout().data?.live || null;
+  return (
+    <section className="stack g24 pg-about" lang="en" aria-labelledby="pg-about-h" style={{ maxWidth: 760, margin: '40px auto 24px' }} data-testid="pg-about">
+      <div className="stack g8">
+        <LastUpdated />
+        <h2 id="pg-about-h" style={{ fontSize: 24 }}>About the Nm7 code playground</h2>
+        <Answer page={PAGES.playground} />
+      </div>
+      <FeatureSections page={PAGES.playground} live={live} />
+    </section>
   );
 }
