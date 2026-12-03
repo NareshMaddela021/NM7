@@ -1,5 +1,7 @@
 // Nm7 Apply helper: the service worker. It is the only part that talks to Nm7 (https://nm7-api.onrender.com/api/helper,
-// the Nm7 API server), with the token from pairing kept in chrome.storage.local. No other site is ever contacted, no
+// the Nm7 API server), with the token from pairing kept in chrome.storage.local. 1.2: on the candidate's tap it
+// fetches their saved password for company job sites (only while they unlocked it on nm7.si) and hands it to the popup
+// for that one fill; it is never written to any storage. No other site is ever contacted, no
 // analytics, no remote code. What it sends besides the candidate's own actions: the number of fields filled out of the
 // fields on the page with each fill (counts only), and, only when the candidate switched on "Help improve the helper",
 // the labels of fields it couldn't fill (label, field type and hiring system: never what was typed, never the address).
@@ -154,6 +156,25 @@ async function handle(msg, sender) {
       await chrome.storage.local.set({ submitted: { kitId: msg.kitId, tabId: sender.tab.id, at: Date.now() } });
       chrome.action.setBadgeBackgroundColor({ tabId: sender.tab.id, color: '#111827' });
       chrome.action.setBadgeText({ tabId: sender.tab.id, text: 'OK' });
+      return { ok: true };
+    }
+    case 'site-password': {
+      // 1.2: the saved password for company job sites, only on the candidate's tap in the popup (never from a page),
+      // only while it is unlocked on nm7.si. Handed straight back to the popup for that one fill: never stored here.
+      if (fromPage) throw new Error('Unknown request.');
+      let got;
+      try {
+        got = await api('/site-password', { method: 'POST', body: { host: String(msg.host || '').slice(0, 253), version: chrome.runtime.getManifest().version } });
+      } catch (e) {
+        if (e.code === 'scope') throw new Error('Sign this browser out of Nm7 and connect it again with a new code, then try again.');
+        throw e;
+      }
+      return { address: String(got.address || ''), password: String(got.password || '') };
+    }
+    case 'site-used': {
+      // the host only, after a fill that typed something, for "Sites used" on Nm7
+      if (fromPage) throw new Error('Unknown request.');
+      try { await api('/site-password/used', { method: 'POST', body: { host: String(msg.host || '').slice(0, 253) } }); } catch { /* not worth an error */ }
       return { ok: true };
     }
     case 'unpair': {

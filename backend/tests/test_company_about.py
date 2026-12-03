@@ -144,3 +144,44 @@ async def test_admin_edit_write_remove_and_public(db, client, admin_client, ai):
     assert await ca.write_missing(db) == {"written": 0, "failed": 0}
     b = await a.post("/api/admin/job-companies/about/write")
     assert b.status_code == 200 and b.json() == {"written": 0, "failed": 0}
+
+
+EY_TEXT = (
+    "EY is a professional services firm offering audit, tax, consulting and advisory services to businesses worldwide. "
+    "It helps organisations manage risk and improve performance. "
+    "The sources provided do not describe its activities in India specifically."
+)
+
+
+def test_never_talks_about_its_sources():
+    assert ca.drop_self_talk(EY_TEXT) == (
+        "EY is a professional services firm offering audit, tax, consulting and advisory services to businesses "
+        "worldwide. It helps organisations manage risk and improve performance."
+    )
+    for bad in ("No information is given about its offices.", "Wikipedia does not say when it was founded.",
+                "Its size is not known.", "The website does not mention India.", "As an AI, I cannot confirm this."):  # fmt: skip
+        assert ca.drop_self_talk(f"Acme makes steel pipes for water networks. {bad}") == (
+            "Acme makes steel pipes for water networks."
+        )
+    assert ca.drop_self_talk("Acme builds open-source tools for banks.") == "Acme builds open-source tools for banks."
+    chk = ca.check(SRC, "Acme Industries")
+    got = chk({**GOOD, "about": GOOD["about"] + " The sources provided do not describe its activities in India."})
+    assert got["about"] == GOOD["about"]  # dropped before saving
+    with pytest.raises(claude.Unusable) as e:  # nothing real left: the fallback model is asked
+        chk({**GOOD, "about": "The sources provided do not describe what Acme Industries does in any detail at all."})
+    assert e.value.reason == "length"
+    assert "Never mention the sources" in ca.prompt("Acme", ("https://acme.com", SRC), ("", ""))[0]["text"]
+
+
+async def test_saved_texts_are_cleaned_once(db):
+    await company(db, "ey", about=EY_TEXT, about_from="ai")
+    await company(db, "short", about="Acme makes pipes. The sources provided do not describe its India work.",
+                  about_from="ai", about_try={"at": None, "error": ""})  # fmt: skip
+    await company(db, "mine", about="The sources provided say little. Our own words.", about_from="admin")
+    assert await ca.clean_saved(db) == {"cleaned": 1, "to_rewrite": 1}
+    ey = await db[JOB_COMPANIES].find_one({"_id": "ey"})
+    assert "sources" not in ey["about"] and ey["about"].endswith("improve performance.")
+    short = await db[JOB_COMPANIES].find_one({"_id": "short"})
+    assert short["about"] == "" and "about_try" not in short  # written again by the next hourly fill
+    assert (await db[JOB_COMPANIES].find_one({"_id": "mine"}))["about"].startswith("The sources")  # Admin's: untouched
+    assert await ca.clean_saved(db) == {"cleaned": 0, "to_rewrite": 0}
