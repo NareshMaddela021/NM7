@@ -153,6 +153,7 @@ from app.seek import programs as seek_programs
 from app.seek import roles as seek_roles
 from app.seek import salary as seek_salary
 from app.seek import support as seek_support
+from app.seo import router as seo_router
 from app.setup.checklist import public as setup_public_router
 from app.setup.checklist import router as checklist_router
 from app.setup.router import router as setup_router
@@ -566,6 +567,8 @@ def create_app() -> FastAPI:
     app.include_router(partners.admin)
     app.include_router(home_events.public)
     app.include_router(home_events.admin)
+    app.include_router(seo_router.public)  # /api/public/ai-visit (AI referral counters, off by default)
+    app.include_router(seo_router.admin)  # /api/admin/seo (Admin → SEO: AI visibility log, AI referrals)
     app.include_router(job_share.public)  # /api/public/shares (Share button taps per channel, no personal data)
     app.include_router(coupons.me)  # /api/me/codes (Admin → Codes)
     app.include_router(coupons.admin)
