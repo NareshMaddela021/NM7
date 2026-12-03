@@ -4,9 +4,11 @@
 //   student    -> Internships and projects for you: open internships, guided projects and courses, the role finder;
 //   expert     -> Your expert application: its status (paid work only after Nm7 approves it) and the next step.
 // Each job has View / Apply / Save like every other job card (Batch C item 17).
-// A job seeker first sees "What Nm7 understood" (./Understood.jsx, Batch P1b).
+// A job seeker first sees "What Nm7 understood" (./Understood.jsx, Batch P1b), then "Your first pick"
+// (components/FirstPick.jsx, its own chunk): made at once here (auto); hidden while the Auto Apply 2.0 switch is off
+// or once the person has an apply kit; no match is said plainly.
 // Then: the next role to set up (people with several roles do each one once), the dashboard, "Change my answers".
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Spinner } from '../../components/ui';
 import JobActions from '../../components/JobActions';
@@ -17,6 +19,8 @@ import { STATUS, loadExpert, useExpertReady } from '../../lib/expert';
 import { EXPERIENCE, LOOKING, RESULTS_TITLE, SERVICES, YEARS, getAllSetup, jobQueries, nextRole, orderJobs, startPath } from '../../lib/quickStart';
 import { jobTitle } from '../../lib/jobTitle';
 import Understood from './Understood';
+
+const FirstPick = lazy(() => import('../../components/FirstPick')); // Auto Apply 2.0: the best job and its kit
 
 const label = (list, k) => list.find(([x]) => x === k)?.[1] || k;
 const words = (k) => ({ 'jobs.remote': 'Remote' }[k] || k);
@@ -140,6 +144,7 @@ export default function Results({ role, answers, user }) {
         {role === 'student' && answers.looking?.length > 0 && <span className="small muted">Looking for: {answers.looking.map((k) => label(LOOKING, k).toLowerCase()).join(', ')}</span>}
       </div>
       {role === 'jobseeker' && <Understood />}
+      {role === 'jobseeker' && user && <Suspense fallback={null}><FirstPick auto /></Suspense>}
       {role === 'jobseeker' && <JobsResults answers={answers} />}
       {role === 'student' && <StudentResults answers={answers} setup={all?.setup?.student} />}
       {role === 'expert' && <ExpertResults answers={answers} user={user} />}

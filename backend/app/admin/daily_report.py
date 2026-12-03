@@ -679,6 +679,9 @@ async def report(db: AsyncDatabase, t: datetime | None = None) -> dict[str, Any]
 
     extra = {**(doc or {}), "collectorAi": collector_ai, "tthSettings": settings_of(await get_site(db))}
     issues = attention({**m, "apiMs": db_ms}, extra, run_, db_ms)
+    from app.admin import pagespeed  # weekly PageSpeed (perf < 85, CLS > 0.1) and Search Console checks
+
+    issues += await pagespeed.latest_alerts(db)
     errs = await db[OPS_DAILY].find_one({"_id": f"errors:{today.isoformat()}"}, {"recent": 1}) or {}
     recent_errors = [{**{k: e.get(k) for k in ("method", "path", "error", "message", "rid")}, "at": ms(e.get("at"))}
                      for e in reversed(errs.get("recent") or [])]  # fmt: skip
@@ -694,6 +697,7 @@ async def report(db: AsyncDatabase, t: datetime | None = None) -> dict[str, Any]
         "today": _doc_out(doc), "yesterday": _doc_out(y), "metrics": metrics,
         "collectorRun": run_, "health": health, "attention": issues, "collectorAi": collector_ai,
         "recentErrors": recent_errors,
+        "pagespeed": await pagespeed.view(db),  # Daily report → PageSpeed and Search Console checks
         "shares": await shares_yesterday(db),  # "Shares yesterday: 12 (WhatsApp 7, Copy link 3, …)"
         "summary": summary(m, extra, run_, issues) if doc else ["Another big job is running on the server. The numbers appear in a minute."],
         "limits": {"reviewQueue": REVIEW_LIMIT, "collectorBy": "07:00", "runAt": "06:30"},
