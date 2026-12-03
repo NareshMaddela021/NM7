@@ -11,7 +11,7 @@ export const LANGUAGES = [
   { id: 'postgres', label: 'PostgreSQL', engine: 'worker' },
 ];
 
-const EDITOR = { html: 'html', css: 'css', js: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', sql: 'sql' };
+const EDITOR = { html: 'html', css: 'css', js: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', sql: 'sql', java: 'java', cpp: 'cpp' };
 export const editorLanguage = (name) => EDITOR[String(name).split('.').pop()] || 'plaintext';
 
 export const TEMPLATES = {

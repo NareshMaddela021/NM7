@@ -97,6 +97,7 @@ from app.hire.vetting import quick as vetting_quick
 from app.hire.vetting import router as vetting_router
 from app.hire.vetting import trust as vetting_trust
 from app.hire.vetting import verify as vetting_verify
+from app.integrations import platforms as integration_platforms
 from app.integrations import router as integrations
 from app.integrations import site_password_api as integrations_sp
 from app.jobs import admin as jobs_admin
@@ -105,6 +106,7 @@ from app.jobs import apply as jobs_apply
 from app.jobs import foryou as jobs_foryou
 from app.jobs import hiring_lane as jobs_hiring_lane
 from app.jobs import ingest as jobs_ingest
+from app.jobs import landing as jobs_landing
 from app.jobs import public as jobs_public
 from app.jobs import reports as jobs_reports
 from app.jobs import saved_searches as jobs_saved_searches
@@ -391,6 +393,7 @@ def create_app() -> FastAPI:
     app.include_router(job_share.preview_router)  # /api/jobs/{slug}/preview (link preview for share robots)
     app.include_router(jobs_public.router)  # /api/jobs, /api/jobs/{slug}, the jobs sitemap (J3)
     app.include_router(jobs_public.me_router)  # /api/me/saved-jobs
+    app.include_router(jobs_landing.router)  # /api/public/landing: search landing pages and their sitemap (P5)
     app.include_router(blog_legacy.router)  # /api/blog/legacy: the older articles (Hygraph Team Nm7) for the build
     app.include_router(blog_legacy.admin)  # /api/admin/blog/flags: asuraa.ai mentions to check
     app.include_router(jobs_apply.router)  # /api/jobs/{id}/apply (J5)
@@ -436,6 +439,7 @@ def create_app() -> FastAPI:
     app.include_router(integrations_sp.router)  # /api/me/integrations/site-password (step B: the saved password)
     app.include_router(integrations_sp.helper)  # /api/helper/site-password (the Apply helper 1.2 fills it on a tap)
     app.include_router(integrations.router)  # /api/me/integrations (Integrations: the Nm7 application address, ...)
+    app.include_router(integration_platforms.router)  # /api/me/integrations/platforms (Job platforms card)
     app.include_router(auto_wa.me)  # /api/me/whatsapp-updates (job seeker WhatsApp updates, behind its own switch)
     app.include_router(auto_wa.admin)  # /api/admin/whatsapp-updates (the switch, counts, templates)
     app.include_router(auto_onetap.router)  # /api/me/auto-apply/v2/onetap and /helper (A6 one tap, behind the switch)
