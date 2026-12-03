@@ -120,4 +120,11 @@ describe('legal pages', () => {
     expect(out).toContain('a year after it was last used');
     expect(out).not.toContain('never fills passwords');
   });
+  it('/privacy covers Gmail / Outlook (read-only, job mail only) and the calendar (Integrations step E1)', () => {
+    const out = html(Privacy);
+    expect(out).toContain('Gmail, Outlook and your calendar (Integrations)');
+    expect(out).toContain('Nm7 never sends, deletes, labels, moves or changes your mail');
+    expect(out).toContain('Limited Use requirements');
+    expect(out).toContain('Job mails read from your connected Gmail or Outlook (Integrations): 180 days');
+  });
 });

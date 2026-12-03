@@ -778,6 +778,8 @@ class IntegrationsIn(CamelModel):
     testers: list[str] = Field(default_factory=list, max_length=50)
     boards_on: bool = False  # I6: read approved companies' public job boards (Admin → Integrations)
     platforms_on: bool = False  # the Job platforms card (pasted jobs → apply kits, the tracker) for everyone
+    google_on: bool = False  # step E1: Gmail + Google Calendar
+    microsoft_on: bool = False  # step E1: Outlook mail + Outlook calendar
 
     @field_validator("testers")
     @classmethod
@@ -943,6 +945,8 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
         "integrations": {
             "addressOn": bool(site["integrations"].get("address_on")),
             "sitePasswordOn": bool(site["integrations"].get("site_password_on")),
+            "googleOn": bool(site["integrations"].get("google_on")),
+            "microsoftOn": bool(site["integrations"].get("microsoft_on")),
             "testers": list(site["integrations"].get("testers") or []),
             "boardsOn": bool(site["integrations"].get("boards_on")),
             "platformsOn": bool(site["integrations"].get("platforms_on")),

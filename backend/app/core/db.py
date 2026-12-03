@@ -113,6 +113,12 @@ AUTO_MAIL = "auto_mail"  # one row per Auto Apply 2.0 email sent (first / follow
 AUTO_REPLIES = "auto_replies"  # a company's reply that came to a candidate's apply address (stored, forwarded)
 AUTO_MAIL_EVENTS = "auto_mail_events"  # _id = the webhook's message id: each Resend event handled once
 PLATFORM_KITS = "platform_kits"  # Integrations (job platforms): an apply kit from a pasted Naukri / Foundit / ... job
+# Integrations step E1 (app/integrations/connect.py): Gmail / Outlook read-only and Google / Outlook calendar
+INT_CONNECTIONS = "int_connections"  # one per (user, provider, kind): account email, tokens encrypted, last sync
+INT_OAUTH = "int_oauth_states"  # _id = hash of an OAuth state: user, provider, kind, PKCE verifier (15 minutes)
+INT_MAIL = "int_mail"  # job mails read from a connected mailbox (only company / job-site senders), 180 days
+INT_EVENTS = "int_events"  # the integrations activity log per person (connected, synced, card moved, ...)
+INT_CALENDAR = "int_calendar"  # calendar events Nm7 added after the person's tap: provider event id, source mail
 # Auto Apply 2.0 partner integrations (A4)
 ATS_CONNECTIONS = "ats_connections"  # _id = company id: its hiring system (partner, settings, the key encrypted)
 ATS_DELIVERIES = "ats_deliveries"  # one per application sent to a company's hiring system: state, tries, status
@@ -341,6 +347,11 @@ COLLECTIONS = (
     AUTO_REPLIES,
     AUTO_MAIL_EVENTS,
     PLATFORM_KITS,
+    INT_CONNECTIONS,
+    INT_OAUTH,
+    INT_MAIL,
+    INT_EVENTS,
+    INT_CALENDAR,
     ATS_CONNECTIONS,
     ATS_DELIVERIES,
     FORM_SITES,
@@ -591,6 +602,18 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("user_id", ASCENDING), ("kit_day", ASCENDING)]),
         IndexModel("created_at"),
     ],
+    INT_CONNECTIONS: [
+        IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("kind", ASCENDING)], unique=True),
+        IndexModel([("kind", ASCENDING), ("last_sync_at", ASCENDING)]),
+    ],
+    INT_OAUTH: [IndexModel("created_at", expireAfterSeconds=900), IndexModel("user_id")],
+    INT_MAIL: [
+        IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("msg_id", ASCENDING)], unique=True),
+        IndexModel([("user_id", ASCENDING), ("received_at", DESCENDING)]),
+        IndexModel([("provider", ASCENDING), ("stored_at", ASCENDING)]),
+    ],
+    INT_EVENTS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]), IndexModel("at")],
+    INT_CALENDAR: [IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("source", ASCENDING)], unique=True)],
     ATS_CONNECTIONS: [IndexModel("partner")],
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],

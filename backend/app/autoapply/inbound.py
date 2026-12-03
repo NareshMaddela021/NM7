@@ -339,6 +339,10 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
     kind = replies.kind_of(label, subject, text)
     doc |= {"kind": kind, "kind_by": by, "label": label, "label_by": by}
     await replies.store_label(db, doc["_id"], label, by, subject, text)
+    if via:  # Integrations step E1 (I11): the person's tracker card moves (only with their setting on)
+        from app.integrations import appsync
+
+        await appsync.from_address_mail(db, uid, doc)
     # forwarded to the candidate's own inbox, by the 2.0 email rule (while OFF: testers only; demo: never)
     v2 = site["auto_apply_v2"]
     why = "ok"

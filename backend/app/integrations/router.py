@@ -21,6 +21,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.integrations import address as A
 from app.integrations import boards as B
+from app.integrations import control as E1
 from app.integrations import platforms as P
 from app.site import get_site
 from app.trust import consent as C
@@ -35,6 +36,9 @@ CARDS: list[tuple[str, str, str]] = [
     ("chrome_helper", "Chrome helper", "The Nm7 Apply helper fills forms on your screen. You check and press Submit."),
     ("platforms", "Job platforms", "Naukri, Foundit, Hirist, IIMjobs, Instahyre: paste a job, get an apply kit, track it."),
     ("sources", "Job sources", "Choose where Nm7 looks for jobs for you."),
+    ("google", "Gmail and Google Calendar", "Read-only, job mail only: updates your tracker. Add interviews to your calendar with one tap."),
+    ("microsoft", "Outlook mail and calendar", "Read-only, job mail only: updates your tracker. Add interviews to your calendar with one tap."),
+    ("control", "Control centre", "What is connected, the last sync, your activity log, and delete it all in one tap."),
 ]  # fmt: skip
 
 USER_FIELDS = {"name": 1, "email": 1, "email_lc": 1, "email_verified_at": 1, "demo": 1, "role": 1, "disabled_at": 1,
@@ -88,6 +92,8 @@ async def page(db, uid: str) -> dict[str, Any]:
             from app.integrations import site_password_api as SPA
 
             card = await (SPA.password_card if key == "site_password" else SPA.helper_card)(db, u, site)
+        elif key in E1.CARD_KEYS:  # step E1: Google, Microsoft and the control centre (app/integrations/control.py)
+            card = await E1.card(db, u, site, key)
         out.append({**card, "title": title, "line": line})
     return {"cards": out}
 

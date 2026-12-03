@@ -13,6 +13,7 @@ import { VerifyLink } from './AutoApplyReplies';
 import PlatformsCard from './PlatformsCard';
 import SourcesCard from './SourcesCard';
 import { ChromeHelperCard, SitePasswordCard } from './IntegrationsSitePassword';
+import { E1_CARDS } from './IntegrationsConnect';
 
 /** What the page shows before the API answers, and in preview builds without an API: every card "Coming soon". */
 export const DEFAULT_CARDS = [
@@ -122,7 +123,7 @@ export function AddressCard({ c, busy, onOn, onOff, onCopy }) {
 }
 
 /** Live cards by key. A later step adds its card here when it goes live. */
-export const CARD_REGISTRY = { address: AddressCard, site_password: SitePasswordCard, chrome_helper: ChromeHelperCard, platforms: PlatformsCard, sources: SourcesCard };
+export const CARD_REGISTRY = { address: AddressCard, site_password: SitePasswordCard, chrome_helper: ChromeHelperCard, platforms: PlatformsCard, sources: SourcesCard, ...E1_CARDS };
 
 export function IntegrationCard({ c, ...actions }) {
   const Card = c.status === 'soon' ? SoonCard : CARD_REGISTRY[c.key] || SoonCard;

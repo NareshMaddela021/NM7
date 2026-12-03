@@ -146,6 +146,10 @@ INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each liv
     # Job platforms (Naukri, Foundit, Hirist, IIMjobs, Instahyre: pasted jobs → apply kits, the tracker). OFF: "Coming
     # soon" except the testers above
     "platforms_on": False,
+    # step E1: connect Gmail + Google Calendar / Outlook mail + Outlook calendar (read-only mail, job mail only). OFF:
+    # "Coming soon" except the testers above; nothing is read or synced for anyone else
+    "google_on": False,
+    "microsoft_on": False,
 }
 
 
