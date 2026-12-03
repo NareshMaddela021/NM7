@@ -305,6 +305,8 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
         "subject": subject,
         "text": text,
         "provider_id": data.get("email_id"),
+        # the mail's own Message-ID: a reply the person sends from Nm7 (app/integrations/smart_reply.py) threads on it
+        "message_id": str(data.get("message_id") or ia.headers_of(data).get("message-id") or "").strip()[:300],
         "received_at": t,
         "forwarded": False,
         "source": via or "auto_apply",

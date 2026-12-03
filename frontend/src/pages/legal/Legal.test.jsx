@@ -127,4 +127,12 @@ describe('legal pages', () => {
     expect(out).toContain('Limited Use requirements');
     expect(out).toContain('Job mails read from your connected Gmail or Outlook (Integrations): 180 days');
   });
+  it('/privacy covers Profile import and draft replies: on-device files, public GitHub, sent only on your tap', () => {
+    const out = html(Privacy);
+    expect(out).toContain('Profile import and draft replies (Integrations)');
+    expect(out).toContain('The file is read on your device');
+    expect(out).toContain('Nothing is sent until you edit it as you like and tap Send');
+    expect(out).toContain('never writes to a recruiter who didn’t write to you first');
+    expect(out).toContain('A profile import waiting for your confirm: 1 day.');
+  });
 });

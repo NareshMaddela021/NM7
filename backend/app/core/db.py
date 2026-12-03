@@ -119,6 +119,9 @@ INT_OAUTH = "int_oauth_states"  # _id = hash of an OAuth state: user, provider, 
 INT_MAIL = "int_mail"  # job mails read from a connected mailbox (only company / job-site senders), 180 days
 INT_EVENTS = "int_events"  # the integrations activity log per person (connected, synced, card moved, ...)
 INT_CALENDAR = "int_calendar"  # calendar events Nm7 added after the person's tap: provider event id, source mail
+# Integrations step E2 (app/integrations/smart_reply.py, profile_import.py)
+INT_REPLY_DRAFTS = "int_reply_drafts"  # _id = auto_replies id: the person's drafted / sent answer to that one mail
+INT_IMPORTS = "int_imports"  # a profile import preview waiting for the person's confirm (kept 1 day)
 # Auto Apply 2.0 partner integrations (A4)
 ATS_CONNECTIONS = "ats_connections"  # _id = company id: its hiring system (partner, settings, the key encrypted)
 ATS_DELIVERIES = "ats_deliveries"  # one per application sent to a company's hiring system: state, tries, status
@@ -352,6 +355,8 @@ COLLECTIONS = (
     INT_MAIL,
     INT_EVENTS,
     INT_CALENDAR,
+    INT_REPLY_DRAFTS,
+    INT_IMPORTS,
     ATS_CONNECTIONS,
     ATS_DELIVERIES,
     FORM_SITES,
@@ -614,6 +619,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     INT_EVENTS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]), IndexModel("at")],
     INT_CALENDAR: [IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("source", ASCENDING)], unique=True)],
+    INT_REPLY_DRAFTS: [
+        IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
+        IndexModel([("status", ASCENDING), ("day", ASCENDING)]),
+    ],
+    INT_IMPORTS: [IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
     ATS_CONNECTIONS: [IndexModel("partner")],
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],

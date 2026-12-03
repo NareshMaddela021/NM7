@@ -150,6 +150,11 @@ INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each liv
     # "Coming soon" except the testers above; nothing is read or synced for anyone else
     "google_on": False,
     "microsoft_on": False,
+    # step E2: "Draft a reply" in the Replies inbox (the person edits and taps Send) and Profile import (LinkedIn PDF,
+    # Naukri file, GitHub). OFF: only the testers above
+    "smart_reply_on": False,
+    "smart_reply_per_day": 10,  # replies one person may send in a day
+    "profile_import_on": False,
 }
 
 

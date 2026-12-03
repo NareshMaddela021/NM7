@@ -23,10 +23,13 @@ from app.integrations import address as A
 from app.integrations import boards as B
 from app.integrations import control as E1
 from app.integrations import platforms as P
+from app.integrations import profile_import, smart_reply
 from app.site import get_site
 from app.trust import consent as C
 
 router = APIRouter(prefix="/api/me/integrations", tags=["integrations"])
+router.include_router(smart_reply.router)  # step E2 (I9): "Draft a reply" in the Replies inbox
+router.include_router(profile_import.router)  # step E2 (I10): Profile import
 
 # key → (title, one line). "soon" cards show "Coming soon" and no buttons until a later step makes them live.
 # ruff: noqa: E501
@@ -39,6 +42,8 @@ CARDS: list[tuple[str, str, str]] = [
     ("google", "Gmail and Google Calendar", "Read-only, job mail only: updates your tracker. Add interviews to your calendar with one tap."),
     ("microsoft", "Outlook mail and calendar", "Read-only, job mail only: updates your tracker. Add interviews to your calendar with one tap."),
     ("control", "Control centre", "What is connected, the last sync, your activity log, and delete it all in one tap."),
+    ("profile_import", "Profile import", "Fill your resume from your LinkedIn PDF, a Naukri file or your public GitHub. You check every change first."),
+    ("smart_reply", "Draft replies", "Get a short draft answer to a company's mail in your Replies. You edit it and tap Send."),
 ]  # fmt: skip
 
 USER_FIELDS = {"name": 1, "email": 1, "email_lc": 1, "email_verified_at": 1, "demo": 1, "role": 1, "disabled_at": 1,
@@ -94,6 +99,10 @@ async def page(db, uid: str) -> dict[str, Any]:
             card = await (SPA.password_card if key == "site_password" else SPA.helper_card)(db, u, site)
         elif key in E1.CARD_KEYS:  # step E1: Google, Microsoft and the control centre (app/integrations/control.py)
             card = await E1.card(db, u, site, key)
+        elif key == "smart_reply":
+            card = {"key": key, **await smart_reply.state(db, u["_id"], site)}
+        elif key == "profile_import":
+            card = {"key": key, **await profile_import.state(db, u["_id"], site)}
         out.append({**card, "title": title, "line": line})
     return {"cards": out}
 
