@@ -261,6 +261,7 @@ BLIND: dict[str, dict[str, Any]] = {
     },
 }
 NOT_GRADING: dict[str, str] = {
+    "app.playground.tutor": "explains the person's own code or error to them in the playground (never a grade, never shown to companies)",
     "app.autoapply.prep": "likely interview questions from a job post, shown only to the person (no candidate data)",
     "app.jobs.collector": "summarises job posts (no person)",
     "app.jobs.company_about": "writes 2-3 lines about a company from its own website (no person)",

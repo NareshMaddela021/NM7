@@ -236,6 +236,7 @@ export function Privacy() {
         'Projects (nm7.si/playground/project) are kept the same way as snippets: their files, folders and test cases.',
         'Publishing a project is optional and has its own consent (“Show my playground projects on my profile”). Anyone can then open it read only at its own link, and it is listed on your public resume link while that link is on. They see the title, files and visible tests, never your email or phone number; hidden tests stay hidden. You can unpublish a project any time; taking this consent back unpublishes all of them.',
         'Hidden tests: when you check your code against hidden tests (a practice problem, a daily challenge or someone’s published project), your code is sent to Nm7’s own code sandbox and run there with no network access, never by another company. The code is not kept; only your last and best score for that problem are (1 year).',
+        'AI tutor: when you press Explain, Hint or Review, the code you are looking at and its error are sent to our AI provider to write the answer, within the daily AI limits. Neither the code nor the answer is kept. Hidden tests are never sent. The tutor is off while you are in a timed coding round or a skill check. The debugger, the notebook and the SQL lab run only in your browser.',
       ],
       'You can delete a snippet any time. Taking back the consent in Profile & settings > Privacy & consent deletes all your saved code at once.',
       [
@@ -244,6 +245,7 @@ export function Privacy() {
         'A mock interview, its report and your notes are seen only by you.',
         'A company coding test (sent to you only after the company shortlisted you) shows that company your score. Your final code and the replay of your typing go to that company only if you turn on “Share my code” for that test; you can turn it off any time and the company then no longer sees them.',
         'Your college’s practice sets and drive-day coding rounds show your coordinator your score, under the same rules as your shared resume (only while you are an active member who agreed to share). Your college never sees your code.',
+        'A company coding test can use a coding challenge the company wrote itself. Nm7 checks every such challenge before it can be used, and the same rules apply: the company sees your score, and your code only if you share it. A college can also share Nm7’s ready practice sets with its groups; it then sees how many students started and finished and the average score.',
       ],
     ], 'playground'],
     ['Who we share it with', [[

@@ -9,6 +9,8 @@ export const MODES = [
   { to: '/playground/project', key: 'pgl.mode.project' },
   { to: '/playground/notebook', key: 'pgl.mode.notebook' },
   { to: '/playground/sql', key: 'pgl.mode.sql' },
+  { to: '/playground/debug', key: 'pgl.mode.debug' },
+  { to: '/playground/challenges', key: 'pgl.mode.challenges' },
 ];
 
 /** The STEP C strings (src/i18n/playground-learn.json), with the playground's own as the fallback table. */

@@ -6,7 +6,7 @@ import { editorLanguage } from '../../lib/playground/templates';
 let loading;
 const loadMonaco = () => (loading ||= import('./monaco').then((m) => m.default, (e) => { loading = undefined; throw e; }));
 
-const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dark, fontSize, readOnly, docKey, label, loadingText, failedText }, ref) {
+const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dark, fontSize, readOnly, docKey, label, loadingText, failedText, onState }, ref) {
   const box = useRef(null);
   const ed = useRef(null);
   const models = useRef({});
@@ -14,6 +14,9 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
   const change = useRef(onChange);
   change.current = onChange;
   const [state, setState] = useState('loading');
+  const tell = useRef(onState);
+  tell.current = onState;
+  useEffect(() => { tell.current?.(state); }, [state]); // 'loading' | 'ready' | 'failed' (the skill check's plain box fallback)
 
   useImperativeHandle(ref, () => ({
     format: () => ed.current?.getAction('editor.action.formatDocument')?.run(),
