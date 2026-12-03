@@ -17,6 +17,7 @@ import AutoItems from './AutoItems';
 import AutoSummaryCard, { SummaryEmails } from './AutoSummaryCard';
 import { MeHead } from './MeLayout';
 import { FieldGroup, ScoreRing, Skel, StickyBar } from './kit';
+import { AutoBonus } from './AutoBonus';
 import '../../styles/me-jobs.css';
 import '../../styles/me-aa2.css';
 import { IcSettings } from '../../components/icons';
@@ -231,7 +232,11 @@ export default function AutoApplyClassic() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [sp, setSp] = useSearchParams();
-  useEffect(() => { http(V1).then(setD, (e) => setErr(e.message)); }, []);
+  const [bonus, setBonus] = useState(null); // squad invite bonus: +5 a day until a date (AutoBonus)
+  useEffect(() => {
+    http(V1).then(setD, (e) => setErr(e.message));
+    http('/api/me/squad/bonus').then((x) => setBonus(x.bonus), () => {});
+  }, []);
   if (err && !d) return <p className="error" role="alert">{err}</p>;
   if (!d) return <Skel cards={2} label={t('jobs.loading')} />;
   const s = d.settings;
@@ -240,6 +245,7 @@ export default function AutoApplyClassic() {
   return (
     <div className="stack g16" lang={lang} data-testid="auto-apply">
       <MeHead title={t('aa.title')} sub={t('aa.sub')} right={<LangSwitch t={t} lang={lang} />} />
+      <AutoBonus bonus={bonus} />
       {!d.siteOn && <p className="mcard mcard-tight mcard-warn" role="status" style={{ margin: 0 }} data-testid="aa-site-off">{t('aa.siteOff')}</p>}
       {s.setUp && <ClassicStatus d={d} onSaved={setD} t={t} toast={toast} />}
       <nav className="aa2-tabs" aria-label={t('aa.title')} lang="en">

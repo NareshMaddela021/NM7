@@ -33,6 +33,7 @@ export const NAV = [
   ['companies', '/admin/joining-reports', 'Joining reports', <IcFlag key="i" />],
   ['quality', '/admin/quality', 'Quality', <IcThumb key="i" />],
   ['reports', '/admin/reports', 'Reports', <IcChart key="i" />],
+  ['seo', '/admin/seo', 'SEO', <IcGlobe key="i" />],
   ['settings', '/admin/settings', 'Settings & prices', <IcSettings key="i" />],
   ['settings', '/admin/codes', 'Codes', <IcKey key="i" />],
   ['settings', '/admin/courses', 'Courses', <IcBook key="i" />],
@@ -108,7 +109,7 @@ export const tone = (s) => ({ refunded: 'neutral', expired: 'neutral', cancelled
 
 /** Round P, Phase 5: the side menu in groups (the same links, order inside each group as in NAV). */
 export const NAV_GROUPS = [
-  ['Overview', ['/admin/daily-report', '/admin', '/admin/reports', '/admin/quality']],
+  ['Overview', ['/admin/daily-report', '/admin', '/admin/reports', '/admin/seo', '/admin/quality']],
   ['Orders & money', ['/admin/orders', '/admin/refunds', '/admin/payments', '/admin/org-invoices', '/admin/partners', '/admin/billing-settings']],
   ['People', ['/admin/customers', '/admin/experts', '/admin/stories', '/admin/team']],
   ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/coding-tests', '/admin/programs', '/admin/joining-reports']],
