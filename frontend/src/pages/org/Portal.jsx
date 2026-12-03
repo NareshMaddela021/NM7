@@ -35,7 +35,7 @@ import '../../styles/me-kit.css';
 import '../../styles/org.css';
 import '../../styles/org-groups.css';
 import { Empty } from '../me/kit';
-import { IcArrowLeft, IcArrowRight, IcCalendar, IcCap, IcCheck, IcClock, IcEdit, IcFile, IcGlobe, IcGrid, IcLink, IcMail, IcPhone, IcSwap, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCalendar, IcCap, IcCheck, IcClock, IcEdit, IcFile, IcGlobe, IcGrid, IcLink, IcMail, IcPhone, IcPlay, IcSwap, IcUser, IcUsers, IcWallet } from '../../components/icons';
 
 TINTS.college = SHAPE_COLORS.college; // colleges: teal (round P, Phase 4)
 
@@ -121,6 +121,8 @@ export function PortalLayout() {
                   {g.map(([to, l, ic]) => <NavLink key={l} to={`/org/${orgId}${to}`} end={to === ''} className={({ isActive }) => `og-link ${isActive || (to === '' && pathname.includes('/groups/')) ? 'on' : ''}`}><span className="og-link-ic" aria-hidden="true">{ic}</span>{l}</NavLink>)}
                 </div>
               ))}
+              {/* the code playground and its practice sets (a page outside the organization) */}
+              <div className="og-nav-group"><Link to="/playground" className="og-link" data-testid="og-playground"><span className="og-link-ic" aria-hidden="true"><IcPlay /></span>Code playground: practice sets</Link></div>
             </nav>
           </aside>
           <div className="og-main stack g16">
