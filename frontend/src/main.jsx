@@ -27,6 +27,13 @@ wakeApi();
 // Referral links (nm7.si/?ref=CODE): remember the code for sign-up in this tab.
 try { const ref = new URLSearchParams(window.location.search).get('ref'); if (ref && /^[A-Za-z0-9]{4,12}$/.test(ref)) sessionStorage.setItem('nm7-ref', ref.toUpperCase()); } catch { /* ignore */ }
 
+// Visits from AI assistants: the assistant's host name and the landing page only (lib/aiVisit.js)
+// Loaded after the first paint; the landing is read now, before the app changes the address.
+if (LIVE && ((document.referrer && !document.referrer.startsWith(window.location.origin)) || window.location.search.includes('utm_source='))) {
+  const landing = { referrer: document.referrer, search: window.location.search, path: window.location.pathname };
+  setTimeout(() => { import('./lib/aiVisit').then((m) => m.sendAiVisit(landing), () => {}); }, 2500);
+}
+
 // A tab open across a deploy: a missing file of the old build reloads onto the new one (see lib/chunks.js)
 installChunkRecovery();
 // Error reporting (only with VITE_SENTRY_DSN; loaded after the first paint)

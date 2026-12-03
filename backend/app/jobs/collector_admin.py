@@ -3,7 +3,7 @@ collector" for the ones held only for something a new try can fix (no page text,
 summary failed); and closing the ones that turn out to be abroad.
 
   GET  /api/admin/jobs/collector/review           {total, byReason: {reason: n}, retryable: {reason: n}, sentBack,
-                                                   outsideIndia}
+                                                   outsideIndia, bySource: [{key, employer, sector, live, review}]}
   POST /api/admin/jobs/collector/resend {reason}  mark them: the collector sends them again on its next run
                                                   (GET /api/jobs/collector/resend), and a job leaves the list when it
                                                   arrives again
@@ -56,7 +56,24 @@ async def review(db: DB, _: AdminAuth("jobs")) -> dict[str, Any]:
         },
         "sentBack": await db[JOBS].count_documents({**WAITING, "collector.resend": True}),
         "outsideIndia": len(await _abroad(db)),
+        "bySource": await by_source(db),
     }
+
+
+async def by_source(db) -> list[dict[str, Any]]:
+    """The non-IT source pack (app/jobs/sources): each source's jobs on nm7.si now, live and waiting for review, so
+    Admin sees the before / after of turning one on or off."""
+    from app.jobs.sources import SOURCES
+
+    rows = await db[JOBS].aggregate([
+        {"$match": {"source": "collector", "collector.source_key": {"$in": [s.key for s in SOURCES]}}},
+        {"$group": {"_id": {"k": "$collector.source_key", "s": "$status"}, "n": {"$sum": 1}}},
+    ])  # fmt: skip
+    got: dict[str, dict[str, int]] = {}
+    async for r in rows:
+        got.setdefault(r["_id"]["k"], {})[r["_id"]["s"]] = r["n"]
+    return [{"key": s.key, "employer": s.employer, "sector": s.sector, "live": got.get(s.key, {}).get("active", 0),
+             "review": got.get(s.key, {}).get("review", 0)} for s in SOURCES]  # fmt: skip
 
 
 class ResendIn(CamelModel):

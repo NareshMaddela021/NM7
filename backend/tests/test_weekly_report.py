@@ -202,3 +202,43 @@ async def test_auto_apply_v1_week_skips_after_the_report(client, outbox, db, mon
     assert (await db[USERS].find_one({"_id": uid}))["weekly_report"]["week"] == wk
     assert (await db[WEEKLY_REPORTS].find_one({"_id": wk}))["auto_apply"] == 1
     assert await weekly.send_reports(db, outbox, t=monday.replace(hour=11)) == 0  # (not the weekly day here anyway)
+
+
+async def test_minutes_per_application_comes_from_admin_settings(client, outbox, db, monday, admin_client):
+    """Admin → Auto Apply's "Minutes one application takes by hand" (default 6, 1-60, in the activity log) is the
+    number the weekly email, the person's settings text and Admin's weekly panel use."""
+    from app.core.db import AUDIT_LOG
+    from tests.test_auto_apply_admin import DEFAULTS
+
+    uid = await seeker(client, outbox, db)
+    await apply(db, uid, 4)
+    owner = await admin_client("owner")
+    assert (await owner.get("/api/admin/weekly-report")).json()["minutesPerApplication"] == 6
+    for bad in (0, 61, "x"):
+        r = await owner.put("/api/admin/auto-apply/settings", json={**DEFAULTS, "minutesPerApp": bad})
+        assert r.status_code in (400, 422)
+    r = await owner.put("/api/admin/auto-apply/settings", json={**DEFAULTS, "minutesPerApp": 10})
+    assert r.status_code == 200 and r.json()["minutesPerApp"] == 10
+    log = await db[AUDIT_LOG].find_one({"action": "auto_apply.admin_settings"})
+    assert log["data"]["minutes_per_app"] == [6, 10]
+    assert (await client.get(ME)).json()["minutesPerApplication"] == 10
+    assert (await owner.get("/api/admin/weekly-report")).json()["minutesPerApplication"] == 10
+    assert (await weekly.report_numbers(db, uid))["minutesSaved"] == 40
+    assert await weekly.send_reports(db, outbox, t=monday) == 1
+    assert "Time saved: about 40 minutes" in reports(outbox)[-1].text
+
+
+def test_per_app_keeps_within_bounds():
+    assert weekly.per_app({"auto_apply": {}}) == 6
+    assert weekly.per_app({"auto_apply": {"minutes_per_app": 12}}) == 12
+    assert weekly.per_app({"auto_apply": {"minutes_per_app": 999}}) == 60
+    assert weekly.per_app({"auto_apply": {"minutes_per_app": -3}}) == 1
+    assert weekly.per_app({"auto_apply": {"minutes_per_app": "bad"}}) == 6
+    assert weekly.minutes_saved(3, 10) == 30
+
+
+def test_auto_apply_week_line_uses_the_setting():
+    w = {"sent": 3, "byChannel": [], "viewed": 0, "replies": 0, "interviews": 0, "waiting": 0, "ready": 0,
+         "mode": "approve", "approvals": 0, "digest": []}  # fmt: skip
+    assert "Time saved: about 18 minutes." in weekly._lines(w)  # the default, 6
+    assert "Time saved: about 30 minutes." in weekly._lines({**w, "perApp": 10})

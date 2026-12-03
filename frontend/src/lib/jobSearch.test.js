@@ -1,6 +1,6 @@
 // PR C: the /jobs search state in the address (shareable), older links, list filters, and the "Showing nearby" words.
 import { describe, expect, it } from 'vitest';
-import { counts, filterCount, fromQuery, relaxedParts, toQuery, toggle } from './jobSearch';
+import { counts, excludeState, filterCount, fromQuery, relaxedParts, sameExclusions, toQuery, toggle } from './jobSearch';
 
 describe('the search in the address', () => {
   it('reads every filter, several values where it makes sense, and writes them back in a fixed order', () => {
@@ -51,5 +51,16 @@ describe('the search in the address', () => {
     ], s, t);
     expect(parts).toEqual(['1–3 years, 5–8 years', 'any salary', 'remote jobs', 'other cities', 'related roles (BPO / call centre)']);
     expect(relaxedParts([{ kind: 'words', related: [] }], s, t)).toEqual(['some of your words']);
+  });
+});
+
+describe('the Exclude filter saved as the default', () => {
+  it('turns the saved default into the search state and compares exclusions', () => {
+    expect(excludeState(null)).toEqual({});
+    expect(excludeState({ excludeStaffing: false, excludeCompany: [], at: null })).toEqual({});
+    expect(excludeState({ excludeStaffing: true, excludeCompany: ['Acme', 'Beta'] })).toEqual({ excludeStaffing: 'true', excludeCompany: ['Acme', 'Beta'] });
+    expect(sameExclusions({ excludeStaffing: 'true', excludeCompany: ['acme', 'Beta'] }, { excludeStaffing: 'true', excludeCompany: ['beta', 'Acme'] })).toBe(true);
+    expect(sameExclusions({ excludeStaffing: 'true' }, { excludeStaffing: '' })).toBe(false);
+    expect(sameExclusions({ excludeCompany: ['Acme'] }, {})).toBe(false);
   });
 });
