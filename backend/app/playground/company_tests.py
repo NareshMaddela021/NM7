@@ -129,8 +129,14 @@ async def shortlisted(db, cid: str) -> dict[str, dict[str, Any]]:
 
 @company.get("/problems")
 async def problems(cid: str, db: DB, x_recruiter_account: str | None = Header(None)) -> dict[str, Any]:
+    from app.playground import challenges as CH
+
     await _verified_company(db, cid, x_recruiter_account)
-    return {"problems": await K.problems(db), "minutes": [K.MIN_MINUTES, K.MAX_MINUTES]}
+    return {
+        "problems": await K.problems(db),
+        "challenges": await CH.approved_for(db, cid),
+        "minutes": [K.MIN_MINUTES, K.MAX_MINUTES],
+    }
 
 
 @company.get("")
@@ -147,14 +153,19 @@ async def tests(cid: str, db: DB, x_recruiter_account: str | None = Header(None)
 
 @company.post("", status_code=201)
 async def create(cid: str, body: TestIn, db: DB, x_recruiter_account: str | None = Header(None)) -> dict[str, Any]:
+    from app.playground import challenges as CH
+
     acc, c = await _verified_company(db, cid, x_recruiter_account, POST)
-    p = await K.problem(db, body.problem)
+    own = CH.is_challenge(body.problem)  # the company's own challenge: only its own, only once Nm7 approved it
+    p = await CH.problem_for_test(db, cid, body.problem) if own else await K.problem(db, body.problem)
     snap = K.snapshot(p, body.languages or None)  # 400 when none of the languages is offered
     if body.job and not await db[JOBS].find_one({"_id": body.job, "company_id": cid}, {"_id": 1}):
         raise ApiError(404, "no_job", "That job isn’t one of yours.")
     s = {"_id": str(ObjectId()), "owner": "company", "company_id": cid, "kind": "company", "title": body.title.strip(), "problem_id": p["_id"],
          "problem_title": p["title"], "languages": list(snap["languages"]), "minutes": K.minutes_ok(body.minutes), "job_id": body.job or None,
          "sent": [], "created_by": acc["email_lc"], "created_at": now()}  # fmt: skip
+    if own:  # the copy the test keeps (server side only: test_out never shows it; a later edit never changes it)
+        s["challenge"] = p
     await db[PLAYGROUND_TEST_SETS].insert_one(s)
     await audit(
         db,
@@ -328,7 +339,7 @@ async def start(tid: str, db: DB, auth: CustomerAuth) -> dict[str, Any]:
     uid = auth.user.id
     s, c = await _mine(db, uid, tid)
     st, _ = await K.sandbox(db, uid)
-    p = await K.problem(db, s["problem_id"])
+    p = s.get("challenge") or await K.problem(db, s["problem_id"])
     d = await K.open_round(db, uid, "company", K.snapshot(p, s["languages"]), s["minutes"], ref=tid,
                            extra={"label": name_of(c), "company_id": s["company_id"], "share": {"on": False}})  # fmt: skip
     return await K.view(db, d, st)
