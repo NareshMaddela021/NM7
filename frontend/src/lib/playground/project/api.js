@@ -21,3 +21,12 @@ export const problem = (id, lang) => http(`/api/public/playground/problems/${enc
 
 /** The published project's read-only address. */
 export const publishedLink = (pub, origin = typeof location === 'undefined' ? 'https://nm7.si' : location.origin) => `${origin}/playground/p/${enc(pub)}`;
+
+/** The AI tutor: { mode: 'explain' | 'hint' | 'review', language, code, error?, problem?, lang } -> { lines }. */
+export const askTutor = (body) => http('/api/me/playground/tutor', { method: 'POST', body });
+/** Whether the tutor may answer me now: { on } or { on: false, reason: 'round' | 'skill_check', message } (hints off). */
+export const tutorStatus = () => http('/api/me/playground/tutor/status');
+/** Today's challenge for a role, my streak, and checking today's challenge on the server. */
+export const todayChallenge = (role, lang) => http(`/api/public/playground/challenges/today?role=${enc(role || '')}&lang=${enc(lang)}`);
+export const myStreak = () => http('/api/me/playground/challenges');
+export const checkChallenge = (body) => http('/api/me/playground/challenges/check', { method: 'POST', body });

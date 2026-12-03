@@ -13,13 +13,15 @@
 // A closed or expired job answers 410 Gone with "This job has closed" and noindex; a missing one 404.
 // If the API is slow or down, the plain app shell goes out (as before this change) with a short cache.
 //
-// To make another kind of page bot-ready (city or role landing pages, ...): add a builder below that returns
+// Search landing pages (kind=landing, landingPage below) are made the same way.
+// To make another kind of page bot-ready: add a builder below that returns
 // { status, meta, body, jsonLd }, add its route to KINDS, and add a vercel.json rewrite to /api/page?kind=...
 // The builders only escape and never trust the API's text: every value goes through esc() or jsonForScript().
 import { esc } from '../blog/richtext.js';
 import { page } from './page.js';
 import { ORIGIN, descriptionHtml, jobIsOpen, jobPostingJsonLd } from './jobPosting.js';
 import { jobTitle } from '../jobTitle.js';
+import { isLandingSlug, landingDescription, landingIntro, landingJsonLd, landingTitle } from './landing.js';
 import { JOBS_ALT, jobImagePath, ogUrl } from './ogMeta.js';
 
 export const API_DEFAULT = 'https://nm7-api.onrender.com';
@@ -119,6 +121,20 @@ export function salaryPage(d, role = '') {
   return { status: 200, meta: meta(title, one ? `Starting salaries for ${one.title} by experience, from real jobs on Nm7 only.` : 'Starting salaries by role, city and experience, from real jobs on Nm7 only.', path, noindex), body: wrap(body), jsonLd: [] };
 }
 
+/** A search landing page (/jobs/in/<city>, /jobs/<role>-in-<city>, /jobs/<level>-in-<city>, /jobs/<role>): the
+ * live count, the intro from the real numbers (src/lib/seo/landing.js), the newest jobs, related pages, and
+ * BreadcrumbList + ItemList. An old spelling of a city answers 301 to the one URL ({ redirect } from the API). */
+export function landingPage(d) {
+  if (d.redirect) return /^\/jobs\/[a-z0-9/-]{1,120}$/.test(d.redirect) ? { status: 301, location: d.redirect } : null;
+  const crumbs = `<nav aria-label="Breadcrumb">${(d.breadcrumbs || []).slice(0, -1).map((c) => `<a href="${esc(c.path)}">${esc(c.name)}</a> / `).join('')}<span>${esc(d.title)}</span></nav>`;
+  const intro = landingIntro(d).map((s) => `<p>${esc(s)}</p>`).join('');
+  const jobs = (d.jobs || []).map((j) => `<li><a href="/jobs/${esc(j.slug)}">${esc(jobTitle(j))}</a> · ${esc(j.company?.name || '')}${whereText(j) ? ` · ${esc(whereText(j))}` : ''}${salaryText(j.salary) ? ` · ${esc(salaryText(j.salary))}` : ''}</li>`).join('');
+  const more = d.count > (d.jobs || []).length ? `<p><a href="${esc(d.searchUrl || '/jobs')}">See all ${esc(d.count.toLocaleString('en-IN'))} on the job search</a></p>` : '';
+  const rel = (d.related || []).map((x) => `<li><a href="${esc(x.path)}">${esc(x.title)}</a> (${esc(String(x.count))})</li>`).join('');
+  const body = `${crumbs}<h1>${esc(d.title)}</h1>${intro}<h2>Newest jobs</h2><ul>${jobs}</ul>${more}${rel ? `<h2>Related searches</h2><ul>${rel}</ul>` : ''}`;
+  return { status: 200, meta: meta(landingTitle(d), landingDescription(d), d.path), body: wrap(body), jsonLd: landingJsonLd(d, ORIGIN) };
+}
+
 const gone = (path, title, text) => ({ status: 404, meta: meta(`${title} · Nm7`, text, path, true), body: wrap(`<h1>${esc(title)}</h1><p><a href="/jobs">See open jobs on Nm7</a></p>`), jsonLd: [] });
 
 /* ---------- routes ---------- */
@@ -129,6 +145,7 @@ const ROLE = /^[a-z0-9][a-z0-9_-]{0,59}$/i;
 export const KINDS = {
   job: { ok: (s) => SLUG.test(s), api: (s) => `/api/jobs/${encodeURIComponent(s)}`, build: (d, s, now) => jobPage(d, now), path: (s) => `/jobs/${s}`, missing: (p) => gone(p, 'This job isn’t on Nm7 any more', 'See the newest real jobs on Nm7.'), plain: ['Job', 'A job on the Nm7 job board.'] },
   company: { ok: (s) => SLUG.test(s) && s.length <= 80, api: (s) => `/api/companies/${encodeURIComponent(s)}`, build: (d) => companyPage(d), path: (s) => `/companies/${s}`, missing: (p) => gone(p, 'This company isn’t on Nm7', 'See open jobs on Nm7.'), plain: ['Company', 'A company hiring on Nm7.'] },
+  landing: { ok: (s) => isLandingSlug(s.toLowerCase()), api: (s) => `/api/public/landing?slug=${encodeURIComponent(s)}`, build: (d) => landingPage(d), path: (s) => `/jobs/${s.toLowerCase()}`, missing: (p) => gone(p, 'Not enough jobs for this page right now', 'See the newest real jobs on Nm7.'), plain: ['Jobs', 'Real jobs on Nm7, for freshers and experienced job seekers.'] },
   salaries: { ok: (s) => !s || ROLE.test(s), api: () => '/api/public/salaries', build: (d, s) => salaryPage(d, s), path: (s) => (s ? `/salaries/${s}` : '/salaries'), missing: (p) => gone(p, 'We don’t have a salary guide for this role', 'See the salary guide on Nm7.'), plain: ['Salary guide for freshers in India', 'Starting salaries by role, city and experience, from real jobs on Nm7 only.'] },
 };
 
@@ -180,7 +197,9 @@ export async function handle(request, { fetchImpl = fetch, env = {}, now = Date.
     // no shell (should not happen on nm7.si): a tiny page that tries again, never cached
     return respond(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Nm7</title><meta http-equiv="refresh" content="2"></head><body><p>Loading Nm7… <a href="${esc(path)}">Open the page</a></p></body></html>`, 503, 'no-store', true);
   }
-  const plain = () => respond(page(shell, meta(`${K.plain[0]} · Nm7`, K.plain[1], path, kind === 'salaries'), ''), 200, CACHE.fallback, kind === 'salaries');
+  // a salary or landing page whose numbers can't be read now is not indexed (its words would be the plain ones)
+  const thin = kind === 'salaries' || kind === 'landing';
+  const plain = () => respond(page(shell, meta(`${K.plain[0]} · Nm7`, K.plain[1], path, thin), ''), 200, CACHE.fallback, thin);
   if (String(env.BOT_READY_PAGES || '').toLowerCase() === 'off') return plain();
   if (!K.ok(slug)) {
     const p = K.missing(path);
@@ -205,6 +224,9 @@ export async function handle(request, { fetchImpl = fetch, env = {}, now = Date.
     p = K.build(data, slug, now) || K.missing(path);
   } catch {
     return plain();
+  }
+  if (p.status === 301) {
+    return new Response(null, { status: 301, headers: { Location: `${url.origin}${p.location}`, 'Cache-Control': CACHE.ok } });
   }
   const cache = p.status === 410 ? CACHE.gone : p.status === 404 ? CACHE.missing : CACHE.ok;
   const html = page(shell, p.meta, p.body, { jsonLd: p.jsonLd, jsonLdMark: kind === 'job' ? 'jobposting' : '', head: HIDE });
