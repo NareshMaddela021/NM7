@@ -48,7 +48,7 @@ function watchResponses(page) {
   return bodies;
 }
 
-async function startTask(page, id, { consent }) {
+async function startTask(page, id, { consent, typeInEditor = false }) {
   await page.goto(`/me/skill-checks/${id}`);
   const card = page.getByTestId('vt-task-card');
   await expect(card).toContainText('Do the coding task', { timeout: 20_000 });
@@ -62,6 +62,14 @@ async function startTask(page, id, { consent }) {
   await card.getByTestId('vt-task-open').click();
   const task = page.getByTestId('ct-task');
   await expect(task).toBeVisible({ timeout: 20_000 });
+  // pg-fg: the playground's Monaco editor loads on demand; these specs then type in the plain text box (same answer)
+  await expect(task.locator('[data-testid="pg-editor"][data-state="ready"]')).toBeVisible({ timeout: 30_000 });
+  if (typeInEditor) {
+    await task.locator('.monaco-editor .view-lines').click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('# typed in the editor');
+  }
+  await task.getByTestId('ct-use-plain').click();
   return task;
 }
 
@@ -75,7 +83,8 @@ for (const [label, opts] of SIZES) {
       const bodies = watchResponses(page);
       const mail = await person(page, `tt14-${label}`, `Asha Coder ${label}`);
       const { id } = seed('trust-t14-pass', mail, 'Python');
-      const task = await startTask(page, id, { consent: true });
+      const task = await startTask(page, id, { consent: true, typeInEditor: true });
+      await expect(task.getByTestId('ct-code-input')).toHaveValue(/# typed in the editor/); // the editor's text came over
       await expect(page.getByTestId('vt-task')).toContainText('Sum of the even numbers');
       await expect(task.getByTestId('ct-recording')).toContainText('Your typing in this editor is recorded');
       await expect(task.getByTestId('ct-lang')).toHaveValue('python');

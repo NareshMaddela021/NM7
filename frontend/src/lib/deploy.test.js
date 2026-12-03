@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
 const app = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
-const toRe = (src) => new RegExp(`^${src.replace(/:path\*/g, '.*').replace(/:[a-z]+/g, '[^/]+')}$`);
+// ":name" is one path part; ":name(pattern)" its own pattern (the landing pages); "(?:" is a regex group
+const toRe = (src) => new RegExp(`^${src.replace(/:path\*/g, '.*').replace(/:[a-z]+\(/g, '(').replace(/(?<!\?):[a-z]+/g, '[^/]+')}$`);
 const served = (path) => [...vercel.rewrites, ...(vercel.redirects || [])].some((r) => toRe(r.source).test(path)); // a redirect serves its path too
 const header = (k) => vercel.headers[0].headers.find((h) => h.key === k)?.value;
 
