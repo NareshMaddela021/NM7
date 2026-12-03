@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     # token is set (GITHUB_STATUS_TOKEN, optional; without it the report says "not connected").
     github_status_token: str = ""
     github_status_repo: str = "NareshMaddela021/NM7"
+    # Admin → Daily report → PageSpeed: weekly Google PageSpeed Insights (mobile) for 6 key pages
+    # (app/admin/pagespeed.py). PAGESPEED_API_KEY is optional (a free Google Cloud API key raises the daily quota);
+    # PAGESPEED_WEEKLY=false stops the weekly run (the admin "Measure now" button still works).
+    pagespeed_api_key: str = ""
+    pagespeed_weekly: bool = True
 
     # "Continue with Google" (optional): the OAuth web client ID from Google Cloud Console (GOOGLE_CLIENT_ID). It is
     # public, not a secret: the site-flags endpoint hands it to the browser. Empty (default) hides the Google button.
