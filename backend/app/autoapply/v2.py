@@ -604,6 +604,36 @@ async def email_settings(body: EmailIn, auth: CustomerAuth, db: DB) -> dict[str,
     return await _email_status(db, uid, site)
 
 
+# ---------- the 10-minute check's Verified tag on Auto Apply applications (app/autoapply/verified.py) ----------
+
+
+class VerifiedTagIn(CamelModel):
+    on: bool
+
+
+@router.get("/verified-tag")
+async def verified_tag(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    from app.autoapply import verified
+
+    await _allowed(db, auth.user.id)
+    return await verified.status(db, auth.user.id)
+
+
+@router.put("/verified-tag")
+async def verified_tag_set(body: VerifiedTagIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    """ "Add my Verified tag" for every Auto Apply application to a matching job: the person's consent (OFF by default),
+    with its time; turning it off stops it for every application from now on."""
+    from app.autoapply import verified
+
+    uid = auth.user.id
+    await _allowed(db, uid)
+    await db[USERS].update_one(
+        {"_id": uid}, {"$set": {"auto_apply.add_verified": body.on, "auto_apply.add_verified_at": now()}}
+    )
+    await audit(db, uid, "auto_apply.v2_verified_tag", data={"on": body.on})
+    return await verified.status(db, uid)
+
+
 @router.get("/replies")
 async def replies(auth: CustomerAuth, db: DB) -> list[dict[str, Any]]:
     await _allowed(db, auth.user.id)

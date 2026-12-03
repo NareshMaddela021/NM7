@@ -285,6 +285,12 @@ async def apply_nm7(
         "updated_at": t,
     }
     doc |= extra or {}
+    # the 10-minute check's Verified tag, only when the person ticked it for Auto Apply (app/autoapply/verified.py)
+    if item.get("v2") and "verified_tag" not in doc:
+        from app.autoapply import verified
+
+        if tag := await verified.tag_for(db, u, j, t):
+            doc["verified_tag"] = tag
     if j.get("company_id") and channel == "nm7":
         why = qmod.knockout(j.get("questions") or [], answers)
         doc |= {
