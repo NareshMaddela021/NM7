@@ -11,7 +11,6 @@ const DEFAULT_DESC = 'Free ATS resume scan in seconds. Fix it in our builder wit
 export const ROUTE_META = [
   [/^\/$/, 'Nm7 — Hire in 60 minutes. Get hired fast.', 'Companies hire any role in 60 minutes. Job seekers from freshers to 15+ years and college students get 360° support, and colleges run placements, all on Nm7.'],
   [/^\/old-home/, 'Previous home page', 'The previous Nm7 home page, kept to compare.'],
-  [/^\/pricing/, 'Pricing — free to start, pay only for what you need', 'Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges and organizations.'],
   // rounds G1/G2: the official pages about Nm7 (the same words as src/content/featurePages.js: a test checks)
   [/^\/about\/?$/, 'What is Nm7? The hiring and career platform for India', 'Nm7 (nm7.si), Blink-it for hiring: the hiring and career platform for India by AsuraaX AI Private Limited, Bengaluru. Jobs with a match score, skill checks and fast hiring.'],
   [/^\/auto-apply\/?$/, 'Auto Apply 2.0: job applications you approve first', 'How Nm7 Auto Apply 2.0 works: it matches jobs to your resume, prepares each application and waits for your approval before sending. Nm7, Blink-it for hiring.'],
