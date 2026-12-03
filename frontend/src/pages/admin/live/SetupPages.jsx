@@ -9,6 +9,7 @@ import { Loading, emptyIf, http, useAction, useApi, when } from './common';
 import { auditText } from './auditText';
 import { PaymentSettings } from './PaymentsSettings';
 import { TestUsers } from './TestUsers';
+import { SquadAdmin } from './SquadAdmin';
 import { IcBolt, IcBuilding, IcClock, IcFile, IcHeart, IcHome, IcLock, IcMail, IcSettings, IcShield, IcTrash, IcUser } from '../../../components/icons';
 import { actionWords } from '../../../lib/activityWords';
 
@@ -84,7 +85,7 @@ export function LiveSettings() {
       <Loading st={st}>{() => f && (
         <div className="as-settings">
           <nav className="as-index" aria-label="Settings sections">
-            {['Plans', 'Add-ons', 'Delivery promise', 'Daily summary', 'Languages', 'Search and AI crawlers', 'Easy dashboard', 'Company limits', 'Job seekers', 'Job collector', 'Hire in 60 minutes', 'Safe job posting', 'Referral rewards'].map((t) => <a key={t} href={`#set-${t.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{t}</a>)}
+            {['Plans', 'Add-ons', 'Delivery promise', 'Daily summary', 'Languages', 'Search and AI crawlers', 'Easy dashboard', 'Company limits', 'Job seekers', 'Job collector', 'Hire in 60 minutes', 'Safe job posting', 'Referral rewards', 'Squad invites'].map((t) => <a key={t} href={`#set-${t.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{t}</a>)}
           </nav>
           <div className="as-sections">
           <section className="mcard as-sec" id="set-plans" aria-label="Plans">
@@ -193,6 +194,7 @@ export function LiveSettings() {
               : <span className="xs muted">One save for every section on this page.</span>}
           </div>
           <ReferralRewards />
+          <SquadAdmin />
           {owner && <SampleCleanup />}
           {owner && <TestUsers />}
           </div>

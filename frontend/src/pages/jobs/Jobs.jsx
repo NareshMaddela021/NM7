@@ -2,8 +2,10 @@
 // here). /jobs/<slug>: the whole job with "posted 2 days ago", apply, Save, Share (any app),
 // Google JobPosting data while it is open; a closed job says so, drops the markup, isn't indexed, and shows similar
 // jobs. The job page is full width: the job beside a sidebar that stays in view, related jobs below (JobLayout.jsx).
-// English, Telugu and Hindi (pages.json, jobs.*). Company logos aren't loaded (the page only loads images from our
-// own site); a letter stands in.
+// English, Telugu and Hindi (pages.json, jobs.*). Company logos: a careers-page company's own logo, kept and served
+// by our own site (/co-logo/<company>.webp, about 2-8 KB, loaded only as the card scrolls into view); the letter tile
+// when there is none or it doesn't load. The job's "About the company" (2-3 lines and facts, written by Nm7 from the
+// company's own website) sits under "About the job", with a link to all its jobs.
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
@@ -31,7 +33,13 @@ function facts(j, t) {
   return [placeText(j, t), t(`jobs.exp.${j.experience}`), t(`jobs.type.${j.jobType}`), j.workType !== 'onsite' && !j.remote ? t(`jobs.work.${j.workType}`) : '', salaryText(j.salary, t)].filter((x, i, all) => x && all.indexOf(x) === i).join(' · '); // no "Internship · Internship" (item 33)
 }
 
-function Logo({ name }) {
+/** The company's logo (only from our own site: a careers-page company's kept logo), else its first letter. */
+export function Logo({ name, src }) {
+  const [broken, setBroken] = useState(false);
+  const ok = src && !broken && /^\/co-logo\/[a-z0-9-]+\.webp(\?v=\d+)?$/.test(src);
+  if (ok) {
+    return <span className="job-logo job-logo-img" aria-hidden="true"><img src={src} alt="" width="44" height="44" loading="lazy" decoding="async" onError={() => setBroken(true)} /></span>;
+  }
   return <span className="job-logo" aria-hidden="true">{(name || '?').trim().charAt(0).toUpperCase()}</span>;
 }
 
@@ -92,7 +100,7 @@ export function JobCard({ job, t, extra, onOpen, picked, testId = 'job-card' }) 
   return (
     <article className={`card-sm job-card${picked ? ' is-picked' : ''}`} data-testid={testId}>
       <div className="row g12" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-        <Logo name={job.company?.name} />
+        <Logo name={job.company?.name} src={job.company?.logo} />
         <div className="stack g4" style={{ minWidth: 0, flex: 1 }}>
           <h2 className="job-card-title" id={`jt-${job.id}`}><Link to={`/jobs/${job.slug}`} onClick={open} aria-current={picked ? 'true' : undefined}>{jobTitle(job)}</Link></h2>
           <span className="job-company">{job.company?.name}</span>
@@ -146,7 +154,7 @@ function JobHead({ job, t, preview, headRef }) {
   return (
     <div className="stack g12">
       <div className="row g12" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-        <Logo name={job.company.name} />
+        <Logo name={job.company.name} src={job.company.logo} />
         <div className="stack g4" style={{ minWidth: 0 }}>
           {preview
               ? <h2 className="display jobs-h1" ref={headRef} tabIndex={-1}>{jobTitle(job)}</h2>
@@ -252,6 +260,32 @@ function JobAbout({ job, t }) {
   );
 }
 
+/** Step 4: "About the company" for a job from a company's careers page: logo, name, 2-3 lines and facts (written by
+ *  Nm7 from the company's own website; nothing when there is nothing to say), its website, and all its jobs. */
+export function AboutCompany({ job, t }) {
+  const c = job.aboutCompany;
+  if (!c || !(c.about || c.website || Object.keys(c.facts || {}).length)) return null;
+  const f = c.facts || {};
+  const chips = [f.industry, f.size && t('jobs.co.size', { size: f.size }), f.hq && t('jobs.co.hq', { city: f.hq }), f.founded && t('jobs.co.founded', { year: f.founded })].filter(Boolean);
+  const site = c.website ? c.website.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+  return (
+    <section className="stack g8 job-about-company" aria-labelledby="job-co-h" data-testid="about-company">
+      <h2 id="job-co-h" className="job-h2">{t('jobs.co.title')}</h2>
+      <div className="row g12" style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
+        <Logo name={c.name} src={c.logo} />
+        <div className="stack g4" style={{ minWidth: 0 }}>
+          <strong className="job-company-name">{c.name}</strong>
+          {site && <a className="xs job-company-site" href={c.website} target="_blank" rel="noopener noreferrer nofollow" aria-label={`${t('jobs.co.website')}: ${site}`}>{site}</a>}
+        </div>
+      </div>
+      {c.about && <p className="small" style={{ margin: 0 }} lang="en">{c.about}</p>}
+      {chips.length > 0 && <ul className="job-skills" aria-label={t('jobs.co.title')}>{chips.map((x) => <li key={x} className="badge b-neutral">{x}</li>)}</ul>}
+      {c.about && <span className="xs muted">{t('jobs.co.from')}</span>}
+      {c.jobs > 0 && <Link className="small" to={`/companies/${c.slug}`} data-testid="about-company-all">{c.jobs > 1 ? t('jobs.co.seeAll', { n: c.jobs, name: c.name }) : t('jobs.trust.page', { name: c.name })}</Link>}
+    </section>
+  );
+}
+
 /** The company's trust badge, score and why (C4), with its Nm7 page. page: also its name and website (the job page's
  *  company card); only what the API sends, nothing made up. */
 function JobCompany({ job, t, page }) {
@@ -263,7 +297,7 @@ function JobCompany({ job, t, page }) {
       <h2 id="job-trust-h" className="job-h2">{t('jobs.trust.title')}</h2>
       {page && (
         <div className="row g12" style={{ flexWrap: 'nowrap' }}>
-          <Logo name={job.company.name} />
+          <Logo name={job.company.name} src={job.company.logo} />
           <div className="stack g4" style={{ minWidth: 0 }}>
             <strong className="job-company-name">{job.company.name}</strong>
             {site && <a className="xs job-company-site" href={site} target="_blank" rel="noopener noreferrer nofollow">{site.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>}
@@ -308,6 +342,7 @@ function JobDetail({ job, t, setJob, headRef }) {
       <JobApply job={job} t={t} setJob={setJob} />
       <JobSkills job={job} t={t} />
       <JobAbout job={job} t={t} />
+      <AboutCompany job={job} t={t} />
       <JobCompany job={job} t={t} />
       <JobReport job={job} t={t} />
       <Link to={`/jobs/${job.slug}`} className="btn btn-outline" style={{ alignSelf: 'flex-start' }}>{t('jobs.preview.open')}</Link>
@@ -329,7 +364,7 @@ export function JobView({ job, t, setJob, autoStart }) {
         <JobApply job={job} t={t} setJob={setJob} autoStart={autoStart} side />
         <JobMatch job={job} t={t} prompt />
         {job.employerTrust && !closed && <div className="card-sm"><NeverPay safety={job.employerTrust} /></div>}
-        <JobCompany job={job} t={t} page />
+        {!job.aboutCompany && <JobCompany job={job} t={t} page />}
         <JobSalary job={job} t={t} />
       </>}
       body={<div className="card stack g20">
@@ -337,6 +372,7 @@ export function JobView({ job, t, setJob, autoStart }) {
         <JobPolicies job={job} t={t} />
         <JobSkills job={job} t={t} />
         <JobAbout job={job} t={t} />
+        <AboutCompany job={job} t={t} />
         <JobReport job={job} t={t} />
       </div>}
       below={<>

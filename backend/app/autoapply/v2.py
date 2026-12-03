@@ -123,7 +123,11 @@ async def _status(db, uid: str, site: dict[str, Any]) -> dict[str, Any]:
         "siteOn": bool(site["auto_apply"]["on"]),
         "thresholds": {"auto": auto, "suggest": suggest},
         "limits": {"dailyLimit": int(v2["daily_limit"]), "maxDailyLimit": int(v2["max_daily_limit"])},
-        "today": {"used": await engine.used_today(db, uid, day), "limit": rules.limit_of(a, site)},
+        "today": {
+            "used": await engine.used_today(db, uid, day),
+            "limit": rules.limit_of(a, site) + await engine.bonus_today(db, uid),
+        },
+        "bonus": await engine.bonus_view(db, uid),  # squad invite bonus (+5 a day): {extra, until} or None
         "counts": counts,
         "gate": await gate(db, uid, site),
         "learning": learning.explain(await learning.penalties(db, uid)),
