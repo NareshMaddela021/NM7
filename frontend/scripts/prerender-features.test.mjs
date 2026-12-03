@@ -216,7 +216,8 @@ describe('the build output', () => {
   it('is in the sitemap and vercel.json serves each page from its file, and the two text files with their types', () => {
     const inMap = STATIC_PAGES.map(([p]) => p);
     for (const r of FEATURE_ROUTES) {
-      expect(inMap).toContain(r);
+      if (r === '/playground') expect(inMap).not.toContain(r); // the code playground is not in the sitemap (prerender-static.test.mjs)
+      else expect(inMap).toContain(r);
       expect(vercel.rewrites).toContainEqual({ source: r, destination: `${r}/index.html` });
     }
     const type = (src) => vercel.headers.find((h) => h.source === src)?.headers.find((x) => x.key === 'Content-Type')?.value;

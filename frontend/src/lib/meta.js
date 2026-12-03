@@ -13,7 +13,6 @@ export const ROUTE_META = [
   [/^\/auto-apply\/?$/, 'Auto Apply 2.0: job applications you approve first', 'How Nm7 Auto Apply 2.0 works: it matches jobs to your resume, prepares each application and waits for your approval before sending. Nm7, Blink-it for hiring.'],
   [/^\/chrome-helper\/?$/, 'Nm7 Apply helper: fill job forms, you press Submit', 'The Nm7 Apply helper for Chrome fills a company’s job form from your apply kit. It never signs in, never presses Submit, never touches CAPTCHAs. Nm7, Blink-it for hiring.'],
   [/^\/skill-checks\/?$/, 'Skill checks: show companies what you can do', 'Nm7 skill checks are 10-minute tests on one skill. You decide who sees the result, there is no camera, and no one is rejected automatically. Nm7, Blink-it for hiring.'],
-  [/^\/playground\/?$/, 'Free online code playground: run code in your browser', 'Write and run code free in your browser on Nm7: HTML, CSS and JavaScript, React and TypeScript. Save and share a read-only link. Nm7, Blink-it for hiring.'],
   [/^\/pricing/, 'Pricing — free to start, pay only for what you need', 'Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges. Nm7, Blink-it for hiring.'],
   [/^\/scan/, 'Your ATS scan report', 'See how applicant tracking systems read your resume and what to fix first.'],
   [/^\/templates/, 'Resume templates — 18 free, ATS-safe designs · see them with your own details', 'Browse 18 ATS-safe resume templates for freshers, tech, govt and healthcare jobs. Preview each with a sample or with your own resume, then use it free in the Nm7 builder.'],
@@ -89,7 +88,7 @@ export const ROUTE_META = [
   [/^\/playground\/interview\/?$/, 'Mock coding interview · Code playground', 'Practise a timed coding interview: one problem, a timer, hints off, and a self-review report at the end.'],
   [/^\/playground\/round\//, 'Coding round · Code playground', 'A timed coding round on Nm7.'],
   [/^\/playground\/s\//, 'Shared code · Code playground', 'Code shared from the Nm7 code playground. Open it, run it in your browser and make your own copy.'],
-  [/^\/playground(\/|$)/, 'Code playground — run Python, JavaScript, SQL and web code free in your browser', 'Write and run Python (pandas, NumPy, Matplotlib), JavaScript, React, SQL and HTML in your browser. Free, with nothing to install.'],
+  [/^\/playground(\/|$)/, 'Code playground — run Python, JavaScript, SQL and web code free in your browser', 'Write and run Python (pandas, NumPy, Matplotlib), JavaScript, React, SQL and HTML free in your browser, with nothing to install. Save and share a read-only link. Nm7, Blink-it for hiring.'], // also the official page about the playground (src/content/featurePages.js: a test checks)
   [/^\/blog(\/|$)/, 'Resume & job-search blog', 'Practical resume, ATS and interview advice for India from the Nm7 team.'],
 ];
 

@@ -12,18 +12,17 @@ import { loadStatic } from './og-images.mjs';
 
 const ORIGIN = 'https://nm7.si';
 
-// the official pages about Nm7 (/about, the feature pages, /pricing, /playground) get their words and JSON-LD too:
-// scripts/prerender-features.mjs writes them
-const FEATURE_PATHS = new Set(Object.values(PAGES).map((p) => p.path));
-
-/** Public pages that get their own file but are not in the sitemap. The code playground is listed here, but it is now
- * an official page about Nm7 (in the sitemap, written by scripts/prerender-features.mjs), so the filter below leaves
- * it out of this step. */
+/** Public pages that get their own file but are not in the sitemap (the code playground: not linked from the menus yet). */
 export const UNLISTED_ROUTES = ['/playground'];
 
+// the official pages about Nm7 that only scripts/prerender-features.mjs writes (/about and the feature pages, with their
+// words and JSON-LD). /pricing and /playground keep their file from this step too; prerender-features.mjs, which runs
+// after it, then writes them again with their words.
+const FEATURE_ONLY = new Set(Object.values(PAGES).map((p) => p.path).filter((p) => p !== '/pricing' && p !== '/playground'));
+
 /** The routes that get their own file: every static page except the home page (index.html itself), the blog and the
- * official pages about Nm7, then the unlisted ones (again without the official pages). */
-export const STATIC_ROUTES = [...STATIC_PAGES.map(([p]) => p).filter((p) => p !== '/' && p !== '/blog'), ...UNLISTED_ROUTES].filter((p) => !FEATURE_PATHS.has(p));
+ * official pages only prerender-features.mjs writes, then the unlisted ones. */
+export const STATIC_ROUTES = [...STATIC_PAGES.map(([p]) => p).filter((p) => p !== '/' && p !== '/blog' && !FEATURE_ONLY.has(p)), ...UNLISTED_ROUTES];
 
 /** The head meta for one route, in the shape `page()` takes. img: { image, imageAlt } (src/lib/seo/ogStatic.js
  * staticImage(): /jobs, /for-companies and /for-orgs have their own share image, the rest the home one). */

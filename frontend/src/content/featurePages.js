@@ -188,11 +188,11 @@ export const PAGES = {
   playground: {
     path: '/playground',
     h1: 'Code playground',
-    metaTitle: 'Free online code playground: run code in your browser',
-    description: `Write and run code free in your browser on Nm7: HTML, CSS and JavaScript, React and TypeScript. Save and share a read-only link. Nm7, ${TAGLINE}.`,
+    metaTitle: 'Code playground — run Python, JavaScript, SQL and web code free in your browser',
+    description: `Write and run Python (pandas, NumPy, Matplotlib), JavaScript, React, SQL and HTML free in your browser, with nothing to install. Save and share a read-only link. Nm7, ${TAGLINE}.`,
     live: 'playground',
     get answer() {
-      return `The Nm7 code playground is a free online code editor for running code in your browser: ${playgroundLanguages()}. No account is needed to run code; sign in to save, keep versions and share a read-only link. Each run uses a fresh sandbox that is thrown away afterwards.`;
+      return `The Nm7 code playground is a free online code editor that runs code in your browser: ${playgroundLanguages()}. No account is needed to run code; sign in to save, keep versions and share a read-only link. Each run gets a fresh, throwaway sandbox.`;
     },
     steps: [
       'Open nm7.si/playground and pick a language.',
