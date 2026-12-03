@@ -30,11 +30,13 @@ from app.core.time import IST, now
 Feature = Literal[
     "photos", "summary", "linkedin", "jobs", "projects", "roles", "offers", "vetting", "interview", "autoapply_tailor",
     "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer", "company_about",
+    "smart_reply",
     "tutor",
 ]  # fmt: skip
 FEATURES: tuple[Feature, ...] = (
     "photos", "summary", "linkedin", "jobs", "projects", "roles", "offers", "vetting", "interview", "autoapply_tailor",
     "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer", "company_about",
+    "smart_reply",
     "tutor",
 )  # fmt: skip
 PER_PERSON: dict[str, int] = {
@@ -57,6 +59,7 @@ PER_PERSON: dict[str, int] = {
     "helper_answer": 100,  # Apply helper smart answers: a backstop (the editable cap is in autoapply/helper.py)
     "tutor": 15,  # code playground AI tutor: explain an error, a hint, a code review (app/playground/tutor.py)
     "company_about": 40,  # About the company: Admin's "Write About" button (20 a press; the daily run has its own cap)
+    "smart_reply": 10,  # Integrations E2: "Draft a reply" to a mail in the Replies inbox (the person sends it)
 }
 PER_KIOSK: dict[str, int] = {
     "photos": 300,
@@ -78,6 +81,7 @@ PER_KIOSK: dict[str, int] = {
     "helper_answer": 600,
     "tutor": 600,
     "company_about": 600,
+    "smart_reply": 600,
 }
 DAILY_CAP = 2000  # every AI call on the site, all features together
 OUTCOMES = ("fallback", "failed", "limited", "capped", "dropped")  # always present per feature in usage()
@@ -100,6 +104,7 @@ PERSON_MESSAGE = {
     "spoken": "Today's AI checks are used up, so your spoken English is scored by simple rules instead.",
     "regrade": "Today's second-opinion checks are used up; they run again next week.",
     "helper_answer": "Smart answers are paused for today, type this one yourself.",
+    "smart_reply": "You can draft replies with AI 10 times a day. Here is a short reply to start from instead.",
     "tutor": "You've used today's 15 AI tutor answers. The tips below come from the error itself.",
 }
 KIOSK_MESSAGE = "This kiosk has used today's AI limit. Please type your details instead."
