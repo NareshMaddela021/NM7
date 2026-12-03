@@ -1,6 +1,6 @@
 // Code playground STEP C: the daily coding challenge by role, /playground/challenges (?problem=<id> opens a practice
 // problem instead). Pick a role (the skill-check roles that code); today's problem is the same for everyone with that
-// role (backend app/playground/challenges.py). "Run samples" runs the visible samples here in the browser; "Submit"
+// role (backend app/playground/daily_challenges.py). "Run samples" runs the visible samples here in the browser; "Submit"
 // checks the code against the hidden tests on the server's sandbox and keeps the streak. The AI tutor gives a hint
 // (never the answer) or explains an error. Its own lazy chunk.
 import { useEffect, useMemo, useRef, useState } from 'react';

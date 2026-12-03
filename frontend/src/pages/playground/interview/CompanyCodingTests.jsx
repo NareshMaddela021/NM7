@@ -9,6 +9,7 @@ import { lazyRetry } from '../../../lib/chunks';
 import '../../../styles/rounds.css';
 
 const CodeReplay = lazy(lazyRetry(() => import('../../me/trust/CodeReplay')));
+const Challenges = lazy(lazyRetry(() => import('./CompanyChallenges'))); // pg-hij: the company's own challenges
 const enc = encodeURIComponent;
 const STATE = { not_started: 'Not started', started: 'In progress', over: 'Time is up', queued: 'Being checked', running: 'Being checked', review: 'Nm7 will check it', done: 'Done' };
 
@@ -75,13 +76,15 @@ export default function CompanyCodingTests({ c }) {
   const [f, setF] = useState({ title: '', problem: '', languages: [], minutes: 45 });
   const [open, setOpen] = useState('');
   const [msg, setMsg] = useState('');
+  const [own, setOwn] = useState([]);
   const load = () => rq(base).then(setTests, () => setTests(null));
+  const loadProblems = () => rq(`${base}/problems`).then((r) => { setProblems(r.problems); setOwn(r.challenges || []); setF((x) => ({ ...x, problem: x.problem || r.problems[0]?.id || '' })); }, () => {});
   useEffect(() => {
     load();
-    rq(`${base}/problems`).then((r) => { setProblems(r.problems); setF((x) => ({ ...x, problem: r.problems[0]?.id || '' })); }, () => {});
+    loadProblems();
   }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!tests) return null; // not a Verified company (or the server said no): nothing shows
-  const prob = problems.find((p) => p.id === f.problem);
+  const prob = [...problems, ...own].find((p) => p.id === f.problem);
   const make = async (e) => {
     e.preventDefault(); setMsg('');
     try { const t = await rq(base, { method: 'POST', body: { ...f, minutes: Number(f.minutes) } }); setOpen(t.id); setF({ ...f, title: '' }); load(); } catch (x) { setMsg(x.message); }
@@ -93,7 +96,10 @@ export default function CompanyCodingTests({ c }) {
       <form className="row g8 pg-actions" onSubmit={make}>
         <label className="pg-field small">Name<input className="input" required maxLength={80} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
         <label className="pg-field small">Problem
-          <select className="input" value={f.problem} onChange={(e) => setF({ ...f, problem: e.target.value, languages: [] })}>{problems.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
+          <select className="input" value={f.problem} onChange={(e) => setF({ ...f, problem: e.target.value, languages: [] })}>
+            {own.length > 0 ? <optgroup label="Nm7 problems">{problems.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup> : problems.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            {own.length > 0 && <optgroup label="Your approved challenges">{own.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>}
+          </select>
         </label>
         <label className="pg-field small">Language
           <select className="input" value={f.languages[0] || ''} onChange={(e) => setF({ ...f, languages: e.target.value ? [e.target.value] : [] })}>
@@ -105,6 +111,7 @@ export default function CompanyCodingTests({ c }) {
         <button type="submit" className="btn btn-signal" disabled={!f.problem} data-testid="ct-make">Make the test</button>
         {msg && <span className="small" role="alert">{msg}</span>}
       </form>
+      <Suspense fallback={null}><Challenges c={c} onChange={loadProblems} /></Suspense>
       <ul className="rd-list">
         {tests.map((t) => (
           <li key={t.id} className="pg-pane stack g8">

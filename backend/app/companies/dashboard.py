@@ -121,6 +121,11 @@ def _public_ok(c: dict[str, Any] | None) -> bool:
 async def company_page(slug: str, db: DB, auth: MaybeAuth) -> dict[str, Any]:
     c = await db[COMPANIES].find_one({"slug": slug[:80]})
     if not _public_ok(c):
+        # no Nm7 account by this name: a company whose jobs come from its careers page (app/jobs/companies.py)
+        from app.jobs.companies import company_page_for
+
+        if found := await company_page_for(db, slug):
+            return found
         raise ApiError(404, "not_found", "This company isn’t on Nm7.")
     d = c["details"]
     jobs = await db[JOBS].find({"$and": [live_filter(), {"company_id": c["_id"]}]}, {"description": 0}).sort(

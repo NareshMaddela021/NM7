@@ -251,7 +251,7 @@ async def test_notebook_is_a_project_kind(client, outbox, db):
 async def test_daily_challenge_by_role_and_streak(client, outbox, db, monkeypatch):
     from datetime import date, timedelta
 
-    from app.playground import challenges as CH
+    from app.playground import daily_challenges as CH
 
     r = (await client.get("/api/public/playground/challenges/today?role=devops-aws&lang=hi")).json()
     assert r["role"] == "devops-aws" and "hidden" not in r["problem"] and r["problem"]["hiddenCount"] >= 3
