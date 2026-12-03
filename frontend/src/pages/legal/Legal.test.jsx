@@ -99,4 +99,10 @@ describe('legal pages', () => {
     const src = readFileSync(new URL('./Legal.jsx', import.meta.url), 'utf8');
     expect(src).not.toMatch(/['`]\?\? [A-Z]/);
   });
+  it('/privacy covers the Nm7 application address (Integrations): consent, spam checks, links never opened, 180 days', () => {
+    const out = html(Privacy);
+    expect(out).toContain('Nm7 application address (Integrations)');
+    expect(out).toContain('Nm7 never opens, follows or clicks links in your mails');
+    expect(out).toContain('Mail to your Nm7 application address (Integrations): 180 days');
+  });
 });
