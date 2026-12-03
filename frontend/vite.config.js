@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import enStrings from './scripts/en-strings.mjs';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -15,6 +16,24 @@ import { resolve } from 'node:path';
 // - dist/app-shell.html: the app shell that api/page.js fills with a job's, company's or salary page's words.
 //   A Hygraph problem only logs a warning: the build still succeeds.
 export const withoutHomePreload = (html) => html.replace(/[^\n]*<!-- The home page's first hero image[^\n]*\n/, '').replace(/[^\n]*data-home-only[^\n]*\n/, '');
+
+// P2 speed: the site fonts come from nm7.si itself. The `<!-- nm7:fonts -->` line in index.html becomes the @font-face
+// rules of src/styles/fonts.css as an inline <style> (no request before the first paint). The one-file preview build
+// (opened without a server, so /fonts/ isn't there) links Google Fonts instead, as before.
+export const GOOGLE_FONTS = 'https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap';
+export const minCss = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,])\s*/g, '$1').replace(/;}/g, '}').trim();
+export function withFonts(html, { single: one = false, css } = {}) {
+  if (one) return html.replace(/[^\n]*rel="preload"[^\n]*as="font"[^\n]*\n/g, '').replace('<!-- nm7:fonts -->', `<link href="${GOOGLE_FONTS}" rel="stylesheet" />`);
+  return html.replace('<!-- nm7:fonts -->', `<style>${minCss(css ?? readFileSync(resolve('src/styles/fonts.css'), 'utf8'))}</style>`);
+}
+const siteFonts = () => ({ name: 'nm7-fonts', transformIndexHtml: { order: 'pre', handler: (html) => withFonts(html, { single }) } });
+
+// P2 speed: the app's main stylesheet no longer blocks the first paint of the app shell (dist/index.html, used by the
+// home page and every app route; their <div id="root"> is empty until the script runs, so there is nothing to show
+// unstyled). It is preloaded at high priority, and main.jsx switches it on and waits for it before the first render.
+// Pages written with content inside #root (the pre-rendered blog) keep the normal, blocking stylesheet.
+export const withAsyncCss = (html) => html.replace(/<link rel="stylesheet" crossorigin href="(\/assets\/index-[\w-]+\.css)">/, (m, href) =>
+  `<link rel="preload" as="style" crossorigin href="${href}">\n    <link rel="stylesheet" crossorigin href="${href}" media="print" data-async-css>\n    <noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`);
 
 // The app's header (and the box of the picture beside the list heading) as static HTML, for the pre-rendered blog
 // pages: rendered from the app's own components (src/pages/blog/chrome.jsx), so the static page and the app have the
@@ -54,7 +73,7 @@ const afterBuild = () => ({
     // the home and /jobs share images, drawn again with today's live jobs count (scripts/og-images.mjs)
     const { buildOgImages } = await import('./scripts/og-images.mjs');
     await buildOgImages({ dist: resolve('dist') });
-    writeFileSync(resolve('dist/index.html'), home);
+    writeFileSync(resolve('dist/index.html'), withAsyncCss(home));
   },
 });
 
@@ -63,7 +82,7 @@ const afterBuild = () => ({
 const single = process.env.SINGLE === '1';
 
 export default defineConfig({
-  plugins: [react(), ...(single ? [viteSingleFile()] : [afterBuild()])],
+  plugins: [enStrings(), react(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
   build: { outDir: single ? 'dist-preview' : 'dist' },
   // /playground: React's browser builds (react/umd, not in the package's exports) are served from nm7.si for the
