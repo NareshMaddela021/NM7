@@ -275,12 +275,12 @@ describe('llms.txt', () => {
   const app = read('src/App.jsx');
   const links = [...text.matchAll(/\]\((https:\/\/nm7\.si[^)\s]*)\)/g)].map((m) => new URL(m[1]));
 
-  /** A path Vercel serves: a public file, the home page, or a rewrite source (":param" and "(a|b)" patterns). */
+  /** A path Vercel serves: a public file, the home page, or a rewrite source (":param", ":param(regex)" and "(a|b)" patterns). */
   const served = (path) => {
     if (path === '/') return true;
     if (existsSync(resolve(root, `public${path}`)) && !path.endsWith('/')) return true;
     if (path === '/sitemap.xml') return read('scripts/prerender-blog.mjs').includes("'sitemap.xml'"); // written by the build
-    return vercel.rewrites.some(({ source }) => new RegExp(`^${source.replace(/:\w+\*/g, '.*').replace(/:\w+/g, '[^/]+')}$`).test(path));
+    return vercel.rewrites.some(({ source }) => new RegExp(`^${source.replace(/(?<!\?):\w+(?=\()/g, '').replace(/(?<!\?):\w+\*/g, '.*').replace(/(?<!\?):\w+/g, '[^/]+')}$`).test(path));
   };
   const routed = (path) => path === '/' || app.includes(`path="${path}"`) || /\.xml$/.test(path);
 
