@@ -14,7 +14,8 @@ import { headerLabels, useLang } from '../../lib/i18n';
 import { listSaved, loadSaved, useSaved } from '../../lib/jobBoard';
 import {
   EDUCATION, EXPERIENCE, JOB_TYPES, POSTED, QUICK_EXPERIENCE, SALARIES, SALARY_MAX, SUPPORT, WORK_TYPES,
-  changeSearch, counts, deleteSearch, filterCount, fromQuery, listSearches, relaxedParts, saveSearch, search, toQuery, toggle,
+  changeSearch, clearExcludeDefault, counts, deleteSearch, excludeState, filterCount, fromQuery, getExcludeDefault, listSearches, relaxedParts,
+  sameExclusions, saveExcludeDefault, saveSearch, search, toQuery, toggle,
 } from '../../lib/jobSearch';
 import { liveParams } from '../../lib/liveParams';
 import { usePageMeta } from '../../lib/meta';
@@ -99,8 +100,39 @@ export function CheckGroup({ id, legend, values, picked, count, label, onToggle,
   );
 }
 
-/** p2d: "Exclude": staffing agencies (where the company's type is known) and companies the person picks. */
-export function ExcludeGroup({ st, set, s, options }) {
+/** The person's saved default exclusions: shown, saved from the current ones, cleared (signed-in job seekers). */
+function ExcludeDefault({ st, s, mine }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  const { d, setD } = mine;
+  const now = { excludeStaffing: st.excludeStaffing, excludeCompany: st.excludeCompany };
+  const saved = excludeState(d);
+  const has = !!d?.at;
+  const any = st.excludeStaffing === 'true' || (st.excludeCompany || []).length > 0;
+  const run = async (fn, done) => {
+    setBusy(true); setErr(''); setMsg('');
+    try { setD(await fn()); setMsg(done); } catch (x) { setErr(x?.message || ''); } finally { setBusy(false); }
+  };
+  const list = [saved.excludeStaffing && s('js.exclude.staffing'), ...(saved.excludeCompany || [])].filter(Boolean).join(', ');
+  return (
+    <div className="stack g8" data-testid="exclude-default">
+      {has && <span className="xs" data-testid="exclude-default-on">{s('js.exclude.defaultOn', { list })}</span>}
+      <div className="row g8" style={{ flexWrap: 'wrap' }}>
+        {any && !(has && sameExclusions(now, saved)) && (
+          <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => run(() => saveExcludeDefault(st), s('js.exclude.saved'))} data-testid="exclude-save-default">{s('js.exclude.saveDefault')}</button>
+        )}
+        {has && <button type="button" className="link-btn" disabled={busy} onClick={() => run(clearExcludeDefault, s('js.exclude.cleared'))} data-testid="exclude-clear-default">{s('js.exclude.clearDefault')}</button>}
+      </div>
+      {msg && <span className="xs" role="status" data-testid="exclude-default-msg">{msg}</span>}
+      {err && <span className="xs error" role="alert">{err}</span>}
+    </div>
+  );
+}
+
+/** p2d: "Exclude": staffing agencies (where the company's type is known) and companies the person picks; a signed-in
+ * job seeker can save them as their default (used each time they open Jobs) and clear it. */
+export function ExcludeGroup({ st, set, s, options, mine = null }) {
   const [name, setName] = useState('');
   const picked = st.excludeCompany || [];
   const add = () => {
@@ -133,6 +165,7 @@ export function ExcludeGroup({ st, set, s, options }) {
         <button type="button" className="btn btn-outline" onClick={add} data-testid="exclude-add">{s('js.exclude.addBtn')}</button>
       </div>
       <span className="xs muted">{s('js.exclude.note')}</span>
+      {mine && <ExcludeDefault st={st} s={s} mine={mine} />}
     </fieldset>
   );
 }
@@ -256,6 +289,27 @@ export function JobsList() {
   const ownQ = useRef(st.q || '');
   useEffect(() => { const v = st.q || ''; if (v !== ownQ.current) { ownQ.current = v; setQ(v); } }, [st.q]);
   useEffect(() => { if (user) loadSaved(); }, [user]);
+  // the person's default exclusions: put on the search once, when the address has no Exclude of its own (taking them
+  // off afterwards keeps them off until the next visit)
+  const seeker = user?.role === 'customer';
+  const [mineD, setMineD] = useState(null);
+  const appliedDefault = useRef(false);
+  useEffect(() => {
+    if (!seeker) { setMineD(null); return undefined; }
+    let live = true;
+    getExcludeDefault().then((d) => {
+      if (!live) return;
+      setMineD(d);
+      const ex = excludeState(d);
+      const cur = liveParams();
+      if (appliedDefault.current || !Object.keys(ex).length || cur.has('excludeStaffing') || cur.has('excludeCompany')) return;
+      if (params.get('saved') === '1' || params.get('searches') === '1') return;
+      appliedDefault.current = true;
+      const qs = toQuery({ ...fromQuery(cur.toString()), ...ex });
+      setParams(new URLSearchParams(qs), { replace: true });
+    }, () => {});
+    return () => { live = false; };
+  }, [seeker, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (showSearches) return;
     const n = ++seq.current;
@@ -337,7 +391,7 @@ export function JobsList() {
       </div>
       <CheckGroup id="company" legend={s('js.company')} values={[...new Set([...st.company, ...facetValues('company')])]} picked={st.company} count={companies} label={(v) => v} onToggle={(v) => flip('company', v)} s={s} limit={SHOW.company} />
       <CheckGroup id="skills" legend={s('js.skills')} values={[...new Set([...st.skills, ...facetValues('skills')])]} picked={st.skills} count={skills} label={(v) => v} onToggle={(v) => flip('skills', v)} s={s} limit={SHOW.skills} />
-      <ExcludeGroup st={st} set={set} s={s} options={facetValues('company')} />
+      <ExcludeGroup st={st} set={set} s={s} options={facetValues('company')} mine={seeker && mineD ? { d: mineD, setD: setMineD } : null} />
     </div>
   );
 

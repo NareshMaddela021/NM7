@@ -74,7 +74,10 @@ test('article: content rendered safely, sticky scan CTA (side on desktop, bottom
   await expect(page).toHaveTitle('How to make an ATS-friendly resume · Nm7');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nm7.si/blog/ats-friendly-resume');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^The five rules that get an ATS/);
-  await expect(page.getByText('Nm7 Team · 10 Oct 2026 · 2 min read')).toBeVisible();
+  // byline: named author, published and (later) updated dates
+  const by = page.locator('.blog-byline');
+  await expect(by).toHaveText('By Nm7 Team · Published 10 Oct 2026 · Updated 12 Oct 2026 · 2 min read');
+  await expect(by.locator('time')).toHaveCount(2);
   const body = page.locator('.blog-content');
   await expect(body.getByRole('heading', { level: 2, name: 'Use standard headings' })).toBeVisible();
   await expect(body.getByRole('link', { name: 'outside guide' })).toHaveAttribute('rel', 'noopener noreferrer');

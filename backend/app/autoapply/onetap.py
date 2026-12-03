@@ -88,7 +88,8 @@ SCOPE = (
     "applied:write",
     "answers:write",
     "misses:write",
-)  # everything a helper token can do (1.1.0: drafts, the opt-in report)
+    "site_password:fill",
+)  # everything a helper token can do (1.1.0: drafts, the opt-in report; 1.2.0: the saved password, on a tap)
 MAX_DEVICES = 5
 PAIR_RULES = [(10, timedelta(minutes=10)), (40, timedelta(days=1))]  # pairing tries per IP
 CODE_RULES = [(10, timedelta(hours=1))]  # new codes per candidate
@@ -208,8 +209,10 @@ async def listing(db, uid: str) -> dict[str, Any]:
     return out
 
 
-def _cover_text(copy: dict[str, Any], profile: str) -> str:
+def _cover_text(copy: dict[str, Any], profile: str, verified: str = "") -> str:
     lines = [str(x) for x in copy.get("cover_note") or []]
+    if verified:  # the Verified tag line, only when the person ticked it for Auto Apply (app/autoapply/verified.py)
+        lines += ["", verified]
     if profile:
         lines += ["", f"My Nm7 profile: {profile}"]
     return "\n".join(lines).strip()
@@ -263,7 +266,7 @@ async def kit(db, u: dict[str, Any], it: dict[str, Any], j: dict[str, Any] | Non
         "byEmail": card["byEmail"],
         "state": it["state"],
         "resume": {"name": pdf.file_name(data), "ready": bool(data)} if data else None,
-        "coverNote": _cover_text(copy, f.profile if f else ""),
+        "coverNote": _cover_text(copy, f.profile if f else "", f.verified if f else ""),
         "answers": [
             {"question": str(x.get("question") or ""), "answer": str(x.get("answer") or "")}
             for x in copy.get("answers") or []
@@ -370,6 +373,10 @@ async def mark_applied(db, uid: str, iid: str, via: str) -> dict[str, Any]:
         "updated_at": t,
         **({"demo": True} if it.get("demo") else {}),
     }
+    from app.autoapply import verified
+
+    if tag := await verified.tag_for(db, {"_id": uid}, j or {"title": it.get("title")}, t):
+        doc["verified_tag"] = tag  # the kit's cover note carried it (ticked for Auto Apply)
     try:
         await db[APPLICATIONS].insert_one(doc)
     except DuplicateKeyError:  # saved before (by hand on the job board): keep it, note the channel
@@ -746,11 +753,13 @@ async def helper_pair(body: PairIn, request: Request, db: DB) -> dict[str, Any]:
 async def helper_me(request: Request, db: DB) -> dict[str, Any]:
     tok = await helper_token(request, db, "kits:read")
     from app.autoapply import helper as plus
+    from app.integrations.site_password_api import helper_flag
 
     u = await _user(db, tok["user_id"])
     return {"firstName": (u.get("name") or "").split(" ")[0], "expiresAt": ms(tok["expires_at"]),
             "scope": tok.get("scope") or [], "missReports": await plus.consent_on(db, tok["user_id"]),
-            "storeUrl": plus.store_link(await get_site(db))}  # fmt: skip
+            "storeUrl": plus.store_link(await get_site(db)),
+            "sitePassword": await helper_flag(db, tok)}  # fmt: skip  # 1.2: show "Fill email and password"
 
 
 @helper.get("/kits")

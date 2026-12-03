@@ -1,0 +1,91 @@
+name: job-sources
+
+# The non-IT source pack (backend/app/jobs/sources): public job lists of big employers (logistics, manufacturing,
+# healthcare), read politely: robots.txt first, 3 s between two requests to one site, job boards never.
+#
+# report   read-only, no secret: each source's India jobs today by role family and city (the run's summary). Runs by
+#          hand and when the source pack changes.
+# collect  every morning at 4:47 IST, and by hand: sends the non-IT India jobs to nm7.si like the morning collector
+#          (docs/job-collector/post_to_nm7.py). Does nothing until the repository secret NM7_INGEST_KEY is set AND
+#          Admin -> Settings -> Job collector -> "Take jobs from the non-IT sources" is on; each source can be
+#          switched off there.
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "report (read-only) or collect (send to nm7.si)"
+        type: choice
+        options: [report, collect]
+        default: report
+  schedule:
+    - cron: "17 23 * * *" # 4:47 IST, after the main collector (4:17)
+  push:
+    paths: ["backend/app/jobs/sources/**", ".github/workflows/job-sources.yml"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.task == 'report')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen --no-dev
+      - name: Report (robots.txt, India jobs today by role family)
+        run: |
+          mkdir -p out
+          uv run python -m app.jobs.sources report --json out/report.json --samples out/rows --raw out/raw --details 2 | tee out/report.txt
+          { echo '### Non-IT sources: India jobs today'; echo '```'; cat out/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: job-sources-report
+          path: backend/out
+          retention-days: 14
+
+  collect:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.task == 'collect')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90 # about 900 job pages at 3 s a site
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      NM7_INGEST_KEY: ${{ secrets.NM7_INGEST_KEY }}
+    steps:
+      - name: Check the key is set
+        run: |
+          if [ -z "$NM7_INGEST_KEY" ]; then
+            echo "::notice::NM7_INGEST_KEY is not set in this repository; nothing collected or sent."
+            echo "skip=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v7
+        if: env.skip != '1'
+      - uses: astral-sh/setup-uv@v7
+        if: env.skip != '1'
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen --no-dev
+        if: env.skip != '1'
+      - name: Collect (sources switched off in Admin are skipped)
+        if: env.skip != '1'
+        run: mkdir -p out && uv run python -m app.jobs.sources collect --out out/jobs.csv
+      - name: Send to nm7.si
+        if: env.skip != '1'
+        run: |
+          if [ "$(wc -l < out/jobs.csv)" -le 1 ]; then echo "No jobs to send (the pack is off in Admin, or no jobs today)."; exit 0; fi
+          python ../docs/job-collector/post_to_nm7.py post --source out/jobs.csv --seen out/nm7_seen.txt --batch 25
+          cat output/*/nm7_post.md >> "$GITHUB_STEP_SUMMARY" || true

@@ -169,6 +169,23 @@ async def used_today(db, uid: str, day: str) -> int:
     return await db[AUTO_ITEMS].count_documents({"user_id": uid, "counted_day": day})
 
 
+async def bonus_today(db, uid: str) -> int:
+    """Extra applications today on top of the person's daily limit: +5 a day while a squad invite bonus runs (a
+    friend's first paid plan; app/me/squad.py), else 0. Added to the Auto Apply sending limit everywhere it is
+    checked (the daily run, Apply now, Auto Apply 2.0); the one-tap kits-per-day cap is separate and unchanged."""
+    from app.me.squad import extra_today
+
+    return await extra_today(db, uid)
+
+
+async def bonus_view(db, uid: str) -> dict[str, Any] | None:
+    from app.me.service import ms
+    from app.me.squad import active_bonus
+
+    b = await active_bonus(db, uid)
+    return {"extra": b["extra"], "until": ms(b["until"])} if b else None
+
+
 # ---------- the tailored copy ----------
 
 
@@ -285,6 +302,12 @@ async def apply_nm7(
         "updated_at": t,
     }
     doc |= extra or {}
+    # the 10-minute check's Verified tag, only when the person ticked it for Auto Apply (app/autoapply/verified.py)
+    if item.get("v2") and "verified_tag" not in doc:
+        from app.autoapply import verified
+
+        if tag := await verified.tag_for(db, u, j, t):
+            doc["verified_tag"] = tag
     if j.get("company_id") and channel == "nm7":
         why = qmod.knockout(j.get("questions") or [], answers)
         doc |= {
@@ -446,6 +469,7 @@ async def run_user(db, u: dict[str, Any], site: dict[str, Any], day: str, counts
         counts["skipped_gate"] += 1
         return
     limit = min(int(a.get("daily_limit", d["daily_limit"])), int(d["max_daily_limit"]))
+    limit += await bonus_today(db, uid)  # squad invite bonus: +5 a day while it runs (app/me/squad.py)
     left = limit - await used_today(db, uid, day)
     # queued answers go first (answered after yesterday's limit was reached)
     async for it in db[AUTO_ITEMS].find({"user_id": uid, "state": "queued"}).sort("updated_at", 1):

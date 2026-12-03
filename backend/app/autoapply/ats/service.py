@@ -389,10 +389,12 @@ async def _give_up(db, q: dict[str, Any], why: str) -> int:
 
 
 async def _submission(db, d: dict[str, Any]) -> Submission | None:
-    from app.autoapply import pdf
+    from app.autoapply import pdf, verified
     from app.autoapply.emailing import profile_link
 
-    app = await db[APPLICATIONS].find_one({"_id": d["app_id"]}, {"copy_id": 1, "answers": 1, "user_id": 1})
+    app = await db[APPLICATIONS].find_one(
+        {"_id": d["app_id"]}, {"copy_id": 1, "answers": 1, "user_id": 1, "verified_tag": 1}
+    )
     u = await db[USERS].find_one({"_id": d["user_id"]}, {"name": 1, "email": 1})
     j = await db[JOBS].find_one({"_id": d["job_id"]}, {"questions": 1})
     if not app or not u or not app.get("copy_id"):
@@ -416,6 +418,9 @@ async def _submission(db, d: dict[str, Any]) -> Submission | None:
         cover_note=list(copy.get("cover_note") or []),
         answers=answers,
         profile_url=await profile_link(db, d["user_id"]),
+        verified=verified.line(app.get("verified_tag"))  # still current at delivery time, or nothing
+        if await verified.still_valid(db, d["user_id"], app.get("verified_tag"))
+        else "",
     )
 
 
