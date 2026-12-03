@@ -9,6 +9,9 @@ export const REDIRECTS = [
   ['/blog/what-is-asuraa', '/blog/what-is-nm7'],
   ['/blog/how-to-use-asuraa-to-find-jobs', '/blog/how-to-use-nm7-to-find-jobs'],
   ['/blog/is-asuraa-free-and-how-we-verify-jobs', '/blog/is-nm7-free-and-how-we-verify-jobs'],
+  // older articles merged into the site post that owns their search query (docs/seo/blog-updates, RENAMED_SLUGS)
+  ['/blog/how-to-list-projects-on-a-resume', '/blog/projects-on-resume'],
+  ['/blog/what-is-a-good-ats-score', '/blog/ats-score-explained'],
   // the same page under a second address (duplicate canonical)
   ['/index.html', '/'],
   ['/home', '/'],

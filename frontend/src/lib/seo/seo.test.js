@@ -13,7 +13,8 @@ import { STATIC_PAGES } from '../../../scripts/prerender-blog.mjs';
 
 const vercel = JSON.parse(readFileSync(new URL('../../../vercel.json', import.meta.url), 'utf8'));
 const rebrand = readFileSync(new URL('../../../../backend/app/blog/rebrand.py', import.meta.url), 'utf8');
-const toRe = (src) => new RegExp(`^${src.replace(/:path\*/g, '.*').replace(/:[a-z]+/g, '[^/]+')}$`);
+// :name(regex) keeps its regex (the landing pages' /jobs/:slug(...) rule); a bare :name is one path part
+const toRe = (src) => new RegExp(`^${src.replace(/:path\*/g, '.*').replace(/:[a-z]+\(/g, '(').replace(/(?<!\?):[a-z]+/g, '[^/]+')}$`);
 const rewritten = (path) => vercel.rewrites.some((r) => toRe(r.source).test(path));
 
 describe('redirects for old addresses (404s in Search Console)', () => {
@@ -25,7 +26,7 @@ describe('redirects for old addresses (404s in Search Console)', () => {
   it('covers every old About Asuraa slug that was rewritten for Nm7 (backend RENAMED_SLUGS)', () => {
     const block = rebrand.match(/RENAMED_SLUGS = \{([\s\S]*?)\}/)[1];
     const pairs = [...block.matchAll(/"([a-z0-9-]+)": "([a-z0-9-]+)"/g)].map((m) => [m[1], m[2]]);
-    expect(pairs.length).toBe(3);
+    expect(pairs.length).toBe(5); // 3 Asuraa renames + 2 merged duplicate articles
     for (const [from, to] of pairs) expect(redirectFor(`/blog/${from}`)).toBe(`/blog/${to}`);
   });
 

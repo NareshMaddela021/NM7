@@ -14,8 +14,9 @@ export const ORIGIN = 'https://nm7.si';
 export const MAX_URLS = 45_000;
 
 export const SITEMAP = { index: '/sitemap.xml', pages: '/sitemap-pages.xml', jobs: '/sitemap-jobs.xml', salaries: '/sitemap-salaries.xml', landing: '/sitemap-landing.xml', reports: '/sitemap-reports.xml' };
-/** The Sitemap: lines of robots.txt: the index and the files that always have URLs. */
-export const ROBOTS_SITEMAPS = [SITEMAP.index, SITEMAP.pages, SITEMAP.jobs].map((p) => `${ORIGIN}${p}`);
+/** The Sitemap: lines of robots.txt: the index, the files that always have URLs, then the API's salaries and reports
+ * sitemaps (listed in robots.txt on main; the index lists them only while they have URLs). */
+export const ROBOTS_SITEMAPS = [SITEMAP.index, SITEMAP.pages, SITEMAP.jobs, SITEMAP.salaries, SITEMAP.reports].map((p) => `${ORIGIN}${p}`);
 
 /** Sitemaps that other steps serve from the API: the build reads each one and lists it only when it has URLs (its
  * newest lastmod is the index entry's). A 404 or an empty <urlset> (nothing published yet) is left out. */
