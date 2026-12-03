@@ -65,7 +65,6 @@ describe('simple screen strings', () => {
 
   it('Phase 6 S1: the role finder opens inside the easy dashboard', () => {
     expect(MORE.find(([k]) => k === 'roles')?.[1]).toBe('/me/simple/roles');
-    expect(MORE.find(([k]) => k === 'playground')?.[1]).toBe('/playground'); // the code playground
     expect(PAGES.en['simple.rf.jobs.one']).toBe('1 live job now');
   });
 

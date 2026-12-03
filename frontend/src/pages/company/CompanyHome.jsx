@@ -21,7 +21,7 @@ import { Chip, Empty, FieldGroup, MeCard, Skel, Stat, StickyBar } from '../me/ki
 import '../../styles/me-kit.css';
 import '../../styles/company.css';
 import '../../styles/company-home.css';
-import { IcBolt, IcBriefcase, IcBuilding, IcCap, IcCheck, IcClock, IcExternal, IcFile, IcGlobe, IcGrid, IcHome, IcLock, IcMail, IcPhone, IcPlay, IcSettings, IcShield, IcStar, IcSwap, IcUser, IcUsers } from '../../components/icons';
+import { IcBolt, IcBriefcase, IcBuilding, IcCap, IcCheck, IcClock, IcExternal, IcFile, IcGlobe, IcGrid, IcHome, IcLock, IcMail, IcPhone, IcSettings, IcShield, IcStar, IcSwap, IcUser, IcUsers } from '../../components/icons';
 import { actionWords } from '../../lib/activityWords';
 
 export default function CompanyHome() {
@@ -162,8 +162,6 @@ function Dashboard({ t, c, onChanged, onSignedOut }) {
             </div>
           ))}
         </div>
-        {/* the code playground: try the coding challenges candidates get (a link, so outside the tab list) */}
-        <div className="co-tab-group"><Link to="/playground" className="co-tab" style={{ textDecoration: 'none' }} data-testid="co-playground"><span className="co-tab-ic" aria-hidden="true"><IcPlay /></span>{t('co.dash.playground')}</Link></div>
       </aside>
       <div className="co-main stack g16">
         <div className="co-head">
