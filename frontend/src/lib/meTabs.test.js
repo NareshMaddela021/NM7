@@ -28,9 +28,13 @@ describe('side menu groups (Batch C items 23, 24)', async () => {
       expect(keys.slice().sort()).toEqual(ME_NAV.map(([k]) => k).sort());
       expect(g.length).toBeLessThanOrEqual(5);
       expect(g.at(-1)[0]).toBe(MORE_GROUP);
-      expect(keys.length - g.at(-1)[1].length).toBeLessThanOrEqual(15); // shown before More
+      expect(keys.length - g.at(-1)[1].length).toBeLessThanOrEqual(16); // shown before More
+      expect(g.find(([name]) => name === 'Learning')[1]).toContain('playground'); // the code playground, in Learning
     });
   }
+  it('the code playground link opens /playground', () => {
+    expect(ME_NAV.find(([k]) => k === 'playground')[1]).toBe('/playground');
+  });
   it('students: learning, internships and skill checks first, then the resume, then jobs', () => {
     const keys = meGroups(true).flatMap(([, k]) => k);
     const at = (k) => keys.indexOf(k);
