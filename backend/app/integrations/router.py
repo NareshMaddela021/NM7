@@ -4,6 +4,7 @@
   POST   /api/me/integrations/address {consent}   turn the Nm7 application address on (the consent ticked)
   DELETE /api/me/integrations/address          turn it off: no more mail at once, its mails deleted
   GET    /api/me/integrations/address/mails    the newest mails the address got
+  /api/me/integrations/platforms/...          the Job platforms card (app/integrations/platforms.py)
 
 Cards are a small registry (CARDS): later steps add a card here and its own module, and the page draws whatever the
 API lists, in this order.
@@ -19,6 +20,9 @@ from app.core.db import DB, USERS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.integrations import address as A
+from app.integrations import boards as B
+from app.integrations import control as E1
+from app.integrations import platforms as P
 from app.integrations import profile_import, smart_reply
 from app.site import get_site
 from app.trust import consent as C
@@ -33,8 +37,11 @@ CARDS: list[tuple[str, str, str]] = [
     ("address", "Nm7 application address", "Your own address for company job sites. Their mails come to Nm7 and to your email."),
     ("site_password", "Saved password for company job sites", "One password for company job sites, kept locked and only for you to use."),
     ("chrome_helper", "Chrome helper", "The Nm7 Apply helper fills forms on your screen. You check and press Submit."),
-    ("platforms", "Job platforms", "See your applications from job platforms in one place."),
+    ("platforms", "Job platforms", "Naukri, Foundit, Hirist, IIMjobs, Instahyre: paste a job, get an apply kit, track it."),
     ("sources", "Job sources", "Choose where Nm7 looks for jobs for you."),
+    ("google", "Gmail and Google Calendar", "Read-only, job mail only: updates your tracker. Add interviews to your calendar with one tap."),
+    ("microsoft", "Outlook mail and calendar", "Read-only, job mail only: updates your tracker. Add interviews to your calendar with one tap."),
+    ("control", "Control centre", "What is connected, the last sync, your activity log, and delete it all in one tap."),
     ("profile_import", "Profile import", "Fill your resume from your LinkedIn PDF, a Naukri file or your public GitHub. You check every change first."),
     ("smart_reply", "Draft replies", "Get a short draft answer to a company's mail in your Replies. You edit it and tap Send."),
 ]  # fmt: skip
@@ -82,6 +89,16 @@ async def page(db, uid: str) -> dict[str, Any]:
         card: dict[str, Any] = {"key": key, "status": "soon"}
         if key == "address":
             card = await address_card(db, u, site)
+        elif key == "sources":
+            card = await B.card(db, site)  # I6: public company job boards (live counts)
+        elif key == "platforms":
+            card = await P.card(db, u, site)
+        elif key in ("site_password", "chrome_helper"):  # step B (app/integrations/site_password_api.py)
+            from app.integrations import site_password_api as SPA
+
+            card = await (SPA.password_card if key == "site_password" else SPA.helper_card)(db, u, site)
+        elif key in E1.CARD_KEYS:  # step E1: Google, Microsoft and the control centre (app/integrations/control.py)
+            card = await E1.card(db, u, site, key)
         elif key == "smart_reply":
             card = {"key": key, **await smart_reply.state(db, u["_id"], site)}
         elif key == "profile_import":

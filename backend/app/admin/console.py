@@ -774,7 +774,12 @@ class IntegrationsIn(CamelModel):
     """Integrations (/me/integrations): the Nm7 application address for everyone, or only for these testers."""
 
     address_on: bool
+    site_password_on: bool = False  # step B: the saved password card, the helper's fill and the helper card
     testers: list[str] = Field(default_factory=list, max_length=50)
+    boards_on: bool = False  # I6: read approved companies' public job boards (Admin → Integrations)
+    platforms_on: bool = False  # the Job platforms card (pasted jobs → apply kits, the tracker) for everyone
+    google_on: bool = False  # step E1: Gmail + Google Calendar
+    microsoft_on: bool = False  # step E1: Outlook mail + Outlook calendar
     # step E2: "Draft a reply" in the Replies inbox and Profile import (None: left as it is)
     smart_reply_on: bool | None = None
     smart_reply_per_day: int | None = Field(None, ge=0, le=50)
@@ -791,6 +796,12 @@ class IntegrationsIn(CamelModel):
         return out
 
 
+def _collector_sources() -> list[dict[str, str]]:
+    from app.jobs.sources import SOURCES
+
+    return [{"key": s.key, "employer": s.employer, "sector": s.sector} for s in SOURCES]
+
+
 class SeekSettingsIn(CamelModel):
     """Job seekers (Phase 6): the salary guide's minimum jobs (S4) and the skill check pass mark for the badge (S2)."""
 
@@ -799,6 +810,21 @@ class SeekSettingsIn(CamelModel):
     salaries_mode: Literal["auto", "show", "hide"] | None = None
     pass_score: int | None = Field(None, ge=30, le=100)
     collector_ai_daily: int | None = Field(None, ge=0, le=20000)
+    nonit_sources_on: bool | None = None  # the non-IT source pack (app/jobs/sources)
+    collector_sources_off: list[str] | None = Field(None, max_length=200)  # its sources switched off, by key
+
+    @field_validator("collector_sources_off")
+    @classmethod
+    def _known_sources(cls, v: list[str] | None) -> list[str] | None:
+        if v is None:
+            return v
+        from app.jobs.sources import SOURCES
+
+        known = {s.key for s in SOURCES}
+        bad = [k for k in v if k not in known]
+        if bad:
+            raise ValueError(f"unknown source: {', '.join(bad[:3])}")
+        return sorted(set(v))
 
 
 class HireSettingsIn(CamelModel):
@@ -922,7 +948,12 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
         "vetting": {"public": bool(site["vetting"]["public"]), "testers": list(site["vetting"].get("testers") or [])},
         "integrations": {
             "addressOn": bool(site["integrations"].get("address_on")),
+            "sitePasswordOn": bool(site["integrations"].get("site_password_on")),
+            "googleOn": bool(site["integrations"].get("google_on")),
+            "microsoftOn": bool(site["integrations"].get("microsoft_on")),
             "testers": list(site["integrations"].get("testers") or []),
+            "boardsOn": bool(site["integrations"].get("boards_on")),
+            "platformsOn": bool(site["integrations"].get("platforms_on")),
             "smartReplyOn": bool(site["integrations"].get("smart_reply_on")),
             "smartReplyPerDay": int(site["integrations"].get("smart_reply_per_day", 10)),
             "profileImportOn": bool(site["integrations"].get("profile_import_on")),
@@ -933,6 +964,9 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
             "salariesMode": site["seek"]["salaries_mode"],
             "passScore": int(site["seek"]["pass_score"]),
             "collectorAiDaily": int(site["seek"]["collector_ai_daily"]),
+            "nonitSourcesOn": bool(site["seek"].get("nonit_sources_on")),
+            "collectorSourcesOff": list(site["seek"].get("collector_sources_off") or []),
+            "collectorSources": _collector_sources(),
         },
         "hire": {
             "on": bool(site["hire"]["on"]),

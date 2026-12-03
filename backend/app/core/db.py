@@ -75,6 +75,8 @@ ROLL_LISTS = "roll_lists"  # placement dashboard: a group's roll list (_id = gro
 LINKEDIN = "linkedin_profiles"  # LinkedIn services: the link, PDF / pasted text and the latest check, per user (_id)
 LINKEDIN_PACKS = "linkedin_packs"  # who owns the LinkedIn pack (_id = user id): the paying order or an admin grant
 HOME_EVENTS = "home_events"  # home page tap counters, per day (no personal data)
+AI_REFERRALS = "ai_referrals"  # Admin → SEO: visits from AI assistants, per day x source x landing page; 13 months
+AI_VISIBILITY = "ai_visibility"  # Admin → SEO: the monthly hand-written log (question x engine x try)
 SHARE_EVENTS = "share_events"  # Share button taps per day and channel (no personal data)
 JOB_MATCHES = "job_matches"  # job search: the pasted job post, its reading, the score, outputs (per user, never shared)
 FEATURE_GRANTS = "feature_grants"  # job search packs granted by an admin (_id = "<feature>:<user id>")
@@ -110,6 +112,13 @@ AUTO_ALIASES = "auto_aliases"  # _id = the local part of a candidate's apply add
 AUTO_MAIL = "auto_mail"  # one row per Auto Apply 2.0 email sent (first / follow-up): to, source, day, delivery, reply
 AUTO_REPLIES = "auto_replies"  # a company's reply that came to a candidate's apply address (stored, forwarded)
 AUTO_MAIL_EVENTS = "auto_mail_events"  # _id = the webhook's message id: each Resend event handled once
+PLATFORM_KITS = "platform_kits"  # Integrations (job platforms): an apply kit from a pasted Naukri / Foundit / ... job
+# Integrations step E1 (app/integrations/connect.py): Gmail / Outlook read-only and Google / Outlook calendar
+INT_CONNECTIONS = "int_connections"  # one per (user, provider, kind): account email, tokens encrypted, last sync
+INT_OAUTH = "int_oauth_states"  # _id = hash of an OAuth state: user, provider, kind, PKCE verifier (15 minutes)
+INT_MAIL = "int_mail"  # job mails read from a connected mailbox (only company / job-site senders), 180 days
+INT_EVENTS = "int_events"  # the integrations activity log per person (connected, synced, card moved, ...)
+INT_CALENDAR = "int_calendar"  # calendar events Nm7 added after the person's tap: provider event id, source mail
 # Integrations step E2 (app/integrations/smart_reply.py, profile_import.py)
 INT_REPLY_DRAFTS = "int_reply_drafts"  # _id = auto_replies id: the person's drafted / sent answer to that one mail
 INT_IMPORTS = "int_imports"  # a profile import preview waiting for the person's confirm (kept 1 day)
@@ -127,8 +136,11 @@ HELPER_MISSES = "auto_helper_misses"  # opt-in, anonymous: labels the helper cou
 # Auto Apply 2.0 one-tap approve links (email, later WhatsApp): _id = keyed hash of a used link, gone after expiry
 AUTO_LINK_USES = "auto_link_uses"
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
+SITE_SECRETS = "integration_site_secrets"  # _id = user id: the saved password for job sites (encrypted), sites used
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
+JOB_COMPANIES = "job_companies"  # companies behind the careers-page jobs: one per name (app/jobs/companies.py)
+JOB_COMPANY_LOGOS = "job_company_logos"  # one small WebP per careers-page company (app/jobs/company_logos.py)
 JOB_REMOVALS = "job_removals"  # round J: "remove this job" requests from companies (Admin → Jobs → Removal requests)
 JOB_REPORTS = "job_reports"  # _id = user:job: a student's report of a job (3 from different people pause it)
 COMPANIES = "companies"  # company accounts (Phase 2): details, registration, emails, team, trust level, review, flags
@@ -226,8 +238,18 @@ PRACTICE_ATTEMPTS = "practice_attempts"  # Phase 6 S3: practice tests (never a v
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
+BOARD_COMPANIES = "board_companies"  # Integrations I6: Admin's choice per company (approved / off) + verify, last read
+BOARD_ROBOTS = "board_robots"  # Integrations I6: robots.txt per host (_id = host), cached a day
+INTEGRATION_STATS = "integration_stats"  # Integrations: counts only, per IST day (mails refused, board jobs read)
+# Squad invites (app/me/squad.py): invites sent per person per IST day (_id "user:YYYY-MM-DD", counts only, never a
+# friend's number), the reward records (_id = the invited friend: once per friend, ever; given on the friend's first
+# paid plan payment), and the Auto Apply bonus days they give (+5 applications a day, start / end, ended on a refund)
+SQUAD_INVITES = "squad_invites"
+SQUAD_CREDITS = "squad_credits"
+SQUAD_BONUSES = "squad_bonuses"
 PAGESPEED_RUNS = "pagespeed_runs"  # Daily report: weekly PageSpeed (6 pages) + Search Console checks; last 26
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
+PUBLIC_REPORTS = "public_reports"  # G3: Nm7's own reports (_id "fresher-hiring:YYYY-MM"): frozen once published
 RUNNER_RUNS = "runner_runs"  # Playground B: one row per program run on Nm7's runner (language, time, status; no code)
 COLLECTIONS = (
     USERS,
@@ -274,6 +296,8 @@ COLLECTIONS = (
     LINKEDIN,
     LINKEDIN_PACKS,
     HOME_EVENTS,
+    AI_REFERRALS,
+    AI_VISIBILITY,
     SHARE_EVENTS,
     JOB_MATCHES,
     FEATURE_GRANTS,
@@ -311,6 +335,8 @@ COLLECTIONS = (
     COMPANIES,
     JOB_REPORTS,
     JOB_REMOVALS,
+    JOB_COMPANIES,
+    JOB_COMPANY_LOGOS,
     TALENT_POOL,
     AUTO_ITEMS,
     AUTO_COPIES,
@@ -321,6 +347,12 @@ COLLECTIONS = (
     AUTO_MAIL,
     AUTO_REPLIES,
     AUTO_MAIL_EVENTS,
+    PLATFORM_KITS,
+    INT_CONNECTIONS,
+    INT_OAUTH,
+    INT_MAIL,
+    INT_EVENTS,
+    INT_CALENDAR,
     INT_REPLY_DRAFTS,
     INT_IMPORTS,
     ATS_CONNECTIONS,
@@ -333,9 +365,13 @@ COLLECTIONS = (
     HELPER_ANSWERS,
     HELPER_MISSES,
     HELPER_STATS,
+    SITE_SECRETS,
     AUTO_LINK_USES,
     CWS_REVIEWER,
     HIRE_PROFILES,
+    BOARD_COMPANIES,
+    BOARD_ROBOTS,
+    INTEGRATION_STATS,
     HIRE_INVITES,
     HIRE_USAGE,
     SKILL_QUESTIONS,
@@ -404,8 +440,12 @@ COLLECTIONS = (
     JOINING_REPORTS,
     DAILY_REPORTS,
     COLLECTOR_RUNS,
+    SQUAD_INVITES,
+    SQUAD_CREDITS,
+    SQUAD_BONUSES,
     PAGESPEED_RUNS,
     RUNNER_RUNS,
+    PUBLIC_REPORTS,
 )
 
 DAY = 86_400
@@ -432,6 +472,18 @@ def _str(field: str) -> dict:
 
 INDEXES: dict[str, list[IndexModel]] = {
     AI_USAGE: [IndexModel("day"), IndexModel("expires_at", expireAfterSeconds=0)],
+    SQUAD_INVITES: [IndexModel("day"), IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
+    SQUAD_CREDITS: [
+        IndexModel([("inviter_id", ASCENDING), ("month", ASCENDING)]),
+        IndexModel([("at", DESCENDING)]),
+        IndexModel("razorpay_payment_id"),
+        IndexModel("order_id"),
+    ],
+    SQUAD_BONUSES: [
+        IndexModel([("user_id", ASCENDING), ("ends_at", ASCENDING)]),
+        IndexModel("credit_id"),
+        IndexModel("expires_at", expireAfterSeconds=0),
+    ],
     USERS: [
         IndexModel("email_lc", unique=True),
         IndexModel("role"),
@@ -484,6 +536,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         # the job page's "More from this company" (and the company page's job list)
         IndexModel([("company_id", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("company.name", ASCENDING), ("posted_at", DESCENDING)]),
+        # a careers-page company's page: its open jobs, newest first (app/jobs/companies.py)
+        IndexModel([("company_key", ASCENDING), ("status", ASCENDING), ("posted_at", DESCENDING)]),
         # hotfix 1 Dec: the job page's "Similar jobs" ($or of shared skills / same experience) without a full scan
         IndexModel([("skills", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("experience", ASCENDING), ("posted_at", DESCENDING)]),
@@ -530,6 +584,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("cache_key", unique=True, partialFilterExpression=_str("cache_key")),
     ],
     AUTO_ALIASES: [IndexModel("user_id", unique=True)],
+    SITE_SECRETS: [IndexModel("used_at")],  # retention: deleted after a year without use
     AUTO_MAIL: [
         # one first email and one follow-up per (candidate, job), ever
         IndexModel([("user_id", ASCENDING), ("job_id", ASCENDING), ("kind", ASCENDING)], unique=True),
@@ -540,6 +595,23 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     AUTO_REPLIES: [IndexModel([("user_id", ASCENDING), ("received_at", DESCENDING)]), IndexModel("item_id")],
     AUTO_MAIL_EVENTS: [IndexModel("at", expireAfterSeconds=30 * DAY)],
+    PLATFORM_KITS: [
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel([("user_id", ASCENDING), ("kit_day", ASCENDING)]),
+        IndexModel("created_at"),
+    ],
+    INT_CONNECTIONS: [
+        IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("kind", ASCENDING)], unique=True),
+        IndexModel([("kind", ASCENDING), ("last_sync_at", ASCENDING)]),
+    ],
+    INT_OAUTH: [IndexModel("created_at", expireAfterSeconds=900), IndexModel("user_id")],
+    INT_MAIL: [
+        IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("msg_id", ASCENDING)], unique=True),
+        IndexModel([("user_id", ASCENDING), ("received_at", DESCENDING)]),
+        IndexModel([("provider", ASCENDING), ("stored_at", ASCENDING)]),
+    ],
+    INT_EVENTS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]), IndexModel("at")],
+    INT_CALENDAR: [IndexModel([("user_id", ASCENDING), ("provider", ASCENDING), ("source", ASCENDING)], unique=True)],
     INT_REPLY_DRAFTS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("status", ASCENDING), ("day", ASCENDING)]),
@@ -565,6 +637,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("company_id", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel("user_id"),
     ],
+    BOARD_COMPANIES: [IndexModel("status")],
+    INTEGRATION_STATS: [IndexModel("expires_at", expireAfterSeconds=0)],
     HIRE_PROFILES: [IndexModel([("on", ASCENDING), ("confirmed_at", DESCENDING)])],
     RUNNER_RUNS: [IndexModel([("at", DESCENDING)]), IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     LEARN_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)])],
@@ -744,6 +818,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     TALENT_POOL: [IndexModel([("company_id", ASCENDING), ("user_id", ASCENDING)], unique=True), IndexModel("user_id")],
     JOB_REMOVALS: [IndexModel([("status", ASCENDING), ("at", DESCENDING)])],
+    JOB_COMPANIES: [IndexModel([("merged_into", ASCENDING), ("jobs", DESCENDING)])],
     JOB_REPORTS: [
         IndexModel([("job_id", ASCENDING), ("state", ASCENDING)]),
         IndexModel([("state", ASCENDING), ("at", DESCENDING)]),
@@ -786,6 +861,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("org_id", ASCENDING), ("created_at", DESCENDING)]),
     ],
     COLLECTOR_RUNS: [IndexModel([("day", ASCENDING), ("started_at", DESCENDING)])],
+    PUBLIC_REPORTS: [IndexModel([("kind", ASCENDING), ("status", ASCENDING), ("month", DESCENDING)])],
     PAGESPEED_RUNS: [IndexModel([("started_at", DESCENDING)])],
     AUDIT_LOG: [
         IndexModel([("at", DESCENDING)]),
@@ -818,6 +894,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("org_id"),
     ],
     HOME_EVENTS: [IndexModel("day")],
+    AI_REFERRALS: [IndexModel("day")],
+    AI_VISIBILITY: [IndexModel("month")],
     SHARE_EVENTS: [IndexModel("day")],
     JOB_MATCHES: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)])],
     COURSES: [IndexModel("skill")],

@@ -14,7 +14,8 @@ Rules:
   - behind the 2.0 launch switch (app/autoapply/access.py), like Jobs ready and the helper: while it is OFF only the
     listed testers, admins and demo accounts see the button;
   - a job that already has a kit gets that kit back (no new tailoring, no AI spent, not counted);
-  - at most KITS_PER_DAY new kits per candidate per India day (counted on the items, `kit_day`);
+  - at most KITS_PER_DAY new kits per candidate per India day (counted on the items, `kit_day`, together with the kits
+    from jobs pasted from job platforms: app/integrations/platforms.py);
   - the AI is the tailoring's own, counted in the daily AI allowance (app/core/ai_quota.py, "autoapply_tailor") and
     the site's daily cap; when either is used up the kit is still made from the rules version and the candidate is
     told so in plain words. Demo and review accounts never use the AI.
@@ -37,7 +38,7 @@ from app.auth.deps import CurrentAuth, MaybeAuth
 from app.autoapply import access, engine, learning, onetap, score, tailoring, v2engine
 from app.autoapply.settings import resume_for
 from app.core import reviewer
-from app.core.db import APPLICATIONS, AUTO_ITEMS, DB, HELPER_TOKENS, JOBS, USERS
+from app.core.db import APPLICATIONS, AUTO_ITEMS, DB, HELPER_TOKENS, JOBS, PLATFORM_KITS, USERS
 from app.core.errors import ApiError
 from app.core.time import ist_day, now
 from app.jobs import fit as fitmod
@@ -76,7 +77,9 @@ def company_site_job(j: dict[str, Any] | None) -> bool:
 
 
 async def kits_today(db, uid: str, day: str | None = None) -> int:
-    return await db[AUTO_ITEMS].count_documents({"user_id": uid, "kit_day": day or ist_day()})
+    """New kits today: these, and the kits from jobs pasted from job platforms (Integrations, the same daily limit)."""
+    q = {"user_id": uid, "kit_day": day or ist_day()}
+    return await db[AUTO_ITEMS].count_documents(q) + await db[PLATFORM_KITS].count_documents(q)
 
 
 async def _paired(db, uid: str) -> bool:

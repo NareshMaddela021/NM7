@@ -28,10 +28,13 @@ export const NAV = [
   ['companies', '/admin/companies', 'Companies', <IcBuilding key="i" />],
   ['jobs', '/admin/auto-apply', 'Auto Apply', <IcRobot key="i" />],
   ['jobs', '/admin/skill-tests', 'Skill checks', <IcCheckCircle key="i" />],
+  ['jobs', '/admin/integrations', 'Integrations', <IcLink key="i" />],
   ['companies', '/admin/programs', 'Internships & projects', <IcTarget key="i" />],
   ['companies', '/admin/joining-reports', 'Joining reports', <IcFlag key="i" />],
+  ['jobs', '/admin/hiring-reports', 'Hiring reports', <IcChart key="i" />],
   ['quality', '/admin/quality', 'Quality', <IcThumb key="i" />],
   ['reports', '/admin/reports', 'Reports', <IcChart key="i" />],
+  ['seo', '/admin/seo', 'SEO', <IcGlobe key="i" />],
   ['settings', '/admin/settings', 'Settings & prices', <IcSettings key="i" />],
   ['settings', '/admin/codes', 'Codes', <IcKey key="i" />],
   ['settings', '/admin/courses', 'Courses', <IcBook key="i" />],
@@ -107,10 +110,10 @@ export const tone = (s) => ({ refunded: 'neutral', expired: 'neutral', cancelled
 
 /** Round P, Phase 5: the side menu in groups (the same links, order inside each group as in NAV). */
 export const NAV_GROUPS = [
-  ['Overview', ['/admin/daily-report', '/admin', '/admin/reports', '/admin/quality']],
+  ['Overview', ['/admin/daily-report', '/admin', '/admin/reports', '/admin/seo', '/admin/quality']],
   ['Orders & money', ['/admin/orders', '/admin/refunds', '/admin/payments', '/admin/org-invoices', '/admin/partners', '/admin/billing-settings']],
   ['People', ['/admin/customers', '/admin/experts', '/admin/stories', '/admin/team']],
-  ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/programs', '/admin/joining-reports']],
+  ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/integrations', '/admin/programs', '/admin/joining-reports', '/admin/hiring-reports']],
   ['Colleges', ['/admin/orgs', '/admin/college-groups', '/admin/shared-resumes', '/admin/plans']],
   ['Setup', ['/admin/settings', '/admin/codes', '/admin/courses', '/admin/learn-paths', '/admin/automation', '/admin/code-runner']],
 ];

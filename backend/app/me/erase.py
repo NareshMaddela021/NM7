@@ -76,6 +76,7 @@ from app.core.db import (
     SAVED_SEARCHES,
     SESSIONS,
     SHARES,
+    SITE_SECRETS,
     SKILL_ATTEMPTS,
     STORIES,
     TALENT_POOL,
@@ -153,6 +154,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["auto_apply_items"] = await gone(AUTO_ITEMS, mine)  # every Auto Apply job, Jobs ready kits included
     out["auto_apply_versions"] = await gone(AUTO_COPIES, mine)  # the tailored resumes, cover notes and answers
     out["apply_helper"] = await gone(HELPER_TOKENS, mine) + await gone(HELPER_CODES, mine)  # A6: paired browsers
+    out["site_password"] = await gone(SITE_SECRETS, mine)  # Integrations: the saved password for company job sites
     out["auto_apply_links"] = await gone(AUTO_LINK_USES, mine)  # one-tap approve links already used
     out["auto_apply_address"] = await gone(AUTO_ALIASES, mine)  # A3: the apply address (never reused: replies stop)
     out["program_apps"] = await gone(PROGRAM_APPS, mine)  # Phase 6 S8: certificates stop verifying
@@ -162,6 +164,9 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["alumni_requests"] = await gone(ALUMNI_REQUESTS, {"$or": [{"from_user": user_id}, {"to_user": user_id}]})
     out["review_comments"] = await gone(REVIEW_COMMENTS, mine)
     out["referral_rewards"] = await gone(REFERRAL_REWARDS, {"_id": user_id})
+    from app.me.squad import forget_user as forget_squad
+
+    out["squad"] = await forget_squad(db, user_id)  # invite counts, the person's own reward record and bonus days
     out["public_links"] = await gone(SHARES, {"_id": user_id})
     out["resumes"] = await gone(RESUMES, mine)  # versions are kept inside each resume
     out["cover_letters"] = await gone(COVER_LETTERS, mine)
@@ -261,6 +266,7 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
                 "progress_snap": "",
                 "progress_emails_off": "",
                 "progress_mailed_at": "",
+                "job_search_default": "",  # the job search's saved Exclude default (app/jobs/saved_searches.py)
             },
         },
     )

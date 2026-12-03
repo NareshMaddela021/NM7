@@ -270,13 +270,18 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
         return {"stored": False, "reason": "inactive"}  # unknown to both, or turned off: nothing is stored
     verify = ""
     if via:
+        from app.integrations.stats import note_mail  # Admin → Integrations counts refusals (nothing else is kept)
+
         if why := ia.size_reason(data) or await ia.rate_reason(db, alias["_id"]):
+            await note_mail(db, why)
             return {"stored": False, "reason": why}
         text, subject = await _body(data, full=True)
         if len(text) > ia.MAX_TEXT_IN:
+            await note_mail(db, "too_big")
             return {"stored": False, "reason": "too_big"}
         if why := ia.size_reason(data) or ia.spam_reason(subject, text, ia.headers_of(data), data):
             log.info("integrations address: a mail was refused (%s)", why)
+            await note_mail(db, why)
             return {"stored": False, "reason": why}
         await ia.count_in(db, alias["_id"])
         verify = ia.verify_link(subject, text)
@@ -319,20 +324,33 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
             {"_id": it["_id"]},
             {"$set": {"replied_at": t, "notice": notice, "updated_at": t}, "$inc": {"replies": 1}},
         )
+    plat = None
+    if via:  # Integrations, Job platforms: a platform's "application submitted" mail makes or updates a tracker card
+        from app.integrations import platforms as ip
+
+        plat = await ip.on_address_mail(db, u, site, doc, ia.headers_of(data))
     # A7: what kind of reply it is (rules first, then the cheap model if there is one), kept on the reply
     from app.autoapply import replies
 
     if verify:
         label, by = "task", "rules"  # "open this link to verify": a task for the person, no AI needed
+    elif plat:
+        label, by = "conversation", "rules"  # a platform's "application submitted" notice: no AI needed
     else:
         label, by = await replies.classify(db, uid, subject, text)
     kind = replies.kind_of(label, subject, text)
     doc |= {"kind": kind, "kind_by": by, "label": label, "label_by": by}
     await replies.store_label(db, doc["_id"], label, by, subject, text)
+    if via:  # Integrations step E1 (I11): the person's tracker card moves (only with their setting on)
+        from app.integrations import appsync
+
+        await appsync.from_address_mail(db, uid, doc)
     # forwarded to the candidate's own inbox, by the 2.0 email rule (while OFF: testers only; demo: never)
     v2 = site["auto_apply_v2"]
     why = "ok"
-    if via:  # Integrations: to the person's own confirmed email (the address's own switch was checked above)
+    if via and plat and plat["forwarded"]:
+        why = "own_forward"  # the person forwarded it to us themselves: not sent back to them
+    elif via:  # Integrations: to the person's own confirmed email (the address's own switch was checked above)
         why = ia.forward_why(u)
         if why == "ok":
             sent = await send_safely(mailer or get_mailer(), ia.forward_email(u, doc, f"{alias['_id']}@{domain}"))
@@ -351,7 +369,7 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
             f"{it.get('title') or 'the job'} (by email).", mailer, emailed=why == "ok",
         )  # fmt: skip
     return {"stored": True, "reply": doc["_id"], "item": doc["item_id"], "forwarded": why == "ok", "kind": kind,
-            "source": doc["source"], "verifyLink": verify}  # fmt: skip
+            "source": doc["source"], "verifyLink": verify, "platform": plat}  # fmt: skip
 
 
 def forward_email(u: dict[str, Any], r: dict[str, Any], apply_addr: str) -> Email:

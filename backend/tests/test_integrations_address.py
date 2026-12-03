@@ -96,13 +96,8 @@ async def test_address_made_once_unique_and_collision_safe(db, monkeypatch, emai
 async def test_switch_off_shows_coming_soon_and_turning_on_needs_consent(client, outbox, db, email_on):  # noqa: F811
     uid = await person(client, outbox, db, testers=False)
     page = (await client.get(API)).json()
-    assert [c["key"] for c in page["cards"]][:5] == [
-        "address",
-        "site_password",
-        "chrome_helper",
-        "platforms",
-        "sources",
-    ]
+    keys = [c["key"] for c in page["cards"]]
+    assert keys[:5] == ["address", "site_password", "chrome_helper", "platforms", "sources"]  # later steps add more
     assert all(c["status"] == "soon" for c in page["cards"])
     assert (await client.post(f"{API}/address", json={"consent": True})).status_code == 404
     assert await db[AUTO_ALIASES].count_documents({}) == 0
@@ -328,12 +323,24 @@ async def test_erased_with_the_account(client, outbox, db, email_on):  # noqa: F
 async def test_admin_turns_the_switch_on_audited(db, admin_client):
     owner = await admin_client("owner")
     s = (await owner.get("/api/admin/settings")).json()
-    assert {k: s["integrations"][k] for k in ("addressOn", "testers")} == {"addressOn": False, "testers": []}
+    keys = ("addressOn", "sitePasswordOn", "testers", "boardsOn", "googleOn", "microsoftOn")
+    assert {k: s["integrations"][k] for k in keys} == {
+        "addressOn": False,
+        "sitePasswordOn": False,
+        "testers": [],
+        "boardsOn": False,
+        "googleOn": False,
+        "microsoftOn": False,
+    }
     body = {"integrations": {"addressOn": True, "testers": ["QA@Example.com"]}}
     r = await owner.put("/api/admin/settings", json=body)
     got = r.json()["integrations"]
-    assert r.status_code == 200 and {k: got[k] for k in ("addressOn", "testers")} == {
+    assert r.status_code == 200 and {k: got[k] for k in keys} == {
         "addressOn": True,
+        "sitePasswordOn": False,
         "testers": ["qa@example.com"],
+        "boardsOn": False,
+        "googleOn": False,
+        "microsoftOn": False,
     }
     assert await db[AUDIT_LOG].count_documents({"action": "settings.changed", "data.integrations": {"$exists": True}})
