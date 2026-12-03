@@ -470,7 +470,7 @@ export default function NewHome() {
   const root = useRef(null);
   const parts = [
     ...SECTIONS.map((s, i) => <AudienceSection key={s.id} s={s} side={i % 2 === 0 ? 1 : -1} />),
-    <LiveJobs key="live" live={live} />, <Trust key="trust" />, <Connect key="connect" />, <Faq key="faq" />, <FinalCall key="final" />,
+    <LiveJobs key="live" live={live} />, <Integrations key="integrations" />, <Trust key="trust" />, <Connect key="connect" />, <Faq key="faq" />, <FinalCall key="final" />,
   ];
   const drawn = useDrawn(parts.length + 1); // + the footer
   const { spot, wide } = useSpot(root, drawn);
@@ -484,13 +484,6 @@ export default function NewHome() {
       <main id="main" className="nh-main">
         <Hero aud={aud} onPick={pick} live={live} />
         {parts.slice(0, drawn)}
-        {SECTIONS.map((s, i) => <AudienceSection key={s.id} s={s} side={i % 2 === 0 ? 1 : -1} />)}
-        <LiveJobs live={live} />
-        <Integrations />
-        <Trust />
-        <Connect />
-        <Faq />
-        <FinalCall />
       </main>
       {drawn > parts.length && <SiteFooter />}
     </div>
