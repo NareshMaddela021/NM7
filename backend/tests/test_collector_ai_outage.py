@@ -200,7 +200,7 @@ async def test_repairs_send_back_stuck_jobs_and_tidy_cities(db):
         {**base, "_id": "f", "dedupe_key": "kf", "slug": "sf", "status": "active", "review": {"reasons": []}, "locations": ["India"], "work_type": "remote", "updated_at": t},
     ])  # fmt: skip
     done = await repair.run_once(db)
-    assert set(done) == {"send_back_stuck_2026_11_17", "tidy_cities_v1"}
+    assert set(done) == {"send_back_stuck_2026_11_17", "tidy_cities_v1", "about_self_talk_v1"}
     by = {j["_id"]: j async for j in db[JOBS].find({})}
     assert by["a"]["review"]["reasons"] == ["ai_error"] and by["a"]["collector"]["resend"] is True
     assert by["b"]["review"]["reasons"] == ["city_not_stated", "ai_error"] and by["b"]["collector"]["resend"] is True
