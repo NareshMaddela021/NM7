@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from app import automation, home_events, stories
 from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
+from app.admin import loadtest as loadtest_links
 from app.admin import pagespeed as admin_pagespeed
 from app.admin import test_users
 from app.admin import views as admin_views
@@ -142,6 +143,7 @@ from app.playground import snippets as playground_snippets
 from app.playground import stepc as playground_stepc
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
+from app.reports import api as public_reports
 from app.runner import router as runner
 from app.seek import demo as seek_demo
 from app.seek import feedback as seek_feedback
@@ -335,6 +337,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_setup_router)  # before admin_router: /api/admin/setup is public
     app.include_router(admin_views.router)  # /api/admin/views (Switch to …, View as this user, Back to Admin)
     app.include_router(test_users.router)  # /api/admin/test-users (100 test users for checking the live site)
+    app.include_router(loadtest_links.router)  # /api/public/loadtest (test users only, off without LOADTEST_KEY)
     app.include_router(admin_router)
     app.include_router(org_demo_login.admin)  # /api/admin/demo-org/coordinator (before orgs.admin)
     app.include_router(org_demo_login.public)  # /api/public/demo-coordinator
@@ -464,6 +467,8 @@ def create_app() -> FastAPI:
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)
     app.include_router(seek_salary.me)  # /api/me/salary-hint
+    app.include_router(public_reports.public)  # /api/public/reports (G3: the monthly Fresher Hiring Report)
+    app.include_router(public_reports.admin)  # /api/admin/public-reports (preview, Publish)
     app.include_router(seek_offers.me)  # /api/me/offer-check (offer checker, Phase 6 S5)
     app.include_router(seek_feedback.company)  # /api/company/{cid}/applicants/{id}/feedback (Phase 6 S6)
     app.include_router(seek_feedback.me)  # /api/me/feedback
