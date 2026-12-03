@@ -22,6 +22,8 @@ describe('the card label follows the status', () => {
     expect(label({ ...base, status: 'applied', channel: 'nm7' }, t)).toBe('Applied on Nm7');
     expect(label({ ...base, status: 'applied', channel: 'email', sentEmail: { to: 'x' } }, t)).toBe('aa.items.sentByEmail');
     expect(label({ ...base, status: 'applied', channel: '' }, t)).toBe('');
+    expect(label({ ...base, status: 'applied', channel: 'platform', platform: 'naukri' }, t)).toBe('Applied on Naukri');
+    expect(label({ ...base, status: 'applied', channel: 'platform', platform: '' }, t)).toBe('Applied on a job platform');
   });
 
   it('moving back to Saved clears the follow-up; moving on to Applied starts the date again', () => {

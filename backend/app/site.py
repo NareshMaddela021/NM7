@@ -131,6 +131,21 @@ TRUST = {  # Vetting Trust (T1–T15, app/trust/): hidden while it is tested on 
 }
 
 
+INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each live card has its own launch switch
+    # the Nm7 application address (name.x7k2@apply.nm7.si for company job sites). OFF: the card says "Coming soon"
+    # for everyone except the testers below, and no mail is accepted for anyone else's address
+    "address_on": False,
+    # the saved password for company job sites, the Apply helper 1.2 filling it on a tap, and the Chrome helper
+    # card's status. OFF: "Coming soon" for everyone except the testers below (it also needs the server's
+    # SITE_PASSWORD_MASTER_KEY)
+    "site_password_on": False,
+    "testers": [],  # emails (lowercase) of real accounts that get it while it is off
+    # Job platforms (Naukri, Foundit, Hirist, IIMjobs, Instahyre: pasted jobs → apply kits, the tracker). OFF: "Coming
+    # soon" except the testers above
+    "platforms_on": False,
+}
+
+
 def defaults() -> dict[str, Any]:
     return {
         "plans": {k: {"name": n, "amount": a, "active": True} for k, (n, a) in PLANS.items()},
@@ -164,6 +179,7 @@ def defaults() -> dict[str, Any]:
         "seek": dict(SEEK),
         "vetting": {**VETTING, "testers": []},
         "trust": {**TRUST, "testers": [], "retention": {}, "inactivity": dict(TRUST["inactivity"])},
+        "integrations": {**INTEGRATIONS, "testers": []},
     }
 
 
@@ -193,6 +209,7 @@ async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]
     out["trust"] = {**out["trust"], **st}
     out["trust"]["inactivity"] = {**TRUST["inactivity"], **(st.get("inactivity") or {})}
     out["trust"]["retention"] = dict(st.get("retention") or {})
+    out["integrations"] = {**out["integrations"], **(stored.get("integrations") or {})}
     out["runner"] = dict(stored.get("runner") or {})  # Playground B: the code runner switch (app/runner)
     out["daily_summary_sent"] = stored.get("daily_summary_sent")
     out["rule_runs"] = stored.get("rule_runs", {})

@@ -158,6 +158,21 @@ export function Privacy() {
       'Replies that companies send to your apply address (Auto Apply 2.0) come to Nm7. We store them, read them (with our rules, and with AI only when the rules can’t tell) to show them in your dashboard and spot interview invitations, and forward them to your own email. We also read status updates from Nm7 companies and connected hiring systems.',
       'We do not track whether a company opens our emails.',
     ]],
+    ['Nm7 application address (Integrations)', [
+      'Only if you turn it on in Integrations, with its own consent, you get your own address (for example firstname.x7k2@apply.nm7.si) to use on company job sites. It is the same address Auto Apply 2.0 sends from.',
+      ['Mail sent to it comes to Nm7 through Resend. We check it for spam (the provider’s spam and virus checks, the sender’s SPF, DKIM and DMARC results, and obvious spam), limit how many mails it can get, and refuse the rest without keeping them.', 'We keep the sender, subject and text of each mail, not its attachments. We sort it (interview, task, offer, rejected or conversation) with our rules, and with AI only when the rules can’t tell, show it in your dashboard and forward it to your own confirmed email.', 'If a mail asks you to verify your email or confirm an account, we show you the link so you can open it yourself. Nm7 never opens, follows or clicks links in your mails, and never signs in, signs up or applies anywhere for you.', 'Nm7 never asks for or keeps your Naukri, Foundit, LinkedIn or email password.'],
+      'Turn it off in Integrations or in Privacy & consent at any time: the address stops getting mail at once and the mails it got are deleted. Otherwise each mail is deleted 180 days after it arrived, and all of them when you delete your account.',
+    ]],
+    ['Saved password for company job sites (Integrations)', [
+      'Only if you make one in Integrations, with its own consent, Nm7 keeps one password for you to use with your Nm7 application address when you create accounts on company job sites (for example Workday, SuccessFactors, iCIMS, Taleo, Greenhouse, Lever or Ashby). Nm7 makes a strong one, or you set your own. It is not your Naukri, Foundit, LinkedIn or email password, and Nm7 does not accept those sites for it.',
+      ['It is stored encrypted, with a key of its own for each person, which is itself encrypted with a master key kept only on our server. It is never shown on the page, written to our logs or put in our activity log.', 'It is shown to you, or given to the Nm7 Apply helper, only after you confirm it is you again (your Nm7 password, plus your authenticator code if you use one, or a code we email you), and only for 5 minutes after that. We record each time it was shown or filled (the time and the site’s name), never the password.', 'We keep the list of sites where you used it: the site’s name only, added by the Nm7 Apply helper when it fills the password there, or by you.', 'Nm7 never signs in, signs up or applies anywhere for you with it.'],
+      'Make a new one or delete it at any time in Integrations; deleting it (or taking the consent back in Privacy & consent) removes it and the sites list at once. If you don’t use it for a year we delete it, and it is deleted with your account.',
+    ]],
+    ['Job platforms (Integrations)', [
+      'Only if you turn on Job platforms in Integrations, with its own consent: you tick the job platforms you use (Naukri, Foundit, Hirist, IIMjobs, Instahyre). We keep only those ticks, never a password, and Nm7 never signs in to those sites.',
+      ['When you paste a job from one of them, we keep the job text and the link you paste, and make an apply kit (a tailored resume, a cover note and answers) from your resume, with our rules and with AI when today’s limit allows. Nm7 never opens the link, never visits or reads those sites and never fills forms or applies there for you. The Chrome helper does nothing on them.', 'When you tap “I applied”, or when your Nm7 application address gets a platform’s “application submitted” mail (sent straight to it, or forwarded by you from your own email), we add the company, role, platform and link to your tracker. Mails that only look like they come from a platform are ignored.'],
+      'Turn it off in Integrations or in Privacy & consent at any time: your ticks, pasted jobs and kits are deleted at once. Cards in your tracker stay until you delete them.',
+    ]],
     ['Invites and rewards', ['When you invite friends with your link (for example on WhatsApp), we count how many invites you send, but we never see or keep a friend’s number. If a friend who joined with your link makes their first paid purchase, you both get extra Auto Apply applications for a few days. To stop people rewarding themselves, we compare the friend’s account and payment (phone, UPI ID, card type and last 4 digits, sign-in network) with yours; if they match, a person at Nm7 checks it first. If the payment is refunded, the reward ends.']],
     ['What companies and colleges see', [
       [
@@ -191,7 +206,8 @@ export function Privacy() {
         'Smart answers: when a form asks a question your kit doesn’t answer and you tap “Draft answers”, the helper sends Nm7 that question’s text (from the page) and the job it is for. Nm7 drafts an answer only from your own Nm7 profile and resume, with our AI provider Anthropic, and never for personal questions such as gender, caste, religion, disability, date of birth or salary history. The draft shows on the page for you to use, edit or discard; nothing is saved unless you use it. Answers you use are saved to your Nm7 account (and reused for the same question later) for up to a year, and you can delete them with your account.',
         'Improvement report (off unless you switch it on in the helper’s Settings; consent “Help improve the Nm7 Apply helper”): the labels of fields the helper couldn’t fill, the kind of field, the hiring system and the site’s name. Never what you typed, never the page address, and the improvement data is not linked to you. Kept for 180 days after a label was last seen. The same labels are also put on your own kit for that job, so your review list on Nm7 can ask you those questions once; they go with the kit. Switch it off any time in the helper or in Privacy & consent.',
         'It has no analytics and no advertising, and it runs no code from the internet: all its code is inside the extension. Smart answers come back as plain text only.',
-        'It never presses Submit, Next or any other button on the page, never signs in or creates accounts, and never fills passwords or solves “I’m not a robot” checks. It does nothing on job boards.',
+        'Saved password (version 1.2, only if you made one in Integrations): on the sign-up or sign-in page of a company’s hiring system (Workday, Greenhouse, Lever, Ashby, SuccessFactors, iCIMS or Taleo), when you tap “Fill email and password”, the helper gets your Nm7 application address and your saved password from Nm7, only if you unlocked it on nm7.si in the last 5 minutes, and types them into the email and password boxes. It keeps the password only in memory for that one fill and never stores it. It then tells Nm7 the site’s name, for your “Sites where you used it” list.',
+        'It never presses Submit, Next, Sign in, Create account or any other button on the page, never signs in or creates accounts for you, never types any other password or a one-time code, never ticks a box and never solves “I’m not a robot” checks. It does nothing on job boards.',
         'Signing the browser out (“Sign this browser out”) removes the token from your device and ends it on Nm7.',
       ],
       'The use of information received from Nm7 Apply helper will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.',
@@ -206,6 +222,7 @@ export function Privacy() {
         'Projects (nm7.si/playground/project) are kept the same way as snippets: their files, folders and test cases.',
         'Publishing a project is optional and has its own consent (“Show my playground projects on my profile”). Anyone can then open it read only at its own link, and it is listed on your public resume link while that link is on. They see the title, files and visible tests, never your email or phone number; hidden tests stay hidden. You can unpublish a project any time; taking this consent back unpublishes all of them.',
         'Hidden tests: when you check your code against hidden tests (a practice problem, a daily challenge or someone’s published project), your code is sent to Nm7’s own code sandbox and run there with no network access, never by another company. The code is not kept; only your last and best score for that problem are (1 year).',
+        'AI tutor: when you press Explain, Hint or Review, the code you are looking at and its error are sent to our AI provider to write the answer, within the daily AI limits. Neither the code nor the answer is kept. Hidden tests are never sent. The tutor is off while you are in a timed coding round or a skill check. The debugger, the notebook and the SQL lab run only in your browser.',
       ],
       'You can delete a snippet any time. Taking back the consent in Profile & settings > Privacy & consent deletes all your saved code at once.',
       [
@@ -214,6 +231,7 @@ export function Privacy() {
         'A mock interview, its report and your notes are seen only by you.',
         'A company coding test (sent to you only after the company shortlisted you) shows that company your score. Your final code and the replay of your typing go to that company only if you turn on “Share my code” for that test; you can turn it off any time and the company then no longer sees them.',
         'Your college’s practice sets and drive-day coding rounds show your coordinator your score, under the same rules as your shared resume (only while you are an active member who agreed to share). Your college never sees your code.',
+        'A company coding test can use a coding challenge the company wrote itself. Nm7 checks every such challenge before it can be used, and the same rules apply: the company sees your score, and your code only if you share it. A college can also share Nm7’s ready practice sets with its groups; it then sees how many students started and finished and the average score.',
       ],
     ], 'playground'],
     ['Who we share it with', [[
@@ -223,7 +241,7 @@ export function Privacy() {
       'AI: Anthropic (Claude models) reads resume text, job posts, skill-check and interview answers and company replies to suggest wording, tailor resumes, grade answers and sort replies.',
       'Sign-in: Google, if you choose “Continue with Google”.',
       `Payments: ${PROMISES.paymentProvider}, to take payments and refunds.`,
-      'Email: Resend sends our emails, including Auto Apply emails, and receives companies’ replies.',
+      'Email: Resend sends our emails, including Auto Apply emails, and receives companies’ replies and the mail sent to your Nm7 application address.',
       'Messages and calls about jobs, only if you agree: Meta (WhatsApp) and Bolna (AI phone calls).',
       'Checks, only when you use them: Amazon Web Services (face check, Mumbai), Microsoft Azure (spoken English pronunciation), Setu (DigiLocker documents), Judge0 (running your code in coding tasks), and Surepass (checking companies’ business registration).',
       'Error reports: Sentry, to find and fix errors.',
@@ -234,6 +252,9 @@ export function Privacy() {
     ['How long we keep it', [[
       `Files your expert creates: ${PROMISES.retentionDays} days after delivery, then deleted.`,
       'Your own resumes, cover letters, applications, Auto Apply history and the company replies to your apply address: until you delete them or your account.',
+      'Mail to your Nm7 application address (Integrations): 180 days, or until you turn the address off or delete your account.',
+      'Your saved password for company job sites (Integrations) and its sites list: until you delete it, a year after it was last used, or until you delete your account.',
+      'Jobs you paste from job platforms and their apply kits (Integrations): 90 days, or until you turn Job platforms off or delete your account.',
       'Skill check answers, scores, badges and what was watched during the checks: while your account is open (a badge stays valid for 90 days unless renewed); deleted with your account.',
       'Face-match results and webcam snapshots: 30 days. The ID + selfie result and face reference: 30 days after your hiring process ends.',
       'Photos of past work: 30 days. Voice recordings: 90 days. Spoken-English scores: 180 days.',
