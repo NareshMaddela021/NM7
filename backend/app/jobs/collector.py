@@ -230,8 +230,9 @@ class CollectorJob(BaseModel):
     system: str = Field("", max_length=40)
     page_text: str = Field("", max_length=60_000)
     status: Literal["active", "closed"] = "active"
+    source_key: str = Field("", max_length=40)  # a source of the non-IT pack (app/jobs/sources); "" for the others
 
-    @field_validator("company", "title", "location", "exp_text", "system")
+    @field_validator("company", "title", "location", "exp_text", "system", "source_key")
     @classmethod
     def _tidy(cls, v: str) -> str:
         return " ".join(str(v).split())
@@ -528,12 +529,26 @@ AUTO_RESEND = ("ai_error", "ai_daily_limit")
 PLACEHOLDER = "Summary not written yet: this job is waiting for review. Open the official page for the details."
 
 
-async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore) -> dict[str, Any]:
+async def source_gate(db) -> frozenset[str]:
+    """The source keys whose jobs are refused now: every source of the non-IT pack while the pack is off (Admin ->
+    Settings -> Job collector), else the ones switched off one by one. Jobs without a pack key are never affected."""
+    from app.jobs.sources import SOURCES
+    from app.site import get_site
+
+    seek = (await get_site(db))["seek"]
+    if not seek.get("nonit_sources_on"):
+        return frozenset(s.key for s in SOURCES)
+    return frozenset(seek.get("collector_sources_off") or [])
+
+
+async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore, off: frozenset[str] = frozenset()) -> dict[str, Any]:
     try:
         j = CollectorJob.model_validate(raw)
     except ValidationError as e:
         return {"result": "rejected", "reason": "invalid", "errors": [x["msg"] for x in e.errors()][:3]}
     base = {"title": j.title, "company": j.company}
+    if j.source_key and j.source_key in off and j.status != "closed":
+        return {**base, "result": "rejected", "reason": "source_off"}
     ukey, ckey = url_key(j.apply_url), ct_key(j.company, j.title)
     old = await db[JOBS].find_one({"source": "collector", "collector.url_key": ukey}) or await db[JOBS].find_one(
         {"source": "collector", "collector.ct_key": ckey}
@@ -612,6 +627,10 @@ async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore) -> dict[str, A
             cities, city_src, missing_city = guess, src, False
     if missing_city:
         reasons.insert(0, "city_not_stated")
+    from app.jobs.placecheck import title_is_place
+
+    if title_is_place(j.title):  # 30 Nov: "Vilnius, Lithuania" is a place, not a job: an admin fixes the title first
+        reasons.append("title_is_place")
     try:
         job = JobIn.model_validate({
             "title": j.title[:120], "company": {"name": j.company}, "locations": cities or ([] if work == "remote" else ["India"]),
@@ -628,7 +647,8 @@ async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore) -> dict[str, A
     fields["experience_min"], fields["experience_max"] = exp_years
     t = now()
     meta = {"url_key": ukey, "ct_key": ckey, "system": j.system[:40], "posted_raw": j.posted[:40],
-            "exp_text": scrub(j.exp_text)[:200], "exp_from": exp_from, "location": j.location[:300], "city_from": city_src, "summarised": bool(facts) or has_summary, "removed": False}  # fmt: skip
+            "exp_text": scrub(j.exp_text)[:200], "exp_from": exp_from, "location": j.location[:300], "city_from": city_src, "summarised": bool(facts) or has_summary, "removed": False,
+            **({"source_key": j.source_key} if j.source_key else {})}  # fmt: skip
     if reasons and set(reasons) <= {*AUTO_RESEND, "city_not_stated"} and set(reasons) & set(AUTO_RESEND):
         meta["resend"] = True  # the collector sends it again tomorrow (the list at GET /api/jobs/collector/resend)
     status = "review" if reasons else "active"
@@ -653,6 +673,9 @@ async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore) -> dict[str, A
            "posted_at": posted_at(j.posted) or t, "source": "collector", "collector": meta, "review": review or {"reasons": []},
            "link_check": {"at": None, "ok": None, "status": None, "fails": 0, "error": ""}, "demo": False,
            "created_by": None, "created_at": t, "updated_at": t}  # fmt: skip
+    from app.jobs.companies import link_job
+
+    doc["company_key"] = await link_job(db, j.company)  # the company's record (logo, About) for every job of it
     try:
         await db[JOBS].insert_one(doc)
     except Exception:  # noqa: BLE001  (the same link arrived twice at once)
@@ -702,10 +725,11 @@ async def collect(request: Request, db: DB, authorization: str | None = Header(N
     if len(jobs) > MAX_JOBS:
         raise ApiError(400, "too_many", f"At most {MAX_JOBS} jobs a request; split the batch.")
     sem = asyncio.Semaphore(PARALLEL)
+    off = await source_gate(db)
     results: list[dict[str, Any]] = []
     async with INTAKE:  # one upload at a time on this server (a second one waits): memory stays flat on 512 MB
         for i in range(0, len(jobs), GROUP):  # a small group at a time, not all 200 page texts in flight at once
-            results += await asyncio.gather(*(handle(db, r, dry, sem) for r in jobs[i : i + GROUP]))
+            results += await asyncio.gather(*(handle(db, r, dry, sem, off) for r in jobs[i : i + GROUP]))
             jobs[i : i + GROUP] = [None] * len(jobs[i : i + GROUP])  # let the page texts go as soon as they're done
     counts = {k: 0 for k in ("created", "updated", "skipped", "review", "closed", "rejected")}
     by: dict[str, int] = {}
@@ -727,6 +751,25 @@ async def resend(request: Request, db: DB, authorization: str | None = Header(No
     rows = db[JOBS].find({"source": "collector", "status": "review", "collector.resend": True}, {"apply.url": 1})
     urls = [r["apply"]["url"] async for r in rows.limit(5000) if (r.get("apply") or {}).get("url")]
     return {"urls": urls, "count": len(urls)}
+
+
+@router.get("/sources")
+async def sources(request: Request, db: DB, authorization: str | None = Header(None)) -> dict[str, Any]:
+    """The non-IT source pack's switches for the collector (python -m app.jobs.sources collect): on, and the keys
+    switched off. nm7.si refuses a switched-off source's jobs anyway (reason source_off)."""
+    await _auth(request, db, authorization)
+    from app.jobs.sources import SOURCES
+    from app.site import get_site
+
+    seek = (await get_site(db))["seek"]
+    off = await source_gate(db)
+    return {
+        "on": bool(seek.get("nonit_sources_on")),
+        "off": sorted(off),
+        "sources": [
+            {"key": s.key, "employer": s.employer, "sector": s.sector, "on": s.key not in off} for s in SOURCES
+        ],
+    }
 
 
 class CloseIn(BaseModel):

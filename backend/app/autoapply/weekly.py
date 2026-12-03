@@ -117,10 +117,12 @@ async def week(db, uid: str, t: datetime | None = None) -> dict[str, Any]:
         "mode": mode,
         "digest": digest,
         "lastEmailWeek": a.get("v2_week") or None,
+        "perApp": await site_per_app(db),  # minutes per application (Admin → Auto Apply)
     }
 
 
-def _lines(w: dict[str, Any]) -> list[str]:
+def _lines(w: dict[str, Any], links: bool = False) -> list[str]:
+    """links: the email lists this week's jobs with their own Approve / Skip links instead of plain lines."""
     parts = [f"{x['label']} {x['sent']}" for x in w["byChannel"] if x["sent"]]
     lines = [
         f"Last 7 days: {w['sent']} application{'s' if w['sent'] != 1 else ''} sent"
@@ -128,7 +130,9 @@ def _lines(w: dict[str, Any]) -> list[str]:
         + f" · viewed {w['viewed']} · replies {w['replies']} · interviews {w['interviews']}.",
     ]
     if w["sent"]:
-        lines.append(f"Time saved: about {minutes_saved(w['sent'])} minutes.")
+        lines.append(
+            f"Time saved: about {minutes_saved(w['sent'], w.get('perApp') or MINUTES_PER_APPLICATION)} minutes."
+        )
     if w["waiting"]:
         lines.append(f"{w['waiting']} question{'s are' if w['waiting'] != 1 else ' is'} waiting for your answer.")
     if w["ready"]:
@@ -136,8 +140,12 @@ def _lines(w: dict[str, Any]) -> list[str]:
     if w["mode"] == "digest" and w["approvals"]:
         lines.append(f"This week's list: {w['approvals']} job{'s' if w['approvals'] != 1 else ''} waiting for your "
                      "approval. Nothing is sent until you approve.")  # fmt: skip
-        lines += [f"· {d['title']} at {d['company']}" + (f" (match {d['score']})" if d.get("score") is not None else "")
-                  for d in w["digest"]]  # fmt: skip
+        if not links:
+            for d in w["digest"]:
+                lines.append(
+                    f"· {d['title']} at {d['company']}"
+                    + (f" (match {d['score']})" if d.get("score") is not None else "")
+                )
     return lines
 
 
@@ -154,7 +162,14 @@ async def send_weekly(db, mailer, u: dict[str, Any], w: dict[str, Any]) -> bool:
     if w["ready"]:
         buttons.append(("Jobs ready", "/me/auto-apply/v2?tab=ready"))
     subject = "Your Auto Apply week" + (" · this week's list" if w["mode"] == "digest" and w["approvals"] else "")
-    return await send_safely(mailer, _mail(u, subject, _lines(w), buttons))
+    rows = []
+    if w["mode"] == "digest" and w["approvals"]:
+        from app.autoapply.approvelink import email_rows
+        from app.autoapply.summary import APPROVE_LINE
+
+        rows = await email_rows(db, u["_id"], DIGEST_SHOWN)
+    lines = _lines(w, links=bool(rows)) + ([APPROVE_LINE] if rows else [])
+    return await send_safely(mailer, _mail(u, subject, lines, buttons, rows))
 
 
 async def routine(db, u: dict[str, Any], site: dict[str, Any], day: str, mailer=None) -> dict[str, Any]:
@@ -224,7 +239,7 @@ async def get_week(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 # takes the consent back. English, Telugu or Hindi (their Easy dashboard language; English while Telugu and Hindi are
 # hidden). Admin → Auto Apply previews it for a person and shows how many went each week.
 
-MINUTES_PER_APPLICATION = 6  # time saved per application sent (a later PR can move this to Admin settings)
+MINUTES_PER_APPLICATION = 6  # the default; Admin → Auto Apply sets it (site auto_apply.minutes_per_app, 1-60)
 REPORT_PURPOSE = "weekly_report"
 REPORT_HOUR = 10  # IST: after the Auto Apply morning run (from 07:00) has sent its own weeks
 AUTO_WAIT_UNTIL = 14  # IST: until then an Auto Apply person whose run hasn't happened today waits for it
@@ -289,16 +304,35 @@ TEXT: dict[str, dict[str, str]] = {
 }  # Telugu and Hindi are AI drafts until a native speaker checks them (like the job alert emails)
 
 
-def minutes_saved(applied: int) -> int:
-    return int(applied) * MINUTES_PER_APPLICATION
+def per_app(site: dict[str, Any]) -> int:
+    """Minutes one application takes by hand: Admin → Auto Apply's setting (the same number as the dashboard pill's
+    "min saved"), kept within 1-60; the default when unset."""
+    try:
+        n = int((site.get("auto_apply") or {}).get("minutes_per_app") or MINUTES_PER_APPLICATION)
+    except (TypeError, ValueError):
+        n = MINUTES_PER_APPLICATION
+    return min(60, max(1, n))
 
 
-async def report_numbers(db, uid: str, t: datetime | None = None) -> dict[str, Any]:
+async def site_per_app(db) -> int:
+    from app.site import get_site
+
+    return per_app(await get_site(db))
+
+
+def minutes_saved(applied: int, per: int = MINUTES_PER_APPLICATION) -> int:
+    return int(applied) * per
+
+
+async def report_numbers(db, uid: str, t: datetime | None = None, per: int | None = None) -> dict[str, Any]:
     """The job seeker's last 7 days from their own records: applications (every way they applied), replies
-    (a company's email reply, or an application moved to shortlisted / interview / offer / rejected) and interviews."""
+    (a company's email reply, or an application moved to shortlisted / interview / offer / rejected) and interviews.
+    `per`: minutes per application (Admin → Auto Apply); read from the site settings when not given."""
     from app.core.db import APPLICATIONS, HIRE_SLOTS
 
     t = t or now()
+    if per is None:
+        per = await site_per_app(db)
     since = t - timedelta(days=7)
     applied = await db[APPLICATIONS].count_documents({"user_id": uid, "created_at": {"$gte": since}})
     moved = await db[APPLICATIONS].count_documents(
@@ -310,7 +344,12 @@ async def report_numbers(db, uid: str, t: datetime | None = None) -> dict[str, A
                                  {"interview.at": {"$gte": since}}]}
     )  # fmt: skip
     interviews += await db[HIRE_SLOTS].count_documents({"user_id": uid, "booked_at": {"$gte": since}})
-    return {"applied": applied, "replies": replies, "interviews": interviews, "minutesSaved": minutes_saved(applied)}
+    return {
+        "applied": applied,
+        "replies": replies,
+        "interviews": interviews,
+        "minutesSaved": minutes_saved(applied, per),
+    }
 
 
 def report_worth(n: dict[str, Any]) -> bool:
@@ -419,7 +458,7 @@ async def send_reports(db, mailer, limit: int = REPORT_BATCH, t: datetime | None
             continue  # their Auto Apply run (and its week) comes first this morning
         if not await C.has(db, u["_id"], REPORT_PURPOSE) or not await claim_week(db, u["_id"], wk):
             continue
-        n = await report_numbers(db, u["_id"], t)
+        n = await report_numbers(db, u["_id"], t, per_app(site))
         if not report_worth(n):
             await count_sent(db, wk, "empty")
             continue
@@ -444,7 +483,7 @@ async def _report_out(db, uid: str) -> dict[str, Any]:
     p = C.PURPOSES[REPORT_PURPOSE]
     u = await db[USERS].find_one({"_id": uid}, {"notify": 1}) or {}
     return {"on": await C.has(db, uid, REPORT_PURPOSE) and not _email_off(u), "purpose": REPORT_PURPOSE,
-            "title": p.title, "text": p.text, "minutesPerApplication": MINUTES_PER_APPLICATION}  # fmt: skip
+            "title": p.title, "text": p.text, "minutesPerApplication": await site_per_app(db)}  # fmt: skip
 
 
 @me.get("")
@@ -505,7 +544,7 @@ async def report_admin(db: DB, _: AdminAuth("jobs"), user: str = Query("", max_l
         "weeks": weeks,
         "optedIn": len(await db[TRUST_CONSENTS].distinct(
             "user_id", {"purpose": REPORT_PURPOSE, "withdrawn_at": None, "version": {"$gte": p.version}})),
-        "minutesPerApplication": MINUTES_PER_APPLICATION,
+        "minutesPerApplication": await site_per_app(db),
         "thisWeek": week_key(now()),
         "preview": None,
     }  # fmt: skip

@@ -8,6 +8,7 @@ import { Kpi, PageHead, Panel, Tabs } from '../AdminUI';
 import { Loading, day, emptyIf, http, useAction, useApi, when } from './common';
 import { SortTh, useSort } from './sort';
 import JobQuality from './JobQuality';
+import JobCompanies from './JobCompanies';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -51,7 +52,7 @@ export function LiveJobs() {
   return (
     <div className="adx adx-jobs stack g16">
       <PageHead title="Jobs" sub="Every job on nm7.si/jobs: from the morning job collector, added here, or bulk imported. Changes are in the audit log." />
-      <Tabs label="Show" tabs={[['jobs', 'Jobs'], ['collector', 'Collector review'], ['reports', 'Reports'], ['removals', 'Removal requests'], ['import', 'Bulk import'], ['expired', 'Expired links'], ['quality', 'Data quality']]} value={tab} onChange={setTab} />
+      <Tabs label="Show" tabs={[['jobs', 'Jobs'], ['collector', 'Collector review'], ['reports', 'Reports'], ['removals', 'Removal requests'], ['companies', 'Companies'], ['import', 'Bulk import'], ['expired', 'Expired links'], ['quality', 'Data quality']]} value={tab} onChange={setTab} />
       {tab === 'jobs' && <JobList />}
       {tab === 'import' && <BulkImport onDone={() => setTab('jobs')} />}
       {tab === 'expired' && <Expired />}
@@ -59,6 +60,7 @@ export function LiveJobs() {
       {tab === 'removals' && <Removals />}
       {tab === 'collector' && <CollectorReview />}
       {tab === 'quality' && <JobQuality />}
+      {tab === 'companies' && <JobCompanies />}
     </div>
   );
 }
@@ -346,7 +348,32 @@ function Expired() {
 
 /** A company job waiting for review (scam signs / the AI check): why, then approve or reject with a reason typed here. */
 // round J: why a collector job waits for review
-const COLLECTOR_WHY = { no_page_text: 'No page text to summarise (the official page was empty or too short)', summary_failed: 'The summary failed a check (too long, copied the page, or had contact details)', summary_unavailable: 'AI summaries are off (no API key)', ai_error: 'The AI could not be reached (an API error); sent back to the collector, so its next run writes the summary', ai_daily_limit: "Today's AI summaries for the collector are used up", experience_not_stated: 'Experience not stated', city_not_stated: 'City not stated' };
+const COLLECTOR_WHY = { no_page_text: 'No page text to summarise (the official page was empty or too short)', summary_failed: 'The summary failed a check (too long, copied the page, or had contact details)', summary_unavailable: 'AI summaries are off (no API key)', ai_error: 'The AI could not be reached (an API error); sent back to the collector, so its next run writes the summary', ai_daily_limit: "Today's AI summaries for the collector are used up", experience_not_stated: 'Experience not stated', city_not_stated: 'City not stated', title_is_place: 'The title is only a place (fix the title, then approve)' };
+
+/** 30 Nov: live careers-site jobs whose title is only a place ("Vilnius, Lithuania"): count them, then move them here. */
+export function PlaceTitles({ run, busy, toast, onDone }) {
+  const [found, setFound] = useState(null);
+  const check = () => run(async () => setFound(await http('/api/admin/jobs/review/place-titles', { method: 'POST', body: {} })));
+  const move = () => run(async () => {
+    const r = await http('/api/admin/jobs/review/place-titles', { method: 'POST', body: { apply: true } });
+    toast(`${r.moved} moved here: fix each title (Edit), then approve`);
+    setFound(null);
+    onDone();
+  });
+  return (
+    <div className="stack g4" data-testid="rq-place">
+      <div className="row g8" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
+        <span className="small">Live jobs whose title is only a place</span>
+        {found === null
+          ? <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={check} data-testid="rq-place-check">Check</button>
+          : found.found > 0
+            ? <><button type="button" className="btn btn-signal btn-sm" disabled={busy} onClick={move} data-testid="rq-place-move">Move {found.found} here</button><button type="button" className="btn btn-outline btn-sm" onClick={() => setFound(null)}>Not now</button></>
+            : <span className="xs muted">None found.</span>}
+      </div>
+      {found?.examples?.length > 0 && <span className="xs muted" style={{ overflowWrap: 'anywhere' }}>{found.examples.map((x) => `${x.title || '(empty)'} · ${x.company}`).join('; ')}</span>}
+    </div>
+  );
+}
 
 function ReviewBox({ j, onDone }) {
   const toast = useToast();
@@ -465,6 +492,15 @@ function CollectorReview() {
             : <button type="button" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setSure(true)} data-testid="cr-abroad">Close jobs outside India ({d.outsideIndia})</button>)
             : <span className="small">None waiting.</span>}
         </section>
+        {(d.bySource || []).length > 0 && (
+          <section className="card stack g8" aria-label="Non-IT sources" data-testid="cr-sources">
+            <strong>Non-IT sources</strong>
+            <span className="small muted">Jobs on nm7.si now from each non-IT source. Turn them on or off in Settings &gt; Job collector.</span>
+            <ul className="stack g4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {d.bySource.map((x) => <li key={x.key} className="small" data-testid={`cr-src-${x.key}`}><strong>{x.employer}</strong> ({x.sector}): {x.live} live, {x.review} waiting</li>)}
+            </ul>
+          </section>
+        )}
         <ReviewQueue reasons={Object.keys(d.byReason)} onChanged={st.reload} />
       </div>
     )}</Loading>
@@ -522,6 +558,7 @@ function ReviewQueue({ reasons, onChanged }) {
           : <button type="button" className="btn btn-outline btn-sm" onClick={() => setSureCity(true)} data-testid="rq-city">Approve all that have a city ({st.data.cityReady})</button>)
           : <span className="xs muted">No job is held only for a city that can be filled.</span>)}
       </div>
+      <PlaceTitles run={run} busy={busy} toast={toast} onDone={refresh} />
       <span className="small muted">“Approve all that have a city” puts live the jobs whose only issue is a missing city, when the city is in their stored location, summary or title; the city is filled in. Jobs without a summary are never approved: Edit, write one in your own words, then Approve.</span>
       <form className="row g8 ad-toolbar" style={{ flexWrap: 'wrap', alignItems: 'flex-end' }} aria-label="Find waiting jobs" onSubmit={(e) => { e.preventDefault(); setPage(1); clear(); setApplied(f); }}>
         <div className="field" style={{ flex: '2 1 200px' }}><label className="label" htmlFor="rq-q">Find</label><input id="rq-q" className="input" placeholder="Title, company or place" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} /></div>

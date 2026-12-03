@@ -96,6 +96,9 @@ SEEK = {  # Phase 6: job seekers
     "salaries_mode": "auto",  # auto (the rule above) · show (always) · hide (always)
     "pass_score": 60,  # S2: the skill check score (%) that, with the project sent, gives "Skill verified"
     "collector_ai_daily": 3000,  # J2: AI summaries a day for the morning job collector (over it: jobs wait for review)
+    # 1 Dec: the non-IT source pack (app/jobs/sources). Off until Admin turns it on; any one source can be switched off
+    "nonit_sources_on": False,
+    "collector_sources_off": [],
 }
 
 HIRE = {
@@ -150,6 +153,8 @@ def defaults() -> dict[str, Any]:
         # Auto Apply (Phase 3): the off switch and every default (Admin → Auto Apply)
         "auto_apply": dict(AUTO_APPLY),
         "auto_apply_v2": {**AUTO_APPLY_V2, "testers": []},
+        # WhatsApp updates for job seekers (app/autoapply/wa.py): OFF until Meta approves its templates
+        "wa_updates": {"on": False, "per_day": 3},
         # the Easy dashboard (Phase 4): on / off and which dashboard people get before they choose (Admin → Settings)
         "simple": {**SIMPLE, "weights": dict(SIMPLE["weights"])},
         # Telugu and Hindi (switches, voice, emails): hidden until a native speaker has checked them (Admin → Settings)
@@ -177,6 +182,7 @@ async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]
     out["job_checks"] = {**out["job_checks"], **(stored.get("job_checks") or {})}
     out["auto_apply"] = {**out["auto_apply"], **(stored.get("auto_apply") or {})}
     out["auto_apply_v2"] = {**out["auto_apply_v2"], **(stored.get("auto_apply_v2") or {})}
+    out["wa_updates"] = {**out["wa_updates"], **(stored.get("wa_updates") or {})}
     out["simple"] = {**out["simple"], **(stored.get("simple") or {})}
     out["languages"] = {**out["languages"], **(stored.get("languages") or {})}
     out["hire"] = {**out["hire"], **(stored.get("hire") or {})}
@@ -187,6 +193,7 @@ async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]
     out["trust"] = {**out["trust"], **st}
     out["trust"]["inactivity"] = {**TRUST["inactivity"], **(st.get("inactivity") or {})}
     out["trust"]["retention"] = dict(st.get("retention") or {})
+    out["runner"] = dict(stored.get("runner") or {})  # Playground B: the code runner switch (app/runner)
     out["daily_summary_sent"] = stored.get("daily_summary_sent")
     out["rule_runs"] = stored.get("rule_runs", {})
     return out

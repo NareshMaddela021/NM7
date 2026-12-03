@@ -174,6 +174,13 @@ async def consent(body: AgreeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     site = await _allowed(db, uid)
     if not body.agree:
         raise ApiError(400, "consent", "Tick the box so Nm7 may apply for you.")
+    await give_consent(db, uid, site)
+    return await _status(db, uid, site)
+
+
+async def give_consent(db, uid: str, site: dict[str, Any], data: dict[str, Any] | None = None) -> None:
+    """The person's own explicit opt-in (they ticked the box or tapped the button themselves): rules saved, the ATS
+    gate passed, then consent stored with its exact words. Also used by the college default's one-tap prompt."""
     a = (await _user(db, uid)).get("auto_apply") or {}
     if not a.get("roles"):
         raise ApiError(400, "roles", "Save your rules first.")
@@ -196,8 +203,7 @@ async def consent(body: AgreeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     if not a.get("consent_at"):
         sets |= {"auto_apply.consent_at": t, "auto_apply.started_at": t}
     await db[USERS].update_one({"_id": uid}, {"$set": sets})
-    await audit(db, uid, "auto_apply.v2_consent", data={"text": CONSENT_TEXT})
-    return await _status(db, uid, site)
+    await audit(db, uid, "auto_apply.v2_consent", data={"text": CONSENT_TEXT, **(data or {})})
 
 
 @router.post("/pause")
@@ -505,16 +511,29 @@ async def _partner_kick(db) -> None:
     await forms.kick(db)
 
 
-@router.post("/approvals/{iid}/skip")
-async def skip(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    await _allowed(db, auth.user.id)
+SKIPPABLE = ("waiting_approval", "queued", "ready")
+
+
+async def skip_item(db, uid: str, iid: str, states: tuple[str, ...] = SKIPPABLE) -> bool:
+    """The candidate skipped this job (here, with the one-tap Skip link or WhatsApp updates' Skip): nothing is sent."""
     r = await db[AUTO_ITEMS].update_one(
-        {"_id": iid, "user_id": auth.user.id, "state": {"$in": ["waiting_approval", "queued", "ready"]}},
+        {"_id": iid, "user_id": uid, "state": {"$in": list(states)}},
         {"$set": {"state": "skipped", "reason": "candidate", "updated_at": now()}, "$unset": {"counted_day": ""}},
     )
-    if not r.modified_count:
+    return bool(r.modified_count)
+
+
+async def skip_one(db, uid: str, iid: str, states: tuple[str, ...] = SKIPPABLE) -> str:
+    """Skip one job (never sent). Also used by the one-tap Skip link (app/autoapply/approvelink.py)."""
+    await _allowed(db, uid)
+    if not await skip_item(db, uid, iid, states):
         raise ApiError(404, "not_found", "This job isn’t waiting for you any more.")
-    return {"state": "skipped"}
+    return "skipped"
+
+
+@router.post("/approvals/{iid}/skip")
+async def skip(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    return {"state": await skip_one(db, auth.user.id, iid)}
 
 
 @router.get("/sent/{iid}")
@@ -587,6 +606,36 @@ async def email_settings(body: EmailIn, auth: CustomerAuth, db: DB) -> dict[str,
     )
     await audit(db, uid, "auto_apply.v2_email", data={"on": body.email_on, "follow_up": body.follow_up})
     return await _email_status(db, uid, site)
+
+
+# ---------- the 10-minute check's Verified tag on Auto Apply applications (app/autoapply/verified.py) ----------
+
+
+class VerifiedTagIn(CamelModel):
+    on: bool
+
+
+@router.get("/verified-tag")
+async def verified_tag(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    from app.autoapply import verified
+
+    await _allowed(db, auth.user.id)
+    return await verified.status(db, auth.user.id)
+
+
+@router.put("/verified-tag")
+async def verified_tag_set(body: VerifiedTagIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    """ "Add my Verified tag" for every Auto Apply application to a matching job: the person's consent (OFF by default),
+    with its time; turning it off stops it for every application from now on."""
+    from app.autoapply import verified
+
+    uid = auth.user.id
+    await _allowed(db, uid)
+    await db[USERS].update_one(
+        {"_id": uid}, {"$set": {"auto_apply.add_verified": body.on, "auto_apply.add_verified_at": now()}}
+    )
+    await audit(db, uid, "auto_apply.v2_verified_tag", data={"on": body.on})
+    return await verified.status(db, uid)
 
 
 @router.get("/replies")

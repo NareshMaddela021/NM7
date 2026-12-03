@@ -301,6 +301,9 @@ async def test_task_without_ai_waits_for_a_person_then_badge_and_hire_now(
     await c.put("/api/me/hire", json=READY)
     url = f"/api/company/{cid}/hire/shortlist"
     row = (await client.get(url, params={"job": job}, headers=H(session))).json()["items"][0]
+    assert row["skillVerified"] is None and row["verified"] == []  # privacy: not shared yet, so no badge at all
+    assert (await c.put(f"{URL}/{aid}/share", json={"share": True})).status_code == 200
+    row = (await client.get(url, params={"job": job}, headers=H(session))).json()["items"][0]
     assert row["skillVerified"]["test"] == "SQL" and row["skillVerified"]["bandLabel"] == "1–3 years"
     assert (
         row["skillVerified"]["taskStars"] == 4.0 and row["skillVerified"]["forThisJob"] and "integrity" not in str(row)
