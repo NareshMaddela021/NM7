@@ -85,3 +85,6 @@ export function readingTime(doc) {
   const words = plainText(doc).split(' ').filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
+
+/** How many h2/h3 headings an article's HTML has (the "On this page" list needs at least two). */
+export const headingCount = (html) => (String(html || '').match(/<h[23][\s>]/g) || []).length;

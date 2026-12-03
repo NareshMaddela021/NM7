@@ -33,6 +33,23 @@ const siteFonts = () => ({ name: 'nm7-fonts', transformIndexHtml: { order: 'pre'
 export const withAsyncCss = (html) => html.replace(/<link rel="stylesheet" crossorigin href="(\/assets\/index-[\w-]+\.css)">/, (m, href) =>
   `<link rel="preload" as="style" crossorigin href="${href}">\n    <link rel="stylesheet" crossorigin href="${href}" media="print" data-async-css>\n    <noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`);
 
+// The app's header (and the box of the picture beside the list heading) as static HTML, for the pre-rendered blog
+// pages: rendered from the app's own components (src/pages/blog/chrome.jsx), so the static page and the app have the
+// same layout and nothing moves when the app takes over. A problem only logs a warning (a plain header is used).
+async function blogChrome() {
+  let server;
+  try {
+    const { createServer } = await import('vite');
+    server = await createServer({ configFile: false, root: resolve('.'), plugins: [react()], logLevel: 'error', appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false } });
+    return (await server.ssrLoadModule('/src/pages/blog/chrome.jsx')).blogChrome();
+  } catch (e) {
+    console.warn(`[blog] WARNING: could not render the page header for the blog pages (${e.message}); using a plain one.`);
+    return null;
+  } finally {
+    await server?.close();
+  }
+}
+
 const afterBuild = () => ({
   name: 'nm7-after-build',
   apply: 'build',
@@ -45,7 +62,7 @@ const afterBuild = () => ({
     // the shell the bot-ready job, company and salary pages are made from (api/page.js reads it)
     copyFileSync(resolve('dist/index.html'), resolve('dist/app-shell.html'));
     const { prerenderBlog } = await import('./scripts/prerender-blog.mjs');
-    await prerenderBlog({ dist: resolve('dist') });
+    await prerenderBlog({ dist: resolve('dist'), chrome: await blogChrome() });
     const { prerenderStatic } = await import('./scripts/prerender-static.mjs');
     await prerenderStatic({ dist: resolve('dist') });
     // the home and /jobs share images, drawn again with today's live jobs count (scripts/og-images.mjs)

@@ -20,6 +20,8 @@ from app.core.email import Mailer, MailerDep, send_safely
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
+from app.me.squad import on_paid as squad_paid
+from app.me.squad import on_refund as squad_refund
 from app.orders import emails
 from app.orders.models import Order
 from app.orders.schemas import OrderOut
@@ -133,13 +135,14 @@ async def verify_payment(body: VerifyIn, auth: CustomerAuth, db: DB, mailer: Mai
             "We couldn’t confirm this payment. If money left your account, "
             "it will be confirmed automatically or refunded.",
         )
-    first = False
+    first, p = False, None
     if not (payment.status == "captured" and payment.razorpay_payment_id == body.razorpay_payment_id):
         # (else the webhook got here first and already checked the payment)
         p = await _check_with_razorpay(db, order, body.razorpay_order_id, body.razorpay_payment_id)
         order, first = await mark_paid(db, payment.id, body.razorpay_payment_id, p.get("method"), raw=p)
     if first:
         await _send_receipt(db, mailer, order)
+        await squad_paid(db, order, p)  # an invited friend's first paid plan: the Auto Apply bonus for both
     return await order_view(db, await get_order(db, order.id))
 
 
@@ -264,14 +267,18 @@ async def _on_payment_failed(db: AsyncDatabase, event: dict[str, Any]) -> None:
 async def handle_event(db: AsyncDatabase, event: dict[str, Any]) -> Order | None:
     """Returns an order that just became paid (to email the receipt), if any."""
     kind = event.get("event")
-    if kind in ("payment.captured", "order.paid"):
-        return await _on_payment_captured(db, event)
-    if kind == "payment_link.paid":
-        return await _on_link_paid(db, event)
+    if kind in ("payment.captured", "order.paid", "payment_link.paid"):
+        paid = await (_on_link_paid if kind == "payment_link.paid" else _on_payment_captured)(db, event)
+        if paid:  # an invited friend's first paid plan: the Auto Apply bonus for both (app/me/squad.py)
+            await squad_paid(db, paid, _entity(event, "payment"))
+        return paid
     if kind == "payment.failed":
         await _on_payment_failed(db, event)
     elif kind in ("refund.processed", "refund.failed"):
         await on_refund_webhook(db, event)
+        refund = _entity(event, "refund")
+        if kind == "refund.processed" and refund.get("payment_id"):  # squad rewards from that payment go back
+            await squad_refund(db, razorpay_payment_id=refund["payment_id"])
     return None
 
 

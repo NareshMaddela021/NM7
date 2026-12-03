@@ -332,3 +332,61 @@ async def send_alerts(db, mailer: Mailer, limit: int = BATCH, t: datetime | None
     if sent:
         log.info("saved search alerts: %d email(s) sent", sent)
     return sent
+
+
+# --- p2d follow-up: "Save as my default" for the job search's Exclude filter ------------------------------------------
+#   GET    /api/me/job-search-default            {excludeStaffing, excludeCompany, at} (nothing saved: false, [], None)
+#   PUT    /api/me/job-search-default {excludeStaffing, excludeCompany}   saves the person's current exclusions
+#   DELETE /api/me/job-search-default            clears it
+# Kept on the person's own user record (users.job_search_default), a preference like the Notifications switches, and
+# removed with the account (app/me/erase.py). /jobs puts it on the search when the address has no Exclude of its own.
+
+default = APIRouter(prefix="/api/me/job-search-default", tags=["job search"])
+DEFAULT_FIELD = "job_search_default"
+DEFAULT_MAX = 10  # companies, like the Exclude filter itself
+DEFAULT_RULES = [(30, timedelta(minutes=10))]  # saves a person may make
+
+
+def _co_name(v: str) -> str:
+    return " ".join(str(v or "").replace(",", " ").split())[:60]  # a comma would split it in the search's address
+
+
+class DefaultIn(CamelModel):
+    exclude_staffing: bool = False
+    exclude_company: list[str] = Field(default_factory=list, max_length=DEFAULT_MAX)
+
+
+def _default_out(u: dict[str, Any] | None) -> dict[str, Any]:
+    d = (u or {}).get(DEFAULT_FIELD) or {}
+    return {"excludeStaffing": bool(d.get("exclude_staffing")), "excludeCompany": list(d.get("exclude_company") or []),
+            "at": ms(d.get("at"))}  # fmt: skip
+
+
+@default.get("")
+async def get_default(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    return _default_out(await db[USERS].find_one({"_id": auth.user.id}, {DEFAULT_FIELD: 1}))
+
+
+@default.put("")
+async def put_default(body: DefaultIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    uid = auth.user.id
+    key = f"job-search-default:{uid}"
+    await rate_limit.check(db, key, DEFAULT_RULES)
+    await rate_limit.record(db, key)
+    names: list[str] = []
+    for x in body.exclude_company:
+        n = _co_name(x)
+        if n and n.lower() not in {y.lower() for y in names}:
+            names.append(n)
+    if not body.exclude_staffing and not names:  # nothing excluded: no default
+        await db[USERS].update_one({"_id": uid}, {"$unset": {DEFAULT_FIELD: ""}})
+        return _default_out(None)
+    d = {"exclude_staffing": body.exclude_staffing, "exclude_company": names, "at": now()}
+    await db[USERS].update_one({"_id": uid}, {"$set": {DEFAULT_FIELD: d}})
+    return _default_out({DEFAULT_FIELD: d})
+
+
+@default.delete("")
+async def clear_default(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    await db[USERS].update_one({"_id": auth.user.id}, {"$unset": {DEFAULT_FIELD: ""}})
+    return _default_out(None)
