@@ -19,12 +19,23 @@ async function staticJson(path) {
   } catch { return null; }
 }
 
+/** The list the page itself carries, at once (no waiting): the app's first frame then matches the pre-rendered page. */
+export function builtIndexNow() {
+  const d = pageData();
+  return Array.isArray(d?.posts) && d?.categories ? { builtAt: d.builtAt, posts: d.posts, categories: d.categories, ...(d.aliases ? { aliases: d.aliases } : {}) } : null;
+}
+/** The post this page was built for, with its related posts, at once; null on any other page. */
+export function builtPostNow(slug) {
+  const d = pageData();
+  return d?.post?.slug === slug ? { post: d.post, related: Array.isArray(d.related) ? d.related : null } : null;
+}
+
 let index = null;
 /** What the build saw: { builtAt, posts (newest first, without bodies), categories }; the live list if there is none. */
 export function getIndex() {
   index ||= (async () => {
-    const d = pageData();
-    if (Array.isArray(d?.posts) && d?.categories) return { builtAt: d.builtAt, posts: d.posts, categories: d.categories };
+    const now = builtIndexNow();
+    if (now) return now;
     const j = await staticJson('/blog/data.json');
     if (Array.isArray(j?.posts)) return j;
     return liveIndex();

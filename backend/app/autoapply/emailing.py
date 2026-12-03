@@ -453,9 +453,10 @@ def footer(name: str, first: str, optout: str) -> list[str]:
 
 
 def application_letter(
-    name: str, company: str, title: str, cover: list[str], profile: str, optout: str
+    name: str, company: str, title: str, cover: list[str], profile: str, optout: str, verified: str = ""
 ) -> tuple[str, str, str]:
-    """(subject, text, html): the cover note, the resume attached, the profile link, the honest footer."""
+    """(subject, text, html): the cover note, the resume attached, the profile link, the Verified tag line (only when
+    the person ticked "Add my Verified tag" for Auto Apply: app/autoapply/verified.py), the honest footer."""
     first = name.split(" ")[0] if name else name
     lines = [
         f"Dear Hiring Team at {company}," if company else "Dear Hiring Team,",
@@ -463,6 +464,7 @@ def application_letter(
         *[x for x in cover if x.strip()][:6],
         "",
         f"My resume, tailored for the {title} role, is attached." + (f" My Nm7 profile: {profile}" if profile else ""),
+        *(["", verified] if verified else []),
         "",
         "Kind regards,",
         name,
@@ -581,9 +583,13 @@ async def send_v2(db, mailer, item: dict[str, Any], j: dict[str, Any], u: dict[s
     name = (u.get("name") or "").strip() or (data.get("personal") or {}).get("name") or "A candidate"
     profile = await profile_link(db, u["_id"])
     optout = optout_url(optout_token(to_company, test))
+    from app.autoapply import verified
+
+    tag_line = await verified.line_for(db, u, j)
     subject, text, html = application_letter(
-        name, (j.get("company") or {}).get("name", ""), j["title"], copy.get("cover_note") or [], profile, optout
-    )
+        name, (j.get("company") or {}).get("name", ""), j["title"], copy.get("cover_note") or [], profile, optout,
+        tag_line,
+    )  # fmt: skip
     attachment = pdf.file_name(data)
     sent = await _send_one(
         db, mailer, u={**u, "name": name}, j=j, item_id=item["_id"], kind="first", to=to, test=test, subject=subject,

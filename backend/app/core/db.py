@@ -75,6 +75,8 @@ ROLL_LISTS = "roll_lists"  # placement dashboard: a group's roll list (_id = gro
 LINKEDIN = "linkedin_profiles"  # LinkedIn services: the link, PDF / pasted text and the latest check, per user (_id)
 LINKEDIN_PACKS = "linkedin_packs"  # who owns the LinkedIn pack (_id = user id): the paying order or an admin grant
 HOME_EVENTS = "home_events"  # home page tap counters, per day (no personal data)
+AI_REFERRALS = "ai_referrals"  # Admin → SEO: visits from AI assistants, per day x source x landing page; 13 months
+AI_VISIBILITY = "ai_visibility"  # Admin → SEO: the monthly hand-written log (question x engine x try)
 SHARE_EVENTS = "share_events"  # Share button taps per day and channel (no personal data)
 JOB_MATCHES = "job_matches"  # job search: the pasted job post, its reading, the score, outputs (per user, never shared)
 FEATURE_GRANTS = "feature_grants"  # job search packs granted by an admin (_id = "<feature>:<user id>")
@@ -126,6 +128,8 @@ AUTO_LINK_USES = "auto_link_uses"
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
+JOB_COMPANIES = "job_companies"  # companies behind the careers-page jobs: one per name (app/jobs/companies.py)
+JOB_COMPANY_LOGOS = "job_company_logos"  # one small WebP per careers-page company (app/jobs/company_logos.py)
 JOB_REMOVALS = "job_removals"  # round J: "remove this job" requests from companies (Admin → Jobs → Removal requests)
 JOB_REPORTS = "job_reports"  # _id = user:job: a student's report of a job (3 from different people pause it)
 COMPANIES = "companies"  # company accounts (Phase 2): details, registration, emails, team, trust level, review, flags
@@ -223,6 +227,12 @@ PRACTICE_ATTEMPTS = "practice_attempts"  # Phase 6 S3: practice tests (never a v
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
+# Squad invites (app/me/squad.py): invites sent per person per IST day (_id "user:YYYY-MM-DD", counts only, never a
+# friend's number), the reward records (_id = the invited friend: once per friend, ever; given on the friend's first
+# paid plan payment), and the Auto Apply bonus days they give (+5 applications a day, start / end, ended on a refund)
+SQUAD_INVITES = "squad_invites"
+SQUAD_CREDITS = "squad_credits"
+SQUAD_BONUSES = "squad_bonuses"
 PAGESPEED_RUNS = "pagespeed_runs"  # Daily report: weekly PageSpeed (6 pages) + Search Console checks; last 26
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
 PUBLIC_REPORTS = "public_reports"  # G3: Nm7's own reports (_id "fresher-hiring:YYYY-MM"): frozen once published
@@ -272,6 +282,8 @@ COLLECTIONS = (
     LINKEDIN,
     LINKEDIN_PACKS,
     HOME_EVENTS,
+    AI_REFERRALS,
+    AI_VISIBILITY,
     SHARE_EVENTS,
     JOB_MATCHES,
     FEATURE_GRANTS,
@@ -309,6 +321,8 @@ COLLECTIONS = (
     COMPANIES,
     JOB_REPORTS,
     JOB_REMOVALS,
+    JOB_COMPANIES,
+    JOB_COMPANY_LOGOS,
     TALENT_POOL,
     AUTO_ITEMS,
     AUTO_COPIES,
@@ -400,6 +414,9 @@ COLLECTIONS = (
     JOINING_REPORTS,
     DAILY_REPORTS,
     COLLECTOR_RUNS,
+    SQUAD_INVITES,
+    SQUAD_CREDITS,
+    SQUAD_BONUSES,
     PAGESPEED_RUNS,
     RUNNER_RUNS,
     PUBLIC_REPORTS,
@@ -429,6 +446,18 @@ def _str(field: str) -> dict:
 
 INDEXES: dict[str, list[IndexModel]] = {
     AI_USAGE: [IndexModel("day"), IndexModel("expires_at", expireAfterSeconds=0)],
+    SQUAD_INVITES: [IndexModel("day"), IndexModel("user_id"), IndexModel("expires_at", expireAfterSeconds=0)],
+    SQUAD_CREDITS: [
+        IndexModel([("inviter_id", ASCENDING), ("month", ASCENDING)]),
+        IndexModel([("at", DESCENDING)]),
+        IndexModel("razorpay_payment_id"),
+        IndexModel("order_id"),
+    ],
+    SQUAD_BONUSES: [
+        IndexModel([("user_id", ASCENDING), ("ends_at", ASCENDING)]),
+        IndexModel("credit_id"),
+        IndexModel("expires_at", expireAfterSeconds=0),
+    ],
     USERS: [
         IndexModel("email_lc", unique=True),
         IndexModel("role"),
@@ -481,6 +510,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         # the job page's "More from this company" (and the company page's job list)
         IndexModel([("company_id", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("company.name", ASCENDING), ("posted_at", DESCENDING)]),
+        # a careers-page company's page: its open jobs, newest first (app/jobs/companies.py)
+        IndexModel([("company_key", ASCENDING), ("status", ASCENDING), ("posted_at", DESCENDING)]),
         # hotfix 1 Dec: the job page's "Similar jobs" ($or of shared skills / same experience) without a full scan
         IndexModel([("skills", ASCENDING), ("posted_at", DESCENDING)]),
         IndexModel([("experience", ASCENDING), ("posted_at", DESCENDING)]),
@@ -736,6 +767,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     TALENT_POOL: [IndexModel([("company_id", ASCENDING), ("user_id", ASCENDING)], unique=True), IndexModel("user_id")],
     JOB_REMOVALS: [IndexModel([("status", ASCENDING), ("at", DESCENDING)])],
+    JOB_COMPANIES: [IndexModel([("merged_into", ASCENDING), ("jobs", DESCENDING)])],
     JOB_REPORTS: [
         IndexModel([("job_id", ASCENDING), ("state", ASCENDING)]),
         IndexModel([("state", ASCENDING), ("at", DESCENDING)]),
@@ -811,6 +843,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("org_id"),
     ],
     HOME_EVENTS: [IndexModel("day")],
+    AI_REFERRALS: [IndexModel("day")],
+    AI_VISIBILITY: [IndexModel("month")],
     SHARE_EVENTS: [IndexModel("day")],
     JOB_MATCHES: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)])],
     COURSES: [IndexModel("skill")],

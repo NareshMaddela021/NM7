@@ -175,6 +175,7 @@ class Submission:
     cover_note: list[str] = field(default_factory=list)
     answers: list[tuple[str, str]] = field(default_factory=list)
     profile_url: str = ""
+    verified: str = ""  # the 10-minute check's Verified tag line, only when the person ticked it for Auto Apply
 
     @property
     def full_name(self) -> str:
@@ -189,6 +190,8 @@ class Submission:
         parts = ["\n".join(x for x in self.cover_note if x)]
         if self.answers:
             parts.append("Screening answers (given on Nm7):\n" + "\n".join(f"Q: {q}\nA: {a}" for q, a in self.answers))
+        if self.verified:
+            parts.append(self.verified)
         if self.profile_url:
             parts.append(f"Nm7 profile: {self.profile_url}")
         parts.append("Sent by Nm7 Auto Apply on the candidate’s behalf.")

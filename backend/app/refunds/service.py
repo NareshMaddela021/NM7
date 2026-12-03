@@ -132,6 +132,10 @@ async def send_to_razorpay(
         )
 
     await transaction(record)
+    if refund.status == "processed":  # Razorpay returned the money at once: squad rewards from it go back
+        from app.me.squad import on_refund as squad_refund
+
+        await squad_refund(db, razorpay_payment_id=payment.razorpay_payment_id, order_id=order.id)
 
 
 async def _refund_for_webhook(db: AsyncDatabase, entity: dict) -> Refund | None:
