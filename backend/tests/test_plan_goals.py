@@ -9,7 +9,16 @@ import pytest
 
 from app.admin import plan_goals as pg
 from app.auth.sessions import mark_active
-from app.core.db import AI_USAGE, APPLICATIONS, AUTO_ITEMS, HELPER_STATS, HIRE_SLOTS, USERS
+from app.core.db import (
+    AI_USAGE,
+    APPLICATIONS,
+    AUTO_ITEMS,
+    HELPER_STATS,
+    HIRE_SLOTS,
+    SQUAD_CREDITS,
+    SQUAD_INVITES,
+    USERS,
+)
 from app.core.time import ist_day, now
 
 
@@ -113,7 +122,38 @@ async def test_goals_with_data(db, monkeypatch):
     assert g["whatsappOn"]["value"] == 33.3
     assert g["helperFillRate"]["value"] == 80.0
     assert g["aiPerApplication"]["value"] == 1.0 and g["aiPerApplication"]["unit"] == "₹"  # 120 × ₹0.05 ÷ 6
-    assert g["invitesPerActive"]["value"] == 0.17
+    assert g["invitesPerActive"]["value"] == 0  # a sign-up with a link alone isn't an invite sent
+    assert g["invitesPerActive"]["parts"]["joined"] == 1 and g["invitesPerActive"]["parts"]["invited"] == 0
+
+
+async def test_invites_use_the_squad_invite_counts(db):
+    """Invited / joined / purchased - reward given / taken back on a refund, from app/me/squad.py's own records."""
+    t = now()
+    for i in range(6):
+        await person(db, f"s{i}", t - timedelta(days=20), last_active_at=t - timedelta(hours=1))
+    for i in range(4):  # friends who joined with s0's or s1's link this week (and one demo: never counted)
+        await person(db, f"f{i}", t - timedelta(days=1), referred_by="s0" if i < 2 else "s1")
+    await person(db, "fdemo", t - timedelta(days=1), referred_by="s0", demo=True)
+    await person(db, "fold", t - timedelta(days=30), referred_by="s0")
+    d = lambda k: ist_day(t - timedelta(days=k))  # noqa: E731
+    await db[SQUAD_INVITES].insert_many([
+        {"_id": f"s0:{d(0)}", "user_id": "s0", "day": d(0), "n": 5},
+        {"_id": f"s0:{d(2)}", "user_id": "s0", "day": d(2), "n": 3},
+        {"_id": f"s1:{d(1)}", "user_id": "s1", "day": d(1), "n": 4},
+        {"_id": f"s2:{d(20)}", "user_id": "s2", "day": d(20), "n": 9},  # older than the window
+    ])  # fmt: skip
+    await db[SQUAD_CREDITS].insert_many([
+        {"_id": "f0", "inviter_id": "s0", "at": t - timedelta(days=1), "status": "granted"},
+        {"_id": "f1", "inviter_id": "s0", "at": t - timedelta(days=1), "status": "capped"},
+        {"_id": "f2", "inviter_id": "s1", "at": t - timedelta(days=1), "status": "flagged"},
+        {"_id": "f3", "inviter_id": "s1", "at": t - timedelta(days=2), "status": "refunded", "refunded_at": t - timedelta(hours=3)},
+        {"_id": "fold", "inviter_id": "s0", "at": t - timedelta(days=25), "status": "granted"},  # older
+    ])  # fmt: skip
+    g = by_key(await pg.section(db, t))["invitesPerActive"]
+    assert g["value"] == 2.0 and g["base"] == 6  # 12 invites sent ÷ 6 active people (the friends aren't active)
+    assert g["parts"] == {"invited": 12, "senders": 2, "joined": 4, "purchased": 4, "rewardGiven": 2, "checking": 1,
+                          "takenBack": 1}  # fmt: skip
+    assert g["note"] == "12 invites sent, 6 active people"
 
 
 async def test_tiny_denominator_withholds_the_number(db):

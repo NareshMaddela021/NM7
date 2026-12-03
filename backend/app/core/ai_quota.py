@@ -29,11 +29,13 @@ from app.core.time import IST, now
 
 Feature = Literal[
     "photos", "summary", "linkedin", "jobs", "projects", "roles", "offers", "vetting", "interview", "autoapply_tailor",
-    "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer", "tutor",
+    "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer", "company_about",
+    "tutor",
 ]  # fmt: skip
 FEATURES: tuple[Feature, ...] = (
     "photos", "summary", "linkedin", "jobs", "projects", "roles", "offers", "vetting", "interview", "autoapply_tailor",
-    "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer", "tutor",
+    "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer", "company_about",
+    "tutor",
 )  # fmt: skip
 PER_PERSON: dict[str, int] = {
     "photos": 5,
@@ -54,6 +56,7 @@ PER_PERSON: dict[str, int] = {
     "regrade": 3,  # Vetting Trust T12: the weekly second-opinion re-grade of an AI-graded answer (5% sample, capped)
     "helper_answer": 100,  # Apply helper smart answers: a backstop (the editable cap is in autoapply/helper.py)
     "tutor": 15,  # code playground AI tutor: explain an error, a hint, a code review (app/playground/tutor.py)
+    "company_about": 40,  # About the company: Admin's "Write About" button (20 a press; the daily run has its own cap)
 }
 PER_KIOSK: dict[str, int] = {
     "photos": 300,
@@ -74,6 +77,7 @@ PER_KIOSK: dict[str, int] = {
     "regrade": 600,
     "helper_answer": 600,
     "tutor": 600,
+    "company_about": 600,
 }
 DAILY_CAP = 2000  # every AI call on the site, all features together
 OUTCOMES = ("fallback", "failed", "limited", "capped", "dropped")  # always present per feature in usage()

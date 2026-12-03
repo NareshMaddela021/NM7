@@ -100,6 +100,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run budget  # the Easy dashboard: /me/simple under 150 KB of JavaScript (gzip)
+      # the blog must not jump while it loads (layout shift under 0.1): the production build with a sample blog
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:blogcls
 
   # The one pass/fail for the workflow (the go-live script reads the workflow's result; a required check, if one is
   # added later, should be this job): green only when the lint, every backend shard and the frontend passed.

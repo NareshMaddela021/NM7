@@ -264,6 +264,7 @@ NOT_GRADING: dict[str, str] = {
     "app.playground.tutor": "explains the person's own code or error to them in the playground (never a grade, never shown to companies)",
     "app.autoapply.prep": "likely interview questions from a job post, shown only to the person (no candidate data)",
     "app.jobs.collector": "summarises job posts (no person)",
+    "app.jobs.company_about": "writes 2-3 lines about a company from its own website (no person)",
     "app.companies.jobcheck": "checks a company's job post / writes a job description (no candidate)",
     "app.projects.helper": "rewrites the person's own project for their resume (shown only to them)",
     "app.summary.writer": "writes the person's own resume summary (shown only to them)",

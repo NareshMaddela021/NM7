@@ -11,6 +11,7 @@ from app.core import claude
 # every schema sent to Claude, by the module-level name each call site passes
 SENT = {
     "app.jobs.collector": ["SCHEMA"], "app.companies.jobcheck": ["AI_SCHEMA", "WRITE_SCHEMA"],
+    "app.jobs.company_about": ["SCHEMA"],
     "app.projects.helper": ["SCHEMA"], "app.summary.writer": ["SCHEMA"], "app.linkedin.pack_writer": ["SCHEMA"],
     "app.linkedin.writer": ["SCHEMA"], "app.jobsearch.interview": ["SCHEMA", "FEEDBACK_SCHEMA"],
     "app.jobsearch.ai": ["SCHEMA"], "app.jobsearch.cover": ["SCHEMA"], "app.jobsearch.tailor": ["SCHEMA"],

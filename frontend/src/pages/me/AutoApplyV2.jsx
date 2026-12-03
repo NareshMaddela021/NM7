@@ -20,6 +20,7 @@ import { ClassicEarlier, ResumeFix, V1 } from './AutoApplyClassic';
 import { EXPERIENCE, JOB_TYPES } from '../../lib/jobBoard';
 import { http } from '../../services/http';
 import OneTap from './AutoApplyOneTap';
+import VerifiedTagSetting from './AutoApplyVerifiedTag';
 import TailoredVersion from '../../components/TailoredVersion';
 import { ReviewButton } from './ReviewDrawer';
 import { Inbox, Week } from './AutoApplyReplies';
@@ -27,6 +28,7 @@ import Prep, { PrepCard, useT as usePrepT } from './AutoApplyPrep';
 import WhatsAppUpdates from './WhatsAppUpdates';
 import { MeHead } from './MeLayout';
 import { AA_CHANGED } from './AutoSummaryCard';
+import { bonusText } from './AutoBonus';
 import { Chip, Empty, FieldGroup, Skel, StickyBar } from './kit';
 import '../../styles/me-jobs.css';
 import '../../styles/me-aa2.css';
@@ -504,7 +506,7 @@ export default function AutoApplyV2({ fallback = null }) {
         <section className="mcard mcard-tight aa2-status" aria-label="Status" data-testid="aa2-status">
           <span className="stack g4" style={{ minWidth: 0 }}>
             <strong data-testid="aa2-state">{d.on ? 'Auto Apply 2.0 is on' : 'Auto Apply 2.0 is paused'}</strong>
-            <span className="xs muted">{MODES.find(([m]) => m === d.rules.mode)?.[1]} · today {d.today.used} of {d.today.limit}</span>
+            <span className="xs muted">{MODES.find(([m]) => m === d.rules.mode)?.[1]} · today {d.today.used} of {d.today.limit}{d.bonus ? ` (invite bonus ${bonusText(d.bonus)})` : ''}</span>
           </span>
           <span className="row g8 aa2-actions">
             <button type="button" className={`btn ${d.on ? 'btn-outline' : 'btn-signal'} btn-sm`} disabled={busy} onClick={() => act(`${BASE}/pause`, { paused: d.on }, d.on ? 'Paused' : 'Resumed')} data-testid="aa2-pause">{d.on ? 'Pause' : 'Resume'}</button>
@@ -543,7 +545,7 @@ export default function AutoApplyV2({ fallback = null }) {
       {tab === 'waiting' && <Waiting toast={toast} onChanged={changed} />}
       {tab === 'suggested' && <Suggested toast={toast} onChanged={changed} />}
       {tab === 'email' && <EmailPanel toast={toast} />}
-      {tab === 'rules' && <Rules d={d} onSaved={setD} toast={toast} />}
+      {tab === 'rules' && <><Rules d={d} onSaved={setD} toast={toast} /><VerifiedTagSetting toast={toast} /></>}
       {tab === 'fix' && (v1 ? <ResumeFix g={v1.gate} t={t} always /> : <Skel cards={1} />)}
       {tab === 'applied' && (v1 ? <ClassicEarlier d={v1} onSaved={setV1} t={t} toast={toast} /> : <Skel cards={2} />)}
     </div>
