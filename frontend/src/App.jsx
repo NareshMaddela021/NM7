@@ -11,6 +11,7 @@ import { StaleBuildPage, isChunkError, lazyRetry, reloadOnce } from './lib/chunk
 import { onSlow } from './services/http';
 import { reportError } from './lib/monitoring';
 import { rememberCode } from './lib/codeLink';
+import { isLandingSlug } from './lib/seo/landing';
 
 // Batch C item 26: while a page's file loads (the old page stays on screen meanwhile), a thin bar runs at the top.
 let loads = 0;
@@ -26,6 +27,12 @@ function RouteBar() {
 // a page file missing after a deploy (tab opened on the old build) reloads onto the new build
 const lazy = (load) => reactLazy(lazyRetry(tracked(load)));
 
+// /jobs/<slug>: a search landing page ("data-analyst-in-bengaluru", src/lib/seo/landing.js) or a job
+function JobOrLanding() {
+  const { slug } = useParams();
+  return isLandingSlug(String(slug || '').toLowerCase()) ? <LandingPage /> : <JobPage />;
+}
+
 // Every page is its own chunk, loaded when first opened (the home page too, round P: the 3D home is lazy).
 const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
 const Scan = lazy(() => import('./pages/Scan'));
@@ -35,6 +42,7 @@ const BlogPost = named(blog, 'BlogPost');
 const jobBoard = () => import('./pages/jobs/Jobs');
 const JobsList = named(() => import('./pages/jobs/JobSearch'), 'JobsList'); // PR C: the search page
 const JobPage = named(jobBoard, 'JobPage');
+const LandingPage = lazy(() => import('./pages/jobs/LandingPage')); // P5: search landing pages
 const Salaries = lazy(() => import('./pages/salaries/Salaries')); // Phase 6 S4: the salary guide
 const reports = () => import('./pages/reports/Reports'); // G3: the monthly Fresher Hiring Report and /reports
 const ReportsIndex = named(reports, 'ReportsIndex');
@@ -422,7 +430,8 @@ export default function App() {
         <Route path="/templates" element={<Templates />} />
         <Route path="/linkedin" element={<LinkedInPage />} />
         <Route path="/jobs" element={<JobsList />} />
-        <Route path="/jobs/:slug" element={<JobPage />} />
+        <Route path="/jobs/in/:city" element={<LandingPage />} />
+        <Route path="/jobs/:slug" element={<JobOrLanding />} />
         <Route path="/salaries" element={<Salaries />} />
         <Route path="/salaries/:role" element={<Salaries />} />
         <Route path="/reports" element={<ReportsIndex />} />
