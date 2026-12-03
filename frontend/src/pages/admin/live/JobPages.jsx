@@ -8,6 +8,7 @@ import { Kpi, PageHead, Panel, Tabs } from '../AdminUI';
 import { Loading, day, emptyIf, http, useAction, useApi, when } from './common';
 import { SortTh, useSort } from './sort';
 import JobQuality from './JobQuality';
+import JobCompanies from './JobCompanies';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -51,7 +52,7 @@ export function LiveJobs() {
   return (
     <div className="adx adx-jobs stack g16">
       <PageHead title="Jobs" sub="Every job on nm7.si/jobs: from the morning job collector, added here, or bulk imported. Changes are in the audit log." />
-      <Tabs label="Show" tabs={[['jobs', 'Jobs'], ['collector', 'Collector review'], ['reports', 'Reports'], ['removals', 'Removal requests'], ['import', 'Bulk import'], ['expired', 'Expired links'], ['quality', 'Data quality']]} value={tab} onChange={setTab} />
+      <Tabs label="Show" tabs={[['jobs', 'Jobs'], ['collector', 'Collector review'], ['reports', 'Reports'], ['removals', 'Removal requests'], ['companies', 'Companies'], ['import', 'Bulk import'], ['expired', 'Expired links'], ['quality', 'Data quality']]} value={tab} onChange={setTab} />
       {tab === 'jobs' && <JobList />}
       {tab === 'import' && <BulkImport onDone={() => setTab('jobs')} />}
       {tab === 'expired' && <Expired />}
@@ -59,6 +60,7 @@ export function LiveJobs() {
       {tab === 'removals' && <Removals />}
       {tab === 'collector' && <CollectorReview />}
       {tab === 'quality' && <JobQuality />}
+      {tab === 'companies' && <JobCompanies />}
     </div>
   );
 }
@@ -490,6 +492,15 @@ function CollectorReview() {
             : <button type="button" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setSure(true)} data-testid="cr-abroad">Close jobs outside India ({d.outsideIndia})</button>)
             : <span className="small">None waiting.</span>}
         </section>
+        {(d.bySource || []).length > 0 && (
+          <section className="card stack g8" aria-label="Non-IT sources" data-testid="cr-sources">
+            <strong>Non-IT sources</strong>
+            <span className="small muted">Jobs on nm7.si now from each non-IT source. Turn them on or off in Settings &gt; Job collector.</span>
+            <ul className="stack g4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {d.bySource.map((x) => <li key={x.key} className="small" data-testid={`cr-src-${x.key}`}><strong>{x.employer}</strong> ({x.sector}): {x.live} live, {x.review} waiting</li>)}
+            </ul>
+          </section>
+        )}
         <ReviewQueue reasons={Object.keys(d.byReason)} onChanged={st.reload} />
       </div>
     )}</Loading>

@@ -235,3 +235,11 @@ async def test_withdraw_retention_and_erase(client, outbox, db):
     await erase_user_data(db, uid)
     assert await db[PLAYGROUND_PROJECTS].count_documents({"user_id": uid}) == 0
     assert await db[PLAYGROUND_RESULTS].count_documents({"user_id": uid}) == 0
+
+
+async def test_notebook_is_a_project_kind(client, outbox, db):
+    await signup(client, outbox)
+    nb = [{"path": "notebook.json", "text": '{"v": 1, "cells": [{"type": "code", "src": "1 + 1"}]}'}]
+    r = await _make(client, kind="notebook", files=nb, folders=[], tests=[])
+    assert r.status_code == 200 and r.json()["item"]["kind"] == "notebook"
+    assert [p["kind"] for p in (await client.get(BASE)).json()["items"]] == ["notebook"]

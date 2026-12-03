@@ -29,6 +29,7 @@ const AutoApplyNumbers = lazy(() => import('./AutoApplyNumbers'));
 const SetupFunnel = lazy(() => import('./SetupFunnel')); // profile setup P4: users reaching each checklist step, per role
 const PlanGoals = lazy(() => import('./PlanGoals')); // the plan's ten numbers, each with its definition
 const TimeToHireNumbers = lazy(() => import('./TimeToHireNumbers')); // Vetting Trust T13 (internal: admins, demo left out)
+const PageSpeedSection = lazy(() => import('./PageSpeedSection')); // weekly PageSpeed (mobile) + Search Console checks
 
 function Sparkline({ series, fmt = num, label }) {
   const runs = sparkPoints(series, 120, 32);
@@ -232,6 +233,10 @@ function Report({ d, toast }) {
           <CollectorAi ai={d.collectorAi} />
         </div>
         <RecentErrors rows={d.recentErrors} />
+      </Section>
+
+      <Section id="dr-psi-h" title="PageSpeed and Search Console" sub="Google PageSpeed Insights on mobile for 6 key pages, once a week, and simple checks Search Console cares about.">
+        <Suspense fallback={<Spinner />}><PageSpeedSection p={d.pagespeed} http={http} toast={toast} when={when} /></Suspense>
       </Section>
 
       <Section id="dr-users" title="Users and business" sub="Demo accounts and demo colleges are never counted.">
