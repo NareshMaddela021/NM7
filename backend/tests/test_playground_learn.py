@@ -243,3 +243,104 @@ async def test_notebook_is_a_project_kind(client, outbox, db):
     r = await _make(client, kind="notebook", files=nb, folders=[], tests=[])
     assert r.status_code == 200 and r.json()["item"]["kind"] == "notebook"
     assert [p["kind"] for p in (await client.get(BASE)).json()["items"]] == ["notebook"]
+
+
+# --- daily challenges -------------------------------------------------------------------------------------------
+
+
+async def test_daily_challenge_by_role_and_streak(client, outbox, db, monkeypatch):
+    from datetime import date, timedelta
+
+    from app.playground import daily_challenges as CH
+
+    r = (await client.get("/api/public/playground/challenges/today?role=devops-aws&lang=hi")).json()
+    assert r["role"] == "devops-aws" and "hidden" not in r["problem"] and r["problem"]["hiddenCount"] >= 3
+    assert {x["slug"] for x in r["roles"]} == {x["slug"] for x in CH.TECH} and "python" in {
+        x["slug"] for x in r["roles"]
+    }
+    assert r["problem"]["id"] in {p["id"] for p in PB.for_role("devops-aws")}
+    # an unknown role gets the default; the same day and role always give the same problem; days differ
+    assert (await client.get("/api/public/playground/challenges/today?role=nope")).json()["role"] == CH.DEFAULT
+    d = date(2026, 11, 29)
+    assert CH.pick(d, "sql") is CH.pick(d, "sql")
+    assert len({CH.pick(d + timedelta(days=i), "sql")["id"] for i in range(20)}) > 1
+    await signup(client, outbox)
+    uid = await _uid(db)
+    assert (await client.get("/api/me/playground/challenges")).json()["streak"] == 0
+    # solved the day before yesterday and yesterday: a streak of 2 that still stands today
+    t = CH.today()
+    for i in (1, 2):
+        k = CH.key_of(t - timedelta(days=i))
+        await db[PLAYGROUND_RESULTS].insert_one(
+            {"_id": f"{uid}:{k}", "user_id": uid, "key": k, "best": 100, "at": now()}
+        )
+    s = (await client.get("/api/me/playground/challenges")).json()
+    assert (
+        s["streak"] == 2 and s["solvedToday"] is False and [x["solved"] for x in s["days"][:3]] == [False, True, True]
+    )
+    body = {"role": "python", "language": "python", "source": "# MOCK:PASSN=2"}  # samples only: not solved
+    r = (await client.post("/api/me/playground/challenges/check", json=body)).json()
+    assert r["score"] == 0 and r["streak"] == 2 and r["solvedToday"] is False
+    r = (await client.post("/api/me/playground/challenges/check", json={**body, "source": "print(1)"})).json()
+    assert r["score"] == 100 and r["streak"] == 3 and r["solvedToday"] is True
+    assert (await client.post("/api/me/playground/challenges/check", json={**body, "role": "nurse"})).status_code == 400
+
+
+# --- the AI tutor -----------------------------------------------------------------------------------------------
+
+
+async def test_tutor_checks_answers_and_stays_in_the_limits(client, outbox, db, monkeypatch):
+    from app.core import ai_quota, claude
+    from app.core.config import get_settings
+    from app.playground import tutor as T
+
+    body = {"mode": "hint", "language": "python", "code": "print(input())", "problem": "sum-two", "lang": "te"}
+    assert (await client.post("/api/me/playground/tutor", json=body)).status_code == 401
+    await signup(client, outbox)
+    monkeypatch.setattr(get_settings(), "anthropic_api_key", "")
+    r = await client.post("/api/me/playground/tutor", json=body)
+    assert r.status_code == 503 and r.json()["error"]["code"] == "no_ai"
+    monkeypatch.setattr(get_settings(), "anthropic_api_key", "test-key")
+    seen = {}
+    answers = iter([{"lines": ["Split the line into two parts first."]}])
+
+    async def fake(feature, content, schema, check, **kw):
+        seen["text"] = content[0]["text"]
+        return check(next(answers))
+
+    monkeypatch.setattr(claude, "ask_models", fake)
+    r = (await client.post("/api/me/playground/tutor", json=body)).json()
+    assert r == {"lines": ["Split the line into two parts first."], "ai": True}
+    # the statement and samples go to the AI, the hidden tests never; the answer language is asked for
+    assert "two whole numbers" in seen["text"] and "Telugu" in seen["text"]
+    assert not any(h["stdin"] in seen["text"] for h in PB.BY_ID["sum-two"]["hidden"] if len(h["stdin"]) > 4)
+    # a hint that hands over code, a code block, or too many lines is not sent
+    for bad in (
+        {"lines": ["a, b = map(int, input().split())"]},
+        {"lines": ["```print(1)```"]},
+        {"lines": ["x"] * 7},
+        {"lines": []},
+    ):
+        with pytest.raises(claude.Unusable):
+            T.check("hint")(bad)
+    assert T.check("review")({"lines": ["Good names.", "for loops are fine here;"]})
+
+    # the AI failing: 503, counted as failed
+    async def down(*a, **k):
+        raise claude.Unusable("unsafe")
+
+    monkeypatch.setattr(claude, "ask_models", down)
+    assert (await client.post("/api/me/playground/tutor", json=body)).status_code == 503
+    # explain needs an error; unknown modes are refused
+    assert (await client.post("/api/me/playground/tutor", json={**body, "mode": "explain"})).json()["error"][
+        "code"
+    ] == "error"
+    assert (await client.post("/api/me/playground/tutor", json={**body, "mode": "solve"})).status_code == 400
+    # the person's daily limit
+    monkeypatch.setitem(ai_quota.PER_PERSON, "tutor", 2)
+    monkeypatch.setattr(claude, "ask_models", lambda *a, **k: fake_ok())
+
+    async def fake_ok():
+        return ["ok"]
+
+    assert (await client.post("/api/me/playground/tutor", json=body)).status_code == 429

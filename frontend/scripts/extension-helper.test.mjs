@@ -225,8 +225,8 @@ describe('manifest', () => {
     }
   });
 
-  it('is ready for the store: version 1.1.0, icons 16 / 32 / 48 / 128 of the right size, no emoji or icon symbols', () => {
-    expect(m.version).toBe('1.1.0');
+  it('is ready for the store: version 1.2.0, icons 16 / 32 / 48 / 128 of the right size, no emoji or icon symbols', () => {
+    expect(m.version).toBe('1.2.0');
     expect(m.description.length).toBeLessThanOrEqual(132);
     for (const n of [16, 32, 48, 128]) {
       expect(m.icons[n]).toBe(`icons/icon${n}.png`);
@@ -537,7 +537,8 @@ describe('popup', () => {
       const n = {
         isNode: true, tag, kids: [], attrs: {}, className: '', value: '', listeners: {},
         append(...k) { for (const x of k) { const c = x && x.isNode ? x : { isNode: true, text: String(x), kids: [] }; c.parent = n; n.kids.push(c); } },
-        replaceChildren(...k) { n.kids = []; n.append(...k); },
+        replaceChildren(...k) { n.kids = []; n.text = undefined; n.append(...k); },
+        set textContent(v) { n.kids = []; n.text = String(v); },
         setAttribute(a, v) { n.attrs[a] = v; }, addEventListener(t, fn) { n.listeners[t] = fn; }, focus() {}, remove() { if (n.parent) n.parent.kids = n.parent.kids.filter((x) => x !== n); },
       };
       return n;
@@ -548,24 +549,25 @@ describe('popup', () => {
     return { app, text, find, document: { getElementById: () => app, createElement: mk } };
   }
 
-  async function render({ kits, url = 'https://careers.zeta.in/apply/1', submitted = null, state = null, permissions = {}, results = null }) {
+  async function render({ kits, url = 'https://careers.zeta.in/apply/1', submitted = null, state = null, permissions = {}, results = null, me = {}, more = {} }) {
     const dom = fakeDom();
     const sent = [];
     const replies = {
-      status: { paired: true, me: { firstName: 'Sai', missReports: false }, submitted },
+      status: { paired: true, me: { firstName: 'Sai', missReports: false, ...me }, submitted },
       kits: { items: kits },
       'tab-state': { state },
       kit: { ...kits[0], fields: [] },
       remember: { state: {} },
       'fill-done': { ok: true },
       applied: { ok: true, askRating: true, storeUrl: 'https://nm7.si/store-placeholder' },
+      ...more,
     };
     const box = {
       document: dom.document, URL, navigator: { userAgent: 'Chrome' },
       chrome: {
-        runtime: { sendMessage: (m, cb) => { sent.push(m); cb(replies[m.type] || {}); }, lastError: null },
+        runtime: { sendMessage: (m, cb) => { sent.push(m); cb((typeof replies[m.type] === 'function' ? replies[m.type](m) : replies[m.type]) || {}); }, lastError: null },
         tabs: { query: async (q) => { expect(q).toEqual({ active: true, currentWindow: true }); return [{ id: 7, url }]; }, create(o) { sent.push({ type: 'open', ...o }); } },
-        scripting: { executeScript: async (o) => (o.func ? (results || []).map((result) => ({ result })) : []) },
+        scripting: { executeScript: async (o) => { sent.push({ type: 'inject', files: o.files, args: o.args }); return o.func ? (results || []).map((result) => ({ result })) : []; } },
         permissions: {
           contains: async ({ origins }) => !!permissions[origins[0]],
           request: async ({ origins }) => { sent.push({ type: 'ask', origins }); return !!permissions.grant; },
@@ -574,7 +576,7 @@ describe('popup', () => {
     };
     box.globalThis = box;
     vm.createContext(box);
-    for (const file of ['src/config.js', 'src/blocklist.js', 'popup.js']) vm.runInContext(read(file), box, { filename: file });
+    for (const file of ['src/config.js', 'src/blocklist.js', 'src/account.js', 'popup.js']) vm.runInContext(read(file), box, { filename: file });
     const tick = async () => { for (let i = 0; i < 30; i += 1) await new Promise((r) => setTimeout(r, 0)); };
     await tick();
     return { dom, sent, tick, text: () => dom.text(dom.app), click: async (label) => { const sel = dom.find(dom.app, (n) => n.tag === 'select'); if (sel && !sel.value) sel.value = (sel.kids.find((o) => 'selected' in o.attrs) || sel.kids[0]).attrs.value; const b = dom.find(dom.app, (n) => n.tag === 'button' && dom.text(n) === label); b.listeners.click({ target: b }); await tick(); } };
@@ -653,5 +655,50 @@ describe('popup', () => {
     await r.click('No thanks');
     expect(r.sent).toContainEqual({ type: 'rating-dismiss' });
     expect(r.text()).not.toContain('A rating helps');
+  });
+
+  // 1.2: a hiring system's sign-up / sign-in page
+  const WD = 'https://acme.wd3.myworkdayjobs.com/en-US/careers/login';
+  const SECRET = 'Kp7#xQ2m!vR9tW4z';
+
+  it('offers Fill email and password only on the supported hiring systems, and only when Nm7 says the password is saved', async () => {
+    const k = [kit('k1', 'acme.wd3.myworkdayjobs.com', WD)];
+    expect((await render({ kits: k, url: WD, me: { sitePassword: true } })).text()).toContain('Fill email and password');
+    expect((await render({ kits: [], url: WD, me: { sitePassword: true } })).text()).toContain('Fill email and password');
+    expect((await render({ kits: k, url: WD, me: { sitePassword: false } })).text()).not.toContain('Fill email and password');
+    for (const url of ['https://careers.zeta.in/apply/1', 'https://www.naukri.com/job/1', 'https://accounts.google.com/x', 'https://nm7.si/me']) {
+      expect((await render({ kits: k, url, me: { sitePassword: true } })).text(), url).not.toContain('Fill email and password');
+    }
+    const t = (await render({ kits: k, url: WD, me: { sitePassword: true } })).text();
+    expect(t).toContain('This is not your Naukri, LinkedIn or email password.');
+    expect(t).toContain('never presses Sign in or Create account');
+  });
+
+  it('fetches the password only on the tap, passes it to the page once and keeps it nowhere', async () => {
+    const results = [{ host: 'acme.wd3.myworkdayjobs.com', system: 'workday', email: 1, password: 2, kept: 0, fields: 3 }];
+    const r = await render({ kits: [], url: WD, me: { sitePassword: true }, results, more: { 'site-password': { address: 'sai.x7k2@apply.nm7.si', password: SECRET } } });
+    expect(r.sent.filter((m) => m.type === 'site-password')).toEqual([]); // nothing before the tap
+    await r.click('Fill email and password');
+    expect(r.sent).toContainEqual({ type: 'site-password', host: 'acme.wd3.myworkdayjobs.com' });
+    const inj = r.sent.filter((m) => m.type === 'inject');
+    expect(inj[0].files).toEqual(['src/blocklist.js', 'src/account.js']);
+    expect(inj[1].args).toEqual([{ email: 'sai.x7k2@apply.nm7.si', password: SECRET }]);
+    expect(r.text()).toContain('Filled your Nm7 application address and your saved password. Check them, then press the site’s own button yourself.');
+    expect(r.text()).not.toContain(SECRET);
+    expect(r.sent).toContainEqual({ type: 'site-used', host: 'acme.wd3.myworkdayjobs.com' });
+    // nothing filled: no report
+    const none = await render({ kits: [], url: WD, me: { sitePassword: true }, results: [{ host: 'acme.wd3.myworkdayjobs.com', email: 0, password: 0, fields: 0 }], more: { 'site-password': { address: '', password: SECRET } } });
+    await none.click('Fill email and password');
+    expect(none.text()).toContain('No email or password box on this page.');
+    expect(none.sent.filter((m) => m.type === 'site-used')).toEqual([]);
+  });
+
+  it('says what to do when it is locked on Nm7', async () => {
+    const r = await render({ kits: [], url: WD, me: { sitePassword: true }, more: { 'site-password': { error: 'Unlock your saved password on nm7.si first (Integrations, then Saved password). It stays unlocked for 5 minutes.' } } });
+    await r.click('Fill email and password');
+    expect(r.text()).toContain('Unlock your saved password on nm7.si first');
+    expect(r.sent.filter((m) => m.type === 'inject')).toEqual([]);
+    await r.click('Open Integrations on Nm7');
+    expect(r.sent).toContainEqual({ type: 'open', url: 'https://nm7.si/me/integrations' });
   });
 });

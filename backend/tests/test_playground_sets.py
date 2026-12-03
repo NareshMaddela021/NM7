@@ -207,11 +207,11 @@ async def test_drive_rounds_need_the_drives_feature(owner, make_client, outbox, 
         json={"title": "Drive", "kind": "drive", "problem": "sum-even", "groupIds": [g["id"]], **win},
     )
     assert r.status_code == 404
-    ok = await c.post(
+    own = await c.post(
         f"/api/org/{org['id']}/playground/sets",
         json={"title": "Practice", "problem": "sum-even", "groupIds": [g["id"]]},
     )
-    assert ok.status_code == 201
+    assert own.status_code == 404  # pg-hij: without Drives, Nm7's ready practice sets only (POST /ready)
 
 
 async def test_erase_takes_the_person_off_the_lists(make_client, outbox, db, sandbox):

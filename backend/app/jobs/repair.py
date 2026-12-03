@@ -93,10 +93,20 @@ async def tidy_cities(db) -> dict[str, int]:
     return out
 
 
+async def _about_self_talk(db) -> dict[str, Any]:
+    from app.jobs import company_about  # (lazy: company_about imports the jobs routers)
+
+    return await company_about.clean_saved(db)
+
+
 async def run_once(db) -> dict[str, Any]:
     """Each repair once (the automation pass calls this every time; it does nothing after the first)."""
     done: dict[str, Any] = {}
-    for key, fn in (("send_back_stuck_2026_11_17", send_back_stuck), ("tidy_cities_v1", tidy_cities)):
+    for key, fn in (
+        ("send_back_stuck_2026_11_17", send_back_stuck),
+        ("tidy_cities_v1", tidy_cities),
+        ("about_self_talk_v1", _about_self_talk),
+    ):
         if await _done(db, key):
             continue
         try:
