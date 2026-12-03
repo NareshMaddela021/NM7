@@ -12,6 +12,7 @@ import PLAYGROUND from '../i18n/playground.json';
 import PLAYGROUND_LEARN from '../i18n/playground-learn.json';
 import ROUNDS from '../i18n/rounds.json';
 import { CSV_PATH, STATUS, buildCsv } from '../../scripts/i18n-review.mjs';
+import 'virtual:nm7-en/all'; // every English group (P2 speed: they normally load with the code that uses them)
 import { STRINGS as ALL, langsShown, loadLang, pickLang, rich, translate } from './i18n';
 import { LIMITS, PLAN_FEATURES } from './orgBilling';
 import { PROMISES } from './pricing';
