@@ -142,6 +142,7 @@ from app.playground import snippets as playground_snippets
 from app.playground import stepc as playground_stepc
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
+from app.reports import api as public_reports
 from app.runner import router as runner
 from app.seek import demo as seek_demo
 from app.seek import feedback as seek_feedback
@@ -464,6 +465,8 @@ def create_app() -> FastAPI:
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)
     app.include_router(seek_salary.me)  # /api/me/salary-hint
+    app.include_router(public_reports.public)  # /api/public/reports (G3: the monthly Fresher Hiring Report)
+    app.include_router(public_reports.admin)  # /api/admin/public-reports (preview, Publish)
     app.include_router(seek_offers.me)  # /api/me/offer-check (offer checker, Phase 6 S5)
     app.include_router(seek_feedback.company)  # /api/company/{cid}/applicants/{id}/feedback (Phase 6 S6)
     app.include_router(seek_feedback.me)  # /api/me/feedback

@@ -235,6 +235,7 @@ SQUAD_CREDITS = "squad_credits"
 SQUAD_BONUSES = "squad_bonuses"
 PAGESPEED_RUNS = "pagespeed_runs"  # Daily report: weekly PageSpeed (6 pages) + Search Console checks; last 26
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
+PUBLIC_REPORTS = "public_reports"  # G3: Nm7's own reports (_id "fresher-hiring:YYYY-MM"): frozen once published
 RUNNER_RUNS = "runner_runs"  # Playground B: one row per program run on Nm7's runner (language, time, status; no code)
 COLLECTIONS = (
     USERS,
@@ -418,6 +419,7 @@ COLLECTIONS = (
     SQUAD_BONUSES,
     PAGESPEED_RUNS,
     RUNNER_RUNS,
+    PUBLIC_REPORTS,
 )
 
 DAY = 86_400
@@ -808,6 +810,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("org_id", ASCENDING), ("created_at", DESCENDING)]),
     ],
     COLLECTOR_RUNS: [IndexModel([("day", ASCENDING), ("started_at", DESCENDING)])],
+    PUBLIC_REPORTS: [IndexModel([("kind", ASCENDING), ("status", ASCENDING), ("month", DESCENDING)])],
     PAGESPEED_RUNS: [IndexModel([("started_at", DESCENDING)])],
     AUDIT_LOG: [
         IndexModel([("at", DESCENDING)]),
