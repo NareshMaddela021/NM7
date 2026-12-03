@@ -270,13 +270,18 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
         return {"stored": False, "reason": "inactive"}  # unknown to both, or turned off: nothing is stored
     verify = ""
     if via:
+        from app.integrations.stats import note_mail  # Admin → Integrations counts refusals (nothing else is kept)
+
         if why := ia.size_reason(data) or await ia.rate_reason(db, alias["_id"]):
+            await note_mail(db, why)
             return {"stored": False, "reason": why}
         text, subject = await _body(data, full=True)
         if len(text) > ia.MAX_TEXT_IN:
+            await note_mail(db, "too_big")
             return {"stored": False, "reason": "too_big"}
         if why := ia.size_reason(data) or ia.spam_reason(subject, text, ia.headers_of(data), data):
             log.info("integrations address: a mail was refused (%s)", why)
+            await note_mail(db, why)
             return {"stored": False, "reason": why}
         await ia.count_in(db, alias["_id"])
         verify = ia.verify_link(subject, text)
@@ -300,6 +305,8 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
         "subject": subject,
         "text": text,
         "provider_id": data.get("email_id"),
+        # the mail's own Message-ID: a reply the person sends from Nm7 (app/integrations/smart_reply.py) threads on it
+        "message_id": str(data.get("message_id") or ia.headers_of(data).get("message-id") or "").strip()[:300],
         "received_at": t,
         "forwarded": False,
         "source": via or "auto_apply",
@@ -334,6 +341,10 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
     kind = replies.kind_of(label, subject, text)
     doc |= {"kind": kind, "kind_by": by, "label": label, "label_by": by}
     await replies.store_label(db, doc["_id"], label, by, subject, text)
+    if via:  # Integrations step E1 (I11): the person's tracker card moves (only with their setting on)
+        from app.integrations import appsync
+
+        await appsync.from_address_mail(db, uid, doc)
     # forwarded to the candidate's own inbox, by the 2.0 email rule (while OFF: testers only; demo: never)
     v2 = site["auto_apply_v2"]
     why = "ok"
