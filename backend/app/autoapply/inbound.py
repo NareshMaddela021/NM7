@@ -317,11 +317,18 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
             {"_id": it["_id"]},
             {"$set": {"replied_at": t, "notice": notice, "updated_at": t}, "$inc": {"replies": 1}},
         )
+    plat = None
+    if via:  # Integrations, Job platforms: a platform's "application submitted" mail makes or updates a tracker card
+        from app.integrations import platforms as ip
+
+        plat = await ip.on_address_mail(db, u, site, doc, ia.headers_of(data))
     # A7: what kind of reply it is (rules first, then the cheap model if there is one), kept on the reply
     from app.autoapply import replies
 
     if verify:
         label, by = "task", "rules"  # "open this link to verify": a task for the person, no AI needed
+    elif plat:
+        label, by = "conversation", "rules"  # a platform's "application submitted" notice: no AI needed
     else:
         label, by = await replies.classify(db, uid, subject, text)
     kind = replies.kind_of(label, subject, text)
@@ -330,7 +337,9 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
     # forwarded to the candidate's own inbox, by the 2.0 email rule (while OFF: testers only; demo: never)
     v2 = site["auto_apply_v2"]
     why = "ok"
-    if via:  # Integrations: to the person's own confirmed email (the address's own switch was checked above)
+    if via and plat and plat["forwarded"]:
+        why = "own_forward"  # the person forwarded it to us themselves: not sent back to them
+    elif via:  # Integrations: to the person's own confirmed email (the address's own switch was checked above)
         why = ia.forward_why(u)
         if why == "ok":
             sent = await send_safely(mailer or get_mailer(), ia.forward_email(u, doc, f"{alias['_id']}@{domain}"))
@@ -349,7 +358,7 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
             f"{it.get('title') or 'the job'} (by email).", mailer, emailed=why == "ok",
         )  # fmt: skip
     return {"stored": True, "reply": doc["_id"], "item": doc["item_id"], "forwarded": why == "ok", "kind": kind,
-            "source": doc["source"], "verifyLink": verify}  # fmt: skip
+            "source": doc["source"], "verifyLink": verify, "platform": plat}  # fmt: skip
 
 
 def forward_email(u: dict[str, Any], r: dict[str, Any], apply_addr: str) -> Email:

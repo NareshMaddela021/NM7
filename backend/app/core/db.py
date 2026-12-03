@@ -112,6 +112,7 @@ AUTO_ALIASES = "auto_aliases"  # _id = the local part of a candidate's apply add
 AUTO_MAIL = "auto_mail"  # one row per Auto Apply 2.0 email sent (first / follow-up): to, source, day, delivery, reply
 AUTO_REPLIES = "auto_replies"  # a company's reply that came to a candidate's apply address (stored, forwarded)
 AUTO_MAIL_EVENTS = "auto_mail_events"  # _id = the webhook's message id: each Resend event handled once
+PLATFORM_KITS = "platform_kits"  # Integrations (job platforms): an apply kit from a pasted Naukri / Foundit / ... job
 # Auto Apply 2.0 partner integrations (A4)
 ATS_CONNECTIONS = "ats_connections"  # _id = company id: its hiring system (partner, settings, the key encrypted)
 ATS_DELIVERIES = "ats_deliveries"  # one per application sent to a company's hiring system: state, tries, status
@@ -336,6 +337,7 @@ COLLECTIONS = (
     AUTO_MAIL,
     AUTO_REPLIES,
     AUTO_MAIL_EVENTS,
+    PLATFORM_KITS,
     ATS_CONNECTIONS,
     ATS_DELIVERIES,
     FORM_SITES,
@@ -578,6 +580,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     AUTO_REPLIES: [IndexModel([("user_id", ASCENDING), ("received_at", DESCENDING)]), IndexModel("item_id")],
     AUTO_MAIL_EVENTS: [IndexModel("at", expireAfterSeconds=30 * DAY)],
+    PLATFORM_KITS: [
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel([("user_id", ASCENDING), ("kit_day", ASCENDING)]),
+        IndexModel("created_at"),
+    ],
     ATS_CONNECTIONS: [IndexModel("partner")],
     FORM_SITES: [IndexModel([("state", ASCENDING), ("last_tried", DESCENDING)])],
     AUTO_MORNINGS: [IndexModel([("user_id", ASCENDING), ("day", DESCENDING)])],
