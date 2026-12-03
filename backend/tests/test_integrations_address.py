@@ -322,11 +322,19 @@ async def test_erased_with_the_account(client, outbox, db, email_on):  # noqa: F
 async def test_admin_turns_the_switch_on_audited(db, admin_client):
     owner = await admin_client("owner")
     s = (await owner.get("/api/admin/settings")).json()
-    assert s["integrations"] == {"addressOn": False, "testers": [], "boardsOn": False}
+    keys = ("addressOn", "sitePasswordOn", "testers", "boardsOn")
+    assert {k: s["integrations"][k] for k in keys} == {
+        "addressOn": False,
+        "sitePasswordOn": False,
+        "testers": [],
+        "boardsOn": False,
+    }
     body = {"integrations": {"addressOn": True, "testers": ["QA@Example.com"]}}
     r = await owner.put("/api/admin/settings", json=body)
-    assert r.status_code == 200 and r.json()["integrations"] == {
+    got = r.json()["integrations"]
+    assert r.status_code == 200 and {k: got[k] for k in keys} == {
         "addressOn": True,
+        "sitePasswordOn": False,
         "testers": ["qa@example.com"],
         "boardsOn": False,
     }

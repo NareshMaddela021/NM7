@@ -17,6 +17,7 @@ ROLES: dict[str, set[str]] = {
         "organizations",
         "jobs",
         "companies",
+        "seo",
     },
     "ops": {"dashboard", "orders", "experts", "quality", "automation", "jobs", "companies"},
     "finance": {"dashboard", "payments", "refunds", "reports"},

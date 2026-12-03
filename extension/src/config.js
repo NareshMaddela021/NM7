@@ -14,4 +14,6 @@ globalThis.NM7_CONFIG = {
     'src/adapters/lever.js', 'src/adapters/zoho.js', 'src/adapters/smartrecruiters.js',
     'src/fieldmap.js', 'src/widgets.js', 'src/content.js',
   ],
+  // 1.2: injected only when the candidate taps "Fill email and password" on a hiring system's account page
+  accountFiles: ['src/blocklist.js', 'src/account.js'],
 };

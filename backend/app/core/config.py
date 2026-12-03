@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     # The Chrome Web Store reviewer's password (app/autoapply/reviewer.py). Empty (the default): Admin → Auto Apply
     # makes a strong random one. Set: that one is used (Admin still shows it to the owner, never anyone else).
     cws_reviewer_password: str = ""
+    # Integrations, "Saved password for company job sites" (app/integrations/site_password.py): the master key that
+    # wraps each person's own data key (envelope encryption, AES-256-GCM). 32 random bytes, URL-safe base64 (44
+    # characters). Empty (the default): the card says "Coming soon" and nothing is stored. Changing it makes every
+    # saved password unreadable (people then make a new one); keep it only in the server's environment.
+    site_password_master_key: str = ""
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     # Extra allowed origins as a full-match regex, e.g. Vercel preview deployments. Keep it tied to your own
     # project and team, never all of *.vercel.app (anyone can deploy there). Empty = none.
@@ -66,6 +71,10 @@ class Settings(BaseSettings):
     # Job board: the bearer key the morning job-collector sends to POST /api/jobs/ingest (JOB_INGEST_KEY, set in
     # Render by the owner; at least 32 characters). Without it the upload answers 503 and nothing else changes.
     job_ingest_key: str = ""
+    # Load test (loadtest/README.md): the key the k6 load test sends to POST /api/public/loadtest/sign-in-link to get a
+    # one-time sign-in link for one of the 100 test users (never anyone else). LOADTEST_KEY, set in Render by the owner
+    # only for the time of a run (at least 32 characters). Empty (the default): the endpoint answers 404.
+    loadtest_key: str = ""
     # Job search (PR C): "builtin" (default) works on any MongoDB: a search-token index on each job, ranked in the app.
     # "atlas" uses Atlas Search ($search with fuzzy and synonyms) and falls back to builtin on any error. Set it only
     # once the Atlas Search index exists (python -m app.cli job-search-atlas; app/jobs/search.py says how it works).

@@ -33,7 +33,7 @@ describe('Integrations page', () => {
   });
 
   it('a later step adds a live card through the registry; unknown or "soon" cards stay "Coming soon"', () => {
-    expect(Object.keys(CARD_REGISTRY)).toEqual(['address', 'sources']);
+    expect(Object.keys(CARD_REGISTRY)).toEqual(['address', 'site_password', 'chrome_helper', 'platforms', 'sources']);
     const h = html(<MeIntegrationsView cards={[{ key: 'new_thing', title: 'New thing', line: 'x', status: 'on' }]} {...noop} />);
     expect(h).toContain('int-soon-new_thing');
   });

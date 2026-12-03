@@ -10,14 +10,16 @@ import { LIVE, http } from '../../services/http';
 import { MeHead } from './MeLayout';
 import { Chip, MeCard, Skel } from './kit';
 import { VerifyLink } from './AutoApplyReplies';
+import PlatformsCard from './PlatformsCard';
 import SourcesCard from './SourcesCard';
+import { ChromeHelperCard, SitePasswordCard } from './IntegrationsSitePassword';
 
 /** What the page shows before the API answers, and in preview builds without an API: every card "Coming soon". */
 export const DEFAULT_CARDS = [
   { key: 'address', title: 'Nm7 application address', line: 'Your own address for company job sites. Their mails come to Nm7 and to your email.' },
   { key: 'site_password', title: 'Saved password for company job sites', line: 'One password for company job sites, kept locked and only for you to use.' },
   { key: 'chrome_helper', title: 'Chrome helper', line: 'The Nm7 Apply helper fills forms on your screen. You check and press Submit.' },
-  { key: 'platforms', title: 'Job platforms', line: 'See your applications from job platforms in one place.' },
+  { key: 'platforms', title: 'Job platforms', line: 'Naukri, Foundit, Hirist, IIMjobs, Instahyre: paste a job, get an apply kit, track it.' },
   { key: 'sources', title: 'Job sources', line: 'Choose where Nm7 looks for jobs for you.' },
 ].map((c) => ({ ...c, status: 'soon' }));
 
@@ -28,6 +30,7 @@ export const RULES = {
     'Checks mails to that address for spam, sorts them and forwards them to your own email.',
     'Shows "verify your email" mails with the link, so you can open it yourself.',
     'Fills forms and prepares applications only when you ask, for you to check.',
+    'Keeps one password for company job sites, locked, only if you make one. You confirm it is you before it is shown.',
   ],
   never: [
     'Never asks for or keeps your Naukri, Foundit, LinkedIn or email password.',
@@ -39,7 +42,8 @@ export const RULES = {
   takeBack: [
     'Turn off any card here at any time. The address stops getting mail at once.',
     'Turning the address off deletes the mails it got. Mails are deleted after 180 days anyway.',
-    'Deleting your account deletes the address and all its mails.',
+    'Delete your saved password at any time. It is gone at once.',
+    'Deleting your account deletes the address, all its mails and your saved password.',
   ],
 };
 
@@ -118,7 +122,7 @@ export function AddressCard({ c, busy, onOn, onOff, onCopy }) {
 }
 
 /** Live cards by key. A later step adds its card here when it goes live. */
-export const CARD_REGISTRY = { address: AddressCard, sources: SourcesCard };
+export const CARD_REGISTRY = { address: AddressCard, site_password: SitePasswordCard, chrome_helper: ChromeHelperCard, platforms: PlatformsCard, sources: SourcesCard };
 
 export function IntegrationCard({ c, ...actions }) {
   const Card = c.status === 'soon' ? SoonCard : CARD_REGISTRY[c.key] || SoonCard;
@@ -168,7 +172,7 @@ export default function MeIntegrations() {
   };
   const onCopy = async (addr) => { try { await navigator.clipboard.writeText(addr); toast('Address copied'); } catch { toast(`Copy this: ${addr}`); } };
   return (
-    <MeIntegrationsView cards={cards || []} loading={!cards} busy={busy} onCopy={onCopy}
+    <MeIntegrationsView cards={cards || []} loading={!cards} busy={busy} onCopy={onCopy} onAct={act} onCards={setCards}
       onOn={() => act('/api/me/integrations/address', { method: 'POST', body: { consent: true } }, 'Your address is on')}
       onOff={() => act('/api/me/integrations/address', { method: 'DELETE' }, 'Your address is off')} />
   );

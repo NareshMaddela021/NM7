@@ -65,3 +65,18 @@ export const reasonList = (obj) => Object.entries(obj || {}).sort((a, b) => b[1]
 
 const BAND_WORDS = { internship: 'Internship', fresher: 'Fresher', '0_1': '0–1 years', '1_3': '1–3 years', '3_5': '3–5 years', '5_8': '5–8 years', '8_12': '8–12 years', '12_15': '12–15 years', '15_plus': '15+ years', not_stated: 'Not stated', '3_plus': '3+ years' };
 export const bandWord = (b) => BAND_WORDS[b] || b;
+
+/** The squad invite funnel (plan goal "Invites per active user", app/me/squad.funnel) as short lines:
+ * invited / joined / purchased - reward given (and waiting for a check) / taken back after a refund. */
+export function squadLines(p) {
+  if (!p) return [];
+  const bought = [`${num(p.rewardGiven)} reward given`];
+  if (p.checking) bought.push(`${num(p.checking)} waiting for a check`);
+  const lines = [
+    `Invited: ${num(p.invited)} (by ${num(p.senders)} ${p.senders === 1 ? 'person' : 'people'})`,
+    `Joined: ${num(p.joined)}`,
+    `Bought a plan: ${num(p.purchased)} (${bought.join(', ')})`,
+  ];
+  if (p.takenBack) lines.push(`Taken back after a refund: ${num(p.takenBack)}`);
+  return lines;
+}

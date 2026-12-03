@@ -96,6 +96,9 @@ SEEK = {  # Phase 6: job seekers
     "salaries_mode": "auto",  # auto (the rule above) · show (always) · hide (always)
     "pass_score": 60,  # S2: the skill check score (%) that, with the project sent, gives "Skill verified"
     "collector_ai_daily": 3000,  # J2: AI summaries a day for the morning job collector (over it: jobs wait for review)
+    # 1 Dec: the non-IT source pack (app/jobs/sources). Off until Admin turns it on; any one source can be switched off
+    "nonit_sources_on": False,
+    "collector_sources_off": [],
 }
 
 HIRE = {
@@ -132,10 +135,17 @@ INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each liv
     # the Nm7 application address (name.x7k2@apply.nm7.si for company job sites). OFF: the card says "Coming soon"
     # for everyone except the testers below, and no mail is accepted for anyone else's address
     "address_on": False,
+    # the saved password for company job sites, the Apply helper 1.2 filling it on a tap, and the Chrome helper
+    # card's status. OFF: "Coming soon" for everyone except the testers below (it also needs the server's
+    # SITE_PASSWORD_MASTER_KEY)
+    "site_password_on": False,
     "testers": [],  # emails (lowercase) of real accounts that get it while it is off
     # I6: read approved companies' PUBLIC job-board lists (Greenhouse, Lever, Ashby, SmartRecruiters, Workday) in the
     # automation pass, into the collector's intake (app/integrations/boards.py). OFF: nothing is read
     "boards_on": False,
+    # Job platforms (Naukri, Foundit, Hirist, IIMjobs, Instahyre: pasted jobs → apply kits, the tracker). OFF: "Coming
+    # soon" except the testers above
+    "platforms_on": False,
 }
 
 
