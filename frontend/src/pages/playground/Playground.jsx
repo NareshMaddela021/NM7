@@ -57,8 +57,8 @@ export { OutItem }; // the project page reuses it
 /** /playground/* (App.jsx): the snippet playground, or a STEP C mode (/playground/project, ...). One route, so the
  * main bundle doesn't grow with the modes. */
 export default function Playground() {
-  const { '*': sub } = useParams();
-  return sub ? <Suspense fallback={null}><Modes /></Suspense> : <SnippetPlayground />;
+  const { '*': sub, token } = useParams(); // Entry.jsx: s/<token> keeps the parent's splat, so check token first
+  return sub && !token ? <Suspense fallback={null}><Modes /></Suspense> : <SnippetPlayground />;
 }
 
 function SnippetPlayground() {
