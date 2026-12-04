@@ -62,6 +62,10 @@ def _wants(u: dict[str, Any]) -> bool:
 
 
 async def send_reminders(db: AsyncDatabase, mailer: Mailer, limit: int = 200) -> int:
+    from app.pricing_switch import pricing_visible
+
+    if not await pricing_visible(db):  # nothing is for sale while prices are hidden: no renew / pay emails
+        return 0
     t = now()
     sent = 0
     for n, after in enumerate(STEPS, start=1):

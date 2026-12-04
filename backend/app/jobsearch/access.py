@@ -35,7 +35,12 @@ FREE_QUESTIONS = 3  # interview questions shown without the Interview pack
 
 
 async def status(db: AsyncDatabase, user_id: str, feature: Feature) -> dict[str, Any] | None:
-    """{source: order | plan | grant, order_id, plan} when the account has the feature, else None."""
+    """{source: order | plan | grant | free, order_id, plan} when the account has the feature, else None. While
+    pricing is hidden (app/pricing_switch.py) every account has it ("free"); AI use stays in ai_quota's daily limits."""
+    from app.pricing_switch import pricing_visible
+
+    if not await pricing_visible(db):
+        return {"source": "free", "order_id": None, "plan": None}
     o = await db[ORDERS].find_one(
         {
             "customer_id": user_id,

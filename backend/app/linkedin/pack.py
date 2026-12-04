@@ -70,7 +70,12 @@ async def paying_order(db: AsyncDatabase, user_id: str) -> dict[str, Any] | None
 
 
 async def pack_status(db: AsyncDatabase, user_id: str) -> dict[str, Any] | None:
-    """{order_id, purchased_at, source: order | launch | grant} when the account owns the pack, else None."""
+    """{order_id, purchased_at, source: order | launch | grant | free} when the account owns the pack, else None.
+    While pricing is hidden (app/pricing_switch.py) every account has it ("free")."""
+    from app.pricing_switch import pricing_visible
+
+    if not await pricing_visible(db):
+        return {"order_id": None, "purchased_at": None, "source": "free"}
     o = await paying_order(db, user_id)
     if o:
         return {

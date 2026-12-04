@@ -38,10 +38,11 @@ test('builder: Snap photos card, "being switched on" without a key, phone order'
   await signIn(page);
   await page.goto('/builder');
   const card = page.getByRole('button', { name: /Snap photos/ });
-  await expect(card).toContainText('Take photos of your Aadhaar, work papers or a handwritten note. We’ll read them and fill your resume.');
+  await expect(card).toContainText('Take photos of your certificates, marksheets or a handwritten note. We’ll read them and fill your resume.');
   await card.click();
   await expect(page.getByRole('heading', { name: 'Snap photos of your papers' })).toBeVisible();
-  await expect(page.getByText('Aadhaar card — front and back')).toBeVisible();
+  await expect(page.getByText('Certificates (school, ITI, college or training)')).toBeVisible();
+  await expect(page.getByText(/Aadhaar/)).toHaveCount(0); // never asked for
   await expect(page.getByLabel('Take photo')).toHaveAttribute('capture', 'environment');
   await addPhotos(page, ['note.png']);
   await page.getByRole('button', { name: 'Read my photo' }).click();

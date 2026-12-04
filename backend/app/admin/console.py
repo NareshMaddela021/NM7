@@ -769,6 +769,7 @@ class SettingsIn(CamelModel):
     seek: "SeekSettingsIn | None" = None
     crawlers: "CrawlersIn | None" = None  # robots.txt: allow AI training crawlers (round P4/G5)
     integrations: "IntegrationsIn | None" = None  # Integrations: the Nm7 application address's launch switch
+    pricing: "PricingSwitchIn | None" = None  # free for now: "Pricing visible" (app/pricing_switch.py)
 
 
 class CrawlersIn(CamelModel):
@@ -873,6 +874,10 @@ class VettingIn(CamelModel):
         return out
 
 
+class PricingSwitchIn(CamelModel):
+    visible: bool  # on: prices, paywalls and checkout as before; off: no prices, the paid student features free
+
+
 class LanguagesIn(CamelModel):
     te_hi: bool  # show Telugu and Hindi (language switches, voice, emails); off: English everywhere
 
@@ -954,6 +959,7 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
         },
         "languages": {"teHi": bool(site["languages"]["te_hi"])},
         "crawlers": {"aiTraining": bool(site["crawlers"]["ai_training"])},
+        "pricing": {"visible": bool(site["pricing"]["visible"])},
         "vetting": {"public": bool(site["vetting"]["public"]), "testers": list(site["vetting"].get("testers") or [])},
         "integrations": {
             "addressOn": bool(site["integrations"].get("address_on")),
@@ -1060,6 +1066,9 @@ async def put_settings(body: SettingsIn, request: Request, db: DB, auth: AdminAu
     if body.languages and body.languages.model_dump() != before["languages"]:
         changes["languages"] = body.languages.model_dump()
         diff["languages"] = {"from": before["languages"], "to": changes["languages"]}
+    if body.pricing and body.pricing.model_dump() != before["pricing"]:
+        changes["pricing"] = body.pricing.model_dump()
+        diff["pricing"] = {"from": before["pricing"], "to": changes["pricing"]}
     if body.crawlers and body.crawlers.model_dump() != before["crawlers"]:
         changes["crawlers"] = body.crawlers.model_dump()
         diff["crawlers"] = {"from": before["crawlers"], "to": changes["crawlers"]}

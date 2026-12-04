@@ -8,7 +8,7 @@ import { esc } from './blog/richtext.js';
 import { ADDONS, PLANS, inr } from './pricing.js';
 import {
   BRAND_LINE, COMPANY, COMPANY_SENTENCE, FEATURES, ORIGIN, PAGES, PAGE_ORDER, SAFETY, UPDATED, UPDATED_ISO,
-  TAGLINE, liveFeatures, shownFacts, shownFaq, shownSteps, statusNote,
+  TAGLINE, liveFeatures, shownFacts, shownFaq, shownSteps, statusNote, withPricing,
 } from '../content/featurePages.js';
 
 const CTX = 'https://schema.org';
@@ -110,7 +110,8 @@ const mdList = (items) => items.map((x) => `- ${x}`).join('\n');
 const mdSteps = (items) => items.map((x, i) => `${i + 1}. ${x}`).join('\n');
 
 /** One page as Markdown: answer, how it works, safety, facts, FAQ, last updated. */
-export function pageMarkdown(page, ctx = {}) {
+export function pageMarkdown(page0, ctx = {}) {
+  const page = withPricing(page0, ctx.prices?.visible);
   const live = ctx.live ?? null;
   const out = [`# ${page.h1}`, '', BRAND_LINE, `Source: ${ORIGIN}${page.path}`, `Last updated: ${UPDATED}`, '', page.answer, ''];
   const note = statusNote(page, live);
@@ -139,8 +140,11 @@ export const companyFacts = () => [
 ];
 
 function pricesMarkdown(ctx) {
-  const rows = priceRows(ctx.prices);
   const out = ['## Prices for job seekers', ''];
+  if (ctx.prices?.visible === false) {
+    return [...out, 'Nothing is for sale right now. Everything for job seekers is free for now: the resume builder, every template, the live ATS score, PDF and Word downloads, AI line fixes, cover letters, share links, and the Tailor, Interview and LinkedIn packs. AI help has a fair daily limit per person.', 'Expert rewrites and Career Launch are paused.', 'Colleges and organizations: a free plan for one group; for bigger drives, talk to us (https://nm7.si/pricing#org-plans).'];
+  }
+  const rows = priceRows(ctx.prices);
   if (!rows) return [...out, 'The prices could not be read when this file was made. See https://nm7.si/pricing for the live prices.'];
   out.push(`Prices in Indian rupees (₹), one-time, including GST. Read from the live site on ${ctx.readAt || UPDATED_ISO}.`, '');
   out.push(...rows.map(([name, price, what]) => `- ${name}: ${inr(price)}. ${what}`));
@@ -169,7 +173,8 @@ export const pricingMarkdown = (ctx = {}) => pageMarkdown(PAGES.pricing, ctx);
 const li = (items) => items.map((x) => `<li>${esc(x)}</li>`).join('');
 
 /** The page's words as HTML: shown only when scripts are off (the app replaces it on its first render). */
-export function pageHtml(page, ctx = {}) {
+export function pageHtml(page0, ctx = {}) {
+  const page = withPricing(page0, ctx.prices?.visible);
   const live = ctx.live ?? null;
   const note = statusNote(page, live);
   const parts = [
@@ -186,7 +191,7 @@ export function pageHtml(page, ctx = {}) {
   parts.push(`<h2>How it works</h2><ol>${li(shownSteps(page, live))}</ol>`);
   parts.push(`<h2>Safety</h2><ul>${li([...SAFETY, ...shownFacts(page, live).map((f) => f.text)])}</ul>`);
   if (page.path === '/pricing') {
-    const rows = priceRows(ctx.prices);
+    const rows = ctx.prices?.visible === false ? null : priceRows(ctx.prices);
     if (rows) parts.push(`<h2>Prices for job seekers</h2><ul>${li(rows.map(([name, price, what]) => `${name}: ${inr(price)}. ${what}`))}</ul>`);
   }
   if (page.path === '/about') parts.push(`<h2>Company</h2><ul>${li(companyFacts())}</ul>`);

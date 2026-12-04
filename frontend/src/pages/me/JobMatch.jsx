@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { Spinner, useToast } from '../../components/ui';
 import { useMe, setMe, newId, openInBuilder, reloadMe, activeResume } from '../../lib/customerStore';
 import { PAY_SOON, payErrorLine } from '../../lib/payMode';
-import { inr, inrExact } from '../../lib/pricing';
+import { inr, inrExact, pricesShown } from '../../lib/pricing';
 import CodeBox from '../../components/CodeBox';
 import { PACKS, STATUS_TEXT, VERDICT_TONE, buyPack, decide, getMatch, getTailor, jobAccess, listMatches, matchJob, patchMatch, readPdfText, readScreenshot, startTailor } from '../../lib/jobs';
 import { fmtDay } from './shared';
@@ -267,7 +267,7 @@ export default function JobMatch() {
         {err && <p role="alert" className="error" style={{ margin: 0 }}>{err}</p>}
         <StickyBar label="Match">
           <button type="button" className="btn btn-signal" data-testid="jm-go" disabled={!!busy || !text.trim() || left === 0} onClick={run}>{busy === 'match' && <Spinner />}{busy === 'match' ? 'Reading the post…' : 'Match my resume'}</button>
-          <span className="mitem-meta" data-testid="jm-left">{acc.tailor ? 'Unlimited matches with your Tailor pack' : left === 0 ? 'You’ve used today’s free matches' : `${left} of ${acc.free.matchesPerDay} free matches left today`}</span>
+          <span className="mitem-meta" data-testid="jm-left">{acc.tailor ? (pricesShown() ? 'Unlimited matches with your Tailor pack' : 'Matches are free for now (AI help has a fair daily limit)') : left === 0 ? 'You’ve used today’s free matches' : `${left} of ${acc.free.matchesPerDay} free matches left today`}</span>
         </StickyBar>
         {!acc.tailor && left === 0 && <PackOffer kind="tailor" acc={acc} onBought={refresh} why="Come back tomorrow for more free matches, or" />}
       </section>

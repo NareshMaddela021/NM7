@@ -559,4 +559,17 @@ async def prices(db: DB) -> dict[str, Any]:
             k: {"name": v["name"], "price": v["amount"] / 100, "active": v["active"]} for k, v in site[group].items()
         }
 
-    return {"plans": rupees("plans"), "addons": rupees("addons"), "deliveryHours": site["delivery_hours"]}
+    from app.pricing_switch import EXPERT_PLANS, visible_in
+
+    if not visible_in(site):  # free for now: no amounts leave the server, Expert rewrite and Career Launch are off
+        plans = {
+            k: {"name": v["name"], "price": None, "active": k not in EXPERT_PLANS} for k, v in site["plans"].items()
+        }
+        addons = {k: {"name": v["name"], "price": None, "active": False} for k, v in site["addons"].items()}
+        return {"visible": False, "plans": plans, "addons": addons, "deliveryHours": site["delivery_hours"]}
+    return {
+        "visible": True,
+        "plans": rupees("plans"),
+        "addons": rupees("addons"),
+        "deliveryHours": site["delivery_hours"],
+    }

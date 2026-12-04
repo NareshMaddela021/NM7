@@ -196,7 +196,16 @@ def defaults() -> dict[str, Any]:
         # public pages. Read by the website's /robots.txt function through GET /api/public/crawlers.
         "crawlers": {"ai_training": True},
         "integrations": {**INTEGRATIONS, "testers": []},
+        # Free for now (app/pricing_switch.py): OFF = no prices anywhere, nothing for sale, the paid student features
+        # free for everyone, Expert rewrite and Career Launch hidden. ON = prices and paywalls back as they were.
+        "pricing": {"visible": _pricing_default()},
     }
+
+
+def _pricing_default() -> bool:
+    from app import pricing_switch
+
+    return pricing_switch.DEFAULT_VISIBLE
 
 
 async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]:
@@ -227,6 +236,7 @@ async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]
     out["trust"]["retention"] = dict(st.get("retention") or {})
     out["crawlers"] = {**out["crawlers"], **(stored.get("crawlers") or {})}
     out["integrations"] = {**out["integrations"], **(stored.get("integrations") or {})}
+    out["pricing"] = {**out["pricing"], **(stored.get("pricing") or {})}
     out["runner"] = dict(stored.get("runner") or {})  # Playground B: the code runner switch (app/runner)
     out["daily_summary_sent"] = stored.get("daily_summary_sent")
     out["rule_runs"] = stored.get("rule_runs", {})

@@ -107,6 +107,7 @@ async def already_has(db: AsyncDatabase, user_id: str, item: str, rkey: str | No
 
 async def customer_quote(db: AsyncDatabase, user_id: str, code: str, item: str) -> tuple[dict, int, int]:
     """(code, original price, discount) for `item` at the owner's current price (no add-ons)."""
+    await expert_plans_open(db, ITEMS[item][1])
     c = await check(db, code, item, user_id=user_id)
     plan = ITEMS[item][1]
     original = sum(i[3] for i in price(plan, [], await get_site(db)))
@@ -128,6 +129,7 @@ async def redeem_customer(
     from app.orders.service import mark_paid
 
     plan = ITEMS[item][1]
+    await expert_plans_open(db, plan)
     items = price(plan, addons or [], await get_site(db))
     original = sum(i[3] for i in items)
     n = await next_number(db, "order_no", ORDER_NO_START)
@@ -318,6 +320,15 @@ async def org_code(
     if plan_id not in ORG_ITEMS:
         raise ApiError(400, "code_wrong_item", "Codes work for the Drive and Campus plans.")
     return await guarded(db, f"user:{user_id}", ip, lambda: check(db, code, plan_id, user_id=user_id, org_id=o["_id"]))
+
+
+async def expert_plans_open(db: AsyncDatabase, plan: str) -> None:
+    """Free for now (app/pricing_switch.py): Expert rewrite and Career Launch can't be ordered, not even with a code,
+    while Admin → Settings → Pricing visible is off (they need real experts)."""
+    from app.pricing_switch import EXPERT_PLANS, pricing_visible
+
+    if plan in EXPERT_PLANS and not await pricing_visible(db):
+        raise ApiError(409, "plan_paused", "Expert rewrite and Career Launch are paused for now.")
 
 
 async def mode_allows(db: AsyncDatabase, free: bool) -> None:

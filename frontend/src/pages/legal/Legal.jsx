@@ -9,7 +9,7 @@ import Header from '../../components/Header';
 import SiteFooter from '../../components/SiteFooter';
 import { LEGAL as L, LEGAL_UPDATED, join, missingLegal } from '../../lib/legal';
 import { LIVE } from '../../services/http';
-import { PLANS, ADDONS, PROMISES, FEES, inr } from '../../lib/pricing';
+import { PLANS, ADDONS, PROMISES, FEES, inr, pricesShown } from '../../lib/pricing';
 import { showPhone } from '../../lib/phone';
 
 const PREVIEW = !LIVE && import.meta.env.VITE_PREVIEW === '1';
@@ -75,7 +75,13 @@ const jobRemoval = <>Some jobs on Nm7 come from companies’ own careers pages. 
 const companyTermsLink = <Link key="ct" to="/company-terms">Terms for companies and colleges</Link>;
 const helperLink = <Link key="ph" to="/privacy#extension">Privacy Policy, section “Nm7 Apply helper”</Link>;
 
+// While Admin > Settings > Pricing visible is off nothing is sold: the pages say so instead of listing prices.
+const FREE_SERVICES = 'PDF and Word downloads, every template, AI line fixes, the live ATS score, cover letters, share links, and the Tailor, Interview and LinkedIn packs: free for now, with a fair daily limit on AI use per person.';
+const NOTHING_SOLD = 'Nm7 is not selling anything right now. If we start charging again, we will show the price and its refund rules before you pay.';
+const priceTag = (p) => (pricesShown() ? ` (${inr(p)})` : '');
+
 export function Terms() {
+  const shown = pricesShown();
   return <Page updated={LEGAL_UPDATED} title="Terms of Service" intro={`These terms are an agreement between you and ${L.company}, which runs Nm7 at ${L.site}. By creating an account or buying a service you accept them.`} sections={[
     ['Who we are', [`${L.company} runs ${L.brands}. Nm7 is a job site: it helps job seekers find jobs, apply, prove their skills and improve their resumes with free tools, paid tools and verified human experts, and it helps companies and colleges hire and place people.${L.address ? ` Registered office: ${L.address}.` : ''}`]],
     ['Who can use Nm7', ['You must be 18 or older. If you are younger, a parent or guardian must agree to these terms and to our Privacy Policy for you.', 'Give true details when you sign up, keep your password private and tell us at once if someone else uses your account. One person, one account.']],
@@ -83,12 +89,14 @@ export function Terms() {
       'The job board, Ready to join, skill checks and the Nm7 Apply helper (free).',
       'Auto Apply: Nm7 applies to jobs for you within rules you set.',
       `Free resume scan and the resume builder.`,
-      `${PLANS.diy.name} — ${inr(PLANS.diy.price)}: ${PLANS.diy.blurb}.`,
-      `${PLANS.expert.name} — ${inr(PLANS.expert.price)}: ${PLANS.expert.blurb}.`,
-      `${PLANS.launch.name} — ${inr(PLANS.launch.price)}: ${PLANS.launch.blurb}.`,
-      `Add-ons: ${Object.values(ADDONS).map((a) => `${a.name} (${inr(a.price)})`).join(', ')}.`,
+      ...(shown ? [
+        `${PLANS.diy.name} — ${inr(PLANS.diy.price)}: ${PLANS.diy.blurb}.`,
+        `${PLANS.expert.name} — ${inr(PLANS.expert.price)}: ${PLANS.expert.blurb}.`,
+        `${PLANS.launch.name} — ${inr(PLANS.launch.price)}: ${PLANS.launch.blurb}.`,
+        `Add-ons: ${Object.values(ADDONS).map((a) => `${a.name} (${inr(a.price)})`).join(', ')}.`,
+      ] : [FREE_SERVICES, 'Expert rewrites and Career Launch are paused for new orders.']),
     ], 'What each plan includes is shown on the page where you buy it. That description is part of these terms. Auto Apply 2.0 is live for everyone; some skill-check and vetting features are still being tested and may not be on for your account yet.', <>Companies and colleges also follow our {companyTermsLink}.</>]],
-    ['Prices and payment', [`Prices are in Indian rupees and include GST. You pay through ${PROMISES.paymentProvider} by UPI, card, netbanking or wallet; we never see your card, UPI or bank details.`, 'A GST invoice is emailed to you after each payment and stays in My orders. Upgrades charge only the difference between plans.']],
+    ['Prices and payment', shown ? [`Prices are in Indian rupees and include GST. You pay through ${PROMISES.paymentProvider} by UPI, card, netbanking or wallet; we never see your card, UPI or bank details.`, 'A GST invoice is emailed to you after each payment and stays in My orders. Upgrades charge only the difference between plans.'] : [NOTHING_SOLD, 'If you paid before, your GST invoice stays in My orders.']],
     ['How expert orders work', [[
       `After payment, a verified expert in your field accepts the order and you answer a few intake questions.`,
       `Your first draft arrives within ${PROMISES.delivery} of completing the intake questions.`,
@@ -296,12 +304,14 @@ export function Privacy() {
 }
 
 export function RefundPolicy() {
+  const shown = pricesShown();
   return <Page updated={LEGAL_UPDATED} title="Refund & Cancellation Policy" intro="Our promise is simple: if we don’t deliver what you paid for, you get your money back." sections={[
+    ...(shown ? [] : [['Right now', [`${NOTHING_SOLD} The rules below cover orders already paid, and will apply again when paid plans come back.`]]]),
     ['Late delivery — automatic full refund', [`If your first draft from an expert doesn’t arrive within ${PROMISES.delivery} of completing the intake questions, you get a full refund automatically. You don’t need to ask.`]],
     ['Not happy with the quality — re-do first', ['Tell us what is wrong from your order page. Your expert re-works it free, using your comments.', 'If the re-do still doesn’t meet the standard described for your plan, ask for a refund from the order page. Our team reviews it within 24 hours and replies by email.']],
     ['Cancelling an order', ['Before an expert accepts your order: cancel from your order page for a full refund.', 'After an expert has started: please use the re-do and refund steps above.']],
-    [`${PLANS.diy.name} (${inr(PLANS.diy.price)})`, [`The DIY plan unlocks tools straight away, so it is refunded only if a problem on our side stops you using them and we can’t fix it${L.diyFixTime ? ` within ${L.diyFixTime}` : ''}.`]],
-    ['Add-ons and upgrades', [`Express delivery (${inr(ADDONS.express.price)}): refunded if your first draft misses the 24-hour promise.`, 'Upgrades and other add-ons follow the same rules as the order they were added to.']],
+    [`${PLANS.diy.name}${priceTag(PLANS.diy.price)}`, [`The DIY plan unlocks tools straight away, so it is refunded only if a problem on our side stops you using them and we can’t fix it${L.diyFixTime ? ` within ${L.diyFixTime}` : ''}.`]],
+    ['Add-ons and upgrades', [`Express delivery${priceTag(ADDONS.express.price)}: refunded if your first draft misses the 24-hour promise.`, 'Upgrades and other add-ons follow the same rules as the order they were added to.']],
     ['How and when you get the money', [`Refunds go back to your original payment method (the UPI app, card, bank account or wallet you paid with) through ${PROMISES.paymentProvider}. They usually reach you in ${PROMISES.refundDays} after approval.`, 'You can see the refund status in My orders.']],
     ['Plans for colleges and organizations', [
       'The Free plan costs nothing. The Drive, Campus and Custom plans are paid once for a fixed period, at the price shown when you buy (GST is added when it applies). They do not renew by themselves: we email the Owner before a plan ends, and after a 7-day grace period the Free limits apply. Nothing is deleted.',
@@ -342,7 +352,7 @@ export function CompanyTerms() {
       'Students can change their shared resume or leave your group at any time.',
     ]]],
     ['Demo accounts', ['The demo company and the demo college hold made-up people only, so you can try Nm7. Do not put real people’s data in them. They can be reset or removed at any time, and they never appear on the job board.']],
-    ['Plans and payments', ['For companies, posting jobs and the hiring tools are free today; Nm7 takes no payment from companies. If that changes, we will show the price before you pay.', <>Colleges and organizations can use the Free plan, or buy a Drive, Campus or Custom plan at the price shown when buying. Payment is through {PROMISES.paymentProvider}, or by bank transfer against our proforma invoice. Plans do not renew by themselves. Refunds follow our <Link key="r" to="/refund-policy">Refund &amp; Cancellation Policy</Link>.</>]],
+    ['Plans and payments', ['For companies, posting jobs and the hiring tools are free today; Nm7 takes no payment from companies. If that changes, we will show the price before you pay.', <>{pricesShown() ? 'Colleges and organizations can use the Free plan, or buy a Drive, Campus or Custom plan at the price shown when buying.' : 'Colleges and organizations can use the Free plan. For bigger drives and placements, talk to us; nothing is charged without a written quote first.'} Payment is through {PROMISES.paymentProvider}, or by bank transfer against our proforma invoice. Plans do not renew by themselves. Refunds follow our <Link key="r" to="/refund-policy">Refund &amp; Cancellation Policy</Link>.</>]],
     ['Things you must not do', [['Post fake jobs, or jobs that are really a sale, a course or a scheme.', 'Copy, scrape or download candidate data in bulk outside the tools Nm7 gives you.', 'Contact candidates to sell them something.', 'Pretend to be another company, or let someone outside your organization use your account.']]],
     ['Ending and changes', [`You can close your account by writing to ${L.email}. We may suspend or close an account that breaks these terms; we will tell you why unless the law stops us. If we change these terms in a way that matters, we tell your account’s main admin by email at least 7 days before.`]],
     ['Liability', ['To the extent the law allows, our total liability for any claim is limited to the amount you paid Nm7 in the 12 months before it. Nm7 does not promise that you will find candidates, or that a candidate will join or stay.']],

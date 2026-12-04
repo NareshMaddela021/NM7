@@ -161,10 +161,18 @@ async def _org_orders(db, org_id: str, limit: int = 50) -> list[dict[str, Any]]:
 # ---------- public ----------
 @public.get("/org-plans")
 async def org_plans(db: DB) -> dict[str, Any]:
+    from app.pricing_switch import pricing_visible
+
     plans = await get_plans(db)
     b = await get_billing(db)
+    shown = await pricing_visible(db)  # free for now: no amounts while Admin → Settings → Pricing visible is off
     return {
-        "plans": [plan_out(p) for p in sorted(plans.values(), key=lambda p: p.get("sort", 9)) if p.get("public")],
+        "pricingVisible": shown,
+        "plans": [
+            {**plan_out(p), **({} if shown else {"price": None, "onSale": False})}
+            for p in sorted(plans.values(), key=lambda p: p.get("sort", 9))
+            if p.get("public")
+        ],
         "gstOn": gst_on(b),
         "gstRatePct": int(b["gst_rate_bp"]) / 100,
         "graceDays": int(b["grace_days"]),
@@ -248,7 +256,13 @@ async def billing_page(db: DB, scope: OrgScope) -> dict[str, Any]:
         {"org_id": o["_id"], "kind": "org", "status": {"$in": ["pending_payment", "awaiting_payment"]}},
         sort=[("created_at", -1)],
     )
+    from app.pricing_switch import pricing_visible
+
+    shown = await pricing_visible(db)
+    if not shown:  # free for now: "Talk to us" instead of prices and checkout
+        buyable = []
     return {
+        "pricingVisible": shown,
         "orgId": o["_id"],
         "orgName": o["name"],
         "summary": await billing_summary(db, o, b),

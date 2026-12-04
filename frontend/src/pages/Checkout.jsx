@@ -5,7 +5,7 @@ import { placeOrder } from '../lib/customerStore';
 import Header from '../components/Header';
 import { Spinner } from '../components/ui';
 import { useFlow } from '../lib/flow';
-import { PLANS, PROMISES, inr, inrExact } from '../lib/pricing';
+import { PLANS, PROMISES, expertPlansShown, inr, inrExact } from '../lib/pricing';
 import CodeBox from '../components/CodeBox';
 import PayRetry from '../components/PayRetry';
 import { PAY_SOON, buy, payError, usePayMode } from '../lib/payMode';
@@ -73,6 +73,18 @@ export default function Checkout() {
     }
   };
 
+  if (!expertPlansShown()) { // free for now: Expert rewrite and Career Launch need real experts, so they are paused
+    return (
+      <>
+        <Header variant="flow" />
+        <main id="main" className="container stack g16 rise" style={{ maxWidth: 640, padding: '48px 24px 96px' }} data-testid="checkout-paused">
+          <h1 className="h2" style={{ margin: 0 }}>Paused for now</h1>
+          <p className="muted" style={{ margin: 0 }}>Expert rewrite and Career Launch are paused for now. Everything else for job seekers is free: build your resume, download it, tailor it for jobs and practise interviews.</p>
+          <span><Link to="/builder" className="btn btn-ink">Build your resume</Link></span>
+        </main>
+      </>
+    );
+  }
   return (
     <>
       <Header variant="flow" />

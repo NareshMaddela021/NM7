@@ -216,8 +216,8 @@ export const PAGES = {
   pricing: {
     path: '/pricing',
     h1: 'Pricing',
-    metaTitle: 'Pricing — free to start, pay only for what you need',
-    description: `Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, GST invoices, plans for colleges. Nm7, ${TAGLINE}.`,
+    metaTitle: 'Pricing — free to start',
+    description: `Free resume builder, ATS scan, downloads and job tools for job seekers. Plans for colleges and organizations. Nm7, ${TAGLINE}.`,
     live: null,
     answer: 'Nm7 is free to start. Building a resume, the ATS scan, the job board and applying for jobs are free. You pay once, only for extras you choose: an expert rewrite, the Tailor, Interview or LinkedIn packs, or the annual student pass. Every payment gets a GST invoice. Colleges and organizations have their own plans.',
     steps: [
@@ -238,6 +238,36 @@ export const PAGES = {
     ],
   },
 };
+
+/** /pricing while Admin > Settings > Pricing visible is off (the default for now): nothing is sold, the paid features
+ * are free with a daily AI limit, Expert rewrite and Career Launch are paused and colleges talk to us. */
+export const PRICING_FREE = {
+  ...PAGES.pricing,
+  metaTitle: 'Pricing — free for now',
+  description: `Everything for job seekers is free for now: resume builder, ATS score, PDF and Word downloads, templates, cover letters and job packs. Colleges, talk to us. Nm7, ${TAGLINE}.`,
+  answer: 'Everything for job seekers on Nm7 is free for now. Build your resume with every template, check the live ATS score, download PDF or Word, fix lines with AI, write cover letters, share a link, and use the Tailor, Interview and LinkedIn packs. AI help has a fair daily limit per person. Colleges and organizations can talk to us.',
+  steps: [
+    'Make a free account and build your resume with any template.',
+    'Check the live ATS score, fix lines with AI and download it as PDF or Word.',
+    'Tailor it for a job, write a cover letter and practise the interview. AI help has a fair daily limit per person.',
+    'Colleges and organizations: use the Free plan, or talk to us about bigger drives.',
+  ],
+  facts: [
+    { text: 'Nothing is for sale right now. If prices come back, they are shown before anyone pays.' },
+  ],
+  faq: [
+    ['Is Nm7 free?', 'Yes. Everything for job seekers is free for now, including downloads, every template and the Tailor, Interview and LinkedIn packs.'],
+    ['Is there a limit?', 'AI features have a fair daily limit per person, so they can stay free for everyone. The limit resets every day.'],
+    ['Can I get an expert to rewrite my resume?', 'Expert rewrites and Career Launch are paused for now. You can fix your resume yourself with the free AI tools.'],
+    ['Do colleges and organizations pay?', 'There is a free plan for one group. For bigger resume and placement drives, talk to us.'],
+    ['Is Auto Apply 2.0 paid?', `As of ${UPDATED}, Auto Apply 2.0 is free.`],
+  ],
+};
+/** The /pricing page to show: the free-for-now one when prices are hidden (visible: false from /api/public/prices).
+ * Not known (the prices could not be read at build time): the usual page, which then points to the live prices. */
+export const pricingPageFor = (visible) => (visible === false ? PRICING_FREE : PAGES.pricing);
+/** Any page, with /pricing swapped for the right version. */
+export const withPricing = (page, visible) => (page.path === '/pricing' ? pricingPageFor(visible) : page);
 
 /** Page keys in the order /llms-full.txt lists them. */
 export const PAGE_ORDER = ['about', 'autoApply', 'chromeHelper', 'skillChecks', 'playground', 'pricing'];

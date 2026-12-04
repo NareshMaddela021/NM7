@@ -362,6 +362,10 @@ def _due(days_left: int, state: str, days: list[int]) -> str | None:
 
 
 async def run_reminders(db: AsyncDatabase, _value: int, mailer: Mailer) -> int:
+    from app.pricing_switch import pricing_visible
+
+    if not await pricing_visible(db):  # nothing is for sale while prices are hidden: no renew / pay emails
+        return 0
     b = await get_billing(db)
     days = sorted({int(d) for d in b["reminder_days"] if int(d) > 0}, reverse=True)
     today = today_ist()

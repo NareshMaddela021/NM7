@@ -1,4 +1,4 @@
-// "Snap photos": build a resume from photos (Aadhaar, work papers, a handwritten note…).
+// "Snap photos": build a resume from photos (certificates, marksheets, a handwritten note…).
 // The photos are shrunk in the browser, read on the server (POST /api/me/photo-import) and come back as items the
 // person reviews; nothing is saved until they press "Looks right". ID numbers never come back (the server drops them).
 import { http, LIVE, ApiError } from '../services/http';

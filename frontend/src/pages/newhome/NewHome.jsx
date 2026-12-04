@@ -11,6 +11,7 @@ import Header from '../../components/Header';
 import SiteFooter from '../../components/SiteFooter';
 import JobActions from '../../components/JobActions';
 import { usePageMeta } from '../../lib/meta';
+import { expertPlansShown } from '../../lib/pricing';
 import { useAuth } from '../../lib/auth';
 import { whenIdle } from '../../lib/idle';
 import { joinLink } from '../../lib/signupRoles';
@@ -252,7 +253,7 @@ function AudienceSection({ s, side }) {
               ))}
             </ol>
           )}
-          <Cards cards={s.cards} />
+          <Cards cards={s.cards.filter((c) => !c.paid || expertPlansShown())} />
         </div>
         <div className="nh-sec-slot" aria-hidden="true" />
       </div>

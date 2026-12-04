@@ -4,13 +4,17 @@
 import { useEffect, useState } from 'react';
 import { LIVE } from '../../lib/auth';
 import { translate } from '../../lib/i18n';
+import { pricesShown } from '../../lib/pricing';
 import { LIMITS, PLAN_FEATURES, limitText, rupees } from '../../lib/orgBilling';
 import { http, onSlow } from '../../services/http';
 import '../../styles/org-signup.css';
 
 const EN = (k, v) => translate('en', k, v);
 /** The organizations' FAQ (orgs.faq.1–6) in one language; tr = (key, values) -> string. */
-export const orgFaq = (tr = EN) => [1, 2, 3, 4, 5, 6].map((i) => [tr(`orgs.faq.${i}.q`), tr(`orgs.faq.${i}.a`)]);
+// Free for now (prices hidden): no answers about invoices and paying, and "talk to us" for bigger plans.
+const FREE_ORG_2 = 'Yes. The Free plan needs no payment: one group of up to 50 members and one coordinator. For bigger drives, talk to us.';
+export const orgFaq = (tr = EN, shown = pricesShown()) => (shown ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 6])
+  .map((i) => [tr(`orgs.faq.${i}.q`), !shown && i === 2 ? FREE_ORG_2 : tr(`orgs.faq.${i}.a`)]);
 export const ORG_FAQ = orgFaq(); // English: Google's FAQ rich results
 
 /** "per 12 months" / "per 3 months" / "per 30 days" (lib/orgBilling periodText, in the chosen language). */
@@ -48,9 +52,12 @@ export function PlansSkeleton({ rows = 6 }) {
 /** The feature rows of the table (event kiosks show as the "Kiosk stalls" limit instead). */
 export const TABLE_FEATURES = PLAN_FEATURES.filter(([k]) => k !== 'kiosk');
 
-/** Free / Drive / Campus / Custom side by side (prices before GST), from GET /api/public/org-plans. */
+/** Free / Drive / Campus / Custom side by side (prices before GST), from GET /api/public/org-plans. While prices are
+ * hidden the price row says "Talk to us" for every paid plan. */
 export function PlansTable({ data, t = EN }) {
   const plans = data.plans;
+  // free for now (Admin -> Settings -> Pricing visible off): no prices, the paid plans say "Talk to us"
+  const hidden = data.pricingVisible === false;
   return (
     <div className="table-wrap fo-plans-wrap" tabIndex={0} role="region" aria-label="Table — scroll sideways to see all columns" style={{ overflowX: 'auto' }}>
       <table className="table fo-plans" style={{ minWidth: 640 }}>
@@ -63,7 +70,7 @@ export function PlansTable({ data, t = EN }) {
             <th scope="row">{t('orgs.table.price')}</th>
             {plans.map((p) => (
               <td key={p.id}>
-                {p.id === 'custom' ? <strong>{t('orgs.talk.title')}</strong> : p.price ? <><strong>{rupees(p.price)}</strong> <span className="small muted">{periodWords(p, t)}{data.gstOn ? ' + GST' : ''}</span></> : <strong>₹0</strong>}
+                {p.id === 'custom' || (hidden && p.id !== 'free') ? <strong>{t('orgs.talk.title')}</strong> : hidden ? <strong lang="en">Free</strong> : p.price ? <><strong>{rupees(p.price)}</strong> <span className="small muted">{periodWords(p, t)}{data.gstOn ? ' + GST' : ''}</span></> : <strong>₹0</strong>}
               </td>
             ))}
           </tr>

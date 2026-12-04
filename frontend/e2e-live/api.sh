@@ -12,6 +12,9 @@ export MONGODB_URI="${TEST_MONGODB_URI:-mongodb://127.0.0.1:27017/?replicaSet=rs
 # stand-in accepts anything; the real read-only token is set only in Render).
 export HYGRAPH_ENDPOINT=http://localhost:5199/legacy HYGRAPH_TOKEN=e2e-made-up-token
 uv run python -m tests.e2e_seed reset
+# Free for now: a fresh site hides prices (Admin > Settings > Pricing visible). The browser tests of the paid flows
+# start with prices shown; the hidden mode is covered by the unit tests (backend/tests/test_pricing_switch.py).
+uv run python -m tests.e2e_seed site-pricing on
 # "Sign in with Google" test tokens: a key made now (the Google test signs with it); the client ID is accepted but kept
 # out of the site flags, so no other test sees a Google button. Both are ignored when APP_ENV is prod.
 export GOOGLE_TEST_CLIENT_ID=e2e-test.apps.googleusercontent.com

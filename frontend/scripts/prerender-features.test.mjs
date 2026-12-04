@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  ALWAYS_ON, FEATURES, PAGES, PAGE_ORDER, SAFETY, UPDATED, UPDATED_ISO, isLive, shownFaq, statusNote, wordCount,
+  ALWAYS_ON, FEATURES, PAGES, PAGE_ORDER, SAFETY, UPDATED, UPDATED_ISO, isLive, shownFaq, statusNote, wordCount, PRICING_FREE,
 } from '../src/content/featurePages.js';
 import { llmsFull, pageHtml, pageJsonLd, pageMarkdown, priceRows, pricingMarkdown, statsLine } from '../src/lib/featurePages.js';
 import { ROUTE_META, metaFor } from '../src/lib/meta.js';
@@ -123,6 +123,20 @@ describe('live features (launch switches)', () => {
     expect(pricingMarkdown({})).toContain('The prices could not be read when this file was made');
     expect(pricingMarkdown({})).not.toMatch(/₹\d/);
     expect(pricingMarkdown({ ...CTX, payMode: 'off' })).toContain('Payments coming soon');
+  });
+
+  it('free for now (prices hidden by the Admin switch): no prices, the free-for-now words and FAQ', () => {
+    const ctx = { ...CTX, prices: { ...PRICES, visible: false } };
+    const md = pricingMarkdown(ctx);
+    expect(md).not.toMatch(/₹\d/);
+    expect(md).toContain('# Pricing');
+    expect(md).toContain('Everything for job seekers on Nm7 is free for now.');
+    expect(md).toContain('Expert rewrites and Career Launch are paused.');
+    expect(md).toContain('### Is there a limit?');
+    expect(llmsFull(ctx)).toContain('Everything for job seekers on Nm7 is free for now.');
+    expect(pageHtml(PAGES.pricing, ctx)).not.toMatch(/₹\d/);
+    expect(wordCount(PRICING_FREE.answer)).toBeGreaterThanOrEqual(40);
+    expect(wordCount(PRICING_FREE.answer)).toBeLessThanOrEqual(60);
   });
 });
 

@@ -14,6 +14,13 @@ export const PLANS = {
   // best value: 12 months of downloads + the Tailor, Interview and LinkedIn packs (the price is set in Admin -> Settings)
   annual_pass: { id: 'annual_pass', name: 'Annual student pass', price: 199, blurb: 'For 12 months: unlimited PDF and Word downloads, the Tailor pack, the Interview pack (with voice practice) and the LinkedIn pack' },
 };
+/** Free for now (Naresh, 4 Dec): Admin > Settings > "Pricing visible", OFF by default. Off: no price is shown
+ * anywhere, nothing is for sale, the paid student features are free and Expert rewrite / Career Launch are hidden.
+ * Set from /api/public/prices at start-up (syncPrices); false until then, so a price never flashes. */
+export const PRICING = { visible: false };
+export const pricesShown = () => PRICING.visible;
+/** Expert rewrite and Career Launch (they need real experts): hidden while prices are hidden. */
+export const expertPlansShown = () => PRICING.visible;
 /** The resume plans (expert / DIY), without the LinkedIn pack. */
 export const RESUME_PLANS = ['diy', 'expert', 'launch'];
 
@@ -71,7 +78,8 @@ export function gstSplit(amount, inv = INVOICE) {
 /** Live: the owner sets prices in the admin console; load them into PLANS / ADDONS (rupees) at start-up. */
 export async function syncPrices(http) {
   const r = await http('/api/public/prices');
-  Object.entries(r.plans || {}).forEach(([k, v]) => { if (PLANS[k]) Object.assign(PLANS[k], { price: v.price, active: v.active }); });
-  Object.entries(r.addons || {}).forEach(([k, v]) => { if (ADDONS[k]) Object.assign(ADDONS[k], { price: v.price, active: v.active }); });
+  PRICING.visible = r.visible === true;
+  Object.entries(r.plans || {}).forEach(([k, v]) => { if (PLANS[k]) Object.assign(PLANS[k], { ...(v.price == null ? {} : { price: v.price }), active: v.active }); });
+  Object.entries(r.addons || {}).forEach(([k, v]) => { if (ADDONS[k]) Object.assign(ADDONS[k], { ...(v.price == null ? {} : { price: v.price }), active: v.active }); });
   if (r.deliveryHours && PROMISES.deliveryHours !== undefined) PROMISES.deliveryHours = r.deliveryHours;
 }
