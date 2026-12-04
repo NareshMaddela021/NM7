@@ -50,6 +50,7 @@ AUTO_APPLY = {
     "ats_min": 60,  # the resume's ATS score needed to turn Auto Apply on
     "email_daily_cap": 80,  # Auto Apply emails a day across the site (the Resend free plan sends 100)
     "irrelevant_stop": 2,  # a company's "Not relevant" marks before one student's auto applications there stop
+    "minutes_per_app": 6,  # minutes one application takes by hand: the dashboard pill's "N min saved" (sent x this)
 }
 
 # Auto Apply 2.0 (A1 "Engine"): hidden behind its own launch switch, like the vetting engine. OFF: only admins, demo
@@ -95,6 +96,9 @@ SEEK = {  # Phase 6: job seekers
     "salaries_mode": "auto",  # auto (the rule above) · show (always) · hide (always)
     "pass_score": 60,  # S2: the skill check score (%) that, with the project sent, gives "Skill verified"
     "collector_ai_daily": 3000,  # J2: AI summaries a day for the morning job collector (over it: jobs wait for review)
+    # 1 Dec: the non-IT source pack (app/jobs/sources). Off until Admin turns it on; any one source can be switched off
+    "nonit_sources_on": False,
+    "collector_sources_off": [],
 }
 
 HIRE = {
@@ -127,6 +131,33 @@ TRUST = {  # Vetting Trust (T1–T15, app/trust/): hidden while it is tested on 
 }
 
 
+INTEGRATIONS = {  # Integrations (/me/integrations, app/integrations/): each live card has its own launch switch
+    # the Nm7 application address (name.x7k2@apply.nm7.si for company job sites). OFF: the card says "Coming soon"
+    # for everyone except the testers below, and no mail is accepted for anyone else's address
+    "address_on": False,
+    # the saved password for company job sites, the Apply helper 1.2 filling it on a tap, and the Chrome helper
+    # card's status. OFF: "Coming soon" for everyone except the testers below (it also needs the server's
+    # SITE_PASSWORD_MASTER_KEY)
+    "site_password_on": False,
+    "testers": [],  # emails (lowercase) of real accounts that get it while it is off
+    # I6: read approved companies' PUBLIC job-board lists (Greenhouse, Lever, Ashby, SmartRecruiters, Workday) in the
+    # automation pass, into the collector's intake (app/integrations/boards.py). OFF: nothing is read
+    "boards_on": False,
+    # Job platforms (Naukri, Foundit, Hirist, IIMjobs, Instahyre: pasted jobs → apply kits, the tracker). OFF: "Coming
+    # soon" except the testers above
+    "platforms_on": False,
+    # step E1: connect Gmail + Google Calendar / Outlook mail + Outlook calendar (read-only mail, job mail only). OFF:
+    # "Coming soon" except the testers above; nothing is read or synced for anyone else
+    "google_on": False,
+    "microsoft_on": False,
+    # step E2: "Draft a reply" in the Replies inbox (the person edits and taps Send) and Profile import (LinkedIn PDF,
+    # Naukri file, GitHub). OFF: only the testers above
+    "smart_reply_on": False,
+    "smart_reply_per_day": 10,  # replies one person may send in a day
+    "profile_import_on": False,
+}
+
+
 def defaults() -> dict[str, Any]:
     return {
         "plans": {k: {"name": n, "amount": a, "active": True} for k, (n, a) in PLANS.items()},
@@ -149,6 +180,8 @@ def defaults() -> dict[str, Any]:
         # Auto Apply (Phase 3): the off switch and every default (Admin → Auto Apply)
         "auto_apply": dict(AUTO_APPLY),
         "auto_apply_v2": {**AUTO_APPLY_V2, "testers": []},
+        # WhatsApp updates for job seekers (app/autoapply/wa.py): OFF until Meta approves its templates
+        "wa_updates": {"on": False, "per_day": 3},
         # the Easy dashboard (Phase 4): on / off and which dashboard people get before they choose (Admin → Settings)
         "simple": {**SIMPLE, "weights": dict(SIMPLE["weights"])},
         # Telugu and Hindi (switches, voice, emails): hidden until a native speaker has checked them (Admin → Settings)
@@ -158,6 +191,11 @@ def defaults() -> dict[str, Any]:
         "seek": dict(SEEK),
         "vetting": {**VETTING, "testers": []},
         "trust": {**TRUST, "testers": [], "retention": {}, "inactivity": dict(TRUST["inactivity"])},
+        # robots.txt (round P4/G5): "Allow AI training crawlers" (GPTBot, ClaudeBot, Google-Extended, CCBot,
+        # Applebot-Extended). ON by default; off = those bots get "Disallow: /". AI search bots are always allowed on
+        # public pages. Read by the website's /robots.txt function through GET /api/public/crawlers.
+        "crawlers": {"ai_training": True},
+        "integrations": {**INTEGRATIONS, "testers": []},
     }
 
 
@@ -176,6 +214,7 @@ async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]
     out["job_checks"] = {**out["job_checks"], **(stored.get("job_checks") or {})}
     out["auto_apply"] = {**out["auto_apply"], **(stored.get("auto_apply") or {})}
     out["auto_apply_v2"] = {**out["auto_apply_v2"], **(stored.get("auto_apply_v2") or {})}
+    out["wa_updates"] = {**out["wa_updates"], **(stored.get("wa_updates") or {})}
     out["simple"] = {**out["simple"], **(stored.get("simple") or {})}
     out["languages"] = {**out["languages"], **(stored.get("languages") or {})}
     out["hire"] = {**out["hire"], **(stored.get("hire") or {})}
@@ -186,6 +225,9 @@ async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]
     out["trust"] = {**out["trust"], **st}
     out["trust"]["inactivity"] = {**TRUST["inactivity"], **(st.get("inactivity") or {})}
     out["trust"]["retention"] = dict(st.get("retention") or {})
+    out["crawlers"] = {**out["crawlers"], **(stored.get("crawlers") or {})}
+    out["integrations"] = {**out["integrations"], **(stored.get("integrations") or {})}
+    out["runner"] = dict(stored.get("runner") or {})  # Playground B: the code runner switch (app/runner)
     out["daily_summary_sent"] = stored.get("daily_summary_sent")
     out["rule_runs"] = stored.get("rule_runs", {})
     return out

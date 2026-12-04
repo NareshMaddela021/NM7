@@ -25,8 +25,11 @@ import Alumni from './Alumni';
 import Reviewers from './Reviewers';
 import { planBanners } from '../../lib/orgBilling';
 import RecruiterFeedback from './RecruiterFeedback';
+import CollegeAutoApply from './CollegeAutoApply';
 // Profile setup P3: the college's setup checklist on My groups and Dashboard (its own small chunk)
 const TeamChecklist = lazy(() => import('../me/TeamChecklist'));
+// pg-hij: coding practice for colleges without the Drives plan (its own small chunk)
+const PracticeSimple = lazy(() => import('../playground/interview/OrgPracticeSimple'));
 
 import { Still } from '../newhome/ParticleStage';
 import { TINTS, SHAPE_COLORS } from '../newhome/shapes';
@@ -34,7 +37,7 @@ import '../../styles/me-kit.css';
 import '../../styles/org.css';
 import '../../styles/org-groups.css';
 import { Empty } from '../me/kit';
-import { IcArrowLeft, IcArrowRight, IcCalendar, IcCap, IcCheck, IcClock, IcEdit, IcFile, IcGlobe, IcGrid, IcLink, IcMail, IcPhone, IcSwap, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCalendar, IcCap, IcCheck, IcClock, IcEdit, IcFile, IcGlobe, IcGrid, IcLink, IcMail, IcPhone, IcPlay, IcSwap, IcUser, IcUsers, IcWallet } from '../../components/icons';
 
 TINTS.college = SHAPE_COLORS.college; // colleges: teal (round P, Phase 4)
 
@@ -92,14 +95,14 @@ export function PortalLayout() {
   // and conditions as before, each with a symbol; the section title shows a small teal dotted shape on a desktop
   const groups = [
     [['', 'My groups', <IcUsers key="i" />], ['/dashboard', 'Dashboard', <IcGrid key="i" />], ['/resumes', 'Shared resumes', <IcFile key="i" />]],
-    [...(f.drives ? [['/drives', 'Drives', <IcCalendar key="i" />]] : []), ...(f.offers ? [['/offers', 'Offers', <IcMail key="i" />]] : []), ...(f.kiosk ? [['/kiosks', 'Kiosks', <IcPhone key="i" />]] : [])],
+    [...(f.drives ? [['/drives', 'Drives', <IcCalendar key="i" />]] : (['college', 'institute'].includes(st.data?.type) ? [['/practice', 'Coding practice', <IcEdit key="i" />]] : [])), ...(f.offers ? [['/offers', 'Offers', <IcMail key="i" />]] : []), ...(f.kiosk ? [['/kiosks', 'Kiosks', <IcPhone key="i" />]] : [])],
     [...(f.recruiterLinks ? [['/recruiters', 'Recruiter links', <IcLink key="i" />]] : []), ...(f.alumni ? [['/alumni', 'Alumni', <IcCap key="i" />]] : []), ...(f.facultyReview ? [['/reviewers', 'Reviewers', <IcEdit key="i" />]] : []), ...(f.branding ? [['/branding', 'Branding', <IcGlobe key="i" />]] : [])],
     [...(owner ? [['/team', 'Team', <IcUser key="i" />], ['/billing', 'Billing', <IcWallet key="i" />]] : []), ['/activity', 'Activity', <IcClock key="i" />]],
   ].filter((g) => g.length);
   const all = groups.flat();
   const sub = pathname.replace(`/org/${orgId}`, '').replace(/\/$/, '');
   const current = all.find(([to]) => to && sub.startsWith(to)) || all[0];
-  const SHAPE = { '': 'college', '/dashboard': 'college', '/resumes': 'resume', '/drives': 'handshake', '/offers': 'badge', '/kiosks': 'magnifier', '/recruiters': 'handshake', '/alumni': 'cap', '/reviewers': 'resume', '/branding': 'badge', '/team': 'handshake', '/billing': 'sphere', '/activity': 'resume' };
+  const SHAPE = { '': 'college', '/dashboard': 'college', '/resumes': 'resume', '/drives': 'handshake', '/practice': 'resume', '/offers': 'badge', '/kiosks': 'magnifier', '/recruiters': 'handshake', '/alumni': 'cap', '/reviewers': 'resume', '/branding': 'badge', '/team': 'handshake', '/billing': 'sphere', '/activity': 'resume' };
   return (
     <Frame wide>
       {st.error ? (
@@ -120,6 +123,8 @@ export function PortalLayout() {
                   {g.map(([to, l, ic]) => <NavLink key={l} to={`/org/${orgId}${to}`} end={to === ''} className={({ isActive }) => `og-link ${isActive || (to === '' && pathname.includes('/groups/')) ? 'on' : ''}`}><span className="og-link-ic" aria-hidden="true">{ic}</span>{l}</NavLink>)}
                 </div>
               ))}
+              {/* the code playground and its practice sets (a page outside the organization) */}
+              <div className="og-nav-group"><Link to="/playground" className="og-link" data-testid="og-playground"><span className="og-link-ic" aria-hidden="true"><IcPlay /></span>Code playground: practice sets</Link></div>
             </nav>
           </aside>
           <div className="og-main stack g16">
@@ -229,11 +234,13 @@ function SimpleDefault({ orgId, canManage, toast }) {
 /** /org/:orgId/dashboard — the placement dashboard (whole organization or one group) */
 export function PortalPlacement() {
   const { ctx, home } = useOutletContext();
+  const toast = useToast();
   usePageMeta(portalMeta(`Dashboard · ${home.name}`));
   return (
     <>
       <Placement base={ctx.base} role={ctx.role} canManage={home.canManage} billingUrl={home.isOwner ? `/org/${ctx.orgId}/billing` : null} wa={!!home.features?.waReminders} />
       {home.features?.recruiterFeedback && <RecruiterFeedback base={ctx.base} />}
+      {home.type === 'college' && <CollegeAutoApply base={ctx.base} toast={toast} />}
     </>
   );
 }
@@ -358,6 +365,14 @@ export function PortalDrives() {
   usePageMeta(portalMeta(`Drives · ${home.name}`));
   if (!home.features?.drives) return <Navigate to={`/org/${ctx.orgId}`} replace />;
   return <Drives orgId={ctx.orgId} groups={home.groupList} canManage={home.canManage} features={home.features} />;
+}
+
+/** /org/:orgId/practice — Nm7's ready coding practice sets (colleges without Drives; with Drives: Org > Drives) */
+export function PortalPractice() {
+  const { ctx, home } = useOutletContext();
+  usePageMeta(portalMeta(`Coding practice · ${home.name}`));
+  if (home.features?.drives) return <Navigate to={`/org/${ctx.orgId}/drives`} replace />;
+  return <Suspense fallback={<div className="row g12 muted" role="status"><Spinner /> Loading…</div>}><PracticeSimple orgId={ctx.orgId} groups={home.groupList} canManage={home.canManage} /></Suspense>;
 }
 
 /** /org/:orgId/offers — offers and the placement report (Drive and Campus plans) */

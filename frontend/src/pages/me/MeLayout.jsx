@@ -12,7 +12,8 @@ import { useAuth } from '../../lib/auth';
 import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell from '../../components/AppShell';
-import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcRefresh, IcScale, IcSettings, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import StatusPill from './StatusPill';
+import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs, TAB_LABELS } from '../../lib/meTabs';
 import { usePageMeta } from '../../lib/meta';
@@ -28,6 +29,7 @@ export const ME_NAV = [
   ['roles', '/me/roles', 'Find my role', IcTarget],
   ['learn', '/me/learn', 'Learning paths', IcBook],
   ['practice', '/me/practice', 'Practice tests', IcEdit],
+  ['playground', '/playground', 'Code playground', IcPlay],
   ['offercheck', '/me/offer-check', 'Offer checker', IcScale],
   ['feedback', '/me/feedback', 'Interview feedback', IcThumb],
   ['programs', '/me/programs', 'Internships & projects', IcGrid],
@@ -37,7 +39,8 @@ export const ME_NAV = [
   ['covers', '/me/covers', 'Cover letters', IcMail],
   ['certificates', '/me/certificates', 'Certificates', IcCap],
   ['jobs', '/me/jobs', 'Applications', IcBriefcase],
-  ['auto', '/me/auto-apply', 'Auto Apply', IcRefresh],
+  ['auto', '/me/auto-apply/v2', 'Auto Apply', IcRefresh],
+  ['integrations', '/me/integrations', 'Integrations', IcSwap],
   ['hire', '/me/hire', 'Ready to join', IcBolt],
   ['skills', '/me/skill-checks', 'Skill checks', IcCheckCircle],
   ['share', '/me/share', 'Share link', IcLink],
@@ -56,15 +59,15 @@ export const MORE_GROUP = 'More';
 export function meGroups(student = false) {
   return student ? [
     ['Overview', ['home', 'orders', 'messages']],
-    ['Learning', ['learn', 'programs', 'skills', 'practice', 'roles']],
+    ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground', 'roles']],
     ['Resume tools', ['resumes', 'profile', 'ats']],
-    ['Jobs', ['jobs', 'hire', 'auto']],
+    ['Jobs', ['jobs', 'hire', 'auto', 'integrations']],
     [MORE_GROUP, MORE_KEYS],
   ] : [
     ['Overview', ['home', 'orders', 'messages']],
-    ['Jobs', ['jobs', 'auto', 'hire']],
+    ['Jobs', ['jobs', 'auto', 'integrations', 'hire']],
     ['Resume tools', ['resumes', 'profile', 'ats']],
-    ['Learning', ['skills', 'practice', 'learn', 'roles', 'programs']],
+    ['Learning', ['skills', 'practice', 'playground', 'learn', 'roles', 'programs']],
     [MORE_GROUP, MORE_KEYS],
   ];
 }
@@ -146,6 +149,7 @@ export default function MeLayout() {
             <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} onClick={reloadMe}>Try again</button>
           </div>
         )}
+        {!me.loading && <StatusPill routeKey={pathname} />}
         {!me.loading && <Outlet />}
       </AppShell>
       {/* phones: bottom tabs */}

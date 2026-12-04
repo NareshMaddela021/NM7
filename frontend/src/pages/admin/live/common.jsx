@@ -12,7 +12,7 @@ import { navMeta } from '../../../lib/navTitle';
 import { http } from '../../../services/http';
 import { ROLES } from '../roles';
 import '../../../styles/admin.css';
-import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMessage, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcStar, IcSun, IcSwap, IcTarget, IcThumb, IcTrend, IcUsers, IcWallet } from '../../../components/icons';
+import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcStar, IcSun, IcSwap, IcTarget, IcThumb, IcTrend, IcUsers, IcWallet } from '../../../components/icons';
 
 export { http };
 export const NAV = [
@@ -28,15 +28,20 @@ export const NAV = [
   ['companies', '/admin/companies', 'Companies', <IcBuilding key="i" />],
   ['jobs', '/admin/auto-apply', 'Auto Apply', <IcRobot key="i" />],
   ['jobs', '/admin/skill-tests', 'Skill checks', <IcCheckCircle key="i" />],
+  ['jobs', '/admin/integrations', 'Integrations', <IcLink key="i" />],
+  ['jobs', '/admin/coding-tests', 'Coding tests', <IcPlay key="i" />],
   ['companies', '/admin/programs', 'Internships & projects', <IcTarget key="i" />],
   ['companies', '/admin/joining-reports', 'Joining reports', <IcFlag key="i" />],
+  ['jobs', '/admin/hiring-reports', 'Hiring reports', <IcChart key="i" />],
   ['quality', '/admin/quality', 'Quality', <IcThumb key="i" />],
   ['reports', '/admin/reports', 'Reports', <IcChart key="i" />],
+  ['seo', '/admin/seo', 'SEO', <IcGlobe key="i" />],
   ['settings', '/admin/settings', 'Settings & prices', <IcSettings key="i" />],
   ['settings', '/admin/codes', 'Codes', <IcKey key="i" />],
   ['settings', '/admin/courses', 'Courses', <IcBook key="i" />],
   ['settings', '/admin/learn-paths', 'Learning paths', <IcTrend key="i" />],
   ['automation', '/admin/automation', 'Automation', <IcBolt key="i" />],
+  ['jobs', '/admin/code-runner', 'Code runner', <IcPlay key="i" />],
   ['team', '/admin/team', 'Team & audit log', <IcLock key="i" />],
   ['organizations', '/admin/orgs', 'Organizations', <IcCap key="i" />],
   ['organizations', '/admin/college-groups', 'College groups', <IcGlobe key="i" />],
@@ -106,12 +111,12 @@ export const tone = (s) => ({ refunded: 'neutral', expired: 'neutral', cancelled
 
 /** Round P, Phase 5: the side menu in groups (the same links, order inside each group as in NAV). */
 export const NAV_GROUPS = [
-  ['Overview', ['/admin/daily-report', '/admin', '/admin/reports', '/admin/quality']],
+  ['Overview', ['/admin/daily-report', '/admin', '/admin/reports', '/admin/seo', '/admin/quality']],
   ['Orders & money', ['/admin/orders', '/admin/refunds', '/admin/payments', '/admin/org-invoices', '/admin/partners', '/admin/billing-settings']],
   ['People', ['/admin/customers', '/admin/experts', '/admin/stories', '/admin/team']],
-  ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/programs', '/admin/joining-reports']],
+  ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/coding-tests', '/admin/integrations', '/admin/programs', '/admin/joining-reports', '/admin/hiring-reports']],
   ['Colleges', ['/admin/orgs', '/admin/college-groups', '/admin/shared-resumes', '/admin/plans']],
-  ['Setup', ['/admin/settings', '/admin/codes', '/admin/courses', '/admin/learn-paths', '/admin/automation']],
+  ['Setup', ['/admin/settings', '/admin/codes', '/admin/courses', '/admin/learn-paths', '/admin/automation', '/admin/code-runner']],
 ];
 
 export const KEYS_MISSING = 'Razorpay keys missing: add RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET in Render';

@@ -4,8 +4,11 @@
 //   student    -> Internships and projects for you: open internships, guided projects and courses, the role finder;
 //   expert     -> Your expert application: its status (paid work only after Nm7 approves it) and the next step.
 // Each job has View / Apply / Save like every other job card (Batch C item 17).
+// A job seeker first sees "What Nm7 understood" (./Understood.jsx, Batch P1b), then "Your first pick"
+// (components/FirstPick.jsx, its own chunk): made at once here (auto); hidden while the Auto Apply 2.0 switch is off
+// or once the person has an apply kit; no match is said plainly.
 // Then: the next role to set up (people with several roles do each one once), the dashboard, "Change my answers".
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Spinner } from '../../components/ui';
 import JobActions from '../../components/JobActions';
@@ -13,8 +16,11 @@ import { homeFor } from '../../lib/auth';
 import { pageQuery, placeText, searchJobs } from '../../lib/jobBoard';
 import { ROLE_NAMES } from '../../lib/roles';
 import { STATUS, loadExpert, useExpertReady } from '../../lib/expert';
-import { EXPERIENCE, LOOKING, RESULTS_TITLE, SERVICES, YEARS, getAllSetup, jobQueries, nextRole, startPath } from '../../lib/quickStart';
+import { EXPERIENCE, LOOKING, RESULTS_TITLE, SERVICES, YEARS, getAllSetup, jobQueries, nextRole, orderJobs, startPath } from '../../lib/quickStart';
 import { jobTitle } from '../../lib/jobTitle';
+import Understood from './Understood';
+
+const FirstPick = lazy(() => import('../../components/FirstPick')); // Auto Apply 2.0: the best job and its kit
 
 const label = (list, k) => list.find(([x]) => x === k)?.[1] || k;
 const words = (k) => ({ 'jobs.remote': 'Remote' }[k] || k);
@@ -38,8 +44,7 @@ async function firstJobs(tries) {
   for (const t of tries) {
     const lists = await Promise.all(t.places.map((city) => searchJobs({ q: t.q, experience: t.experience, city, sort: 'match', level: t.level }).catch(() => null)));
     const seen = new Set();
-    const items = lists.flatMap((l) => l?.items || []).filter((j) => !seen.has(j.id) && seen.add(j.id));
-    items.sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1) || (b.postedAt || 0) - (a.postedAt || 0));
+    const items = orderJobs(lists.flatMap((l) => l?.items || []).filter((j) => !seen.has(j.id) && seen.add(j.id)));
     if (items.length) return { items: items.slice(0, 10), t };
   }
   return { items: [], t: null };
@@ -52,7 +57,7 @@ function JobsResults({ answers }) {
   const exact = r?.t && JSON.stringify(r.t) === JSON.stringify(first);
   const city = r?.t?.places?.[0] || '';
   const board = `/jobs?${pageQuery({ q: r?.t?.q || '', city, experience: r?.t?.experience ? answers.experience : '' })}`;
-  const what = [answers.job, answers.cities?.join(', ') || (answers.remote ? 'Remote' : ''), answers.experience ? label(EXPERIENCE, answers.experience) : ''].filter(Boolean).join(' · ');
+  const what = [answers.roles?.length ? answers.roles.join(', ') : answers.job, answers.cities?.join(', ') || (answers.remote ? 'Remote' : ''), answers.experience ? label(EXPERIENCE, answers.experience) : ''].filter(Boolean).join(' · ');
   return (
     <section className="stack g12" aria-labelledby="qs-r-jobs">
       <h2 id="qs-r-jobs" className="h4" style={{ margin: 0 }}>Jobs</h2>
@@ -138,6 +143,8 @@ export default function Results({ role, answers, user }) {
         <h1 className="display qs-results-h">{RESULTS_TITLE[role]}</h1>
         {role === 'student' && answers.looking?.length > 0 && <span className="small muted">Looking for: {answers.looking.map((k) => label(LOOKING, k).toLowerCase()).join(', ')}</span>}
       </div>
+      {role === 'jobseeker' && <Understood />}
+      {role === 'jobseeker' && user && <Suspense fallback={null}><FirstPick auto /></Suspense>}
       {role === 'jobseeker' && <JobsResults answers={answers} />}
       {role === 'student' && <StudentResults answers={answers} setup={all?.setup?.student} />}
       {role === 'expert' && <ExpertResults answers={answers} user={user} />}

@@ -69,12 +69,16 @@ class MetaCloud:
         except (ValueError, AttributeError, IndexError):
             raise SendError("meta: odd answer") from None
 
-    async def send_template(self, to: str, lang: str, params: list[str], payloads: list[str], name: str = "") -> str:
+    async def send_template(self, to: str, lang: str, params: list[str], payloads: list[str], name: str = "",
+                            url_params: list[str] | None = None) -> str:  # fmt: skip
         comps: list[dict[str, Any]] = [
             {"type": "body", "parameters": [{"type": "text", "text": p[:200]} for p in params]}
         ]
         comps += [{"type": "button", "sub_type": "quick_reply", "index": str(i), "parameters": [{"type": "payload", "payload": p}]}
                   for i, p in enumerate(payloads)]  # fmt: skip
+        # a URL / copy-code button's value (WhatsApp updates' nm7_verify: the code goes in its copy-code button too)
+        comps += [{"type": "button", "sub_type": "url", "index": str(len(payloads) + i), "parameters": [{"type": "text", "text": p[:15]}]}
+                  for i, p in enumerate(url_params or [])]  # fmt: skip
         return await self._post({"messaging_product": "whatsapp", "to": to, "type": "template",
                                  "template": {"name": name or TEMPLATE_NAME, "language": {"code": lang}, "components": comps}})  # fmt: skip
 

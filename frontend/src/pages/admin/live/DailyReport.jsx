@@ -27,7 +27,9 @@ export async function waitForNewer(before, still, get = () => http('/api/admin/d
 
 const AutoApplyNumbers = lazy(() => import('./AutoApplyNumbers'));
 const SetupFunnel = lazy(() => import('./SetupFunnel')); // profile setup P4: users reaching each checklist step, per role
+const PlanGoals = lazy(() => import('./PlanGoals')); // the plan's ten numbers, each with its definition
 const TimeToHireNumbers = lazy(() => import('./TimeToHireNumbers')); // Vetting Trust T13 (internal: admins, demo left out)
+const PageSpeedSection = lazy(() => import('./PageSpeedSection')); // weekly PageSpeed (mobile) + Search Console checks
 
 function Sparkline({ series, fmt = num, label }) {
   const runs = sparkPoints(series, 120, 32);
@@ -205,6 +207,10 @@ function Report({ d, toast }) {
         </section>
       </div>
 
+      <Section id="dr-pg-h" title="Plan goals" sub="The numbers the plan is judged by. Press ? for what each one counts. Demo and test accounts are never counted.">
+        <Suspense fallback={<Spinner />}><PlanGoals p={t.planGoals} /></Suspense>
+      </Section>
+
       <Section id="dr-col" title="Job collector" right={<RunChip run={d.collectorRun} />}
         sub={col.fromRuns ? 'From the collector’s run reports.' : 'From nm7.si’s own records (the collector hasn’t sent run reports today).'}>
         <div className="dr-tiles">
@@ -257,6 +263,10 @@ function Report({ d, toast }) {
           <CollectorAi ai={d.collectorAi} />
         </div>
         <RecentErrors rows={d.recentErrors} />
+      </Section>
+
+      <Section id="dr-psi-h" title="PageSpeed and Search Console" sub="Google PageSpeed Insights on mobile for 6 key pages, once a week, and simple checks Search Console cares about.">
+        <Suspense fallback={<Spinner />}><PageSpeedSection p={d.pagespeed} http={http} toast={toast} when={when} /></Suspense>
       </Section>
 
       <Section id="dr-users" title="Users and business" sub="Demo accounts and demo colleges are never counted.">

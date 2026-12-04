@@ -17,8 +17,10 @@ export const SUPPORT = ['returners', 'immediate', 'inclusive', 'accessible'];
 export const SORTS = ['relevance', 'new', 'match'];
 
 // the address's keys, in this order; the list ones hold comma-separated values
-export const LISTS = ['experience', 'city', 'workType', 'jobType', 'company', 'skills'];
-const KEYS = ['q', 'experience', 'city', 'workType', 'jobType', 'salary', 'salaryMax', 'posted', 'company', 'skills', 'education', 'support', 'level', 'sort'];
+export const LISTS = ['experience', 'city', 'workType', 'jobType', 'company', 'skills', 'excludeCompany'];
+// p2d: excludeStaffing (true: no staffing agencies' jobs) and excludeCompany (companies to leave out); a saved search
+// keeps them like any other filter
+const KEYS = ['q', 'experience', 'city', 'workType', 'jobType', 'salary', 'salaryMax', 'posted', 'company', 'skills', 'education', 'support', 'level', 'excludeStaffing', 'excludeCompany', 'sort'];
 const MAX_LIST = 10;
 
 const clean = (v, n = 60) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -46,6 +48,9 @@ export function fromQuery(search) {
   if (SUPPORT.includes(p.get('support'))) s.support = p.get('support');
   if (['internship', 'fresher', '0_1', '1_3', '3_5'].includes(p.get('level'))) s.level = p.get('level');
   if (SORTS.includes(p.get('sort'))) s.sort = p.get('sort');
+  if (p.get('excludeStaffing') === 'true') s.excludeStaffing = 'true';
+  const out = list(p.get('excludeCompany'));
+  if (out.length) s.excludeCompany = out;
   return s;
 }
 
@@ -94,6 +99,26 @@ export const listSearches = () => http('/api/me/saved-searches');
 export const saveSearch = (body) => http('/api/me/saved-searches', { method: 'POST', body });
 export const changeSearch = (id, body) => http(`/api/me/saved-searches/${encodeURIComponent(id)}`, { method: 'PATCH', body });
 export const deleteSearch = (id) => http(`/api/me/saved-searches/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/* ---------- the Exclude filter saved as the person's default ---------- */
+
+const DEFAULT_URL = '/api/me/job-search-default';
+/** {excludeStaffing, excludeCompany, at}: at is null when nothing is saved. Offline: nothing saved. */
+export const getExcludeDefault = () => (LIVE ? http(DEFAULT_URL) : Promise.resolve({ excludeStaffing: false, excludeCompany: [], at: null }));
+export const saveExcludeDefault = (s) => http(DEFAULT_URL, { method: 'PUT', body: { excludeStaffing: s.excludeStaffing === 'true', excludeCompany: s.excludeCompany || [] } });
+export const clearExcludeDefault = () => http(DEFAULT_URL, { method: 'DELETE' });
+/** The default as the search's state ({} when nothing is saved). */
+export function excludeState(d) {
+  const out = {};
+  if (d?.excludeStaffing) out.excludeStaffing = 'true';
+  if (d?.excludeCompany?.length) out.excludeCompany = d.excludeCompany.slice(0, MAX_LIST);
+  return out;
+}
+/** The same exclusions (case aside, order aside)? */
+export function sameExclusions(a = {}, b = {}) {
+  const key = (x) => `${x.excludeStaffing === 'true' ? 1 : 0}|${(x.excludeCompany || []).map((c) => c.toLowerCase()).sort().join(',')}`;
+  return key(a) === key(b);
+}
 
 /* ---------- "No exact match" ---------- */
 

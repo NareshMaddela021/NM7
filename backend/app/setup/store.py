@@ -10,7 +10,15 @@ person already has there:
                experience; Fresher's college / course / passing year → the Job Profile's education
   student      college / course / year → the Job Profile's education
   expert       expertise → the expert application's domains (while it can be edited)
+  job seeker's one screen (Batch P1a): roles → the same places as `job` (the first one) and Auto Apply's rules' roles;
+               LinkedIn link → the Job Profile's LinkedIn link; expected pay → Ready to join's salary and Auto Apply's
+               minimum salary (a year); notice period → Ready to join's notice days and Auto Apply's notice period;
+               cities / remote → also Auto Apply's rules; work style and relocation → Ready to join (kept there,
+               shown to nobody yet). The resume itself is read in the browser and merged into the Job Profile by the
+               existing importer (lib/import), so nothing here stores a file.
 The job alert stays as the person left it (off by default): turning email alerts on is always their own choice.
+Ready to join is never switched on here, and Auto Apply is never turned on: its mode stays "Approve each" (the default)
+and its consent is only ever given on the Auto Apply page.
 
 Answers already found in existing data (the Job Profile, the job alert, a college group joined, the expert
 application, the Trust age check) count as answered, so existing users are never asked again.
@@ -21,13 +29,15 @@ from typing import Any
 
 from pymongo.errors import DuplicateKeyError
 
-from app.core.db import EXPERT_PROFILES, HIRE_PROFILES, JOB_PROFILES, MEMBERSHIPS, ORGANIZATIONS, USERS
+from app.core.db import EXPERT_PROFILES, HIRE_PROFILES, JOB_PROFILES, MEMBERSHIPS, ORGANIZATIONS, RESUMES, USERS
+from app.core.resume_blank import is_blank_resume
 from app.core.time import now
 from app.me.service import ms
 from app.setup import steps as S
 
 # the Job Profile's experience levels (frontend pages/builder/schema.js EXP_LEVELS) → a quick-start band
 LEVEL_BAND = {"fresher": "fresher", "junior": "1_3", "mid": "3_5", "senior": "5_8", "lead": "8_plus"}
+MAX_RESUMES_SEEN = 20  # a person keeps at most 20 resumes (app/me/router.py MAX_RESUMES)
 ALERT_BANDS = {"8_plus": ["8_12", "12_15", "15_plus"]}
 
 
@@ -111,6 +121,7 @@ async def existing(db, u: dict[str, Any], role: str, switches: dict[str, bool]) 
             band = band or _band_from_text(personal.get("level", ""))
             if band:
                 out["experience"] = band
+            out |= await _onboarding_found(db, u, jp)
         if role == "student" and switches.get("trust"):
             from app.trust import age
 
@@ -131,6 +142,39 @@ async def existing(db, u: dict[str, Any], role: str, switches: dict[str, bool]) 
         proof = prof.get("proof") or {}
         if proof.get("experience") or proof.get("linkedin"):
             out["faster"] = "used"
+    return out
+
+
+async def _onboarding_found(db, u: dict[str, Any], jp: dict[str, Any]) -> dict[str, Any]:
+    """The one screen's answers that existing data already gives: a resume, the LinkedIn link, roles, pay, notice
+    period, work style and relocation."""
+    out: dict[str, Any] = {}
+    uid = u["_id"]
+    # a blank resume (the builder's empty "My resume" from a first visit to the dashboard) is no resume
+    async for r in db[RESUMES].find({"user_id": uid}, {"data": 1}).limit(MAX_RESUMES_SEEN):
+        if not is_blank_resume(r.get("data")):
+            out["resume"] = "uploaded"
+            break
+    if (link := str((jp.get("links") or {}).get("linkedin") or "")) and S.LINKEDIN.match(link):
+        out["linkedin"] = link
+    aa = u.get("auto_apply") or {}
+    alert = u.get("job_alert") or {}
+    roles = aa.get("roles") or alert.get("roles") or ([u["target_role"]] if u.get("target_role") else [])
+    if roles:
+        out["roles"] = [str(r)[:80] for r in roles][: S.MAX_ROLES]
+    hp = await db[HIRE_PROFILES].find_one({"_id": uid}) or {}
+    if (sal := hp.get("salary")) and sal.get("amount"):
+        out["pay"] = {"amount": sal["amount"], "unit": sal.get("unit") or "month"}
+    if aa.get("notice_period") in S.NOTICE_DAYS:
+        out["notice"] = aa["notice_period"]
+    elif days := hp.get("notice_days"):
+        out["notice"] = next((k for k, d in S.NOTICE_DAYS.items() if d == days), None)
+        if not out["notice"]:
+            out.pop("notice")
+    if hp.get("work_style") in S.STYLES:
+        out["style"] = hp["work_style"]
+    if hp.get("relocate") is not None:
+        out["relocate"] = bool(hp["relocate"])
     return out
 
 
@@ -185,7 +229,7 @@ async def _map_jobseeker(db, u: dict[str, Any], a: dict[str, Any], ours: bool) -
     alert = {**DEFAULT, **(had or {})}
     changed = False
     if a.get("job") and not alert.get("roles"):
-        alert["roles"], changed = [a["job"]], True
+        alert["roles"], changed = list(a.get("roles") or [a["job"]]), True
     if a.get("cities") and not alert.get("cities"):
         alert["cities"], changed = list(a["cities"]), True
     if a.get("experience") and not alert.get("experience"):
@@ -256,6 +300,72 @@ async def _map_profile_and_hire(db, uid: str, a: dict[str, Any], role: str, citi
             await db[HIRE_PROFILES].update_one(
                 {"_id": uid}, {"$set": {"cities": places, "remote": bool(a.get("remote")), "updated_at": t}}
             )
+
+
+async def _map_onboarding(db, u: dict[str, Any], a: dict[str, Any]) -> None:
+    """The one screen's answers into the Job Profile (LinkedIn link), Ready to join (pay, notice, work style,
+    relocation) and Auto Apply's rules (roles, cities, remote, minimum salary, notice), each only where still empty.
+    Never switches Ready to join or Auto Apply on, never changes Auto Apply's mode or consent."""
+    uid, t = u["_id"], now()
+    if link := a.get("linkedin"):
+        doc = await db[JOB_PROFILES].find_one({"_id": uid}, {"data.links": 1, "version": 1})
+        if doc is None:
+            from app.profile.service import privacy_of
+
+            try:
+                await db[JOB_PROFILES].insert_one(
+                    {
+                        "_id": uid,
+                        "data": {"links": {"linkedin": link}},
+                        "privacy": privacy_of(None),
+                        "version": 1,
+                        "updated_at": t,
+                    }  # fmt: skip
+                )
+            except DuplicateKeyError:  # their first save at the same moment: theirs wins
+                pass
+        elif not ((doc.get("data") or {}).get("links") or {}).get("linkedin"):
+            await db[JOB_PROFILES].update_one(
+                {"_id": uid, "version": doc.get("version", 0)},
+                {"$set": {"data.links.linkedin": link, "updated_at": t}, "$inc": {"version": 1}},
+            )
+    pay, notice = a.get("pay"), a.get("notice")
+    hire: dict[str, Any] = {}
+    if pay:
+        hire["salary"] = {"amount": float(pay["amount"]), "unit": pay.get("unit") or "month"}
+    if notice:
+        hire["notice_days"] = S.NOTICE_DAYS[notice]
+    if a.get("style"):
+        hire["work_style"] = a["style"]
+    if a.get("relocate") is not None:
+        hire["relocate"] = bool(a["relocate"])
+    if hire:
+        hp = await db[HIRE_PROFILES].find_one({"_id": uid}) or {}
+        empty = {k: v for k, v in hire.items() if hp.get(k) in (None, "", 0, {})}
+        if empty or not hp:
+            await db[HIRE_PROFILES].update_one(
+                {"_id": uid},
+                {
+                    "$set": {**empty, "updated_at": t},
+                    "$setOnInsert": {"on": False, "cities": [], "remote": False, "created_at": t},
+                },  # fmt: skip
+                upsert=True,
+            )
+    aa = u.get("auto_apply") or {}
+    rules: dict[str, Any] = {}
+    roles = a.get("roles") or ([a["job"]] if a.get("job") else [])
+    if roles and not aa.get("roles"):
+        rules["roles"] = list(roles)
+    if a.get("cities") and not aa.get("cities"):
+        rules["cities"] = list(a["cities"])
+    if a.get("remote") is not None and "remote" not in aa:
+        rules["remote"] = bool(a["remote"])
+    if pay and not aa.get("min_salary"):
+        rules["min_salary"] = int(pay["amount"] * (12 if pay.get("unit", "month") == "month" else 100_000))
+    if notice and not aa.get("notice_period"):
+        rules["notice_period"] = notice
+    if rules:  # rules only: "on", the mode ("Approve each" when unset) and the consent stay as they are
+        await db[USERS].update_one({"_id": uid}, {"$set": {f"auto_apply.{k}": v for k, v in rules.items()}})
 
 
 async def _map_education(db, uid: str, a: dict[str, Any], pid: str | None) -> str | None:
@@ -348,6 +458,8 @@ async def save(db, u: dict[str, Any], role: str, new: dict[str, Any], skip: list
         rec["done_at"] = t
     sets: dict[str, Any] = {f"setup.{role}": rec}
     if role == "jobseeker":
+        if answers.get("roles") and not answers.get("job"):
+            answers["job"] = answers["roles"][0]  # the first target role fills what `job` always filled
         sets |= await _map_jobseeker(db, u, answers, bool(saved.get("alert_made")))
         if "job_alert" in sets and not u.get("job_alert"):
             rec["alert_made"] = True
@@ -360,6 +472,7 @@ async def save(db, u: dict[str, Any], role: str, new: dict[str, Any], skip: list
             db, uid, answers, sets.get("target_role") or u.get("target_role") or "",
             sets.get("cities") or u.get("cities") or "", exp if level == S.EXPERIENCE_LABEL.get(exp) else "",
         )  # fmt: skip
+        await _map_onboarding(db, u, answers)
     elif role == "student":
         rec["edu_pid"] = await _map_education(db, uid, answers, saved.get("edu_pid"))
     else:

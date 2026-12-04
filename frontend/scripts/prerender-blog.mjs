@@ -12,9 +12,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PER_PAGE, buildEndpoint, fetchCategories, fetchPosts, fmtDate, relatedPosts, summary } from '../src/lib/blog/hygraph.js';
-import { esc, faqToHtml, richTextToHtml } from '../src/lib/blog/richtext.js';
+import { esc, faqToHtml, headingCount, richTextToHtml } from '../src/lib/blog/richtext.js';
 import { BLOG_DESC, BLOG_TITLE, ORIGIN, categoryJsonLd, categoryMeta, listJsonLd, listMeta, pagePath, postJsonLd, postMeta } from '../src/lib/blog/seo.js';
 import { fetchOlder, mergePosts, scrubOldDomain, withPostCategories } from '../src/lib/blog/merge.js';
+import { bylineHtml } from '../src/lib/blog/byline.js';
+import { faqHtmlFor } from '../src/lib/blog/faq.js';
+import { page } from '../src/lib/seo/page.js';
 
 /** Where the older articles come from: the API (BLOG_API_BASE, else VITE_API_BASE); empty = not read. */
 export const olderBase = () => String(process.env.BLOG_API_BASE || process.env.VITE_API_BASE || '').trim();
@@ -22,49 +25,32 @@ export const olderBase = () => String(process.env.BLOG_API_BASE || process.env.V
 /** Pages that are always in the sitemap (the blog adds its own). */
 export const STATIC_PAGES = [
   ['/', 'weekly', '1.0'], ['/builder', 'monthly', '0.8'], ['/templates', 'monthly', '0.8'], ['/blog', 'daily', '0.8'], ['/jobs', 'daily', '0.9'], ['/for-companies', 'monthly', '0.6'], ['/contact', 'yearly', '0.4'], ['/for-orgs', 'monthly', '0.7'], ['/partners', 'monthly', '0.5'], ['/pricing', 'monthly', '0.6'],
+  // rounds G1/G2: the official pages about Nm7 (scripts/prerender-features.mjs writes their files). The code
+  // playground has its page too, but stays out of the sitemap (prerender-static.mjs UNLISTED_ROUTES).
+  ['/about', 'monthly', '0.7'], ['/auto-apply', 'monthly', '0.7'], ['/chrome-helper', 'monthly', '0.6'], ['/skill-checks', 'monthly', '0.6'],
   ['/terms', 'yearly', '0.3'], ['/privacy', 'yearly', '0.3'], ['/refund-policy', 'yearly', '0.3'], ['/delivery-policy', 'yearly', '0.3'], ['/expert-terms', 'yearly', '0.3'], ['/company-terms', 'yearly', '0.3'],
 ];
 
-/** JSON safe to put inside a <script> element (no "</script>", no HTML comments). */
-const jsonForScript = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-
-/** The built index.html with this page's head tags and content. */
-export function page(template, meta, bodyHtml, { jsonLd = [], data = null } = {}) {
-  let html = template
-    .replace(/<title>[\s\S]*?<\/title>/i, '')
-    .replace(/\s*<meta\s+(name="(description|robots|twitter:[^"]*)"|property="(og|article):[^"]*")[^>]*>/gi, '')
-    .replace(/\s*<link\s+rel="canonical"[^>]*>/gi, '');
-  const tags = [
-    `<title>${esc(meta.title)}</title>`,
-    `<meta name="description" content="${esc(meta.description)}" />`,
-    `<meta name="robots" content="${meta.noindex ? 'noindex, follow' : 'index, follow'}" />`,
-    `<link rel="canonical" href="${esc(meta.canonical)}" />`,
-    `<meta property="og:type" content="${meta.type}" />`,
-    `<meta property="og:title" content="${esc(meta.title)}" />`,
-    `<meta property="og:description" content="${esc(meta.description)}" />`,
-    `<meta property="og:url" content="${esc(meta.canonical)}" />`,
-    `<meta property="og:image" content="${esc(meta.image)}" />`,
-    ...(meta.published ? [`<meta property="article:published_time" content="${esc(meta.published)}" />`] : []),
-    ...(meta.modified ? [`<meta property="article:modified_time" content="${esc(meta.modified)}" />`] : []),
-    '<meta name="twitter:card" content="summary_large_image" />',
-    `<meta name="twitter:title" content="${esc(meta.title)}" />`,
-    `<meta name="twitter:description" content="${esc(meta.description)}" />`,
-    `<meta name="twitter:image" content="${esc(meta.image)}" />`,
-    ...jsonLd.map((j) => `<script type="application/ld+json">${jsonForScript(j)}</script>`),
-  ].map((t) => `    ${t}`).join('\n');
-  html = html.replace('</head>', `${tags}\n  </head>`);
-  const dataTag = data ? `\n    <script type="application/json" id="nm7-blog-data">${jsonForScript(data)}</script>` : '';
-  return html.replace(/<div id="root"><\/div>/, `<div id="root">${bodyHtml}</div>${dataTag}`);
-}
+// the head tags + content injector is shared with the bot-ready job, company and salary pages (api/page.js)
+export { page };
 
 /* ---------- the page content (the same classes the app uses, so nothing jumps when it takes over) ---------- */
-const shell = (inner) => `<header class="site-header"><div class="bar"><a href="/" class="logo">Nm7</a><nav class="nav nav-public" aria-label="Main"><a href="/builder">Build a resume</a><a href="/blog">Blog</a></nav></div></header><main id="main" class="container blog">${inner}</main>`;
+/** The page chrome: the app's own header and the empty box of the picture beside the list heading, rendered from
+ * the app's components at build time (src/pages/blog/chrome.jsx, passed in by vite.config.js) so the static page has
+ * the same layout as the app and nothing moves when the app takes over (layout shift). Without it (unit tests, or
+ * the build could not render it): a plain header. */
+export const PLAIN_CHROME = { header: '<header class="site-header"><div class="bar"><a href="/" class="logo">Nm7</a><nav class="nav nav-public" aria-label="Main"><a href="/builder">Build a resume</a><a href="/blog">Blog</a></nav></div></header>', art: '' };
+let chrome = PLAIN_CHROME;
+export const setChrome = (c) => { chrome = c?.header ? { ...PLAIN_CHROME, ...c } : PLAIN_CHROME; };
+const shell = (inner) => `${chrome.header}<main id="main" class="container blog">${inner}</main>`;
 const meta = (p) => `<span class="blog-meta">${esc(fmtDate(p.publishedAt))} · ${p.minutes} min read</span>`;
 const chip = (c) => (c ? `<span class="badge b-neutral blog-chip">${esc(c.name)}</span>` : '');
 const cover = (p, cls) => (p.cover ? `<img class="${cls}" src="${esc(p.cover.url)}" alt="" loading="lazy" decoding="async"${p.cover.width && p.cover.height ? ` width="${p.cover.width}" height="${p.cover.height}"` : ''}>` : '');
-export const card = (p) => `<article class="blog-card"><a href="/blog/${esc(p.slug)}">${cover(p, 'blog-card-img')}<span class="blog-card-body">${chip(p.category)}<h2 class="blog-card-title">${esc(p.title)}</h2><p class="blog-card-excerpt">${esc(p.excerpt)}</p>${meta(p)}</span></a></article>`;
+export const card = (p, h = 'h2') => `<article class="blog-card"><a href="/blog/${esc(p.slug)}">${cover(p, 'blog-card-img')}<span class="blog-card-body">${chip(p.category)}<${h} class="blog-card-title">${esc(p.title)}</${h}><p class="blog-card-excerpt">${esc(p.excerpt)}</p>${meta(p)}</span></a></article>`;
 const filters = (categories, active) => `<nav class="blog-filters" aria-label="Categories"><a href="/blog"${active ? '' : ' aria-current="page"'}>All</a>${categories.map((c) => `<a href="/blog/category/${esc(c.slug)}"${active === c.slug ? ' aria-current="page"' : ''}>${esc(c.name)}</a>`).join('')}</nav>`;
 const empty = '<p class="blog-empty">First articles coming soon.</p>';
+/** The search box the app shows above a list of more than PER_PAGE articles (same markup, so its space is kept). */
+const searchForm = (base) => `<form class="blog-search" role="search" action="${esc(base)}"><input type="search" name="q" aria-label="Search articles" placeholder="Search articles"><button type="submit" class="btn btn-outline">Search</button></form>`;
 
 export const pageCount = (n) => Math.max(1, Math.ceil(n / PER_PAGE));
 /** "Newer articles · Page 2 of 5 · Older articles" (links crawlers follow to every article). */
@@ -77,10 +63,10 @@ export function pager(base, page, pages) {
 
 export function listBody(posts, categories, active = null, page = 1) {
   const c = active && categories.find((x) => x.slug === active);
-  const head = `<h1 class="display h2">${c ? esc(c.name) : esc(BLOG_TITLE)}</h1><p class="lead">${c ? `Articles on ${esc(c.name.toLowerCase())}.` : esc(BLOG_DESC)}</p>`;
+  const head = `<div class="ph-row"><div class="stack g12"><h1 class="display h2">${c ? esc(c.name) : esc(BLOG_TITLE)}</h1><p class="lead">${c ? `Articles on ${esc(c.name.toLowerCase())}.` : esc(BLOG_DESC)}</p></div>${chrome.art}</div>`;
   const shown = posts.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   const base = c ? `/blog/category/${c.slug}` : '/blog';
-  return shell(`<div class="stack g16">${head}${filters(categories, active)}</div>${posts.length ? `<div class="blog-grid">${shown.map(card).join('')}</div>${pager(base, page, pageCount(posts.length))}` : empty}`);
+  return shell(`<div class="stack g16">${head}${filters(categories, active)}${posts.length > PER_PAGE ? searchForm(base) : ''}</div>${posts.length ? `<div class="blog-grid">${shown.map((p) => card(p)).join('')}</div>${pager(base, page, pageCount(posts.length))}` : empty}`);
 }
 
 /** A small page for an old slug: sends the reader (and search engines) to the article it moved to. */
@@ -98,12 +84,15 @@ export const movedPage = (to) => `<!doctype html>
 `;
 
 export function postBody(p, related) {
-  const by = `<p class="blog-byline">${p.author ? `${esc(p.author.name)} · ` : ''}${esc(fmtDate(p.publishedAt))} · ${p.minutes} min read</p>`;
+  const by = `<p class="blog-byline">${bylineHtml(p)}</p>`;
   const crumbs = `<nav class="blog-crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a>${p.category ? ` / <a href="/blog/category/${esc(p.category.slug)}">${esc(p.category.name)}</a>` : ''}</nav>`;
-  const art = `<article class="blog-article">${crumbs}<h1 class="display h2">${esc(p.title)}</h1>${by}${p.cover ? `<img class="blog-cover" src="${esc(p.cover.url)}" alt="" decoding="async"${p.cover.width && p.cover.height ? ` width="${p.cover.width}" height="${p.cover.height}"` : ''}>` : ''}<div class="blog-content">${richTextToHtml(p.content)}${faqToHtml(p.faq)}</div></article>`;
+  const html = richTextToHtml(p.content) + faqHtmlFor(p, faqToHtml);
+  const art = `<article class="blog-article">${crumbs}<h1 class="display h2">${esc(p.title)}</h1>${by}${p.cover ? `<img class="blog-cover" src="${esc(p.cover.url)}" alt="" decoding="async"${p.cover.width && p.cover.height ? ` width="${p.cover.width}" height="${p.cover.height}"` : ''}>` : ''}<div class="blog-content">${html}</div></article>`;
   const cta = '<aside class="blog-cta" aria-label="Free resume scan"><strong>Is your resume ATS-ready?</strong><span>See your score and every issue in seconds.</span><a class="btn btn-ink" href="/pricing#scan">Scan your resume free</a></aside>';
-  const rel = related.length ? `<section class="blog-related" aria-labelledby="blog-related-h"><h2 id="blog-related-h">Related articles</h2><div class="blog-grid">${related.map(card).join('')}</div></section>` : '';
-  return shell(`<div class="blog-layout">${art}${cta}</div>${rel}`);
+  const rel = related.length ? `<section class="blog-related" aria-labelledby="blog-related-h"><h2 id="blog-related-h">Related articles</h2><div class="blog-grid">${related.map((r) => card(r, 'h3')).join('')}</div></section>` : '';
+  // wide screens: the app adds an "On this page / More to read" column; its (empty) space is kept here too
+  const toc = headingCount(html) > 1 || related.length > 0;
+  return shell(`<div class="blog-layout${toc ? ' has-toc' : ''}">${toc ? '<div class="blog-toc"></div>' : ''}${art}${cta}</div>${rel}`);
 }
 
 export function sitemap(posts, categories) {
@@ -124,14 +113,15 @@ export function sitemap(posts, categories) {
  * only the post itself — the list would add hundreds of KB to every page — and the app reads
  * the list from /blog/data.json when it needs it. */
 export const EMBED_LIST_MAX = 60;
-export const postData = (data, p) => (data.posts.length > EMBED_LIST_MAX ? { builtAt: data.builtAt, post: p } : { ...data, post: p });
+export const postData = (data, p, related = []) => ({ ...(data.posts.length > EMBED_LIST_MAX ? { builtAt: data.builtAt } : data), post: p, related: related.map(summary) });
 
 const write = (file, text) => { mkdirSync(join(file, '..'), { recursive: true }); writeFileSync(file, text); };
 const SLUG = /^[a-z0-9][a-z0-9-]*$/i; // only safe folder names
 
 /** Writes the blog pages and the sitemap into `dist`. Never throws on a Hygraph problem: it logs exactly what went
  * wrong (endpoint, HTTP status, GraphQL errors) for posts and for categories separately. */
-export async function prerenderBlog({ dist, endpoint = buildEndpoint(), fetchImpl = globalThis.fetch, log = console, now = Date.now(), apiBase = olderBase(), apiFetch = fetchImpl } = {}) {
+export async function prerenderBlog({ dist, endpoint = buildEndpoint(), fetchImpl = globalThis.fetch, log = console, now = Date.now(), apiBase = olderBase(), apiFetch = fetchImpl, chrome: pageChrome = null } = {}) {
+  setChrome(pageChrome);
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
   const opts = { endpoint, fetchImpl };
   const why = (e) => e.message;
@@ -183,7 +173,7 @@ export async function prerenderBlog({ dist, endpoint = buildEndpoint(), fetchImp
     for (const [from, to] of Object.entries(aliases)) write(join(dist, 'blog', from, 'index.html'), movedPage(to));
     for (const p of posts) {
       const related = relatedPosts(p, posts);
-      write(join(dist, 'blog', p.slug, 'index.html'), page(template, postMeta(p), postBody(p, related), { jsonLd: postJsonLd(p), data: postData(data, p) }));
+      write(join(dist, 'blog', p.slug, 'index.html'), page(template, postMeta(p), postBody(p, related), { jsonLd: postJsonLd(p), data: postData(data, p, related) }));
       write(join(dist, 'blog', p.slug, 'post.json'), JSON.stringify(p));
     }
   }

@@ -2,7 +2,7 @@
 // and their links, widgets never show a number that didn't come from the API, and the structured data is complete.
 import { describe, expect, it } from 'vitest';
 import { SHAPE_COLORS, SHAPE_NAMES, SPACING, colorsFor, projectPoints, shapePoints } from './shapes';
-import { AUDIENCES, DEFAULT_AUDIENCE, FAQ, HERO_HEADLINE, META, SECTIONS, TAGLINE, audienceFor, structuredData, widgetFor } from './content';
+import { AUDIENCES, DEFAULT_AUDIENCE, FAQ, HERO_HEADLINE, INTEGRATIONS, META, SECTIONS, TAGLINE, audienceFor, structuredData, widgetFor } from './content';
 import { translate } from '../../lib/i18n';
 import { widgetText } from './GlassWidget';
 
@@ -81,10 +81,11 @@ describe('FAQ and structured data', () => {
     expect(FAQ.map(([g]) => g)).toEqual(['Companies', 'Colleges', 'Job seekers', 'Students']);
     FAQ.flatMap(([, qs]) => qs).forEach(([q, a]) => { expect(q.length).toBeGreaterThan(5); expect(a.length).toBeGreaterThan(20); expect(a).not.toMatch(/\{\w+\}/); });
   });
-  it('Organization, WebSite with the jobs search box, FAQPage', () => {
-    const [org, site, faq] = structuredData();
-    expect(org['@type']).toBe('Organization');
-    expect(site.potentialAction.target.urlTemplate).toBe('https://nm7.si/jobs?q={search_term_string}');
+  it('FAQPage from the FAQ on the page (Organization and WebSite are sitewide, in the raw HTML)', () => {
+    const sd = structuredData();
+    expect(sd).toHaveLength(1);
+    const [faq] = sd;
+    expect(faq['@type']).toBe('FAQPage');
     expect(faq.mainEntity).toHaveLength(FAQ.flatMap(([, qs]) => qs).length);
   });
 });
@@ -129,5 +130,16 @@ describe('the CUTE-orb dots (round O)', () => {
       expect(c.glow).toMatch(/^#[0-9a-f]{6}$/);
     }
     expect(colorsFor('magnifier')).toBe(SHAPE_COLORS.sphere);
+  });
+});
+
+describe('Integrations block (Integrations step A)', () => {
+  it('plain words, the hard rules, and a link to the Integrations page', () => {
+    expect(INTEGRATIONS.title).toBeTruthy();
+    expect(INTEGRATIONS.to).toBe('/me/integrations');
+    const all = [INTEGRATIONS.kicker, INTEGRATIONS.title, INTEGRATIONS.text, ...INTEGRATIONS.points].join(' ');
+    expect(all).toMatch(/never asks for your job site or email passwords/);
+    expect(all).toMatch(/turn it off any time/);
+    expect(all).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 });

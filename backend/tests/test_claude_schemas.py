@@ -11,14 +11,17 @@ from app.core import claude
 # every schema sent to Claude, by the module-level name each call site passes
 SENT = {
     "app.jobs.collector": ["SCHEMA"], "app.companies.jobcheck": ["AI_SCHEMA", "WRITE_SCHEMA"],
+    "app.jobs.company_about": ["SCHEMA"],
     "app.projects.helper": ["SCHEMA"], "app.summary.writer": ["SCHEMA"], "app.linkedin.pack_writer": ["SCHEMA"],
     "app.linkedin.writer": ["SCHEMA"], "app.jobsearch.interview": ["SCHEMA", "FEEDBACK_SCHEMA"],
     "app.jobsearch.ai": ["SCHEMA"], "app.jobsearch.cover": ["SCHEMA"], "app.jobsearch.tailor": ["SCHEMA"],
     "app.photos.reader": ["SCHEMA"], "app.seek.offers": ["EXPLAIN_SCHEMA"], "app.seek.roles": ["SCHEMA"],
+    "app.playground.tutor": ["SCHEMA"],
     "app.hire.vetting.grade": ["rubric_schema", "PHOTO_SCHEMA"],
     "app.hire.vetting.interview": ["FOLLOW_SCHEMA", "GRADE_SCHEMA"],
     "app.autoapply.tailoring": ["SCHEMA"], "app.autoapply.replies": ["SCHEMA"],
     "app.autoapply.helper": ["ANSWER_SCHEMA"],  # Apply helper 1.1.0: smart answers
+    "app.autoapply.prep": ["SCHEMA"],  # interview prep: likely questions from the job post
     "app.jobs.ai_health": ["SCHEMA"],  # "Test the AI now": the collector's own schema
     "app.trust.agent.understand": ["SCHEMA"],  # Vetting Trust T5: a WhatsApp reply the rules can't read
     "app.trust.criteria.extract": ["SCHEMA"],  # Vetting Trust T7: a job's requirements
@@ -26,6 +29,7 @@ SENT = {
     "app.trust.honesty.explain": ["SCHEMA", "GRADE_SCHEMA"],  # Vetting Trust T9: Explain your answer (questions, check)
     "app.trust.spoken.service": ["SCHEMA"],  # Vetting Trust T10: grammar + comprehension of the spoken-English score
     "app.trust.fairness.regrade": ["rubric_schema", "IV_SCHEMA", "EXPLAIN_SCHEMA"],  # T12: second-opinion re-grades
+    "app.integrations.smart_reply": ["SCHEMA"],  # Integrations E2: "Draft a reply" (the person edits and sends it)
 }  # fmt: skip
 APP = pathlib.Path(__file__).resolve().parents[1] / "app"
 

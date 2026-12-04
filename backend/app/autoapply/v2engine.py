@@ -112,7 +112,8 @@ async def pricing_of(db, u: dict[str, Any], site: dict[str, Any]) -> dict[str, A
 
 async def left_today(db, u: dict[str, Any], site: dict[str, Any], day: str) -> int:
     a = u.get("auto_apply") or {}
-    left = rules.limit_of(a, site) - await engine.used_today(db, u["_id"], day)
+    limit = rules.limit_of(a, site) + await engine.bonus_today(db, u["_id"])  # squad invite bonus
+    left = limit - await engine.used_today(db, u["_id"], day)
     t = now()
     cap = week_cap(a, site["auto_apply_v2"], t)
     if cap is not None:  # pricing ON: the free allowance (or the paid plan's limit) for the last 7 days
@@ -261,7 +262,7 @@ async def run_user(db, u: dict[str, Any], site: dict[str, Any], day: str, counts
             why = "reported"
         if not why and j.get("company_id") in blocked:
             why = "company_marks"
-        if not why and not engine.level_ok(fits[j["_id"]], a):
+        if not why and not engine.level_ok(fits[j["_id"]], a, j):
             why = "experience"
         if why:
             counts[f"v2_skip_{why}"] = counts.get(f"v2_skip_{why}", 0) + 1
@@ -425,6 +426,12 @@ async def tracker(db, uid: str) -> dict[str, Any]:
         )
     }
     rows = [row(i, apps.get(i["job_id"])) for i in items]
+    from app.autoapply import replies
+
+    # the Interview prep card: an email reply labelled "interview", or the company's own "interview" move
+    invited = await replies.latest_interviews(db, uid, [i["_id"] for i in items])
+    for x in rows:
+        x["prep"] = x["id"] in invited or x["outcome"] == "interview"
     counts = {k: 0 for k, _ in STAGES}
     for x in rows:
         counts[x["stage"]] += 1

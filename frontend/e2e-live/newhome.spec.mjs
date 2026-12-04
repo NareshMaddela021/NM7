@@ -136,7 +136,10 @@ for (const [label, opts] of SIZES) {
       await expect(page).toHaveTitle('Nm7 — Hire in 60 minutes. Get hired fast.');
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
       const ld = page.locator('script[type="application/ld+json"][id^="nh-ld-"]');
-      await expect.poll(() => ld.evaluateAll((els) => els.map((e) => JSON.parse(e.textContent)['@type']))).toEqual(['Organization', 'WebSite', 'FAQPage']);
+      await expect.poll(() => ld.evaluateAll((els) => els.map((e) => JSON.parse(e.textContent)['@type']))).toEqual(['FAQPage']);
+      // Organization and WebSite are sitewide now, in index.html's <head> (src/lib/structuredData.js, vite.config.js)
+      const site = page.locator('script[type="application/ld+json"][data-nm7-ld="site"]');
+      expect(await site.evaluateAll((els) => els.map((e) => JSON.parse(e.textContent)['@type']))).toEqual(['Organization', 'WebSite']);
       // FAQ: a group per audience; footer keeps the legal links and job removal
       for (const g of ['Companies', 'Colleges', 'Job seekers', 'Students']) await expect(page.locator('.nh-faq-group h3', { hasText: g })).toHaveCount(1);
       const footer = page.getByRole('contentinfo');

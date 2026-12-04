@@ -2,11 +2,13 @@
 // answers are the site's own (the same strings as the current home page, /for-orgs, /for-companies and the terms).
 // No testimonials, client logos or invented numbers: the only numbers shown come from the live jobs API.
 import { translate } from '../../lib/i18n';
+import { faqPageJsonLd } from '../../lib/structuredData';
 import { PROMISES } from '../../lib/pricing';
 import { TEMPLATE_COUNT } from '../home/templateMeta';
 
-/** The small brand line above the hero headline (Naresh's choice). To change it, change it here, in this one place. */
-export const TAGLINE = 'Blink-it for hiring';
+/** The small brand line above the hero headline (Naresh's choice): defined in ./tagline.js (no imports, so the build's
+ *  JSON-LD can read it too). To change it, change it there, in that one place. */
+export { TAGLINE } from './tagline.js';
 /** The hero headline (the same for every tab; each tab has its own line under it). */
 export const HERO_HEADLINE = 'Hire in 60 minutes. Get hired fast.';
 /** The words of the headline shown in the purple gradient. */
@@ -110,7 +112,7 @@ export const SECTIONS = [
       { step: 'First 90 days', text: 'Real numbers from your week, and help in your new job.', to: '/me/progress', shape: 'handshake' },
     ],
     cards: [
-      { title: 'Auto Apply', text: 'Every morning Nm7 applies for you to new jobs that fit your rules. Manual Apply always works too.', to: '/me/auto-apply', link: 'Turn on Auto Apply' },
+      { title: 'Auto Apply', text: 'Every morning Nm7 applies for you to new jobs that fit your rules. Manual Apply always works too.', to: '/me/auto-apply/v2', link: 'Turn on Auto Apply' },
       { title: 'Offer checker', text: 'Free. Spot fees, bonds and missing basics, and compare offers side by side.', to: '/me/offer-check', link: 'Check an offer' },
       { title: 'Every experience level', text: 'Internships, freshers, 1–3, 3–5, 5–8 and 8+ years: filter jobs by your level.', to: '/jobs', link: 'Browse jobs' },
     ],
@@ -150,6 +152,20 @@ export const TRUST = [
   { title: 'Help in the first 90 days', text: 'Support after you join: your weekly progress and help with the new job.', to: '/me/progress', link: 'See My progress' },
 ];
 
+/** The Integrations block (Integrations step A): what it is, in plain words. Signed out: sign up; signed in: the page. */
+export const INTEGRATIONS = {
+  kicker: 'New: Integrations',
+  title: 'Your job search, connected to Nm7',
+  text: 'Get your own Nm7 address to use on company job sites. Their mails come to Nm7, sorted into interviews, tasks and offers, and are sent on to your own email.',
+  points: [
+    'You turn it on, and you can turn it off any time.',
+    'Nm7 never asks for your job site or email passwords.',
+    'Nm7 never signs in, applies or opens links for you.',
+  ],
+  to: '/me/integrations',
+  link: 'See Integrations',
+};
+
 const en = (key, vars) => translate('en', key, vars);
 const JOB_REMOVAL = 'Some jobs on Nm7 come from companies’ own careers pages. A company can ask us to remove a job at nm7.si/contact?topic=job-removal; we remove it, usually within 2 working days.';
 
@@ -175,18 +191,15 @@ export const FAQ = [
 ];
 
 export const ORIGIN = 'https://nm7.si';
+/** The answer-first line under the home page headline (round P4, AI search): what Nm7 is and who it is for. */
+export const SUMMARY = `Nm7 is a hiring and career platform for India. Companies hire any role in ${HIRE_MINUTES} minutes, job seekers from freshers to 15+ years and college students get 360° support, and colleges run placements.`;
 export const META = {
   title: `Nm7 — ${HERO_HEADLINE}`,
   description: `Companies hire any role in ${HIRE_MINUTES} minutes. Job seekers from freshers to 15+ years and college students get 360° support, and colleges run placements, all on Nm7.`,
 };
 
-/** Organization + WebSite (with the jobs search box) + FAQPage structured data. */
-export function structuredData(origin = ORIGIN) {
-  return [
-    { '@context': 'https://schema.org', '@type': 'Organization', name: 'Nm7', url: origin, logo: `${origin}/favicon.svg`, description: META.description },
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Nm7', url: origin,
-      potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${origin}/jobs?q={search_term_string}` }, 'query-input': 'required name=search_term_string' } },
-    { '@context': 'https://schema.org', '@type': 'FAQPage',
-      mainEntity: FAQ.flatMap(([, qs]) => qs).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-  ];
+/** The home page's FAQPage, from the FAQ shown on the page. The Organization and WebSite (with the jobs search box)
+ *  blocks are sitewide: the build puts them in every page's raw HTML (lib/structuredData.js, vite.config.js). */
+export function structuredData() {
+  return [faqPageJsonLd(FAQ.flatMap(([, qs]) => qs))];
 }

@@ -1,9 +1,10 @@
-"""The 100 test users for checking the live site (app/admin/test_users.py): how the rest of the code recognises them.
-Only the standard library, so anything (the mailer, the apply endpoint) can use it."""
+"""The test users (up to 200) for checking the live site (app/admin/test_users.py): how the rest of the code
+recognises them. Only the standard library, so anything (the mailer, the apply endpoint) can use it."""
 
 import uuid
 
-COUNT = 100
+COUNT = 200  # the hard cap: never more test users than this (users 1-200)
+BATCH = 100  # created 100 at a time: "Create 100 test users", then "Add 100 more"
 DOMAIN = "test.nm7.invalid"  # their addresses: no inbox exists, and nothing is ever sent there
 
 

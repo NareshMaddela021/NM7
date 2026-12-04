@@ -51,7 +51,7 @@ describe('Apply on the company site: "Did you apply?" back on this tab', () => {
 
   it('opening the site saves it as Opened (Apply stays, no Applied tick) and asks nothing until they come back', async () => {
     await openSite();
-    expect(calls.map((c) => c.url)).toEqual(['/api/jobs/job-2/apply']);
+    expect(calls.map((c) => c.url).filter((u) => u !== '/api/apply-kit')).toEqual(['/api/jobs/job-2/apply']); // ApplyKit.jsx reads its status
     expect(seen).toBe('opened');
     expect(q('[data-testid="card-applied"]')).toBeNull();
     expect(q('[data-testid="card-apply"]')).not.toBeNull();

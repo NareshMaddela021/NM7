@@ -156,6 +156,17 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         done["accounts_erased"] = await erase_due(db)  # self-serve deletions whose 7-day undo window is over
         done["daily_summary"] = await send_daily(db, mailer or get_mailer())  # 8:00 IST, once a day
         done["daily_report"] = await daily_report.daily_if_due(db)  # Admin → Daily report: 06:30 IST, once a day
+        from app.reports import api as public_reports
+
+        done["fresher_report_draft"] = await public_reports.monthly_if_due(
+            db
+        )  # G3: the 1st, 07:00 IST; Admin publishes
+        from app.seo import referrals as ai_referrals
+
+        done["ai_referrals_purged"] = await ai_referrals.purge_old(db)  # Admin → SEO: counters past 13 months
+        from app.admin import pagespeed
+
+        done["pagespeed"] = await pagespeed.weekly_if_due(db)  # Daily report → PageSpeed: weekly, in the background
         from app.jobs import repair as job_repair
 
         done.update({f"repair_{k}": 1 for k in await job_repair.run_once(db)})  # one-time repairs (17 Nov outage)
@@ -166,6 +177,16 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.jobs import search as job_search
 
         done["jobs_indexed"] = await job_search.reindex(db, limit=2000)  # PR C: new or changed jobs' search tokens
+        from app.integrations import boards as public_boards
+
+        done["public_boards"] = (await public_boards.run(db)).get("companies", 0)  # I6: OFF until Admin turns it on
+        from app.jobs import companies as job_companies
+
+        done["job_companies_linked"] = await job_companies.sync_if_due(db)  # once a day: careers-page companies
+        from app.jobs import company_about
+
+        fill = await company_about.fill_if_due(db)  # once an hour: missing logos and About texts, most jobs first
+        done["job_company_logos"], done["job_company_about"] = fill.get("logos", 0), fill.get("about", 0)
         done["company_scores"] = await company_scores(db)  # trust scores, once a day
         done["no_reply_closed"] = await close_silent(db, mailer or get_mailer())  # Nm7 applications silent 14 days
         done["applicants_removed"] = await company_applicants_removed(db)  # 12 months on: out of the company's view
@@ -190,6 +211,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         got = await onetap.run(db)  # Auto Apply 2.0: one reminder the day after a one-tap kit (A6)
         done["auto_apply_one_tap_reminded"] = int(got.get("reminded", 0))
+        from app.integrations import mailbox as int_mailbox
+
+        done["integrations_mail_synced"] = await int_mailbox.run(db)  # step E1: Gmail / Outlook job mail, every 3 h
         done["job_alerts"] = await job_alerts(db, mailer or get_mailer())  # daily / weekly matches; ≤ 1 email a day
         from app.jobs import saved_searches
 
@@ -209,6 +233,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         done["setup_team_reminders"] = await setup_teams.remind(db, mailer or get_mailer())  # P3: companies, colleges
         done["joining_checkins"] = await joining_checkins(db, mailer or get_mailer())  # Phase 6 S10: day 7 and day 30
         done["weekly_progress"] = await weekly_progress(db, mailer or get_mailer())  # Phase 6 S10: ≤ 1 a week a person
+        from app.autoapply import weekly as auto_weekly
+
+        done["weekly_reports"] = await auto_weekly.send_reports(db, mailer or get_mailer())  # P2e: Mondays, opt-in
         done["vetting_expired"] = await vetting_jobs.nightly(db)  # V2: badges past 90 days, device hashes past 30
         done["vetting_invites"] = await vetting_jobs.send_invites(db, mailer or get_mailer())  # V2: ≤ 1 a week a person
         done.update({f"vetting_{k}": v for k, v in (await vetting_ladder.hourly_if_due(db)).items()})  # V1: hourly
@@ -236,6 +263,10 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         agent = await trust_agent.run(db, mailer or get_mailer())  # T5: WhatsApp / AI calls for new jobs, heavy, capped
         done.update({f"trust_agent_{k}": v for k, v in agent.items()})
+        from app.autoapply import wa as wa_updates
+
+        wa = await wa_updates.run(db)  # WhatsApp updates for job seekers: OFF until Meta approves; ≤ per_day a person
+        done.update({f"wa_updates_{k}": v for k, v in wa.items()})
         from app.trust.booking import service as trust_booking
 
         booking = await trust_booking.run(db, mailer or get_mailer())  # T11: booking links, reminders, joining day
@@ -252,6 +283,10 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
 
         code = await trust_code.pass_(db)  # T14: queued coding submissions the sandbox couldn't run yet, heavy, capped
         done.update({f"trust_code_{k}": v for k, v in code.items()})
+        from app.playground import coding as playground_coding
+
+        rounds = await playground_coding.pass_(db)  # playground STEP D: rounds past their time, queued submissions
+        done.update({f"playground_rounds_{k}": v for k, v in rounds.items()})
         from app.trust.reliability import service as trust_reliability
 
         rel = await trust_reliability.run(db, mailer or get_mailer())  # T15: 48 h windows, day 30 / 90 asks

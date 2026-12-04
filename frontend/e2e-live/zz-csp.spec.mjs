@@ -107,3 +107,42 @@ test('a group\'s "Download QR code (PNG)" works under the CSP (it once fetched a
   expect((await page.evaluate(() => window.__csp)).filter((x) => !x.includes('eval'))).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('bot-ready job pages: the first HTML has the title, the job text and JobPosting; closed jobs 410; the app still takes over', async ({ page }) => {
+  await page.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`)); });
+  const tag = Date.now().toString(36);
+  const body = (title, extra = {}) => JSON.stringify({ title, company: { name: `Botco ${tag}` }, description: `Build dashboards in SQL & Power BI for Botco ${tag}.\n\nFreshers welcome.`, locations: ['Hyderabad'], experience: 'fresher', skills: ['SQL'], applyMethod: 'link', applyUrl: `https://bot${tag}.example/jobs`, ...extra });
+  const open = seed('job', body('Bot Data Analyst'));
+  const r = await page.request.get(`/jobs/${open.slug}`);
+  expect(r.status()).toBe(200);
+  const html = await r.text();
+  expect(html).toContain(`<title>Bot Data Analyst · Botco ${tag} · Nm7</title>`);
+  expect(html).toContain(`<link rel="canonical" href="https://nm7.si/jobs/${open.slug}" />`);
+  expect(html).toContain(`Build dashboards in SQL &amp; Power BI for Botco ${tag}.`); // the full job text, escaped
+  expect(html).toContain('Freshers welcome.');
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json" data-nm7="jobposting">([\s\S]*?)<\/script>/)[1]);
+  expect(ld).toMatchObject({ '@type': 'JobPosting', title: 'Bot Data Analyst', directApply: false, hiringOrganization: { name: `Botco ${tag}` } });
+  expect(ld.jobLocation.address).toMatchObject({ addressLocality: 'Hyderabad', addressRegion: 'Telangana', addressCountry: 'IN' });
+  expect(r.headers()['content-security-policy']).toContain("script-src 'self'");
+  // people get the app as before: it replaces the hidden first HTML and keeps one JobPosting block
+  await page.goto(`/jobs/${open.slug}`);
+  await expect(page.getByTestId('job-detail')).toContainText(`Botco ${tag}`);
+  await expect(page.locator('.nm7-ssr')).toHaveCount(0);
+  await expect(page.locator('script[type="application/ld+json"][data-nm7="jobposting"]')).toHaveCount(1);
+  // a closed job: 410, noindex, "This job has closed"; the app still shows its own closed page
+  const closed = seed('job', body('Old Data Analyst'), 'closed');
+  const c = await page.request.get(`/jobs/${closed.slug}`);
+  expect(c.status()).toBe(410);
+  expect(c.headers()['x-robots-tag']).toBe('noindex, follow');
+  const chtml = await c.text();
+  expect(chtml).toContain('This job has closed');
+  // no JobPosting for a closed job; only the sitewide Organization/WebSite blocks (index.html) stay
+  expect(chtml).not.toContain('JobPosting');
+  expect(chtml).not.toContain('data-nm7="jobposting"');
+  expect(chtml.match(/<script type="application\/ld\+json"[^>]*>/g) || []).toEqual(Array(2).fill('<script type="application/ld+json" data-nm7-ld="site">'));
+  await page.goto(`/jobs/${closed.slug}`);
+  await expect(page.getByTestId('job-closed-note')).toBeVisible();
+  // a job that does not exist: 404
+  expect((await page.request.get(`/jobs/no-such-job-${tag}`)).status()).toBe(404);
+  expect((await page.evaluate(() => window.__csp)).filter((x) => !x.includes('eval'))).toEqual([]);
+});

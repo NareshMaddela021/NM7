@@ -14,14 +14,31 @@ import { headerLabels, useLang } from '../../lib/i18n';
 import { listSaved, loadSaved, useSaved } from '../../lib/jobBoard';
 import {
   EDUCATION, EXPERIENCE, JOB_TYPES, POSTED, QUICK_EXPERIENCE, SALARIES, SALARY_MAX, SUPPORT, WORK_TYPES,
-  changeSearch, counts, deleteSearch, filterCount, fromQuery, listSearches, relaxedParts, saveSearch, search, toQuery, toggle,
+  changeSearch, clearExcludeDefault, counts, deleteSearch, excludeState, filterCount, fromQuery, getExcludeDefault, listSearches, relaxedParts,
+  sameExclusions, saveExcludeDefault, saveSearch, search, toQuery, toggle,
 } from '../../lib/jobSearch';
 import { liveParams } from '../../lib/liveParams';
 import { usePageMeta } from '../../lib/meta';
+import HiringLane from './HiringLane';
 import { JobCard, JobPreview } from './Jobs';
 import SearchBox from './SearchBox';
 import { searchStrings } from './searchStrings';
 import './jobSearch.css';
+
+/** The same job (title and company) in more places: one card, with each other place's own page. */
+function Places({ job, s }) {
+  const list = job.places || [];
+  if (!list.length) return null;
+  const n = job.placesTotal || list.length;
+  return (
+    <details className="xs js-places" data-testid="job-places">
+      <summary>{s(n === 1 ? 'js.places.one' : 'js.places', { n })}</summary>
+      <ul className="js-places-list">
+        {list.map((p) => <li key={p.slug}><Link to={`/jobs/${p.slug}`}>{p.city}</Link></li>)}
+      </ul>
+    </details>
+  );
+}
 
 const lakh = (n) => `₹${n / 100000} L`;
 const PREVIEW_MQ = '(min-width: 1600px)';
@@ -79,6 +96,76 @@ export function CheckGroup({ id, legend, values, picked, count, label, onToggle,
           {all ? s('js.fewerValues') : s('js.moreValues', { n: rows.length - shown.length })}
         </button>
       )}
+    </fieldset>
+  );
+}
+
+/** The person's saved default exclusions: shown, saved from the current ones, cleared (signed-in job seekers). */
+function ExcludeDefault({ st, s, mine }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  const { d, setD } = mine;
+  const now = { excludeStaffing: st.excludeStaffing, excludeCompany: st.excludeCompany };
+  const saved = excludeState(d);
+  const has = !!d?.at;
+  const any = st.excludeStaffing === 'true' || (st.excludeCompany || []).length > 0;
+  const run = async (fn, done) => {
+    setBusy(true); setErr(''); setMsg('');
+    try { setD(await fn()); setMsg(done); } catch (x) { setErr(x?.message || ''); } finally { setBusy(false); }
+  };
+  const list = [saved.excludeStaffing && s('js.exclude.staffing'), ...(saved.excludeCompany || [])].filter(Boolean).join(', ');
+  return (
+    <div className="stack g8" data-testid="exclude-default">
+      {has && <span className="xs" data-testid="exclude-default-on">{s('js.exclude.defaultOn', { list })}</span>}
+      <div className="row g8" style={{ flexWrap: 'wrap' }}>
+        {any && !(has && sameExclusions(now, saved)) && (
+          <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => run(() => saveExcludeDefault(st), s('js.exclude.saved'))} data-testid="exclude-save-default">{s('js.exclude.saveDefault')}</button>
+        )}
+        {has && <button type="button" className="link-btn" disabled={busy} onClick={() => run(clearExcludeDefault, s('js.exclude.cleared'))} data-testid="exclude-clear-default">{s('js.exclude.clearDefault')}</button>}
+      </div>
+      {msg && <span className="xs" role="status" data-testid="exclude-default-msg">{msg}</span>}
+      {err && <span className="xs error" role="alert">{err}</span>}
+    </div>
+  );
+}
+
+/** p2d: "Exclude": staffing agencies (where the company's type is known) and companies the person picks; a signed-in
+ * job seeker can save them as their default (used each time they open Jobs) and clear it. */
+export function ExcludeGroup({ st, set, s, options, mine = null }) {
+  const [name, setName] = useState('');
+  const picked = st.excludeCompany || [];
+  const add = () => {
+    const v = name.replace(/\s+/g, ' ').trim();
+    if (v && !picked.some((x) => x.toLowerCase() === v.toLowerCase())) set({ excludeCompany: [...picked, v].slice(0, 10) });
+    setName('');
+  };
+  return (
+    <fieldset className="js-group stack g8" data-testid="facet-exclude">
+      <legend className="label">{s('js.exclude')}</legend>
+      <label className="check js-check">
+        <input type="checkbox" checked={st.excludeStaffing === 'true'} onChange={() => set({ excludeStaffing: st.excludeStaffing === 'true' ? '' : 'true' })} data-testid="exclude-staffing" />
+        <span>{s('js.exclude.staffing')}</span>
+      </label>
+      {picked.length > 0 && (
+        <div className="row g8" style={{ flexWrap: 'wrap' }} role="group" aria-label={s('js.exclude.companies')}>
+          {picked.map((c) => (
+            <button key={c} type="button" className="chip" aria-pressed="true" aria-label={s('js.exclude.remove', { name: c })} style={{ minHeight: 36, fontSize: 13 }}
+              onClick={() => set({ excludeCompany: picked.filter((x) => x !== c) })}>{c} ×</button>
+          ))}
+        </div>
+      )}
+      <div className="row g8" style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}>
+        <div className="field" style={{ flex: 1, minWidth: 0 }}>
+          <label className="label xs" htmlFor="js-exclude-co">{s('js.exclude.add')}</label>
+          <input id="js-exclude-co" className="input" list="js-exclude-list" maxLength={60} value={name} onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+          <datalist id="js-exclude-list">{options.filter((o) => !picked.includes(o)).slice(0, 30).map((o) => <option key={o} value={o} />)}</datalist>
+        </div>
+        <button type="button" className="btn btn-outline" onClick={add} data-testid="exclude-add">{s('js.exclude.addBtn')}</button>
+      </div>
+      <span className="xs muted">{s('js.exclude.note')}</span>
+      {mine && <ExcludeDefault st={st} s={s} mine={mine} />}
     </fieldset>
   );
 }
@@ -202,6 +289,27 @@ export function JobsList() {
   const ownQ = useRef(st.q || '');
   useEffect(() => { const v = st.q || ''; if (v !== ownQ.current) { ownQ.current = v; setQ(v); } }, [st.q]);
   useEffect(() => { if (user) loadSaved(); }, [user]);
+  // the person's default exclusions: put on the search once, when the address has no Exclude of its own (taking them
+  // off afterwards keeps them off until the next visit)
+  const seeker = user?.role === 'customer';
+  const [mineD, setMineD] = useState(null);
+  const appliedDefault = useRef(false);
+  useEffect(() => {
+    if (!seeker) { setMineD(null); return undefined; }
+    let live = true;
+    getExcludeDefault().then((d) => {
+      if (!live) return;
+      setMineD(d);
+      const ex = excludeState(d);
+      const cur = liveParams();
+      if (appliedDefault.current || !Object.keys(ex).length || cur.has('excludeStaffing') || cur.has('excludeCompany')) return;
+      if (params.get('saved') === '1' || params.get('searches') === '1') return;
+      appliedDefault.current = true;
+      const qs = toQuery({ ...fromQuery(cur.toString()), ...ex });
+      setParams(new URLSearchParams(qs), { replace: true });
+    }, () => {});
+    return () => { live = false; };
+  }, [seeker, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (showSearches) return;
     const n = ++seq.current;
@@ -283,6 +391,7 @@ export function JobsList() {
       </div>
       <CheckGroup id="company" legend={s('js.company')} values={[...new Set([...st.company, ...facetValues('company')])]} picked={st.company} count={companies} label={(v) => v} onToggle={(v) => flip('company', v)} s={s} limit={SHOW.company} />
       <CheckGroup id="skills" legend={s('js.skills')} values={[...new Set([...st.skills, ...facetValues('skills')])]} picked={st.skills} count={skills} label={(v) => v} onToggle={(v) => flip('skills', v)} s={s} limit={SHOW.skills} />
+      <ExcludeGroup st={st} set={set} s={s} options={facetValues('company')} mine={seeker && mineD ? { d: mineD, setD: setMineD } : null} />
     </div>
   );
 
@@ -298,6 +407,8 @@ export function JobsList() {
           <LangSwitch t={t} lang={lang} />
           <PageArt shape="briefcase" />
         </div>
+        {/* signed-in job seekers: companies hiring on Nm7 first, on the plain feed (not over a search or filters) */}
+        {user?.role === 'customer' && listView && !anyFilter && <HiringLane />}
 
         <div className={`jobs-layout${listView ? '' : ' no-filters'}${wide && listView ? ' has-preview' : ''}`}>
         {listView && (
@@ -314,7 +425,7 @@ export function JobsList() {
             {filters}
           </form>
         )}
-        <div className="stack g20 jobs-results">
+        <div className="stack g20 jobs-results" data-loading={!data && !error && !showSearches ? '1' : undefined}>
         {showSearches && <SavedSearches s={s} />}
         {listView && <Understood u={data?.understood} t={t} s={s} />}
         {listView && data?.match === 'signed_out' && (
@@ -328,6 +439,7 @@ export function JobsList() {
         <div className="row g12" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <p className="xs muted" aria-live="polite" style={{ margin: 0 }} data-testid="jobs-count">
             {data ? t(data.total === 1 ? 'jobs.count.one' : 'jobs.count', { n: data.total.toLocaleString('en-IN') }) : error ? '' : t('jobs.loading')}
+            {data?.postings > data?.total && <> <span data-testid="jobs-postings">{s('js.postings', { n: data.postings.toLocaleString('en-IN') })}</span></>}
           </p>
           <span className="row g12" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
             {listView && data && (
@@ -367,7 +479,7 @@ export function JobsList() {
         )}
         {data && data.items.length > 0 && !showSearches && (
           <div className="stack g12" data-testid="jobs-list">
-            {data.items.map((j) => <JobCard key={j.id} job={j} t={t} onOpen={wide && listView ? openPreview : undefined} picked={wide && listView && pickedSlug === j.slug} />)}
+            {data.items.map((j) => <JobCard key={j.id} job={j} t={t} extra={<Places job={j} s={s} />} onOpen={wide && listView ? openPreview : undefined} picked={wide && listView && pickedSlug === j.slug} />)}
           </div>
         )}
         {data && data.page < data.pages && listView && (
@@ -379,7 +491,7 @@ export function JobsList() {
           <section className="stack g12" aria-labelledby="js-nearby-h" data-testid="jobs-nearby">
             <h2 id="js-nearby-h" className="job-h2">{s('js.nearbyTitle')}</h2>
             {data.items.length > 0 && <p className="xs muted" style={{ margin: 0 }}>{s('js.nearbyAlso', { what: nearWhat })}</p>}
-            {near.items.map((j) => <JobCard key={j.id} job={j} t={t} testId="job-card-nearby" />)}
+            {near.items.map((j) => <JobCard key={j.id} job={j} t={t} extra={<Places job={j} s={s} />} testId="job-card-nearby" />)}
           </section>
         )}
         </div>

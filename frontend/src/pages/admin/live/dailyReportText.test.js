@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandWord, change, dayShort, inr, num, reasonList, shortCommit, sourceRows, sparkPoints, trendWords } from './dailyReportText';
+import { bandWord, change, dayShort, inr, num, reasonList, shortCommit, sourceRows, sparkPoints, squadLines, trendWords } from './dailyReportText';
 
 describe('daily report helpers', () => {
   it('formats numbers and money', () => {
@@ -50,5 +50,12 @@ describe('daily report helpers', () => {
     expect(sourceRows(fresh).map((r) => r.source)).toEqual(['Acme', 'Beta']);
     expect(sourceRows(fresh, { todayOnly: true }).map((r) => r.source)).toEqual(['Acme']);
     expect(sourceRows(undefined)).toEqual([]);
+  });
+
+  it('words the squad invite funnel', () => {
+    expect(squadLines(null)).toEqual([]);
+    expect(squadLines({ invited: 1, senders: 1, joined: 0, purchased: 0, rewardGiven: 0, checking: 0, takenBack: 0 })).toEqual([
+      'Invited: 1 (by 1 person)', 'Joined: 0', 'Bought a plan: 0 (0 reward given)',
+    ]);
   });
 });

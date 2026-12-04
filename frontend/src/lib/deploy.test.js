@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
 const app = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
-const toRe = (src) => new RegExp(`^${src.replace(/:path\*/g, '.*').replace(/:[a-z]+/g, '[^/]+')}$`);
+// ":name" is one path part; ":name(pattern)" its own pattern (the landing pages); "(?:" is a regex group
+const toRe = (src) => new RegExp(`^${src.replace(/:path\*/g, '.*').replace(/:[a-z]+\(/g, '(').replace(/(?<!\?):[a-z]+/g, '[^/]+')}$`);
 const served = (path) => [...vercel.rewrites, ...(vercel.redirects || [])].some((r) => toRe(r.source).test(path)); // a redirect serves its path too
 const header = (k) => vercel.headers[0].headers.find((h) => h.key === k)?.value;
 
@@ -65,6 +66,19 @@ describe('fix round item 26', () => {
   });
 });
 
+describe('bot-ready pages: the first HTML of job, company and salary pages comes from api/page.js', () => {
+  it('every visitor (no user-agent check) is sent to the function, which exists as an Edge Function', () => {
+    const want = { '/jobs/:slug': '/api/page?kind=job&slug=:slug', '/companies/:slug': '/api/page?kind=company&slug=:slug', '/salaries': '/api/page?kind=salaries', '/salaries/:role': '/api/page?kind=salaries&slug=:role' };
+    for (const [source, destination] of Object.entries(want)) {
+      const plain = vercel.rewrites.filter((r) => r.source === source && !r.has);
+      expect(plain, source).toEqual([{ source, destination }]);
+    }
+    const fn = readFileSync(new URL('../../api/page.js', import.meta.url), 'utf8');
+    expect(fn).toContain("runtime: 'edge'");
+    expect(vercel.headers.find((h) => h.source === '/app-shell.html')?.headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
+  });
+});
+
 describe('shared job links show a preview card', () => {
   const rules = vercel.rewrites.filter((r) => r.source === '/jobs/:slug');
   const robots = new RegExp(`^${rules[0].has?.[0]?.value}$`);
@@ -72,8 +86,47 @@ describe('shared job links show a preview card', () => {
     expect(rules).toHaveLength(2);
     expect(rules[0].destination).toBe('https://nm7-api.onrender.com/api/jobs/:slug/preview');
     expect(rules[0].has[0]).toMatchObject({ type: 'header', key: 'user-agent' });
-    expect(rules[1]).toEqual({ source: '/jobs/:slug', destination: '/index.html' });
+    expect(rules[1]).toEqual({ source: '/jobs/:slug', destination: '/api/page?kind=job&slug=:slug' });
     for (const ua of ['WhatsApp/2.23.20.0', 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'LinkedInBot/1.0 (compatible; Mozilla/5.0)', 'Twitterbot/1.0', 'TelegramBot (like TwitterBot)', 'Mozilla/5.0 (compatible; Discordbot/2.0)']) expect(robots.test(ua), ua).toBe(true);
     for (const ua of ['Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1']) expect(robots.test(ua), ua).toBe(false);
+  });
+});
+
+describe('code playground (/playground)', () => {
+  const rules = (path) => vercel.headers.filter((h) => new RegExp(`^${h.source}$`).test(path));
+  const final = (path, key) => rules(path).flatMap((r) => r.headers).filter((h) => h.key === key).at(-1)?.value;
+  const dir = (csp, name) => csp.split(';').map((d) => d.trim()).find((d) => d.startsWith(`${name} `) || d === name) || '';
+  it('the relaxed policy is only on /playground: WebAssembly and our own preview frame, never unsafe-eval', () => {
+    for (const p of ['/playground', '/playground/s/abc']) {
+      const csp = final(p, 'Content-Security-Policy');
+      expect(dir(csp, 'script-src')).toContain("'wasm-unsafe-eval'");
+      expect(csp).not.toContain("'unsafe-eval'");
+      expect(dir(csp, 'frame-src')).toContain("'self'");
+      expect(csp).toContain("frame-ancestors 'none'");
+    }
+    for (const p of ['/', '/me/simple', '/jobs', '/privacy']) {
+      expect(final(p, 'Content-Security-Policy')).toBe(header('Content-Security-Policy'));
+    }
+  });
+  it('the preview frame: no connections at all, framed only by nm7.si', () => {
+    const csp = final('/engines/preview/frame.html', 'Content-Security-Policy');
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("connect-src 'none'");
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).toContain("form-action 'none'");
+    expect(final('/engines/preview/frame.html', 'X-Frame-Options')).toBe('SAMEORIGIN');
+    const frame = readFileSync(new URL('../../public/engines/preview/frame.html', import.meta.url), 'utf8');
+    expect(frame).toContain("connect-src 'none'");
+  });
+  it('engine workers: may run code, may load only nm7.si files, may not start more workers', () => {
+    const csp = final('/assets/engine-js-abc123.js', 'Content-Security-Policy');
+    expect(csp).toContain("default-src 'none'");
+    expect(dir(csp, 'connect-src')).toBe("connect-src 'self'");
+    expect(csp).toContain("worker-src 'none'");
+    expect(final('/assets/index-abc.js', 'Content-Security-Policy')).toBe(header('Content-Security-Policy')); // other files keep the site's
+  });
+  it('Pyodide files (versioned folder) are cached for a year and not indexed', () => {
+    expect(final('/engines/pyodide/314.0.7/pyodide.asm.wasm', 'Cache-Control')).toContain('immutable');
+    expect(final('/engines/pyodide/314.0.7/pyodide.asm.wasm', 'X-Robots-Tag')).toContain('noindex');
   });
 });

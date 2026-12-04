@@ -18,6 +18,7 @@ const FIELDS = [
   ['companyCap', 'Applications to one company per 30 days', 1, 20], ['trustMin', 'Skip companies with a trust score under', 0, 100],
   ['borderline', 'Borderline band: points under the minimum that ask the student', 0, 30], ['atsMin', 'ATS score needed to start', 0, 100],
   ['emailDailyCap', 'Auto Apply emails a day, whole site (Resend free plan: 100)', 0, 10000], ['irrelevantStop', 'Company “Not relevant” marks before a student stops going there', 1, 20],
+  ['minutesPerApp', 'Minutes one application takes by hand (time saved = sent × this: the dashboard’s “min saved” and the weekly email)', 1, 60],
 ];
 const channels = (o) => Object.entries(o || {}).map(([k, v]) => `${k === 'nm7' ? 'Nm7' : k === 'email' ? 'Email' : k === 'link' ? 'Website' : k} ${v}`).join(' · ');
 const total = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
@@ -39,8 +40,10 @@ export function LiveAutoApply() {
       <PageHead title="Auto Apply" sub="Every morning Nm7 applies for students within their own rules. Only Auto Apply 2.0 sends simple forms, and only on companies’ own sites (see “company form sites”); never a CAPTCHA, a login or a job board." />
       <V2Admin toast={toast} />
       <V2Stats />
+      <Suspense fallback={<Spinner />}><WhatsAppUpdatesAdmin toast={toast} /></Suspense>
       <ApplyHelper toast={toast} />
       <EmailHealth toast={toast} />
+      <Suspense fallback={<Spinner />}><WeeklyReportAdmin /></Suspense>
       <PartnerHealth />
       <FormSites toast={toast} />
       <Loading st={st}>{(d) => (
@@ -199,6 +202,8 @@ const PRICE_FIELDS = [
 const ALL_FIELDS = [...V2_FIELDS, ...PRICE_FIELDS];
 
 const AutoApplyNumbers = lazy(() => import('./AutoApplyNumbers'));
+const WhatsAppUpdatesAdmin = lazy(() => import('./WhatsAppUpdatesAdmin'));
+const WeeklyReportAdmin = lazy(() => import('./WeeklyReportAdmin')); // P2e: weekly report email counts and preview
 
 // A7: the per-channel numbers and the success measures, counted now (the same as Admin -> Daily report's section).
 function V2Stats() {

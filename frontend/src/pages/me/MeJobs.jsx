@@ -19,7 +19,8 @@ import { savedOnBoard as onBoard, stageCount, useBoardSaved } from './savedJobs'
 import { jobTitle } from '../../lib/jobTitle';
 
 const DAY = 864e5;
-const CHANNEL = { nm7: 'Applied on Nm7', link: 'Applied (outside Nm7)', email: 'Applied by email' };
+const CHANNEL = { nm7: 'Applied on Nm7', link: 'Applied (outside Nm7)', email: 'Applied by email', platform: 'Applied on a job platform' };
+const PLATFORM = { naukri: 'Naukri', foundit: 'Foundit', hirist: 'Hirist', iimjobs: 'IIMjobs', instahyre: 'Instahyre' };
 const BLANK = { company: '', role: '', status: 'applied', url: '', notes: '', resumeId: '', next: '' };
 const LATER = ['viewed', 'no_reply', 'opened']; // set by the company / by Nm7 / by opening a company's site: not picked by hand
 const NOT_SENT = ['saved', 'opened'];
@@ -27,6 +28,7 @@ const NOT_SENT = ['saved', 'opened'];
 export function label(a, t) {
   if (a.status === 'saved') return '';
   if (a.status === 'opened') return 'Opened company site';
+  if (a.channel === 'platform' && PLATFORM[a.platform]) return `Applied on ${PLATFORM[a.platform]}`;
   return a.sentEmail ? t('aa.items.sentByEmail') : CHANNEL[a.channel] || '';
 }
 /** One card moved to a new status: the date applied starts again at Applied; back to Saved / Opened, no follow-up. */
@@ -100,7 +102,7 @@ export default function MeJobs() {
 
   return (
     <>
-      <MeHead title="Applications" sub="Track every job you apply to and which resume you sent. Job matches you save land here with their score." right={<span className="row g8"><Link to="/me/auto-apply" className="btn btn-outline" data-testid="jobs-auto-apply">{t('aa.link')}</Link><button type="button" className="btn btn-signal" onClick={() => setEdit({})}>Add application</button></span>} />
+      <MeHead title="Applications" sub="Track every job you apply to and which resume you sent. Job matches you save land here with their score." right={<span className="row g8"><Link to="/me/auto-apply/v2" className="btn btn-outline" data-testid="jobs-auto-apply">{t('aa.link')}</Link><button type="button" className="btn btn-signal" onClick={() => setEdit({})}>Add application</button></span>} />
       <div className="mjobs-top">
         <MeCard title="Where your applications are" sub="Tap a step to see only those jobs. Tap it again to see all." icon={<IcBriefcase />} className="mjobs-pipe">
           <Pipeline label="Applications by step" steps={cols.map(([k, l]) => ({ key: k, label: l, count: countOf(k), tone: TONE[k] }))} active={filter} onPick={setFilter} />

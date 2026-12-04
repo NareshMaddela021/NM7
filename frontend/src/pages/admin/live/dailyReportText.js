@@ -57,7 +57,7 @@ export const shortCommit = (c) => (c && c !== 'unknown' ? String(c).slice(0, 7) 
 /** Reasons {reason: n} -> [[label, n]] biggest first, with friendly words for the known ones. */
 const REASON_WORDS = {
   no_page_text: 'No page text to summarise', summary_failed: 'Summary failed a check', summary_unavailable: 'AI summaries off', ai_error: 'AI error (sent back to the collector)',
-  ai_daily_limit: 'AI allowance used up', city_not_stated: 'City not stated', experience_not_stated: 'Experience not stated',
+  ai_daily_limit: 'AI allowance used up', city_not_stated: 'City not stated', title_is_place: 'The title is only a place (fix the title, then approve)', experience_not_stated: 'Experience not stated',
   job_board_or_form: 'Job board or form link', staffing_agency: 'Staffing agency', not_india: 'Not in India', outside_india: 'Outside India',
   invalid: 'Missing or invalid details', duplicate: 'Duplicate',
 };
@@ -77,4 +77,19 @@ export const dayShort = (iso) => {
 export function sourceRows(fresh, { todayOnly = false } = {}) {
   const rows = (fresh && fresh.rows) || [];
   return todayOnly ? rows.filter((r) => r.today > 0) : rows;
+}
+
+/** The squad invite funnel (plan goal "Invites per active user", app/me/squad.funnel) as short lines:
+ * invited / joined / purchased - reward given (and waiting for a check) / taken back after a refund. */
+export function squadLines(p) {
+  if (!p) return [];
+  const bought = [`${num(p.rewardGiven)} reward given`];
+  if (p.checking) bought.push(`${num(p.checking)} waiting for a check`);
+  const lines = [
+    `Invited: ${num(p.invited)} (by ${num(p.senders)} ${p.senders === 1 ? 'person' : 'people'})`,
+    `Joined: ${num(p.joined)}`,
+    `Bought a plan: ${num(p.purchased)} (${bought.join(', ')})`,
+  ];
+  if (p.takenBack) lines.push(`Taken back after a refund: ${num(p.takenBack)}`);
+  return lines;
 }

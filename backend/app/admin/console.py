@@ -767,6 +767,47 @@ class SettingsIn(CamelModel):
     vetting: "VettingIn | None" = None  # the vetting engine: public, or admins + demo + testers only
     hire: "HireSettingsIn | None" = None
     seek: "SeekSettingsIn | None" = None
+    crawlers: "CrawlersIn | None" = None  # robots.txt: allow AI training crawlers (round P4/G5)
+    integrations: "IntegrationsIn | None" = None  # Integrations: the Nm7 application address's launch switch
+
+
+class CrawlersIn(CamelModel):
+    """robots.txt (round P4/G5): "Allow AI training crawlers" (GPTBot, ClaudeBot, Google-Extended, CCBot,
+    Applebot-Extended). Off: they are told to keep out of the whole site. AI search bots are not affected."""
+
+    ai_training: bool
+
+
+class IntegrationsIn(CamelModel):
+    """Integrations (/me/integrations): the Nm7 application address for everyone, or only for these testers."""
+
+    address_on: bool
+    site_password_on: bool = False  # step B: the saved password card, the helper's fill and the helper card
+    testers: list[str] = Field(default_factory=list, max_length=50)
+    boards_on: bool = False  # I6: read approved companies' public job boards (Admin → Integrations)
+    platforms_on: bool = False  # the Job platforms card (pasted jobs → apply kits, the tracker) for everyone
+    google_on: bool = False  # step E1: Gmail + Google Calendar
+    microsoft_on: bool = False  # step E1: Outlook mail + Outlook calendar
+    # step E2: "Draft a reply" in the Replies inbox and Profile import (None: left as it is)
+    smart_reply_on: bool | None = None
+    smart_reply_per_day: int | None = Field(None, ge=0, le=50)
+    profile_import_on: bool | None = None
+
+    @field_validator("testers")
+    @classmethod
+    def _emails(cls, v: list[str]) -> list[str]:
+        out = []
+        for e in v:
+            e = str(e).strip().lower()
+            if e and "@" in e and len(e) <= 254 and e not in out:
+                out.append(e)
+        return out
+
+
+def _collector_sources() -> list[dict[str, str]]:
+    from app.jobs.sources import SOURCES
+
+    return [{"key": s.key, "employer": s.employer, "sector": s.sector} for s in SOURCES]
 
 
 class SeekSettingsIn(CamelModel):
@@ -777,6 +818,21 @@ class SeekSettingsIn(CamelModel):
     salaries_mode: Literal["auto", "show", "hide"] | None = None
     pass_score: int | None = Field(None, ge=30, le=100)
     collector_ai_daily: int | None = Field(None, ge=0, le=20000)
+    nonit_sources_on: bool | None = None  # the non-IT source pack (app/jobs/sources)
+    collector_sources_off: list[str] | None = Field(None, max_length=200)  # its sources switched off, by key
+
+    @field_validator("collector_sources_off")
+    @classmethod
+    def _known_sources(cls, v: list[str] | None) -> list[str] | None:
+        if v is None:
+            return v
+        from app.jobs.sources import SOURCES
+
+        known = {s.key for s in SOURCES}
+        bad = [k for k in v if k not in known]
+        if bad:
+            raise ValueError(f"unknown source: {', '.join(bad[:3])}")
+        return sorted(set(v))
 
 
 class HireSettingsIn(CamelModel):
@@ -897,13 +953,29 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
             "weights": site["simple"]["weights"],
         },
         "languages": {"teHi": bool(site["languages"]["te_hi"])},
+        "crawlers": {"aiTraining": bool(site["crawlers"]["ai_training"])},
         "vetting": {"public": bool(site["vetting"]["public"]), "testers": list(site["vetting"].get("testers") or [])},
+        "integrations": {
+            "addressOn": bool(site["integrations"].get("address_on")),
+            "sitePasswordOn": bool(site["integrations"].get("site_password_on")),
+            "googleOn": bool(site["integrations"].get("google_on")),
+            "microsoftOn": bool(site["integrations"].get("microsoft_on")),
+            "testers": list(site["integrations"].get("testers") or []),
+            "boardsOn": bool(site["integrations"].get("boards_on")),
+            "platformsOn": bool(site["integrations"].get("platforms_on")),
+            "smartReplyOn": bool(site["integrations"].get("smart_reply_on")),
+            "smartReplyPerDay": int(site["integrations"].get("smart_reply_per_day", 10)),
+            "profileImportOn": bool(site["integrations"].get("profile_import_on")),
+        },
         "seek": {
             "salaryMinJobs": int(site["seek"]["salary_min_jobs"]),
             "salariesMinRoles": int(site["seek"]["salaries_min_roles"]),
             "salariesMode": site["seek"]["salaries_mode"],
             "passScore": int(site["seek"]["pass_score"]),
             "collectorAiDaily": int(site["seek"]["collector_ai_daily"]),
+            "nonitSourcesOn": bool(site["seek"].get("nonit_sources_on")),
+            "collectorSourcesOff": list(site["seek"].get("collector_sources_off") or []),
+            "collectorSources": _collector_sources(),
         },
         "hire": {
             "on": bool(site["hire"]["on"]),
@@ -978,9 +1050,19 @@ async def put_settings(body: SettingsIn, request: Request, db: DB, auth: AdminAu
     if body.vetting and body.vetting.model_dump() != before["vetting"]:
         changes["vetting"] = body.vetting.model_dump()
         diff["vetting"] = {"from": before["vetting"], "to": changes["vetting"]}
+    if (
+        body.integrations
+        and (new := {**before["integrations"], **body.integrations.model_dump(exclude_none=True)})
+        != before["integrations"]
+    ):
+        changes["integrations"] = new
+        diff["integrations"] = {"from": before["integrations"], "to": new}
     if body.languages and body.languages.model_dump() != before["languages"]:
         changes["languages"] = body.languages.model_dump()
         diff["languages"] = {"from": before["languages"], "to": changes["languages"]}
+    if body.crawlers and body.crawlers.model_dump() != before["crawlers"]:
+        changes["crawlers"] = body.crawlers.model_dump()
+        diff["crawlers"] = {"from": before["crawlers"], "to": changes["crawlers"]}
     if body.simple:
         new = {**before["simple"], **body.simple.model_dump(exclude_none=True)}
         if new != before["simple"]:

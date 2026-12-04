@@ -261,7 +261,10 @@ BLIND: dict[str, dict[str, Any]] = {
     },
 }
 NOT_GRADING: dict[str, str] = {
+    "app.playground.tutor": "explains the person's own code or error to them in the playground (never a grade, never shown to companies)",
+    "app.autoapply.prep": "likely interview questions from a job post, shown only to the person (no candidate data)",
     "app.jobs.collector": "summarises job posts (no person)",
+    "app.jobs.company_about": "writes 2-3 lines about a company from its own website (no person)",
     "app.companies.jobcheck": "checks a company's job post / writes a job description (no candidate)",
     "app.projects.helper": "rewrites the person's own project for their resume (shown only to them)",
     "app.summary.writer": "writes the person's own resume summary (shown only to them)",
@@ -279,4 +282,5 @@ NOT_GRADING: dict[str, str] = {
     "app.jobs.ai_health": "tests that the AI answers (fixed text)",
     "app.trust.agent.understand": "reads a WhatsApp reply into yes / no / a number (the answer, not the person)",
     "app.trust.criteria.extract": "reads a job description into requirements (no candidate)",
+    "app.integrations.smart_reply": "drafts the person's own reply to a company's mail from their own resume; they edit and send it (no evaluation)",
 }

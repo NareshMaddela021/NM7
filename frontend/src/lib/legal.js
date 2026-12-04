@@ -4,7 +4,7 @@
 
 /** "Last updated" on Terms, Privacy, Refunds and Terms for companies and colleges: the ONE place to change it (set it
  *  to the day the change goes live). Delivery and Expert terms keep `LEGAL.updated` (they did not change). */
-export const LEGAL_UPDATED = '24 November 2026';
+export const LEGAL_UPDATED = '3 December 2026';
 
 export const LEGAL = {
   company: 'AsuraaX AI Private Limited',

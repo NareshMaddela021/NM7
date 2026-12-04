@@ -12,10 +12,11 @@ import SiteFooter from '../../components/SiteFooter';
 import JobActions from '../../components/JobActions';
 import { usePageMeta } from '../../lib/meta';
 import { useAuth } from '../../lib/auth';
+import { whenIdle } from '../../lib/idle';
 import { joinLink } from '../../lib/signupRoles';
 import ParticleStage from './ParticleStage';
 import GlassWidget, { reducedMotion } from './GlassWidget';
-import { AUDIENCES, EXPERIENCE_TEXT, FAQ, HERO_HEADLINE, HERO_HIGHLIGHT, HIRE_MINUTES, JOB_CHIPS, META, SECTIONS, TAGLINE, TRUST, audienceFor, structuredData, widgetFor } from './content';
+import { AUDIENCES, EXPERIENCE_TEXT, FAQ, HERO_HEADLINE, HERO_HIGHLIGHT, HIRE_MINUTES, INTEGRATIONS, JOB_CHIPS, META, SECTIONS, SUMMARY, TAGLINE, TRUST, audienceFor, structuredData, widgetFor } from './content';
 import './newhome.css';
 import { IcArrowRight } from '../../components/icons';
 
@@ -29,10 +30,11 @@ export function useLiveJobs() {
   useEffect(() => {
     if (!LIVE) { setLive({ failed: true }); return undefined; }
     let dead = false;
-    Promise.all([searchJobs({}), searchJobs({ posted: '24h' })])
+    // P2 speed: asked for once the hero has drawn (the widget shows its loading bars until then, as before)
+    const cancel = whenIdle(() => Promise.all([searchJobs({}), searchJobs({ posted: '24h' })])
       .then(([all, today]) => { if (!dead) setLive({ total: all.total, today: today.total, city: all.cities?.[0] || '', items: all.items || [], cities: all.cities || [] }); })
-      .catch(() => { if (!dead) setLive({ failed: true }); });
-    return () => { dead = true; };
+      .catch(() => { if (!dead) setLive({ failed: true }); }), 1000);
+    return () => { dead = true; cancel(); };
   }, []);
   return live;
 }
@@ -41,7 +43,7 @@ export function useLiveJobs() {
 
 const wideScreen = () => typeof window !== 'undefined' && window.matchMedia?.('(min-width: 960px)').matches;
 
-function useSpot(root) {
+function useSpot(root, drawn) {
   const [spot, setSpot] = useState({ id: 'hero', shape: '', side: 1 });
   const [wide, setWide] = useState(wideScreen);
   useEffect(() => {
@@ -61,12 +63,12 @@ function useSpot(root) {
     }, { rootMargin: '-45% 0px -45% 0px' });
     root.current.querySelectorAll('[data-shape]').forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [root]);
+  }, [root, drawn]);
   return { spot, wide };
 }
 
 /** Cards slide in as they reach the screen (shown at once with "reduce motion" or without IntersectionObserver). */
-function useReveal(root) {
+function useReveal(root, drawn) {
   useEffect(() => {
     const els = root.current ? [...root.current.querySelectorAll('.nh-reveal')] : [];
     if (reducedMotion() || typeof IntersectionObserver === 'undefined') { els.forEach((el) => el.classList.add('is-in')); return undefined; }
@@ -74,23 +76,25 @@ function useReveal(root) {
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     }), { rootMargin: '0px 0px -8% 0px' });
-    els.forEach((el) => io.observe(el));
+    els.filter((el) => !el.classList.contains('is-in')).forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [root]);
+  }, [root, drawn]);
 }
 
-/** Organization, WebSite search box and FAQ structured data in the page head (removed when the page closes). */
-/** The asuraa.ai fonts (EB Garamond headings, Manrope text) from Google Fonts: a stylesheet, not part of the bundle. */
-const FONTS = 'https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap';
-function useFonts() {
+/* ---------- P2 speed: the first screen first ---------- */
+
+/** How many of the page's `total` parts under the hero are drawn: none at first, so the hero (the text people see
+ * first) paints at once, then one more each time the browser is idle. A link to a part (#faq) draws them all at once. */
+export function useDrawn(total, win = typeof window !== 'undefined' ? window : null) {
+  const [drawn, setDrawn] = useState(() => (!win || win.location.hash ? total : 0));
   useEffect(() => {
-    if (document.getElementById('nh-fonts')) return;
-    const pre = document.createElement('link');
-    pre.rel = 'preconnect'; pre.href = 'https://fonts.gstatic.com'; pre.crossOrigin = 'anonymous';
-    const css = document.createElement('link');
-    css.id = 'nh-fonts'; css.rel = 'stylesheet'; css.href = FONTS;
-    document.head.append(pre, css);
-  }, []);
+    if (drawn >= total || !win) return undefined;
+    const next = () => setDrawn((n) => Math.min(total, n + 1));
+    if (win.requestIdleCallback) { const id = win.requestIdleCallback(next, { timeout: 300 }); return () => win.cancelIdleCallback(id); }
+    const id = win.setTimeout(next, 16);
+    return () => win.clearTimeout(id);
+  }, [drawn, total, win]);
+  return drawn;
 }
 
 /** The headline with its key words in the purple gradient. */
@@ -100,6 +104,7 @@ function Headline() {
   return <>{HERO_HEADLINE.slice(0, i)}<span className="nh-grad">{HERO_HIGHLIGHT}</span>{HERO_HEADLINE.slice(i + HERO_HIGHLIGHT.length)}</>;
 }
 
+/** Organization, WebSite search box and FAQ structured data in the page head (removed when the page closes). */
 function useStructuredData() {
   useEffect(() => {
     const tags = structuredData().map((d, i) => {
@@ -184,6 +189,7 @@ function Hero({ aud, onPick, live }) {
       <div className="nh-wrap nh-hero-in">
         <p className="nh-kicker nh-tagline" data-testid="nh-tagline">{TAGLINE}</p>
         <h1 id="nh-h1" className="nh-h1"><Headline /></h1>
+        <p className="nh-sub nh-summary" data-testid="nh-summary">{SUMMARY}</p>
         <Tabs current={aud.key} onPick={onPick} />
         <div className="nh-panel" role="tabpanel" id="nh-panel" aria-labelledby={`nh-tab-${aud.key}`}>
           <div className="nh-panel-text">
@@ -338,6 +344,28 @@ function Trust() {
   );
 }
 
+/** Integrations, in a few plain lines: signed out, "Create free account" (sign up first); signed in, the page. */
+function Integrations() {
+  const { user } = useAuth();
+  return (
+    <section id="integrations" className="nh-sec" aria-labelledby="int-h" data-testid="nh-integrations">
+      <div className="nh-wrap">
+        <div data-shape="handshake" data-side="1" data-dim="1" data-spot="integrations">
+          <p className="nh-kicker">{INTEGRATIONS.kicker}</p>
+          <h2 id="int-h" className="nh-h2">{INTEGRATIONS.title}</h2>
+        </div>
+        <p className="nh-sub">{INTEGRATIONS.text}</p>
+        <ul className="nh-sub">{INTEGRATIONS.points.map((p) => <li key={p}>{p}</li>)}</ul>
+        <div className="nh-final-btns" style={{ justifyContent: 'flex-start' }}>
+          {user
+            ? <Link to={INTEGRATIONS.to} className="nh-btn nh-btn-solid" data-testid="nh-integrations-open">{INTEGRATIONS.link}</Link>
+            : <Link to={joinLink('seeker')} className="nh-btn nh-btn-solid" data-testid="nh-integrations-join">Create free account</Link>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const NODES = [
   ['Colleges', 'Run drives and share ready resumes, with consent.'],
   ['Students & job seekers', 'Learn, prove skills, build a resume and apply.'],
@@ -357,6 +385,7 @@ function Connect() {
           {NODES.map(([name, text], i) => (
             <li key={name} className={`nh-node nh-reveal${name === 'Nm7' ? ' nh-node-hub' : ''}`} style={{ '--i': i }}>
               <strong>{name}</strong><span>{text}</span>
+              {i < NODES.length - 1 && <i className="nh-link" aria-hidden="true" />}
             </li>
           ))}
         </ol>
@@ -435,14 +464,18 @@ export default function NewHome() {
   // not indexed while it is a test page; indexed as soon as it is the home page
   usePageMeta(useMemo(() => ({ ...META, noindex: pathname !== '/' }), [pathname]));
   useStructuredData();
-  useFonts();
   const [params, setParams] = useSearchParams();
   const aud = audienceFor(params.get('for'));
   const pick = (key) => setParams((p) => { const n = new URLSearchParams(p); n.set('for', key); return n; }, { replace: true, preventScrollReset: true });
   const live = useLiveJobs();
   const root = useRef(null);
-  const { spot, wide } = useSpot(root);
-  useReveal(root);
+  const parts = [
+    ...SECTIONS.map((s, i) => <AudienceSection key={s.id} s={s} side={i % 2 === 0 ? 1 : -1} />),
+    <LiveJobs key="live" live={live} />, <Integrations key="integrations" />, <Trust key="trust" />, <Connect key="connect" />, <Faq key="faq" />, <FinalCall key="final" />,
+  ];
+  const drawn = useDrawn(parts.length + 1); // + the footer
+  const { spot, wide } = useSpot(root, drawn);
+  useReveal(root, drawn);
   const shape = spot.id === 'hero' || !spot.shape ? aud.shape : spot.shape;
   const side = wide ? spot.side : 0;
   return (
@@ -451,14 +484,9 @@ export default function NewHome() {
       <ParticleStage shape={shape} side={side} dim={!!spot.dim && wide} />
       <main id="main" className="nh-main">
         <Hero aud={aud} onPick={pick} live={live} />
-        {SECTIONS.map((s, i) => <AudienceSection key={s.id} s={s} side={i % 2 === 0 ? 1 : -1} />)}
-        <LiveJobs live={live} />
-        <Trust />
-        <Connect />
-        <Faq />
-        <FinalCall />
+        {parts.slice(0, drawn)}
       </main>
-      <SiteFooter />
+      {drawn > parts.length && <SiteFooter />}
     </div>
   );
 }

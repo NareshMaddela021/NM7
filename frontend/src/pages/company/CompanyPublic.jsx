@@ -1,6 +1,8 @@
 // nm7.si/companies/<slug>: a company's public page (Phase 2, C2): logo, name, trust badge (Verified by Nm7 / Emails
 // confirmed), about, website, and its open jobs on Nm7. Only companies whose emails are confirmed have a page; demo,
-// blocked and unconfirmed ones don't. English, Telugu and Hindi (co.pub.*).
+// blocked and unconfirmed ones don't. English, Telugu and Hindi (co.pub.*). A company with no Nm7 account whose jobs
+// come from its own careers page has a page too (trust "careers"): its kept logo, the About text Nm7 wrote from its own
+// website, its facts and all its open jobs.
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Header from '../../components/Header';
@@ -8,6 +10,8 @@ import LangSwitch from '../../components/LangSwitch';
 import SiteFooter from '../../components/SiteFooter';
 import { headerLabels, useLang } from '../../lib/i18n';
 import { usePageMeta } from '../../lib/meta';
+import { companyBreadcrumbJsonLd } from '../../lib/pageJsonLd';
+import { useStructuredData } from '../../lib/useStructuredData';
 import { http } from '../../services/http';
 import { JobCard } from '../jobs/Jobs';
 import { ReplyBadge, TrustWhy } from '../jobs/Trust';
@@ -30,6 +34,7 @@ export default function CompanyPublic() {
   }, [slug]);
   const c = st.c;
   usePageMeta({ title: c ? t('co.pub.metaTitle', { name: c.name }) : t('co.pub.goneTitle'), description: c ? (c.about || t('co.pub.metaDesc', { name: c.name })).slice(0, 150) : t('co.pub.goneTitle'), noindex: !c, path: `/companies/${slug}` });
+  useStructuredData('crumbs', c ? companyBreadcrumbJsonLd(c, slug) : null);
   return (
     <>
       <Header labels={headerLabels(t)} lang={lang} />
@@ -57,22 +62,23 @@ export default function CompanyPublic() {
                     {c.hiredIn30 && <Chip tone="info" data-testid="company-hired30" title={t('co.pub.hired30Why')}>{t('co.speed.badge')}</Chip>}
                     <EmployerBadge v={c.employerTrust?.employer} chip full />
                   </span>
-                  <p className="small muted" style={{ margin: 0 }}>{[c.industry, c.size && t(`co.size.${c.size}`), c.kind === 'individual' && t('co.cat.individual')].filter(Boolean).join(' · ')}</p>
+                  <p className="small muted" style={{ margin: 0 }}>{[c.industry, c.size && t(`co.size.${c.size}`), c.facts?.size && t('jobs.co.size', { size: c.facts.size }), c.facts?.hq && t('jobs.co.hq', { city: c.facts.hq }), c.facts?.founded && t('jobs.co.founded', { year: c.facts.founded }), c.kind === 'individual' && t('co.cat.individual')].filter(Boolean).join(' · ')}</p>
                 </div>
                 {c.website && <a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-outline cpub-web">{c.website.replace(/^https:\/\//, '')} <IcExternal size={14} /></a>}
               </div>
               <div className="cpub-body">
                 <div className="mstack cpub-about">
                   {c.about && <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{c.about}</p>}
+                  {c.fromCareersPage && c.about && <p className="xs muted" style={{ margin: 0 }}>{t('jobs.co.from')}</p>}
                   <p className="xs muted" style={{ margin: 0 }}>{t(`co.pub.why.${c.trust}`)}</p>
                 </div>
-                <div className="mcard mcard-flat mcard-tight cpub-trust">
+                {!c.fromCareersPage && <div className="mcard mcard-flat mcard-tight cpub-trust">
                   <span className="mrow xs" style={{ gap: 8 }}>
                     {c.score != null && <span className="cpub-score" data-testid="trust-score">{t('jobs.trust.score', { n: c.score })}</span>}
                     <ReplyBadge days={c.replyDays} t={t} />
                   </span>
                   <TrustWhy parts={c.parts} t={t} />
-                </div>
+                </div>}
                 {c.employerTrust && (
                   <div className="mstack" data-testid="company-safety" style={{ minWidth: 0 }}>
                     <NeverPay safety={c.employerTrust} />
@@ -83,7 +89,7 @@ export default function CompanyPublic() {
             </section>
             <section className="mstack" aria-labelledby="cp-jobs">
               <div className="mspread">
-                <h2 id="cp-jobs" className="job-h2 cpub-h2">{t('co.pub.jobs', { n: c.jobs.length })}</h2>
+                <h2 id="cp-jobs" className="job-h2 cpub-h2">{t('co.pub.jobs', { n: c.jobsTotal ?? c.jobs.length })}</h2>
               </div>
               {c.jobs.length === 0 && <Empty compact shape="briefcase" tint="company" title={t('co.pub.noJobs')} action={<Link to="/jobs" className="btn btn-outline">{t('jobs.allJobs')}</Link>} />}
               <div className="cpub-jobs">{c.jobs.map((j) => <JobCard key={j.id} job={j} t={t} />)}</div>

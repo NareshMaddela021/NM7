@@ -8,6 +8,8 @@
   POST /api/admin/companies/{id}/block {reason}      can't sign in to it or post; emailed
   POST /api/admin/companies/{id}/unblock
   PUT  /api/admin/companies/{id}/hire-features {features}   paid hiring features for this one company (Phase 5)
+  PUT  /api/admin/companies/{id}/company-type {types}       MNC / startup / staffing / listed tags on its job cards
+                                                            (p2d; [] = not known, no tag; app/companies/company_type.py)
 Permission "companies" (Owner, Operations). Every decision is in the activity log. The registration number is checked by
 hand on the government site (the screen links to the GST portal); nothing here calls a paid registry.
 
@@ -56,6 +58,7 @@ def admin_out(c: dict[str, Any]) -> dict[str, Any]:
         # the real state of each email, never a fixed "(confirmed)" (fix round item 10)
         "emailsConfirmed": {"admin": bool(emails.get("admin")), "company": bool(emails.get("company"))},
         "hireFeatures": list(c.get("hire_features") or []),  # paid hiring features turned on for this company (H2)
+        "companyType": list(c.get("company_type") or []),  # p2d: known type tags on its job cards ([] = not known)
         "createdAt": ms(c.get("created_at")),
         "updatedAt": ms(c.get("updated_at")),
         "domain": {
@@ -301,6 +304,27 @@ async def hire_features(
     await audit(db, auth.user.id, "company.hire_features", target=cid, ip=client_ip(request),
                 data={"from": c.get("hire_features") or [], "to": new})  # fmt: skip
     return admin_out({**c, "hire_features": new})
+
+
+class CompanyTypeIn(CamelModel):
+    types: list[Literal["mnc", "startup", "staffing", "listed"]] = Field(default_factory=list, max_length=4)
+
+
+@router.put("/{cid}/company-type")
+async def set_company_type(
+    cid: str, body: CompanyTypeIn, request: Request, db: DB, auth: AdminAuth("companies")
+) -> dict[str, Any]:
+    """The company's type as Admin knows it (job cards show it; "Exclude staffing agencies" reads it). None = not
+    known: no tag, and the job board's short seed list is used for its name instead."""
+    from app.companies.company_type import clean
+
+    c = await _company(db, cid)
+    new = clean(body.types)
+    change = {"$set": {"company_type": new}} if new else {"$unset": {"company_type": ""}}
+    await db[COMPANIES].update_one({"_id": cid}, change)
+    await audit(db, auth.user.id, "company.company_type", target=cid, ip=client_ip(request),
+                data={"from": c.get("company_type") or [], "to": new})  # fmt: skip
+    return admin_out({**c, "company_type": new})
 
 
 # ---------- re-check reminders (automation pass) ----------

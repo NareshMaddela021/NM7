@@ -169,13 +169,22 @@ async def on_complaint(db, data: dict[str, Any]) -> str | None:
 
 def _plain(html: str) -> str:
     t = re.sub(r"(?is)<(script|style).*?</\1>", "", html or "")
+    # a link's address stays readable next to its words ("Verify (https://…)"), so the person can see where it goes;
+    # Nm7 never opens it
+    t = re.sub(
+        r"""(?is)<a\s[^>]*?href\s*=\s*["'](https://[^"'\s<>]+)["'][^>]*>(.*?)</a>""",
+        lambda m: f"{m.group(2)} ({m.group(1)})" if m.group(1) not in m.group(2) else m.group(2),
+        t,
+    )
     t = re.sub(r"(?i)<br\s*/?>|</p>|</div>|</li>", "\n", t)
     t = re.sub(r"<[^>]+>", "", t)
     return re.sub(r"\n{3,}", "\n\n", unescape(t)).strip()
 
 
-async def _body(data: dict[str, Any]) -> tuple[str, str]:
-    """(text, subject): from the event, else from Resend's receiving API with the same key."""
+async def _body(data: dict[str, Any], full: bool = False) -> tuple[str, str]:
+    """(text, subject): from the event, else from Resend's receiving API with the same key. full: the whole text (for
+    the size and spam checks; it is cut to MAX_TEXT before it is stored). The fetched email's headers are added to
+    `data` (the spam checks read them). This only ever calls Resend's own API, never a link in the mail."""
     text = data.get("text") or _plain(data.get("html") or "")
     subject = data.get("subject") or ""
     eid = data.get("email_id")
@@ -189,9 +198,12 @@ async def _body(data: dict[str, Any]) -> tuple[str, str]:
                 got = r.json() or {}
             text = got.get("text") or _plain(got.get("html") or "")
             subject = subject or got.get("subject") or ""
+            for k in ("headers", "attachments", "spam_verdict", "virus_verdict"):
+                if got.get(k) and not data.get(k):
+                    data[k] = got[k]
         except (httpx.HTTPError, ValueError):
             log.warning("auto apply email: could not fetch a received email's body")
-    return str(text or "")[:MAX_TEXT], str(subject or "")[:300]
+    return str(text or "")[: None if full else MAX_TEXT], str(subject or "")[:300]
 
 
 def _addresses(v: Any) -> list[str]:
@@ -206,14 +218,17 @@ def _addresses(v: Any) -> list[str]:
     return out
 
 
-async def _which_mail(db, uid: str, sender: str, subject: str) -> dict[str, Any] | None:
+async def _which_mail(db, uid: str, sender: str, subject: str, strict: bool = False) -> dict[str, Any] | None:
     """The application this reply answers: the newest email to the sender's domain (the company's or the test inbox's),
-    else one whose job title is in the subject, else the newest."""
+    else one whose job title is in the subject, else the newest. strict (mail through the Integrations address, which
+    is used on any job site): only the sender's domain counts."""
     dom = emailing.domain_of(sender)
     rows = await db[AUTO_MAIL].find({"user_id": uid, "kind": "first"}).sort("at", -1).to_list(200)
     for m in rows:
         if dom and (m["domain"] == dom or emailing.domain_of(m["sent_to"]) == dom):
             return m
+    if strict:
+        return None
     low = subject.lower()
     for m in rows:
         if (m.get("subject") or "").lower().split("–")[0].replace("application for", "").strip() in low:
@@ -239,12 +254,41 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
         return {"stored": False, "reason": "own_domain"}  # never a loop between two apply addresses
     uid = alias["user_id"]
     u = await db[USERS].find_one(
-        {"_id": uid}, {"name": 1, "email": 1, "email_lc": 1, "demo": 1, "role": 1, "disabled_at": 1}
-    )
+        {"_id": uid},
+        {"name": 1, "email": 1, "email_lc": 1, "demo": 1, "role": 1, "disabled_at": 1, "email_verified_at": 1,
+         "email_bounced": 1},
+    )  # fmt: skip
     if not u:
         return {"stored": False, "reason": "no_user"}
-    text, subject = await _body(data)
-    m = await _which_mail(db, uid, sender, subject)
+    # Integrations (app/integrations/address.py): the address turned on for company job sites takes any mail that
+    # passes the checks; otherwise only an address Auto Apply 2.0 has emailed companies from takes replies
+    from app.integrations import address as ia
+
+    site = await get_site(db)
+    via = ia.SOURCE if await ia.accepting(db, alias, u, site) else None
+    if not via and not await db[AUTO_MAIL].find_one({"user_id": uid, "kind": "first"}, {"_id": 1}):
+        return {"stored": False, "reason": "inactive"}  # unknown to both, or turned off: nothing is stored
+    verify = ""
+    if via:
+        from app.integrations.stats import note_mail  # Admin → Integrations counts refusals (nothing else is kept)
+
+        if why := ia.size_reason(data) or await ia.rate_reason(db, alias["_id"]):
+            await note_mail(db, why)
+            return {"stored": False, "reason": why}
+        text, subject = await _body(data, full=True)
+        if len(text) > ia.MAX_TEXT_IN:
+            await note_mail(db, "too_big")
+            return {"stored": False, "reason": "too_big"}
+        if why := ia.size_reason(data) or ia.spam_reason(subject, text, ia.headers_of(data), data):
+            log.info("integrations address: a mail was refused (%s)", why)
+            await note_mail(db, why)
+            return {"stored": False, "reason": why}
+        await ia.count_in(db, alias["_id"])
+        verify = ia.verify_link(subject, text)
+        text = text[:MAX_TEXT]
+    else:
+        text, subject = await _body(data)
+    m = await _which_mail(db, uid, sender, subject, strict=bool(via))
     it = await db[AUTO_ITEMS].find_one({"_id": m["item_id"]}) if m else None
     t = now()
     doc = {
@@ -261,9 +305,15 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
         "subject": subject,
         "text": text,
         "provider_id": data.get("email_id"),
+        # the mail's own Message-ID: a reply the person sends from Nm7 (app/integrations/smart_reply.py) threads on it
+        "message_id": str(data.get("message_id") or ia.headers_of(data).get("message-id") or "").strip()[:300],
         "received_at": t,
         "forwarded": False,
+        "source": via or "auto_apply",
     }
+    if via:
+        atts = data.get("attachments")
+        doc |= {"verify_link": verify, "attachments": len(atts) if isinstance(atts, list) else 0}  # never stored
     await db[AUTO_REPLIES].insert_one(doc)
     if m:
         await db[AUTO_MAIL].update_one({"_id": m["_id"], "replied_at": None}, {"$set": {"replied_at": t}})
@@ -274,16 +324,38 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
             {"_id": it["_id"]},
             {"$set": {"replied_at": t, "notice": notice, "updated_at": t}, "$inc": {"replies": 1}},
         )
+    plat = None
+    if via:  # Integrations, Job platforms: a platform's "application submitted" mail makes or updates a tracker card
+        from app.integrations import platforms as ip
+
+        plat = await ip.on_address_mail(db, u, site, doc, ia.headers_of(data))
     # A7: what kind of reply it is (rules first, then the cheap model if there is one), kept on the reply
     from app.autoapply import replies
 
-    kind, by = await replies.classify(db, uid, subject, text)
-    doc |= {"kind": kind, "kind_by": by}
-    await db[AUTO_REPLIES].update_one({"_id": doc["_id"]}, {"$set": {"kind": kind, "kind_by": by}})
+    if verify:
+        label, by = "task", "rules"  # "open this link to verify": a task for the person, no AI needed
+    elif plat:
+        label, by = "conversation", "rules"  # a platform's "application submitted" notice: no AI needed
+    else:
+        label, by = await replies.classify(db, uid, subject, text)
+    kind = replies.kind_of(label, subject, text)
+    doc |= {"kind": kind, "kind_by": by, "label": label, "label_by": by}
+    await replies.store_label(db, doc["_id"], label, by, subject, text)
+    if via:  # Integrations step E1 (I11): the person's tracker card moves (only with their setting on)
+        from app.integrations import appsync
+
+        await appsync.from_address_mail(db, uid, doc)
     # forwarded to the candidate's own inbox, by the 2.0 email rule (while OFF: testers only; demo: never)
-    v2 = (await get_site(db))["auto_apply_v2"]
+    v2 = site["auto_apply_v2"]
     why = "ok"
-    if u.get("disabled_at") or not u.get("email"):
+    if via and plat and plat["forwarded"]:
+        why = "own_forward"  # the person forwarded it to us themselves: not sent back to them
+    elif via:  # Integrations: to the person's own confirmed email (the address's own switch was checked above)
+        why = ia.forward_why(u)
+        if why == "ok":
+            sent = await send_safely(mailer or get_mailer(), ia.forward_email(u, doc, f"{alias['_id']}@{domain}"))
+            why = "ok" if sent else "failed"
+    elif u.get("disabled_at") or not u.get("email"):
         why = "no_inbox"
     elif not access.may_mail(u, v2):
         why = "switch_off"
@@ -296,7 +368,8 @@ async def on_reply(db, data: dict[str, Any], mailer=None) -> dict[str, Any]:
             db, it["_id"], f"{it.get('company') or 'The company'} invited you to an interview for "
             f"{it.get('title') or 'the job'} (by email).", mailer, emailed=why == "ok",
         )  # fmt: skip
-    return {"stored": True, "reply": doc["_id"], "item": doc["item_id"], "forwarded": why == "ok", "kind": kind}
+    return {"stored": True, "reply": doc["_id"], "item": doc["item_id"], "forwarded": why == "ok", "kind": kind,
+            "source": doc["source"], "verifyLink": verify, "platform": plat}  # fmt: skip
 
 
 def forward_email(u: dict[str, Any], r: dict[str, Any], apply_addr: str) -> Email:
@@ -313,6 +386,10 @@ def forward_email(u: dict[str, Any], r: dict[str, Any], apply_addr: str) -> Emai
         "--",
         f"Reply to this email to answer them directly. You can also see it in Nm7: {site}/me/auto-apply/v2",
     ]
+    if r.get("kind") == "interview" and r.get("item_id"):  # the interview alert: a link to the prep page
+        from app.autoapply import prep
+
+        lines.append(f"Get ready: practice questions for this role and company: {prep.link(r['item_id'])}")
     text = "\n".join(lines)
     from html import escape
 

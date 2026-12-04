@@ -9,6 +9,7 @@ import { FIELDS, JOBS, SENT_TEXT, practiceSubmit } from './practiceForm';
 import PracticeSystem, { SystemForm } from './PracticeSystem';
 import { SYSTEMS, STEP_TEXT } from './practiceSystems';
 import { STATIC_PAGES } from '../../../scripts/prerender-blog.mjs';
+import { robotsTxt } from '../../lib/robots';
 
 const src = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const vercel = JSON.parse(src('../../../vercel.json'));
@@ -63,7 +64,7 @@ describe('practice apply pages', () => {
     const app = src('../../App.jsx');
     expect(app).toContain("const PracticeApply = lazy(() => import('./pages/demo/PracticeApply'))");
     expect(app).not.toMatch(/^import .*pages\/demo\//m);
-    expect(src('../../../public/robots.txt')).not.toMatch(/demo\/apply/); // crawlers may fetch it to read noindex
+    [true, false].forEach((aiTraining) => expect(robotsTxt({ aiTraining })).not.toMatch(/demo\//)); // crawlers may fetch it to read noindex
   });
 
   it('the multi-step practice forms: made-up companies, no real brand names, steps, blocks, and nothing sent', () => {

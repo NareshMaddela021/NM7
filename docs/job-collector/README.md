@@ -131,7 +131,21 @@ close one). Close by link: `POST /api/jobs/collector/close {"urls": [...]}`.
 
 The answer: `{created, updated, skipped, review, closed, rejected, rejectedBy: {reason: n}, results: [...]}`.
 
-## 5. Fresher volume sources (p2f)
+## 5. The non-IT source pack (1 Dec)
+
+`backend/app/jobs/sources` reads the public job lists of big employers with many non-IT jobs in India (Amazon,
+Maersk, Jabil, Johnson Controls, KONE, Caterpillar, Flex, Abbott): robots.txt first, 3 s between two requests to one
+site, job boards never. Only non-IT titles are taken. Each job carries `source_key`.
+
+- It runs in this repository, not in job-collector: `.github/workflows/job-sources.yml`. `report` (by hand, read-only)
+  shows each source's India jobs today by role family and city. `collect` (every morning, 4:47 IST) sends the jobs
+  with `post_to_nm7.py`.
+- Off until both are done: the repository secret `NM7_INGEST_KEY` in NareshMaddela021/NM7 (the same value as on
+  Render), and Admin → Settings → Job collector → "Take jobs from the non-IT sources". Each source can be switched
+  off there; nm7.si refuses a switched-off source's jobs (reason `source_off`).
+- Admin → Jobs → Collector review → "Non-IT sources" shows each source's jobs on nm7.si (live / waiting).
+
+## 6. Fresher volume sources (p2f)
 
 The collector repo keeps `data/fresher_sources.json`: companies that hire freshers in volume (IT services, BPO /
 customer support, banks, retail, logistics) in Bengaluru, Hyderabad, Chennai and Pune, public careers pages and public
