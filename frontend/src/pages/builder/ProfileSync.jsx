@@ -22,9 +22,9 @@ export function profileSectionOf(id, d) {
 const profileListOf = (id) => (id.startsWith('c_') ? 'extra' : id);
 const META = new Set(['pid', 'pv', 'pu', 'off', 'id', 'links', 'current', 'ongoing', 'noExpiry', 'employmentType', 'nationality']);
 const hasText = (x) => Object.entries(x || {}).some(([k, v]) => !META.has(k) && typeof v === 'string' && v.trim());
-const fingerprint = (x) => lc(entryLabel(x));
+export const fingerprint = (x) => lc(entryLabel(x));
 
-function choices(section, p) {
+export function choices(section, p) {
   if (section === 'hobbies' || section === 'strengths') return splitList(p[section]).map((t) => ({ key: t, label: t, value: t }));
   if (section === 'summary') return p.summaries.filter((s) => s.text.trim()).map((s) => ({ key: s.id, label: s.name || 'Summary', sub: s.text, value: s.text }));
   return sourcesFor(p, section).map((src) => {
@@ -32,7 +32,7 @@ function choices(section, p) {
     return { key: src.x.pid, label: section === 'skills' ? `${src.x.label || 'Skills'}: ${src.x.value}` : entryLabel(e), sub: src.list === 'intern' ? 'Internship' : '', value: e };
   });
 }
-function current(section, d, id) {
+export function current(section, d, id) {
   if (section === 'hobbies' || section === 'strengths') return splitList(d[section]);
   if (section === 'summary') return d.summary?.trim() ? [d.summary] : [];
   if (section === 'skills') return (d.skillGroups || []).filter((g) => g.value?.trim());
