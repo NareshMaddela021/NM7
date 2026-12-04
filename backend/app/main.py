@@ -127,6 +127,7 @@ from app.maintenance.router import router as maintenance_router
 from app.me import delete as account_delete
 from app.me import rewards as referral_rewards
 from app.me import squad, student_pass
+from app.me.photo import router as profile_photo_router
 from app.me.router import public as public_router
 from app.me.router import router as me_router
 from app.orders.router import router as orders_router
@@ -156,6 +157,7 @@ from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
 from app.reports import api as public_reports
 from app.runner import router as runner
+from app.seek import coding as seek_coding
 from app.seek import demo as seek_demo
 from app.seek import feedback as seek_feedback
 from app.seek import first90 as seek_first90
@@ -489,6 +491,7 @@ def create_app() -> FastAPI:
     app.include_router(seek_roadmaps.me)  # /api/me/roadmaps (Learning paths 2.0)
     app.include_router(seek_roadmaps.admin)  # /api/admin/roadmaps
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
+    app.include_router(seek_coding.me)  # /api/me/coding (Nm7 Practice: coding problems, code and solves)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)
     app.include_router(seek_salary.me)  # /api/me/salary-hint
     app.include_router(public_reports.public)  # /api/public/reports (G3: the monthly Fresher Hiring Report)
@@ -611,6 +614,7 @@ def create_app() -> FastAPI:
     app.include_router(payments_admin)  # Admin → Payments: Razorpay refunds, payment links, the daily check
     app.include_router(profile_router)  # before me_router: /api/me/job-profile
     app.include_router(photos_router)  # /api/me/photo-import
+    app.include_router(profile_photo_router)  # /api/me/profile-photo
     app.include_router(summary_router)  # /api/me/summary/generate
     app.include_router(projects_router)  # /api/me/projects/strengthen
     app.include_router(certs_router)  # /api/me/certificates (certificate wallet)

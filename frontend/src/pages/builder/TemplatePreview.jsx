@@ -4,7 +4,8 @@
 import { Dialog } from '../../components/ui';
 import ResumePreview from './ResumePreview';
 import { TEMPLATE_PRESETS } from './design';
-import { INITIAL, INITIAL_SHOWN } from './schema';
+import { INITIAL } from './schema';
+import { sampleDesign, sampleFor } from './gallerySample';
 import { audienceOf, layoutOf, PHOTO_PLACEHOLDER, withTemplate } from './templatePick';
 import { NoDetails, ViewSwitch } from './ViewSwitch';
 import { IcX } from '../../components/icons';
@@ -17,7 +18,7 @@ export default function TemplatePreview({ id, view = 'sample', data, accent, onV
   const t = TEMPLATE_PRESETS[id];
   if (!t) return null;
   const sample = view === 'sample';
-  const shown = sample ? { data: { ...INITIAL_SHOWN, ...layoutOf(id) }, design: withTemplate(INITIAL, id).design } : data ? withTemplate(data, id) : null;
+  const shown = sample ? { data: { ...sampleFor(id), ...layoutOf(id) }, design: sampleDesign(id, withTemplate(INITIAL, id).design) } : data ? withTemplate(data, id) : null;
   if (shown && accent) shown.design = { ...shown.design, accent }; // a colour picked on the card
   const two = t.design.layout === 'two';
   return (
