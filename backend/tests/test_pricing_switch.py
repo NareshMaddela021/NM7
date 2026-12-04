@@ -56,7 +56,7 @@ async def test_hidden_prices_make_everything_free_and_nothing_for_sale(make_clie
 
 
 async def test_expert_plans_are_paused_even_with_a_free_code(owner, make_client, outbox, db):
-    await make(owner, code="EXPERT100", value=100, items=("expert",))
+    await make(owner, code="EXPERT100", type="free", items=("expert",))
     await hide(db)
     c, _ = await person(make_client, outbox)
     r = await apply(c, "EXPERT100", item="expert")
