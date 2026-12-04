@@ -218,6 +218,8 @@ export const EMPTY = {
 };
 export const emptyResume = () => structuredClone(EMPTY);
 /** A stored or imported resume with every field present: missing fields are empty, never the sample's. */
+/** The sample person as shown in the template gallery and previews: phone masked (lib/phoneMask). */
+export const INITIAL_SHOWN = { ...INITIAL, personal: { ...INITIAL.personal, phone: '+91 98XXX XXXXX' } };
 export const completeResume = (d) => migrateLinks({ ...emptyResume(), ...(d || {}) });
 
 /** Which sections have meaningful content (drives the tick marks and the score). */

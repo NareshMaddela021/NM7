@@ -1,0 +1,148 @@
+// Learning paths 2.0: the role list, search, the degree map, recommendations and roadmap progress maths.
+// Data: content/learnPaths.json (roles, industries, degrees) and content/roadmaps/<id>.json (a ready roadmap).
+import DATA from '../content/learnPaths.json';
+import AI_ENGINEER from '../content/roadmaps/ai-engineer.json';
+
+export const INDUSTRIES = DATA.industries;
+export const ROLES = DATA.roles;
+export const DEGREES = DATA.degrees;
+export const ROADMAPS = { 'ai-engineer': AI_ENGINEER };
+export const TITLE = 'Learning paths';
+export const SUBTITLE = 'Pick a job role. Follow a step-by-step roadmap with free resources and practice questions, and track your progress.';
+export const SEARCH_HINT = 'Search a role or skill, e.g. Accountant, Python';
+export const roleById = (id) => ROLES.find((r) => r.id === id) || null;
+export const industryById = (id) => INDUSTRIES.find((i) => i.id === id) || null;
+export const isReady = (r) => !!(r?.ready && ROADMAPS[r.id]);
+export const metaLine = (r) => (isReady(r) ? `${r.meta.steps} steps · ${r.meta.topics} topics · ${r.meta.time}` : 'Roadmap coming soon');
+
+/* ---------- search ---------- */
+
+export const norm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/\./g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+function within1(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; let j = 0; let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i += 1; j += 1; continue; }
+    edits += 1; if (edits > 1) return false;
+    if (a.length > b.length) i += 1; else if (b.length > a.length) j += 1; else { i += 1; j += 1; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+
+/** One typed word against a list of words: exact 3, start of a word 2, one typo (5+ letters) 1, none 0. */
+function wordScore(w, words, joined) {
+  if (words.includes(w)) return 3;
+  if (words.some((x) => x.startsWith(w))) return 2;
+  if (w.length >= 3 && joined.includes(w)) return 2; // "bcom" in "b com"
+  if (w.length >= 5 && words.some((x) => x.length >= 4 && within1(w, x))) return 1;
+  return 0;
+}
+
+const fields = (r) => {
+  const ind = industryById(r.industry);
+  const name = norm(r.name); const kw = norm([r.line, ...(r.keywords || []), ind?.name || ''].join(' '));
+  return { name: name.split(' '), nameJ: name.replace(/ /g, ''), kw: kw.split(' '), kwJ: kw.replace(/ /g, '') };
+};
+
+/** Roles matching every typed word (name counts double), closest first; level and industry filters. */
+export function searchRoles(q, { level = 'all', industry = 'all' } = {}, list = ROLES) {
+  const pool = list.filter((r) => (level === 'all' || r[level]) && (industry === 'all' || r.industry === industry));
+  const words = norm(q).split(' ').filter(Boolean);
+  if (!words.length) return pool;
+  return pool.map((r) => {
+    const f = fields(r);
+    let score = 0;
+    for (const w of words) {
+      const s = Math.max(wordScore(w, f.name, f.nameJ) * 2, wordScore(w, f.kw, f.kwJ));
+      if (!s) return null;
+      score += s;
+    }
+    return { r, score: score + (r.ready ? 0.5 : 0) };
+  }).filter(Boolean).sort((a, b) => b.score - a.score).map((x) => x.r);
+}
+
+/* ---------- degree map ---------- */
+
+const matchAlias = (text, items) => {
+  const t = norm(text); if (!t) return null;
+  const tj = t.replace(/ /g, '');
+  return items.find((x) => [x.label, ...(x.aliases || [])].some((a) => { const n = norm(a); return n === t || n.replace(/ /g, '') === tj; }))
+    || items.find((x) => (x.aliases || []).some((a) => { const n = norm(a); return n.length > 2 && ` ${t} `.includes(` ${n} `); }))
+    || null;
+};
+
+/** The degree and branch ids from free text (a Job Profile's degree and field), or nulls. */
+export function degreeFrom(degreeText, branchText) {
+  const deg = matchAlias(degreeText, DEGREES) || (branchText ? DEGREES.find((d) => matchAlias(branchText, d.branches) && d.id !== 'any') : null);
+  if (!deg) return { degree: null, branch: null };
+  const br = matchAlias(branchText, deg.branches) || (deg.branches.length === 1 ? deg.branches[0] : null);
+  return { degree: deg.id, branch: br?.id || null };
+}
+
+/** { core, switch, tech, degree, branch } for a degree and branch id. */
+export function jobsFor(degreeId, branchId) {
+  const deg = DEGREES.find((d) => d.id === degreeId); if (!deg) return null;
+  const br = deg.branches.find((b) => b.id === branchId); if (!br) return null;
+  return { degree: deg, branch: br, tech: br.tech ?? deg.tech, core: br.core.map(roleById).filter(Boolean), switch: br.switch.map(roleById).filter(Boolean) };
+}
+
+/** The latest education entry in a Job Profile (degree, field). */
+export function profileEducation(profile) {
+  const edu = (profile?.edu || []).filter((e) => (e.degree || '').trim() && !/^class\s*1[02]/i.test(e.degree));
+  return edu[0] || null;
+}
+
+/** 3 roles from the Job Profile: the target role first, then the degree's core and switch roles. */
+export function recommend(profile, targetRole = '') {
+  const e = profileEducation(profile);
+  const { degree, branch } = e ? degreeFrom(e.degree, e.field) : { degree: null, branch: null };
+  const jobs = degree && branch ? jobsFor(degree, branch) : null;
+  const target = targetRole ? searchRoles(targetRole).slice(0, 1) : [];
+  const out = [];
+  [...target, ...(jobs ? [...jobs.core, ...jobs.switch] : [])].forEach((r) => { if (r && !out.includes(r)) out.push(r); });
+  return { roles: out.slice(0, 3), degreeLabel: e ? [e.degree, e.field].filter(Boolean).join(' ') : '', degree, branch };
+}
+
+/* ---------- roadmap progress ---------- */
+
+/** The topics of a step that count, for a cloud choice (step 7 counts only the chosen cloud; AWS until one is picked). */
+export function stepTopics(step, cloud = '') {
+  if (step.clouds) return (step.clouds[cloud] || step.clouds.aws).topics;
+  return step.groups.flatMap((g) => g.topics);
+}
+
+const projectDone = (p, links) => !!(links?.[p.id]?.github && links?.[p.id]?.demo);
+
+/** A step's state with the person's progress: { total, done, pct, known, quick }. */
+export function stepState(road, step, prog) {
+  const level = road.levels.find((l) => l.id === (prog.level || 'fresher')) || road.levels[0];
+  const auto = (level.known || []).includes(step.id) && !(prog.unknown || []).includes(step.id);
+  const known = auto || (prog.known || []).includes(step.id);
+  const topics = stepTopics(step, prog.cloud);
+  const total = topics.length;
+  const ticked = step.projects
+    ? step.projects.filter((p) => projectDone(p, prog.projects)).length
+    : topics.filter((t) => (prog.done || []).includes(t.id)).length;
+  const done = known ? total : ticked;
+  return { total, done, pct: total ? Math.round((100 * done) / total) : 0, known, auto, quick: (level.quick || []).includes(step.id) };
+}
+
+/** The whole roadmap: { total, done, pct, stepsDone, next, badge }. */
+export function roadState(road, prog) {
+  let total = 0; let done = 0; let stepsDone = 0; let next = null;
+  road.steps.forEach((s) => {
+    const st = stepState(road, s, prog);
+    total += st.total; done += st.done; if (st.done === st.total) stepsDone += 1;
+    if (!next && st.done < st.total) {
+      const t = s.projects ? s.projects.find((p) => !projectDone(p, prog.projects)) : stepTopics(s, prog.cloud).find((x) => !(prog.done || []).includes(x.id));
+      if (t) next = { topic: t.title, step: s.title, stepId: s.id };
+    }
+  });
+  const pct = total ? Math.round((100 * done) / total) : 0;
+  return { total, done, pct, stepsDone, next, badge: badgeFor(pct) };
+}
+
+export const BADGES = [[100, 'Path complete'], [75, 'Almost job-ready'], [50, 'Halfway there'], [25, 'Getting started']];
+export const badgeFor = (pct) => (BADGES.find(([n]) => pct >= n) || [])[1] || '';

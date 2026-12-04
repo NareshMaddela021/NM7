@@ -132,6 +132,7 @@ const MeInterviews = lazy(() => import('./pages/me/MeInterviews'));
 const MeVerification = lazy(() => import('./pages/me/MeVerification')); // Vetting V4: the Nm7 human check
 const MeRoles = lazy(() => import('./pages/me/MeRoles'));
 const MeLearn = lazy(() => import('./pages/me/MeLearn'));
+const MeRoadmap = lazy(() => import('./pages/me/learn/Roadmap')); // Learning paths 2.0: one role's roadmap
 const MePractice = lazy(() => import('./pages/me/MePractice'));
 const MePracticeHome = lazy(() => import('./pages/me/practice/PracticeHome'));
 const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
@@ -545,6 +546,7 @@ export default function App() {
           <Route path="verification" element={<MeVerification />} />
           <Route path="roles" element={<MeRoles />} />
           <Route path="learn" element={<MeLearn />} />
+          <Route path="learn/:slug" element={<MeRoadmap />} />
           <Route path="practice" element={<MePracticeHome />} />
           <Route path="practice/tests" element={<MePractice />} />
           <Route path="practice/coding" element={<MeCoding />} />

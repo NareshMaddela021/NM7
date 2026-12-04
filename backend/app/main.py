@@ -161,6 +161,7 @@ from app.seek import offers as seek_offers
 from app.seek import paths as seek_paths
 from app.seek import practice as seek_practice
 from app.seek import programs as seek_programs
+from app.seek import roadmaps as seek_roadmaps
 from app.seek import roles as seek_roles
 from app.seek import salary as seek_salary
 from app.seek import support as seek_support
@@ -482,6 +483,8 @@ def create_app() -> FastAPI:
     app.include_router(seek_paths.me)  # /api/me/learn (learning paths with proof, Phase 6 S2)
     app.include_router(seek_paths.admin)  # /api/admin/learn-paths
     app.include_router(seek_paths.public)  # /api/public/learn/stop-nudges
+    app.include_router(seek_roadmaps.me)  # /api/me/roadmaps (Learning paths 2.0)
+    app.include_router(seek_roadmaps.admin)  # /api/admin/roadmaps
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
     app.include_router(seek_coding.me)  # /api/me/coding (Nm7 Practice: coding problems, code and solves)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)

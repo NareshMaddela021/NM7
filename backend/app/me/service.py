@@ -64,16 +64,33 @@ async def referrals(
     return out
 
 
+REVEALS_PER_DAY = 5  # "Show number" on shared resumes, per visitor
+
+
+def phone_mode_of(s: dict[str, Any]) -> str:
+    """The phone on the shared page: stored, or from the older hide_phone switch (masked when it was shown)."""
+    return s.get("phone_mode") or ("off" if s.get("hide_phone") else "masked")
+
+
 async def share_of(db: AsyncDatabase, user: User) -> ShareOut:
     s = await db[SHARES].find_one({"_id": user.id})
     if not s:
-        return ShareOut(on=False, slug=slugify(user.name), resume_id=None, hide_phone=False, views=[], view_count=0)
+        return ShareOut(
+            on=False,
+            slug=slugify(user.name),
+            resume_id=None,
+            hide_phone=False,
+            phone_mode="masked",
+            views=[],
+            view_count=0,
+        )
     return ShareOut(
         on=s["on"],
         slug=s["slug"],
         short=s.get("short"),
         resume_id=s.get("resume_id"),
         hide_phone=s.get("hide_phone", False),
+        phone_mode=phone_mode_of(s),
         hide_email=s.get("hide_email", False),
         views=[ms(v) for v in s.get("views", [])],
         view_count=s.get("view_count", 0),

@@ -236,6 +236,9 @@ PROGRAM_APPS = "program_apps"  # Phase 6 S8: applications, accepted places, work
 JOININGS = "joinings"  # Phase 6 S10: jobs joined (Nm7 offers or told by the student), checklist, day 7 / 30 check-ins
 JOINING_REPORTS = "joining_reports"  # Phase 6 S10: "not as promised" reports from check-ins (Admin → Joining reports)
 PRACTICE_ATTEMPTS = "practice_attempts"  # Phase 6 S3: practice tests (never a verified score; kept apart from H3)
+ROADMAP_PROGRESS = "roadmap_progress"  # Learning paths 2.0, _id = user:slug: level, topics ticked, project links
+ROADMAP_INTEREST = "roadmap_interest"  # Learning paths 2.0, _id = user:slug: "Notify me" on a coming-soon roadmap
+ROADMAP_REQUESTS = "roadmap_requests"  # Learning paths 2.0, _id = day:word: "Don't see your role?" counts, no person
 CODING_PROGRESS = "coding_progress"  # Nm7 Practice, _id = user:problem: my code and whether all tests passed
 CODING_DAYS = "coding_days"  # Nm7 Practice, _id = user: the IST days with a solve (streak, this week)
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
@@ -435,6 +438,9 @@ COLLECTIONS = (
     HIRE_WALKINS,
     LEARN_PATHS,
     LEARN_PROGRESS,
+    ROADMAP_PROGRESS,
+    ROADMAP_INTEREST,
+    ROADMAP_REQUESTS,
     PRACTICE_ATTEMPTS,
     CODING_PROGRESS,
     CODING_DAYS,
@@ -656,6 +662,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     HIRE_PROFILES: [IndexModel([("on", ASCENDING), ("confirmed_at", DESCENDING)])],
     RUNNER_RUNS: [IndexModel([("at", DESCENDING)]), IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     LEARN_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)])],
+    ROADMAP_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]), IndexModel("updated_at")],
+    ROADMAP_INTEREST: [IndexModel("user_id"), IndexModel("slug")],
+    ROADMAP_REQUESTS: [IndexModel("day")],
     PRACTICE_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("started_at", DESCENDING)])],
     CODING_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]), IndexModel("updated_at")],
     CODING_DAYS: [IndexModel("updated_at")],
