@@ -7,8 +7,8 @@ const keys = (o) => o.map(([k]) => k);
 
 describe('New resume: how do you want to start?', () => {
   it('lists the options in order; Job Profile first only with a profile, Copy only with a resume', () => {
-    expect(keys(startOptions({ profilePct: 60, canCopy: true }))).toEqual(['profile', 'scratch', 'linkedin', 'resume', 'photos', 'copy']);
-    expect(keys(startOptions({ canCopy: false }))).toEqual(['scratch', 'linkedin', 'resume', 'photos']);
+    expect(keys(startOptions({ profilePct: 60, canCopy: true }))).toEqual(['profile', 'scratch', 'ready', 'linkedin', 'resume', 'photos', 'copy']);
+    expect(keys(startOptions({ canCopy: false }))).toEqual(['scratch', 'ready', 'linkedin', 'resume', 'photos']);
     expect(startOptions({}).find(([k]) => k === 'scratch')[1]).toBe(true); // recommended when there is no profile
     expect(startOptions({ profilePct: 60 }).find(([k]) => k === 'profile')[1]).toBe(true);
   });
