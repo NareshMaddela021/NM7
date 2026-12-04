@@ -17,7 +17,7 @@ for (const [label, opts] of SIZES) {
       seed('customer', mail, 'Ravi Teja', PASSWORD);
       await login(page, mail);
       await expect(page).toHaveURL(/\/me/);
-      await expect(page.getByTestId('roles-card')).toContainText('Ten simple questions');
+      await expect(page.getByTestId('roles-card')).toHaveCount(0); // no Find my role card on the dashboard home (the page still opens)
       await page.goto('/me/roles');
       const form = page.getByTestId('rf-form');
       await form.getByTestId('rf-find').click();
@@ -49,9 +49,7 @@ for (const [label, opts] of SIZES) {
       await page.getByTestId('rf-find').click();
       await expect(roles.first()).toContainText('Accounts assistant');
 
-      // the dashboard card and the easy dashboard
-      await page.goto('/me');
-      await expect(page.getByTestId('roles-card')).toContainText('Accounts assistant');
+      // the easy dashboard
       await page.goto('/me/simple/roles');
       await expect(page.getByTestId('sx-role')).toHaveCount(3);
       await expect(page.getByTestId('sx-role').first()).toContainText('Accounts assistant');

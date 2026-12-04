@@ -161,14 +161,14 @@ export default function MeLearn() {
               </div>
             </section>
           ) : (
-            <Empty shape="cap" tint="student" title="No path started yet" action={<Link className="btn btn-signal" to="/me/roles">Find my role</Link>}>
-              Pick a path below, or answer ten quick questions and we put the roles that fit you at the top.
+            <Empty shape="cap" tint="student" title="No path started yet">
+              Pick a path below to start.
             </Empty>
           )}
           <section className="stack g12" aria-label="All paths">
             <div className="stack g4">
               <h2 className="mcard-title">{d.started.length ? 'Start another' : 'Pick a path'}</h2>
-              <span className="small muted">Not sure? <Link to="/me/roles">Find my role</Link> first: its roles come at the top.</span>
+              <span className="small muted">Pick a path to start. Each one has free courses and a small project.</span>
             </div>
             <ul className="mgrid-3 ml-tiles" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {d.paths.map((p) => (

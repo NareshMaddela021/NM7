@@ -19,20 +19,6 @@ import { HireCard } from './MeHire';
 import LevelCard from './LevelCard';
 import { http } from '../../services/http';
 
-/** Phase 6 S1: the role finder's top role, or an invitation to take it. */
-function RolesCard() {
-  const [d, setD] = useState(null);
-  useEffect(() => { http('/api/me/roles').then(setD, () => {}); }, []);
-  if (!d) return null;
-  const top = d.roles?.[0];
-  return (
-    <section className="card stack g8" style={{ flex: '1 1 300px' }} aria-label="Find my role" data-testid="roles-card">
-      <strong>Find my role</strong>
-      <span className="small">{top ? `Best fit for you: ${d.roles.map((r) => r.title).join(', ')}.` : 'Not sure which job fits you? Ten simple questions suggest three roles, what to learn for free, and live jobs.'}</span>
-      <Link className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }} to="/me/roles">{top ? 'See my roles' : 'Find my role'}</Link>
-    </section>
-  );
-}
 import PassOffer, { PassActive } from '../../components/PassOffer';
 import { useLang } from '../../lib/i18n';
 import { IcBriefcase, IcCheckCircle, IcClock, IcMessage, IcTarget } from '../../components/icons';
@@ -214,7 +200,7 @@ export default function MeHome() {
 
       <div className="row g16" style={{ alignItems: 'stretch' }}><JobsForYouCard /></div>
 
-      <div className="row g16" style={{ alignItems: 'stretch' }}><HireCard /><RolesCard />{sk?.v2 && <SkillVerifyCard sk={sk} />}</div>
+      <div className="row g16" style={{ alignItems: 'stretch' }}><HireCard />{sk?.v2 && <SkillVerifyCard sk={sk} />}</div>
 
       <div className="kpis">
         <Kpi label="Active order" value={live[0] ? live[0].id : '—'} sub={live[0] ? `${live[0].label} · ${countdown(live[0].deadline).text}` : 'No order in progress'} />

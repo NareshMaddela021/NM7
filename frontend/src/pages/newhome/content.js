@@ -102,7 +102,7 @@ export const SECTIONS = [
   {
     key: 'seeker', id: 'job-seekers', kicker: 'For job seekers', title: 'Support all the way round, 360°', shape: 'briefcase',
     journey: [
-      { step: 'Discover', text: 'Ten simple questions suggest three roles that fit you.', to: '/me/roles', shape: 'magnifier' },
+      { step: 'Discover', text: 'See real jobs near you and the skills they ask for.', to: '/jobs', shape: 'magnifier' },
       { step: 'Learn', text: 'Free courses and a small project for each role.', to: '/me/learn', shape: 'magnifier' },
       { step: 'Prove', text: 'A 10-minute skill check. Pass it to get “Skill verified”.', to: '/me/skill-checks', shape: 'badge' },
       { step: 'Resume', text: 'An ATS-safe resume from photos, your own words or an old file.', to: '/builder', shape: 'resume' },
