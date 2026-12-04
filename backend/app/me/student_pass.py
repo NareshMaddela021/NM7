@@ -125,6 +125,10 @@ def reminder_email(to: str, name: str, until: datetime) -> Email:
 
 async def send_reminders(db: AsyncDatabase, mailer: Mailer) -> int:
     """Runs in the automation pass: passes ending within 7 days get one reminder per end date."""
+    from app.pricing_switch import pricing_visible
+
+    if not await pricing_visible(db):  # nothing is for sale while prices are hidden: no renew / pay emails
+        return 0
     t = now()
     soon = t + timedelta(days=REMIND_DAYS)
     users = set(

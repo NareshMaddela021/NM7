@@ -124,7 +124,7 @@ export const SECTIONS = [
       { title: 'Practice tests', text: 'Free and unlimited. See why after every answer.', to: '/me/practice', link: 'Practise now' },
       { title: 'Skill checks and certificates', text: 'Take the official skill check, and keep your certificates in one place.', to: '/me/skill-checks', link: 'Take a skill check' },
       { title: 'Free resume builder', text: `${TEMPLATE_COUNT} ATS-safe templates. Start from photos of your papers, your own words or nothing at all.`, to: '/builder', link: 'Build my resume' },
-      { title: 'Career Launch', text: 'LinkedIn makeover, cover letter and a 1:1 mentor call with your expert.', to: '/me/launch', link: 'See Career Launch' },
+      { title: 'Career Launch', text: 'LinkedIn makeover, cover letter and a 1:1 mentor call with your expert.', to: '/me/launch', link: 'See Career Launch', paid: true }, // paid: hidden while prices are hidden
     ],
   },
 ];

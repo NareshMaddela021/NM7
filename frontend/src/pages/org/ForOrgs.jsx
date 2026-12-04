@@ -186,7 +186,9 @@ export default function ForOrgs() {
             : st.error || !st.data ? <p className="small muted">{rich(t('orgs.plans.offline'), { email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a> })}</p>
               : <>
                 <PlansTable data={st.data} t={t} />
-                <span className="xs muted">{st.data.gstOn ? t('orgs.plans.gst', { n: st.data.gstRatePct }) : t('orgs.plans.inr')} {t('orgs.plans.grace', { n: st.data.graceDays })}</span>
+                {st.data.pricingVisible === false // free for now: no price notes, "Talk to us" for paid plans
+                  ? <span className="xs muted" lang="en">For bigger drives and placements, <a href="#talk">talk to us</a>.</span>
+                  : <span className="xs muted">{st.data.gstOn ? t('orgs.plans.gst', { n: st.data.gstRatePct }) : t('orgs.plans.inr')} {t('orgs.plans.grace', { n: st.data.graceDays })}</span>}
               </>}
         </section>
         <Stories title="Students who used Nm7" limit={3} headingId="org-stories-h" />

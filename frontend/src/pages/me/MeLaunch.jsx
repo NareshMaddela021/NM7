@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useToast } from '../../components/ui';
 import { useMe, setMe, orderView, upgradeOrder } from '../../lib/customerStore';
 import { useExpertOrders, updateOrder } from '../../lib/expertStore';
-import { PLANS, inr, upgradePrice } from '../../lib/pricing';
+import { PLANS, expertPlansShown, inr, upgradePrice } from '../../lib/pricing';
 import { savePdf } from '../builder/resumePdf';
 import { MeHead } from './MeLayout';
 import { PayDialog } from './MeOrders';
@@ -15,6 +15,7 @@ import '../../styles/me-learn.css';
 import { IcMail, IcPhone } from '../../components/icons';
 
 const H = 3600000;
+const PAUSED_TEXT = 'Expert rewrite and Career Launch are paused for now. Everything else for job seekers is free: build your resume, download it, tailor it for jobs and practise interviews.';
 const ics = (t, title) => {
   const f = (d) => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//nm7.si//mentor call//EN', 'BEGIN:VEVENT', `UID:${t}@nm7.si`, `DTSTAMP:${f(Date.now())}`, `DTSTART:${f(t)}`, `DTEND:${f(t + 0.5 * H)}`, `SUMMARY:${title}`, 'LOCATION:Online (link in your Nm7 dashboard)', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
@@ -41,6 +42,17 @@ export default function MeLaunch() {
   const isLaunch = o?.plan === 'launch';
   const canUp = orders.find((y) => y.live && y.plan === 'expert');
 
+  if (!o && !expertPlansShown()) { // free for now: Career Launch needs real experts, so it is paused
+    return (
+      <>
+        <MeHead title="Career Launch" sub="Paused for now." />
+        <section className="mcard" aria-label="Career Launch" data-testid="launch-paused">
+          <p className="small" style={{ margin: 0 }}>{PAUSED_TEXT}</p>
+          <div className="ml-actions"><Link to="/builder" className="btn btn-outline">Build your resume</Link></div>
+        </section>
+      </>
+    );
+  }
   if (!o) {
     return (
       <>

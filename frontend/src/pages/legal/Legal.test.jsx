@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { PRICING } from '../../lib/pricing';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { CompanyTerms, Contact, DeliveryPolicy, ExpertTerms, Privacy, RefundPolicy, Terms } from './Legal';
@@ -36,8 +37,19 @@ describe('legal pages', () => {
       expect(html(Terms)).toContain('Registered office: 1 MG Road');
     } finally { LEGAL.address = was; }
   });
-  it('payments are Razorpay only: no WhatsApp payments, no placeholders, email and city on Contact', () => {
+  it('free for now (prices hidden): no prices, says nothing is sold, refunds still cover paid orders', () => {
     const terms = html(Terms);
+    expect(terms).not.toMatch(/₹\d/);
+    expect(terms).toContain('Nm7 is not selling anything right now');
+    expect(terms).toContain('Expert rewrites and Career Launch are paused for new orders.');
+    const refund = html(RefundPolicy);
+    expect(refund).not.toMatch(/₹\d/);
+    expect(refund).toContain('The rules below cover orders already paid');
+  });
+  it('payments are Razorpay only: no WhatsApp payments, no placeholders, email and city on Contact', () => {
+    PRICING.visible = true;
+    const terms = html(Terms);
+    PRICING.visible = false;
     expect(terms).toContain('AsuraaX AI Private Limited');
     expect(terms).toMatch(/UPI, card, netbanking or wallet/);
     expect(terms).toMatch(/include GST/);

@@ -55,6 +55,15 @@ def no_weekly_day(monkeypatch):
     monkeypatch.setattr(weekly, "WEEKDAY", -1)
 
 
+@pytest.fixture(autouse=True)
+def prices_shown(monkeypatch):
+    """Free for now: a fresh site hides prices (app/pricing_switch.py). The paid flows keep their tests by starting
+    with prices shown; tests of the free-for-now mode store pricing.visible = false (tests/test_pricing_switch.py)."""
+    from app import pricing_switch
+
+    monkeypatch.setattr(pricing_switch, "DEFAULT_VISIBLE", True)
+
+
 @pytest.fixture
 async def db():
     return get_database()

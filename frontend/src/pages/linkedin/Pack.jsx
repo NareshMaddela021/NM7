@@ -14,7 +14,7 @@ import { PAY_METHODS, payError } from '../../lib/payMode';
 import PayRetry from '../../components/PayRetry';
 import { CopyButton } from './parts';
 import CodeBox from '../../components/CodeBox';
-import { inrExact } from '../../lib/pricing';
+import { inrExact, pricesShown } from '../../lib/pricing';
 import PassOffer from '../../components/PassOffer';
 
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
@@ -35,6 +35,21 @@ export default function Pack({ request, accent = '#111827', onOwned }) {
   if (st.owned) return <div id="pack"><PackOwned request={request} accent={accent} /></div>;
 
   const signedIn = auth.user?.role === 'customer';
+  if (!pricesShown()) { // free for now (Admin -> Settings -> Pricing visible off): no price, free with an account
+    return (
+      <section id="pack" className="card stack g12" aria-labelledby="li-pack-h" data-testid="li-free">
+        <div className="row between g8" style={{ alignItems: 'baseline', flexWrap: 'wrap' }}>
+          <h2 id="li-pack-h" className="h3" style={{ margin: 0 }}>LinkedIn pack</h2>
+          <strong>Free for now</strong>
+        </div>
+        <p className="small muted" style={{ margin: 0 }}>Your whole profile written from your own details, ready to paste. Saved on your account.</p>
+        <ul className="stack g8" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {PACK_ITEMS.map((t) => <li key={t} className="row g8 small" style={{ alignItems: 'center' }}><Icon name="check" size={14} />{t}</li>)}
+        </ul>
+        {!signedIn && <Link to="/login?next=%2Flinkedin" className="btn btn-ink" style={{ alignSelf: 'flex-start' }}>Sign in to make yours</Link>}
+      </section>
+    );
+  }
   const price = quote ? quote.final / 100 : st.price;
   const buy = async () => {
     if (busy) return;

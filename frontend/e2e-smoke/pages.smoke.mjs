@@ -78,7 +78,7 @@ test('public › API health and the vetting endpoints', async ({ request }) => {
 
 // No WhatsApp payments anywhere (WhatsApp is for support chat and sharing only). With payments off (no Razorpay keys
 // on the live API yet) /pricing says "Payments coming soon"; once the keys are added it must not.
-test('public › no WhatsApp payment text and pay buttons say Payments coming soon', async ({ page, request }) => {
+test('public › no WhatsApp payment text and pay buttons say Payments coming soon (or no prices while hidden)', async ({ page, request }) => {
   test.setTimeout(180_000);
   const { expect } = await import('@playwright/test');
   const WA_PAY = /pay (on|via|through) whatsapp|buy on whatsapp|whatsapp pay/i;
@@ -93,8 +93,18 @@ test('public › no WhatsApp payment text and pay buttons say Payments coming so
   const r = await request.get(`${API}/api/public/payment-mode`, { timeout: 60_000 });
   expect(r.ok()).toBe(true);
   const { mode } = await r.json();
+  const prices = await (await request.get(`${API}/api/public/prices`, { timeout: 60_000 })).json();
   await page.goto('/pricing');
   await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
+  if (prices.visible === false) { // free for now (Admin > Settings > Pricing visible is off): no prices at all
+    await expect(page.getByTestId('pricing-free')).toBeVisible({ timeout: 20_000 });
+    for (const p of ['/pricing', '/linkedin', '/for-orgs']) { // pages that showed prices (job cards elsewhere show salaries)
+      await page.goto(p);
+      await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
+      expect(await page.locator('main').innerText(), `${p} shows a price while prices are hidden`).not.toMatch(/₹\s?\d/);
+    }
+    return;
+  }
   const soon = page.getByText('Payments coming soon', { exact: true });
   if (mode === 'off') await expect(soon.first()).toBeVisible({ timeout: 20_000 });
   else await expect(soon).toHaveCount(0);
