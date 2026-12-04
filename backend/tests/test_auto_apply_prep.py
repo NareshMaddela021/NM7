@@ -104,6 +104,16 @@ async def test_prep_page_card_and_company_facts(client, outbox, db):
     assert (await client.get(f"{V2}/prep/{stranger['_id']}")).status_code == 404
 
 
+async def test_no_easy_dashboard_link_while_it_is_off(client, outbox, db, admin_client):
+    uid = await tester(client, outbox, db)
+    it = await invited(db, uid)
+    owner = await admin_client("owner")
+    await owner.put("/api/admin/settings", json={"simple": {"on": False}})
+    assert ok(await client.get(f"{V2}/prep/{it['_id']}"))["practice"] is None
+    await owner.put("/api/admin/settings", json={"simple": {"on": True}})
+    assert ok(await client.get(f"{V2}/prep/{it['_id']}"))["practice"] == "/me/simple/practice"
+
+
 async def test_company_interview_move_shows_the_card(client, outbox, db):
     uid = await tester(client, outbox, db)
     it = await item(db, uid, notices=[notice("interview", "Orbit Labs invited you to an interview.", now())])

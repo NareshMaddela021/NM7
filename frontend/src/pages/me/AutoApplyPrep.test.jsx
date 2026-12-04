@@ -40,6 +40,7 @@ describe('interview prep', () => {
     expect(h).not.toContain('aa2-prep-company-link');
     expect(h).toContain('data-testid="aa2-prep-ai-make"');
     expect(h).toContain('href="/me/simple/practice"');
+    expect(body({ practice: null })).not.toContain('aa2-prep-practice'); // the Easy dashboard is off
     expect(h).toContain('aa.prep.invite');
   });
 

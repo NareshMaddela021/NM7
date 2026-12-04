@@ -19,7 +19,7 @@ function Help({ h }) {
       {h.note && <q className="wk-quote">{h.note}</q>}
       <div className="mrow g8">
         {h.practice && <Link className="btn btn-outline btn-sm" to="/me/practice">Free practice test</Link>}
-        {h.interview && <Link className="btn btn-outline btn-sm" to="/me/simple/practice">Practise speaking</Link>}
+        {h.interview && <Link className="btn btn-outline btn-sm" to="/me/jobs" title="Open an application and pick Interview prep to practise out loud">Practise speaking</Link>}
         {h.learn && <Link className="btn btn-outline btn-sm" to="/me/learn">Learning paths (small projects)</Link>}
         {(h.courses || []).map((c) => <a key={c.id} className="btn btn-outline btn-sm" style={{ whiteSpace: 'normal', textAlign: 'left', maxWidth: '100%', height: 'auto' }} href={c.url} target="_blank" rel="noopener noreferrer">Free: {c.title}</a>)}
       </div>
