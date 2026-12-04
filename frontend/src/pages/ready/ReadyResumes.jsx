@@ -14,7 +14,7 @@ import { mergeIntoProfile, resumeToProfileParts } from '../../lib/jobProfile';
 import { setJobProfile, useJobProfile } from '../../lib/profileStore';
 import {
   blankAnswers, COMMON_HOBBIES, demoResume, FILTERS, hasBrackets, MAX_HOBBIES, NO_RESULT, READ_NOTE, readyResume,
-  sampleById, sampleName, SEARCH_HINT, searchSamples, SUBTITLE,
+  sampleById, sampleName, sscOnly, SEARCH_HINT, searchSamples, SUBTITLE,
 } from '../../lib/readyResumes';
 import { http } from '../../services/http';
 import ResumePreview from '../builder/ResumePreview';
@@ -211,7 +211,7 @@ export function ReadyFlow() {
           </>}
           {step === 4 && <>
             <h1 className="h2" tabIndex={-1} ref={top}>School</h1>
-            <fieldset className="rr-set"><legend>Class 12</legend>
+            {!sscOnly(s) && <fieldset className="rr-set"><legend>Class 12</legend>
               <Field label="Stream"><Input list="rr-streams" value={a.c12.stream} onChange={(e) => setIn('c12', { stream: e.target.value })} placeholder={(s.class12Streams || [])[0] || 'Stream'} /></Field>
               <datalist id="rr-streams">{(s.class12Streams || []).map((x) => <option key={x} value={x} />)}</datalist>
               <div className="rr-three">
@@ -219,8 +219,8 @@ export function ReadyFlow() {
                 <Field label="Year"><Input value={a.c12.year} onChange={(e) => setIn('c12', { year: e.target.value.replace(/\D/g, '').slice(0, 4) })} inputMode="numeric" placeholder="2022" /></Field>
                 <Field label="%"><Input value={a.c12.pct} onChange={(e) => setIn('c12', { pct: e.target.value.replace(/[^\d.]/g, '').slice(0, 5) })} inputMode="decimal" placeholder="85" /></Field>
               </div>
-            </fieldset>
-            <fieldset className="rr-set"><legend>Class 10</legend>
+            </fieldset>}
+            <fieldset className="rr-set"><legend>{sscOnly(s) ? 'SSC (Class 10)' : 'Class 10'}</legend>
               <div className="rr-three">
                 <Field label="Board"><Input value={a.c10.board} onChange={(e) => setIn('c10', { board: e.target.value })} placeholder="State Board / CBSE" /></Field>
                 <Field label="Year"><Input value={a.c10.year} onChange={(e) => setIn('c10', { year: e.target.value.replace(/\D/g, '').slice(0, 4) })} inputMode="numeric" placeholder="2020" /></Field>
@@ -231,7 +231,7 @@ export function ReadyFlow() {
           </>}
           {step === 5 && <>
             <h1 className="h2" tabIndex={-1} ref={top}>Tick what’s true for you</h1>
-            <Tick on={a.intern.on} onChange={(v) => setIn('intern', { on: v })} testid="ready-intern">I did an internship</Tick>
+            <Tick on={a.intern.on} onChange={(v) => setIn('intern', { on: v })} testid="ready-intern">{s.internshipLabel || 'I did an internship'}</Tick>
             {a.intern.on && <div className="rr-more stack g12">
               <Field label="Role"><Input value={a.intern.role} onChange={(e) => setIn('intern', { role: e.target.value })} placeholder="For example: Accounts Intern" /></Field>
               <Field label="Company"><Input value={a.intern.company} onChange={(e) => setIn('intern', { company: e.target.value })} placeholder="Company name" /></Field>
@@ -242,9 +242,9 @@ export function ReadyFlow() {
               </div>
               <Field label="What you did (one line each)"><textarea className="input" rows={4} value={a.intern.lines.join('\n')} onChange={(e) => setIn('intern', { lines: e.target.value.split('\n') })} /></Field>
             </div>}
-            <Tick on={a.project.on} onChange={(v) => setIn('project', { on: v })} testid="ready-project">I did a college project</Tick>
+            <Tick on={a.project.on} onChange={(v) => setIn('project', { on: v })} testid="ready-project">{s.projectLabel || 'I did a college project'}</Tick>
             {a.project.on && <div className="rr-more stack g12">
-              <Field label="Project title" hint="A suggested title: change it to your own."><Input value={a.project.title} onChange={(e) => setIn('project', { title: e.target.value })} /></Field>
+              <Field label={s.projectLabel ? 'Title' : 'Project title'} hint="A suggested title: change it to your own."><Input value={a.project.title} onChange={(e) => setIn('project', { title: e.target.value })} /></Field>
               <Field label="What you did (one line each)"><textarea className="input" rows={4} value={a.project.lines.join('\n')} onChange={(e) => setIn('project', { lines: e.target.value.split('\n') })} /></Field>
             </div>}
             {s.miniProject && <>
@@ -270,6 +270,7 @@ export function ReadyFlow() {
           {step === 6 && <>
             <h1 className="h2" tabIndex={-1} ref={top}>Links (optional)</h1>
             <Field label="LinkedIn"><Input value={a.linkedin} onChange={(e) => set({ linkedin: e.target.value })} placeholder="linkedin.com/in/your-name" /></Field>
+            {s.link && <Field label={s.link}><Input value={a.link || ''} onChange={(e) => set({ link: e.target.value })} placeholder="behance.net/your-name" /></Field>}
             {tech && <Field label="GitHub"><Input value={a.github} onChange={(e) => set({ github: e.target.value })} placeholder="github.com/your-name" /></Field>}
             <Field label="Resume name" hint="Only you see this name. You can rename it later."><Input value={resumeName} onChange={(e) => setResumeName(e.target.value)} maxLength={60} data-testid="ready-resume-name" /></Field>
             {!customer && <p className="small muted" style={{ margin: 0 }}>Sign in or make a free account to save it. Your answers are kept in this tab.</p>}
