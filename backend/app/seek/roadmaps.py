@@ -210,7 +210,7 @@ async def request_role(body: RequestIn, request: Request, auth: CustomerAuth, db
 async def interest(db: DB, _: AdminAuth("dashboard"), days: int = Query(90, ge=1, le=365)) -> dict[str, Any]:
     counts = [
         {"slug": r["_id"], "n": r["n"]}
-        async for r in db[ROADMAP_INTEREST].aggregate(
+        async for r in await db[ROADMAP_INTEREST].aggregate(
             [{"$group": {"_id": "$slug", "n": {"$sum": 1}}}, {"$sort": {"n": -1, "_id": 1}}]
         )
     ]
