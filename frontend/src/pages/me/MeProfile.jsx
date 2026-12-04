@@ -17,7 +17,6 @@ import LineEntries from '../builder/LineEntries';
 import { moveItem, removeItem, toggleItem } from '../builder/entries';
 import { HOBBY_IDEAS, STRENGTH_IDEAS } from '../builder/schema';
 import { MeHead } from './MeLayout';
-import ProfilePhoto from './ProfilePhoto';
 import { Chip, ScoreRing, Skel, StickyBar, useHashScroll } from './kit';
 import { useMyLevel } from './LevelCard';
 import LevelBadge from '../../components/LevelBadge';
@@ -220,10 +219,7 @@ export default function MeProfile() {
       <div className="mstack pf-main">
       <Importer p={p} />
 
-      <Section id="basics" title="Basics">
-        <div className="pf-basics-top"><ProfilePhoto name={p.personal?.name || ''} /><div className="pf-basics-fields"><ObjFields k="personal" fields={BASICS} p={p} /></div></div>
-        <ObjFields k="links" fields={LINKS} p={p} />
-      </Section>
+      <Section id="basics" title="Basics"><ObjFields k="personal" fields={BASICS} p={p} /><ObjFields k="links" fields={LINKS} p={p} /></Section>
 
       <Section id="summary" title="Summary" sub="Keep 2–3 versions for different roles. The first one that’s on is used for new resumes.">
         <div className="pf-entry stack g8" aria-label="About me">

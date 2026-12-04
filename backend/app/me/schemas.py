@@ -220,7 +220,6 @@ class ShareIn(CamelModel):
     resume_id: str | None = Field(None, max_length=40)
     hide_phone: bool = False  # older clients: True means phone_mode "off"
     hide_email: bool = False
-    show_photo: bool = False  # the Job Profile photo on the shared page (off unless the owner turns it on)
     # the phone on the shared page: off, masked (+91 98XXX XXXXX with "Show number"; the default) or full
     phone_mode: Literal["off", "masked", "full"] | None = None
 

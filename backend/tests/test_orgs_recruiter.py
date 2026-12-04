@@ -183,8 +183,7 @@ async def test_recruiter_hides_pinfo_and_location_without_include_contact(setup,
     personal = {**RESUME["personal"], "name": "Asha Rao", "location": "Anantapur, AP", "level": "Fresher (0–1 yr)"}
     photo = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD"
     data = {**RESUME, "personal": personal, "pinfo": pinfo, "hidden": {"pinfo": False}}
-    # a photo prints only with "Show photo on this resume" on a template with a photo slot (app/me/photo.py)
-    data.update(photo=photo, showPhoto=True, design={**(RESUME.get("design") or {}), "preset": "portrait"})
+    data.update(photo=photo, showPhoto=True)
     await opted_in(make_client, outbox, "asha@example.com", "Asha Rao", data=data)
     rec = make_client()
     _, token = await make_link(owner, org["id"])

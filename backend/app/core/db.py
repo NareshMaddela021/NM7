@@ -55,7 +55,6 @@ SETTINGS = "settings"
 QUALITY_AUDITS = "quality_audits"
 # One master career record per customer (_id = user id)
 JOB_PROFILES = "job_profiles"
-PROFILE_PHOTOS = "profile_photos"  # the Job Profile photo (_id = user id): a 400x400 WebP, private (app/me/photo.py)
 # Nm7 for Organizations: organizations → groups (join codes) → memberships (who shared which resume, with consent)
 ORGANIZATIONS = "organizations"
 ORG_GROUPS = "org_groups"
@@ -284,7 +283,6 @@ COLLECTIONS = (
     SETTINGS,
     QUALITY_AUDITS,
     JOB_PROFILES,
-    PROFILE_PHOTOS,
     ORGANIZATIONS,
     ORG_GROUPS,
     MEMBERSHIPS,

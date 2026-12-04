@@ -2,7 +2,6 @@
 // Also the public page that recruiters open.
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useProfilePhoto } from '../../lib/profilePhoto';
 import { useToast } from '../../components/ui';
 import { Logo } from '../../components/Header';
 import { useMe, setMe, getMe, saveShare } from '../../lib/customerStore';
@@ -24,14 +23,10 @@ const ProfileProjects = lazy(() => import('../playground/project/ProfileProjects
 
 const DAY = 864e5;
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
-// as the shared page shows it: the Job Profile photo only with "Show my photo on my shared page" (server: public_resume),
-// and the phone off, masked (until "Show number") or full
 const modeOf = (share) => share.phoneMode || (share.hidePhone ? 'off' : 'masked');
-const publicData = (d, share, photo, revealed = false) => {
+const publicData = (d, share, revealed = false) => {
   const mode = modeOf(share);
-  const { photo: _own, ...rest } = d;
-  const withPhoto = { ...rest, ...(share.showPhoto && photo ? { photo, showPhoto: true } : { showPhoto: false }) };
-  const base = mode === 'masked' && !revealed ? withMaskedPhone(withPhoto) : withPhoto;
+  const base = mode === 'masked' && !revealed ? withMaskedPhone(d) : d;
   return { ...base, personal: { ...base.personal, ...(mode === 'off' ? { phone: '' } : {}), ...(share.hideEmail ? { email: '' } : {}) } };
 };
 const PHONE_MODES = [['off', 'Off'], ['masked', 'Masked (+91 98XXX XXXXX)'], ['full', 'Full number']];
@@ -40,7 +35,6 @@ const times = (n) => (n === 1 ? 'once' : `${n} times`);
 
 export default function MeShare() {
   const me = useMe();
-  const { photo: myPhoto } = useProfilePhoto();
   const toast = useToast();
   const sh = me.share;
   const [slug, setSlug] = useState(sh.slug);
@@ -108,7 +102,6 @@ export default function MeShare() {
                 <select id="sh-phone" className="input" value={modeOf(sh)} disabled={busy} onChange={(e) => set({ phoneMode: e.target.value })} data-testid="share-phone-mode">{PHONE_MODES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
                 <span className="xs faint">Masked: visitors tap “Show number” to see it (at most 5 numbers a day each), so bots can’t collect it.</span></span>
               <label className="sh-check"><input type="checkbox" checked={!!sh.hideEmail} disabled={busy} onChange={(e) => set({ hideEmail: e.target.checked })} data-testid="share-hide-email-page" />Hide my email on the link</label>
-              <label className="sh-check"><input type="checkbox" checked={!!sh.showPhoto} disabled={busy} onChange={(e) => set({ showPhoto: e.target.checked })} data-testid="share-show-photo" />Show my photo on my shared page{!myPhoto && <span className="xs faint"> (add one in your Job Profile first)</span>}</label>
             </span>
           </FieldGroup>
         </section>
@@ -193,7 +186,6 @@ export function PublicResume() {
 function PreviewPublicResume({ slug }) {
   const me = useMe();
   const toast = useToast();
-  const { photo: myPhoto } = useProfilePhoto(); // preview build: this browser is the owner's
   const sh = me.share;
   const ok = sh.on && (sh.slug === slug || (!!sh.short && sh.short === slug));
   useEffect(() => { if (ok) setMe((s) => ({ share: { ...s.share, views: [...s.share.views, Date.now()] } })); }, [ok]); // count one view per visit
@@ -208,9 +200,9 @@ function PreviewPublicResume({ slug }) {
         ) : (
           <>
             <div className="row between g8"><h1 className="display" style={{ fontSize: 26 }}>{r.data.personal.name}</h1>
-              <button type="button" className="btn btn-ink" onClick={async () => { if (await downloadResume(publicData(r.data, getMe().share, myPhoto, revealed), 'pdf', undefined, slug)) toast('PDF ready'); }}>Download PDF</button></div>
+              <button type="button" className="btn btn-ink" onClick={async () => { if (await downloadResume(publicData(r.data, getMe().share, revealed), 'pdf', undefined, slug)) toast('PDF ready'); }}>Download PDF</button></div>
             {modeOf(sh) === 'masked' && !revealed && r.data.personal?.phone && <ShowNumber slug={slug} masked={publicData(r.data, sh).personal.phone} reveal={async () => r.data.personal.phone} onShown={() => setRevealed(true)} />}
-            <ResumePreview data={publicData(r.data, sh, myPhoto, revealed)} design={designOf(r.data)} />
+            <ResumePreview data={publicData(r.data, sh, revealed)} design={designOf(r.data)} />
             <span className="xs faint" style={{ textAlign: 'center' }}>Made with Nm7 · <Link to="/">Build yours free</Link></span>
           </>
         )}

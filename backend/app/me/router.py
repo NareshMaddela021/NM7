@@ -38,7 +38,6 @@ from app.downloads.router import account_entitlement
 from app.maintenance.sample_data import strip_sample
 from app.me import emails, rewards
 from app.me.phone_mask import masked_resume
-from app.me.photo import photo_of
 from app.me.schemas import (
     ApplicationIn,
     ApplicationOut,
@@ -470,10 +469,6 @@ async def public_resume(slug: str, request: Request, auth: MaybeAuth, db: DB) ->
             data["pinfo"] = {**data["pinfo"], "address": ""}
     if s.get("hide_email"):
         data["personal"] = {**(data.get("personal") or {}), "email": ""}
-    # the shared page shows the Job Profile photo only when the owner switched that on (not the resume's own switch)
-    data.pop("photo", None)
-    shared_photo = await photo_of(db, s["_id"]) if s.get("show_photo") else None
-    data.update({"photo": shared_photo, "showPhoto": True} if shared_photo else {"showPhoto": False})
     is_owner = auth is not None and auth.user.id == s["_id"]
     key = f"view:{s['_id']}:{client_ip(request) or '-'}"
     if not is_owner and not await rate_limit.count(db, key, VIEW_RULE[0][1]):

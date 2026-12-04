@@ -127,7 +127,6 @@ from app.maintenance.router import router as maintenance_router
 from app.me import delete as account_delete
 from app.me import rewards as referral_rewards
 from app.me import squad, student_pass
-from app.me.photo import router as profile_photo_router
 from app.me.router import public as public_router
 from app.me.router import router as me_router
 from app.orders.router import router as orders_router
@@ -612,7 +611,6 @@ def create_app() -> FastAPI:
     app.include_router(payments_admin)  # Admin → Payments: Razorpay refunds, payment links, the daily check
     app.include_router(profile_router)  # before me_router: /api/me/job-profile
     app.include_router(photos_router)  # /api/me/photo-import
-    app.include_router(profile_photo_router)  # /api/me/profile-photo
     app.include_router(summary_router)  # /api/me/summary/generate
     app.include_router(projects_router)  # /api/me/projects/strengthen
     app.include_router(certs_router)  # /api/me/certificates (certificate wallet)

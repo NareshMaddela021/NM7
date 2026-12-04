@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { BRAND } from '../lib/brand';
 import { useAuth, LIVE } from '../lib/auth';
 import { track } from '../lib/track';
-import { useProfilePhoto } from '../lib/profilePhoto';
 import { Icon } from './ui';
 
 
@@ -27,7 +26,6 @@ const AccountPanel = lazy(() => import('./AccountRoles'));
 /** Signed in: name + menu (my home, roles, sign out). Signed out: "Sign in" and "Create free account". */
 export function AccountMenu() {
   const { user } = useAuth();
-  const { photo } = useProfilePhoto(); // customers only (none for other roles)
   const [open, setOpen] = useState(false);
   const ref = useRef();
   const { pathname } = useLocation();
@@ -50,7 +48,7 @@ export function AccountMenu() {
   return (
     <span ref={ref} style={{ position: 'relative' }}>
       <button type="button" className="btn btn-outline" style={{ minHeight: 40, gap: 8 }} aria-expanded={open} aria-haspopup="menu" aria-label={`Account menu: ${user.name}`} onClick={() => setOpen(!open)}>
-        <span aria-hidden="true" className="hdr-avatar" style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--ink)', color: 'var(--onink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, overflow: 'hidden' }}>{photo ? <img src={photo} alt="" /> : user.name.trim()[0]?.toUpperCase()}</span>
+        <span aria-hidden="true" style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--ink)', color: 'var(--onink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{user.name.trim()[0]?.toUpperCase()}</span>
         <span className="hide-sm">{user.name.split(' ')[0]}</span>
       </button>
       {open && <Suspense fallback={null}><AccountPanel user={user} onClose={() => setOpen(false)} /></Suspense>}

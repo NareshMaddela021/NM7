@@ -6,7 +6,6 @@ import { useMe, activeResume, orderView, openInBuilder, APP_STAGES } from '../..
 import { useExpertOrders } from '../../lib/expertStore';
 import { atsScore } from '../../lib/atsScore';
 import { PLANS } from '../../lib/pricing';
-import { useProfilePhoto } from '../../lib/profilePhoto';
 import { useJobProfile } from '../../lib/profileStore';
 import { profileCompleteness } from '../../lib/jobProfile';
 import { Kpi } from '../admin/AdminUI';
@@ -137,7 +136,6 @@ export default function MeHome() {
   const next = live.find((o) => o.action) || orders.find((o) => o.action);
   const apps = me.apps.filter((a) => ['applied', 'interview'].includes(a.status));
   const first = me.account.name.split(' ')[0];
-  const { photo } = useProfilePhoto();
   const followUps = me.apps.filter((a) => a.status === 'applied' && Date.now() - a.date > 7 * 864e5 && !a.followed);
   const edit = () => { openInBuilder(r.id); nav('/builder', { state: { open: 'build' } }); };
   const jp = useJobProfile();
@@ -150,10 +148,7 @@ export default function MeHome() {
 
   return (
     <>
-      <div className="row g12" style={{ alignItems: 'center' }}>
-        {photo && <span className="pp-circle" style={{ width: 52, height: 52 }}><img src={photo} alt="" width={52} height={52} /></span>}
-        <div className="stack g4"><span className="kicker">My dashboard</span><h1 className="display me-h1">Hi {first}</h1></div>
-      </div>
+      <div className="stack g4"><span className="kicker">My dashboard</span><h1 className="display me-h1">Hi {first}</h1></div>
       {LIVE && user && <ResumeCard user={user} role="jobseeker" />}
       {LIVE && user && <Suspense fallback={null}><Understood /></Suspense>}
       {LIVE && user && <Suspense fallback={null}><SetupChecklist onShown={setSetupOpen} /></Suspense>}
