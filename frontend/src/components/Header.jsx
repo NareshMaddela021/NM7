@@ -63,7 +63,7 @@ const FLOW = [
 ];
 
 // Public header links. The home page passes them translated (labels), with the language code (lang).
-const LABELS = { build: 'Build a resume', jobs: 'Jobs', templates: 'Templates', linkedin: 'LinkedIn', pricing: 'Pricing', orgs: 'For organizations', blog: 'Blog', scan: 'Free scan', buildFree: 'Build free', menu: 'Menu',
+const LABELS = { build: 'Build a resume', jobs: 'Jobs', templates: 'Templates', linkedin: 'LinkedIn', pricing: 'Pricing', orgs: 'For organizations', blog: 'Blog', scan: 'Free scan', buildFree: 'Build free', menu: 'Menu', openMenu: 'Open menu', closeMenu: 'Close menu',
   companies: 'For companies', colleges: 'For colleges', students: 'For students', studentHome: 'Student home', playground: 'Code playground' };
 
 /**
@@ -120,13 +120,14 @@ export default function Header({ variant = 'public', right, labels, lang }) {
 
         {variant === 'public' && (
           <span className="row g8 hdr-quick" lang={lang}>
-            <button type="button" className="btn btn-outline nav-toggle" aria-expanded={menu} aria-controls="main-nav" aria-label={L.menu} onClick={() => setMenu(!menu)}>
-              <Icon name={menu ? 'x' : 'menu'} /><span className="nav-toggle-text">{L.menu}</span>
+            <button type="button" className="btn btn-outline nav-toggle" aria-expanded={menu} aria-controls="main-nav" aria-label={menu ? L.closeMenu : L.openMenu} onClick={() => setMenu(!menu)}>
+              <Icon name={menu ? 'x' : 'menu'} size={22} stroke={2.25} className="nav-toggle-ic" /><span className="nav-toggle-text" aria-hidden="true">{L.menu}</span>
             </button>
           </span>
         )}
         {variant === 'public' && (
           <nav id="main-nav" className="nav nav-public" data-open={menu} aria-label="Main" lang={lang}>
+            {!user && <NavLink to={`/login?next=${encodeURIComponent(pathname)}`} className="nav-signin">Sign in</NavLink>/* phones under 400 px: Sign in moves here */}
             <NavLink to="/jobs">{L.jobs}</NavLink>
             <NavLink to="/for-companies">{L.companies}</NavLink>
             <NavLink to="/for-orgs" onClick={() => track('to_for_orgs')}>{L.colleges}</NavLink>
