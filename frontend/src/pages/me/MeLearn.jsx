@@ -1,5 +1,5 @@
-// Learning paths with proof (Phase 6, S2). /me/learn lists my paths and the ones I can start (the role finder's
-// first); /me/learn?role=<id> opens one: free courses in order ("I finished this" is progress only, never a skill),
+// Learning paths. /me/learn is the Learning paths 2.0 home (learn/LearnHome.jsx); /me/learn/<role> a roadmap
+// (learn/Roadmap.jsx). The earlier paths (Phase 6, S2) stay reachable with their progress: /me/learn?role=<id> opens one: free courses in order ("I finished this" is progress only, never a skill),
 // a small guided project (send a link or a few lines), then the role's skill check. "Skill verified" shows only when
 // the check is passed and the project is sent; companies hiring now and the public resume link see it, with the date.
 import { useVettingOn } from '../../lib/vettingAccess';
@@ -11,9 +11,11 @@ import { LIVE, useAuth } from '../../lib/auth';
 import ResumeCard from '../start/ResumeCard'; // profile setup P1: "Pick up where you left off"
 
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup P2: the checklist, its own chunk
-import { Bar, Chip, Empty, MeCard, Skel } from './kit';
+import { Bar, Chip, MeCard, Skel } from './kit';
+import LearnHome from './learn/LearnHome';
+import { SUBTITLE, TITLE } from '../../lib/learnPaths';
 import '../../styles/me-learn.css';
-import { IcArrowLeft, IcArrowRight, IcCap, IcCheck } from '../../components/icons';
+import { IcArrowLeft, IcCheck } from '../../components/icons';
 
 const day = (ms) => (ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
@@ -135,56 +137,16 @@ function Path({ role }) {
 
 export default function MeLearn() {
   const [q] = useSearchParams();
-  const role = q.get('role');
+  const role = q.get('role'); // an earlier learning path (courses, project, skill check): kept with its progress
   const { user } = useAuth();
-  const [d, setD] = useState(null);
-  const [err, setErr] = useState('');
-  useEffect(() => { if (!role) http('/api/me/learn').then(setD, (e) => setErr(e.message)); }, [role]);
+  const [old, setOld] = useState([]);
+  useEffect(() => { if (LIVE && !role) http('/api/me/learn').then((d) => setOld(d.started || []), () => {}); }, [role]);
   return (
     <div className="stack g16" data-testid="me-learn">
-      <MeHead title="Learning paths" sub="Free courses, a small project, then a skill check. Pass the check and send the project to get “Skill verified”." />
+      <MeHead title={TITLE} sub={SUBTITLE} />
       {LIVE && !role && user?.activeRole === 'student' && <ResumeCard user={user} role="student" />}
       {LIVE && !role && user?.activeRole === 'student' && <Suspense fallback={null}><SetupChecklist /></Suspense>}
-      {role ? <Path key={role} role={role} /> : err ? <p className="error" role="alert">{err}</p> : !d ? <Skel cards={3} label="Loading learning paths" /> : (
-        <>
-          {d.started.length > 0 ? (
-            <section className="stack g12" aria-label="My paths" data-testid="lp-mine">
-              <h2 className="mcard-title">My paths</h2>
-              <div className="mgrid">
-                {d.started.map((p) => (
-                  <Link key={p.role} to={`/me/learn?role=${p.role}`} className="mcard mcard-link">
-                    <span className="mspread"><strong className="ml-role-title" style={{ fontSize: 21 }}>{p.title}</strong>{p.verified ? <Chip tone="ok"><IcCheck size={14} /> {p.verified.skill} verified</Chip> : <Chip tone="accent">In progress</Chip>}</span>
-                    <Bar value={p.progress} label="Progress" tone="student" />
-                    <span className="ml-tile-go">Continue <IcArrowRight size={16} /></span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ) : (
-            <Empty shape="cap" tint="student" title="No path started yet">
-              Pick a path below to start.
-            </Empty>
-          )}
-          <section className="stack g12" aria-label="All paths">
-            <div className="stack g4">
-              <h2 className="mcard-title">{d.started.length ? 'Start another' : 'Pick a path'}</h2>
-              <span className="small muted">Pick a path to start. Each one has free courses and a small project.</span>
-            </div>
-            <ul className="mgrid-3 ml-tiles" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {d.paths.map((p) => (
-                <li key={p.role}>
-                  <Link to={`/me/learn?role=${p.role}`} className="ml-tile" data-testid="lp-pick">
-                    <span className="ml-tile-ic" aria-hidden="true"><IcCap size={22} /></span>
-                    <span className="ml-tile-title">{p.title}</span>
-                    {(p.suggested || !p.test) && <span className="ml-tags">{p.suggested && <span className="ml-tag">From your role finder</span>}{!p.test && <span className="xs muted">No skill check yet</span>}</span>}
-                    <span className="ml-tile-go" aria-hidden="true">Open <IcArrowRight size={16} /></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
-      )}
+      {role ? <Path key={role} role={role} /> : <LearnHome oldStarted={old} />}
     </div>
   );
 }
