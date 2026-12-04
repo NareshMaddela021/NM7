@@ -132,6 +132,7 @@ const MeInterviews = lazy(() => import('./pages/me/MeInterviews'));
 const MeVerification = lazy(() => import('./pages/me/MeVerification')); // Vetting V4: the Nm7 human check
 const MeRoles = lazy(() => import('./pages/me/MeRoles'));
 const MeLearn = lazy(() => import('./pages/me/MeLearn'));
+const MeRoadmap = lazy(() => import('./pages/me/learn/Roadmap')); // Learning paths 2.0: one role's roadmap
 const MePractice = lazy(() => import('./pages/me/MePractice'));
 const MeOfferCheck = lazy(() => import('./pages/me/MeOfferCheck'));
 const MeFeedback = lazy(() => import('./pages/me/MeFeedback'));
@@ -185,6 +186,8 @@ const ForOrgs = lazy(() => import('./pages/org/ForOrgs'));
 const StatusPage = lazy(() => import('./pages/Status'));
 const AccessibilityPage = lazy(() => import('./pages/Accessibility'));
 const Templates = lazy(() => import('./pages/Templates'));
+const ReadyList = named(() => import('./pages/ready/ReadyResumes'), 'ReadyList'); // ready resumes for freshers
+const ReadyFlow = named(() => import('./pages/ready/ReadyResumes'), 'ReadyFlow');
 const LinkedInPage = lazy(() => import('./pages/linkedin/LinkedIn'));
 const Partners = lazy(() => import('./pages/partners/Partners'));
 const PartnerHome = lazy(() => import('./pages/partners/PartnerHome'));
@@ -435,6 +438,8 @@ export default function App() {
         <Route path="/editor" element={<Editor />} />
         <Route path="/builder" element={<Builder />} />
         <Route path="/templates" element={<Templates />} />
+        <Route path="/ready-resumes" element={<ReadyList />} />
+        <Route path="/ready-resumes/:id" element={<ReadyFlow />} />
         <Route path="/linkedin" element={<LinkedInPage />} />
         <Route path="/jobs" element={<JobsList />} />
         <Route path="/jobs/in/:city" element={<LandingPage />} />
@@ -542,6 +547,7 @@ export default function App() {
           <Route path="verification" element={<MeVerification />} />
           <Route path="roles" element={<MeRoles />} />
           <Route path="learn" element={<MeLearn />} />
+          <Route path="learn/:slug" element={<MeRoadmap />} />
           <Route path="practice" element={<MePractice />} />
           <Route path="offer-check" element={<MeOfferCheck />} />
           <Route path="feedback" element={<MeFeedback />} />

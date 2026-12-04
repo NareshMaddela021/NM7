@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import '../styles/builder.css';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import LangSwitch from '../components/LangSwitch';
 import { rich, useLang } from '../lib/i18n';
@@ -185,13 +185,14 @@ function SaveStatus({ customer, serverIn, save, dirty }) {
 export default function Builder({ embedded = null }) {
   const toast = useToast();
   const location = useLocation();
+  const navigate = useNavigate();
   // back from "Create a free account to download": straight to the editor, where the download starts by itself
   // (the download itself starts once the account and its resume are in: see the effect below)
   // /builder?start=resume|linkedin|photos|scratch|summary opens that mode directly (links from the home page).
   // ?start=section&sec=certs opens the editor at one section (links from resume health alerts and job match)
   const startAt = embedded ? null : startModeOf(location.search);
   const [fromSignIn] = useState(() => !embedded && mayFinishDownload()); // straight back from the download's sign-in
-  const [stage, setStage] = useState(embedded || (fromSignIn && pendingDownload()) || location.state?.open === 'build' ? 'build' : location.state?.open === 'photos' ? 'photos' : startAt?.stage || 'start');
+  const [stage, setStage] = useState(embedded || (fromSignIn && pendingDownload()) || location.state?.open === 'build' ? 'build' : location.state?.open === 'photos' ? 'photos' : location.state?.open === 'templates' ? 'templates' : startAt?.stage || 'start');
   const [missing, setMissing] = useState(false); // after "Snap photos": point at what's still missing (e.g. phone)
   const [importMode, setImportMode] = useState(startAt?.importMode || 'resume');
   const [suggest, setSuggest] = useState(null);
@@ -623,6 +624,7 @@ export default function Builder({ embedded = null }) {
         onContinue={continueLatest}
         onNext={(k) => {
           if (k === 'profile') { startFromProfile(); return; }
+          if (k === 'ready') { navigate('/ready-resumes'); return; }
           if (k === 'photos') { setStage('photos'); return; }
           if (k === 'scratch') { if (hasResumes) openNew(migrateLinks(blankResume()), null); setStage('templates'); } else { setImportMode(k); setStage('import'); }
         }} />}

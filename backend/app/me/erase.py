@@ -73,6 +73,8 @@ from app.core.db import (
     REMINDER_BATCHES,
     RESUMES,
     REVIEW_COMMENTS,
+    ROADMAP_INTEREST,
+    ROADMAP_PROGRESS,
     SAVED_JOBS,
     SAVED_SEARCHES,
     SESSIONS,
@@ -141,6 +143,8 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["interviews"] = await gone(VETTING_INTERVIEWS, mine)  # Vetting V3: screening interview transcripts
     out["human_checks"] = await gone(VETTING_L4, mine)  # Vetting V4: human check and references
     out["learning_paths"] = await gone(LEARN_PROGRESS, mine)  # Phase 6 S2: courses ticked, projects sent
+    out["roadmaps"] = await gone(ROADMAP_PROGRESS, mine)  # Learning paths 2.0: topics ticked, project links
+    out["roadmap_notify"] = await gone(ROADMAP_INTEREST, mine)  # Learning paths 2.0: Notify me
     out["practice_tests"] = await gone(PRACTICE_ATTEMPTS, mine)  # Phase 6 S3
     out["offer_checks"] = await gone(OFFER_CHECKS, mine)  # Phase 6 S5
     out["interview_reviews"] = await gone(INTERVIEW_REVIEWS, mine)  # Phase 6 S6

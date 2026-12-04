@@ -12,7 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import about, automation, home_events, stories
+from app import about, automation, home_events, ready_searches, stories
 from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
 from app.admin import loadtest as loadtest_links
@@ -165,6 +165,7 @@ from app.seek import offers as seek_offers
 from app.seek import paths as seek_paths
 from app.seek import practice as seek_practice
 from app.seek import programs as seek_programs
+from app.seek import roadmaps as seek_roadmaps
 from app.seek import roles as seek_roles
 from app.seek import salary as seek_salary
 from app.seek import support as seek_support
@@ -486,6 +487,8 @@ def create_app() -> FastAPI:
     app.include_router(seek_paths.me)  # /api/me/learn (learning paths with proof, Phase 6 S2)
     app.include_router(seek_paths.admin)  # /api/admin/learn-paths
     app.include_router(seek_paths.public)  # /api/public/learn/stop-nudges
+    app.include_router(seek_roadmaps.me)  # /api/me/roadmaps (Learning paths 2.0)
+    app.include_router(seek_roadmaps.admin)  # /api/admin/roadmaps
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)
     app.include_router(seek_salary.me)  # /api/me/salary-hint
@@ -596,6 +599,8 @@ def create_app() -> FastAPI:
     app.include_router(partners.admin)
     app.include_router(home_events.public)
     app.include_router(home_events.admin)
+    app.include_router(ready_searches.public)
+    app.include_router(ready_searches.admin)
     app.include_router(seo_router.public)  # /api/public/ai-visit (AI referral counters, off by default)
     app.include_router(seo_router.admin)  # /api/admin/seo (Admin → SEO: AI visibility log, AI referrals)
     app.include_router(job_share.public)  # /api/public/shares (Share button taps per channel, no personal data)

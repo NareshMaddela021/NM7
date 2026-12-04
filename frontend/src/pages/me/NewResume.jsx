@@ -54,7 +54,7 @@ export default function NewResume({ me, onClose }) {
             : <button type="button" className="btn btn-ghost nr-back" onClick={back}><IcArrowLeft size={16} />Back</button>}
           <strong className="nr-title">{title}</strong>
         </div>
-        {step === 'pick' && <StartCards t={t} opts={startOptions({ profilePct, canCopy: me.resumes.length > 0 })} onPick={(k) => { setKind(k); setName(''); }} profilePct={profilePct} customer className="nr-grid" />}
+        {step === 'pick' && <StartCards t={t} opts={startOptions({ profilePct, canCopy: me.resumes.length > 0 })} onPick={(k) => { if (k === 'ready') { nav('/ready-resumes'); return; } setKind(k); setName(''); }} profilePct={profilePct} customer className="nr-grid" />}
         {step === 'source' && (
           <ul className="nr-list" aria-label="Your resumes">
             {me.resumes.map((r) => <li key={r.id}><button type="button" className="nr-pick" onClick={() => setSource(r)}><strong>{r.name}</strong>{r.active && <span className="xs muted">Editing now</span>}</button></li>)}
