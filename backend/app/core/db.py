@@ -533,6 +533,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("dedupe_key", unique=True),
         IndexModel("slug", unique=True),
         IndexModel([("status", ASCENDING), ("posted_at", DESCENDING)]),
+        # hotfix 3 Dec: the job search's order (newest first, then _id) straight from the index, so the database
+        # never sorts the whole board in memory (it failed past 32 MB: "Sort exceeded memory limit", code 292)
+        IndexModel([("status", ASCENDING), ("posted_at", DESCENDING), ("_id", ASCENDING)], name="jobs_live_sort"),
         IndexModel([("source", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel("search.k"),  # PR C: the job search's tokens (app/jobs/searchtext.py), one entry per token
         # the job page's "More from this company" (and the company page's job list)
