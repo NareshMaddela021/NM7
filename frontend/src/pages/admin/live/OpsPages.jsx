@@ -10,7 +10,7 @@ import '../../../styles/admin-ops.css';
 import { Loading, STATUS_LABEL, day, emptyIf, http, rupees, tone, useAction, useApi, when } from './common';
 import { SortTh, useSort } from './sort';
 import { aiDetail } from './aiUsageText';
-import { HomeClicks, OrgRevenue } from './BillingPages';
+import { HomeClicks, OrgRevenue, ReadyMisses } from './BillingPages';
 import { liveParams } from '../../../lib/liveParams';
 import { showPhone } from '../../../lib/phone';
 
@@ -81,6 +81,7 @@ export function LiveDashboard() {
       )}</Loading>
       <OrgRevenue days={days} />
       <HomeClicks />
+      <ReadyMisses />
       <AiUsage />
     </>
   );
