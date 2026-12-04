@@ -91,10 +91,10 @@ describe('the role picker and the switcher (preview accounts)', () => {
     expect(afterPick(v)).toBe('/start/jobseeker'); // the quick start first
 
     const menu = at('/me', <AccountRoles user={currentUser()} />);
-    expect(text(menu)).toContain('Now: Job seeker');
-    expect(text(menu)).toContain('Switch to:');
-    expect(menu).toMatch(/role="menuitem"[^>]*>Expert</);
-    expect(text(menu)).toContain('Add another role');
+    expect(text(menu)).not.toContain('Now:'); // no role switcher in the account menu (Naresh)
+    expect(text(menu)).not.toContain('Switch to');
+    expect(text(menu)).not.toContain('Add another role'); // it lives in Profile & settings
+    expect(text(menu)).toContain('Go to my expert dashboard'); // only because this person really is an expert too
 
     const w = await switchRole('expert');
     expect(w.role).toBe('expert');

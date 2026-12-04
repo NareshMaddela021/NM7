@@ -37,6 +37,7 @@ from app.core.time import now
 from app.downloads.router import account_entitlement
 from app.maintenance.sample_data import strip_sample
 from app.me import emails, rewards
+from app.me.phone_mask import masked_resume
 from app.me.photo import photo_of
 from app.me.schemas import (
     ApplicationIn,
@@ -61,7 +62,18 @@ from app.me.schemas import (
     TicketIn,
     TicketOut,
 )
-from app.me.service import add_check, find_share, ms, new_short, referral_code, referrals, share_of, visible_resume
+from app.me.service import (
+    REVEALS_PER_DAY,
+    add_check,
+    find_share,
+    ms,
+    new_short,
+    phone_mode_of,
+    referral_code,
+    referrals,
+    share_of,
+    visible_resume,
+)
 from app.site import get_site
 
 router = APIRouter(prefix="/api/me", tags=["me"])
@@ -410,6 +422,11 @@ async def put_share(body: ShareIn, auth: CustomerAuth, db: DB) -> ShareOut:
     if await db[SHARES].find_one({"short": body.slug, "_id": {"$ne": uid}}, {"_id": 1}):
         raise taken  # someone's short link
     fields: dict[str, Any] = {**body.model_dump(), "updated_at": now()}
+    if body.phone_mode is None:  # an older client sent only hide_phone: off, or keep what is set (masked by default)
+        before = await db[SHARES].find_one({"_id": uid}, {"phone_mode": 1, "hide_phone": 1}) or {}
+        prev = phone_mode_of(before)
+        fields["phone_mode"] = "off" if body.hide_phone else (prev if prev != "off" else "masked")
+    fields["hide_phone"] = fields["phone_mode"] == "off"
     if body.on and not (await db[SHARES].find_one({"_id": uid}, {"short": 1}) or {}).get("short"):
         fields["short"] = await new_short(db)
     try:
@@ -443,7 +460,11 @@ async def public_resume(slug: str, request: Request, auth: MaybeAuth, db: DB) ->
     if not r or not await db[USERS].find_one({"_id": s["_id"], "disabled_at": None}):
         raise off
     data, _ = scrub_id_numbers(visible_resume(r["data"]), strict=True)  # switched-off entries and IDs are not sent
-    if s.get("hide_phone"):
+    mode = phone_mode_of(s)
+    phone_masked = False
+    if mode == "masked":  # the full number is never in this answer: "Show number" asks for it (counted, limited)
+        data, phone_masked = masked_resume(data)
+    if mode == "off":
         data["personal"] = {**(data.get("personal") or {}), "phone": ""}
         if isinstance(data.get("pinfo"), dict):
             data["pinfo"] = {**data["pinfo"], "address": ""}
@@ -465,7 +486,39 @@ async def public_resume(slug: str, request: Request, auth: MaybeAuth, db: DB) ->
     from app.seek.paths import verified_of
 
     badges = (await verified_of(db, [s["_id"]])).get(s["_id"], [])
-    return PublicResumeOut(name=name, data=data, updated=ms(r["updated_at"]), can_download=can, verified=badges)
+    return PublicResumeOut(
+        name=name, data=data, updated=ms(r["updated_at"]), can_download=can, verified=badges, phone_masked=phone_masked
+    )
+
+
+REVEAL_RULES = [(REVEALS_PER_DAY, timedelta(days=1))]
+REVEAL_LIMIT_MSG = "You’ve seen a lot of numbers today. Please try again tomorrow."
+
+
+@public.post("/resumes/{slug}/phone")
+async def reveal_phone(slug: str, request: Request, auth: MaybeAuth, db: DB) -> dict[str, str]:
+    """'Show number' on a shared resume whose phone shows masked: the full number for this visitor, counted, at most
+    REVEALS_PER_DAY per visitor (address, and the account when signed in) per day, so the numbers can't be harvested."""
+    off = ApiError(404, "not_found", "This resume link is turned off or doesn’t exist.")
+    s = await find_share(db, slug)
+    if not s or phone_mode_of(s) != "masked":
+        raise off
+    q: dict[str, Any] = {"user_id": s["_id"]}
+    r = await db[RESUMES].find_one({**q, "key": s["resume_id"]}) if s.get("resume_id") else None
+    r = r or await db[RESUMES].find_one({**q, "active": True}) or await db[RESUMES].find_one(q)
+    if not r or not await db[USERS].find_one({"_id": s["_id"], "disabled_at": None}):
+        raise off
+    phone = str(((visible_resume(r["data"]).get("personal")) or {}).get("phone") or "").strip()
+    if not phone:
+        raise off
+    is_owner = auth is not None and auth.user.id == s["_id"]
+    if not is_owner:
+        keys = [f"reveal:{client_ip(request) or '-'}", *([f"reveal-u:{auth.user.id}"] if auth else [])]
+        for k in keys:
+            await rate_limit.check(db, k, REVEAL_RULES, REVEAL_LIMIT_MSG)
+        await rate_limit.record(db, *keys)
+        await db[SHARES].update_one({"_id": s["_id"]}, {"$inc": {"phone_reveals": 1}})
+    return {"phone": phone}
 
 
 @public.post("/resumes/{slug}/export")
