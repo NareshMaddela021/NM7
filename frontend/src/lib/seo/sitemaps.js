@@ -3,7 +3,7 @@
 //   /sitemap-pages.xml      the site's own pages and every blog article and category in use (built here)
 //   /sitemap-jobs.xml       every open job (the API: /api/jobs/sitemap.xml)
 //   /sitemap-salaries.xml   the salary guide, only while it is shown (the API; 404 while hidden, so not listed)
-//   /sitemap-landing.xml    a slot for landing pages (a later step fills LANDING); not listed while empty
+//   /sitemap-landing.xml    the job search guides (the API; listed only while it has pages)
 //   /sitemap-reports.xml    a slot for the Fresher Hiring Reports (PR #354, on the API): listed only once it has URLs
 // A sitemap is never written or listed empty (Search Console calls an empty <urlset> an error). Every URL has a
 // lastmod from real data. robots.txt lists ROBOTS_SITEMAPS.
@@ -16,11 +16,12 @@ export const MAX_URLS = 45_000;
 export const SITEMAP = { index: '/sitemap.xml', pages: '/sitemap-pages.xml', jobs: '/sitemap-jobs.xml', salaries: '/sitemap-salaries.xml', landing: '/sitemap-landing.xml', reports: '/sitemap-reports.xml' };
 /** The Sitemap: lines of robots.txt: the index, the files that always have URLs, then the API's salaries and reports
  * sitemaps (listed in robots.txt on main; the index lists them only while they have URLs). */
-export const ROBOTS_SITEMAPS = [SITEMAP.index, SITEMAP.pages, SITEMAP.jobs, SITEMAP.salaries, SITEMAP.reports].map((p) => `${ORIGIN}${p}`);
+export const ROBOTS_SITEMAPS = [SITEMAP.index, SITEMAP.pages, SITEMAP.jobs, SITEMAP.salaries, SITEMAP.landing, SITEMAP.reports].map((p) => `${ORIGIN}${p}`);
 
 /** Sitemaps that other steps serve from the API: the build reads each one and lists it only when it has URLs (its
  * newest lastmod is the index entry's). A 404 or an empty <urlset> (nothing published yet) is left out. */
-export const API_SLOTS = [{ path: SITEMAP.reports, api: '/api/public/reports/sitemap.xml' }];
+// the job search guides (/jobs/<role>-jobs-in-<city>...: app/jobs/landing.py) and the Fresher Hiring Reports
+export const API_SLOTS = [{ path: SITEMAP.landing, api: '/api/public/landing/sitemap.xml' }, { path: SITEMAP.reports, api: '/api/public/reports/sitemap.xml' }];
 
 /** Landing pages for /sitemap-landing.xml: [path, lastmod (YYYY-MM-DD)]. Empty until the landing-pages step. */
 export const LANDING = [];
@@ -36,6 +37,12 @@ export function isoDay(text) {
 /** When each page's words last changed: the legal pages' own "Last updated" dates; the others the day their page
  * last changed in git. Change a date when you change a page's words. /blog and /jobs come from their data. */
 export const PAGE_UPDATED = {
+  // the pages about Nm7: their own "Last updated" date (src/content/featurePages.js UPDATED_ISO; the sitemap test
+  // checks they match, so change both together)
+  '/about': '2026-12-01',
+  '/auto-apply': '2026-12-01',
+  '/chrome-helper': '2026-12-01',
+  '/skill-checks': '2026-12-01',
   '/': '2026-11-19',
   '/builder': '2026-11-20',
   '/templates': '2026-11-07',
@@ -43,7 +50,7 @@ export const PAGE_UPDATED = {
   '/contact': '2026-12-01',
   '/for-orgs': '2026-11-24',
   '/partners': '2026-11-28',
-  '/pricing': '2026-11-15',
+  '/pricing': '2026-12-04',
   '/terms': isoDay(LEGAL_UPDATED),
   '/privacy': isoDay(LEGAL_UPDATED),
   '/refund-policy': isoDay(LEGAL_UPDATED),

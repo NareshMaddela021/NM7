@@ -166,18 +166,25 @@ async def newest_for(db, words: list[str]) -> str:
     return t.date().isoformat() if t else ""
 
 
+def roles_open(v: dict[str, Any]) -> bool:
+    """A ready role's own page is indexed (and in the sitemap) even while the guide as a whole is hidden: it has
+    enough real jobs with pay. Only Admin's "hide" keeps them out too."""
+    return v["mode"] != "hide"
+
+
 async def sitemap_entries(db) -> list[tuple[str, str]]:
-    """(URL, lastmod) for /salaries and each ready role's page, only while the guide is shown (else the pages say
-    noindex and must not be in a sitemap)."""
+    """(URL, lastmod) for each ready role's page (unless Admin hides the guide), and /salaries itself while the guide
+    is shown. Pages that say noindex are never listed."""
     v = await visibility(db)
-    if not v["visible"]:
+    if not v["visible"] and not roles_open(v):
         return []
     site = get_settings().site_url.rstrip("/")
     roles = {r["id"]: r for r in ROLES}
     out = [
         (f"{site}/salaries/{rid}", await newest_for(db, roles[rid]["words"])) for rid in v["readyRoles"] if rid in roles
     ]
-    return [(f"{site}/salaries", max((d for _, d in out if d), default=""))] + out
+    hub = [(f"{site}/salaries", max((d for _, d in out if d), default=""))] if v["visible"] else []
+    return hub + out
 
 
 @public.get("/sitemap.xml")
@@ -205,7 +212,8 @@ async def guide(db: DB, city: str = Query("", max_length=60)) -> dict[str, Any]:
     ready = set(v["readyRoles"])
     for row in rows:
         row["ready"] = row["id"] in ready
-    out = {"minJobs": await min_jobs(db), "days": DAYS, "city": key.title(), "roles": rows, "visible": v["visible"]}
+    out = {"minJobs": await min_jobs(db), "days": DAYS, "city": key.title(), "roles": rows, "visible": v["visible"],
+           "rolesOpen": roles_open(v)}  # fmt: skip
     _cache[key] = (time.monotonic(), out)
     return out
 

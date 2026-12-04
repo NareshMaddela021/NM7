@@ -279,7 +279,7 @@ describe('llms.txt', () => {
   const served = (path) => {
     if (path === '/') return true;
     if (existsSync(resolve(root, `public${path}`)) && !path.endsWith('/')) return true;
-    if (path === '/sitemap.xml') return read('scripts/prerender-blog.mjs').includes("'sitemap.xml'"); // written by the build
+    if (path === '/sitemap.xml') return read('scripts/sitemaps.mjs').includes('SITEMAP.index'); // the index, written by the build
     return vercel.rewrites.some(({ source }) => new RegExp(`^${source.replace(/(?<!\?):\w+(?=\()/g, '').replace(/(?<!\?):\w+\*/g, '.*').replace(/(?<!\?):\w+/g, '[^/]+')}$`).test(path));
   };
   const routed = (path) => path === '/' || app.includes(`path="${path}"`) || /\.xml$/.test(path);

@@ -3,10 +3,13 @@ minutes, no practical task, its own retake window), a clean pass gives the Verif
 person (never an automatic no), and the tag reaches a company (the application it sees, the email letter's line with a
 verification link) only when the person ticks "Add my Verified tag"."""
 
+from datetime import timedelta
+
 import pytest
 from bson import ObjectId
 
 from app.core.db import APPLICATIONS, SKILL_ATTEMPTS, VETTING_QUEUE, VETTING_QUICK
+from app.core.time import now
 from app.hire.vetting import quick
 from tests.test_companies_apply import company_job, student
 from tests.test_companies_posting import H, no_ai  # noqa: F401
@@ -40,9 +43,16 @@ def test_job_titles_that_get_the_check():
     assert R.TYPES["quick_tags"].days == 120 and R.TYPES["quick_tags"].collection == "vetting_quick"
 
 
-async def _quick(c, db, skill="SQL", **kw):
+async def _quick(c, db, skill="SQL", ago=6, **kw):
     await c.post(f"{URL}/consent")
     p = (await c.post(f"{URL}/start", json={"skill": skill, "quick": True, **kw})).json()
+    if ago and p.get("id"):
+        # started 6 minutes ago on the server's clock, as a real person would be: a paper sent within milliseconds of
+        # its start is "fast on the server's clock", and with the random answer order sometimes landing the right
+        # answers in one position ("same position") that tipped a clean pass into the review queue (a flaky test)
+        await db[SKILL_ATTEMPTS].update_one(
+            {"_id": ObjectId(p["id"])}, {"$set": {"started_at": now() - timedelta(minutes=ago)}}
+        )
     return p
 
 
@@ -80,7 +90,7 @@ async def test_short_paper_tag_and_own_retake_window(outbox, db, make_client, cl
 
 async def test_a_flagged_pass_goes_to_a_person_never_an_automatic_no(outbox, db, make_client, admin_client):
     c = await student(make_client, outbox, "meena@example.com", "Meena S")
-    p = await _quick(c, db, "Sales")
+    p = await _quick(c, db, "Sales", ago=0)  # sent at once, as the flagged person did
     fast = {q["id"]: 300 for q in p["questions"]}
     sig = {"blurs": 12, "blurMs": 200_000}
     r = (

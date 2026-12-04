@@ -53,7 +53,7 @@ export async function writeSitemaps({ dist, staticPages, posts, categories, apiB
     write(join(dist, SITEMAP.landing.slice(1)), urlset(land));
     files.push([SITEMAP.landing, newestOf(land)]);
   }
-  for (const slot of apiSlots) {
+  for (const slot of apiSlots.filter((x) => !files.some(([p]) => p === x.path))) { // a file written here wins
     const [count, day] = await readApiSitemap(apiBase, slot.api, { fetchImpl: apiFetch });
     if (count > 0) files.push([slot.path, day]);
   }

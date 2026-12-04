@@ -79,7 +79,7 @@ export const PAGES = {
     path: '/about',
     h1: 'What is Nm7?',
     metaTitle: 'What is Nm7? The hiring and career platform for India',
-    description: `Nm7 (nm7.si), ${TAGLINE}: the hiring and career platform for India by AsuraaX AI Private Limited, Bengaluru. Jobs with a match score, skill checks and fast hiring.`,
+    description: `Nm7, ${TAGLINE}: India’s hiring and career platform by AsuraaX AI Private Limited, Bengaluru. Jobs with a match score, skill checks, fast hiring.`,
     live: null,
     answer: 'Nm7 (nm7.si) is a hiring and career platform for India, run by AsuraaX AI Private Limited in Bengaluru. Job seekers at every experience level get a free job board with a match score, resume tools, skill checks and interview practice. Companies hire with Hire in 60 minutes, and colleges run placement drives on Nm7.',
     steps: [
@@ -131,7 +131,7 @@ export const PAGES = {
     path: '/chrome-helper',
     h1: 'Nm7 Apply helper for Chrome',
     metaTitle: 'Nm7 Apply helper: fill job forms, you press Submit',
-    description: `The Nm7 Apply helper for Chrome fills a company’s job form from your apply kit. It never signs in, never presses Submit, never touches CAPTCHAs. Nm7, ${TAGLINE}.`,
+    description: `The Nm7 Apply helper for Chrome fills a company’s job form from your apply kit. It never signs in, presses Submit or touches CAPTCHAs. Nm7, ${TAGLINE}.`,
     live: 'chromeHelper',
     answer: 'The Nm7 Apply helper is a free Chrome extension that fills a company’s job application form from your Nm7 apply kit, one step at a time. It fills a page only when you tap Fill. It never presses Submit or Next, never signs in anywhere, and leaves CAPTCHAs and personal questions to you.',
     steps: [
@@ -159,7 +159,7 @@ export const PAGES = {
     path: '/skill-checks',
     h1: 'Skill checks',
     metaTitle: 'Skill checks: show companies what you can do',
-    description: `Nm7 skill checks are 10-minute tests on one skill. You decide who sees the result, there is no camera, and no one is rejected automatically. Nm7, ${TAGLINE}.`,
+    description: `Nm7 skill checks are 10-minute tests on one skill. You decide who sees the result, no camera, and no one is rejected automatically. Nm7, ${TAGLINE}.`,
     live: 'skillChecks',
     answer: 'Skill checks on Nm7 are short online tests that show companies what you can do. A check takes about 10 minutes, with 10 questions on one skill. You are told up front what is watched, there is no camera, you decide whether companies see your result, and no one is rejected automatically by a check.',
     steps: [
@@ -189,7 +189,7 @@ export const PAGES = {
     path: '/playground',
     h1: 'Code playground',
     metaTitle: 'Code playground — run Python, JavaScript, SQL and web code free in your browser',
-    description: `Write and run Python (pandas, NumPy, Matplotlib), JavaScript, React, SQL and HTML free in your browser, with nothing to install. Save and share a read-only link. Nm7, ${TAGLINE}.`,
+    description: `Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free in your browser, nothing to install. Share a read-only link. Nm7, ${TAGLINE}.`,
     live: 'playground',
     get answer() {
       return `The Nm7 code playground is a free online code editor that runs code in your browser: ${playgroundLanguages()}. No account is needed to run code; sign in to save, keep versions and share a read-only link. Each run gets a fresh, throwaway sandbox.`;
@@ -217,7 +217,7 @@ export const PAGES = {
     path: '/pricing',
     h1: 'Pricing',
     metaTitle: 'Pricing — free to start, pay only for what you need',
-    description: `Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges. Nm7, ${TAGLINE}.`,
+    description: `Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, GST invoices, plans for colleges. Nm7, ${TAGLINE}.`,
     live: null,
     answer: 'Nm7 is free to start. Building a resume, the ATS scan, the job board and applying for jobs are free. You pay once, only for extras you choose: an expert rewrite, the Tailor, Interview or LinkedIn packs, or the annual student pass. Every payment gets a GST invoice. Colleges and organizations have their own plans.',
     steps: [

@@ -8,6 +8,7 @@ import { prerenderBlog, STATIC_PAGES } from './prerender-blog.mjs';
 import { fetchSitemapInfo, writeSitemaps } from './sitemaps.mjs';
 import { fakeHygraph, fakeOlderApi } from '../src/lib/blog/fixtures/hygraph.js';
 import { robotsTxt } from '../src/lib/robots.js';
+import { PAGES as FEATURE_PAGES, UPDATED_ISO as FEATURES_UPDATED } from '../src/content/featurePages.js';
 import { MAX_URLS, PAGE_UPDATED, ROBOTS_SITEMAPS, isoDay, urlset } from '../src/lib/seo/sitemaps.js';
 import { metaFor } from '../src/lib/meta.js';
 
@@ -123,6 +124,8 @@ describe('never an empty sitemap, never too big', () => {
   });
   it('every static page has a lastmod date', () => {
     for (const [p] of STATIC_PAGES) if (!['/blog', '/jobs'].includes(p)) expect(PAGE_UPDATED[p], p).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // the pages about Nm7 carry their own "Last updated" day (pricing has its own entry: its words change more often)
+    for (const pg of Object.values(FEATURE_PAGES)) if (pg.path !== '/pricing' && PAGE_UPDATED[pg.path]) expect(PAGE_UPDATED[pg.path], pg.path).toBe(FEATURES_UPDATED);
     expect(isoDay('24 November 2026')).toBe('2026-11-24');
     expect(isoDay('soon')).toBe('');
   });
@@ -132,6 +135,6 @@ describe('robots.txt', () => {
   it('points at the sitemap index and the real sitemap files only', () => {
     const robots = robotsTxt();
     expect([...robots.matchAll(/^Sitemap: (.+)$/gm)].map((m) => m[1])).toEqual(ROBOTS_SITEMAPS);
-    expect(ROBOTS_SITEMAPS).toEqual(['https://nm7.si/sitemap.xml', 'https://nm7.si/sitemap-pages.xml', 'https://nm7.si/sitemap-jobs.xml', 'https://nm7.si/sitemap-salaries.xml', 'https://nm7.si/sitemap-reports.xml']);
+    expect(ROBOTS_SITEMAPS).toEqual(['https://nm7.si/sitemap.xml', 'https://nm7.si/sitemap-pages.xml', 'https://nm7.si/sitemap-jobs.xml', 'https://nm7.si/sitemap-salaries.xml', 'https://nm7.si/sitemap-landing.xml', 'https://nm7.si/sitemap-reports.xml']);
   });
 });
