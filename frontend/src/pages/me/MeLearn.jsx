@@ -139,14 +139,12 @@ export default function MeLearn() {
   const [q] = useSearchParams();
   const role = q.get('role'); // an earlier learning path (courses, project, skill check): kept with its progress
   const { user } = useAuth();
-  const [old, setOld] = useState([]);
-  useEffect(() => { if (LIVE && !role) http('/api/me/learn').then((d) => setOld(d.started || []), () => {}); }, [role]);
   return (
     <div className="stack g16" data-testid="me-learn">
       <MeHead title={TITLE} sub={SUBTITLE} />
       {LIVE && !role && user?.activeRole === 'student' && <ResumeCard user={user} role="student" />}
       {LIVE && !role && user?.activeRole === 'student' && <Suspense fallback={null}><SetupChecklist /></Suspense>}
-      {role ? <Path key={role} role={role} /> : <LearnHome oldStarted={old} />}
+      {role ? <Path key={role} role={role} /> : <LearnHome />}
     </div>
   );
 }

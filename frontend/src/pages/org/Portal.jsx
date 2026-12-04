@@ -221,7 +221,7 @@ export function PortalGroups() {
 function SimpleDefault({ orgId, canManage, toast }) {
   const st = useApi(`/api/org/${orgId}/simple`);
   const [busy, run] = useAction(toast);
-  if (!st.data) return null;
+  if (!st.data || st.data.siteOn === false) return null; // hidden while Admin has the Easy dashboard off (the choice is kept)
   const set = (on) => run(async () => { await http(`/api/org/${orgId}/simple`, { method: 'PUT', body: { simpleDefault: on } }); st.reload(); }, on ? 'Students start on the simple dashboard' : 'Students start on the full dashboard');
   return (
     <section className="mcard og-simple" aria-label="Students’ dashboard" data-testid="org-simple">

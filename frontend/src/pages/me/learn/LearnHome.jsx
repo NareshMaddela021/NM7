@@ -8,7 +8,7 @@ import { IcArrowRight, IcBell, IcCheck, IcSearch } from '../../../components/ico
 import { useMe } from '../../../lib/customerStore';
 import { useJobProfile } from '../../../lib/profileStore';
 import {
-  DEGREES, INDUSTRIES, ROADMAPS, ROLES, SEARCH_HINT, degreeFrom, isReady, jobsFor, metaLine, profileEducation, recommend,
+  DEGREES, INDUSTRIES, ROADMAPS, continueLearning, ROLES, SEARCH_HINT, degreeFrom, isReady, jobsFor, metaLine, profileEducation, recommend,
   TRENDING_NOW, roadState, roleById, searchRoles,
 } from '../../../lib/learnPaths';
 import { requestRole, useRoadmaps } from '../../../lib/roadmapStore';
@@ -179,7 +179,7 @@ function ByDegree({ map, notify, onNotify, profile }) {
   );
 }
 
-export default function LearnHome({ oldStarted = [] }) {
+export default function LearnHome() {
   const toast = useToast();
   const [tab, setTab] = useState('role');
   const rm = useRoadmaps();
@@ -190,10 +190,7 @@ export default function LearnHome({ oldStarted = [] }) {
   const onNotify = async (slug, on) => {
     try { await rm.setNotify(slug, on); toast(on ? `We’ll tell you when the ${roleById(slug)?.name} roadmap is ready` : 'Okay, no message for this one'); } catch (x) { toast(x.message); }
   };
-  const started = [
-    ...rm.progress.filter((p) => ROADMAPS[p.slug]).map((p) => ({ key: p.slug, to: `/me/learn/${p.slug}`, title: roleById(p.slug)?.name || ROADMAPS[p.slug].title, pct: map[p.slug].pct, next: map[p.slug].next?.topic })),
-    ...oldStarted.map((p) => ({ key: `old-${p.role}`, to: `/me/learn?role=${p.role}`, title: p.title, pct: p.progress, next: '' })),
-  ];
+  const started = useMemo(() => continueLearning(rm.progress), [rm.progress]); // 2.0 roadmaps with a ticked topic only
   return (
     <div className="stack g20">
       <div className="lp-tabs" role="tablist" aria-label="Find a learning path">

@@ -1,0 +1,25 @@
+// Learning paths 2.0: the practice quiz and hands-on tasks for each roadmap step (content/quizzes/<roadmap>.json:
+// { passPct, steps: { s1: { questions: [{ id, level, q, code, options[4], answer, why }], tasks: [text] } } }).
+// Pass mark 70%: 7 of 10, or 4 of 5 for the projects step. Options are shuffled on every attempt.
+import AI_ENGINEER from '../content/quizzes/ai-engineer.json';
+
+export const QUIZZES = { 'ai-engineer': AI_ENGINEER };
+
+export const quizFor = (slug, stepId) => QUIZZES[slug]?.steps?.[stepId] || null;
+export const passMark = (n, pct = 70) => Math.ceil((pct * n) / 100 - 1e-9);
+export const taskId = (stepId, i) => `${stepId}-task-${i + 1}`;
+
+/** A new attempt: every question with its options in a random order (`answer` is the index in that order). */
+export function newAttempt(questions, rand = Math.random) {
+  return questions.map((q) => {
+    const order = q.options.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i -= 1) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
+  });
+}
+
+/** What the step shows: { best: { pct, score, total, passed } | null, passed }. */
+export function quizState(prog, stepId) {
+  const best = prog?.quiz?.[stepId] || null;
+  return { best, passed: !!best?.passed };
+}

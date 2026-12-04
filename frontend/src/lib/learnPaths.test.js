@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEGREES, INDUSTRIES, ROADMAPS, ROLES, TRENDING_NOW, degreeFrom, jobsFor, recommend, roadState, searchRoles, stepState } from './learnPaths';
+import { DEGREES, INDUSTRIES, ROADMAPS, ROLES, TRENDING_NOW, continueLearning, degreeFrom, jobsFor, recommend, roadState, searchRoles, stepState } from './learnPaths';
 
 const ids = (q, o) => searchRoles(q, o).map((r) => r.id);
 const road = ROADMAPS['ai-engineer'];
@@ -101,5 +101,21 @@ describe('roles 101', () => {
     expect(degreeFrom('LLB', '')).toEqual({ degree: 'llb', branch: 'law' });
     expect(degreeFrom('B.Ed', '')).toEqual({ degree: 'bed', branch: 'education' });
     expect(degreeFrom('Diploma', 'Computer Engineering')).toEqual({ degree: 'diploma', branch: 'computer' });
+  });
+});
+
+describe('continue learning', () => {
+  it('only 2.0 roadmaps with at least one ticked topic; other progress is kept but not shown', () => {
+    const first = 's1-oop';
+    const progress = [
+      { slug: 'ai-engineer', done: [], projects: {} },
+      { slug: 'data-analyst', done: ['x'], projects: {} },
+    ];
+    expect(continueLearning(progress)).toEqual([]);
+    expect(continueLearning(undefined)).toEqual([]);
+    const one = continueLearning([{ ...progress[0], done: [first] }, progress[1]]);
+    expect(one.map((s) => s.key)).toEqual(['ai-engineer']);
+    expect(one[0]).toMatchObject({ to: '/me/learn/ai-engineer', done: 1 });
+    expect(one[0].pct).toBeGreaterThan(0);
   });
 });
