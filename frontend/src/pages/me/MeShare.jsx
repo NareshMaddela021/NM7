@@ -16,13 +16,20 @@ import '../../styles/me-resume.css';
 import ShareResume from '../../components/ShareResume';
 import { downloadQrPng, qrFileName } from '../../lib/qr';
 import { namedUrl, shareUrl } from '../../lib/shareLink';
-import { IcCheck } from '../../components/icons';
+import { IcCheck, IcPhone } from '../../components/icons';
+import { withMaskedPhone } from '../../lib/phoneMask';
 
 const ProfileProjects = lazy(() => import('../playground/project/ProfileProjects')); // published playground projects
 
 const DAY = 864e5;
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
-const publicData = (d, share) => ({ ...d, personal: { ...d.personal, ...(share.hidePhone ? { phone: '' } : {}), ...(share.hideEmail ? { email: '' } : {}) } });
+const modeOf = (share) => share.phoneMode || (share.hidePhone ? 'off' : 'masked');
+const publicData = (d, share, revealed = false) => {
+  const mode = modeOf(share);
+  const base = mode === 'masked' && !revealed ? withMaskedPhone(d) : d;
+  return { ...base, personal: { ...base.personal, ...(mode === 'off' ? { phone: '' } : {}), ...(share.hideEmail ? { email: '' } : {}) } };
+};
+const PHONE_MODES = [['off', 'Off'], ['masked', 'Masked (+91 98XXX XXXXX)'], ['full', 'Full number']];
 
 const times = (n) => (n === 1 ? 'once' : `${n} times`);
 
@@ -76,7 +83,7 @@ export default function MeShare() {
         <aside className="mcard sh-preview" aria-label="What people see">
           <span className="mkicker">What people see</span>
           {shown && <ResumeThumb data={shown.data} width={220} label={`Preview of ${shown.name} resume`} />}
-          <span className="mitem-meta">{shown?.name}{sh.hidePhone ? ' · phone hidden' : ''}{sh.hideEmail ? ' · email hidden' : ''}</span>
+          <span className="mitem-meta">{shown?.name}{modeOf(sh) === 'off' ? ' · phone hidden' : modeOf(sh) === 'masked' ? ' · phone masked' : ''}{sh.hideEmail ? ' · email hidden' : ''}</span>
         </aside>
       </div>
       {sh.on && (
@@ -91,7 +98,9 @@ export default function MeShare() {
           <FieldGroup title="What the link shows" help="Pick the resume and hide what you don’t want strangers to see.">
             <div className="field"><label htmlFor="sr" className="label">Resume shown</label><select id="sr" className="input" value={sh.resumeId || me.resumes.find((r) => r.active)?.id || ''} disabled={busy} onChange={(e) => set({ resumeId: e.target.value })}>{me.resumes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
             <span className="mstack sh-privacy" style={{ gap: 4 }}>
-              <label className="sh-check"><input type="checkbox" checked={!!sh.hidePhone} disabled={busy} onChange={(e) => set({ hidePhone: e.target.checked })} />Hide my phone number on the link</label>
+              <span className="field"><label htmlFor="sh-phone" className="label">Show my number on my shared page</label>
+                <select id="sh-phone" className="input" value={modeOf(sh)} disabled={busy} onChange={(e) => set({ phoneMode: e.target.value })} data-testid="share-phone-mode">{PHONE_MODES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                <span className="xs faint">Masked: visitors tap “Show number” to see it (at most 5 numbers a day each), so bots can’t collect it.</span></span>
               <label className="sh-check"><input type="checkbox" checked={!!sh.hideEmail} disabled={busy} onChange={(e) => set({ hideEmail: e.target.checked })} data-testid="share-hide-email-page" />Hide my email on the link</label>
             </span>
           </FieldGroup>
@@ -134,12 +143,29 @@ function LivePublicResume({ slug }) {
               {st.r.verified.map((v) => <span key={v.skill} className="badge b-success" title="Skill check passed and project done on Nm7"><IcCheck size={14} /> Skill verified: {v.skill} · {new Date(v.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>)}
             </div>
           )}
+          {st.r.phoneMasked && <ShowNumber slug={slug} masked={st.r.data.personal?.phone} onShown={(phone) => setSt((x) => ({ ...x, r: { ...x.r, phoneMasked: false, data: { ...x.r.data, personal: { ...x.r.data.personal, phone } } } }))} />}
           <ResumePreview data={st.r.data} design={designOf(st.r.data)} />
           <Suspense fallback={null}><ProfileProjects slug={slug} /></Suspense>
           <span className="xs faint" style={{ textAlign: 'center' }}>Made with Nm7 · <Link to="/">Build yours free</Link></span>
         </>
       )}
     </PublicFrame>
+  );
+}
+/** A masked phone with "Show number": the server sends the full number to this visitor (counted, 5 a day). */
+function ShowNumber({ slug, masked, onShown, reveal }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const show = async () => {
+    setBusy(true); setErr('');
+    try { onShown(reveal ? await reveal() : (await http(`/api/public/resumes/${encodeURIComponent(slug)}/phone`, { method: 'POST' })).phone); } catch (e) { setErr(e.message || 'Please try again.'); } finally { setBusy(false); }
+  };
+  return (
+    <div className="row g8 small" style={{ alignItems: 'center', flexWrap: 'wrap' }} data-testid="pub-phone">
+      <IcPhone size={16} /><span>Phone: <span className="mono">{masked}</span></span>
+      <button type="button" className="btn btn-outline" style={{ minHeight: 44 }} disabled={busy} onClick={show} data-testid="pub-show-number">{busy && <Spinner />}Show number</button>
+      {err && <span className="xs" role="alert" style={{ color: 'var(--danger)' }}>{err}</span>}
+    </div>
   );
 }
 function PublicFrame({ children }) {
@@ -164,6 +190,7 @@ function PreviewPublicResume({ slug }) {
   const ok = sh.on && (sh.slug === slug || (!!sh.short && sh.short === slug));
   useEffect(() => { if (ok) setMe((s) => ({ share: { ...s.share, views: [...s.share.views, Date.now()] } })); }, [ok]); // count one view per visit
   const r = me.resumes.find((x) => x.id === sh.resumeId) || me.resumes[0];
+  const [revealed, setRevealed] = useState(false);
   return (
     <>
       <header className="site-header"><div className="bar"><Logo /><span className="xs muted">Resume shared via Nm7</span></div></header>
@@ -173,8 +200,9 @@ function PreviewPublicResume({ slug }) {
         ) : (
           <>
             <div className="row between g8"><h1 className="display" style={{ fontSize: 26 }}>{r.data.personal.name}</h1>
-              <button type="button" className="btn btn-ink" onClick={async () => { if (await downloadResume(publicData(r.data, getMe().share), 'pdf', undefined, slug)) toast('PDF ready'); }}>Download PDF</button></div>
-            <ResumePreview data={publicData(r.data, sh)} design={designOf(r.data)} />
+              <button type="button" className="btn btn-ink" onClick={async () => { if (await downloadResume(publicData(r.data, getMe().share, revealed), 'pdf', undefined, slug)) toast('PDF ready'); }}>Download PDF</button></div>
+            {modeOf(sh) === 'masked' && !revealed && r.data.personal?.phone && <ShowNumber slug={slug} masked={publicData(r.data, sh).personal.phone} reveal={async () => r.data.personal.phone} onShown={() => setRevealed(true)} />}
+            <ResumePreview data={publicData(r.data, sh, revealed)} design={designOf(r.data)} />
             <span className="xs faint" style={{ textAlign: 'center' }}>Made with Nm7 · <Link to="/">Build yours free</Link></span>
           </>
         )}

@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { useToast } from '../../../components/ui';
 import { Chip } from '../../me/kit';
 import { Hero } from './SetupKit';
-import { Loading, http, useAction, useApi } from './common';
+import { Loading, day, http, useAction, useApi } from './common';
+import { roleById } from '../../../lib/learnPaths';
 import { IcTrend } from '../../../components/icons';
 
 function PathForm({ p, tests, onSaved, onCancel }) {
@@ -38,6 +39,37 @@ function PathForm({ p, tests, onSaved, onCancel }) {
   );
 }
 
+/** Learning paths 2.0: "Notify me" counts per coming-soon roadmap and "Don't see your role?" requests (no person). */
+function RoadmapInterest() {
+  const st = useApi('/api/admin/roadmaps');
+  if (!st.data) return null;
+  const { notify, requests, started } = st.data;
+  return (
+    <section className="card stack g12" aria-label="Learning paths 2.0 interest" data-testid="roadmap-interest">
+      <strong>Learning paths 2.0 · {started} roadmap{started === 1 ? '' : 's'} started</strong>
+      <div className="stack g8">
+        <span className="small"><strong>Notify me</strong> (roadmaps people are waiting for)</span>
+        {notify.length === 0 ? <span className="small muted">None yet.</span> : (
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table — scroll sideways to see all columns"><table className="table">
+            <thead><tr><th>Role</th><th>People</th></tr></thead>
+            <tbody>{notify.map((r) => <tr key={r.slug}><td className="small">{roleById(r.slug)?.name || r.slug}</td><td className="small"><strong>{r.n}</strong></td></tr>)}</tbody>
+          </table></div>
+        )}
+      </div>
+      <div className="stack g8">
+        <span className="small"><strong>Don’t see your role?</strong> (last {st.data.days} days)</span>
+        {requests.length === 0 ? <span className="small muted">None yet.</span> : (
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table — scroll sideways to see all columns"><table className="table">
+            <thead><tr><th>Role asked for</th><th>Times</th><th>Last</th></tr></thead>
+            <tbody>{requests.slice(0, 50).map((r) => <tr key={r.q}><td className="small">{r.q}</td><td className="small"><strong>{r.n}</strong></td><td className="small">{day(r.last)}</td></tr>)}</tbody>
+          </table></div>
+        )}
+      </div>
+      <span className="xs faint">Requests keep only the words, never who asked.</span>
+    </section>
+  );
+}
+
 export function LiveLearnPaths() {
   const st = useApi('/api/admin/learn-paths');
   const [edit, setEdit] = useState(null);
@@ -45,6 +77,7 @@ export function LiveLearnPaths() {
     <>
       <Hero icon={<IcTrend />} title="Learning paths" sub="Per role: free courses in order, a small free project, then the skill check. “Skill verified” needs the check passed and the project sent."
         stats={st.data ? [['Paths', st.data.items.length], ['Shown to students', st.data.items.filter((p) => p.active).length, 'ok'], ['Pass mark', `${st.data.passScore}%`, 'accent']] : null} />
+      <RoadmapInterest />
       <Loading st={st}>{(d) => (
         <div className="stack g12">
           <span className="xs muted">Pass mark: {d.passScore}% (Settings &gt; seek.pass_score).</span>

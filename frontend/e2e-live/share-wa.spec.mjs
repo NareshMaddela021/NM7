@@ -32,7 +32,7 @@ for (const [label, opts] of SIZES) {
       await page.getByTestId('resumes-share').click();
       const dlg = page.getByRole('dialog');
       await expect(dlg).toContainText('turn on your public resume link');
-      await expect(dlg.getByTestId('share-hide-phone')).toBeChecked();
+      await expect(dlg.getByTestId('share-hide-phone')).not.toBeChecked(); // the phone shows masked (+91 98XXX XXXXX)
       await expect(dlg.getByTestId('share-hide-email')).toBeChecked();
       await dlg.getByTestId('share-turn-on').click();
       for (const c of ['linkedin', 'telegram', 'facebook', 'x', 'email', 'copy']) await expect(dlg.getByTestId(`share-${c}`)).toBeVisible();
