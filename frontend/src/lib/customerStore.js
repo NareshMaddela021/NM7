@@ -298,6 +298,10 @@ export async function saveProfile(account) {
 const previewShort = () => Array.from({ length: 6 }, () => '23456789abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random() * 31)]).join('');
 export async function saveShare(patch) {
   const next = { ...get().share, ...patch };
+  // the phone on the shared page: off / masked (default) / full; the older "hide my phone" switch means off or masked
+  if (patch.phoneMode) next.hidePhone = patch.phoneMode === 'off';
+  else if ('hidePhone' in patch) next.phoneMode = patch.hidePhone ? 'off' : (get().share.phoneMode === 'full' ? 'full' : 'masked');
+  else if (!next.phoneMode) next.phoneMode = next.hidePhone ? 'off' : 'masked';
   if (!next.resumeId) next.resumeId = activeResume()?.id || null;
   if (!LIVE) { if (next.on && !next.short) next.short = previewShort(); setMe(() => ({ share: next })); return; }
   const before = get().share;

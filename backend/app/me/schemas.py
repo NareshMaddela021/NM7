@@ -218,8 +218,10 @@ class ShareIn(CamelModel):
     on: bool
     slug: str = Field(pattern=SLUG)
     resume_id: str | None = Field(None, max_length=40)
-    hide_phone: bool = False
+    hide_phone: bool = False  # older clients: True means phone_mode "off"
     hide_email: bool = False
+    # the phone on the shared page: off, masked (+91 98XXX XXXXX with "Show number"; the default) or full
+    phone_mode: Literal["off", "masked", "full"] | None = None
 
 
 class ShareOut(ShareIn):
@@ -234,6 +236,7 @@ class PublicResumeOut(CamelModel):
     updated: Ms
     can_download: bool = True  # the owner may download (so may anyone with the link)
     verified: list[dict[str, Any]] = []  # Phase 6 S2: "Skill verified" badges (skill check passed + project sent)
+    phone_masked: bool = False  # the phone shows masked; POST .../phone reveals it (counted, rate-limited)
 
 
 # ---------- profile ----------
