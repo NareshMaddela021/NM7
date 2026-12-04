@@ -20,6 +20,7 @@ import { monthsBetween } from '../lib/import/dates';
 import PhotoImport from './builder/PhotoImport';
 import StartCards, { startOptions } from './builder/StartCards';
 import { FillFromProfile, ProfileHint, ProfileUpdates, SaveToProfile } from './builder/ProfileSync';
+import FillAll from './builder/FillAll';
 import { draftKey, currentUser, LIVE, useAuth } from '../lib/auth';
 import { applyImport } from '../lib/import/apply';
 import { hasSample, isEmptyResume, stripSample } from '../lib/sampleData';
@@ -674,6 +675,7 @@ export default function Builder({ embedded = null }) {
                   a second "profile" score next to the Job Profile's "Profile complete" (Batch C item 20) */}
               <span className="xs faint bld-strength-means" data-testid="strength-means">How many sections of this resume have something in them. Your resume score (how hiring systems read it) is on your dashboard.</span>
             </div>
+            {profile && <FillAll d={d} setD={setD} profile={profile} />}
             <span className="bld-kicker bld-nav-h" aria-hidden="true">Your sections</span>
             <div className="bld-secs">
             {SECS.map((s) => {
