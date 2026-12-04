@@ -87,7 +87,7 @@ test('scans the uploaded PDFs — each shows its own resume and score; same file
 
   // "keep fixing it myself" opens the builder with this resume, not the sample
   await scan(page, strong);
-  await page.getByRole('link', { name: 'or keep fixing it myself' }).click();
+  await page.getByRole('link', { name: /^(or keep fixing it myself|Fix my resume)$/ }).click();
   await expect(page).toHaveURL(/\/builder/);
   await expect(page.getByLabel('Full name *')).toHaveValue('Asha Kumar');
 });
@@ -117,7 +117,7 @@ test('/scan with nothing uploaded goes back to the upload box; only the sample s
   await page.getByRole('button', { name: 'No resume handy? Try a sample' }).first().click();
   await expect(page.getByText('Sample resume').first()).toBeVisible();
   await expect(page.getByTestId('resume-preview')).toContainText('Sai Varsha');
-  await page.getByRole('link', { name: 'or keep fixing it myself' }).click();
+  await page.getByRole('link', { name: /^(or keep fixing it myself|Fix my resume)$/ }).click();
   await expect(page.getByLabel('Full name *')).toHaveValue('');
 });
 
