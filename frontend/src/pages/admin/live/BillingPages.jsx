@@ -435,6 +435,25 @@ export function HomeClicks() {
   );
 }
 
+/** Dashboard card: what freshers searched for in Ready resumes and found nothing (the word only; no person). */
+export function ReadyMisses() {
+  const st = useApi('/api/admin/ready-resume-searches?days=30');
+  if (!st.data) return null;
+  const { words } = st.data;
+  return (
+    <section className="card stack g8" aria-label="Ready resume searches with no result" data-testid="ready-misses">
+      <strong>Ready resumes: searched, nothing found · last 30 days</strong>
+      {words.length === 0 ? <span className="small muted">None yet.</span> : (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table — scroll sideways to see all columns"><table className="table">
+          <thead><tr><th>Search word</th><th>Times</th><th>Last</th></tr></thead>
+          <tbody>{words.slice(0, 30).map((w) => <tr key={w.q}><td className="small">{w.q}</td><td className="small"><strong>{w.n}</strong></td><td className="small">{day(w.last)}</td></tr>)}</tbody>
+        </table></div>
+      )}
+      <span className="xs faint">The courses to write a ready resume for next. Only the word is kept, never who searched.</span>
+    </section>
+  );
+}
+
 /** Dashboard card: organization revenue after refunds, active paid organizations, renewals due in 30 days. */
 export function OrgRevenue({ days }) {
   const st = useApi(`/api/admin/billing/summary?days=${days}`);

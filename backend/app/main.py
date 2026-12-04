@@ -12,7 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import about, automation, home_events, stories
+from app import about, automation, home_events, ready_searches, stories
 from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
 from app.admin import loadtest as loadtest_links
@@ -30,7 +30,9 @@ from app.autoapply import admin as auto_admin
 from app.autoapply import approvelink as auto_approvelink
 from app.autoapply import demo as auto_demo
 from app.autoapply import firstpick as auto_firstpick
-from app.autoapply import helper as auto_helper  # noqa: F401  (Apply helper 1.1.0: its routes join /api/helper and Admin)
+from app.autoapply import (
+    helper as auto_helper,  # noqa: F401  (Apply helper 1.1.0: its routes join /api/helper and Admin)
+)
 from app.autoapply import inbound as auto_inbound
 from app.autoapply import items as auto_items
 from app.autoapply import jobkit as auto_jobkit
@@ -38,7 +40,9 @@ from app.autoapply import onetap as auto_onetap
 from app.autoapply import pill as auto_pill
 from app.autoapply import prep as auto_prep
 from app.autoapply import replies as auto_replies
-from app.autoapply import review as auto_review  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
+from app.autoapply import (
+    review as auto_review,  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
+)
 from app.autoapply import reviewer as cws_reviewer
 from app.autoapply import settings as auto_settings
 from app.autoapply import summary as auto_summary
@@ -591,6 +595,8 @@ def create_app() -> FastAPI:
     app.include_router(partners.admin)
     app.include_router(home_events.public)
     app.include_router(home_events.admin)
+    app.include_router(ready_searches.public)
+    app.include_router(ready_searches.admin)
     app.include_router(seo_router.public)  # /api/public/ai-visit (AI referral counters, off by default)
     app.include_router(seo_router.admin)  # /api/admin/seo (Admin → SEO: AI visibility log, AI referrals)
     app.include_router(job_share.public)  # /api/public/shares (Share button taps per channel, no personal data)

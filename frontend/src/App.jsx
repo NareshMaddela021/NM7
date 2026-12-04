@@ -185,6 +185,8 @@ const ForOrgs = lazy(() => import('./pages/org/ForOrgs'));
 const StatusPage = lazy(() => import('./pages/Status'));
 const AccessibilityPage = lazy(() => import('./pages/Accessibility'));
 const Templates = lazy(() => import('./pages/Templates'));
+const ReadyList = named(() => import('./pages/ready/ReadyResumes'), 'ReadyList'); // ready resumes for freshers
+const ReadyFlow = named(() => import('./pages/ready/ReadyResumes'), 'ReadyFlow');
 const LinkedInPage = lazy(() => import('./pages/linkedin/LinkedIn'));
 const Partners = lazy(() => import('./pages/partners/Partners'));
 const PartnerHome = lazy(() => import('./pages/partners/PartnerHome'));
@@ -435,6 +437,8 @@ export default function App() {
         <Route path="/editor" element={<Editor />} />
         <Route path="/builder" element={<Builder />} />
         <Route path="/templates" element={<Templates />} />
+        <Route path="/ready-resumes" element={<ReadyList />} />
+        <Route path="/ready-resumes/:id" element={<ReadyFlow />} />
         <Route path="/linkedin" element={<LinkedInPage />} />
         <Route path="/jobs" element={<JobsList />} />
         <Route path="/jobs/in/:city" element={<LandingPage />} />
