@@ -138,7 +138,10 @@ test('bot-ready job pages: the first HTML has the title, the job text and JobPos
   expect(c.headers()['x-robots-tag']).toBe('noindex, follow');
   const chtml = await c.text();
   expect(chtml).toContain('This job has closed');
-  expect(chtml).not.toContain('application/ld+json');
+  // no JobPosting for a closed job; only the sitewide Organization/WebSite blocks (index.html) stay
+  expect(chtml).not.toContain('JobPosting');
+  expect(chtml).not.toContain('data-nm7="jobposting"');
+  expect(chtml.match(/<script type="application\/ld\+json"[^>]*>/g) || []).toEqual(Array(2).fill('<script type="application/ld+json" data-nm7-ld="site">'));
   await page.goto(`/jobs/${closed.slug}`);
   await expect(page.getByTestId('job-closed-note')).toBeVisible();
   // a job that does not exist: 404

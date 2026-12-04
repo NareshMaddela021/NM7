@@ -106,7 +106,12 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 40px; 
 .toast { background: var(--ink); color: #fff; border-radius: 999px; padding: 10px 12px 10px 20px; box-shadow: var(--shadow); }
 
 /* ---------- skeleton & empty state ---------- */
-.shimmer, .skeleton { background: linear-gradient(90deg, #ece8fb, #f8f6ff, #ece8fb); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; border-radius: 10px; }
+/* P2 speed: the shine slides a wider strip with transform (on the compositor, no repaint per frame); its tiles match the
+   old background-position animation, and with "reduce motion" it rests where the old background did */
+.shimmer, .skeleton { position: relative; overflow: hidden; background: #ece8fb; animation: none; border-radius: 10px; }
+.shimmer::after, .skeleton::after { content: ""; position: absolute; top: 0; bottom: 0; left: -200%; width: 500%; pointer-events: none;
+  background: linear-gradient(90deg, #ece8fb, #f8f6ff, #ece8fb) 0 0 / 40% 100%; animation: shimmer-x 1.3s linear infinite; }
+@keyframes shimmer-x { from { transform: translateX(-40%); } to { transform: translateX(40%); } }
 .skeleton { display: block; height: 14px; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 40px 20px; border-radius: var(--r-panel);
   border: 1px dashed var(--border2); background: var(--surface); color: var(--text2); }
@@ -132,6 +137,27 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 40px; 
   .site-header .hdr-right .btn.hdr-join { padding: 0 10px; font-size: 13px; }
 }
 @media (max-width: 359px) { .site-header .hdr-right .btn.hdr-join { letter-spacing: -0.01em; padding: 0 8px; } }
+/* P2 speed: 360-389 px phones: logo, Menu, Sign in and Create free account fit one row in the real fonts too (with the
+   wider Manrope they wrapped to two rows when the font arrived, moving the whole page down) */
+@media (max-width: 440px) {
+  /* and never two rows while the fallback face shows (a phone without Roboto / Arial has a wider one): the row stays
+     one line and a button label that does not fit yet is cut short until the real font arrives */
+  /* (not in a header with the checkout steps: that row wraps the steps under the logo on purpose) */
+  .site-header:not([data-menu="true"]) .bar:has(.hdr-join):not(:has(.steps)) { flex-wrap: nowrap; }
+  .site-header:not([data-menu="true"]) .bar:has(.hdr-join):not(:has(.steps)) > * { flex-shrink: 0; }
+  .site-header:not([data-menu="true"]) .bar:has(.hdr-join):not(:has(.steps)) > .hdr-right { flex-shrink: 1; min-width: 0; flex-wrap: nowrap; }
+  .site-header:not([data-menu="true"]) .hdr-right .btn.hdr-signin, .site-header:not([data-menu="true"]) .hdr-right .btn.hdr-join { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 389px) {
+  .site-header .bar:has(.hdr-join) { gap: 4px; padding-left: 12px; padding-right: 4px; }
+  .site-header .hdr-right:has(.hdr-join) { gap: 4px; }
+  .site-header .hdr-right .btn.hdr-signin, .site-header .hdr-right .btn.hdr-join { padding: 0 7px; font-size: 12.5px; letter-spacing: -0.01em; }
+}
+@media (max-width: 359px) {
+  .site-header .bar:has(.hdr-join) { padding-left: 10px; }
+  .site-header .hdr-right .btn.hdr-signin, .site-header .hdr-right .btn.hdr-join { padding: 0 5px; font-size: 12px; }
+  .logo b { font-size: 25px; }
+}
 @media (max-width: 760px) {
   .site-header .bar { border-radius: 26px; padding: 6px 8px 6px 16px; }
   .site-header .nav-public[data-open="true"] a { border-bottom-color: var(--border); border-radius: 12px; }

@@ -242,7 +242,7 @@ describe('the brand', () => {
       if (statSync(p).isDirectory()) return f === 'node_modules' || f === 'dist' ? [] : walk(p);
       return /\.(js|jsx|mjs|html|json|txt)$/.test(f) && !/\.test\./.test(f) ? [p] : [];
     });
-    const files = [join(ROOT, 'index.html'), ...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'api')), ...walk(join(ROOT, 'scripts')), join(ROOT, 'public/robots.txt')];
+    const files = [join(ROOT, 'index.html'), ...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'api')), ...walk(join(ROOT, 'scripts'))]; // robots.txt is made by src/lib/robots.js (api/robots.js)
     // the resume spell-check word list knows the delivery company's own name; that is not our tagline
     const words = join(ROOT, 'src/lib/summary/dictionary.json');
     for (const f of files.filter((x) => x !== words)) expect(readFileSync(f, 'utf8'), f).not.toMatch(/blinkit/i);

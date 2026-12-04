@@ -5,15 +5,18 @@ import { createServer } from 'node:http';
 import { handle } from '../src/lib/seo/botReady.js';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { robotsTxt } from '../src/lib/robots.js';
 const root = process.argv[2];
 const v = JSON.parse(readFileSync(join(root, '..', 'vercel.json'), 'utf8'));
 const local = (key, value) => (key === 'Content-Security-Policy' && !value.includes("connect-src 'none'") ? value.replace('connect-src', 'connect-src http://localhost:8001 http://localhost:5199').replace('; upgrade-insecure-requests', '') : value);
 // every rule whose source matches the path, in order (a later rule's header replaces an earlier one's, as on Vercel)
-const rules = v.headers.map((r) => ({ re: new RegExp(`^${r.source.replace(/:path\*/g, '(.*)').replace(/:([a-z]+)/g, '([^/]+)')}$`), hs: r.headers }));
+const rules = v.headers.map((r) => ({ re: new RegExp(`^${r.source.replace(/:path\*/g, '(.*)').replace(/(?<!\?):([a-z]+)(\()?/g, (_, n, g) => (g ? '(' : '([^/]+)'))}$`), hs: r.headers }));
 const headersFor = (p) => { const out = new Map(); rules.filter((r) => r.re.test(p)).forEach((r) => r.hs.forEach(({ key, value }) => out.set(key, local(key, value)))); return out; };
 const types = { '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.mjs': 'text/javascript', '.zip': 'application/zip', '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json' };
 createServer(async (req, res) => {
   const p = decodeURIComponent(req.url.split('?')[0]);
+  // on Vercel /robots.txt is a function (api/robots.js); here: its fallback answer (training crawlers allowed)
+  if (p === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(robotsTxt()); return; }
   let f = join(root, p);
   let status = 200;
   // a rewrite's destination with its :params filled in (/blog/:slug → /blog/<slug>/index.html); :slug(...) takes its own

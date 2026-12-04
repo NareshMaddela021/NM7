@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { prerenderBlog, STATIC_PAGES } from './prerender-blog.mjs';
 import { fetchSitemapInfo, writeSitemaps } from './sitemaps.mjs';
 import { fakeHygraph, fakeOlderApi } from '../src/lib/blog/fixtures/hygraph.js';
+import { robotsTxt } from '../src/lib/robots.js';
 import { MAX_URLS, PAGE_UPDATED, ROBOTS_SITEMAPS, isoDay, urlset } from '../src/lib/seo/sitemaps.js';
 import { metaFor } from '../src/lib/meta.js';
 
@@ -129,7 +130,7 @@ describe('never an empty sitemap, never too big', () => {
 
 describe('robots.txt', () => {
   it('points at the sitemap index and the real sitemap files only', () => {
-    const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
+    const robots = robotsTxt();
     expect([...robots.matchAll(/^Sitemap: (.+)$/gm)].map((m) => m[1])).toEqual(ROBOTS_SITEMAPS);
     expect(ROBOTS_SITEMAPS).toEqual(['https://nm7.si/sitemap.xml', 'https://nm7.si/sitemap-pages.xml', 'https://nm7.si/sitemap-jobs.xml', 'https://nm7.si/sitemap-salaries.xml', 'https://nm7.si/sitemap-reports.xml']);
   });

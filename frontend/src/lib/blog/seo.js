@@ -2,6 +2,7 @@
 import { POST_SEO } from '../seo/titles.js';
 import { DEFAULT_AUTHOR, byline } from './byline.js';
 import { faqFromContent } from './faq.js';
+import { breadcrumbJsonLd } from '../structuredData.js';
 import { BLOG_ALT, blogImagePath, ogUrl } from '../seo/ogMeta.js';
 
 export const ORIGIN = 'https://nm7.si';
@@ -46,11 +47,7 @@ export const categoryMeta = (c, count, page = 1) => ({
   noindex: count === 0,
 });
 
-const crumbs = (items) => ({
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
-});
+const crumbs = (items) => breadcrumbJsonLd(items); // the shared builder (lib/structuredData.js)
 
 export function postJsonLd(p) {
   const m = postMeta(p);

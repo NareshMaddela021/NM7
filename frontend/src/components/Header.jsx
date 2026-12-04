@@ -64,11 +64,11 @@ const FLOW = [
 
 // Public header links. The home page passes them translated (labels), with the language code (lang).
 const LABELS = { build: 'Build a resume', jobs: 'Jobs', templates: 'Templates', linkedin: 'LinkedIn', pricing: 'Pricing', orgs: 'For organizations', blog: 'Blog', scan: 'Free scan', buildFree: 'Build free', menu: 'Menu',
-  companies: 'For companies', colleges: 'For colleges', students: 'For students', studentHome: 'Student home' };
+  companies: 'For companies', colleges: 'For colleges', students: 'For students', studentHome: 'Student home', playground: 'Code playground' };
 
 /**
  * "For students" in the main menu (round P): a small dropdown with the student tools that used to sit in the menu
- * (Build a resume, Templates, LinkedIn) plus the free scan and the home page's student tab. Desktop: a panel under
+ * (Build a resume, Templates, LinkedIn) plus the free scan, the code playground and the home page's student tab. Desktop: a panel under
  * the button; phone (inside the open Menu): the links open in place. Escape, a click outside or a new page closes it.
  */
 function StudentsMenu({ L }) {
@@ -85,7 +85,7 @@ function StudentsMenu({ L }) {
     document.addEventListener('click', close); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const here = ['/builder', '/templates', '/linkedin'].some((p) => pathname.startsWith(p));
+  const here = ['/builder', '/templates', '/linkedin', '/playground'].some((p) => pathname.startsWith(p));
   return (
     <div ref={ref} className="nav-drop" data-open={open}>
       <button type="button" className="nav-drop-btn" aria-expanded={open} aria-controls="students-menu" data-here={here} onClick={() => setOpen(!open)}>
@@ -97,6 +97,7 @@ function StudentsMenu({ L }) {
         <NavLink to="/templates">{L.templates}</NavLink>
         <NavLink to="/linkedin">{L.linkedin}</NavLink>
         <Link to="/pricing#scan">{L.scan}</Link>
+        <NavLink to="/playground">{L.playground}</NavLink>
       </div>
     </div>
   );

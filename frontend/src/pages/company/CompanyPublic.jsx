@@ -10,6 +10,8 @@ import LangSwitch from '../../components/LangSwitch';
 import SiteFooter from '../../components/SiteFooter';
 import { headerLabels, useLang } from '../../lib/i18n';
 import { usePageMeta } from '../../lib/meta';
+import { companyBreadcrumbJsonLd } from '../../lib/pageJsonLd';
+import { useStructuredData } from '../../lib/useStructuredData';
 import { http } from '../../services/http';
 import { JobCard } from '../jobs/Jobs';
 import { ReplyBadge, TrustWhy } from '../jobs/Trust';
@@ -32,6 +34,7 @@ export default function CompanyPublic() {
   }, [slug]);
   const c = st.c;
   usePageMeta({ title: c ? t('co.pub.metaTitle', { name: c.name }) : t('co.pub.goneTitle'), description: c ? (c.about || t('co.pub.metaDesc', { name: c.name })).slice(0, 150) : t('co.pub.goneTitle'), noindex: !c, path: `/companies/${slug}` });
+  useStructuredData('crumbs', c ? companyBreadcrumbJsonLd(c, slug) : null);
   return (
     <>
       <Header labels={headerLabels(t)} lang={lang} />

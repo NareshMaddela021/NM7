@@ -9,8 +9,7 @@
 // language is on, and its strings show as soon as it arrives (English until then). Round L: home.json's moved out of
 // the main bundle too, so React Router 7 fits the Easy dashboard's 150 KB budget.
 import { Fragment, createElement, useSyncExternalStore } from 'react';
-import { en as HOME_EN } from '../i18n/home.json';
-import { en as PAGES_EN } from '../i18n/pages.json';
+import { EN } from '../i18n/en.js';
 
 export const LANGS = [['en', 'English'], ['te', 'తెలుగు'], ['hi', 'हिन्दी']];
 export const STORE_KEY = 'nm7-lang';
@@ -26,8 +25,9 @@ const FONTS = {
 };
 
 /** Both string files as one table per language (a key lives in only one of them). Telugu and Hindi are added by
- * loadLang(). */
-export const STRINGS = { en: { ...HOME_EN, ...PAGES_EN }, te: {}, hi: {} };
+ * loadLang(). P2 speed: English arrives in key groups with the code that uses them (src/i18n/en.js,
+ * scripts/en-strings.mjs), so the main bundle carries only the groups its own files use. */
+export const STRINGS = { en: EN, te: {}, hi: {} };
 const LOADERS = {
   // one named export per import, so the bundler keeps only that language of each file
   te: () => Promise.all([import('../i18n/home.json?te').then(({ te }) => te), import('../i18n/pages.json?te').then(({ te }) => te)])
@@ -119,7 +119,7 @@ export function rich(s, parts = {}) {
 }
 
 /** The header's public links in the current language (Header's `labels`). */
-export const headerLabels = (t) => Object.fromEntries(['build', 'jobs', 'templates', 'pricing', 'orgs', 'blog', 'scan', 'buildFree', 'menu', 'companies', 'colleges', 'students', 'studentHome', 'linkedin'].map((k) => [k, t(`nav.${k}`)]));
+export const headerLabels = (t) => Object.fromEntries(['build', 'jobs', 'templates', 'pricing', 'orgs', 'blog', 'scan', 'buildFree', 'menu', 'companies', 'colleges', 'students', 'studentHome', 'linkedin', 'playground'].map((k) => [k, t(`nav.${k}`)]));
 
 /** [t, lang]: t('hero.title'), t('seeker.chip.templates', { n: 18 }). Re-renders when the language changes. */
 export function useLang() {

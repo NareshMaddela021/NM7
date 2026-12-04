@@ -2,6 +2,7 @@
 // answers are the site's own (the same strings as the current home page, /for-orgs, /for-companies and the terms).
 // No testimonials, client logos or invented numbers: the only numbers shown come from the live jobs API.
 import { translate } from '../../lib/i18n';
+import { faqPageJsonLd } from '../../lib/structuredData';
 import { PROMISES } from '../../lib/pricing';
 import { TEMPLATE_COUNT } from '../home/templateMeta';
 
@@ -190,18 +191,15 @@ export const FAQ = [
 ];
 
 export const ORIGIN = 'https://nm7.si';
+/** The answer-first line under the home page headline (round P4, AI search): what Nm7 is and who it is for. */
+export const SUMMARY = `Nm7 is a hiring and career platform for India. Companies hire any role in ${HIRE_MINUTES} minutes, job seekers from freshers to 15+ years and college students get 360° support, and colleges run placements.`;
 export const META = {
   title: `Nm7 — ${HERO_HEADLINE}`,
   description: `Companies hire any role in ${HIRE_MINUTES} minutes. Job seekers from freshers to 15+ years and college students get 360° support, and colleges run placements, all on Nm7.`,
 };
 
-/** Organization + WebSite (with the jobs search box) + FAQPage structured data. */
-export function structuredData(origin = ORIGIN) {
-  return [
-    { '@context': 'https://schema.org', '@type': 'Organization', name: 'Nm7', url: origin, logo: `${origin}/favicon.svg`, description: META.description },
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Nm7', url: origin,
-      potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${origin}/jobs?q={search_term_string}` }, 'query-input': 'required name=search_term_string' } },
-    { '@context': 'https://schema.org', '@type': 'FAQPage',
-      mainEntity: FAQ.flatMap(([, qs]) => qs).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-  ];
+/** The home page's FAQPage, from the FAQ shown on the page. The Organization and WebSite (with the jobs search box)
+ *  blocks are sitewide: the build puts them in every page's raw HTML (lib/structuredData.js, vite.config.js). */
+export function structuredData() {
+  return [faqPageJsonLd(FAQ.flatMap(([, qs]) => qs))];
 }
