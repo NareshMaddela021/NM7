@@ -53,7 +53,7 @@ for (const [label, opts] of SIZES) {
       await page.goto('/me/simple/roles');
       await expect(page.getByTestId('sx-role')).toHaveCount(3);
       await expect(page.getByTestId('sx-role').first()).toContainText('Accounts assistant');
-      await expect(page.getByTestId('sx-roles-go')).toHaveAttribute('href', '/me/roles');
+      await expect(page.getByTestId('sx-roles-go')).toHaveCount(0); // no link to /me/roles (the page still opens)
       expect(await noSideScroll(page)).toBe(true);
     });
   });

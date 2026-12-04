@@ -234,7 +234,7 @@ export const READY_PATHS = { resume: '/me/simple/resume', score: '/me/simple/fix
 export const MORE = [
   ['resumes', '/me/resumes'], ['profile', '/me/profile'], ['ats', '/me/ats'], ['auto', '/me/auto-apply/v2'],
   ['covers', '/me/covers'], ['certs', '/me/certificates'], ['orders', '/me/orders'], ['messages', '/me/messages'],
-  ['share', '/me/share'], ['groups', '/me/groups'], ['payments', '/me/payments'], ['settings', '/me/settings'], ['help', '/me/help'], ['hire', '/me/simple/hire'], ['roles', '/me/simple/roles'], ['playground', '/playground'],
+  ['share', '/me/share'], ['groups', '/me/groups'], ['payments', '/me/payments'], ['settings', '/me/settings'], ['help', '/me/help'], ['hire', '/me/simple/hire'], ['playground', '/playground'],
 ];
 
 

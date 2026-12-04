@@ -63,8 +63,8 @@ describe('simple screen strings', () => {
     }
   });
 
-  it('Phase 6 S1: the role finder opens inside the easy dashboard', () => {
-    expect(MORE.find(([k]) => k === 'roles')?.[1]).toBe('/me/simple/roles');
+  it('Find my role is not in the easy dashboard menu; the code playground is', () => {
+    expect(MORE.find(([k]) => k === 'roles')).toBeUndefined();
     expect(MORE.find(([k]) => k === 'playground')?.[1]).toBe('/playground'); // the code playground
     expect(PAGES.en['simple.rf.jobs.one']).toBe('1 live job now');
   });
