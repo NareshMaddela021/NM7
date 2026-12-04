@@ -1,4 +1,4 @@
-// The example person (Sai Varsha) is never saved: "New blank" in My resumes starts truly empty (only the account's
+// The example person (Sai Varsha) is never saved: "New resume" > "Start from scratch" in My resumes starts truly empty (only the account's
 // name, email and phone), even when this browser still holds an old draft filled with the sample; the old draft is
 // cleaned once; nothing of the sample reaches the server, the Job Profile or the browser draft. Desktop + 390 px phone.
 import { expect, test } from '@playwright/test';
@@ -30,7 +30,7 @@ for (const [label, size] of SIZES) {
   test.describe(label, () => {
     test.use({ viewport: size });
 
-    test('New blank saves no sample text anywhere, even with an old sample draft in this browser', async ({ page }) => {
+    test('New resume from scratch saves no sample text anywhere, even with an old sample draft in this browser', async ({ page }) => {
       const mail = email('blank');
       seed('customer', mail, 'Anjali Kumar', PASSWORD);
       await page.goto('/old-home');
@@ -41,7 +41,9 @@ for (const [label, size] of SIZES) {
       expect(leaks(await drafts(page))).toEqual([]);
 
       await page.goto('/me/resumes');
-      await page.getByRole('button', { name: 'New blank' }).click();
+      await page.getByRole('button', { name: 'New resume' }).first().click(); // asks how to start, then a name
+      await page.getByTestId('start-scratch').click();
+      await page.getByTestId('new-resume-go').click();
       await expect(page).toHaveURL(/\/builder$/);
       await expect(page.getByTestId('save-status')).toHaveText('All changes saved', { timeout: 15_000 });
       await expect(page.getByLabel('Full name')).toHaveValue('Anjali Kumar');
