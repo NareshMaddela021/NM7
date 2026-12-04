@@ -64,7 +64,12 @@ async def customer_profile(order_id: str, auth: CurrentAuth, db: DB) -> dict[str
     p = privacy_of(doc)
     if not doc or not p["experts"]:
         raise ApiError(404, "no_consent", "The customer hasn’t shared their Job Profile.")
-    return {"data": strip_private(doc["data"], salary=p["salary"], personal=p["personal"]), "privacy": p}
+    out = {"data": strip_private(doc["data"], salary=p["salary"], personal=p["personal"]), "privacy": p}
+    if p["personal"]:  # the photo is personal information: only with that switch on too
+        from app.me.photo import photo_of
+
+        out["photo"] = await photo_of(db, order.customer_id)
+    return out
 
 
 @router.patch("/{order_id}")

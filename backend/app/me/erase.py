@@ -65,6 +65,7 @@ from app.core.db import (
     ORDERS,
     ORG_STAFF,
     PRACTICE_ATTEMPTS,
+    PROFILE_PHOTOS,
     PROGRAM_APPS,
     RECRUITER_INVITES,
     RECRUITER_LINKS,
@@ -177,6 +178,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["applications"] = await gone(APPLICATIONS, mine)
     out["ats_checks"] = await gone(ATS_CHECKS, mine)
     out["job_profile"] = await gone(JOB_PROFILES, {"_id": user_id})
+    out["profile_photo"] = await gone(PROFILE_PHOTOS, {"_id": user_id})
     out["job_posts"] = await gone(JOB_MATCHES, mine)  # the pasted posts, matches, tailoring and interview practice
     out["saved_jobs"] = await gone(SAVED_JOBS, mine)
     out["saved_searches"] = await gone(SAVED_SEARCHES, mine)  # PR C
