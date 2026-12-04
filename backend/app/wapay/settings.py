@@ -57,6 +57,11 @@ def mode_of(p: dict[str, Any]) -> Mode:
 
 
 async def payment_mode(db: AsyncDatabase) -> Mode:
+    """Also "off" while Admin → Settings → Pricing visible is off (app/pricing_switch.py): nothing is for sale."""
+    from app.pricing_switch import pricing_visible
+
+    if not await pricing_visible(db):
+        return "off"
     return mode_of(await get_payments(db))
 
 

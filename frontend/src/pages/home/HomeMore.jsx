@@ -10,10 +10,10 @@ import { Icon } from '../../components/ui';
 import { lazyRetry } from '../../lib/chunks';
 import { rich, translate } from '../../lib/i18n';
 import { ROLE_MAX, useFlow } from '../../lib/flow';
-import { ADDONS, PLANS, PROMISES, inr } from '../../lib/pricing';
+import { ADDONS, PLANS, PROMISES, inr, pricesShown } from '../../lib/pricing';
 import { track } from '../../lib/track';
 import { PAY_SOON, usePayMode } from '../../lib/payState';
-import { ORG_FAQ, PlansSkeleton, PlansTable, orgFaq, useOrgPlans } from '../org/OrgPlans';
+import { PlansSkeleton, PlansTable, orgFaq, useOrgPlans } from '../org/OrgPlans';
 import { EXPERT_DEMO } from './expertDemo';
 import { EXAMPLES, bulletScore, improveBullet } from './lineFixer';
 import { TEMPLATES, TEMPLATE_COUNT } from './templateMeta';
@@ -299,7 +299,45 @@ const FEATURES = [
   [10, false, false, true],
 ];
 const PLAN_NAMES = { diy: 'Fix it yourself', expert: 'Expert rewrite', launch: 'Career Launch' }; // product names: not translated
+/** Free for now (Admin -> Settings -> Pricing visible off): what is free, no prices, no expert plans. English only:
+ * Telugu and Hindi are hidden on the live site. */
+export const FREE_NOW = [
+  'PDF and Word downloads of your resume and cover letters',
+  'Every resume template',
+  'AI fixes for your resume lines',
+  'A live ATS score while you write',
+  'Cover letters',
+  'A share link for your resume',
+  'The Tailor pack: job matches and a tailored resume for each job',
+  'The Interview pack: questions with answers from your resume, and practice',
+  'The LinkedIn pack: headline, About, experience and skills, written from your details',
+];
+export const FREE_NOW_NOTE = 'AI features have a fair daily limit per person, so they stay free for everyone.';
+function FreeForNow({ t }) {
+  return (
+    <div className="stack g24" data-testid="pricing-free" lang="en">
+      <div className="stack g12" style={{ maxWidth: 680 }}>
+        <span className="h-eyebrow">{t('pricing.eyebrow')}</span>
+        <h2 id="pricing-h" className="h-sec-title">Free for now</h2>
+        <p className="small muted" style={{ margin: 0 }}>Everything for job seekers is free while we finish building Nm7. Nothing to pay and no card needed.</p>
+      </div>
+      <div className="card stack g12">
+        <ul className="stack g8" style={{ margin: 0, paddingLeft: 0, listStyle: 'none' }}>
+          {FREE_NOW.map((x) => <li key={x} className="row g8" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}><Check /><span>{x}</span></li>)}
+        </ul>
+        <span className="xs muted">{FREE_NOW_NOTE}</span>
+        <span><Link to="/builder" className="btn btn-ink">Build your resume</Link></span>
+      </div>
+    </div>
+  );
+}
+
 export function Pricing({ goPlan, t }) {
+  if (!pricesShown()) return <FreeForNow t={t} />;
+  return <PaidPricing goPlan={goPlan} t={t} />;
+}
+
+function PaidPricing({ goPlan, t }) {
   const [table, setTable] = useState(false);
   const off = usePayMode()?.mode === 'off'; // no Razorpay keys yet: paid plans say "Payments coming soon", no checkout
   const soon = (style) => <span className="btn btn-lg btn-outline" aria-disabled="true" data-testid="pay-soon" lang="en" style={{ ...style, opacity: 0.7, cursor: 'not-allowed' }}>{PAY_SOON}</span>;
@@ -411,7 +449,7 @@ export function OrgPlans({ t }) {
       {st.loading ? <PlansSkeleton />
         : st.data ? <PlansTable data={st.data} t={t} />
           : <p className="small muted">{rich(t('home.more.orgplans.fallback'), { link: <Link to="/for-orgs" onClick={() => track('to_for_orgs')}>{t('home.more.orgplans.link')}</Link> })}</p>}
-      <span className="small muted">{st.data?.gstOn ? `${t('home.more.orgplans.gst', { n: st.data.gstRatePct })} ` : ''}{t('home.more.orgplans.invoice')} <Link to="/for-orgs" onClick={() => track('to_for_orgs')}>{t('home.more.orgplans.details')}</Link></span>
+      <span className="small muted">{st.data?.pricingVisible === false ? '' : <>{st.data?.gstOn ? `${t('home.more.orgplans.gst', { n: st.data.gstRatePct })} ` : ''}{t('home.more.orgplans.invoice')}</>} <Link to="/for-orgs" onClick={() => track('to_for_orgs')}>{t('home.more.orgplans.details')}</Link></span>
     </div>
   );
 }
@@ -419,7 +457,10 @@ export function OrgPlans({ t }) {
 /* ---------- 12 · FAQ ---------- */
 /** The job seekers' FAQ (faq.seeker.1–8 in src/i18n/pages.json) in one language; tr = (key, values) -> string. */
 const SEEKER_VARS = { 1: { n: TEMPLATE_COUNT }, 6: { h: HOURS }, 7: { n: PROMISES.retentionDays }, 8: { p: PROMISES.paymentProvider } };
-export const seekerFaq = (tr) => [1, 2, 3, 4, 5, 6, 7, 8].map((i) => [tr(`faq.seeker.${i}.q`), tr(`faq.seeker.${i}.a`, SEEKER_VARS[i])]);
+const FREE_FAQ_1 = 'Yes. The builder, every template, the ATS score, downloads, cover letters and the Tailor, Interview and LinkedIn packs are free for now. You need a free account to download.';
+/** Free for now: no answers about paid experts, delivery or payment methods, and question 1 says what is free. */
+export const seekerFaq = (tr, shown = pricesShown()) => (shown ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4, 7])
+  .map((i) => [tr(`faq.seeker.${i}.q`), !shown && i === 1 ? FREE_FAQ_1 : tr(`faq.seeker.${i}.a`, SEEKER_VARS[i])]);
 export const SEEKER_FAQ = seekerFaq((k, v) => translate('en', k, v)); // English: Google's FAQ rich results
 function Faq({ t }) {
   const [cur, tab] = useTabs(['seekers', 'orgs'], 'seekers');
@@ -458,7 +499,7 @@ export default function HomeMore({ t, lang, scanError }) {
   // FAQ rich results for Google
   useEffect(() => {
     const s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'faq-ld';
-    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [...SEEKER_FAQ, ...ORG_FAQ].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [...seekerFaq((k, v) => translate('en', k, v)), ...orgFaq()].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
     document.head.appendChild(s);
     return () => s.remove();
   }, []);
@@ -477,7 +518,7 @@ export default function HomeMore({ t, lang, scanError }) {
             <span className="h-eyebrow">{t('home.more.stronger.eyebrow')}</span>
             <h2 id="stronger-h" className="h-sec-title">{t('home.more.stronger.title')}</h2>
           </div>
-          <div className="hx-stronger"><LineFixer t={t} /><ScanBox scanError={scanError} t={t} /><Expert goExpert={() => goPlan('expert')} t={t} /></div>
+          <div className="hx-stronger"><LineFixer t={t} /><ScanBox scanError={scanError} t={t} />{pricesShown() && <Expert goExpert={() => goPlan('expert')} t={t} />}</div>
         </div>
       </section>
       {/* 7 */}

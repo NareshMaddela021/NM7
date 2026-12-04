@@ -1,4 +1,5 @@
 // Footer with the policy links Razorpay and customers expect on every public page.
+import { expertPlansShown } from '../lib/pricing'; // free for now: "Become an expert" only while expert plans are sold
 import { Link } from 'react-router-dom';
 import { LEGAL } from '../lib/legal';
 import { SOCIAL, SISTER_SITE } from '../lib/homeContent';
@@ -35,7 +36,7 @@ export default function SiteFooter() {
         <span className="row g16">
           <a href={SISTER_SITE.url} target="_blank" rel="noreferrer" title={SISTER_SITE.blurb}>{SISTER_SITE.name} <IcExternal size={14} /></a>
           {Object.entries(SOCIAL).filter(([, u]) => u).map(([k, u]) => <a key={k} href={u} target="_blank" rel="noreferrer" style={{ textTransform: 'capitalize' }}>{k === 'x' ? 'X' : k}</a>)}
-          <Link to="/signup?role=expert">Become an expert</Link>{user ? <Link to={homeFor(user)}>My dashboard</Link> : <Link to="/login">Sign in</Link>}</span>
+          {expertPlansShown() && <Link to="/signup?role=expert">Become an expert</Link>}{user ? <Link to={homeFor(user)}>My dashboard</Link> : <Link to="/login">Sign in</Link>}</span>
       </div>
     </footer>
   );

@@ -1,6 +1,7 @@
 // One account for individuals: the sign-up page (no tabs, one tick, no company / college words but the footer link),
 // the role picker ("What would you like to do?") and the account menu's role switcher (preview accounts).
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PRICING } from '../../lib/pricing';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { Signup } from './Auth';
@@ -61,6 +62,8 @@ describe('the sign-up page', () => {
 });
 
 describe('the role picker and the switcher (preview accounts)', () => {
+  beforeEach(() => { PRICING.visible = true; }); // the expert role is offered only while prices are shown
+  afterEach(() => { PRICING.visible = false; });
   it('a new account picks roles; the expert role needs the Expert Terms and starts the application', async () => {
     await signUp({ name: 'Asha Rao', email: 'asha-picker@example.com', phone: '', password: 'Strong-pass-1', confirm: 'Strong-pass-1', agree: true, pickRoles: true });
     const u = await verifyEmail('asha-picker@example.com', DEMO_CODE);
@@ -73,6 +76,11 @@ describe('the role picker and the switcher (preview accounts)', () => {
     expect(picker).toMatch(/data-role="expert"[^>]*><input type="checkbox"[^>]*checked=""/); // preselected from the link
     expect(picker).not.toMatch(/data-role="jobseeker"[^>]*><input type="checkbox"[^>]*checked=""/);
     expect(text(picker)).toContain('I agree to the Expert Terms');
+    PRICING.visible = false; // free for now (prices hidden): no expert role to pick
+    const free = text(at('/welcome?role=expert', <Welcome />));
+    expect(free).toContain('Find a job');
+    expect(free).not.toContain('Work as an expert');
+    PRICING.visible = true;
 
     await expect(addRoles({ add: ['jobseeker', 'expert'] })).rejects.toMatchObject({ code: 'expert_terms' });
     const v = await addRoles({ add: ['jobseeker', 'expert'], active: 'jobseeker', expertTerms: true });

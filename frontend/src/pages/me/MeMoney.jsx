@@ -5,7 +5,7 @@ import { useFlow } from '../../lib/flow';
 import { useToast } from '../../components/ui';
 import { useMe, payments, orderView, buyAddon, upgradeOrder, getMe } from '../../lib/customerStore';
 import { useExpertOrders } from '../../lib/expertStore';
-import { PLANS, ADDONS, PROMISES, RESUME_PLANS, inr, upgradePrice } from '../../lib/pricing';
+import { PLANS, ADDONS, PROMISES, RESUME_PLANS, inr, upgradePrice, pricesShown } from '../../lib/pricing';
 import { COMING_SOON, buyPack, packStatus } from '../../lib/linkedin/pack';
 import { PAY_SOON, payErrorLine, usePayMode } from '../../lib/payMode';
 import { MeHead } from './MeLayout';
@@ -13,7 +13,7 @@ import { PayDialog } from './MeOrders';
 import { downloadInvoice, fmtDay } from './shared';
 import { Chip, Empty, MeCard, Stat } from './kit';
 import '../../styles/me-account.css';
-import { IcRefresh } from '../../components/icons';
+import { IcCheck, IcRefresh } from '../../components/icons';
 
 /** A plan's short text as a list of points (its own words, split at commas, "+" and "and"). */
 const points = (blurb) => blurb.split(/,\s*|\s\+\s|\s+and\s+/).map((x) => x.trim()).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1));
@@ -74,6 +74,18 @@ export function MeUpgrade() {
   const live = me.orders.map(orderView).filter((o) => o.live);
   const o = live[0];
   const owned = o ? o.addons.map((a) => a.id) : [];
+  if (!pricesShown()) {
+    return (
+      <>
+        <MeHead title="Upgrade & add-ons" sub="Nothing to buy right now: everything for job seekers is free for now." />
+        <MeCard as="section" label="Free for now" icon={<IcCheck />} title="Free for now" sub="AI features have a fair daily limit per person, so they stay free for everyone.">
+          <ul className="mplan-feat" data-testid="up-free">{['PDF and Word downloads', 'Every template', 'AI line fixes and the live ATS score', 'Cover letters and share links', 'Tailor, Interview and LinkedIn packs'].map((x) => <li key={x}>{x}</li>)}</ul>
+          <Link to="/builder" className="btn btn-signal" style={{ alignSelf: 'flex-start' }}>Open the builder</Link>
+        </MeCard>
+        <PackCard />
+      </>
+    );
+  }
   return (
     <>
       <MeHead title="Upgrade & add-ons" sub={o ? `For your active order ${o.id}. Pay only the difference.` : 'Add-ons work with an order in progress.'} />
@@ -137,8 +149,8 @@ function PackCard() {
     <section className="mcard mcard-accent acc-pack" aria-label="LinkedIn pack" data-testid="up-li-pack">
       <span className="mcard-ic blue" aria-hidden="true">in</span>
       <span className="stack g4" style={{ flex: '1 1 240px', minWidth: 0 }}>
-        <strong className="mserif acc-pack-t">LinkedIn pack · {inr(st.price)}</strong>
-        <span className="small muted">Headlines, About in 3 styles, experience, skills, a banner and URL ideas, from your own details. Included in Career Launch.</span>
+        <strong className="mserif acc-pack-t">LinkedIn pack{pricesShown() ? ` · ${inr(st.price)}` : ''}</strong>
+        <span className="small muted">Headlines, About in 3 styles, experience, skills, a banner and URL ideas, from your own details.{pricesShown() ? ' Included in Career Launch.' : ' Free for now.'}</span>
       </span>
       {st.owned ? <Link to="/linkedin#pack" className="btn btn-signal">Open my LinkedIn pack</Link>
         : st.onSale ? <button type="button" className="btn btn-signal" onClick={buy} disabled={busy}>{busy ? 'Waiting for your payment…' : `Buy ${inr(st.price)}`}</button>

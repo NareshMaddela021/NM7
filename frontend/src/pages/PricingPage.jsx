@@ -11,7 +11,8 @@ import PageHero from '../components/PageHero';
 import { headerLabels, useLang } from '../lib/i18n';
 import { useFlow } from '../lib/flow';
 import { OrgPlans, Pricing, ScanBox } from './home/HomeMore';
-import { PAGES } from '../content/featurePages';
+import { pricingPageFor } from '../content/featurePages';
+import { pricesShown } from '../lib/pricing';
 import FeatureSections, { Answer, LastUpdated } from './features/FeatureSections';
 import { useLiveAbout } from './features/featureHooks';
 import '../styles/home.css';
@@ -22,6 +23,8 @@ export default function PricingPage() {
   const { hash, state } = useLocation();
   const { setAddon } = useFlow();
   const live = useLiveAbout().data?.live || null;
+  const shown = pricesShown();
+  const page = pricingPageFor(shown);
   const goPlan = (k) => { if (k === 'diy') nav('/builder'); else { setAddon(k === 'launch'); nav('/checkout'); } };
   useEffect(() => {
     if (!hash) return;
@@ -32,12 +35,12 @@ export default function PricingPage() {
     <>
       <Header labels={headerLabels(t)} lang={lang} />
       <main id="main" tabIndex={-1} className="pp" lang={lang}>
-        <PageHero id="pricing-top" kicker="Pricing" title="Prices for job seekers, colleges and organizations" sub="On Nm7, your resume, the ATS scan and job applications are free. Pay once for an expert or extras, with a GST invoice." shape="badge" />
-        <section className="h-pad" aria-label="In short" style={{ paddingBottom: 0 }}><div className="h-wrap stack g8" style={{ maxWidth: 760 }}><LastUpdated /><Answer page={PAGES.pricing} /></div></section>
+        <PageHero id="pricing-top" kicker="Pricing" title={shown ? 'Prices for job seekers, colleges and organizations' : 'Free for now for job seekers'} sub={shown ? 'On Nm7, your resume, the ATS scan and job applications are free. Pay once for an expert or extras, with a GST invoice.' : 'Your resume, downloads, templates, the ATS score, cover letters and the job packs are free for now. Colleges and organizations, talk to us.'} shape="badge" />
+        <section className="h-pad" aria-label="In short" style={{ paddingBottom: 0 }}><div className="h-wrap stack g8" style={{ maxWidth: 760 }}><LastUpdated /><Answer page={page} /></div></section>
         <section id="pricing" className="h-pad" aria-labelledby="pricing-h"><div className="h-wrap stack g32" id="plans"><Pricing goPlan={goPlan} t={t} /></div></section>
         <section className="h-pad tint-lav" aria-label="Free ATS scan"><div className="h-wrap" style={{ maxWidth: 640 }}><ScanBox scanError={state?.scanError || null} t={t} /></div></section>
         <section id="org-plans" className="h-pad" aria-labelledby="orgplans-h"><div className="h-wrap"><OrgPlans t={t} /></div></section>
-        <section id="how-pricing-works" className="h-pad" aria-label="How pricing works"><div className="h-wrap stack g24" style={{ maxWidth: 760 }}><FeatureSections page={PAGES.pricing} live={live} /></div></section>
+        <section id="how-pricing-works" className="h-pad" aria-label="How pricing works"><div className="h-wrap stack g24" style={{ maxWidth: 760 }}><FeatureSections page={page} live={live} /></div></section>
       </main>
       <SiteFooter />
     </>

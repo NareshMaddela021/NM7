@@ -1,4 +1,5 @@
 // Sign in, sign up (customer or expert, confirmed with an email code), forgot password, admin two-step login, and route guards.
+import { expertPlansShown } from '../../lib/pricing'; // free for now: no expert sign-up while expert plans are paused
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Logo, ThemeToggle } from '../../components/Header';
@@ -172,7 +173,7 @@ export function Login() {
         {err && <p role="alert" className="error" style={{ margin: 0 }}>{err}</p>}
         <button type="submit" className="btn btn-ink btn-lg" disabled={busy}>{busy && <Spinner />}{t('signin.button')}</button>
       </form>
-      <span className="small">{t('signin.new')} <Link to={`/signup${next ? `?next=${encodeURIComponent(next)}` : ''}`}>{t('signin.create')}</Link> · {t('signin.experts')} <Link to="/signup?role=expert">{t('signin.joinExpert')}</Link></span>
+      <span className="small">{t('signin.new')} <Link to={`/signup${next ? `?next=${encodeURIComponent(next)}` : ''}`}>{t('signin.create')}</Link>{expertPlansShown() && <> · {t('signin.experts')} <Link to="/signup?role=expert">{t('signin.joinExpert')}</Link></>}</span>
       <Link to="/for-orgs" className="xs" data-testid="org-link">Hiring or placements? Go to Nm7 for companies / colleges</Link>
       <Demo>
         sample accounts use password <code>{SAMPLE_PASSWORD}</code>; every email code is <code>{DEMO_CODE}</code>.{' '}

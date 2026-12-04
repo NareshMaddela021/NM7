@@ -12,7 +12,7 @@
 // flashes or moves). vercel.json rewrites each route to its file.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PAGES, PAGE_ORDER } from '../src/content/featurePages.js';
+import { PAGES, PAGE_ORDER, withPricing } from '../src/content/featurePages.js';
 import { llmsFull, pageHtml, pageJsonLd, pricingMarkdown } from '../src/lib/featurePages.js';
 import { olderBase, page } from './prerender-blog.mjs';
 import { ogUrl } from '../src/lib/seo/ogMeta.js';
@@ -80,7 +80,7 @@ export async function prerenderFeatures({ dist, log = console, ctx = null, ...op
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
   const { staticImage, imageKeyFor } = await loadStatic();
   for (const k of PAGE_ORDER) {
-    const p = PAGES[k];
+    const p = withPricing(PAGES[k], live.prices?.visible);
     const file = join(dist, p.path, 'index.html');
     mkdirSync(join(file, '..'), { recursive: true });
     writeFileSync(file, featureFile(template, p, live, staticImage(imageKeyFor(p.path))));

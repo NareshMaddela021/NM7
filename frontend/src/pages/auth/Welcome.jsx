@@ -3,6 +3,7 @@
 // (lib/roles.js). A role from the link (?role=jobseeker|student|expert, from the home page buttons and old sign-up
 // links) is ticked already. Working as an expert starts the expert application; paid work comes only after Nm7
 // approves it.
+import { expertPlansShown } from '../../lib/pricing';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Logo, ThemeToggle } from '../../components/Header';
@@ -35,7 +36,9 @@ export default function Welcome() {
   if (!ready) return <main className="container row g8" style={{ padding: 40 }} aria-busy="true"><Spinner /><span className="muted">Loading…</span></main>;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(`/welcome${adding ? '?add=1' : ''}`)}`} replace />;
   if (user.role === 'admin') return <Navigate to="/admin" replace />;
-  const open = ROLES.filter((r) => !have.includes(r));
+  // free for now: "Work as an expert" only while expert plans are sold (people who are experts already keep it)
+  const roles = ROLES.filter((r) => r !== 'expert' || expertPlansShown() || have.includes('expert'));
+  const open = roles.filter((r) => !have.includes(r));
   const needTerms = picked.includes('expert') && !have.includes('expert');
   const needAgree = !!user.rolesPending && user.hasPassword === false; // made with Google: never saw the form
   const toggle = (r) => { setErr(''); setPicked((p) => (p.includes(r) ? p.filter((x) => x !== r) : [...p, r])); };
@@ -62,7 +65,7 @@ export default function Welcome() {
         <form className="stack g12" noValidate onSubmit={submit} data-testid="role-picker">
           <fieldset className="stack g12" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
             <legend className="sr-only">Roles</legend>
-            {ROLES.map((r) => {
+            {roles.map((r) => {
               const mine = have.includes(r);
               const on = mine || picked.includes(r);
               return (

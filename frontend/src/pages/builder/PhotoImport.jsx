@@ -8,7 +8,7 @@ import { isPhone, showPhone } from '../../lib/phone';
 import { currentUser } from '../../lib/auth';
 import { ID_FIELDS, MAX_PHOTOS, isEmptyReview, preparePhoto, readPhotos, toReview } from '../../lib/photoImport';
 
-const HELPS = ['Aadhaar card — front and back', 'PAN card, voter ID or driving licence', 'Experience letters or salary slips', 'Company ID card', 'ITI or training certificates', 'Marksheets (any class)', 'A handwritten note about your work', 'An old resume'];
+const HELPS = ['Certificates (school, ITI, college or training)', 'PAN card, voter ID or driving licence', 'Experience letters or salary slips', 'Company ID card', 'Marksheets (any class)', 'A handwritten note about your work', 'An old resume'];
 const CONSENT = 'I agree Nm7 reads my name, address and date of birth from this card. The ID number is not saved.';
 const big = { fontSize: 17, lineHeight: 1.5 };
 
@@ -66,7 +66,7 @@ export default function PhotoImport({ onDone, onBack, doneLabel = 'Looks right',
     <Wrap className="container stack g20" style={{ maxWidth: 820, padding: '40px 20px 64px', ...pad }} aria-labelledby="ph-h">
       <div className="stack g8">
         <h1 id="ph-h" className="display" style={{ fontSize: 'clamp(28px,5vw,40px)' }}>{title}</h1>
-        <p style={big}>Take photos of your Aadhaar, work papers or a handwritten note. We’ll read them and fill your resume. You check everything before it’s saved.</p>
+        <p style={big}>Take photos of your certificates, marksheets or a handwritten note. We’ll read them and fill your resume. You check everything before it’s saved.</p>
       </div>
       <section className="well stack g8" aria-label="What helps">
         <strong>What helps (up to {MAX_PHOTOS} photos)</strong>
@@ -86,7 +86,7 @@ export default function PhotoImport({ onDone, onBack, doneLabel = 'Looks right',
               {p.url ? <img src={p.url} alt={`Photo ${i + 1}`} style={{ width: '100%', height: 160, objectFit: 'cover', borderRadius: 8, background: 'var(--sunken)' }} /> : null}
               <strong className="small">Photo {i + 1}</strong>
               {p.error ? <span role="alert" className="error">{p.error}</span> : (
-                <label className="check small" style={{ alignItems: 'flex-start' }}><input type="checkbox" checked={p.isId} onChange={(e) => set(p.key, { isId: e.target.checked })} />This is an ID card (Aadhaar, PAN, voter ID, licence)</label>
+                <label className="check small" style={{ alignItems: 'flex-start' }}><input type="checkbox" checked={p.isId} onChange={(e) => set(p.key, { isId: e.target.checked })} />This is an ID card (PAN, voter ID, licence)</label>
               )}
               <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start', color: 'var(--danger)' }} onClick={() => setPhotos((ps) => ps.filter((x) => x.key !== p.key))}>Remove photo {i + 1}</button>
             </li>

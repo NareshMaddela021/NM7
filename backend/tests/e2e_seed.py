@@ -300,6 +300,10 @@ async def main(cmd: str, *args: str) -> dict:
         from app.admin import test_users
 
         return await test_users.create(db)
+    if cmd == "site-pricing":  # Admin → Settings → "Pricing visible" (free for now): on | off
+        (state,) = args
+        await db["settings"].update_one({"_id": "site"}, {"$set": {"pricing.visible": state == "on"}}, upsert=True)
+        return {"ok": True}
     if cmd == "site-langs":  # Admin → Settings → "Show Telugu and Hindi" (item 41): on | off
         (state,) = args
         await db["settings"].update_one({"_id": "site"}, {"$set": {"languages.te_hi": state == "on"}}, upsert=True)

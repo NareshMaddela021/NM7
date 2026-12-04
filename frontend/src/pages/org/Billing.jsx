@@ -236,6 +236,12 @@ export default function Billing({ orgId }) {
             <Usage s={s} />
             {data.discountPct > 0 && <span className="xs ob-discount">Your organization has a {data.discountPct}% discount on plans.</span>}
           </section>
+          {data.pricingVisible === false ? ( // free for now: no prices or checkout, "Talk to us" for a bigger plan
+            <section className="stack g12" aria-label="Plans" data-testid="org-talk">
+              <strong className="ob-h">Need a bigger plan?</strong>
+              <span className="small muted">Talk to us about bigger drives and placements: <a href="/for-orgs#talk">nm7.si/for-orgs</a>.</span>
+            </section>
+          ) : (
           <section className="stack g12" aria-label="Plans">
             <strong className="ob-h">{s.state === 'free' ? 'Upgrade' : 'Renew or change plan'}</strong>
             <div className="ob-plans">
@@ -243,6 +249,7 @@ export default function Billing({ orgId }) {
             </div>
             <span className="xs muted">{data.gstOn ? `GST (${data.gstRatePct}%) is added at checkout. ` : ''}Paying by bank transfer or purchase order? Use “Talk to us” on nm7.si/for-orgs and we’ll send a proforma invoice.</span>
           </section>
+          )}
           <div className="ob-two">
             <Details data={data} onSaved={st.reload} />
             <section className="mcard" aria-label="Payments">

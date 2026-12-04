@@ -8,7 +8,7 @@ import CodeBox from './CodeBox';
 import { http } from '../services/http';
 import { PAY_SOON, buy as buyPlan, payErrorLine } from '../lib/payMode';
 import { reloadMe } from '../lib/customerStore';
-import { PLANS } from '../lib/pricing';
+import { PLANS, pricesShown } from '../lib/pricing';
 
 const rs = (n) => `Rs ${Number(n).toLocaleString('en-IN', Number.isInteger(Number(n)) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const PASS_WHAT = 'Unlimited PDF and Word downloads, the Tailor pack, the Interview pack (with voice practice) and the LinkedIn pack, for 12 months.';
@@ -34,7 +34,7 @@ export default function PassOffer({ onBought, compact = false }) {
   const [busy, setBusy] = useState(false);
   const [quote, setQuote] = useState(null);
   const off = st?.mode === 'off' && PLANS.annual_pass?.active !== false;
-  if (!st || st.active || !(st.onSale || off)) return null;
+  if (!st || st.active || !(st.onSale || off) || !pricesShown()) return null; // free for now: no pass offer
   const price = quote ? quote.final / 100 : st.price;
   const done = async () => {
     const fresh = await http('/api/me/pass').catch(() => null);
