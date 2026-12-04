@@ -92,7 +92,7 @@ export function PrepBody({ d, t, tg, onAi, busy, note }) {
         </section>
       )}
       <section className="mcard mcard-tight stack g8">
-        <Link to={d.practice} className="btn btn-signal btn-sm" style={{ alignSelf: 'flex-start' }} data-testid="aa2-prep-practice">{t('aa.prep.practice')}</Link>
+        {d.practice && <Link to={d.practice} className="btn btn-signal btn-sm" style={{ alignSelf: 'flex-start' }} data-testid="aa2-prep-practice">{t('aa.prep.practice')}</Link>}
         <span className="xs muted">{t('aa.prep.private')}</span>
       </section>
     </div>

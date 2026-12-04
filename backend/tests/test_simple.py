@@ -94,8 +94,8 @@ async def test_college_simple_by_default(admin_client, make_client, outbox, db):
     assert (await c.get(URL)).json()["mode"] == "full"
     coord, _ = await coordinator(owner, make_client, outbox, org["id"])
     base = f"/api/org/{org['id']}/simple"
-    assert (await coord.get(base)).json() == {"simpleDefault": False}
-    assert (await coord.put(base, json={"simpleDefault": True})).json() == {"simpleDefault": True}
+    assert (await coord.get(base)).json() == {"simpleDefault": False, "siteOn": True}
+    assert (await coord.put(base, json={"simpleDefault": True})).json() == {"simpleDefault": True, "siteOn": True}
     assert (await c.get(URL)).json()["mode"] == "simple"
     # students can still switch
     assert (await c.put(f"{URL}/prefs", json={"mode": "full"})).json()["mode"] == "full"
@@ -103,6 +103,10 @@ async def test_college_simple_by_default(admin_client, make_client, outbox, db):
     assert (await viewer.put(base, json={"simpleDefault": False})).status_code == 403
     assert (await c.get(base)).status_code in (401, 403, 404)  # a student is not staff
     assert await db[AUDIT_LOG].count_documents({"action": "org_simple_default"}) == 1
+    # Admin turns the Easy dashboard off: the college page is told (it hides the option); the choice itself is kept
+    await owner.put("/api/admin/settings", json={"simple": {"on": False}})
+    assert (await coord.get(base)).json() == {"simpleDefault": True, "siteOn": False}
+    assert (await c.get(URL)).json()["mode"] == "full"
 
 
 async def test_counts_and_next_step_from_the_real_resume(client, outbox, db):

@@ -8,7 +8,7 @@ const local = {
   get: () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } },
   set: (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } },
 };
-export const blankProgress = (slug) => ({ slug, started: false, level: '', done: [], known: [], unknown: [], cloud: '', projects: {} });
+export const blankProgress = (slug) => ({ slug, started: false, level: '', done: [], known: [], unknown: [], cloud: '', projects: {}, tasks: {}, quiz: {} });
 
 /** Every roadmap I started and the roadmaps I asked to be told about: { progress: [...], notify: [...] }. */
 export function useRoadmaps() {
@@ -54,5 +54,21 @@ export function useRoadmap(slug) {
     clearTimeout(timer.current);
     timer.current = setTimeout(flush, 700);
   }, [flush]);
-  return { prog, save, saving, error };
+  /** A step quiz attempt: the best score per step is kept (on the server for the live site). */
+  const recordQuiz = useCallback(async (step, score, total) => {
+    const pct = Math.round((100 * score) / total);
+    if (!LIVE) {
+      const l = local.get();
+      const was = { ...blankProgress(slug), ...(l.progress?.[slug] || {}) };
+      const old = was.quiz?.[step];
+      const quiz = { ...(was.quiz || {}), ...(!old || pct >= old.pct ? { [step]: { pct, score, total, passed: pct >= 70, at: Date.now() } } : {}) };
+      local.set({ ...l, progress: { ...(l.progress || {}), [slug]: { ...was, quiz, started: true } } });
+      setProg((p) => ({ ...p, quiz, started: true }));
+      return quiz[step];
+    }
+    const r = await http(`/api/me/roadmaps/${slug}/quiz`, { method: 'POST', body: { step, score, total } });
+    setProg((p) => ({ ...p, quiz: r.quiz, started: true }));
+    return r.quiz[step];
+  }, [slug]);
+  return { prog, save, saving, error, recordQuiz };
 }
