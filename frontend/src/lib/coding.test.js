@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS, PLANNED, TOPICS, lastWeek, levelProgress, streak, todaysChallenge } from './coding';
+import { LEVELS, PLANNED, PROBLEMS, TOPICS, filterProblems, lastWeek, levelProgress, streak, todaysChallenge } from './coding';
 import { readResult } from './coding/run';
 
 describe('coding practice', () => {
@@ -7,6 +7,33 @@ describe('coding practice', () => {
     expect(TOPICS).toHaveLength(20);
     expect(PLANNED).toBe(1000);
     expect(TOPICS[0]).toMatchObject({ n: 1, id: 'basics', name: 'Basics & math' });
+  });
+
+  it('has Topic 1 live: 50 problems, 20 Easy, 20 Medium, 10 Hard, every one complete', () => {
+    const basics = TOPICS[0];
+    expect(basics.live).toBe(true);
+    expect(basics.problems).toHaveLength(50);
+    expect(levelProgress(basics.problems, []).hard.total).toBe(10);
+    expect(levelProgress(basics.problems, []).easy.total).toBe(20);
+    expect(new Set(PROBLEMS.map((p) => p.id)).size).toBe(PROBLEMS.length);
+    for (const p of PROBLEMS) {
+      expect(LEVELS).toContain(p.level);
+      for (const k of ['id', 'code', 'title', 'text', 'example', 'constraints', 'hint', 'fn', 'sig']) expect(typeof p[k], `${p.id} ${k}`).toBe('string');
+      expect(p.fn).toMatch(/^[a-z_][a-z0-9_]*$/);
+      expect(typeof p.tests).toBe('string'); // raw JSON text: never parsed in the app (big numbers)
+      expect(p.tests.trim().startsWith('[[[')).toBe(true);
+    }
+    expect(TOPICS.slice(1).every((t) => !t.live)).toBe(true);
+  });
+
+  it('keeps numbers above 2^53 exact in the test data', () => {
+    const h8 = PROBLEMS.find((p) => p.code === 'H8');
+    expect(h8.tests).toContain('822467033425357340138978');
+  });
+
+  it('finds problems by words and level', () => {
+    expect(filterProblems({ q: 'prime' }).map((p) => p.code)).toEqual(expect.arrayContaining(['M1', 'M3', 'M13', 'M14']));
+    expect(filterProblems({ topic: 'basics', level: 'hard' })).toHaveLength(10);
   });
 
   it('counts a streak back from today, or from yesterday when today has none yet', () => {

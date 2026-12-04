@@ -44,7 +44,7 @@ export function filterProblems({ topic = '', level = 'all', q = '' } = {}) {
     if (topic && p.topic !== topic) return false;
     if (level !== 'all' && p.level !== level) return false;
     if (!words.length) return true;
-    const hay = norm(`${p.id} ${p.title} ${topicById(p.topic).name}`);
+    const hay = norm(`${p.code || p.id} ${p.title} ${topicById(p.topic).name}`);
     return words.every((w) => hay.includes(w));
   });
 }

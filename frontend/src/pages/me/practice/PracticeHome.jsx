@@ -81,7 +81,7 @@ export function ProblemList({ problems, solved }) {
       {problems.map((p) => (
         <li key={p.id}>
           <Link className="px-row" to={`/me/practice/coding/${p.id}`} data-testid={`px-p-${p.id}`}>
-            <span className="px-id">{p.id}</span>
+            <span className="px-id">{p.code || p.id}</span>
             <span style={{ minWidth: 0 }}>{p.title}</span>
             <Level level={p.level} />
             {solved.has(p.id) ? <span className="px-solved"><IcCheck size={14} />Solved</span> : <span />}
