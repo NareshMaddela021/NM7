@@ -87,7 +87,6 @@ function StudentResults({ answers, setup }) {
   const tiles = [
     looking.includes('first_job') && ['/jobs?experience=fresher', 'Jobs for freshers', 'Open jobs that take freshers.', 'fresher'],
     ['/me/learn', 'Guided projects and free courses', looking.includes('live_project') ? 'Small projects you can finish and show, with free courses for each step.' : 'Learning paths with free courses and a small project to show.', 'learn'],
-    ['/me/roles', 'Find the right role for you', 'Ten simple questions, three roles that fit you, and what to learn for each.', 'roles'],
     ['/me/practice', 'Practice tests', 'Aptitude, English and basic coding. Free.', 'practice'],
   ].filter(Boolean);
   if (looking[0] === 'learning') tiles.unshift(tiles.splice(tiles.findIndex((t) => t[3] === 'learn'), 1)[0]);

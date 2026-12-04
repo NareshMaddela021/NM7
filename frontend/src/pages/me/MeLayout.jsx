@@ -56,12 +56,15 @@ export const ME_NAV = [
 /** The side menu in a few groups and a folded "More" (Batch C items 23, 24; round P before). Every link of ME_NAV is
  * in exactly one group; the last group is "More". Students get their own order: learning, internships and skill checks
  * first, then the resume, then jobs. */
+/** Pages that keep their ME_NAV entry (the tab title) but have no menu link: Find my role (/me/roles) still opens from
+ * old links and the dashboard cards. */
+export const OFF_MENU = ['roles'];
 const MORE_KEYS = ['covers', 'share', 'certificates', 'launch', 'guidance', 'offercheck', 'feedback', 'progress', 'payments', 'upgrade', 'settings', 'help', 'groups'];
 export const MORE_GROUP = 'More';
 export function meGroups(student = false) {
   return student ? [
     ['Overview', ['home', 'orders', 'messages']],
-    ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground', 'roles']],
+    ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground']],
     ['Resume tools', ['resumes', 'profile', 'ats']],
     ['Jobs', ['jobs', 'hire', 'auto', 'integrations']],
     [MORE_GROUP, MORE_KEYS],
@@ -69,7 +72,7 @@ export function meGroups(student = false) {
     ['Overview', ['home', 'orders', 'messages']],
     ['Jobs', ['jobs', 'auto', 'integrations', 'hire']],
     ['Resume tools', ['resumes', 'profile', 'ats']],
-    ['Learning', ['skills', 'practice', 'playground', 'learn', 'roles', 'programs']],
+    ['Learning', ['skills', 'practice', 'playground', 'learn', 'programs']],
     [MORE_GROUP, MORE_KEYS],
   ];
 }
