@@ -133,6 +133,9 @@ const MeVerification = lazy(() => import('./pages/me/MeVerification')); // Vetti
 const MeRoles = lazy(() => import('./pages/me/MeRoles'));
 const MeLearn = lazy(() => import('./pages/me/MeLearn'));
 const MePractice = lazy(() => import('./pages/me/MePractice'));
+const MePracticeHome = lazy(() => import('./pages/me/practice/PracticeHome'));
+const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
+const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
 const MeOfferCheck = lazy(() => import('./pages/me/MeOfferCheck'));
 const MeFeedback = lazy(() => import('./pages/me/MeFeedback'));
 const MePrograms = lazy(() => import('./pages/me/MePrograms'));
@@ -542,7 +545,10 @@ export default function App() {
           <Route path="verification" element={<MeVerification />} />
           <Route path="roles" element={<MeRoles />} />
           <Route path="learn" element={<MeLearn />} />
-          <Route path="practice" element={<MePractice />} />
+          <Route path="practice" element={<MePracticeHome />} />
+          <Route path="practice/tests" element={<MePractice />} />
+          <Route path="practice/coding" element={<MeCoding />} />
+          <Route path="practice/coding/:id" element={<MeCodingProblem />} />
           <Route path="offer-check" element={<MeOfferCheck />} />
           <Route path="feedback" element={<MeFeedback />} />
           <Route path="programs" element={<MePrograms />} />

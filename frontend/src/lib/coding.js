@@ -1,0 +1,91 @@
+// Nm7 Practice: coding problems. 20 topics x 50 problems are planned (20 Easy, 20 Medium, 10 Hard); a topic is live
+// once its file is in content/coding/problems/<topic>.json. A problem: { id, level, title, text, example,
+// constraints, hint, fn, sig, tests } where tests is the RAW JSON text of [[args, expected], ...]: some expected
+// values are bigger than 2^53, so the tests are never parsed in JavaScript; Python reads them (see lib/coding/).
+import TOPICS_FILE from '../content/coding/topics.json';
+
+const FILES = import.meta.glob('../content/coding/problems/*.json', { eager: true, import: 'default' });
+
+export const LEVELS = ['easy', 'medium', 'hard'];
+export const LEVEL_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+export const PLAN = TOPICS_FILE.plan; // { easy: 20, medium: 20, hard: 10 }
+export const PLAN_PER_TOPIC = PLAN.easy + PLAN.medium + PLAN.hard;
+
+const byTopic = Object.fromEntries(Object.entries(FILES).map(([path, list]) => [path.split('/').pop().replace(/\.json$/, ''), list]));
+
+export const TOPICS = TOPICS_FILE.topics.map((t) => {
+  const problems = (byTopic[t.id] || []).map((p) => ({ ...p, topic: t.id }));
+  return { ...t, problems, live: problems.length > 0 };
+});
+export const PLANNED = TOPICS.length * PLAN_PER_TOPIC;
+export const PROBLEMS = TOPICS.flatMap((t) => t.problems);
+const INDEX = Object.fromEntries(PROBLEMS.map((p, i) => [p.id, i]));
+
+export const topicById = (id) => TOPICS.find((t) => t.id === id) || null;
+export const problemById = (id) => (id in INDEX ? PROBLEMS[INDEX[id]] : null);
+
+/** The problems before and after this one in its topic (for Previous / Next). */
+export function neighbours(id) {
+  const p = problemById(id);
+  if (!p) return { prev: null, next: null };
+  const list = topicById(p.topic).problems;
+  const i = list.findIndex((x) => x.id === id);
+  return { prev: list[i - 1] || null, next: list[i + 1] || null };
+}
+
+export const starter = (p) => `def ${p.fn}(${p.sig}):\n    pass\n`;
+
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Problems in a topic (or all topics) that match the level and the words typed (title, id or topic name). */
+export function filterProblems({ topic = '', level = 'all', q = '' } = {}) {
+  const words = norm(q).split(' ').filter(Boolean);
+  return PROBLEMS.filter((p) => {
+    if (topic && p.topic !== topic) return false;
+    if (level !== 'all' && p.level !== level) return false;
+    if (!words.length) return true;
+    const hay = norm(`${p.id} ${p.title} ${topicById(p.topic).name}`);
+    return words.every((w) => hay.includes(w));
+  });
+}
+
+/** Solved per level for a list of problems: { easy: { done, total }, ... }. */
+export function levelProgress(problems, solved) {
+  const set = solved instanceof Set ? solved : new Set(solved);
+  return Object.fromEntries(LEVELS.map((l) => {
+    const of = problems.filter((p) => p.level === l);
+    return [l, { done: of.filter((p) => set.has(p.id)).length, total: of.length }];
+  }));
+}
+
+const dayNumber = (day) => Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000);
+const dayOf = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
+
+/** Today's challenge: one Easy or Medium problem a day, the same for everyone on that (IST) day. */
+export function todaysChallenge(day) {
+  const pool = PROBLEMS.filter((p) => p.level !== 'hard');
+  const list = pool.length ? pool : PROBLEMS;
+  if (!list.length) return null;
+  const n = dayNumber(day);
+  return list[((n % list.length) + list.length) % list.length];
+}
+
+/** Days in a row with a solve, ending today (or yesterday, when today has none yet). */
+export function streak(days, today) {
+  const set = new Set(days);
+  let n = dayNumber(today);
+  if (!set.has(dayOf(n))) n -= 1;
+  let count = 0;
+  while (set.has(dayOf(n))) { count += 1; n -= 1; }
+  return count;
+}
+
+/** The last 7 days ending today: [{ day, done, today }]. */
+export function lastWeek(days, today) {
+  const set = new Set(days);
+  const t = dayNumber(today);
+  return Array.from({ length: 7 }, (_, i) => { const d = dayOf(t - 6 + i); return { day: d, done: set.has(d), today: i === 6 }; });
+}
+
+/** The IST calendar day (YYYY-MM-DD) in this browser, for the preview build (the server sends its own). */
+export const istToday = (at = Date.now()) => new Date(at + 330 * 60000).toISOString().slice(0, 10);
