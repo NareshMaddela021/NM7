@@ -15,6 +15,9 @@ import { PER_PAGE, buildEndpoint, fetchCategories, fetchPosts, fmtDate, relatedP
 import { esc, faqToHtml, headingCount, richTextToHtml } from '../src/lib/blog/richtext.js';
 import { BLOG_DESC, BLOG_TITLE, ORIGIN, categoryJsonLd, categoryMeta, listJsonLd, listMeta, pagePath, postJsonLd, postMeta } from '../src/lib/blog/seo.js';
 import { fetchOlder, mergePosts, scrubOldDomain, withPostCategories } from '../src/lib/blog/merge.js';
+import { pageEntries, urlset } from '../src/lib/seo/sitemaps.js';
+import { fixLinks } from './seo-links.mjs';
+import { writeSitemaps } from './sitemaps.mjs';
 import { bylineHtml } from '../src/lib/blog/byline.js';
 import { faqHtmlFor } from '../src/lib/blog/faq.js';
 import { page } from '../src/lib/seo/page.js';
@@ -95,19 +98,9 @@ export function postBody(p, related) {
   return shell(`<div class="blog-layout${toc ? ' has-toc' : ''}">${toc ? '<div class="blog-toc"></div>' : ''}${art}${cta}</div>${rel}`);
 }
 
-export function sitemap(posts, categories) {
-  const url = (loc, extra) => `  <url><loc>${esc(loc)}</loc>${extra}</url>`;
-  const used = new Set(posts.map((p) => p.category?.slug).filter(Boolean));
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...STATIC_PAGES.map(([p, f, pr]) => url(`${ORIGIN}${p}`, `<changefreq>${f}</changefreq><priority>${pr}</priority>`)),
-    ...categories.filter((c) => used.has(c.slug)).map((c) => url(`${ORIGIN}/blog/category/${c.slug}`, '<changefreq>weekly</changefreq><priority>0.5</priority>')),
-    ...posts.map((p) => url(`${ORIGIN}/blog/${p.slug}`, `${p.updatedAt ? `<lastmod>${esc(p.updatedAt)}</lastmod>` : ''}<changefreq>monthly</changefreq><priority>0.7</priority>`)),
-    '</urlset>',
-    '',
-  ].join('\n');
-}
+/** The pages sitemap (/sitemap-pages.xml): the static pages, the categories in use and every article, each with
+ * its lastmod. The index (/sitemap.xml) is written by scripts/sitemaps.mjs. */
+export const sitemap = (posts, categories, opts) => urlset(pageEntries(STATIC_PAGES.map(([p]) => p), posts, categories, opts));
 
 /** What a post page carries for the app. With a small blog, the whole list too (no extra request); with a large one
  * only the post itself — the list would add hundreds of KB to every page — and the app reads
@@ -149,16 +142,20 @@ export async function prerenderBlog({ dist, endpoint = buildEndpoint(), fetchImp
   const categories = withPostCategories(catsRes.status === 'fulfilled' ? catsRes.value : [], older.posts).filter((c) => SLUG.test(c.slug));
   const live = new Set(posts.map((p) => p.slug));
   const aliases = Object.fromEntries(Object.entries(merged.aliases).filter(([from, to]) => SLUG.test(from) && live.has(to)));
+  const fixed = fixLinks(posts, live, aliases); // no link inside an article ends in a 404 or a redirect
+  if (fixed.length) log.info?.(`[blog] ${fixed.length} links inside articles pointed at their new address: ${fixed.slice(0, 20).map((f) => `${f.slug}: ${f.from} -> ${f.to}`).join('; ')}${fixed.length > 20 ? ' …' : ''}`);
+  // the category filters list only categories with articles (an empty one's page says noindex: no link to it)
+  const listed = posts.length ? categories.filter((c) => posts.some((p) => p.category?.slug === c.slug)) : categories;
   const list = posts.map(summary);
   const builtAt = new Date(now).toISOString();
-  const data = ok ? { builtAt, posts: list, categories, ...(Object.keys(aliases).length ? { aliases } : {}) } : null;
+  const data = ok ? { builtAt, posts: list, categories: listed, ...(Object.keys(aliases).length ? { aliases } : {}) } : null;
   // a big list is not put into every list page (hundreds of KB); the app reads /blog/data.json instead
   const listData = data && data.posts.length <= EMBED_LIST_MAX ? data : null;
   const pages = (n) => Array.from({ length: pageCount(n) }, (_, i) => i + 1);
 
   for (const n of ok ? pages(posts.length) : [1]) {
     const file = n > 1 ? join(dist, 'blog', 'page', String(n), 'index.html') : join(dist, 'blog', 'index.html');
-    write(file, page(template, listMeta(n), ok ? listBody(posts, categories, null, n) : shell(''), { jsonLd: listJsonLd(), data: listData }));
+    write(file, page(template, listMeta(n), ok ? listBody(posts, listed, null, n) : shell(''), { jsonLd: listJsonLd(), data: listData }));
   }
   // always there (no 404): `posts: null` tells the app to read the blog from Hygraph itself
   write(join(dist, 'blog', 'data.json'), JSON.stringify(data || { builtAt, posts: null, categories: categories.length ? categories : null }));
@@ -167,7 +164,7 @@ export async function prerenderBlog({ dist, endpoint = buildEndpoint(), fetchImp
       const mine = posts.filter((p) => p.category?.slug === c.slug);
       for (const n of pages(mine.length)) {
         const dir = n > 1 ? join(dist, 'blog', 'category', c.slug, 'page', String(n)) : join(dist, 'blog', 'category', c.slug);
-        write(join(dir, 'index.html'), page(template, categoryMeta(c, mine.length, n), listBody(mine, categories, c.slug, n), { jsonLd: categoryJsonLd(c), data: listData }));
+        write(join(dir, 'index.html'), page(template, categoryMeta(c, mine.length, n), listBody(mine, listed, c.slug, n), { jsonLd: categoryJsonLd(c), data: listData }));
       }
     }
     for (const [from, to] of Object.entries(aliases)) write(join(dist, 'blog', from, 'index.html'), movedPage(to));
@@ -177,8 +174,8 @@ export async function prerenderBlog({ dist, endpoint = buildEndpoint(), fetchImp
       write(join(dist, 'blog', p.slug, 'post.json'), JSON.stringify(p));
     }
   }
-  write(join(dist, 'sitemap.xml'), sitemap(posts, categories));
-  log.info?.(`[blog] ${ok ? `pre-rendered ${posts.length} post${posts.length === 1 ? '' : 's'} and ${categories.length} categories` : 'no posts pre-rendered'}; sitemap written`);
+  await writeSitemaps({ dist, staticPages: STATIC_PAGES.map(([p]) => p), posts, categories, apiBase, apiFetch, now, log });
+  log.info?.(`[blog] ${ok ? `pre-rendered ${posts.length} post${posts.length === 1 ? '' : 's'} and ${categories.length} categories` : 'no posts pre-rendered'}; sitemaps written`);
   return { ok, posts: posts.length, older: older.posts.length, aliases: Object.keys(aliases).length, categories: categories.length, postsError: postsRes.status === 'fulfilled' ? null : postsRes.reason.message, categoriesError: catsRes.status === 'fulfilled' ? null : catsRes.reason.message, olderError: olderRes.status === 'rejected' ? olderRes.reason.message : null };
 }
 

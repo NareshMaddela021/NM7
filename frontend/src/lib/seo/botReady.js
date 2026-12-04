@@ -107,13 +107,14 @@ export function companyPage(c) {
 const LEVELS = [['start', 'Starting (fresher, internship, 0–1 year)'], ['1_3', '1–3 years'], ['3_5', '3–5 years'], ['5_8', '5–8 years'], ['8_plus', '8+ years']];
 const payText = (r) => (r ? `${rupees(r.min)}–${rupees(r.max)} a month ${r.city ? `in ${r.city}` : 'across India'} · based on ${r.jobs} jobs in the last ${r.days} days` : 'Not enough data yet');
 
-/** The salary guide (all roles, or one role). Indexed only while the guide is shown (and the role has enough data). */
+/** The salary guide (all roles, or one role). The guide is indexed while it is shown; a role with enough data also
+ * while only the guide is waiting for more roles (rolesOpen). */
 export function salaryPage(d, role = '') {
   const one = role ? (d.roles || []).find((r) => r.id === role) : null;
   if (role && !one) return null;
   const rows = one ? [one] : d.roles || [];
   const path = role ? `/salaries/${one.id}` : '/salaries';
-  const noindex = !d.visible || (one ? !one.ready : false);
+  const noindex = one ? !(one.ready && (d.visible || d.rolesOpen)) : !d.visible; // as src/lib/salaries.js indexable
   const list = rows.map((r) => `<li><strong>${role ? esc(r.title) : `<a href="/salaries/${esc(r.id)}">${esc(r.title)}</a>`}</strong> · ${esc(r.domain || '')}<ul>${LEVELS.map(([k, label]) => `<li>${esc(label)}: ${esc(payText(r.levels?.[k]))}</li>`).join('')}</ul></li>`).join('');
   const intro = `What jobs on Nm7 pay, by role and experience. A range shows only when at least ${Number(d.minJobs) || 20} real jobs (live, or from the last ${Number(d.days) || 90} days) have a salary; it is the middle half of their pay, in rupees a month.`;
   const body = `<h1>${one ? esc(`${one.title} salary`) : 'Salary guide'}</h1><p>${esc(intro)}</p>${role ? '<p><a href="/salaries">All roles</a></p>' : ''}<ul>${list}</ul><p>From job posts on Nm7 only. Nothing is guessed: with too few jobs we say so.</p>`;

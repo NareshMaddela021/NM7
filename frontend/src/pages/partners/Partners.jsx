@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import Header from '../../components/Header';
 import SiteFooter from '../../components/SiteFooter';
 import { LIVE } from '../../lib/auth';
-import { usePageMeta } from '../../lib/meta';
+import { metaFor, usePageMeta } from '../../lib/meta';
 import { http } from '../../services/http';
 import PhoneInput from '../../components/PhoneInput';
 import { phoneIssue, toE164 } from '../../lib/phone';
@@ -42,7 +42,7 @@ function Apply() {
 }
 
 export default function Partners() {
-  usePageMeta({ title: 'Nm7 partner programme — earn by bringing colleges and job fairs', description: 'Refer colleges, training institutes and job fairs to Nm7 for Organizations and earn commission on their plans. Apply in a minute.', path: '/partners' });
+  usePageMeta(metaFor('/partners')); // the words are in lib/meta.js ROUTE_META (one place)
   const [t, setT] = useState(DEFAULT_TERMS);
   useEffect(() => { if (LIVE) http('/api/public/partner-terms').then(setT, () => {}); }, []);
   return (

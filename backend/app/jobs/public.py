@@ -3,7 +3,8 @@
   GET /api/jobs                 search + filters + counts per filter value, 20 a page (active jobs only, never demo
                                 jobs): by relevance with words, newest (or best match) without (app/jobs/search.py)
   GET /api/jobs/suggest?q=      the search box's suggestions: roles, skills, companies, cities (app/jobs/suggest.py)
-  GET /api/jobs/sitemap.xml     every active job, for search engines (nm7.si/sitemap-jobs.xml points here)
+  GET /api/jobs/sitemap.xml     every active job, for search engines (nm7.si/sitemap-jobs.xml points here); 404 if none
+  GET /api/jobs/sitemap-info    URL counts and newest lastmod of the jobs and salaries sitemaps (the build's index)
   GET /api/jobs/{slug}          one job (closed jobs too, with similar active jobs and more active jobs from the same
                                 company); demo jobs are not found
   GET/PUT/DELETE /api/me/saved-jobs[/{id}]   a signed-in person's saved jobs
@@ -310,21 +311,48 @@ async def suggest_words(db: DB, response: Response, q: str = Query("", max_lengt
     return {"items": await suggest.suggest(db, q)}
 
 
+# GSC fix: a sitemap with no <url> is an error in Search Console ("Missing XML tag"), so an empty one answers 404 and
+# the sitemap index (nm7.si/sitemap.xml, written at build time from /sitemap-info) leaves it out.
+SITEMAP_MAX = 45_000  # under the 50,000 URLs (and 50 MB) a sitemap file may hold
+
+
+def _day(t) -> str:
+    return t.date().isoformat() if t else ""
+
+
+def urlset(entries: list[tuple[str, str]]) -> Response:
+    """A sitemap (<loc>, <lastmod>) or 404 when there is nothing to list."""
+    if not entries:
+        return Response("No pages in this sitemap yet.\n", status_code=404, media_type="text/plain")
+    body = "".join(f"<url><loc>{escape(loc)}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>"
+                   for loc, d in entries)  # fmt: skip
+    xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
+    return Response(xml, media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
+
+
+async def job_entries(db) -> list[tuple[str, str]]:
+    site = get_settings().site_url.rstrip("/")
+    rows = db[JOBS].find(live_filter(), {"slug": 1, "updated_at": 1, "created_at": 1}).limit(SITEMAP_MAX)
+    return [(f"{site}/jobs/{j['slug']}", _day(j.get("updated_at") or j.get("created_at"))) async for j in rows]
+
+
 @router.get("/sitemap.xml")
 async def sitemap(db: DB) -> Response:
-    site = get_settings().site_url.rstrip("/")
-    urls = []
-    async for j in db[JOBS].find(live_filter(), {"slug": 1, "updated_at": 1, "created_at": 1}).limit(45_000):
-        t = j.get("updated_at") or j.get("created_at")
-        lastmod = f"<lastmod>{t.date().isoformat()}</lastmod>" if t else ""
-        loc = escape(f"{site}/jobs/{j['slug']}")
-        urls.append(f"<url><loc>{loc}</loc>{lastmod}</url>")
-    xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + "".join(urls)
-        + "</urlset>\n"
-    )
-    return Response(xml, media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
+    """Every open, public job (never a closed, expired, demo or not-yet-reviewed one), each with its lastmod."""
+    return urlset(await job_entries(db))
+
+
+@router.get("/sitemap-info")
+async def sitemap_info(db: DB) -> dict[str, Any]:
+    """For the build-time sitemap index: how many URLs the jobs and salaries sitemaps hold and their newest lastmod.
+    A sitemap with 0 URLs is left out of the index."""
+    from app.seek.salary import sitemap_entries
+
+    jobs = await job_entries(db)
+    sal = await sitemap_entries(db)
+    newest = lambda es: max((d for _, d in es if d), default="")  # noqa: E731
+    return {"jobs": {"count": len(jobs), "lastmod": newest(jobs)},
+            "salaries": {"count": len(sal), "lastmod": newest(sal)}}  # fmt: skip
 
 
 # Hotfix 1 Dec: shared reads for the board's city list and each job page's side lists (crawlers open thousands of

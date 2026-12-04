@@ -1,5 +1,8 @@
 // Page <title> and meta description per route (issue: every page had the home page's title).
+// Search titles: the searched words first, at most 60 characters with " · Nm7" (meta.test.js checks the public ones);
+// blog articles' search titles are in src/lib/seo/titles.js.
 import { useEffect } from 'react';
+import { TAGLINE } from '../pages/newhome/tagline.js'; // the brand line, spelled "Blink-it for hiring"
 
 const SITE = 'Nm7';
 const DEFAULT_DESC = 'Free ATS resume scan in seconds. Fix it in our builder with ATS-safe templates, or get a verified expert rewrite.';
@@ -9,26 +12,26 @@ export const ROUTE_META = [
   [/^\/$/, 'Nm7 — Hire in 60 minutes. Get hired fast.', 'Companies hire any role in 60 minutes. Job seekers from freshers to 15+ years and college students get 360° support, and colleges run placements, all on Nm7.'],
   [/^\/old-home/, 'Previous home page', 'The previous Nm7 home page, kept to compare.'],
   // rounds G1/G2: the official pages about Nm7 (the same words as src/content/featurePages.js: a test checks)
-  [/^\/about\/?$/, 'What is Nm7? The hiring and career platform for India', 'Nm7 (nm7.si), Blink-it for hiring: the hiring and career platform for India by AsuraaX AI Private Limited, Bengaluru. Jobs with a match score, skill checks and fast hiring.'],
+  [/^\/about\/?$/, 'What is Nm7? The hiring and career platform for India', 'Nm7, Blink-it for hiring: India’s hiring and career platform by AsuraaX AI Private Limited, Bengaluru. Jobs with a match score, skill checks, fast hiring.'],
   [/^\/auto-apply\/?$/, 'Auto Apply 2.0: job applications you approve first', 'How Nm7 Auto Apply 2.0 works: it matches jobs to your resume, prepares each application and waits for your approval before sending. Nm7, Blink-it for hiring.'],
-  [/^\/chrome-helper\/?$/, 'Nm7 Apply helper: fill job forms, you press Submit', 'The Nm7 Apply helper for Chrome fills a company’s job form from your apply kit. It never signs in, never presses Submit, never touches CAPTCHAs. Nm7, Blink-it for hiring.'],
-  [/^\/skill-checks\/?$/, 'Skill checks: show companies what you can do', 'Nm7 skill checks are 10-minute tests on one skill. You decide who sees the result, there is no camera, and no one is rejected automatically. Nm7, Blink-it for hiring.'],
-  [/^\/pricing/, 'Pricing — free to start, pay only for what you need', 'Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, with GST invoices, and plans for colleges. Nm7, Blink-it for hiring.'],
+  [/^\/chrome-helper\/?$/, 'Nm7 Apply helper: fill job forms, you press Submit', 'The Nm7 Apply helper for Chrome fills a company’s job form from your apply kit. It never signs in, presses Submit or touches CAPTCHAs. Nm7, Blink-it for hiring.'],
+  [/^\/skill-checks\/?$/, 'Skill checks: show companies what you can do', 'Nm7 skill checks are 10-minute tests on one skill. You decide who sees the result, no camera, and no one is rejected automatically. Nm7, Blink-it for hiring.'],
+  [/^\/pricing/, 'Pricing — free to start, pay only for what you need', 'Free resume builder, ATS scan and job applications. One-time prices for expert rewrites and extras, GST invoices, plans for colleges. Nm7, Blink-it for hiring.'],
   [/^\/scan/, 'Your ATS scan report', 'See how applicant tracking systems read your resume and what to fix first.'],
-  [/^\/templates/, 'Resume templates — 18 free, ATS-safe designs · see them with your own details', 'Browse 18 ATS-safe resume templates for freshers, tech, govt and healthcare jobs. Preview each with a sample or with your own resume, then use it free in the Nm7 builder.'],
-  [/^\/for-companies/, 'Post jobs on Nm7 — free for verified companies', 'Hire interns, freshers and experienced professionals. Sign up your company in 5 steps: email check, GSTIN or CIN, your team. Verified companies post jobs free.'],
+  [/^\/templates/, 'Resume Templates: 18 Free, ATS-Safe Designs', 'Browse 18 ATS-safe resume templates for freshers, tech, govt and healthcare jobs. Preview each with your own details, then use it free in the Nm7 builder.'],
+  [/^\/for-companies/, 'Post jobs on Nm7 — free for verified companies', `${TAGLINE}: hire interns, freshers and experienced people. Sign up your company in 5 steps. Verified companies post jobs free.`],
   [/^\/company(\/|$)/, 'Company account', 'Your company on Nm7.'],
   [/^\/companies\/./, 'Company', 'A company hiring on Nm7.'],
-  [/^\/jobs\/?$/, 'Jobs in India for freshers and experienced professionals (0 to 15+ years)', 'Find internships, fresher jobs and experienced roles (0 to 15+ years) in India by role, skill, company and city. Filter by experience, salary and remote work. Free on Nm7.'],
+  [/^\/jobs\/?$/, 'Jobs in India: Freshers to 15+ Years, by Role and City', 'Find internships, fresher jobs and experienced roles (0 to 15+ years) in India by role, skill, company and city. Filter by salary and remote work. Free.'],
   [/^\/jobs\/./, 'Job', 'A job on the Nm7 job board.'],
   [/^\/reports\/?$/, 'Nm7 reports: fresher hiring in India, from our own job data', 'Monthly reports on fresher jobs posted on Nm7: top cities, roles, experience asked and salaries where stated, with the data to download.'],
   [/^\/reports\/fresher-hiring\/./, 'Fresher hiring report', 'A monthly report on fresher jobs posted on Nm7, from our own job data.'],
   [/^\/salaries(\/|$)/, 'Salary guide for freshers in India', 'Starting salaries by role, city and experience, from real jobs on Nm7 only.'],
   [/^\/linkedin/, 'LinkedIn profile check and headlines, free', 'Get a free score for your LinkedIn profile with a fix for each section, or create a new profile with 5 headline options and a step-by-step guide in English, Telugu and Hindi.'],
-  [/^\/for-orgs/, 'Nm7 for Organizations — plans for colleges, institutes and job fairs', 'Collect consent-based, ATS-safe resumes from your students or candidates, approve, print and share them with recruiters. Free plan, Drive and Campus plans.'],
-  [/^\/partners/, 'Nm7 partner programme — earn by bringing colleges and job fairs', 'Refer colleges, training institutes and job fairs to Nm7 for Organizations and earn commission on their plans. Apply in a minute.'],
+  [/^\/for-orgs/, 'Nm7 for Organizations: Colleges, Institutes, Job Fairs', 'Collect consent-based, ATS-safe resumes from your students or candidates, approve, print and share them with recruiters. Free plan, Drive and Campus plans.'],
+  [/^\/partners/, 'Nm7 Partner Programme: Earn by Referring Colleges', 'Refer colleges, training institutes and job fairs to Nm7 for Organizations and earn commission on their plans. Apply in a minute.'],
   [/^\/partner(\/|$)/, 'Your partner page', 'Your Nm7 partner code, link, referred organizations and commission.'],
-  [/^\/builder/, 'Resume builder', 'Build an ATS-safe resume with live preview, then download PDF or Word.'],
+  [/^\/builder/, 'Free Resume Builder: ATS-Safe, PDF and Word', 'Build an ATS-safe resume free with a live preview and 18 templates, then download it as PDF or Word. For freshers and experienced job seekers in India.'],
   [/^\/editor/, 'Resume editor', 'Edit your scanned resume in the builder.'],
   [/^\/checkout/, 'Checkout', 'Pay securely for your resume service.'],
   [/^\/login/, 'Sign in', 'Sign in to track orders, edit resumes and chat with your expert.'],
@@ -86,11 +89,11 @@ export const ROUTE_META = [
   [/^\/delivery-policy/, 'Delivery policy', 'How and when Nm7 delivers your resume.'],
   [/^\/expert-terms/, 'Expert terms', 'Terms for resume experts working with Nm7.'],
   [/^\/company-terms/, 'Terms for companies and colleges', 'The terms for companies hiring on Nm7 and for colleges and organizations using it.'],
-  [/^\/contact/, 'Contact us', 'How to reach Nm7.'],
+  [/^\/contact/, 'Contact us', 'Contact Nm7 by email for help with jobs, resumes, orders, refunds and company or college accounts. Support hours: Monday to Saturday, 10 am to 7 pm IST.'],
   [/^\/playground\/interview\/?$/, 'Mock coding interview · Code playground', 'Practise a timed coding interview: one problem, a timer, hints off, and a self-review report at the end.'],
   [/^\/playground\/round\//, 'Coding round · Code playground', 'A timed coding round on Nm7.'],
   [/^\/playground\/s\//, 'Shared code · Code playground', 'Code shared from the Nm7 code playground. Open it, run it in your browser and make your own copy.'],
-  [/^\/playground(\/|$)/, 'Code playground — run Python, JavaScript, SQL and web code free in your browser', 'Write and run Python (pandas, NumPy, Matplotlib), JavaScript, React, SQL and HTML free in your browser, with nothing to install. Save and share a read-only link. Nm7, Blink-it for hiring.'], // also the official page about the playground (src/content/featurePages.js: a test checks)
+  [/^\/playground(\/|$)/, 'Code playground — run Python, JavaScript, SQL and web code free in your browser', 'Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free in your browser, nothing to install. Share a read-only link. Nm7, Blink-it for hiring.'], // also the official page about the playground (src/content/featurePages.js: a test checks)
   [/^\/blog(\/|$)/, 'Resume & job-search blog', 'Practical resume, ATS and interview advice for India from the Nm7 team.'],
 ];
 
@@ -111,8 +114,12 @@ export function applyMeta({ title, description = DEFAULT_DESC, noindex = false, 
   setMeta('description', description);
   setMeta('robots', robotsFor({ noindex, follow }));
   const canonical = document.head.querySelector('link[rel="canonical"]');
-  if (canonical) canonical.setAttribute('href', `https://nm7.si${path}`);
+  if (canonical) canonical.setAttribute('href', canonicalUrl(path));
 }
+
+/** One address per page (duplicate-canonical fix): https://nm7.si, no trailing slash (vercel.json trailingSlash: false
+ * redirects /jobs/ to /jobs), no query string or #part. */
+export const canonicalUrl = (path = '/') => `https://nm7.si${String(path).split(/[?#]/)[0].replace(/\/+$/, '') || '/'}`;
 
 /** The title and description for a path (unknown paths: "Page not found", not indexed). */
 // pages that start as "noindex, follow" until they know better (the salary guide, while it is hidden: round D1)

@@ -24,6 +24,8 @@ export function useSalariesStatus() {
 }
 
 /** Whether a salaries page may be indexed: the guide is shown, and (for one role's page) that role has enough data. */
-export const indexable = (visible, roleReady = true) => Boolean(visible && roleReady);
+// the guide page while it is shown; a role's page while it has enough data and the guide is shown, or (rolesOpen)
+// while only the whole guide is waiting for more roles (Admin's "hide" keeps the role pages out too)
+export const indexable = (visible, roleReady = true, rolesOpen = false) => Boolean(roleReady && (visible || rolesOpen));
 
 export const _reset = () => { pending = null; }; // tests

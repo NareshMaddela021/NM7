@@ -47,8 +47,8 @@ export default function Salaries() {
   const one = role && d ? d.roles.find((r) => r.id === role) : null;
   const rows = d ? (role ? (one ? [one] : []) : d.roles) : [];
   // indexed only while the guide is shown (and, for one role, while that role has enough data)
-  usePageMeta({ title: one ? t('sal.roleTitle', { role: one.title }) : t('sal.meta').replace(/\s·\sNm7$/, ''), description: t('sal.title'), noindex: !indexable(d?.visible, role ? one?.ready : true), follow: true });
-  useStructuredData('crumbs', indexable(d?.visible, role ? one?.ready : true) ? salaryBreadcrumbJsonLd(one) : null);
+  usePageMeta({ title: one ? t('sal.roleTitle', { role: one.title }) : t('sal.meta').replace(/\s·\sNm7$/, ''), description: t('sal.title'), noindex: !indexable(d?.visible, role ? one?.ready : true, role ? d?.rolesOpen : false), follow: true });
+  useStructuredData('crumbs', indexable(d?.visible, role ? one?.ready : true, role ? d?.rolesOpen : false) ? salaryBreadcrumbJsonLd(one) : null);
   useEffect(() => { setD(null); http(`/api/public/salaries${asked ? `?city=${encodeURIComponent(asked)}` : ''}`).then(setD, (e) => setErr(e.message)); }, [asked]);
   return (
     <>

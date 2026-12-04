@@ -12,6 +12,9 @@ describe('salary guide visibility', () => {
     expect(indexable(true)).toBe(true);
     expect(indexable(true, false)).toBe(false);
     expect(indexable(true, true)).toBe(true);
+    expect(indexable(false, true, true)).toBe(true); // a ready role while the guide waits for more roles
+    expect(indexable(false, false, true)).toBe(false);
+    expect(indexable(false, true, false)).toBe(false); // Admin: hide
   });
   it('says the status in Admin -> Settings', () => {
     expect(salariesLine({ visible: false, ready: 0, needRoles: 15, mode: 'auto' })).toBe('Salaries page: hidden, 0 of 15 roles ready (Auto)');
