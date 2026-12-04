@@ -144,5 +144,14 @@ export function roadState(road, prog) {
   return { total, done, pct, stepsDone, next, badge: badgeFor(pct) };
 }
 
+/** "Continue learning": the 2.0 roadmaps this person has started, once at least one topic is ticked. Progress on
+ *  roles without a roadmap (and the 1.0 paths) is kept, not shown; it comes back when the role gets its roadmap. */
+export function continueLearning(progress) {
+  return (progress || []).filter((p) => ROADMAPS[p.slug]).map((p) => {
+    const st = roadState(ROADMAPS[p.slug], p);
+    return { key: p.slug, to: `/me/learn/${p.slug}`, title: roleById(p.slug)?.name || ROADMAPS[p.slug].title, pct: st.pct, done: st.done, next: st.next?.topic };
+  }).filter((s) => s.done > 0);
+}
+
 export const BADGES = [[100, 'Path complete'], [75, 'Almost job-ready'], [50, 'Halfway there'], [25, 'Getting started']];
 export const badgeFor = (pct) => (BADGES.find(([n]) => pct >= n) || [])[1] || '';

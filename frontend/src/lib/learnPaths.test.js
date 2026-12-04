@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEGREES, ROADMAPS, ROLES, degreeFrom, jobsFor, recommend, roadState, searchRoles, stepState } from './learnPaths';
+import { DEGREES, ROADMAPS, ROLES, continueLearning, degreeFrom, jobsFor, recommend, roadState, searchRoles, stepState } from './learnPaths';
 
 const ids = (q, o) => searchRoles(q, o).map((r) => r.id);
 const road = ROADMAPS['ai-engineer'];
@@ -72,5 +72,21 @@ describe('AI Engineer roadmap progress', () => {
     const every = { level: 'fresher', done: allTopics, known: [], unknown: [], cloud: '', projects: Object.fromEntries(road.steps[8].projects.map((x) => [x.id, { github: 'https://g.io', demo: 'https://d.io' }])) };
     expect(roadState(road, every)).toMatchObject({ pct: 100, badge: 'Path complete', next: null });
     expect(roadState(road, { ...every, done: allTopics.slice(0, 42), projects: {} }).badge).toBe('Halfway there');
+  });
+});
+
+describe('continue learning', () => {
+  it('only 2.0 roadmaps with at least one ticked topic; other progress is kept but not shown', () => {
+    const first = 's1-oop';
+    const progress = [
+      { slug: 'ai-engineer', done: [], projects: {} },
+      { slug: 'data-analyst', done: ['x'], projects: {} },
+    ];
+    expect(continueLearning(progress)).toEqual([]);
+    expect(continueLearning(undefined)).toEqual([]);
+    const one = continueLearning([{ ...progress[0], done: [first] }, progress[1]]);
+    expect(one.map((s) => s.key)).toEqual(['ai-engineer']);
+    expect(one[0]).toMatchObject({ to: '/me/learn/ai-engineer', done: 1 });
+    expect(one[0].pct).toBeGreaterThan(0);
   });
 });
