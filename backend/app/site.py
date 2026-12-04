@@ -191,6 +191,10 @@ def defaults() -> dict[str, Any]:
         "seek": dict(SEEK),
         "vetting": {**VETTING, "testers": []},
         "trust": {**TRUST, "testers": [], "retention": {}, "inactivity": dict(TRUST["inactivity"])},
+        # robots.txt (round P4/G5): "Allow AI training crawlers" (GPTBot, ClaudeBot, Google-Extended, CCBot,
+        # Applebot-Extended). ON by default; off = those bots get "Disallow: /". AI search bots are always allowed on
+        # public pages. Read by the website's /robots.txt function through GET /api/public/crawlers.
+        "crawlers": {"ai_training": True},
         "integrations": {**INTEGRATIONS, "testers": []},
     }
 
@@ -221,6 +225,7 @@ async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]
     out["trust"] = {**out["trust"], **st}
     out["trust"]["inactivity"] = {**TRUST["inactivity"], **(st.get("inactivity") or {})}
     out["trust"]["retention"] = dict(st.get("retention") or {})
+    out["crawlers"] = {**out["crawlers"], **(stored.get("crawlers") or {})}
     out["integrations"] = {**out["integrations"], **(stored.get("integrations") or {})}
     out["runner"] = dict(stored.get("runner") or {})  # Playground B: the code runner switch (app/runner)
     out["daily_summary_sent"] = stored.get("daily_summary_sent")

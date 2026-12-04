@@ -767,7 +767,15 @@ class SettingsIn(CamelModel):
     vetting: "VettingIn | None" = None  # the vetting engine: public, or admins + demo + testers only
     hire: "HireSettingsIn | None" = None
     seek: "SeekSettingsIn | None" = None
+    crawlers: "CrawlersIn | None" = None  # robots.txt: allow AI training crawlers (round P4/G5)
     integrations: "IntegrationsIn | None" = None  # Integrations: the Nm7 application address's launch switch
+
+
+class CrawlersIn(CamelModel):
+    """robots.txt (round P4/G5): "Allow AI training crawlers" (GPTBot, ClaudeBot, Google-Extended, CCBot,
+    Applebot-Extended). Off: they are told to keep out of the whole site. AI search bots are not affected."""
+
+    ai_training: bool
 
 
 class IntegrationsIn(CamelModel):
@@ -945,6 +953,7 @@ def _settings_out(site: dict[str, Any]) -> dict[str, Any]:
             "weights": site["simple"]["weights"],
         },
         "languages": {"teHi": bool(site["languages"]["te_hi"])},
+        "crawlers": {"aiTraining": bool(site["crawlers"]["ai_training"])},
         "vetting": {"public": bool(site["vetting"]["public"]), "testers": list(site["vetting"].get("testers") or [])},
         "integrations": {
             "addressOn": bool(site["integrations"].get("address_on")),
@@ -1051,6 +1060,9 @@ async def put_settings(body: SettingsIn, request: Request, db: DB, auth: AdminAu
     if body.languages and body.languages.model_dump() != before["languages"]:
         changes["languages"] = body.languages.model_dump()
         diff["languages"] = {"from": before["languages"], "to": changes["languages"]}
+    if body.crawlers and body.crawlers.model_dump() != before["crawlers"]:
+        changes["crawlers"] = body.crawlers.model_dump()
+        diff["crawlers"] = {"from": before["crawlers"], "to": changes["crawlers"]}
     if body.simple:
         new = {**before["simple"], **body.simple.model_dump(exclude_none=True)}
         if new != before["simple"]:

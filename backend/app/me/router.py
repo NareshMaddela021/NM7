@@ -541,6 +541,15 @@ async def site_flags(db: DB) -> dict[str, Any]:
     }
 
 
+@public.get("/crawlers")
+async def crawlers(db: DB, response: Response) -> dict[str, Any]:
+    """For the website's /robots.txt function (round P4/G5): whether AI training crawlers are allowed (Admin →
+    Settings → Search and AI crawlers; on by default). Public: robots.txt itself is public."""
+    site = await get_site(db)
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return {"aiTraining": bool(site["crawlers"]["ai_training"])}
+
+
 @public.get("/prices")
 async def prices(db: DB) -> dict[str, Any]:
     site = await get_site(db)

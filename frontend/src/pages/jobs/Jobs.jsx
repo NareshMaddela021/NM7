@@ -13,6 +13,8 @@ import SiteFooter from '../../components/SiteFooter';
 import { JobPay } from '../salaries/Salaries';
 import { useAuth } from '../../lib/auth';
 import { headerLabels, useLang } from '../../lib/i18n';
+import { jobBreadcrumbJsonLd } from '../../lib/pageJsonLd';
+import { useStructuredData } from '../../lib/useStructuredData';
 import { ORIGIN, getJob, jobPostingJsonLd, loadSaved, matchReasons, placeText, postedAgo, salaryText, useJsonLd } from '../../lib/jobBoard';
 import { usePageMeta } from '../../lib/meta';
 import { ReportJob, TrustLine, TrustWhy } from './Trust';
@@ -407,6 +409,7 @@ export function JobPage() {
   const desc = state === 'ok' ? `${jobTitle(job)} at ${job.company.name}${job.locations.length ? `, ${job.locations.join(', ')}` : ''}. ${job.description.replace(/\s+/g, ' ').slice(0, 120)}` : t('jobs.meta.desc');
   usePageMeta({ title, description: desc, noindex: state !== 'ok' || closed, path: `/jobs/${slug}` });
   useJsonLd(state === 'ok' ? jobPostingJsonLd(job) : null);
+  useStructuredData('crumbs', state === 'ok' ? jobBreadcrumbJsonLd(job) : null); // P4 (AEO); the JobPosting stays above
 
 
   return (
