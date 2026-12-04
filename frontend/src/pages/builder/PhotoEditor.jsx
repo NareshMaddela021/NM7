@@ -69,7 +69,7 @@ function Range({ id, label, value, min, max, step = 1, unit = '', onChange }) {
   );
 }
 
-export default function PhotoEditor({ src, initial, shape = 'circle', onSave, onClose }) {
+export default function PhotoEditor({ src, initial, shape = 'circle', onSave, onClose, simple = false, saving = false }) {
   const [img, setImg] = useState(null);
   const [a, setA] = useState({ ...DEFAULT_ADJ, ...initial });
   const view = useRef();
@@ -109,14 +109,14 @@ export default function PhotoEditor({ src, initial, shape = 'circle', onSave, on
     const cv = document.createElement('canvas');
     cv.width = PHOTO_OUT; cv.height = PHOTO_OUT;
     drawAdjusted(cv.getContext('2d'), img, a, PHOTO_OUT);
-    onSave(cv.toDataURL('image/jpeg', 0.82), a); // ~30–70 KB: saved inside the resume
+    onSave(cv.toDataURL('image/jpeg', 0.82), a, cv); // ~30–70 KB: saved inside the resume (the canvas: for a WebP copy)
   };
   const lowRes = img && Math.min(img.width, img.height) < 300;
   const radius = shape === 'circle' ? '50%' : shape === 'rounded' ? '14%' : '0';
 
   return (
     <Dialog title="Adjust your photo" onClose={onClose} wide>
-      <div className="stack g4"><h2 style={{ fontSize: 24 }}>Adjust your photo</h2><span className="small muted">Drag to move · scroll or use the slider to zoom · arrow keys nudge it.</span></div>
+      <div className="stack g4"><h2 style={{ fontSize: 24 }}>Adjust your photo</h2><span className="small muted">Drag to move · scroll or use the slider to zoom{simple ? '' : ' · arrow keys nudge it'}.</span></div>
       <div className="row g20" style={{ alignItems: 'flex-start' }}>
         <div className="stack g8" style={{ alignItems: 'center' }}>
           <div style={{ position: 'relative', width: FRAME, height: FRAME, borderRadius: 8, overflow: 'hidden', background: '#e8e8e8', touchAction: 'none' }}>
@@ -132,6 +132,7 @@ export default function PhotoEditor({ src, initial, shape = 'circle', onSave, on
         </div>
         <div className="stack g12" style={{ flex: '1 1 240px', minWidth: 220 }}>
           <Range id="pe-zoom" label="Zoom" value={Math.round(a.zoom * 100)} min={100} max={300} unit="%" onChange={(v) => set({ zoom: v / 100 })} />
+          {!simple && <>
           <div className="field" style={{ gap: 6 }}>
             <span className="label" style={{ margin: 0 }}>Rotate & flip</span>
             <div className="row g8">
@@ -144,9 +145,10 @@ export default function PhotoEditor({ src, initial, shape = 'circle', onSave, on
           <Range id="pe-bri" label="Brightness" value={a.bright} min={60} max={140} unit="%" onChange={(v) => set({ bright: v })} />
           <Range id="pe-con" label="Contrast" value={a.contrast} min={60} max={140} unit="%" onChange={(v) => set({ contrast: v })} />
           <label className="check small"><input type="checkbox" checked={a.gray} onChange={(e) => set({ gray: e.target.checked })} />Black & white</label>
+          </>}
           <div className="row g12" style={{ alignItems: 'center' }}>
             <canvas ref={thumb} width={128} height={128} aria-hidden="true" style={{ width: 64, height: 64, borderRadius: radius, border: '1px solid var(--border2)' }} />
-            <span className="xs muted">How it looks on your resume</span>
+            <span className="xs muted">{simple ? 'How it looks' : 'How it looks on your resume'}</span>
           </div>
         </div>
       </div>
@@ -154,7 +156,7 @@ export default function PhotoEditor({ src, initial, shape = 'circle', onSave, on
         <button type="button" className="btn btn-ghost" onClick={() => setA({ ...DEFAULT_ADJ })}>Reset</button>
         <span className="row g8">
           <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
-          <button type="button" className="btn btn-ink" onClick={save} disabled={!img}>Save photo</button>
+          <button type="button" className="btn btn-ink" onClick={save} disabled={!img || saving}>{saving ? 'Saving…' : 'Save photo'}</button>
         </span>
       </div>
     </Dialog>

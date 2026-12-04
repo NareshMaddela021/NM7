@@ -66,8 +66,10 @@ import { summaryBasis, writeFromResume } from '../lib/summary/fromResume';
 import LinksEditor, { Logo } from './builder/LinksEditor';
 import { CONTACT_MODES, contactMode } from './builder/ContactLine';
 import { SkillBox } from './builder/GrowArea';
-import PhotoEditor, { DEFAULT_ADJ, shapePhoto } from './builder/PhotoEditor';
-import { DEFAULT_DESIGN, FIT_STEPS, TEMPLATE_PRESETS } from './builder/design';
+import { shapePhoto } from './builder/PhotoEditor';
+import ProfilePhoto from './me/ProfilePhoto';
+import { NO_PHOTO_NOTE, saveProfilePhoto, useProfilePhoto, withResumePhoto } from '../lib/profilePhoto';
+import { DEFAULT_DESIGN, FIT_STEPS, TEMPLATE_PRESETS, photoSlot } from './builder/design';
 import {
   AI_SAMPLES, ALL_SKILLS, EXP_LEVELS, FIXED_SECTIONS, INITIAL, LISTS, PERSONAL_FIELDS, PINFO_FIELDS, DECL_FIELDS, DECL_TEXT,
   HOBBY_IDEAS, STRENGTH_IDEAS, PRESET_SECTIONS, completeness, DEFAULT_SKILL_GROUPS, SKILL_GROUP_OF, splitSkills, allSkills,
@@ -216,14 +218,14 @@ export default function Builder({ embedded = null }) {
     hadCustomer.current = true;
     fromServer.current = false;
     setServerIn(false);
-  }, [customer]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [customer]);
   useEffect(() => {
     if (embedded || fromServer.current || me.loading) return;
     fromServer.current = true;
     setServerIn(true);
     const a = activeResume(me);
     if (a && !location.state?.scanImport) setD(completeResume(a.data));
-  }, [me.loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [me.loading]);
   // Saved in another tab or device (the server said 409 and the store reloaded the latest copy): this tab asks
   // "Use latest" (take the other copy) or "Keep mine" (save this tab's copy over it). Same content: nothing to ask.
   const [conflict, setConflict] = useState(null); // the latest copy's data
@@ -233,7 +235,7 @@ export default function Builder({ embedded = null }) {
     if (!a) return;
     if (JSON.stringify(completeResume(a.data)) === JSON.stringify(d)) { setConflict(null); return; }
     setConflict(a.data);
-  }, [me.conflict]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [me.conflict]);
   const useLatest = () => { setD(completeResume(conflict)); setConflict(null); toast('Showing the latest copy'); };
   const keepMine = () => { setConflict(null); syncFromBuilder(d); toast('Your copy is saved'); };
   // the signed-in customer's saved resume hasn't arrived yet: the preview shows no page count meanwhile
@@ -241,14 +243,10 @@ export default function Builder({ embedded = null }) {
   const [sec, setSec] = useState(startAt?.sec || 'personal');
   const [picker, setPicker] = useState(false);
   const [customName, setCustomName] = useState('');
-  // The adjusted photo is part of the resume (`d.photo`, a small JPEG), so it is saved with it and survives a reload,
-  // and organisation and kiosk prints include it. The original stays in this tab only, for re-cropping.
-  const photo = d.photo || null;
-  const setPhoto = (p) => setD((x) => ({ ...x, photo: p || '' }));
-  const [photoOrig, setPhotoOrig] = useState(null);
-  const [photoAdj, setPhotoAdj] = useState(DEFAULT_ADJ);
-  const [editingPhoto, setEditingPhoto] = useState(null); // source being edited
-  const [photoErr, setPhotoErr] = useState('');
+  // The photo is the Job Profile photo (lib/profilePhoto). It prints only with "Show photo on this resume" on and a
+  // template with a photo slot; the resume then keeps a copy (`d.photo`) so organisation, kiosk and company prints
+  // and Auto Apply have it. Without the switch the resume holds no photo at all.
+  const pp = useProfilePhoto();
   const [save, setSave] = useState({ pending: 0, failed: null }); // what the server really has (lib/meLive)
   useEffect(() => (LIVE ? onSaveState(setSave) : undefined), []);
   const [pages, setPages] = useState(null); // null until the preview has measured the loaded resume
@@ -265,6 +263,8 @@ export default function Builder({ embedded = null }) {
 
   /* ---------- design ---------- */
   const ds = { ...DEFAULT_DESIGN, ...(d.design || TEMPLATE_PRESETS.fresher.design), preset: d.design?.preset ?? 'fresher' };
+  const slot = photoSlot(ds);
+  const photo = slot ? pp.photo : null;
   const commitDesign = (next, key = '') => {
     // group rapid changes to the same control (slider drags) into one undo step
     const now = Date.now();
@@ -333,7 +333,7 @@ export default function Builder({ embedded = null }) {
     templateAsked.current = null;
     applyTemplate(k);
     toast(`${TEMPLATE_PRESETS[k].name} template applied`);
-  }, [serverIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [serverIn]);
   // From the scan report ("keep fixing it myself"): load the scanned resume, or start empty instead of the sample.
   useEffect(() => {
     const st = location.state;
@@ -350,7 +350,7 @@ export default function Builder({ embedded = null }) {
       setD(applyImport(d, emptyResult('blank').data, 'replace'));
     }
     window.history.replaceState({ ...window.history.state, usr: null }, ''); // a refresh shouldn't load it again
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   // Autosave: browser draft immediately, server (debounced).
   useEffect(() => {
@@ -360,7 +360,7 @@ export default function Builder({ embedded = null }) {
     if (serverCustomer()) { unsent.current = d; setDirty(true); } // the "Saved" note counts this wait too
     const t = setTimeout(() => { unsent.current = null; setDirty(false); syncFromBuilder(d); }, 800);
     return () => clearTimeout(t);
-  }, [d, serverIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [d, serverIn]);
   // the tab is closed or hidden before that wait is over: hand the edit to the store now and send it with keepalive
   useEffect(() => {
     if (embedded || !LIVE) return undefined;
@@ -371,8 +371,8 @@ export default function Builder({ embedded = null }) {
     return () => { window.removeEventListener('pagehide', flushNow); document.removeEventListener('visibilitychange', onHide); };
   }, [embedded]);
   // workspace controls: replace the whole resume (restore a version / reset), or jump to a section
-  useEffect(() => { if (embedded?.replace?.n) setD(completeResume(embedded.replace.data)); }, [embedded?.replace?.n]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (embedded?.focus?.n) { setTab('content'); setSec(embedded.focus.id); } }, [embedded?.focus?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (embedded?.replace?.n) setD(completeResume(embedded.replace.data)); }, [embedded?.replace?.n]);
+  useEffect(() => { if (embedded?.focus?.n) { setTab('content'); setSec(embedded.focus.id); } }, [embedded?.focus?.n]);
 
   // Steps follow the resume order, so moving a section moves its step too.
   const SECS = useMemo(() => {
@@ -420,24 +420,17 @@ export default function Builder({ embedded = null }) {
     if (!groups.some((g) => g.id === target)) groups = [...groups, { ...DEFAULT_SKILL_GROUPS.find((g) => g.id === target), value: '' }];
     return { ...p, skillGroups: groups.map((g) => (g.id === target ? { ...g, value: [...splitSkills(g.value), k].join(', ') } : g)) };
   });
-  const pickPhoto = (e) => {
-    const f = e.target.files?.[0];
-    e.target.value = '';
-    if (!f) return undefined;
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return setPhotoErr('Please choose a JPG, PNG or WebP photo.');
-    if (f.size > 5 * 1024 * 1024) return setPhotoErr('That photo is over 5 MB. Try a smaller one.');
-    setPhotoErr('');
-    const r = new FileReader();
-    r.onload = () => { setEditingPhoto({ src: r.result, fresh: true }); }; // open the editor straight away
-    r.readAsDataURL(f);
-    return undefined;
-  };
-  const savePhoto = (out, adj) => {
-    if (editingPhoto?.fresh) setPhotoOrig(editingPhoto.src);
-    setPhoto(out); setPhotoAdj(adj); setEditingPhoto(null);
-    toast('Photo saved');
-  };
-  const removePhoto = () => { setPhoto(null); setPhotoOrig(null); setPhotoAdj(DEFAULT_ADJ); };
+  // Once the photo and the resume are in: a resume photo from before the Job Profile photo becomes the profile photo
+  // (so nothing is lost); after that the resume's copy follows the profile photo and the switch.
+  const photoChecked = useRef(false);
+  useEffect(() => {
+    if (embedded || pp.loading || dataLoading) return; // embedded (organisation/kiosk): not the signed-in person
+    if (!photoChecked.current) {
+      photoChecked.current = true;
+      if (!pp.photo && d.photo) { saveProfilePhoto(d.photo).catch(() => {}); return; }
+    }
+    setD((x) => withResumePhoto(x, pp.photo));
+  }, [pp.loading, pp.photo, dataLoading, d.showPhoto, d.design?.preset, d.photo]);
   // "My resume | Sample" above the live preview: Sample shows the example person in the chosen template, read-only
   // and never saved; a download always makes the person's own resume.
   const [pview, setPview] = useState('mine');
@@ -476,7 +469,7 @@ export default function Builder({ embedded = null }) {
     downloadClaimed.current = true;
     if (p.what === 'cover') setTab('cover');
     download(p.format, p.what);
-  }, [customer, serverIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [customer, serverIn]);
   const issues = collectIssues(d);
   const order = resolveOrder(d);
   const moveSection = (id, dir) => {
@@ -555,7 +548,7 @@ export default function Builder({ embedded = null }) {
     if (embedded || cur.id !== 'summary' || d.summary?.trim()) return;
     const text = writeFromResume(d, 'role_first', { course: !!d.summaryCourse });
     if (text) setD((p) => (p.summary?.trim() ? p : { ...p, summary: text, summaryFrom: { style: 'role_first', text, basis: summaryBasis(p) } }));
-  }, [cur.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cur.id]);
   const summaryOptions = useMemo(() => (cur.id === 'summary' ? writeSummaries(d, '').options.map((o) => [o.text, o.label]) : []), [cur.id, d]);
   const sumLen = charCount(stripBold(d.summary)); // characters as people count them, not UTF-16 units (Telugu, Hindi…)
   const sumNote = lengthNote(sumLen);
@@ -645,7 +638,7 @@ export default function Builder({ embedded = null }) {
           const has = { ...completeness(nd).has, decl: nd.hidden?.decl === false, pinfo: nd.hidden?.pinfo === false };
           const keep = (h) => Object.fromEntries(Object.entries(h).filter(([id]) => !has[id]));
           const name = `${(nd.personal?.name || '').trim() || 'Imported'} · ${importMode === 'linkedin' ? 'from LinkedIn' : 'from my file'} · ${dayLabel()}`;
-          openNew({ ...nd, design: { ...TEMPLATE_PRESETS[preset].design, preset }, order: layout.order, hidden: { ...keep(layout.hidden), ...Object.fromEntries(Object.entries(nd.hidden || {}).filter(([id, v]) => v && !has[id])) }, titles: { ...layout.titles }, showPhoto: layout.showPhoto }, name);
+          openNew({ ...nd, design: { ...TEMPLATE_PRESETS[preset].design, preset }, order: layout.order, hidden: { ...keep(layout.hidden), ...Object.fromEntries(Object.entries(nd.hidden || {}).filter(([id, v]) => v && !has[id])) }, titles: { ...layout.titles }, showPhoto: false }, name); // the photo stays off until the person turns it on
           setPast([]); setFuture([]);
           setSuggest(preset); setSec('personal'); setStage('templates');
           toast('Details added — pick a look, then check each section');
@@ -662,7 +655,7 @@ export default function Builder({ embedded = null }) {
           </div>
         </div>
       )}
-      {stage === 'templates' && <TemplatePicker d={d} ds={ds} suggest={suggest} photo={photo} onPick={applyTemplate} initialView={changing ? 'mine' : undefined} onNext={() => { setChanging(false); setStage('build'); }} />}
+      {stage === 'templates' && <TemplatePicker d={d} ds={ds} suggest={suggest} photo={pp.photo} onPick={applyTemplate} initialView={changing ? 'mine' : undefined} onNext={() => { setChanging(false); setStage('build'); }} />}
       {stage === 'done' && <Done name={d.personal.name} score={score} onEdit={() => setStage('build')} onDownload={(f) => download(f, 'resume')} onCover={() => { setTab('cover'); setStage('build'); }} pdfBusy={pdfBusy} nudge={liNudge} />}
 
       {stage === 'build' && (
@@ -758,24 +751,18 @@ export default function Builder({ embedded = null }) {
             {cur.id === 'personal' && (
               <>
                 {objEditor('personal', PERSONAL_FIELDS)}
-                <div className="row g8"><strong>Profile photo</strong>{d.showPhoto ? <span className="badge b-signal" style={{ fontSize: 11 }}>Also on resume</span> : <ProfileOnly />}</div>
-                <div className="card row g20" style={{ padding: 20 }}>
-                  <div style={{ width: 80, height: 80, flex: 'none', borderRadius: ds.photoShape === 'square' ? 4 : ds.photoShape === 'rounded' ? 14 : '50%', overflow: 'hidden', background: 'var(--ink)', color: 'var(--onink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 30 }}>
-                    {photo ? <img src={photo} alt="Your profile photo" style={{ width: 80, height: 80, objectFit: 'cover' }} /> : <span aria-hidden="true">{(d.personal.name || '?')[0].toUpperCase()}</span>}
-                  </div>
-                  <div className="stack g8" style={{ flex: '1 1 220px' }}>
-                    <span className="small muted">Shown to recruiters on your Nm7 profile. A clear, front-facing photo works best. JPG, PNG or WebP, up to 5 MB — you can crop and adjust it next.</span>
-                    <div className="row g8">
-                      <label className="btn btn-outline" style={{ cursor: 'pointer' }}>{photo ? 'Change photo' : 'Choose photo'}<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={pickPhoto} /></label>
-                      {photo && <button type="button" className="btn btn-outline" onClick={() => setEditingPhoto({ src: photoOrig || photo, fresh: false })}>Adjust photo</button>}
-                      {photo && <button type="button" className="btn btn-ghost" style={{ color: 'var(--danger)' }} onClick={removePhoto}>Remove</button>}
-                    </div>
-                    {photoErr && <span role="alert" className="error">{photoErr}</span>}
-                    <label className="check small" style={{ minHeight: 36 }}><input type="checkbox" checked={!!d.showPhoto} onChange={(e) => setD({ ...d, showPhoto: e.target.checked })} />Show my photo on the resume too</label>
-                    {d.showPhoto && !photo && <span className="xs faint">Choose a photo above to see it on the resume.</span>}
-                    {d.showPhoto && photo && <button type="button" className="link-btn xs" style={{ alignSelf: 'flex-start', minHeight: 28 }} onClick={() => setTab('design')}>Shape, size, position and border: Design tab › Photo</button>}
-                    <span className="xs faint">Most Indian tech and MNC recruiters prefer no photo. Some roles (aviation, hospitality, media) expect one.</span>
-                  </div>
+                <div className="row g8"><strong>Profile photo</strong>{d.showPhoto && photo ? <span className="badge b-signal" style={{ fontSize: 11 }}>On this resume</span> : <ProfileOnly />}</div>
+                <div className="card stack g12" style={{ padding: 20 }} data-testid="bld-photo">
+                  <ProfilePhoto name={d.personal.name || ''} size={80} />
+                  <label className="check small" style={{ minHeight: 36 }}><input type="checkbox" role="switch" checked={!!d.showPhoto} onChange={(e) => setD({ ...d, showPhoto: e.target.checked })} data-testid="bld-show-photo" />Show photo on this resume</label>
+                  <span className="xs faint">{NO_PHOTO_NOTE}</span>
+                  {d.showPhoto && !slot && (
+                    <span className="xs" data-testid="bld-photo-noslot">This template has no photo spot, so the photo won’t print.{' '}
+                      <button type="button" className="link-btn xs" style={{ minHeight: 28 }} onClick={() => { setChanging(true); setStage('templates'); window.scrollTo(0, 0); }}>Pick a template with a photo</button>
+                    </span>
+                  )}
+                  {d.showPhoto && slot && !pp.photo && <span className="xs faint">Add a photo above to see it on the resume.</span>}
+                  {d.showPhoto && photo && <button type="button" className="link-btn xs" style={{ alignSelf: 'flex-start', minHeight: 28 }} onClick={() => setTab('design')}>Shape, size, position and border: Design tab › Photo</button>}
                 </div>
               </>
             )}
@@ -992,11 +979,6 @@ export default function Builder({ embedded = null }) {
             <button type="button" className="btn btn-signal" onClick={() => document.getElementById('bld-preview')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See the resume</button>
           </div>
         </main>
-      )}
-
-      {editingPhoto && (
-        <PhotoEditor src={editingPhoto.src} initial={editingPhoto.fresh ? DEFAULT_ADJ : photoAdj} shape={ds.photoShape || 'circle'}
-          onSave={savePhoto} onClose={() => setEditingPhoto(null)} />
       )}
 
       {picker && (
