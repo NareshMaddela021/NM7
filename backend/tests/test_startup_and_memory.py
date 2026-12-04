@@ -43,9 +43,10 @@ async def test_the_port_opens_before_startup_work_and_the_first_pass(monkeypatch
     monkeypatch.setattr(main, "startup_work", slow_work)
     monkeypatch.setattr(automation, "run_rules", one_pass)
     monkeypatch.setattr(automation, "START_DELAY", 0.3)
+    app = main.create_app()  # building the app is not part of start-up time (slow on a busy CI runner)
     t = time.monotonic()
-    async with main.lifespan(main.create_app()):
-        assert time.monotonic() - t < 1  # ready for requests at once, slow start-up work or not
+    async with main.lifespan(app):
+        assert time.monotonic() - t < 3  # ready for requests well before the 5 s start-up work ends
         await asyncio.sleep(0.05)
         assert started["work"] == 1 and started["passes"] == 0  # indexes run in the background; no pass yet
     # the context closed: the background task was cancelled cleanly
