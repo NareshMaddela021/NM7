@@ -1,7 +1,8 @@
 // Ready resumes for freshers. /ready-resumes: search and course chips over the samples (content/readyResumes.json),
 // each card shows the sample filled with the made-up Sai Varsha. /ready-resumes/:id: six short steps with the
 // person's own details (never the made-up person: empty boxes show grey placeholders), then the finished resume.
-// Searches with no result are counted for Admin (the word only, see backend app/ready_searches.py).
+// Searches with no result are counted for Admin (the word only, see backend app/ready_searches.py). The list
+// (ReadyPicker) and the create step (useReadyCreate) are shared with the dashboard's Ready resumes tab (me/MeTemplates).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
@@ -41,10 +42,6 @@ function useMissLog(q, empty) {
 
 export function ReadyList() {
   const nav = useNavigate();
-  const [q, setQ] = useState('');
-  const [filter, setFilter] = useState('all');
-  const found = useMemo(() => searchSamples(q, filter), [q, filter]);
-  useMissLog(q, found.length === 0);
   return (
     <>
       <Header />
@@ -53,39 +50,53 @@ export function ReadyList() {
           <h1 className="display" style={{ fontSize: 'clamp(30px, 5vw, 44px)' }}>Ready resumes for freshers</h1>
           <p className="lead" style={{ margin: 0 }}>{SUBTITLE}</p>
         </div>
-        <div className="rr-sticky stack g12">
-          <label className="rr-search">
-            <IcSearch size={18} />
-            <span className="sr-only">Search ready resumes</span>
-            <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={SEARCH_HINT} data-testid="ready-search" />
-          </label>
-          <div className="rr-chips" role="group" aria-label="Course groups">
-            {FILTERS.map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}
-          </div>
-        </div>
-        {found.length ? (
-          <ul className="rr-grid" aria-live="polite">
-            {found.map((s) => (
-              <li key={s.id}>
-                <button type="button" className="rr-card" onClick={() => nav(`/ready-resumes/${s.id}`)} data-testid={`ready-${s.id}`}>
-                  <span className="rr-thumb" aria-hidden="true">
-                    <InView height="100%"><div style={{ pointerEvents: 'none' }}><DemoPreview s={s} /></div></InView>
-                  </span>
-                  <strong>{sampleName(s)}</strong>
-                  <span className="small muted">{s.headline}</span>
-                  <span className="rr-go">Use this <IcArrowRight size={16} /></span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : <NoReady />}
+        <ReadyPicker onPick={(s) => nav(`/ready-resumes/${s.id}`)} />
       </main>
       <SiteFooter />
     </>
   );
 }
 
-function DemoPreview({ s }) {
+/** The search bar, course chips and sample cards (the public list and the dashboard's Ready resumes tab).
+ * onPick(sample) runs on a card tap; preview: the card opens a large preview (the dashboard). */
+export function ReadyPicker({ onPick, preview = false }) {
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState('all');
+  const found = useMemo(() => searchSamples(q, filter), [q, filter]);
+  useMissLog(q, found.length === 0);
+  return (
+    <>
+      <div className="rr-sticky stack g12">
+        <label className="rr-search">
+          <IcSearch size={18} />
+          <span className="sr-only">Search ready resumes</span>
+          <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={SEARCH_HINT} data-testid="ready-search" />
+        </label>
+        <div className="rr-chips" role="group" aria-label="Course groups">
+          {FILTERS.map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}
+        </div>
+      </div>
+      {found.length ? (
+        <ul className="rr-grid" aria-live="polite">
+          {found.map((s) => (
+            <li key={s.id}>
+              <button type="button" className="rr-card" onClick={() => onPick(s)} aria-haspopup={preview ? 'dialog' : undefined} data-testid={`ready-${s.id}`}>
+                <span className="rr-thumb" aria-hidden="true">
+                  <InView height="100%"><div style={{ pointerEvents: 'none' }}><DemoPreview s={s} /></div></InView>
+                </span>
+                <strong>{sampleName(s)}</strong>
+                <span className="small muted">{s.headline}</span>
+                <span className="rr-go">{preview ? 'See it large' : 'Use this'} <IcArrowRight size={16} /></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : <NoReady />}
+    </>
+  );
+}
+
+export function DemoPreview({ s }) {
   const d = useMemo(() => demoResume(s), [s]);
   return <ResumePreview decorative data={d} design={designOf(d)} />;
 }
@@ -106,11 +117,29 @@ function NoReady() {
 
 const keep = { get: () => { try { return JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch { return null; } }, set: (v) => { try { sessionStorage.setItem(KEEP, JSON.stringify(v)); } catch { /* ignore */ } }, clear: () => { try { sessionStorage.removeItem(KEEP); } catch { /* ignore */ } } };
 
-function Field({ label, hint, children }) {
+export function Field({ label, hint, children }) {
   return <label className="field rr-field"><span className="label">{label}</span>{children}{hint && <span className="help">{hint}</span>}</label>;
 }
-const Input = (p) => <input className="input" {...p} />;
+export const Input = (p) => <input className="input" {...p} />;
 const Tick = ({ on, onChange, children, testid }) => <label className="rr-tick" data-on={on || undefined}><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} data-testid={testid} /><span>{children}</span></label>;
+
+/** Makes the resume from a sample and the answers: saved to the account, opened as "Editing now", the Job Profile
+ * topped up. A guest's answers are kept in this tab while they sign in (then null comes back). Returns { id, data }. */
+export function useReadyCreate() {
+  const nav = useNavigate();
+  const auth = useAuth();
+  const me = useMe();
+  const jp = useJobProfile();
+  const customer = auth.user?.role === 'customer';
+  return (s, ans, nm) => {
+    if (!customer) { keep.set({ id: s.id, a: ans, name: nm }); nav(`/login?next=${encodeURIComponent(`/ready-resumes/${s.id}?create=1`)}`); return null; }
+    const d = readyResume(s, ans);
+    const rid = addResume(uniqueName(nm.trim() || sampleName(s), me.resumes), d);
+    openInBuilder(rid);
+    if (jp.available && jp.data) setJobProfile((p) => mergeIntoProfile(p, resumeToProfileParts(d)).profile);
+    return { id: rid, data: d };
+  };
+}
 
 export function ReadyFlow() {
   const { id } = useParams();
@@ -120,7 +149,7 @@ export function ReadyFlow() {
   const toast = useToast();
   const auth = useAuth();
   const me = useMe();
-  const jp = useJobProfile();
+  const make = useReadyCreate();
   const customer = auth.user?.role === 'customer';
   const account = customer ? me.account || {} : {};
   const [a, setA] = useState(() => (s ? blankAnswers(s, account) : null));
@@ -147,12 +176,8 @@ export function ReadyFlow() {
   const data = readyResume(s, a);
 
   function create(ans = a, nm = resumeName) {
-    if (!customer) { keep.set({ id: s.id, a: ans, name: nm }); nav(`/login?next=${encodeURIComponent(`/ready-resumes/${s.id}?create=1`)}`); return; }
-    const d = readyResume(s, ans);
-    const rid = addResume(uniqueName(nm.trim() || sampleName(s), me.resumes), d);
-    openInBuilder(rid);
-    if (jp.available && jp.data) setJobProfile((p) => mergeIntoProfile(p, resumeToProfileParts(d)).profile);
-    setMade({ id: rid, data: d });
+    const m = make(s, ans, nm);
+    if (m) setMade(m);
   }
 
   if (made) {
