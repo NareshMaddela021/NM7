@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import { useMe, unreadCount, syncFromBuilder, reloadMe } from '../../lib/customerStore';
-import { Dialog, Spinner } from '../../components/ui';
+import { Dialog, Spinner, useToast } from '../../components/ui';
 import { useExpertOrders } from '../../lib/expertStore';
 import { useLang } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
@@ -13,9 +13,11 @@ import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell from '../../components/AppShell';
 import StatusPill from './StatusPill';
+import MenuEditor from './MenuEditor';
 import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
-import { phoneTabs, TAB_LABELS } from '../../lib/meTabs';
+import { phoneTabs, tabLabel } from '../../lib/meTabs';
+import { resolveMenu, toSaved, visibleGroups } from '../../lib/meMenu';
 import { usePageMeta } from '../../lib/meta';
 import { navMeta } from '../../lib/navTitle';
 import '../../styles/me-kit.css';
@@ -54,12 +56,15 @@ export const ME_NAV = [
 /** The side menu in a few groups and a folded "More" (Batch C items 23, 24; round P before). Every link of ME_NAV is
  * in exactly one group; the last group is "More". Students get their own order: learning, internships and skill checks
  * first, then the resume, then jobs. */
+/** Pages that keep their ME_NAV entry (the tab title) but have no menu link: Find my role (/me/roles) still opens from
+ * old links and the dashboard cards. */
+export const OFF_MENU = ['roles'];
 const MORE_KEYS = ['covers', 'share', 'certificates', 'launch', 'guidance', 'offercheck', 'feedback', 'progress', 'payments', 'upgrade', 'settings', 'help', 'groups'];
 export const MORE_GROUP = 'More';
 export function meGroups(student = false) {
   return student ? [
     ['Overview', ['home', 'orders', 'messages']],
-    ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground', 'roles']],
+    ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground']],
     ['Resume tools', ['resumes', 'profile', 'ats']],
     ['Jobs', ['jobs', 'hire', 'auto', 'integrations']],
     [MORE_GROUP, MORE_KEYS],
@@ -67,7 +72,7 @@ export function meGroups(student = false) {
     ['Overview', ['home', 'orders', 'messages']],
     ['Jobs', ['jobs', 'auto', 'integrations', 'hire']],
     ['Resume tools', ['resumes', 'profile', 'ats']],
-    ['Learning', ['skills', 'practice', 'playground', 'learn', 'roles', 'programs']],
+    ['Learning', ['skills', 'practice', 'playground', 'learn', 'programs']],
     [MORE_GROUP, MORE_KEYS],
   ];
 }
@@ -102,8 +107,21 @@ export default function MeLayout() {
   const unread = unreadCount(me);
   const [more, setMore] = useState(false);
   const { pathname } = useLocation();
-  const TABS = phoneTabs(useSiteFlags().autoApply); // phones: Auto Apply in the bar while it is on, else My orders
-  const groups = meGroups(useAuth().user?.activeRole === 'student');
+  const autoOn = useSiteFlags().autoApply;
+  const student = useAuth().user?.activeRole === 'student';
+  const role = student ? 'student' : 'seeker';
+  const toast = useToast();
+  const [simple, setSimple] = useState(null);
+  // the menu in the person's own order (Edit menu; saved on the account, the same on phone and computer). Defaults:
+  // meGroups and phoneTabs (Auto Apply in the bar while it is on, else My orders); a saved menu that can't be loaded or
+  // read gives the defaults (lib/meMenu.js)
+  const defaults = meGroups(student);
+  const menuOpts = { defaultTabs: phoneTabs(autoOn), noTab: autoOn ? [] : ['auto'] };
+  const menu = resolveMenu(defaults, simple?.menu?.[role], menuOpts);
+  const [edit, setEdit] = useState(null); // { menu, phone } while the editor is open
+  const [saving, setSaving] = useState(false);
+  const TABS = menu.tabs;
+  const groups = visibleGroups(menu);
   const here = (k) => { const to = ME_NAV.find((n) => n[0] === k)[1]; return pathname === to || pathname.startsWith(`${to}/`); };
   const moreKeys = groups.find(([g]) => g === MORE_GROUP)[1];
   const [moreOpen, setMoreOpen] = useState(() => moreKeys.some(here));
@@ -113,10 +131,28 @@ export default function MeLayout() {
   // the Easy dashboard (Phase 4): people whose dashboard is Simple land there; everyone can switch at the top
   const [t] = useLang();
   const go = useNavigate();
-  const [simple, setSimple] = useState(null);
   usePageMeta(navMeta(pathname, ME_NAV, { home: '/me', generic: 'My dashboard' })); // the tab title: this page's name (Batch E item 46)
   useEffect(() => { loadSimple().then(setSimple, () => {}); }, []);
   if (simple?.on && simple.mode === 'simple' && pathname === '/me') return <Navigate to="/me/simple" replace />;
+  const openEdit = (phone) => { setMore(false); setEdit({ menu, phone }); };
+  const saveMenu = async () => {
+    const def = resolveMenu(defaults, null, menuOpts);
+    const saved = JSON.stringify(toSaved(edit.menu)) === JSON.stringify(toSaved(def)) ? null : toSaved(edit.menu);
+    setSaving(true);
+    try {
+      setSimple(await savePrefs({ menu: { role, saved } }));
+      setEdit(null);
+      toast?.('Menu saved');
+    } catch (e) {
+      toast?.(e?.message ? `Menu not saved: ${e.message}` : 'Menu not saved. Please try again.');
+    } finally { setSaving(false); }
+  };
+  const hiddenLinks = (cls) => menu.hidden.length > 0 && (
+    <div className="me-group" role="group" aria-label="Hidden" data-testid="me-hidden">
+      <span className={`me-group-h ${cls}`} aria-hidden="true">Hidden</span>
+      {menu.hidden.map((k) => link(ME_NAV.find((n) => n[0] === k)))}
+    </div>
+  );
   const toSimple = async () => { try { await savePrefs({ mode: 'simple' }); } catch { /* open it anyway */ } go('/me/simple'); };
   const link = ([k, to, l, Ic], cls = 'admin-link') => (
     <NavLink key={k} to={to} end={to === '/me'} className={cls} title={l}>
@@ -134,13 +170,16 @@ export default function MeLayout() {
           <details key={g} className="me-group me-more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} data-testid="me-more">
             <summary className="admin-link" title="More"><IcGrid style={{ flex: 'none' }} /><span className="app-side-text">More</span></summary>
             <div role="group" aria-label={g} className="me-group">{keys.map((k) => link(ME_NAV.find((n) => n[0] === k)))}</div>
+            {hiddenLinks('app-side-h')}
           </details>
         ) : (
           <div key={g} className="me-group" role="group" aria-label={g}>
             <span className="me-group-h app-side-h" aria-hidden="true">{g}</span>
             {keys.map((k) => link(ME_NAV.find((n) => n[0] === k)))}
           </div>
-        )))}
+        ))).concat(
+          <button key="edit-menu" type="button" className="admin-link me-edit-menu" title="Edit menu" onClick={() => openEdit(false)} data-testid="edit-menu"><IcEdit style={{ flex: 'none' }} /><span className="app-side-text">Edit menu</span></button>,
+        )}
       >
         {me.loading && !me.error && <div className="row g12 muted" role="status" style={{ padding: '48px 0' }}><Spinner /> Loading your dashboard…</div>}
         {me.loading && me.error && (
@@ -155,18 +194,28 @@ export default function MeLayout() {
       {/* phones: bottom tabs */}
       <nav aria-label="My dashboard (tabs)" className="me-tabs">
         {TABS.map((k) => ME_NAV.find((n) => n[0] === k)).map(([k, to, _l, Ic]) => (
-          <NavLink key={k} to={to} end={to === '/me'} data-tab={k}><Ic size={20} />{TAB_LABELS[k]}</NavLink>
+          <NavLink key={k} to={to} end={to === '/me'} data-tab={k}><Ic size={20} />{tabLabel(k, _l)}</NavLink>
         ))}
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)}><IcMenu size={20} />More{unread > 0 && <span className="dot" aria-label={`${unread} unread messages`} />}</button>
       </nav>
       {more && (
         <Dialog title="More" onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
+          <button type="button" className="admin-link me-edit-menu" onClick={() => openEdit(true)} data-testid="edit-menu-phone"><IcEdit style={{ flex: 'none' }} /><span>Edit menu</span></button>
           {groups.map(([g, keys]) => keys.filter((k) => !TABS.includes(k)).length > 0 && (
             <div key={g} className="me-group" role="group" aria-label={g}>
               <span className="me-group-h" aria-hidden="true">{g}</span>
               {keys.filter((k) => !TABS.includes(k)).map((k) => link(ME_NAV.find((n) => n[0] === k)))}
             </div>
           ))}
+          {hiddenLinks('')}
+        </Dialog>
+      )}
+      {edit && (
+        <Dialog title="Edit menu" onClose={() => !saving && setEdit(null)} panelStyle={{ maxWidth: 560 }}>
+          <MenuEditor
+            menu={edit.menu} setMenu={(m) => setEdit((e) => ({ ...e, menu: m }))} nav={ME_NAV} phone={edit.phone} busy={saving}
+            onDone={saveMenu} onCancel={() => setEdit(null)} onReset={() => setEdit((e) => ({ ...e, menu: resolveMenu(defaults, null, menuOpts) }))}
+          />
         </Dialog>
       )}
     </>

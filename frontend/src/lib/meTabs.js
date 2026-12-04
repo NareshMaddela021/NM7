@@ -2,4 +2,12 @@
 // Auto Apply switch is on (site flags -> autoApply); My orders then lives in the More sheet. With the switch off the
 // bar is as before (My orders in the second slot, Auto Apply in More). Desktop's side menu is unchanged.
 export const phoneTabs = (autoApplyOn) => ['home', autoApplyOn ? 'auto' : 'orders', 'resumes', 'jobs'];
-export const TAB_LABELS = { home: 'Home', orders: 'Orders', auto: 'Auto Apply', resumes: 'Resumes', jobs: 'Jobs' };
+export const TAB_LABELS = {
+  home: 'Home', orders: 'Orders', auto: 'Auto Apply', resumes: 'Resumes', jobs: 'Jobs', messages: 'Messages', profile: 'Profile',
+  roles: 'Roles', learn: 'Learning', practice: 'Practice', playground: 'Code', offercheck: 'Offers', feedback: 'Feedback',
+  programs: 'Projects', guidance: 'Guidance', progress: 'Progress', ats: 'ATS', covers: 'Covers', certificates: 'Certificates',
+  integrations: 'Connect', hire: 'Join', skills: 'Skills', share: 'Share', groups: 'Groups', launch: 'Launch',
+  payments: 'Payments', upgrade: 'Upgrade', settings: 'Settings', help: 'Help',
+};
+/** A short label for the bottom bar (people may put any item there with Edit menu). */
+export const tabLabel = (k, fallback = k) => TAB_LABELS[k] || fallback;

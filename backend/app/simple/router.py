@@ -4,9 +4,10 @@ Simple / Full switch.
   GET /api/me/simple?hint=te          what the simple home shows: the language (None = ask first), the mode, the next
                                       step and a few counts. `hint` is the site language this browser picked before
                                       (only used to choose the default mode while the person hasn't chosen one)
-  PUT /api/me/simple/prefs {lang?, mode?, autoRead?}
-                                      saves the language (English / Telugu / Hindi), Simple or Full, and "read screens
-                                      aloud automatically"; every change is in the activity log
+  PUT /api/me/simple/prefs {lang?, mode?, autoRead?, menu?}
+                                      saves the language (English / Telugu / Hindi), Simple or Full, "read screens
+                                      aloud automatically" and the full dashboard's menu order (app/simple/me_menu.py);
+                                      every change is in the activity log
   GET/PUT /api/org/{org_id}/simple    a college's "Simple by default for our students" (coordinators; students can
                                       still switch)
 
@@ -32,6 +33,7 @@ from app.core.schemas import CamelModel
 from app.core.time import now
 from app.orgs.ats import _list, all_skills, ats_score, printed
 from app.orgs.scope import OrgScope
+from app.simple.me_menu import MenuIn
 from app.site import get_site, lang_for, langs_on
 
 router = APIRouter(prefix="/api/me/simple", tags=["easy dashboard"])
@@ -133,6 +135,8 @@ async def home(db: DB, auth: CustomerAuth, hint: str | None = None) -> dict[str,
         "mode": mode_of(prefs, site, await college_simple(db, uid), hint if hint in LANGS else None),
         "modeChosen": prefs.get("mode") in ("simple", "full"),
         "autoRead": bool(prefs.get("auto_read")),
+        # the full dashboard's menu in the person's own order, per role ({} = the default order)
+        "menu": prefs.get("menu") if isinstance(prefs.get("menu"), dict) else {},
         "name": (u.get("name") or "").split(" ")[0],
         "next": next_step(
             await resume_for(db, uid),
@@ -150,20 +154,27 @@ class PrefsIn(CamelModel):
     lang: Lang | None = None
     mode: Mode | None = None
     auto_read: bool | None = None
+    menu: MenuIn | None = None
 
 
 @router.put("/prefs")
 async def prefs(body: PrefsIn, request: Request, db: DB, auth: CustomerAuth) -> dict[str, Any]:
-    sets = {f"simple.{k}": v for k, v in body.model_dump().items() if v is not None}
-    if sets:
-        await db[USERS].update_one({"_id": auth.user.id}, {"$set": {**sets, "simple.updated_at": now()}})
-        await audit(
-            db,
-            auth.user.id,
-            "simple.prefs",
-            data={k.split(".")[1]: v for k, v in sets.items()},
-            ip=client_ip(request),
-        )
+    sets = {f"simple.{k}": v for k, v in body.model_dump(exclude={"menu"}).items() if v is not None}
+    unset: dict[str, str] = {}
+    log: dict[str, Any] = {k.split(".")[1]: v for k, v in sets.items()}
+    if body.menu:
+        key = f"simple.menu.{body.menu.role}"
+        if body.menu.saved is None:
+            unset[key] = ""
+        else:
+            sets[key] = body.menu.saved.stored()
+        log["menu"] = {"role": body.menu.role, "reset": body.menu.saved is None}
+    if sets or unset:
+        update: dict[str, Any] = {"$set": {**sets, "simple.updated_at": now()}}
+        if unset:
+            update["$unset"] = unset
+        await db[USERS].update_one({"_id": auth.user.id}, update)
+        await audit(db, auth.user.id, "simple.prefs", data=log, ip=client_ip(request))
     return await home(db, auth)
 
 

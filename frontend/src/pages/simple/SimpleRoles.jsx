@@ -1,5 +1,6 @@
 // /me/simple/roles (Phase 6, S1): the role finder in the easy dashboard. Its own small chunk, loaded when it opens.
-// It shows the three roles with their reasons; the ten questions open on the full page (/me/roles).
+// It shows the three roles with their reasons. No menu item links here any more (Find my role left the menus); the
+// page still opens for old links.
 import { useEffect } from 'react';
 import { useScreen } from '../../lib/simple';
 import { Big, WaitNote } from './SimpleApp';
@@ -20,7 +21,6 @@ export default function SimpleRoles({ t, setSay }) {
           {r.jobs.length > 0 && <p className="sx-note">{t('simple.rf.jobs', { n: r.jobs.length })}</p>}
         </div>
       ))}
-      <Big to="/me/roles" icon={roles.length ? 'edit' : 'arrow'} after={!roles.length} label={t(roles.length ? 'simple.rf.change' : 'simple.rf.start')} ink={!roles.length} testid="sx-roles-go" />
       <Big to="/me/simple" icon="back" label={t('simple.back')} />
     </section>
   );
