@@ -9,7 +9,7 @@ import { useMe } from '../../../lib/customerStore';
 import { useJobProfile } from '../../../lib/profileStore';
 import {
   DEGREES, INDUSTRIES, ROADMAPS, ROLES, SEARCH_HINT, degreeFrom, isReady, jobsFor, metaLine, profileEducation, recommend,
-  roadState, roleById, searchRoles,
+  TRENDING_NOW, roadState, roleById, searchRoles,
 } from '../../../lib/learnPaths';
 import { requestRole, useRoadmaps } from '../../../lib/roadmapStore';
 import Ring from './Ring';
@@ -36,6 +36,7 @@ export function RoleCard({ role, state, notified, onNotify }) {
       <span className="lp-tags">
         {role.fresher && <span className="lp-tag">Fresher friendly</span>}
         {role.popular && <span className="lp-tag lp-tag-hot">Popular</span>}
+        {role.trending && <span className="lp-tag lp-tag-trend">Trending</span>}
         {!ready && <span className="lp-tag lp-tag-soon">Coming soon</span>}
       </span>
       {ready
@@ -116,6 +117,12 @@ function ByRole({ map, notify, onNotify, started, rec }) {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+          {TRENDING_NOW.length > 0 && (
+            <section className="stack g12" data-testid="lp-trending">
+              <div className="stack g4"><h2 className="mcard-title">Trending now</h2><span className="small muted">Roles companies are hiring for more and more</span></div>
+              <Row roles={TRENDING_NOW} map={map} notify={notify} onNotify={onNotify} />
             </section>
           )}
           {rec.roles.length > 0 && (
