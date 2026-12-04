@@ -39,7 +39,7 @@ function CustomerProfile({ orderId }) {
   return (
     <div className="well stack g4 small" aria-label="Customer’s Job Profile">
       <span className="row g8" style={{ alignItems: 'center' }}>
-        {st.photo && <span className="pp-circle" style={{ width: 40, height: 40 }}><img src={st.photo} alt="Customer’s profile photo" width={40} height={40} /></span>}
+        {st.photo && <span className="pph-circle" style={{ width: 40, height: 40 }}><img src={st.photo} alt="Customer’s profile photo" width={40} height={40} /></span>}
         <strong>Their Job Profile (shared with you)</strong>
       </span>
       {(p.summaries || []).filter((x) => x.text?.trim()).map((x) => <span key={x.id}><strong>{x.name || 'Summary'}:</strong> {x.text}</span>)}
