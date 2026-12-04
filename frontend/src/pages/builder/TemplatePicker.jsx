@@ -8,7 +8,7 @@ import { Icon } from '../../components/ui';
 import ResumePreview from './ResumePreview';
 import TemplatePreview from './TemplatePreview';
 import { ACCENTS, DEFAULT_DESIGN, INDUSTRY_TAGS, TEMPLATE_PRESETS, atsCheck } from './design';
-import { INITIAL } from './schema';
+import { sampleDesign, sampleFor } from './gallerySample';
 import { audienceOf, hasOwnDetails, isUseKey, layoutOf, pickState, PHOTO_PLACEHOLDER, readView, saveView, selectionText, startView } from './templatePick';
 import { InView, NoDetails, ViewSwitch } from './ViewSwitch';
 
@@ -26,7 +26,7 @@ export default function TemplatePicker({ d, ds, suggest, photo, onPick, onNext, 
   const setView = (v) => { setViewState(v); saveView(v); };
   const mine = view === 'mine';
   const own = hasOwnDetails(d);
-  const shownData = mine ? d : INITIAL;
+  const shownData = d;
   const [level, setLevel] = useState('all');
   const [ind, setInd] = useState(null);
   const [cols, setCols] = useState(null);
@@ -110,7 +110,7 @@ export default function TemplatePicker({ d, ds, suggest, photo, onPick, onNext, 
                 style={{ padding: 0, border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left', position: 'relative' }}>
                 <div aria-hidden="true" style={{ pointerEvents: 'none' }}>
                   <InView height={300}>
-                    <ResumePreview decorative data={mine ? shownData : { ...shownData, ...layoutOf(k) }} design={design} photo={t.photo ? ((mine ? photo : null) || PHOTO_PLACEHOLDER) : (mine ? photo : null)} />
+                    <ResumePreview decorative data={mine ? shownData : { ...sampleFor(k), ...layoutOf(k) }} design={mine ? design : sampleDesign(k, design)} photo={t.photo ? ((mine ? photo : null) || PHOTO_PLACEHOLDER) : (mine ? photo : null)} />
                   </InView>
                 </div>
                 <span aria-hidden="true" className="tp-check" style={{ visibility: chosen ? 'visible' : 'hidden' }}><Icon name="check" size={15} stroke={2.5} /></span>
