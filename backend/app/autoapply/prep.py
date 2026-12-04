@@ -29,6 +29,7 @@ from app.core.db import AUTO_ITEMS, AUTO_PREP, COMPANIES, DB, JOBS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
+from app.site import get_site
 
 router = APIRouter(prefix="/api/me/auto-apply/v2", tags=["auto apply 2.0"])
 
@@ -165,7 +166,8 @@ async def prep(db, uid: str, item_id: str, lang: str = "en") -> dict[str, Any]:
         "companyPage": await company_page(db, j),
         "ai": await cached(db, j, lang) if j.get("description") else None,
         "aiOn": bool(get_settings().anthropic_api_key) and bool(j.get("description")),
-        "practice": "/me/simple/practice",
+        # practise out loud on the Easy dashboard; nothing while Admin has the Easy dashboard off (the page hides it)
+        "practice": "/me/simple/practice" if (await get_site(db))["simple"]["on"] else None,
         "lang": lang,
     }
 

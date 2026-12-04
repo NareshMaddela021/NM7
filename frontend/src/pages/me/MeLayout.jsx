@@ -31,7 +31,7 @@ export const ME_NAV = [
   ['profile', '/me/profile', 'Job Profile', IcUser],
   ['roles', '/me/roles', 'Find my role', IcTarget],
   ['learn', '/me/learn', 'Learning paths', IcBook],
-  ['practice', '/me/practice', 'Practice tests', IcEdit],
+  ['practice', '/me/practice', 'Practice', IcEdit],
   ['playground', '/playground', 'Code playground', IcPlay],
   ['offercheck', '/me/offer-check', 'Offer checker', IcScale],
   ['feedback', '/me/feedback', 'Interview feedback', IcThumb],

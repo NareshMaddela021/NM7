@@ -1,5 +1,6 @@
 // Learning paths 2.0: one role's roadmap (/me/learn/<role>). Steps with tick boxes that autosave to the account,
-// a level (Fresher / Experienced 0-3 / 3+) that changes what counts, milestones, practice questions, tips and free
+// a level (Fresher / Experienced 0-3 / 3+) that changes what counts, milestones, practice quizzes and hands-on tasks
+// (StepQuiz.jsx), tips and free
 // resources. Score: a step's % = ticked / its topics; overall = all ticked / all topics for the level. Step 7 counts
 // only the cloud picked; a project ticks only with both a GitHub link and a live demo link.
 import { useEffect, useMemo, useState } from 'react';
@@ -10,6 +11,8 @@ import { BADGES, ROADMAPS, isReady, roadState, roleById, stepState, stepTopics }
 import { blankProgress, useRoadmap, useRoadmaps } from '../../../lib/roadmapStore';
 import { MeHead } from '../MeLayout';
 import Ring from './Ring';
+import StepPractice from './StepQuiz';
+import { quizState } from '../../../lib/stepQuiz';
 import '../../../styles/learn2.css';
 
 const toggle = (list, x, on) => (on ? [...new Set([...(list || []), x])] : (list || []).filter((y) => y !== x));
@@ -70,7 +73,7 @@ function Project({ p, links, onSave }) {
   );
 }
 
-function Step({ road, step, st, prog, save, open, onToggle }) {
+function Step({ road, step, st, prog, save, recordQuiz, open, onToggle }) {
   const complete = st.done === st.total;
   const tick = (id, on) => save({ done: toggle(prog.done, id, on) });
   const topics = stepTopics(step, prog.cloud);
@@ -79,7 +82,7 @@ function Step({ road, step, st, prog, save, open, onToggle }) {
       <button type="button" className="lp-step-head" aria-expanded={open} onClick={onToggle}>
         <span className="lp-dot" aria-hidden="true">{complete ? <IcCheck size={14} /> : step.n}</span>
         <span className="stack g4" style={{ flex: 1, minWidth: 0 }}>
-          <strong className="lp-step-title">{step.title}{st.quick && <span className="lp-tag" style={{ marginLeft: 8 }}>Quick check</span>}</strong>
+          <strong className="lp-step-title">{step.title}{st.quick && <span className="lp-tag" style={{ marginLeft: 8 }}>Quick check</span>}{quizState(prog, step.id).passed && <span className="lp-tag lp-tag-pass" style={{ marginLeft: 8 }} data-testid={`lp-passed-${step.id}`}>Passed</span>}</strong>
           <span className="xs muted">{st.total} topics · {step.time}{st.known ? ' · marked as known' : ''}</span>
           <span className="lp-bar" aria-hidden="true"><span style={{ width: `${st.pct}%` }} /></span>
         </span>
@@ -123,13 +126,7 @@ function Step({ road, step, st, prog, save, open, onToggle }) {
               <ol className="lp-frame">{step.framework.split('->').map((x) => <li key={x}>{x.trim()}</li>)}</ol>
             </div>
           )}
-          <div className="lp-practice">
-            <strong>Practice questions for this step</strong>
-            <span className="small muted">{road.practice.questions} questions · about {road.practice.minutes} min · Best score: none yet</span>
-            {road.practice.ready
-              ? <Link className="btn btn-signal" to="/me/practice">Start practice</Link>
-              : <span className="row g8" style={{ alignItems: 'center' }}><button type="button" className="btn btn-outline" disabled>Start practice</button><span className="lp-tag lp-tag-soon">Coming soon</span></span>}
-          </div>
+          <StepPractice slug={road.id} step={step} prog={prog} save={save} recordQuiz={recordQuiz} />
           <details className="lp-tips">
             <summary>Pro tips, things to avoid, advanced edge</summary>
             <div className="lp-tip-cols">
@@ -160,7 +157,7 @@ export default function Roadmap() {
 
 function RoadmapPage({ road }) {
   const toast = useToast();
-  const { prog: loaded, save, saving, error } = useRoadmap(road.id);
+  const { prog: loaded, save, saving, error, recordQuiz } = useRoadmap(road.id);
   const prog = loaded || blankProgress(road.id);
   const level = prog.level || 'fresher';
   const state = useMemo(() => roadState(road, prog), [road, prog]);
@@ -212,7 +209,7 @@ function RoadmapPage({ road }) {
           <ol>{steps.map(({ s, st }) => <li key={s.id}><button type="button" aria-current={open === s.id || undefined} onClick={() => go(s.id)}><span>{s.n}. {s.title}</span><span className="xs muted">{st.pct}%</span></button></li>)}</ol>
         </nav>
         <ol className="lp-steps">
-          {steps.map(({ s, st }) => <Step key={s.id} road={road} step={s} st={st} prog={prog} save={save} open={open === s.id} onToggle={() => setOpen(open === s.id ? '' : s.id)} />)}
+          {steps.map(({ s, st }) => <Step key={s.id} road={road} step={s} st={st} prog={prog} save={save} recordQuiz={recordQuiz} open={open === s.id} onToggle={() => setOpen(open === s.id ? '' : s.id)} />)}
         </ol>
       </div>
 

@@ -33,6 +33,8 @@ from app.core.db import (
     AUTO_MORNINGS,
     AUTO_REPLIES,
     CERTIFICATES,
+    CODING_DAYS,
+    CODING_PROGRESS,
     COVER_LETTERS,
     DRIVE_CHECKINS,
     DRIVES,
@@ -146,6 +148,8 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["roadmaps"] = await gone(ROADMAP_PROGRESS, mine)  # Learning paths 2.0: topics ticked, project links
     out["roadmap_notify"] = await gone(ROADMAP_INTEREST, mine)  # Learning paths 2.0: Notify me
     out["practice_tests"] = await gone(PRACTICE_ATTEMPTS, mine)  # Phase 6 S3
+    out["coding_code"] = await gone(CODING_PROGRESS, mine)  # Nm7 Practice: code and solves
+    out["coding_days"] = await gone(CODING_DAYS, {"_id": user_id})  # Nm7 Practice: days with a solve
     out["offer_checks"] = await gone(OFFER_CHECKS, mine)  # Phase 6 S5
     out["interview_reviews"] = await gone(INTERVIEW_REVIEWS, mine)  # Phase 6 S6
     out["joinings"] = await gone(

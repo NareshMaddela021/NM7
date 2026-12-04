@@ -151,7 +151,7 @@ export default function MeHome() {
   return (
     <>
       <div className="row g12" style={{ alignItems: 'center' }}>
-        {photo && <span className="pp-circle" style={{ width: 52, height: 52 }}><img src={photo} alt="" width={52} height={52} /></span>}
+        {photo && <span className="pph-circle" style={{ width: 52, height: 52 }}><img src={photo} alt="" width={52} height={52} /></span>}
         <div className="stack g4"><span className="kicker">My dashboard</span><h1 className="display me-h1">Hi {first}</h1></div>
       </div>
       {LIVE && user && <ResumeCard user={user} role="jobseeker" />}

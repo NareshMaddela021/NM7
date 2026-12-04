@@ -12,7 +12,7 @@ const coarse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(po
 
 function Pick({ label, capture, onFile, icon: Icon, testid }) {
   return (
-    <label className="btn btn-outline btn-sm pp-btn" data-testid={testid}>
+    <label className="btn btn-outline btn-sm pph-btn" data-testid={testid}>
       {Icon && <Icon size={16} />}{label}
       <input type="file" accept={ACCEPT} className="sr-only" {...(capture ? { capture } : {})}
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
@@ -60,24 +60,24 @@ export default function ProfilePhoto({ name = '', size = 96, tip = true }) {
   ) : <Pick label={photo ? 'Change' : 'Add photo'} icon={photo ? null : IcUpload} onFile={onFile} testid="pp-file" />;
 
   return (
-    <div className="pp" data-testid="profile-photo">
-      <span className="pp-circle" style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}>
+    <div className="pph" data-testid="profile-photo">
+      <span className="pph-circle" style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}>
         {photo ? <img src={photo} alt="Your profile photo" width={size} height={size} /> : <span aria-hidden="true">{(name.trim()[0] || '?').toUpperCase()}</span>}
       </span>
-      <div className="pp-side">
-        <div className="pp-actions">
+      <div className="pph-side">
+        <div className="pph-actions">
           {!photo && picks}
           {photo && !sure && (
             <>
-              {phone ? (choosing ? picks : <button type="button" className="btn btn-outline btn-sm pp-btn" onClick={() => setChoosing(true)} data-testid="pp-change">Change</button>) : picks}
-              <button type="button" className="btn btn-ghost btn-sm pp-btn pp-remove" onClick={() => setSure(true)} disabled={saving} data-testid="pp-remove"><IcTrash size={16} />Remove</button>
+              {phone ? (choosing ? picks : <button type="button" className="btn btn-outline btn-sm pph-btn" onClick={() => setChoosing(true)} data-testid="pp-change">Change</button>) : picks}
+              <button type="button" className="btn btn-ghost btn-sm pph-btn pph-remove" onClick={() => setSure(true)} disabled={saving} data-testid="pp-remove"><IcTrash size={16} />Remove</button>
             </>
           )}
           {photo && sure && (
-            <span className="pp-sure" role="group" aria-label="Remove your photo">
+            <span className="pph-sure" role="group" aria-label="Remove your photo">
               <span className="small">Remove your photo from your profile and every resume?</span>
-              <button type="button" className="btn btn-sm pp-btn pp-remove" onClick={remove} data-testid="pp-remove-yes">Remove</button>
-              <button type="button" className="btn btn-ghost btn-sm pp-btn" onClick={() => setSure(false)}>Cancel</button>
+              <button type="button" className="btn btn-sm pph-btn pph-remove" onClick={remove} data-testid="pp-remove-yes">Remove</button>
+              <button type="button" className="btn btn-ghost btn-sm pph-btn" onClick={() => setSure(false)}>Cancel</button>
             </span>
           )}
         </div>
