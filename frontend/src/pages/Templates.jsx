@@ -17,6 +17,7 @@ import ResumePreview from './builder/ResumePreview';
 import TemplatePreview from './builder/TemplatePreview';
 import { TEMPLATE_PRESETS } from './builder/design';
 import { INITIAL, completeResume } from './builder/schema';
+import { sampleDesign, sampleFor } from './builder/gallerySample';
 import { audienceOf, hasOwnDetails, layoutOf, PHOTO_PLACEHOLDER, readView, saveView, startView, withTemplate } from './builder/templatePick';
 import { InView, NoDetails, ViewSwitch } from './builder/ViewSwitch';
 
@@ -50,7 +51,7 @@ export default function Templates() {
   const [open, setOpen] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const shownFor = (k) => (mine ? (own ? withTemplate(own, k) : null) : { data: { ...INITIAL, ...layoutOf(k) }, design: withTemplate(INITIAL, k).design });
+  const shownFor = (k) => (mine ? (own ? withTemplate(own, k) : null) : { data: { ...sampleFor(k), ...layoutOf(k) }, design: sampleDesign(k, withTemplate(INITIAL, k).design) });
   const start = () => nav('/builder', customer ? { state: { open: 'build' } } : undefined);
   const use = (k) => {
     if (customer && resume && !resume.active) openInBuilder(resume.id); // the resume shown here is the one to edit
