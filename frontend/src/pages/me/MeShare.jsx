@@ -2,6 +2,7 @@
 // Also the public page that recruiters open.
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useProfilePhoto } from '../../lib/profilePhoto';
 import { useToast } from '../../components/ui';
 import { Logo } from '../../components/Header';
 import { useMe, setMe, getMe, saveShare } from '../../lib/customerStore';
@@ -22,12 +23,17 @@ const ProfileProjects = lazy(() => import('../playground/project/ProfileProjects
 
 const DAY = 864e5;
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
-const publicData = (d, share) => ({ ...d, personal: { ...d.personal, ...(share.hidePhone ? { phone: '' } : {}), ...(share.hideEmail ? { email: '' } : {}) } });
+// as the shared page shows it: the Job Profile photo only with "Show my photo on my shared page" (server: public_resume)
+const publicData = (d, share, photo) => {
+  const { photo: _own, ...rest } = d;
+  return { ...rest, ...(share.showPhoto && photo ? { photo, showPhoto: true } : { showPhoto: false }), personal: { ...d.personal, ...(share.hidePhone ? { phone: '' } : {}), ...(share.hideEmail ? { email: '' } : {}) } };
+};
 
 const times = (n) => (n === 1 ? 'once' : `${n} times`);
 
 export default function MeShare() {
   const me = useMe();
+  const { photo: myPhoto } = useProfilePhoto();
   const toast = useToast();
   const sh = me.share;
   const [slug, setSlug] = useState(sh.slug);
@@ -93,6 +99,7 @@ export default function MeShare() {
             <span className="mstack sh-privacy" style={{ gap: 4 }}>
               <label className="sh-check"><input type="checkbox" checked={!!sh.hidePhone} disabled={busy} onChange={(e) => set({ hidePhone: e.target.checked })} />Hide my phone number on the link</label>
               <label className="sh-check"><input type="checkbox" checked={!!sh.hideEmail} disabled={busy} onChange={(e) => set({ hideEmail: e.target.checked })} data-testid="share-hide-email-page" />Hide my email on the link</label>
+              <label className="sh-check"><input type="checkbox" checked={!!sh.showPhoto} disabled={busy} onChange={(e) => set({ showPhoto: e.target.checked })} data-testid="share-show-photo" />Show my photo on my shared page{!myPhoto && <span className="xs faint"> (add one in your Job Profile first)</span>}</label>
             </span>
           </FieldGroup>
         </section>
@@ -160,6 +167,7 @@ export function PublicResume() {
 function PreviewPublicResume({ slug }) {
   const me = useMe();
   const toast = useToast();
+  const { photo: myPhoto } = useProfilePhoto(); // preview build: this browser is the owner's
   const sh = me.share;
   const ok = sh.on && (sh.slug === slug || (!!sh.short && sh.short === slug));
   useEffect(() => { if (ok) setMe((s) => ({ share: { ...s.share, views: [...s.share.views, Date.now()] } })); }, [ok]); // count one view per visit
@@ -173,8 +181,8 @@ function PreviewPublicResume({ slug }) {
         ) : (
           <>
             <div className="row between g8"><h1 className="display" style={{ fontSize: 26 }}>{r.data.personal.name}</h1>
-              <button type="button" className="btn btn-ink" onClick={async () => { if (await downloadResume(publicData(r.data, getMe().share), 'pdf', undefined, slug)) toast('PDF ready'); }}>Download PDF</button></div>
-            <ResumePreview data={publicData(r.data, sh)} design={designOf(r.data)} />
+              <button type="button" className="btn btn-ink" onClick={async () => { if (await downloadResume(publicData(r.data, getMe().share, myPhoto), 'pdf', undefined, slug)) toast('PDF ready'); }}>Download PDF</button></div>
+            <ResumePreview data={publicData(r.data, sh, myPhoto)} design={designOf(r.data)} />
             <span className="xs faint" style={{ textAlign: 'center' }}>Made with Nm7 · <Link to="/">Build yours free</Link></span>
           </>
         )}

@@ -30,7 +30,9 @@ from app.autoapply import admin as auto_admin
 from app.autoapply import approvelink as auto_approvelink
 from app.autoapply import demo as auto_demo
 from app.autoapply import firstpick as auto_firstpick
-from app.autoapply import helper as auto_helper  # noqa: F401  (Apply helper 1.1.0: its routes join /api/helper and Admin)
+from app.autoapply import (
+    helper as auto_helper,  # noqa: F401  (Apply helper 1.1.0: its routes join /api/helper and Admin)
+)
 from app.autoapply import inbound as auto_inbound
 from app.autoapply import items as auto_items
 from app.autoapply import jobkit as auto_jobkit
@@ -38,7 +40,9 @@ from app.autoapply import onetap as auto_onetap
 from app.autoapply import pill as auto_pill
 from app.autoapply import prep as auto_prep
 from app.autoapply import replies as auto_replies
-from app.autoapply import review as auto_review  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
+from app.autoapply import (
+    review as auto_review,  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
+)
 from app.autoapply import reviewer as cws_reviewer
 from app.autoapply import settings as auto_settings
 from app.autoapply import summary as auto_summary
@@ -123,6 +127,7 @@ from app.maintenance.router import router as maintenance_router
 from app.me import delete as account_delete
 from app.me import rewards as referral_rewards
 from app.me import squad, student_pass
+from app.me.photo import router as profile_photo_router
 from app.me.router import public as public_router
 from app.me.router import router as me_router
 from app.orders.router import router as orders_router
@@ -602,6 +607,7 @@ def create_app() -> FastAPI:
     app.include_router(payments_admin)  # Admin → Payments: Razorpay refunds, payment links, the daily check
     app.include_router(profile_router)  # before me_router: /api/me/job-profile
     app.include_router(photos_router)  # /api/me/photo-import
+    app.include_router(profile_photo_router)  # /api/me/profile-photo
     app.include_router(summary_router)  # /api/me/summary/generate
     app.include_router(projects_router)  # /api/me/projects/strengthen
     app.include_router(certs_router)  # /api/me/certificates (certificate wallet)

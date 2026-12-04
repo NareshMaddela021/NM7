@@ -220,6 +220,7 @@ class ShareIn(CamelModel):
     resume_id: str | None = Field(None, max_length=40)
     hide_phone: bool = False
     hide_email: bool = False
+    show_photo: bool = False  # the Job Profile photo on the shared page (off unless the owner turns it on)
 
 
 class ShareOut(ShareIn):
