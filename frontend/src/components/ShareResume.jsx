@@ -15,7 +15,7 @@ export default function ShareResume({ job, className = 'btn btn-outline', style,
   const me = useMe();
   const toast = useToast();
   const [ask, setAsk] = useState(null);
-  const [opts, setOpts] = useState({ hidePhone: true, hideEmail: true });
+  const [opts, setOpts] = useState({ hidePhone: false, hideEmail: true }); // phone not hidden: it shows masked (+91 98XXX XXXXX)
   const [busy, setBusy] = useState(false);
   if (LIVE && currentUser()?.role !== 'customer') return null; // guests: the link needs an account
   const sh = me.share || {};
@@ -49,7 +49,7 @@ export default function ShareResume({ job, className = 'btn btn-outline', style,
           ) : (
           <div className="stack g12">
             <p className="small">To share your resume, turn on your public resume link. Anyone with the link can view your resume. ID numbers are never shown, search engines are asked not to list it, and you can turn it off any time in <strong>Share link</strong>.</p>
-            <label className="row g8 small"><input type="checkbox" checked={opts.hidePhone} onChange={(e) => setOpts({ ...opts, hidePhone: e.target.checked })} data-testid="share-hide-phone" />Hide my phone number</label>
+            <label className="row g8 small"><input type="checkbox" checked={opts.hidePhone} onChange={(e) => setOpts({ ...opts, hidePhone: e.target.checked })} data-testid="share-hide-phone" />Hide my phone number completely (otherwise it shows as +91 98XXX XXXXX)</label>
             <label className="row g8 small"><input type="checkbox" checked={opts.hideEmail} onChange={(e) => setOpts({ ...opts, hideEmail: e.target.checked })} data-testid="share-hide-email" />Hide my email</label>
             <div className="row g8">
               <button type="button" className="btn btn-ink" disabled={busy} onClick={turnOn} data-testid="share-turn-on">{busy && <Spinner />}Turn on link</button>
