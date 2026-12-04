@@ -3,15 +3,18 @@ the tests run in the browser (Python in WebAssembly), so the server only keeps e
 problems they solved (every test passed), and the IST days with a solve (for the streak and "this week").
 
   GET /api/me/coding              my solved problems, days with a solve (last 60), solved this week (IST), the goal
-  GET /api/me/coding/{pid}        my saved code for one problem and whether I solved it
-  PUT /api/me/coding/{pid} {code?, passed?}   autosave the code; passed=true marks it solved and counts today
+  GET /api/me/coding/{pid}        my saved code (per language), notes, submissions, and whether I solved it
+  PUT /api/me/coding/{pid} {code?, lang?, notes?, passed?, submission?}
+                                  autosave the code of one language (python by default) or the notes;
+                                  passed=true marks it solved (whichever language) and counts today;
+                                  submission={lang, verdict, passed, total, ms} adds one to My submissions (last 50)
 
 A solve is the browser's word: practice never counts as a verified score (only official skill checks do).
 """
 
 import re
 from datetime import timedelta
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import Field
@@ -29,8 +32,12 @@ me = APIRouter(prefix="/api/me", tags=["job seekers"])
 PID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$")
 KEEP_DAYS = 60
 WEEK_GOAL = 10
+LANGS = ("python", "javascript", "java", "cpp")
+KEEP_SUBMISSIONS = 50
 
-R.register(R.DataType("coding_progress", "Coding practice (your code per problem, problems solved)", 1095, 90, 1825,
+R.register(R.DataType("coding_progress",
+                      "Coding practice (your code per problem and language, notes, submissions, problems solved)",
+                      1095, 90, 1825,
                       CODING_PROGRESS, field="updated_at",
                       note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
 R.register(R.DataType("coding_days", "Coding practice streak (the days you solved a problem)", 1095, 90, 1825,
@@ -46,9 +53,23 @@ def pid_of(pid: str) -> str:
 
 def view(doc: dict | None, pid: str) -> dict[str, Any]:
     d = doc or {}
+    other = d.get("codes") or {}
     return {
         "id": pid,
         "code": d.get("code") or "",
+        "codes": {"python": d.get("code") or "", **{k: other.get(k) or "" for k in LANGS[1:]}},
+        "notes": d.get("notes") or "",
+        "submissions": [
+            {
+                "lang": s.get("lang"),
+                "verdict": s.get("verdict"),
+                "passed": s.get("passed", 0),
+                "total": s.get("total", 0),
+                "ms": s.get("ms", 0),
+                "at": ms(s.get("at")),
+            }
+            for s in reversed(d.get("submissions") or [])
+        ],
         "solved": bool(d.get("solved")),
         "updatedAt": ms(d.get("updated_at")),
     }
@@ -77,9 +98,20 @@ async def one(pid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     return view(await db[CODING_PROGRESS].find_one({"_id": f"{auth.user.id}:{pid}"}), pid)
 
 
+class SubmissionIn(CamelModel):
+    lang: Literal["python", "javascript", "java", "cpp"]
+    verdict: Literal["accepted", "wrong", "error"]
+    passed: int = Field(ge=0, le=1000)
+    total: int = Field(ge=0, le=1000)
+    ms: int = Field(0, ge=0, le=600000)
+
+
 class CodeIn(CamelModel):
     code: str | None = Field(None, max_length=20000)
+    lang: Literal["python", "javascript", "java", "cpp"] = "python"
+    notes: str | None = Field(None, max_length=5000)
     passed: bool = False
+    submission: SubmissionIn | None = None
 
 
 @me.put("/coding/{pid}")
@@ -89,14 +121,18 @@ async def save(pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, 
     t = now()
     patch: dict[str, Any] = {"updated_at": t}
     if body.code is not None:
-        patch["code"] = body.code
+        patch["code" if body.lang == "python" else f"codes.{body.lang}"] = body.code
+    if body.notes is not None:
+        patch["notes"] = body.notes
     if body.passed:
         patch["solved"] = True
+    update: dict[str, Any] = {"$set": patch, "$setOnInsert": {"user_id": uid, "pid": pid, "started_at": t}}
+    if body.submission:
+        update["$push"] = {
+            "submissions": {"$each": [{**body.submission.model_dump(), "at": t}], "$slice": -KEEP_SUBMISSIONS}
+        }
     doc = await db[CODING_PROGRESS].find_one_and_update(
-        {"_id": f"{uid}:{pid}"},
-        {"$set": patch, "$setOnInsert": {"user_id": uid, "pid": pid, "started_at": t}},
-        upsert=True,
-        return_document=True,
+        {"_id": f"{uid}:{pid}"}, update, upsert=True, return_document=True
     )
     if body.passed:
         if not doc.get("solved_at"):
