@@ -19,6 +19,10 @@ export const sampleById = (id) => SAMPLES.find((s) => s.id === id) || null;
 export const filterLabel = (k) => (FILTERS.find(([f]) => f === k) || [])[1] || '';
 export const BRACKETS = /\[[^\]]*\]/;
 export const hasBrackets = (s) => BRACKETS.test(String(s || ''));
+/** Diploma after 10th: the school step asks for SSC (Class 10) only, no Class 12. */
+export const sscOnly = (s) => (s?.class12Streams || []).includes('SSC (10th)');
+export const projectLabel = (s) => s?.projectLabel || 'Project';
+export const internshipLabel = (s) => s?.internshipLabel || 'Internship';
 
 /* ---------- search ---------- */
 
@@ -105,7 +109,7 @@ export const blankAnswers = (s, account = {}) => ({
   certs: [], certOther: '',
   ach: { on: false, text: '' },
   hobbies: [],
-  linkedin: '', github: '',
+  linkedin: '', github: '', link: '',
 });
 
 const lines = (xs) => (xs || []).map((x) => String(x || '').trim()).filter(Boolean).join('\n');
@@ -117,14 +121,14 @@ const phoneOf = (p) => { const t = String(p || '').trim(); if (!t) return ''; re
 export function readyResume(s, a) {
   const d = emptyResume();
   d.personal = { ...d.personal, name: a.name.trim(), headline: s.headline, email: a.email.trim(), phone: phoneOf(a.phone), location: a.city.trim(), level: 'Fresher (0–1 yr)' };
-  d.links = { ...d.links, linkedin: a.linkedin.trim(), github: s.github ? a.github.trim() : '' };
+  d.links = { ...d.links, linkedin: a.linkedin.trim(), github: s.github ? a.github.trim() : '', portfolio: s.link ? String(a.link || '').trim() : '' };
   d.summary = s.objective.replace(`${s.course} (${s.spec})`, `${a.course} (${a.spec})`);
   const edu = [{
     institution: [a.college.trim(), a.university.trim()].filter(Boolean).join(', '), degree: a.course.trim(), field: a.spec.trim(),
     from: month(a.from), to: a.studying ? '' : month(a.to), current: !!a.studying, grade: a.grade.trim(), courses: s.subjects || [],
   }];
-  if (!a.c12.skip && (a.c12.board || a.c12.year || a.c12.pct)) edu.push({ institution: '', degree: 'Class 12', field: [a.c12.stream, a.c12.board].filter(Boolean).join(', '), from: '', to: month(a.c12.year), current: false, grade: a.c12.pct ? `${a.c12.pct.replace(/%$/, '')}%` : '' });
-  if (!a.c10.skip && (a.c10.board || a.c10.year || a.c10.pct)) edu.push({ institution: '', degree: 'Class 10', field: a.c10.board, from: '', to: month(a.c10.year), current: false, grade: a.c10.pct ? `${a.c10.pct.replace(/%$/, '')}%` : '' });
+  if (!sscOnly(s) && !a.c12.skip && (a.c12.board || a.c12.year || a.c12.pct)) edu.push({ institution: '', degree: 'Class 12', field: [a.c12.stream, a.c12.board].filter(Boolean).join(', '), from: '', to: month(a.c12.year), current: false, grade: a.c12.pct ? `${a.c12.pct.replace(/%$/, '')}%` : '' });
+  if (!a.c10.skip && (a.c10.board || a.c10.year || a.c10.pct)) edu.push({ institution: '', degree: sscOnly(s) ? 'SSC (Class 10)' : 'Class 10', field: a.c10.board, from: '', to: month(a.c10.year), current: false, grade: a.c10.pct ? `${a.c10.pct.replace(/%$/, '')}%` : '' });
   d.edu = edu;
   d.skillGroups = (s.skills || []).map((g, i) => ({ id: `ready${i}`, label: g.label, value: g.value }));
   d.proj = [
@@ -139,7 +143,7 @@ export function readyResume(s, a) {
   d.decl = { text: READY_DECLARATION, place: a.city.trim(), date: today(), name: a.name.trim() };
   d.hidden = { strengths: true, pinfo: true, langs: true, hobbies: !d.hobbies, decl: false };
   d.order = ['summary', 'edu', 'skills', 'proj', 'exp', 'certs', 'ach', 'hobbies', 'decl'];
-  d.titles = { summary: 'Career Objective', exp: 'Internship', proj: d.proj.length > 1 ? 'Projects' : 'Project' };
+  d.titles = { summary: 'Career Objective', exp: internshipLabel(s), proj: s.projectLabel || (d.proj.length > 1 ? 'Projects' : 'Project') };
   d.design = { ...TEMPLATE_PRESETS.fresher.design, preset: 'fresher', coursesLabel: 'Key subjects' };
   return d;
 }
@@ -147,11 +151,13 @@ export function readyResume(s, a) {
 /* ---------- the Sai Varsha preview in the list ---------- */
 
 const demoText = (t) => String(t || '').replace(/\[([^\]]*)\]/g, (_, k) => (k in READY.demoFills ? READY.demoFills[k] : k.split('/')[0].trim()));
+const demoAll = (x) => (typeof x === 'string' ? demoText(x) : Array.isArray(x) ? x.map(demoAll) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, demoAll(v)])) : x);
 /** The sample filled in with the made-up person (only for the list's preview; never saved). */
-export function demoResume(s) {
+export function demoResume(sample) {
+  const s = demoAll(sample);
   const a = blankAnswers(s, { name: 'Sai Varsha', email: 'saivarsha@example.com', phone: '+91 98XXX XXXXX' });
   Object.assign(a, { city: 'Chennai', college: s.college || 'Lakeview Degree College', university: s.university || '', from: '2022', to: '2025', grade: 'CGPA 8.4/10' });
-  a.c12 = { skip: false, stream: (s.class12Streams || [])[0] || '', board: 'State Board', year: '2022', pct: '91' };
+  a.c12 = { skip: false, stream: ((s.class12Streams || [])[0] || '').replace(/^Any$/, ''), board: 'State Board', year: '2022', pct: '91' };
   a.c10 = { skip: false, board: 'State Board', year: '2020', pct: '93' };
   a.project = { on: true, title: demoText(s.project?.title), lines: (s.project?.lines || []).map(demoText) };
   a.intern = { on: !!s.internship, role: demoText(s.internship?.role), company: demoText(s.internship?.company), city: 'Chennai', from: '2024-05', to: '2024-07', lines: (s.internship?.lines || []).map(demoText) };
@@ -160,5 +166,6 @@ export function demoResume(s) {
   a.hobbies = [...(s.hobbies || []).slice(0, 2), 'Cricket'];
   a.linkedin = 'linkedin.com/in/sai-varsha-example';
   if (s.github) a.github = 'github.com/sai-varsha-example';
+  if (s.link) a.link = 'behance.net/sai-varsha-example';
   return readyResume(s, a);
 }

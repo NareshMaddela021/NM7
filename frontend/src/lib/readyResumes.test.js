@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blankAnswers, demoResume, readyResume, sampleById, sampleName, searchSamples, SAMPLES } from './readyResumes';
+import { blankAnswers, demoResume, FILTERS, readyResume, sampleById, sampleName, searchSamples, SAMPLES } from './readyResumes';
 
 const ids = (q, f) => searchSamples(q, f).map((s) => s.id);
 
@@ -7,13 +7,17 @@ describe('ready resumes search', () => {
   it('finds courses, short forms, typos and job words, closest first', () => {
     for (const q of ['B.Com', 'bcom', 'b.com', 'b com', 'accounts', 'tally', 'Accounts Executive', 'acounting']) expect(ids(q)[0]).toBe('bcom-accounting-finance');
     for (const q of ['ECE', 'ece', 'electronics', 'embeded', 'B.Tech ECE', 'vlsi']) expect(ids(q)[0]).toBe('btech-ece');
-    for (const q of ['BBA', 'bba', 'sales', 'hr', 'marketing']) expect(ids(q)[0]).toBe('bba-general');
+    for (const q of ['BBA', 'bba', 'sales', 'hr']) expect(ids(q)[0]).toBe('bba-general');
+    expect(ids('marketing')[0]).toBe('bba-marketing'); expect(ids('hr')).toContain('bba-hr');
   });
   it('shows nothing for courses without a sample', () => {
-    for (const q of ['nurse', 'mech', 'cse', 'comp sci', 'fashion design']) expect(ids(q)).toEqual([]);
+    for (const q of ['nurse', 'pilot', 'dentist', 'zzzz']) expect(ids(q)).toEqual([]);
   });
   it('filters by the chips', () => {
-    expect(ids('', 'commerce')).toEqual(['bcom-accounting-finance']);
+    expect(ids('', 'commerce')).toEqual(['bcom-accounting-finance', 'bcom-general', 'bcom-banking', 'bcom-computers']);
+    expect(ids('', 'diploma')).toEqual(['diploma-mech', 'diploma-electrical', 'diploma-civil', 'diploma-computer']);
+    for (const [f] of FILTERS.filter(([k]) => k !== 'all')) expect(ids('', f)).not.toContain('any-degree');
+    expect(ids('', 'all')).toContain('any-degree');
     expect(ids('', 'all')).toHaveLength(SAMPLES.length);
     expect(ids('bcom', 'engineering')).toEqual([]);
   });
@@ -50,5 +54,49 @@ describe('ready resume content', () => {
       const texts = []; const walk = (v) => (typeof v === 'string' ? texts.push(v) : v && typeof v === 'object' && Object.values(v).forEach(walk)); walk(d);
       expect(texts.filter((t) => /\[[^\]]*\]/.test(t))).toEqual([]);
     }
+  });
+});
+
+describe('the 43 ready resumes', () => {
+  it('has 43 samples with unique ids and every part filled', () => {
+    expect(SAMPLES).toHaveLength(43);
+    expect(new Set(SAMPLES.map((x) => x.id)).size).toBe(43);
+    const filters = FILTERS.map(([k]) => k);
+    for (const x of SAMPLES) {
+      expect(x.headline, x.id).toBeTruthy(); expect(x.objective, x.id).toBeTruthy();
+      expect(x.skills.length, x.id).toBeGreaterThan(0); expect(x.project?.title, x.id).toBeTruthy();
+      expect(x.certificates.length, x.id).toBeGreaterThan(0); expect(x.hobbies.length, x.id).toBeGreaterThan(0);
+      expect(x.college && x.university, x.id).toBeTruthy(); expect(filters, x.id).toContain(x.filter);
+      expect(x.skills.map((g) => g.label.toLowerCase()), x.id).not.toContain('languages section');
+    }
+  });
+  it('finds new courses by course, branch and job words', () => {
+    expect(ids('cse')).toContain('btech-cse'); expect(ids('mech')).toContain('btech-mech'); expect(ids('mech')).toContain('diploma-mech');
+    expect(ids('school teacher')[0]).toBe('bed'); expect(ids('llb')[0]).toBe('llb'); expect(ids('hotel management')[0]).toBe('bhm');
+    expect(ids('polytechnic')).toHaveLength(4); expect(ids('bpo')[0]).toBe('any-degree');
+  });
+  it('uses the sample labels for project and internship, and adds a portfolio link', () => {
+    const s = sampleById('bed');
+    const a = blankAnswers(s, { name: 'Ravi' }); a.project = { ...a.project, on: true, title: 'ZP High School, Guntur' };
+    expect(readyResume(s, a).titles.proj).toBe('Teaching practice');
+    const dip = sampleById('diploma-mech');
+    const b = blankAnswers(dip, { name: 'Ravi' }); b.intern = { ...b.intern, on: true, company: 'ABC Works' };
+    expect(readyResume(dip, b).titles.exp).toBe('Apprenticeship / training');
+    expect(readyResume(sampleById('bcom-general'), blankAnswers(sampleById('bcom-general'))).titles).toMatchObject({ exp: 'Internship', proj: 'Project' });
+    const des = sampleById('bdes'); const c = { ...blankAnswers(des), link: 'behance.net/ravi' };
+    expect(readyResume(des, c).links.portfolio).toBe('behance.net/ravi');
+    expect(readyResume(sampleById('btech-cse'), { ...blankAnswers(sampleById('btech-cse')), link: 'x.com' }).links.portfolio).toBe('');
+  });
+  it('shows SSC (Class 10) and no Class 12 for diploma', () => {
+    const s = sampleById('diploma-civil');
+    const a = blankAnswers(s, { name: 'Ravi' });
+    a.c12 = { skip: false, stream: 'MPC', board: 'State Board', year: '2021', pct: '80' };
+    a.c10 = { skip: false, board: 'State Board', year: '2019', pct: '85' };
+    const edu = readyResume(s, a).edu.map((e) => e.degree);
+    expect(edu).toEqual(['Diploma', 'SSC (Class 10)']);
+    expect(demoResume(s).edu.map((e) => e.degree)).toEqual(['Diploma', 'SSC (Class 10)']);
+  });
+  it('has no emoji or arrow symbols in the samples', () => {
+    expect(JSON.stringify(SAMPLES)).not.toMatch(/[\u2190-\u21FF\u2700-\u27BF\u{1F300}-\u{1FAFF}]/u);
   });
 });
