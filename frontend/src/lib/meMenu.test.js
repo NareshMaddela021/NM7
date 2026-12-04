@@ -110,3 +110,18 @@ describe('the server knows every menu item', () => {
     expect(pyGroups).toEqual([...new Set([...meGroups(false), ...meGroups(true)].map(([g]) => g))].sort());
   });
 });
+
+describe('Templates in the real menu', () => {
+  it('sits right after My resumes, and appears there for people who saved an order before it existed', async () => {
+    const { meGroups } = await import('../pages/me/MeLayout.jsx');
+    for (const student of [false, true]) {
+      const def = meGroups(student);
+      expect(keysOf(resolveMenu(def, null), 'Resume tools')).toEqual(['resumes', 'templates', 'profile', 'ats']);
+      const old = { groups: [['Resume tools', ['ats', 'resumes', 'profile']]], hidden: ['covers'] };
+      const m = resolveMenu(def, old);
+      expect(keysOf(m, 'Resume tools')).toEqual(['ats', 'resumes', 'templates', 'profile']);
+      expect(setHidden(m, 'templates', true).hidden).toEqual(['covers', 'templates']); // can be hidden
+      expect(keysOf(moveItem(m, 'templates', -1), 'Resume tools')).toEqual(['ats', 'templates', 'resumes', 'profile']); // and moved
+    }
+  });
+});

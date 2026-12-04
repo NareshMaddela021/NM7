@@ -15,8 +15,8 @@ from app.core.schemas import CamelModel
 # frontend/src/pages/me/MeLayout.jsx ME_NAV keys and meGroups names (keep in step when the menu gains an item)
 KEYS = frozenset(
     {
-        "home", "orders", "messages", "resumes", "profile", "roles", "learn", "practice", "playground", "offercheck",
-        "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "jobs", "auto",
+        "home", "orders", "messages", "resumes", "templates", "profile", "roles", "learn", "practice", "playground",
+        "offercheck", "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "jobs", "auto",
         "integrations", "hire", "skills", "share", "groups", "launch", "payments", "upgrade", "settings", "help",
     }
 )  # fmt: skip

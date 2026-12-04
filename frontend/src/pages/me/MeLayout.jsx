@@ -27,6 +27,7 @@ export const ME_NAV = [
   ['orders', '/me/orders', 'My orders', IcClock],
   ['messages', '/me/messages', 'Messages', IcMessage],
   ['resumes', '/me/resumes', 'My resumes', IcFile],
+  ['templates', '/templates', 'Templates', IcGrid], // the gallery of all resume templates (picking one opens the builder)
   ['profile', '/me/profile', 'Job Profile', IcUser],
   ['roles', '/me/roles', 'Find my role', IcTarget],
   ['learn', '/me/learn', 'Learning paths', IcBook],
@@ -65,13 +66,13 @@ export function meGroups(student = false) {
   return student ? [
     ['Overview', ['home', 'orders', 'messages']],
     ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground']],
-    ['Resume tools', ['resumes', 'profile', 'ats']],
+    ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
     ['Jobs', ['jobs', 'hire', 'auto', 'integrations']],
     [MORE_GROUP, MORE_KEYS],
   ] : [
     ['Overview', ['home', 'orders', 'messages']],
     ['Jobs', ['jobs', 'auto', 'integrations', 'hire']],
-    ['Resume tools', ['resumes', 'profile', 'ats']],
+    ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
     ['Learning', ['skills', 'practice', 'playground', 'learn', 'programs']],
     [MORE_GROUP, MORE_KEYS],
   ];

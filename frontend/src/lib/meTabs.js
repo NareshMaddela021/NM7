@@ -3,7 +3,7 @@
 // bar is as before (My orders in the second slot, Auto Apply in More). Desktop's side menu is unchanged.
 export const phoneTabs = (autoApplyOn) => ['home', autoApplyOn ? 'auto' : 'orders', 'resumes', 'jobs'];
 export const TAB_LABELS = {
-  home: 'Home', orders: 'Orders', auto: 'Auto Apply', resumes: 'Resumes', jobs: 'Jobs', messages: 'Messages', profile: 'Profile',
+  home: 'Home', orders: 'Orders', auto: 'Auto Apply', resumes: 'Resumes', templates: 'Templates', jobs: 'Jobs', messages: 'Messages', profile: 'Profile',
   roles: 'Roles', learn: 'Learning', practice: 'Practice', playground: 'Code', offercheck: 'Offers', feedback: 'Feedback',
   programs: 'Projects', guidance: 'Guidance', progress: 'Progress', ats: 'ATS', covers: 'Covers', certificates: 'Certificates',
   integrations: 'Connect', hire: 'Join', skills: 'Skills', share: 'Share', groups: 'Groups', launch: 'Launch',
