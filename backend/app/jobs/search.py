@@ -29,7 +29,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
-from pymongo.errors import PyMongoError
+from pymongo.errors import OperationFailure, PyMongoError
 
 from app.core.db import JOBS
 from app.core.shortcache import ShortCache, key_of, seconds
@@ -458,10 +458,37 @@ def builtin_query(qry: T.Query, any_word: bool = False, extra: list[T.Concept] |
 _BROWSE = {k: v for k, v in PROJ.items() if k not in ("source", "created_at", "search.v")}  # titles: for collapse
 
 
+SORT = [("posted_at", -1), ("_id", 1)]
+SORT_INDEX = "jobs_live_sort"  # status, posted_at -1, _id 1 (app/core/db.py): gives SORT without an in-memory sort
+SORT_TOO_BIG = 292  # QueryExceededMemoryLimitNoDiskUseAllowed: an in-memory sort past 32 MB
+
+
 async def _find(db, query: dict[str, Any], cap: int, words: bool) -> list[dict[str, Any]]:
+    """Hotfix 3 Dec: the newest `cap` jobs that match, in SORT order, with the list fields only (never the
+    description). Browsing walks SORT_INDEX, so the database never sorts the board in memory (that failed past
+    32 MB). A search with words lets the database pick its index (the words' index is faster), and walks SORT_INDEX
+    only if that sort would be too big. allowDiskUse is not used: the free Atlas tier does not honour it. If the
+    index is missing (a start where it could not be made), the query runs as before."""
     proj = {**PROJ, "search.k": 1} if words else _BROWSE
-    cur = db[JOBS].find(query, proj).sort([("posted_at", -1), ("_id", 1)]).limit(cap)
-    return await cur.to_list(None)
+
+    async def go(hint: str | None) -> list[dict[str, Any]]:
+        cur = db[JOBS].find(query, proj).sort(SORT).limit(cap)
+        return await (cur.hint(hint) if hint else cur).to_list(None)
+
+    if words:
+        try:
+            return await go(None)
+        except OperationFailure as e:
+            if e.code != SORT_TOO_BIG:
+                raise
+            log.warning("job search: sort too big for memory, walking %s instead", SORT_INDEX)
+    try:
+        return await go(SORT_INDEX)
+    except OperationFailure as e:
+        if e.code == SORT_TOO_BIG:
+            raise
+        log.warning("job search: %s not usable (%s), sorting without it", SORT_INDEX, e.code)
+        return await go(None)
 
 
 def atlas_pipeline(qry: T.Query, base: dict[str, Any], cap: int, index: str = "jobs_search",
