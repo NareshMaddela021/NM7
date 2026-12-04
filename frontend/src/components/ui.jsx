@@ -82,10 +82,10 @@ const ToastCtx = createContext(() => {});
 export function ToastProvider({ children }) {
   const [t, setT] = useState(null);
   const timer = useRef();
-  const show = useCallback((message, onUndo) => {
+  const show = useCallback((message, onUndo, ms = 5000) => {
     clearTimeout(timer.current);
     setT({ message, onUndo });
-    timer.current = setTimeout(() => setT(null), 5000);
+    timer.current = setTimeout(() => setT(null), ms);
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
   // changes saved in the background (dashboard, order chat) that the server refused
