@@ -8,8 +8,8 @@ const NOTIFY = { whatsapp: { order: true, draft: true, jobs: true, tips: false }
 const withDefaults = (n = {}) => Object.fromEntries(Object.entries(NOTIFY).map(([ch, v]) => [ch, { ...v, ...(n[ch] || {}) }]));
 
 /** The share link as the dashboard keeps it, and what PUT /api/me/share takes. */
-export const shareFromApi = (r) => ({ on: r.on, slug: r.slug, short: r.short || null, resumeId: r.resumeId, views: r.views, viewCount: r.viewCount, hidePhone: r.hidePhone, hideEmail: !!r.hideEmail });
-export const shareBody = (s) => ({ on: !!s.on, slug: s.slug, resumeId: s.resumeId || null, hidePhone: !!s.hidePhone, hideEmail: !!s.hideEmail });
+export const shareFromApi = (r) => ({ on: r.on, slug: r.slug, short: r.short || null, resumeId: r.resumeId, views: r.views, viewCount: r.viewCount, hidePhone: r.hidePhone, hideEmail: !!r.hideEmail, phoneMode: r.phoneMode || (r.hidePhone ? 'off' : 'masked') });
+export const shareBody = (s) => ({ on: !!s.on, slug: s.slug, resumeId: s.resumeId || null, hidePhone: (s.phoneMode || (s.hidePhone ? 'off' : 'masked')) === 'off', hideEmail: !!s.hideEmail, phoneMode: s.phoneMode || (s.hidePhone ? 'off' : 'masked') });
 
 /** What the dashboard shows before the server answers. */
 export function emptyState(u) {
@@ -17,7 +17,7 @@ export function emptyState(u) {
     loading: true, error: null,
     account: { name: u?.name || '', email: u?.email || '', phone: u?.phone || '', targetRole: '', cities: '', level: '', notify: withDefaults(), joined: u?.createdAt || Date.now(), referralCode: '' },
     orders: [], resumes: [], checks: [], covers: [], apps: [],
-    share: { on: false, slug: '', short: null, resumeId: null, views: [], viewCount: 0, hidePhone: false, hideEmail: false },
+    share: { on: false, slug: '', short: null, resumeId: null, views: [], viewCount: 0, hidePhone: false, hideEmail: false, phoneMode: 'masked' },
     issues: [], referrals: [], referralReward: null, calls: { picked: null, notes: '' }, seen: {},
   };
 }

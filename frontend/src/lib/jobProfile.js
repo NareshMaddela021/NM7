@@ -62,6 +62,14 @@ export function profileCompleteness(p) {
   return { pct: Math.round(((CHECKS.length - missing.length) / CHECKS.length) * 100), missing };
 }
 
+/** Holds more than the account's contact details: a headline, summary, job, internship, project, college or skill. */
+export function profileHasData(p) {
+  if (!p) return false;
+  const any = (list, keys) => (list || []).some((x) => keys.some((k) => String(x?.[k] || '').trim()));
+  return !!(p.personal?.headline?.trim() || (p.summaries || []).some((s) => s.text?.trim()) || any(p.exp, ['company', 'role']) || any(p.intern, ['company', 'role'])
+    || any(p.proj, ['title']) || any(p.edu, ['institution', 'degree']) || (p.skillGroups || []).some((g) => g.value?.trim()));
+}
+
 /* ---------- profile -> resume ---------- */
 // The resume remembers what its contact fields were when copied, as short fingerprints (not the values, so
 // a phone number removed from a resume doesn't linger in its data or on its share link).
