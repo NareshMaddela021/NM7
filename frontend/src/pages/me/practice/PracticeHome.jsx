@@ -6,6 +6,9 @@ import { MeHead } from '../MeLayout';
 import { IcArrowRight, IcCheck, IcClock, IcSearch } from '../../../components/icons';
 import { LEVEL_NAME, PLANNED, PROBLEMS, filterProblems, lastWeek, streak, todaysChallenge } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
+import { ROADMAPS, roadState, roleById } from '../../../lib/learnPaths';
+import { useRoadmaps } from '../../../lib/roadmapStore';
+import { quizFor, quizState } from '../../../lib/stepQuiz';
 import { countOf } from '../../../lib/format';
 import '../../../styles/practice.css';
 
@@ -92,6 +95,36 @@ export function ProblemList({ problems, solved }) {
   );
 }
 
+/** The learning path I worked on last: its current step and that step's practice score. */
+export function FromPath({ progress }) {
+  const p = progress.find((x) => ROADMAPS[x.slug]);
+  if (!p) {
+    return (
+      <section className="px-card" data-testid="px-path">
+        <span className="small muted">From your learning path</span>
+        <strong className="px-card-title">Pick a learning path</strong>
+        <span className="small muted">Follow a step-by-step roadmap for a job role, with practice questions for every step.</span>
+        <Link className="btn btn-outline px-go" to="/me/learn" style={{ alignSelf: 'flex-start' }}>See learning paths<IcArrowRight size={16} /></Link>
+      </section>
+    );
+  }
+  const road = ROADMAPS[p.slug];
+  const st = roadState(road, p);
+  const step = road.steps.find((s) => s.id === st.next?.stepId) || road.steps[road.steps.length - 1];
+  const q = quizState(p, step.id);
+  const has = !!quizFor(p.slug, step.id)?.questions.length;
+  return (
+    <section className="px-card" data-testid="px-path">
+      <span className="small muted">From your learning path · {roleById(p.slug)?.name || road.title}</span>
+      <strong className="px-card-title">Step {step.n}: {step.title}</strong>
+      <span className="small">
+        {has ? <>Practice score: {q.best ? `${q.best.score} of ${q.best.total}` : 'not tried yet'}{q.passed && <span className="px-solved" style={{ marginLeft: 8 }}><IcCheck size={14} />Passed</span>}</> : `${st.pct}% of the path done`}
+      </span>
+      <Link className="btn btn-outline px-go" to={`/me/learn/${p.slug}`} style={{ alignSelf: 'flex-start' }}>{has && !q.passed ? 'Practise this step' : 'Continue the path'}<IcArrowRight size={16} /></Link>
+    </section>
+  );
+}
+
 function Track({ t, solvedCount }) {
   if (t.to) {
     const pct = PROBLEMS.length ? Math.round((solvedCount / PROBLEMS.length) * 100) : 0;
@@ -117,6 +150,7 @@ function Track({ t, solvedCount }) {
 
 export default function PracticeHome() {
   const c = useCoding();
+  const rm = useRoadmaps();
   const solved = useMemo(() => new Set(c.solved), [c.solved]);
   const challenge = todaysChallenge(c.today);
   return (
@@ -129,6 +163,7 @@ export default function PracticeHome() {
         <Week week={c.week} goal={c.goal} />
       </div>
       <Search solved={solved} />
+      <FromPath progress={rm.progress} />
       <section className="stack g12" aria-labelledby="px-h-tracks">
         <h2 className="mcard-title" id="px-h-tracks">Practice tracks</h2>
         <ul className="px-grid">

@@ -4,7 +4,9 @@ roadmaps that are coming soon, and "Don't see your role?" requests (the words on
 
   GET  /api/me/roadmaps                       my progress on every roadmap + the roadmaps I asked to be told about
   GET  /api/me/roadmaps/{slug}                my progress on one
-  PUT  /api/me/roadmaps/{slug} {level?, done?, known?, unknown?, cloud?, projects?}   autosave (fields given replace)
+  PUT  /api/me/roadmaps/{slug} {level?, done?, known?, unknown?, cloud?, projects?, tasks?}   autosave (fields
+                                              given replace)
+  POST /api/me/roadmaps/{slug}/quiz {step, score, total}   a step quiz attempt: keeps the best score per step
   POST /api/me/roadmaps/{slug}/notify {on}    "Notify me" for a roadmap that is coming soon
   POST /api/me/roadmaps-request {q}           "Don't see your role?" (counted per IST day and word; no user id kept)
 Admin ("dashboard"):
@@ -40,7 +42,9 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,59}$")
 TOPIC = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 CONTACT = re.compile(r"@|\d{6,}")
 REQUEST_RULES = [(20, timedelta(hours=1))]
-FIELDS = ("level", "done", "known", "unknown", "cloud", "projects")
+FIELDS = ("level", "done", "known", "unknown", "cloud", "projects", "tasks")
+STEP = re.compile(r"^s[0-9]{1,2}$")
+PASS_PCT = 70
 
 R.register(R.DataType("roadmap_progress", "Learning path progress (topics ticked, level, project links)",
                       1095, 90, 1825, ROADMAP_PROGRESS, field="updated_at",
@@ -91,6 +95,16 @@ class ProjectLinks(CamelModel):
         return _url(v)
 
 
+class TaskIn(CamelModel):
+    done: bool = False
+    github: str = ""
+
+    @field_validator("github")
+    @classmethod
+    def _link(cls, v: str) -> str:
+        return _url(v)
+
+
 class ProgressIn(CamelModel):
     level: Literal["fresher", "mid", "senior"] | None = None
     done: list[str] | None = Field(None, max_length=400)
@@ -98,6 +112,7 @@ class ProgressIn(CamelModel):
     unknown: list[str] | None = Field(None, max_length=40)
     cloud: Literal["aws", "azure", "gcp", ""] | None = None
     projects: dict[str, ProjectLinks] | None = Field(None, max_length=20)
+    tasks: dict[str, TaskIn] | None = Field(None, max_length=40)
 
     @field_validator("done", "known", "unknown")
     @classmethod
@@ -108,7 +123,7 @@ class ProgressIn(CamelModel):
             raise ValueError("Unknown topic.")
         return sorted(set(v))
 
-    @field_validator("projects")
+    @field_validator("projects", "tasks")
     @classmethod
     def _pids(cls, v):
         if v is not None and any(not TOPIC.match(k) for k in v):
@@ -127,6 +142,8 @@ def view(doc: dict | None, slug: str) -> dict[str, Any]:
         "unknown": d.get("unknown") or [],
         "cloud": d.get("cloud") or "",
         "projects": d.get("projects") or {},
+        "tasks": d.get("tasks") or {},
+        "quiz": d.get("quiz") or {},
         "updatedAt": ms(d.get("updated_at")),
     }
 
@@ -154,13 +171,48 @@ async def save(slug: str, body: ProgressIn, auth: CustomerAuth, db: DB) -> dict[
     for k in FIELDS:
         v = getattr(body, k)
         if v is not None:
-            patch[k] = {p: links.model_dump() for p, links in v.items()} if k == "projects" else v
+            patch[k] = {p: x.model_dump() for p, x in v.items()} if k in ("projects", "tasks") else v
     doc = await db[ROADMAP_PROGRESS].find_one_and_update(
         {"_id": f"{uid}:{slug}"},
         {"$set": patch, "$setOnInsert": {"user_id": uid, "slug": slug, "started_at": t}},
         upsert=True,
         return_document=True,
     )
+    return view(doc, slug)
+
+
+class QuizIn(CamelModel):
+    step: str
+    score: int = Field(ge=0, le=50)
+    total: int = Field(ge=1, le=50)
+
+    @field_validator("step")
+    @classmethod
+    def _step(cls, v: str) -> str:
+        if not STEP.match(v or ""):
+            raise ValueError("Unknown step.")
+        return v
+
+
+@me.post("/roadmaps/{slug}/quiz")
+async def quiz(slug: str, body: QuizIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    """A step quiz attempt (the questions and answers are frontend data; this keeps only the best score per step)."""
+    slug = slug_of(slug)
+    if body.score > body.total:
+        raise ApiError(400, "bad_request", "The score can't be more than the questions.")
+    uid = auth.user.id
+    t = now()
+    pct = round(100 * body.score / body.total)
+    key = {"_id": f"{uid}:{slug}"}
+    await db[ROADMAP_PROGRESS].update_one(
+        key, {"$set": {"updated_at": t}, "$setOnInsert": {"user_id": uid, "slug": slug, "started_at": t}}, upsert=True
+    )
+    doc = await db[ROADMAP_PROGRESS].find_one(key) or {}
+    best = (doc.get("quiz") or {}).get(body.step) or {}
+    if pct >= best.get("pct", -1):
+        best = {"pct": pct, "score": body.score, "total": body.total, "passed": pct >= PASS_PCT, "at": ms(t)}
+        await db[ROADMAP_PROGRESS].update_one(key, {"$set": {f"quiz.{body.step}": best}})
+    doc = await db[ROADMAP_PROGRESS].find_one(key)
     return view(doc, slug)
 
 
