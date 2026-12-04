@@ -5,7 +5,7 @@ import Header from '../components/Header';
 import LangSwitch from '../components/LangSwitch';
 import { rich, useLang } from '../lib/i18n';
 import { Dialog, Icon, Meter, useToast } from '../components/ui';
-import { IcArrowDown, IcArrowRight, IcArrowUp, IcCamera, IcCheck, IcEdit, IcFile, IcPlus, IcUser } from '../components/icons';
+import { IcArrowDown, IcArrowUp, IcCheck, IcPlus } from '../components/icons';
 import { getMatchedJobs } from '../services/api';
 import { flushKeepalive, onSaveState } from '../lib/meLive';
 import { syncFromBuilder, defaultResume, useMe, activeResume, addResume, openInBuilder, blankResume, updateResume, uniqueName, setResumePages, acceptGuestDraft, discardGuestDraft } from '../lib/customerStore';
@@ -18,7 +18,9 @@ import { lengthNote, writeSummaries } from '../lib/summary/write';
 import { charCount } from '../lib/text'; // not from me/shared: that file loads the PDF library
 import { monthsBetween } from '../lib/import/dates';
 import PhotoImport from './builder/PhotoImport';
+import StartCards, { startOptions } from './builder/StartCards';
 import { FillFromProfile, ProfileHint, ProfileUpdates, SaveToProfile } from './builder/ProfileSync';
+import FillAll from './builder/FillAll';
 import { draftKey, currentUser, LIVE, useAuth } from '../lib/auth';
 import { applyImport } from '../lib/import/apply';
 import { hasSample, isEmptyResume, stripSample } from '../lib/sampleData';
@@ -95,26 +97,17 @@ function ProfileOnly() {
 /* ---------- Start & template screens ---------- */
 /** "5 min ago" / "3 h ago" / "2 d ago" in the chosen language (lib/text ago). */
 const agoIn = (t, ts) => { const m = (Date.now() - ts) / 60000; return m < 60 ? t('builder.start.ago.min', { n: Math.max(1, Math.round(m)) }) : m < 1440 ? t('builder.start.ago.h', { n: Math.round(m / 60) }) : t('builder.start.ago.d', { n: Math.round(m / 1440) }); };
-const START_ICONS = { profile: <IcUser size={20} />, scratch: <IcEdit size={20} />, linkedin: 'in', resume: <IcFile size={20} />, photos: <IcCamera size={20} /> };
 /** The first screen: English, Telugu or Hindi (the switch at the top; strings builder.start.* in src/i18n/pages.json).
  * The resume itself, and every later step of the builder, stays in English. */
 function Start({ onNext, profilePct = null, resume = null, onContinue, customer = false }) {
   const [t, lang] = useLang();
-  const fromProfile = profilePct !== null;
-  const opts = [
-    ...(fromProfile ? [['profile', profilePct >= 40]] : []),
-    ['scratch', !fromProfile || profilePct < 40],
-    ['linkedin'],
-    ['resume'],
-    ['photos'],
-  ];
   return (
     <main id="main" className="container stack g32 rise bld-start" lang={lang} data-lang={lang}>
       <div className="stack g12 bld-start-hero">
         <LangSwitch t={t} lang={lang} style={{ alignSelf: 'flex-start' }} />
         <h1 className="display h1" style={{ fontSize: 'clamp(36px,5vw,60px)' }}>{rich(t('builder.start.title'), { em: (w) => <span className="hl" style={{ padding: '0 4px' }}>{w}</span> })}</h1>
         <p className="lead">{t('builder.start.lead')}</p>
-        <p className="small muted" style={{ margin: 0 }}><strong>{t('builder.start.free')}</strong></p>
+        {!customer && <p className="small muted" style={{ margin: 0 }}><strong>{t('builder.start.free')}</strong></p>}
       </div>
       {resume && (
         <section className="bld-continue" aria-labelledby="continue-h">
@@ -130,18 +123,7 @@ function Start({ onNext, profilePct = null, resume = null, onContinue, customer 
         </section>
       )}
       {resume && <h2 className="bld-start-h2">{t('builder.start.new')}</h2>}
-      <div className="grid-auto g16 bld-start-grid">
-        {opts.map(([k, rec]) => (
-          <button key={k} type="button" className={`bld-start-card${k === 'photos' ? ' start-photos' : ''}`} data-rec={rec || undefined} onClick={() => onNext(k)}>
-            <span className="bld-start-ic" aria-hidden="true">{START_ICONS[k]}</span>
-            {rec && <span className="badge b-signal">{t('builder.start.recommended')}</span>}
-            <strong className="bld-start-title">{t(`builder.start.${k}.title`)}</strong>
-            <span className="bld-start-text">{t(`builder.start.${k}.text`, { n: profilePct })}</span>
-            {k === 'photos' && !customer && <span className="xs muted" data-testid="start-photos-signin">{t('builder.start.photos.signin')}</span>}
-            <span className="bld-start-go"><IcArrowRight size={16} /></span>
-          </button>
-        ))}
-      </div>
+      <StartCards t={t} opts={startOptions({ profilePct })} onPick={onNext} profilePct={profilePct} customer={customer} />
     </main>
   );
 }
@@ -583,7 +565,10 @@ export default function Builder({ embedded = null }) {
   const hasResumes = customer && !me.loading && me.resumes?.length > 0;
   const latest = hasResumes ? [...me.resumes].sort((a, b) => (b.updated || 0) - (a.updated || 0))[0] : null;
   const untouched = (x) => !real(x.personal?.headline) && !real(x.summary) && !x.exp?.some((e) => real(e.company) || real(e.role)) && !x.proj?.some((p) => real(p.title)) && !x.edu?.some((e) => real(e.institution));
-  const openNew = (nd, name) => {
+  const askedName = useRef(embedded ? null : location.state?.newName || null); // typed in My resumes -> New resume
+  const openNew = (nd, auto) => {
+    const name = askedName.current || auto;
+    askedName.current = null;
     if (customer && !me.loading && me.resumes?.length) {
       const a = activeResume(me);
       if (a && untouched(a.data)) { if (name) updateResume(a.id, { name: uniqueName(name, me.resumes.filter((r) => r.id !== a.id)) }); } else {
@@ -690,6 +675,7 @@ export default function Builder({ embedded = null }) {
                   a second "profile" score next to the Job Profile's "Profile complete" (Batch C item 20) */}
               <span className="xs faint bld-strength-means" data-testid="strength-means">How many sections of this resume have something in them. Your resume score (how hiring systems read it) is on your dashboard.</span>
             </div>
+            {profile && <FillAll d={d} setD={setD} profile={profile} />}
             <span className="bld-kicker bld-nav-h" aria-hidden="true">Your sections</span>
             <div className="bld-secs">
             {SECS.map((s) => {

@@ -1,8 +1,9 @@
-// My resumes: several resumes, duplicate / rename / delete, versions (auto-saves + expert drafts), compare, restore.
+// My resumes: several resumes, view / share / duplicate / rename / delete, versions (auto-saves + expert drafts),
+// compare, restore. "New resume" asks how to start (NewResume.jsx).
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, useToast } from '../../components/ui';
-import { useMe, openInBuilder, addResume, updateResume, deleteResume, restoreVersion, expertDrafts, retentionLeft, blankResume } from '../../lib/customerStore';
+import { useMe, openInBuilder, addResume, updateResume, deleteResume, restoreVersion, expertDrafts, retentionLeft } from '../../lib/customerStore';
 import { useExpertOrders } from '../../lib/expertStore';
 import { atsScore } from '../../lib/atsScore';
 import VersionCompare from './VersionCompare';
@@ -10,6 +11,9 @@ import { MeHead } from './MeLayout';
 import ShareResume from '../../components/ShareResume';
 import { ResumeThumb, downloadResume, templateName, ago, fmtWhen } from './shared';
 import { Chip } from './kit';
+import NewResume from './NewResume';
+import ResumeView from './ResumeView';
+import ResumeShareDialog from './ResumeShareDialog';
 import '../../styles/me-resume.css';
 
 function Versions({ r, onClose }) {
@@ -45,13 +49,15 @@ export default function MeResumes() {
   const [renaming, setRenaming] = useState(null);
   const [name, setName] = useState('');
   const [confirmDel, setConfirmDel] = useState(null);
+  const [creating, setCreating] = useState(false);
+  const [viewing, setViewing] = useState(null);
+  const [sharing, setSharing] = useState(null);
   const edit = (id) => { openInBuilder(id); nav('/builder', { state: { open: 'build' } }); };
-  const blank = () => blankResume(me.account); // truly empty: only the account's name, email and phone
 
   return (
     <>
       <MeHead title="My resumes" sub="Keep a resume per job type. The builder edits the one marked “Editing now”."
-        right={<><ShareResume testid="resumes-share" /><button type="button" className="btn btn-outline" onClick={() => { const id = addResume('New resume', blank()); edit(id); }}>New blank</button></>} />
+        right={<><ShareResume testid="resumes-share" /><button type="button" className="btn btn-signal" onClick={() => setCreating(true)} data-testid="new-resume-open">New resume</button></>} />
       <ul className="rz-grid" aria-label="My resumes">
         {me.resumes.map((r) => {
           const s = atsScore(r.data).score;
@@ -71,12 +77,14 @@ export default function MeResumes() {
                     </form>
                   ) : <h2 className="rz-name">{r.name}</h2>}
                   <span className="mitem-meta">{templateName(r.data)} · edited {ago(r.updated)} · {r.versions.length + expertDrafts(r.id).length} versions</span>
+                  <button type="button" className="btn btn-signal rz-edit" onClick={() => edit(r.id)}>Edit</button>
                   <div className="rz-actions">
-                    <button type="button" className="btn btn-signal" onClick={() => edit(r.id)}>Edit</button>
+                    <button type="button" className="btn btn-outline" onClick={() => setViewing(r.id)}>View</button>
                     <button type="button" className="btn btn-outline" onClick={async () => { if (await downloadResume(r.data, 'pdf', undefined, undefined, r.id)) toast('PDF ready'); }}>PDF</button>
                     <button type="button" className="btn btn-outline" onClick={async () => { if (await downloadResume(r.data, 'docx', undefined, undefined, r.id)) toast('Word file ready'); }}>Word</button>
                   </div>
                   <div className="rz-more" role="group" aria-label={`More for ${r.name}`}>
+                    <button type="button" className="link-btn" onClick={() => setSharing(r.id)}>Share</button>
                     <button type="button" className="link-btn" onClick={() => setVersions(r)}>Versions</button>
                     <button type="button" className="link-btn" onClick={() => { addResume(`${r.name} (copy)`, r.data); toast('Copied'); }}>Duplicate</button>
                     <button type="button" className="link-btn" onClick={() => { setRenaming(r.id); setName(r.name); }}>Rename</button>
@@ -88,13 +96,16 @@ export default function MeResumes() {
           );
         })}
         <li className="rz-li">
-          <button type="button" className="rz-new" onClick={() => { const id = addResume('New resume', blank()); edit(id); }}>
+          <button type="button" className="rz-new" onClick={() => setCreating(true)}>
             <span className="rz-plus" aria-hidden="true">+</span>
-            <strong>Start a new resume</strong>
+            <strong>New resume</strong>
             <span className="mitem-meta">Keep one for each kind of job you apply for.</span>
           </button>
         </li>
       </ul>
+      {creating && <NewResume me={me} onClose={() => setCreating(false)} />}
+      {viewing && me.resumes.some((x) => x.id === viewing) && <ResumeView r={me.resumes.find((x) => x.id === viewing)} onClose={() => setViewing(null)} onEdit={() => { setViewing(null); edit(viewing); }} />}
+      {sharing && me.resumes.some((x) => x.id === sharing) && <ResumeShareDialog me={me} r={me.resumes.find((x) => x.id === sharing)} onClose={() => setSharing(null)} />}
       {versions && <Versions r={me.resumes.find((x) => x.id === versions.id)} onClose={() => setVersions(null)} />}
       {confirmDel && (
         <Dialog showTitle title={`Delete “${confirmDel.name}”?`} onClose={() => setConfirmDel(null)}>
