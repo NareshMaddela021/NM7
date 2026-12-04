@@ -11,6 +11,8 @@ export const TITLE = 'Learning paths';
 export const SUBTITLE = 'Pick a job role. Follow a step-by-step roadmap with free resources and practice questions, and track your progress.';
 export const SEARCH_HINT = 'Search a role or skill, e.g. Accountant, Python';
 export const roleById = (id) => ROLES.find((r) => r.id === id) || null;
+/** The "Trending now" row, in order: a plain list in content/learnPaths.json (trendingNow), easy to change. */
+export const TRENDING_NOW = (DATA.trendingNow || []).map(roleById).filter(Boolean);
 export const industryById = (id) => INDUSTRIES.find((i) => i.id === id) || null;
 export const isReady = (r) => !!(r?.ready && ROADMAPS[r.id]);
 export const metaLine = (r) => (isReady(r) ? `${r.meta.steps} steps · ${r.meta.topics} topics · ${r.meta.time}` : 'Roadmap coming soon');
