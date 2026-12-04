@@ -14,7 +14,8 @@ import { useMe, setMe, getMe, resetMe, saveProfile, raiseIssue } from '../../lib
 import { LIVE, changePassword, passwordIssue, useAuth } from '../../lib/auth';
 import { useExpertOrders } from '../../lib/expertStore';
 import { savePdf } from '../builder/resumePdf';
-import { PROMISES } from '../../lib/pricing';
+import { PROMISES, expertPlansShown } from '../../lib/pricing';
+import { rolesOf } from '../../lib/roles';
 import { getJobProfile } from '../../lib/profileStore';
 import { canSave, deleteLinkedIn, getLinkedIn } from '../../lib/linkedin/api';
 import { deleteJobData } from '../../lib/jobs';
@@ -25,7 +26,7 @@ import PhoneInput from '../../components/PhoneInput';
 import { phoneIssue, toE164 } from '../../lib/phone';
 import { Bar, Chip, FieldGroup, MeCard, StickyBar } from './kit';
 import '../../styles/me-account.css';
-import { IcAlert, IcArrowRight, IcBell, IcHeart, IcKey, IcLock, IcMail } from '../../components/icons';
+import { IcAlert, IcArrowRight, IcBell, IcBriefcase, IcHeart, IcKey, IcLock, IcMail } from '../../components/icons';
 
 const GoogleCard = lazy(() => import('./GoogleCard')); // Sign in with Google: connect / remove (live only)
 const WeeklyReport = lazy(() => import('./WeeklyReport')); // P2e: the weekly report email (opt-in, en / te / hi)
@@ -124,6 +125,22 @@ const KEEP = [
   ['Skill check answers', 'until you delete your account.'],
 ];
 
+/** "Add another role", moved here from the account menu: two plain links to the existing flows (the role picker for
+ * experts, company sign-up for companies). Becoming an expert only while expert plans are offered (free for now hides
+ * it); people who are experts already reach their dashboard from the account menu. */
+function MoreWays() {
+  const { user } = useAuth();
+  const expert = expertPlansShown() && !rolesOf(user).includes('expert');
+  return (
+    <MeCard as="section" id="s-more" className="acc-sec" label="Other ways to use Nm7" icon={<IcBriefcase />} title="Other ways to use Nm7" sub="Your job seeker or student dashboard stays as it is.">
+      <ul className="mlist" data-testid="more-ways">
+        {expert && <li className="mitem"><span className="mitem-main"><Link to="/welcome?add=1&role=expert" className="mitem-title">Become an expert</Link><span className="mitem-meta">Write resumes for others and get paid per order, once Nm7 approves your application.</span></span></li>}
+        <li className="mitem"><span className="mitem-main"><Link to="/for-companies" className="mitem-title">Hiring for a company?</Link><span className="mitem-meta">Post jobs and hire on Nm7 with a company account.</span></span></li>
+      </ul>
+    </MeCard>
+  );
+}
+
 export function MeSettings() {
   const me = useMe();
   const all = useExpertOrders();
@@ -197,6 +214,8 @@ export function MeSettings() {
       {LIVE && <Suspense fallback={null}><GoogleCard /></Suspense>}
 
       <ChangePassword />
+
+      <MoreWays />
 
       <MeCard as="section" id="s-privacy" className="acc-sec" label="Privacy" icon={<IcLock />} title="Privacy" sub={`Expert files are kept for ${PROMISES.retentionDays} days after delivery. Your own resumes stay until you delete them.`}>
         <ul className="mlist">

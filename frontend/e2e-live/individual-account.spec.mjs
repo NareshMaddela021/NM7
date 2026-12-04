@@ -1,6 +1,7 @@
 // One Nm7 account for job seekers, students and experts, on a desktop and a 390 px phone, against the real API:
 //   - sign up on the one individual page (no tabs, one tick) → "What would you like to do?" (the role from the link
-//     ticked already) → the chosen role's setup; then "Switch to: …" in the account menu opens each role's own dashboard;
+//     ticked already) → the chosen role's setup; the account menu has no role switcher, only "Go to my expert
+//     dashboard" / "Go to my dashboard" for people who are experts too; adding a role is in Profile & settings;
 //   - an older account adds another role (expert): the expert application opens, and no paid work before approval;
 //   - old sign-up links (the tabs ?as=expert, ?as=customer, and /signup/expert by path) come to the new page with the role kept;
 //   - the page names hiring / companies / colleges only in its footer link; company, college and admin sign-up and
@@ -30,9 +31,9 @@ async function signUpOnPage(page, mail, name) {
   await expect(page.getByRole('heading', { level: 1, name: 'What would you like to do?' })).toBeVisible();
 }
 const menu = (page, name) => page.getByRole('button', { name: `Account menu: ${name}` });
-async function switchTo(page, name, role) {
+async function switchTo(page, name, role) { // expert <-> job seeker only (the account menu's one link)
   await menu(page, name).click();
-  await page.getByTestId('account-roles').getByRole('menuitem', { name: role, exact: true }).click();
+  await page.getByTestId('account-roles').getByRole('menuitem', { name: role === 'Expert' ? 'Go to my expert dashboard' : 'Go to my dashboard', exact: true }).click();
 }
 
 for (const [label, opts] of SIZES) {
@@ -68,20 +69,13 @@ for (const [label, opts] of SIZES) {
       expect(me.activeRole).toBe('student');
       expect(me.rolesPending).toBe(false);
 
-      // the account menu: a role whose quick start isn't done opens it once
-      await page.goto('/me/learn');
-      await switchTo(page, name, 'Job seeker');
-      await page.waitForURL('**/start/jobseeker');
-      // once both are done: switch to the job seeker dashboard and back to the student one
+      // the account menu: no "Now: …" / "Switch to …" and no "Add another role" (roles stay as stored)
       for (const r of ['jobseeker', 'student']) expect((await call(page, `/api/me/setup/${r}`, json('PUT', finishSetup(r)))).status).toBe(200);
-      await page.goto('/me');
-      await page.waitForURL(/\/me$/);
-      await expect(page.getByRole('heading', { level: 1, name: /^Hi Asha/ })).toBeVisible();
-      await menu(page, name).click();
-      await expect(page.getByTestId('account-roles')).toContainText('Now: Job seeker');
-      await page.getByTestId('account-roles').getByRole('menuitem', { name: 'Student', exact: true }).click();
-      await page.waitForURL('**/me/learn');
+      await page.goto('/me/learn');
       await expect(page.getByRole('heading', { level: 1, name: 'Learning paths' })).toBeVisible();
+      await menu(page, name).click();
+      await expect(page.getByTestId('account-roles')).toHaveCount(0);
+      await expect(page.getByRole('menuitem', { name: 'Add another role' })).toHaveCount(0);
       expect(await noSideScroll(page)).toBe(true);
 
       // signing in again opens the last role's dashboard
@@ -98,9 +92,10 @@ for (const [label, opts] of SIZES) {
       await page.waitForURL(/\/me$/);
       expect((await call(page, '/api/auth/me')).body.roles).toEqual(['jobseeker']);
       await menu(page, name).click();
-      await expect(page.getByTestId('account-roles').getByText('Switch to:')).toHaveCount(0); // one role: nothing to switch
-      await page.getByRole('menuitem', { name: 'Add another role' }).click();
-      await page.waitForURL('**/welcome?add=1');
+      await expect(page.getByTestId('account-roles')).toHaveCount(0); // one role: no other dashboard to go to
+      await page.goto('/me/settings'); // adding a role lives in Profile & settings
+      await page.getByTestId('more-ways').getByRole('link', { name: 'Become an expert' }).click();
+      await page.waitForURL('**/welcome?add=1&role=expert');
       await expect(page.getByRole('heading', { level: 1, name: 'Add another role' })).toBeVisible();
       await expect(page.getByRole('checkbox', { name: /Find a job/ })).toBeDisabled(); // already theirs
       await page.getByRole('checkbox', { name: /Work as an expert/ }).check();
