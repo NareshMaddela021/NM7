@@ -1,4 +1,5 @@
 // SEO for blog pages: titles, descriptions, canonical URLs and JSON-LD. Shared by the pre-render and the app.
+import { POST_SEO } from '../seo/titles.js';
 import { DEFAULT_AUTHOR, byline } from './byline.js';
 import { faqFromContent } from './faq.js';
 import { breadcrumbJsonLd } from '../structuredData.js';
@@ -20,9 +21,10 @@ export const categoryUrl = (slug) => `${ORIGIN}/blog/category/${slug}`;
 
 /** { title, description, canonical, image, type, noindex, published, modified } for a post. */
 export function postMeta(p) {
+  const o = POST_SEO[p.slug]; // Search Console fix: hand-written title and description for high-impression pages
   return {
-    title: `${clip(p.seoTitle || p.title, 70)} · ${SITE}`,
-    description: clip(p.seoDescription || p.excerpt, 160),
+    title: `${clip(o?.title || p.seoTitle || p.title, 70)} · ${SITE}`,
+    description: clip(o?.description || p.seoDescription || p.excerpt, 160),
     canonical: postUrl(p.slug),
     // the post's own card ("Nm7 Blog" and its title), 1200 x 630 like every share image; the cover stays in JSON-LD
     image: `${ORIGIN}${blogImagePath(p.slug)}`,

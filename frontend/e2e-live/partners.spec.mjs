@@ -10,7 +10,7 @@ test('partner link → organization pays → commission pending on the partner p
   // 1. apply
   const visitor = await browser.newPage();
   await visitor.goto('/partners');
-  await expect(visitor).toHaveTitle(/partner programme/);
+  await expect(visitor).toHaveTitle(/partner programme/i);
   const form = visitor.getByRole('form', { name: 'Partner application' });
   await form.getByLabel('Your name').fill('Ravi Kumar');
   await form.getByLabel('Organisation (optional)').fill('Ravi Placements');

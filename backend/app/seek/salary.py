@@ -46,13 +46,17 @@ async def min_jobs(db) -> int:
     return int((await get_site(db)).get("seek", {}).get("salary_min_jobs", 10))
 
 
-async def mids_for(db, words: list[str], city: str = "", levels: tuple[str, ...] | None = START) -> list[float]:
+def _paid_jobs(words: list[str]) -> dict[str, Any]:
+    """Jobs with pay behind a role's range: live (any age) or recent (posted in the last 90 days, also closed or paused
+    since), title matching one of the role's words."""
     since = now() - timedelta(days=DAYS)
-    # live (any age) or recent (posted in the last 90 days, also closed or paused since)
-    q: dict[str, Any] = {"salary": {"$ne": None}, "demo": {"$ne": True},
-                         "$or": [{"status": "active"},
-                                 {"status": {"$in": ["closed", "paused"]}, "created_at": {"$gte": since}}],
-                         "title": {"$regex": "|".join(re.escape(w) for w in words), "$options": "i"}}  # fmt: skip
+    return {"salary": {"$ne": None}, "demo": {"$ne": True},
+            "$or": [{"status": "active"}, {"status": {"$in": ["closed", "paused"]}, "created_at": {"$gte": since}}],
+            "title": {"$regex": "|".join(re.escape(w) for w in words), "$options": "i"}}  # fmt: skip
+
+
+async def mids_for(db, words: list[str], city: str = "", levels: tuple[str, ...] | None = START) -> list[float]:
+    q = _paid_jobs(words)
     if levels:
         q["experience"] = {"$in": list(levels)}
     if city:
@@ -153,15 +157,43 @@ async def status(db: DB) -> dict[str, Any]:
     return {"visible": v["visible"], "readyRoles": v["readyRoles"]}
 
 
+async def newest_for(db, words: list[str]) -> str:
+    """The day the newest job behind a role's salary range was added or changed (the role page's lastmod)."""
+    j = await db[JOBS].find_one(
+        _paid_jobs(words), {"updated_at": 1, "created_at": 1}, sort=[("updated_at", -1), ("created_at", -1)]
+    )
+    t = j and (j.get("updated_at") or j.get("created_at"))
+    return t.date().isoformat() if t else ""
+
+
+def roles_open(v: dict[str, Any]) -> bool:
+    """A ready role's own page is indexed (and in the sitemap) even while the guide as a whole is hidden: it has
+    enough real jobs with pay. Only Admin's "hide" keeps them out too."""
+    return v["mode"] != "hide"
+
+
+async def sitemap_entries(db) -> list[tuple[str, str]]:
+    """(URL, lastmod) for each ready role's page (unless Admin hides the guide), and /salaries itself while the guide
+    is shown. Pages that say noindex are never listed."""
+    v = await visibility(db)
+    if not v["visible"] and not roles_open(v):
+        return []
+    site = get_settings().site_url.rstrip("/")
+    roles = {r["id"]: r for r in ROLES}
+    out = [
+        (f"{site}/salaries/{rid}", await newest_for(db, roles[rid]["words"])) for rid in v["readyRoles"] if rid in roles
+    ]
+    hub = [(f"{site}/salaries", max((d for _, d in out if d), default=""))] if v["visible"] else []
+    return hub + out
+
+
 @public.get("/sitemap.xml")
 async def sitemap(db: DB) -> Response:
-    """nm7.si/sitemap-salaries.xml: /salaries and each ready role's page while the guide is shown; empty if hidden."""
-    v = await visibility(db)
-    site = get_settings().site_url.rstrip("/")
-    paths = (["/salaries"] + [f"/salaries/{r}" for r in v["readyRoles"]]) if v["visible"] else []
-    body = "".join(f"<url><loc>{site}{p}</loc><changefreq>weekly</changefreq></url>" for p in paths)
-    xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
-    return Response(xml, media_type="application/xml")
+    """nm7.si/sitemap-salaries.xml: /salaries and each ready role's page (with lastmod) while the guide is shown.
+    While it is hidden there is nothing to list: 404, never an empty <urlset> (Search Console calls that an error)."""
+    from app.jobs.public import urlset
+
+    return urlset(await sitemap_entries(db))
 
 
 @public.get("")
@@ -180,7 +212,8 @@ async def guide(db: DB, city: str = Query("", max_length=60)) -> dict[str, Any]:
     ready = set(v["readyRoles"])
     for row in rows:
         row["ready"] = row["id"] in ready
-    out = {"minJobs": await min_jobs(db), "days": DAYS, "city": key.title(), "roles": rows, "visible": v["visible"]}
+    out = {"minJobs": await min_jobs(db), "days": DAYS, "city": key.title(), "roles": rows, "visible": v["visible"],
+           "rolesOpen": roles_open(v)}  # fmt: skip
     _cache[key] = (time.monotonic(), out)
     return out
 

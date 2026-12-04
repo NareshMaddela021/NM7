@@ -49,7 +49,9 @@ test('blog: pre-rendered static pages are served (not the app shell), real 404s,
   for (const p of ['/blog', '/blog/category/ats']) expect((await page.request.get(p)).status()).toBe(200);
   expect((await page.request.get('/blog/no-such-post')).status()).toBe(404);
   expect((await page.request.get('/blog/category/no-such-category')).status()).toBe(404);
-  const sitemap = await (await page.request.get('/sitemap.xml')).text();
+  // /sitemap.xml is the sitemap index; the pages and articles are in /sitemap-pages.xml (Search Console fix)
+  expect(await (await page.request.get('/sitemap.xml')).text()).toContain('<loc>https://nm7.si/sitemap-pages.xml</loc>');
+  const sitemap = await (await page.request.get('/sitemap-pages.xml')).text();
   expect(sitemap).toContain('<loc>https://nm7.si/blog/ats-friendly-resume</loc><lastmod>2026-10-12T08:30:00.000Z</lastmod>');
   // the older articles (Team Nm7) came through the API, rebranded, merged without duplicates; no "asuraa.in" anywhere
   const older = await page.request.get('/blog/govt-job-resume');
