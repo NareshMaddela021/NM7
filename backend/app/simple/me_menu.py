@@ -16,8 +16,9 @@ from app.core.schemas import CamelModel
 KEYS = frozenset(
     {
         "home", "orders", "messages", "resumes", "templates", "profile", "roles", "learn", "practice", "playground",
-        "offercheck", "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "jobs", "auto",
-        "integrations", "hire", "skills", "share", "groups", "launch", "payments", "upgrade", "settings", "help",
+        "offercheck", "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "findjobs",
+        "jobs", "auto", "integrations", "hire", "skills", "share", "groups", "launch", "payments", "upgrade",
+        "settings", "help",
     }
 )  # fmt: skip
 GROUPS = frozenset({"Overview", "Jobs", "Resume tools", "Learning", "More"})

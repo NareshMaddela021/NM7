@@ -14,7 +14,7 @@ import { Still } from '../newhome/ParticleStage';
 import AppShell from '../../components/AppShell';
 import StatusPill from './StatusPill';
 import MenuEditor from './MenuEditor';
-import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs, tabLabel } from '../../lib/meTabs';
 import { resolveMenu, toSaved, visibleGroups } from '../../lib/meMenu';
@@ -41,6 +41,7 @@ export const ME_NAV = [
   ['ats', '/me/ats', 'ATS & job match', IcChart],
   ['covers', '/me/covers', 'Cover letters', IcMail],
   ['certificates', '/me/certificates', 'Certificates', IcCap],
+  ['findjobs', '/jobs', 'Find jobs', IcSearch], // the job board: browse and apply
   ['jobs', '/me/jobs', 'Applications', IcBriefcase],
   ['auto', '/me/auto-apply/v2', 'Auto Apply', IcRefresh],
   ['integrations', '/me/integrations', 'Integrations', IcSwap],
@@ -67,11 +68,11 @@ export function meGroups(student = false) {
     ['Overview', ['home', 'orders', 'messages']],
     ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground']],
     ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
-    ['Jobs', ['jobs', 'hire', 'auto', 'integrations']],
+    ['Jobs', ['findjobs', 'jobs', 'hire', 'auto', 'integrations']],
     [MORE_GROUP, MORE_KEYS],
   ] : [
     ['Overview', ['home', 'orders', 'messages']],
-    ['Jobs', ['jobs', 'auto', 'integrations', 'hire']],
+    ['Jobs', ['findjobs', 'jobs', 'auto', 'integrations', 'hire']],
     ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
     ['Learning', ['skills', 'practice', 'playground', 'learn', 'programs']],
     [MORE_GROUP, MORE_KEYS],

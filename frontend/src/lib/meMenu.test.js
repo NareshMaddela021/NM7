@@ -125,3 +125,19 @@ describe('Templates in the real menu', () => {
     }
   });
 });
+
+describe('Find jobs in the real menu', () => {
+  it('is first in Jobs, also for people who saved an order before it existed, and can be moved or hidden', async () => {
+    const { meGroups } = await import('../pages/me/MeLayout.jsx');
+    for (const student of [false, true]) {
+      const def = meGroups(student);
+      expect(keysOf(resolveMenu(def, null), 'Jobs')[0]).toBe('findjobs');
+      const m = resolveMenu(def, { groups: [['Jobs', ['hire', 'jobs']]] });
+      const jobs = keysOf(m, 'Jobs');
+      expect(jobs[0]).toBe('findjobs');
+      expect(jobs.indexOf('hire')).toBeLessThan(jobs.indexOf('jobs')); // the saved order is kept
+      expect(keysOf(moveItem(m, 'findjobs', 1), 'Jobs')[1]).toBe('findjobs');
+      expect(setHidden(m, 'findjobs', true).hidden).toEqual(['findjobs']);
+    }
+  });
+});
