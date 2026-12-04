@@ -75,6 +75,7 @@ ROLL_LISTS = "roll_lists"  # placement dashboard: a group's roll list (_id = gro
 LINKEDIN = "linkedin_profiles"  # LinkedIn services: the link, PDF / pasted text and the latest check, per user (_id)
 LINKEDIN_PACKS = "linkedin_packs"  # who owns the LinkedIn pack (_id = user id): the paying order or an admin grant
 HOME_EVENTS = "home_events"  # home page tap counters, per day (no personal data)
+READY_SEARCHES = "ready_searches"  # Ready resumes: searches with no result, counts per day and word (no personal data)
 AI_REFERRALS = "ai_referrals"  # Admin → SEO: visits from AI assistants, per day x source x landing page; 13 months
 AI_VISIBILITY = "ai_visibility"  # Admin → SEO: the monthly hand-written log (question x engine x try)
 SHARE_EVENTS = "share_events"  # Share button taps per day and channel (no personal data)
@@ -300,6 +301,7 @@ COLLECTIONS = (
     LINKEDIN,
     LINKEDIN_PACKS,
     HOME_EVENTS,
+    READY_SEARCHES,
     AI_REFERRALS,
     AI_VISIBILITY,
     SHARE_EVENTS,
@@ -913,6 +915,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("org_id"),
     ],
     HOME_EVENTS: [IndexModel("day")],
+    READY_SEARCHES: [IndexModel("day")],
     AI_REFERRALS: [IndexModel("day")],
     AI_VISIBILITY: [IndexModel("month")],
     SHARE_EVENTS: [IndexModel("day")],
