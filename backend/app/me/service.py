@@ -92,6 +92,7 @@ async def share_of(db: AsyncDatabase, user: User) -> ShareOut:
         hide_phone=s.get("hide_phone", False),
         phone_mode=phone_mode_of(s),
         hide_email=s.get("hide_email", False),
+        show_photo=s.get("show_photo", False),
         views=[ms(v) for v in s.get("views", [])],
         view_count=s.get("view_count", 0),
     )
@@ -134,6 +135,14 @@ def _lines(text: Any) -> list[str]:
     return [x.strip() for x in re.split(r"\n|,", text) if x.strip()]
 
 
+PHOTO_TEMPLATES = ("portrait",)  # templates with a photo slot (frontend/src/pages/builder/design.js, `photo: true`)
+
+
+def has_photo_slot(data: dict[str, Any]) -> bool:
+    design = data.get("design") if isinstance(data.get("design"), dict) else {}
+    return design.get("preset") in PHOTO_TEMPLATES
+
+
 def visible_resume(data: dict[str, Any]) -> dict[str, Any]:
     """The resume as printed: entries the owner switched off (`off: true`, or lines listed in `offLines`) are
     removed, so a public link never sends them (same rule as frontend/src/pages/builder/entries.js)."""
@@ -155,6 +164,8 @@ def visible_resume(data: dict[str, Any]) -> dict[str, Any]:
             out[k] = "\n".join(x for x in _lines(data.get(k)) if x.lower() not in hidden)
     out.pop("offLines", None)
     out.pop("prefs", None)  # job preferences (incl. salary) are never printed or shared
+    if not (data.get("showPhoto") is True and has_photo_slot(data)):
+        out.pop("photo", None)  # the photo only where the owner put it on this resume (app/me/photo.py)
     hidden = data.get("hidden") if isinstance(data.get("hidden"), dict) else {}
     if hidden.get("pinfo"):
         out.pop("pinfo", None)  # personal information only when the owner prints it
