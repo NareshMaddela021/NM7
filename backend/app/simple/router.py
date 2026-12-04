@@ -185,7 +185,8 @@ class CollegeIn(CamelModel):
 @org.get("")
 async def college_get(db: DB, scope: OrgScope) -> dict[str, Any]:
     o = await db[ORGANIZATIONS].find_one({"_id": scope.org_id}, {"simple_default": 1}) or {}
-    return {"simpleDefault": bool(o.get("simple_default"))}
+    # siteOn: Admin > Settings > Easy dashboard; while off, the college page hides the option (the choice is kept)
+    return {"simpleDefault": bool(o.get("simple_default")), "siteOn": bool((await get_site(db))["simple"]["on"])}
 
 
 @org.put("")
@@ -200,4 +201,4 @@ async def college_put(body: CollegeIn, request: Request, db: DB, scope: OrgScope
         data=scope.audit_data(on=body.simple_default),
         ip=client_ip(request),
     )
-    return {"simpleDefault": body.simple_default}
+    return {"simpleDefault": body.simple_default, "siteOn": bool((await get_site(db))["simple"]["on"])}
