@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEGREES, ROADMAPS, ROLES, continueLearning, degreeFrom, jobsFor, recommend, roadState, searchRoles, stepState } from './learnPaths';
+import { DEGREES, INDUSTRIES, ROADMAPS, ROLES, TRENDING_NOW, continueLearning, degreeFrom, jobsFor, recommend, roadState, searchRoles, stepState } from './learnPaths';
 
 const ids = (q, o) => searchRoles(q, o).map((r) => r.id);
 const road = ROADMAPS['ai-engineer'];
@@ -16,11 +16,14 @@ describe('learning paths search', () => {
     expect(ids('zzzz')).toEqual([]);
   });
   it('filters by level and industry', () => {
-    expect(ids('', { industry: 'design' })).toEqual(['ui-ux-designer', 'graphic-designer']);
+    expect(ids('', { industry: 'design' })).toEqual(['ui-ux-designer', 'graphic-designer', 'video-editor-motion-designer', 'product-designer', '3d-artist-animator']);
     expect(ids('', { level: 'fresher' })).not.toContain('data-scientist');
   });
   it('has every listed role, with only AI Engineer ready', () => {
-    expect(ROLES).toHaveLength(47);
+    expect(ROLES).toHaveLength(101);
+    expect(new Set(ROLES.map((r) => r.id)).size).toBe(101);
+    expect(INDUSTRIES).toHaveLength(15);
+    ROLES.forEach((r) => { expect(INDUSTRIES.some((i) => i.id === r.industry)).toBe(true); expect(r.line).toBeTruthy(); expect(r.keywords.length).toBeGreaterThan(0); });
     expect(ROLES.filter((r) => r.ready).map((r) => r.id)).toEqual(['ai-engineer']);
   });
 });
@@ -33,7 +36,7 @@ describe('degree map', () => {
   });
   it('gives core jobs and roles to switch to', () => {
     const ece = jobsFor('btech', 'ece');
-    expect(ece.core.map((r) => r.id)).toEqual(['embedded-engineer', 'vlsi-engineer', 'telecom-engineer', 'iot-engineer']);
+    expect(ece.core.map((r) => r.id)).toEqual(['embedded-engineer', 'vlsi-engineer', 'telecom-engineer', 'iot-engineer', 'network-engineer']);
     expect(ece.tech).toBe(true);
     expect(jobsFor('bba', 'hr').tech).toBe(false);
     DEGREES.forEach((d) => d.branches.forEach((b) => expect(jobsFor(d.id, b.id).core.length).toBe(b.core.length)));
@@ -72,6 +75,32 @@ describe('AI Engineer roadmap progress', () => {
     const every = { level: 'fresher', done: allTopics, known: [], unknown: [], cloud: '', projects: Object.fromEntries(road.steps[8].projects.map((x) => [x.id, { github: 'https://g.io', demo: 'https://d.io' }])) };
     expect(roadState(road, every)).toMatchObject({ pct: 100, badge: 'Path complete', next: null });
     expect(roadState(road, { ...every, done: allTopics.slice(0, 42), projects: {} }).badge).toBe('Halfway there');
+  });
+});
+
+describe('roles 101', () => {
+  it('every role is in at least one degree / branch, and every branch names real roles', () => {
+    const inMap = new Set(DEGREES.flatMap((d) => d.branches.flatMap((b) => [...b.core, ...b.switch])));
+    expect(ROLES.filter((r) => !inMap.has(r.id)).map((r) => r.id)).toEqual([]);
+    const ids = new Set(ROLES.map((r) => r.id));
+    expect([...inMap].filter((id) => !ids.has(id))).toEqual([]);
+  });
+  it('the Trending now row and the Trending tags', () => {
+    expect(TRENDING_NOW.map((r) => r.id)).toEqual(['forward-deployed-engineer', 'ai-engineer', 'prompt-engineer', 'data-engineer', 'ev-engineer', 'soc-analyst']);
+    expect(ROLES.filter((r) => r.trending).map((r) => r.id).sort()).toEqual(['ai-engineer', 'cyber-security-analyst', 'data-engineer', 'ev-engineer', 'forward-deployed-engineer', 'prompt-engineer', 'soc-analyst']);
+  });
+  it('finds the new roles by their keywords', () => {
+    expect(ids('sap fico')[0]).toBe('sap-consultant');
+    expect(ids('power bi')[0]).toBe('power-bi-developer');
+    expect(ids('flutter')[0]).toBe('flutter-react-native-developer');
+    expect(ids('forward deployed solutions engineer')[0]).toBe('forward-deployed-engineer');
+    expect(ids('fde')[0]).toBe('forward-deployed-engineer');
+  });
+  it('reads the new degrees', () => {
+    expect(degreeFrom('B.A', 'English')).toEqual({ degree: 'ba', branch: 'english' });
+    expect(degreeFrom('LLB', '')).toEqual({ degree: 'llb', branch: 'law' });
+    expect(degreeFrom('B.Ed', '')).toEqual({ degree: 'bed', branch: 'education' });
+    expect(degreeFrom('Diploma', 'Computer Engineering')).toEqual({ degree: 'diploma', branch: 'computer' });
   });
 });
 
