@@ -293,3 +293,35 @@ def test_summary_lines():
     assert lines[2] == "0 applications. Payments coming soon (Razorpay keys not set)."
     assert lines[3].endswith("Vetting is OFF.")
     assert lines[4] == "1 thing needs attention (1 urgent)."
+
+
+# --- fresher / 0-2 year jobs per source per day ---------------------------------------------------------------------
+
+
+async def test_fresher_jobs_counted_per_source_per_day(owner, db):
+    d0 = today()
+    t, y = at_ist(d0, 5), at_ist(d0 - timedelta(days=1), 23, 50)  # yesterday 23:50 IST is yesterday, not today
+    acme, beta = {"company": {"name": "Acme"}}, {"company": {"name": "Beta Bank"}}
+    await job(db, "f1", t, experience="fresher", **acme)
+    await job(db, "f2", t, experience="0_1", **acme)
+    await job(db, "f3", t, experience="1_3", **acme)
+    await job(db, "f4", t, experience="not_stated", experience_min=2, **acme)  # years asked start at 2: counted
+    await job(db, "f5", t, experience="3_5", experience_min=3, **acme)  # not a fresher job
+    await job(db, "f6", y, experience="internship", **beta)
+    await job(db, "f7", t, experience="fresher", demo=True, **beta)  # demo: left out
+    await job(db, "f8", t, experience="fresher", source="company", **beta)  # not from the collector
+    await job(db, "f9", at_ist(d0 - timedelta(days=8), 10), experience="fresher", **beta)  # older than 7 days
+    r = await owner.get("/api/admin/daily-report")
+    assert r.status_code == 200
+    f = r.json()["freshBySource"]
+    assert f["days"][-1] == d0.isoformat() and len(f["days"]) == 7
+    assert f["rows"] == [
+        {"source": "Acme", "days": [0, 0, 0, 0, 0, 0, 4], "today": 4, "total": 4},
+        {"source": "Beta Bank", "days": [0, 0, 0, 0, 0, 1, 0], "today": 0, "total": 1},
+    ]
+    assert f["sources"] == 2 and f["perDay"] == [0, 0, 0, 0, 0, 1, 4]
+
+
+async def test_fresher_by_source_empty(db):
+    f = await dr.fresher_by_source(db, today())
+    assert f["rows"] == [] and f["perDay"] == [0] * 7 and f["sources"] == 0

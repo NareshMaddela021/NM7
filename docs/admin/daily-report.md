@@ -99,6 +99,7 @@ Days without run reports use nm7.si's own records:
 | Live jobs on nm7.si | All jobs anyone can see (state) | The `live_filter()` of the job board |
 | Review queue | Collector jobs waiting in Admin → Jobs → Collector review (state). The tile links there | `source: "collector"` and `status: "review"` |
 | New jobs by city / by experience | Top 10 cities and the experience bands of the day's new collector jobs | `locations`, `experience` |
+| Fresher and 0–2 year jobs added, by source | Per source (the company name the collector sent) and IST day, the last 7 days: the collector's new jobs with band Internship / Fresher / 0–1 / 1–3, or whose years asked start at 2 or less (demo left out); 60 busiest sources shown. Computed when the page loads (`freshBySource`), not stored | `company.name`, `experience`, `experience_min`, `created_at` |
 
 ## b) Site health
 

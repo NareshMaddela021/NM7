@@ -6,7 +6,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom';
 import { Spinner, useToast } from '../../../components/ui';
 import { http, when } from './common';
-import { bandWord, change, inr, msText, num, pct, reasonList, shortCommit, sparkPoints, trendWords } from './dailyReportText';
+import { bandWord, change, dayShort, inr, msText, num, pct, reasonList, shortCommit, sourceRows, sparkPoints, trendWords } from './dailyReportText';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-daily.css';
 
@@ -141,6 +141,35 @@ function RecentErrors({ rows }) {
   );
 }
 
+/** Fresher / 0-2 year jobs each source (company careers site) added per day, last 7 days, busiest first. */
+function FreshBySource({ fresh }) {
+  const [todayOnly, setTodayOnly] = useState(false);
+  if (!fresh) return null;
+  const rows = sourceRows(fresh, { todayOnly });
+  return (
+    <div className="stack g6" data-testid="dr-fresh-sources">
+      <div className="dr-section-h">
+        <h3 className="dr-h3">Fresher and 0–2 year jobs added, by source (last 7 days)</h3>
+        <label className="small"><input type="checkbox" checked={todayOnly} onChange={(e) => setTodayOnly(e.target.checked)} /> Only sources with jobs today</label>
+      </div>
+      {rows.length === 0 ? <span className="small muted">No fresher or 0–2 year jobs added in these days.</span> : (
+        <div className="dr-table-wrap">
+          <table className="dr-table small">
+            <thead><tr><th scope="col">Source</th>{fresh.days.map((d) => <th key={d} scope="col">{dayShort(d)}</th>)}<th scope="col">7 days</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.source}><th scope="row">{r.source}</th>{r.days.map((n, i) => <td key={fresh.days[i]}>{num(n)}</td>)}<td><strong>{num(r.total)}</strong></td></tr>
+              ))}
+            </tbody>
+            <tfoot><tr><th scope="row">All sources ({num(fresh.sources)})</th>{fresh.perDay.map((n, i) => <td key={fresh.days[i]}>{num(n)}</td>)}<td><strong>{num(fresh.perDay.reduce((a, b) => a + b, 0))}</strong></td></tr></tfoot>
+          </table>
+        </div>
+      )}
+      {fresh.sources > fresh.rows.length && <span className="xs muted">Showing the {num(fresh.rows.length)} busiest of {num(fresh.sources)} sources.</span>}
+    </div>
+  );
+}
+
 const MSTATE = { met: ['mchip-ok', 'Met'], miss: ['mchip-bad', 'Not met'], none: ['mchip-neutral', 'No data yet'] };
 const LEVELS = ['L0', 'L1', 'L2', 'L3', 'L4'];
 
@@ -200,6 +229,7 @@ function Report({ d, toast }) {
           <Bars title="New jobs by city" rows={(col.byCity || []).map((r) => [r.name, r.n])} empty="No new jobs today." />
           <Bars title="New jobs by experience" rows={(col.byBand || []).map((r) => [bandWord(r.name), r.n])} empty="No new jobs today." />
         </div>
+        <FreshBySource fresh={d.freshBySource} />
         {col.linkCheck && (col.linkCheck.checked > 0 || col.linkCheck.closed > 0) && (
           <span className="small muted" data-testid="dr-linkcheck">Link check: {num(col.linkCheck.checked)} links checked, {num(col.linkCheck.dead)} dead, {num(col.linkCheck.closed)} jobs closed.</span>
         )}

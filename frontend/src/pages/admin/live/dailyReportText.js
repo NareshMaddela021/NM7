@@ -66,6 +66,19 @@ export const reasonList = (obj) => Object.entries(obj || {}).sort((a, b) => b[1]
 const BAND_WORDS = { internship: 'Internship', fresher: 'Fresher', '0_1': '0–1 years', '1_3': '1–3 years', '3_5': '3–5 years', '5_8': '5–8 years', '8_12': '8–12 years', '12_15': '12–15 years', '15_plus': '15+ years', not_stated: 'Not stated', '3_plus': '3+ years' };
 export const bandWord = (b) => BAND_WORDS[b] || b;
 
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "2026-11-29" -> "29 Nov" (the column heads of the per-source table). */
+export const dayShort = (iso) => {
+  const [, m, d] = String(iso || '').split('-').map(Number);
+  return m && d ? `${d} ${MON[m - 1]}` : '';
+};
+
+/** The per-source fresher table's rows, optionally only the sources with a job today. */
+export function sourceRows(fresh, { todayOnly = false } = {}) {
+  const rows = (fresh && fresh.rows) || [];
+  return todayOnly ? rows.filter((r) => r.today > 0) : rows;
+}
+
 /** The squad invite funnel (plan goal "Invites per active user", app/me/squad.funnel) as short lines:
  * invited / joined / purchased - reward given (and waiting for a check) / taken back after a refund. */
 export function squadLines(p) {
