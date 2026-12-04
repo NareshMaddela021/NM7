@@ -1,11 +1,13 @@
-// The open account menu (loaded when it opens): home, settings, the roles of one account for individuals
-// (lib/roles.js) — "Switch to: Job seeker / Student / Expert" for people with several roles and "Add another role";
-// each role opens its own dashboard (its quick start first, once) — and sign out. An admin also gets "Switch to: Job seeker / Student / Expert /
+// The open account menu (loaded when it opens): home, settings, a link to the person's other dashboard (only for people
+// who have both an expert role and a job seeker / student role: "Go to my expert dashboard" / "Go to my dashboard"; it
+// opens that role's quick start first, once) — and sign out. No "Now: …" / "Switch to …" list and no "Add another role"
+// here (Naresh): adding a role lives in Profile & settings ("Become an expert", "Hiring for a company?"). Stored roles
+// are never changed. An admin also gets "Switch to: Job seeker / Student / Expert /
 // Company / College view" (components/AdminViews.jsx); inside such a view "Back to Admin" replaces Sign out.
 import { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LIVE, homeFor, signOut } from '../lib/auth';
-import { ROLE_NAMES, activeRoleOf, rolesOf, switchRole } from '../lib/roles';
+import { activeRoleOf, rolesOf, switchRole } from '../lib/roles';
 import { getSetup, startPath } from '../lib/quickStart';
 
 const AdminViewItems = lazy(() => import('./AdminViews').then((m) => ({ default: m.AccountItems })));
@@ -17,7 +19,8 @@ export function AccountRoles({ user, onDone }) {
   const [err, setErr] = useState('');
   const mine = rolesOf(user);
   const active = activeRoleOf(user);
-  const others = mine.filter((r) => r !== active);
+  // the other dashboard, only when the person really has it (job seeker and student share one dashboard)
+  const target = active === 'expert' ? mine.find((r) => r !== 'expert') : mine.includes('expert') ? 'expert' : null;
   const go = async (r) => {
     setBusy(r); setErr('');
     try {
@@ -28,16 +31,12 @@ export function AccountRoles({ user, onDone }) {
       nav(done ? homeFor(u) : startPath(r));
     } catch (e) { setErr(e.message || 'Please try again.'); } finally { setBusy(''); }
   };
+  if (!target) return null;
   return (
     <div className="stack g4" data-testid="account-roles" style={{ borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', padding: '4px 0' }}>
-      {active && <span className="xs muted" style={{ padding: '4px 8px' }}>Now: {ROLE_NAMES[active]}</span>}
-      {others.length > 0 && <span className="xs muted" style={{ padding: '0 8px' }}>Switch to:</span>}
-      {others.map((r) => (
-        <button key={r} role="menuitem" type="button" className="admin-link" disabled={!!busy} aria-busy={busy === r || undefined} style={{ ...ITEM, minHeight: 44 }} onClick={() => go(r)}>
-          {ROLE_NAMES[r]}
-        </button>
-      ))}
-      {mine.length < 3 && <Link role="menuitem" to="/welcome?add=1" className="admin-link" style={{ minHeight: 44 }} onClick={() => onDone?.()}>Add another role</Link>}
+      <button role="menuitem" type="button" className="admin-link" disabled={!!busy} aria-busy={busy === target || undefined} style={{ ...ITEM, minHeight: 44 }} onClick={() => go(target)} data-testid="other-dashboard">
+        {target === 'expert' ? 'Go to my expert dashboard' : 'Go to my dashboard'}
+      </button>
       {err && <span role="alert" className="error xs" style={{ padding: '0 8px' }}>{err}</span>}
     </div>
   );
