@@ -199,6 +199,9 @@ def defaults() -> dict[str, Any]:
         # Free for now (app/pricing_switch.py): OFF = no prices anywhere, nothing for sale, the paid student features
         # free for everyone, Expert rewrite and Career Launch hidden. ON = prices and paywalls back as they were.
         "pricing": {"visible": _pricing_default()},
+        # the /me dashboard menu's site default per role (Admin > Setup > Dashboard menu, app/simple/menu_admin.py):
+        # None = Nm7's built-in order. Menu order only (no personal data). People with their own saved menu keep it.
+        "me_menu": {"seeker": None, "student": None},
     }
 
 
@@ -237,6 +240,8 @@ async def get_site(db: AsyncDatabase, session: Session = None) -> dict[str, Any]
     out["crawlers"] = {**out["crawlers"], **(stored.get("crawlers") or {})}
     out["integrations"] = {**out["integrations"], **(stored.get("integrations") or {})}
     out["pricing"] = {**out["pricing"], **(stored.get("pricing") or {})}
+    mm = stored.get("me_menu") or {}
+    out["me_menu"] = {r: mm.get(r) if isinstance(mm.get(r), dict) else None for r in ("seeker", "student")}
     out["runner"] = dict(stored.get("runner") or {})  # Playground B: the code runner switch (app/runner)
     out["daily_summary_sent"] = stored.get("daily_summary_sent")
     out["rule_runs"] = stored.get("rule_runs", {})

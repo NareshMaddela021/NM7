@@ -1,9 +1,15 @@
 """The /me dashboard menu in the person's own order (job seekers and students): what may be saved.
 
 Saved on the account (users.simple.menu.<seeker|student>) through PUT /api/me/simple/prefs {menu: {role, saved}}, so
-the menu is the same on phone and computer; `saved: null` goes back to the default order. Only known items and
-groups are accepted and every list is capped, so a saved menu stays small. The browser lays it over the current
-defaults (frontend/src/lib/meMenu.js): items Nm7 adds later still appear, and stale keys are ignored there too.
+the menu is the same on phone and computer; `saved: null` goes back to the default. Admin's site default per role
+(Admin > Setup > Dashboard menu, site settings `me_menu.<role>`, app/simple/menu_admin.py) has the same format and the
+same checks. Which menu a person sees: their own saved menu > Admin's default > Nm7's built-in order.
+
+Edit menu 2.0: an item may sit in another group than its default one (any known item in any known group, each item in
+one group only). Only known items and groups are accepted and every list is capped, so a saved menu stays small. Home
+stays in Overview, and Home, Profile & settings and Help & referral can't be hidden. The browser lays the saved menu
+over the current defaults (frontend/src/lib/meMenu.js): items Nm7 adds later still appear in their default group,
+and stale keys are ignored there too.
 """
 
 from typing import Any, Literal
@@ -25,6 +31,8 @@ GROUPS = frozenset({"Overview", "Jobs", "Resume tools", "Learning", "More"})
 MAX_KEYS = 60  # per list (29 items today)
 MAX_GROUPS = 10
 MAX_TABS = 4  # Home + 3
+KEEP = frozenset({"home", "settings", "help"})  # can't be hidden (lib/meMenu.js KEEP)
+HOME_GROUP = "Overview"  # Home is always first, in Overview
 
 
 def known_keys(v: list[str]) -> list[str]:
@@ -54,10 +62,20 @@ class SavedMenu(CamelModel):
             if len(keys) > MAX_KEYS:
                 raise ValueError("Too many menu items.")
             known_keys(keys)
-        known_keys([k for _, keys in v for k in keys])  # an item sits in one group only
+        known_keys([k for _, keys in v for k in keys])  # an item sits in one group only (any group: 2.0)
+        if any("home" in keys for g, keys in v if g != HOME_GROUP):
+            raise ValueError("Home stays in Overview.")
         return v
 
-    @field_validator("hidden", "tabs")
+    @field_validator("hidden")
+    @classmethod
+    def _hidden(cls, v: list[str]) -> list[str]:
+        known_keys(v)
+        if KEEP.intersection(v):
+            raise ValueError("Home, Profile & settings and Help & referral can't be hidden.")
+        return v
+
+    @field_validator("tabs")
     @classmethod
     def _keys(cls, v: list[str]) -> list[str]:
         return known_keys(v)

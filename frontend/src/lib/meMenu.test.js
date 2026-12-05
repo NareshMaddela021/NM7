@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeOrder, moveGroup, moveItem, placeItem, resolveMenu, setHidden, setTab, toSaved, visibleGroups } from './meMenu';
+import { chooseSaved, groupOf, mergeOrder, moveGroup, moveItem, moveTo, placeItem, pushHistory, resolveMenu, sameMenu, setHidden, setTab, startHistory, toSaved, undoHistory, visibleGroups } from './meMenu';
 
 const DEF = [
   ['Overview', ['home', 'orders', 'messages']],
@@ -21,10 +21,10 @@ describe('the /me menu order', () => {
     }
   });
 
-  it('a saved order is kept; unknown, stale, duplicate and moved-between-group keys are ignored', () => {
+  it('a saved order is kept; unknown, stale and duplicate keys are ignored; an item saved in another group stays there', () => {
     const m = resolveMenu(DEF, { groups: [['Jobs', ['hire', 'gone', 'hire', 'covers', 'jobs', 42]], ['Nope', ['x']]] });
-    expect(keysOf(m, 'Jobs')).toEqual(['hire', 'jobs', 'auto']);
-    expect(keysOf(m, 'More')).toEqual(['covers', 'settings', 'help']);
+    expect(keysOf(m, 'Jobs')).toEqual(['hire', 'covers', 'jobs', 'auto']);
+    expect(keysOf(m, 'More')).toEqual(['settings', 'help']);
     expect(names(m)).toEqual(['Overview', 'Jobs', 'Resume tools', 'More']);
   });
 
@@ -139,5 +139,122 @@ describe('Find jobs in the real menu', () => {
       expect(keysOf(moveItem(m, 'findjobs', 1), 'Jobs')[1]).toBe('findjobs');
       expect(setHidden(m, 'findjobs', true).hidden).toEqual(['findjobs']);
     }
+  });
+});
+
+describe('Edit menu 2.0: items in another group', () => {
+  it('an item saved in another group shows there, once (the first group that lists it wins)', () => {
+    const saved = { groups: [['Resume tools', ['resumes', 'jobs', 'profile']], ['More', ['jobs', 'covers', 'settings', 'help']]] };
+    const m = resolveMenu(DEF, saved);
+    expect(keysOf(m, 'Resume tools')).toEqual(['resumes', 'jobs', 'profile']);
+    expect(keysOf(m, 'Jobs')).toEqual(['auto', 'hire']);
+    expect(keysOf(m, 'More')).toEqual(['covers', 'settings', 'help']);
+    expect(m.groups.flatMap(([, k]) => k).filter((k) => k === 'jobs')).toHaveLength(1);
+  });
+
+  it('new Nm7 items appear in their default group (at the end when they are last there), whatever was moved', () => {
+    const saved = { groups: [['Jobs', ['hire', 'jobs', 'auto', 'covers']], ['Resume tools', ['profile', 'resumes']]] };
+    const next = [['Overview', ['home', 'orders', 'messages']], ['Jobs', ['jobs', 'auto', 'hire', 'newjob']], ['Resume tools', ['resumes', 'profile']], ['More', ['covers', 'settings', 'help', 'newmore']]];
+    const m = resolveMenu(next, saved);
+    expect(keysOf(m, 'Jobs')).toEqual(['hire', 'jobs', 'auto', 'covers', 'newjob']);
+    expect(keysOf(m, 'More')).toEqual(['settings', 'help', 'newmore']);
+  });
+
+  it('stale keys and groups are ignored; Home always stays first in Overview', () => {
+    const saved = { groups: [['Jobs', ['home', 'old', 'jobs']], ['Overview', ['messages', 'orders', 'home']], ['Gone', ['auto']]], hidden: ['old', 'home'] };
+    const m = resolveMenu(DEF, saved);
+    expect(keysOf(m, 'Overview')).toEqual(['home', 'messages', 'orders']);
+    expect(keysOf(m, 'Jobs')).toEqual(['jobs', 'auto', 'hire']);
+    expect(m.hidden).toEqual([]);
+    let n = resolveMenu(DEF, null);
+    expect(moveTo(n, 'home', 'Jobs')).toBe(n);
+    expect(placeItem(n, 'home', 1, 'Overview')).toBe(n);
+    n = placeItem(n, 'jobs', 0, 'Overview');
+    expect(keysOf(n, 'Overview')).toEqual(['home', 'jobs', 'orders', 'messages']); // never above Home
+  });
+
+  it('"Move to" puts the item at the end of that group; dragging can drop it anywhere in another group', () => {
+    let m = resolveMenu(DEF, null, { defaultTabs: TABS });
+    m = moveTo(m, 'auto', 'Resume tools');
+    expect(groupOf(m, 'auto')).toBe('Resume tools');
+    expect(keysOf(m, 'Resume tools')).toEqual(['resumes', 'profile', 'auto']);
+    expect(keysOf(m, 'Jobs')).toEqual(['jobs', 'hire']);
+    expect(moveTo(m, 'auto', 'Resume tools')).toBe(m); // already there
+    m = placeItem(m, 'covers', 1, 'Jobs');
+    expect(keysOf(m, 'Jobs')).toEqual(['jobs', 'covers', 'hire']);
+    expect(placeItem(m, 'covers', 0, 'Nope')).toBe(m);
+    // and it reads back the same after saving
+    expect(resolveMenu(DEF, JSON.parse(JSON.stringify(toSaved(m))), { defaultTabs: TABS })).toEqual(m);
+  });
+
+  it('Profile & settings can be moved but not hidden; hidden items can be shown again', () => {
+    let m = resolveMenu(DEF, null);
+    expect(setHidden(m, 'settings', true)).toBe(m);
+    m = moveTo(m, 'settings', 'Jobs');
+    expect(keysOf(m, 'Jobs').at(-1)).toBe('settings');
+    m = setHidden(m, 'covers', true);
+    expect(m.hidden).toEqual(['covers']);
+    expect(setHidden(m, 'covers', false).hidden).toEqual([]);
+  });
+
+  it('a group left empty is not shown in the menu (but stays in the editor)', () => {
+    let m = resolveMenu(DEF, null);
+    m = moveTo(moveTo(m, 'resumes', 'Jobs'), 'profile', 'Jobs');
+    expect(keysOf(m, 'Resume tools')).toEqual([]);
+    expect(visibleGroups(m).map(([g]) => g)).toEqual(['Overview', 'Jobs', 'More']);
+    expect(names(m)).toContain('Resume tools');
+    const hiddenAll = setHidden(setHidden(resolveMenu(DEF, null), 'resumes', true), 'profile', true);
+    expect(visibleGroups(hiddenAll).map(([g]) => g)).not.toContain('Resume tools');
+    // and an empty saved group reads back empty
+    expect(keysOf(resolveMenu(DEF, toSaved(m)), 'Resume tools')).toEqual([]);
+  });
+
+  it('up / down skip hidden items, and say nothing changed at the ends', () => {
+    let m = setHidden(resolveMenu(DEF, null), 'auto', true);
+    m = moveItem(m, 'hire', -1);
+    expect(keysOf(m, 'Jobs')).toEqual(['hire', 'auto', 'jobs']);
+    expect(moveItem(m, 'hire', -1)).toBe(m);
+  });
+});
+
+describe('which saved menu counts: own > Admin default > built-in', () => {
+  const ADMIN = { groups: [['Jobs', ['hire', 'jobs', 'auto']]], hidden: ['covers'] };
+  const OWN = { groups: [['Jobs', ['auto', 'jobs', 'hire']]] };
+  it('picks the person’s own menu, else Admin’s default, else none', () => {
+    expect(chooseSaved(OWN, ADMIN)).toBe(OWN);
+    expect(chooseSaved(undefined, ADMIN)).toBe(ADMIN);
+    expect(chooseSaved(null, ADMIN)).toBe(ADMIN);
+    expect(chooseSaved('broken', ADMIN)).toBe(ADMIN);
+    expect(chooseSaved(undefined, null)).toBe(null);
+    expect(chooseSaved([], undefined)).toBe(null);
+  });
+  it('people who never customised get the admin default; Reset to default gives it to everyone else', () => {
+    const fresh = resolveMenu(DEF, chooseSaved(undefined, ADMIN));
+    expect(keysOf(fresh, 'Jobs')).toEqual(['hire', 'jobs', 'auto']);
+    expect(fresh.hidden).toEqual(['covers']);
+    const own = resolveMenu(DEF, chooseSaved(OWN, ADMIN));
+    expect(keysOf(own, 'Jobs')).toEqual(['auto', 'jobs', 'hire']);
+    expect(own.hidden).toEqual([]);
+    expect(sameMenu(resolveMenu(DEF, ADMIN), fresh)).toBe(true);
+    expect(sameMenu(resolveMenu(DEF, null), fresh)).toBe(false);
+  });
+});
+
+describe('the editor history', () => {
+  it('Undo steps back one change at a time; a change that changes nothing is not one', () => {
+    const a = resolveMenu(DEF, null);
+    let h = startHistory(a);
+    const b = moveTo(a, 'auto', 'More');
+    h = pushHistory(h, b);
+    const c = setHidden(b, 'covers', true);
+    h = pushHistory(h, c);
+    expect(pushHistory(h, c)).toBe(h);
+    expect(pushHistory(h, { ...c })).toBe(h); // the same menu
+    expect(h.past).toHaveLength(2);
+    h = undoHistory(h);
+    expect(h.now).toBe(b);
+    h = undoHistory(h);
+    expect(h.now).toBe(a);
+    expect(undoHistory(h)).toBe(h); // nothing left to undo
   });
 });

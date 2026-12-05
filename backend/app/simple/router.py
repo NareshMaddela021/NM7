@@ -137,6 +137,9 @@ async def home(db: DB, auth: CustomerAuth, hint: str | None = None) -> dict[str,
         "autoRead": bool(prefs.get("auto_read")),
         # the full dashboard's menu in the person's own order, per role ({} = the default order)
         "menu": prefs.get("menu") if isinstance(prefs.get("menu"), dict) else {},
+        # Admin's default menu per role (None = Nm7's built-in order): used while the person has no menu of their own,
+        # and by their "Reset to default" (Admin > Setup > Dashboard menu)
+        "menuDefault": site["me_menu"],
         "name": (u.get("name") or "").split(" ")[0],
         "next": next_step(
             await resume_for(db, uid),
