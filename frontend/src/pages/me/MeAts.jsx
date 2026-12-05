@@ -103,6 +103,13 @@ function AtsCheck() {
             </div>
           </div>
           <ul className="mlist ats-checks">
+            {res.todo.map((c) => (
+              <li key={c.label} className="ats-check todo" data-testid="ats-todo">
+                <span className="ats-check-ic" aria-hidden="true">!</span>
+                <span className="mstack" style={{ gap: 2 }}><span className="ats-check-l"><strong>{c.label}</strong></span><span className="mitem-meta">{c.tip}</span></span>
+                <button type="button" className="btn btn-outline ats-fix" onClick={() => (uploaded ? makeResume(true, 'proj') : (openInBuilder(r.id), nav(builderLink('proj'))))} aria-label={`Fix: ${c.label}`} data-testid="ats-todo-fix">Fix</button>
+              </li>
+            ))}
             {[...res.checks].sort((a, b) => a.ok - b.ok).map((c) => (
               <li key={c.label} className={`ats-check ${c.ok ? 'ok' : 'todo'}`}>
                 <span className="ats-check-ic" aria-hidden="true">{c.ok ? <IcCheck size={14} /> : '!'}</span>
