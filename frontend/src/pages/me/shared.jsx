@@ -1,12 +1,8 @@
 // Small pieces shared by the dashboard pages.
-import { jsPDF } from 'jspdf';
 import ResumePreview from '../builder/ResumePreview';
-import { savePdf } from '../builder/resumePdf';
-import { DownloadBlocked, exportFile } from '../../lib/downloads';
 import { DEFAULT_DESIGN, TEMPLATE_PRESETS } from '../builder/design';
 import { INVOICE, gstSplit } from '../../lib/pricing';
 import { LIVE } from '../../services/http';
-import { downloadFrom } from '../../lib/fileDownload';
 
 export const designOf = (d) => ({ ...DEFAULT_DESIGN, ...(d.design || TEMPLATE_PRESETS.fresher.design), preset: d.design?.preset ?? 'fresher' });
 export const templateName = (d) => TEMPLATE_PRESETS[d.design?.preset || 'fresher']?.name || 'Custom';
@@ -26,6 +22,8 @@ export function ResumeThumb({ data, width = 150, label }) {
 
 /** PDF / Word download (only once the server allows it — see lib/downloads). True when a file was saved. */
 export async function downloadResume(data, format = 'pdf', cover, share, resumeId) {
+  // the export code (PDF fonts, Word writer) loads on the first download, not with the page
+  const { DownloadBlocked, exportFile } = await import('../../lib/downloads');
   try {
     await exportFile({ data, design: designOf(data), format, cover, share, resumeId });
     return true;
@@ -47,6 +45,7 @@ export function countdown(deadline) {
  * name, no GSTIN and no GST lines (it is not a tax invoice).
  */
 async function receiptPdf({ no, at, name, email, item, amount, method }) {
+  const [{ jsPDF }, { savePdf }] = await Promise.all([import('jspdf'), import('../builder/resumePdf')]);
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const rs = (n) => `Rs. ${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const L = 56; let y = 70;
@@ -68,6 +67,7 @@ async function receiptPdf({ no, at, name, email, item, amount, method }) {
 /** A GST invoice as a PDF (Helvetica — "Rs." because the built-in PDF font has no ₹ sign). `receipt`: a receipt instead. */
 export async function invoicePdf({ no, at, name, email, item, amount, payId, method, receipt }) {
   if (receipt) return receiptPdf({ no, at, name, email, item, amount, method });
+  const [{ jsPDF }, { savePdf }] = await Promise.all([import('jspdf'), import('../builder/resumePdf')]);
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const rs = (n) => `Rs. ${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const { taxable, gst } = gstSplit(amount);
@@ -97,6 +97,7 @@ export async function invoicePdf({ no, at, name, email, item, amount, payId, met
 export async function downloadInvoice({ invoiceOrder, ...v }) {
   if (LIVE && invoiceOrder && v.no && !v.receipt) {
     try {
+      const { downloadFrom } = await import('../../lib/fileDownload');
       await downloadFrom(`/api/orders/${encodeURIComponent(invoiceOrder)}/invoice.pdf`, `Invoice_${v.no.replace(/\//g, '-')}.pdf`);
       return;
     } catch (e) {
