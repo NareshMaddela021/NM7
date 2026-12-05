@@ -18,7 +18,7 @@ import { lengthNote, writeSummaries } from '../lib/summary/write';
 import { charCount } from '../lib/text'; // not from me/shared: that file loads the PDF library
 import { monthsBetween } from '../lib/import/dates';
 import PhotoImport from './builder/PhotoImport';
-import StartCards, { startOptions } from './builder/StartCards';
+import StartCards, { ME_READY_PATH, startOptions } from './builder/StartCards';
 import { FillFromProfile, ProfileHint, ProfileUpdates, SaveToProfile } from './builder/ProfileSync';
 import FillAll from './builder/FillAll';
 import { draftKey, currentUser, LIVE, useAuth } from '../lib/auth';
@@ -624,7 +624,7 @@ export default function Builder({ embedded = null }) {
         onContinue={continueLatest}
         onNext={(k) => {
           if (k === 'profile') { startFromProfile(); return; }
-          if (k === 'ready') { navigate('/ready-resumes'); return; }
+          if (k === 'ready') { navigate(customer ? ME_READY_PATH : '/ready-resumes'); return; } // signed in: the dashboard's Ready resumes tab
           if (k === 'photos') { setStage('photos'); return; }
           if (k === 'scratch') { if (hasResumes) openNew(migrateLinks(blankResume()), null); setStage('templates'); } else { setImportMode(k); setStage('import'); }
         }} />}
