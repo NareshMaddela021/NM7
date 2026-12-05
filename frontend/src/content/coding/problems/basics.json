@@ -642,7 +642,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "bool",
-  "tests": "[[[145], true], [[1], true], [[2], true], [[123], false], [[40585], true]]"
+  "tests": "[[[145], true], [[1], true], [[2], true], [[123], false], [[40585], true]]",
+  "examples": [{"input": "n = 145", "output": "True", "explanation": "1! + 4! + 5! = 1 + 24 + 120 = 145."}, {"input": "n = 123", "output": "False", "explanation": "1! + 2! + 3! = 9, not 123."}, {"input": "n = 2", "output": "True", "explanation": "2! = 2."}],
+  "hints": ["How many different digit factorials can there be?", "Only 0! to 9!. Work them out once and store them.", "total = sum of fact[d] for each digit d. Return total == n."],
+  "followUp": "There are only four strong numbers. Can you find them?",
+  "solution": {"python": "def is_strong(n):\n    fact = [1] * 10\n    for i in range(1, 10):\n        fact[i] = fact[i - 1] * i\n    return sum(fact[int(d)] for d in str(n)) == n\n", "javascript": "function isStrong(n) {\n  const fact = [1];\n  for (let i = 1; i <= 9; i++) fact[i] = fact[i - 1] * i;\n  let total = 0;\n  for (const d of String(n)) total += fact[Number(d)];\n  return total === n;\n}\n", "how": "Work out 0! to 9! once and keep them in a list. Then add the factorial of each digit and compare with n.", "time": "O(d)", "space": "O(1)", "commonMistake": "Calculating the factorial again for every digit. It works but is wasteful; there are only 10 digit factorials, so store them once."},
+  "similar": ["basics-e14", "basics-m4", "basics-e2"],
+  "hidden": "[[[1],true],[[3],false],[[10],false],[[40585],true],[[40584],false],[[1000000000],false],[[999999999],false],[[145],true],[[146],false],[[362880],false]]"
  },
  {
   "id": "basics-m12",
@@ -657,7 +663,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "long",
-  "tests": "[[[10], 55], [[0], 0], [[1], 1], [[90], 2880067194370816120]]"
+  "tests": "[[[10], 55], [[0], 0], [[1], 1], [[90], 2880067194370816120]]",
+  "examples": [{"input": "n = 10", "output": "55", "explanation": "0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55."}, {"input": "n = 0", "output": "0", "explanation": "fib(0) is 0 by definition."}, {"input": "n = 1", "output": "1", "explanation": "fib(1) is 1 by definition."}],
+  "hints": ["Do you need to remember every Fibonacci number, or just the last two?", "Each number is the sum of the two before it.", "a, b = 0, 1. Repeat n times: a, b = b, a + b. Return a."],
+  "followUp": "Can you find fib(10^18) mod 1,000,000,007? (Hint: matrix power.)",
+  "solution": {"python": "def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n", "javascript": "const big = (x) => (x <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(x) : x);\nfunction fib(n) {\n  let a = 0n, b = 1n;\n  for (let i = 0; i < n; i++) [a, b] = [b, a + b];\n  return big(a);\n}\n", "how": "Keep only the last two numbers. Each step, the next number is the sum of the two before it.", "time": "O(n)", "space": "O(1)", "commonMistake": "Using plain recursion fib(n-1) + fib(n-2). It repeats the same work again and again; for n = 90 it never finishes."},
+  "similar": ["basics-e13", "basics-m6", "basics-e14"],
+  "hidden": "[[[2],1],[[3],2],[[5],5],[[20],6765],[[30],832040],[[50],12586269025],[[70],190392490709135],[[80],23416728348467685],[[89],1779979416004714189],[[90],2880067194370816120]]"
  },
  {
   "id": "basics-m13",
@@ -672,7 +684,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "long",
-  "tests": "[[[10], 17], [[1], 0], [[2], 2], [[1000000], 37550402023]]"
+  "tests": "[[[10], 17], [[1], 0], [[2], 2], [[1000000], 37550402023]]",
+  "examples": [{"input": "n = 10", "output": "17", "explanation": "2 + 3 + 5 + 7 = 17."}, {"input": "n = 1", "output": "0", "explanation": "No primes below 2."}, {"input": "n = 2", "output": "2", "explanation": "Just the prime 2."}],
+  "hints": ["Have you solved \"All primes up to n\"? You can reuse it.", "Sieve of Eratosthenes marks all primes up to n quickly.", "Build the sieve, then add every x where is_prime[x] is True."],
+  "followUp": "How would you answer many \"sum of primes up to n\" questions quickly? (Hint: prefix sums.)",
+  "solution": {"python": "def sum_primes(n):\n    if n < 2:\n        return 0\n    is_p = [True] * (n + 1)\n    is_p[0] = is_p[1] = False\n    i = 2\n    while i * i <= n:\n        if is_p[i]:\n            for j in range(i * i, n + 1, i):\n                is_p[j] = False\n        i += 1\n    return sum(x for x in range(n + 1) if is_p[x])\n", "javascript": "function sumPrimes(n) {\n  if (n < 2) return 0;\n  const isP = new Uint8Array(n + 1).fill(1);\n  isP[0] = isP[1] = 0;\n  for (let i = 2; i * i <= n; i++) {\n    if (isP[i]) for (let j = i * i; j <= n; j += i) isP[j] = 0;\n  }\n  let total = 0;\n  for (let x = 2; x <= n; x++) if (isP[x]) total += x;\n  return total;\n}\n", "how": "Use the sieve from \"All primes up to n\" to mark the primes, then add them up.", "time": "O(n log log n)", "space": "O(n)", "commonMistake": "Testing every number with a prime check. Up to 10^6 that is slow. Sieve once, then add."},
+  "similar": ["basics-m3", "basics-m1", "basics-m14"],
+  "hidden": "[[[3],5],[[5],10],[[20],77],[[100],1060],[[1000],76127],[[10000],5736396],[[100000],454396537],[[1000000],37550402023],[[999999],37550402023],[[30],129]]"
  },
  {
   "id": "basics-m14",
@@ -687,7 +705,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "long[]",
-  "tests": "[[[360], [2, 2, 2, 3, 3, 5]], [[13], [13]], [[1000000007], [1000000007]], [[1024], [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]]]"
+  "tests": "[[[360], [2, 2, 2, 3, 3, 5]], [[13], [13]], [[1000000007], [1000000007]], [[1024], [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]]]",
+  "examples": [{"input": "n = 360", "output": "[2, 2, 2, 3, 3, 5]", "explanation": "360 = 2 x 2 x 2 x 3 x 3 x 5."}, {"input": "n = 13", "output": "[13]", "explanation": "13 is prime, so it is its own only factor."}, {"input": "n = 1024", "output": "[2, 2, 2, 2, 2, 2, 2, 2, 2, 2]", "explanation": "1024 = 2^10."}],
+  "hints": ["Start with the smallest prime, 2. How many times does it divide n?", "Divide by i as long as you can, then move to i + 1. Stop when i x i > n.", "After the loop, if n > 1, the leftover n is itself prime. Add it."],
+  "followUp": "Can you return the factors as pairs like [[2, 3], [3, 2], [5, 1]] (prime, power)?",
+  "solution": {"python": "def prime_factors(n):\n    out = []\n    i = 2\n    while i * i <= n:\n        while n % i == 0:\n            out.append(i)\n            n //= i\n        i += 1\n    if n > 1:\n        out.append(n)\n    return out\n", "javascript": "function primeFactors(n) {\n  const out = [];\n  for (let i = 2; i * i <= n; i++) {\n    while (n % i === 0) {\n      out.push(i);\n      n /= i;\n    }\n  }\n  if (n > 1) out.push(n);\n  return out;\n}\n", "how": "Divide out 2 as many times as you can, then 3, then 4, and so on, while i x i <= n. If something bigger than 1 is left at the end, it is a prime factor.", "time": "O(√n)", "space": "O(log n)", "commonMistake": "Forgetting the last leftover number. For 26 = 2 x 13, after dividing by 2 you have 13 left; it must be added."},
+  "similar": ["basics-m1", "basics-m10", "basics-m2"],
+  "hidden": "[[[2],[2]],[[4],[2,2]],[[12],[2,2,3]],[[97],[97]],[[1001],[7,11,13]],[[999999999989],[999999999989]],[[1000000000000],[2,2,2,2,2,2,2,2,2,2,2,2,5,5,5,5,5,5,5,5,5,5,5,5]],[[600851475143],[71,839,1471,6857]],[[30030],[2,3,5,7,11,13]],[[49],[7,7]]]"
  },
  {
   "id": "basics-m15",
@@ -702,7 +726,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "bool",
-  "tests": "[[[49], true], [[50], false], [[0], true], [[999999999999999999], false], [[1000000000000000000], true]]"
+  "tests": "[[[49], true], [[50], false], [[0], true], [[999999999999999999], false], [[1000000000000000000], true]]",
+  "examples": [{"input": "n = 49", "output": "True", "explanation": "7 x 7 = 49."}, {"input": "n = 50", "output": "False", "explanation": "7 x 7 = 49 and 8 x 8 = 64; nothing in between."}, {"input": "n = 0", "output": "True", "explanation": "0 x 0 = 0."}],
+  "hints": ["Why can sqrt() with decimals be risky for very big numbers?", "Search for a whole number r with r x r = n instead.", "Binary search r between 0 and 10^9: if r*r == n return True; too small go right, too big go left."],
+  "followUp": "Can you solve it using only additions? (Hint: 1 + 3 + 5 + ... adds up to squares.)",
+  "solution": {"python": "def is_square(n):\n    lo, hi = 0, min(n, 10**9)\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        sq = mid * mid\n        if sq == n:\n            return True\n        if sq < n:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return False\n", "javascript": "function isSquare(n) {\n  const N = BigInt(n);\n  let lo = 0n, hi = N < 1000000000n ? N : 1000000000n;\n  while (lo <= hi) {\n    const mid = (lo + hi) / 2n;\n    const sq = mid * mid;\n    if (sq === N) return true;\n    if (sq < N) lo = mid + 1n;\n    else hi = mid - 1n;\n  }\n  return false;\n}\n", "how": "Binary search for a whole number r with r x r = n, between 0 and 10^9. Only whole numbers are used, so there are no decimal rounding errors.", "time": "O(log n)", "space": "O(1)", "commonMistake": "Using sqrt(n) with decimals. For numbers near 10^18 the decimal answer can be slightly wrong, so 10^18 - 1 may wrongly look like a square."},
+  "similar": ["basics-m19", "basics-m1", "basics-m10"],
+  "hidden": "[[[1],true],[[2],false],[[4],true],[[999999999999999999],false],[[1000000000000000000],true],[[999999998000000001],true],[[16],true],[[15],false],[[144],true],[[12345678987654321],true]]"
  },
  {
   "id": "basics-m16",
@@ -717,7 +747,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "long",
-  "tests": "[[[13], 3], [[0], 0], [[255], 8], [[1024], 1]]"
+  "tests": "[[[13], 3], [[0], 0], [[255], 8], [[1024], 1]]",
+  "examples": [{"input": "n = 13", "output": "3", "explanation": "13 is 1101 in binary: three 1s."}, {"input": "n = 0", "output": "0", "explanation": "0 has no 1 bits."}, {"input": "n = 255", "output": "8", "explanation": "255 is 11111111."}],
+  "hints": ["Write n in binary. What are you counting?", "You can check n % 2 and halve n, or use a bit trick.", "n & (n - 1) drops the lowest 1 bit. Repeat until n is 0 and count the steps."],
+  "followUp": "Can you count the 1 bits for every number from 0 to n in one pass?",
+  "solution": {"python": "def count_bits(n):\n    count = 0\n    while n:\n        n &= n - 1\n        count += 1\n    return count\n", "javascript": "function countBits(n) {\n  let x = BigInt(n), count = 0;\n  while (x) {\n    x &= x - 1n;\n    count++;\n  }\n  return count;\n}\n", "how": "n & (n - 1) removes the lowest 1 bit. Count how many times you can do that before n becomes 0.", "time": "O(number of 1 bits)", "space": "O(1)", "commonMistake": "Using a 32-bit trick in JavaScript (like n >>> 0) for numbers up to 10^18. The extra bits get cut off. Use BigInt for big numbers."},
+  "similar": ["basics-m7", "basics-m6", "basics-e6"],
+  "hidden": "[[[1],1],[[2],1],[[3],2],[[1024],1],[[1023],10],[[1000000000000000000],24],[[576460752303423487],59],[[7],3],[[8],1],[[123456789],16]]"
  },
  {
   "id": "basics-m17",
@@ -732,7 +768,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "long",
-  "tests": "[[[-123], -321], [[120], 21], [[1534236469], 0], [[0], 0]]"
+  "tests": "[[[-123], -321], [[120], 21], [[1534236469], 0], [[0], 0]]",
+  "examples": [{"input": "n = -123", "output": "-321", "explanation": "The sign stays at the front."}, {"input": "n = 120", "output": "21", "explanation": "Trailing zeros become leading zeros and are dropped."}, {"input": "n = 1534236469", "output": "0", "explanation": "Reversed it is 9646324351, which is too big for 32 bits."}],
+  "hints": ["What happens to the minus sign if you just reverse the text?", "Reverse abs(n), then multiply by the sign.", "After reversing, return 0 if the result is below -2^31 or above 2^31 - 1."],
+  "followUp": "Can you check for overflow before it happens, without using a bigger number type?",
+  "solution": {"python": "def reverse_32(n):\n    sign = -1 if n < 0 else 1\n    r = sign * int(str(abs(n))[::-1])\n    if r < -2**31 or r > 2**31 - 1:\n        return 0\n    return r\n", "javascript": "function reverse32(n) {\n  const sign = n < 0 ? -1 : 1;\n  const r = sign * Number(String(Math.abs(n)).split(\"\").reverse().join(\"\"));\n  return r < -(2 ** 31) || r > 2 ** 31 - 1 ? 0 : r;\n}\n", "how": "Reverse the digits of the number without its sign, put the sign back, then check that the result fits in 32 bits.", "time": "O(d)", "space": "O(1)", "commonMistake": "Reversing \"-123\" as text gives \"321-\". Take the sign off first, reverse, then put the sign back."},
+  "similar": ["basics-e3", "basics-e9", "basics-m7"],
+  "hidden": "[[[1],1],[[-1],-1],[[0],0],[[10],1],[[-2147483648],0],[[2147483647],0],[[1463847412],2147483641],[[-1563847412],0],[[900000],9],[[-120],-21]]"
  },
  {
   "id": "basics-m18",
@@ -747,7 +789,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "bool",
-  "tests": "[[[19], true], [[2], false], [[1], true], [[7], true]]"
+  "tests": "[[[19], true], [[2], false], [[1], true], [[7], true]]",
+  "examples": [{"input": "n = 19", "output": "True", "explanation": "1 + 81 = 82, then 64 + 4 = 68, then 36 + 64 = 100, then 1."}, {"input": "n = 2", "output": "False", "explanation": "2, then 4, then 16, then 37, then ..., then 4 again. It loops."}, {"input": "n = 1", "output": "True", "explanation": "Already 1."}],
+  "hints": ["What happens with unhappy numbers? Do they go on forever?", "They end up in a loop. You need a way to notice a repeat.", "Keep a set of seen numbers. Stop when n is 1 or n is already in the set."],
+  "followUp": "Can you detect the loop without a set? (Hint: a slow and a fast pointer.)",
+  "solution": {"python": "def is_happy(n):\n    seen = set()\n    while n != 1 and n not in seen:\n        seen.add(n)\n        n = sum(int(d) ** 2 for d in str(n))\n    return n == 1\n", "javascript": "function isHappy(n) {\n  const seen = new Set();\n  while (n !== 1 && !seen.has(n)) {\n    seen.add(n);\n    n = String(n).split(\"\").reduce((s, d) => s + Number(d) ** 2, 0);\n  }\n  return n === 1;\n}\n", "how": "Keep replacing n with the sum of the squares of its digits. Remember every number you have seen. If you reach 1, it is happy; if you see a number again, it is stuck in a loop.", "time": "O(log n) per step, few steps", "space": "O(number of steps)", "commonMistake": "Looping until n becomes 1 with no loop check. Unhappy numbers loop forever and the program never stops."},
+  "similar": ["basics-e2", "basics-m9", "basics-m4"],
+  "hidden": "[[[7],true],[[4],false],[[10],true],[[13],true],[[100],true],[[1000000000],true],[[999999999],false],[[3],false],[[44],true],[[89],false]]"
  },
  {
   "id": "basics-m19",
@@ -762,7 +810,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "long",
-  "tests": "[[[17], 4], [[0], 0], [[1], 1], [[1000000000000000000], 1000000000]]"
+  "tests": "[[[17], 4], [[0], 0], [[1], 1], [[1000000000000000000], 1000000000]]",
+  "examples": [{"input": "n = 17", "output": "4", "explanation": "4 x 4 = 16 <= 17, but 5 x 5 = 25 > 17."}, {"input": "n = 0", "output": "0", "explanation": "0 x 0 = 0."}, {"input": "n = 1000000000000000000", "output": "1000000000", "explanation": "10^9 x 10^9 = 10^18 exactly."}],
+  "hints": ["Can you guess r and check whether r x r is too big or too small?", "Binary search r between 0 and 10^9.", "If mid * mid <= n, the answer is at least mid (lo = mid); otherwise hi = mid - 1. Use mid = (lo + hi + 1) // 2."],
+  "followUp": "Can you do it with Newton's method instead of binary search?",
+  "solution": {"python": "def floor_sqrt(n):\n    lo, hi = 0, min(n, 10**9)\n    while lo < hi:\n        mid = (lo + hi + 1) // 2\n        if mid * mid <= n:\n            lo = mid\n        else:\n            hi = mid - 1\n    return lo\n", "javascript": "const big = (x) => (x <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(x) : x);\nfunction floorSqrt(n) {\n  const N = BigInt(n);\n  let lo = 0n, hi = N < 1000000000n ? N : 1000000000n;\n  while (lo < hi) {\n    const mid = (lo + hi + 1n) / 2n;\n    if (mid * mid <= N) lo = mid;\n    else hi = mid - 1n;\n  }\n  return big(lo);\n}\n", "how": "Binary search for the largest r with r x r <= n. Each step halves the range, so it takes about 30 steps even for n = 10^18.", "time": "O(log n)", "space": "O(1)", "commonMistake": "Using (lo + hi) // 2 with \"lo = mid\". When lo and hi are next to each other it never moves and loops forever. Round up: (lo + hi + 1) // 2."},
+  "similar": ["basics-m15", "basics-m1", "basics-m6"],
+  "hidden": "[[[1],1],[[2],1],[[3],1],[[4],2],[[15],3],[[16],4],[[999999999999999999],999999999],[[999999998000000001],999999999],[[2147395599],46339],[[123456789],11111]]"
  },
  {
   "id": "basics-m20",
@@ -777,7 +831,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "string",
-  "tests": "[[[1], \"A\"], [[26], \"Z\"], [[28], \"AB\"], [[703], \"AAA\"]]"
+  "tests": "[[[1], \"A\"], [[26], \"Z\"], [[28], \"AB\"], [[703], \"AAA\"]]",
+  "examples": [{"input": "n = 28", "output": "\"AB\"", "explanation": "A = 1 x 26, B = 2: 26 + 2 = 28."}, {"input": "n = 26", "output": "\"Z\"", "explanation": "The last single letter."}, {"input": "n = 703", "output": "\"AAA\"", "explanation": "26 x 26 + 26 + 1 = 703."}],
+  "hints": ["How is this like writing a number in base 26?", "Letters are 1 to 26, not 0 to 25. Subtract 1 before taking the remainder.", "While n > 0: n -= 1; add chr(65 + n % 26) to the front; n //= 26."],
+  "followUp": "Can you do the reverse: turn \"AB\" back into 28?",
+  "solution": {"python": "def column_name(n):\n    s = \"\"\n    while n > 0:\n        n -= 1\n        s = chr(ord(\"A\") + n % 26) + s\n        n //= 26\n    return s\n", "javascript": "function columnName(n) {\n  let s = \"\";\n  while (n > 0) {\n    n -= 1;\n    s = String.fromCharCode(65 + (n % 26)) + s;\n    n = Math.floor(n / 26);\n  }\n  return s;\n}\n", "how": "It is like base 26, but the digits are A to Z (1 to 26) with no zero. Subtract 1 before each step so A maps to 0, then take % 26 and // 26.", "time": "O(log n)", "space": "O(log n)", "commonMistake": "Treating it as normal base 26 without subtracting 1. Then 26 comes out as \"A\" followed by a wrong symbol instead of \"Z\"."},
+  "similar": ["basics-m7", "basics-e7", "basics-e3"],
+  "hidden": "[[[1],\"A\"],[[2],\"B\"],[[25],\"Y\"],[[27],\"AA\"],[[52],\"AZ\"],[[53],\"BA\"],[[702],\"ZZ\"],[[18278],\"ZZZ\"],[[1000000000],\"CFDGSXL\"],[[16384],\"XFD\"]]"
  },
  {
   "id": "basics-h1",
