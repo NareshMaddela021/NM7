@@ -85,14 +85,16 @@ describe('/playground/project: Run and Run tests', () => {
     await pickJs();
     expect(box.querySelector('[data-testid=pg-stdin]').value).toBe('Ravi');
     await click(box.querySelector('[data-testid=pg-run]'));
+    // the JavaScript project is bundled before it runs: wait for the job (one act() tick is not enough on a busy machine)
+    await act(() => vi.waitFor(() => expect(jobs).toHaveLength(1)));
     expect(jobs[0].code).toContain('lib/greet.js');
-    expect(output()).toBe('Hello, Ravi!');
+    await act(() => vi.waitFor(() => expect(output()).toBe('Hello, Ravi!')));
   });
 
   it('JavaScript project: Run tests passes and says where the results are, then Run prints again', async () => {
     await pickJs();
     await click(runTests());
-    expect(box.querySelector('[data-testid=pgl-tests]').textContent).toContain('1 of 1 tests passed');
+    await act(() => vi.waitFor(() => expect(box.querySelector('[data-testid=pgl-tests]').textContent).toContain('1 of 1 tests passed')));
     expect(output()).toContain('the Tests panel');
     expect(output()).not.toContain('Nothing was printed');
     await act(async () => {
@@ -101,6 +103,6 @@ describe('/playground/project: Run and Run tests', () => {
       box2.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await click(box.querySelector('[data-testid=pg-run]'));
-    expect(output()).toBe('Hello, Asha!');
+    await act(() => vi.waitFor(() => expect(output()).toBe('Hello, Asha!')));
   });
 });

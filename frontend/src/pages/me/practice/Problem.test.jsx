@@ -26,6 +26,13 @@ describe('practice problem page 2.0', () => {
     expect(out).toContain('data-testid="pp-debug-btn"');
     expect(out).toContain('Example 1');
   });
+  it('shows the follow-up under the constraints for a Medium problem', () => {
+    const out = draw('basics-m1');
+    expect(out).toContain('Follow-up');
+    expect(out).toContain('Can you skip even numbers after 2');
+    expect(out.indexOf('Constraints')).toBeLessThan(out.indexOf('Follow-up'));
+    expect(draw('basics-e1')).not.toContain('Follow-up');
+  });
   it('layouts, split and headlines', () => {
     expect(LAYOUTS.map((l) => l.id)).toEqual(['default', 'side', 'notes', 'debug']);
     expect(DEFAULTS.lang).toBe('python');
@@ -40,5 +47,38 @@ describe('practice problem page 2.0', () => {
     const out = renderToStaticMarkup(<Hints hints={['a', 'b']} />);
     expect(out).toContain('Hint 1');
     expect(out).toContain('aria-expanded="false"');
+  });
+});
+
+describe('layouts menu', () => {
+  it('opens under the button, or above it near the bottom, always inside the window', async () => {
+    const { placeMenu } = await import('./Problem');
+    const view = { width: 1280, height: 800 };
+    expect(placeMenu({ top: 100, bottom: 144, right: 1200 }, { width: 300, height: 320 }, view)).toEqual({ left: 900, top: 150 });
+    expect(placeMenu({ top: 600, bottom: 644, right: 1200 }, { width: 300, height: 320 }, view)).toEqual({ left: 900, top: 274 });
+    expect(placeMenu({ top: 100, bottom: 144, right: 200 }, { width: 300, height: 320 }, view).left).toBe(8);
+    expect(placeMenu({ top: 300, bottom: 344, right: 1200 }, { width: 300, height: 700 }, view).top).toBe(92);
+  });
+  it('draws a picture for each layout and Focus mode', async () => {
+    const { LayoutPicture } = await import('./Problem');
+    const side = renderToStaticMarkup(<LayoutPicture id="side" />);
+    expect(side.match(/pp-pic-col/g)).toHaveLength(3);
+    expect(renderToStaticMarkup(<LayoutPicture id="notes" />)).toContain('pp-pic-N');
+    expect(renderToStaticMarkup(<LayoutPicture id="focus" />)).not.toContain('pp-pic-Q');
+  });
+});
+
+describe('solution tab', () => {
+  it('shows a tab per language, how it works, time, space and the common mistake', async () => {
+    const { SolutionBody } = await import('./problem/Question');
+    const { problemById } = await import('../../../lib/coding');
+    const out = renderToStaticMarkup(<SolutionBody p={problemById('basics-e2')} lang="javascript" />);
+    expect(out).toContain('>Python<');
+    expect(out).toContain('>JavaScript<');
+    expect(out).toMatch(/data-testid="pp-sol-javascript"[^>]*aria-selected="true"|aria-selected="true"[^>]*data-testid="pp-sol-javascript"/);
+    expect(out).toContain('function digitSum(n)');
+    expect(out).toContain('How it works');
+    expect(out).toContain('O(d), d = number of digits');
+    expect(out).toContain('Common mistake');
   });
 });

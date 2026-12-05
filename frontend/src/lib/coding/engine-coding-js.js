@@ -3,7 +3,8 @@
 // 2^53 arrive as BigInt. Answers go back as JSON text (BigInt as its digits), and the page compares them with the
 // expected values without ever parsing those as JavaScript numbers (lib/coding/rawjson.js).
 // In:  { code, fn, cases (JSON text [{ a: [args], e? }]) }.
-// Out: { type: 'result', json: { printed, error?, cases: [{ got, out, error }] } }.
+// Out: { type: 'ready' } as soon as the engine has loaded (the page starts the time limit then), then
+//      { type: 'result', json: { printed, error?, cases: [{ got, out, error }] } }.
 import { lockdown } from '../playground/lockdown';
 import { show } from '../playground/format';
 import { parse } from './rawjson';
@@ -43,3 +44,5 @@ self.onmessage = (ev) => {
   }
   post({ type: 'result', json: JSON.stringify({ printed, cases: out }) });
 };
+
+post({ type: 'ready' });

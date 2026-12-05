@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcCheck, IcChevronDown, IcLock, IcX } from '../../../../components/icons';
-import { examplesOf, hintsOf, similarOf, solutionOf, topicById } from '../../../../lib/coding';
+import { examplesOf, hintsOf, similarOf, solutionNotes, solutionOf, topicById } from '../../../../lib/coding';
 import { LANGS, langById } from '../../../../lib/coding/langs';
 import { Level } from '../PracticeHome';
 
@@ -89,13 +89,32 @@ function Solution({ p, lang, solved }) {
       </div>
     );
   }
-  const mine = solutionOf(p, lang);
-  const other = mine ? null : LANGS.find((l) => solutionOf(p, l.id));
-  if (!mine && !other) return <p className="muted" data-testid="pp-solution">No written solution for this problem yet. The hints point the way.</p>;
+  return <SolutionBody p={p} lang={lang} />;
+}
+
+/** The written solution: a tab per language that has one, then How it works, Time / Space and a Common mistake. */
+export function SolutionBody({ p, lang }) {
+  const have = LANGS.filter((l) => solutionOf(p, l.id));
+  const [pick, setPick] = useState(have.some((l) => l.id === lang) ? lang : have[0]?.id);
+  const notes = solutionNotes(p);
+  if (!have.length) return <p className="muted" data-testid="pp-solution">No written solution for this problem yet. The hints point the way.</p>;
+  const shown = have.some((l) => l.id === pick) ? pick : have[0].id;
   return (
-    <div className="stack g8" data-testid="pp-solution">
-      <strong className="small">{langById(mine ? lang : other.id).label}</strong>
-      <pre className="px-pre">{mine || solutionOf(p, other.id)}</pre>
+    <div className="stack g12" data-testid="pp-solution">
+      <div className="stack g4">
+        <div className="pp-cases" role="tablist" aria-label="Solution language">
+          {have.map((l) => <button key={l.id} type="button" role="tab" aria-selected={shown === l.id} className="pp-case" onClick={() => setPick(l.id)} data-testid={`pp-sol-${l.id}`}>{l.label}</button>)}
+        </div>
+        <pre className="px-pre" data-testid="pp-sol-code">{solutionOf(p, shown)}</pre>
+      </div>
+      {notes.how && <div className="stack g4"><strong className="small">How it works</strong><p className="px-text">{notes.how}</p></div>}
+      {(notes.time || notes.space) && (
+        <dl className="pp-cost">
+          {notes.time && <div><dt className="small muted">Time</dt><dd><code>{notes.time}</code></dd></div>}
+          {notes.space && <div><dt className="small muted">Space</dt><dd><code>{notes.space}</code></dd></div>}
+        </dl>
+      )}
+      {notes.commonMistake && <div className="pp-mistake" data-testid="pp-mistake"><strong className="small">Common mistake</strong><p>{notes.commonMistake}</p></div>}
     </div>
   );
 }

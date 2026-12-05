@@ -1,6 +1,7 @@
 // Runs one check of a coding answer and always ends it: a result, an error, Stop or the time limit.
 // Python and JavaScript run in a fresh web worker in this browser (the worker is terminated afterwards, so an endless
-// loop stops; loading Python has its own, longer limit). Java and C++ go to Nm7's code runner (runner.js).
+// loop stops). The 10 second limit starts when the engine says it is ready, so loading it never counts (loading has its
+// own, longer limit). warmUp('javascript') starts the next JavaScript worker early, when that language is picked. Java and C++ go to Nm7's code runner (runner.js).
 //   const { done, stop } = runCases({ lang, code, p, cases }, { onReady })
 //   cases = [{ args: [argText...], expected: text | null }]   (null: a case the person typed, no known answer)
 //   await done -> { status: 'ok', printed, cases: [{ ok: true | false | null, input, expected, got, out, error }] }
@@ -15,6 +16,7 @@ export { inputText, judge };
 
 export const TIME_LIMIT_MS = 10_000;
 export const LOAD_LIMIT_MS = 180_000;
+export const JS_LOAD_LIMIT_MS = 60_000;
 
 const makePy = () => new Worker(new URL('./engine-coding.js', import.meta.url), { type: 'module' });
 const makeJs = () => new Worker(new URL('./engine-coding-js.js', import.meta.url), { type: 'module' });
@@ -29,7 +31,29 @@ export function readResult(json) {
   return { status: 'ok', tests, printed };
 }
 
-function inWorker(make, message, { onReady, needsReady, timeLimit, loadLimit }) {
+/* One JavaScript worker started ahead of time (warmUp), handed to the next JavaScript check. */
+let spare = null;
+
+function track(w) {
+  const s = { w, ready: false };
+  w.onmessage = (e) => { if (e.data?.type === 'ready') s.ready = true; };
+  w.onerror = (e) => { e?.preventDefault?.(); if (spare === s) spare = null; };
+  return s;
+}
+
+/** Starts a JavaScript worker now so the next Run / Submit doesn't wait for it to load. */
+export function warmUp(lang, make = makeJs) {
+  if (lang !== 'javascript' || spare || typeof Worker === 'undefined') return;
+  try { spare = track(make()); } catch { spare = null; }
+}
+
+function takeSpare() {
+  const s = spare;
+  spare = null;
+  return s;
+}
+
+function inWorker(make, message, { onReady, timeLimit, loadLimit, warm = null }) {
   let finish;
   const done = new Promise((resolve) => {
     let w;
@@ -42,11 +66,14 @@ function inWorker(make, message, { onReady, needsReady, timeLimit, loadLimit }) 
       try { w?.terminate(); } catch { /* already gone */ }
       resolve(r);
     };
-    try { w = make(); } catch (e) { finish({ status: 'error', error: String(e?.message || e) }); return; }
-    timer = needsReady ? setTimeout(() => finish({ status: 'loadfail' }), loadLimit) : setTimeout(() => finish({ status: 'timeout' }), timeLimit);
+    const started = () => { clearTimeout(timer); timer = setTimeout(() => finish({ status: 'timeout' }), timeLimit); onReady?.(); };
+    if (warm) w = warm.w;
+    else { try { w = make(); } catch (e) { finish({ status: 'error', error: String(e?.message || e) }); return; } }
+    if (warm?.ready) started();
+    else timer = setTimeout(() => finish({ status: 'loadfail' }), loadLimit);
     w.onmessage = (e) => {
       const m = e.data || {};
-      if (m.type === 'ready') { clearTimeout(timer); timer = setTimeout(() => finish({ status: 'timeout' }), timeLimit); onReady?.(); }
+      if (m.type === 'ready') started();
       else if (m.type === 'result') finish({ status: 'raw', json: String(m.json) });
       else if (m.type === 'error') finish({ status: 'error', error: String(m.text || 'Error') });
     };
@@ -61,11 +88,13 @@ export function runCases({ lang, code, p, cases }, { onReady, makeWorker, timeLi
   const name = fnName(p, lang);
   const text = casesText(cases);
   if (lang === 'javascript') {
-    const job = inWorker(makeWorker || makeJs, { code, fn: name, cases: text }, { onReady, needsReady: false, timeLimit, loadLimit });
-    onReady?.();
+    const warm = makeWorker ? null : takeSpare();
+    const job = inWorker(makeWorker || makeJs, { code, fn: name, cases: text }, { onReady, timeLimit, loadLimit: Math.min(loadLimit, JS_LOAD_LIMIT_MS), warm });
+    if (!makeWorker) job.done.then(() => warmUp('javascript'));
     return {
       stop: job.stop,
       done: job.done.then((r) => {
+        if (r.status === 'loadfail') return { status: 'error', error: 'JavaScript did not start. Reload the page and try again.' };
         if (r.status !== 'raw') return r;
         let j;
         try { j = JSON.parse(r.json); } catch { return { status: 'error', error: 'The checker sent something it should not.' }; }
@@ -74,7 +103,7 @@ export function runCases({ lang, code, p, cases }, { onReady, makeWorker, timeLi
       }),
     };
   }
-  const job = inWorker(makeWorker || makePy, { code, fn: name, tests: text, base: PYODIDE_BASE }, { onReady, needsReady: true, timeLimit, loadLimit });
+  const job = inWorker(makeWorker || makePy, { code, fn: name, tests: text, base: PYODIDE_BASE }, { onReady, timeLimit, loadLimit });
   return {
     stop: job.stop,
     done: job.done.then((r) => {
