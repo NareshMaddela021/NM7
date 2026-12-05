@@ -25,6 +25,15 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
     find: () => ed.current?.getAction('actions.find')?.run(),
     replace: () => ed.current?.getAction('editor.action.startFindReplaceAction')?.run(),
     focus: () => ed.current?.focus(),
+    /** Replaces the whole open file as one change that Ctrl+Z can undo (the practice page's Format). */
+    replaceAll: (text) => {
+      const m = ed.current?.getModel();
+      if (!m) return false;
+      ed.current.pushUndoStop();
+      ed.current.executeEdits('format', [{ range: m.getFullModelRange(), text }]);
+      ed.current.pushUndoStop();
+      return true;
+    },
     /** The editor's own errors (red underlines) in a file, e.g. TypeScript type errors: ["Line 3: ..."]. */
     errors: (name) => {
       const m = models.current[name];
@@ -75,6 +84,7 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
   useEffect(() => { if (state === 'ready' && models.current[active]) ed.current.setModel(models.current[active]); }, [state, active]);
   useEffect(() => { if (state === 'ready') monacoRef.current.editor.setTheme(dark ? 'vs-dark' : 'vs'); }, [state, dark]);
   useEffect(() => { if (state === 'ready') ed.current.updateOptions({ fontSize, readOnly }); }, [state, fontSize, readOnly]);
+  useEffect(() => { if (state === 'ready') ed.current.updateOptions({ ariaLabel: label }); }, [state, label]);
 
   return (
     <div className="pg-editor" data-testid="pg-editor" data-state={state}>

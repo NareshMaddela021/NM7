@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcCheck, IcChevronDown, IcLock, IcX } from '../../../../components/icons';
-import { examplesOf, hintsOf, similarOf, solutionOf, topicById } from '../../../../lib/coding';
+import { examplesOf, hintsOf, similarOf, solutionNotes, solutionOf, topicById } from '../../../../lib/coding';
 import { LANGS, langById } from '../../../../lib/coding/langs';
 import { Level } from '../PracticeHome';
 
@@ -91,11 +91,16 @@ function Solution({ p, lang, solved }) {
   }
   const mine = solutionOf(p, lang);
   const other = mine ? null : LANGS.find((l) => solutionOf(p, l.id));
+  const notes = solutionNotes(p);
   if (!mine && !other) return <p className="muted" data-testid="pp-solution">No written solution for this problem yet. The hints point the way.</p>;
   return (
-    <div className="stack g8" data-testid="pp-solution">
-      <strong className="small">{langById(mine ? lang : other.id).label}</strong>
-      <pre className="px-pre">{mine || solutionOf(p, other.id)}</pre>
+    <div className="stack g12" data-testid="pp-solution">
+      {notes.explanation && <div className="stack g4"><strong className="small">How it works</strong><p className="px-text">{notes.explanation}</p></div>}
+      <div className="stack g4">
+        <strong className="small">{langById(mine ? lang : other.id).label}{mine ? '' : ` (no ${langById(lang).label} solution yet)`}</strong>
+        <pre className="px-pre">{mine || solutionOf(p, other.id)}</pre>
+      </div>
+      {notes.complexity && <div className="stack g4"><strong className="small">Complexity</strong><p className="px-text">{notes.complexity}</p></div>}
     </div>
   );
 }

@@ -51,8 +51,11 @@ export const examplesOf = (p) => (p.examples?.length ? p.examples.map((e) => ({ 
 export const hintsOf = (p) => (p.hints?.length ? p.hints : p.hint ? [p.hint] : []).slice(0, 3);
 /** Similar questions that are on the site. */
 export const similarOf = (p) => (p.similar || []).map(problemById).filter(Boolean);
-/** The written solution in a language, if there is one. */
-export const solutionOf = (p, lang) => (p.solution && typeof p.solution === 'object' ? p.solution[lang] || '' : '');
+/** The written solution in a language, if there is one. `solution` is { python, javascript, java?, cpp?, explanation?,
+ * complexity? }: code per language, then one explanation and the time / space complexity for all of them. */
+export const solutionOf = (p, lang) => (p.solution && typeof p.solution === 'object' && typeof p.solution[lang] === 'string' ? p.solution[lang] : '');
+/** { explanation, complexity } that go with the solution ('' when the problem has none). */
+export const solutionNotes = (p) => ({ explanation: String(p.solution?.explanation || ''), complexity: String(p.solution?.complexity || '') });
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 

@@ -42,3 +42,21 @@ describe('practice problem page 2.0', () => {
     expect(out).toContain('aria-expanded="false"');
   });
 });
+
+describe('layouts menu', () => {
+  it('opens under the button, or above it near the bottom, always inside the window', async () => {
+    const { placeMenu } = await import('./Problem');
+    const view = { width: 1280, height: 800 };
+    expect(placeMenu({ top: 100, bottom: 144, right: 1200 }, { width: 300, height: 320 }, view)).toEqual({ left: 900, top: 150 });
+    expect(placeMenu({ top: 600, bottom: 644, right: 1200 }, { width: 300, height: 320 }, view)).toEqual({ left: 900, top: 274 });
+    expect(placeMenu({ top: 100, bottom: 144, right: 200 }, { width: 300, height: 320 }, view).left).toBe(8);
+    expect(placeMenu({ top: 300, bottom: 344, right: 1200 }, { width: 300, height: 700 }, view).top).toBe(92);
+  });
+  it('draws a picture for each layout and Focus mode', async () => {
+    const { LayoutPicture } = await import('./Problem');
+    const side = renderToStaticMarkup(<LayoutPicture id="side" />);
+    expect(side.match(/pp-pic-col/g)).toHaveLength(3);
+    expect(renderToStaticMarkup(<LayoutPicture id="notes" />)).toContain('pp-pic-N');
+    expect(renderToStaticMarkup(<LayoutPicture id="focus" />)).not.toContain('pp-pic-Q');
+  });
+});
