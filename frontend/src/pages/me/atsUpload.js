@@ -33,7 +33,7 @@ export function toResume(R, account) {
 /** Which builder section fixes each check (null: the template step). */
 const FIX_AT = [
   [/^Name, email/, 'personal'], [/^LinkedIn/, 'links'], [/^Summary/, 'summary'], [/^Experience or projects/, 'exp'],
-  [/^Results with numbers/, 'exp'], [/^Bullets/, 'exp'], [/skills/, 'skills'], [/^Education/, 'edu'], [/^Matches the job/, 'skills'],
+  [/^Results with numbers/, 'exp'], [/^Bullets/, 'exp'], [/^Add bullets/, 'proj'], [/skills/, 'skills'], [/^Education/, 'edu'], [/^Matches the job/, 'skills'],
 ];
 export const sectionFor = (label) => FIX_AT.find(([re]) => re.test(label))?.[1] || null;
 /** Where "Fix these in the builder" opens: the first check that needs work. */
