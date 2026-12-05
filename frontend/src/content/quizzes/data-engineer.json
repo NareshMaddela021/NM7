@@ -1,0 +1,1273 @@
+{
+  "passPct": 70,
+  "steps": {
+    "s1": {
+      "key": "py",
+      "questions": [
+        {
+          "id": "py-1",
+          "level": "easy",
+          "q": "Why use logging instead of print in a pipeline?",
+          "code": "",
+          "options": [
+            "It's shorter",
+            "Logs have levels, timestamps and can go to files or monitoring tools",
+            "print is not valid Python",
+            "logging is faster than everything"
+          ],
+          "answer": 1,
+          "why": "You can find what failed and when."
+        },
+        {
+          "id": "py-2",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "def gen():\n    for i in range(3):\n        yield i * 10\nprint(sum(gen()))",
+          "options": [
+            "3",
+            "30",
+            "0",
+            "[0, 10, 20]"
+          ],
+          "answer": 1,
+          "why": "The generator yields 0, 10, 20; their sum is 30."
+        },
+        {
+          "id": "py-3",
+          "level": "medium",
+          "q": "Why read a 10 GB CSV with pd.read_csv(path, chunksize=100000)?",
+          "code": "",
+          "options": [
+            "It sorts the file",
+            "It processes the file in pieces so it fits in memory",
+            "It compresses the file",
+            "It is required for CSV"
+          ],
+          "answer": 1,
+          "why": "Each chunk is a smaller DataFrame you can process and discard."
+        },
+        {
+          "id": "py-4",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "data = {'a': 1, 'b': 2, 'c': 3}\nprint({k: v * 2 for k, v in data.items() if v > 1})",
+          "options": [
+            "{'a': 2, 'b': 4, 'c': 6}",
+            "{'b': 4, 'c': 6}",
+            "{'b': 2, 'c': 3}",
+            "[4, 6]"
+          ],
+          "answer": 1,
+          "why": "It keeps values above 1 and doubles them."
+        },
+        {
+          "id": "py-5",
+          "level": "easy",
+          "q": "Parquet is popular in data engineering because it is…",
+          "code": "",
+          "options": [
+            "a text format like CSV",
+            "a columnar, compressed format that is fast to read for analytics",
+            "only for images",
+            "a database"
+          ],
+          "answer": 1,
+          "why": "Reading a few columns doesn't scan the whole file."
+        },
+        {
+          "id": "py-6",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import json\nrow = json.loads('{\"id\": 7, \"tags\": [\"a\", \"b\"]}')\nprint(row['id'] + len(row['tags']))",
+          "options": [
+            "7",
+            "9",
+            "2",
+            "Error"
+          ],
+          "answer": 1,
+          "why": "id is 7 and there are 2 tags."
+        },
+        {
+          "id": "py-7",
+          "level": "medium",
+          "q": "Where should database passwords for a script live?",
+          "code": "",
+          "options": [
+            "Hardcoded in the script",
+            "In environment variables or a secrets manager, read at run time",
+            "In the README",
+            "In the Git history"
+          ],
+          "answer": 1,
+          "why": "Never commit secrets."
+        },
+        {
+          "id": "py-8",
+          "level": "hard",
+          "q": "In CPython, threads are a poor choice for…",
+          "code": "",
+          "options": [
+            "waiting on many API calls",
+            "CPU-heavy number crunching, because of the GIL",
+            "reading files",
+            "network downloads"
+          ],
+          "answer": 1,
+          "why": "For CPU work, use multiprocessing; threads suit I/O waiting."
+        },
+        {
+          "id": "py-9",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "try:\n    x = int('12a')\nexcept ValueError as e:\n    x = -1\nprint(x)",
+          "options": [
+            "12",
+            "-1",
+            "Error",
+            "None"
+          ],
+          "answer": 1,
+          "why": "int('12a') fails, so the except block sets x to -1."
+        },
+        {
+          "id": "py-10",
+          "level": "easy",
+          "q": "requests.get(url).json() is used to…",
+          "code": "",
+          "options": [
+            "download an image",
+            "call an API and parse its JSON response",
+            "write a file",
+            "connect to Postgres"
+          ],
+          "answer": 1,
+          "why": "The usual first step of API extraction."
+        }
+      ],
+      "tasks": [
+        "API extractor: fetch paginated data from a public API with requests, handle errors and retries, log progress, and save daily files as Parquet.",
+        "Write a script that reads a large CSV in chunks, validates each row, writes good rows to Parquet and bad rows to a reject file with reasons."
+      ]
+    },
+    "s2": {
+      "key": "sql",
+      "questions": [
+        {
+          "id": "sql-1",
+          "level": "easy",
+          "q": "Which runs first in SQL's logical order?",
+          "code": "",
+          "options": [
+            "SELECT",
+            "FROM",
+            "ORDER BY",
+            "HAVING"
+          ],
+          "answer": 1,
+          "why": "FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY."
+        },
+        {
+          "id": "sql-2",
+          "level": "medium",
+          "q": "employees has 5 rows; 3 of them have a manager_id pointing to another employee. How many rows does this return?",
+          "code": "SELECT e.name, m.name AS manager\nFROM employees e\nJOIN employees m ON e.manager_id = m.id;",
+          "options": [
+            "2",
+            "3",
+            "5",
+            "8"
+          ],
+          "answer": 1,
+          "why": "An inner self-join keeps only employees who have a manager."
+        },
+        {
+          "id": "sql-3",
+          "level": "medium",
+          "q": "Which keeps only the latest record per user?",
+          "code": "",
+          "options": [
+            "SELECT DISTINCT user_id FROM t",
+            "ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY updated_at DESC), keep row 1",
+            "GROUP BY every column",
+            "ORDER BY updated_at LIMIT 1"
+          ],
+          "answer": 1,
+          "why": "Classic deduplication with a window function."
+        },
+        {
+          "id": "sql-4",
+          "level": "medium",
+          "q": "What does LAG(amount) OVER (PARTITION BY user_id ORDER BY day) return on a user's first row?",
+          "code": "",
+          "options": [
+            "0",
+            "NULL",
+            "The same amount",
+            "An error"
+          ],
+          "answer": 1,
+          "why": "There is no previous row in that partition."
+        },
+        {
+          "id": "sql-5",
+          "level": "medium",
+          "q": "ACID's 'A' (atomicity) means…",
+          "code": "",
+          "options": [
+            "all steps of a transaction succeed or none do",
+            "data is always encrypted",
+            "queries are fast",
+            "tables have indexes"
+          ],
+          "answer": 0,
+          "why": "No half-finished transfers."
+        },
+        {
+          "id": "sql-6",
+          "level": "medium",
+          "q": "Normalization mainly aims to…",
+          "code": "",
+          "options": [
+            "make queries slower",
+            "reduce duplicated data and update errors by splitting into related tables",
+            "remove keys",
+            "store everything in one table"
+          ],
+          "answer": 1,
+          "why": "OLTP systems are normalised; warehouses often denormalise for reads."
+        },
+        {
+          "id": "sql-7",
+          "level": "hard",
+          "q": "Why can an index on a column make INSERTs slower?",
+          "code": "",
+          "options": [
+            "It can't",
+            "Every insert must also update the index",
+            "Indexes delete rows",
+            "Inserts skip indexes"
+          ],
+          "answer": 1,
+          "why": "Indexes speed up reads at a cost on writes."
+        },
+        {
+          "id": "sql-8",
+          "level": "medium",
+          "q": "Which makes a load step safe to re-run without duplicates?",
+          "code": "",
+          "options": [
+            "Plain INSERT every time",
+            "An upsert (MERGE or INSERT ... ON CONFLICT) on a unique key",
+            "Dropping the index",
+            "ORDER BY"
+          ],
+          "answer": 1,
+          "why": "Idempotent loads are a core pipeline habit."
+        },
+        {
+          "id": "sql-9",
+          "level": "hard",
+          "q": "Ranks for values 50, 40, 40, 30 using DENSE_RANK (highest first)?",
+          "code": "",
+          "options": [
+            "1, 2, 2, 3",
+            "1, 2, 2, 4",
+            "1, 2, 3, 4",
+            "1, 1, 2, 3"
+          ],
+          "answer": 0,
+          "why": "DENSE_RANK doesn't skip after a tie."
+        },
+        {
+          "id": "sql-10",
+          "level": "easy",
+          "q": "OLTP vs OLAP: which is an OLAP workload?",
+          "code": "",
+          "options": [
+            "Placing an order in an app",
+            "Monthly revenue by region across 3 years",
+            "Updating a password",
+            "Adding to cart"
+          ],
+          "answer": 1,
+          "why": "Analytical queries over lots of history are OLAP."
+        }
+      ],
+      "tasks": [
+        "Design a normalised schema for a food-delivery app (users, restaurants, orders, items), create it in PostgreSQL with keys, load sample data, and write 10 analysis queries.",
+        "Solve 15 SQL questions in Nm7 Practice tests and keep your answers in a GitHub repo with one line on the logic for each."
+      ]
+    },
+    "s3": {
+      "key": "dw",
+      "questions": [
+        {
+          "id": "dw-1",
+          "level": "easy",
+          "q": "A data lake usually stores…",
+          "code": "",
+          "options": [
+            "only cleaned tables",
+            "raw data in many formats (files, JSON, logs) cheaply",
+            "only dashboards",
+            "only passwords"
+          ],
+          "answer": 1,
+          "why": "Warehouses hold cleaned, modelled data for analysis."
+        },
+        {
+          "id": "dw-2",
+          "level": "medium",
+          "q": "In ELT, the transformation happens…",
+          "code": "",
+          "options": [
+            "before loading",
+            "inside the warehouse after loading the raw data",
+            "never",
+            "in Excel"
+          ],
+          "answer": 1,
+          "why": "Modern cloud warehouses are powerful enough to transform after loading."
+        },
+        {
+          "id": "dw-3",
+          "level": "easy",
+          "q": "Sales amount and quantity belong in a…",
+          "code": "",
+          "options": [
+            "fact table",
+            "dimension table",
+            "lookup file",
+            "log"
+          ],
+          "answer": 0,
+          "why": "Facts are measurable events."
+        },
+        {
+          "id": "dw-4",
+          "level": "medium",
+          "q": "The grain of a fact table is…",
+          "code": "",
+          "options": [
+            "its file size",
+            "what one row represents, for example one order line",
+            "the number of columns",
+            "the date it was created"
+          ],
+          "answer": 1,
+          "why": "Decide the grain first; everything else follows."
+        },
+        {
+          "id": "dw-5",
+          "level": "medium",
+          "q": "SCD Type 2 keeps history by…",
+          "code": "",
+          "options": [
+            "overwriting the value",
+            "adding a new row with validity dates or a current flag",
+            "deleting old rows",
+            "adding a column for every change"
+          ],
+          "answer": 1,
+          "why": "Type 1 overwrites; Type 3 keeps only the previous value in a column."
+        },
+        {
+          "id": "dw-6",
+          "level": "medium",
+          "q": "A star schema is preferred for analytics because…",
+          "code": "",
+          "options": [
+            "it has no keys",
+            "it's simple to query and fast for aggregations with few joins",
+            "it uses one table",
+            "it avoids dimensions"
+          ],
+          "answer": 1,
+          "why": "Dimensions join directly to the fact table."
+        },
+        {
+          "id": "dw-7",
+          "level": "hard",
+          "q": "Why use a surrogate key instead of the source system's customer ID?",
+          "code": "",
+          "options": [
+            "It's shorter to type",
+            "Source IDs can change, repeat across systems, or need history; a surrogate key stays stable",
+            "It's required by SQL",
+            "It encrypts data"
+          ],
+          "answer": 1,
+          "why": "Especially needed for SCD Type 2 rows."
+        },
+        {
+          "id": "dw-8",
+          "level": "medium",
+          "q": "A data mart is…",
+          "code": "",
+          "options": [
+            "a shop for data",
+            "a subject-focused part of the warehouse, for example a finance mart",
+            "a backup",
+            "a dashboard"
+          ],
+          "answer": 1,
+          "why": "Smaller, team-focused slices of the warehouse."
+        },
+        {
+          "id": "dw-9",
+          "level": "hard",
+          "q": "A lakehouse (for example Delta Lake) adds what to a data lake?",
+          "code": "",
+          "options": [
+            "Printing",
+            "ACID transactions, schema enforcement and table features on cheap storage",
+            "Only images",
+            "Email alerts"
+          ],
+          "answer": 1,
+          "why": "Warehouse-like reliability on lake storage."
+        },
+        {
+          "id": "dw-10",
+          "level": "medium",
+          "q": "Which is a dimension in an e-commerce warehouse?",
+          "code": "",
+          "options": [
+            "order_amount",
+            "product (name, category, brand)",
+            "quantity",
+            "discount_value"
+          ],
+          "answer": 1,
+          "why": "Dimensions describe who, what, where and when."
+        }
+      ],
+      "tasks": [
+        "Design a warehouse for an e-commerce company: write the grain, draw the star schema (orders fact, date, product, customer, store dimensions) and explain one SCD Type 2 case.",
+        "Implement it in PostgreSQL or BigQuery with sample data and write 5 queries (revenue by month, top categories, repeat customers)."
+      ]
+    },
+    "s4": {
+      "key": "spark",
+      "questions": [
+        {
+          "id": "spark-1",
+          "level": "easy",
+          "q": "Spark is mainly used to…",
+          "code": "",
+          "options": [
+            "design websites",
+            "process large datasets in parallel across many machines",
+            "send emails",
+            "store passwords"
+          ],
+          "answer": 1,
+          "why": "It splits work across executors."
+        },
+        {
+          "id": "spark-2",
+          "level": "medium",
+          "q": "Which is an action (it triggers computation)?",
+          "code": "",
+          "options": [
+            "filter()",
+            "select()",
+            "count()",
+            "withColumn()"
+          ],
+          "answer": 2,
+          "why": "Transformations are lazy; actions like count() run the job."
+        },
+        {
+          "id": "spark-3",
+          "level": "medium",
+          "q": "Lazy evaluation in Spark means…",
+          "code": "",
+          "options": [
+            "Spark is slow",
+            "transformations build a plan that only runs when an action is called",
+            "data is never processed",
+            "only one row runs"
+          ],
+          "answer": 1,
+          "why": "It lets Spark optimise the whole plan."
+        },
+        {
+          "id": "spark-4",
+          "level": "medium",
+          "q": "DataFrames are usually preferred over RDDs because…",
+          "code": "",
+          "options": [
+            "they're older",
+            "Spark can optimise them (Catalyst) and they're easier to use",
+            "they can't be distributed",
+            "RDDs are faster always"
+          ],
+          "answer": 1,
+          "why": "Structured APIs get query optimisation."
+        },
+        {
+          "id": "spark-5",
+          "level": "hard",
+          "q": "A broadcast join helps when…",
+          "code": "",
+          "options": [
+            "both tables are huge",
+            "one table is small enough to copy to every executor, avoiding a big shuffle",
+            "tables have no keys",
+            "you want sorted output"
+          ],
+          "answer": 1,
+          "why": "Small dimension tables are broadcast to join with a large fact table."
+        },
+        {
+          "id": "spark-6",
+          "level": "medium",
+          "q": "Why is df.collect() on a 500 GB DataFrame dangerous?",
+          "code": "",
+          "options": [
+            "It deletes data",
+            "It pulls all data to the driver, which can run out of memory",
+            "It's not a Spark function",
+            "It's slower than count()"
+          ],
+          "answer": 1,
+          "why": "Write results to storage instead."
+        },
+        {
+          "id": "spark-7",
+          "level": "medium",
+          "q": "A shuffle happens during operations like…",
+          "code": "",
+          "options": [
+            "select",
+            "groupBy and joins that move data between partitions",
+            "filter",
+            "withColumn"
+          ],
+          "answer": 1,
+          "why": "Shuffles are expensive; minimise them."
+        },
+        {
+          "id": "spark-8",
+          "level": "easy",
+          "q": "Kafka is mainly…",
+          "code": "",
+          "options": [
+            "a database for reports",
+            "a distributed event streaming platform for moving messages in real time",
+            "a BI tool",
+            "a cloud"
+          ],
+          "answer": 1,
+          "why": "Producers write events; consumers read them."
+        },
+        {
+          "id": "spark-9",
+          "level": "hard",
+          "q": "One task takes 30 minutes while others finish in 1 minute. The likely cause is…",
+          "code": "",
+          "options": [
+            "too much memory",
+            "data skew: one key has far more rows than others",
+            "a missing index",
+            "too few columns"
+          ],
+          "answer": 1,
+          "why": "Fix with salting, better keys or adaptive query execution."
+        },
+        {
+          "id": "spark-10",
+          "level": "medium",
+          "q": "Batch vs streaming: streaming fits best when…",
+          "code": "",
+          "options": [
+            "a monthly report is enough",
+            "results are needed within seconds, like fraud alerts",
+            "data is tiny",
+            "there is no data"
+          ],
+          "answer": 1,
+          "why": "Batch is simpler and cheaper when minutes or hours are fine."
+        }
+      ],
+      "tasks": [
+        "Write a PySpark job that reads a large public dataset (for example NYC taxi trips), cleans it, aggregates trips by day and zone, and writes partitioned Parquet.",
+        "Run a broadcast join vs a normal join on the same data and compare the Spark UI stages and runtime."
+      ]
+    },
+    "s5": {
+      "key": "cloud",
+      "questions": [
+        {
+          "id": "cloud-1",
+          "level": "easy",
+          "q": "S3 (or Blob Storage, Cloud Storage) is mainly used for…",
+          "code": "",
+          "options": [
+            "running SQL only",
+            "storing files and raw data cheaply and durably",
+            "sending emails",
+            "designing dashboards"
+          ],
+          "answer": 1,
+          "why": "Object storage is the base of most data lakes."
+        },
+        {
+          "id": "cloud-2",
+          "level": "medium",
+          "q": "IAM is used to…",
+          "code": "",
+          "options": [
+            "speed up queries",
+            "control who and what can access which cloud resources",
+            "store data",
+            "write code"
+          ],
+          "answer": 1,
+          "why": "Give each pipeline only the permissions it needs."
+        },
+        {
+          "id": "cloud-3",
+          "level": "medium",
+          "q": "Which is a cloud data warehouse?",
+          "code": "",
+          "options": [
+            "Amazon Redshift",
+            "Amazon S3",
+            "AWS IAM",
+            "Amazon EC2"
+          ],
+          "answer": 0,
+          "why": "Also BigQuery (GCP) and Synapse (Azure)."
+        },
+        {
+          "id": "cloud-4",
+          "level": "medium",
+          "q": "AWS Glue, Azure Data Factory and GCP Dataflow are mainly…",
+          "code": "",
+          "options": [
+            "warehouses",
+            "managed ETL or data integration services",
+            "BI tools",
+            "IDEs"
+          ],
+          "answer": 1,
+          "why": "They move and transform data without managing servers."
+        },
+        {
+          "id": "cloud-5",
+          "level": "medium",
+          "q": "AWS Lambda is best for…",
+          "code": "",
+          "options": [
+            "long 10-hour Spark jobs",
+            "short event-driven tasks, like processing a file when it lands in S3",
+            "hosting a warehouse",
+            "storing data"
+          ],
+          "answer": 1,
+          "why": "Serverless functions have time limits."
+        },
+        {
+          "id": "cloud-6",
+          "level": "easy",
+          "q": "The first thing to set up on a new free-tier cloud account is…",
+          "code": "",
+          "options": [
+            "a big cluster",
+            "a billing alert",
+            "public access to all buckets",
+            "nothing"
+          ],
+          "answer": 1,
+          "why": "Avoid surprise bills."
+        },
+        {
+          "id": "cloud-7",
+          "level": "hard",
+          "q": "Why store raw data partitioned by date (for example s3://bucket/events/dt=2026-12-05/)?",
+          "code": "",
+          "options": [
+            "It looks tidy only",
+            "Queries and jobs can read just the dates they need, saving time and cost",
+            "It's required by S3",
+            "It encrypts data"
+          ],
+          "answer": 1,
+          "why": "Partition pruning skips folders."
+        },
+        {
+          "id": "cloud-8",
+          "level": "medium",
+          "q": "Managed Spark services include…",
+          "code": "",
+          "options": [
+            "EMR, Databricks or Dataproc",
+            "S3 and IAM",
+            "Excel and Power BI",
+            "Git and Docker"
+          ],
+          "answer": 0,
+          "why": "They run Spark clusters for you."
+        },
+        {
+          "id": "cloud-9",
+          "level": "medium",
+          "q": "A message service like Kinesis, Event Hubs or Pub/Sub is used for…",
+          "code": "",
+          "options": [
+            "batch reports",
+            "ingesting streams of events in real time",
+            "storing images",
+            "user login"
+          ],
+          "answer": 1,
+          "why": "The cloud equivalents of Kafka-style streaming."
+        },
+        {
+          "id": "cloud-10",
+          "level": "hard",
+          "q": "The best way to learn a cloud for data engineering is to…",
+          "code": "",
+          "options": [
+            "memorise every service name",
+            "build one end-to-end pipeline: storage -> processing -> warehouse -> orchestration -> dashboard",
+            "click around the console only",
+            "learn all three clouds at once"
+          ],
+          "answer": 1,
+          "why": "Architecture beats service lists."
+        }
+      ],
+      "tasks": [
+        "On the free tier of your chosen cloud: upload CSVs to object storage, catalogue them, query them with a serverless SQL engine (Athena, Synapse serverless or BigQuery), and set a billing alert.",
+        "Trigger a small function when a new file lands in storage, validate it, and move it to a 'clean' or 'rejected' folder."
+      ]
+    },
+    "s6": {
+      "key": "etl",
+      "questions": [
+        {
+          "id": "etl-1",
+          "level": "easy",
+          "q": "In Airflow, a DAG is…",
+          "code": "",
+          "options": [
+            "a database",
+            "a workflow of tasks with dependencies and a schedule",
+            "a chart",
+            "a cloud service"
+          ],
+          "answer": 1,
+          "why": "Directed Acyclic Graph: tasks run in order with no loops."
+        },
+        {
+          "id": "etl-2",
+          "level": "medium",
+          "q": "An idempotent task means…",
+          "code": "",
+          "options": [
+            "it runs once only",
+            "running it again for the same date gives the same result, with no duplicates",
+            "it never fails",
+            "it runs in parallel"
+          ],
+          "answer": 1,
+          "why": "Essential for retries and backfills."
+        },
+        {
+          "id": "etl-3",
+          "level": "medium",
+          "q": "A backfill means…",
+          "code": "",
+          "options": [
+            "deleting old data",
+            "running a pipeline for past dates, for example to fill a missed week",
+            "adding new columns",
+            "testing locally"
+          ],
+          "answer": 1,
+          "why": "Idempotent tasks make backfills safe."
+        },
+        {
+          "id": "etl-4",
+          "level": "medium",
+          "q": "dbt is mainly used for…",
+          "code": "",
+          "options": [
+            "extracting data from APIs",
+            "transforming data in the warehouse with SQL models, tests and docs",
+            "running Spark",
+            "storing files"
+          ],
+          "answer": 1,
+          "why": "It's the T in ELT."
+        },
+        {
+          "id": "etl-5",
+          "level": "medium",
+          "q": "Why set retries with delays on tasks that call external APIs?",
+          "code": "",
+          "options": [
+            "To make them slower",
+            "Temporary network or rate-limit errors often succeed on a retry",
+            "Retries are required",
+            "To skip errors"
+          ],
+          "answer": 1,
+          "why": "Combine with alerts when retries run out."
+        },
+        {
+          "id": "etl-6",
+          "level": "hard",
+          "q": "What's wrong with doing heavy data processing directly in Airflow task code on the scheduler machine?",
+          "code": "",
+          "options": [
+            "Nothing",
+            "Airflow is an orchestrator; heavy work should run in Spark, a warehouse or a container so it scales and doesn't block scheduling",
+            "Airflow can't run Python",
+            "It's faster"
+          ],
+          "answer": 1,
+          "why": "Orchestrate, don't process, in Airflow."
+        },
+        {
+          "id": "etl-7",
+          "level": "easy",
+          "q": "Monitoring a pipeline means…",
+          "code": "",
+          "options": [
+            "looking at it once",
+            "tracking runs, failures, durations and data volumes, with alerts",
+            "only reading code",
+            "turning it off"
+          ],
+          "answer": 1,
+          "why": "Know about failures before users do."
+        },
+        {
+          "id": "etl-8",
+          "level": "medium",
+          "q": "In dbt, a test like not_null or unique on a column…",
+          "code": "",
+          "options": [
+            "formats the column",
+            "checks the data and fails the run if the rule is broken",
+            "deletes nulls",
+            "creates an index"
+          ],
+          "answer": 1,
+          "why": "Data tests catch bad data early."
+        },
+        {
+          "id": "etl-9",
+          "level": "medium",
+          "q": "Orchestration vs transformation: which is orchestration?",
+          "code": "",
+          "options": [
+            "Writing a SQL model",
+            "Deciding when and in what order jobs run, and handling retries",
+            "Cleaning a column",
+            "Joining tables"
+          ],
+          "answer": 1,
+          "why": "Airflow orchestrates; dbt and Spark transform."
+        },
+        {
+          "id": "etl-10",
+          "level": "hard",
+          "q": "Your daily DAG loaded yesterday's file twice after a retry, doubling revenue. The best fix is…",
+          "code": "",
+          "options": [
+            "Turn off retries",
+            "Make the load idempotent: delete-then-insert for that date partition, or upsert on a key",
+            "Divide revenue by 2",
+            "Run it weekly"
+          ],
+          "answer": 1,
+          "why": "Design every load to be safe to repeat."
+        }
+      ],
+      "tasks": [
+        "Build an Airflow DAG (local Docker setup) that extracts data daily, loads raw data, runs dbt models with tests, and sends an alert on failure.",
+        "Backfill your DAG for 30 past days and prove the results are identical when you run the backfill twice."
+      ]
+    },
+    "s7": {
+      "key": "devops",
+      "questions": [
+        {
+          "id": "devops-1",
+          "level": "easy",
+          "q": "git commit does what?",
+          "code": "",
+          "options": [
+            "Uploads to GitHub",
+            "Saves a snapshot of staged changes in local history",
+            "Deletes a branch",
+            "Downloads a repo"
+          ],
+          "answer": 1,
+          "why": "git push sends commits to GitHub."
+        },
+        {
+          "id": "devops-2",
+          "level": "medium",
+          "q": "Why work on a branch and open a pull request?",
+          "code": "",
+          "options": [
+            "It's required by Linux",
+            "Changes can be reviewed and tested before they reach main",
+            "To delete code",
+            "To hide changes"
+          ],
+          "answer": 1,
+          "why": "Keeps main stable."
+        },
+        {
+          "id": "devops-3",
+          "level": "easy",
+          "q": "Which Linux command lists files in a folder?",
+          "code": "",
+          "options": [
+            "ls",
+            "cd",
+            "rm",
+            "cat"
+          ],
+          "answer": 0,
+          "why": "cd changes folder, rm deletes, cat prints a file."
+        },
+        {
+          "id": "devops-4",
+          "level": "medium",
+          "q": "This cron line '0 2 * * *' runs a job…",
+          "code": "",
+          "options": [
+            "every 2 minutes",
+            "every day at 02:00",
+            "every 2 hours",
+            "on the 2nd of each month"
+          ],
+          "answer": 1,
+          "why": "Fields: minute hour day-of-month month day-of-week."
+        },
+        {
+          "id": "devops-5",
+          "level": "medium",
+          "q": "Docker mainly solves…",
+          "code": "",
+          "options": [
+            "slow SQL",
+            "'works on my machine' problems by packaging an app with its dependencies",
+            "data modelling",
+            "billing"
+          ],
+          "answer": 1,
+          "why": "The same image runs everywhere."
+        },
+        {
+          "id": "devops-6",
+          "level": "medium",
+          "q": "In a Dockerfile, which instruction installs Python packages during the build?",
+          "code": "",
+          "options": [
+            "CMD pip install -r requirements.txt",
+            "RUN pip install -r requirements.txt",
+            "EXPOSE requirements.txt",
+            "FROM requirements.txt"
+          ],
+          "answer": 1,
+          "why": "RUN executes at build time; CMD sets the start command."
+        },
+        {
+          "id": "devops-7",
+          "level": "medium",
+          "q": "CI/CD means…",
+          "code": "",
+          "options": [
+            "Customer Information / Customer Data",
+            "automatically testing and deploying code changes",
+            "a database type",
+            "a cloud region"
+          ],
+          "answer": 1,
+          "why": "Continuous integration and continuous delivery."
+        },
+        {
+          "id": "devops-8",
+          "level": "hard",
+          "q": "A password was committed to a public repo and then deleted in the next commit. What should you do?",
+          "code": "",
+          "options": [
+            "Nothing, it's deleted",
+            "Rotate (change) the password immediately; it's still in Git history",
+            "Rename the repo",
+            "Make another commit"
+          ],
+          "answer": 1,
+          "why": "Treat any leaked secret as compromised."
+        },
+        {
+          "id": "devops-9",
+          "level": "easy",
+          "q": "Which file lists files Git should ignore, like .env and data dumps?",
+          "code": "",
+          "options": [
+            ".gitignore",
+            "README.md",
+            "Dockerfile",
+            "requirements.txt"
+          ],
+          "answer": 0,
+          "why": "Keep secrets and large files out of the repo."
+        },
+        {
+          "id": "devops-10",
+          "level": "medium",
+          "q": "Docker Compose is useful to…",
+          "code": "",
+          "options": [
+            "write SQL",
+            "run several containers together, like Airflow plus Postgres, with one command",
+            "design dashboards",
+            "manage IAM"
+          ],
+          "answer": 1,
+          "why": "Great for local data stacks."
+        }
+      ],
+      "tasks": [
+        "Containerise your batch ETL project with a Dockerfile and docker-compose (app + Postgres), and document how to run it in the README.",
+        "Add a GitHub Actions workflow that runs linting and tests on every pull request."
+      ]
+    },
+    "s8": {
+      "key": "dq",
+      "questions": [
+        {
+          "id": "dq-1",
+          "level": "easy",
+          "q": "Schema validation checks that…",
+          "code": "",
+          "options": [
+            "the colours are right",
+            "incoming data has the expected columns and types",
+            "the server is up",
+            "the code compiles"
+          ],
+          "answer": 1,
+          "why": "Catch a renamed or missing column before it breaks reports."
+        },
+        {
+          "id": "dq-2",
+          "level": "medium",
+          "q": "Which is a good data quality check for an orders table?",
+          "code": "",
+          "options": [
+            "The table exists",
+            "order_id is unique, amount is not negative, and today's row count is within a normal range",
+            "The table has a name",
+            "The query runs"
+          ],
+          "answer": 1,
+          "why": "Uniqueness, validity and volume checks."
+        },
+        {
+          "id": "dq-3",
+          "level": "medium",
+          "q": "When a critical check fails, the pipeline should usually…",
+          "code": "",
+          "options": [
+            "continue silently",
+            "stop, alert the team and not publish bad data",
+            "delete the source",
+            "retry forever"
+          ],
+          "answer": 1,
+          "why": "Fail loudly instead of spreading bad data."
+        },
+        {
+          "id": "dq-4",
+          "level": "medium",
+          "q": "Data lineage shows…",
+          "code": "",
+          "options": [
+            "who wrote the code",
+            "where data comes from and which tables and reports depend on it",
+            "the file size",
+            "the cloud bill"
+          ],
+          "answer": 1,
+          "why": "Helps answer 'what breaks if this column changes?'"
+        },
+        {
+          "id": "dq-5",
+          "level": "easy",
+          "q": "Corrupt rows (for example text in a numeric column) are best…",
+          "code": "",
+          "options": [
+            "deleted silently",
+            "sent to a quarantine or reject table with the reason, and counted",
+            "ignored",
+            "converted to 0"
+          ],
+          "answer": 1,
+          "why": "You can inspect and fix them later."
+        },
+        {
+          "id": "dq-6",
+          "level": "medium",
+          "q": "A data contract is…",
+          "code": "",
+          "options": [
+            "a legal job offer",
+            "an agreement on the schema and quality a data producer will deliver",
+            "a cloud bill",
+            "a backup"
+          ],
+          "answer": 1,
+          "why": "It prevents surprise breaking changes."
+        },
+        {
+          "id": "dq-7",
+          "level": "medium",
+          "q": "Great Expectations is used to…",
+          "code": "",
+          "options": [
+            "design dashboards",
+            "define and run data quality checks (expectations) on datasets",
+            "run Spark",
+            "store files"
+          ],
+          "answer": 1,
+          "why": "For example expect_column_values_to_not_be_null."
+        },
+        {
+          "id": "dq-8",
+          "level": "hard",
+          "q": "Why mask personal data (phone numbers, emails) in development copies?",
+          "code": "",
+          "options": [
+            "To save space",
+            "To protect privacy and follow laws like India's DPDP Act",
+            "It's faster",
+            "No reason"
+          ],
+          "answer": 1,
+          "why": "Developers rarely need real personal data."
+        },
+        {
+          "id": "dq-9",
+          "level": "medium",
+          "q": "A freshness check alerts when…",
+          "code": "",
+          "options": [
+            "data hasn't updated within the expected time",
+            "a table is too fresh",
+            "colours change",
+            "a user logs in"
+          ],
+          "answer": 0,
+          "why": "For example no new orders loaded since yesterday."
+        },
+        {
+          "id": "dq-10",
+          "level": "easy",
+          "q": "Logging in pipelines helps mainly to…",
+          "code": "",
+          "options": [
+            "decorate code",
+            "trace what happened, how many rows moved and where it failed",
+            "speed up queries",
+            "hide errors"
+          ],
+          "answer": 1,
+          "why": "Logs are your first tool when debugging."
+        }
+      ],
+      "tasks": [
+        "Add data quality checks to your ETL project (Great Expectations or dbt tests): schema, uniqueness, not-null, ranges and row-count limits, with a failing example.",
+        "Write a short data catalogue entry for 3 tables: description, owner, columns, freshness and lineage (where the data comes from and goes)."
+      ]
+    },
+    "s9": {
+      "key": "proj",
+      "questions": [
+        {
+          "id": "proj-1",
+          "level": "easy",
+          "q": "What must every data engineering project include?",
+          "code": "",
+          "options": [
+            "Only code",
+            "An architecture diagram, error handling, logging and a clear README",
+            "Only a screenshot",
+            "A long certificate list"
+          ],
+          "answer": 1,
+          "why": "These show production thinking."
+        },
+        {
+          "id": "proj-2",
+          "level": "medium",
+          "q": "Which project description is strongest?",
+          "code": "",
+          "options": [
+            "Built an ETL pipeline",
+            "Built a batch pipeline processing 1M+ rows daily with Airflow, idempotent loads and data quality checks; runtime cut from 40 to 12 minutes",
+            "Worked on data",
+            "Used Spark"
+          ],
+          "answer": 1,
+          "why": "Specific, measured and production-minded."
+        },
+        {
+          "id": "proj-3",
+          "level": "easy",
+          "q": "Where should credentials for your project live?",
+          "code": "",
+          "options": [
+            "In the code",
+            "In environment variables, with a .env.example without real values",
+            "In the README",
+            "In a public Gist"
+          ],
+          "answer": 1,
+          "why": "Never commit secrets."
+        },
+        {
+          "id": "proj-4",
+          "level": "medium",
+          "q": "In an interview, the best way to explain a pipeline project is…",
+          "code": "",
+          "options": [
+            "list the tools",
+            "requirements -> sources -> ingestion -> storage -> processing -> serving -> monitoring",
+            "show code only",
+            "say it's confidential"
+          ],
+          "answer": 1,
+          "why": "Structure shows clear design thinking."
+        },
+        {
+          "id": "proj-5",
+          "level": "hard",
+          "q": "Your project uses a dataset with customers' phone numbers. Before publishing it, you should…",
+          "code": "",
+          "options": [
+            "publish it as is",
+            "remove or mask personal data",
+            "add more data",
+            "only rename the file"
+          ],
+          "answer": 1,
+          "why": "Never publish personal data."
+        }
+      ],
+      "tasks": []
+    }
+  }
+}
