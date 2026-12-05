@@ -175,7 +175,13 @@ def ats_score(data: dict[str, Any]) -> dict[str, Any]:
         *(
             [
                 ("numbers", "Results with numbers", 15, with_num / n >= 0.5, _round(15 * min(1, with_num / n / 0.5))),
-                ("verbs", "Bullets start with strong action verbs", 10, strong / n >= 0.7, _round(10 * min(1, strong / n / 0.7))),
+                (
+                    "verbs",
+                    "Bullets start with strong action verbs",
+                    10,
+                    strong / n >= 0.7,
+                    _round(10 * min(1, strong / n / 0.7)),
+                ),
             ]
             if bullets
             else []
