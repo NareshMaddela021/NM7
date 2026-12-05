@@ -104,11 +104,13 @@ export const blankAnswers = (s, account = {}) => ({
   c12: { skip: false, stream: '', board: '', year: '', pct: '' },
   c10: { skip: false, board: '', year: '', pct: '' },
   intern: { on: false, role: hasBrackets(s.internship?.role) ? '' : s.internship?.role || '', company: '', city: '', from: '', to: '', lines: s.internship?.lines || [] },
-  project: { on: false, title: s.project?.title || '', lines: s.project?.lines || [] },
+  // the sample's project, its certificates (not the [fill in] ones) and hobbies are in from the start; the person
+  // changes or removes them. The internship is not: it is only in the resume when the person fills it in.
+  project: { on: !!s.project?.title, title: s.project?.title || '', lines: s.project?.lines || [] },
   mini: { on: false, title: '', lines: ['', ''] },
-  certs: [], certOther: '',
+  certs: (s.certificates || []).filter((c) => !hasBrackets(c)), certOther: '',
   ach: { on: false, text: '' },
-  hobbies: [],
+  hobbies: (s.hobbies || []).slice(0, MAX_HOBBIES),
   linkedin: '', github: '', link: '',
 });
 
@@ -141,7 +143,9 @@ export function readyResume(s, a) {
   d.hobbies = a.hobbies.slice(0, MAX_HOBBIES).join(', ');
   d.langs = [];
   d.decl = { text: READY_DECLARATION, place: a.city.trim(), date: today(), name: a.name.trim() };
-  d.hidden = { strengths: true, pinfo: true, langs: true, hobbies: !d.hobbies, decl: false };
+  d.hidden = { strengths: true, pinfo: true, langs: true, hobbies: !d.hobbies, decl: false, ...(d.exp.length ? {} : { exp: true }) };
+  // no internship filled in: the builder offers the sample's one as an optional prompt (never printed as it is)
+  if (!d.exp.length && s.internship) d.readyIntern = { label: internshipLabel(s), role: hasBrackets(s.internship.role) ? '' : s.internship.role || '', lines: s.internship.lines || [] };
   d.order = ['summary', 'edu', 'skills', 'proj', 'exp', 'certs', 'ach', 'hobbies', 'decl'];
   d.titles = { summary: 'Career Objective', exp: internshipLabel(s), proj: s.projectLabel || (d.proj.length > 1 ? 'Projects' : 'Project') };
   d.design = { ...TEMPLATE_PRESETS.fresher.design, preset: 'fresher', coursesLabel: 'Key subjects' };
@@ -150,11 +154,35 @@ export function readyResume(s, a) {
 
 /* ---------- the Sai Varsha preview in the list ---------- */
 
-const demoText = (t) => String(t || '').replace(/\[([^\]]*)\]/g, (_, k) => (k in READY.demoFills ? READY.demoFills[k] : k.split('/')[0].trim()));
-const demoAll = (x) => (typeof x === 'string' ? demoText(x) : Array.isArray(x) ? x.map(demoAll) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, demoAll(v)])) : x);
+// The made-up details for one sample: its own demoFills first, then neutral ones from its own course, then the shared
+// list. (The shared list once filled every course's internship with an embedded-systems trainee and a robot.)
+export function demoFillsOf(s) {
+  const course = s.spec && s.spec !== 'Any' ? s.spec : s.course;
+  const neutral = {
+    'Intern / Trainee': `${course} Intern`,
+    'Company or Training Centre': 'Lakeview Training Centre',
+    'what you made': s.project?.title && !hasBrackets(s.project.title) ? `a small version of my project, ${s.project.title.charAt(0).toLowerCase()}${s.project.title.slice(1)}` : `a small ${course} project`,
+  };
+  return { ...READY.demoFills, ...neutral, ...(s.demoFills || {}) };
+}
+// an achievement that fits the course (a sample's own demoAchievement wins; null there means none)
+const DEMO_ACHIEVEMENT = {
+  engineering: '2nd prize, college technical project expo (2024)',
+  commerce: 'Secretary, college commerce and management club (2023–24)',
+  management: 'Secretary, college commerce and management club (2023–24)',
+  computers: '2nd prize, college coding contest (2024)',
+  science: '2nd prize, college science exhibition (2024)',
+  arts: 'Editor, college magazine (2023–24)',
+  health: 'Volunteer, college health camp (2024)',
+  diploma: '2nd prize, polytechnic project exhibition (2024)',
+};
+export const demoAchievementOf = (s) => ('demoAchievement' in s ? s.demoAchievement : DEMO_ACHIEVEMENT[s.filter] || null);
+const fillWith = (fills) => (t) => String(t || '').replace(/\[([^\]]*)\]/g, (_, k) => (k in fills ? fills[k] : k.split('/')[0].trim()));
+const fillAll = (f) => { const go = (x) => (typeof x === 'string' ? f(x) : Array.isArray(x) ? x.map(go) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, go(v)])) : x); return go; };
 /** The sample filled in with the made-up person (only for the list's preview; never saved). */
 export function demoResume(sample) {
-  const s = demoAll(sample);
+  const demoText = fillWith(demoFillsOf(sample));
+  const s = fillAll(demoText)(sample);
   const a = blankAnswers(s, { name: 'Sai Varsha', email: 'saivarsha@example.com', phone: '+91 98XXX XXXXX' });
   Object.assign(a, { city: 'Chennai', college: s.college || 'Lakeview Degree College', university: s.university || '', from: '2022', to: '2025', grade: 'CGPA 8.4/10' });
   a.c12 = { skip: false, stream: ((s.class12Streams || [])[0] || '').replace(/^Any$/, ''), board: 'State Board', year: '2022', pct: '91' };
@@ -162,7 +190,8 @@ export function demoResume(sample) {
   a.project = { on: true, title: demoText(s.project?.title), lines: (s.project?.lines || []).map(demoText) };
   a.intern = { on: !!s.internship, role: demoText(s.internship?.role), company: demoText(s.internship?.company), city: 'Chennai', from: '2024-05', to: '2024-07', lines: (s.internship?.lines || []).map(demoText) };
   a.certs = (s.certificates || []).slice(0, 2);
-  a.ach = { on: true, text: 'Secretary, college commerce and management club (2023–24)' };
+  const ach = demoAchievementOf(sample);
+  a.ach = { on: !!ach, text: ach || '' };
   a.hobbies = [...(s.hobbies || []).slice(0, 2), 'Cricket'];
   a.linkedin = 'linkedin.com/in/sai-varsha-example';
   if (s.github) a.github = 'github.com/sai-varsha-example';

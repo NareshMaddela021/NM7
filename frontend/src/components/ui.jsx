@@ -136,7 +136,11 @@ export function Dialog({ title, children, onClose, wide, showTitle, top, returnT
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     node?.addEventListener('keydown', onKey);
+    // the page behind a modal does not scroll (the wheel and touch scroll the dialog's own content)
+    const body = document.body;
+    if (openDialogs.length === 1) { me.bodyOverflow = body.style.overflow; body.style.overflow = 'hidden'; }
     return () => {
+      if (openDialogs[0] === me) body.style.overflow = me.bodyOverflow || '';
       node?.removeEventListener('keydown', onKey);
       document.removeEventListener('keydown', onEsc);
       openDialogs.splice(openDialogs.indexOf(me), 1);

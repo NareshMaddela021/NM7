@@ -28,15 +28,40 @@ describe('ready resume content', () => {
   it('names samples "[Course] · [Specialization], Fresher"', () => {
     expect(sampleName(s)).toBe('B.Com · Accounting & Finance, Fresher');
   });
-  it('leaves out every section the person did not tick, and never has the sample person', () => {
+  it('copies the sample project, certificates and hobbies; the internship only when filled in', () => {
     const a = { ...blankAnswers(s, { name: 'Ravi Kumar', email: 'ravi@example.com' }), phone: '9000000000', city: 'Guntur', college: 'ABC College' };
     const d = readyResume(s, a);
     expect(d.personal).toMatchObject({ name: 'Ravi Kumar', phone: '+91 9000000000', location: 'Guntur', headline: s.headline });
-    expect(d.proj).toEqual([]); expect(d.exp).toEqual([]); expect(d.certs).toEqual([]); expect(d.ach).toEqual([]);
-    expect(d.hidden.hobbies).toBe(true); expect(d.langs).toEqual([]); expect(d.hidden.langs).toBe(true);
+    expect(d.proj).toHaveLength(1); expect(d.proj[0].title).toContain('Financial statement analysis');
+    expect(d.certs.map((c) => c.name)).toEqual(s.certificates.filter((c) => !/\[/.test(c)));
+    expect(d.hobbies).toBe(s.hobbies.join(', ')); expect(d.hidden.hobbies).toBe(false);
+    expect(d.exp).toEqual([]); expect(d.hidden.exp).toBe(true); expect(d.ach).toEqual([]);
+    expect(d.readyIntern).toMatchObject({ role: 'Accounts Intern', lines: s.internship.lines });
+    expect(d.langs).toEqual([]); expect(d.hidden.langs).toBe(true);
     expect(d.edu).toHaveLength(1); expect(d.edu[0].courses).toContain('GST');
+    expect(d.order[d.order.length - 1]).toBe('decl');
     expect(d.decl).toMatchObject({ place: 'Guntur', name: 'Ravi Kumar' });
     expect(JSON.stringify(d)).not.toMatch(/Sai Varsha|saivarsha/);
+  });
+  it('every sample (all 43) makes a resume with objective, education, skills, project, certificates and hobbies', () => {
+    expect(SAMPLES).toHaveLength(43);
+    for (const x of SAMPLES) {
+      const d = readyResume(x, { ...blankAnswers(x, { name: 'Ravi Kumar' }), college: 'ABC College', city: 'Guntur' });
+      const why = x.id;
+      expect(d.summary.trim(), why).toBeTruthy();
+      expect(d.edu[0].institution, why).toBe('ABC College'); expect(d.edu[0].courses.length, why).toBeGreaterThan(0);
+      expect(d.skillGroups.length, why).toBeGreaterThan(0);
+      expect(d.proj.length, why).toBe(1); expect(d.proj[0].title, why).toBeTruthy(); expect(d.proj[0].description, why).toBeTruthy();
+      expect(d.titles.proj, why).toBe(x.projectLabel || 'Project');
+      const certs = (x.certificates || []).filter((c) => !/\[/.test(c));
+      expect(certs.length, why).toBeGreaterThan(0);
+      expect(d.certs.map((c) => c.name), why).toEqual(certs);
+      expect(d.hobbies, why).toBeTruthy(); expect(d.hidden.hobbies, why).toBe(false);
+      expect(d.exp, why).toEqual([]); // no placeholder internship lines in the resume
+      expect(d.certs.some((c) => /\[/.test(c.name)), why).toBe(false);
+      expect(d.hidden.langs, why).toBe(true);
+      expect(d.order.at(-1), why).toBe('decl');
+    }
   });
   it('adds ticked sections, at most 4 hobbies', () => {
     const a = blankAnswers(s, { name: 'Ravi' });
@@ -46,6 +71,18 @@ describe('ready resume content', () => {
     expect(d.proj[0].title).toContain('Financial statement analysis');
     expect(d.exp[0]).toMatchObject({ company: 'XYZ & Co', employmentType: 'Internship', role: 'Accounts Intern' });
     expect(d.hobbies.split(', ')).toHaveLength(4);
+  });
+  it('fills each preview from its own course: no robot or embedded trainee outside ECE, achievements that fit', () => {
+    const aiml = demoResume(sampleById('btech-cse-aiml'));
+    expect(JSON.stringify(aiml)).not.toMatch(/Embedded|line-follower|8051/);
+    expect(aiml.exp[0].role).toBe('CSE (AI & ML) Intern');
+    for (const x of SAMPLES) {
+      const d = demoResume(x);
+      const ach = d.ach.map((a) => a.title).join(' ');
+      if (x.filter !== 'commerce' && x.filter !== 'management') expect(ach, x.id).not.toMatch(/commerce/);
+      if (x.id !== 'btech-ece') expect(JSON.stringify(d), x.id).not.toMatch(/line-follower|Embedded Systems Trainee|Lakeview Embedded Labs/);
+    }
+    expect(demoResume(sampleById('btech-mech')).ach[0].title).toMatch(/technical project expo/);
   });
   it('fills the list preview with the made-up person, phone masked, no brackets', () => {
     for (const x of SAMPLES) {

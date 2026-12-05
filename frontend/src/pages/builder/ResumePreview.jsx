@@ -220,7 +220,9 @@ export default function ResumePreview({ data, design: ds, photo: photoProp, onPa
   const empty = !main.length && !side.length;
   const shown = new Set([...main, ...side].map((x) => x.id));
   const HINT = '#767676'; // placeholder text: still lighter than real text, but 4.5:1 on white
-  const hintSecs = hints && !cover ? HINT_SECTIONS.filter(([id]) => !shown.has(id) && !data?.hidden?.[id]) : [];
+  // no grey placeholders once the Declaration is on (it stays the last thing on the page), and none for a section
+  // that is switched off (a fresher's resume without experience)
+  const hintSecs = hints && !cover && !shown.has('decl') ? HINT_SECTIONS.filter(([id]) => !shown.has(id) && !data?.hidden?.[id]) : [];
 
   return (
     <LinksLive.Provider value={!decorative}>
