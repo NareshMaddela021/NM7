@@ -47,7 +47,7 @@ function Resource({ r }) {
     : <a className="lp-res" href={r.url} target="_blank" rel="noopener noreferrer">{body}<span className="sr-only"> (opens in a new tab)</span></a>;
 }
 
-function Project({ p, links, onSave }) {
+export function Project({ p, links, onSave, demoLabel }) {
   const [gh, setGh] = useState(links?.github || '');
   const [demo, setDemo] = useState(links?.demo || '');
   const done = !!(links?.github && links?.demo);
@@ -62,13 +62,15 @@ function Project({ p, links, onSave }) {
       <span className="small">{p.brief}</span>
       <div className="lp-two">
         <label className="field"><span className="label">GitHub link</span><input className="input" value={gh} onChange={(e) => setGh(e.target.value)} onBlur={commit} placeholder="github.com/you/project" aria-invalid={bad(gh) || undefined} /></label>
-        <label className="field"><span className="label">Live demo link</span><input className="input" value={demo} onChange={(e) => setDemo(e.target.value)} onBlur={commit} placeholder="your-app.example.com" aria-invalid={bad(demo) || undefined} /></label>
+        <label className="field"><span className="label">{demoLabel || 'Live demo link'}</span><input className="input" value={demo} onChange={(e) => setDemo(e.target.value)} onBlur={commit} placeholder="your-app.example.com" aria-invalid={bad(demo) || undefined} /></label>
       </div>
       {(bad(gh) || bad(demo)) && <span className="error">Add a full link, for example github.com/you/project</span>}
-      <div className="lp-lines">
-        <span className="xs"><strong>Weak resume line:</strong> {p.weak}</span>
-        <span className="xs"><strong>Strong resume line:</strong> {p.strong}</span>
-      </div>
+      {(p.weak || p.strong) && (
+        <div className="lp-lines">
+          {p.weak && <span className="xs"><strong>Weak resume line:</strong> {p.weak}</span>}
+          {p.strong && <span className="xs"><strong>Strong resume line:</strong> {p.strong}</span>}
+        </div>
+      )}
     </div>
   );
 }
@@ -104,7 +106,7 @@ function Step({ road, step, st, prog, save, recordQuiz, open, onToggle }) {
                   {Object.entries(step.clouds).map(([k, c]) => <button key={k} type="button" role="radio" className="chip" aria-checked={(prog.cloud || 'aws') === k} aria-pressed={(prog.cloud || 'aws') === k} onClick={() => save({ cloud: k })}>{c.label}</button>)}
                 </div>
               )}
-              {step.projects ? step.projects.map((p) => <Project key={p.id} p={p} links={prog.projects?.[p.id]} onSave={(l) => save({ projects: { ...(prog.projects || {}), [p.id]: l } })} />) : (
+              {step.projects ? step.projects.map((p) => <Project key={p.id} p={p} demoLabel={step.demoLabel} links={prog.projects?.[p.id]} onSave={(l) => save({ projects: { ...(prog.projects || {}), [p.id]: l } })} />) : (
                 (step.clouds ? [{ label: step.clouds[prog.cloud || 'aws'].label, topics }] : step.groups).map((g) => (
                   <fieldset key={g.label} className="lp-group">
                     <legend>{g.label}</legend>

@@ -2,11 +2,12 @@
 // Data: content/learnPaths.json (roles, industries, degrees) and content/roadmaps/<id>.json (a ready roadmap).
 import DATA from '../content/learnPaths.json';
 import AI_ENGINEER from '../content/roadmaps/ai-engineer.json';
+import DATA_ANALYST from '../content/roadmaps/data-analyst.json';
 
 export const INDUSTRIES = DATA.industries;
 export const ROLES = DATA.roles;
 export const DEGREES = DATA.degrees;
-export const ROADMAPS = { 'ai-engineer': AI_ENGINEER };
+export const ROADMAPS = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST };
 export const TITLE = 'Learning paths';
 export const SUBTITLE = 'Pick a job role. Follow a step-by-step roadmap with free resources and practice questions, and track your progress.';
 export const SEARCH_HINT = 'Search a role or skill, e.g. Accountant, Python';
