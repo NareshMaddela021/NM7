@@ -17,7 +17,7 @@ import MenuEditor from './MenuEditor';
 import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs, tabLabel } from '../../lib/meTabs';
-import { resolveMenu, toSaved, visibleGroups } from '../../lib/meMenu';
+import { chooseSaved, resolveMenu, sameMenu, toSaved, visibleGroups } from '../../lib/meMenu';
 import { usePageMeta } from '../../lib/meta';
 import { navMeta } from '../../lib/navTitle';
 import '../../styles/me-kit.css';
@@ -114,18 +114,22 @@ export default function MeLayout() {
   const role = student ? 'student' : 'seeker';
   const toast = useToast();
   const [simple, setSimple] = useState(null);
-  // the menu in the person's own order (Edit menu; saved on the account, the same on phone and computer). Defaults:
-  // meGroups and phoneTabs (Auto Apply in the bar while it is on, else My orders); a saved menu that can't be loaded or
-  // read gives the defaults (lib/meMenu.js)
+  // the menu in the person's own order (Edit menu; saved on the account, the same on phone and computer). Which order:
+  // their own saved menu > Admin's default for their role (Admin > Setup > Dashboard menu) > Nm7's built-in order
+  // (meGroups and phoneTabs: Auto Apply in the bar while it is on, else My orders); a saved menu that can't be loaded
+  // or read gives the defaults (lib/meMenu.js)
   const defaults = meGroups(student);
   const menuOpts = { defaultTabs: phoneTabs(autoOn), noTab: autoOn ? [] : ['auto'] };
-  const menu = resolveMenu(defaults, simple?.menu?.[role], menuOpts);
-  const [edit, setEdit] = useState(null); // { menu, phone } while the editor is open
+  const adminDefault = simple?.menuDefault?.[role];
+  const menu = resolveMenu(defaults, chooseSaved(simple?.menu?.[role], adminDefault), menuOpts);
+  const [edit, setEdit] = useState(null); // { menu, phone } while the editor is open (nothing is saved until Done)
   const [saving, setSaving] = useState(false);
   const TABS = menu.tabs;
   const groups = visibleGroups(menu);
   const here = (k) => { const to = ME_NAV.find((n) => n[0] === k)[1]; return pathname === to || pathname.startsWith(`${to}/`); };
-  const moreKeys = groups.find(([g]) => g === MORE_GROUP)[1];
+  const moreKeys = groups.find(([g]) => g === MORE_GROUP)?.[1] || [];
+  // an empty section is left out of the menu; More stays while it holds the Hidden list
+  const navGroups = groups.some(([g]) => g === MORE_GROUP) || !menu.hidden.length ? groups : [...groups, [MORE_GROUP, []]];
   const [moreOpen, setMoreOpen] = useState(() => moreKeys.some(here));
   useEffect(() => { if (moreKeys.some(here)) setMoreOpen(true); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { syncFromBuilder(); }, []);
@@ -137,9 +141,10 @@ export default function MeLayout() {
   useEffect(() => { loadSimple().then(setSimple, () => {}); }, []);
   if (simple?.on && simple.mode === 'simple' && pathname === '/me') return <Navigate to="/me/simple" replace />;
   const openEdit = (phone) => { setMore(false); setEdit({ menu, phone }); };
-  const saveMenu = async () => {
-    const def = resolveMenu(defaults, null, menuOpts);
-    const saved = JSON.stringify(toSaved(edit.menu)) === JSON.stringify(toSaved(def)) ? null : toSaved(edit.menu);
+  const defaultMenu = () => resolveMenu(defaults, adminDefault, menuOpts); // "Reset to default": Admin's default if set
+  const saveMenu = async (next) => {
+    // the same as the default: nothing of their own is kept, so they follow the default (and Admin's later changes)
+    const saved = sameMenu(next, defaultMenu()) ? null : toSaved(next);
     setSaving(true);
     try {
       setSimple(await savePrefs({ menu: { role, saved } }));
@@ -168,7 +173,7 @@ export default function MeLayout() {
       <AppShell
         label="My dashboard" phone="none" storageKey="nm7-me-side" routeKey={pathname} className="me-shell has-tabs" sideClassName="me-side" mainClassName="stack g20"
         foot={<span className="xs muted">Signed in as <strong>{me.account.name}</strong></span>}
-        nav={groups.map(([g, keys]) => (g === MORE_GROUP ? (
+        nav={navGroups.map(([g, keys]) => (g === MORE_GROUP ? (
           <details key={g} className="me-group me-more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} data-testid="me-more">
             <summary className="admin-link" title="More"><IcGrid style={{ flex: 'none' }} /><span className="app-side-text">More</span></summary>
             <div role="group" aria-label={g} className="me-group">{keys.map((k) => link(ME_NAV.find((n) => n[0] === k)))}</div>
@@ -213,10 +218,10 @@ export default function MeLayout() {
         </Dialog>
       )}
       {edit && (
-        <Dialog title="Edit menu" onClose={() => !saving && setEdit(null)} panelStyle={{ maxWidth: 560 }}>
+        <Dialog title="Editing menu" onClose={() => !saving && setEdit(null)} panelStyle={{ maxWidth: 600 }}>
           <MenuEditor
-            menu={edit.menu} setMenu={(m) => setEdit((e) => ({ ...e, menu: m }))} nav={ME_NAV} phone={edit.phone} busy={saving}
-            onDone={saveMenu} onCancel={() => setEdit(null)} onReset={() => setEdit((e) => ({ ...e, menu: resolveMenu(defaults, null, menuOpts) }))}
+            initial={edit.menu} resetTo={defaultMenu()} nav={ME_NAV} phone={edit.phone} busy={saving}
+            onDone={saveMenu} onCancel={() => setEdit(null)}
           />
         </Dialog>
       )}

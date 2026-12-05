@@ -106,6 +106,10 @@ export const IcCopy = make(<><rect x="9" y="9" width="11" height="11" rx="2" /><
 export const IcClip = make(<path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7" />);
 export const IcHelp = make(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01" /></>);
 export const IcPause = make(<path d="M8 5v14M16 5v14" />);
+export const IcUndo = make(<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" />);
+export const IcEyeOff = make(<><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0112 5c6.5 0 10 7 10 7a17.6 17.6 0 01-3.2 4.2M6.6 6.6C3.9 8.3 2 12 2 12s3.5 7 10 7a9.7 9.7 0 005.4-1.6" /><path d="M9.9 9.9a3 3 0 004.2 4.2" /></>);
+export const IcMonitor = make(<><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>);
+export const IcMobile = make(<><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></>);
 
 // --- section C (builder, public and other pages, lib) ---
 // (end of section C)

@@ -179,6 +179,7 @@ from app.setup.teams import company as setup_company_router
 from app.simple import demo as simple_demo
 from app.simple import guided as simple_guided
 from app.simple import jobs as simple_jobs
+from app.simple import menu_admin as simple_menu_admin
 from app.simple import practice as simple_practice
 from app.simple import readiness as simple_readiness
 from app.simple import router as simple
@@ -578,6 +579,7 @@ def create_app() -> FastAPI:
     app.include_router(simple_readiness.router)  # /api/me/simple/readiness (job readiness score, E5)
     app.include_router(simple.router)  # /api/me/simple (Easy dashboard, Phase 4)
     app.include_router(simple.org)  # /api/org/{org_id}/simple (a college's Simple by default)
+    app.include_router(simple_menu_admin.admin)  # /api/admin/me-menu (Admin → Setup → Dashboard menu)
     app.include_router(jobs_alerts.public)  # /api/public/jobs/stop-alerts
     app.include_router(jobs_saved_searches.public)  # /api/public/jobs/stop-search-alerts (PR C)
     for r in playground_stepc.ROUTERS:  # /playground STEP C: projects, hidden tests, notebooks, tutor, challenges
