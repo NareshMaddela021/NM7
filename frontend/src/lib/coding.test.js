@@ -23,7 +23,7 @@ describe('coding practice', () => {
       expect(typeof p.tests).toBe('string'); // raw JSON text: never parsed in the app (big numbers)
       expect(p.tests.trim().startsWith('[[[')).toBe(true);
     }
-    expect(TOPICS.slice(3).every((t) => !t.live)).toBe(true);
+    expect(TOPICS.slice(4).every((t) => !t.live)).toBe(true);
   });
 
   it('keeps numbers above 2^53 exact in the test data', () => {
