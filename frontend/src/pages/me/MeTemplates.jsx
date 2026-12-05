@@ -73,7 +73,7 @@ export function ReadyUse({ s, onClose, startAsk = false }) {
         </form>
       ) : (
         <>
-          <div className="tpv-page rr-full" data-testid="ready-preview"><DemoPreview s={s} /></div>
+          <div className="tpv-page rr-full" data-testid="ready-preview" tabIndex={0} role="region" aria-label="Resume preview, scroll to see all of it"><DemoPreview s={s} /></div>
           <div className="row g8 tpv-actions">
             <button type="button" className="btn btn-ink btn-lg" onClick={() => setAsk(true)} data-testid="ready-use">Use this resume</button>
             <button type="button" className="btn btn-outline btn-lg" onClick={onClose}>Close</button>

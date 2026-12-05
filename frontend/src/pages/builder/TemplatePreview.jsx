@@ -32,7 +32,7 @@ export default function TemplatePreview({ id, view = 'sample', data, accent, onV
       </div>
       {onView && <ViewSwitch view={view} onChange={onView} />}
       {shown ? (
-        <div className="tpv-page" data-testid="template-preview" data-view={view}>
+        <div className="tpv-page" data-testid="template-preview" data-view={view} tabIndex={0} role="region" aria-label="Template preview, scroll to see all of it">
           <ResumePreview decorative data={shown.data} design={shown.design} photo={t.photo ? (shown.data.photo || PHOTO_PLACEHOLDER) : shown.data.photo || null} />
         </div>
       ) : <NoDetails onStart={onStart} />}

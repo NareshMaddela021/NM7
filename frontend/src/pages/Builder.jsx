@@ -747,6 +747,19 @@ export default function Builder({ embedded = null }) {
             {d.hidden?.[cur.id] && <p className="well small muted">This section is hidden from your resume. It stays saved on your profile.</p>}
             <p className="bld-help">{cur.help}</p>
             {cur.fresherTip && fresher && !(d[cur.id] || []).some((e) => real(e.company) || real(e.role)) && <p className="well small muted" data-testid="fresher-tip">{cur.fresherTip}</p>}
+            {cur.id === 'exp' && d.readyIntern && !(d.exp || []).length && (
+              <div className="card stack g12" style={{ padding: 20 }} data-testid="ready-intern-prompt">
+                <strong>Did you do an internship? (optional)</strong>
+                <span className="small muted">If you did, add it and change the suggested lines to what you really did. If not, leave it out: your resume is fine without it.</span>
+                <ul className="small muted" style={{ margin: 0, paddingLeft: 18 }}>{d.readyIntern.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+                <div className="row g8">
+                  <button type="button" className="btn btn-outline" data-testid="ready-intern-add" onClick={() => setD((p) => ({ ...p, readyIntern: undefined, hidden: { ...p.hidden, exp: false },
+                    titles: { ...p.titles, exp: p.titles?.exp || p.readyIntern.label },
+                    exp: [{ ...LISTS.exp.blank, role: p.readyIntern.role, employmentType: 'Internship', description: p.readyIntern.lines.join('\n') }] }))}>Add my internship</button>
+                  <button type="button" className="btn btn-ghost" data-testid="ready-intern-skip" onClick={() => setD((p) => ({ ...p, readyIntern: undefined }))}>I did not do one</button>
+                </div>
+              </div>
+            )}
 
             {cur.id === 'personal' && (
               <>
