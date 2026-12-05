@@ -37,9 +37,15 @@ async def fresh_database():
 
 @pytest.fixture(autouse=True)
 async def clean_collections():
+    import asyncio
+
+    from app.core import heavy
     from app.jobs import ai_health
 
     ai_health.reset()  # the collector's in-process "pause after API errors" never leaks between tests
+    # The in-process "one heavy job at a time" lock never leaks between tests: all tests share one event loop, so a
+    # background task left over from an earlier test that still holds it made Auto Apply 2.0 skip its pass (flaky).
+    heavy._local = asyncio.Lock()
     yield
     db = get_database()
     for name in COLLECTIONS:

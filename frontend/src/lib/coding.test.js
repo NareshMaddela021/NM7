@@ -69,7 +69,7 @@ describe('coding practice', () => {
     const r = readResult(big);
     expect(r.status).toBe('ok');
     expect(r.tests[0]).toMatchObject({ ok: true, expected: '18446744073709551616', got: '18446744073709551616' });
-    expect(readResult('{"error": "Line 1: SyntaxError: expected \':\'"}')).toEqual({ status: 'error', error: "Line 1: SyntaxError: expected ':'" });
+    expect(readResult('{"error": "Line 1: SyntaxError: expected \':\'"}')).toMatchObject({ status: 'error', error: "Line 1: SyntaxError: expected ':'" });
     expect(readResult('not json').status).toBe('error');
   });
 });

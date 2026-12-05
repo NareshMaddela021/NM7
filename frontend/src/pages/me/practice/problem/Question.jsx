@@ -1,0 +1,141 @@
+// The practice problem page's left panel: Description / Hints / Solution / My submissions.
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { IcCheck, IcChevronDown, IcLock, IcX } from '../../../../components/icons';
+import { examplesOf, hintsOf, similarOf, solutionOf, topicById } from '../../../../lib/coding';
+import { LANGS, langById } from '../../../../lib/coding/langs';
+import { Level } from '../PracticeHome';
+
+export const LEFT_TABS = [['desc', 'Description'], ['hints', 'Hints'], ['solution', 'Solution'], ['subs', 'My submissions']];
+
+/** Hint 1..3, one open at a time. */
+export function Hints({ hints, idPrefix = 'pp-hint' }) {
+  const [open, setOpen] = useState(-1);
+  if (!hints.length) return <p className="muted small">No hints for this problem yet.</p>;
+  return (
+    <div className="pp-acc" data-testid="pp-hints">
+      {hints.map((h, k) => (
+        <div key={k} className="pp-acc-item">
+          <button type="button" className="pp-acc-btn" aria-expanded={open === k} aria-controls={`${idPrefix}-${k}`} onClick={() => setOpen(open === k ? -1 : k)}>
+            <span>Hint {k + 1}</span><IcChevronDown size={16} />
+          </button>
+          {open === k && <p className="pp-acc-body" id={`${idPrefix}-${k}`}>{h}</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Description({ p, solved }) {
+  const t = topicById(p.topic);
+  const examples = examplesOf(p);
+  const similar = similarOf(p);
+  return (
+    <div className="stack g16" data-testid="pp-desc">
+      <h1 className="pp-title">{p.code ? `${p.code}. ` : ''}{p.title}</h1>
+      <div className="row g8 wrap">
+        <Level level={p.level} />
+        {t && <span className="px-tag">{t.name}</span>}
+        {(p.tags || []).map((x) => <span key={x} className="px-tag">{x}</span>)}
+        {solved && <span className="px-solved" data-testid="px-solved"><IcCheck size={14} />Solved</span>}
+      </div>
+      <p className="px-text">{p.text}</p>
+      {examples.map((e, k) => (
+        <div key={k} className="stack g4">
+          <strong className="small">Example {k + 1}</strong>
+          {e.text
+            ? <pre className="px-pre">{e.text}</pre>
+            : (
+              <div className="pp-example">
+                <p><strong>Input: </strong><code>{e.input}</code></p>
+                <p><strong>Output: </strong><code>{e.output}</code></p>
+                {e.explanation && <p><strong>Explanation: </strong>{e.explanation}</p>}
+              </div>
+            )}
+        </div>
+      ))}
+      {p.constraints && <div className="stack g4"><strong className="small">Constraints</strong><pre className="px-pre">{p.constraints}</pre></div>}
+      {p.followUp && <div className="stack g4"><strong className="small">Follow-up</strong><p className="px-text">{p.followUp}</p></div>}
+      {hintsOf(p).length > 0 && <div className="stack g8"><strong className="small">Hints</strong><Hints hints={hintsOf(p)} idPrefix="pp-dhint" /></div>}
+      {similar.length > 0 && (
+        <div className="stack g8">
+          <strong className="small">Similar questions</strong>
+          <ul className="pp-similar">
+            {similar.map((s) => <li key={s.id}><Link to={`/me/practice/coding/${s.id}`}>{s.title}</Link><Level level={s.level} /></li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Solution({ p, lang, solved }) {
+  const [show, setShow] = useState(false);
+  const [ask, setAsk] = useState(false);
+  if (!solved && !show) {
+    return (
+      <div className="stack g12" data-testid="pp-solution-locked">
+        <p className="row g8"><IcLock size={18} /><strong>Solve it first to see the solution.</strong></p>
+        <p className="muted small">Trying on your own, with the hints, is how the practice sticks.</p>
+        {ask ? (
+          <div className="pp-confirm" role="group" aria-label="Show the solution?">
+            <p>Are you sure? You can still solve it after, but it counts for less practice.</p>
+            <div className="row g8 wrap">
+              <button type="button" className="btn btn-ink" onClick={() => setShow(true)} data-testid="pp-solution-yes">Yes, show it</button>
+              <button type="button" className="btn btn-outline" onClick={() => setAsk(false)}>Cancel</button>
+            </div>
+          </div>
+        ) : <button type="button" className="btn btn-outline pp-self" onClick={() => setAsk(true)} data-testid="pp-solution-anyway">Show solution anyway</button>}
+      </div>
+    );
+  }
+  const mine = solutionOf(p, lang);
+  const other = mine ? null : LANGS.find((l) => solutionOf(p, l.id));
+  if (!mine && !other) return <p className="muted" data-testid="pp-solution">No written solution for this problem yet. The hints point the way.</p>;
+  return (
+    <div className="stack g8" data-testid="pp-solution">
+      <strong className="small">{langById(mine ? lang : other.id).label}</strong>
+      <pre className="px-pre">{mine || solutionOf(p, other.id)}</pre>
+    </div>
+  );
+}
+
+const VERDICT = { accepted: 'Accepted', wrong: 'Wrong answer', error: 'Error' };
+const when = (ms) => { try { return new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+
+function Submissions({ list }) {
+  if (!list.length) return <p className="muted" data-testid="pp-subs">No submissions yet. Press Submit to check your code against every test.</p>;
+  return (
+    <ul className="pp-subs" data-testid="pp-subs">
+      {list.map((s, k) => (
+        <li key={k} className="pp-sub">
+          <span className={`pp-verdict ${s.verdict === 'accepted' ? 'ok' : 'bad'}`}>{s.verdict === 'accepted' ? <IcCheck size={14} /> : <IcX size={14} />}{VERDICT[s.verdict] || s.verdict}</span>
+          <span>{langById(s.lang).label}</span>
+          <span>{s.passed} / {s.total} tests</span>
+          <span className="muted small">{s.at ? when(s.at) : ''}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Question({ p, tab, setTab, lang, saved }) {
+  const solved = !!saved?.solved;
+  return (
+    <section className="pp-pane pp-question" aria-label="The question">
+      <div className="pp-tabs" role="tablist" aria-label="Question">
+        {LEFT_TABS.map(([k, label]) => (
+          <button key={k} type="button" role="tab" id={`pp-lt-${k}`} aria-selected={tab === k} aria-controls="pp-left-body" className="pp-tab" onClick={() => setTab(k)} data-testid={`pp-tab-${k}`}>
+            {k === 'solution' && !solved && <IcLock size={14} />}{label}
+          </button>
+        ))}
+      </div>
+      <div className="pp-body" id="pp-left-body" role="tabpanel" aria-labelledby={`pp-lt-${tab}`}>
+        {tab === 'desc' && <Description p={p} solved={solved} />}
+        {tab === 'hints' && <Hints hints={hintsOf(p)} />}
+        {tab === 'solution' && <Solution key={p.id} p={p} lang={lang} solved={solved} />}
+        {tab === 'subs' && <Submissions list={saved?.submissions || []} />}
+      </div>
+    </section>
+  );
+}
