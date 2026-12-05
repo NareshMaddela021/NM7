@@ -35,6 +35,25 @@ export function neighbours(id) {
 
 export const starter = (p) => `def ${p.fn}(${p.sig}):\n    pass\n`;
 
+/* ---------- Practice problem page 2.0: the parts of a problem (older problems have one example and one hint) ---------- */
+
+/** "n = 7 -> \"Odd\"" or "880 -> 6 (500 + 200 + ...)" -> { input, output, explanation }; anything else is shown as it is. */
+export function readExample(text) {
+  const parts = String(text || '').split(' -> ');
+  if (parts.length !== 2) return { input: '', output: '', explanation: '', text: String(text || '') };
+  const m = /^(.*?)\s*\((.+)\)$/.exec(parts[1].trim());
+  return { input: parts[0].trim(), output: (m ? m[1] : parts[1]).trim(), explanation: m ? m[2].trim() : '', text: '' };
+}
+
+/** Example 1..n: { input, output, explanation, text } (text = an older example that isn't "input -> output"). */
+export const examplesOf = (p) => (p.examples?.length ? p.examples.map((e) => ({ input: e.input || '', output: e.output || '', explanation: e.explanation || '', text: '' })) : p.example ? [readExample(p.example)] : []);
+/** Hint 1..3. */
+export const hintsOf = (p) => (p.hints?.length ? p.hints : p.hint ? [p.hint] : []).slice(0, 3);
+/** Similar questions that are on the site. */
+export const similarOf = (p) => (p.similar || []).map(problemById).filter(Boolean);
+/** The written solution in a language, if there is one. */
+export const solutionOf = (p, lang) => (p.solution && typeof p.solution === 'object' ? p.solution[lang] || '' : '');
+
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** Problems in a topic (or all topics) that match the level and the words typed (title, id or topic name). */

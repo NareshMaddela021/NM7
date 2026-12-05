@@ -5,7 +5,10 @@ import { IcArrowRight, IcCamera, IcCap, IcCopy, IcEdit, IcFile, IcUser } from '.
 
 export const START_ICONS = { profile: <IcUser size={20} />, scratch: <IcEdit size={20} />, linkedin: 'in', resume: <IcFile size={20} />, photos: <IcCamera size={20} />, copy: <IcCopy size={20} />, ready: <IcCap size={20} /> };
 
-/** The options in order: [key, recommended]. "Ready resumes for freshers" opens /ready-resumes. "From my Job Profile" only with a profile (profilePct not null), "Copy
+/** Where signed-in people find the ready resumes: the dashboard's Templates page, Ready resumes tab (guests: /ready-resumes). */
+export const ME_READY_PATH = '/me/templates?tab=ready';
+
+/** The options in order: [key, recommended]. "Ready resumes for freshers" opens /ready-resumes (signed in: ME_READY_PATH). "From my Job Profile" only with a profile (profilePct not null), "Copy
  * one of my resumes" only for people who have one. */
 export function startOptions({ profilePct = null, canCopy = false } = {}) {
   const fromProfile = profilePct !== null;

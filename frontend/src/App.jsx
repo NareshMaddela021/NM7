@@ -118,6 +118,7 @@ const OrdersList = named(meOrders, 'OrdersList');
 const OrderDetail = named(meOrders, 'OrderDetail');
 const MeMessages = lazy(() => import('./pages/me/MeMessages'));
 const MeResumes = lazy(() => import('./pages/me/MeResumes'));
+const MeTemplates = lazy(() => import('./pages/me/MeTemplates')); // /me/templates: templates and ready resumes inside the dashboard
 const MeProfile = lazy(() => import('./pages/me/MeProfile'));
 const MeCertificates = lazy(() => import('./pages/me/MeCertificates'));
 const MeAts = lazy(() => import('./pages/me/MeAts'));
@@ -537,6 +538,7 @@ export default function App() {
           <Route path="drive" element={<MeDrive />} />
           <Route path="alumni" element={<MeAlumni />} />
           <Route path="resumes" element={<MeResumes />} />
+          <Route path="templates" element={<MeTemplates />} />
           <Route path="ats" element={<MeAts />} />
           <Route path="interview/:id" element={<MeInterview />} />
           <Route path="covers" element={<MeCovers />} />

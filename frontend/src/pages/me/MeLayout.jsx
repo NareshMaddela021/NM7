@@ -27,7 +27,7 @@ export const ME_NAV = [
   ['orders', '/me/orders', 'My orders', IcClock],
   ['messages', '/me/messages', 'Messages', IcMessage],
   ['resumes', '/me/resumes', 'My resumes', IcFile],
-  ['templates', '/templates', 'Templates', IcGrid], // the gallery of all resume templates (picking one opens the builder)
+  ['templates', '/me/templates', 'Templates', IcGrid], // the templates and the ready resumes, inside the dashboard (picking one opens the builder)
   ['profile', '/me/profile', 'Job Profile', IcUser],
   ['roles', '/me/roles', 'Find my role', IcTarget],
   ['learn', '/me/learn', 'Learning paths', IcBook],

@@ -35,49 +35,86 @@ export function useCoding() {
   return state;
 }
 
+const LANGS = ['python', 'javascript', 'java', 'cpp'];
+const blankCodes = () => Object.fromEntries(LANGS.map((l) => [l, '']));
+
+/** The server's view of one problem -> { codes, notes, submissions, solved }. */
+function shape(r) {
+  return {
+    codes: { ...blankCodes(), ...(r?.codes || {}), python: r?.codes?.python ?? r?.code ?? '' },
+    notes: r?.notes || '',
+    submissions: Array.isArray(r?.submissions) ? r.submissions : [],
+    solved: !!r?.solved,
+  };
+}
+
 async function put(id, body) {
   if (!LIVE) {
     const l = local.get();
     const today = istToday();
     const was = (l.code || {})[id] || {};
-    const next = { ...was, ...(body.code !== undefined ? { code: body.code } : {}) };
+    const lang = body.lang || 'python';
+    const next = { ...was, codes: { ...(was.codes || {}) } };
+    if (body.code !== undefined) { if (lang === 'python') next.code = body.code; else next.codes[lang] = body.code; }
+    if (body.notes !== undefined) next.notes = body.notes;
+    if (body.submission) next.submissions = [...(was.submissions || []), { ...body.submission, at: Date.now() }].slice(-50);
     if (body.passed) { next.solved = true; next.solvedOn = was.solvedOn || today; }
     const days = body.passed ? [...new Set([...(l.days || []), today])].sort().slice(-60) : l.days || [];
     local.set({ ...l, days, code: { ...(l.code || {}), [id]: next } });
-    return { id, code: next.code || '', solved: !!next.solved };
+    return localView(next);
   }
   return http(`/api/me/coding/${id}`, { method: 'PUT', body });
 }
 
-/** One problem: { saved: { code, solved } | null, setCode(code), passed(code), saving, error }. */
+function localView(c) {
+  return { code: c.code || '', codes: { python: c.code || '', ...(c.codes || {}) }, notes: c.notes || '', submissions: [...(c.submissions || [])].reverse(), solved: !!c.solved };
+}
+
+/** One problem: { saved: { codes, notes, submissions, solved } | null, setCode(lang, code), setNotes(text),
+ *  passed(lang, code, submission), submitted(submission), saving, savedOnce, error }. Code and notes autosave a moment
+ *  after typing (each language on its own). */
 export function useProblem(id) {
   const [saved, setSaved] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [savedOnce, setSavedOnce] = useState(false);
   const [error, setError] = useState('');
-  const pending = useRef(null);
+  const pending = useRef({});
   const timer = useRef(null);
   useEffect(() => {
-    setSaved(null); setError('');
-    if (!LIVE) { const c = (local.get().code || {})[id] || {}; setSaved({ code: c.code || '', solved: !!c.solved }); return; }
+    setSaved(null); setError(''); setSavedOnce(false);
+    if (!LIVE) { setSaved(shape(localView((local.get().code || {})[id] || {}))); return; }
     let on = true;
-    http(`/api/me/coding/${id}`).then((r) => on && setSaved({ code: r.code, solved: r.solved }), (e) => { if (on) { setError(e.message); setSaved({ code: '', solved: false }); } });
+    http(`/api/me/coding/${id}`).then((r) => on && setSaved(shape(r)), (e) => { if (on) { setError(e.message); setSaved(shape(null)); } });
     return () => { on = false; };
   }, [id]);
   const flush = useCallback(async () => {
-    const code = pending.current; pending.current = null; timer.current = null;
-    if (code === null) return;
-    try { await put(id, { code }); setError(''); } catch (e) { setError(e.message); } finally { setSaving(!!timer.current); }
+    const jobs = pending.current; pending.current = {}; timer.current = null;
+    const keys = Object.keys(jobs);
+    if (!keys.length) { setSaving(false); return; }
+    try {
+      for (const k of keys) await put(id, k === 'notes' ? { notes: jobs[k] } : { lang: k, code: jobs[k] });
+      setError(''); setSavedOnce(true);
+    } catch (e) { setError(e.message); } finally { setSaving(!!timer.current); }
   }, [id]);
   useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); flush(); } }, [flush]);
-  const setCode = useCallback((code) => {
-    pending.current = code; setSaving(true);
+  const later = useCallback((k, v) => {
+    pending.current = { ...pending.current, [k]: v }; setSaving(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(flush, 800);
   }, [flush]);
-  const passed = useCallback(async (code) => {
-    clearTimeout(timer.current); timer.current = null; pending.current = null;
-    setSaved((s) => ({ ...(s || {}), code, solved: true }));
-    try { await put(id, { code, passed: true }); setError(''); } catch (e) { setError(e.message); } finally { setSaving(false); }
+  const setCode = useCallback((lang, code) => {
+    setSaved((s) => (s ? { ...s, codes: { ...s.codes, [lang]: code } } : s));
+    later(lang, code);
+  }, [later]);
+  const setNotes = useCallback((text) => { setSaved((s) => (s ? { ...s, notes: text } : s)); later('notes', text); }, [later]);
+  const record = useCallback(async (lang, code, submission, pass) => {
+    const sub = { ...submission, at: Date.now() };
+    setSaved((s) => ({ ...(s || shape(null)), solved: (s?.solved || false) || pass, submissions: [sub, ...(s?.submissions || [])].slice(0, 50) }));
+    const { [lang]: _drop, ...rest } = pending.current;
+    pending.current = rest;
+    try { await put(id, { lang, code, submission, ...(pass ? { passed: true } : {}) }); setError(''); setSavedOnce(true); } catch (e) { setError(e.message); }
   }, [id]);
-  return { saved, setCode, passed, saving, error };
+  const passed = useCallback((lang, code, submission) => record(lang, code, submission, true), [record]);
+  const submitted = useCallback((lang, code, submission) => record(lang, code, submission, false), [record]);
+  return { saved, setCode, setNotes, passed, submitted, saving, savedOnce, error };
 }

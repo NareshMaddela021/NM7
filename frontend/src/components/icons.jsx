@@ -113,3 +113,8 @@ export const IcMobile = make(<><rect x="7" y="2.5" width="10" height="19" rx="2"
 
 // --- section C (builder, public and other pages, lib) ---
 // (end of section C)
+export const IcMaximize = make(<><path d="M4 9V4h5" /><path d="M20 9V4h-5" /><path d="M4 15v5h5" /><path d="M20 15v5h-5" /></>);
+export const IcMinimize = make(<><path d="M9 4v5H4" /><path d="M15 4v5h5" /><path d="M9 20v-5H4" /><path d="M15 20v-5h5" /></>);
+export const IcColumns = make(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path d="M15 4v16" /></>);
+export const IcBug = make(<><rect x="8" y="7" width="8" height="12" rx="4" /><path d="M12 7V5" /><path d="M9.5 5.5 8 4" /><path d="M14.5 5.5 16 4" /><path d="M8 11H4" /><path d="M20 11h-4" /><path d="M8 15H5" /><path d="M19 15h-3" /></>);
+export const IcFocus = make(<><circle cx="12" cy="12" r="3" /><path d="M4 8V5a1 1 0 0 1 1-1h3" /><path d="M16 4h3a1 1 0 0 1 1 1v3" /><path d="M20 16v3a1 1 0 0 1-1 1h-3" /><path d="M8 20H5a1 1 0 0 1-1-1v-3" /></>);

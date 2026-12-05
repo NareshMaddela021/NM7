@@ -1,0 +1,45 @@
+// The JavaScript coding engine (a web worker, thrown away after one check): lockdown() first, then the person's code
+// is loaded and its function is called once per case. console.log is captured per case. Whole numbers bigger than
+// 2^53 arrive as BigInt. Answers go back as JSON text (BigInt as its digits), and the page compares them with the
+// expected values without ever parsing those as JavaScript numbers (lib/coding/rawjson.js).
+// In:  { code, fn, cases (JSON text [{ a: [args], e? }]) }.
+// Out: { type: 'result', json: { printed, error?, cases: [{ got, out, error }] } }.
+import { lockdown } from '../playground/lockdown';
+import { show } from '../playground/format';
+import { parse } from './rawjson';
+import { toJson, toValue, where } from './jsvalues';
+
+const post = self.postMessage.bind(self);
+
+self.onmessage = (ev) => {
+  self.onmessage = null;
+  const { code = '', fn = '', cases = '[]' } = ev.data || {};
+  let buf = [];
+  const line = (...a) => { if (buf.length < 200) buf.push(a.map((x) => (typeof x === 'string' ? x : show(x))).join(' ')); };
+  const console = { log: line, info: line, debug: line, warn: line, error: line, table: line, dir: line, trace: line, group: line, groupEnd: () => {}, time: () => {}, timeEnd: () => {}, assert: (ok, ...a) => { if (!ok) line('Assertion failed:', ...a); }, clear: () => {} };
+  self.console = console;
+  lockdown(self);
+  const take = () => { const s = buf.join('\n').slice(0, 2000); buf = []; return s; };
+  let f;
+  try {
+    f = new Function('console', `${code}\n;return typeof ${fn} === 'function' ? ${fn} : undefined;\n//# sourceURL=solution.js`)(console);
+  } catch (e) {
+    post({ type: 'result', json: JSON.stringify({ error: where(e), printed: take(), cases: [] }) });
+    return;
+  }
+  const printed = take();
+  if (typeof f !== 'function') {
+    post({ type: 'result', json: JSON.stringify({ error: `Write a function named ${fn} (keep the first line: function ${fn}(...) {)`, printed, cases: [] }) });
+    return;
+  }
+  const out = [];
+  for (const c of parse(cases).v) {
+    const obj = Object.fromEntries(c.v);
+    const args = (obj.a?.v || []).map(toValue);
+    const row = { got: null, out: '', error: '' };
+    try { row.got = toJson(f(...args)); } catch (e) { row.error = e instanceof RangeError && /call stack/i.test(e.message) ? 'RangeError: too many calls inside calls (is there a base case?)' : where(e); }
+    row.out = take();
+    out.push(row);
+  }
+  post({ type: 'result', json: JSON.stringify({ printed, cases: out }) });
+};
