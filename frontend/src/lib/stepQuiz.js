@@ -3,8 +3,9 @@
 // Pass mark 70%: 7 of 10, or 4 of 5 for the projects step. Options are shuffled on every attempt.
 import AI_ENGINEER from '../content/quizzes/ai-engineer.json';
 import DATA_ANALYST from '../content/quizzes/data-analyst.json';
+import DATA_SCIENTIST from '../content/quizzes/data-scientist.json';
 
-export const QUIZZES = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST };
+export const QUIZZES = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST };
 
 export const quizFor = (slug, stepId) => QUIZZES[slug]?.steps?.[stepId] || null;
 export const passMark = (n, pct = 70) => Math.ceil((pct * n) / 100 - 1e-9);
