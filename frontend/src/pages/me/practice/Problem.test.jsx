@@ -26,6 +26,13 @@ describe('practice problem page 2.0', () => {
     expect(out).toContain('data-testid="pp-debug-btn"');
     expect(out).toContain('Example 1');
   });
+  it('shows the follow-up under the constraints for a Medium problem', () => {
+    const out = draw('basics-m1');
+    expect(out).toContain('Follow-up');
+    expect(out).toContain('Can you skip even numbers after 2');
+    expect(out.indexOf('Constraints')).toBeLessThan(out.indexOf('Follow-up'));
+    expect(draw('basics-e1')).not.toContain('Follow-up');
+  });
   it('layouts, split and headlines', () => {
     expect(LAYOUTS.map((l) => l.id)).toEqual(['default', 'side', 'notes', 'debug']);
     expect(DEFAULTS.lang).toBe('python');
