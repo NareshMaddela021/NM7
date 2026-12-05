@@ -2,7 +2,9 @@
 // raw JSON text and every value goes back to JavaScript as display text, so numbers bigger than 2^53 stay exact
 // (JavaScript never parses them). Results: JSON text of
 //   { error } (the code did not run, or has no function with that name), or
-//   { tests: [{ ok, args, expected, got, error, out }] }   (out = what the code printed during that test)
+//   { tests: [{ ok, args, expected, got, error, out }], printed }   (out = what the code printed during that test;
+//   printed = what it printed while loading, before the tests). The tests are [[args, expected], ...] or
+//   [{"a": args, "e": expected}, ...]; a case without "e" (one the person typed) has ok = null and expected "".
 // Lists and tuples count as the same; numbers with a decimal point match within 1e-6.
 export const HARNESS = String.raw`
 import json, copy, io, sys, traceback
@@ -50,26 +52,33 @@ def _nm7_where(e):
 def _nm7_check(code, fn, tests_json):
     ns = {"__name__": "__nm7__"}
     out = io.StringIO()
+    printed = ""
     real = sys.stdout
     try:
         sys.stdout = out
         exec(compile(code, "<code>", "exec"), ns)
     except BaseException as e:
-        return json.dumps({"error": _nm7_where(e)})
+        return json.dumps({"error": _nm7_where(e), "printed": out.getvalue()[:2000]})
     finally:
         sys.stdout = real
+    printed = out.getvalue()[:2000]
     f = ns.get(fn)
     if not callable(f):
-        return json.dumps({"error": "Write a function named " + fn + " (keep the first line: def " + fn + "(...):)"})
+        return json.dumps({"error": "Write a function named " + fn + " (keep the first line: def " + fn + "(...):)", "printed": printed})
     results = []
-    for args, expected in json.loads(tests_json):
-        row = {"args": ", ".join(_nm7_show(a, 200) for a in args), "expected": _nm7_show(expected), "got": "", "error": "", "ok": False}
+    for case in json.loads(tests_json):
+        if isinstance(case, dict):
+            args, known, expected = case.get("a", []), "e" in case, case.get("e")
+        else:
+            args, known, expected = case[0], True, case[1]
+        row = {"args": ", ".join(_nm7_show(a, 200) for a in args), "expected": _nm7_show(expected) if known else "", "got": "", "error": "", "ok": False if known else None}
         buf = io.StringIO()
         try:
             sys.stdout = buf
             got = f(*copy.deepcopy(args))
             row["got"] = _nm7_show(_nm7_norm(got))
-            row["ok"] = _nm7_same(_nm7_norm(got), _nm7_norm(expected))
+            if known:
+                row["ok"] = _nm7_same(_nm7_norm(got), _nm7_norm(expected))
         except RecursionError:
             row["error"] = "RecursionError: too many calls inside calls (is there a base case?)"
         except BaseException as e:
@@ -78,5 +87,5 @@ def _nm7_check(code, fn, tests_json):
             sys.stdout = real
         row["out"] = buf.getvalue()[:1000]
         results.append(row)
-    return json.dumps({"tests": results})
+    return json.dumps({"tests": results, "printed": printed})
 `;

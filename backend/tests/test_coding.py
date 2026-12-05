@@ -6,7 +6,16 @@ from tests.conftest import signup
 async def test_code_saves_and_a_pass_counts(client, outbox, make_client):
     await signup(client, outbox)
     r = await client.get("/api/me/coding/b001")
-    assert r.status_code == 200 and r.json() == {"id": "b001", "code": "", "solved": False, "updatedAt": None}
+    blank = {"python": "", "javascript": "", "java": "", "cpp": ""}
+    assert r.status_code == 200 and r.json() == {
+        "id": "b001",
+        "code": "",
+        "codes": blank,
+        "notes": "",
+        "submissions": [],
+        "solved": False,
+        "updatedAt": None,
+    }
     r = await client.put("/api/me/coding/b001", json={"code": "def add(a, b):\n    return a + b\n"})
     assert r.status_code == 200, r.text
     assert r.json()["solved"] is False and r.json()["code"].startswith("def add")
@@ -23,6 +32,30 @@ async def test_code_saves_and_a_pass_counts(client, outbox, make_client):
     other = make_client()
     await signup(other, outbox, email="ravi@example.com", name="Ravi Kumar")
     assert (await other.get("/api/me/coding")).json()["solved"] == []
+
+
+async def test_code_per_language_notes_and_submissions(client, outbox):
+    await signup(client, outbox)
+    await client.put("/api/me/coding/b001", json={"code": "def f(): pass"})
+    r = await client.put("/api/me/coding/b001", json={"code": "function f() {}", "lang": "javascript"})
+    assert r.json()["codes"] == {"python": "def f(): pass", "javascript": "function f() {}", "java": "", "cpp": ""}
+    assert r.json()["code"] == "def f(): pass"  # the Python code stays in "code" (older pages read it)
+    r = await client.put("/api/me/coding/b001", json={"notes": "Use n % 2."})
+    assert r.json()["notes"] == "Use n % 2." and r.json()["codes"]["javascript"] == "function f() {}"
+    wrong = {"lang": "javascript", "verdict": "wrong", "passed": 2, "total": 5, "ms": 40}
+    await client.put("/api/me/coding/b001", json={"submission": wrong})
+    ok = {"lang": "python", "verdict": "accepted", "passed": 5, "total": 5, "ms": 30}
+    r = await client.put("/api/me/coding/b001", json={"passed": True, "submission": ok})
+    subs = r.json()["submissions"]
+    assert [s["verdict"] for s in subs] == ["accepted", "wrong"] and subs[0]["at"] and subs[1]["total"] == 5
+    assert r.json()["solved"] is True
+    for _ in range(55):
+        await client.put("/api/me/coding/b001", json={"submission": wrong})
+    assert len((await client.get("/api/me/coding/b001")).json()["submissions"]) == 50
+    assert (await client.put("/api/me/coding/b001", json={"code": "x", "lang": "ruby"})).status_code == 422
+    bad = {**wrong, "verdict": "maybe"}
+    assert (await client.put("/api/me/coding/b001", json={"submission": bad})).status_code == 422
+    assert (await client.put("/api/me/coding/b001", json={"notes": "x" * 5001})).status_code == 422
 
 
 async def test_bad_input_is_refused(client, outbox):
