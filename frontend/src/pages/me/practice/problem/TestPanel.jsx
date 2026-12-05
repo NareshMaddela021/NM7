@@ -16,7 +16,7 @@ export const MESSAGES = {
 /** "Accepted", "Wrong answer", "3 of 3 passed" ... for a run or a submit. */
 export function headline(res) {
   if (!res || res.status === 'running') return '';
-  if (res.status !== 'ok') return res.status === 'soon' ? 'Coming soon' : res.status === 'stopped' ? 'Stopped' : 'Error';
+  if (res.status !== 'ok') return res.status === 'soon' ? 'Coming soon' : res.status === 'stopped' ? 'Stopped' : res.status === 'timeout' ? 'Time limit exceeded' : 'Error';
   const known = res.cases.filter((c) => c.ok !== null);
   const passed = known.filter((c) => c.ok).length;
   if (res.kind === 'submit') return passed === known.length && known.length ? 'Accepted' : 'Wrong answer';
