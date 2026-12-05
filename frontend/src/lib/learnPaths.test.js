@@ -24,7 +24,7 @@ describe('learning paths search', () => {
     expect(new Set(ROLES.map((r) => r.id)).size).toBe(101);
     expect(INDUSTRIES).toHaveLength(15);
     ROLES.forEach((r) => { expect(INDUSTRIES.some((i) => i.id === r.industry)).toBe(true); expect(r.line).toBeTruthy(); expect(r.keywords.length).toBeGreaterThan(0); });
-    expect(ROLES.filter((r) => r.ready).map((r) => r.id)).toEqual(['ai-engineer', 'data-analyst', 'data-scientist']);
+    expect(ROLES.filter((r) => r.ready).map((r) => r.id)).toEqual(['ai-engineer', 'data-analyst', 'data-scientist', 'power-bi-developer']);
   });
 });
 
