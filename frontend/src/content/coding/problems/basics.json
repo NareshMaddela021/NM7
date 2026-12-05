@@ -852,7 +852,13 @@
   "sig": "n, r",
   "params": [{"name": "n", "type": "long"}, {"name": "r", "type": "long"}],
   "returns": "long",
-  "tests": "[[[5,2],10],[[10,0],1],[[1000000,500000],996692777]]"
+  "tests": "[[[5,2],10],[[10,0],1],[[1000000,500000],996692777]]",
+  "examples": [{"input": "n = 5, r = 2", "output": "10", "explanation": "5! / (2! x 3!) = 120 / 12 = 10."}, {"input": "n = 10, r = 0", "output": "1", "explanation": "There is exactly one way to choose nothing."}, {"input": "n = 1000000, r = 500000", "output": "996692777", "explanation": "The exact number is enormous; this is its value mod 1,000,000,007."}],
+  "hints": ["nCr = n! / (r! x (n - r)!). What goes wrong with division and mod?", "You cannot divide under mod, but you can multiply by an inverse. For a prime p, the inverse of x is x^(p - 2) mod p.", "Build fact[] up to n mod p, then return fact[n] x inverse(fact[r]) x inverse(fact[n - r]) mod p, using fast power for the inverse."],
+  "followUp": "How would you answer 10^5 different (n, r) questions quickly? (Hint: precompute factorials and inverse factorials once.)",
+  "solution": {"python": "def ncr(n, r):\n    MOD = 10**9 + 7\n    fact = [1] * (n + 1)\n    for i in range(1, n + 1):\n        fact[i] = fact[i - 1] * i % MOD\n    inv = lambda x: pow(x, MOD - 2, MOD)\n    return fact[n] * inv(fact[r]) % MOD * inv(fact[n - r]) % MOD\n", "javascript": "function ncr(n, r) {\n  const MOD = 1000000007n;\n  const power = (b, e) => {\n    let res = 1n;\n    b %= MOD;\n    while (e > 0n) {\n      if (e & 1n) res = (res * b) % MOD;\n      b = (b * b) % MOD;\n      e >>= 1n;\n    }\n    return res;\n  };\n  let fn = 1n, fr = 1n, fnr = 1n, f = 1n;\n  for (let i = 1; i <= n; i++) {\n    f = (f * BigInt(i)) % MOD;\n    if (i === r) fr = f;\n    if (i === n - r) fnr = f;\n  }\n  fn = f;\n  return Number((((fn * power(fr, MOD - 2n)) % MOD) * power(fnr, MOD - 2n)) % MOD);\n}\n", "how": "nCr = n! / (r! x (n - r)!). Division does not work directly with \"mod\", so multiply by the modular inverse instead. Because 1,000,000,007 is prime, the inverse of x is x^(MOD - 2) (Fermat's little theorem), found with fast power.", "time": "O(n + log MOD)", "space": "O(n)", "commonMistake": "Dividing the factorials with / after taking mod. (a mod p) / (b mod p) is not (a / b) mod p. Use the modular inverse."},
+  "similar": ["basics-m6", "basics-e14", "basics-m2"],
+  "hidden": "[[[0,0],1],[[1,1],1],[[6,3],20],[[20,10],184756],[[52,5],2598960],[[100,50],538992043],[[1000,1],1000],[[1000,999],1000],[[100000,30000],169452473],[[999999,123456],984332785]]"
  },
  {
   "id": "basics-h2",
@@ -867,7 +873,13 @@
   "sig": "L, R",
   "params": [{"name": "L", "type": "long"}, {"name": "R", "type": "long"}],
   "returns": "long",
-  "tests": "[[[10,20],4],[[1,10],4],[[999999999900,1000000000000],4]]"
+  "tests": "[[[10,20],4],[[1,10],4],[[999999999900,1000000000000],4]]",
+  "examples": [{"input": "L = 10, R = 20", "output": "4", "explanation": "11, 13, 17 and 19."}, {"input": "L = 1, R = 10", "output": "4", "explanation": "2, 3, 5 and 7. Remember that 1 is not prime."}, {"input": "L = 999999999900, R = 1000000000000", "output": "4", "explanation": "Big numbers, but the window is only 101 numbers wide."}],
+  "hints": ["Can you sieve all numbers up to 10^12? What is the smallest piece of work you actually need?", "Any composite number up to R has a prime factor at most √R (at most 10^6).", "Sieve primes up to √R. For each prime p, cross out p x p, then every multiple of p inside [L, R]. Count what remains (and skip 1)."],
+  "followUp": "How would this change if you had many (L, R) questions?",
+  "solution": {"python": "def count_primes_range(L, R):\n    import math\n    lim = math.isqrt(R)\n    small = [True] * (lim + 1)\n    primes = []\n    for i in range(2, lim + 1):\n        if small[i]:\n            primes.append(i)\n            for j in range(i * i, lim + 1, i):\n                small[j] = False\n    seg = [True] * (R - L + 1)\n    for p in primes:\n        start = max(p * p, (L + p - 1) // p * p)\n        for j in range(start, R + 1, p):\n            seg[j - L] = False\n    for x in range(L, min(R, 1) + 1):\n        seg[x - L] = False\n    return sum(seg)\n", "javascript": "function countPrimesRange(L, R) {\n  const lim = Math.floor(Math.sqrt(R));\n  const small = new Uint8Array(lim + 1).fill(1);\n  const primes = [];\n  for (let i = 2; i <= lim; i++) {\n    if (small[i]) {\n      primes.push(i);\n      for (let j = i * i; j <= lim; j += i) small[j] = 0;\n    }\n  }\n  const seg = new Uint8Array(R - L + 1).fill(1);\n  for (const p of primes) {\n    let start = Math.max(p * p, Math.ceil(L / p) * p);\n    for (let j = start; j <= R; j += p) seg[j - L] = 0;\n  }\n  for (let x = L; x <= Math.min(R, 1); x++) seg[x - L] = 0;\n  let count = 0;\n  for (const v of seg) count += v;\n  return count;\n}\n", "how": "Segmented sieve: first find the small primes up to √R with a normal sieve. Then, only for the window L to R, cross out the multiples of each small prime. What is left uncrossed is prime.", "time": "O((R - L) log log R + √R)", "space": "O(√R + (R - L))", "commonMistake": "Sieving all the way from 1 to R. With R = 10^12 that needs far too much memory. Only sieve the window from L to R."},
+  "similar": ["basics-m3", "basics-m1", "basics-m13"],
+  "hidden": "[[[1,1],0],[[2,2],1],[[1,100],25],[[100,200],21],[[1,100000],9592],[[1000000,1100000],7216],[[999999000000,999999100000],3640],[[2,1000000],78498],[[97,97],1],[[1000000000000,1000000000000],0]]"
  },
  {
   "id": "basics-h3",
@@ -882,7 +894,13 @@
   "sig": "a, b",
   "params": [{"name": "a", "type": "string"}, {"name": "b", "type": "string"}],
   "returns": "long",
-  "tests": "[[[\"12\",\"3\"],8],[[\"2\",\"0\"],1],[[\"7\",\"4\"],1],[[\"123\",\"45678901234567890\"],9]]"
+  "tests": "[[[\"12\",\"3\"],8],[[\"2\",\"0\"],1],[[\"7\",\"4\"],1],[[\"123\",\"45678901234567890\"],9]]",
+  "examples": [{"input": "a = \"12\", b = \"3\"", "output": "8", "explanation": "12^3 = 1728, which ends in 8."}, {"input": "a = \"2\", b = \"0\"", "output": "1", "explanation": "Anything to the power 0 is 1."}, {"input": "a = \"7\", b = \"4\"", "output": "1", "explanation": "7, 9, 3, 1: the 4th power of 7 ends in 1."}],
+  "hints": ["Do you need the whole of a, or only part of it?", "Write out the last digits of 2^1, 2^2, 2^3, ... What do you notice?", "Take the last digit of a and m = (last two digits of b) % 4, using 4 if m is 0. Return last_digit^m % 10. Special case b = \"0\"."],
+  "followUp": "Why does b mod 4 only depend on the last two digits of b?",
+  "solution": {"python": "def last_digit(a, b):\n    if b == \"0\":\n        return 1\n    m = int(b[-2:]) % 4\n    if m == 0:\n        m = 4\n    return pow(int(a[-1]), m, 10)\n", "javascript": "function lastDigit(a, b) {\n  if (b === \"0\") return 1;\n  let m = Number(b.slice(-2)) % 4;\n  if (m === 0) m = 4;\n  return Number(a[a.length - 1]) ** m % 10;\n}\n", "how": "Only the last digit of a matters. Its powers repeat in a cycle of at most 4 (for example 2, 4, 8, 6). So you only need b mod 4, and b mod 4 depends only on the last two digits of b.", "time": "O(1)", "space": "O(1)", "commonMistake": "Using b mod 4 = 0 directly as the power. Then 2^4 would be treated as 2^0 = 1 instead of 6. Use 4 when the remainder is 0 (b not 0)."},
+  "similar": ["basics-m6", "basics-e2", "basics-m9"],
+  "hidden": "[[[\"0\",\"5\"],0],[[\"5\",\"123\"],5],[[\"9\",\"2\"],1],[[\"3\",\"1\"],3],[[\"2\",\"4\"],6],[[\"4\",\"1000000000000000000000\"],6],[[\"8\",\"7\"],2],[[\"1\",\"999\"],1],[[\"99999999999999999999\",\"99999999999999999999\"],9],[[\"6\",\"0\"],1]]"
  },
  {
   "id": "basics-h4",
@@ -897,7 +915,13 @@
   "sig": "k",
   "params": [{"name": "k", "type": "long"}],
   "returns": "long",
-  "tests": "[[[11],0],[[3],3],[[15],2],[[190],1]]"
+  "tests": "[[[11],0],[[3],3],[[15],2],[[190],1]]",
+  "examples": [{"input": "k = 11", "output": "0", "explanation": "123456789 then 1 0: the 11th digit is the 0 of 10."}, {"input": "k = 3", "output": "3", "explanation": "Still in the single digits."}, {"input": "k = 190", "output": "1", "explanation": "The first 189 digits cover 1 to 99, so digit 190 is the 1 of 100."}],
+  "hints": ["How many digits do all the 1-digit numbers use? And all the 2-digit numbers?", "Blocks: 9 x 1 digits, 90 x 2 digits, 900 x 3 digits ... Subtract whole blocks while k is bigger than the block.", "Once in a block of d-digit numbers: the number is start + (k - 1) // d, and the digit is position (k - 1) % d inside it."],
+  "followUp": "Can you also return which number the digit came from?",
+  "solution": {"python": "def kth_digit(k):\n    d, count, start = 1, 9, 1\n    while k > d * count:\n        k -= d * count\n        d += 1\n        count *= 10\n        start *= 10\n    num = start + (k - 1) // d\n    return int(str(num)[(k - 1) % d])\n", "javascript": "function kthDigit(k) {\n  let K = BigInt(k), d = 1n, count = 9n, start = 1n;\n  while (K > d * count) {\n    K -= d * count;\n    d += 1n;\n    count *= 10n;\n    start *= 10n;\n  }\n  const num = start + (K - 1n) / d;\n  return Number(String(num)[Number((K - 1n) % d)]);\n}\n", "how": "Skip whole blocks: 9 one-digit numbers (9 digits), 90 two-digit numbers (180 digits), 900 three-digit numbers, and so on. Once you know the block, work out which number and which digit inside it.", "time": "O(log k)", "space": "O(1)", "commonMistake": "Building the long string 123456789101112... until it has k digits. For k = 10^18 that is impossible. Skip whole blocks instead."},
+  "similar": ["basics-e6", "basics-m20", "basics-e3"],
+  "hidden": "[[[1],1],[[9],9],[[10],1],[[12],1],[[189],9],[[191],0],[[1000],3],[[2889],9],[[1000000000],1],[[1000000000000000000],3]]"
  },
  {
   "id": "basics-h5",
@@ -912,7 +936,13 @@
   "sig": "n, k",
   "params": [{"name": "n", "type": "long"}, {"name": "k", "type": "long"}],
   "returns": "long",
-  "tests": "[[[7,3],4],[[1,5],1],[[5,2],3]]"
+  "tests": "[[[7,3],4],[[1,5],1],[[5,2],3]]",
+  "examples": [{"input": "n = 7, k = 3", "output": "4", "explanation": "People leave in the order 3, 6, 2, 7, 5, 1. Person 4 is left."}, {"input": "n = 1, k = 5", "output": "1", "explanation": "Only one person, so they win."}, {"input": "n = 5, k = 2", "output": "3", "explanation": "People leave in the order 2, 4, 1, 5. Person 3 is left."}],
+  "hints": ["Try small cases by hand: who wins with 1 person? 2 people? 3?", "If you know the winner for m - 1 people, the winner for m people is shifted by k places around the circle.", "j = 0; for m from 2 to n: j = (j + k) % m. Return j + 1."],
+  "followUp": "For k = 2 there is a neat formula using the highest power of 2 below n. Can you find it?",
+  "solution": {"python": "def josephus(n, k):\n    j = 0\n    for m in range(2, n + 1):\n        j = (j + k) % m\n    return j + 1\n", "javascript": "function josephus(n, k) {\n  let j = 0;\n  for (let m = 2; m <= n; m++) j = (j + k) % m;\n  return j + 1;\n}\n", "how": "Solve it for 1 person, then 2, then 3 ... When one more person joins, the winner's position shifts by k around a circle of the new size: J(m) = (J(m - 1) + k) % m. Positions here start at 0, so add 1 at the end.", "time": "O(n)", "space": "O(1)", "commonMistake": "Really removing people from a list. Each removal shifts the list, so with 10^6 people it is far too slow. Use the formula."},
+  "similar": ["basics-e10", "basics-m18", "basics-m20"],
+  "hidden": "[[[2,1],2],[[2,2],1],[[10,1],10],[[10,3],4],[[41,3],31],[[100,7],50],[[1000,1000000000],793],[[1000000,2],951425],[[1000000,999999937],946435],[[6,6],4]]"
  },
  {
   "id": "basics-h6",
@@ -927,7 +957,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "long",
-  "tests": "[[[12], 51], [[9], 45], [[100], 901], [[999999999999999], 67500000000000000]]"
+  "tests": "[[[12], 51], [[9], 45], [[100], 901], [[999999999999999], 67500000000000000]]",
+  "examples": [{"input": "n = 12", "output": "51", "explanation": "1 to 9 give 45; then 10, 11, 12 give 1 + 2 + 3 = 6."}, {"input": "n = 9", "output": "45", "explanation": "1 + 2 + ... + 9."}, {"input": "n = 100", "output": "901", "explanation": "Each of 0 to 9 appears 10 times in units and tens (900), plus the 1 of 100."}],
+  "hints": ["For one place (say, the units), how often does each digit 0 to 9 appear?", "In every block of 10 numbers, units go 0 to 9 once (sum 45). The same idea works for tens with blocks of 100.", "For each place p: full rounds give (n // (10p)) x 45 x p; the current digit cur adds cur x (cur - 1) / 2 x p plus cur x (n % p + 1)."],
+  "followUp": "Can you find the digit sum of all numbers from L to R?",
+  "solution": {"python": "def digit_sum_range(n):\n    total, p = 0, 1\n    while p <= n:\n        high = n // (p * 10)\n        cur = (n // p) % 10\n        low = n % p\n        total += high * 45 * p\n        total += cur * (cur - 1) // 2 * p\n        total += cur * (low + 1)\n        p *= 10\n    return total\n", "javascript": "const big = (x) => (x <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(x) : x);\nfunction digitSumRange(n) {\n  const N = BigInt(n);\n  let total = 0n;\n  for (let p = 1n; p <= N; p *= 10n) {\n    const high = N / (p * 10n);\n    const cur = (N / p) % 10n;\n    const low = N % p;\n    total += high * 45n * p;\n    total += ((cur * (cur - 1n)) / 2n) * p;\n    total += cur * (low + 1n);\n  }\n  return big(total);\n}\n", "how": "Look at one place at a time (units, tens, hundreds ...). In each full round of 10 x p numbers, the digits 0 to 9 each appear p times in that place, adding 45 x p. Then add the part of the last, unfinished round.", "time": "O(log n)", "space": "O(1)", "commonMistake": "Looping from 1 to n and adding digit sums. For n = 10^15 that never finishes. Count each place instead."},
+  "similar": ["basics-e2", "basics-m9", "basics-h7"],
+  "hidden": "[[[1],1],[[10],46],[[11],48],[[19],100],[[99],900],[[1000],13501],[[123456],2700051],[[1000000000],40500000001],[[999999999999999],67500000000000000],[[1000000000000000],67500000000000001]]"
  },
  {
   "id": "basics-h7",
@@ -942,7 +978,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "long",
-  "tests": "[[[20], 18], [[6], 6], [[77], 62], [[1000000000000000000], 150094635296999121]]"
+  "tests": "[[[20], 18], [[6], 6], [[77], 62], [[1000000000000000000], 150094635296999121]]",
+  "examples": [{"input": "n = 20", "output": "18", "explanation": "7 and 17 are skipped: 20 - 2 = 18."}, {"input": "n = 6", "output": "6", "explanation": "No 7 yet."}, {"input": "n = 77", "output": "62", "explanation": "Skips 7, 17, 27, 37, 47, 57, 67 and 70 to 77: 15 numbers."}],
+  "hints": ["How many 1-digit numbers have no 7? How many 2-digit strings?", "Without the digit 7 there are only 9 possible digits, so it is like counting in base 9.", "Walk the digits of n left to right. Add (digits below d, skipping 7) x 9^(remaining places). Stop if d is 7; if you never hit 7, count n itself. Subtract 1 for 0."],
+  "followUp": "How would you count numbers without a 7 and without a 4?",
+  "solution": {"python": "def count_no_seven(n):\n    s = str(n)\n    length = len(s)\n    result = 0\n    for i, ch in enumerate(s):\n        d = int(ch)\n        smaller = d - 1 if d > 7 else d\n        result += smaller * 9 ** (length - i - 1)\n        if d == 7:\n            break\n    else:\n        result += 1\n    return result - 1\n", "javascript": "const big = (x) => (x <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(x) : x);\nfunction countNoSeven(n) {\n  const s = String(n);\n  const L = s.length;\n  let result = 0n;\n  let hitSeven = false;\n  for (let i = 0; i < L; i++) {\n    const d = Number(s[i]);\n    const smaller = BigInt(d > 7 ? d - 1 : d);\n    result += smaller * 9n ** BigInt(L - i - 1);\n    if (d === 7) {\n      hitSeven = true;\n      break;\n    }\n  }\n  if (!hitSeven) result += 1n;\n  return big(result - 1n);\n}\n", "how": "Count the numbers from 0 to n with no 7 by going digit by digit. At each place you may put any allowed digit smaller than the one in n (9 choices per later place, since 7 is banned). If n itself contains a 7, stop there. Subtract 1 at the end to drop 0.", "time": "O(number of digits)", "space": "O(1)", "commonMistake": "Forgetting to stop when n has a 7. Everything after that digit would be counted even though n itself is not allowed."},
+  "similar": ["basics-h6", "basics-m7", "basics-e6"],
+  "hidden": "[[[1],1],[[7],6],[[8],7],[[70],62],[[100],81],[[777],566],[[1000],729],[[123456789],54480923],[[999999999999999999],150094635296999120],[[1000000000000000000],150094635296999121]]"
  },
  {
   "id": "basics-h8",
@@ -957,7 +999,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "bigint",
-  "tests": "[[[4], 15], [[1], 1], [[10], 87], [[1000000000000], 822467033425357340138978]]"
+  "tests": "[[[4], 15], [[1], 1], [[10], 87], [[1000000000000], 822467033425357340138978]]",
+  "examples": [{"input": "n = 4", "output": "15", "explanation": "σ(1) + σ(2) + σ(3) + σ(4) = 1 + 3 + 4 + 7."}, {"input": "n = 1", "output": "1", "explanation": "σ(1) = 1."}, {"input": "n = 10", "output": "87", "explanation": "Adding the divisor sums of 1 to 10."}],
+  "hints": ["Flip it: for one number d, how many k up to n have d as a divisor?", "d divides n // d of the numbers. So the answer is the sum of d x (n // d) for d from 1 to n.", "n // d stays the same for a range of d. Jump: q = n // d, e = n // q, add q x (d + ... + e), then set d = e + 1."],
+  "followUp": "Can you count the total number of divisors from 1 to n the same way?",
+  "solution": {"python": "def sum_divisors_upto(n):\n    total = 0\n    d = 1\n    while d <= n:\n        q = n // d\n        e = n // q\n        total += q * (d + e) * (e - d + 1) // 2\n        d = e + 1\n    return total\n", "javascript": "const big = (x) => (x <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(x) : x);\nfunction sumDivisorsUpto(n) {\n  const N = BigInt(n);\n  let total = 0n;\n  let d = 1n;\n  while (d <= N) {\n    const q = N / d;\n    const e = N / q;\n    total += (q * (d + e) * (e - d + 1n)) / 2n;\n    d = e + 1n;\n  }\n  return big(total);\n}\n", "how": "Turn the sum around: instead of adding the divisors of each k, ask how many numbers up to n each d divides. That is n // d, so the answer is the sum of d x (n // d). n // d only takes about 2√n different values, so group the ds that share the same value.", "time": "O(√n)", "space": "O(1)", "commonMistake": "Looping d from 1 to n and adding d x (n // d). Correct, but 10^12 steps. Group equal values of n // d."},
+  "similar": ["basics-m10", "basics-m8", "basics-h10"],
+  "hidden": "[[[2],4],[[3],8],[[5],21],[[100],8299],[[1000],823081],[[123456],12535655525],[[1000000],822468118437],[[1000000000],822467034112360628],[[1000000000000],822467033425357340138978],[[999999999999],822467033422857645316807]]"
  },
  {
   "id": "basics-h9",
@@ -972,7 +1020,13 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "bigint",
-  "tests": "[[[4], 11], [[1], 1], [[10], 31], [[1000000000000000000], 13122212213313233323123313213211312231]]"
+  "tests": "[[[4], 11], [[1], 1], [[10], 31], [[1000000000000000000], 13122212213313233323123313213211312231]]",
+  "examples": [{"input": "n = 4", "output": "11", "explanation": "1, 2, 3, 11: the 4th number is 11."}, {"input": "n = 1", "output": "1", "explanation": "The first number."}, {"input": "n = 10", "output": "31", "explanation": "1, 2, 3, 11, 12, 13, 21, 22, 23, 31."}],
+  "hints": ["Write out the first 12 numbers. Which earlier problem does the pattern remind you of?", "It is like Excel column names (A to Z), but with 3 digits: 1, 2, 3.", "While n > 0: n -= 1; put (n % 3 + 1) in front; n //= 3."],
+  "followUp": "Can you go the other way: given a number made of 1, 2, 3, find its position?",
+  "solution": {"python": "def only_123(n):\n    s = \"\"\n    while n > 0:\n        n -= 1\n        s = str(n % 3 + 1) + s\n        n //= 3\n    return int(s)\n", "javascript": "function only123(n) {\n  let N = BigInt(n);\n  let s = \"\";\n  while (N > 0n) {\n    N -= 1n;\n    s = String(N % 3n + 1n) + s;\n    N /= 3n;\n  }\n  return BigInt(s) <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(s) : BigInt(s);\n}\n", "how": "This is counting in base 3 with digits 1, 2, 3 instead of 0, 1, 2 (there is no zero), just like Excel column names use A to Z. Subtract 1 before each step, take % 3 and add 1 to get the digit.", "time": "O(log n)", "space": "O(log n)", "commonMistake": "Writing n in ordinary base 3 and adding 1 to each digit. That breaks at 3: you would get 11 instead of 3. Subtract 1 before each step."},
+  "similar": ["basics-m20", "basics-m7", "basics-h7"],
+  "hidden": "[[[2],2],[[3],3],[[5],12],[[12],33],[[13],111],[[39],333],[[40],1111],[[1000],323231],[[1000000],1212133131231],[[1000000000000000000],13122212213313233323123313213211312231]]"
  },
  {
   "id": "basics-h10",
@@ -987,6 +1041,12 @@
   "sig": "n",
   "params": [{"name": "n", "type": "long"}],
   "returns": "long",
-  "tests": "[[[36], 12], [[1], 1], [[13], 12], [[1000000000000], 400000000000]]"
+  "tests": "[[[36], 12], [[1], 1], [[13], 12], [[1000000000000], 400000000000]]",
+  "examples": [{"input": "n = 36", "output": "12", "explanation": "36 x (1 - 1/2) x (1 - 1/3) = 12."}, {"input": "n = 1", "output": "1", "explanation": "By definition, φ(1) = 1."}, {"input": "n = 13", "output": "12", "explanation": "For a prime p, every number from 1 to p - 1 counts."}],
+  "hints": ["What does it mean to share no common factor with n?", "Each prime p that divides n removes 1 in every p numbers.", "Find each different prime p of n (dividing it out fully), and do result -= result // p. Handle a leftover prime above √n."],
+  "followUp": "How would you find φ for every number from 1 to 10^6 at once? (Hint: a sieve.)",
+  "solution": {"python": "def totient(n):\n    result = n\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            while n % i == 0:\n                n //= i\n            result -= result // i\n        i += 1\n    if n > 1:\n        result -= result // n\n    return result\n", "javascript": "function totient(n) {\n  let result = n;\n  for (let i = 2; i * i <= n; i++) {\n    if (n % i === 0) {\n      while (n % i === 0) n /= i;\n      result -= result / i;\n    }\n  }\n  if (n > 1) result -= result / n;\n  return result;\n}\n", "how": "For each different prime p that divides n, one in every p numbers shares that factor, so multiply by (1 - 1/p). Find the primes like in \"Prime factors\" and apply result -= result // p for each one.", "time": "O(√n)", "space": "O(1)", "commonMistake": "Applying the formula once for every repeated factor. For 36 = 2 x 2 x 3 x 3, use 2 and 3 only once each."},
+  "similar": ["basics-m14", "basics-m2", "basics-h8"],
+  "hidden": "[[[2],1],[[6],2],[[10],4],[[97],96],[[100],40],[[720720],138240],[[999999999989],999999999988],[[1000000000000],400000000000],[[600851475143],591194251200],[[30030],5760]]"
  }
 ]

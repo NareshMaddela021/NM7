@@ -90,10 +90,10 @@ describe('hidden tests and solutions', () => {
   });
 });
 
-describe('content batches 1-4 (E1-E20, M1-M20)', () => {
-  const batch = PROBLEMS.filter((x) => x.topic === 'basics' && /^[EM]([1-9]|1[0-9]|20)$/.test(x.code));
+describe('content batches 1-5 (E1-E20, M1-M20, H1-H10)', () => {
+  const batch = PROBLEMS.filter((x) => x.topic === 'basics' && /^([EM]([1-9]|1[0-9]|20)|H([1-9]|10))$/.test(x.code));
   it('has 3 examples, 3 hints, a solution in Python and JavaScript, similar questions and 10 hidden tests', () => {
-    expect(batch).toHaveLength(40);
+    expect(batch).toHaveLength(50);
     for (const x of batch) {
       expect(x.examples).toHaveLength(3);
       expect(x.hints).toHaveLength(3);
@@ -130,6 +130,10 @@ describe('content batches 1-4 (E1-E20, M1-M20)', () => {
     expect(problemById('basics-m5').hidden).toContain('[[1000000000000000000],249999999999999995]');
     expect(problemById('basics-m7').hidden).toContain('[[1000000000000000000],"110111100000101101101011001110100111011001000000000000000000"]');
     expect(problemById('basics-e19').hidden).toContain('[[999999999999999999],150094635296999121]');
+    expect(problemById('basics-h9').hidden).toContain('[[1000000000000000000],13122212213313233323123313213211312231]');
+    expect(problemById('basics-h7').hidden).toContain('[[1000000000000000000],150094635296999121]');
+    expect(problemById('basics-h6').hidden).toContain('[[1000000000000000],67500000000000001]');
+    expect(problemById('basics-h3').hidden).toContain('[["99999999999999999999","99999999999999999999"],9]');
   });
   it('compares decimals with a small tolerance (1600 matches 1600.0)', () => {
     const e11 = problemById('basics-e11');
