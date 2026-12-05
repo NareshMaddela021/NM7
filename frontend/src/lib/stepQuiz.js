@@ -5,8 +5,9 @@ import AI_ENGINEER from '../content/quizzes/ai-engineer.json';
 import DATA_ANALYST from '../content/quizzes/data-analyst.json';
 import DATA_SCIENTIST from '../content/quizzes/data-scientist.json';
 import POWER_BI_DEVELOPER from '../content/quizzes/power-bi-developer.json';
+import DATA_ENGINEER from '../content/quizzes/data-engineer.json';
 
-export const QUIZZES = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST, 'power-bi-developer': POWER_BI_DEVELOPER };
+export const QUIZZES = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST, 'power-bi-developer': POWER_BI_DEVELOPER, 'data-engineer': DATA_ENGINEER };
 
 export const quizFor = (slug, stepId) => QUIZZES[slug]?.steps?.[stepId] || null;
 export const passMark = (n, pct = 70) => Math.ceil((pct * n) / 100 - 1e-9);
