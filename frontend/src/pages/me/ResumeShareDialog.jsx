@@ -33,6 +33,7 @@ export default function ResumeShareDialog({ me, r, onClose }) {
   };
   const turnOn = () => save({ on: true, slug: sh.slug || slugOf(me.account?.name), resumeId: r.id, hidePhone: hide, hideEmail: hide }, 'Link turned on');
   const turnOff = () => save({ on: false }, 'Sharing stopped');
+  const showHere = () => save({ resumeId: r.id }, 'Your link shows this resume now'); // same link, same settings
   const setHidden = (v) => { setHide(v); if (onHere) save({ hidePhone: v, hideEmail: v }); };
   const copy = async () => { try { await navigator.clipboard.writeText(link); trackShare('copy'); toast('Link copied'); } catch { toast(`Copy this: ${link}`); } };
   const app = (channel, label) => (
@@ -49,7 +50,12 @@ export default function ResumeShareDialog({ me, r, onClose }) {
           </span>
           <input type="checkbox" role="switch" className="sh-toggle" aria-label="Share link" checked={onHere} disabled={busy} onChange={(e) => (e.target.checked ? turnOn() : turnOff())} data-testid="resume-share-toggle" />
         </label>
-        {other && <span className="xs muted">Your link shows “{other.name}” now. Turning it on here makes it show this resume instead (you have one link).</span>}
+        {other && (
+          <div className="stack g8" data-testid="resume-share-other">
+            <span className="xs muted">Your link shows “{other.name}” now. You have one link; it can show one resume at a time.</span>
+            <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={showHere} data-testid="resume-share-show-here">Show this resume on my link</button>
+          </div>
+        )}
         <label className="row g8 small sh-check"><input type="checkbox" checked={hide} disabled={busy} onChange={(e) => setHidden(e.target.checked)} data-testid="resume-share-hide" />Hide my phone and email on the shared page</label>
         {busy && <span className="row g8 xs muted" role="status"><Spinner /> Saving…</span>}
         {onHere && link && (
