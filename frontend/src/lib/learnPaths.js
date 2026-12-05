@@ -7,11 +7,12 @@ import DATA_SCIENTIST from '../content/roadmaps/data-scientist.json';
 import POWER_BI_DEVELOPER from '../content/roadmaps/power-bi-developer.json';
 import DATA_ENGINEER from '../content/roadmaps/data-engineer.json';
 import PROMPT_ENGINEER from '../content/roadmaps/prompt-engineer.json';
+import FULL_STACK_DEVELOPER from '../content/roadmaps/full-stack-developer.json';
 
 export const INDUSTRIES = DATA.industries;
 export const ROLES = DATA.roles;
 export const DEGREES = DATA.degrees;
-export const ROADMAPS = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST, 'power-bi-developer': POWER_BI_DEVELOPER, 'data-engineer': DATA_ENGINEER, 'prompt-engineer': PROMPT_ENGINEER };
+export const ROADMAPS = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST, 'power-bi-developer': POWER_BI_DEVELOPER, 'data-engineer': DATA_ENGINEER, 'prompt-engineer': PROMPT_ENGINEER, 'full-stack-developer': FULL_STACK_DEVELOPER };
 export const TITLE = 'Learning paths';
 export const SUBTITLE = 'Pick a job role. Follow a step-by-step roadmap with free resources and practice questions, and track your progress.';
 export const SEARCH_HINT = 'Search a role or skill, e.g. Accountant, Python';
