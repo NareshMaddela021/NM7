@@ -39,6 +39,8 @@ describe('practice problem page 2.0', () => {
     expect(clampSplit(5)).toBe(25);
     expect(clampSplit(99)).toBe(70);
     expect(headline({ status: 'ok', kind: 'submit', cases: [{ ok: true }, { ok: true }] })).toBe('Accepted');
+    expect(headline({ status: 'timeout' })).toBe('Time limit exceeded'); // Python and JavaScript both end with this status
+    expect(headline({ status: 'error', error: 'SyntaxError: invalid syntax' })).toBe('Error');
     expect(headline({ status: 'ok', kind: 'submit', cases: [{ ok: true }, { ok: false }] })).toBe('Wrong answer');
     expect(headline({ status: 'ok', kind: 'run', cases: [{ ok: true }, { ok: null }] })).toBe('All passed');
     expect(headline({ status: 'soon' })).toBe('Coming soon');
