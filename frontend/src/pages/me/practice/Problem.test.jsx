@@ -60,3 +60,18 @@ describe('layouts menu', () => {
     expect(renderToStaticMarkup(<LayoutPicture id="focus" />)).not.toContain('pp-pic-Q');
   });
 });
+
+describe('solution tab', () => {
+  it('shows a tab per language, how it works, time, space and the common mistake', async () => {
+    const { SolutionBody } = await import('./problem/Question');
+    const { problemById } = await import('../../../lib/coding');
+    const out = renderToStaticMarkup(<SolutionBody p={problemById('basics-e2')} lang="javascript" />);
+    expect(out).toContain('>Python<');
+    expect(out).toContain('>JavaScript<');
+    expect(out).toMatch(/data-testid="pp-sol-javascript"[^>]*aria-selected="true"|aria-selected="true"[^>]*data-testid="pp-sol-javascript"/);
+    expect(out).toContain('function digitSum(n)');
+    expect(out).toContain('How it works');
+    expect(out).toContain('O(d), d = number of digits');
+    expect(out).toContain('Common mistake');
+  });
+});

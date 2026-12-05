@@ -5,7 +5,7 @@ import { toValue, toJson, where } from './jsvalues';
 import { judge, inputText } from './judge';
 import { withAnswers, startCases, allCases, MAX_CASES } from './cases';
 import { runOnRunner, SOON } from './runner';
-import { examplesOf, hintsOf, readExample, similarOf, solutionOf, problemById, starter } from '../coding';
+import { PROBLEMS, examplesOf, hintsOf, readExample, similarOf, solutionOf, problemById, starter } from '../coding';
 
 const p = problemById('basics-e1');
 
@@ -107,8 +107,11 @@ describe('problem parts', () => {
   it('reads older one-example problems', () => {
     expect(readExample('n = 7 -> "Odd"')).toEqual({ input: 'n = 7', output: '"Odd"', explanation: '', text: '' });
     expect(readExample('880 -> 6 (500 + 200 + ...)').explanation).toBe('500 + 200 + ...');
-    expect(examplesOf(p)).toHaveLength(1);
-    expect(hintsOf(p)).toEqual(['Use n % 2.']);
+    const old = PROBLEMS.find((x) => !x.examples && x.example && x.hint);
+    expect(examplesOf(old)).toHaveLength(1);
+    expect(hintsOf(old)).toEqual([old.hint]);
+    expect(examplesOf(p)).toHaveLength(3);
+    expect(hintsOf(p)).toHaveLength(3);
     expect(hintsOf({ hints: ['a', 'b', 'c', 'd'] })).toHaveLength(3);
     expect(similarOf({ similar: ['basics-e1', 'nope'] }).map((x) => x.id)).toEqual(['basics-e1']);
     expect(solutionOf({ solution: { python: 'x' } }, 'java')).toBe('');

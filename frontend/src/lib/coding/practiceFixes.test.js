@@ -3,7 +3,9 @@ import { formatCode } from './formatCode';
 import { runCases } from './run';
 import { allCases, startCases, testCount, withAnswers } from './cases';
 import { PROBLEMS, problemById, solutionNotes, solutionOf } from '../coding';
-import { splitTests } from './rawjson';
+import { parse, splitTests } from './rawjson';
+import { toJson, toValue } from './jsvalues';
+import { judge } from './judge';
 
 const p = problemById('basics-e1');
 
@@ -79,11 +81,52 @@ describe('hidden tests and solutions', () => {
       expect(() => splitTests(x.hidden)).not.toThrow();
     }
   });
-  it('reads solutions with an explanation and complexity', () => {
-    const q = { solution: { python: 'def f(): pass', javascript: 'function f() {}', explanation: 'Look at the last digit.', complexity: 'O(1) time, O(1) space' } };
+  it('reads solutions with how it works, time, space and a common mistake', () => {
+    const q = { solution: { python: 'def f(): pass', javascript: 'function f() {}', how: 'Look at the last digit.', time: 'O(1)', space: 'O(1)', commonMistake: 'Lower case.' } };
     expect(solutionOf(q, 'javascript')).toBe('function f() {}');
-    expect(solutionOf(q, 'explanation')).toBe('Look at the last digit.'); // not a language; the page only asks for languages
-    expect(solutionNotes(q)).toEqual({ explanation: 'Look at the last digit.', complexity: 'O(1) time, O(1) space' });
-    expect(solutionNotes({})).toEqual({ explanation: '', complexity: '' });
+    expect(solutionOf(q, 'java')).toBe('');
+    expect(solutionNotes(q)).toEqual({ how: 'Look at the last digit.', time: 'O(1)', space: 'O(1)', commonMistake: 'Lower case.' });
+    expect(solutionNotes({})).toEqual({ how: '', time: '', space: '', commonMistake: '' });
+  });
+});
+
+describe('content batches 1 and 2 (E1-E20)', () => {
+  const batch = PROBLEMS.filter((x) => x.topic === 'basics' && /^E([1-9]|1[0-9]|20)$/.test(x.code));
+  it('has 3 examples, 3 hints, a solution in Python and JavaScript, similar questions and 10 hidden tests', () => {
+    expect(batch).toHaveLength(20);
+    for (const x of batch) {
+      expect(x.examples).toHaveLength(3);
+      expect(x.hints).toHaveLength(3);
+      expect(x.solution.python).toContain(`def ${x.fn}(`);
+      expect(x.solution.javascript).toBeTruthy();
+      for (const k of ['how', 'time', 'space', 'commonMistake']) expect(x.solution[k]).toBeTruthy();
+      expect(x.similar.every((id) => problemById(id))).toBe(true);
+      expect(splitTests(x.hidden)).toHaveLength(10);
+      expect(testCount(x)).toBe(splitTests(x.tests).length + 10);
+    }
+    expect(testCount(problemById('basics-e1'))).toBe(13);
+  });
+  it('the JavaScript reference solution passes every visible and hidden test (big numbers exact)', () => {
+    for (const x of batch) {
+      const fn = x.fn.replace(/_+([a-z0-9])/g, (_, c) => c.toUpperCase());
+      const f = new Function(`${x.solution.javascript}\nreturn ${fn};`)();
+      const cases = allCases(x);
+      const rows = cases.map((c) => ({ got: toJson(f(...c.args.map((a) => toValue(parse(a))))), out: '' }));
+      const res = judge(x, cases, rows);
+      const bad = res.filter((r) => r.ok !== true).map((r) => `${x.code} ${r.input}: got ${r.got}, expected ${r.expected}`);
+      expect(bad).toEqual([]);
+    }
+  });
+  it('keeps big numbers exact in the hidden tests', () => {
+    expect(problemById('basics-e2').hidden).toContain('[[999999999999999999],162]');
+    expect(problemById('basics-e9').hidden).toContain('[[1000000000000000001],true]');
+    expect(problemById('basics-e14').hidden).toContain('[[19],121645100408832000]');
+    expect(problemById('basics-e19').hidden).toContain('[[999999999999999999],150094635296999121]');
+  });
+  it('compares decimals with a small tolerance (1600 matches 1600.0)', () => {
+    const e11 = problemById('basics-e11');
+    const cases = [{ args: ['10000', '8', '2'], expected: '1600.0' }, { args: ['1', '1', '1'], expected: '0.01' }];
+    expect(judge(e11, cases, [{ got: '1600' }, { got: '0.010000000000000002' }]).map((r) => r.ok)).toEqual([true, true]);
+    expect(judge(e11, cases, [{ got: '1600.5' }, { got: '0.02' }]).map((r) => r.ok)).toEqual([false, false]);
   });
 });
