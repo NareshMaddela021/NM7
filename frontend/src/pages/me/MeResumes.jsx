@@ -1,20 +1,22 @@
 // My resumes: several resumes, view / share / duplicate / rename / delete, versions (auto-saves + expert drafts),
 // compare, restore. "New resume" asks how to start (NewResume.jsx).
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, useToast } from '../../components/ui';
 import { useMe, openInBuilder, addResume, updateResume, deleteResume, restoreVersion, expertDrafts, retentionLeft } from '../../lib/customerStore';
 import { useExpertOrders } from '../../lib/expertStore';
 import { atsScore } from '../../lib/atsScore';
-import VersionCompare from './VersionCompare';
 import { MeHead } from './MeLayout';
 import ShareResume from '../../components/ShareResume';
 import { ResumeThumb, downloadResume, templateName, ago, fmtWhen } from './shared';
 import { Chip } from './kit';
-import NewResume from './NewResume';
-import ResumeView from './ResumeView';
-import ResumeShareDialog from './ResumeShareDialog';
 import '../../styles/me-resume.css';
+
+// the dialogs load when opened, so the resume cards show first
+const VersionCompare = lazy(() => import('./VersionCompare'));
+const NewResume = lazy(() => import('./NewResume'));
+const ResumeView = lazy(() => import('./ResumeView'));
+const ResumeShareDialog = lazy(() => import('./ResumeShareDialog'));
 
 function Versions({ r, onClose }) {
   const toast = useToast();
@@ -33,7 +35,7 @@ function Versions({ r, onClose }) {
               </li>
             ))}
           </ul>
-          <VersionCompare options={options} onRestore={(v) => { restoreVersion(r.id, v.data); toast('Restored — the current one is saved as a version too'); onClose(); }} />
+          <Suspense fallback={null}><VersionCompare options={options} onRestore={(v) => { restoreVersion(r.id, v.data); toast('Restored — the current one is saved as a version too'); onClose(); }} /></Suspense>
         </div>
       )}
     </Dialog>
@@ -76,7 +78,7 @@ export default function MeResumes() {
                       <button type="submit" className="btn btn-ink">Save</button>
                     </form>
                   ) : <h2 className="rz-name">{r.name}</h2>}
-                  <span className="mitem-meta">{templateName(r.data)} · edited {ago(r.updated)} · {r.versions.length + expertDrafts(r.id).length} versions</span>
+                  <span className="mitem-meta">{templateName(r.data)} · edited {ago(r.updated)} · {(() => { const n = r.versions.length + expertDrafts(r.id).length; return `${n} ${n === 1 ? 'version' : 'versions'}`; })()}</span>
                   <button type="button" className="btn btn-signal rz-edit" onClick={() => edit(r.id)}>Edit</button>
                   <div className="rz-actions">
                     <button type="button" className="btn btn-outline" onClick={() => setViewing(r.id)}>View</button>
@@ -103,9 +105,11 @@ export default function MeResumes() {
           </button>
         </li>
       </ul>
+      <Suspense fallback={null}>
       {creating && <NewResume me={me} onClose={() => setCreating(false)} />}
       {viewing && me.resumes.some((x) => x.id === viewing) && <ResumeView r={me.resumes.find((x) => x.id === viewing)} onClose={() => setViewing(null)} onEdit={() => { setViewing(null); edit(viewing); }} />}
       {sharing && me.resumes.some((x) => x.id === sharing) && <ResumeShareDialog me={me} r={me.resumes.find((x) => x.id === sharing)} onClose={() => setSharing(null)} />}
+      </Suspense>
       {versions && <Versions r={me.resumes.find((x) => x.id === versions.id)} onClose={() => setVersions(null)} />}
       {confirmDel && (
         <Dialog showTitle title={`Delete “${confirmDel.name}”?`} onClose={() => setConfirmDel(null)}>
