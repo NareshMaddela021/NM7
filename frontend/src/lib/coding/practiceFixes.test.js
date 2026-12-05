@@ -135,6 +135,12 @@ describe('content batches 1-5 (E1-E20, M1-M20, H1-H10)', () => {
     expect(problemById('basics-h6').hidden).toContain('[[1000000000000000],67500000000000001]');
     expect(problemById('basics-h3').hidden).toContain('[["99999999999999999999","99999999999999999999"],9]');
   });
+  it('H3 has hidden tests with 1,000-digit inputs (constraints say up to 1,000 digits)', () => {
+    const h3 = problemById('basics-h3');
+    const long = allCases(h3).filter((c) => c.args.some((a) => a.length > 900));
+    expect(long.map((c) => c.expected)).toEqual(['1', '2', '9']);
+    expect(splitTests(h3.hidden)).toHaveLength(10);
+  });
   it('compares decimals with a small tolerance (1600 matches 1600.0)', () => {
     const e11 = problemById('basics-e11');
     const cases = [{ args: ['10000', '8', '2'], expected: '1600.0' }, { args: ['1', '1', '1'], expected: '0.01' }];
