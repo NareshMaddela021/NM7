@@ -93,7 +93,12 @@ export const ROUTE_META = [
   [/^\/playground\/interview\/?$/, 'Mock coding interview · Code playground', 'Practise a timed coding interview: one problem, a timer, hints off, and a self-review report at the end.'],
   [/^\/playground\/round\//, 'Coding round · Code playground', 'A timed coding round on Nm7.'],
   [/^\/playground\/s\//, 'Shared code · Code playground', 'Code shared from the Nm7 code playground. Open it, run it in your browser and make your own copy.'],
-  [/^\/playground(\/|$)/, 'Code playground — run Python, JavaScript, SQL and web code free in your browser', 'Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free in your browser, nothing to install. Share a read-only link. Nm7, Blink-it for hiring.'], // also the official page about the playground (src/content/featurePages.js: a test checks)
+  [/^\/playground(\/|$)/, 'Code playground: run Python, JavaScript and SQL free', 'Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free in your browser, nothing to install. Share a read-only link. Nm7, Blink-it for hiring.'], // also the official page about the playground (src/content/featurePages.js: a test checks)
+  // public pages that had no entry, so their first HTML had the home page's title and canonical
+  [/^\/ready-resumes\/?$/, 'Ready Resumes for Freshers: Pick Your Course, Free', 'Pick your course, add your details and get a ready, ATS-safe fresher resume in 2 minutes. Free on Nm7, for B.Tech, degree, diploma and school leavers.'],
+  [/^\/accessibility\/?$/, 'Accessibility', 'How Nm7 works for everyone: the standard we aim for, what we test and how to report a problem.'],
+  [/^\/grievance\/?$/, 'Your data when you apply, and complaints', 'What a company sees when you apply on Nm7, for how long, your rights and how to complain.'],
+  [/^\/status\/?$/, 'Status', 'Is Nm7 working right now? Website, API and email.'],
   [/^\/blog(\/|$)/, 'Resume & job-search blog', 'Practical resume, ATS and interview advice for India from the Nm7 team.'],
 ];
 
@@ -124,10 +129,12 @@ export const canonicalUrl = (path = '/') => `https://nm7.si${String(path).split(
 /** The title and description for a path (unknown paths: "Page not found", not indexed). */
 // pages that start as "noindex, follow" until they know better (the salary guide, while it is hidden: round D1)
 const HIDDEN_UNTIL_READY = /^\/(salaries|reports)(\/|$)/;
+// public pages that are never for search ("noindex, follow"): the live status page is an ops page, not content
+const NOT_FOR_SEARCH = /^\/status\/?$/;
 
 export function metaFor(path) {
   const m = ROUTE_META.find(([re]) => re.test(path));
-  if (m && HIDDEN_UNTIL_READY.test(path)) return { title: m[1], description: m[2], noindex: true, follow: true, path };
+  if (m && (HIDDEN_UNTIL_READY.test(path) || NOT_FOR_SEARCH.test(path))) return { title: m[1], description: m[2], noindex: true, follow: true, path };
   return m ? { title: m[1], description: m[2], noindex: PRIVATE.test(path), path } : { title: 'Page not found', description: 'This page doesn’t exist.', noindex: true, path };
 }
 
