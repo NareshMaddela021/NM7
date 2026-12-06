@@ -28,6 +28,7 @@ import runpy
 import sqlite3
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,8 +93,13 @@ def setup_sql(ds, base, extra=""):
     return f"{ds['schema']}\n{rows}\n{extra or ''}"
 
 
+RUN_LIMIT_S = 5  # a query (or a mutant of one) that runs longer is stopped, as the app stops it after 10 s
+
+
 def run(setup, sql, after=None):
     db = sqlite3.connect(":memory:")
+    deadline = time.monotonic() + RUN_LIMIT_S
+    db.set_progress_handler(lambda: time.monotonic() > deadline, 10_000)
     try:
         db.executescript(setup)
         last = None
