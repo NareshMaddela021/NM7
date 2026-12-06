@@ -544,11 +544,11 @@ D: The bare verb does not follow "cannot help" in this sense. | "Cannot" is foll
 M: 3
 
 ## m fill
-Q: Fill in the blank: "The jury ______ divided in their opinions."
+Q: Fill in the blank: "The jury ______ divided in their opinions and argued among themselves for hours."
 O: were | was | is | has
 H: Look at "their opinions". | The members are acting separately. | A collective noun acting as individuals takes a plural verb.
-S: Rule: a collective noun takes a plural verb when its members act as individuals; "their opinions" shows that. "The jury were divided in their opinions."
-D: Singular verb, which clashes with "their". | Singular and present, and still clashes with "their". | "Has divided" changes the meaning and is singular.
+S: Rule: a collective noun takes a plural verb when its members act as individuals; "their opinions" and "argued among themselves" show that, and "argued" fixes the past tense. "The jury were divided in their opinions and argued among themselves for hours."
+D: Singular verb, which clashes with "their" and "themselves". | Singular and present; it clashes with "their" and with the past tense "argued". | "Has divided" changes the meaning and is singular.
 
 ## m fill
 Q: Fill in the blank: "Hardly had we sat down ______ the lights went off."
@@ -608,10 +608,10 @@ D: Plural verb with "each". | The noun after "each of the" must be plural. | "Ha
 
 ## m pick
 Q: Which sentence about the athlete's win is built correctly?
-O: He not only won the race but also broke the record. | Not only he won the race but also broke the record. | He not only won the race but also he broke the record. | He won not only the race but also broke the record.
+O: He not only won the race but also broke the record. | Not only he won the race but also broke the record. | He not only won the race but also breaks the record. | He won not only the race but also broke the record.
 H: "Not only ... but also" should join matching parts. | Verb with verb, noun with noun. | Won ... broke.
 S: Rule (parallelism): the parts after "not only" and "but also" must match. "Not only won ... but also broke" joins two verbs.
-D: If "not only" starts the sentence, the verb must be inverted ("Not only did he win"). | "Won" (verb) is paired with "he broke" (clause). | "The race" (noun) is paired with "broke the record" (verb phrase).
+D: If "not only" starts the sentence, the verb must be inverted ("Not only did he win"). | The second verb slips into the present tense; the paired verbs must match ("won ... broke"). | "The race" (noun) is paired with "broke the record" (verb phrase).
 
 ## m pick
 Q: A tourist in Munnar wrote four versions of a postcard line. Which one is correct?
@@ -713,10 +713,10 @@ D: "Then" is an adverb of time, not the linking word. | "That" does not complete
 M: 3
 
 ## h improve
-Q: Choose the correct replacement for the part in bold:\n"She was **too pleased** to see her old school friends."
+Q: Choose the correct replacement for the part in bold:\n"She was **too pleased** when she met her old school friends at the reunion."
 O: very pleased | too much pleased | too pleasing | No improvement needed
-H: "Too" means more than is good. | "Too pleased to see" would mean she could not see them. | Use an ordinary intensifier.
-S: Rule: "too" means "excessively" and with "to" + verb suggests a negative result ("too tired to walk"). For simple emphasis use "very": "She was very pleased to see her old school friends."
+H: "Too" means more than is good. | Nothing here was excessive or caused a problem; she was simply happy. | Use an ordinary intensifier.
+S: Rule: "too" means "more than is good or needed" ("too tired to walk", "too hot"). It is not a plain intensifier, so it cannot simply mean "very". For simple emphasis use "very": "She was very pleased when she met her old school friends at the reunion."
 D: Still uses "too", and "much" adds an error. | Changes the meaning: "pleasing" describes the effect on others. | Using "too" as if it meant "very".
 M: 3
 

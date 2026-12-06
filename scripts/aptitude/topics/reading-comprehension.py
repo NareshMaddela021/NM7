@@ -207,7 +207,7 @@ PASSAGES = {
             "When Viswanathan Anand became India's first grandmaster in 1988, the country had almost no professional "
             "chess culture. Young players learned from books, travelled long distances for tournaments, and rarely "
             "played opponents stronger than themselves. Today India has more than eighty grandmasters, and teenagers "
-            "from Chennai, Kolkata and smaller towns regularly beat world champions.\n\n"
+            "from Chennai, Kolkata and smaller towns now beat the world's best players.\n\n"
             "Coaches give several reasons for this change. Anand's success showed a generation of parents that chess "
             "could be a career. Chess engines, computer programs far stronger than any human, allow a student in a "
             "small town to check every game for mistakes. Online platforms let players face strong opponents at any "
@@ -295,7 +295,7 @@ PASSAGES = {
             "subjects, and debate was central to learning.\n\n"
             "Nalanda was supported by grants from kings, who gave it the revenue of surrounding villages for its "
             "upkeep. This meant that students did not pay for their food or lodging.\n\n"
-            "The university declined in the twelfth century. It was attacked and burnt, and royal support for "
+            "The university declined towards the end of the twelfth century. It was attacked and burnt, and royal support for "
             "Buddhist institutions had already been shrinking. A popular story says the library burned for months, "
             "though historians treat such stories with caution.\n\n"
             "In 2014, a new Nalanda University began teaching near the old site, with support from several Asian "
@@ -694,8 +694,8 @@ S: The engineers say that in a land of short heavy rains and long dry seasons, "
 D: Carvings are mentioned earlier, but not as the lesson. | Tube wells are blamed for lowering groundwater. | The passage does not suggest giving up piped water.
 
 ## e rc-moon
-Q: Why was India the first country to achieve something with Chandrayaan-3, according to the passage?
-O: It was the first to land a spacecraft near the Moon's south polar region | It was the first to reach the Moon | It was the first to put a rover on Mars | It was the first to send an orbiter around the Moon
+Q: According to the passage, what did Chandrayaan-3 make India the first country to do?
+O: Land a spacecraft near the Moon's south polar region | Reach the Moon | Put a rover on Mars | Send an orbiter around the Moon
 H: Read the first sentence. | "Making India the first country to..." | It is about where it landed.
 S: The lander "touched down near the Moon's south polar region, making India the first country to land a spacecraft there".
 D: The passage claims a first only for the south polar landing, not for reaching the Moon. | Mars is not mentioned. | The passage mentions Chandrayaan-2's orbiter but claims no first for it.
