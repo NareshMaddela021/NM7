@@ -25,7 +25,10 @@ Everything is worked out from one read of the live jobs, kept for CACHE_S (one c
 
   GET /api/public/landing?slug=in/hyderabad   one page's data (or {"redirect": path}); 404 below the threshold
   GET /api/public/landing/pages               every page that exists: path, title, count, lastmod
-  GET /api/public/landing/sitemap.xml         nm7.si/sitemap-landing.xml: those pages with lastmod; 404 while none
+  GET /api/public/landing/sitemap.xml         nm7.si/sitemap-landing.xml: those pages but the city ones, with lastmod;
+                                              404 while none
+  GET /api/public/landing/sitemap-cities.xml  nm7.si/sitemap-cities.xml: the /jobs/in/<city> pages, with lastmod;
+                                              404 while none
 """
 
 from __future__ import annotations
@@ -459,16 +462,35 @@ async def all_pages(db: DB, response: Response) -> dict[str, Any]:
     return {"threshold": THRESHOLD, "count": len(ps), "pages": ps}
 
 
-@router.get("/sitemap.xml")
-async def sitemap(db: DB) -> Response:
-    """nm7.si/sitemap-landing.xml: only the pages that exist, each with its lastmod. 404 while there are none (an empty
-    sitemap is an error in Search Console)."""
-    site = get_settings().site_url.rstrip("/")
-    ps = pages(await index(db))
+def _urlset(ps: list[dict[str, Any]]) -> Response:
+    """A <urlset> of pages with their lastmod; 404 while there are none (an empty sitemap is an error in Search
+    Console)."""
     if not ps:
         return Response("No pages in this sitemap yet.\n", status_code=404, media_type="text/plain")
+    site = get_settings().site_url.rstrip("/")
     lastmod = lambda p: f"<lastmod>{p['lastmod']}</lastmod>" if p["lastmod"] else ""  # noqa: E731
     body = "".join(f"<url><loc>{escape(site + p['path'])}</loc>{lastmod(p)}</url>"
                    for p in ps)  # fmt: skip
     xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
     return Response(xml, media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
+
+
+CITY_PREFIX = "/jobs/in/"
+
+
+def _is_city(p: dict[str, Any]) -> bool:
+    return p["path"].startswith(CITY_PREFIX)
+
+
+@router.get("/sitemap.xml")
+async def sitemap(db: DB) -> Response:
+    """nm7.si/sitemap-landing.xml: the role, role-in-city and level-in-city pages that exist, each with its lastmod
+    (the city pages are in sitemap-cities.xml). 404 while there are none."""
+    return _urlset([p for p in pages(await index(db)) if not _is_city(p)])
+
+
+@router.get("/sitemap-cities.xml")
+async def sitemap_cities(db: DB) -> Response:
+    """nm7.si/sitemap-cities.xml: one /jobs/in/<city> per city page that exists now (the same index the page itself
+    answers from, so a city below the threshold is never listed), each with its lastmod. 404 while there are none."""
+    return _urlset([p for p in pages(await index(db)) if _is_city(p)])
