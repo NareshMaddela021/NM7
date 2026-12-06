@@ -21,11 +21,25 @@ import FORWARD_DEPLOYED_ENGINEER from '../content/roadmaps/forward-deployed-engi
 import FRONTEND_DEVELOPER from '../content/roadmaps/frontend-developer.json';
 import ANDROID_DEVELOPER from '../content/roadmaps/android-developer.json';
 import IOS_DEVELOPER from '../content/roadmaps/ios-developer.json';
+import FLUTTER_REACT_NATIVE_DEVELOPER from '../content/roadmaps/flutter-react-native-developer.json';
+import DOTNET_DEVELOPER from '../content/roadmaps/dotnet-developer.json';
+import PHP_WORDPRESS_DEVELOPER from '../content/roadmaps/php-wordpress-developer.json';
+import GAME_DEVELOPER from '../content/roadmaps/game-developer.json';
+import MIS_EXECUTIVE from '../content/roadmaps/mis-executive.json';
+import DATA_ANNOTATION_AI_TRAINER from '../content/roadmaps/data-annotation-ai-trainer.json';
+import DEVOPS_ENGINEER from '../content/roadmaps/devops-engineer.json';
+import LINUX_SYSTEM_ADMINISTRATOR from '../content/roadmaps/linux-system-administrator.json';
+import NETWORK_ENGINEER from '../content/roadmaps/network-engineer.json';
+import SITE_RELIABILITY_ENGINEER from '../content/roadmaps/site-reliability-engineer.json';
+import SALESFORCE_DEVELOPER from '../content/roadmaps/salesforce-developer.json';
+import SAP_CONSULTANT from '../content/roadmaps/sap-consultant.json';
+import ML_ENGINEER from '../content/roadmaps/ml-engineer.json';
+import COMPUTER_VISION_ENGINEER from '../content/roadmaps/computer-vision-engineer.json';
 
 export const INDUSTRIES = DATA.industries;
 export const ROLES = DATA.roles;
 export const DEGREES = DATA.degrees;
-export const ROADMAPS = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST, 'power-bi-developer': POWER_BI_DEVELOPER, 'data-engineer': DATA_ENGINEER, 'prompt-engineer': PROMPT_ENGINEER, 'full-stack-developer': FULL_STACK_DEVELOPER, 'backend-developer': BACKEND_DEVELOPER, 'software-tester': SOFTWARE_TESTER, 'cloud-engineer': CLOUD_ENGINEER, 'cyber-security-analyst': CYBER_SECURITY_ANALYST, 'soc-analyst': SOC_ANALYST, 'digital-marketing-executive': DIGITAL_MARKETING_EXECUTIVE, 'accountant': ACCOUNTANT, 'medical-coder': MEDICAL_CODER, 'bpo-support-executive': BPO_SUPPORT_EXECUTIVE, 'forward-deployed-engineer': FORWARD_DEPLOYED_ENGINEER, 'frontend-developer': FRONTEND_DEVELOPER, 'android-developer': ANDROID_DEVELOPER, 'ios-developer': IOS_DEVELOPER };
+export const ROADMAPS = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST, 'power-bi-developer': POWER_BI_DEVELOPER, 'data-engineer': DATA_ENGINEER, 'prompt-engineer': PROMPT_ENGINEER, 'full-stack-developer': FULL_STACK_DEVELOPER, 'backend-developer': BACKEND_DEVELOPER, 'software-tester': SOFTWARE_TESTER, 'cloud-engineer': CLOUD_ENGINEER, 'cyber-security-analyst': CYBER_SECURITY_ANALYST, 'soc-analyst': SOC_ANALYST, 'digital-marketing-executive': DIGITAL_MARKETING_EXECUTIVE, 'accountant': ACCOUNTANT, 'medical-coder': MEDICAL_CODER, 'bpo-support-executive': BPO_SUPPORT_EXECUTIVE, 'forward-deployed-engineer': FORWARD_DEPLOYED_ENGINEER, 'frontend-developer': FRONTEND_DEVELOPER, 'android-developer': ANDROID_DEVELOPER, 'ios-developer': IOS_DEVELOPER, 'flutter-react-native-developer': FLUTTER_REACT_NATIVE_DEVELOPER, 'dotnet-developer': DOTNET_DEVELOPER, 'php-wordpress-developer': PHP_WORDPRESS_DEVELOPER, 'game-developer': GAME_DEVELOPER, 'mis-executive': MIS_EXECUTIVE, 'data-annotation-ai-trainer': DATA_ANNOTATION_AI_TRAINER, 'devops-engineer': DEVOPS_ENGINEER, 'linux-system-administrator': LINUX_SYSTEM_ADMINISTRATOR, 'network-engineer': NETWORK_ENGINEER, 'site-reliability-engineer': SITE_RELIABILITY_ENGINEER, 'salesforce-developer': SALESFORCE_DEVELOPER, 'sap-consultant': SAP_CONSULTANT, 'ml-engineer': ML_ENGINEER, 'computer-vision-engineer': COMPUTER_VISION_ENGINEER };
 export const TITLE = 'Learning paths';
 export const SUBTITLE = 'Pick a job role. Follow a step-by-step roadmap with free resources and practice questions, and track your progress.';
 export const SEARCH_HINT = 'Search a role or skill, e.g. Accountant, Python';

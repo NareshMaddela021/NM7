@@ -19,12 +19,13 @@ describe('learning paths search', () => {
     expect(ids('', { industry: 'design' })).toEqual(['ui-ux-designer', 'graphic-designer', 'video-editor-motion-designer', 'product-designer', '3d-artist-animator']);
     expect(ids('', { level: 'fresher' })).not.toContain('data-scientist');
   });
-  it('has every listed role, with only AI Engineer ready', () => {
+  it('has every listed role, ready exactly when its roadmap exists', () => {
     expect(ROLES).toHaveLength(101);
     expect(new Set(ROLES.map((r) => r.id)).size).toBe(101);
     expect(INDUSTRIES).toHaveLength(15);
     ROLES.forEach((r) => { expect(INDUSTRIES.some((i) => i.id === r.industry)).toBe(true); expect(r.line).toBeTruthy(); expect(r.keywords.length).toBeGreaterThan(0); });
-    expect(ROLES.filter((r) => r.ready).map((r) => r.id)).toEqual(['full-stack-developer', 'frontend-developer', 'backend-developer', 'android-developer', 'software-tester', 'ai-engineer', 'data-analyst', 'data-scientist', 'prompt-engineer', 'cloud-engineer', 'cyber-security-analyst', 'accountant', 'digital-marketing-executive', 'medical-coder', 'bpo-support-executive', 'ios-developer', 'forward-deployed-engineer', 'data-engineer', 'power-bi-developer', 'soc-analyst']);
+    // a role is ready exactly when its roadmap is in the app (each wave of paths adds more)
+    expect(ROLES.filter((r) => r.ready).map((r) => r.id).sort()).toEqual(Object.keys(ROADMAPS).sort());
   });
 });
 
