@@ -48,8 +48,8 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers(); 
 
 describe('Practice home card', () => {
   it('says Coming soon while no topic is live, and opens the aptitude pages once one is', async () => {
-    _setSourcesForTests();
     vi.resetModules();
+    (await import('../../../lib/aptitude'))._setSourcesForTests(); // nothing live
     let { TRACKS } = await import('./PracticeHome');
     expect(TRACKS.find((t) => t.id === 'aptitude').to).toBeUndefined();
     const { default: Home } = await import('./PracticeHome');
