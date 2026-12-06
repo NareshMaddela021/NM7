@@ -1,0 +1,1273 @@
+{
+  "passPct": 70,
+  "steps": {
+    "s1": {
+      "key": "iotelec",
+      "questions": [
+        {
+          "id": "iotelec-1",
+          "level": "easy",
+          "q": "A sensor gives a voltage that can take any value between 0 and 3.3 V. This is…",
+          "code": "",
+          "options": [
+            "a digital signal with two fixed levels only",
+            "a PWM signal produced by the sensor's clock",
+            "a serial bus signal like I2C or SPI",
+            "an analog signal"
+          ],
+          "answer": 3,
+          "why": "Read it with the ADC; digital signals are high or low."
+        },
+        {
+          "id": "iotelec-2",
+          "level": "easy",
+          "q": "Which sensor detects a person moving in a room?",
+          "code": "",
+          "options": [
+            "LDR light sensor placed near the window",
+            "Soil moisture probe pushed into the floor",
+            "PIR sensor",
+            "Thermocouple fixed on the room wall"
+          ],
+          "answer": 2,
+          "why": "PIR (passive infrared) sensors see changes in body heat."
+        },
+        {
+          "id": "iotelec-3",
+          "level": "medium",
+          "q": "A voltage divider has R1 = 10 kilo-ohm (top) and R2 = 20 kilo-ohm (bottom) from 5 V. What is the output?",
+          "code": "",
+          "options": [
+            "3.33 V",
+            "2.5 V",
+            "1.67 V",
+            "5 V"
+          ],
+          "answer": 0,
+          "why": "Vout = 5 x 20 / (10 + 20) = 3.33 V; handy for bringing 5 V signals down for an ESP32."
+        },
+        {
+          "id": "iotelec-4",
+          "level": "medium",
+          "q": "Why use a transistor or relay module between an ESP32 pin and a 12 V pump?",
+          "code": "",
+          "options": [
+            "The pin gives only a few mA at 3.3 V",
+            "The pump needs a digital signal from the pin",
+            "The relay makes the Wi-Fi range much longer",
+            "The ESP32 pin can only drive analog loads safely"
+          ],
+          "answer": 0,
+          "why": "The module switches the high-current load; add a flyback diode for coils."
+        },
+        {
+          "id": "iotelec-5",
+          "level": "easy",
+          "q": "Which actuator turns a 230 V fan on and off from a microcontroller?",
+          "code": "",
+          "options": [
+            "A temperature sensor",
+            "A light dependent resistor",
+            "A relay module",
+            "A buzzer module"
+          ],
+          "answer": 2,
+          "why": "Mains wiring needs proper insulation and an enclosure; get an electrician to help."
+        },
+        {
+          "id": "iotelec-6",
+          "level": "medium",
+          "q": "A device draws 0.5 mA on average from a 2000 mAh battery. Ignoring losses, about how long does it run?",
+          "code": "",
+          "options": [
+            "About 400 hours (about 17 days)",
+            "About 4000 hours (about 5.5 months)",
+            "About 1000 hours (about 6 weeks)",
+            "About 40,000 hours (about 4.5 years)"
+          ],
+          "answer": 1,
+          "why": "2000 / 0.5 = 4000 hours. Real life is shorter because of self-discharge and cold."
+        },
+        {
+          "id": "iotelec-7",
+          "level": "easy",
+          "q": "To measure the current a board draws, the multimeter is connected…",
+          "code": "",
+          "options": [
+            "in parallel across the supply",
+            "across the sensor output pins only",
+            "between two GPIO pins of the board",
+            "in series with the supply"
+          ],
+          "answer": 3,
+          "why": "Voltage is measured in parallel; current flows through the meter in series."
+        },
+        {
+          "id": "iotelec-8",
+          "level": "medium",
+          "q": "A DHT11 reads 29 C when a reference thermometer reads 27 C. What is the honest way to handle it?",
+          "code": "",
+          "options": [
+            "Ignore it, since sensors are always exact",
+            "Subtract a random number in the code each time",
+            "Report the reading as exact on the dashboard",
+            "Check the datasheet accuracy and calibrate or pick a better sensor"
+          ],
+          "answer": 3,
+          "why": "DHT11 accuracy is about +/- 2 C; a DHT22 or SHT sensor is more accurate."
+        },
+        {
+          "id": "iotelec-9",
+          "level": "hard",
+          "q": "What does this Python code print?",
+          "code": "sleep_ma, active_ma = 0.01, 80\nactive_s, period_s = 2, 600\navg = (active_ma * active_s + sleep_ma * (period_s - active_s)) / period_s\nhours = 2000 / avg\nprint(int(hours // 24))",
+          "options": [
+            "301",
+            "300",
+            "7230",
+            "277"
+          ],
+          "answer": 0,
+          "why": "Average current = (80 x 2 + 0.01 x 598) / 600 = 0.2766 mA; 2000 / 0.2766 = 7230 h = 301 days."
+        },
+        {
+          "id": "iotelec-10",
+          "level": "hard",
+          "q": "A 5 V sensor's digital output must connect to an ESP32 input. What is the right interface?",
+          "code": "",
+          "options": [
+            "Connect it straight, since all ESP32 pins are 5 V tolerant",
+            "A capacitor in series with the signal line",
+            "A level shifter or a resistor divider down to 3.3 V",
+            "A second 5 V supply connected to the ESP32 pin"
+          ],
+          "answer": 2,
+          "why": "ESP32 GPIOs are 3.3 V parts and are not rated for 5 V inputs."
+        }
+      ],
+      "tasks": [
+        "Wire a DHT22 or BME280 and a relay module to a board, and measure the board's current in normal and idle states with a multimeter.",
+        "Work out the battery life of a node that sleeps at 10 uA and wakes for 3 s at 120 mA every 10 minutes on a 2500 mAh cell."
+      ]
+    },
+    "s2": {
+      "key": "iotprog",
+      "questions": [
+        {
+          "id": "iotprog-1",
+          "level": "easy",
+          "q": "In an Arduino sketch, setup() runs…",
+          "code": "",
+          "options": [
+            "again and again forever",
+            "only when a button is pressed",
+            "once at power-on or reset",
+            "only after loop() has finished"
+          ],
+          "answer": 2,
+          "why": "loop() then runs again and again."
+        },
+        {
+          "id": "iotprog-2",
+          "level": "easy",
+          "q": "digitalRead(pin) returns…",
+          "code": "",
+          "options": [
+            "HIGH or LOW",
+            "a value from 0 to 4095",
+            "a voltage like 1.65",
+            "the name of the pin"
+          ],
+          "answer": 0,
+          "why": "analogRead() returns the ADC number."
+        },
+        {
+          "id": "iotprog-3",
+          "level": "medium",
+          "q": "On an ESP32 with a 12-bit ADC, analogRead() returns values in which range?",
+          "code": "",
+          "options": [
+            "0 to 4095",
+            "0 to 1023",
+            "0 to 255",
+            "0 to 3.3"
+          ],
+          "answer": 0,
+          "why": "12 bits = 4096 steps. The Arduino Uno's 10-bit ADC gives 0-1023."
+        },
+        {
+          "id": "iotprog-4",
+          "level": "medium",
+          "q": "Why use millis() instead of delay() for timing?",
+          "code": "",
+          "options": [
+            "millis() makes the processor run at a higher speed",
+            "delay() does not work at all on an ESP32 board",
+            "The code keeps running and can check other things",
+            "millis() saves the timing values into flash memory"
+          ],
+          "answer": 2,
+          "why": "delay() blocks everything; millis() lets you check if enough time has passed."
+        },
+        {
+          "id": "iotprog-5",
+          "level": "easy",
+          "q": "Your sensor code prints nothing in the serial monitor. What do you check first?",
+          "code": "",
+          "options": [
+            "That the sensor is painted black",
+            "That the baud rate matches Serial.begin()",
+            "That the laptop has a fast graphics card",
+            "That the Wi-Fi password is long"
+          ],
+          "answer": 1,
+          "why": "Also check the USB cable, the COM port and the board selection."
+        },
+        {
+          "id": "iotprog-6",
+          "level": "medium",
+          "q": "What does this Python code print?",
+          "code": "readings = [28.4, 29.1, 28.8]\nprint(round(sum(readings) / len(readings), 1))",
+          "options": [
+            "28.75",
+            "28.7",
+            "29",
+            "28.8"
+          ],
+          "answer": 3,
+          "why": "The average of the three readings is 28.7666…, rounded to one decimal place."
+        },
+        {
+          "id": "iotprog-7",
+          "level": "medium",
+          "q": "What does this Python code print?",
+          "code": "temp = 31.4\nlimit = 30\nfan = \"ON\" if temp > limit else \"OFF\"\nprint(fan, int(temp))",
+          "options": [
+            "OFF 31",
+            "ON 30",
+            "OFF 30",
+            "ON 31"
+          ],
+          "answer": 3,
+          "why": "31 > 30, so the fan turns ON; the temperature is printed as an integer."
+        },
+        {
+          "id": "iotprog-8",
+          "level": "easy",
+          "q": "MicroPython lets you…",
+          "code": "",
+          "options": [
+            "write Python code that runs on boards like the ESP32",
+            "run Arduino C code on a laptop browser",
+            "make any Python program run faster on a PC",
+            "design printed circuit boards by writing short scripts"
+          ],
+          "answer": 0,
+          "why": "It suits quick prototypes; C/C++ is still common for production firmware."
+        },
+        {
+          "id": "iotprog-9",
+          "level": "hard",
+          "q": "Why must a variable changed inside an interrupt handler on an Arduino or ESP32 be declared volatile?",
+          "code": "",
+          "options": [
+            "So the variable is saved in flash and survives a reset",
+            "So the interrupt handler always runs at a higher priority than loop()",
+            "So the compiler re-reads it each time instead of using a cached copy",
+            "So the variable can be sent over Wi-Fi more easily"
+          ],
+          "answer": 2,
+          "why": "Keep interrupt handlers short; on ESP32 also mark them IRAM_ATTR."
+        },
+        {
+          "id": "iotprog-10",
+          "level": "hard",
+          "q": "What does this Python code print?",
+          "code": "nodes = [{\"id\": \"n1\", \"batt\": 3.9}, {\"id\": \"n2\", \"batt\": 3.2}, {\"id\": \"n3\"}]\nlow = [n[\"id\"] for n in nodes if n.get(\"batt\", 4.0) < 3.4]\nprint(low)",
+          "options": [
+            "['n1', 'n2']",
+            "['n2']",
+            "['n3']",
+            "[]"
+          ],
+          "answer": 1,
+          "why": "Only n2 has a battery below 3.4 V; n3 is missing the key, so get() returns 4.0."
+        }
+      ],
+      "tasks": [
+        "Write an Arduino sketch that reads a sensor every 2 seconds with millis() (no delay()) and blinks an LED at the same time.",
+        "Write a Python script that reads a CSV of sensor readings and prints the daily average, minimum and maximum."
+      ]
+    },
+    "s3": {
+      "key": "iotboard",
+      "questions": [
+        {
+          "id": "iotboard-1",
+          "level": "easy",
+          "q": "Which board has built-in Wi-Fi and Bluetooth?",
+          "code": "",
+          "options": [
+            "ESP32",
+            "Arduino Uno",
+            "Arduino Nano (classic)",
+            "ATtiny85"
+          ],
+          "answer": 0,
+          "why": "The ESP8266 has Wi-Fi only."
+        },
+        {
+          "id": "iotboard-2",
+          "level": "easy",
+          "q": "When is a Raspberry Pi a better choice than an ESP32?",
+          "code": "",
+          "options": [
+            "When you need Linux, a camera or a local database",
+            "When the device must run for years on a coin cell",
+            "When you need the cheapest possible board for a sensor",
+            "When the device must wake up in a few microseconds"
+          ],
+          "answer": 0,
+          "why": "The Pi uses far more power but runs a full operating system."
+        },
+        {
+          "id": "iotboard-3",
+          "level": "medium",
+          "q": "What does ESP32 deep sleep do?",
+          "code": "",
+          "options": [
+            "Keeps Wi-Fi connected but dims the board's LED",
+            "Slows the CPU down while all radios stay on",
+            "Turns off most of the chip and wakes on a timer or pin",
+            "Erases flash memory so the chip draws less battery power"
+          ],
+          "answer": 2,
+          "why": "Deep sleep current is in microamps; RAM is lost except RTC memory."
+        },
+        {
+          "id": "iotboard-4",
+          "level": "easy",
+          "q": "What voltage do ESP32 GPIO pins work at?",
+          "code": "",
+          "options": [
+            "5 V",
+            "3.3 V",
+            "12 V",
+            "1.2 V"
+          ],
+          "answer": 1,
+          "why": "Use level shifting for 5 V parts."
+        },
+        {
+          "id": "iotboard-5",
+          "level": "medium",
+          "q": "An I2C scan on an ESP32 finds nothing. What is a likely cause?",
+          "code": "",
+          "options": [
+            "The Wi-Fi network has too many devices on it",
+            "The sensor needs a faster internet connection",
+            "The serial monitor baud rate is set to 9600 instead of 115200",
+            "Wrong SDA/SCL pins or missing pull-up resistors"
+          ],
+          "answer": 3,
+          "why": "Check wiring, supply voltage and pull-ups (many modules have them)."
+        },
+        {
+          "id": "iotboard-6",
+          "level": "medium",
+          "q": "PWM on an ESP32 is often used to…",
+          "code": "",
+          "options": [
+            "send data to the cloud faster",
+            "measure humidity directly",
+            "store sensor readings in flash memory",
+            "dim LEDs and control motor speed"
+          ],
+          "answer": 3,
+          "why": "On ESP32 the LEDC peripheral generates PWM."
+        },
+        {
+          "id": "iotboard-7",
+          "level": "medium",
+          "q": "Why does ESP32 Wi-Fi sometimes fail when powered from a weak USB port or thin wires?",
+          "code": "",
+          "options": [
+            "Wi-Fi transmit bursts draw high current and the supply dips",
+            "Wi-Fi needs a 5 V signal on every GPIO pin",
+            "The USB port blocks the Wi-Fi radio signals",
+            "The ESP32 only works with mains power adapters"
+          ],
+          "answer": 0,
+          "why": "Use a good 3.3 V regulator and add capacitance near the module."
+        },
+        {
+          "id": "iotboard-8",
+          "level": "easy",
+          "q": "ESP-IDF is…",
+          "code": "",
+          "options": [
+            "a cloud dashboard for showing sensor data",
+            "a 3D printer for making enclosures",
+            "Espressif's official framework for ESP32 firmware",
+            "a mobile app for setting up Wi-Fi routers at home"
+          ],
+          "answer": 2,
+          "why": "It includes FreeRTOS, drivers, Wi-Fi and OTA support."
+        },
+        {
+          "id": "iotboard-9",
+          "level": "hard",
+          "q": "A battery device must send a reading every 15 minutes over Wi-Fi. Which plan saves the most power?",
+          "code": "",
+          "options": [
+            "Stay connected and send every 15 minutes",
+            "Deep sleep, wake, connect, send, then sleep again",
+            "Light sleep with the Wi-Fi radio kept on all the time",
+            "Send every second and average on the server"
+          ],
+          "answer": 1,
+          "why": "Wi-Fi connection is the big cost; keep awake time short (static IP and saved channel help)."
+        },
+        {
+          "id": "iotboard-10",
+          "level": "hard",
+          "q": "An ESP32 reads a sensor on ADC2 pins, and the readings fail once Wi-Fi starts. Why?",
+          "code": "",
+          "options": [
+            "The sensor stops working when it detects Wi-Fi",
+            "ADC2 is shared with the Wi-Fi driver; use ADC1 pins",
+            "Wi-Fi switches the ADC to 8-bit mode for speed",
+            "ADC pins cannot be read while the CPU is running"
+          ],
+          "answer": 1,
+          "why": "This is a documented ESP32 limitation."
+        }
+      ],
+      "tasks": [
+        "Connect an ESP32 to Wi-Fi, read a sensor and serve the reading on a small web page on your local network.",
+        "Put an ESP32 in deep sleep with a timer wake-up and measure the sleep current; write down the numbers."
+      ]
+    },
+    "s4": {
+      "key": "iotconn",
+      "questions": [
+        {
+          "id": "iotconn-1",
+          "level": "easy",
+          "q": "Which radio suits a soil sensor 3 km from the farmhouse, sending a few bytes every 15 minutes?",
+          "code": "",
+          "options": [
+            "LoRa / LoRaWAN",
+            "Wi-Fi",
+            "Bluetooth Classic",
+            "USB"
+          ],
+          "answer": 0,
+          "why": "LoRa trades low data rate for long range and low power."
+        },
+        {
+          "id": "iotconn-2",
+          "level": "easy",
+          "q": "Bluetooth Low Energy (BLE) is best for…",
+          "code": "",
+          "options": [
+            "sending HD video across a whole city from one device",
+            "connecting towers kilometres apart",
+            "short-range, low-power links with phones, like wearables",
+            "replacing fibre internet in a building"
+          ],
+          "answer": 2,
+          "why": "Range is usually tens of metres."
+        },
+        {
+          "id": "iotconn-3",
+          "level": "medium",
+          "q": "NB-IoT and LTE-M are…",
+          "code": "",
+          "options": [
+            "Wi-Fi standards for very fast home internet",
+            "cellular technologies made for low-power IoT devices",
+            "Bluetooth versions made only for headphones and speakers",
+            "wired fieldbus standards used in factories"
+          ],
+          "answer": 1,
+          "why": "They use mobile operator networks; check coverage where you deploy."
+        },
+        {
+          "id": "iotconn-4",
+          "level": "medium",
+          "q": "Zigbee and Thread are…",
+          "code": "",
+          "options": [
+            "cellular plans sold by mobile operators",
+            "cloud platforms for storing sensor data",
+            "programming languages for small microcontrollers",
+            "low-power mesh networks used in smart homes"
+          ],
+          "answer": 3,
+          "why": "Matter can run over Thread and Wi-Fi."
+        },
+        {
+          "id": "iotconn-5",
+          "level": "easy",
+          "q": "In IoT radios, more range or lower power usually means…",
+          "code": "",
+          "options": [
+            "a higher data rate",
+            "no change in data rate",
+            "more devices per Wi-Fi router",
+            "a lower data rate"
+          ],
+          "answer": 3,
+          "why": "This is the main trade-off when picking a radio."
+        },
+        {
+          "id": "iotconn-6",
+          "level": "medium",
+          "q": "A LoRaWAN gateway…",
+          "code": "",
+          "options": [
+            "forwards radio packets from nodes to a network server over IP",
+            "stores all sensor data forever on its SD card",
+            "works as a Wi-Fi hotspot for nearby phones",
+            "charges the batteries of nearby sensor nodes"
+          ],
+          "answer": 0,
+          "why": "The network server and application server handle the data."
+        },
+        {
+          "id": "iotconn-7",
+          "level": "medium",
+          "q": "Matter is…",
+          "code": "",
+          "options": [
+            "a cloud billing plan used for IoT data",
+            "a sensor that measures soil moisture levels",
+            "a smart home standard so devices of different brands work together",
+            "a PCB material used for outdoor devices in rain and heat"
+          ],
+          "answer": 2,
+          "why": "It works with Thread, Wi-Fi and Ethernet."
+        },
+        {
+          "id": "iotconn-8",
+          "level": "easy",
+          "q": "A device on your home Wi-Fi gets the IP 192.168.1.40. This address is…",
+          "code": "",
+          "options": [
+            "a public address that anyone on the internet can reach",
+            "a private address used inside the local network",
+            "a MAC address of the Wi-Fi chip",
+            "an address only for IPv6 devices"
+          ],
+          "answer": 1,
+          "why": "The router uses NAT to reach the internet."
+        },
+        {
+          "id": "iotconn-9",
+          "level": "hard",
+          "q": "A cold-chain truck tracker must report location from highways across India. Which link fits best?",
+          "code": "",
+          "options": [
+            "Home Wi-Fi with an extender fitted on the truck roof",
+            "Cellular (4G/LTE-M) with GPS, buffering data where there is no signal",
+            "Bluetooth Low Energy connected to the driver's laptop",
+            "Zigbee mesh with repeaters along the whole highway"
+          ],
+          "answer": 1,
+          "why": "Store readings when coverage drops and send them later."
+        },
+        {
+          "id": "iotconn-10",
+          "level": "hard",
+          "q": "Why can't a LoRa node send a reading every second all day in the 865-867 MHz band?",
+          "code": "",
+          "options": [
+            "LoRa radios only work at night in India",
+            "LoRa packets in India must each be at least 1 MB in size",
+            "The band is used only for mobile phone calls",
+            "Airtime is limited, so each node must send rarely"
+          ],
+          "answer": 3,
+          "why": "Low data rate and fair use of a shared band mean small, infrequent messages. Check the current rules and network policies."
+        }
+      ],
+      "tasks": [
+        "Compare Wi-Fi, BLE, LoRa and NB-IoT in a table for three use cases (smart home, farm, truck tracker) and pick one for each with reasons.",
+        "Send a reading from an ESP32 to your phone over BLE using a free BLE scanner app."
+      ]
+    },
+    "s5": {
+      "key": "iotmqtt",
+      "questions": [
+        {
+          "id": "iotmqtt-1",
+          "level": "easy",
+          "q": "In MQTT, devices send messages to…",
+          "code": "",
+          "options": [
+            "each subscriber directly over Bluetooth, one by one",
+            "a printer attached to the network",
+            "a broker, which passes them to subscribers",
+            "the DNS server of the internet provider"
+          ],
+          "answer": 2,
+          "why": "Publishers and subscribers never talk directly."
+        },
+        {
+          "id": "iotmqtt-2",
+          "level": "easy",
+          "q": "An MQTT topic looks like…",
+          "code": "",
+          "options": [
+            "https://farm1.com/field2",
+            "farm1/field2/soil",
+            "192.168.1.10:1883",
+            "SELECT * FROM soil"
+          ],
+          "answer": 1,
+          "why": "Topics are levels separated by slashes."
+        },
+        {
+          "id": "iotmqtt-3",
+          "level": "medium",
+          "q": "Which topic does the filter farm1/+/soil match?",
+          "code": "",
+          "options": [
+            "farm1/field2/pump/soil",
+            "farm2/field2/soil",
+            "farm1/soil",
+            "farm1/field2/soil"
+          ],
+          "answer": 3,
+          "why": "+ matches exactly one level; # matches any number of levels at the end."
+        },
+        {
+          "id": "iotmqtt-4",
+          "level": "medium",
+          "q": "MQTT QoS 1 means…",
+          "code": "",
+          "options": [
+            "delivered at most once with no retries at all",
+            "delivered exactly once, using a four-step handshake",
+            "never delivered unless the device is plugged in",
+            "delivered at least once, so duplicates are possible"
+          ],
+          "answer": 3,
+          "why": "QoS 0 is at most once; QoS 2 is exactly once."
+        },
+        {
+          "id": "iotmqtt-5",
+          "level": "medium",
+          "q": "Why set a 'last will' message on an MQTT device?",
+          "code": "",
+          "options": [
+            "The broker tells others if the device drops off without warning",
+            "It deletes the device's data when the user signs out",
+            "It saves the device's firmware on the broker",
+            "It makes the device send messages twice as fast"
+          ],
+          "answer": 0,
+          "why": "Often used to publish 'offline' on a status topic."
+        },
+        {
+          "id": "iotmqtt-6",
+          "level": "easy",
+          "q": "Which port does MQTT use by default without TLS?",
+          "code": "",
+          "options": [
+            "8883",
+            "443",
+            "1883",
+            "21"
+          ],
+          "answer": 2,
+          "why": "8883 is MQTT over TLS."
+        },
+        {
+          "id": "iotmqtt-7",
+          "level": "medium",
+          "q": "What does this Python code print?",
+          "code": "import json\ntopic = \"home/kitchen/temp\"\npayload = '{\"value\": 24.5, \"unit\": \"C\"}'\nroom = topic.split(\"/\")[1]\nprint(room, json.loads(payload)[\"value\"])",
+          "options": [
+            "kitchen 24",
+            "kitchen 24.5",
+            "home 24.5",
+            "temp 24.5"
+          ],
+          "answer": 1,
+          "why": "split('/') gives ['home', 'kitchen', 'temp']; index 1 is 'kitchen'."
+        },
+        {
+          "id": "iotmqtt-8",
+          "level": "hard",
+          "q": "What does this Python code print?",
+          "code": "def match(f, t):\n    fp, tp = f.split(\"/\"), t.split(\"/\")\n    for i, part in enumerate(fp):\n        if part == \"#\":\n            return True\n        if i >= len(tp) or (part != \"+\" and part != tp[i]):\n            return False\n    return len(fp) == len(tp)\nprint(match(\"home/+/temp\", \"home/hall/temp\"), match(\"home/+/temp\", \"home/hall/ac/temp\"), match(\"home/#\", \"home/hall/ac/temp\"))",
+          "options": [
+            "True True True",
+            "True False True",
+            "False False True",
+            "True False False"
+          ],
+          "answer": 1,
+          "why": "+ matches one level only, so the 4-level topic does not match the 3-level filter; # matches the rest."
+        },
+        {
+          "id": "iotmqtt-9",
+          "level": "hard",
+          "q": "A dashboard opened today shows the pump state only after the next change, maybe hours later. What fixes it?",
+          "code": "",
+          "options": [
+            "Change the topic to use the # wildcard",
+            "Lower the QoS on the pump topic to zero",
+            "Send the pump state on the last will topic every hour",
+            "Publish the pump state with the retained flag"
+          ],
+          "answer": 3,
+          "why": "The broker keeps the last retained message and gives it to new subscribers at once."
+        },
+        {
+          "id": "iotmqtt-10",
+          "level": "easy",
+          "q": "Modbus is common in industrial IoT because…",
+          "code": "",
+          "options": [
+            "it is the newest protocol for smart phones",
+            "it needs no wires or radio at all",
+            "meters, drives and PLCs in plants already speak it",
+            "it is the main protocol used to stream video from cameras"
+          ],
+          "answer": 2,
+          "why": "A gateway often reads Modbus and publishes over MQTT."
+        }
+      ],
+      "tasks": [
+        "Install Mosquitto, publish readings from an ESP32 to a topic and subscribe from your laptop; try QoS 0 and 1, retained messages and a last will.",
+        "Design an MQTT topic plan for a building with 5 floors and 4 sensor types, and write down which wildcards each app subscribes to."
+      ]
+    },
+    "s6": {
+      "key": "iotcloud",
+      "questions": [
+        {
+          "id": "iotcloud-1",
+          "level": "easy",
+          "q": "Grafana is mainly used to…",
+          "code": "",
+          "options": [
+            "program microcontrollers over USB",
+            "build dashboards and charts from stored data",
+            "design PCB layouts for sensors",
+            "act as the MQTT broker that devices publish to"
+          ],
+          "answer": 1,
+          "why": "It reads from databases such as InfluxDB."
+        },
+        {
+          "id": "iotcloud-2",
+          "level": "easy",
+          "q": "InfluxDB is…",
+          "code": "",
+          "options": [
+            "a sensor that measures air flow",
+            "a Wi-Fi standard for long range",
+            "a programming language for ESP32",
+            "a time-series database for timestamped readings"
+          ],
+          "answer": 3,
+          "why": "Each point has a time, tags and values."
+        },
+        {
+          "id": "iotcloud-3",
+          "level": "medium",
+          "q": "In AWS IoT Core, each device usually proves who it is with…",
+          "code": "",
+          "options": [
+            "a shared password used by every device",
+            "its MAC address sent as plain text",
+            "a phone number linked to the device owner",
+            "its own X.509 certificate and private key"
+          ],
+          "answer": 3,
+          "why": "Policies then decide which topics it may use."
+        },
+        {
+          "id": "iotcloud-4",
+          "level": "medium",
+          "q": "Node-RED is…",
+          "code": "",
+          "options": [
+            "a flow-based tool to wire devices, APIs and logic in a browser",
+            "a red LED used for showing errors",
+            "a cellular network for IoT devices",
+            "a type of soil moisture sensor"
+          ],
+          "answer": 0,
+          "why": "Popular on Raspberry Pi for quick prototypes."
+        },
+        {
+          "id": "iotcloud-5",
+          "level": "medium",
+          "q": "Edge computing in IoT means…",
+          "code": "",
+          "options": [
+            "placing all servers at the edge of the city",
+            "running devices only on mains power at the edge",
+            "processing data near the devices before sending to the cloud",
+            "sending every raw reading to the cloud at once"
+          ],
+          "answer": 2,
+          "why": "It cuts data cost and delay and keeps working offline."
+        },
+        {
+          "id": "iotcloud-6",
+          "level": "easy",
+          "q": "A cloud rule sends an SMS when a freezer goes above -15 C. This is…",
+          "code": "",
+          "options": [
+            "a firmware update",
+            "an alert rule",
+            "a device certificate",
+            "a database index"
+          ],
+          "answer": 1,
+          "why": "Add a delay or repeat count so one bad reading does not alarm everyone."
+        },
+        {
+          "id": "iotcloud-7",
+          "level": "medium",
+          "q": "What does this Python code print?",
+          "code": "seconds_per_day = 24 * 60 * 60\ninterval = 5\nprint(seconds_per_day // interval)",
+          "options": [
+            "1440",
+            "17280",
+            "86400",
+            "8640"
+          ],
+          "answer": 1,
+          "why": "One reading every 5 seconds = 17,280 a day. Averaging per minute would cut it to 1,440."
+        },
+        {
+          "id": "iotcloud-8",
+          "level": "easy",
+          "q": "A digital twin is…",
+          "code": "",
+          "options": [
+            "a second copy of the same sensor",
+            "two boards wired in parallel",
+            "a backup battery that keeps a device running in power cuts",
+            "a live software model of a real device or machine"
+          ],
+          "answer": 3,
+          "why": "It mirrors the device's state for monitoring and simulation."
+        },
+        {
+          "id": "iotcloud-9",
+          "level": "hard",
+          "q": "1,000 devices each send 200 bytes every 10 seconds. About how much data is that per day?",
+          "code": "",
+          "options": [
+            "About 17 MB",
+            "About 170 GB",
+            "About 1.7 GB",
+            "About 17 GB"
+          ],
+          "answer": 2,
+          "why": "1000 x 200 x 8640 messages = 1.728 x 10^9 bytes."
+        },
+        {
+          "id": "iotcloud-10",
+          "level": "hard",
+          "q": "Readings are stored with the device's local time, and some devices lose time after a reset. What is the better design?",
+          "code": "",
+          "options": [
+            "Sync time with NTP and store UTC timestamps, converting to IST on screen",
+            "Store no timestamps and use the order of arrival",
+            "Ask users to type in the time on each device",
+            "Let each device use any time zone it likes"
+          ],
+          "answer": 0,
+          "why": "Server-side arrival time is a fallback when the device clock is unsure."
+        }
+      ],
+      "tasks": [
+        "Store your MQTT readings in InfluxDB and build a Grafana dashboard with a 24-hour chart and an alert.",
+        "Connect one device to AWS IoT Core or Azure IoT Hub with its own certificate and see the messages in the console."
+      ]
+    },
+    "s7": {
+      "key": "iotsec",
+      "questions": [
+        {
+          "id": "iotsec-1",
+          "level": "easy",
+          "q": "Why use TLS for MQTT or HTTP from a device?",
+          "code": "",
+          "options": [
+            "It makes the device use less battery",
+            "It removes the need for any passwords or keys",
+            "It makes the Wi-Fi range much longer",
+            "It encrypts data and checks the server's identity"
+          ],
+          "answer": 3,
+          "why": "Use port 8883 for MQTT over TLS."
+        },
+        {
+          "id": "iotsec-2",
+          "level": "easy",
+          "q": "An OTA update means…",
+          "code": "",
+          "options": [
+            "opening the box to replace the chip",
+            "updating the phone app only",
+            "changing the battery over the air",
+            "updating firmware over the network without a cable"
+          ],
+          "answer": 3,
+          "why": "Plan a safe fallback if the update fails."
+        },
+        {
+          "id": "iotsec-3",
+          "level": "medium",
+          "q": "Why give each device its own key or certificate instead of one shared key?",
+          "code": "",
+          "options": [
+            "One leaked key then exposes only one device",
+            "Shared keys make devices run much slower",
+            "Cloud platforms ban keys longer than 8 bytes",
+            "Separate keys remove the need for TLS"
+          ],
+          "answer": 0,
+          "why": "You can also revoke a single device."
+        },
+        {
+          "id": "iotsec-4",
+          "level": "medium",
+          "q": "Before installing an OTA firmware image, the device should…",
+          "code": "",
+          "options": [
+            "delete the old firmware first to save space",
+            "skip all checks so the update finishes much faster",
+            "check its signature and keep the old image to roll back",
+            "ask the user to unplug it during the update"
+          ],
+          "answer": 2,
+          "why": "ESP-IDF supports two OTA slots with rollback."
+        },
+        {
+          "id": "iotsec-5",
+          "level": "medium",
+          "q": "A watchdog timer in a field device…",
+          "code": "",
+          "options": [
+            "waters the plants when the soil is dry",
+            "restarts it automatically if the firmware hangs",
+            "stops anyone from opening the device enclosure",
+            "measures signal strength of the Wi-Fi"
+          ],
+          "answer": 1,
+          "why": "Log the reset reason so you can find the cause later."
+        },
+        {
+          "id": "iotsec-6",
+          "level": "easy",
+          "q": "A camera ships with the login admin/admin. The right step before deployment is…",
+          "code": "",
+          "options": [
+            "leave it, since nobody guesses admin",
+            "force a unique strong password per device",
+            "print the password on the device box",
+            "share the password on the company website"
+          ],
+          "answer": 1,
+          "why": "Default passwords are a top cause of IoT botnets."
+        },
+        {
+          "id": "iotsec-7",
+          "level": "medium",
+          "q": "Flash encryption on an ESP32 protects against…",
+          "code": "",
+          "options": [
+            "the device losing its Wi-Fi signal in rain",
+            "slow MQTT messages on a weak network",
+            "the battery draining too fast at night",
+            "someone reading your firmware and secrets from a stolen device"
+          ],
+          "answer": 3,
+          "why": "Pair it with secure boot so only signed firmware runs."
+        },
+        {
+          "id": "iotsec-8",
+          "level": "easy",
+          "q": "A wireless device sold in India usually needs which kind of approval for its radio?",
+          "code": "",
+          "options": [
+            "A GST number printed on the PCB",
+            "An FSSAI licence for the enclosure",
+            "WPC approval (ETA) from the Department of Telecommunications",
+            "A driving licence for the installer"
+          ],
+          "answer": 2,
+          "why": "Check current DoT/WPC and BIS rules for your product type."
+        },
+        {
+          "id": "iotsec-9",
+          "level": "hard",
+          "q": "Devices in the field keep rebooting every few hours. What is the best first step?",
+          "code": "",
+          "options": [
+            "Read the reset reasons and logs sent from the devices",
+            "Replace every device with a new model",
+            "Turn off the watchdog so reboots stop",
+            "Raise the MQTT QoS to 2 on all topics to stop it"
+          ],
+          "answer": 0,
+          "why": "Brown-out, watchdog and crash resets each point to different causes."
+        },
+        {
+          "id": "iotsec-10",
+          "level": "hard",
+          "q": "Under India's DPDP Act, 2023, a smart home company collecting users' personal data should…",
+          "code": "",
+          "options": [
+            "collect only what it needs for a clear purpose, with consent, and protect it",
+            "sell it freely since the device belongs to the company",
+            "store it with no security because it is only sensor data",
+            "ignore it, since the Act covers only banks"
+          ],
+          "answer": 0,
+          "why": "This is a general concept; legal teams decide specific obligations."
+        }
+      ],
+      "tasks": [
+        "Enable TLS on your Mosquitto broker with username and password, and connect your ESP32 over port 8883.",
+        "Set up OTA updates on an ESP32 and test a rollback by flashing an image that fails on purpose."
+      ]
+    },
+    "s8": {
+      "key": "iotdeploy",
+      "questions": [
+        {
+          "id": "iotdeploy-1",
+          "level": "easy",
+          "q": "An IP65 enclosure is…",
+          "code": "",
+          "options": [
+            "fully waterproof at 100 m depth",
+            "a box rated for indoor, air-conditioned use only",
+            "a box that blocks all radio signals",
+            "dust-tight and protected against water jets"
+          ],
+          "answer": 3,
+          "why": "First digit is dust, second is water."
+        },
+        {
+          "id": "iotdeploy-2",
+          "level": "easy",
+          "q": "BOM stands for…",
+          "code": "",
+          "options": [
+            "bill of materials",
+            "board of manufacturing",
+            "battery operating mode",
+            "broker of messages"
+          ],
+          "answer": 0,
+          "why": "The BOM cost in rupees decides the selling price."
+        },
+        {
+          "id": "iotdeploy-3",
+          "level": "medium",
+          "q": "Predictive maintenance in a factory uses IoT to…",
+          "code": "",
+          "options": [
+            "replace every machine once a year",
+            "make the workers wear GPS trackers",
+            "spot early signs of failure, like vibration or heat, before breakdown",
+            "turn off machines every night"
+          ],
+          "answer": 2,
+          "why": "It reduces unplanned downtime."
+        },
+        {
+          "id": "iotdeploy-4",
+          "level": "medium",
+          "q": "Smart electricity meters in India send readings to the utility, which enables…",
+          "code": "",
+          "options": [
+            "free electricity to every household",
+            "remote reading and prepaid or time-of-day billing",
+            "solar panels on every rooftop",
+            "faster home Wi-Fi from the meter"
+          ],
+          "answer": 1,
+          "why": "Large smart meter rollouts are going on across Indian states."
+        },
+        {
+          "id": "iotdeploy-5",
+          "level": "medium",
+          "q": "Why do a pilot with a few devices in the real field before a big rollout?",
+          "code": "",
+          "options": [
+            "Pilots are only needed for paperwork",
+            "Real sites reveal range, power and weather problems a lab hides",
+            "Lab tests are always wrong",
+            "It makes devices cheaper to buy"
+          ],
+          "answer": 1,
+          "why": "Fix issues while the cost of change is small."
+        },
+        {
+          "id": "iotdeploy-6",
+          "level": "easy",
+          "q": "Moving from a breadboard prototype to a product usually means…",
+          "code": "",
+          "options": [
+            "sticking the breadboard inside a lunch box",
+            "adding more jumper wires for strength",
+            "removing all sensors to save money",
+            "a custom PCB, a proper enclosure and tested firmware"
+          ],
+          "answer": 3,
+          "why": "Breadboards fail with vibration and humidity."
+        },
+        {
+          "id": "iotdeploy-7",
+          "level": "medium",
+          "q": "What does this Python code print?",
+          "code": "old_bom, new_bom, units = 300, 250, 5000\nprint((old_bom - new_bom) * units)",
+          "options": [
+            "2500",
+            "300000",
+            "250000",
+            "50000"
+          ],
+          "answer": 2,
+          "why": "Each device saves 300 - 250 = 50 rupees; 50 x 5000 = 2,50,000."
+        },
+        {
+          "id": "iotdeploy-8",
+          "level": "easy",
+          "q": "TinyML means…",
+          "code": "",
+          "options": [
+            "running small machine learning models on microcontrollers",
+            "a very small Raspberry Pi model",
+            "a tiny Python package that sends MQTT messages from scripts",
+            "a low-cost cloud hosting plan"
+          ],
+          "answer": 0,
+          "why": "Used for wake words, gesture or anomaly detection on the device."
+        },
+        {
+          "id": "iotdeploy-9",
+          "level": "hard",
+          "q": "Water-level sensors installed in Mumbai work in the dry season but fail during the monsoon. What do you check first?",
+          "code": "",
+          "options": [
+            "Water entry, condensation and corrosion in the enclosure and cables",
+            "The colour of the dashboard theme",
+            "The MQTT topic naming style",
+            "The font used in the firmware logs"
+          ],
+          "answer": 0,
+          "why": "Use the right IP rating, cable glands, conformal coating and vents."
+        },
+        {
+          "id": "iotdeploy-10",
+          "level": "hard",
+          "q": "You manage 10,000 devices. What do you need that a 10-device project did not?",
+          "code": "",
+          "options": [
+            "A bigger breadboard for each device",
+            "One shared password for all devices",
+            "Fleet tools: provisioning, grouped OTA updates, health monitoring and alerts",
+            "Manual SSH into each device every day"
+          ],
+          "answer": 2,
+          "why": "Roll out updates to a small group first, then widen."
+        }
+      ],
+      "tasks": [
+        "Make a BOM in rupees for your project from Indian online electronics stores and find two ways to cut the cost by 20%.",
+        "Write a field installation checklist for your device: mounting, power, signal test, enclosure sealing and handover."
+      ]
+    },
+    "s9": {
+      "key": "iotproj",
+      "questions": [
+        {
+          "id": "iotproj-1",
+          "level": "easy",
+          "q": "What makes an IoT project convincing in an interview?",
+          "code": "",
+          "options": [
+            "A demo video, a data-flow diagram, code on GitHub and a live dashboard",
+            "A photo of the parts still in their packets",
+            "A list of every IoT platform, board and protocol you have read about",
+            "A certificate from a one-day workshop"
+          ],
+          "answer": 0,
+          "why": "Show the full path from sensor to screen."
+        },
+        {
+          "id": "iotproj-2",
+          "level": "medium",
+          "q": "Which line about an IoT project is strongest?",
+          "code": "",
+          "options": [
+            "Made an IoT project with sensors and Wi-Fi",
+            "Know ESP32, LoRa, MQTT, AWS, Azure, Grafana, Node-RED, BLE, Zigbee and Matter",
+            "ESP32 irrigation node on LoRa, 9 months battery life, cut water use 30% in a 1-acre trial",
+            "Worked on smart agriculture in college"
+          ],
+          "answer": 2,
+          "why": "Real numbers from a real trial stand out."
+        },
+        {
+          "id": "iotproj-3",
+          "level": "easy",
+          "q": "Your project README should include…",
+          "code": "",
+          "options": [
+            "only the project title",
+            "a block diagram, parts list, wiring, setup steps and screenshots",
+            "your Wi-Fi password for testing",
+            "nothing; the code is enough"
+          ],
+          "answer": 1,
+          "why": "Someone should be able to rebuild it."
+        },
+        {
+          "id": "iotproj-4",
+          "level": "medium",
+          "q": "Which order works best to explain an IoT project?",
+          "code": "",
+          "options": [
+            "The cloud bill first, then nothing else",
+            "Problem, sensors and board, connectivity, cloud and data, security, power and cost",
+            "Each line of code from the top",
+            "Only the dashboard colours"
+          ],
+          "answer": 1,
+          "why": "It covers every layer an interviewer will ask about."
+        },
+        {
+          "id": "iotproj-5",
+          "level": "hard",
+          "q": "Your dashboard demo link is public. What should you check before sharing it?",
+          "code": "",
+          "options": [
+            "The admin password is shown on the page",
+            "Anyone can switch the pump on and off",
+            "The broker accepts writes from anyone",
+            "It is read-only, needs no admin login and shows no personal data"
+          ],
+          "answer": 3,
+          "why": "Never expose controls or personal data on a public link."
+        }
+      ],
+      "tasks": []
+    }
+  }
+}
