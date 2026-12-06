@@ -14,7 +14,8 @@ SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
 
 
 def const(role):
-    return re.sub(r"[^A-Z0-9]+", "_", role.upper()).strip("_")
+    c = re.sub(r"[^A-Z0-9]+", "_", role.upper()).strip("_")
+    return f"ROLE_{c}" if c[0].isdigit() else c  # a JS name can't start with a digit
 
 
 def add_import(path, folder, role, mapname):
