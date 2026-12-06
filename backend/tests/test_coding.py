@@ -6,7 +6,7 @@ from tests.conftest import signup
 async def test_code_saves_and_a_pass_counts(client, outbox, make_client):
     await signup(client, outbox)
     r = await client.get("/api/me/coding/b001")
-    blank = {"python": "", "javascript": "", "java": "", "cpp": ""}
+    blank = {"python": "", "javascript": "", "java": "", "cpp": "", "sql": "", "postgres": "", "pandas": ""}
     assert r.status_code == 200 and r.json() == {
         "id": "b001",
         "code": "",
@@ -38,7 +38,15 @@ async def test_code_per_language_notes_and_submissions(client, outbox):
     await signup(client, outbox)
     await client.put("/api/me/coding/b001", json={"code": "def f(): pass"})
     r = await client.put("/api/me/coding/b001", json={"code": "function f() {}", "lang": "javascript"})
-    assert r.json()["codes"] == {"python": "def f(): pass", "javascript": "function f() {}", "java": "", "cpp": ""}
+    assert r.json()["codes"] == {
+        "python": "def f(): pass",
+        "javascript": "function f() {}",
+        "java": "",
+        "cpp": "",
+        "sql": "",
+        "postgres": "",
+        "pandas": "",
+    }
     assert r.json()["code"] == "def f(): pass"  # the Python code stays in "code" (older pages read it)
     r = await client.put("/api/me/coding/b001", json={"notes": "Use n % 2."})
     assert r.json()["notes"] == "Use n % 2." and r.json()["codes"]["javascript"] == "function f() {}"
@@ -66,3 +74,27 @@ async def test_bad_input_is_refused(client, outbox):
 
 async def test_signed_out_is_refused(client):
     assert (await client.get("/api/me/coding")).status_code == 401
+
+
+async def test_sql_practice_code_is_saved_per_problem(client, outbox):
+    await signup(client, outbox)
+    r = await client.put("/api/me/coding/sql-select-e1", json={"lang": "sql", "code": "SELECT name FROM customers;"})
+    assert r.status_code == 200 and r.json()["codes"]["sql"] == "SELECT name FROM customers;"
+    sub = {"lang": "sql", "verdict": "accepted", "passed": 3, "total": 3}
+    r = await client.put(
+        "/api/me/coding/sql-select-e1", json={"lang": "sql", "code": "SELECT 1;", "passed": True, "submission": sub}
+    )
+    body = r.json()
+    assert body["codes"]["sql"] == "SELECT 1;" and body["solved"] is True and body["submissions"][0]["lang"] == "sql"
+
+
+async def test_sql_practice_keeps_postgres_and_pandas_code_apart(client, outbox):
+    await signup(client, outbox)
+    await client.put("/api/me/coding/sql-select-e1", json={"lang": "postgres", "code": "SELECT name FROM customers;"})
+    r = await client.put("/api/me/coding/sql-select-e1", json={"lang": "pandas", "code": "def solve(customers): ..."})
+    codes = r.json()["codes"]
+    assert codes["postgres"] == "SELECT name FROM customers;" and codes["pandas"] == "def solve(customers): ..."
+    assert codes["sql"] == ""
+    sub = {"lang": "pandas", "verdict": "wrong", "passed": 1, "total": 3}
+    r = await client.put("/api/me/coding/sql-select-e1", json={"lang": "pandas", "code": "x", "submission": sub})
+    assert r.json()["submissions"][0]["lang"] == "pandas" and r.json()["solved"] is False

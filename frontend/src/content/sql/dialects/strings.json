@@ -1,0 +1,202 @@
+{
+ "sql-strings-e1": {
+  "postgres": "SELECT user_id, name, UPPER(bank) AS bank_upper\nFROM users;\n",
+  "pandas": "def solve(users):\n    return users.assign(bank_upper=users.bank.str.upper())[[\"user_id\", \"name\", \"bank_upper\"]]\n"
+ },
+ "sql-strings-e2": {
+  "postgres": "SELECT pnr, TRIM(passenger) AS passenger, LENGTH(TRIM(passenger)) AS name_length\nFROM bookings\nWHERE LENGTH(TRIM(passenger)) > 13;\n",
+  "pandas": "def solve(bookings):\n    name = bookings.passenger.str.strip()\n    df = bookings.assign(passenger=name, name_length=name.str.len())\n    return df[df.name_length > 13][[\"pnr\", \"passenger\", \"name_length\"]]\n"
+ },
+ "sql-strings-e3": {
+  "postgres": "SELECT doctor_id, SUBSTR(name, 5) AS short_name, department\nFROM doctors;\n",
+  "pandas": "def solve(doctors):\n    return doctors.assign(short_name=doctors.name.str[4:])[[\"doctor_id\", \"short_name\", \"department\"]]\n"
+ },
+ "sql-strings-e4": {
+  "postgres": "SELECT user_id,\n       SPLIT_PART(TRIM(upi_id), '@', 1) AS handle,\n       SUBSTR(TRIM(upi_id), STRPOS(TRIM(upi_id), '@') + 1) AS bank_code\nFROM users\nWHERE upi_id IS NOT NULL;\n",
+  "pandas": "def solve(users):\n    u = users[users.upi_id.notna()]\n    parts = u.upi_id.str.strip().str.partition(\"@\")\n    return pd.DataFrame({\"user_id\": u.user_id, \"handle\": parts[0], \"bank_code\": parts[2]})\n"
+ },
+ "sql-strings-e5": {
+  "postgres": "SELECT customer_id, SPLIT_PART(TRIM(name), ' ', 1) AS first_name\nFROM customers;\n",
+  "pandas": "def solve(customers):\n    first = customers.name.str.strip().str.partition(\" \")[0]\n    return customers.assign(first_name=first)[[\"customer_id\", \"first_name\"]]\n"
+ },
+ "sql-strings-e6": {
+  "postgres": "SELECT product_id, LOWER(REPLACE(TRIM(name), ' ', '-')) AS slug\nFROM products;\n",
+  "pandas": "def solve(products):\n    slug = products.name.str.strip().str.replace(\" \", \"-\").str.lower()\n    return products.assign(slug=slug)[[\"product_id\", \"slug\"]]\n"
+ },
+ "sql-strings-e7": {
+  "postgres": "SELECT customer_id,\n       name || ' (' || COALESCE(TRIM(city), 'city unknown') || ')' AS label\nFROM customers;\n",
+  "pandas": "def solve(customers):\n    city = customers.city.str.strip().fillna(\"city unknown\")\n    return customers.assign(label=customers.name + \" (\" + city + \")\")[[\"customer_id\", \"label\"]]\n"
+ },
+ "sql-strings-e8": {
+  "postgres": "SELECT emp_id, name,\n       CASE WHEN salary IS NULL THEN 'unknown'\n            WHEN salary >= 3000000 THEN 'high'\n            WHEN salary >= 1500000 THEN 'mid'\n            ELSE 'low' END AS band\nFROM employees;\n",
+  "pandas": "import numpy as np\n\ndef solve(employees):\n    s = employees.salary\n    band = np.select([s.isna(), s >= 3000000, s >= 1500000], [\"unknown\", \"high\", \"mid\"], \"low\")\n    return employees.assign(band=band)[[\"emp_id\", \"name\", \"band\"]]\n"
+ },
+ "sql-strings-e9": {
+  "postgres": "SELECT pnr, passenger,\n       CASE status WHEN 'CNF' THEN 'Confirmed'\n                   WHEN 'RAC' THEN 'RAC'\n                   WHEN 'WL' THEN 'Waitlisted'\n                   ELSE 'Other' END AS status_text\nFROM bookings;\n",
+  "pandas": "def solve(bookings):\n    names = {\"CNF\": \"Confirmed\", \"RAC\": \"RAC\", \"WL\": \"Waitlisted\"}\n    text = bookings.status.map(names).fillna(\"Other\")\n    return bookings.assign(status_text=text)[[\"pnr\", \"passenger\", \"status_text\"]]\n"
+ },
+ "sql-strings-e10": {
+  "postgres": "SELECT player_id, name,\n       CASE role WHEN 'batter' THEN 'BAT'\n                 WHEN 'bowler' THEN 'BOWL'\n                 WHEN 'all-rounder' THEN 'AR'\n                 ELSE 'OTHER' END AS role_code\nFROM players;\n",
+  "pandas": "def solve(players):\n    codes = {\"batter\": \"BAT\", \"bowler\": \"BOWL\", \"all-rounder\": \"AR\"}\n    code = players.role.map(codes).fillna(\"OTHER\")\n    return players.assign(role_code=code)[[\"player_id\", \"name\", \"role_code\"]]\n"
+ },
+ "sql-strings-e11": {
+  "postgres": "SELECT user_id, title_id, watched_on,\n       CASE WHEN device IN ('tv', 'laptop') THEN 'big screen'\n            WHEN device IN ('mobile', 'tablet') THEN 'small screen'\n            ELSE 'unknown' END AS screen\nFROM watch_history;\n",
+  "pandas": "import numpy as np\n\ndef solve(watch_history):\n    d = watch_history.device\n    screen = np.select([d.isin([\"tv\", \"laptop\"]), d.isin([\"mobile\", \"tablet\"])],\n                       [\"big screen\", \"small screen\"], \"unknown\")\n    return watch_history.assign(screen=screen)[[\"user_id\", \"title_id\", \"watched_on\", \"screen\"]]\n"
+ },
+ "sql-strings-e12": {
+  "postgres": "SELECT roll_no,\n       '20' || LEFT(roll_no, 2) AS batch,\n       SUBSTR(roll_no, 3, 2) AS branch_code\nFROM students;\n",
+  "pandas": "def solve(students):\n    r = students.roll_no\n    return pd.DataFrame({\"roll_no\": r, \"batch\": \"20\" + r.str[:2], \"branch_code\": r.str[2:4]})\n"
+ },
+ "sql-strings-e13": {
+  "postgres": "SELECT customer_id, 'XXXXXX' || RIGHT(account_no, 4) AS masked, type\nFROM accounts;\n",
+  "pandas": "def solve(accounts):\n    masked = \"XXXXXX\" + accounts.account_no.str[-4:]\n    return accounts.assign(masked=masked)[[\"customer_id\", \"masked\", \"type\"]]\n"
+ },
+ "sql-strings-e14": {
+  "postgres": "SELECT patient_id, name,\n       CASE gender WHEN 'M' THEN 'Male'\n                   WHEN 'F' THEN 'Female'\n                   ELSE 'Not given' END AS gender_label\nFROM patients;\n",
+  "pandas": "def solve(patients):\n    label = patients.gender.map({\"M\": \"Male\", \"F\": \"Female\"}).fillna(\"Not given\")\n    return patients.assign(gender_label=label)[[\"patient_id\", \"name\", \"gender_label\"]]\n"
+ },
+ "sql-strings-e15": {
+  "postgres": "SELECT learner_id, name\nFROM learners\nWHERE LOWER(TRIM(state)) = 'odisha';\n",
+  "pandas": "def solve(learners):\n    return learners[learners.state.str.strip().str.lower() == \"odisha\"][[\"learner_id\", \"name\"]]\n"
+ },
+ "sql-strings-e16": {
+  "postgres": "SELECT COUNT(*) AS total,\n       COUNT(*) FILTER (WHERE status = 'delivered') AS delivered,\n       COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled\nFROM orders;\n",
+  "pandas": "def solve(orders):\n    return pd.DataFrame({\"total\": [len(orders)],\n                         \"delivered\": [(orders.status == \"delivered\").sum()],\n                         \"cancelled\": [(orders.status == \"cancelled\").sum()]})\n"
+ },
+ "sql-strings-e17": {
+  "postgres": "SELECT order_id, COALESCE(UPPER(TRIM(coupon_code)), 'NONE') AS coupon\nFROM orders;\n",
+  "pandas": "def solve(orders):\n    coupon = orders.coupon_code.str.strip().str.upper().fillna(\"NONE\")\n    return orders.assign(coupon=coupon)[[\"order_id\", \"coupon\"]]\n"
+ },
+ "sql-strings-e18": {
+  "postgres": "SELECT product_id, name,\n       CASE WHEN price < 50 THEN 'budget'\n            WHEN price < 200 THEN 'regular'\n            ELSE 'premium' END AS band\nFROM products;\n",
+  "pandas": "import numpy as np\n\ndef solve(products):\n    p = products.price\n    band = np.select([p < 50, p < 200], [\"budget\", \"regular\"], \"premium\")\n    return products.assign(band=band)[[\"product_id\", \"name\", \"band\"]]\n"
+ },
+ "sql-strings-e19": {
+  "postgres": "SELECT episode_id, title_id,\n       'S' || LPAD(season::text, 2, '0') || 'E' || LPAD(episode_no::text, 2, '0') AS code\nFROM episodes;\n",
+  "pandas": "def solve(episodes):\n    s = episodes.season.astype(int).astype(str).str.zfill(2)\n    e = episodes.episode_no.astype(int).astype(str).str.zfill(2)\n    return episodes.assign(code=\"S\" + s + \"E\" + e)[[\"episode_id\", \"title_id\", \"code\"]]\n"
+ },
+ "sql-strings-e20": {
+  "postgres": "SELECT emp_id, LOWER(REPLACE(TRIM(name), ' ', '.')) || '@staff.example' AS email\nFROM employees;\n",
+  "pandas": "def solve(employees):\n    email = employees.name.str.strip().str.replace(\" \", \".\").str.lower() + \"@staff.example\"\n    return employees.assign(email=email)[[\"emp_id\", \"email\"]]\n"
+ },
+ "sql-strings-m1": {
+  "postgres": "SELECT LOWER(SUBSTR(TRIM(upi_id), STRPOS(TRIM(upi_id), '@') + 1)) AS bank_code,\n       COUNT(*) AS users\nFROM users\nWHERE upi_id IS NOT NULL\nGROUP BY 1;\n",
+  "pandas": "def solve(users):\n    u = users[users.upi_id.notna()]\n    code = u.upi_id.str.strip().str.partition(\"@\")[2].str.lower()\n    return code.value_counts().rename_axis(\"bank_code\").reset_index(name=\"users\")\n"
+ },
+ "sql-strings-m2": {
+  "postgres": "SELECT COALESCE(LOWER(TRIM(city)), 'unknown') AS city,\n       COUNT(*) AS customers\nFROM customers\nGROUP BY 1;\n",
+  "pandas": "def solve(customers):\n    city = customers.city.str.strip().str.lower().fillna(\"unknown\")\n    return city.value_counts().rename_axis(\"city\").reset_index(name=\"customers\")\n"
+ },
+ "sql-strings-m3": {
+  "postgres": "SELECT customer_id,\n       COUNT(*) FILTER (WHERE payment_mode = 'UPI') AS upi,\n       COUNT(*) FILTER (WHERE payment_mode = 'card') AS card,\n       COUNT(*) FILTER (WHERE payment_mode = 'COD') AS cod\nFROM orders\nGROUP BY customer_id;\n",
+  "pandas": "def solve(orders):\n    m = orders.payment_mode\n    flags = orders.assign(upi=m == \"UPI\", card=m == \"card\", cod=m == \"COD\")\n    return flags.groupby(\"customer_id\", dropna=False)[[\"upi\", \"card\", \"cod\"]].sum().reset_index()\n"
+ },
+ "sql-strings-m4": {
+  "postgres": "SELECT t.train_no, t.name,\n       COUNT(*) FILTER (WHERE b.status = 'CNF') AS cnf,\n       COUNT(*) FILTER (WHERE b.status = 'RAC') AS rac,\n       COUNT(*) FILTER (WHERE b.status = 'WL') AS wl\nFROM trains t\nLEFT JOIN bookings b ON b.train_no = t.train_no\nGROUP BY t.train_no, t.name;\n",
+  "pandas": "def solve(trains, bookings):\n    m = trains.merge(bookings[[\"train_no\", \"status\"]], on=\"train_no\", how=\"left\")\n    s = m.status\n    m = m.assign(cnf=s == \"CNF\", rac=s == \"RAC\", wl=s == \"WL\")\n    return m.groupby([\"train_no\", \"name\"], dropna=False)[[\"cnf\", \"rac\", \"wl\"]].sum().reset_index()\n"
+ },
+ "sql-strings-m5": {
+  "postgres": "SELECT d.doctor_id, d.name,\n       COUNT(*) FILTER (WHERE a.status = 'completed') AS completed,\n       COUNT(*) FILTER (WHERE a.status = 'cancelled') AS cancelled,\n       COUNT(*) FILTER (WHERE a.status = 'no-show') AS no_show,\n       COALESCE(SUM(a.fee) FILTER (WHERE a.status = 'completed'), 0) AS completed_fees\nFROM doctors d\nLEFT JOIN appointments a ON a.doctor_id = d.doctor_id\nGROUP BY d.doctor_id, d.name;\n",
+  "pandas": "def solve(doctors, appointments):\n    m = doctors.merge(appointments, on=\"doctor_id\", how=\"left\")\n    s = m.status\n    m = m.assign(completed=s == \"completed\", cancelled=s == \"cancelled\", no_show=s == \"no-show\",\n                 completed_fees=m.fee.where(s == \"completed\"))\n    cols = [\"completed\", \"cancelled\", \"no_show\", \"completed_fees\"]\n    return m.groupby([\"doctor_id\", \"name\"], dropna=False)[cols].sum().reset_index()\n"
+ },
+ "sql-strings-m6": {
+  "postgres": "SELECT p.name,\n       COALESCE(SUM(s.qty) FILTER (WHERE LOWER(s.payment_mode) = 'cash'), 0) AS cash_qty,\n       COALESCE(SUM(s.qty) FILTER (WHERE LOWER(s.payment_mode) = 'card'), 0) AS card_qty,\n       COALESCE(SUM(s.qty) FILTER (WHERE LOWER(s.payment_mode) = 'upi'), 0) AS upi_qty\nFROM products p\nJOIN sales s ON s.product_id = p.product_id\nGROUP BY p.product_id, p.name;\n",
+  "pandas": "def solve(products, sales):\n    m = products.merge(sales, on=\"product_id\", how=\"inner\")\n    mode = m.payment_mode.str.lower()\n    m = m.assign(cash_qty=m.qty.where(mode == \"cash\", 0),\n                 card_qty=m.qty.where(mode == \"card\", 0),\n                 upi_qty=m.qty.where(mode == \"upi\", 0))\n    out = m.groupby([\"product_id\", \"name\"], dropna=False)[[\"cash_qty\", \"card_qty\", \"upi_qty\"]].sum()\n    return out.reset_index().drop(columns=\"product_id\")\n"
+ },
+ "sql-strings-m7": {
+  "postgres": "SELECT r.city,\n       COUNT(*) FILTER (WHERE EXTRACT(YEAR FROM o.order_time) = 2024) AS orders_2024,\n       COUNT(*) FILTER (WHERE EXTRACT(YEAR FROM o.order_time) = 2025) AS orders_2025\nFROM restaurants r\nJOIN orders o ON o.restaurant_id = r.restaurant_id\nGROUP BY r.city;\n",
+  "pandas": "def solve(restaurants, orders):\n    m = restaurants[[\"restaurant_id\", \"city\"]].merge(orders, on=\"restaurant_id\", how=\"inner\")\n    year = m.order_time.str[:4]\n    m = m.assign(orders_2024=year == \"2024\", orders_2025=year == \"2025\")\n    return m.groupby(\"city\", dropna=False)[[\"orders_2024\", \"orders_2025\"]].sum().reset_index()\n"
+ },
+ "sql-strings-m8": {
+  "postgres": "SELECT pnr, passenger, class\nFROM bookings\nWHERE travel_date = DATE '2024-10-31'\nORDER BY CASE class WHEN '1A' THEN 1 WHEN '2A' THEN 2 WHEN '3A' THEN 3 WHEN 'SL' THEN 4 ELSE 5 END,\n         pnr;\n",
+  "pandas": "def solve(bookings):\n    b = bookings[bookings.travel_date == \"2024-10-31\"]\n    rank = b[\"class\"].map({\"1A\": 1, \"2A\": 2, \"3A\": 3, \"SL\": 4}).fillna(5)\n    b = b.assign(rank=rank).sort_values([\"rank\", \"pnr\"], kind=\"stable\")\n    return b[[\"pnr\", \"passenger\", \"class\"]]\n"
+ },
+ "sql-strings-m9": {
+  "postgres": "SELECT category, COUNT(*) AS products,\n       COUNT(*) FILTER (WHERE price > 1500) AS costly\nFROM products\nGROUP BY category;\n",
+  "pandas": "def solve(products):\n    p = products.assign(costly=products.price > 1500)\n    return (p.groupby(\"category\", dropna=False)\n             .agg(products=(\"product_id\", \"size\"), costly=(\"costly\", \"sum\"))\n             .reset_index())\n"
+ },
+ "sql-strings-m10": {
+  "postgres": "SELECT d.name AS department,\n       STRING_AGG(e.name, ', ' ORDER BY e.salary DESC NULLS LAST, e.name) AS team\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name;\n",
+  "pandas": "def solve(departments, employees):\n    d = departments.rename(columns={\"name\": \"department\"})\n    m = d.merge(employees, on=\"dept_id\", how=\"inner\")\n    m = m.sort_values([\"salary\", \"name\"], ascending=[False, True], kind=\"stable\")\n    out = m.groupby([\"dept_id\", \"department\"])[\"name\"].agg(\", \".join).reset_index(name=\"team\")\n    return out[[\"department\", \"team\"]]\n"
+ },
+ "sql-strings-m11": {
+  "postgres": "SELECT o.roll_no,\n       STRING_AGG(c.name, ', ' ORDER BY o.offer_date NULLS FIRST, c.name) AS companies\nFROM offers o\nJOIN companies c ON c.company_id = o.company_id\nGROUP BY o.roll_no;\n",
+  "pandas": "def solve(offers, companies):\n    m = offers.merge(companies, on=\"company_id\", how=\"inner\")\n    m = m.sort_values([\"offer_date\", \"name\"], na_position=\"first\", kind=\"stable\")\n    return m.groupby(\"roll_no\", dropna=False)[\"name\"].agg(\", \".join).reset_index(name=\"companies\")\n"
+ },
+ "sql-strings-m12": {
+  "postgres": "WITH t AS (\n  SELECT team1 AS team_id FROM matches\n  UNION ALL\n  SELECT team2 FROM matches\n)\nSELECT tm.name, COUNT(t.team_id) AS played\nFROM teams tm\nLEFT JOIN t ON t.team_id = tm.team_id\nGROUP BY tm.team_id, tm.name;\n",
+  "pandas": "def solve(teams, matches):\n    played = pd.concat([matches.team1, matches.team2]).value_counts()\n    return teams.assign(played=teams.team_id.map(played).fillna(0))[[\"name\", \"played\"]]\n"
+ },
+ "sql-strings-m13": {
+  "postgres": "SELECT CASE WHEN credit_score IS NULL THEN 'no score'\n            WHEN credit_score >= 800 THEN 'excellent'\n            WHEN credit_score >= 700 THEN 'good'\n            ELSE 'fair' END AS band,\n       COUNT(*) AS customers\nFROM customers\nGROUP BY 1;\n",
+  "pandas": "import numpy as np\n\ndef solve(customers):\n    s = customers.credit_score\n    band = pd.Series(np.select([s.isna(), s >= 800, s >= 700], [\"no score\", \"excellent\", \"good\"], \"fair\"))\n    return band.value_counts().rename_axis(\"band\").reset_index(name=\"customers\")\n"
+ },
+ "sql-strings-m14": {
+  "postgres": "SELECT user_id,\n       'Hi ' || SPLIT_PART(TRIM(name), ' ', 1)\n       || ' (' || COALESCE(UPPER(plan), 'NO PLAN') || ')' AS greeting\nFROM users;\n",
+  "pandas": "def solve(users):\n    first = users.name.str.strip().str.partition(\" \")[0]\n    plan = users.plan.str.upper().fillna(\"NO PLAN\")\n    return users.assign(greeting=\"Hi \" + first + \" (\" + plan + \")\")[[\"user_id\", \"greeting\"]]\n"
+ },
+ "sql-strings-m15": {
+  "postgres": "SELECT user_id,\n       UPPER(LEFT(TRIM(name), 1) || LEFT(SPLIT_PART(TRIM(name), ' ', 2), 1)) AS initials\nFROM users;\n",
+  "pandas": "def solve(users):\n    parts = users.name.str.strip().str.partition(\" \")\n    initials = (parts[0].str[:1] + parts[2].str[:1]).str.upper()\n    return users.assign(initials=initials)[[\"user_id\", \"initials\"]]\n"
+ },
+ "sql-strings-m16": {
+  "postgres": "SELECT learner_id,\n       MIN(done_on) FILTER (WHERE lesson_id = 1) AS lesson_1,\n       MIN(done_on) FILTER (WHERE lesson_id = 2) AS lesson_2,\n       MIN(done_on) FILTER (WHERE lesson_id = 3) AS lesson_3\nFROM lessons_done\nGROUP BY learner_id;\n",
+  "pandas": "def solve(lessons_done):\n    wide = lessons_done.pivot_table(index=\"learner_id\", columns=\"lesson_id\",\n                                    values=\"done_on\", aggfunc=\"min\")\n    learners = lessons_done.learner_id.drop_duplicates()\n    return wide.reindex(index=learners, columns=[1, 2, 3]).reset_index()\n"
+ },
+ "sql-strings-m17": {
+  "postgres": "WITH spend AS (\n  SELECT patient_id, bill_amount AS amount FROM admissions\n  UNION ALL\n  SELECT patient_id, amount FROM pharmacy_bills\n)\nSELECT patient_id, COALESCE(SUM(amount), 0) AS total_spend\nFROM spend\nGROUP BY patient_id;\n",
+  "pandas": "def solve(admissions, pharmacy_bills):\n    spend = pd.concat([admissions[[\"patient_id\", \"bill_amount\"]].rename(columns={\"bill_amount\": \"amount\"}),\n                       pharmacy_bills[[\"patient_id\", \"amount\"]]])\n    return spend.groupby(\"patient_id\", dropna=False)[\"amount\"].sum().reset_index(name=\"total_spend\")\n"
+ },
+ "sql-strings-m18": {
+  "postgres": "SELECT s.bill_no, SUM(s.qty * p.price) AS total,\n       CASE WHEN SUM(s.qty * p.price) >= 1000 THEN 'big' ELSE 'small' END AS size\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nGROUP BY s.bill_no;\n",
+  "pandas": "import numpy as np\n\ndef solve(sales, products):\n    m = sales.merge(products, on=\"product_id\", how=\"inner\")\n    t = m.assign(total=m.qty * m.price).groupby(\"bill_no\", dropna=False)[\"total\"].sum().reset_index()\n    return t.assign(size=np.where(t.total >= 1000, \"big\", \"small\"))\n"
+ },
+ "sql-strings-m19": {
+  "postgres": "SELECT t.name,\n       COUNT(*) FILTER (WHERE r.stars >= 4) AS good,\n       COUNT(*) FILTER (WHERE r.stars = 3) AS okay,\n       COUNT(*) FILTER (WHERE r.stars <= 2) AS poor\nFROM titles t\nLEFT JOIN ratings r ON r.title_id = t.title_id\nGROUP BY t.title_id, t.name;\n",
+  "pandas": "def solve(titles, ratings):\n    m = titles[[\"title_id\", \"name\"]].merge(ratings, on=\"title_id\", how=\"left\")\n    s = m.stars\n    m = m.assign(good=s >= 4, okay=s == 3, poor=s <= 2)\n    out = m.groupby([\"title_id\", \"name\"], dropna=False)[[\"good\", \"okay\", \"poor\"]].sum().reset_index()\n    return out.drop(columns=\"title_id\")\n"
+ },
+ "sql-strings-m20": {
+  "postgres": "SELECT loan_id, status, amount\nFROM loans\nORDER BY CASE status WHEN 'defaulted' THEN 1 WHEN 'active' THEN 2 WHEN 'closed' THEN 3 ELSE 4 END,\n         amount DESC NULLS LAST, loan_id;\n",
+  "pandas": "def solve(loans):\n    rank = loans.status.map({\"defaulted\": 1, \"active\": 2, \"closed\": 3}).fillna(4)\n    out = loans.assign(rank=rank).sort_values([\"rank\", \"amount\", \"loan_id\"],\n                                              ascending=[True, False, True], kind=\"stable\")\n    return out[[\"loan_id\", \"status\", \"amount\"]]\n"
+ },
+ "sql-strings-h1": {
+  "postgres": "SELECT u.user_id, TRIM(u.name) AS name,\n       COUNT(*) FILTER (WHERE t.status = 'success' AND t.amount < 1000) AS small,\n       COUNT(*) FILTER (WHERE t.status = 'success' AND t.amount >= 1000 AND t.amount < 10000) AS medium,\n       COUNT(*) FILTER (WHERE t.status = 'success' AND t.amount >= 10000) AS large,\n       COUNT(*) FILTER (WHERE t.status = 'failed') AS failed\nFROM users u\nLEFT JOIN transactions t ON t.sender_id = u.user_id\nGROUP BY u.user_id;\n",
+  "pandas": "def solve(users, transactions):\n    m = users.merge(transactions, left_on=\"user_id\", right_on=\"sender_id\", how=\"left\")\n    ok, a = m.status == \"success\", m.amount\n    m = m.assign(name=m.name.str.strip(), small=ok & (a < 1000), medium=ok & (a >= 1000) & (a < 10000),\n                 large=ok & (a >= 10000), failed=m.status == \"failed\")\n    cols = [\"small\", \"medium\", \"large\", \"failed\"]\n    return m.groupby([\"user_id\", \"name\"], dropna=False)[cols].sum().reset_index()\n"
+ },
+ "sql-strings-h2": {
+  "postgres": "WITH c AS (\n  SELECT customer_id,\n         COALESCE(UPPER(LEFT(TRIM(city), 1)) || LOWER(SUBSTR(TRIM(city), 2)), 'Unknown') AS city\n  FROM customers\n)\nSELECT c.city,\n       COUNT(*) FILTER (WHERE EXTRACT(QUARTER FROM o.order_date) = 1) AS q1,\n       COUNT(*) FILTER (WHERE EXTRACT(QUARTER FROM o.order_date) = 2) AS q2,\n       COUNT(*) FILTER (WHERE EXTRACT(QUARTER FROM o.order_date) = 3) AS q3,\n       COUNT(*) FILTER (WHERE EXTRACT(QUARTER FROM o.order_date) = 4) AS q4\nFROM orders o\nJOIN c ON c.customer_id = o.customer_id\nWHERE EXTRACT(YEAR FROM o.order_date) = 2024\nGROUP BY c.city;\n",
+  "pandas": "def solve(customers, orders):\n    o = orders[orders.order_date.str[:4] == \"2024\"]\n    m = o.merge(customers, on=\"customer_id\", how=\"inner\")\n    city = m.city.str.strip().str.capitalize().fillna(\"Unknown\")\n    quarter = pd.to_datetime(m.order_date).dt.quarter\n    return pd.crosstab(city, quarter).reindex(columns=[1, 2, 3, 4], fill_value=0).reset_index()\n"
+ },
+ "sql-strings-h3": {
+  "postgres": "WITH l AS (\n  SELECT emp_id, LOWER(SPLIT_PART(TRIM(name), ' ', 1)) AS login\n  FROM employees\n)\nSELECT emp_id,\n       CASE WHEN COUNT(*) OVER (PARTITION BY login) > 1 THEN login || emp_id ELSE login END AS login\nFROM l;\n",
+  "pandas": "import numpy as np\n\ndef solve(employees):\n    login = employees.name.str.strip().str.partition(\" \")[0].str.lower()\n    n = login.groupby(login).transform(\"size\")\n    out = np.where(n > 1, login + employees.emp_id.astype(str), login)\n    return pd.DataFrame({\"emp_id\": employees.emp_id, \"login\": out})\n"
+ },
+ "sql-strings-h4": {
+  "postgres": "SELECT c.customer_id, c.name,\n       COUNT(o.order_id) AS orders,\n       COUNT(*) FILTER (WHERE o.status = 'delivered') AS delivered,\n       COUNT(*) FILTER (WHERE o.status = 'cancelled') AS cancelled,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE o.status = 'delivered')\n             / NULLIF(COUNT(o.order_id), 0), 2) AS delivered_pct\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;\n",
+  "pandas": "def solve(customers, orders):\n    m = customers.merge(orders[[\"order_id\", \"customer_id\", \"status\"]], on=\"customer_id\", how=\"left\")\n    m = m.assign(delivered=m.status == \"delivered\", cancelled=m.status == \"cancelled\")\n    g = (m.groupby([\"customer_id\", \"name\"], dropna=False)\n          .agg(orders=(\"order_id\", \"count\"), delivered=(\"delivered\", \"sum\"), cancelled=(\"cancelled\", \"sum\"))\n          .reset_index())\n    return g.assign(delivered_pct=(100 * g.delivered / g.orders).round(2))\n"
+ },
+ "sql-strings-h5": {
+  "postgres": "WITH p AS (\n  SELECT SPLIT_PART(TRIM(passenger), ' ', 1) AS first_name,\n         SUBSTR(TRIM(passenger), STRPOS(TRIM(passenger), ' ') + 1) AS surname\n  FROM bookings\n)\nSELECT surname, COUNT(*) AS bookings,\n       STRING_AGG(first_name, ', ' ORDER BY first_name) AS first_names\nFROM p\nGROUP BY surname\nHAVING COUNT(*) >= 2;\n",
+  "pandas": "def solve(bookings):\n    parts = bookings.passenger.str.strip().str.partition(\" \")\n    p = pd.DataFrame({\"first_name\": parts[0], \"surname\": parts[2]}).sort_values(\"first_name\")\n    g = (p.groupby(\"surname\")\n          .agg(bookings=(\"first_name\", \"size\"), first_names=(\"first_name\", \", \".join))\n          .reset_index())\n    return g[g.bookings >= 2]\n"
+ },
+ "sql-strings-h6": {
+  "postgres": "SELECT t.name,\n       COALESCE(SUM(b.runs) FILTER (WHERE EXTRACT(YEAR FROM m.match_date) = 2024), 0) AS runs_2024,\n       COALESCE(SUM(b.runs) FILTER (WHERE EXTRACT(YEAR FROM m.match_date) = 2025), 0) AS runs_2025\nFROM teams t\nLEFT JOIN players p ON p.team_id = t.team_id\nLEFT JOIN batting b ON b.player_id = p.player_id\nLEFT JOIN matches m ON m.match_id = b.match_id\nGROUP BY t.team_id, t.name;\n",
+  "pandas": "def solve(teams, players, batting, matches):\n    m = (teams[[\"team_id\", \"name\"]]\n         .merge(players[[\"player_id\", \"team_id\"]], on=\"team_id\", how=\"left\")\n         .merge(batting, on=\"player_id\", how=\"left\")\n         .merge(matches[[\"match_id\", \"match_date\"]], on=\"match_id\", how=\"left\"))\n    year = m.match_date.str[:4]\n    m = m.assign(runs_2024=m.runs.where(year == \"2024\", 0), runs_2025=m.runs.where(year == \"2025\", 0))\n    out = m.groupby([\"team_id\", \"name\"], dropna=False)[[\"runs_2024\", \"runs_2025\"]].sum().reset_index()\n    return out.drop(columns=\"team_id\")\n"
+ },
+ "sql-strings-h7": {
+  "postgres": "SELECT col.name,\n       COUNT(*) FILTER (WHERE o.ctc_lpa IS NULL) AS undisclosed,\n       COUNT(*) FILTER (WHERE o.ctc_lpa < 5) AS low,\n       COUNT(*) FILTER (WHERE o.ctc_lpa >= 5 AND o.ctc_lpa < 15) AS mid,\n       COUNT(*) FILTER (WHERE o.ctc_lpa >= 15) AS high\nFROM colleges col\nJOIN students s ON s.college_id = col.college_id\nJOIN offers o ON o.roll_no = s.roll_no\nGROUP BY col.college_id, col.name;\n",
+  "pandas": "def solve(colleges, students, offers):\n    m = (students[[\"roll_no\", \"college_id\"]]\n         .merge(offers, on=\"roll_no\", how=\"inner\")\n         .merge(colleges[[\"college_id\", \"name\"]], on=\"college_id\", how=\"inner\"))\n    c = m.ctc_lpa\n    m = m.assign(undisclosed=c.isna(), low=c < 5, mid=(c >= 5) & (c < 15), high=c >= 15)\n    cols = [\"undisclosed\", \"low\", \"mid\", \"high\"]\n    out = m.groupby([\"college_id\", \"name\"], dropna=False)[cols].sum().reset_index()\n    return out.drop(columns=\"college_id\")\n"
+ },
+ "sql-strings-h8": {
+  "postgres": "WITH c AS (\n  SELECT loan_id,\n         COUNT(*) FILTER (WHERE paid_date <= due_date) AS on_time,\n         COUNT(*) FILTER (WHERE paid_date > due_date) AS late,\n         COUNT(*) FILTER (WHERE paid_date IS NULL) AS unpaid\n  FROM emi_payments\n  GROUP BY loan_id\n)\nSELECT loan_id, on_time, late, unpaid,\n       CASE WHEN unpaid > 0 THEN 'risk' WHEN late > 0 THEN 'watch' ELSE 'clean' END AS health\nFROM c;\n",
+  "pandas": "import numpy as np\n\ndef solve(emi_payments):\n    paid, due = pd.to_datetime(emi_payments.paid_date), pd.to_datetime(emi_payments.due_date)\n    e = emi_payments.assign(on_time=paid <= due, late=paid > due, unpaid=paid.isna())\n    g = e.groupby(\"loan_id\", dropna=False)[[\"on_time\", \"late\", \"unpaid\"]].sum().reset_index()\n    health = np.select([g.unpaid > 0, g.late > 0], [\"risk\", \"watch\"], \"clean\")\n    return g.assign(health=health)\n"
+ },
+ "sql-strings-h9": {
+  "postgres": "WITH a AS (\n  SELECT user_id, 'watch' AS kind, watched_on AS day FROM watch_history\n  UNION ALL\n  SELECT user_id, 'rating', rated_on FROM ratings\n  UNION ALL\n  SELECT user_id, 'sub', start_date FROM subscriptions\n)\nSELECT u.user_id, u.name,\n       COUNT(*) FILTER (WHERE a.kind = 'watch') AS watches,\n       COUNT(*) FILTER (WHERE a.kind = 'rating') AS ratings,\n       COUNT(*) FILTER (WHERE a.kind = 'sub') AS subs,\n       MIN(a.day) AS first_activity\nFROM users u\nLEFT JOIN a ON a.user_id = u.user_id\nGROUP BY u.user_id, u.name;\n",
+  "pandas": "def solve(users, watch_history, ratings, subscriptions):\n    a = pd.concat([\n        watch_history[[\"user_id\", \"watched_on\"]].set_axis([\"user_id\", \"day\"], axis=1).assign(kind=\"watch\"),\n        ratings[[\"user_id\", \"rated_on\"]].set_axis([\"user_id\", \"day\"], axis=1).assign(kind=\"rating\"),\n        subscriptions[[\"user_id\", \"start_date\"]].set_axis([\"user_id\", \"day\"], axis=1).assign(kind=\"sub\"),\n    ])\n    m = users[[\"user_id\", \"name\"]].merge(a, on=\"user_id\", how=\"left\")\n    m = m.assign(watches=m.kind == \"watch\", ratings=m.kind == \"rating\", subs=m.kind == \"sub\")\n    return (m.groupby([\"user_id\", \"name\"], dropna=False)\n             .agg(watches=(\"watches\", \"sum\"), ratings=(\"ratings\", \"sum\"), subs=(\"subs\", \"sum\"),\n                  first_activity=(\"day\", \"min\"))\n             .reset_index())\n"
+ },
+ "sql-strings-h10": {
+  "postgres": "SELECT UPPER(TRIM(branch)) AS branch,\n       COUNT(*) AS students,\n       ROUND(AVG(cgpa), 2) AS avg_cgpa,\n       STRING_AGG(roll_no, ',' ORDER BY roll_no) AS rolls\nFROM students\nGROUP BY 1\nORDER BY students DESC, branch NULLS FIRST;\n",
+  "pandas": "def solve(students):\n    s = students.assign(branch=students.branch.str.strip().str.upper()).sort_values(\"roll_no\")\n    g = (s.groupby(\"branch\", dropna=False)\n          .agg(students=(\"roll_no\", \"size\"), avg_cgpa=(\"cgpa\", \"mean\"), rolls=(\"roll_no\", \",\".join))\n          .reset_index())\n    g[\"avg_cgpa\"] = g.avg_cgpa.round(2)\n    return g.sort_values([\"students\", \"branch\"], ascending=[False, True], na_position=\"first\", kind=\"stable\")\n"
+ }
+}

@@ -138,6 +138,8 @@ const MePractice = lazy(() => import('./pages/me/MePractice'));
 const MePracticeHome = lazy(() => import('./pages/me/practice/PracticeHome'));
 const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
 const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
+const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
+const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
 const MeOfferCheck = lazy(() => import('./pages/me/MeOfferCheck'));
 const MeFeedback = lazy(() => import('./pages/me/MeFeedback'));
 const MePrograms = lazy(() => import('./pages/me/MePrograms'));
@@ -558,6 +560,8 @@ export default function App() {
           <Route path="practice/tests" element={<MePractice />} />
           <Route path="practice/coding" element={<MeCoding />} />
           <Route path="practice/coding/:id" element={<MeCodingProblem />} />
+          <Route path="practice/sql" element={<MeSql />} />
+          <Route path="practice/sql/:id" element={<MeSqlProblem />} />
           <Route path="offer-check" element={<MeOfferCheck />} />
           <Route path="feedback" element={<MeFeedback />} />
           <Route path="programs" element={<MePrograms />} />

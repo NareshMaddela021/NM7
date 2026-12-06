@@ -1,0 +1,53 @@
+// SQL Practice content: 10 topics x 50 problems (content/sql/problems/<topic>.json, built and checked by
+// scripts/sql/build_topic.py) on 12 practice datasets (content/sql/datasets/<id>.json). Topic and dataset files load
+// only when needed, so the Practice home stays small.
+import TOPICS_FILE from '../../content/sql/topics.json';
+import { sameResult } from './sqlcore';
+
+const PROBLEM_FILES = import.meta.glob('../../content/sql/problems/*.json', { import: 'default' });
+const DATASET_FILES = import.meta.glob('../../content/sql/datasets/*.json', { import: 'default' });
+const fileId = (path) => path.split('/').pop().replace(/\.json$/, '');
+const LIVE_TOPICS = new Set(Object.keys(PROBLEM_FILES).map(fileId));
+
+export const PLAN = TOPICS_FILE.plan;
+export const PER_TOPIC = PLAN.easy + PLAN.medium + PLAN.hard;
+/** [{ id, n, name, line, live }] — live: its problems are in the app. */
+export const SQL_TOPICS = TOPICS_FILE.topics.map((t, k) => ({ ...t, n: k + 1, live: LIVE_TOPICS.has(t.id) }));
+export const SQL_LIVE = SQL_TOPICS.some((t) => t.live);
+export const sqlTopicById = (id) => SQL_TOPICS.find((t) => t.id === id) || null;
+/** "sql-joins-m4" -> "joins". */
+export const topicOfId = (id) => (/^sql-([a-z0-9-]+)-[emh]\d+$/.exec(String(id || ''))?.[1]) || '';
+
+const cache = new Map();
+const load = (files, dir, id) => {
+  const path = `../../content/sql/${dir}/${id}.json`;
+  if (!files[path]) return Promise.resolve(null);
+  const key = `${dir}/${id}`;
+  if (!cache.has(key)) cache.set(key, files[path]().catch((e) => { cache.delete(key); throw e; }));
+  return cache.get(key);
+};
+export const loadTopic = (id) => load(PROBLEM_FILES, 'problems', id).then((x) => x || []);
+export const loadDataset = (id) => load(DATASET_FILES, 'datasets', id);
+export async function loadProblem(id) {
+  const list = await loadTopic(topicOfId(id));
+  return list.find((p) => p.id === id) || null;
+}
+
+/** The rows of one run: the dataset's schema, then its visible or hidden rows, then the problem's extra rows. */
+export function setupOf(ds, base = 'visible', extra = '') {
+  const rows = base === 'visible' ? ds.visible : ds.hidden?.[base] || '';
+  return `${ds.schema}\n${rows}\n${extra || ''}`;
+}
+/** Run = the visible rows; Submit = the visible rows and every hidden run. */
+export const setupsFor = (p, ds, kind) => [setupOf(ds), ...(kind === 'submit' ? (p.checks || []).map((c) => setupOf(ds, c.base, c.extra)) : [])];
+
+/** Per run ok / wrong / error, and the verdict: Accepted, Wrong answer, Error. */
+export function judgeRuns(runs, ordered) {
+  const cases = runs.map((r) => ({ ...r, ok: !r.got?.error && !r.expected?.error && sameResult(r.got, r.expected, ordered) }));
+  const firstBad = cases.findIndex((c) => !c.ok);
+  const passed = cases.filter((c) => c.ok).length;
+  const verdict = firstBad < 0 ? 'accepted' : cases[firstBad].got?.error ? 'error' : 'wrong';
+  return { cases, firstBad, passed, total: cases.length, verdict };
+}
+
+export const STARTER = '-- Write your SQL here (SQLite)\n';
