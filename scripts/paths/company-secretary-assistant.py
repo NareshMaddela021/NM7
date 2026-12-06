@@ -227,7 +227,7 @@ QS["s2"] = ("csinc", [
     Q("e", "What do the articles of association (AoA) contain?", "Rules for the company's internal management",
       ["The company's bank statements and yearly budget", "The government's tax rates", "The company's product prices"], "AoA cover meetings, directors, shares and more."),
     Q("e", "What is a digital signature certificate (DSC) used for in secretarial work?", "Signing forms filed online on the MCA portal",
-      ["Signing cheques and bank transfers at the company's bank", "Signing cheques at the bank", "Logging attendance in the office"], "MCA forms are signed with DSCs."),
+      ["Signing cheques and bank transfers at the company's bank", "Locking the office Wi-Fi with a password", "Logging attendance in the office"], "MCA forms are signed with DSCs."),
     Q("e", "What proves a company legally exists after incorporation?", "The certificate of incorporation",
       ["The company's visiting card", "A rental agreement for the office", "A GST invoice"], "It is issued by the Registrar."),
     Q("m", "A company wants to start a business not covered in its MoA objects. What is needed?", "Alter the objects clause by special resolution and file it with the ROC",
