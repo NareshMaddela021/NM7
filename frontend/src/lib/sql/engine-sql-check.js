@@ -30,8 +30,8 @@ self.onmessage = async (ev) => {
       db.exec(job.setup);
       const tables = (job.tables || []).map((name) => {
         const types = db.exec(`SELECT name, type FROM pragma_table_info('${String(name).replace(/'/g, "''")}')`)[0]?.values || [];
-        const r = runAll(new SQL.Database(), job.setup, `SELECT * FROM "${String(name).replace(/"/g, '""')}"`);
-        return { name, columns: types.map((t) => t[0]), types: types.map((t) => t[1]), rows: r.rows || [] };
+        const rows = db.exec(`SELECT * FROM "${String(name).replace(/"/g, '""')}"`)[0]?.values || [];
+        return { name, columns: types.map((t) => t[0]), types: types.map((t) => t[1]), rows };
       });
       db.close();
       post({ type: 'preview', tables });

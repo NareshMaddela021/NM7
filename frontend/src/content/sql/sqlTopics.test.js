@@ -16,6 +16,8 @@ const files = (() => { try { return readdirSync(join(here, 'problems')).filter((
 const BANNED = /leetcode|hackerrank|geeksforgeeks|interviewbit|stratascratch|sqlbolt|datalemur|sqlzoo|w3schools|\bresume\b/i;
 
 let SQL;
+/** Runs on a fresh database and closes it (open databases use up sql.js memory). */
+const exec = (setup, sql, after) => { const db = new SQL.Database(); try { return runAll(db, setup, sql, after); } finally { db.close(); } };
 beforeAll(async () => {
   const init = require('sql.js/dist/sql-wasm.js');
   SQL = await init({ locateFile: (f) => require.resolve(`sql.js/dist/${f}`) });
@@ -50,8 +52,8 @@ describe.each(files.map((f) => [f.replace(/\.json$/, '')]))('SQL topic %s', (top
     for (const p of list) {
       const ds = read(`datasets/${p.dataset}.json`);
       const runs = setupsFor(p, ds, 'submit').map((setup) => {
-        const expected = runAll(new SQL.Database(), setup, p.answer, p.after);
-        return { expected, got: runAll(new SQL.Database(), setup, p.answer, p.after) };
+        const expected = exec(setup, p.answer, p.after);
+        return { expected, got: exec(setup, p.answer, p.after) };
       });
       expect(runs[0].expected.error, p.id).toBeFalsy();
       expect(judgeRuns(runs, !!p.ordered).verdict, p.id).toBe('accepted');
@@ -63,10 +65,10 @@ describe.each(files.map((f) => [f.replace(/\.json$/, '')]))('SQL topic %s', (top
     for (const p of list.filter((x) => !x.after)) {
       const ds = read(`datasets/${p.dataset}.json`);
       const setups = setupsFor(p, ds, 'submit');
-      const seen = runAll(new SQL.Database(), setups[0], p.answer);
+      const seen = exec(setups[0], p.answer);
       if (!seen.rows?.length) continue;
       const copy = seen.rows.map((r) => `SELECT ${r.map(lit).join(', ')}`).join(' UNION ALL ');
-      const runs = setups.map((setup) => ({ expected: runAll(new SQL.Database(), setup, p.answer), got: runAll(new SQL.Database(), setup, copy) }));
+      const runs = setups.map((setup) => ({ expected: exec(setup, p.answer), got: exec(setup, copy) }));
       expect(judgeRuns(runs, !!p.ordered).verdict, p.id).not.toBe('accepted');
     }
   });
