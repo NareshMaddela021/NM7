@@ -1,4 +1,5 @@
 // vercel.json: security headers are set, every app route is served, unknown paths get a real 404.
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -128,5 +129,22 @@ describe('code playground (/playground)', () => {
   it('Pyodide files (versioned folder) are cached for a year and not indexed', () => {
     expect(final('/engines/pyodide/314.0.7/pyodide.asm.wasm', 'Cache-Control')).toContain('immutable');
     expect(final('/engines/pyodide/314.0.7/pyodide.asm.wasm', 'X-Robots-Tag')).toContain('noindex');
+  });
+});
+
+describe('vercel.json ignoreCommand', () => {
+  const run = (env) => {
+    const r = spawnSync('sh', ['scripts/vercel-ignore.sh'], { cwd: new URL('../..', import.meta.url).pathname, env: { PATH: process.env.PATH, ...env } });
+    return r.status;
+  };
+  it('runs the skip script', () => expect(vercel.ignoreCommand).toBe('sh scripts/vercel-ignore.sh'));
+  it('always builds production', () => {
+    expect(run({ VERCEL_ENV: 'production' })).toBe(1);
+    expect(run({ VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_MESSAGE: 'anything' })).toBe(1);
+  });
+  it('skips preview builds unless the commit asks for [preview]', () => {
+    expect(run({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_MESSAGE: 'Draft work' })).toBe(0);
+    expect(run({})).toBe(0);
+    expect(run({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_MESSAGE: 'Check this [preview]' })).toBe(1);
   });
 });
