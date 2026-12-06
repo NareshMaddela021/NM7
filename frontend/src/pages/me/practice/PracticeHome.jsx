@@ -13,7 +13,7 @@ import { countOf } from '../../../lib/format';
 import '../../../styles/practice.css';
 
 export const TRACKS = [
-  { n: 1, id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python and run the tests right here.', to: '/me/practice/coding' },
+  { n: 1, id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python or JavaScript and run the tests right here.', to: '/me/practice/coding' },
   { n: 2, id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning and verbal questions like the ones in campus tests.' },
   { n: 3, id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.' },
   { n: 4, id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.' },
