@@ -13,7 +13,7 @@ import { IcArrowLeft, IcArrowRight, IcBug, IcCheck, IcColumns, IcEdit, IcFocus, 
 import CodeEditor from '../../playground/CodeEditor';
 import { neighbours, problemById, topicById } from '../../../lib/coding';
 import { allCases, startCases, withAnswers } from '../../../lib/coding/cases';
-import { LANGS, langById, starterFor } from '../../../lib/coding/langs';
+import { LANGS, langById, looksLike, starterFor } from '../../../lib/coding/langs';
 import { formatCode } from '../../../lib/coding/formatCode';
 import { allPassed, runCases, warmUp } from '../../../lib/coding/run';
 import { useProblem } from '../../../lib/codingStore';
@@ -242,6 +242,9 @@ function Workspace({ p }) {
     if (e.key === 'ArrowRight') { e.preventDefault(); setPrefs({ split: clampSplit(split + 2) }); }
   };
 
+  const other = saved ? looksLike(lang, code) : null;
+  /** Keeps the code and moves it to the other language (the person typed Python with JavaScript picked, or back). */
+  const switchTo = (to) => { store.setCode(to, code); setPrefs({ lang: to }); setRes(null); };
   const loadingPython = running && lang === 'python' && !pythonReady && !res?.ready;
   const header = (
     <div className="pp-bar" role="toolbar" aria-label="Code tools">
@@ -278,6 +281,14 @@ function Workspace({ p }) {
         </div>
       )}
       {note && <p className="px-note pp-flash" role="status">{note}</p>}
+      {other && (
+        <div className="pp-confirm" role="group" aria-label="Wrong language?" data-testid="pp-other-lang">
+          <p>This looks like {langById(other).label}. Switch the language to {langById(other).label}?</p>
+          <div className="row g8 wrap">
+            <button type="button" className="btn btn-ink" onClick={() => switchTo(other)} data-testid="pp-other-lang-yes">Switch to {langById(other).label}</button>
+          </div>
+        </div>
+      )}
       <div className={`pp-editor ${dark ? 'dark' : ''}`}>
         {!saved ? <p className="muted pg-editor-note" role="status">Loading your code...</p>
           : editorState === 'failed'

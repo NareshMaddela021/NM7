@@ -17,6 +17,7 @@ outside practice sites are named. Nothing is written unless everything passes.
 
 import copy
 import json
+import math
 import re
 import runpy
 import subprocess
@@ -47,6 +48,8 @@ def same(a, b):
         return type(a) is type(b) and a == b
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         if isinstance(a, float) or isinstance(b, float):
+            if not (math.isfinite(a) and math.isfinite(b)):
+                return a == b
             return abs(a - b) <= 1e-6 * max(1.0, abs(a), abs(b))
         return a == b
     if isinstance(a, list) and isinstance(b, list):
