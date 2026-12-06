@@ -5,6 +5,19 @@ import Header from '../components/Header';
 import LangSwitch from '../components/LangSwitch';
 import { rich, useLang } from '../lib/i18n';
 import { Dialog, Icon, Meter, useToast } from '../components/ui';
+
+/** True while the media query matches (phones: the builder shows the form and the resume one under the other). */
+function useNarrow(q) {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia?.(q);
+    if (!m) return undefined;
+    const f = () => setOn(m.matches);
+    m.addEventListener?.('change', f);
+    return () => m.removeEventListener?.('change', f);
+  }, [q]);
+  return on;
+}
 import { IcArrowDown, IcArrowUp, IcCheck, IcPlus } from '../components/icons';
 import { getMatchedJobs } from '../services/api';
 import { flushKeepalive, onSaveState } from '../lib/meLive';
@@ -242,6 +255,8 @@ export default function Builder({ embedded = null }) {
   const dataLoading = !embedded && serverCustomer() && (me.loading || !serverIn);
   const [sec, setSec] = useState(startAt?.sec || 'personal');
   const [picker, setPicker] = useState(false);
+  const [zoom, setZoom] = useState(false); // phones: the resume full size
+  const phone = useNarrow('(max-width: 899px)');
   const [customName, setCustomName] = useState('');
   // The photo is the Job Profile photo (lib/profilePhoto). It prints only with "Show photo on this resume" on and a
   // template with a photo slot; the resume then keeps a copy (`d.photo`) so organisation, kiosk and company prints
@@ -711,7 +726,7 @@ export default function Builder({ embedded = null }) {
           <section ref={editorTop} id="bld-editor" aria-label="Section editor" className="bld-editor">
             <div className="segmented bld-modes" role="tablist" aria-label="Builder mode">
               <button type="button" role="tab" aria-selected={tab === 'content'} onClick={() => setTab('content')}>Content</button>
-              <button type="button" role="tab" aria-selected={tab === 'design'} onClick={() => setTab('design')}>Design · fonts, colours, layout</button>
+              <button type="button" role="tab" aria-selected={tab === 'design'} onClick={() => setTab('design')}><span className="bld-tab-long">Design · fonts, colours, layout</span><span className="bld-tab-short">Design</span></button>
               <button type="button" role="tab" aria-selected={tab === 'cover'} onClick={() => setTab('cover')}>Cover letter</button>
             </div>
             {tab === 'cover' ? (
@@ -982,8 +997,25 @@ export default function Builder({ embedded = null }) {
                   {/* the example person in the chosen template: shown only, never saved or downloaded */}
                   <ResumePreview decorative data={sampleData} design={ds} photo={TEMPLATE_PRESETS[ds.preset]?.photo ? PHOTO_PLACEHOLDER : null} />
                 </div>
-              ) : <ResumePreview data={d} design={ds} photo={photo} onPages={onPages} loading={dataLoading} hints />}
+              ) : (
+                // phones: the page is scaled down to fit, too small to read; a tap opens it full size (scroll and pinch to zoom)
+                <div className="bld-zoomable" data-testid="bld-zoomable" role={phone ? 'button' : undefined} tabIndex={phone ? 0 : undefined}
+                  aria-label={phone ? 'Open the resume full size' : undefined}
+                  onClick={phone ? () => setZoom(true) : undefined} onKeyDown={phone ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZoom(true); } } : undefined}>
+                  <ResumePreview data={d} design={ds} photo={photo} onPages={onPages} loading={dataLoading} hints />
+                  {phone && <span className="bld-zoom-hint xs">Tap to read it full size</span>}
+                </div>
+              )}
             </div>
+            {zoom && (
+              <Dialog title="Your resume, full size" onClose={() => setZoom(false)} wide>
+                <div className="row between g8" style={{ alignItems: 'center' }}><strong>Your resume</strong><span className="xs muted">Scroll, or pinch to zoom</span></div>
+                <div className="tpv-page bld-zoom-page" data-testid="bld-zoom" tabIndex={0} role="region" aria-label="Resume, full size">
+                  <div className="bld-zoom-sheet"><ResumePreview data={d} design={ds} photo={photo} /></div>
+                </div>
+                <div className="row g8 tpv-actions"><button type="button" className="btn btn-outline btn-lg" onClick={() => setZoom(false)}>Close</button></div>
+              </Dialog>
+            )}
             <span className="xs faint bld-foot">Personal information, declaration and your photo print only when you switch them on.</span>
           </section>
           {/* phones: jump between the form and the resume (both stay on the page) */}
