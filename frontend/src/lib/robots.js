@@ -26,7 +26,7 @@ export const PRIVATE_PATHS = [
 
 // the sitemap index, the files that always have pages, then the API's salaries and reports sitemaps (one list:
 // src/lib/seo/sitemaps.js ROBOTS_SITEMAPS, which scripts/sitemaps.test.mjs checks this against)
-export const SITEMAPS = ['sitemap.xml', 'sitemap-pages.xml', 'sitemap-jobs.xml', 'sitemap-salaries.xml', 'sitemap-landing.xml', 'sitemap-reports.xml'].map((f) => `${ORIGIN}/${f}`);
+export const SITEMAPS = ['sitemap.xml', 'sitemap-pages.xml', 'sitemap-jobs.xml', 'sitemap-salaries.xml', 'sitemap-landing.xml', 'sitemap-cities.xml', 'sitemap-reports.xml'].map((f) => `${ORIGIN}/${f}`);
 
 /** "Allow: /" + "Allow: /media/" ("Disallow: /me" would otherwise also catch /media/) + the private paths. */
 const PUBLIC_RULES = ['Allow: /', 'Allow: /media/', ...PRIVATE_PATHS.map((p) => `Disallow: ${p}`)];
