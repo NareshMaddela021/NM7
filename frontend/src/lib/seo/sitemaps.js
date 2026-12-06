@@ -3,7 +3,9 @@
 //   /sitemap-pages.xml      the site's own pages and every blog article and category in use (built here)
 //   /sitemap-jobs.xml       every open job (the API: /api/jobs/sitemap.xml)
 //   /sitemap-salaries.xml   the salary guide, only while it is shown (the API; 404 while hidden, so not listed)
-//   /sitemap-landing.xml    the job search guides (the API; listed only while it has pages)
+//   /sitemap-landing.xml    the job search guides but the city pages (the API; listed only while it has pages)
+//   /sitemap-cities.xml     one /jobs/in/<city> per city page that exists now, with lastmod (the API: the same index
+//                           the city page answers from, so a city below the jobs threshold is never listed)
 //   /sitemap-reports.xml    a slot for the Fresher Hiring Reports (PR #354, on the API): listed only once it has URLs
 // A sitemap is never written or listed empty (Search Console calls an empty <urlset> an error). Every URL has a
 // lastmod from real data. robots.txt lists ROBOTS_SITEMAPS.
@@ -13,15 +15,16 @@ export const ORIGIN = 'https://nm7.si';
 /** Under the 50,000 URLs a sitemap file may hold (and far under 50 MB at about 150 bytes a URL). */
 export const MAX_URLS = 45_000;
 
-export const SITEMAP = { index: '/sitemap.xml', pages: '/sitemap-pages.xml', jobs: '/sitemap-jobs.xml', salaries: '/sitemap-salaries.xml', landing: '/sitemap-landing.xml', reports: '/sitemap-reports.xml' };
+export const SITEMAP = { index: '/sitemap.xml', pages: '/sitemap-pages.xml', jobs: '/sitemap-jobs.xml', salaries: '/sitemap-salaries.xml', landing: '/sitemap-landing.xml', cities: '/sitemap-cities.xml', reports: '/sitemap-reports.xml' };
 /** The Sitemap: lines of robots.txt: the index, the files that always have URLs, then the API's salaries and reports
  * sitemaps (listed in robots.txt on main; the index lists them only while they have URLs). */
-export const ROBOTS_SITEMAPS = [SITEMAP.index, SITEMAP.pages, SITEMAP.jobs, SITEMAP.salaries, SITEMAP.landing, SITEMAP.reports].map((p) => `${ORIGIN}${p}`);
+export const ROBOTS_SITEMAPS = [SITEMAP.index, SITEMAP.pages, SITEMAP.jobs, SITEMAP.salaries, SITEMAP.landing, SITEMAP.cities, SITEMAP.reports].map((p) => `${ORIGIN}${p}`);
 
 /** Sitemaps that other steps serve from the API: the build reads each one and lists it only when it has URLs (its
  * newest lastmod is the index entry's). A 404 or an empty <urlset> (nothing published yet) is left out. */
-// the job search guides (/jobs/<role>-jobs-in-<city>...: app/jobs/landing.py) and the Fresher Hiring Reports
-export const API_SLOTS = [{ path: SITEMAP.landing, api: '/api/public/landing/sitemap.xml' }, { path: SITEMAP.reports, api: '/api/public/reports/sitemap.xml' }];
+// the job search guides (/jobs/<role>-jobs-in-<city>...: app/jobs/landing.py), the city pages (/jobs/in/<city>, the
+// same file) and the Fresher Hiring Reports
+export const API_SLOTS = [{ path: SITEMAP.landing, api: '/api/public/landing/sitemap.xml' }, { path: SITEMAP.cities, api: '/api/public/landing/sitemap-cities.xml' }, { path: SITEMAP.reports, api: '/api/public/reports/sitemap.xml' }];
 
 /** Landing pages for /sitemap-landing.xml: [path, lastmod (YYYY-MM-DD)]. Empty until the landing-pages step. */
 export const LANDING = [];
@@ -43,6 +46,10 @@ export const PAGE_UPDATED = {
   '/auto-apply': '2026-12-01',
   '/chrome-helper': '2026-12-01',
   '/skill-checks': '2026-12-01',
+  '/playground': '2026-12-01',
+  '/ready-resumes': '2026-12-04',
+  '/accessibility': '2026-11-15',
+  '/grievance': '2026-11-28',
   '/': '2026-11-19',
   '/builder': '2026-11-20',
   '/templates': '2026-11-07',
