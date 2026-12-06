@@ -14,6 +14,7 @@ import { Still } from '../newhome/ParticleStage';
 import AppShell from '../../components/AppShell';
 import StatusPill from './StatusPill';
 import MenuEditor from './MenuEditor';
+import MoreSheet from './MoreSheet';
 import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs, tabLabel } from '../../lib/meTabs';
@@ -206,7 +207,7 @@ export default function MeLayout() {
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)}><IcMenu size={20} />More{unread > 0 && <span className="dot" aria-label={`${unread} unread messages`} />}</button>
       </nav>
       {more && (
-        <Dialog title="More" onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
+        <MoreSheet onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
           <button type="button" className="admin-link me-edit-menu" onClick={() => openEdit(true)} data-testid="edit-menu-phone"><IcEdit style={{ flex: 'none' }} /><span>Edit menu</span></button>
           {groups.map(([g, keys]) => keys.filter((k) => !TABS.includes(k)).length > 0 && (
             <div key={g} className="me-group" role="group" aria-label={g}>
@@ -215,7 +216,7 @@ export default function MeLayout() {
             </div>
           ))}
           {hiddenLinks('')}
-        </Dialog>
+        </MoreSheet>
       )}
       {edit && (
         <Dialog title="Editing menu" onClose={() => !saving && setEdit(null)} panelStyle={{ maxWidth: 600 }}>
