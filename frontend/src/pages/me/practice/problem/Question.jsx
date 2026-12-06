@@ -44,7 +44,7 @@ function Description({ p, solved }) {
         <div key={k} className="stack g4">
           <strong className="small">Example {k + 1}</strong>
           {e.text
-            ? <pre className="px-pre">{e.text}</pre>
+            ? <pre className="px-pre px-code">{e.text}</pre>
             : (
               <div className="pp-example">
                 <p><strong>Input: </strong><code>{e.input}</code></p>
@@ -105,7 +105,7 @@ export function SolutionBody({ p, lang }) {
         <div className="pp-cases" role="tablist" aria-label="Solution language">
           {have.map((l) => <button key={l.id} type="button" role="tab" aria-selected={shown === l.id} className="pp-case" onClick={() => setPick(l.id)} data-testid={`pp-sol-${l.id}`}>{l.label}</button>)}
         </div>
-        <pre className="px-pre" data-testid="pp-sol-code">{solutionOf(p, shown)}</pre>
+        <pre className="px-pre px-code" data-testid="pp-sol-code">{solutionOf(p, shown)}</pre>
       </div>
       {notes.how && <div className="stack g4"><strong className="small">How it works</strong><p className="px-text">{notes.how}</p></div>}
       {(notes.time || notes.space) && (
@@ -142,13 +142,13 @@ export default function Question({ p, tab, setTab, lang, saved }) {
   const solved = !!saved?.solved;
   return (
     <section className="pp-pane pp-question" aria-label="The question">
-      <div className="pp-tabs" role="tablist" aria-label="Question">
+      <div className="pp-tabs-wrap"><div className="pp-tabs" role="tablist" aria-label="Question">
         {LEFT_TABS.map(([k, label]) => (
           <button key={k} type="button" role="tab" id={`pp-lt-${k}`} aria-selected={tab === k} aria-controls="pp-left-body" className="pp-tab" onClick={() => setTab(k)} data-testid={`pp-tab-${k}`}>
-            {k === 'solution' && !solved && <IcLock size={14} />}{label}
+            {k === 'solution' && !solved && <IcLock size={14} />}{k === 'subs' ? <><span className="pp-lt-long">{label}</span><span className="pp-lt-short">Submissions</span></> : label}
           </button>
         ))}
-      </div>
+      </div></div>
       <div className="pp-body" id="pp-left-body" role="tabpanel" aria-labelledby={`pp-lt-${tab}`}>
         {tab === 'desc' && <Description p={p} solved={solved} />}
         {tab === 'hints' && <Hints hints={hintsOf(p)} />}

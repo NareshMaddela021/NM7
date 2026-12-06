@@ -171,19 +171,20 @@ def ats_score(data: dict[str, Any]) -> dict[str, Any]:
             or any(x.get("title") for x in _list(d.get("proj"))),
             None,
         ),
-        (
-            "numbers",
-            "Results with numbers",
-            15,
-            bool(bullets) and with_num / n >= 0.5,
-            _round(15 * min(1, with_num / n / 0.5)) if bullets else 0,
-        ),
-        (
-            "verbs",
-            "Bullets start with strong action verbs",
-            10,
-            bool(bullets) and strong / n >= 0.7,
-            _round(10 * min(1, strong / n / 0.7)) if bullets else 0,
+        # with no bullets at all, the two bullet checks are left out (the student's page says "add bullets")
+        *(
+            [
+                ("numbers", "Results with numbers", 15, with_num / n >= 0.5, _round(15 * min(1, with_num / n / 0.5))),
+                (
+                    "verbs",
+                    "Bullets start with strong action verbs",
+                    10,
+                    strong / n >= 0.7,
+                    _round(10 * min(1, strong / n / 0.7)),
+                ),
+            ]
+            if bullets
+            else []
         ),
         ("skills", "8+ relevant skills", 10, skills >= 8, _round(10 * min(1, skills / 8))),
         (
