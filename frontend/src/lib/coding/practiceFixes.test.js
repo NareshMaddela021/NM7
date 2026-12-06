@@ -92,7 +92,7 @@ describe('hidden tests and solutions', () => {
 
 describe('content batches 1-5 (E1-E20, M1-M20, H1-H10)', () => {
   const batch = PROBLEMS.filter((x) => x.topic === 'basics' && /^([EM]([1-9]|1[0-9]|20)|H([1-9]|10))$/.test(x.code));
-  it('has 3 examples, 3 hints, a solution in Python and JavaScript, similar questions and 10 hidden tests', () => {
+  it('has 3 examples, 3 hints, a solution in Python and JavaScript, similar questions and at least 10 hidden tests', () => {
     expect(batch).toHaveLength(50);
     for (const x of batch) {
       expect(x.examples).toHaveLength(3);
@@ -101,8 +101,8 @@ describe('content batches 1-5 (E1-E20, M1-M20, H1-H10)', () => {
       expect(x.solution.javascript).toBeTruthy();
       for (const k of ['how', 'time', 'space', 'commonMistake']) expect(x.solution[k]).toBeTruthy();
       expect(x.similar.every((id) => problemById(id))).toBe(true);
-      expect(splitTests(x.hidden)).toHaveLength(10);
-      expect(testCount(x)).toBe(splitTests(x.tests).length + 10);
+      expect(splitTests(x.hidden).length).toBeGreaterThanOrEqual(10); // 10, plus any added to catch a known bug
+      expect(testCount(x)).toBe(splitTests(x.tests).length + splitTests(x.hidden).length);
     }
     expect(testCount(problemById('basics-e1'))).toBe(13);
     for (const x of batch) {
