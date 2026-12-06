@@ -13,8 +13,9 @@ import SOFTWARE_TESTER from '../content/quizzes/software-tester.json';
 import CLOUD_ENGINEER from '../content/quizzes/cloud-engineer.json';
 import CYBER_SECURITY_ANALYST from '../content/quizzes/cyber-security-analyst.json';
 import SOC_ANALYST from '../content/quizzes/soc-analyst.json';
+import DIGITAL_MARKETING_EXECUTIVE from '../content/quizzes/digital-marketing-executive.json';
 
-export const QUIZZES = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST, 'power-bi-developer': POWER_BI_DEVELOPER, 'data-engineer': DATA_ENGINEER, 'prompt-engineer': PROMPT_ENGINEER, 'full-stack-developer': FULL_STACK_DEVELOPER, 'backend-developer': BACKEND_DEVELOPER, 'software-tester': SOFTWARE_TESTER, 'cloud-engineer': CLOUD_ENGINEER, 'cyber-security-analyst': CYBER_SECURITY_ANALYST, 'soc-analyst': SOC_ANALYST };
+export const QUIZZES = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST, 'power-bi-developer': POWER_BI_DEVELOPER, 'data-engineer': DATA_ENGINEER, 'prompt-engineer': PROMPT_ENGINEER, 'full-stack-developer': FULL_STACK_DEVELOPER, 'backend-developer': BACKEND_DEVELOPER, 'software-tester': SOFTWARE_TESTER, 'cloud-engineer': CLOUD_ENGINEER, 'cyber-security-analyst': CYBER_SECURITY_ANALYST, 'soc-analyst': SOC_ANALYST, 'digital-marketing-executive': DIGITAL_MARKETING_EXECUTIVE };
 
 export const quizFor = (slug, stepId) => QUIZZES[slug]?.steps?.[stepId] || null;
 export const passMark = (n, pct = 70) => Math.ceil((pct * n) / 100 - 1e-9);
