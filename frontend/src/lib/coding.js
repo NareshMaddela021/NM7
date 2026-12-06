@@ -33,6 +33,16 @@ export function neighbours(id) {
   return { prev: list[i - 1] || null, next: list[i + 1] || null };
 }
 
+/** At the last problem of a topic: the first Easy problem of the next topic, or null when the next topic is still
+ *  Soon (no problems yet) or this is the last topic. Not the last problem -> null too (Next covers it). */
+export function nextTopicStart(id) {
+  const p = problemById(id);
+  if (!p || neighbours(id).next) return null;
+  const t = TOPICS[TOPICS.findIndex((x) => x.id === p.topic) + 1];
+  if (!t || !t.live) return null;
+  return t.problems.find((x) => x.level === 'easy') || t.problems[0];
+}
+
 export const starter = (p) => `def ${p.fn}(${p.sig}):\n    pass\n`;
 
 /* ---------- Practice problem page 2.0: the parts of a problem (older problems have one example and one hint) ---------- */

@@ -1,0 +1,207 @@
+{
+ "sql-interview-e1": {
+  "postgres": "SELECT (SELECT MAX(salary) FROM employees\n        WHERE salary < (SELECT MAX(salary) FROM employees)) AS second_salary;",
+  "pandas": "def solve(employees):\n    s = employees[\"salary\"]\n    below = s[s < s.max()]\n    return pd.DataFrame({\"second_salary\": [below.max()]})\n"
+ },
+ "sql-interview-e2": {
+  "postgres": "SELECT p.patient_id, p.name\nFROM patients p\nWHERE NOT EXISTS (SELECT 1 FROM appointments a WHERE a.patient_id = p.patient_id);",
+  "pandas": "def solve(patients, appointments):\n    seen = patients[\"patient_id\"].isin(appointments[\"patient_id\"])\n    return patients.loc[~seen, [\"patient_id\", \"name\"]]\n"
+ },
+ "sql-interview-e3": {
+  "postgres": "SELECT e.name, e.salary, m.name AS manager, m.salary AS manager_salary\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nWHERE e.salary * 100 >= m.salary * 65;",
+  "pandas": "def solve(employees):\n    m = employees.merge(employees, left_on=\"manager_id\", right_on=\"emp_id\", suffixes=(\"\", \"_m\"))\n    m = m[m[\"salary\"] * 100 >= m[\"salary_m\"] * 65]\n    return m[[\"name\", \"salary\", \"name_m\", \"salary_m\"]]\n"
+ },
+ "sql-interview-e4": {
+  "postgres": "SELECT roll_no, company_id, COUNT(*) AS offers\nFROM offers\nGROUP BY roll_no, company_id\nHAVING COUNT(*) > 1;",
+  "pandas": "def solve(offers):\n    c = offers.groupby([\"roll_no\", \"company_id\"]).size().reset_index(name=\"offers\")\n    return c[c[\"offers\"] > 1]\n"
+ },
+ "sql-interview-e5": {
+  "postgres": "SELECT to_char(order_time, 'YYYY-MM') AS month, SUM(amount) AS revenue\nFROM orders\nWHERE status = 'delivered'\nGROUP BY month\nORDER BY month;",
+  "pandas": "def solve(orders):\n    d = orders[orders[\"status\"] == \"delivered\"]\n    d = d.assign(month=d[\"order_time\"].str[:7])\n    return d.groupby(\"month\")[\"amount\"].sum().reset_index().sort_values(\"month\")\n"
+ },
+ "sql-interview-e6": {
+  "postgres": "SELECT bill_id, patient_id, amount,\n       DENSE_RANK() OVER (ORDER BY amount DESC) AS size_rank\nFROM pharmacy_bills;",
+  "pandas": "def solve(pharmacy_bills):\n    b = pharmacy_bills.copy()\n    b[\"size_rank\"] = b[\"amount\"].rank(method=\"dense\", ascending=False)\n    return b[[\"bill_id\", \"patient_id\", \"amount\", \"size_rank\"]]\n"
+ },
+ "sql-interview-e7": {
+  "postgres": "SELECT loan_id, due_date,\n       CASE WHEN paid_date IS NULL THEN 'unpaid'\n            WHEN paid_date > due_date THEN 'late'\n            ELSE 'on time' END AS label\nFROM emi_payments;",
+  "pandas": "import numpy as np\n\ndef solve(emi_payments):\n    e = emi_payments\n    label = np.select([e[\"paid_date\"].isna(), e[\"paid_date\"] > e[\"due_date\"]],\n                      [\"unpaid\", \"late\"], \"on time\")\n    return e.assign(label=label)[[\"loan_id\", \"due_date\", \"label\"]]\n"
+ },
+ "sql-interview-e8": {
+  "postgres": "SELECT admission_id, patient_id,\n       discharge_date - admit_date AS nights\nFROM admissions\nWHERE discharge_date IS NOT NULL;",
+  "pandas": "def solve(admissions):\n    a = admissions[admissions[\"discharge_date\"].notna()].copy()\n    a[\"nights\"] = (pd.to_datetime(a[\"discharge_date\"]) - pd.to_datetime(a[\"admit_date\"])).dt.days\n    return a[[\"admission_id\", \"patient_id\", \"nights\"]]\n"
+ },
+ "sql-interview-e9": {
+  "postgres": "SELECT t.name, COUNT(m.match_id) AS wins\nFROM teams t\nLEFT JOIN matches m ON m.winner = t.team_id\nGROUP BY t.team_id, t.name;",
+  "pandas": "def solve(teams, matches):\n    wins = matches[\"winner\"].value_counts()\n    t = teams.assign(wins=teams[\"team_id\"].map(wins).fillna(0))\n    return t[[\"name\", \"wins\"]]\n"
+ },
+ "sql-interview-e10": {
+  "postgres": "SELECT l.name, MIN(d.done_on) AS first_lesson\nFROM learners l\nJOIN lessons_done d ON d.learner_id = l.learner_id\nGROUP BY l.learner_id, l.name;",
+  "pandas": "def solve(learners, lessons_done):\n    first = lessons_done.groupby(\"learner_id\")[\"done_on\"].min().reset_index()\n    return learners.merge(first, on=\"learner_id\")[[\"name\", \"done_on\"]]\n"
+ },
+ "sql-interview-e11": {
+  "postgres": "SELECT u.user_id, u.name\nFROM users u\nLEFT JOIN watch_history w ON w.user_id = u.user_id\nWHERE w.user_id IS NULL;",
+  "pandas": "def solve(users, watch_history):\n    watched = users[\"user_id\"].isin(watch_history[\"user_id\"])\n    return users.loc[~watched, [\"user_id\", \"name\"]]\n"
+ },
+ "sql-interview-e12": {
+  "postgres": "SELECT c.name, COUNT(*) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(*) >= 3;",
+  "pandas": "def solve(customers, orders):\n    n = orders.groupby(\"customer_id\").size().reset_index(name=\"orders\")\n    c = customers.merge(n, on=\"customer_id\")\n    return c.loc[c[\"orders\"] >= 3, [\"name\", \"orders\"]]\n"
+ },
+ "sql-interview-e13": {
+  "postgres": "SELECT match_id, match_date,\n       match_date - LAG(match_date) OVER (ORDER BY match_date, match_id) AS days_since_last\nFROM matches\nORDER BY match_date, match_id;",
+  "pandas": "def solve(matches):\n    m = matches.sort_values([\"match_date\", \"match_id\"])\n    d = pd.to_datetime(m[\"match_date\"])\n    m = m.assign(days_since_last=(d - d.shift()).dt.days)\n    return m[[\"match_id\", \"match_date\", \"days_since_last\"]]\n"
+ },
+ "sql-interview-e14": {
+  "postgres": "SELECT (SELECT DISTINCT ctc_lpa\n        FROM offers\n        WHERE ctc_lpa IS NOT NULL\n        ORDER BY ctc_lpa DESC\n        LIMIT 1 OFFSET 2) AS third_ctc;",
+  "pandas": "def solve(offers):\n    top = offers[\"ctc_lpa\"].dropna().drop_duplicates().nlargest(3)\n    third = top.iloc[2] if len(top) == 3 else None\n    return pd.DataFrame({\"third_ctc\": [third]})\n"
+ },
+ "sql-interview-e15": {
+  "postgres": "SELECT split_part(name, ' ', 1) AS first_name, COUNT(*) AS people\nFROM employees\nGROUP BY first_name\nHAVING COUNT(*) > 1;",
+  "pandas": "def solve(employees):\n    first = employees[\"name\"].str.split(\" \").str[0]\n    c = first.value_counts().reset_index()\n    return c[c[\"count\"] > 1]\n"
+ },
+ "sql-interview-e16": {
+  "postgres": "SELECT payment_mode,\n       COUNT(DISTINCT bill_no) AS bills,\n       ROUND(100.0 * COUNT(DISTINCT bill_no) / (SELECT COUNT(DISTINCT bill_no) FROM sales), 2) AS pct\nFROM sales\nGROUP BY payment_mode;",
+  "pandas": "def solve(sales):\n    b = sales.groupby(\"payment_mode\", dropna=False)[\"bill_no\"].nunique().reset_index(name=\"bills\")\n    b[\"pct\"] = (100 * b[\"bills\"] / sales[\"bill_no\"].nunique()).round(2)\n    return b\n"
+ },
+ "sql-interview-e17": {
+  "postgres": "SELECT u.name, MAX(w.watched_on) AS last_watched\nFROM users u\nJOIN watch_history w ON w.user_id = u.user_id\nGROUP BY u.user_id, u.name;",
+  "pandas": "def solve(users, watch_history):\n    last = watch_history.groupby(\"user_id\")[\"watched_on\"].max().reset_index()\n    return users.merge(last, on=\"user_id\")[[\"name\", \"watched_on\"]]\n"
+ },
+ "sql-interview-e18": {
+  "postgres": "SELECT train_no,\n       COUNT(*) FILTER (WHERE status = 'CNF') AS cnf,\n       COUNT(*) FILTER (WHERE status = 'RAC') AS rac,\n       COUNT(*) FILTER (WHERE status = 'WL') AS wl\nFROM bookings\nGROUP BY train_no;",
+  "pandas": "def solve(bookings):\n    s = bookings[\"status\"]\n    b = bookings.assign(cnf=s.eq(\"CNF\"), rac=s.eq(\"RAC\"), wl=s.eq(\"WL\"))\n    return b.groupby(\"train_no\", dropna=False)[[\"cnf\", \"rac\", \"wl\"]].sum().reset_index()\n"
+ },
+ "sql-interview-e19": {
+  "postgres": "SELECT to_char(order_time, 'YYYY-MM') AS month, COUNT(*) AS orders\nFROM orders\nGROUP BY month\nORDER BY orders DESC, month\nLIMIT 1;",
+  "pandas": "def solve(orders):\n    c = orders.groupby(orders[\"order_time\"].str[:7]).size().reset_index(name=\"orders\")\n    return c.sort_values([\"orders\", \"order_time\"], ascending=[False, True]).head(1)\n"
+ },
+ "sql-interview-e20": {
+  "postgres": "UPDATE matches\nSET team1 = team2, team2 = team1\nWHERE venue = 'Sandstone Oval';",
+  "pandas": "def solve(matches):\n    m = matches.copy()\n    at = m[\"venue\"] == \"Sandstone Oval\"\n    m.loc[at, [\"team1\", \"team2\"]] = m.loc[at, [\"team2\", \"team1\"]].values\n    return m.sort_values(\"match_id\")[[\"match_id\", \"team1\", \"team2\"]]\n",
+  "pandasNote": "Return match_id, team1 and team2 of every match after the swap, ordered by match_id."
+ },
+ "sql-interview-m1": {
+  "postgres": "WITH r AS (\n  SELECT dept_id, salary,\n         DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC NULLS LAST) AS rnk\n  FROM employees\n  WHERE dept_id IS NOT NULL\n)\nSELECT DISTINCT d.name AS department, r.salary\nFROM r\nJOIN departments d ON d.dept_id = r.dept_id\nWHERE r.rnk = 2;",
+  "pandas": "def solve(employees, departments):\n    e = employees.copy()\n    e[\"rnk\"] = e.groupby(\"dept_id\")[\"salary\"].rank(method=\"dense\", ascending=False)\n    r = e[e[\"rnk\"] == 2].merge(departments, on=\"dept_id\", suffixes=(\"\", \"_dept\"))\n    return r[[\"name_dept\", \"salary\"]].drop_duplicates()\n"
+ },
+ "sql-interview-m2": {
+  "postgres": "UPDATE employees e\nSET salary = salary + 100000\nWHERE dept_id IS NOT NULL\n  AND salary < (SELECT AVG(e2.salary) FROM employees e2 WHERE e2.dept_id = e.dept_id);",
+  "pandas": "def solve(employees):\n    e = employees.copy()\n    dept_avg = e.groupby(\"dept_id\")[\"salary\"].transform(\"mean\")\n    e.loc[e[\"salary\"] < dept_avg, \"salary\"] += 100000\n    return e.sort_values(\"emp_id\")[[\"emp_id\", \"salary\"]]\n",
+  "pandasNote": "Return emp_id and salary of every employee after the raise, ordered by emp_id."
+ },
+ "sql-interview-m3": {
+  "postgres": "DELETE FROM offers o\nWHERE EXISTS (SELECT 1 FROM offers o2\n              WHERE o2.roll_no = o.roll_no\n                AND o2.company_id = o.company_id\n                AND o2.offer_date > o.offer_date);",
+  "pandas": "def solve(offers):\n    latest = offers.groupby([\"roll_no\", \"company_id\"])[\"offer_date\"].transform(\"max\")\n    kept = offers[~(offers[\"offer_date\"] < latest)]\n    return kept.sort_values([\"roll_no\", \"company_id\", \"offer_date\"])\n",
+  "pandasNote": "Return roll_no, company_id, ctc_lpa and offer_date of the offers left after the delete, ordered by roll_no, company_id and offer_date."
+ },
+ "sql-interview-m4": {
+  "postgres": "SELECT c.customer_id, c.name\nFROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n                  WHERE o.customer_id = c.customer_id AND o.status = 'delivered');",
+  "pandas": "def solve(customers, orders):\n    got = orders.loc[orders[\"status\"] == \"delivered\", \"customer_id\"]\n    return customers.loc[~customers[\"customer_id\"].isin(got), [\"customer_id\", \"name\"]]\n"
+ },
+ "sql-interview-m5": {
+  "postgres": "SELECT DISTINCT l.name\nFROM lessons_done a\nJOIN lessons_done b ON b.learner_id = a.learner_id AND b.done_on = a.done_on + 1\nJOIN learners l ON l.learner_id = a.learner_id;",
+  "pandas": "def solve(lessons_done, learners):\n    d = lessons_done.assign(day=pd.to_datetime(lessons_done[\"done_on\"]))\n    prev = d.assign(day=d[\"day\"] - pd.Timedelta(days=1))\n    pairs = d.merge(prev, on=[\"learner_id\", \"day\"]).merge(learners, on=\"learner_id\")\n    return pairs[[\"name\"]].drop_duplicates()\n"
+ },
+ "sql-interview-m6": {
+  "postgres": "WITH t AS (\n  SELECT p.category, p.name, SUM(s.qty) AS units,\n         RANK() OVER (PARTITION BY p.category ORDER BY SUM(s.qty) DESC) AS rnk\n  FROM products p\n  JOIN sales s ON s.product_id = p.product_id\n  WHERE p.category IS NOT NULL\n  GROUP BY p.product_id, p.category, p.name\n)\nSELECT category, name, units\nFROM t\nWHERE rnk <= 2;",
+  "pandas": "def solve(products, sales):\n    s = sales.merge(products, on=\"product_id\")\n    s = s[s[\"category\"].notna()]\n    u = s.groupby([\"product_id\", \"category\", \"name\"])[\"qty\"].sum().reset_index(name=\"units\")\n    u[\"rnk\"] = u.groupby(\"category\")[\"units\"].rank(method=\"min\", ascending=False)\n    return u.loc[u[\"rnk\"] <= 2, [\"category\", \"name\", \"units\"]]\n"
+ },
+ "sql-interview-m7": {
+  "postgres": "SELECT ROUND((PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY amount))::numeric, 2) AS median_amount\nFROM orders;",
+  "pandas": "def solve(orders):\n    return pd.DataFrame({\"median_amount\": [round(orders[\"amount\"].median(), 2)]})\n"
+ },
+ "sql-interview-m8": {
+  "postgres": "WITH d AS (\n  SELECT s.sale_date, SUM(s.qty * p.price) AS revenue\n  FROM sales s\n  JOIN products p ON p.product_id = s.product_id\n  GROUP BY s.sale_date\n)\nSELECT sale_date, revenue,\n       SUM(revenue) OVER (ORDER BY sale_date) AS running_revenue\nFROM d\nORDER BY sale_date;",
+  "pandas": "def solve(sales, products):\n    s = sales.merge(products, on=\"product_id\")\n    s = s.assign(revenue=s[\"qty\"] * s[\"price\"])\n    d = s.groupby(\"sale_date\")[\"revenue\"].sum().reset_index().sort_values(\"sale_date\")\n    d[\"running_revenue\"] = d[\"revenue\"].cumsum()\n    return d\n"
+ },
+ "sql-interview-m9": {
+  "postgres": "WITH m AS (\n  SELECT to_char(txn_time, 'YYYY-MM') AS month, SUM(amount) AS total\n  FROM transactions\n  WHERE status = 'success'\n  GROUP BY month\n)\nSELECT month, total,\n       total - LAG(total) OVER (ORDER BY month) AS change\nFROM m\nORDER BY month;",
+  "pandas": "def solve(transactions):\n    t = transactions[transactions[\"status\"] == \"success\"]\n    t = t.assign(month=t[\"txn_time\"].str[:7])\n    m = t.groupby(\"month\")[\"amount\"].sum().reset_index(name=\"total\").sort_values(\"month\")\n    m[\"change\"] = m[\"total\"] - m[\"total\"].shift()\n    return m\n"
+ },
+ "sql-interview-m10": {
+  "postgres": "SELECT DISTINCT t.sender_id, t.receiver_id\nFROM transactions t\nWHERE t.status = 'success'\n  AND NOT EXISTS (SELECT 1 FROM transactions r\n                  WHERE r.sender_id = t.receiver_id\n                    AND r.receiver_id = t.sender_id\n                    AND r.status = 'success');",
+  "pandas": "def solve(transactions):\n    s = transactions[transactions[\"status\"] == \"success\"]\n    pairs = s[[\"sender_id\", \"receiver_id\"]].drop_duplicates()\n    back = pairs.rename(columns={\"sender_id\": \"receiver_id\", \"receiver_id\": \"sender_id\"})\n    m = pairs.merge(back, how=\"left\", indicator=True)\n    return m.loc[m[\"_merge\"] == \"left_only\", [\"sender_id\", \"receiver_id\"]]\n"
+ },
+ "sql-interview-m11": {
+  "postgres": "WITH c AS (\n  SELECT user_id, device, COUNT(*) AS views,\n         RANK() OVER (PARTITION BY user_id ORDER BY COUNT(*) DESC) AS rnk\n  FROM watch_history\n  WHERE device IS NOT NULL\n  GROUP BY user_id, device\n)\nSELECT user_id, device, views\nFROM c\nWHERE rnk = 1;",
+  "pandas": "def solve(watch_history):\n    w = watch_history[watch_history[\"device\"].notna()]\n    c = w.groupby([\"user_id\", \"device\"]).size().reset_index(name=\"views\")\n    top = c.groupby(\"user_id\")[\"views\"].transform(\"max\")\n    return c[c[\"views\"] == top]\n"
+ },
+ "sql-interview-m12": {
+  "postgres": "WITH r AS (\n  SELECT customer_id, order_id, order_date,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS rn\n  FROM orders\n)\nSELECT customer_id, order_id, order_date\nFROM r\nWHERE rn = 2;",
+  "pandas": "def solve(orders):\n    o = orders.sort_values([\"order_date\", \"order_id\"])\n    o = o.assign(rn=o.groupby(\"customer_id\").cumcount() + 1)\n    return o.loc[o[\"rn\"] == 2, [\"customer_id\", \"order_id\", \"order_date\"]]\n"
+ },
+ "sql-interview-m13": {
+  "postgres": "SELECT lesson_id,\n       COUNT(DISTINCT learner_id) AS learners,\n       ROUND(100.0 * COUNT(DISTINCT learner_id) /\n             (SELECT COUNT(DISTINCT learner_id) FROM lessons_done WHERE lesson_id = 1), 2) AS pct_of_lesson1\nFROM lessons_done\nWHERE lesson_id BETWEEN 1 AND 4\nGROUP BY lesson_id\nORDER BY lesson_id;",
+  "pandas": "def solve(lessons_done):\n    d = lessons_done[lessons_done[\"lesson_id\"].between(1, 4)]\n    c = d.groupby(\"lesson_id\")[\"learner_id\"].nunique().reset_index(name=\"learners\")\n    base = d.loc[d[\"lesson_id\"] == 1, \"learner_id\"].nunique()\n    c[\"pct_of_lesson1\"] = (100 * c[\"learners\"] / base).round(2)\n    return c.sort_values(\"lesson_id\")\n"
+ },
+ "sql-interview-m14": {
+  "postgres": "WITH r AS (\n  SELECT customer_id, order_time::date AS day,\n         LAG(order_time::date) OVER (PARTITION BY customer_id ORDER BY order_time, order_id) AS prev_day\n  FROM orders\n)\nSELECT DISTINCT c.name\nFROM r\nJOIN customers c ON c.customer_id = r.customer_id\nWHERE r.day - r.prev_day <= 7;",
+  "pandas": "def solve(orders, customers):\n    o = orders.sort_values([\"order_time\", \"order_id\"])\n    day = pd.to_datetime(o[\"order_time\"].str[:10])\n    gap = (day - day.groupby(o[\"customer_id\"]).shift()).dt.days\n    hit = o.loc[gap <= 7, [\"customer_id\"]].merge(customers, on=\"customer_id\")\n    return hit[[\"name\"]].drop_duplicates()\n"
+ },
+ "sql-interview-m15": {
+  "postgres": "INSERT INTO accounts (account_no, customer_id, type, branch, balance, opened_on)\nSELECT 'SB' || lpad(c.customer_id::text, 8, '0'), c.customer_id, 'savings', 'Online', 0, DATE '2025-07-01'\nFROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.customer_id = c.customer_id);",
+  "pandas": "def solve(customers, accounts):\n    new = customers.loc[~customers[\"customer_id\"].isin(accounts[\"customer_id\"]), [\"customer_id\"]]\n    new = new.assign(account_no=\"SB\" + new[\"customer_id\"].astype(str).str.zfill(8),\n                     type=\"savings\", branch=\"Online\", balance=0.0, opened_on=\"2025-07-01\")\n    cols = [\"account_no\", \"customer_id\", \"type\", \"branch\", \"balance\", \"opened_on\"]\n    return pd.concat([accounts, new])[cols].sort_values([\"customer_id\", \"account_no\"])\n",
+  "pandasNote": "Return account_no, customer_id, type, branch, balance and opened_on of every account after the insert, ordered by customer_id and account_no."
+ },
+ "sql-interview-m16": {
+  "postgres": "WITH f AS (\n  SELECT customer_id, coupon_code,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS rn\n  FROM orders\n)\nSELECT c.name, f.coupon_code\nFROM f\nJOIN customers c ON c.customer_id = f.customer_id\nWHERE f.rn = 1 AND f.coupon_code IS NOT NULL;",
+  "pandas": "def solve(orders, customers):\n    first = orders.sort_values([\"order_date\", \"order_id\"]).drop_duplicates(\"customer_id\", keep=\"first\")\n    first = first[first[\"coupon_code\"].notna()].merge(customers, on=\"customer_id\")\n    return first[[\"name\", \"coupon_code\"]]\n"
+ },
+ "sql-interview-m17": {
+  "postgres": "SELECT p.name, COUNT(*) AS appointments,\n       COUNT(*) FILTER (WHERE a.status = 'no-show') AS no_shows\nFROM appointments a\nJOIN patients p ON p.patient_id = a.patient_id\nGROUP BY p.patient_id, p.name\nHAVING 2 * COUNT(*) FILTER (WHERE a.status = 'no-show') >= COUNT(*);",
+  "pandas": "def solve(appointments, patients):\n    a = appointments.merge(patients, on=\"patient_id\")\n    a = a.assign(no_show=a[\"status\"].eq(\"no-show\"))\n    g = a.groupby([\"patient_id\", \"name\"]).agg(appointments=(\"no_show\", \"size\"),\n                                              no_shows=(\"no_show\", \"sum\")).reset_index()\n    return g.loc[2 * g[\"no_shows\"] >= g[\"appointments\"], [\"name\", \"appointments\", \"no_shows\"]]\n"
+ },
+ "sql-interview-m18": {
+  "postgres": "WITH p AS (\n  SELECT pl.team_id, pl.name, SUM(b.runs) AS runs,\n         RANK() OVER (PARTITION BY pl.team_id ORDER BY SUM(b.runs) DESC) AS rnk\n  FROM players pl\n  JOIN batting b ON b.player_id = pl.player_id\n  GROUP BY pl.player_id, pl.team_id, pl.name\n)\nSELECT t.name AS team, p.name AS player, p.runs\nFROM p\nJOIN teams t ON t.team_id = p.team_id\nWHERE p.rnk = 1;",
+  "pandas": "def solve(players, batting, teams):\n    b = batting.merge(players, on=\"player_id\")\n    r = b.groupby([\"player_id\", \"team_id\", \"name\"])[\"runs\"].sum().reset_index()\n    r = r[r[\"runs\"] == r.groupby(\"team_id\")[\"runs\"].transform(\"max\")]\n    r = r.merge(teams, on=\"team_id\", suffixes=(\"\", \"_team\"))\n    return r[[\"name_team\", \"name\", \"runs\"]]\n"
+ },
+ "sql-interview-m19": {
+  "postgres": "SELECT loan_id, COUNT(*) AS emis,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE paid_date <= due_date) / COUNT(*), 2) AS on_time_pct\nFROM emi_payments\nGROUP BY loan_id;",
+  "pandas": "def solve(emi_payments):\n    e = emi_payments.assign(on_time=emi_payments[\"paid_date\"] <= emi_payments[\"due_date\"])\n    g = e.groupby(\"loan_id\").agg(emis=(\"on_time\", \"size\"), on_time=(\"on_time\", \"mean\")).reset_index()\n    g[\"on_time_pct\"] = (100 * g[\"on_time\"]).round(2)\n    return g[[\"loan_id\", \"emis\", \"on_time_pct\"]]\n"
+ },
+ "sql-interview-m20": {
+  "postgres": "WITH c AS (\n  SELECT train_no, travel_date, COUNT(*) AS bookings,\n         RANK() OVER (PARTITION BY train_no ORDER BY COUNT(*) DESC) AS rnk\n  FROM bookings\n  GROUP BY train_no, travel_date\n)\nSELECT train_no, travel_date, bookings\nFROM c\nWHERE rnk = 1;",
+  "pandas": "def solve(bookings):\n    c = bookings.groupby([\"train_no\", \"travel_date\"]).size().reset_index(name=\"bookings\")\n    top = c.groupby(\"train_no\")[\"bookings\"].transform(\"max\")\n    return c[c[\"bookings\"] == top]\n"
+ },
+ "sql-interview-h1": {
+  "postgres": "WITH r AS (\n  SELECT dept_id, salary,\n         DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC NULLS LAST) AS rnk\n  FROM employees\n)\nSELECT d.name AS department,\n       (SELECT DISTINCT r.salary FROM r WHERE r.dept_id = d.dept_id AND r.rnk = 3) AS third_salary\nFROM departments d\nORDER BY d.name, d.dept_id;",
+  "pandas": "def solve(departments, employees):\n    e = employees.drop_duplicates([\"dept_id\", \"salary\"])\n    e = e.assign(rnk=e.groupby(\"dept_id\")[\"salary\"].rank(ascending=False))\n    third = e.loc[e[\"rnk\"] == 3, [\"dept_id\", \"salary\"]]\n    r = departments.merge(third, on=\"dept_id\", how=\"left\")\n    return r.sort_values([\"name\", \"dept_id\"])[[\"name\", \"salary\"]]\n"
+ },
+ "sql-interview-h2": {
+  "postgres": "WITH days AS (\n  SELECT DISTINCT learner_id, done_on FROM lessons_done\n), g AS (\n  SELECT learner_id,\n         done_on - (ROW_NUMBER() OVER (PARTITION BY learner_id ORDER BY done_on))::int AS grp\n  FROM days\n), s AS (\n  SELECT learner_id, COUNT(*) AS streak\n  FROM g\n  GROUP BY learner_id, grp\n)\nSELECT l.name, MAX(s.streak) AS longest_streak\nFROM s\nJOIN learners l ON l.learner_id = s.learner_id\nGROUP BY l.learner_id, l.name;",
+  "pandas": "def solve(lessons_done, learners):\n    d = lessons_done[[\"learner_id\", \"done_on\"]].drop_duplicates()\n    d = d.assign(day=pd.to_datetime(d[\"done_on\"])).sort_values([\"learner_id\", \"day\"])\n    d[\"grp\"] = d[\"day\"] - pd.to_timedelta(d.groupby(\"learner_id\").cumcount(), unit=\"D\")\n    s = d.groupby([\"learner_id\", \"grp\"]).size().groupby(\"learner_id\").max()\n    s = s.reset_index(name=\"longest_streak\")\n    return s.merge(learners, on=\"learner_id\")[[\"name\", \"longest_streak\"]]\n"
+ },
+ "sql-interview-h3": {
+  "postgres": "WITH c AS (\n  SELECT learner_id,\n         to_char(signup_date, 'YYYY-MM') AS cohort,\n         to_char(signup_date + INTERVAL '1 month', 'YYYY-MM') AS next_month\n  FROM learners\n  WHERE signup_date IS NOT NULL\n), k AS (\n  SELECT c.cohort,\n         EXISTS (SELECT 1 FROM lessons_done d\n                 WHERE d.learner_id = c.learner_id\n                   AND to_char(d.done_on, 'YYYY-MM') = c.next_month) AS kept\n  FROM c\n)\nSELECT cohort, COUNT(*) AS signups,\n       COUNT(*) FILTER (WHERE kept) AS retained,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE kept) / COUNT(*), 2) AS retained_pct\nFROM k\nGROUP BY cohort\nORDER BY cohort;",
+  "pandas": "def solve(learners, lessons_done):\n    l = learners[learners[\"signup_date\"].notna()]\n    signup = pd.to_datetime(l[\"signup_date\"])\n    l = l.assign(cohort=l[\"signup_date\"].str[:7],\n                 month=(signup.dt.to_period(\"M\") + 1).astype(str))\n    active = lessons_done.assign(month=lessons_done[\"done_on\"].str[:7])\n    active = active[[\"learner_id\", \"month\"]].drop_duplicates()\n    m = l.merge(active, on=[\"learner_id\", \"month\"], how=\"left\", indicator=True)\n    m[\"kept\"] = m[\"_merge\"] == \"both\"\n    g = m.groupby(\"cohort\").agg(signups=(\"kept\", \"size\"), retained=(\"kept\", \"sum\")).reset_index()\n    g[\"retained_pct\"] = (100 * g[\"retained\"] / g[\"signups\"]).round(2)\n    return g.sort_values(\"cohort\")\n"
+ },
+ "sql-interview-h4": {
+  "postgres": "WITH m AS (\n  SELECT to_char(o.order_date, 'YYYY-MM') AS month, SUM(i.qty * i.price) AS revenue\n  FROM orders o\n  JOIN order_items i ON i.order_id = o.order_id\n  GROUP BY month\n), g AS (\n  SELECT month, revenue, LAG(revenue) OVER (ORDER BY month) AS prev\n  FROM m\n)\nSELECT month, revenue,\n       ROUND(100.0 * (revenue - prev) / NULLIF(prev, 0), 2) AS growth_pct\nFROM g\nORDER BY month;",
+  "pandas": "import numpy as np\n\ndef solve(orders, order_items):\n    m = orders.merge(order_items, on=\"order_id\")\n    m = m.assign(month=m[\"order_date\"].str[:7], revenue=m[\"qty\"] * m[\"price\"])\n    r = m.groupby(\"month\")[\"revenue\"].sum().reset_index().sort_values(\"month\")\n    prev = r[\"revenue\"].shift()\n    r[\"growth_pct\"] = (100 * (r[\"revenue\"] - prev) / prev.replace(0, np.nan)).round(2)\n    return r\n"
+ },
+ "sql-interview-h5": {
+  "postgres": "WITH w AS (\n  SELECT user_id, COUNT(DISTINCT title_id) AS titles\n  FROM watch_history\n  GROUP BY user_id\n), r AS (\n  SELECT DISTINCT r.user_id\n  FROM ratings r\n  JOIN watch_history h ON h.user_id = r.user_id AND h.title_id = r.title_id\n)\nSELECT u.plan, COUNT(*) AS users,\n       COUNT(w.user_id) AS watched,\n       COUNT(*) FILTER (WHERE w.titles >= 2) AS two_plus_titles,\n       COUNT(r.user_id) AS rated_watched\nFROM users u\nLEFT JOIN w ON w.user_id = u.user_id\nLEFT JOIN r ON r.user_id = u.user_id\nGROUP BY u.plan\nORDER BY u.plan;",
+  "pandas": "def solve(users, watch_history, ratings):\n    titles = watch_history.groupby(\"user_id\")[\"title_id\"].nunique()\n    rated = ratings.merge(watch_history, on=[\"user_id\", \"title_id\"])[\"user_id\"]\n    ids = users[\"user_id\"]\n    u = users.assign(watched=ids.isin(titles.index),\n                     two_plus=ids.map(titles).fillna(0) >= 2,\n                     rated=ids.isin(rated))\n    g = u.groupby(\"plan\", dropna=False).agg(users=(\"user_id\", \"size\"), watched=(\"watched\", \"sum\"),\n                                            two_plus_titles=(\"two_plus\", \"sum\"),\n                                            rated_watched=(\"rated\", \"sum\")).reset_index()\n    return g.sort_values(\"plan\")\n"
+ },
+ "sql-interview-h6": {
+  "postgres": "DELETE FROM bookings b\nWHERE EXISTS (SELECT 1 FROM bookings b2\n              WHERE b2.train_no = b.train_no\n                AND b2.travel_date = b.travel_date\n                AND lower(trim(b2.passenger)) = lower(trim(b.passenger))\n                AND b2.pnr < b.pnr);",
+  "pandas": "def solve(bookings):\n    b = bookings.assign(who=bookings[\"passenger\"].str.strip().str.lower()).sort_values(\"pnr\")\n    repeat = b.duplicated([\"train_no\", \"travel_date\", \"who\"], keep=\"first\")\n    return b.loc[~repeat, [\"pnr\", \"passenger\", \"train_no\", \"travel_date\"]]\n",
+  "pandasNote": "Return pnr, passenger, train_no and travel_date of the bookings left after the delete, ordered by pnr."
+ },
+ "sql-interview-h7": {
+  "postgres": "WITH r AS (\n  SELECT emp_id, name, manager_id, salary,\n         RANK() OVER (PARTITION BY manager_id ORDER BY salary DESC NULLS LAST) AS rnk,\n         COUNT(*) OVER (PARTITION BY manager_id, salary) AS same_pay,\n         COUNT(*) OVER (PARTITION BY manager_id) AS team\n  FROM employees\n  WHERE manager_id IS NOT NULL\n)\nSELECT r.name, r.salary, m.name AS manager\nFROM r\nJOIN employees m ON m.emp_id = r.manager_id\nWHERE r.rnk = 1 AND r.same_pay = 1 AND r.team >= 2;",
+  "pandas": "def solve(employees):\n    r = employees[employees[\"manager_id\"].notna()]\n    team = r.groupby(\"manager_id\")[\"salary\"]\n    r = r.assign(top=team.transform(\"max\"), team=team.transform(\"size\"),\n                 same_pay=r.groupby([\"manager_id\", \"salary\"])[\"salary\"].transform(\"size\"))\n    r = r[(r[\"salary\"] == r[\"top\"]) & (r[\"same_pay\"] == 1) & (r[\"team\"] >= 2)]\n    m = r.merge(employees, left_on=\"manager_id\", right_on=\"emp_id\", suffixes=(\"\", \"_m\"))\n    return m[[\"name\", \"salary\", \"name_m\"]]\n"
+ },
+ "sql-interview-h8": {
+  "postgres": "WITH last AS (\n  SELECT user_id, plan, end_date,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY start_date DESC NULLS LAST) AS rn\n  FROM subscriptions\n)\nSELECT u.name, l.plan, l.end_date,\n       DATE '2025-06-30' - l.end_date AS days_lapsed\nFROM last l\nJOIN users u ON u.user_id = l.user_id\nWHERE l.rn = 1 AND l.end_date < DATE '2025-06-30';",
+  "pandas": "def solve(subscriptions, users):\n    last = subscriptions.sort_values(\"start_date\", ascending=False).drop_duplicates(\"user_id\")\n    last = last[last[\"end_date\"] < \"2025-06-30\"].merge(users, on=\"user_id\", suffixes=(\"\", \"_user\"))\n    last[\"days_lapsed\"] = (pd.Timestamp(\"2025-06-30\") - pd.to_datetime(last[\"end_date\"])).dt.days\n    return last[[\"name\", \"plan\", \"end_date\", \"days_lapsed\"]]\n"
+ },
+ "sql-interview-h9": {
+  "postgres": "WITH s AS (\n  SELECT sender_id, receiver_id, SUM(amount) AS sent\n  FROM transactions\n  WHERE status = 'success'\n  GROUP BY sender_id, receiver_id\n)\nSELECT a.sender_id AS user_a, a.receiver_id AS user_b,\n       a.sent AS a_to_b, b.sent AS b_to_a,\n       a.sent - b.sent AS net_a_to_b\nFROM s a\nJOIN s b ON b.sender_id = a.receiver_id AND b.receiver_id = a.sender_id\nWHERE a.sender_id < a.receiver_id;",
+  "pandas": "def solve(transactions):\n    t = transactions[transactions[\"status\"] == \"success\"]\n    s = t.groupby([\"sender_id\", \"receiver_id\"])[\"amount\"].sum().reset_index()\n    m = s.merge(s, left_on=[\"sender_id\", \"receiver_id\"], right_on=[\"receiver_id\", \"sender_id\"],\n                suffixes=(\"\", \"_back\"))\n    m = m[m[\"sender_id\"] < m[\"receiver_id\"]]\n    m = m.assign(net=m[\"amount\"] - m[\"amount_back\"])\n    return m[[\"sender_id\", \"receiver_id\", \"amount\", \"amount_back\", \"net\"]]\n"
+ },
+ "sql-interview-h10": {
+  "postgres": "WITH pairs AS (\n  SELECT a.product_id AS p1, b.product_id AS p2, COUNT(DISTINCT a.bill_no) AS bills\n  FROM sales a\n  JOIN sales b ON b.bill_no = a.bill_no AND a.product_id < b.product_id\n  GROUP BY a.product_id, b.product_id\n)\nSELECT x.name AS product_1, y.name AS product_2, pairs.bills\nFROM pairs\nJOIN products x ON x.product_id = pairs.p1\nJOIN products y ON y.product_id = pairs.p2\nWHERE pairs.bills = (SELECT MAX(bills) FROM pairs);",
+  "pandas": "def solve(sales, products):\n    s = sales[[\"bill_no\", \"product_id\"]].drop_duplicates()\n    p = s.merge(s, on=\"bill_no\", suffixes=(\"_1\", \"_2\"))\n    p = p[p[\"product_id_1\"] < p[\"product_id_2\"]]\n    c = p.groupby([\"product_id_1\", \"product_id_2\"]).size().reset_index(name=\"bills\")\n    c = c[c[\"bills\"] == c[\"bills\"].max()]\n    names = products[[\"product_id\", \"name\"]]\n    c = c.merge(names.rename(columns={\"product_id\": \"product_id_1\", \"name\": \"product_1\"}))\n    c = c.merge(names.rename(columns={\"product_id\": \"product_id_2\", \"name\": \"product_2\"}))\n    return c[[\"product_1\", \"product_2\", \"bills\"]]\n"
+ }
+}
