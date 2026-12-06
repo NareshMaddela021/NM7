@@ -1,7 +1,9 @@
 // The four practice languages. Each problem has a typed signature (params [{ name, type }], returns) so the starter
 // code and the test driver are made for every language from the same data, and the same JSON tests check them all.
 // Types: int, long, double, string, bool, bigint (answers past 64 bits: Python int, JavaScript BigInt, Java / C++
-// the digits as a String / string), and lists of them written with [] (long[], string[] ...).
+// the digits as a String / string), and lists of them written with [] (long[], string[] ...). Lists can hold lists
+// (long[][], string[][], bool[][]: grids, edge lists), and a ? after the item type means an item may be null
+// (long?[]: a tree in level order, e.g. [1, null, 2]). Python gets None for null, JavaScript null.
 // Python and JavaScript run in this browser; Java and C++ run on Nm7's code runner when it is on (runner.js).
 import { parse } from './rawjson';
 
@@ -26,16 +28,31 @@ export function signature(p) {
 /** The name the code must use in a language. */
 export const fnName = (p, lang) => (lang === 'python' ? p.fn : camel(p.fn));
 
+/** The item type of a list type (long[][] -> long[], long?[] -> long?). */
 const base = (t) => String(t).replace(/\[\]$/, '');
 const isList = (t) => String(t).endsWith('[]');
+/** An item that may be null (long?). */
+const nullable = (t) => String(t).endsWith('?');
+/** The plain type without ? (long? -> long). */
+const plain = (t) => String(t).replace(/\?$/, '');
 
 const JS = { int: 'number', long: 'number', double: 'number', string: 'string', bool: 'boolean', bigint: 'bigint' };
 const JAVA = { int: 'int', long: 'long', double: 'double', string: 'String', bool: 'boolean', bigint: 'String' };
+const JAVA_BOXED = { int: 'Integer', long: 'Long', double: 'Double', string: 'String', bool: 'Boolean', bigint: 'String' };
 const CPP = { int: 'int', long: 'long long', double: 'double', string: 'string', bool: 'bool', bigint: 'string' };
 
-export const jsType = (t) => `${JS[base(t)] || 'any'}${isList(t) ? '[]' : ''}`;
-export const javaType = (t) => `${JAVA[base(t)] || 'Object'}${isList(t) ? '[]' : ''}`;
-export const cppType = (t) => (isList(t) ? `vector<${CPP[base(t)] || 'long long'}>` : CPP[base(t)] || 'long long');
+export function jsType(t) {
+  if (isList(t)) { const item = jsType(base(t)); return `${item.includes('|') ? `(${item})` : item}[]`; }
+  return nullable(t) ? `${JS[plain(t)] || 'any'}|null` : JS[t] || 'any';
+}
+export function javaType(t) {
+  if (isList(t)) return `${javaType(base(t))}[]`;
+  return nullable(t) ? JAVA_BOXED[plain(t)] || 'Object' : JAVA[t] || 'Object';
+}
+export function cppType(t) {
+  if (isList(t)) return `vector<${cppType(base(t))}>`;
+  return nullable(t) ? `optional<${CPP[plain(t)] || 'long long'}>` : CPP[t] || 'long long';
+}
 
 /** The empty function a person starts from, in one language. */
 export function starterFor(p, lang) {
@@ -65,6 +82,7 @@ export function checkArg(type, text) {
   try { n = parse(text); } catch { return 'is not a valid value'; }
   const ok = (t, x) => {
     if (isList(t)) return x.t === 'arr' && x.v.every((y) => ok(base(t), y));
+    if (nullable(t)) return x.t === 'null' || ok(plain(t), x);
     if (t === 'int' || t === 'long') return x.t === 'num' && WHOLE.test(x.v);
     if (t === 'double') return x.t === 'num';
     if (t === 'bool') return x.t === 'bool';
@@ -72,18 +90,24 @@ export function checkArg(type, text) {
   };
   if (ok(type, n)) return '';
   const want = { int: 'a whole number', long: 'a whole number', double: 'a number', bool: 'true or false', string: 'text in "quotes"', bigint: 'text in "quotes"' };
-  return isList(type) ? `should be a list like [1, 2]` : `should be ${want[base(type)] || 'a value'}`;
+  if (isList(base(type))) return 'should be a list of lists like [[1, 2], [3, 4]]';
+  if (isList(type)) return nullable(base(type)) ? 'should be a list like [1, null, 2]' : 'should be a list like [1, 2]';
+  return `should be ${want[plain(type)] || 'a value'}`;
 }
 
 function javaLit(type, n) {
+  if (n.t === 'null') return 'null';
   if (isList(type)) return `new ${javaType(base(type))}[]{${n.v.map((x) => javaLit(base(type), x)).join(', ')}}`;
+  type = plain(type);
   if (n.t === 'num') return type === 'long' ? `${n.v}L` : type === 'double' && WHOLE.test(n.v) ? `${n.v}.0` : n.v;
   if (n.t === 'str') return JSON.stringify(n.v);
   return String(n.v);
 }
 
 function cppLit(type, n) {
+  if (n.t === 'null') return isList(type) ? `${cppType(type)}{}` : 'nullopt';
   if (isList(type)) return `${cppType(type)}{${n.v.map((x) => cppLit(base(type), x)).join(', ')}}`;
+  type = plain(type);
   if (n.t === 'num') return type === 'long' ? `${n.v}LL` : type === 'double' && WHOLE.test(n.v) ? `${n.v}.0` : n.v;
   if (n.t === 'str') return `string(${JSON.stringify(n.v)})`;
   return String(n.v);
@@ -114,6 +138,17 @@ class NM7Show {
     static String s(double[] a) { if (a == null) return "null"; StringBuilder b = new StringBuilder("["); for (int i = 0; i < a.length; i++) { if (i > 0) b.append(","); b.append(s(a[i])); } return b.append("]").toString(); }
     static String s(boolean[] a) { if (a == null) return "null"; StringBuilder b = new StringBuilder("["); for (int i = 0; i < a.length; i++) { if (i > 0) b.append(","); b.append(s(a[i])); } return b.append("]").toString(); }
     static String s(String[] a) { if (a == null) return "null"; StringBuilder b = new StringBuilder("["); for (int i = 0; i < a.length; i++) { if (i > 0) b.append(","); b.append(s(a[i])); } return b.append("]").toString(); }
+    static String s(Object x) {
+        if (x == null) return "null";
+        if (x instanceof String) return q((String) x);
+        if (x.getClass().isArray()) {
+            StringBuilder b = new StringBuilder("[");
+            for (int i = 0; i < java.lang.reflect.Array.getLength(x); i++) { if (i > 0) b.append(","); b.append(s(java.lang.reflect.Array.get(x, i))); }
+            return b.append("]").toString();
+        }
+        if (x instanceof Double) return s(((Double) x).doubleValue());
+        return String.valueOf(x);
+    }
     static String err(Throwable e) {
         String at = "";
         for (StackTraceElement el : e.getStackTrace()) if ("Solution".equals(el.getClassName())) { at = "Line " + el.getLineNumber() + ": "; break; }
@@ -139,6 +174,7 @@ namespace nm7show {
     std::string s(double x) { std::ostringstream o; o << std::setprecision(15) << x; std::string r = o.str(); return r; }
     std::string s(bool x) { return x ? "true" : "false"; }
     std::string s(const std::string& x) { return q(x); }
+    template <class T> std::string s(const std::optional<T>& x) { return x ? s(*x) : std::string("null"); }
     template <class T> std::string s(const std::vector<T>& v) { std::string r = "["; for (size_t i = 0; i < v.size(); i++) { if (i) r += ","; r += s((T) v[i]); } return r + "]"; }
 }
 `;
