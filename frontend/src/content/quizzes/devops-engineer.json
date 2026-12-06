@@ -1,0 +1,1273 @@
+{
+  "passPct": 70,
+  "steps": {
+    "s1": {
+      "key": "shell",
+      "questions": [
+        {
+          "id": "shell-1",
+          "level": "easy",
+          "q": "What does this print?",
+          "code": "x=5\ny=3\necho $((x * y))",
+          "options": [
+            "x * y",
+            "15",
+            "53",
+            "8"
+          ],
+          "answer": 1,
+          "why": "$(( )) does integer arithmetic in Bash."
+        },
+        {
+          "id": "shell-2",
+          "level": "easy",
+          "q": "Which command shows the last 50 lines of app.log and keeps printing new lines as they arrive?",
+          "code": "",
+          "options": [
+            "head -n 50 app.log",
+            "cat -50 app.log",
+            "tail -n 50 -f app.log",
+            "less +50 app.log"
+          ],
+          "answer": 2,
+          "why": "-f follows the file live."
+        },
+        {
+          "id": "shell-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "printf 'web\\ndb\\nweb\\ncache\\nweb\\n' | sort | uniq -c | sort -rn | head -1",
+          "options": [
+            "3 web",
+            "1 cache",
+            "web",
+            "5"
+          ],
+          "answer": 0,
+          "why": "uniq -c counts repeats after sort; sort -rn puts the biggest count first."
+        },
+        {
+          "id": "shell-4",
+          "level": "medium",
+          "q": "A file has permissions -rw-r-----. Who can read it?",
+          "code": "",
+          "options": [
+            "The owner and members of the file's group",
+            "Everyone",
+            "Only root",
+            "Only the owner"
+          ],
+          "answer": 0,
+          "why": "rw- for the owner, r-- for the group, --- for others."
+        },
+        {
+          "id": "shell-5",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "for f in a b c; do\n  echo -n \"$f-\"\ndone\necho",
+          "options": [
+            "a b c",
+            "abc",
+            "a-b-c-",
+            "a-b-c"
+          ],
+          "answer": 2,
+          "why": "echo -n prints without a newline, so the parts join on one line."
+        },
+        {
+          "id": "shell-6",
+          "level": "easy",
+          "q": "Which signal does kill send when you don't name one?",
+          "code": "",
+          "options": [
+            "SIGKILL (9)",
+            "SIGTERM (15), asking the process to stop cleanly",
+            "SIGHUP (1)",
+            "SIGSTOP (19)"
+          ],
+          "answer": 1,
+          "why": "Use kill -9 only when a process ignores SIGTERM."
+        },
+        {
+          "id": "shell-7",
+          "level": "medium",
+          "q": "What does this script print?",
+          "code": "set -e\nfalse\necho \"done\"",
+          "options": [
+            "done",
+            "false",
+            "An error, then done",
+            "Nothing; it stops at false"
+          ],
+          "answer": 3,
+          "why": "With set -e the script exits as soon as a command fails."
+        },
+        {
+          "id": "shell-8",
+          "level": "easy",
+          "q": "Which command makes the nginx service start at every boot?",
+          "code": "",
+          "options": [
+            "systemctl start nginx",
+            "service boot nginx",
+            "systemctl enable nginx",
+            "journalctl -u nginx"
+          ],
+          "answer": 2,
+          "why": "start runs it now; enable sets it to start at boot."
+        },
+        {
+          "id": "shell-9",
+          "level": "hard",
+          "q": "What does this print?",
+          "code": "printf 'ram 30\\nsita 45\\nravi 25\\n' | awk '$2 > 28 {sum += $2} END {print sum}'",
+          "options": [
+            "75",
+            "100",
+            "30",
+            "45"
+          ],
+          "answer": 0,
+          "why": "awk adds column 2 only where it is above 28: 30 + 45."
+        },
+        {
+          "id": "shell-10",
+          "level": "hard",
+          "q": "A script works when you run it but fails from cron with 'command not found'. What is the most likely cause?",
+          "code": "",
+          "options": [
+            "cron can't run Bash",
+            "cron runs with a minimal PATH; use full paths or set PATH in the script",
+            "The server clock is wrong",
+            "The script needs chmod 777"
+          ],
+          "answer": 1,
+          "why": "cron's environment is not your login shell's environment."
+        }
+      ],
+      "tasks": [
+        "Write a Bash script that reports disk use, memory and the top 5 CPU processes, and exits with code 1 if any disk is above 80% full.",
+        "Create a systemd service for a small Python web app, enable it at boot, break it on purpose and find the cause with journalctl."
+      ]
+    },
+    "s2": {
+      "key": "netgit",
+      "questions": [
+        {
+          "id": "netgit-1",
+          "level": "easy",
+          "q": "Which HTTP status code family means the server itself failed?",
+          "code": "",
+          "options": [
+            "2xx, such as 200",
+            "3xx, such as 301",
+            "5xx, such as 500 or 503",
+            "4xx, such as 404"
+          ],
+          "answer": 2,
+          "why": "4xx means the request was wrong; 5xx means the server had a problem."
+        },
+        {
+          "id": "netgit-2",
+          "level": "medium",
+          "q": "How many IP addresses are in a /26 block?",
+          "code": "import ipaddress\nprint(ipaddress.ip_network('10.0.0.0/26').num_addresses)",
+          "options": [
+            "64",
+            "26",
+            "32",
+            "128"
+          ],
+          "answer": 0,
+          "why": "32 - 26 = 6 host bits, and 2^6 = 64."
+        },
+        {
+          "id": "netgit-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import ipaddress\nnet = ipaddress.ip_network('10.0.1.0/24')\nprint(ipaddress.ip_address('10.0.2.5') in net)",
+          "options": [
+            "False",
+            "True",
+            "10.0.1.0",
+            "An error"
+          ],
+          "answer": 0,
+          "why": "10.0.1.0/24 covers 10.0.1.0 to 10.0.1.255 only."
+        },
+        {
+          "id": "netgit-4",
+          "level": "easy",
+          "q": "Which Git command shows your current branch and which files have changed?",
+          "code": "",
+          "options": [
+            "git push",
+            "git init",
+            "git status",
+            "git clone"
+          ],
+          "answer": 2,
+          "why": "Run it often; it also tells you what is staged."
+        },
+        {
+          "id": "netgit-5",
+          "level": "medium",
+          "q": "Main has 3 commits. You create a feature branch, add 2 commits there, then switch back to main. How many commits does git log show on main?",
+          "code": "",
+          "options": [
+            "5",
+            "3",
+            "2",
+            "0"
+          ],
+          "answer": 1,
+          "why": "Commits on the feature branch are not on main until you merge."
+        },
+        {
+          "id": "netgit-6",
+          "level": "easy",
+          "q": "What is DNS used for?",
+          "code": "",
+          "options": [
+            "Encrypting traffic",
+            "Storing passwords",
+            "Compressing files",
+            "Turning a name like example.com into an IP address"
+          ],
+          "answer": 3,
+          "why": "Many 'site down' problems are really DNS problems."
+        },
+        {
+          "id": "netgit-7",
+          "level": "medium",
+          "q": "What does git revert <commit> do?",
+          "code": "",
+          "options": [
+            "Deletes the commit from history",
+            "Resets the whole repo",
+            "Creates a new commit that undoes that commit, keeping history",
+            "Pushes the commit"
+          ],
+          "answer": 2,
+          "why": "Safe for shared branches, unlike rewriting history."
+        },
+        {
+          "id": "netgit-8",
+          "level": "easy",
+          "q": "Why put a reverse proxy like Nginx in front of an app server?",
+          "code": "",
+          "options": [
+            "For TLS, routing requests and serving static files",
+            "To compile code",
+            "To store database rows",
+            "To run cron jobs"
+          ],
+          "answer": 0,
+          "why": "It also adds caching, limits and load balancing."
+        },
+        {
+          "id": "netgit-9",
+          "level": "hard",
+          "q": "An app works by IP address but not by name from one office. dig app.example.com there shows an old IP. What is the most likely cause?",
+          "code": "",
+          "options": [
+            "The app crashed",
+            "A stale DNS cache, or the old record's TTL hasn't expired yet",
+            "Port 22 is closed",
+            "Git is out of date"
+          ],
+          "answer": 1,
+          "why": "Lower the TTL before planned IP changes."
+        },
+        {
+          "id": "netgit-10",
+          "level": "hard",
+          "q": "Others also work on your feature branch. What is the safest way to bring in the latest main?",
+          "code": "",
+          "options": [
+            "Rebase, then git push --force",
+            "Delete and recreate the branch daily",
+            "Copy changed files by hand",
+            "Merge main into the branch (rebase only branches no one else has pulled)"
+          ],
+          "answer": 3,
+          "why": "Force-pushing rewritten history breaks other people's copies."
+        }
+      ],
+      "tasks": [
+        "Set up a GitHub repo with a protected main branch, open two pull requests from feature branches, cause and resolve a merge conflict, and note the steps in the README.",
+        "Debug a local Nginx site with curl, dig and ss: change its port, break a name in /etc/hosts and fix it, and note what each command showed."
+      ]
+    },
+    "s3": {
+      "key": "pyauto",
+      "questions": [
+        {
+          "id": "pyauto-1",
+          "level": "easy",
+          "q": "What does this print?",
+          "code": "servers = ['web1', 'web2', 'db1']\nprint(len(servers))",
+          "options": [
+            "3",
+            "2",
+            "web1",
+            "['web1', 'web2', 'db1']"
+          ],
+          "answer": 0,
+          "why": "len counts list items."
+        },
+        {
+          "id": "pyauto-2",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import json\ndata = json.loads('{\"replicas\": 3, \"env\": \"prod\"}')\nprint(data['replicas'] * 2)",
+          "options": [
+            "6",
+            "33",
+            "replicas",
+            "3"
+          ],
+          "answer": 0,
+          "why": "json.loads gives a dict; replicas is the number 3."
+        },
+        {
+          "id": "pyauto-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "hosts = ['web1', 'db1', 'web2', 'cache1']\nprint([h for h in hosts if h.startswith('web')])",
+          "options": [
+            "['web1']",
+            "['db1', 'cache1']",
+            "['web1', 'web2']",
+            "2"
+          ],
+          "answer": 2,
+          "why": "The list comprehension keeps names starting with web."
+        },
+        {
+          "id": "pyauto-4",
+          "level": "easy",
+          "q": "In YAML, what does indentation show?",
+          "code": "",
+          "options": [
+            "Comments",
+            "Nesting: which keys belong under which parent",
+            "Nothing; it is only for looks",
+            "Where strings start"
+          ],
+          "answer": 1,
+          "why": "Use spaces, never tabs, and keep them consistent."
+        },
+        {
+          "id": "pyauto-5",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import yaml\ndoc = yaml.safe_load('''\nports:\n  - 80\n  - 443\n''')\nprint(doc['ports'][1])",
+          "options": [
+            "80",
+            "['80', '443']",
+            "ports",
+            "443"
+          ],
+          "answer": 3,
+          "why": "ports is a list; index 1 is the second item."
+        },
+        {
+          "id": "pyauto-6",
+          "level": "easy",
+          "q": "Why should a script read a password from an environment variable instead of having it written in the code?",
+          "code": "",
+          "options": [
+            "It makes the script faster",
+            "Python can't store strings",
+            "So the secret isn't stored in Git and can differ per environment",
+            "Environment variables are always encrypted"
+          ],
+          "answer": 2,
+          "why": "Keep secrets in a secret store or CI secrets, never in code."
+        },
+        {
+          "id": "pyauto-7",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import subprocess\nr = subprocess.run(['bash', '-c', 'exit 3'])\nprint(r.returncode)",
+          "options": [
+            "3",
+            "0",
+            "1",
+            "None"
+          ],
+          "answer": 0,
+          "why": "returncode is the exit code of the command."
+        },
+        {
+          "id": "pyauto-8",
+          "level": "easy",
+          "q": "Which Python library is most often used to call a REST API?",
+          "code": "",
+          "options": [
+            "numpy",
+            "requests",
+            "matplotlib",
+            "tkinter"
+          ],
+          "answer": 1,
+          "why": "requests.get(url, timeout=5) is the usual start."
+        },
+        {
+          "id": "pyauto-9",
+          "level": "hard",
+          "q": "What does this print?",
+          "code": "def retry(times):\n    attempts = 0\n    for i in range(times):\n        attempts += 1\n        if i == 2:\n            return attempts\n    return -1\n\nprint(retry(5), retry(2))",
+          "options": [
+            "3 2",
+            "5 2",
+            "2 -1",
+            "3 -1"
+          ],
+          "answer": 3,
+          "why": "retry(5) returns on the third loop (i == 2); retry(2) never reaches i == 2."
+        },
+        {
+          "id": "pyauto-10",
+          "level": "hard",
+          "q": "What does this print?",
+          "code": "import yaml\nprint(yaml.safe_load('country: NO'))",
+          "options": [
+            "{'country': 'NO'}",
+            "{'country': None}",
+            "An error",
+            "{'country': False}"
+          ],
+          "answer": 3,
+          "why": "PyYAML follows YAML 1.1, where NO means false. Quote values like 'NO', 'yes' and 'on'."
+        }
+      ],
+      "tasks": [
+        "Write a Python script that reads a YAML list of URLs, checks each with requests and writes a JSON report; exit with code 1 if any check fails.",
+        "Turn the script into a CLI with argparse (--file, --timeout), add logging, and run it from cron every 15 minutes."
+      ]
+    },
+    "s4": {
+      "key": "cicd",
+      "questions": [
+        {
+          "id": "cicd-1",
+          "level": "easy",
+          "q": "What does continuous integration mean?",
+          "code": "",
+          "options": [
+            "Every change is merged often and checked automatically by builds and tests",
+            "Deploying once a year",
+            "Testing only by hand before release",
+            "Writing code without Git"
+          ],
+          "answer": 0,
+          "why": "Small, frequent merges find problems early."
+        },
+        {
+          "id": "cicd-2",
+          "level": "easy",
+          "q": "Where do GitHub Actions workflow files live in a repo?",
+          "code": "",
+          "options": [
+            ".git/hooks/",
+            "src/actions/",
+            ".github/workflows/",
+            "/etc/github/"
+          ],
+          "answer": 2,
+          "why": "Each YAML file there is one workflow."
+        },
+        {
+          "id": "cicd-3",
+          "level": "medium",
+          "q": "When does the test job in this workflow run?",
+          "code": "on:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm test",
+          "options": [
+            "Only when someone clicks Run",
+            "On every push to main and on pull requests",
+            "Every night",
+            "Only on tags"
+          ],
+          "answer": 1,
+          "why": "The on: block lists the events: push to main, and pull_request."
+        },
+        {
+          "id": "cicd-4",
+          "level": "medium",
+          "q": "Where should a deploy token used by the pipeline be kept?",
+          "code": "",
+          "options": [
+            "In the workflow YAML file",
+            "In the README",
+            "In a public Gist",
+            "In the CI tool's encrypted secrets, read as a variable at run time"
+          ],
+          "answer": 3,
+          "why": "Secrets are hidden in logs and never stored in the repo."
+        },
+        {
+          "id": "cicd-5",
+          "level": "easy",
+          "q": "What happens in a canary deployment?",
+          "code": "",
+          "options": [
+            "Everyone gets the new version at once",
+            "The old version is deleted first",
+            "A small share of users get the new version first while you watch metrics",
+            "Only testers ever see it"
+          ],
+          "answer": 2,
+          "why": "If metrics look bad, you roll back before most users notice."
+        },
+        {
+          "id": "cicd-6",
+          "level": "medium",
+          "q": "How does blue-green deployment let you roll back quickly?",
+          "code": "",
+          "options": [
+            "By switching traffic back to the old (blue) environment",
+            "By rebuilding the old version from scratch",
+            "By restoring a database backup only",
+            "By asking users to clear their cache"
+          ],
+          "answer": 0,
+          "why": "Both versions stay ready side by side."
+        },
+        {
+          "id": "cicd-7",
+          "level": "medium",
+          "q": "What is a matrix build in CI used for?",
+          "code": "",
+          "options": [
+            "Encrypting secrets",
+            "Running the same job on several versions or platforms, like Python 3.11 and 3.12",
+            "Merging branches",
+            "Drawing a pipeline diagram"
+          ],
+          "answer": 1,
+          "why": "One job definition, many combinations."
+        },
+        {
+          "id": "cicd-8",
+          "level": "easy",
+          "q": "In a Jenkinsfile, what goes inside the stages block?",
+          "code": "",
+          "options": [
+            "The list of Jenkins users",
+            "Plugin downloads",
+            "The server's IP address",
+            "The ordered steps of the pipeline, such as Build, Test and Deploy"
+          ],
+          "answer": 3,
+          "why": "Each stage shows up separately in the Jenkins UI."
+        },
+        {
+          "id": "cicd-9",
+          "level": "hard",
+          "q": "Version 2.4.1 of a library adds a new feature with no breaking changes. Under semantic versioning, what is the next version?",
+          "code": "",
+          "options": [
+            "2.4.2",
+            "3.0.0",
+            "2.4.1.1",
+            "2.5.0"
+          ],
+          "answer": 3,
+          "why": "MAJOR.MINOR.PATCH: new features bump MINOR and reset PATCH."
+        },
+        {
+          "id": "cicd-10",
+          "level": "hard",
+          "q": "A pipeline takes 25 minutes, and 15 of them are spent reinstalling the same dependencies every run. What is the best first fix?",
+          "code": "",
+          "options": [
+            "Remove the tests",
+            "Cache dependencies, keyed on the lock file",
+            "Run the pipeline once a week",
+            "Delete the lock file"
+          ],
+          "answer": 1,
+          "why": "The cache is rebuilt only when the lock file changes."
+        }
+      ],
+      "tasks": [
+        "Create a GitHub Actions workflow that runs lint and tests on every pull request and builds a release artifact on merge to main, with a status badge in the README.",
+        "Write a Jenkinsfile with Build, Test and Deploy stages for the same app, run it in Jenkins inside Docker, and add a manual approval before Deploy."
+      ]
+    },
+    "s5": {
+      "key": "docker",
+      "questions": [
+        {
+          "id": "docker-1",
+          "level": "easy",
+          "q": "How is a container different from a virtual machine?",
+          "code": "",
+          "options": [
+            "It has its own full kernel",
+            "It can't run Linux apps",
+            "It shares the host's kernel, so it is lighter and starts faster",
+            "It needs its own physical server"
+          ],
+          "answer": 2,
+          "why": "VMs virtualise hardware; containers isolate processes."
+        },
+        {
+          "id": "docker-2",
+          "level": "easy",
+          "q": "Which command lists running containers?",
+          "code": "",
+          "options": [
+            "docker images",
+            "docker ps",
+            "docker build",
+            "docker rm"
+          ],
+          "answer": 1,
+          "why": "docker ps -a also shows stopped ones."
+        },
+        {
+          "id": "docker-3",
+          "level": "medium",
+          "q": "What does docker run -p 8080:80 nginx mean?",
+          "code": "",
+          "options": [
+            "Container port 8080 goes to host port 80",
+            "nginx runs 8080 copies",
+            "The image is 80 MB",
+            "Port 8080 on the host goes to port 80 inside the container"
+          ],
+          "answer": 3,
+          "why": "The format is host:container."
+        },
+        {
+          "id": "docker-4",
+          "level": "medium",
+          "q": "Why copy requirements.txt and install packages before copying the rest of the code in a Dockerfile?",
+          "code": "",
+          "options": [
+            "Docker needs files in alphabetical order",
+            "It makes the image public",
+            "So the install layer stays cached when only the code changes",
+            "Python requires it"
+          ],
+          "answer": 2,
+          "why": "Layers rebuild from the first changed step onwards."
+        },
+        {
+          "id": "docker-5",
+          "level": "medium",
+          "q": "A database container's data disappears when the container is removed. What fixes it?",
+          "code": "",
+          "options": [
+            "Store the data in a volume",
+            "Restart Docker",
+            "Use a bigger image",
+            "Run the container as root"
+          ],
+          "answer": 0,
+          "why": "Container file systems are temporary; volumes persist."
+        },
+        {
+          "id": "docker-6",
+          "level": "easy",
+          "q": "What is Docker Compose used for?",
+          "code": "",
+          "options": [
+            "Building Kubernetes clusters",
+            "Defining and running multi-container apps from one YAML file",
+            "Writing Python code",
+            "Replacing Git"
+          ],
+          "answer": 1,
+          "why": "docker compose up starts every service together."
+        },
+        {
+          "id": "docker-7",
+          "level": "medium",
+          "q": "What is the main benefit of a multi-stage build?",
+          "code": "",
+          "options": [
+            "It builds several apps at once",
+            "It lets you edit running images",
+            "It skips the Dockerfile",
+            "The final image keeps only what's needed to run, not the build tools, so it is smaller"
+          ],
+          "answer": 3,
+          "why": "Smaller images pull faster and have fewer vulnerabilities."
+        },
+        {
+          "id": "docker-8",
+          "level": "easy",
+          "q": "Why avoid deploying images tagged only :latest in production?",
+          "code": "",
+          "options": [
+            "It is slower to pull",
+            "Docker doesn't allow it",
+            "It deletes old images",
+            "The tag can point to a different image later, so deploys aren't repeatable"
+          ],
+          "answer": 3,
+          "why": "Use a version or commit tag you can roll back to."
+        },
+        {
+          "id": "docker-9",
+          "level": "hard",
+          "q": "In Compose, the api service connects to the database at localhost:5432 and fails, though the db service is running. Why?",
+          "code": "",
+          "options": [
+            "Docker reserves port 5432",
+            "Inside a container, localhost is that container itself; use the service name, like db:5432",
+            "Compose doesn't support databases",
+            "The api image is too new"
+          ],
+          "answer": 1,
+          "why": "Compose gives each service a DNS name on the shared network."
+        },
+        {
+          "id": "docker-10",
+          "level": "hard",
+          "q": "A Dockerfile has ENTRYPOINT [\"python\", \"app.py\"] and CMD [\"--port\", \"8000\"]. What runs with: docker run img --port 9000?",
+          "code": "",
+          "options": [
+            "python app.py --port 8000",
+            "--port 9000",
+            "python app.py --port 9000",
+            "python app.py --port 8000 --port 9000"
+          ],
+          "answer": 2,
+          "why": "Arguments after the image name replace CMD and are added to ENTRYPOINT."
+        }
+      ],
+      "tasks": [
+        "Write a multi-stage Dockerfile for a small Python or Node API on a slim base image, running as a non-root user, and compare image sizes before and after.",
+        "Write a docker-compose.yml with the API, PostgreSQL on a volume and Nginx in front; scan the API image with Trivy and fix one finding."
+      ]
+    },
+    "s6": {
+      "key": "kube",
+      "questions": [
+        {
+          "id": "kube-1",
+          "level": "easy",
+          "q": "What is the smallest unit you deploy in Kubernetes?",
+          "code": "",
+          "options": [
+            "A Node",
+            "A Pod",
+            "A Cluster",
+            "A Namespace"
+          ],
+          "answer": 1,
+          "why": "A Pod wraps one or more containers."
+        },
+        {
+          "id": "kube-2",
+          "level": "easy",
+          "q": "Which object keeps 3 copies of your app running and handles rolling updates?",
+          "code": "",
+          "options": [
+            "ConfigMap",
+            "Secret",
+            "Namespace",
+            "Deployment"
+          ],
+          "answer": 3,
+          "why": "A Deployment manages ReplicaSets for you."
+        },
+        {
+          "id": "kube-3",
+          "level": "medium",
+          "q": "Where can a Service of type ClusterIP be reached from?",
+          "code": "",
+          "options": [
+            "Directly from the internet",
+            "Only from the control plane",
+            "Only from inside the cluster",
+            "From every node's public IP on a fixed port"
+          ],
+          "answer": 2,
+          "why": "Use Ingress, LoadBalancer or NodePort for outside traffic."
+        },
+        {
+          "id": "kube-4",
+          "level": "medium",
+          "q": "A pod shows CrashLoopBackOff. What should you run first?",
+          "code": "",
+          "options": [
+            "kubectl logs <pod> --previous, and kubectl describe pod <pod>",
+            "kubectl delete namespace default",
+            "docker system prune",
+            "kubectl scale --replicas=0"
+          ],
+          "answer": 0,
+          "why": "The previous container's logs show why it crashed."
+        },
+        {
+          "id": "kube-5",
+          "level": "easy",
+          "q": "Non-secret settings like LOG_LEVEL belong in a…",
+          "code": "",
+          "options": [
+            "Secret",
+            "ConfigMap",
+            "PersistentVolume",
+            "Ingress"
+          ],
+          "answer": 1,
+          "why": "Secrets are for passwords and keys."
+        },
+        {
+          "id": "kube-6",
+          "level": "medium",
+          "q": "What happens when a readiness probe fails?",
+          "code": "",
+          "options": [
+            "The pod restarts immediately",
+            "The Deployment is deleted",
+            "The cluster adds nodes",
+            "The pod stops getting traffic until it is ready again, without a restart"
+          ],
+          "answer": 3,
+          "why": "A failing liveness probe is what restarts a container."
+        },
+        {
+          "id": "kube-7",
+          "level": "medium",
+          "q": "In this container spec, what is the most memory the container may use?",
+          "code": "resources:\n  requests:\n    memory: \"256Mi\"\n    cpu: \"250m\"\n  limits:\n    memory: \"512Mi\"\n    cpu: \"500m\"",
+          "options": [
+            "256Mi",
+            "250m",
+            "768Mi",
+            "512Mi"
+          ],
+          "answer": 3,
+          "why": "requests is what the scheduler reserves; limits is the cap."
+        },
+        {
+          "id": "kube-8",
+          "level": "easy",
+          "q": "What is Helm?",
+          "code": "",
+          "options": [
+            "A container runtime",
+            "A package manager for Kubernetes that installs apps from charts",
+            "A monitoring tool",
+            "A cloud provider"
+          ],
+          "answer": 1,
+          "why": "Charts are templates plus a values file."
+        },
+        {
+          "id": "kube-9",
+          "level": "hard",
+          "q": "Kubernetes Secrets are stored base64-encoded by default. What does that mean for security?",
+          "code": "",
+          "options": [
+            "They are fully encrypted already",
+            "No one can read them",
+            "Base64 is encoding, not encryption; limit access with RBAC and turn on encryption at rest",
+            "They are safe to commit to Git"
+          ],
+          "answer": 2,
+          "why": "Anyone who can read the Secret can decode it in one command."
+        },
+        {
+          "id": "kube-10",
+          "level": "hard",
+          "q": "An HPA targets 50% CPU. 2 pods are running at 90% CPU each. About how many pods will it scale to?",
+          "code": "import math\nprint(math.ceil(2 * 90 / 50))",
+          "options": [
+            "4",
+            "2",
+            "3",
+            "8"
+          ],
+          "answer": 0,
+          "why": "desired = ceil(2 x 90 / 50) = ceil(3.6) = 4."
+        }
+      ],
+      "tasks": [
+        "On minikube or kind, deploy an app with a Deployment, Service, ConfigMap and Secret, add liveness and readiness probes, and do a rolling update to a new tag.",
+        "Package the same app as a Helm chart with dev and prod values files, install both into separate namespaces, and set CPU and memory limits."
+      ]
+    },
+    "s7": {
+      "key": "infra",
+      "questions": [
+        {
+          "id": "infra-1",
+          "level": "easy",
+          "q": "Before an apply, you run terraform plan. What does it do?",
+          "code": "",
+          "options": [
+            "Applies the changes right away",
+            "Deletes the state file",
+            "Installs Terraform",
+            "Shows what Terraform will create, change or destroy, without doing it"
+          ],
+          "answer": 3,
+          "why": "Read the plan before every apply."
+        },
+        {
+          "id": "infra-2",
+          "level": "easy",
+          "q": "What does the principle of least privilege mean?",
+          "code": "",
+          "options": [
+            "Give everyone admin to save time",
+            "Use one shared root account",
+            "Give each user or service only the permissions it needs",
+            "Remove all passwords"
+          ],
+          "answer": 2,
+          "why": "Smaller permissions mean smaller damage if a key leaks."
+        },
+        {
+          "id": "infra-3",
+          "level": "medium",
+          "q": "Why keep Terraform state in a remote backend with locking when working in a team?",
+          "code": "",
+          "options": [
+            "So everyone uses the same state and two people can't apply at once",
+            "It makes Terraform install faster",
+            "Local state is not allowed",
+            "It removes the need for plan"
+          ],
+          "answer": 0,
+          "why": "Two applies on one state can corrupt it."
+        },
+        {
+          "id": "infra-4",
+          "level": "medium",
+          "q": "A security group allows inbound port 22 from 0.0.0.0/0. What is the risk?",
+          "code": "",
+          "options": [
+            "None; port 22 is for web traffic",
+            "SSH is open to the whole internet; limit it to known IPs or use a bastion or session manager",
+            "It blocks all traffic",
+            "It only allows outbound traffic"
+          ],
+          "answer": 1,
+          "why": "Bots scan for open SSH all day."
+        },
+        {
+          "id": "infra-5",
+          "level": "easy",
+          "q": "How does Ansible usually connect to Linux servers?",
+          "code": "",
+          "options": [
+            "Through an agent required on each server",
+            "Over FTP",
+            "Over Bluetooth",
+            "Over SSH, with no agent installed on the servers"
+          ],
+          "answer": 3,
+          "why": "Agentless is one reason Ansible is easy to start with."
+        },
+        {
+          "id": "infra-6",
+          "level": "medium",
+          "q": "When is an Ansible task idempotent?",
+          "code": "",
+          "options": [
+            "When it runs only once ever",
+            "When it always restarts the server",
+            "When it deletes old files every time",
+            "When running it again makes no changes if the server is already in the right state"
+          ],
+          "answer": 3,
+          "why": "Run a playbook twice; the second run should show changed=0."
+        },
+        {
+          "id": "infra-7",
+          "level": "medium",
+          "q": "With this Terraform code and no other input, how many instances are created?",
+          "code": "variable \"env\" {\n  default = \"dev\"\n}\n\nresource \"aws_instance\" \"web\" {\n  count         = var.env == \"prod\" ? 3 : 1\n  ami           = \"ami-123456\"\n  instance_type = \"t3.micro\"\n}",
+          "options": [
+            "3",
+            "1",
+            "4",
+            "0"
+          ],
+          "answer": 1,
+          "why": "var.env defaults to dev, so the condition picks 1."
+        },
+        {
+          "id": "infra-8",
+          "level": "easy",
+          "q": "Why tag cloud resources with project and owner?",
+          "code": "",
+          "options": [
+            "Tags make servers faster",
+            "Servers can't start without tags",
+            "To track costs and know who owns what",
+            "Tags replace IAM"
+          ],
+          "answer": 2,
+          "why": "Untagged resources are how surprise bills happen."
+        },
+        {
+          "id": "infra-9",
+          "level": "hard",
+          "q": "Someone changed a server's size by hand in the cloud console. What does the next terraform plan show?",
+          "code": "",
+          "options": [
+            "Drift: it plans to change the server back to what the code says",
+            "It updates your code automatically",
+            "Nothing; Terraform ignores console changes",
+            "It deletes the state file"
+          ],
+          "answer": 0,
+          "why": "Make changes in code, or update the code to match."
+        },
+        {
+          "id": "infra-10",
+          "level": "hard",
+          "q": "You rename a resource block from aws_instance.web to aws_instance.app. What does a plain plan show?",
+          "code": "",
+          "options": [
+            "Destroy the old instance and create a new one, unless you add a moved block or use terraform state mv",
+            "No changes",
+            "An in-place rename",
+            "An error that blocks every plan"
+          ],
+          "answer": 0,
+          "why": "Terraform tracks resources by address; tell it about the move."
+        }
+      ],
+      "tasks": [
+        "Write Terraform for a VPC with public and private subnets, a security group and one free-tier server, with variables, outputs and remote state; plan, apply and destroy.",
+        "Write an Ansible playbook with a role that installs Nginx and deploys a templated config and a static site; run it twice to show changed=0."
+      ]
+    },
+    "s8": {
+      "key": "observe",
+      "questions": [
+        {
+          "id": "observe-1",
+          "level": "easy",
+          "q": "Which tool stores time-series metrics and is often used with Grafana?",
+          "code": "",
+          "options": [
+            "Git",
+            "Terraform",
+            "Prometheus",
+            "Ansible"
+          ],
+          "answer": 2,
+          "why": "Prometheus scrapes metrics; Grafana draws them."
+        },
+        {
+          "id": "observe-2",
+          "level": "easy",
+          "q": "What does a blameless postmortem focus on?",
+          "code": "",
+          "options": [
+            "What happened and how to stop it happening again, not who to blame",
+            "Finding someone to punish",
+            "Hiding the incident",
+            "Only the customer emails"
+          ],
+          "answer": 0,
+          "why": "People share more when they aren't afraid."
+        },
+        {
+          "id": "observe-3",
+          "level": "medium",
+          "q": "An SLO of 99.9% monthly availability allows about how much downtime in a 30-day month?",
+          "code": "print(f'About {round(30 * 24 * 60 * 0.001)} minutes')",
+          "options": [
+            "About 4 minutes",
+            "About 43 minutes",
+            "About 7 hours",
+            "About 1 day"
+          ],
+          "answer": 1,
+          "why": "30 x 24 x 60 x 0.001 = 43.2 minutes."
+        },
+        {
+          "id": "observe-4",
+          "level": "medium",
+          "q": "Which alert is worth waking someone at 3 AM?",
+          "code": "",
+          "options": [
+            "CPU above 70% for 10 seconds on one server",
+            "A disk that is 40% full",
+            "A new user signed up",
+            "Checkout error rate above 5% for 5 minutes"
+          ],
+          "answer": 3,
+          "why": "Page on user pain; send the rest to a dashboard or ticket."
+        },
+        {
+          "id": "observe-5",
+          "level": "easy",
+          "q": "Logs, metrics and traces are often called…",
+          "code": "",
+          "options": [
+            "the three kinds of backup",
+            "three Git branches",
+            "three CI stages",
+            "the three pillars of observability"
+          ],
+          "answer": 3,
+          "why": "Together they tell you what broke and where."
+        },
+        {
+          "id": "observe-6",
+          "level": "medium",
+          "q": "What does this Prometheus query show?",
+          "code": "rate(http_requests_total{status=\"500\"}[5m])",
+          "options": [
+            "Total 500 errors since the server started",
+            "The per-second rate of HTTP 500 responses over the last 5 minutes",
+            "Average response time",
+            "The number of servers"
+          ],
+          "answer": 1,
+          "why": "rate() turns a growing counter into a per-second rate."
+        },
+        {
+          "id": "observe-7",
+          "level": "medium",
+          "q": "A secret API key was pushed to a public GitHub repo. What do you do first?",
+          "code": "",
+          "options": [
+            "Delete the file and hope no one saw it",
+            "Make the repo private and stop there",
+            "Revoke and rotate the key at once, then clean it from history",
+            "Wait for the next release"
+          ],
+          "answer": 2,
+          "why": "Bots find leaked keys within minutes."
+        },
+        {
+          "id": "observe-8",
+          "level": "easy",
+          "q": "What does an image or dependency scan in CI look for?",
+          "code": "",
+          "options": [
+            "Known vulnerabilities (CVEs) in packages and base images",
+            "Spelling mistakes in comments",
+            "Slow SQL queries",
+            "Unused Git branches"
+          ],
+          "answer": 0,
+          "why": "Fail the build on high or critical findings."
+        },
+        {
+          "id": "observe-9",
+          "level": "hard",
+          "q": "Your SLO is 99.9% and by day 10 you have used 80% of this month's error budget. What is a sensible response?",
+          "code": "",
+          "options": [
+            "Slow down risky releases and put effort into reliability until the budget recovers",
+            "Release features faster",
+            "Quietly change the SLO to 90%",
+            "Turn off the alerts"
+          ],
+          "answer": 0,
+          "why": "The error budget is a shared signal to balance speed and stability."
+        },
+        {
+          "id": "observe-10",
+          "level": "hard",
+          "q": "Backups run every night, but no one has tried a restore in a year. What is the real risk?",
+          "code": "",
+          "options": [
+            "None; backups always work",
+            "Backups use too little disk",
+            "You don't know if the backups work or how long a restore takes; test restores regularly",
+            "Restores aren't needed in the cloud"
+          ],
+          "answer": 2,
+          "why": "A backup is only proven by a successful restore."
+        }
+      ],
+      "tasks": [
+        "Run Prometheus, Grafana and Node Exporter with Docker Compose, build a dashboard for CPU, memory and request rate, and add one alert rule.",
+        "Add secret scanning, dependency scanning and a Trivy image scan to your pipeline, fail on high findings, and write a one-page postmortem for a failure you cause on purpose."
+      ]
+    },
+    "s9": {
+      "key": "devproj",
+      "questions": [
+        {
+          "id": "devproj-1",
+          "level": "easy",
+          "q": "What makes a DevOps project stand out in an interview?",
+          "code": "",
+          "options": [
+            "A clear README with a diagram, a working pipeline and proof it ran (logs, screenshots or a video)",
+            "A list of 20 tools with no working demo",
+            "Only a certificate",
+            "Copied code with the name changed"
+          ],
+          "answer": 0,
+          "why": "Show it working and explain why each part is there."
+        },
+        {
+          "id": "devproj-2",
+          "level": "medium",
+          "q": "After a cloud demo, what should you do to avoid a surprise bill?",
+          "code": "",
+          "options": [
+            "Leave everything running",
+            "Destroy the resources (terraform destroy) and keep a billing alert on",
+            "Delete only the README",
+            "Share the account password"
+          ],
+          "answer": 1,
+          "why": "Rebuild from code next time you need it."
+        },
+        {
+          "id": "devproj-3",
+          "level": "medium",
+          "q": "Your pipeline needs a cloud key. How should the public repo handle it?",
+          "code": "",
+          "options": [
+            "Commit it in a hidden file",
+            "Put it in the README for others",
+            "Base64-encode it in the YAML",
+            "Keep it in CI secrets or use OIDC roles; never commit it"
+          ],
+          "answer": 3,
+          "why": "Base64 is not protection."
+        },
+        {
+          "id": "devproj-4",
+          "level": "easy",
+          "q": "The interviewer asks what you would improve in your project. What is a strong answer?",
+          "code": "",
+          "options": [
+            "Nothing, it's perfect",
+            "I don't know",
+            "Add more tools",
+            "Name a real gap, like no canary releases yet, and how you would add it"
+          ],
+          "answer": 3,
+          "why": "Knowing the limits of your work shows experience."
+        },
+        {
+          "id": "devproj-5",
+          "level": "hard",
+          "q": "Your Kubernetes demo fails live because the image can't be pulled. What is the best move?",
+          "code": "",
+          "options": [
+            "Blame the cloud",
+            "Stay calm, check kubectl describe for the error, explain the likely cause (tag or registry login) and how you'd fix it",
+            "End the interview",
+            "Say it works on your laptop and move on"
+          ],
+          "answer": 1,
+          "why": "Calm troubleshooting is the real skill on show."
+        }
+      ],
+      "tasks": []
+    }
+  }
+}
