@@ -1,0 +1,1273 @@
+{
+  "passPct": 70,
+  "steps": {
+    "s1": {
+      "key": "sql",
+      "questions": [
+        {
+          "id": "sql-1",
+          "level": "easy",
+          "q": "Which clause filters groups after aggregation?",
+          "code": "",
+          "options": [
+            "WHERE",
+            "HAVING",
+            "ORDER BY",
+            "DISTINCT"
+          ],
+          "answer": 1,
+          "why": "HAVING filters groups; WHERE filters rows before grouping."
+        },
+        {
+          "id": "sql-2",
+          "level": "medium",
+          "q": "products has 6 rows; sales has 10 rows covering only 4 products. How many rows does this return?",
+          "code": "SELECT p.id, s.id\nFROM products p\nLEFT JOIN sales s ON s.product_id = p.id;",
+          "options": [
+            "6",
+            "10",
+            "12",
+            "16"
+          ],
+          "answer": 2,
+          "why": "10 sale rows plus 2 products with no sales (NULL): 12."
+        },
+        {
+          "id": "sql-3",
+          "level": "medium",
+          "q": "What does this return for amounts 100, 200, 300 in month order?",
+          "code": "SELECT amount, SUM(amount) OVER (ORDER BY month) AS running\nFROM monthly;",
+          "options": [
+            "running = 600, 600, 600",
+            "running = 100, 300, 600",
+            "running = 100, 200, 300",
+            "an error"
+          ],
+          "answer": 1,
+          "why": "A window SUM with ORDER BY gives a running total."
+        },
+        {
+          "id": "sql-4",
+          "level": "hard",
+          "q": "How do you keep only the latest row per customer from a table with duplicates?",
+          "code": "",
+          "options": [
+            "SELECT DISTINCT *",
+            "ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) = 1, filtered in an outer query or CTE",
+            "GROUP BY every column",
+            "ORDER BY customer_id LIMIT 1"
+          ],
+          "answer": 1,
+          "why": "Number rows per customer newest first and keep number 1."
+        },
+        {
+          "id": "sql-5",
+          "level": "medium",
+          "q": "Ranks for scores 90, 85, 85, 80 with RANK() (highest first)?",
+          "code": "",
+          "options": [
+            "1, 2, 2, 3",
+            "1, 2, 2, 4",
+            "1, 2, 3, 4",
+            "1, 1, 2, 3"
+          ],
+          "answer": 1,
+          "why": "RANK skips a number after a tie."
+        },
+        {
+          "id": "sql-6",
+          "level": "easy",
+          "q": "A CTE is mainly used to…",
+          "code": "",
+          "options": [
+            "store data permanently",
+            "name a part of a query so it's easier to read and reuse",
+            "create an index",
+            "speed up every query"
+          ],
+          "answer": 1,
+          "why": "WITH name AS (...) works like a temporary named result."
+        },
+        {
+          "id": "sql-7",
+          "level": "medium",
+          "q": "Which is usually fastest for filtering a large table by order_date?",
+          "code": "",
+          "options": [
+            "An index on order_date",
+            "SELECT * then filter in Power BI",
+            "Wrapping order_date in a function in WHERE",
+            "ORDER BY order_date"
+          ],
+          "answer": 0,
+          "why": "An index lets the database skip rows instead of scanning them all."
+        },
+        {
+          "id": "sql-8",
+          "level": "medium",
+          "q": "Why can WHERE YEAR(order_date) = 2026 be slower than WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01'?",
+          "code": "",
+          "options": [
+            "They are always identical",
+            "The function on the column can stop the database from using an index",
+            "YEAR is not valid SQL",
+            "Dates can't be compared"
+          ],
+          "answer": 1,
+          "why": "Keep the column bare so indexes can be used."
+        },
+        {
+          "id": "sql-9",
+          "level": "easy",
+          "q": "COUNT(*) vs COUNT(col): which is true?",
+          "code": "",
+          "options": [
+            "Both always give the same number",
+            "COUNT(col) skips NULLs; COUNT(*) counts every row",
+            "COUNT(*) skips NULLs",
+            "COUNT(col) counts duplicates once"
+          ],
+          "answer": 1,
+          "why": "NULLs in col aren't counted by COUNT(col)."
+        },
+        {
+          "id": "sql-10",
+          "level": "hard",
+          "q": "A revenue report doubles after joining orders to a shipments table. The most likely cause is…",
+          "code": "",
+          "options": [
+            "a missing index",
+            "orders with more than one shipment row are repeated by the join",
+            "rounding",
+            "time zones"
+          ],
+          "answer": 1,
+          "why": "Check row counts before and after every join."
+        }
+      ],
+      "tasks": [
+        "Revenue breakdown: with a sales database in PostgreSQL or BigQuery, write queries for monthly revenue, top 10 products, region share and month-on-month growth using window functions.",
+        "Cohort analysis: group customers by first-order month and compute how many ordered again in each later month."
+      ]
+    },
+    "s2": {
+      "key": "py",
+      "questions": [
+        {
+          "id": "py-1",
+          "level": "easy",
+          "q": "Which library is used for tables (DataFrames) in Python?",
+          "code": "",
+          "options": [
+            "Pandas",
+            "Requests",
+            "Flask",
+            "Pygame"
+          ],
+          "answer": 0,
+          "why": "Pandas is the standard for data preparation."
+        },
+        {
+          "id": "py-2",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'r': ['N', 'S', 'N'], 'v': [5, 7, 3]})\nprint(df.groupby('r')['v'].sum()['N'])",
+          "options": [
+            "3",
+            "5",
+            "8",
+            "15"
+          ],
+          "answer": 2,
+          "why": "N rows: 5 + 3 = 8."
+        },
+        {
+          "id": "py-3",
+          "level": "easy",
+          "q": "What does df.drop_duplicates() do?",
+          "code": "",
+          "options": [
+            "Removes repeated rows",
+            "Removes columns",
+            "Sorts rows",
+            "Fills blanks"
+          ],
+          "answer": 0,
+          "why": "Fully repeated rows are dropped."
+        },
+        {
+          "id": "py-4",
+          "level": "medium",
+          "q": "pd.concat([jan, feb, mar]) is useful to…",
+          "code": "",
+          "options": [
+            "join tables on a key",
+            "stack monthly files with the same columns into one table",
+            "sort data",
+            "draw charts"
+          ],
+          "answer": 1,
+          "why": "concat stacks; merge joins on keys."
+        },
+        {
+          "id": "py-5",
+          "level": "medium",
+          "q": "Which reads every sheet of an Excel file into a dict of DataFrames?",
+          "code": "",
+          "options": [
+            "pd.read_excel('f.xlsx', sheet_name=None)",
+            "pd.read_csv('f.xlsx')",
+            "open('f.xlsx').read()",
+            "pd.read_excel('f.xlsx', sheet_name=0)"
+          ],
+          "answer": 0,
+          "why": "sheet_name=None returns all sheets."
+        },
+        {
+          "id": "py-6",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import pandas as pd\ns = pd.Series([' Pune', 'pune ', 'PUNE'])\nprint(s.str.strip().str.lower().nunique())",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "0"
+          ],
+          "answer": 0,
+          "why": "After trimming and lowercasing, all three are 'pune'."
+        },
+        {
+          "id": "py-7",
+          "level": "easy",
+          "q": "Why use Python in BI work?",
+          "code": "",
+          "options": [
+            "To replace SQL entirely",
+            "To automate repetitive file preparation and light cleaning",
+            "To design colours",
+            "It's required by Power BI"
+          ],
+          "answer": 1,
+          "why": "Automation saves hours each week."
+        },
+        {
+          "id": "py-8",
+          "level": "hard",
+          "q": "What does this print?",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'x': [10, None, 30]})\nprint(df['x'].fillna(0).mean())",
+          "options": [
+            "20.0",
+            "13.33",
+            "13.333333333333334",
+            "nan"
+          ],
+          "answer": 2,
+          "why": "Filling the blank with 0 gives (10 + 0 + 30) / 3."
+        },
+        {
+          "id": "py-9",
+          "level": "medium",
+          "q": "df.to_excel('out.xlsx', index=False) does what?",
+          "code": "",
+          "options": [
+            "Reads an Excel file",
+            "Writes the DataFrame to Excel without the index column",
+            "Deletes the file",
+            "Adds a chart"
+          ],
+          "answer": 1,
+          "why": "index=False keeps the output clean."
+        },
+        {
+          "id": "py-10",
+          "level": "medium",
+          "q": "The best amount of Python for most BI roles is…",
+          "code": "",
+          "options": [
+            "None at all",
+            "Enough Pandas to clean and automate files",
+            "Full web development",
+            "Deep learning"
+          ],
+          "answer": 1,
+          "why": "Stay focused on BI tools; Python supports them."
+        }
+      ],
+      "tasks": [
+        "Write a script that combines 12 monthly sales CSVs, standardises city names and dates, removes duplicates, and saves one clean file for Power BI.",
+        "Profile a dataset in Pandas: missing values per column, duplicates, value ranges and odd categories, saved as a short data-quality report."
+      ]
+    },
+    "s3": {
+      "key": "model",
+      "questions": [
+        {
+          "id": "model-1",
+          "level": "easy",
+          "q": "In a star schema, the central table holding measurable events (like sales amounts) is the…",
+          "code": "",
+          "options": [
+            "dimension table",
+            "fact table",
+            "lookup list",
+            "staging file"
+          ],
+          "answer": 1,
+          "why": "Facts store numbers; dimensions describe them (date, product, store)."
+        },
+        {
+          "id": "model-2",
+          "level": "easy",
+          "q": "Which is a dimension table?",
+          "code": "",
+          "options": [
+            "Sales transactions",
+            "Product (name, category, brand)",
+            "Daily revenue totals",
+            "Order line amounts"
+          ],
+          "answer": 1,
+          "why": "Dimensions describe the who, what, where and when."
+        },
+        {
+          "id": "model-3",
+          "level": "medium",
+          "q": "A snowflake schema differs from a star schema because…",
+          "code": "",
+          "options": [
+            "it has no fact table",
+            "its dimensions are split into more normalised tables",
+            "it only works in Snowflake",
+            "it has no relationships"
+          ],
+          "answer": 1,
+          "why": "For example Product -> Subcategory -> Category as separate tables."
+        },
+        {
+          "id": "model-4",
+          "level": "medium",
+          "q": "SCD Type 2 handles a customer moving city by…",
+          "code": "",
+          "options": [
+            "overwriting the old city",
+            "adding a new row with the new city and keeping the old row with dates or a current flag",
+            "deleting the customer",
+            "ignoring the change"
+          ],
+          "answer": 1,
+          "why": "Type 2 keeps history; Type 1 overwrites."
+        },
+        {
+          "id": "model-5",
+          "level": "medium",
+          "q": "A surrogate key is…",
+          "code": "",
+          "options": [
+            "the customer's phone number",
+            "a system-generated ID used as the key in a dimension",
+            "a password",
+            "a foreign currency code"
+          ],
+          "answer": 1,
+          "why": "It stays stable even when source IDs change or repeat."
+        },
+        {
+          "id": "model-6",
+          "level": "medium",
+          "q": "OLTP vs OLAP: which is correct?",
+          "code": "",
+          "options": [
+            "OLTP is for analysis, OLAP for transactions",
+            "OLTP runs day-to-day transactions; OLAP is built for analysis and reports",
+            "They are the same",
+            "OLAP stores only images"
+          ],
+          "answer": 1,
+          "why": "Warehouses are OLAP; app databases are OLTP."
+        },
+        {
+          "id": "model-7",
+          "level": "medium",
+          "q": "ETL vs ELT: in ELT you…",
+          "code": "",
+          "options": [
+            "transform before loading",
+            "load raw data into the warehouse first, then transform it there",
+            "never transform",
+            "only use Excel"
+          ],
+          "answer": 1,
+          "why": "Cloud warehouses are powerful enough to transform after loading."
+        },
+        {
+          "id": "model-8",
+          "level": "hard",
+          "q": "Why add an aggregation table (for example daily sales by store)?",
+          "code": "",
+          "options": [
+            "To store passwords",
+            "To answer common summary queries fast without scanning billions of detail rows",
+            "To replace the fact table",
+            "To add colours"
+          ],
+          "answer": 1,
+          "why": "Power BI can hit the small table for summaries and the big one for detail."
+        },
+        {
+          "id": "model-9",
+          "level": "medium",
+          "q": "The grain of a fact table means…",
+          "code": "",
+          "options": [
+            "its colour theme",
+            "what one row represents, for example one order line per day",
+            "its file size",
+            "the number of columns"
+          ],
+          "answer": 1,
+          "why": "Decide the grain first; it controls everything else."
+        },
+        {
+          "id": "model-10",
+          "level": "hard",
+          "q": "Partitioning a huge fact table by month mainly helps…",
+          "code": "",
+          "options": [
+            "queries and refreshes that touch only some months run faster",
+            "security only",
+            "make the table smaller on disk always",
+            "add relationships"
+          ],
+          "answer": 0,
+          "why": "Only the needed partitions are scanned or refreshed."
+        }
+      ],
+      "tasks": [
+        "Design a star schema for a retail chain: one sales fact table and date, product, store and customer dimensions. Draw it and write the grain of the fact table.",
+        "Build that model in Power BI from CSVs, set the relationships (one-to-many, single direction) and mark the date table."
+      ]
+    },
+    "s4": {
+      "key": "pbi",
+      "questions": [
+        {
+          "id": "pbi-1",
+          "level": "easy",
+          "q": "In Power BI, Power Query is mainly used to…",
+          "code": "",
+          "options": [
+            "write DAX measures",
+            "import, clean and shape data before it loads",
+            "draw visuals",
+            "share reports"
+          ],
+          "answer": 1,
+          "why": "Its steps re-run on every refresh."
+        },
+        {
+          "id": "pbi-2",
+          "level": "medium",
+          "q": "Measure vs calculated column: which is true?",
+          "code": "",
+          "options": [
+            "Both are stored row by row",
+            "A measure is calculated on the fly for the current filters; a calculated column is stored for each row",
+            "Measures can't use filters",
+            "Calculated columns respond to slicers instantly"
+          ],
+          "answer": 1,
+          "why": "Prefer measures for totals and ratios."
+        },
+        {
+          "id": "pbi-3",
+          "level": "medium",
+          "q": "What does this measure return when a slicer selects the North region?",
+          "code": "Total Sales = SUM(Sales[Amount])",
+          "options": [
+            "Total sales of all regions",
+            "Total sales of North only",
+            "An error",
+            "The number of rows"
+          ],
+          "answer": 1,
+          "why": "Measures respect the filters around them."
+        },
+        {
+          "id": "pbi-4",
+          "level": "hard",
+          "q": "What does this measure return on a visual filtered to North?",
+          "code": "All Region Sales = CALCULATE(SUM(Sales[Amount]), ALL(Store[Region]))",
+          "options": [
+            "North sales only",
+            "Sales of all regions, ignoring the region filter",
+            "Zero",
+            "An error"
+          ],
+          "answer": 1,
+          "why": "ALL removes the region filter inside CALCULATE."
+        },
+        {
+          "id": "pbi-5",
+          "level": "medium",
+          "q": "SUMX(Sales, Sales[Qty] * Sales[Price]) does what?",
+          "code": "",
+          "options": [
+            "Sums Qty only",
+            "Multiplies Qty by Price row by row, then adds the results",
+            "Counts rows",
+            "Averages Price"
+          ],
+          "answer": 1,
+          "why": "X functions iterate over a table row by row."
+        },
+        {
+          "id": "pbi-6",
+          "level": "hard",
+          "q": "Context transition happens when…",
+          "code": "",
+          "options": [
+            "you change the report theme",
+            "CALCULATE turns the current row context into a filter context",
+            "you publish a report",
+            "a slicer is cleared"
+          ],
+          "answer": 1,
+          "why": "That's why a measure inside a calculated column gives row-specific results."
+        },
+        {
+          "id": "pbi-7",
+          "level": "medium",
+          "q": "Row-level security (RLS) is used to…",
+          "code": "",
+          "options": [
+            "speed up refresh",
+            "show each user only the rows they're allowed to see, like their own region",
+            "change colours",
+            "hide the report"
+          ],
+          "answer": 1,
+          "why": "Roles filter data per user."
+        },
+        {
+          "id": "pbi-8",
+          "level": "medium",
+          "q": "Which DAX gives sales for the same period last year?",
+          "code": "",
+          "options": [
+            "CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))",
+            "SUM(Sales[Amount]) - 1",
+            "TOTALYTD([Total Sales])",
+            "COUNTROWS(Sales)"
+          ],
+          "answer": 0,
+          "why": "Time intelligence needs a proper date table."
+        },
+        {
+          "id": "pbi-9",
+          "level": "medium",
+          "q": "Incremental refresh helps by…",
+          "code": "",
+          "options": [
+            "refreshing only new or changed data instead of the whole history",
+            "adding new visuals",
+            "removing security",
+            "exporting to PDF"
+          ],
+          "answer": 0,
+          "why": "Big datasets refresh much faster."
+        },
+        {
+          "id": "pbi-10",
+          "level": "easy",
+          "q": "Your report page has 12 slicers and 15 visuals. The best fix is…",
+          "code": "",
+          "options": [
+            "Add more colours",
+            "Keep the visuals that answer the main question and move the rest to other pages",
+            "Make text smaller",
+            "Remove the title"
+          ],
+          "answer": 1,
+          "why": "Fewer, focused visuals are clearer and faster."
+        }
+      ],
+      "tasks": [
+        "Build a sales report in Power BI: Power Query cleaning, a star schema, measures for Total Sales, YoY %, margin % and top-N products, plus region slicers.",
+        "Add row-level security so each regional manager sees only their region, and test it with 'View as role'."
+      ]
+    },
+    "s5": {
+      "key": "clean",
+      "questions": [
+        {
+          "id": "clean-1",
+          "level": "easy",
+          "q": "A 'city' column has 'Bengaluru', 'Bangalore' and 'BLR'. The fix is to…",
+          "code": "",
+          "options": [
+            "leave them",
+            "map them to one standard value",
+            "delete the column",
+            "sort them"
+          ],
+          "answer": 1,
+          "why": "Otherwise totals split across three names."
+        },
+        {
+          "id": "clean-2",
+          "level": "medium",
+          "q": "Before filling missing values, you should first…",
+          "code": "",
+          "options": [
+            "fill everything with 0",
+            "understand why they're missing and what the business rule is",
+            "delete the column",
+            "ignore them"
+          ],
+          "answer": 1,
+          "why": "A blank discount may mean 0; a blank price may mean an error."
+        },
+        {
+          "id": "clean-3",
+          "level": "medium",
+          "q": "In Power Query, 'Remove duplicates' on the Order ID column keeps…",
+          "code": "",
+          "options": [
+            "no rows",
+            "the first row for each Order ID",
+            "the last row always",
+            "only duplicated rows"
+          ],
+          "answer": 1,
+          "why": "Make sure sorting puts the row you want first."
+        },
+        {
+          "id": "clean-4",
+          "level": "medium",
+          "q": "Dates arrive as text like '05/12/2026'. The main risk is…",
+          "code": "",
+          "options": [
+            "none",
+            "mixing up day and month (5 December vs 12 May)",
+            "the file is too big",
+            "it can't be sorted"
+          ],
+          "answer": 1,
+          "why": "Set the correct locale when changing type."
+        },
+        {
+          "id": "clean-5",
+          "level": "medium",
+          "q": "A data quality check might be…",
+          "code": "",
+          "options": [
+            "the dashboard has a nice colour",
+            "today's row count is within 10% of yesterday's and no order has a negative amount",
+            "the file name has a date",
+            "the report loads fast"
+          ],
+          "answer": 1,
+          "why": "Checks catch broken data before managers see it."
+        },
+        {
+          "id": "clean-6",
+          "level": "easy",
+          "q": "An order amount of 9,99,99,999 in a shop where most orders are under 5,000 is probably…",
+          "code": "",
+          "options": [
+            "normal",
+            "an outlier to investigate",
+            "the median",
+            "a date"
+          ],
+          "answer": 1,
+          "why": "Check it before it skews averages."
+        },
+        {
+          "id": "clean-7",
+          "level": "medium",
+          "q": "Why document business rules (for example 'cancelled orders are excluded from revenue')?",
+          "code": "",
+          "options": [
+            "It's not needed",
+            "So everyone calculates numbers the same way and changes are traceable",
+            "To make the file bigger",
+            "For colours"
+          ],
+          "answer": 1,
+          "why": "Undocumented rules cause conflicting reports."
+        },
+        {
+          "id": "clean-8",
+          "level": "hard",
+          "q": "Where is it usually best to do heavy transformations for a big dataset?",
+          "code": "",
+          "options": [
+            "In Power BI visuals",
+            "As early as possible: in the source or warehouse (SQL or dbt), then Power Query for light shaping",
+            "In Excel by hand",
+            "In DAX calculated columns"
+          ],
+          "answer": 1,
+          "why": "Push work upstream so every report reuses it."
+        },
+        {
+          "id": "clean-9",
+          "level": "medium",
+          "q": "dbt is mainly used to…",
+          "code": "",
+          "options": [
+            "design dashboards",
+            "write, test and document SQL transformations in the warehouse",
+            "store files",
+            "send emails"
+          ],
+          "answer": 1,
+          "why": "It brings version control and tests to SQL models."
+        },
+        {
+          "id": "clean-10",
+          "level": "easy",
+          "q": "Dimensional consistency means…",
+          "code": "",
+          "options": [
+            "every report uses the same definitions for shared dimensions like product and region",
+            "all tables have the same number of rows",
+            "all charts are blue",
+            "every column is text"
+          ],
+          "answer": 0,
+          "why": "Same product list everywhere, so numbers match across reports."
+        }
+      ],
+      "tasks": [
+        "Clean a messy sales export in Power Query: fix data types and locale, standardise city names, remove duplicate orders, flag outliers, and list every step in a README.",
+        "Write 5 data quality checks in SQL (row counts, negatives, missing keys, duplicates, future dates) and run them on your data."
+      ]
+    },
+    "s6": {
+      "key": "cloud",
+      "questions": [
+        {
+          "id": "cloud-1",
+          "level": "easy",
+          "q": "A scheduled refresh in the Power BI service…",
+          "code": "",
+          "options": [
+            "updates the dataset from its source automatically at set times",
+            "changes the report design",
+            "deletes old data",
+            "sends emails only"
+          ],
+          "answer": 0,
+          "why": "No more manual refreshing."
+        },
+        {
+          "id": "cloud-2",
+          "level": "medium",
+          "q": "An on-premises data gateway is needed when…",
+          "code": "",
+          "options": [
+            "the data source is in the cloud",
+            "Power BI in the cloud must reach data inside a company network",
+            "you change themes",
+            "you publish to web"
+          ],
+          "answer": 1,
+          "why": "The gateway securely connects cloud to local sources."
+        },
+        {
+          "id": "cloud-3",
+          "level": "medium",
+          "q": "Role-based access control means…",
+          "code": "",
+          "options": [
+            "everyone sees everything",
+            "people get access based on their role, like viewer, contributor or admin",
+            "access by password only",
+            "no access at all"
+          ],
+          "answer": 1,
+          "why": "Give the least access each role needs."
+        },
+        {
+          "id": "cloud-4",
+          "level": "medium",
+          "q": "Import vs DirectQuery in Power BI: which is true?",
+          "code": "",
+          "options": [
+            "Import copies data into Power BI (fast visuals); DirectQuery queries the source live (fresher data, slower visuals)",
+            "They are identical",
+            "DirectQuery copies data",
+            "Import is always live"
+          ],
+          "answer": 0,
+          "why": "Pick based on data size and freshness needs."
+        },
+        {
+          "id": "cloud-5",
+          "level": "medium",
+          "q": "Tools like Fivetran or Airbyte are used to…",
+          "code": "",
+          "options": [
+            "design dashboards",
+            "copy data from apps and databases into a warehouse automatically",
+            "write DAX",
+            "train models"
+          ],
+          "answer": 1,
+          "why": "They handle extraction and loading (the E and L)."
+        },
+        {
+          "id": "cloud-6",
+          "level": "easy",
+          "q": "Why connect Power BI to a cloud warehouse like BigQuery or Snowflake?",
+          "code": "",
+          "options": [
+            "To get one trusted, central source that can handle large data",
+            "To change fonts",
+            "Because Excel is banned",
+            "To avoid using SQL"
+          ],
+          "answer": 0,
+          "why": "Everyone reports from the same data."
+        },
+        {
+          "id": "cloud-7",
+          "level": "medium",
+          "q": "API-based data ingestion means…",
+          "code": "",
+          "options": [
+            "typing data by hand",
+            "pulling data from a system's API on a schedule",
+            "emailing files",
+            "printing reports"
+          ],
+          "answer": 1,
+          "why": "For example pulling CRM data every night."
+        },
+        {
+          "id": "cloud-8",
+          "level": "hard",
+          "q": "Your nightly refresh fails twice a week. The best first step is…",
+          "code": "",
+          "options": [
+            "ignore it",
+            "check the refresh history error, then fix the cause (credentials, gateway, timeouts) and set up failure alerts",
+            "delete the report",
+            "refresh by hand forever"
+          ],
+          "answer": 1,
+          "why": "Find the root cause and get alerted next time."
+        },
+        {
+          "id": "cloud-9",
+          "level": "medium",
+          "q": "A data pipeline is…",
+          "code": "",
+          "options": [
+            "a chart type",
+            "a set of automated steps that move and transform data from sources to a destination",
+            "a Power BI theme",
+            "a SQL index"
+          ],
+          "answer": 1,
+          "why": "Extract, transform, load, on a schedule."
+        },
+        {
+          "id": "cloud-10",
+          "level": "easy",
+          "q": "Which cloud fits most naturally with Power BI?",
+          "code": "",
+          "options": [
+            "Microsoft Azure",
+            "None",
+            "Only on-premises servers",
+            "A personal laptop"
+          ],
+          "answer": 0,
+          "why": "Both are Microsoft products and integrate closely."
+        }
+      ],
+      "tasks": [
+        "Load a public dataset into the BigQuery free sandbox, connect Power BI to it, and build a small report on top.",
+        "Publish a report to the Power BI service (free trial or work account), set up a scheduled refresh, and share it with a test user who has viewer access."
+      ]
+    },
+    "s7": {
+      "key": "biz",
+      "questions": [
+        {
+          "id": "biz-1",
+          "level": "easy",
+          "q": "Profit margin is…",
+          "code": "",
+          "options": [
+            "revenue minus cost",
+            "profit divided by revenue, as a percentage",
+            "revenue divided by customers",
+            "total sales"
+          ],
+          "answer": 1,
+          "why": "For example ₹20 profit on ₹100 revenue is a 20% margin."
+        },
+        {
+          "id": "biz-2",
+          "level": "medium",
+          "q": "Revenue ₹50 lakh, costs ₹40 lakh. What is the profit margin?",
+          "code": "",
+          "options": [
+            "10%",
+            "20%",
+            "25%",
+            "80%"
+          ],
+          "answer": 1,
+          "why": "Profit ₹10 lakh / revenue ₹50 lakh = 20%."
+        },
+        {
+          "id": "biz-3",
+          "level": "medium",
+          "q": "CAC stands for…",
+          "code": "",
+          "options": [
+            "Customer Acquisition Cost",
+            "Cash After Costs",
+            "Customer Average Count",
+            "Cost Analysis Chart"
+          ],
+          "answer": 0,
+          "why": "Marketing and sales spend divided by new customers gained."
+        },
+        {
+          "id": "biz-4",
+          "level": "medium",
+          "q": "A healthy business usually wants LTV to be…",
+          "code": "",
+          "options": [
+            "much lower than CAC",
+            "about equal to CAC",
+            "well above CAC (often 3x or more)",
+            "zero"
+          ],
+          "answer": 2,
+          "why": "Each customer should earn far more than they cost to acquire."
+        },
+        {
+          "id": "biz-5",
+          "level": "medium",
+          "q": "EBITDA is earnings before…",
+          "code": "",
+          "options": [
+            "interest, taxes, depreciation and amortisation",
+            "inventory, tax, discounts and allowances",
+            "income and total debt",
+            "employee bonuses"
+          ],
+          "answer": 0,
+          "why": "It shows operating performance before financing and accounting items."
+        },
+        {
+          "id": "biz-6",
+          "level": "easy",
+          "q": "Which is an HR metric?",
+          "code": "",
+          "options": [
+            "Attrition rate",
+            "Inventory turnover",
+            "Gross margin",
+            "Click-through rate"
+          ],
+          "answer": 0,
+          "why": "The share of employees who leave in a period."
+        },
+        {
+          "id": "biz-7",
+          "level": "medium",
+          "q": "Inventory turnover measures…",
+          "code": "",
+          "options": [
+            "how many times stock is sold and replaced in a period",
+            "warehouse size",
+            "number of suppliers",
+            "employee turnover"
+          ],
+          "answer": 0,
+          "why": "Higher usually means stock isn't sitting idle."
+        },
+        {
+          "id": "biz-8",
+          "level": "hard",
+          "q": "Before building a dashboard, the most important question is…",
+          "code": "",
+          "options": [
+            "Which colours?",
+            "What decision will this dashboard help someone make?",
+            "How many visuals fit?",
+            "Which font?"
+          ],
+          "answer": 1,
+          "why": "Build decision systems, not just dashboards."
+        },
+        {
+          "id": "biz-9",
+          "level": "medium",
+          "q": "A marketing funnel dashboard tracks…",
+          "code": "",
+          "options": [
+            "visitors -> leads -> customers, and the drop-off between steps",
+            "salaries",
+            "server uptime",
+            "inventory"
+          ],
+          "answer": 0,
+          "why": "It shows where prospects are lost."
+        },
+        {
+          "id": "biz-10",
+          "level": "medium",
+          "q": "Year-over-year (YoY) growth for sales of 120 this year vs 100 last year is…",
+          "code": "",
+          "options": [
+            "12%",
+            "20%",
+            "120%",
+            "-20%"
+          ],
+          "answer": 1,
+          "why": "(120 - 100) / 100 = 20%."
+        }
+      ],
+      "tasks": [
+        "Write a metric dictionary for 10 KPIs (revenue, margin, CAC, LTV, attrition and so on): definition, formula, source table and the decision it supports.",
+        "Interview a friend or family member who runs or works in a business and list the 5 numbers they check most and why."
+      ]
+    },
+    "s8": {
+      "key": "design",
+      "questions": [
+        {
+          "id": "design-1",
+          "level": "easy",
+          "q": "An executive dashboard should mainly show…",
+          "code": "",
+          "options": [
+            "every transaction",
+            "a few key KPIs with trends and targets",
+            "raw tables",
+            "long text"
+          ],
+          "answer": 1,
+          "why": "Executives need the big picture at a glance."
+        },
+        {
+          "id": "design-2",
+          "level": "medium",
+          "q": "An operational dashboard differs from an executive one because it…",
+          "code": "",
+          "options": [
+            "has no numbers",
+            "shows detailed, frequently updated data for daily work, often with alerts",
+            "is printed yearly",
+            "has only one chart"
+          ],
+          "answer": 1,
+          "why": "Operations teams act on details today."
+        },
+        {
+          "id": "design-3",
+          "level": "medium",
+          "q": "Drill-through lets a user…",
+          "code": "",
+          "options": [
+            "export to Excel",
+            "jump from a summary point to a detail page filtered to that item",
+            "change colours",
+            "refresh data"
+          ],
+          "answer": 1,
+          "why": "For example from a region total to that region's orders."
+        },
+        {
+          "id": "design-4",
+          "level": "easy",
+          "q": "Best visual for target vs achievement per salesperson?",
+          "code": "",
+          "options": [
+            "Bar chart with a target marker (bullet chart style)",
+            "Pie chart",
+            "Map",
+            "Word cloud"
+          ],
+          "answer": 0,
+          "why": "Easy to see who is above or below target."
+        },
+        {
+          "id": "design-5",
+          "level": "medium",
+          "q": "Why use a consistent colour for the same meaning across pages (for example red = below target)?",
+          "code": "",
+          "options": [
+            "It looks nice only",
+            "Users learn the meaning once and read every page faster",
+            "It's required by law",
+            "It makes files smaller"
+          ],
+          "answer": 1,
+          "why": "Consistency reduces mental effort."
+        },
+        {
+          "id": "design-6",
+          "level": "medium",
+          "q": "Cognitive load in dashboard design means…",
+          "code": "",
+          "options": [
+            "the server's load",
+            "how much mental effort a user needs to understand the page",
+            "the number of users",
+            "the refresh time"
+          ],
+          "answer": 1,
+          "why": "Less clutter means clearer insights."
+        },
+        {
+          "id": "design-7",
+          "level": "hard",
+          "q": "Your dashboard shows a big number '₹4.2 Cr' with no context. The best improvement is…",
+          "code": "",
+          "options": [
+            "make it bigger",
+            "add a comparison like vs target or vs last year, and a trend",
+            "add a 3D effect",
+            "remove it"
+          ],
+          "answer": 1,
+          "why": "A number means little without a comparison."
+        },
+        {
+          "id": "design-8",
+          "level": "easy",
+          "q": "Which is a misleading practice?",
+          "code": "",
+          "options": [
+            "Starting a bar chart's axis well above zero",
+            "Labelling axes",
+            "Sorting bars",
+            "Using a clear title"
+          ],
+          "answer": 0,
+          "why": "It exaggerates small differences."
+        },
+        {
+          "id": "design-9",
+          "level": "medium",
+          "q": "Tooltips pages in Power BI are useful to…",
+          "code": "",
+          "options": [
+            "show extra detail on hover without crowding the page",
+            "delete visuals",
+            "change the data source",
+            "add security"
+          ],
+          "answer": 0,
+          "why": "Detail on demand keeps pages clean."
+        },
+        {
+          "id": "design-10",
+          "level": "medium",
+          "q": "A semantic layer means…",
+          "code": "",
+          "options": [
+            "a colour theme",
+            "a shared, business-friendly model of measures and definitions that many reports reuse",
+            "a SQL index",
+            "a PDF export"
+          ],
+          "answer": 1,
+          "why": "One definition of 'revenue' used everywhere."
+        }
+      ],
+      "tasks": [
+        "Redesign a cluttered dashboard (yours or a public one): cut it to one clear question per page, add targets and trends, and show before and after screenshots.",
+        "Build three pages for one dataset: executive summary, sales detail and an operational page with alerts for KPIs below target."
+      ]
+    },
+    "s9": {
+      "key": "proj",
+      "questions": [
+        {
+          "id": "proj-1",
+          "level": "easy",
+          "q": "What makes a BI portfolio project stand out?",
+          "code": "",
+          "options": [
+            "Many visuals with no story",
+            "A clear business question, a good data model, a published dashboard and documented impact",
+            "Only screenshots",
+            "A list of tools"
+          ],
+          "answer": 1,
+          "why": "Show the decision it supports and how it's built."
+        },
+        {
+          "id": "proj-2",
+          "level": "medium",
+          "q": "Before publishing a dashboard built on company-like data, you should…",
+          "code": "",
+          "options": [
+            "publish it as is",
+            "anonymise names and personal details",
+            "add more personal data",
+            "hide the README"
+          ],
+          "answer": 1,
+          "why": "Never publish personal or confidential data."
+        },
+        {
+          "id": "proj-3",
+          "level": "easy",
+          "q": "A project README should include…",
+          "code": "",
+          "options": [
+            "Only the title",
+            "The business question, data model diagram, key measures, insights and a link",
+            "Your salary",
+            "Nothing"
+          ],
+          "answer": 1,
+          "why": "Recruiters read it before opening the file."
+        },
+        {
+          "id": "proj-4",
+          "level": "medium",
+          "q": "In an interview, the best way to explain a dashboard is…",
+          "code": "",
+          "options": [
+            "list the visuals",
+            "business question -> data model -> measures -> dashboard -> decision",
+            "show the colours",
+            "say it's confidential"
+          ],
+          "answer": 1,
+          "why": "Structure shows clear thinking."
+        },
+        {
+          "id": "proj-5",
+          "level": "hard",
+          "q": "Which shows real BI skill best in a project?",
+          "code": "",
+          "options": [
+            "A copied tutorial",
+            "A performance fix with numbers, for example 'page load cut from 12s to 3s with an aggregation table'",
+            "A colourful theme",
+            "Many slicers"
+          ],
+          "answer": 1,
+          "why": "Measured improvements prove you understand the model."
+        }
+      ],
+      "tasks": []
+    }
+  }
+}
