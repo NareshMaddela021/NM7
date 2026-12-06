@@ -1,0 +1,1273 @@
+{
+  "passPct": 70,
+  "steps": {
+    "s1": {
+      "key": "code",
+      "questions": [
+        {
+          "id": "code-1",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "records = [{'name': 'Asha', 'city': 'Pune'}, {'name': 'Ravi'}]\nprint([r.get('city', 'unknown') for r in records])",
+          "options": [
+            "['Pune', 'unknown']",
+            "['Pune']",
+            "KeyError",
+            "['Pune', None]"
+          ],
+          "answer": 0,
+          "why": ".get avoids crashes on missing fields in messy customer data."
+        },
+        {
+          "id": "code-2",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "def parse_amount(s):\n    try:\n        return float(s.replace(',', ''))\n    except ValueError:\n        return None\nprint(parse_amount('1,250.50'), parse_amount('N/A'))",
+          "options": [
+            "1250.5 None",
+            "1,250.50 None",
+            "Error",
+            "1250.5 N/A"
+          ],
+          "answer": 0,
+          "why": "Handle bad values instead of crashing the whole job."
+        },
+        {
+          "id": "code-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import json\nprint(json.dumps({'ok': True, 'count': 3}))",
+          "options": [
+            "{\"ok\": true, \"count\": 3}",
+            "{'ok': True, 'count': 3}",
+            "ok true count 3",
+            "Error"
+          ],
+          "answer": 0,
+          "why": "JSON uses lowercase true and double quotes."
+        },
+        {
+          "id": "code-4",
+          "level": "easy",
+          "q": "Why write tests for scripts you give a customer?",
+          "code": "",
+          "options": [
+            "Customers ask for test files",
+            "To catch errors before they break the customer's work, and to change code safely later",
+            "Tests speed up Python",
+            "Tests replace documentation"
+          ],
+          "answer": 1,
+          "why": "Customers lose trust fast when scripts break."
+        },
+        {
+          "id": "code-5",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "from collections import defaultdict\norders = [('A', 100), ('B', 50), ('A', 25)]\ntotals = defaultdict(int)\nfor c, amt in orders:\n    totals[c] += amt\nprint(dict(totals))",
+          "options": [
+            "{'A': 125, 'B': 50}",
+            "{'A': 100, 'B': 50}",
+            "{'A': 25, 'B': 50}",
+            "Error"
+          ],
+          "answer": 0,
+          "why": "Group-by in plain Python."
+        },
+        {
+          "id": "code-6",
+          "level": "medium",
+          "q": "A good log line looks like…",
+          "code": "",
+          "options": [
+            "print('here')",
+            "2026-12-05 10:02 INFO synced 1,240 rows from CRM in 3.2s",
+            "error",
+            "done!!!"
+          ],
+          "answer": 1,
+          "why": "Time, level, what happened and numbers."
+        },
+        {
+          "id": "code-7",
+          "level": "hard",
+          "q": "What does this print?",
+          "code": "def chunks(items, size):\n    return [items[i:i + size] for i in range(0, len(items), size)]\nprint(len(chunks(list(range(10)), 4)))",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "10"
+          ],
+          "answer": 1,
+          "why": "10 items in batches of 4 gives 3 batches; useful for API rate limits."
+        },
+        {
+          "id": "code-8",
+          "level": "medium",
+          "q": "Virtual environments help because…",
+          "code": "",
+          "options": [
+            "they make code faster",
+            "each project gets its own package versions, avoiding conflicts",
+            "they hide code",
+            "they're required by Git"
+          ],
+          "answer": 1,
+          "why": "Important when deploying at customers."
+        },
+        {
+          "id": "code-9",
+          "level": "easy",
+          "q": "Type hints like def f(x: int) -> str help…",
+          "code": "",
+          "options": [
+            "run code faster",
+            "others read code and tools catch mistakes",
+            "replace tests",
+            "encrypt code"
+          ],
+          "answer": 1,
+          "why": "Valuable in shared codebases."
+        },
+        {
+          "id": "code-10",
+          "level": "medium",
+          "q": "Reading an unfamiliar codebase, a good first step is…",
+          "code": "",
+          "options": [
+            "rewrite it",
+            "find the entry point, run it, and trace one request or job end to end",
+            "delete old files",
+            "add comments everywhere"
+          ],
+          "answer": 1,
+          "why": "Understand before you change."
+        }
+      ],
+      "tasks": [
+        "Write a Python CLI tool that cleans a messy CSV (dates, amounts, duplicates), with logging and 10 pytest tests.",
+        "Pick an open-source project, run it locally, and write a one-page note on how one feature works end to end."
+      ]
+    },
+    "s2": {
+      "key": "data",
+      "questions": [
+        {
+          "id": "data-1",
+          "level": "medium",
+          "q": "What does this return?",
+          "code": "CREATE TABLE crm(id INTEGER, email TEXT);\nCREATE TABLE billing(cust TEXT, amount INTEGER);\nINSERT INTO crm VALUES (1,'a@x.in'),(2,'b@x.in');\nINSERT INTO billing VALUES ('a@x.in',500),('c@x.in',200);\nSELECT COUNT(*) FROM billing b LEFT JOIN crm c ON b.cust = c.email WHERE c.id IS NULL;",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "answer": 1,
+          "why": "One billing row has no matching CRM customer; finding these is daily FDE work."
+        },
+        {
+          "id": "data-2",
+          "level": "medium",
+          "q": "What does this return?",
+          "code": "CREATE TABLE s(region TEXT, amt INTEGER);\nINSERT INTO s VALUES ('N',100),('S',300),('N',150);\nSELECT region, SUM(amt) FROM s GROUP BY region ORDER BY SUM(amt) DESC;",
+          "options": [
+            "(S, 300), (N, 250)",
+            "(N, 250), (S, 300)",
+            "(S, 300)",
+            "(N, 150), (S, 300)"
+          ],
+          "answer": 0,
+          "why": "Biggest region first. In real reports, add a tie-breaker column too."
+        },
+        {
+          "id": "data-3",
+          "level": "hard",
+          "q": "What does this return?",
+          "code": "CREATE TABLE e(cust TEXT, day INTEGER);\nINSERT INTO e VALUES ('A',1),('A',3),('B',2);\nSELECT cust, day FROM (SELECT cust, day, ROW_NUMBER() OVER (PARTITION BY cust ORDER BY day DESC) rn FROM e) WHERE rn = 1 ORDER BY cust;",
+          "options": [
+            "(A, 3), (B, 2)",
+            "(A, 1), (B, 2)",
+            "(A, 3)",
+            "(B, 2)"
+          ],
+          "answer": 0,
+          "why": "Latest record per customer: a very common pattern."
+        },
+        {
+          "id": "data-4",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'email': ['A@x.in', 'a@x.in ', 'b@x.in']})\nprint(df['email'].str.strip().str.lower().nunique())",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "0"
+          ],
+          "answer": 1,
+          "why": "Normalising emails reveals duplicates."
+        },
+        {
+          "id": "data-5",
+          "level": "medium",
+          "q": "ETL vs ELT:",
+          "code": "",
+          "options": [
+            "same thing",
+            "ETL transforms before loading; ELT loads raw data first and transforms inside the warehouse",
+            "ELT never transforms",
+            "ETL is only for images"
+          ],
+          "answer": 1,
+          "why": "ELT is common with modern warehouses."
+        },
+        {
+          "id": "data-6",
+          "level": "medium",
+          "q": "A good data quality check is…",
+          "code": "",
+          "options": [
+            "hoping the data is fine",
+            "checking row counts, nulls in key columns and duplicate IDs after each run",
+            "only checking the first row",
+            "manual review once a year"
+          ],
+          "answer": 1,
+          "why": "Fail loudly when checks break."
+        },
+        {
+          "id": "data-7",
+          "level": "hard",
+          "q": "Two systems have different customer IDs. The best way to match them is…",
+          "code": "",
+          "options": [
+            "guess by name",
+            "agree on a reliable key (like email or tax ID) with the customer, normalise it, and report unmatched records",
+            "drop all unmatched rows silently",
+            "use row order"
+          ],
+          "answer": 1,
+          "why": "Make unmatched records visible."
+        },
+        {
+          "id": "data-8",
+          "level": "easy",
+          "q": "Airflow or Dagster are used to…",
+          "code": "",
+          "options": [
+            "design logos",
+            "schedule and orchestrate data pipelines",
+            "send emails only",
+            "store passwords"
+          ],
+          "answer": 1,
+          "why": "They handle retries and dependencies."
+        },
+        {
+          "id": "data-9",
+          "level": "medium",
+          "q": "Profiling data before building means…",
+          "code": "",
+          "options": [
+            "skipping exploration",
+            "checking column types, ranges, nulls and odd values first",
+            "making slides",
+            "deleting columns"
+          ],
+          "answer": 1,
+          "why": "Saves rework later."
+        },
+        {
+          "id": "data-10",
+          "level": "medium",
+          "q": "dbt is mainly used to…",
+          "code": "",
+          "options": [
+            "run Python notebooks",
+            "write, test and document SQL transformations in a warehouse",
+            "train models",
+            "host websites"
+          ],
+          "answer": 1,
+          "why": "Popular in analytics engineering."
+        }
+      ],
+      "tasks": [
+        "Build a pipeline that loads two messy CSV exports into PostgreSQL, matches customers, and writes a daily data-quality report.",
+        "Write 15 SQL queries on the merged data, including window functions and unmatched-record reports."
+      ]
+    },
+    "s3": {
+      "key": "api",
+      "questions": [
+        {
+          "id": "api-1",
+          "level": "medium",
+          "q": "An API returns 429. You should…",
+          "code": "",
+          "options": [
+            "retry immediately in a tight loop",
+            "wait and retry with backoff, respecting any Retry-After header",
+            "give up forever",
+            "change the API key"
+          ],
+          "answer": 1,
+          "why": "429 means too many requests."
+        },
+        {
+          "id": "api-2",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import time\ndelays = [min(2 ** i, 30) for i in range(7)]\nprint(delays)",
+          "options": [
+            "[1, 2, 4, 8, 16, 30, 30]",
+            "[1, 2, 4, 8, 16, 32, 64]",
+            "[2, 4, 8, 16, 32, 64, 128]",
+            "[0, 1, 2, 3, 4, 5, 6]"
+          ],
+          "answer": 0,
+          "why": "Exponential backoff with a cap."
+        },
+        {
+          "id": "api-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "pages = [[1, 2], [3, 4], [5], []]\nresults = []\nfor p in pages:\n    if not p:\n        break\n    results.extend(p)\nprint(len(results))",
+          "options": [
+            "2",
+            "4",
+            "5",
+            "0"
+          ],
+          "answer": 2,
+          "why": "Keep fetching pages until an empty page; don't stop at page one."
+        },
+        {
+          "id": "api-4",
+          "level": "medium",
+          "q": "A webhook is…",
+          "code": "",
+          "options": [
+            "a database",
+            "a call the other system makes to your URL when something happens",
+            "a VPN",
+            "a cron job"
+          ],
+          "answer": 1,
+          "why": "Verify its signature before trusting it."
+        },
+        {
+          "id": "api-5",
+          "level": "medium",
+          "q": "OAuth lets your app…",
+          "code": "",
+          "options": [
+            "see users' passwords",
+            "get limited access to a user's account on another service without their password",
+            "skip HTTPS",
+            "bypass permissions"
+          ],
+          "answer": 1,
+          "why": "Used by Google, Salesforce and many more."
+        },
+        {
+          "id": "api-6",
+          "level": "hard",
+          "q": "An idempotency key on a 'create order' API call means…",
+          "code": "",
+          "options": [
+            "the order is encrypted",
+            "repeating the same request won't create a duplicate order",
+            "the order is faster",
+            "the order is cancelled"
+          ],
+          "answer": 1,
+          "why": "Critical when retries happen."
+        },
+        {
+          "id": "api-7",
+          "level": "medium",
+          "q": "Where should a customer's API credentials live?",
+          "code": "",
+          "options": [
+            "In the code repo",
+            "In a secrets manager or environment variables with restricted access",
+            "In a shared spreadsheet",
+            "In Slack messages"
+          ],
+          "answer": 1,
+          "why": "Rotate them if they leak."
+        },
+        {
+          "id": "api-8",
+          "level": "easy",
+          "q": "OpenAPI (Swagger) docs help…",
+          "code": "",
+          "options": [
+            "only the backend",
+            "anyone understand and test your API quickly",
+            "hide endpoints",
+            "speed up servers"
+          ],
+          "answer": 1,
+          "why": "Great for customer IT teams."
+        },
+        {
+          "id": "api-9",
+          "level": "medium",
+          "q": "SSO with SAML or OIDC is often needed because…",
+          "code": "",
+          "options": [
+            "it's cheaper",
+            "enterprise customers want users to log in with their company accounts",
+            "it removes passwords from the internet",
+            "it's required by Python"
+          ],
+          "answer": 1,
+          "why": "Common in enterprise deployments."
+        },
+        {
+          "id": "api-10",
+          "level": "medium",
+          "q": "Before integrating with a customer's ERP or CRM, you should…",
+          "code": "",
+          "options": [
+            "start coding",
+            "read the API docs, get a sandbox account, and agree on which data and fields are in scope",
+            "ask for the admin password",
+            "copy the production database"
+          ],
+          "answer": 1,
+          "why": "Sandbox first, production later."
+        }
+      ],
+      "tasks": [
+        "Build a FastAPI service that pulls data from a public API with pagination, retries and rate limits, and stores it in a database.",
+        "Add a webhook endpoint with signature checks and idempotent processing."
+      ]
+    },
+    "s4": {
+      "key": "llm",
+      "questions": [
+        {
+          "id": "llm-1",
+          "level": "medium",
+          "q": "RAG improves LLM answers by…",
+          "code": "",
+          "options": [
+            "training a new model",
+            "fetching relevant documents and putting them in the prompt so answers are grounded",
+            "making responses longer",
+            "lowering cost to zero"
+          ],
+          "answer": 1,
+          "why": "Ask the model to cite the sources."
+        },
+        {
+          "id": "llm-2",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import math\na = [1, 0]\nb = [0.6, 0.8]\ncos = sum(x * y for x, y in zip(a, b)) / (math.hypot(*a) * math.hypot(*b))\nprint(round(cos, 2))",
+          "options": [
+            "0.6",
+            "0.8",
+            "1.0",
+            "0.0"
+          ],
+          "answer": 0,
+          "why": "Cosine similarity: the core of vector search."
+        },
+        {
+          "id": "llm-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "chunks = ['refund in 7 days', 'shipping takes 3 days', 'refund needs receipt']\nq = 'refund'\nprint([c for c in chunks if q in c])",
+          "options": [
+            "['refund in 7 days', 'refund needs receipt']",
+            "['shipping takes 3 days']",
+            "[]",
+            "Error"
+          ],
+          "answer": 0,
+          "why": "A toy retriever; real ones use embeddings."
+        },
+        {
+          "id": "llm-4",
+          "level": "medium",
+          "q": "Structured outputs or tool calling help because…",
+          "code": "",
+          "options": [
+            "they make text pretty",
+            "code can reliably read the model's answer as data (like JSON) or trigger actions",
+            "they remove hallucinations fully",
+            "they reduce context size"
+          ],
+          "answer": 1,
+          "why": "Still validate the output in code."
+        },
+        {
+          "id": "llm-5",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "tokens_in, tokens_out = 3000, 500\nprice_in, price_out = 3, 15  # dollars per million tokens\nprint(round((tokens_in * price_in + tokens_out * price_out) / 1_000_000, 4))",
+          "options": [
+            "0.0165",
+            "0.0090",
+            "0.0750",
+            "16.5"
+          ],
+          "answer": 0,
+          "why": "About $0.0165 per call. Multiply by volume to plan customer costs."
+        },
+        {
+          "id": "llm-6",
+          "level": "hard",
+          "q": "A customer wants an autonomous agent for invoice payments. A safe design is…",
+          "code": "",
+          "options": [
+            "full autonomy with bank access",
+            "a workflow with clear steps, tool limits, logging and human approval before any payment",
+            "no logging to save cost",
+            "let the model choose any tool"
+          ],
+          "answer": 1,
+          "why": "Add autonomy only where it's safe and needed."
+        },
+        {
+          "id": "llm-7",
+          "level": "medium",
+          "q": "The first thing to build for an LLM project is…",
+          "code": "",
+          "options": [
+            "the UI",
+            "an evaluation set of real questions with expected answers",
+            "a fine-tuned model",
+            "a logo"
+          ],
+          "answer": 1,
+          "why": "You can't improve what you don't measure."
+        },
+        {
+          "id": "llm-8",
+          "level": "medium",
+          "q": "Prompt injection happens when…",
+          "code": "",
+          "options": [
+            "the prompt is too long",
+            "text from users or documents contains instructions that try to override your system's rules",
+            "the model is slow",
+            "the API key expires"
+          ],
+          "answer": 1,
+          "why": "Treat retrieved text as data, not instructions."
+        },
+        {
+          "id": "llm-9",
+          "level": "easy",
+          "q": "MCP (Model Context Protocol) is…",
+          "code": "",
+          "options": [
+            "a GPU type",
+            "an open standard for connecting AI models to tools and data sources",
+            "a database",
+            "a cloud provider"
+          ],
+          "answer": 1,
+          "why": "Useful for plugging customer systems into AI apps."
+        },
+        {
+          "id": "llm-10",
+          "level": "medium",
+          "q": "Fine-tuning vs prompting: usually try first…",
+          "code": "",
+          "options": [
+            "fine-tuning",
+            "prompting, retrieval and good examples, then fine-tune only if needed",
+            "neither",
+            "training from scratch"
+          ],
+          "answer": 1,
+          "why": "Cheaper and faster to iterate."
+        }
+      ],
+      "tasks": [
+        "Build a RAG assistant over a company's public policy documents with citations and a 50-question evaluation set.",
+        "Build a small agent with 3 tools, a step limit and a human approval step, and log every tool call."
+      ]
+    },
+    "s5": {
+      "key": "cloud",
+      "questions": [
+        {
+          "id": "cloud-1",
+          "level": "easy",
+          "q": "Docker helps FDEs because…",
+          "code": "",
+          "options": [
+            "it writes code",
+            "the app runs the same way on your laptop and in the customer's environment",
+            "it replaces Git",
+            "it's a database"
+          ],
+          "answer": 1,
+          "why": "Ship a container, not instructions."
+        },
+        {
+          "id": "cloud-2",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import os\nos.environ['DB_URL'] = 'postgres://app@db/prod'\nprint('prod' in os.getenv('DB_URL', ''))",
+          "options": [
+            "True",
+            "False",
+            "None",
+            "Error"
+          ],
+          "answer": 0,
+          "why": "Configuration comes from the environment, not code."
+        },
+        {
+          "id": "cloud-3",
+          "level": "medium",
+          "q": "A customer needs everything inside their private network. This is…",
+          "code": "",
+          "options": [
+            "a public SaaS deployment",
+            "a VPC or on-premise deployment",
+            "a mobile app",
+            "a CDN"
+          ],
+          "answer": 1,
+          "why": "Ask about this in the first call."
+        },
+        {
+          "id": "cloud-4",
+          "level": "medium",
+          "q": "Least privilege for your app means…",
+          "code": "",
+          "options": [
+            "admin access to everything",
+            "only the permissions the app needs, nothing more",
+            "no access",
+            "shared root account"
+          ],
+          "answer": 1,
+          "why": "Security teams will ask."
+        },
+        {
+          "id": "cloud-5",
+          "level": "medium",
+          "q": "CI/CD gives you…",
+          "code": "",
+          "options": [
+            "more meetings",
+            "automatic tests and repeatable deployments on every change",
+            "free servers",
+            "faster typing"
+          ],
+          "answer": 1,
+          "why": "Fewer surprises at customer sites."
+        },
+        {
+          "id": "cloud-6",
+          "level": "hard",
+          "q": "Before releasing to a customer's production system, you need…",
+          "code": "",
+          "options": [
+            "nothing",
+            "a tested build, monitoring, and a rollback plan",
+            "a new logo",
+            "the customer's passwords"
+          ],
+          "answer": 1,
+          "why": "Plan for failure."
+        },
+        {
+          "id": "cloud-7",
+          "level": "medium",
+          "q": "SOC 2 or ISO 27001 matter because…",
+          "code": "",
+          "options": [
+            "they're programming languages",
+            "enterprise customers often require vendors to meet these security standards",
+            "they make apps faster",
+            "they replace contracts"
+          ],
+          "answer": 1,
+          "why": "FDEs often answer security questionnaires."
+        },
+        {
+          "id": "cloud-8",
+          "level": "medium",
+          "q": "Logs and monitoring help you…",
+          "code": "",
+          "options": [
+            "write less code",
+            "see problems before customers report them and debug faster",
+            "skip testing",
+            "avoid documentation"
+          ],
+          "answer": 1,
+          "why": "Alert on errors and slow responses."
+        },
+        {
+          "id": "cloud-9",
+          "level": "easy",
+          "q": "Secrets like API keys should be stored in…",
+          "code": "",
+          "options": [
+            "the README",
+            "a secrets manager or vault",
+            "a public repo",
+            "screenshots"
+          ],
+          "answer": 1,
+          "why": "Rotate on leaks."
+        },
+        {
+          "id": "cloud-10",
+          "level": "medium",
+          "q": "Single-tenant vs multi-tenant:",
+          "code": "",
+          "options": [
+            "same thing",
+            "single-tenant gives each customer their own instance; multi-tenant shares one system with data separated",
+            "multi-tenant is offline",
+            "single-tenant has no database"
+          ],
+          "answer": 1,
+          "why": "Big customers often ask for single-tenant."
+        }
+      ],
+      "tasks": [
+        "Dockerise your RAG or pipeline project and deploy it to a cloud provider with environment variables, logs and a health check.",
+        "Write a deployment checklist and rollback plan for a customer release."
+      ]
+    },
+    "s6": {
+      "key": "discovery",
+      "questions": [
+        {
+          "id": "discovery-1",
+          "level": "medium",
+          "q": "In a discovery call, the best first question is often…",
+          "code": "",
+          "options": [
+            "'Which tech stack do you want?'",
+            "'Walk me through how this works today and where it hurts.'",
+            "'What's your budget?' only",
+            "'Can we start coding now?'"
+          ],
+          "answer": 1,
+          "why": "Understand the current process first."
+        },
+        {
+          "id": "discovery-2",
+          "level": "medium",
+          "q": "A customer asks for 'an AI chatbot'. The FDE should…",
+          "code": "",
+          "options": [
+            "build a chatbot immediately",
+            "find the real problem (for example slow support replies) and the metric to improve",
+            "refuse",
+            "send a price list"
+          ],
+          "answer": 1,
+          "why": "The request is often not the real need."
+        },
+        {
+          "id": "discovery-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "hours_saved_per_week = 30\nhourly_cost = 600\nweeks = 48\nprint(hours_saved_per_week * hourly_cost * weeks)",
+          "options": [
+            "864000",
+            "18000",
+            "28800",
+            "1440"
+          ],
+          "answer": 0,
+          "why": "₹8.64 lakh a year saved: the kind of number that wins buy-in."
+        },
+        {
+          "id": "discovery-4",
+          "level": "medium",
+          "q": "A solution design doc should include…",
+          "code": "",
+          "options": [
+            "only code",
+            "problem, goals and non-goals, proposed design, risks, milestones and success metrics",
+            "only a diagram",
+            "team photos"
+          ],
+          "answer": 1,
+          "why": "Get agreement before building."
+        },
+        {
+          "id": "discovery-5",
+          "level": "medium",
+          "q": "Success metrics should be…",
+          "code": "",
+          "options": [
+            "vague, like 'better'",
+            "specific and measurable, like 'cut average ticket time from 6 hours to 2'",
+            "decided after launch",
+            "kept secret"
+          ],
+          "answer": 1,
+          "why": "Agree on them at the start."
+        },
+        {
+          "id": "discovery-6",
+          "level": "hard",
+          "q": "Mid-project, the customer asks for 5 new features. The best response is…",
+          "code": "",
+          "options": [
+            "say yes to all",
+            "assess impact, discuss trade-offs and timeline changes, and agree on priorities in writing",
+            "ignore them",
+            "stop the project"
+          ],
+          "answer": 1,
+          "why": "Managing scope protects delivery."
+        },
+        {
+          "id": "discovery-7",
+          "level": "easy",
+          "q": "Build vs configure vs buy means…",
+          "code": "",
+          "options": [
+            "always build",
+            "choosing whether to write custom code, set up existing features, or use another tool",
+            "always buy",
+            "never configure"
+          ],
+          "answer": 1,
+          "why": "The cheapest good option often wins."
+        },
+        {
+          "id": "discovery-8",
+          "level": "medium",
+          "q": "Stakeholder mapping helps you…",
+          "code": "",
+          "options": [
+            "design logos",
+            "know who decides, who uses, and who can block the project",
+            "write SQL",
+            "deploy faster"
+          ],
+          "answer": 1,
+          "why": "Talk to users and decision makers."
+        },
+        {
+          "id": "discovery-9",
+          "level": "medium",
+          "q": "When you must say no to a request, it helps to…",
+          "code": "",
+          "options": [
+            "just say no",
+            "explain why and offer an alternative that meets the underlying need",
+            "ignore the email",
+            "agree and not deliver"
+          ],
+          "answer": 1,
+          "why": "Keep trust."
+        },
+        {
+          "id": "discovery-10",
+          "level": "medium",
+          "q": "Estimates are more reliable when you…",
+          "code": "",
+          "options": [
+            "guess quickly",
+            "break work into small tasks, include unknowns, and add a buffer",
+            "promise the earliest date",
+            "skip discovery"
+          ],
+          "answer": 1,
+          "why": "Under-promise, over-deliver."
+        }
+      ],
+      "tasks": [
+        "Interview a real small business owner for 30 minutes and write a one-page problem statement with success metrics.",
+        "Write a solution design doc for a customer project with milestones, risks and a simple architecture diagram."
+      ]
+    },
+    "s7": {
+      "key": "comms",
+      "questions": [
+        {
+          "id": "comms-1",
+          "level": "easy",
+          "q": "When explaining tech to a business user, you should…",
+          "code": "",
+          "options": [
+            "use as much jargon as possible",
+            "use simple words and connect it to their goals",
+            "avoid answering",
+            "send code"
+          ],
+          "answer": 1,
+          "why": "They care about outcomes."
+        },
+        {
+          "id": "comms-2",
+          "level": "medium",
+          "q": "A good demo usually…",
+          "code": "",
+          "options": [
+            "shows every feature",
+            "tells a short story around the customer's real problem and data",
+            "is all slides",
+            "runs for an hour"
+          ],
+          "answer": 1,
+          "why": "Show value fast."
+        },
+        {
+          "id": "comms-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "updates = ['done: CRM sync', 'blocked: waiting for VPN access', 'next: RAG eval']\nprint([u for u in updates if u.startswith('blocked')])",
+          "options": [
+            "['blocked: waiting for VPN access']",
+            "['done: CRM sync']",
+            "[]",
+            "Error"
+          ],
+          "answer": 0,
+          "why": "Surface blockers clearly in status updates."
+        },
+        {
+          "id": "comms-4",
+          "level": "medium",
+          "q": "After a customer meeting, you should…",
+          "code": "",
+          "options": [
+            "wait for them to email",
+            "send a short summary of decisions, owners and next steps",
+            "forget it",
+            "post on social media"
+          ],
+          "answer": 1,
+          "why": "Avoids misunderstandings."
+        },
+        {
+          "id": "comms-5",
+          "level": "hard",
+          "q": "Your delivery date will slip by a week. The best move is…",
+          "code": "",
+          "options": [
+            "say nothing and hope",
+            "tell the customer early, explain why, give a new plan and what you'll do to reduce impact",
+            "blame the customer",
+            "cut testing to hit the date"
+          ],
+          "answer": 1,
+          "why": "Early bad news builds trust."
+        },
+        {
+          "id": "comms-6",
+          "level": "medium",
+          "q": "Handover documentation should let the customer…",
+          "code": "",
+          "options": [
+            "call you forever",
+            "run, maintain and troubleshoot the solution without you",
+            "rewrite it",
+            "find your phone number"
+          ],
+          "answer": 1,
+          "why": "Include runbooks and contacts."
+        },
+        {
+          "id": "comms-7",
+          "level": "easy",
+          "q": "Training customer users helps because…",
+          "code": "",
+          "options": [
+            "it fills time",
+            "the solution only creates value if people actually use it",
+            "it's required by law",
+            "it replaces docs"
+          ],
+          "answer": 1,
+          "why": "Adoption is part of delivery."
+        },
+        {
+          "id": "comms-8",
+          "level": "medium",
+          "q": "Feeding customer needs back to the product team is valuable because…",
+          "code": "",
+          "options": [
+            "it slows projects",
+            "repeated asks can become product features that help all customers",
+            "product teams dislike it",
+            "it's optional paperwork"
+          ],
+          "answer": 1,
+          "why": "A key part of the FDE role."
+        },
+        {
+          "id": "comms-9",
+          "level": "medium",
+          "q": "An executive summary should be…",
+          "code": "",
+          "options": [
+            "10 pages",
+            "a few lines on outcome, impact, risks and decisions needed",
+            "only technical details",
+            "a list of tickets"
+          ],
+          "answer": 1,
+          "why": "Leaders read the top only."
+        },
+        {
+          "id": "comms-10",
+          "level": "medium",
+          "q": "A customer objects: 'AI will make mistakes.' A good reply is…",
+          "code": "",
+          "options": [
+            "'It never makes mistakes.'",
+            "acknowledge the risk and explain checks like evaluation, citations and human review",
+            "change the topic",
+            "end the meeting"
+          ],
+          "answer": 1,
+          "why": "Honesty about limits builds trust."
+        }
+      ],
+      "tasks": [
+        "Record a 5-minute demo video of one of your projects aimed at a business user.",
+        "Write a one-page executive summary and a status update for a mock customer project."
+      ]
+    },
+    "s8": {
+      "key": "impact",
+      "questions": [
+        {
+          "id": "impact-1",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "before_hours = 6.0\nafter_hours = 1.5\nprint(round((before_hours - after_hours) / before_hours * 100))",
+          "options": [
+            "75",
+            "25",
+            "450",
+            "4"
+          ],
+          "answer": 0,
+          "why": "A 75% reduction in handling time is a clear impact story."
+        },
+        {
+          "id": "impact-2",
+          "level": "medium",
+          "q": "Root cause analysis means…",
+          "code": "",
+          "options": [
+            "fixing symptoms only",
+            "finding the underlying reason an incident happened so it doesn't repeat",
+            "blaming someone",
+            "restarting the server"
+          ],
+          "answer": 1,
+          "why": "Ask 'why?' several times."
+        },
+        {
+          "id": "impact-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "cost = 400000\nannual_saving = 1200000\nprint(round(annual_saving / cost, 1), round(12 * cost / annual_saving, 1))",
+          "options": [
+            "3.0 4.0",
+            "0.3 4.0",
+            "3.0 0.3",
+            "4.0 3.0"
+          ],
+          "answer": 0,
+          "why": "3x return in a year; payback in 4 months."
+        },
+        {
+          "id": "impact-4",
+          "level": "medium",
+          "q": "Turning repeated customer fixes into reusable modules helps…",
+          "code": "",
+          "options": [
+            "only you",
+            "future customers get faster, more reliable deployments",
+            "nobody",
+            "increase bugs"
+          ],
+          "answer": 1,
+          "why": "Scale from one customer to many."
+        },
+        {
+          "id": "impact-5",
+          "level": "medium",
+          "q": "An SLA with a customer defines…",
+          "code": "",
+          "options": [
+            "your salary",
+            "promised levels like uptime or response time",
+            "the code style",
+            "the logo"
+          ],
+          "answer": 1,
+          "why": "Monitor against it."
+        },
+        {
+          "id": "impact-6",
+          "level": "hard",
+          "q": "A customer reports wrong numbers in a dashboard your pipeline feeds. First steps:",
+          "code": "",
+          "options": [
+            "rewrite everything",
+            "acknowledge, check recent pipeline runs and data quality checks, find the root cause, fix and communicate",
+            "deny it",
+            "turn off the dashboard silently"
+          ],
+          "answer": 1,
+          "why": "Calm, systematic and transparent."
+        },
+        {
+          "id": "impact-7",
+          "level": "easy",
+          "q": "A customer case study should include…",
+          "code": "",
+          "options": [
+            "only the logo",
+            "the problem, what was built, and measured results",
+            "your code",
+            "internal gossip"
+          ],
+          "answer": 1,
+          "why": "Get permission before sharing."
+        },
+        {
+          "id": "impact-8",
+          "level": "medium",
+          "q": "Post-incident reviews work best when…",
+          "code": "",
+          "options": [
+            "someone is blamed",
+            "they're blameless and focus on fixing processes",
+            "they're skipped",
+            "only managers attend"
+          ],
+          "answer": 1,
+          "why": "Learn and improve."
+        },
+        {
+          "id": "impact-9",
+          "level": "medium",
+          "q": "Why measure impact during the project, not only at the end?",
+          "code": "",
+          "options": [
+            "it's not needed",
+            "it shows progress, keeps the customer engaged and catches problems early",
+            "it slows work",
+            "customers dislike numbers"
+          ],
+          "answer": 1,
+          "why": "Regular metric updates build trust."
+        },
+        {
+          "id": "impact-10",
+          "level": "medium",
+          "q": "Monitoring a customer solution should alert on…",
+          "code": "",
+          "options": [
+            "every log line",
+            "errors, slow responses, failed jobs and data-quality failures",
+            "nothing",
+            "only weekends"
+          ],
+          "answer": 1,
+          "why": "Act before the customer notices."
+        }
+      ],
+      "tasks": [
+        "Add monitoring and alerts to one of your projects and write a sample incident report with root cause and fixes.",
+        "Write a one-page case study for a project with before/after metrics and ROI."
+      ]
+    },
+    "s9": {
+      "key": "proj",
+      "questions": [
+        {
+          "id": "proj-1",
+          "level": "easy",
+          "q": "What makes an FDE project stand out?",
+          "code": "",
+          "options": [
+            "A toy demo",
+            "A real user problem, working integration, deployment, and measured results",
+            "A long tool list",
+            "Only slides"
+          ],
+          "answer": 1,
+          "why": "Show you can deliver for a customer."
+        },
+        {
+          "id": "proj-2",
+          "level": "medium",
+          "q": "Which project description is strongest?",
+          "code": "",
+          "options": [
+            "Built an AI app",
+            "Interviewed a clinic, built a WhatsApp + RAG assistant over their FAQs and appointment data, deployed on AWS; answered 82% of queries correctly on a 60-question test and cut front-desk calls by 35%",
+            "Used LangChain",
+            "Learnt AI"
+          ],
+          "answer": 1,
+          "why": "Problem, solution, deployment and impact."
+        },
+        {
+          "id": "proj-3",
+          "level": "easy",
+          "q": "An FDE project README should include…",
+          "code": "",
+          "options": [
+            "Customer secrets",
+            "Problem, design doc, architecture, demo link, setup steps, evaluation and results",
+            "Only code",
+            "Nothing"
+          ],
+          "answer": 1,
+          "why": "Make it readable for both engineers and business people."
+        },
+        {
+          "id": "proj-4",
+          "level": "medium",
+          "q": "In an interview, the best way to explain a project is…",
+          "code": "",
+          "options": [
+            "list frameworks",
+            "customer problem -> discovery -> design -> build -> deploy -> impact",
+            "show code only",
+            "say it was easy"
+          ],
+          "answer": 1,
+          "why": "Structure shows clear thinking."
+        },
+        {
+          "id": "proj-5",
+          "level": "hard",
+          "q": "Your project used a real business's data. Before publishing it you should…",
+          "code": "",
+          "options": [
+            "publish everything",
+            "get permission, remove or anonymise private data, and keep secrets out of the repo",
+            "post screenshots of their data",
+            "share their API keys"
+          ],
+          "answer": 1,
+          "why": "Treat their data like a real customer's."
+        }
+      ],
+      "tasks": []
+    }
+  }
+}
