@@ -243,6 +243,8 @@ ROADMAP_INTEREST = "roadmap_interest"  # Learning paths 2.0, _id = user:slug: "N
 ROADMAP_REQUESTS = "roadmap_requests"  # Learning paths 2.0, _id = day:word: "Don't see your role?" counts, no person
 CODING_PROGRESS = "coding_progress"  # Nm7 Practice, _id = user:problem: my code and whether all tests passed
 CODING_DAYS = "coding_days"  # Nm7 Practice, _id = user: the IST days with a solve (streak, this week)
+APTITUDE_ANSWERS = "aptitude_answers"  # Nm7 Practice, _id = user:question: my last aptitude answer, solved
+APTITUDE_TESTS = "aptitude_tests"  # Nm7 Practice: my timed aptitude tests (score, item by item; last 200)
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
@@ -448,6 +450,8 @@ COLLECTIONS = (
     PRACTICE_ATTEMPTS,
     CODING_PROGRESS,
     CODING_DAYS,
+    APTITUDE_ANSWERS,
+    APTITUDE_TESTS,
     OFFER_CHECKS,
     INTERVIEW_REVIEWS,
     PROGRAMS,
@@ -672,6 +676,8 @@ INDEXES: dict[str, list[IndexModel]] = {
     PRACTICE_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("started_at", DESCENDING)])],
     CODING_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]), IndexModel("updated_at")],
     CODING_DAYS: [IndexModel("updated_at")],
+    APTITUDE_ANSWERS: [IndexModel([("user_id", ASCENDING), ("topic", ASCENDING)]), IndexModel("updated_at")],
+    APTITUDE_TESTS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("created_at")],
     OFFER_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     INTERVIEW_REVIEWS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     JOININGS: [
