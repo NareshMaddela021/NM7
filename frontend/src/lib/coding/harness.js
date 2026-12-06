@@ -7,7 +7,7 @@
 //   [{"a": args, "e": expected}, ...]; a case without "e" (one the person typed) has ok = null and expected "".
 // Lists and tuples count as the same; numbers with a decimal point match within 1e-6.
 export const HARNESS = String.raw`
-import json, copy, io, sys, traceback
+import json, copy, io, math, sys, traceback
 
 def _nm7_norm(x):
     if isinstance(x, (list, tuple)):
@@ -26,6 +26,8 @@ def _nm7_same(a, b):
         return type(a) is type(b) and a == b
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         if isinstance(a, float) or isinstance(b, float):
+            if not (math.isfinite(a) and math.isfinite(b)):
+                return a == b  # infinity only matches the same infinity (abs(inf - x) <= 1e-6 * inf was true)
             return abs(a - b) <= 1e-6 * max(1.0, abs(a), abs(b))
         return a == b
     if isinstance(a, list) and isinstance(b, list):

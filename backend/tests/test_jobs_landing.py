@@ -188,5 +188,17 @@ async def test_api_pages_and_sitemap(client, db):
     sm = await client.get("/api/public/landing/sitemap.xml")
     assert sm.status_code == 200 and sm.headers["content-type"].startswith("application/xml")
     locs = re.findall(r"<loc>([^<]+)</loc>", sm.text)
-    assert sorted(re.sub(r"^https?://[^/]+", "", x) for x in locs) == sorted(paths)
-    assert sm.text.count("<lastmod>") == len(paths)
+    others = [p for p in paths if not p.startswith("/jobs/in/")]
+    assert sorted(re.sub(r"^https?://[^/]+", "", x) for x in locs) == sorted(others)
+    assert sm.text.count("<lastmod>") == len(others)
+    # the city pages: their own sitemap, one URL per city page that exists, each with its lastmod
+    cs = await client.get("/api/public/landing/sitemap-cities.xml")
+    assert cs.status_code == 200 and cs.headers["content-type"].startswith("application/xml")
+    city_locs = sorted(re.sub(r"^https?://[^/]+", "", x) for x in re.findall(r"<loc>([^<]+)</loc>", cs.text))
+    assert city_locs == ["/jobs/in/hyderabad", "/jobs/in/pune"]
+    assert cs.text.count("<lastmod>") == 2
+
+
+async def test_api_city_sitemap_404_while_no_city_page(client, db):
+    await analysts(db, 4, city="Hyderabad")  # below the threshold: no page, so not listed
+    assert (await client.get("/api/public/landing/sitemap-cities.xml")).status_code == 404
