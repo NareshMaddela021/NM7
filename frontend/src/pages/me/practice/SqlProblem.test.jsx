@@ -30,6 +30,12 @@ vi.mock('../../../lib/codingStore', () => ({
   useCoding: () => ({ solved: [], days: [], week: 0, goal: 10 }),
 }));
 vi.mock('../../../lib/sql', async (orig) => ({ ...(await orig()), loadProblem: async () => P, loadDataset: async () => DS }));
+const PANDAS = "def solve(customers):\n    return customers[customers.city == 'Pune'][['name']]\n";
+vi.mock('../../../lib/sql/dialects', async (orig) => ({
+  ...(await orig()),
+  hasDialects: () => true,
+  loadDialectAnswers: async () => ({ 'sql-select-e1': { postgres: "SELECT name FROM customers WHERE city = 'Pune';", pandas: PANDAS, pandasNote: 'Return the names.' } }),
+}));
 const { default: SqlProblem } = await import('./SqlProblem');
 const { default: SqlHome } = await import('./SqlHome');
 const { SQL_TOPICS } = await import('../../../lib/sql');
@@ -43,7 +49,11 @@ async function mount() {
   await flush(); await flush();
 }
 const $ = (t) => host.querySelector(`[data-testid="${t}"]`);
-afterEach(() => { act(() => root?.unmount()); host?.remove(); root = null; passed.mockClear(); submitted.mockClear(); });
+afterEach(() => { act(() => root?.unmount()); host?.remove(); root = null; passed.mockClear(); submitted.mockClear(); localStorage.clear(); });
+const pickDialect = async (id) => {
+  await act(async () => { const sel = $('sq-dialect'); sel.value = id; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+  await flush();
+};
 
 describe('SQL problem page', () => {
   it('shows the task, the table with its sample rows and the examples', async () => {
@@ -83,6 +93,62 @@ describe('SQL problem page', () => {
     expect($('sq-answer')).toBeNull();
     act(() => $('sq-show-answer').click());
     expect($('sq-answer').textContent).toContain("WHERE city = 'Pune'");
+  });
+});
+
+describe('SQL dialects', () => {
+  it('lists SQLite, PostgreSQL and Pandas; MySQL, SQL Server and Oracle are coming soon', async () => {
+    codes = {};
+    await mount();
+    const opts = [...$('sq-dialect').options].map((o) => [o.textContent, o.disabled]);
+    expect(opts).toEqual([['SQLite', false], ['PostgreSQL', false], ['Pandas', false], ['MySQL (coming soon)', true], ['MS SQL Server (coming soon)', true], ['Oracle (coming soon)', true]]);
+    expect($('sq-dialect').value).toBe('sqlite');
+    expect($('sq-dialect-note').textContent).toBe('Close to MySQL for most everyday queries');
+  });
+  it('PostgreSQL runs in its own engine with its model answer and saves under postgres', async () => {
+    codes = { postgres: "SELECT name FROM customers WHERE city = 'Pune';" };
+    await mount();
+    await pickDialect('postgres');
+    expect($('sq-dialect-note')).toBeNull();
+    await act(async () => { $('sq-submit').click(); }); await flush(); await flush();
+    const job = runSql.mock.calls.at(-1)[0];
+    expect(job.dialect).toBe('postgres');
+    expect(job.answer).toContain("city = 'Pune'");
+    expect(job.setups).toHaveLength(3);
+    expect(job.tables).toEqual(['customers']);
+    expect(passed).toHaveBeenCalledWith('postgres', codes.postgres, expect.objectContaining({ lang: 'postgres', verdict: 'accepted' }));
+  });
+  it('Pandas starts from solve(<tables>), runs with the table names and remembers the choice', async () => {
+    codes = {};
+    await mount();
+    await pickDialect('pandas');
+    await act(async () => { $('sq-run').click(); }); await flush(); await flush();
+    const job = runSql.mock.calls.at(-1)[0];
+    expect(job.dialect).toBe('pandas');
+    expect(job.names).toEqual(['customers']);
+    expect(job.answer).toBe(PANDAS);
+    expect(job.user).toContain('def solve(customers):');
+    expect($('sq-pandas-how').textContent).toContain('solve(customers)');
+    act(() => root.unmount()); host.remove();
+    await mount();
+    expect($('sq-dialect').value).toBe('pandas');
+  });
+  it('offers a one-click switch when the code looks like the other kind', async () => {
+    codes = { pandas: 'SELECT name FROM customers;' };
+    await mount();
+    await pickDialect('pandas');
+    expect($('sq-other-lang').textContent).toContain('This looks like SQL.');
+    await act(async () => { $('sq-other-lang-yes').click(); }); await flush();
+    expect($('sq-dialect').value).toBe('sqlite');
+  });
+  it('shows the model answer of the chosen dialect', async () => {
+    codes = {};
+    await mount();
+    await pickDialect('pandas');
+    act(() => $('sq-tab-solution').click());
+    act(() => $('sq-show-answer').click());
+    expect($('sq-answer-code').textContent).toBe(PANDAS);
+    expect($('sq-answer').textContent).toContain('Return the names.');
   });
 });
 
