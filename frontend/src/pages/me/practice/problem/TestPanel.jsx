@@ -24,6 +24,18 @@ export function headline(res) {
   return passed === known.length ? 'All passed' : `${passed} of ${known.length} passed`;
 }
 
+/** The function gave back nothing (Python None, JavaScript undefined) where the answer is not itself null. */
+export const returnedNothing = (c) => !c.error && (c.got === 'null' || c.got === '') && c.expected !== 'null';
+
+function Nothing() {
+  return (
+    <div className="stack g4" data-testid="pp-nothing">
+      <pre className="px-pre pp-wrong">Nothing (your function didn't return a value)</pre>
+      <span className="small muted">Did you forget return?</span>
+    </div>
+  );
+}
+
 const chip = (c) => (c.ok === true ? 'ok' : c.ok === false || c.error ? 'bad' : 'own');
 
 function CaseTabs({ count, active, setActive, label = 'Case', results, onAdd, onRemove }) {
@@ -74,7 +86,7 @@ function Detail({ c }) {
       {c.expected !== '' && <div className="stack g4"><span className="small muted">Expected</span><pre className="px-pre">{c.expected}</pre></div>}
       {c.error
         ? <div className="stack g4"><span className="small muted">Error</span><pre className="px-note bad">{c.error}</pre></div>
-        : <div className="stack g4"><span className="small muted">Your output</span><pre className={`px-pre ${c.ok === false ? 'pp-wrong' : ''}`}>{c.got || 'null'}</pre></div>}
+        : <div className="stack g4"><span className="small muted">Your output</span>{returnedNothing(c) ? <Nothing /> : <pre className={`px-pre ${c.ok === false ? 'pp-wrong' : ''}`}>{c.got || 'null'}</pre>}</div>}
       {c.out && <div className="stack g4"><span className="small muted">Printed</span><pre className="px-pre">{c.out}</pre></div>}
     </div>
   );
@@ -145,6 +157,7 @@ export function DebugPanel({ res, loadingPython }) {
             <strong className="row g4">{c.ok === true ? <IcCheck size={14} /> : c.ok === false || c.error ? <IcX size={14} /> : null}Case {k + 1}: {c.ok === true ? 'passed' : c.ok === false ? 'failed' : c.error ? 'error' : 'your case'}</strong>
             <pre className="px-pre">{c.out || '(nothing printed)'}</pre>
             {c.error && <pre className="px-note bad">{c.error}</pre>}
+            {returnedNothing(c) && <Nothing />}
           </div>
         ))}
       </div>
