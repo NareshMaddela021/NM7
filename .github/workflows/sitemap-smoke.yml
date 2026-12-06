@@ -1,0 +1,46 @@
+name: sitemap-smoke
+
+# A read-only check of the LIVE site's sitemaps after a production deploy (and by hand): every page in
+# /sitemap-pages.xml (and a sample of the blog articles) and in /sitemap-cities.xml must answer 200 without a
+# redirect (never to /login), with its own title and its own canonical (frontend/scripts/sitemap-smoke.mjs).
+# GETs only, one at a time with a pause between. It runs AFTER a deploy has finished and only reports: a red run
+# here never blocks, holds or undoes a deploy.
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Site to check"
+        required: false
+        default: https://nm7.si
+      blog:
+        description: "How many blog articles to sample"
+        required: false
+        default: "10"
+
+concurrency:
+  group: sitemap-smoke
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # by hand, or once Vercel says a Production deploy succeeded (preview deploys are skipped)
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+      # no npm install: the script uses only Node itself
+      - name: Check every page in the live sitemaps
+        env:
+          URL: ${{ inputs.url || 'https://nm7.si' }}
+          BLOG: ${{ inputs.blog || '10' }}
+        run: node scripts/sitemap-smoke.mjs --base "$URL" --blog "$BLOG" --delay 500
