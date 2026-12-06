@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { Hints } from './problem/Question';
 import { headline } from './problem/TestPanel';
 import { LAYOUTS, clampSplit, DEFAULTS } from '../../../lib/practicePrefs';
+import { TOPICS, nextTopicStart } from '../../../lib/coding';
 
 vi.mock('../../playground/CodeEditor', () => ({ default: () => <div data-testid="code-editor" /> }));
 const { default: Problem } = await import('./Problem');
@@ -82,5 +83,43 @@ describe('solution tab', () => {
     expect(out).toContain('How it works');
     expect(out).toContain('O(d), d = number of digits');
     expect(out).toContain('Common mistake');
+  });
+});
+
+describe('end of a topic', () => {
+  const live = TOPICS.filter((t) => t.live);
+  it('the last problem opens the first Easy problem of the next topic, or goes back to all topics', () => {
+    TOPICS.forEach((t, i) => {
+      if (!t.live) return;
+      const last = t.problems[t.problems.length - 1];
+      const after = TOPICS[i + 1];
+      const out = draw(last.id);
+      expect(out).not.toContain('data-testid="px-next"');
+      if (after && after.live) {
+        const first = after.problems.find((x) => x.level === 'easy');
+        expect(nextTopicStart(last.id)).toBe(first);
+        expect(out).toMatch(new RegExp(`data-testid="px-next-topic"[^>]*href="/me/practice/coding/${first.id}"`));
+        expect(out).toContain('Next topic');
+        expect(out).not.toContain('px-all-topics');
+      } else {
+        expect(nextTopicStart(last.id)).toBe(null);
+        expect(out).toContain('data-testid="px-all-topics" href="/me/practice/coding"');
+        expect(out).toContain('Back to all topics');
+        expect(out).not.toContain('px-next-topic');
+      }
+    });
+  });
+  it('basics-h10 leads on to arrays; the last live topic before a Soon one goes back to all topics', () => {
+    expect(draw('basics-h10')).toMatch(/data-testid="px-next-topic" aria-label="Next topic: Arrays" href="\/me\/practice\/coding\/arrays-e1"/);
+    const end = live.find((t) => !TOPICS[TOPICS.indexOf(t) + 1]?.live);
+    expect(draw(end.problems[end.problems.length - 1].id)).toContain('Back to all topics');
+  });
+  it('a problem in the middle keeps Next and shows neither end button', () => {
+    const out = draw('basics-e1');
+    expect(out).toContain('data-testid="px-next"');
+    expect(out).not.toContain('px-next-topic');
+    expect(out).not.toContain('px-all-topics');
+    expect(nextTopicStart('basics-e1')).toBe(null);
+    expect(nextTopicStart('nope')).toBe(null);
   });
 });
