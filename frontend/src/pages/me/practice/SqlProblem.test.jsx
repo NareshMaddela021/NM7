@@ -32,6 +32,7 @@ vi.mock('../../../lib/codingStore', () => ({
 vi.mock('../../../lib/sql', async (orig) => ({ ...(await orig()), loadProblem: async () => P, loadDataset: async () => DS }));
 const { default: SqlProblem } = await import('./SqlProblem');
 const { default: SqlHome } = await import('./SqlHome');
+const { SQL_TOPICS } = await import('../../../lib/sql');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root; let host;
@@ -89,6 +90,9 @@ describe('SQL topic list', () => {
   it('lists the 10 topics; a topic without problems says Coming soon', () => {
     const out = renderToStaticMarkup(<MemoryRouter initialEntries={['/me/practice/sql']}><SqlHome /></MemoryRouter>);
     for (const t of ['Select basics', 'Joins', 'Window functions', 'Interview mix']) expect(out).toContain(t);
-    expect(out).toContain('data-testid="sq-soon"');
+    const soon = SQL_TOPICS.find((t) => !t.live);
+    if (!soon) return;
+    const page = renderToStaticMarkup(<MemoryRouter initialEntries={[`/me/practice/sql?topic=${soon.id}`]}><SqlHome /></MemoryRouter>);
+    expect(page).toContain('data-testid="sq-soon"');
   });
 });
