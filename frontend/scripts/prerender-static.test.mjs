@@ -11,12 +11,12 @@ const TEMPLATE = '<!doctype html><html lang="en"><head><meta charset="UTF-8" /><
 describe('static routes get their own head', () => {
   it('covers the builder, /templates, contact, /for-orgs, /partners and the legal pages, never the home page or the blog', () => {
     // /about and the feature pages: scripts/prerender-features.mjs (it also writes /pricing and /playground again, with their words)
-    expect(STATIC_ROUTES).toEqual(['/builder', '/templates', '/jobs', '/for-companies', '/contact', '/for-orgs', '/partners', '/pricing', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms', '/playground']);
+    expect(STATIC_ROUTES).toEqual(['/builder', '/templates', '/jobs', '/for-companies', '/contact', '/for-orgs', '/partners', '/pricing', '/playground', '/ready-resumes', '/accessibility', '/grievance', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms', '/reports', '/status']);
   });
   it('writes one file per route with that route’s title, description, canonical and OpenGraph tags', async () => {
     const dist = mkdtempSync(join(tmpdir(), 'nm7-static-'));
     writeFileSync(join(dist, 'index.html'), TEMPLATE);
-    expect(await prerenderStatic({ dist, log: {} })).toHaveLength(15);
+    expect(await prerenderStatic({ dist, log: {} })).toHaveLength(20);
     const html = readFileSync(join(dist, 'builder', 'index.html'), 'utf8');
     expect(html).toContain('<title>Free Resume Builder: ATS-Safe, PDF and Word · Nm7</title>');
     expect(html).toContain('<link rel="canonical" href="https://nm7.si/builder" />');
@@ -44,10 +44,23 @@ describe('static routes get their own head', () => {
     expect(pg).toContain('<meta name="robots" content="index, follow" />');
     expect(pg).not.toContain('Page not found');
   });
-  it('the code playground has its own page title, never "Page not found", and is not in the sitemap', () => {
+  it('the code playground has its own page title, never "Page not found", and is in the sitemap', () => {
     for (const p of ['/playground', '/playground/s/abc123']) expect(staticMeta(p).title, p).not.toMatch(/Page not found/);
     expect(staticMeta('/playground')).toMatchObject({ noindex: false, canonical: 'https://nm7.si/playground' });
-    expect(STATIC_PAGES.map(([p]) => p)).not.toContain('/playground');
+    expect(STATIC_PAGES.map(([p]) => p)).toContain('/playground');
+  });
+  it('ready resumes, accessibility, grievance, reports and status had the home page head: now their own, in the sitemap or noindex', () => {
+    const listed = STATIC_PAGES.map(([p]) => p);
+    for (const p of ['/ready-resumes', '/accessibility', '/grievance']) {
+      expect(staticMeta(p), p).toMatchObject({ title: `${metaFor(p).title} · Nm7`, canonical: `https://nm7.si${p}`, noindex: false });
+      expect(listed).toContain(p);
+    }
+    // /reports: hidden until a report is published (the API's sitemap-reports.xml lists it then); /status: an ops page
+    for (const p of ['/reports', '/status']) {
+      expect(staticMeta(p), p).toMatchObject({ canonical: `https://nm7.si${p}`, noindex: true });
+      expect(staticMeta(p).title, p).not.toMatch(/Page not found|Hire in 60 minutes/);
+      expect(listed).not.toContain(p);
+    }
   });
   it('uses the same text the app sets in the browser', () => {
     expect(staticMeta('/contact')).toMatchObject({ title: 'Contact us · Nm7', description: metaFor('/contact').description, canonical: 'https://nm7.si/contact', noindex: false });
