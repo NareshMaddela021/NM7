@@ -24,7 +24,7 @@ export default function CodingHome() {
   return (
     <div className="stack g20">
       <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
-      <MeHead title="Coding practice" sub={`${PLANNED.toLocaleString('en-IN')} problems planned in ${TOPICS.length} topics, from easy to hard. Write Python and run the tests in your browser.`} />
+      <MeHead title="Coding practice" sub={`${PLANNED.toLocaleString('en-IN')} problems planned in ${TOPICS.length} topics, from easy to hard. Write Python or JavaScript and run the tests in your browser.`} />
       <div className="px-layout">
         <nav className="px-topics" aria-label="Topics">
           <ol>
@@ -54,7 +54,7 @@ export default function CodingHome() {
                   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
                   return (
                     <div key={l} className="px-level">
-                      <span className="small"><strong className={`px-lv px-lv-${l}`}>{LEVEL_NAME[l]}</strong> {p.done}/{p.total}</span>
+                      <span className="small px-level-head"><strong className={`px-lv px-lv-${l}`}>{LEVEL_NAME[l]}</strong><span>{p.done}/{p.total}</span></span>
                       <span className="px-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
                     </div>
                   );
