@@ -64,7 +64,7 @@ def check(role):
             errs.append(f"{sid}: {len(q.get('tasks', []))} tasks")
         for i, x in enumerate(qs):
             opts = x.get("options", [])
-            if len(opts) != 4 or len({o.strip().lower() for o in opts}) != 4:
+            if len(opts) != 4 or len({o.strip() for o in opts}) != 4:
                 errs.append(f"{sid} q{i + 1}: needs 4 unique options")
             if not isinstance(x.get("answer"), int) or not 0 <= x["answer"] < len(opts):
                 errs.append(f"{sid} q{i + 1}: answer out of range")

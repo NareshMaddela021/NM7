@@ -10,14 +10,14 @@ const road = ROADMAPS['data-scientist'];
 const topics = road.steps.flatMap((s) => s.groups.flatMap((g) => g.topics)).map((t) => t.id);
 
 describe('Data Scientist roadmap', () => {
-  it('loads with 10 steps and 113 unique topics, and is ready', () => {
+  it('loads with 10 steps and 112 unique topics, and is ready', () => {
     expect(road.title).toBe('Data Scientist');
     expect(road.steps).toHaveLength(10);
-    expect(topics).toHaveLength(113);
-    expect(new Set(topics).size).toBe(113);
-    expect(roadState(road, { done: [] })).toMatchObject({ total: 113, done: 0 });
+    expect(topics).toHaveLength(112);
+    expect(new Set(topics).size).toBe(112);
+    expect(roadState(road, { done: [] })).toMatchObject({ total: 112, done: 0 });
     const role = roleById('data-scientist');
-    expect(role.meta).toEqual({ steps: 10, topics: 113, time: '3-10 months' });
+    expect(role.meta).toEqual({ steps: 10, topics: 112, time: '3-10 months' });
     expect(isReady(role)).toBe(true);
   });
 
