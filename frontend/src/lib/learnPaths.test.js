@@ -24,7 +24,7 @@ describe('learning paths search', () => {
     expect(new Set(ROLES.map((r) => r.id)).size).toBe(101);
     expect(INDUSTRIES).toHaveLength(15);
     ROLES.forEach((r) => { expect(INDUSTRIES.some((i) => i.id === r.industry)).toBe(true); expect(r.line).toBeTruthy(); expect(r.keywords.length).toBeGreaterThan(0); });
-    expect(ROLES.filter((r) => r.ready).map((r) => r.id)).toEqual(['full-stack-developer', 'backend-developer', 'software-tester', 'ai-engineer', 'data-analyst', 'data-scientist', 'prompt-engineer', 'cloud-engineer', 'cyber-security-analyst', 'accountant', 'digital-marketing-executive', 'medical-coder', 'data-engineer', 'power-bi-developer', 'soc-analyst']);
+    expect(ROLES.filter((r) => r.ready).map((r) => r.id)).toEqual(['full-stack-developer', 'backend-developer', 'software-tester', 'ai-engineer', 'data-analyst', 'data-scientist', 'prompt-engineer', 'cloud-engineer', 'cyber-security-analyst', 'accountant', 'digital-marketing-executive', 'medical-coder', 'bpo-support-executive', 'data-engineer', 'power-bi-developer', 'soc-analyst']);
   });
 });
 
