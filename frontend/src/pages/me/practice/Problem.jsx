@@ -11,7 +11,7 @@ import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcBug, IcCheck, IcColumns, IcEdit, IcFocus, IcMaximize, IcMinimize, IcMoon, IcPlay, IcRefresh, IcStop, IcSun, IcUpload } from '../../../components/icons';
 import CodeEditor from '../../playground/CodeEditor';
-import { neighbours, problemById, topicById } from '../../../lib/coding';
+import { neighbours, nextTopicStart, problemById, topicById } from '../../../lib/coding';
 import { allCases, startCases, withAnswers } from '../../../lib/coding/cases';
 import { LANGS, langById, looksLike, starterFor } from '../../../lib/coding/langs';
 import { formatCode } from '../../../lib/coding/formatCode';
@@ -365,6 +365,7 @@ export default function Problem() {
   }
   const t = topicById(p.topic);
   const { prev, next } = neighbours(p.id);
+  const nextStart = next ? null : nextTopicStart(p.id);
   return (
     <div className="stack g12 pp-page">
       <nav className="pp-top" aria-label="Problems">
@@ -372,6 +373,8 @@ export default function Problem() {
         <span className="row g8">
           {prev ? <Link className="btn btn-outline pp-navbtn" to={`/me/practice/coding/${prev.id}`} data-testid="px-prev" aria-label="Previous problem"><IcArrowLeft size={16} />Previous</Link> : null}
           {next ? <Link className="btn btn-outline pp-navbtn" to={`/me/practice/coding/${next.id}`} data-testid="px-next" aria-label="Next problem">Next<IcArrowRight size={16} /></Link> : null}
+          {!next && nextStart ? <Link className="btn btn-outline pp-navbtn" to={`/me/practice/coding/${nextStart.id}`} data-testid="px-next-topic" aria-label={`Next topic: ${topicById(nextStart.topic).name}`}>Next topic<IcArrowRight size={16} /></Link> : null}
+          {!next && !nextStart ? <Link className="btn btn-outline pp-navbtn" to="/me/practice/coding" data-testid="px-all-topics">Back to all topics</Link> : null}
         </span>
       </nav>
       <Workspace key={p.id} p={p} />
