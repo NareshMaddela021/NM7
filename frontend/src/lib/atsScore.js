@@ -31,6 +31,8 @@ export function jobMatch(d, jd) {
   return { keywords, found, missing: keywords.filter((k) => !found.includes(k)) };
 }
 
+export const BULLETS_TODO = 'Add bullets to your projects or internships';
+
 export function atsScore(data, jd = '') {
   const d = plainResume(visibleResume(data)); // the scan sees only what prints, as text (no bold markers)
   const ds = { ...DEFAULT_DESIGN, ...(d.design || {}) };
@@ -46,8 +48,11 @@ export function atsScore(data, jd = '') {
     ['LinkedIn link', 5, !!d.links?.linkedin, 'Add a LinkedIn link — recruiters check it.'],
     ['Summary of 150–450 characters', 10, (d.summary || '').length >= 150 && (d.summary || '').length <= 450, 'Write a 3–4 sentence summary with one result.'],
     ['Experience or projects', 10, (d.exp || []).some((e) => e.role || e.company) || (d.proj || []).some((p) => p.title), 'Add internships or projects.'],
-    ['Results with numbers', 15, bullets.length > 0 && withNum / bullets.length >= 0.5, `${withNum} of ${bullets.length} bullets have a number — aim for half.`, bullets.length ? Math.round(15 * Math.min(1, withNum / Math.max(1, bullets.length) / 0.5)) : 0],
-    ['Bullets start with strong action verbs', 10, bullets.length > 0 && strong / bullets.length >= 0.7, 'Start bullets with verbs like Built, Reduced, Led.', bullets.length ? Math.round(10 * Math.min(1, strong / bullets.length / 0.7)) : 0],
+    // with no bullets at all, the two bullet checks are left out (of the score and the count): see `todo` below
+    ...(bullets.length ? [
+      ['Results with numbers', 15, withNum / bullets.length >= 0.5, `${withNum} of ${bullets.length} bullets have a number — aim for half.`, Math.round(15 * Math.min(1, withNum / bullets.length / 0.5))],
+      ['Bullets start with strong action verbs', 10, strong / bullets.length >= 0.7, 'Start bullets with verbs like Built, Reduced, Led.', Math.round(10 * Math.min(1, strong / bullets.length / 0.7))],
+    ] : []),
     ['8+ relevant skills', 10, skills >= 8, `${skills} skills listed — add the ones the job asks for.`, Math.round(10 * Math.min(1, skills / 8))],
     ['Education with dates', 5, (d.edu || []).some((e) => e.degree && (e.to || e.from)), 'Add your degree with years.'],
     ['ATS-safe layout', 10, atsCheck(ds, d).score >= 90, 'One column and no photo read best in tracking systems.'],
@@ -56,5 +61,7 @@ export function atsScore(data, jd = '') {
   if (m.keywords.length) checks.push(['Matches the job description', 10, m.found.length / m.keywords.length >= 0.7, `${m.found.length} of ${m.keywords.length} job keywords found.`, Math.round(10 * (m.found.length / m.keywords.length))]);
   const max = checks.reduce((s, c) => s + c[1], 0);
   const got = checks.reduce((s, [, w, ok, , partial]) => s + (partial !== undefined ? partial : ok ? w : 0), 0);
-  return { score: Math.round((got / max) * 100), checks: checks.map(([label, w, ok, tip]) => ({ label, ok, tip, weight: w })), match: m };
+  // todo: what to do first that is not a scored check (no bullets yet: add some, then they are checked)
+  const todo = bullets.length ? [] : [{ label: BULLETS_TODO, ok: false, tip: 'Write 2–3 short lines for each project or internship: what you did and the result.', weight: 0 }];
+  return { score: Math.round((got / max) * 100), checks: checks.map(([label, w, ok, tip]) => ({ label, ok, tip, weight: w })), todo, match: m };
 }
