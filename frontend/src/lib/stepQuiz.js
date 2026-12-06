@@ -3,8 +3,26 @@
 // Pass mark 70%: 7 of 10, or 4 of 5 for the projects step. Options are shuffled on every attempt.
 import AI_ENGINEER from '../content/quizzes/ai-engineer.json';
 import DATA_ANALYST from '../content/quizzes/data-analyst.json';
+import DATA_SCIENTIST from '../content/quizzes/data-scientist.json';
+import POWER_BI_DEVELOPER from '../content/quizzes/power-bi-developer.json';
+import DATA_ENGINEER from '../content/quizzes/data-engineer.json';
+import PROMPT_ENGINEER from '../content/quizzes/prompt-engineer.json';
+import FULL_STACK_DEVELOPER from '../content/quizzes/full-stack-developer.json';
+import BACKEND_DEVELOPER from '../content/quizzes/backend-developer.json';
+import SOFTWARE_TESTER from '../content/quizzes/software-tester.json';
+import CLOUD_ENGINEER from '../content/quizzes/cloud-engineer.json';
+import CYBER_SECURITY_ANALYST from '../content/quizzes/cyber-security-analyst.json';
+import SOC_ANALYST from '../content/quizzes/soc-analyst.json';
+import DIGITAL_MARKETING_EXECUTIVE from '../content/quizzes/digital-marketing-executive.json';
+import ACCOUNTANT from '../content/quizzes/accountant.json';
+import MEDICAL_CODER from '../content/quizzes/medical-coder.json';
+import BPO_SUPPORT_EXECUTIVE from '../content/quizzes/bpo-support-executive.json';
+import FORWARD_DEPLOYED_ENGINEER from '../content/quizzes/forward-deployed-engineer.json';
+import FRONTEND_DEVELOPER from '../content/quizzes/frontend-developer.json';
+import ANDROID_DEVELOPER from '../content/quizzes/android-developer.json';
+import IOS_DEVELOPER from '../content/quizzes/ios-developer.json';
 
-export const QUIZZES = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST };
+export const QUIZZES = { 'ai-engineer': AI_ENGINEER, 'data-analyst': DATA_ANALYST, 'data-scientist': DATA_SCIENTIST, 'power-bi-developer': POWER_BI_DEVELOPER, 'data-engineer': DATA_ENGINEER, 'prompt-engineer': PROMPT_ENGINEER, 'full-stack-developer': FULL_STACK_DEVELOPER, 'backend-developer': BACKEND_DEVELOPER, 'software-tester': SOFTWARE_TESTER, 'cloud-engineer': CLOUD_ENGINEER, 'cyber-security-analyst': CYBER_SECURITY_ANALYST, 'soc-analyst': SOC_ANALYST, 'digital-marketing-executive': DIGITAL_MARKETING_EXECUTIVE, 'accountant': ACCOUNTANT, 'medical-coder': MEDICAL_CODER, 'bpo-support-executive': BPO_SUPPORT_EXECUTIVE, 'forward-deployed-engineer': FORWARD_DEPLOYED_ENGINEER, 'frontend-developer': FRONTEND_DEVELOPER, 'android-developer': ANDROID_DEVELOPER, 'ios-developer': IOS_DEVELOPER };
 
 export const quizFor = (slug, stepId) => QUIZZES[slug]?.steps?.[stepId] || null;
 export const passMark = (n, pct = 70) => Math.ceil((pct * n) / 100 - 1e-9);

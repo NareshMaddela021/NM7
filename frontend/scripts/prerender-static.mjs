@@ -12,8 +12,10 @@ import { loadStatic } from './og-images.mjs';
 
 const ORIGIN = 'https://nm7.si';
 
-/** Public pages that get their own file but are not in the sitemap (the code playground: not linked from the menus yet). */
-export const UNLISTED_ROUTES = ['/playground'];
+/** Public pages that get their own file (own title, description and canonical) but are not in the sitemap, and are
+ * "noindex, follow" (src/lib/meta.js): /reports while no report is published (HIDDEN_UNTIL_READY; the API's
+ * sitemap-reports.xml lists it once one is) and /status, an ops page that is not for search (NOT_FOR_SEARCH). */
+export const UNLISTED_ROUTES = ['/reports', '/status'];
 
 // the official pages about Nm7 that only scripts/prerender-features.mjs writes (/about and the feature pages, with their
 // words and JSON-LD). /pricing and /playground keep their file from this step too; prerender-features.mjs, which runs

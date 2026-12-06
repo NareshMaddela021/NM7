@@ -25,7 +25,11 @@ self.onmessage = (ev) => {
   try {
     f = new Function('console', `${code}\n;return typeof ${fn} === 'function' ? ${fn} : undefined;\n//# sourceURL=solution.js`)(console);
   } catch (e) {
-    post({ type: 'result', json: JSON.stringify({ error: where(e), printed: take(), cases: [] }) });
+    const printed = take();
+    if (!(e instanceof SyntaxError)) { post({ type: 'result', json: JSON.stringify({ error: where(e), printed, cases: [] }) }); return; }
+    // the browser gives no line for a syntax error: find it with acorn, loaded only now
+    import('./jsSyntax').then((m) => m.syntaxWhere(code, e), () => where(e))
+      .then((error) => post({ type: 'result', json: JSON.stringify({ error, printed, cases: [] }) }));
     return;
   }
   const printed = take();
