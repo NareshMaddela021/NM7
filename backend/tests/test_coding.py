@@ -38,7 +38,13 @@ async def test_code_per_language_notes_and_submissions(client, outbox):
     await signup(client, outbox)
     await client.put("/api/me/coding/b001", json={"code": "def f(): pass"})
     r = await client.put("/api/me/coding/b001", json={"code": "function f() {}", "lang": "javascript"})
-    assert r.json()["codes"] == {"python": "def f(): pass", "javascript": "function f() {}", "java": "", "cpp": "", "sql": ""}
+    assert r.json()["codes"] == {
+        "python": "def f(): pass",
+        "javascript": "function f() {}",
+        "java": "",
+        "cpp": "",
+        "sql": "",
+    }
     assert r.json()["code"] == "def f(): pass"  # the Python code stays in "code" (older pages read it)
     r = await client.put("/api/me/coding/b001", json={"notes": "Use n % 2."})
     assert r.json()["notes"] == "Use n % 2." and r.json()["codes"]["javascript"] == "function f() {}"
@@ -73,6 +79,8 @@ async def test_sql_practice_code_is_saved_per_problem(client, outbox):
     r = await client.put("/api/me/coding/sql-select-e1", json={"lang": "sql", "code": "SELECT name FROM customers;"})
     assert r.status_code == 200 and r.json()["codes"]["sql"] == "SELECT name FROM customers;"
     sub = {"lang": "sql", "verdict": "accepted", "passed": 3, "total": 3}
-    r = await client.put("/api/me/coding/sql-select-e1", json={"lang": "sql", "code": "SELECT 1;", "passed": True, "submission": sub})
+    r = await client.put(
+        "/api/me/coding/sql-select-e1", json={"lang": "sql", "code": "SELECT 1;", "passed": True, "submission": sub}
+    )
     body = r.json()
     assert body["codes"]["sql"] == "SELECT 1;" and body["solved"] is True and body["submissions"][0]["lang"] == "sql"
