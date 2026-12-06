@@ -135,6 +135,6 @@ describe('robots.txt', () => {
   it('points at the sitemap index and the real sitemap files only', () => {
     const robots = robotsTxt();
     expect([...robots.matchAll(/^Sitemap: (.+)$/gm)].map((m) => m[1])).toEqual(ROBOTS_SITEMAPS);
-    expect(ROBOTS_SITEMAPS).toEqual(['https://nm7.si/sitemap.xml', 'https://nm7.si/sitemap-pages.xml', 'https://nm7.si/sitemap-jobs.xml', 'https://nm7.si/sitemap-salaries.xml', 'https://nm7.si/sitemap-landing.xml', 'https://nm7.si/sitemap-reports.xml']);
+    expect(ROBOTS_SITEMAPS).toEqual(['https://nm7.si/sitemap.xml', 'https://nm7.si/sitemap-pages.xml', 'https://nm7.si/sitemap-jobs.xml', 'https://nm7.si/sitemap-salaries.xml', 'https://nm7.si/sitemap-landing.xml', 'https://nm7.si/sitemap-cities.xml', 'https://nm7.si/sitemap-reports.xml']);
   });
 });
