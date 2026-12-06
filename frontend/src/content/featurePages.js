@@ -188,7 +188,7 @@ export const PAGES = {
   playground: {
     path: '/playground',
     h1: 'Code playground',
-    metaTitle: 'Code playground — run Python, JavaScript, SQL and web code free in your browser',
+    metaTitle: 'Code playground: run Python, JavaScript and SQL free',
     description: `Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free in your browser, nothing to install. Share a read-only link. Nm7, ${TAGLINE}.`,
     live: 'playground',
     get answer() {

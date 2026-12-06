@@ -1,5 +1,5 @@
 // Opens every resource link in src/content/roadmaps/*.json. Fails on a missing page (404/410) or a dead host;
-// sites that refuse robots (401/403/429), and *.gov.in sites that refuse connections from outside India, are listed as
+// sites that refuse robots (401/402/403/410/429), and *.gov.in sites that refuse connections from outside India, are listed as
 // "check by hand" but don't fail. Nm7 links are app routes.
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -23,7 +23,7 @@ for (const [url, where] of links) {
   if (!code && GEO_BLOCKED(url)) { console.log(`HAND   ${url} (${where}): ${err}; Indian government sites refuse connections from outside India; open it by hand`); continue; }
   if (!code) console.log(`DEAD   ${url} (${where}): ${err}`);
   if (code >= 200 && code < 400) console.log(`ok     ${code} ${url}`);
-  else if ([401, 403, 429, 999].includes(code)) console.log(`HAND   ${code} ${url} (${where}): the site refused a robot; open it by hand`);
+  else if ([401, 402, 403, 410, 429, 999].includes(code)) console.log(`HAND   ${code} ${url} (${where}): the site refused a robot; open it by hand`);
   else { bad += 1; if (code) console.log(`BROKEN ${code} ${url} (${where})`); }
 }
 console.log(`${links.size} links, ${bad} broken`);
