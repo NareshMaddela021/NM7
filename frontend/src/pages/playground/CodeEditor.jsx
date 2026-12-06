@@ -2,6 +2,7 @@
 // Monaco loads on first use (./monaco.js, its own chunks).
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { editorLanguage } from '../../lib/playground/templates';
+import { pythonEnter } from '../../lib/coding/pyEnter';
 
 let loading;
 const loadMonaco = () => (loading ||= import('./monaco').then((m) => m.default, (e) => { loading = undefined; throw e; }));
@@ -54,6 +55,20 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
         scrollBeyondLastLine: false, tabSize: 2, wordWrap: 'on', ariaLabel: label, fixedOverflowWidgets: true,
       });
       ed.current.onDidChangeCursorPosition((e) => cursor.current?.(e.position.lineNumber, e.position.column));
+      // Python: Enter after a line ending in ":" always indents one more level (Monaco's own rule can miss when typing fast)
+      const editor = ed.current;
+      editor.addCommand(monaco.KeyCode.Enter, () => {
+        const m = editor.getModel();
+        const sels = editor.getSelections() || [];
+        const at = sels.length === 1 && sels[0].isEmpty() ? sels[0].getPosition() : null;
+        const line = at && m ? m.getLineContent(at.lineNumber) : '';
+        const go = at && pythonEnter(line.slice(0, at.column - 1), line.slice(at.column - 1), m.getOptions().tabSize);
+        if (!go) { editor.trigger('keyboard', 'type', { text: '\n' }); return; }
+        const range = new monaco.Range(at.lineNumber, at.column, at.lineNumber, at.column + go.drop);
+        editor.executeEdits('python-enter', [{ range, text: go.text, forceMoveMarkers: true }]);
+        editor.setPosition({ lineNumber: at.lineNumber + 1, column: go.text.length });
+        editor.revealPosition(editor.getPosition());
+      }, "editorTextFocus && !editorReadonly && editorLangId == 'python' && !suggestWidgetVisible && !inSnippetMode && !inlineSuggestionVisible");
       setState('ready');
     }, () => { if (!dead) setState('failed'); });
     return () => {
