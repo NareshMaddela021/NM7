@@ -214,3 +214,12 @@ export function readDriverOutput(stdout, count) {
   rows.forEach((r) => { r.out = r.out.replace(/\n+$/, ''); });
   return rows;
 }
+
+/** The code in the box looks like the other language (Python typed with JavaScript picked, or the other way round):
+ *  'python' | 'javascript' | null. Only clear signs count: a def line, or a function / const / let / var line. */
+export function looksLike(lang, code) {
+  const text = String(code || '');
+  if (lang === 'javascript' && /^\s*def\s+\w+\s*\(.*\)\s*(->.*)?:\s*(#.*)?$/m.test(text)) return 'python';
+  if (lang === 'python' && /^\s*(function\s*\*?\s*\w*\s*\(|(const|let|var)\s+\w+\s*=|console\.log\s*\()/m.test(text)) return 'javascript';
+  return null;
+}

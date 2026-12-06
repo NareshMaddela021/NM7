@@ -19,7 +19,11 @@ export function headline(res) {
   if (res.status !== 'ok') return res.status === 'soon' ? 'Coming soon' : res.status === 'stopped' ? 'Stopped' : res.status === 'timeout' ? 'Time limit exceeded' : 'Error';
   const known = res.cases.filter((c) => c.ok !== null);
   const passed = known.filter((c) => c.ok).length;
-  if (res.kind === 'submit') return passed === known.length && known.length ? 'Accepted' : 'Wrong answer';
+  if (res.kind === 'submit') {
+    if (passed === known.length && known.length) return 'Accepted';
+    const first = res.cases.find((c) => c.ok === false || c.error); // a crash on the first failed test is not a wrong answer
+    return first?.error ? 'Runtime error' : 'Wrong answer';
+  }
   if (!known.length) return 'Ran';
   return passed === known.length ? 'All passed' : `${passed} of ${known.length} passed`;
 }
