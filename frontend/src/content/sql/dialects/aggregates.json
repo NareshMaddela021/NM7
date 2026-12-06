@@ -1,0 +1,202 @@
+{
+ "sql-aggregates-e1": {
+  "postgres": "SELECT COUNT(*) AS total_orders,\n       COUNT(partner_id) AS with_partner\nFROM orders;",
+  "pandas": "def solve(orders):\n    return pd.DataFrame({\n        \"total_orders\": [len(orders)],\n        \"with_partner\": [orders[\"partner_id\"].count()],\n    })\n"
+ },
+ "sql-aggregates-e2": {
+  "postgres": "SELECT COUNT(DISTINCT customer_id) AS buyers\nFROM orders;",
+  "pandas": "def solve(orders):\n    return pd.DataFrame({\"buyers\": [orders[\"customer_id\"].nunique()]})\n"
+ },
+ "sql-aggregates-e3": {
+  "postgres": "SELECT SUM(qty) AS units,\n       COUNT(DISTINCT bill_no) AS bills\nFROM sales;",
+  "pandas": "def solve(sales):\n    return pd.DataFrame({\n        \"units\": [sales[\"qty\"].sum()],\n        \"bills\": [sales[\"bill_no\"].nunique()],\n    })\n"
+ },
+ "sql-aggregates-e4": {
+  "postgres": "SELECT MIN(salary) AS lowest,\n       MAX(salary) AS highest\nFROM employees;",
+  "pandas": "def solve(employees):\n    return pd.DataFrame({\n        \"lowest\": [employees[\"salary\"].min()],\n        \"highest\": [employees[\"salary\"].max()],\n    })\n"
+ },
+ "sql-aggregates-e5": {
+  "postgres": "SELECT ROUND(AVG(ctc_lpa), 2) AS avg_ctc\nFROM offers;",
+  "pandas": "def solve(offers):\n    return pd.DataFrame({\"avg_ctc\": [round(offers[\"ctc_lpa\"].mean(), 2)]})\n"
+ },
+ "sql-aggregates-e6": {
+  "postgres": "SELECT class, COUNT(*) AS bookings\nFROM bookings\nGROUP BY class;",
+  "pandas": "def solve(bookings):\n    return bookings.groupby(\"class\", dropna=False).size().reset_index(name=\"bookings\")\n"
+ },
+ "sql-aggregates-e7": {
+  "postgres": "SELECT COUNT(*) AS txns,\n       SUM(amount) AS total\nFROM transactions\nWHERE status = 'success';",
+  "pandas": "def solve(transactions):\n    ok = transactions[transactions[\"status\"] == \"success\"]\n    return pd.DataFrame({\n        \"txns\": [len(ok)],\n        \"total\": [ok[\"amount\"].sum() if len(ok) else None],\n    })\n"
+ },
+ "sql-aggregates-e8": {
+  "postgres": "SELECT player_id, SUM(runs) AS total_runs\nFROM batting\nGROUP BY player_id;",
+  "pandas": "def solve(batting):\n    return batting.groupby(\"player_id\", as_index=False)[\"runs\"].sum()\n"
+ },
+ "sql-aggregates-e9": {
+  "postgres": "SELECT stars, COUNT(*) AS ratings\nFROM ratings\nGROUP BY stars;",
+  "pandas": "def solve(ratings):\n    return ratings.groupby(\"stars\", dropna=False).size().reset_index(name=\"ratings\")\n"
+ },
+ "sql-aggregates-e10": {
+  "postgres": "SELECT status, SUM(fee) AS total_fee\nFROM appointments\nGROUP BY status;",
+  "pandas": "def solve(appointments):\n    return appointments.groupby(\"status\", dropna=False)[\"fee\"].sum(min_count=1).reset_index()\n"
+ },
+ "sql-aggregates-e11": {
+  "postgres": "SELECT learner_id, COUNT(*) AS lessons\nFROM lessons_done\nGROUP BY learner_id;",
+  "pandas": "def solve(lessons_done):\n    return lessons_done.groupby(\"learner_id\").size().reset_index(name=\"lessons\")\n"
+ },
+ "sql-aggregates-e12": {
+  "postgres": "SELECT type,\n       COUNT(*) AS accounts,\n       ROUND(SUM(balance), 2) AS total_balance\nFROM accounts\nGROUP BY type;",
+  "pandas": "def solve(accounts):\n    out = accounts.groupby(\"type\", dropna=False).agg(\n        accounts=(\"account_no\", \"size\"),\n        total_balance=(\"balance\", \"sum\"),\n    ).reset_index()\n    out[\"total_balance\"] = out[\"total_balance\"].round(2)\n    return out\n"
+ },
+ "sql-aggregates-e13": {
+  "postgres": "SELECT status, ROUND(AVG(amount), 2) AS avg_amount\nFROM orders\nGROUP BY status;",
+  "pandas": "def solve(orders):\n    out = orders.groupby(\"status\", dropna=False)[\"amount\"].mean().round(2)\n    return out.reset_index()\n"
+ },
+ "sql-aggregates-e14": {
+  "postgres": "SELECT payment_mode, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_mode;",
+  "pandas": "def solve(orders):\n    return orders.groupby(\"payment_mode\", dropna=False).size().reset_index(name=\"orders\")\n"
+ },
+ "sql-aggregates-e15": {
+  "postgres": "SELECT dept_id, COUNT(*) AS headcount\nFROM employees\nGROUP BY dept_id;",
+  "pandas": "def solve(employees):\n    return employees.groupby(\"dept_id\", dropna=False).size().reset_index(name=\"headcount\")\n"
+ },
+ "sql-aggregates-e16": {
+  "postgres": "SELECT category,\n       COUNT(*) AS products,\n       ROUND(AVG(price), 2) AS avg_price\nFROM products\nGROUP BY category;",
+  "pandas": "def solve(products):\n    out = products.groupby(\"category\", dropna=False).agg(\n        products=(\"product_id\", \"size\"),\n        avg_price=(\"price\", \"mean\"),\n    ).reset_index()\n    out[\"avg_price\"] = out[\"avg_price\"].round(2)\n    return out\n"
+ },
+ "sql-aggregates-e17": {
+  "postgres": "SELECT doctor_id, status, COUNT(*) AS appointments\nFROM appointments\nGROUP BY doctor_id, status;",
+  "pandas": "def solve(appointments):\n    return (appointments.groupby([\"doctor_id\", \"status\"], dropna=False)\n            .size().reset_index(name=\"appointments\"))\n"
+ },
+ "sql-aggregates-e18": {
+  "postgres": "SELECT company_id, COUNT(*) AS offers, MAX(ctc_lpa) AS best_ctc\nFROM offers\nGROUP BY company_id;",
+  "pandas": "def solve(offers):\n    return offers.groupby(\"company_id\", dropna=False).agg(\n        offers=(\"roll_no\", \"size\"),\n        best_ctc=(\"ctc_lpa\", \"max\"),\n    ).reset_index()\n"
+ },
+ "sql-aggregates-e19": {
+  "postgres": "SELECT device, SUM(minutes_watched) AS minutes\nFROM watch_history\nGROUP BY device;",
+  "pandas": "def solve(watch_history):\n    return (watch_history.groupby(\"device\", dropna=False)[\"minutes_watched\"]\n            .sum(min_count=1).reset_index())\n"
+ },
+ "sql-aggregates-e20": {
+  "postgres": "SELECT sender_id, COUNT(*) AS txns\nFROM transactions\nGROUP BY sender_id\nHAVING COUNT(*) > 2;",
+  "pandas": "def solve(transactions):\n    out = transactions.groupby(\"sender_id\").size().reset_index(name=\"txns\")\n    return out[out[\"txns\"] > 2]\n"
+ },
+ "sql-aggregates-m1": {
+  "postgres": "SELECT customer_id, SUM(amount) AS delivered_spend\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer_id\nHAVING SUM(amount) > 1000;",
+  "pandas": "def solve(orders):\n    done = orders[orders[\"status\"] == \"delivered\"]\n    out = done.groupby(\"customer_id\", as_index=False)[\"amount\"].sum()\n    return out[out[\"amount\"] > 1000]\n"
+ },
+ "sql-aggregates-m2": {
+  "postgres": "SELECT payment_mode,\n       COUNT(*) AS orders,\n       COUNT(*) FILTER (WHERE coupon_code IS NOT NULL) AS with_coupon\nFROM orders\nGROUP BY payment_mode;",
+  "pandas": "def solve(orders):\n    return orders.assign(coupon=orders[\"coupon_code\"].notna()).groupby(\n        \"payment_mode\", dropna=False).agg(\n        orders=(\"order_id\", \"size\"),\n        with_coupon=(\"coupon\", \"sum\"),\n    ).reset_index()\n"
+ },
+ "sql-aggregates-m3": {
+  "postgres": "SELECT doctor_id,\n       COUNT(*) FILTER (WHERE status = 'completed') AS completed,\n       COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled,\n       COUNT(*) FILTER (WHERE status = 'no-show') AS no_show\nFROM appointments\nGROUP BY doctor_id;",
+  "pandas": "def solve(appointments):\n    counts = pd.crosstab(appointments[\"doctor_id\"], appointments[\"status\"])\n    counts = counts.reindex(columns=[\"completed\", \"cancelled\", \"no-show\"], fill_value=0)\n    return counts.reset_index()\n"
+ },
+ "sql-aggregates-m4": {
+  "postgres": "SELECT train_no,\n       COUNT(*) AS bookings,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'CNF') / COUNT(*), 2) AS cnf_pct\nFROM bookings\nGROUP BY train_no;",
+  "pandas": "def solve(bookings):\n    out = bookings.assign(cnf=bookings[\"status\"] == \"CNF\").groupby(\"train_no\").agg(\n        bookings=(\"pnr\", \"size\"),\n        cnf=(\"cnf\", \"sum\"),\n    ).reset_index()\n    out[\"cnf_pct\"] = (100.0 * out[\"cnf\"] / out[\"bookings\"]).round(2)\n    return out[[\"train_no\", \"bookings\", \"cnf_pct\"]]\n"
+ },
+ "sql-aggregates-m5": {
+  "postgres": "SELECT d.name, ROUND(AVG(e.salary), 2) AS avg_salary\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nGROUP BY d.dept_id, d.name\nHAVING AVG(e.salary) > 1500000;",
+  "pandas": "def solve(employees, departments):\n    df = employees.merge(departments, on=\"dept_id\", suffixes=(\"\", \"_dept\"))\n    out = df.groupby([\"dept_id\", \"name_dept\"], as_index=False)[\"salary\"].mean()\n    out = out[out[\"salary\"] > 1500000]\n    return out.assign(salary=out[\"salary\"].round(2))[[\"name_dept\", \"salary\"]]\n"
+ },
+ "sql-aggregates-m6": {
+  "postgres": "SELECT r.name, COALESCE(SUM(o.amount), 0) AS revenue\nFROM restaurants r\nLEFT JOIN orders o\n  ON o.restaurant_id = r.restaurant_id AND o.status = 'delivered'\nGROUP BY r.restaurant_id, r.name;",
+  "pandas": "def solve(restaurants, orders):\n    done = orders[orders[\"status\"] == \"delivered\"]\n    df = restaurants.merge(done, on=\"restaurant_id\", how=\"left\")\n    out = df.groupby([\"restaurant_id\", \"name\"], as_index=False)[\"amount\"].sum()\n    return out[[\"name\", \"amount\"]]\n"
+ },
+ "sql-aggregates-m7": {
+  "postgres": "SELECT c.name, COUNT(*) AS loans, SUM(l.amount) AS total_amount\nFROM customers c\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(*) >= 2;",
+  "pandas": "def solve(customers, loans):\n    df = customers.merge(loans, on=\"customer_id\")\n    out = df.groupby([\"customer_id\", \"name\"], as_index=False).agg(\n        loans=(\"loan_id\", \"size\"),\n        total_amount=(\"amount\", \"sum\"),\n    )\n    return out[out[\"loans\"] >= 2][[\"name\", \"loans\", \"total_amount\"]]\n"
+ },
+ "sql-aggregates-m8": {
+  "postgres": "SELECT t.genre, COUNT(*) AS ratings, ROUND(AVG(r.stars), 2) AS avg_stars\nFROM ratings r\nJOIN titles t ON t.title_id = r.title_id\nGROUP BY t.genre;",
+  "pandas": "def solve(ratings, titles):\n    df = ratings.merge(titles, on=\"title_id\")\n    out = df.groupby(\"genre\", dropna=False).agg(\n        ratings=(\"stars\", \"size\"),\n        avg_stars=(\"stars\", \"mean\"),\n    ).reset_index()\n    out[\"avg_stars\"] = out[\"avg_stars\"].round(2)\n    return out\n"
+ },
+ "sql-aggregates-m9": {
+  "postgres": "SELECT p.category, SUM(s.qty * p.price) AS revenue\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nGROUP BY p.category;",
+  "pandas": "def solve(sales, products):\n    df = sales.merge(products, on=\"product_id\")\n    df[\"revenue\"] = df[\"qty\"] * df[\"price\"]\n    return df.groupby(\"category\", dropna=False)[\"revenue\"].sum().reset_index()\n"
+ },
+ "sql-aggregates-m10": {
+  "postgres": "SELECT t.name, SUM(b.runs) AS team_runs\nFROM batting b\nJOIN players p ON p.player_id = b.player_id\nJOIN teams t ON t.team_id = p.team_id\nGROUP BY t.team_id, t.name;",
+  "pandas": "def solve(batting, players, teams):\n    df = (batting.merge(players[[\"player_id\", \"team_id\"]], on=\"player_id\")\n          .merge(teams, on=\"team_id\"))\n    out = df.groupby([\"team_id\", \"name\"], as_index=False)[\"runs\"].sum()\n    return out[[\"name\", \"runs\"]]\n"
+ },
+ "sql-aggregates-m11": {
+  "postgres": "SELECT c.name,\n       COUNT(*) AS students,\n       COUNT(s.cgpa) AS with_cgpa,\n       ROUND(AVG(s.cgpa), 2) AS avg_cgpa\nFROM colleges c\nJOIN students s ON s.college_id = c.college_id\nGROUP BY c.college_id, c.name;",
+  "pandas": "def solve(colleges, students):\n    df = colleges.merge(students, on=\"college_id\", suffixes=(\"\", \"_student\"))\n    g = df.groupby([\"college_id\", \"name\"])[\"cgpa\"]\n    out = pd.DataFrame({\n        \"students\": g.size(),\n        \"with_cgpa\": g.count(),\n        \"avg_cgpa\": g.mean().round(2),\n    }).reset_index()\n    return out[[\"name\", \"students\", \"with_cgpa\", \"avg_cgpa\"]]\n"
+ },
+ "sql-aggregates-m12": {
+  "postgres": "SELECT to_char(done_on, 'YYYY-MM') AS month,\n       COUNT(*) AS lessons,\n       COUNT(DISTINCT learner_id) AS active_learners\nFROM lessons_done\nGROUP BY month;",
+  "pandas": "def solve(lessons_done):\n    df = lessons_done.assign(month=lessons_done[\"done_on\"].str[:7])\n    return df.groupby(\"month\").agg(\n        lessons=(\"learner_id\", \"size\"),\n        active_learners=(\"learner_id\", \"nunique\"),\n    ).reset_index()\n"
+ },
+ "sql-aggregates-m13": {
+  "postgres": "SELECT p.category, SUM(oi.qty) AS units, SUM(oi.qty * oi.price) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category;",
+  "pandas": "def solve(order_items, products):\n    df = order_items.merge(products[[\"product_id\", \"category\"]], on=\"product_id\")\n    df[\"revenue\"] = df[\"qty\"] * df[\"price\"]\n    return df.groupby(\"category\", dropna=False).agg(\n        units=(\"qty\", \"sum\"),\n        revenue=(\"revenue\", \"sum\"),\n    ).reset_index()\n"
+ },
+ "sql-aggregates-m14": {
+  "postgres": "SELECT ward,\n       COUNT(*) AS admissions,\n       ROUND(AVG(discharge_date - admit_date), 2) AS avg_stay_days\nFROM admissions\nGROUP BY ward;",
+  "pandas": "def solve(admissions):\n    stay = (pd.to_datetime(admissions[\"discharge_date\"])\n            - pd.to_datetime(admissions[\"admit_date\"])).dt.days\n    out = admissions.assign(stay=stay).groupby(\"ward\", dropna=False).agg(\n        admissions=(\"admission_id\", \"size\"),\n        avg_stay_days=(\"stay\", \"mean\"),\n    ).reset_index()\n    out[\"avg_stay_days\"] = out[\"avg_stay_days\"].round(2)\n    return out\n"
+ },
+ "sql-aggregates-m15": {
+  "postgres": "SELECT class,\n       ROUND(AVG(age), 2) AS avg_age,\n       COUNT(*) - COUNT(age) AS unknown_age\nFROM bookings\nGROUP BY class;",
+  "pandas": "def solve(bookings):\n    g = bookings.groupby(\"class\", dropna=False)[\"age\"]\n    return pd.DataFrame({\n        \"avg_age\": g.mean().round(2),\n        \"unknown_age\": g.size() - g.count(),\n    }).reset_index()\n"
+ },
+ "sql-aggregates-m16": {
+  "postgres": "SELECT user_id, SUM(minutes_watched) AS minutes\nFROM watch_history\nWHERE EXTRACT(YEAR FROM watched_on) = 2025\nGROUP BY user_id\nHAVING SUM(minutes_watched) > 60;",
+  "pandas": "def solve(watch_history):\n    w = watch_history[watch_history[\"watched_on\"].str[:4] == \"2025\"]\n    out = w.groupby(\"user_id\", as_index=False)[\"minutes_watched\"].sum()\n    return out[out[\"minutes_watched\"] > 60]\n"
+ },
+ "sql-aggregates-m17": {
+  "postgres": "SELECT loan_id,\n       COUNT(paid_date) AS paid,\n       COUNT(*) - COUNT(paid_date) AS unpaid,\n       COUNT(*) FILTER (WHERE paid_date > due_date) AS late\nFROM emi_payments\nGROUP BY loan_id;",
+  "pandas": "def solve(emi_payments):\n    late = pd.to_datetime(emi_payments[\"paid_date\"]) > pd.to_datetime(emi_payments[\"due_date\"])\n    g = emi_payments.assign(late=late).groupby(\"loan_id\")\n    return pd.DataFrame({\n        \"paid\": g[\"paid_date\"].count(),\n        \"unpaid\": g.size() - g[\"paid_date\"].count(),\n        \"late\": g[\"late\"].sum(),\n    }).reset_index()\n"
+ },
+ "sql-aggregates-m18": {
+  "postgres": "SELECT player_id,\n       SUM(runs) AS runs,\n       SUM(balls) AS balls,\n       ROUND(100.0 * SUM(runs) / SUM(balls), 2) AS strike_rate\nFROM batting\nGROUP BY player_id\nHAVING SUM(balls) >= 30;",
+  "pandas": "def solve(batting):\n    out = batting.groupby(\"player_id\", as_index=False)[[\"runs\", \"balls\"]].sum()\n    out = out[out[\"balls\"] >= 30]\n    return out.assign(strike_rate=(100.0 * out[\"runs\"] / out[\"balls\"]).round(2))\n"
+ },
+ "sql-aggregates-m19": {
+  "postgres": "SELECT d.name,\n       COUNT(*) AS headcount,\n       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM employees), 2) AS pct_of_company\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nGROUP BY d.dept_id, d.name;",
+  "pandas": "def solve(employees, departments):\n    df = employees.merge(departments, on=\"dept_id\", suffixes=(\"\", \"_dept\"))\n    out = df.groupby([\"dept_id\", \"name_dept\"]).size().reset_index(name=\"headcount\")\n    out[\"pct_of_company\"] = (100.0 * out[\"headcount\"] / len(employees)).round(2)\n    return out[[\"name_dept\", \"headcount\", \"pct_of_company\"]]\n"
+ },
+ "sql-aggregates-m20": {
+  "postgres": "SELECT c.city, COUNT(DISTINCT o.restaurant_id) AS restaurants\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city IS NOT NULL\nGROUP BY c.city;",
+  "pandas": "def solve(customers, orders):\n    df = customers[customers[\"city\"].notna()].merge(orders, on=\"customer_id\")\n    return df.groupby(\"city\")[\"restaurant_id\"].nunique().reset_index()\n"
+ },
+ "sql-aggregates-h1": {
+  "postgres": "WITH ok AS (\n  SELECT * FROM transactions WHERE status = 'success'\n), sent AS (\n  SELECT sender_id AS user_id, SUM(amount) AS amt FROM ok GROUP BY sender_id\n), recv AS (\n  SELECT receiver_id AS user_id, SUM(amount) AS amt FROM ok GROUP BY receiver_id\n)\nSELECT u.name,\n       COALESCE(s.amt, 0) AS sent,\n       COALESCE(r.amt, 0) AS received,\n       COALESCE(r.amt, 0) - COALESCE(s.amt, 0) AS net\nFROM users u\nLEFT JOIN sent s ON s.user_id = u.user_id\nLEFT JOIN recv r ON r.user_id = u.user_id;",
+  "pandas": "def solve(users, transactions):\n    ok = transactions[transactions[\"status\"] == \"success\"]\n    sent = ok.groupby(\"sender_id\")[\"amount\"].sum()\n    received = ok.groupby(\"receiver_id\")[\"amount\"].sum()\n    out = users[[\"name\"]].copy()\n    out[\"sent\"] = users[\"user_id\"].map(sent).fillna(0)\n    out[\"received\"] = users[\"user_id\"].map(received).fillna(0)\n    out[\"net\"] = out[\"received\"] - out[\"sent\"]\n    return out\n"
+ },
+ "sql-aggregates-h2": {
+  "postgres": "SELECT p.name,\n       COUNT(*) AS lines_sold,\n       COUNT(r.order_id) AS lines_returned,\n       ROUND(100.0 * COUNT(r.order_id) / COUNT(*), 2) AS return_pct\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nLEFT JOIN (SELECT DISTINCT order_id, product_id FROM returns) r\n  ON r.order_id = oi.order_id AND r.product_id = oi.product_id\nGROUP BY p.product_id, p.name;",
+  "pandas": "def solve(order_items, products, returns):\n    ret = returns[[\"order_id\", \"product_id\"]].drop_duplicates().assign(returned=1)\n    df = (order_items.merge(products[[\"product_id\", \"name\"]], on=\"product_id\")\n          .merge(ret, on=[\"order_id\", \"product_id\"], how=\"left\"))\n    out = df.groupby([\"product_id\", \"name\"]).agg(\n        lines_sold=(\"order_id\", \"size\"),\n        lines_returned=(\"returned\", \"count\"),\n    ).reset_index()\n    out[\"return_pct\"] = (100.0 * out[\"lines_returned\"] / out[\"lines_sold\"]).round(2)\n    return out[[\"name\", \"lines_sold\", \"lines_returned\", \"return_pct\"]]\n"
+ },
+ "sql-aggregates-h3": {
+  "postgres": "SELECT r.name,\n       COUNT(*) AS orders,\n       COUNT(*) FILTER (WHERE o.status = 'cancelled') AS cancelled,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE o.status = 'cancelled') / COUNT(*), 2) AS cancel_pct\nFROM restaurants r\nJOIN orders o ON o.restaurant_id = r.restaurant_id\nGROUP BY r.restaurant_id, r.name\nHAVING 100.0 * COUNT(*) FILTER (WHERE o.status = 'cancelled') / COUNT(*) >= 25;",
+  "pandas": "def solve(restaurants, orders):\n    df = restaurants.merge(orders, on=\"restaurant_id\")\n    df[\"cancelled\"] = df[\"status\"] == \"cancelled\"\n    out = df.groupby([\"restaurant_id\", \"name\"]).agg(\n        orders=(\"order_id\", \"size\"),\n        cancelled=(\"cancelled\", \"sum\"),\n    ).reset_index()\n    pct = 100.0 * out[\"cancelled\"] / out[\"orders\"]\n    out = out.assign(cancel_pct=pct.round(2))[pct >= 25]\n    return out[[\"name\", \"orders\", \"cancelled\", \"cancel_pct\"]]\n"
+ },
+ "sql-aggregates-h4": {
+  "postgres": "WITH a AS (\n  SELECT patient_id, SUM(fee) AS amt FROM appointments\n  WHERE status = 'completed' GROUP BY patient_id\n), ad AS (\n  SELECT patient_id, SUM(bill_amount) AS amt FROM admissions GROUP BY patient_id\n), ph AS (\n  SELECT patient_id, SUM(amount) AS amt FROM pharmacy_bills GROUP BY patient_id\n)\nSELECT p.patient_id, p.name,\n       COALESCE(a.amt, 0) + COALESCE(ad.amt, 0) + COALESCE(ph.amt, 0) AS total_spend\nFROM patients p\nLEFT JOIN a ON a.patient_id = p.patient_id\nLEFT JOIN ad ON ad.patient_id = p.patient_id\nLEFT JOIN ph ON ph.patient_id = p.patient_id;",
+  "pandas": "def solve(patients, appointments, admissions, pharmacy_bills):\n    done = appointments[appointments[\"status\"] == \"completed\"]\n    parts = [\n        done.groupby(\"patient_id\")[\"fee\"].sum(),\n        admissions.groupby(\"patient_id\")[\"bill_amount\"].sum(),\n        pharmacy_bills.groupby(\"patient_id\")[\"amount\"].sum(),\n    ]\n    out = patients[[\"patient_id\", \"name\"]].copy()\n    out[\"total_spend\"] = sum(out[\"patient_id\"].map(s).fillna(0) for s in parts)\n    return out\n"
+ },
+ "sql-aggregates-h5": {
+  "postgres": "SELECT c.name,\n       COUNT(DISTINCT s.roll_no) AS students,\n       COUNT(DISTINCT o.roll_no) AS placed,\n       ROUND(100.0 * COUNT(DISTINCT o.roll_no) / COUNT(DISTINCT s.roll_no), 2) AS placed_pct\nFROM colleges c\nJOIN students s ON s.college_id = c.college_id\nLEFT JOIN offers o ON o.roll_no = s.roll_no\nGROUP BY c.college_id, c.name;",
+  "pandas": "def solve(colleges, students, offers):\n    s = students.assign(placed=students[\"roll_no\"].isin(offers[\"roll_no\"]))\n    df = colleges.merge(s, on=\"college_id\", suffixes=(\"\", \"_student\"))\n    out = df.groupby([\"college_id\", \"name\"]).agg(\n        students=(\"roll_no\", \"size\"),\n        placed=(\"placed\", \"sum\"),\n    ).reset_index()\n    out[\"placed_pct\"] = (100.0 * out[\"placed\"] / out[\"students\"]).round(2)\n    return out[[\"name\", \"students\", \"placed\", \"placed_pct\"]]\n"
+ },
+ "sql-aggregates-h6": {
+  "postgres": "SELECT s.sale_date,\n       COUNT(DISTINCT s.bill_no) AS bills,\n       SUM(s.qty * p.price) AS revenue,\n       ROUND(SUM(s.qty * p.price) / COUNT(DISTINCT s.bill_no), 2) AS avg_bill\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nGROUP BY s.sale_date\nORDER BY s.sale_date;",
+  "pandas": "def solve(sales, products):\n    df = sales.merge(products, on=\"product_id\")\n    df[\"value\"] = df[\"qty\"] * df[\"price\"]\n    out = df.groupby(\"sale_date\").agg(\n        bills=(\"bill_no\", \"nunique\"),\n        revenue=(\"value\", \"sum\"),\n    ).reset_index()\n    out[\"avg_bill\"] = (out[\"revenue\"] / out[\"bills\"]).round(2)\n    return out.sort_values(\"sale_date\")\n"
+ },
+ "sql-aggregates-h7": {
+  "postgres": "WITH g AS (\n  SELECT DISTINCT w.user_id, t.genre\n  FROM watch_history w\n  JOIN titles t ON t.title_id = w.title_id\n)\nSELECT u.name, STRING_AGG(g.genre, ', ' ORDER BY g.genre) AS genres\nFROM users u\nJOIN g ON g.user_id = u.user_id\nGROUP BY u.user_id, u.name;",
+  "pandas": "def solve(users, watch_history, titles):\n    g = (watch_history.merge(titles[[\"title_id\", \"genre\"]], on=\"title_id\")\n         [[\"user_id\", \"genre\"]].drop_duplicates().sort_values(\"genre\"))\n    lists = g.groupby(\"user_id\")[\"genre\"].agg(\", \".join).reset_index()\n    return users.merge(lists, on=\"user_id\")[[\"name\", \"genre\"]]\n"
+ },
+ "sql-aggregates-h8": {
+  "postgres": "SELECT CASE WHEN c.credit_score IS NULL THEN 'unknown'\n            WHEN c.credit_score >= 800 THEN '800+'\n            WHEN c.credit_score >= 700 THEN '700-799'\n            ELSE 'below 700' END AS band,\n       COUNT(DISTINCT c.customer_id) AS customers,\n       COUNT(DISTINCT l.customer_id) AS with_loan\nFROM customers c\nLEFT JOIN loans l ON l.customer_id = c.customer_id\nGROUP BY band;",
+  "pandas": "import numpy as np\n\ndef solve(customers, loans):\n    score = customers[\"credit_score\"]\n    band = np.select(\n        [score.isna(), score >= 800, score >= 700],\n        [\"unknown\", \"800+\", \"700-799\"],\n        default=\"below 700\",\n    )\n    df = customers.assign(band=band, has_loan=customers[\"customer_id\"].isin(loans[\"customer_id\"]))\n    return df.groupby(\"band\").agg(\n        customers=(\"customer_id\", \"size\"),\n        with_loan=(\"has_loan\", \"sum\"),\n    ).reset_index()\n"
+ },
+ "sql-aggregates-h9": {
+  "postgres": "WITH done AS (\n  SELECT learner_id, COUNT(DISTINCT lesson_id) AS n\n  FROM lessons_done GROUP BY learner_id\n)\nSELECT to_char(l.signup_date, 'YYYY-MM') AS month,\n       COUNT(*) AS signups,\n       COUNT(*) FILTER (WHERE d.n >= 3) AS finished_3,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE d.n >= 3) / COUNT(*), 2) AS pct\nFROM learners l\nLEFT JOIN done d ON d.learner_id = l.learner_id\nGROUP BY month;",
+  "pandas": "def solve(learners, lessons_done):\n    n = lessons_done.groupby(\"learner_id\")[\"lesson_id\"].nunique()\n    df = learners.assign(\n        month=learners[\"signup_date\"].str[:7],\n        finished=learners[\"learner_id\"].map(n).fillna(0) >= 3,\n    )\n    out = df.groupby(\"month\").agg(\n        signups=(\"learner_id\", \"size\"),\n        finished_3=(\"finished\", \"sum\"),\n    ).reset_index()\n    out[\"pct\"] = (100.0 * out[\"finished_3\"] / out[\"signups\"]).round(2)\n    return out\n"
+ },
+ "sql-aggregates-h10": {
+  "postgres": "SELECT t.name,\n       COUNT(b.pnr) AS bookings,\n       COUNT(*) FILTER (WHERE b.status = 'WL') AS waitlisted,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE b.status = 'WL') / NULLIF(COUNT(b.pnr), 0), 2) AS wl_pct\nFROM trains t\nLEFT JOIN bookings b ON b.train_no = t.train_no\nGROUP BY t.train_no, t.name;",
+  "pandas": "import numpy as np\n\ndef solve(trains, bookings):\n    df = trains.merge(bookings, on=\"train_no\", how=\"left\")\n    df[\"wl\"] = df[\"status\"] == \"WL\"\n    out = df.groupby([\"train_no\", \"name\"]).agg(\n        bookings=(\"pnr\", \"count\"),\n        waitlisted=(\"wl\", \"sum\"),\n    ).reset_index()\n    out[\"wl_pct\"] = (100.0 * out[\"waitlisted\"] / out[\"bookings\"].replace(0, np.nan)).round(2)\n    return out[[\"name\", \"bookings\", \"waitlisted\", \"wl_pct\"]]\n"
+ }
+}

@@ -1,0 +1,202 @@
+{
+ "sql-dates-e1": {
+  "postgres": "SELECT order_id, order_time::date AS order_day\nFROM orders\nWHERE status = 'delivered';",
+  "pandas": "def solve(orders):\n    d = orders[orders['status'] == 'delivered']\n    return pd.DataFrame({'order_id': d['order_id'],\n                         'order_day': pd.to_datetime(d['order_time']).dt.strftime('%Y-%m-%d')})\n"
+ },
+ "sql-dates-e2": {
+  "postgres": "SELECT txn_id, amount, to_char(txn_time, 'YYYY-MM') AS txn_month\nFROM transactions\nWHERE amount >= 10000;",
+  "pandas": "def solve(transactions):\n    t = transactions[transactions['amount'] >= 10000]\n    return pd.DataFrame({'txn_id': t['txn_id'], 'amount': t['amount'],\n                         'txn_month': pd.to_datetime(t['txn_time']).dt.strftime('%Y-%m')})\n"
+ },
+ "sql-dates-e3": {
+  "postgres": "SELECT appt_id, appt_date, EXTRACT(DOW FROM appt_date) AS weekday\nFROM appointments\nWHERE status = 'completed';",
+  "pandas": "def solve(appointments):\n    a = appointments[appointments['status'] == 'completed']\n    return pd.DataFrame({'appt_id': a['appt_id'], 'appt_date': a['appt_date'],\n                         'weekday': pd.to_datetime(a['appt_date']).dt.strftime('%w')})\n"
+ },
+ "sql-dates-e4": {
+  "postgres": "SELECT admission_id, ward, discharge_date - admit_date AS stay_days\nFROM admissions\nWHERE discharge_date IS NOT NULL;",
+  "pandas": "def solve(admissions):\n    a = admissions[admissions['discharge_date'].notna()]\n    days = (pd.to_datetime(a['discharge_date']) - pd.to_datetime(a['admit_date'])).dt.days\n    return pd.DataFrame({'admission_id': a['admission_id'], 'ward': a['ward'], 'stay_days': days})\n"
+ },
+ "sql-dates-e5": {
+  "postgres": "SELECT sale_date, COUNT(DISTINCT bill_no) AS bills\nFROM sales\nGROUP BY sale_date\nORDER BY sale_date;",
+  "pandas": "def solve(sales):\n    out = sales.groupby('sale_date')['bill_no'].nunique().reset_index(name='bills')\n    return out.sort_values('sale_date')\n"
+ },
+ "sql-dates-e6": {
+  "postgres": "SELECT pnr, passenger\nFROM bookings\nWHERE travel_date >= DATE '2024-10-01' AND travel_date < DATE '2024-11-01';",
+  "pandas": "def solve(bookings):\n    month = pd.to_datetime(bookings['travel_date']).dt.strftime('%Y-%m')\n    return bookings.loc[month == '2024-10', ['pnr', 'passenger']]\n"
+ },
+ "sql-dates-e7": {
+  "postgres": "SELECT to_char(join_date, 'YYYY') AS join_year, COUNT(*) AS joined\nFROM employees\nGROUP BY join_year\nORDER BY join_year NULLS FIRST;",
+  "pandas": "def solve(employees):\n    year = pd.to_datetime(employees['join_date']).dt.strftime('%Y')\n    out = employees.groupby(year, dropna=False).size().reset_index(name='joined')\n    out.columns = ['join_year', 'joined']\n    return out.sort_values('join_year', na_position='first')\n"
+ },
+ "sql-dates-e8": {
+  "postgres": "SELECT to_char(signup_date, 'YYYY-MM') AS signup_month, COUNT(*) AS learners\nFROM learners\nGROUP BY signup_month\nORDER BY signup_month NULLS FIRST;",
+  "pandas": "def solve(learners):\n    month = pd.to_datetime(learners['signup_date']).dt.strftime('%Y-%m')\n    out = learners.groupby(month, dropna=False).size().reset_index(name='learners')\n    out.columns = ['signup_month', 'learners']\n    return out.sort_values('signup_month', na_position='first')\n"
+ },
+ "sql-dates-e9": {
+  "postgres": "SELECT order_id, order_date, order_date + 7 AS deliver_by\nFROM orders\nWHERE payment_mode = 'COD';",
+  "pandas": "def solve(orders):\n    o = orders[orders['payment_mode'] == 'COD']\n    return pd.DataFrame({'order_id': o['order_id'], 'order_date': o['order_date'],\n                         'deliver_by': pd.to_datetime(o['order_date']) + pd.Timedelta(days=7)})\n"
+ },
+ "sql-dates-e10": {
+  "postgres": "SELECT account_no, opened_on, DATE '2025-06-30' - opened_on AS age_days\nFROM accounts\nWHERE type = 'savings';",
+  "pandas": "def solve(accounts):\n    a = accounts[accounts['type'] == 'savings']\n    age = (pd.Timestamp('2025-06-30') - pd.to_datetime(a['opened_on'])).dt.days\n    return pd.DataFrame({'account_no': a['account_no'], 'opened_on': a['opened_on'], 'age_days': age})\n"
+ },
+ "sql-dates-e11": {
+  "postgres": "SELECT user_id, name, signup_date, date_trunc('month', signup_date)::date AS month_start\nFROM users;",
+  "pandas": "def solve(users):\n    start = pd.to_datetime(users['signup_date']).dt.to_period('M').dt.to_timestamp()\n    return users[['user_id', 'name', 'signup_date']].assign(month_start=start)\n"
+ },
+ "sql-dates-e12": {
+  "postgres": "SELECT roll_no, company_id, offer_date\nFROM offers\nWHERE EXTRACT(MONTH FROM offer_date) = 12;",
+  "pandas": "def solve(offers):\n    dec = pd.to_datetime(offers['offer_date']).dt.month == 12\n    return offers.loc[dec, ['roll_no', 'company_id', 'offer_date']]\n"
+ },
+ "sql-dates-e13": {
+  "postgres": "SELECT match_id, match_date, venue\nFROM matches\nWHERE EXTRACT(YEAR FROM match_date) = 2025;",
+  "pandas": "def solve(matches):\n    y2025 = pd.to_datetime(matches['match_date']).dt.year == 2025\n    return matches.loc[y2025, ['match_id', 'match_date', 'venue']]\n"
+ },
+ "sql-dates-e14": {
+  "postgres": "SELECT order_id, order_time,\n       (date_trunc('month', order_time) + INTERVAL '1 month - 1 day')::date AS month_end\nFROM orders\nWHERE status = 'cancelled';",
+  "pandas": "def solve(orders):\n    o = orders[orders['status'] == 'cancelled']\n    end = pd.to_datetime(o['order_time']).dt.normalize() + pd.offsets.MonthEnd(0)\n    return pd.DataFrame({'order_id': o['order_id'], 'order_time': o['order_time'], 'month_end': end})\n"
+ },
+ "sql-dates-e15": {
+  "postgres": "SELECT MIN(txn_time)::date AS first_day,\n       MAX(txn_time)::date AS last_day,\n       MAX(txn_time)::date - MIN(txn_time)::date AS days_between\nFROM transactions;",
+  "pandas": "def solve(transactions):\n    day = pd.to_datetime(transactions['txn_time']).dt.normalize()\n    first, last = day.min(), day.max()\n    return pd.DataFrame({'first_day': [first], 'last_day': [last], 'days_between': [(last - first).days]})\n"
+ },
+ "sql-dates-e16": {
+  "postgres": "SELECT EXTRACT(DOW FROM travel_date) AS weekday, COUNT(*) AS bookings\nFROM bookings\nGROUP BY weekday\nORDER BY weekday;",
+  "pandas": "def solve(bookings):\n    weekday = pd.to_datetime(bookings['travel_date']).dt.strftime('%w').rename('weekday')\n    out = bookings.groupby(weekday).size().reset_index(name='bookings')\n    return out.sort_values('weekday')\n"
+ },
+ "sql-dates-e17": {
+  "postgres": "SELECT SUM(qty) AS units\nFROM sales\nWHERE sale_date BETWEEN DATE '2025-03-01' AND DATE '2025-03-03';",
+  "pandas": "def solve(sales):\n    s = sales[sales['sale_date'].between('2025-03-01', '2025-03-03')]\n    return pd.DataFrame({'units': [s['qty'].sum(min_count=1)]})\n"
+ },
+ "sql-dates-e18": {
+  "postgres": "-- like SQLite, 29 Feb rolls over to 1 Mar in a year without one\nSELECT name, join_date,\n       (date_trunc('month', join_date) + INTERVAL '1 year')::date\n         + (EXTRACT(DAY FROM join_date)::int - 1) AS first_anniversary\nFROM employees\nWHERE dept_id = 1;",
+  "pandas": "def solve(employees):\n    e = employees[employees['dept_id'] == 1]\n    d = pd.to_datetime(e['join_date'])\n    # like SQLite, 29 Feb rolls over to 1 Mar in a year without one\n    nxt = d.dt.to_period('M').dt.to_timestamp() + pd.DateOffset(years=1) + pd.to_timedelta(d.dt.day - 1, unit='D')\n    return pd.DataFrame({'name': e['name'], 'join_date': e['join_date'], 'first_anniversary': nxt})\n"
+ },
+ "sql-dates-e19": {
+  "postgres": "SELECT learner_id, MIN(done_on) AS first_lesson, MAX(done_on) AS last_lesson\nFROM lessons_done\nGROUP BY learner_id;",
+  "pandas": "def solve(lessons_done):\n    return (lessons_done.groupby('learner_id')['done_on']\n            .agg(first_lesson='min', last_lesson='max').reset_index())\n"
+ },
+ "sql-dates-e20": {
+  "postgres": "SELECT to_char(bill_date, 'YYYY-MM') AS month, SUM(amount) AS total\nFROM pharmacy_bills\nGROUP BY month\nORDER BY month;",
+  "pandas": "def solve(pharmacy_bills):\n    month = pd.to_datetime(pharmacy_bills['bill_date']).dt.strftime('%Y-%m').rename('month')\n    out = pharmacy_bills.groupby(month)['amount'].sum().reset_index(name='total')\n    return out.sort_values('month')\n"
+ },
+ "sql-dates-m1": {
+  "postgres": "SELECT customer_id, product_id, added_on\nFROM carts\nWHERE added_on >= DATE '2025-03-01' AND added_on < DATE '2025-04-01';",
+  "pandas": "def solve(carts):\n    day = pd.to_datetime(carts['added_on']).dt.normalize()\n    mask = (day >= '2025-03-01') & (day <= '2025-03-31')\n    return carts.loc[mask, ['customer_id', 'product_id', 'added_on']]\n"
+ },
+ "sql-dates-m2": {
+  "postgres": "SELECT status, COUNT(*) AS orders, SUM(amount) AS amount\nFROM orders\nWHERE order_time::date BETWEEN DATE '2025-01-21' AND DATE '2025-01-27'\nGROUP BY status\nORDER BY status;",
+  "pandas": "def solve(orders):\n    day = pd.to_datetime(orders['order_time']).dt.normalize()\n    o = orders[(day >= '2025-01-21') & (day <= '2025-01-27')]\n    out = o.groupby('status').agg(orders=('order_id', 'size'), amount=('amount', 'sum')).reset_index()\n    return out.sort_values('status')\n"
+ },
+ "sql-dates-m3": {
+  "postgres": "SELECT to_char(txn_time, 'YYYY-MM') AS month, COUNT(*) AS txns, SUM(amount) AS total\nFROM transactions\nWHERE status = 'success'\nGROUP BY month\nORDER BY month;",
+  "pandas": "def solve(transactions):\n    t = transactions[transactions['status'] == 'success']\n    t = t.assign(month=pd.to_datetime(t['txn_time']).dt.strftime('%Y-%m'))\n    out = t.groupby('month').agg(txns=('txn_id', 'size'), total=('amount', 'sum')).reset_index()\n    return out.sort_values('month')\n"
+ },
+ "sql-dates-m4": {
+  "postgres": "SELECT date_trunc('week', s.sale_date)::date AS week_start,\n       SUM(s.qty * p.price) AS revenue\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nGROUP BY week_start\nORDER BY week_start;",
+  "pandas": "def solve(sales, products):\n    s = sales.merge(products, on='product_id')\n    day = pd.to_datetime(s['sale_date'])\n    s['week_start'] = day - pd.to_timedelta(day.dt.dayofweek, unit='D')\n    s['revenue'] = s['qty'] * s['price']\n    return s.groupby('week_start')['revenue'].sum().reset_index().sort_values('week_start')\n"
+ },
+ "sql-dates-m5": {
+  "postgres": "SELECT ward, COUNT(*) AS stays,\n       ROUND(AVG(discharge_date - admit_date), 2) AS avg_days\nFROM admissions\nWHERE discharge_date IS NOT NULL\nGROUP BY ward\nORDER BY ward;",
+  "pandas": "def solve(admissions):\n    a = admissions[admissions['discharge_date'].notna()].copy()\n    a['days'] = (pd.to_datetime(a['discharge_date']) - pd.to_datetime(a['admit_date'])).dt.days\n    out = a.groupby('ward').agg(stays=('days', 'size'), avg_days=('days', 'mean')).reset_index()\n    out['avg_days'] = out['avg_days'].round(2)\n    return out.sort_values('ward')\n"
+ },
+ "sql-dates-m6": {
+  "postgres": "SELECT loan_id, due_date, amount, DATE '2024-09-30' - due_date AS days_overdue\nFROM emi_payments\nWHERE paid_date IS NULL AND due_date <= DATE '2024-09-30'\nORDER BY due_date, loan_id;",
+  "pandas": "def solve(emi_payments):\n    e = emi_payments[emi_payments['paid_date'].isna() & (emi_payments['due_date'] <= '2024-09-30')]\n    e = e.assign(days_overdue=(pd.Timestamp('2024-09-30') - pd.to_datetime(e['due_date'])).dt.days)\n    return e.sort_values(['due_date', 'loan_id'])[['loan_id', 'due_date', 'amount', 'days_overdue']]\n"
+ },
+ "sql-dates-m7": {
+  "postgres": "SELECT l.name, MIN(d.done_on) AS first_day, MAX(d.done_on) AS last_day,\n       MAX(d.done_on) - MIN(d.done_on) AS span_days\nFROM learners l\nJOIN lessons_done d ON d.learner_id = l.learner_id\nGROUP BY l.learner_id, l.name;",
+  "pandas": "def solve(learners, lessons_done):\n    m = learners.merge(lessons_done, on='learner_id')\n    out = m.groupby(['learner_id', 'name'])['done_on'].agg(first_day='min', last_day='max').reset_index()\n    out['span_days'] = (pd.to_datetime(out['last_day']) - pd.to_datetime(out['first_day'])).dt.days\n    return out[['name', 'first_day', 'last_day', 'span_days']]\n"
+ },
+ "sql-dates-m8": {
+  "postgres": "SELECT to_char(watched_on, 'YYYY-MM') AS month, COUNT(DISTINCT user_id) AS active_users\nFROM watch_history\nGROUP BY month\nORDER BY month;",
+  "pandas": "def solve(watch_history):\n    month = pd.to_datetime(watch_history['watched_on']).dt.strftime('%Y-%m').rename('month')\n    out = watch_history.groupby(month)['user_id'].nunique().reset_index(name='active_users')\n    return out.sort_values('month')\n"
+ },
+ "sql-dates-m9": {
+  "postgres": "SELECT to_char(travel_date, 'YYYY-MM') AS month,\n       COUNT(*) FILTER (WHERE status = 'CNF') AS confirmed,\n       COUNT(*) FILTER (WHERE status IS DISTINCT FROM 'CNF') AS not_confirmed\nFROM bookings\nGROUP BY month\nORDER BY month;",
+  "pandas": "def solve(bookings):\n    b = bookings.assign(month=pd.to_datetime(bookings['travel_date']).dt.strftime('%Y-%m'),\n                        cnf=bookings['status'] == 'CNF')\n    out = b.groupby('month').agg(confirmed=('cnf', 'sum'), total=('cnf', 'size')).reset_index()\n    out['not_confirmed'] = out['total'] - out['confirmed']\n    return out.sort_values('month')[['month', 'confirmed', 'not_confirmed']]\n"
+ },
+ "sql-dates-m10": {
+  "postgres": "SELECT to_char(join_date - INTERVAL '3 months', 'YYYY') AS fy_start, COUNT(*) AS joined\nFROM employees\nGROUP BY fy_start\nORDER BY fy_start NULLS FIRST;",
+  "pandas": "def solve(employees):\n    fy = (pd.to_datetime(employees['join_date']) - pd.DateOffset(months=3)).dt.strftime('%Y')\n    out = employees.groupby(fy, dropna=False).size().reset_index(name='joined')\n    out.columns = ['fy_start', 'joined']\n    return out.sort_values('fy_start', na_position='first')\n"
+ },
+ "sql-dates-m11": {
+  "postgres": "SELECT roll_no, COUNT(*) AS offers, MIN(offer_date) AS first_offer,\n       MAX(offer_date) - MIN(offer_date) AS days_between\nFROM offers\nGROUP BY roll_no\nHAVING COUNT(*) >= 2;",
+  "pandas": "def solve(offers):\n    out = offers.groupby('roll_no')['offer_date'].agg(offers='size', first_offer='min', last='max').reset_index()\n    out = out[out['offers'] >= 2]\n    out['days_between'] = (pd.to_datetime(out['last']) - pd.to_datetime(out['first_offer'])).dt.days\n    return out[['roll_no', 'offers', 'first_offer', 'days_between']]\n"
+ },
+ "sql-dates-m12": {
+  "postgres": "SELECT to_char(m.match_date, 'YYYY-MM') AS month, SUM(b.runs) AS runs\nFROM batting b\nJOIN matches m ON m.match_id = b.match_id\nGROUP BY month\nORDER BY month;",
+  "pandas": "def solve(batting, matches):\n    m = batting.merge(matches, on='match_id')\n    m['month'] = pd.to_datetime(m['match_date']).dt.strftime('%Y-%m')\n    return m.groupby('month')['runs'].sum().reset_index().sort_values('month')\n"
+ },
+ "sql-dates-m13": {
+  "postgres": "SELECT r.order_id, r.product_id, o.order_date, r.return_date,\n       r.return_date - o.order_date AS days_after\nFROM returns r\nJOIN orders o ON o.order_id = r.order_id\nWHERE r.return_date - o.order_date <= 7;",
+  "pandas": "def solve(returns, orders):\n    m = returns.merge(orders, on='order_id')\n    m['days_after'] = (pd.to_datetime(m['return_date']) - pd.to_datetime(m['order_date'])).dt.days\n    m = m[m['days_after'] <= 7]\n    return m[['order_id', 'product_id', 'order_date', 'return_date', 'days_after']]\n"
+ },
+ "sql-dates-m14": {
+  "postgres": "SELECT c.name, MAX(o.order_time)::date AS last_order\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING MAX(o.order_time)::date < DATE '2025-06-30' - 90;",
+  "pandas": "def solve(customers, orders):\n    o = orders.assign(day=pd.to_datetime(orders['order_time']).dt.normalize())\n    last = o.groupby('customer_id')['day'].max().reset_index(name='last_order')\n    last = last[last['last_order'] < pd.Timestamp('2025-06-30') - pd.Timedelta(days=90)]\n    return customers.merge(last, on='customer_id')[['name', 'last_order']]\n"
+ },
+ "sql-dates-m15": {
+  "postgres": "SELECT user_id, plan, start_date, end_date\nFROM subscriptions\nWHERE start_date <= DATE '2025-01-01'\n  AND (end_date IS NULL OR end_date >= DATE '2025-01-01');",
+  "pandas": "def solve(subscriptions):\n    s = subscriptions\n    live = (s['start_date'] <= '2025-01-01') & (s['end_date'].isna() | (s['end_date'] >= '2025-01-01'))\n    return s.loc[live, ['user_id', 'plan', 'start_date', 'end_date']]\n"
+ },
+ "sql-dates-m16": {
+  "postgres": "SELECT loan_id, start_date, tenure_months,\n       (start_date + make_interval(months => tenure_months))::date AS last_emi\nFROM loans\nWHERE status = 'active'\nORDER BY last_emi, loan_id;",
+  "pandas": "def solve(loans):\n    l = loans[loans['status'] == 'active'].copy()\n    l['last_emi'] = [pd.Timestamp(d) + pd.DateOffset(months=int(n))\n                     for d, n in zip(l['start_date'], l['tenure_months'])]\n    l = l.sort_values(['last_emi', 'loan_id'])\n    return l[['loan_id', 'start_date', 'tenure_months', 'last_emi']]\n"
+ },
+ "sql-dates-m17": {
+  "postgres": "SELECT EXTRACT(DOW FROM appt_date) AS dow, to_char(appt_date, 'Dy') AS day_name,\n       COUNT(*) AS appointments\nFROM appointments\nGROUP BY dow, day_name\nORDER BY dow;",
+  "pandas": "def solve(appointments):\n    day = pd.to_datetime(appointments['appt_date'])\n    a = appointments.assign(dow=day.dt.strftime('%w'), day_name=day.dt.strftime('%a'))\n    out = a.groupby(['dow', 'day_name']).size().reset_index(name='appointments')\n    return out.sort_values('dow')\n"
+ },
+ "sql-dates-m18": {
+  "postgres": "SELECT u.name, MIN(t.txn_time)::date AS first_sent, MAX(t.txn_time)::date AS last_sent,\n       COUNT(*) AS sent\nFROM users u\nJOIN transactions t ON t.sender_id = u.user_id AND t.status = 'success'\nGROUP BY u.user_id, u.name;",
+  "pandas": "def solve(users, transactions):\n    t = transactions[transactions['status'] == 'success']\n    t = t.assign(day=pd.to_datetime(t['txn_time']).dt.normalize())\n    m = users.merge(t, left_on='user_id', right_on='sender_id')\n    out = m.groupby(['user_id', 'name'])['day'].agg(first_sent='min', last_sent='max', sent='size')\n    return out.reset_index()[['name', 'first_sent', 'last_sent', 'sent']]\n"
+ },
+ "sql-dates-m19": {
+  "postgres": "SELECT CASE WHEN EXTRACT(DOW FROM s.sale_date) IN (0, 6) THEN 'weekend' ELSE 'weekday' END AS day_type,\n       COUNT(DISTINCT s.bill_no) AS bills,\n       SUM(s.qty * p.price) AS revenue\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nGROUP BY day_type\nORDER BY day_type;",
+  "pandas": "import numpy as np\n\ndef solve(sales, products):\n    s = sales.merge(products, on='product_id')\n    weekend = pd.to_datetime(s['sale_date']).dt.dayofweek.isin([5, 6])\n    s = s.assign(day_type=np.where(weekend, 'weekend', 'weekday'), revenue=s['qty'] * s['price'])\n    out = s.groupby('day_type').agg(bills=('bill_no', 'nunique'), revenue=('revenue', 'sum')).reset_index()\n    return out.sort_values('day_type')\n"
+ },
+ "sql-dates-m20": {
+  "postgres": "SELECT l.name, COUNT(*) AS lessons\nFROM learners l\nJOIN lessons_done d\n  ON d.learner_id = l.learner_id\n AND date_trunc('month', d.done_on) = date_trunc('month', l.signup_date)\nGROUP BY l.learner_id, l.name;",
+  "pandas": "def solve(learners, lessons_done):\n    m = learners.merge(lessons_done, on='learner_id')\n    same = m['done_on'].str[:7] == m['signup_date'].str[:7]\n    return m[same].groupby(['learner_id', 'name']).size().reset_index(name='lessons')[['name', 'lessons']]\n"
+ },
+ "sql-dates-h1": {
+  "postgres": "WITH m AS (\n  SELECT date_trunc('month', txn_time) AS month, SUM(amount) AS total\n  FROM transactions\n  WHERE status = 'success'\n  GROUP BY 1\n)\nSELECT to_char(cur.month, 'YYYY-MM') AS month, cur.total,\n       prev.total AS prev_total, cur.total - prev.total AS change\nFROM m cur\nLEFT JOIN m prev ON prev.month = cur.month - INTERVAL '1 month'\nORDER BY cur.month;",
+  "pandas": "def solve(transactions):\n    t = transactions[transactions['status'] == 'success']\n    month = pd.to_datetime(t['txn_time']).dt.to_period('M').rename('month')\n    m = t.groupby(month)['amount'].sum().reset_index(name='total')\n    prev = m.assign(month=m['month'] + 1).rename(columns={'total': 'prev_total'})\n    out = m.merge(prev, on='month', how='left').sort_values('month')\n    out['change'] = out['total'] - out['prev_total']\n    out['month'] = out['month'].dt.strftime('%Y-%m')\n    return out\n"
+ },
+ "sql-dates-h2": {
+  "postgres": "SELECT to_char(l.signup_date, 'YYYY-MM') AS signup_month,\n       COUNT(DISTINCT l.learner_id) AS signed_up,\n       COUNT(DISTINCT d.learner_id) AS retained\nFROM learners l\nLEFT JOIN lessons_done d\n  ON d.learner_id = l.learner_id\n AND date_trunc('month', d.done_on) = date_trunc('month', l.signup_date) + INTERVAL '1 month'\nGROUP BY signup_month\nORDER BY signup_month;",
+  "pandas": "def solve(learners, lessons_done):\n    l = learners.assign(month=pd.to_datetime(learners['signup_date']).dt.to_period('M'))\n    d = lessons_done.assign(month=pd.to_datetime(lessons_done['done_on']).dt.to_period('M') - 1)\n    d = d[['learner_id', 'month']].drop_duplicates().assign(kept=1)\n    m = l.merge(d, on=['learner_id', 'month'], how='left')\n    out = m.groupby(m['month'].dt.strftime('%Y-%m')).agg(signed_up=('learner_id', 'nunique'),\n                                                         retained=('kept', 'sum')).reset_index()\n    return out.sort_values('month')\n"
+ },
+ "sql-dates-h3": {
+  "postgres": "SELECT to_char(o.order_date - INTERVAL '3 months', 'YYYY') || '-'\n         || to_char(o.order_date + INTERVAL '9 months', 'YY') AS fy,\n       COUNT(DISTINCT o.order_id) AS orders,\n       SUM(oi.qty * oi.price) AS revenue\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nGROUP BY fy\nORDER BY fy;",
+  "pandas": "def solve(orders, order_items):\n    m = orders.merge(order_items, on='order_id')\n    start = (pd.to_datetime(m['order_date']) - pd.DateOffset(months=3)).dt.year\n    m['fy'] = start.astype(str) + '-' + (start + 1).astype(str).str[-2:]\n    m['revenue'] = m['qty'] * m['price']\n    out = m.groupby('fy').agg(orders=('order_id', 'nunique'), revenue=('revenue', 'sum')).reset_index()\n    return out.sort_values('fy')\n"
+ },
+ "sql-dates-h4": {
+  "postgres": "WITH d AS (\n  SELECT customer_id, order_time::date AS day,\n         LAG(order_time::date) OVER (PARTITION BY customer_id ORDER BY order_time) AS prev_day\n  FROM orders\n)\nSELECT c.name, MAX(d.day - d.prev_day) AS longest_gap\nFROM d\nJOIN customers c ON c.customer_id = d.customer_id\nWHERE d.prev_day IS NOT NULL\nGROUP BY c.customer_id, c.name\nORDER BY longest_gap DESC, c.customer_id;",
+  "pandas": "def solve(orders, customers):\n    o = orders.sort_values('order_time', kind='stable').copy()\n    o['day'] = pd.to_datetime(o['order_time']).dt.normalize()\n    o['gap'] = o.groupby('customer_id')['day'].diff().dt.days\n    gaps = o.dropna(subset=['gap']).groupby('customer_id')['gap'].max().reset_index(name='longest_gap')\n    out = customers.merge(gaps, on='customer_id')\n    out = out.sort_values(['longest_gap', 'customer_id'], ascending=[False, True])\n    return out[['name', 'longest_gap']]\n"
+ },
+ "sql-dates-h5": {
+  "postgres": "SELECT loan_id,\n       COUNT(*) FILTER (WHERE paid_date <= due_date) AS on_time,\n       COUNT(*) FILTER (WHERE paid_date > due_date) AS late,\n       COUNT(*) FILTER (WHERE paid_date IS NULL AND due_date <= DATE '2024-12-31') AS overdue,\n       COALESCE(SUM(paid_date - due_date) FILTER (WHERE paid_date > due_date), 0) AS days_late\nFROM emi_payments\nGROUP BY loan_id\nORDER BY loan_id;",
+  "pandas": "def solve(emi_payments):\n    e = emi_payments.copy()\n    days = (pd.to_datetime(e['paid_date']) - pd.to_datetime(e['due_date'])).dt.days\n    e['on_time'] = days <= 0\n    e['late'] = days > 0\n    e['overdue'] = e['paid_date'].isna() & (e['due_date'] <= '2024-12-31')\n    e['days_late'] = days.where(e['late'], 0)\n    out = e.groupby('loan_id')[['on_time', 'late', 'overdue', 'days_late']].sum().reset_index()\n    return out.sort_values('loan_id')\n"
+ },
+ "sql-dates-h6": {
+  "postgres": "SELECT to_char(m.month, 'YYYY-MM') AS month, COUNT(a.appt_id) AS completed\nFROM generate_series(DATE '2024-07-01', DATE '2025-02-01', INTERVAL '1 month') AS m(month)\nLEFT JOIN appointments a\n  ON date_trunc('month', a.appt_date) = m.month AND a.status = 'completed'\nGROUP BY m.month\nORDER BY m.month;",
+  "pandas": "def solve(appointments):\n    months = pd.period_range('2024-07', '2025-02', freq='M').strftime('%Y-%m')\n    a = appointments[appointments['status'] == 'completed']\n    counts = a.groupby(a['appt_date'].str[:7]).size()\n    out = counts.reindex(months, fill_value=0).rename_axis('month').reset_index(name='completed')\n    return out\n"
+ },
+ "sql-dates-h7": {
+  "postgres": "WITH a AS (\n  SELECT DISTINCT to_char(watched_on, 'YYYY-MM') AS month, user_id FROM watch_history\n),\nf AS (\n  SELECT user_id, to_char(MIN(watched_on), 'YYYY-MM') AS first_month\n  FROM watch_history\n  GROUP BY user_id\n)\nSELECT a.month, COUNT(*) AS active_users,\n       COUNT(*) FILTER (WHERE a.month = f.first_month) AS new_users\nFROM a\nJOIN f ON f.user_id = a.user_id\nGROUP BY a.month\nORDER BY a.month;",
+  "pandas": "def solve(watch_history):\n    w = watch_history.assign(month=pd.to_datetime(watch_history['watched_on']).dt.strftime('%Y-%m'))\n    w['first_month'] = w.groupby('user_id')['month'].transform('min')\n    a = w.drop_duplicates(['month', 'user_id'])\n    a = a.assign(new=a['month'] == a['first_month'])\n    out = a.groupby('month').agg(active_users=('user_id', 'size'), new_users=('new', 'sum')).reset_index()\n    return out.sort_values('month')\n"
+ },
+ "sql-dates-h8": {
+  "postgres": "SELECT p.name, MIN(m.match_date) AS first_match, MAX(m.match_date) AS last_match, COUNT(*) AS innings\nFROM batting b\nJOIN matches m ON m.match_id = b.match_id\nJOIN players p ON p.player_id = b.player_id\nGROUP BY p.player_id, p.name\nHAVING COUNT(DISTINCT EXTRACT(YEAR FROM m.match_date)) >= 2\nORDER BY first_match, p.player_id;",
+  "pandas": "def solve(batting, matches, players):\n    m = batting.merge(matches, on='match_id').merge(players, on='player_id')\n    m['year'] = m['match_date'].str[:4]\n    out = m.groupby(['player_id', 'name']).agg(first_match=('match_date', 'min'), last_match=('match_date', 'max'),\n                                              innings=('match_id', 'size'), years=('year', 'nunique')).reset_index()\n    out = out[out['years'] >= 2].sort_values(['first_match', 'player_id'])\n    return out[['name', 'first_match', 'last_match', 'innings']]\n"
+ },
+ "sql-dates-h9": {
+  "postgres": "SELECT name, join_date,\n       EXTRACT(YEAR FROM age(DATE '2025-06-30', join_date)) AS years_done\nFROM employees\nWHERE join_date IS NOT NULL\nORDER BY years_done DESC, emp_id;",
+  "pandas": "def solve(employees):\n    e = employees[employees['join_date'].notna()].copy()\n    joined = pd.to_datetime(e['join_date'])\n    before = joined.dt.strftime('%m-%d') > '06-30'\n    e['years_done'] = 2025 - joined.dt.year - before.astype(int)\n    e = e.sort_values(['years_done', 'emp_id'], ascending=[False, True])\n    return e[['name', 'join_date', 'years_done']]\n"
+ },
+ "sql-dates-h10": {
+  "postgres": "SELECT u.name, COALESCE(SUM(t.amount), 0) AS received\nFROM users u\nLEFT JOIN transactions t\n  ON t.receiver_id = u.user_id\n AND t.status = 'success'\n AND t.txn_time >= DATE '2025-01-01' AND t.txn_time < DATE '2025-04-01'\nGROUP BY u.user_id, u.name\nORDER BY received DESC, u.user_id;",
+  "pandas": "def solve(users, transactions):\n    t = transactions\n    day = t['txn_time'].str[:10]\n    t = t[(t['status'] == 'success') & (day >= '2025-01-01') & (day <= '2025-03-31')]\n    got = t.groupby('receiver_id')['amount'].sum().reset_index(name='received')\n    out = users.merge(got, left_on='user_id', right_on='receiver_id', how='left')\n    out['received'] = out['received'].fillna(0)\n    out = out.sort_values(['received', 'user_id'], ascending=[False, True])\n    return out[['name', 'received']]\n"
+ }
+}
