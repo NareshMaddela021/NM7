@@ -24,7 +24,7 @@ export default function MeTemplates() {
   const [open, setOpen] = useState(null); // the ready resume shown large
   return (
     <div className="stack g20 mt-page" data-testid="me-templates" data-tab={tab}>
-      <MeHead title="Templates" sub={tab === 'ready' ? 'Ready resumes for freshers. Pick your course, add your details, and edit it in the builder.' : 'Pick a design. See it with the sample person or with your own details.'} />
+      <MeHead title="Templates" sub={tab === 'ready' ? 'Ready resumes for freshers. Pick your course, add your details in 4 steps and download it.' : 'Pick a design. See it with the sample person or with your own details.'} />
       <div className="segmented mt-tabs" role="tablist" aria-label="Templates and ready resumes">
         {TABS.map(([k, l]) => <button key={k} type="button" role="tab" id={`mt-tab-${k}`} aria-controls="mt-panel" aria-selected={tab === k} onClick={() => setParams(k === 'templates' ? {} : { tab: k }, { replace: true })} data-testid={`mt-tab-${k}`}>{l}</button>)}
       </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { demoResume, FILTERS, linkedinOk, readyAnswers, readyRecord, readyResume, sampleById, sampleName, searchSamples, SAMPLES, splitChips } from './readyResumes';
+import { demoResume, FILTERS, isFresherSample, linkedinOk, MAX_SKILL_PICKS, objectiveOf, profileSkillSuggestions, readyAnswers, readyRecord, readyResume, sampleById, sampleName, searchSamples, SAMPLES, splitChips } from './readyResumes';
 import { isSample, sampleParts, withoutSample } from './readySample';
 import { normalizeProfile } from './jobProfile';
 import { buildSections } from '../pages/builder/resumeModel';
@@ -52,6 +52,7 @@ describe('ready resume content', () => {
   it('their own project, internship, objective, skills, certificates, hobbies and strengths replace the sample', () => {
     const a = mine(s, { work: { kind: 'project', title: 'GST filing tracker in Excel', line: 'Tracked 40 invoices a month.' }, summary: 'My own objective.' });
     a.skillsOff = [`${s.skills[0].label.toLowerCase()}|journal entries`]; a.skillsOwn = ['Zoho Books'];
+    a.skillsSuggest = ['Power BI', 'SAP FICO']; // suggestions only print when ticked
     a.certs = ['Advanced Excel', 'My own course']; a.hobbies = ['Chess', 'Yoga', 'Cricket', 'Music', 'Dance']; a.strengths = ['A', 'B', 'C', 'D', 'E', 'F'];
     const d = readyResume(s, a);
     expect(sampleParts(d)).toEqual([]);
@@ -118,16 +119,18 @@ describe('ready resume answers from the Job Profile', () => {
   it('fills every step from the profile, not the account', () => {
     const a = readyAnswers(s, profile, { name: 'NM', email: 'login@example.com', phone: '7777777777' });
     expect(a).toMatchObject({
-      name: 'Ravi Teja', email: 'ravi.teja@example.com', phone: '98765 43210', city: 'Hyderabad', level: 'Junior (1–3 yrs)',
+      name: 'Ravi Teja', email: 'ravi.teja@example.com', phone: '98765 43210', city: 'Hyderabad', level: 'Fresher (0–1 yr)', // a fresher template
       linkedin: 'https://www.linkedin.com/in/ravi-teja', github: 'github.com/ravi-teja', portfolio: 'raviteja.dev',
       college: 'JNTU College of Engineering', degree: 'B.Tech', branch: 'Computer Science', from: '2021', to: '2025', expected: false, grade: '8.4 CGPA',
       c12: { board: 'BIEAP', year: '2021', pct: '96' }, c10: { board: 'BSEAP', year: '2019', pct: '9.8' },
       work: { kind: 'project', title: 'Bus pass app', line: 'Built it in React.' },
       certs: ['AWS Cloud Practitioner'], hobbies: ['Chess', 'Running'], strengths: ['Quick learner', 'Team player'],
-      summary: 'My summary from the profile.', weakness: '',
+      summary: null, summaryFrom: 'template', profileSummary: 'My summary from the profile.', weakness: '',
     });
-    expect(a.skillsOwn).toEqual(['Go']); // Python is already one of the template's chips
-    const d = readyResume(s, a);
+    expect(a.skillsSuggest).toEqual(['Go']); // Python is already one of the template's chips
+    expect(a.skillsPicked).toEqual([]); expect(a.skillsOwn).toEqual([]); // suggestions, not ticked
+    const d = readyResume(s, { ...a, summaryFrom: 'profile' });
+    expect(d.summary).toBe('My summary from the profile.');
     expect(sampleParts(d)).toEqual([]);
     expect(d.personal.phone).toBe('+91 98765 43210');
     expect(d.edu.map((e) => e.degree)).toEqual(['B.Tech', 'Class 12', 'Class 10']);
@@ -211,5 +214,70 @@ describe('the 43 ready resumes', () => {
   });
   it('has no emoji or arrow symbols in the samples', () => {
     expect(JSON.stringify(SAMPLES)).not.toMatch(/[\u2190-\u21FF\u2700-\u27BF\u{1F300}-\u{1FAFF}]/u);
+  });
+});
+
+describe('ready resume pre-fill: Job Profile skills, career objective, experience level', () => {
+  const ece = sampleById('btech-ece');
+  const prof = (skills, extra = {}) => normalizeProfile({ personal: { name: 'Ravi Teja', level: 'Mid (3–6 yrs)' }, skillGroups: [{ id: 'core', label: 'Core', value: skills }], ...extra });
+  const suggest = (skills) => profileSkillSuggestions(ece, { skillGroups: [{ id: 'core', label: 'Core', value: skills }] });
+
+  it('profile skills the template lacks are suggestions, not ticked, and print only when ticked, under Other skills', () => {
+    const a = readyAnswers(ece, prof('FastAPI, Docker, Embedded C'));
+    expect(a.skillsSuggest).toEqual(['FastAPI', 'Docker']); // Embedded C is in the template
+    expect(a.skillsPicked).toEqual([]);
+    const none = readyResume(ece, a);
+    expect(none.skillGroups.map((g) => g.label)).not.toContain('Other skills');
+    expect(JSON.stringify(none.skillGroups)).not.toMatch(/FastAPI|Docker/);
+    const one = readyResume(ece, { ...a, skillsPicked: ['Docker'] });
+    expect(one.skillGroups.at(-1)).toMatchObject({ label: 'Other skills', value: 'Docker' });
+    expect(JSON.stringify(one.skillGroups)).not.toContain('FastAPI');
+  });
+
+  it('no more than 10 ticked skills print', () => {
+    const many = Array.from({ length: 12 }, (_, i) => `Skill ${String.fromCharCode(65 + i)}`);
+    expect(MAX_SKILL_PICKS).toBe(10);
+    const d = readyResume(ece, { ...readyAnswers(ece, null), skillsPicked: many });
+    expect(d.skillGroups.at(-1).value.split(', ')).toEqual(many.slice(0, 10));
+  });
+
+  it('cleans the suggestions: one spelling, no trailing full stops, nothing the template covers', () => {
+    expect(suggest('FastAPI., FastAPI, fastapi, Docker.')).toEqual(['FastAPI', 'Docker']);
+    // "Python (basics)", "MATLAB" and "Arduino" are template chips: compared without the bracket part, case or punctuation
+    expect(suggest('Python, python., MATLAB, arduino, Python (advanced), Git')).toEqual(['Git']);
+    for (const x of suggest('FastAPI., Docker., Data Analysis.')) expect(x).not.toMatch(/\.$/);
+  });
+
+  it('broken fragments from old copies are joined back or dropped when the profile has the full phrase; others stay', () => {
+    expect(suggest('Machine, Learning, Feature, Engineering, Data, Visualization, Machine Learning, Feature Engineering, Data Visualization'))
+      .toEqual(['Machine Learning', 'Feature Engineering', 'Data Visualization']);
+    expect(suggest('Data Visualization, Data, Tableau')).toEqual(['Data Visualization', 'Tableau']);
+    expect(suggest('Feature Engineering, Machine, Learning, SQL')).toEqual(['Feature Engineering', 'Machine', 'Learning', 'SQL']); // no full phrase: as they are
+    expect(profileSkillSuggestions(ece, { skillGroups: [{ id: 'a', label: 'A', value: 'Machine, Learning, Docker' }, { id: 'b', label: 'B', value: 'Machine Learning' }] }))
+      .toEqual(['Machine Learning', 'Docker']);
+  });
+
+  it('the career objective starts as the template objective (sample), with their degree and branch', () => {
+    const a = readyAnswers(ece, prof('Go', { summaries: [{ id: 's1', name: 'Main', text: 'My own summary.' }], edu: [{ institution: 'JNTU', degree: 'B.E.', field: 'Electronics', from: '2021-08', to: '2025-05' }] }));
+    expect(a.summaryFrom).toBe('template'); expect(a.profileSummary).toBe('My own summary.');
+    const d = readyResume(ece, a);
+    expect(d.summary).toBe(objectiveOf(ece, a));
+    expect(d.summary.startsWith('B.E. Electronics graduate')).toBe(true);
+    expect(sampleParts(d).map((x) => x.kind)).toContain('summary');
+    const mine = readyResume(ece, { ...a, summaryFrom: 'profile' });
+    expect(mine.summary).toBe('My own summary.');
+    expect(sampleParts(mine).map((x) => x.kind)).not.toContain('summary');
+    expect(readyResume(ece, { ...a, summaryFrom: 'profile', profileEdit: 'Edited summary.' }).summary).toBe('Edited summary.');
+    expect(readyResume(ece, { ...a, summary: 'Edited objective.' }).summary).toBe('Edited objective.');
+    // their own wording of the template's branch does not change the template's text
+    expect(objectiveOf(ece, { degree: 'B.Tech', branch: 'ECE' })).toBe(ece.objective);
+    expect(objectiveOf(ece, { degree: 'B.Tech', branch: 'Electronics and Communication Engineering' })).toBe(ece.objective);
+  });
+
+  it('every ready resume is a fresher template, so the level starts at Fresher whatever the profile says', () => {
+    for (const x of SAMPLES) expect(isFresherSample(x), x.id).toBe(true);
+    expect(readyAnswers(ece, prof('Go')).level).toBe('Fresher (0–1 yr)');
+    expect(isFresherSample({ ...ece, level: 'Junior (1–3 yrs)' })).toBe(false);
+    expect(readyAnswers({ ...ece, level: 'Junior (1–3 yrs)' }, prof('Go')).level).toBe('Mid (3–6 yrs)');
   });
 });

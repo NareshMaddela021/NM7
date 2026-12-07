@@ -5,6 +5,7 @@
 import READY from '../content/readyResumes.json';
 import { TEMPLATE_PRESETS } from '../pages/builder/design';
 import { emptyResume, EXP_LEVELS, splitList } from '../pages/builder/schema';
+import { cleanText, dedupeSkills, normKey, splitSkillText } from './profileNormalize';
 import { sampleKey } from './readySample';
 import { isPhone, maskPhone, showPhone } from './phone';
 
@@ -106,6 +107,10 @@ export function searchSamples(q, filter = 'all', list = SAMPLES) {
 // resume only.
 export const MAX_STRENGTHS = 5;
 export const FRESHER = EXP_LEVELS[0];
+/** A fresher template: every ready resume is one unless its data says another level (a sample's optional `level`). */
+export const isFresherSample = (s) => !t(s?.level) || /fresher/i.test(s.level);
+/** At most this many Job Profile skills can be ticked (suggestions; they print under "Other skills"). */
+export const MAX_SKILL_PICKS = 10;
 /** The weakness answer: kept with this resume (its record, outside the resume content) for mock interview practice
  * only. Never printed: not in the resume data, the preview, the PDF or the Word file. */
 export const WEAKNESS_PURPOSE = 'mock_interview';
@@ -146,6 +151,39 @@ const SCHOOL10 = /class\s*(10|x)\b|10th|ssc|matric|secondary school|sslc/i;
 const schoolOf = (e) => { const k = `${e?.degree || ''} ${e?.field || ''}`; return SCHOOL12.test(k) ? 12 : SCHOOL10.test(k) ? 10 : 0; };
 const firstLine = (v) => String(v || '').split('\n').map((x) => x.trim().replace(/^[•\-*]\s*/, '')).find(Boolean) || '';
 
+/* ---------- Job Profile skills as suggestions ---------- */
+const wordsOf = (x) => cleanText(x).split(/\s+/).filter(Boolean);
+const oneWord = (x) => wordsOf(x).length === 1;
+/** A skill's name without its bracket part, compared without case and punctuation: "Python (basics)" -> "python". */
+export const skillBase = (x) => normKey(String(x || '').replace(/\s*[([][^)\]]*[)\]]/g, ' '));
+
+/**
+ * The Job Profile's skills the template does not already have, cleaned, as suggestions (never ticked to start with):
+ * - split and tidied with lib/profileNormalize: no trailing full stops, "FastAPI." and "FastAPI" are one skill;
+ * - a skill the template covers goes, compared on the name without its bracket part ("Python" = "Python (basics)");
+ * - fragments of old copies: adjacent one-word skills that together make a multi-word skill the profile also has
+ *   ("Machine", "Learning" next to "Machine Learning") are joined back, and a one-word skill that is a word of a
+ *   multi-word skill the profile has ("Data" with "Data Visualization") goes. Other one-word skills stay as they are.
+ */
+export function profileSkillSuggestions(s, profile) {
+  const raw = ((profile || {}).skillGroups || []).filter(on).flatMap((g) => splitSkillText(g.value));
+  const multi = new Map(raw.filter((x) => !oneWord(x)).map((x) => [normKey(x), x]));
+  const joined = [];
+  for (let i = 0; i < raw.length;) {
+    let hit = null;
+    for (let j = i + 2; j <= raw.length && oneWord(raw[j - 1]) && oneWord(raw[i]); j += 1) {
+      const full = multi.get(normKey(raw.slice(i, j).join(' ')));
+      if (full) hit = [full, j]; // the longest run wins
+    }
+    if (hit) { joined.push(hit[0]); i = hit[1]; } else { joined.push(raw[i]); i += 1; }
+  }
+  const list = dedupeSkills(joined);
+  const partOf = new Set(list.filter((x) => !oneWord(x)).flatMap((x) => wordsOf(x).map(normKey)));
+  const tpl = skillChips(s).flatMap((g) => g.items);
+  const tplKeys = new Set([...tpl.map(normKey), ...tpl.map(skillBase)]);
+  return list.filter((x) => !(oneWord(x) && partOf.has(normKey(x))) && !tplKeys.has(normKey(x)) && !tplKeys.has(skillBase(x)));
+}
+
 /** The answers, pre-filled from the Job Profile (normalized, read only) and the account. */
 export function readyAnswers(s, profile = null, account = {}) {
   const p = profile || {};
@@ -159,30 +197,41 @@ export function readyAnswers(s, profile = null, account = {}) {
   const work = proj ? { kind: 'project', title: t(proj.title), line: firstLine(proj.description) }
     : intern ? { kind: 'internship', title: [t(intern.role), t(intern.company)].filter(Boolean).join(', '), line: firstLine(intern.description) }
       : { kind: 'project', title: '', line: '' };
-  const fromTemplate = new Set(skillChips(s).flatMap((g) => g.items).map(lc));
   const summary = (p.summaries || []).find((x) => on(x) && t(x.text));
   const anyDegree = /^any/i.test(s?.course || '');
   return {
     name: t(per.name) || t(account.name), email: t(per.email) || t(account.email), phone: maskPhone(per.phone || account.phone),
-    city: t(per.location), level: t(per.level) || t(account.level) || FRESHER,
+    city: t(per.location), level: isFresherSample(s) ? FRESHER : t(per.level) || t(account.level) || FRESHER, // a fresher template starts as Fresher
     linkedin: t(links.linkedin), github: t(links.github), portfolio: t(links.portfolio),
     college: t(college.institution), degree: t(college.degree) || (anyDegree ? '' : s.course), branch: t(college.field) || (s.spec === 'Any' ? '' : s.spec),
     from: year(college.from), to: year(college.to), expected: !!college.current, grade: t(college.grade),
     c12: school(12), c10: school(10), schoolSkip: false,
-    skillsOff: [], skillsOwn: uniq((p.skillGroups || []).filter(on).flatMap((g) => splitChips(g.value)).filter((x) => !fromTemplate.has(lc(x)))),
+    // the Job Profile's other skills are suggestions (skillsSuggest), ticked into skillsPicked; skillsOwn: typed here
+    skillsOff: [], skillsSuggest: profileSkillSuggestions(s, p), skillsPicked: [], skillsOwn: [],
     work,
     certs: uniq((p.certs || []).filter(on).map((c) => t(c.name))),
     hobbies: uniq(splitList(p.hobbies)).slice(0, MAX_HOBBIES),
     strengths: uniq(splitList(p.strengths)).slice(0, MAX_STRENGTHS),
-    summary: summary ? t(summary.text) : null, // null: the template's career objective, shown as sample text
+    // the career objective starts as the template's (sample text until edited: summary null = untouched); with a profile
+    // summary, "Use my Job Profile summary instead" sets summaryFrom 'profile' (profileEdit: its edits, null = as it is)
+    summary: null, summaryFrom: 'template', profileSummary: summary ? t(summary.text) : null, profileEdit: null,
     weakness: '',
   };
 }
 
-/** The template's career objective, with the person's degree and branch where the template names its own. */
+/** The template's career objective, with the person's degree and branch where the template names its own: "B.Com
+ * (Accounting & Finance)" or "B.Tech Electronics and Communication Engineering" (the long form only changes when their
+ * degree or branch is not the template's, so "ECE" does not shorten the template's wording). */
 export function objectiveOf(s, a) {
   const deg = t(a?.degree) || s.course; const br = t(a?.branch) || s.spec;
-  return s.objective.replace(`${s.course} (${s.spec})`, `${deg} (${br})`);
+  const out = s.objective.replace(`${s.course} (${s.spec})`, `${deg} (${br})`);
+  const same = normKey(deg) === normKey(s.course) && [s.spec, s.specLong].some((x) => x && normKey(x) === normKey(br));
+  return same || !s.specLong || s.spec === 'Any' ? out : out.replace(`${s.course} ${s.specLong}`, `${deg} ${br}`);
+}
+/** The career objective that prints: the Job Profile summary when chosen, else the template's (or its edit). */
+export function summaryOf(s, a) {
+  if (a?.summaryFrom === 'profile' && a.profileSummary != null) return t(a.profileEdit ?? a.profileSummary);
+  return a?.summary == null ? objectiveOf(s, a) : t(a.summary);
 }
 
 /* ---------- the resume ---------- */
@@ -205,7 +254,7 @@ export function readyResume(s, a) {
   d.personal = { ...d.personal, name, headline: s.headline, email: t(a.email), phone: phoneOf(a.phone), location: city, level: a.level || FRESHER };
   d.links = { ...d.links, linkedin: t(a.linkedin), github: t(a.github), portfolio: t(a.portfolio) };
   const objective = objectiveOf(s, a);
-  d.summary = a.summary == null ? objective : t(a.summary);
+  d.summary = summaryOf(s, a);
   const sampleLeft = [sampleKey('summary', objective)];
   const edu = [{
     institution: t(a.college), degree: t(a.degree), field: t(a.branch),
@@ -217,7 +266,7 @@ export function readyResume(s, a) {
   d.edu = edu;
   const off = new Set(a.skillsOff || []);
   d.skillGroups = skillChips(s).map((g, i) => ({ id: `ready${i}`, label: g.label, value: g.items.filter((x) => !off.has(skillKey(g.label, x))).join(', ') })).filter((g) => g.value);
-  const own = uniq(a.skillsOwn || []);
+  const own = uniq([...(a.skillsPicked || []).slice(0, MAX_SKILL_PICKS), ...(a.skillsOwn || [])]); // only ticked suggestions print
   if (own.length) d.skillGroups.push({ id: 'readyown', label: d.skillGroups.length ? 'Other skills' : 'Skills', value: own.join(', ') });
   const w = a.work || {};
   d.proj = []; d.exp = [];
