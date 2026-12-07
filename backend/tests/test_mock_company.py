@@ -482,3 +482,9 @@ def test_submit_test_inside_a_block_ends_the_block_and_the_rest():
     assert all(s["ended_at"] == T0 + mins(20) for s in a["sections"])
     coding = E.report_view(a)["sections"][3]
     assert coding["score"] == 0 and coding["usedSeconds"] == 0
+
+
+def test_card_lines_have_no_stale_not_ready_wording():
+    for tid in E.catalog():
+        line = E.catalog()[tid].get("line", "").lower()
+        assert "once it is ready" not in line and "once the bank" not in line, tid
