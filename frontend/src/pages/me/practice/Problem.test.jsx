@@ -46,6 +46,12 @@ describe('practice problem page 2.0', () => {
     expect(headline({ status: 'ok', kind: 'run', cases: [{ ok: true }, { ok: null }] })).toBe('All passed');
     expect(headline({ status: 'soon' })).toBe('Coming soon');
   });
+  it('has the shared drag divider between the question and the code', () => {
+    const out = draw('basics-e1');
+    expect(out).toMatch(/class="pp-divider "[^>]*role="separator"[^>]*aria-orientation="vertical"[^>]*aria-label="Resize the question panel"[^>]*aria-valuenow="42"/);
+    expect(out).toContain('data-testid="pp-divider"');
+    expect(out).toContain('title="Drag to resize. Double-click to reset."');
+  });
   it('hints start closed', () => {
     const out = renderToStaticMarkup(<Hints hints={['a', 'b']} />);
     expect(out).toContain('Hint 1');

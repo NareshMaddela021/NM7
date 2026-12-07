@@ -1,4 +1,5 @@
-// One coding problem (/me/practice/coding/:id), Practice problem page 2.0. Two panels with a draggable divider:
+// One coding problem (/me/practice/coding/:id), Practice problem page 2.0. Two panels with a draggable divider (arrow keys too;
+// double-click resets it):
 // LEFT the question (Description / Hints / Solution / My submissions), RIGHT the code: language picker (Python,
 // JavaScript, Java, C++; remembered), Format, Reset, Full screen, Layouts, the playground's editor (autosaved per
 // problem and language), and the tests panel (Testcase / Test result) with Debug, Run and Submit.
@@ -16,10 +17,11 @@ import { LANGS, langById, looksLike, starterFor } from '../../../lib/coding/lang
 import { formatCode } from '../../../lib/coding/formatCode';
 import { allPassed, runCases, warmUp } from '../../../lib/coding/run';
 import { useProblem } from '../../../lib/codingStore';
-import { clampSplit, usePracticePrefs } from '../../../lib/practicePrefs';
+import { DEFAULTS, clampSplit, usePracticePrefs } from '../../../lib/practicePrefs';
 import Question from './problem/Question';
 import TestPanel, { DebugPanel, NotesPanel } from './problem/TestPanel';
 import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
+import Divider from './problem/Divider';
 
 export { LayoutPicture, placeMenu } from './problem/EditorTools';
 import '../../../styles/practice.css';
@@ -126,21 +128,6 @@ function Workspace({ p }) {
   };
   const reset = () => { setCode(starterFor(p, lang)); setResetKey((k) => k + 1); setResetAsk(false); };
 
-  // the draggable divider between the question and the code (keyboard: arrow keys)
-  const drag = (e) => {
-    const box = grid.current?.getBoundingClientRect();
-    if (!box) return;
-    e.preventDefault();
-    const move = (ev) => setPrefs({ split: clampSplit(((ev.clientX - box.left) / box.width) * 100) });
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-  };
-  const dragKey = (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); setPrefs({ split: clampSplit(split - 2) }); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); setPrefs({ split: clampSplit(split + 2) }); }
-  };
-
   const other = saved ? looksLike(lang, code) : null;
   /** Keeps the code and moves it to the other language (the person typed Python with JavaScript picked, or back). */
   const switchTo = (to) => { store.setCode(to, code); setPrefs({ lang: to }); setRes(null); };
@@ -230,7 +217,7 @@ function Workspace({ p }) {
     <div className={`pp-ws ${full ? 'pp-full' : ''}`} ref={root} data-testid="pp-workspace" data-layout={layout} data-focus={focus ? '1' : undefined}>
       <div className="pp-grid" ref={grid} style={focus ? undefined : { gridTemplateColumns: `${split}% 10px minmax(0, 1fr)` }}>
         {!focus && question}
-        {!focus && <div className="pp-divider" role="separator" aria-orientation="vertical" aria-label="Resize the question panel" aria-valuenow={split} aria-valuemin={25} aria-valuemax={70} tabIndex={0} onPointerDown={drag} onKeyDown={dragKey} data-testid="pp-divider" />}
+        {!focus && <Divider value={split} min={25} max={70} def={DEFAULTS.split} clamp={clampSplit} set={(n) => setPrefs({ split: n })} boxRef={grid} label="Resize the question panel" testid="pp-divider" />}
         <div className={`pp-right ${three ? 'pp-three' : ''}`}>
           {editorBox}
           {three

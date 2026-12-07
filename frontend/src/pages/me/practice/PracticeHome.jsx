@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowRight, IcCheck, IcClock, IcSearch } from '../../../components/icons';
-import { LEVEL_NAME, PLANNED, PROBLEMS, filterProblems, lastWeek, streak, todaysChallenge } from '../../../lib/coding';
+import { LEVELS, LEVEL_NAME, PLANNED, PROBLEMS, filterProblems, lastWeek, streak, todaysChallenge } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
 import { SQL_LIVE, SQL_TOPICS, PER_TOPIC as SQL_PER_TOPIC } from '../../../lib/sql';
 import { ROADMAPS, roadState, roleById } from '../../../lib/learnPaths';
@@ -76,6 +76,24 @@ function Search({ solved }) {
           {found.length ? <ProblemList problems={found} solved={solved} /> : <span className="small muted">No problem found. Try a shorter word.</span>}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Solved per level for a topic: Easy x/20, Medium x/20, Hard x/10, each with a bar. prog is lib/coding levelProgress(). */
+export function LevelProgress({ prog, testid }) {
+  return (
+    <div className="px-levels" data-testid={testid}>
+      {LEVELS.map((l) => {
+        const p = prog[l];
+        const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+        return (
+          <div key={l} className="px-level" data-testid={testid ? `${testid}-${l}` : undefined}>
+            <span className="small px-level-head"><strong className={`px-lv px-lv-${l}`}>{LEVEL_NAME[l]}</strong><span>{p.done}/{p.total}</span></span>
+            <span className="px-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
+          </div>
+        );
+      })}
     </div>
   );
 }

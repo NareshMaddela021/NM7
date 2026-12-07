@@ -268,3 +268,169 @@ describe('SQL topic list', () => {
     expect(page).toContain('data-testid="sq-soon"');
   });
 });
+
+describe('SQL drag handles', () => {
+  const fire = (el, type, init = {}) => act(() => { el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...init })); });
+  const key = (el, k) => act(() => { el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); });
+  const box = (el, r) => { el.getBoundingClientRect = () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, ...r }); };
+  afterEach(() => vi.restoreAllMocks());
+
+  it('the question | answer divider drags, takes arrow keys, resets on double-click and is remembered', async () => {
+    codes = { sql: 'SELECT 1;' };
+    await mount();
+    const d = $('sq-divider');
+    expect(d.getAttribute('aria-label')).toBe('Resize the question panel');
+    expect(d.className).toContain('pp-divider');
+    expect(d.getAttribute('aria-valuenow')).toBe('50');
+    box(host.querySelector('.sq-grid'), { left: 100, width: 1000 });
+    fire(d, 'pointerdown', { clientX: 600 });
+    fire(window, 'pointermove', { clientX: 700 });
+    fire(window, 'pointerup');
+    expect($('sq-divider').getAttribute('aria-valuenow')).toBe('60');
+    expect(host.querySelector('.sq-grid').style.getPropertyValue('--sq-split')).toBe('60%');
+    fire(window, 'pointermove', { clientX: 300 }); // after pointerup the handle no longer follows
+    expect($('sq-divider').getAttribute('aria-valuenow')).toBe('60');
+    key($('sq-divider'), 'ArrowRight');
+    expect($('sq-divider').getAttribute('aria-valuenow')).toBe('62');
+    key($('sq-divider'), 'ArrowLeft'); key($('sq-divider'), 'ArrowLeft');
+    expect($('sq-divider').getAttribute('aria-valuenow')).toBe('58');
+    act(() => root.unmount()); host.remove();
+    await mount();
+    expect($('sq-divider').getAttribute('aria-valuenow')).toBe('58');
+    fire($('sq-divider'), 'dblclick');
+    expect($('sq-divider').getAttribute('aria-valuenow')).toBe('50');
+    fire($('sq-divider'), 'pointerdown');
+    fire(window, 'pointermove', { clientX: 5000 });
+    expect($('sq-divider').getAttribute('aria-valuenow')).toBe('50'); // no size measured: nothing moves
+  });
+
+  it('the editor / result handle drags, takes Up / Down, resets on double-click and is remembered', async () => {
+    codes = { sql: 'SELECT 1;' };
+    await mount();
+    const d = $('sq-divider-y');
+    expect(d.getAttribute('aria-orientation')).toBe('horizontal');
+    expect(d.getAttribute('aria-valuenow')).toBe('320');
+    box(host.querySelector('.sq-editor'), { top: 200, height: 320 });
+    fire(d, 'pointerdown', { clientY: 520 });
+    fire(window, 'pointermove', { clientY: 650 });
+    fire(window, 'pointerup');
+    expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe('450');
+    expect(host.querySelector('.sq-editor').style.getPropertyValue('--sq-editor-h')).toBe('450px');
+    key($('sq-divider-y'), 'ArrowDown');
+    expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe('470');
+    key($('sq-divider-y'), 'ArrowUp'); key($('sq-divider-y'), 'ArrowUp');
+    expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe('430');
+    fire($('sq-divider-y'), 'pointerdown', { clientY: 630 });
+    fire(window, 'pointermove', { clientY: 5000 });
+    fire(window, 'pointerup');
+    expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe('720'); // kept under the maximum
+    act(() => root.unmount()); host.remove();
+    await mount();
+    expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe('720');
+    fire($('sq-divider-y'), 'dblclick');
+    expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe('320');
+  });
+
+  it('the editor / result handle is only in the Default layout; Focus mode drops the question divider', async () => {
+    codes = { sql: 'SELECT 1;' };
+    await mount();
+    act(() => $('pp-layouts').click());
+    act(() => document.querySelector('[data-testid="pp-layout-side"]').click());
+    expect($('sq-divider-y')).toBeNull();
+    expect($('sq-divider')).not.toBeNull();
+    act(() => $('pp-focus').click());
+    expect($('sq-divider')).toBeNull();
+  });
+
+  it('both handles are hidden when the layout stacks on a phone', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((q) => ({ matches: q === '(max-width: 760px)', media: q, addEventListener: () => {}, removeEventListener: () => {} }));
+    codes = { sql: 'SELECT 1;' };
+    await mount();
+    expect($('sq-workspace')).not.toBeNull();
+    expect($('sq-divider')).toBeNull();
+    expect($('sq-divider-y')).toBeNull();
+    expect(host.querySelector('.sq-editor').className).not.toContain('sq-sized');
+  });
+});
+
+describe('SQL Description: hints and similar questions', () => {
+  afterEach(() => { P.similar = []; });
+  it('shows the 3 hints under the tables, each closed, and keeps the Hints tab', async () => {
+    codes = { sql: 'SELECT 1;' };
+    await mount();
+    const box = $('sq-desc-hints');
+    expect(box).not.toBeNull();
+    const btns = [...box.querySelectorAll('button[aria-expanded]')];
+    expect(btns.map((b) => b.textContent)).toEqual(['Hint 1', 'Hint 2', 'Hint 3']);
+    expect(btns.every((b) => b.getAttribute('aria-expanded') === 'false')).toBe(true);
+    expect(box.textContent).not.toContain('h1');
+    const page = host.innerHTML;
+    expect(page.indexOf('data-testid="sq-tables"')).toBeLessThan(page.indexOf('data-testid="sq-desc-hints"'));
+    act(() => btns[1].click());
+    expect(box.textContent).toContain('h2');
+    expect($('sq-tab-hints')).not.toBeNull();
+  });
+  it('lists similar questions with title, level and a link; ids that do not resolve are skipped', async () => {
+    const list = await loadTopic('select');
+    const [a, b] = [list[1], list.find((x) => x.level === 'medium')];
+    P.similar = [a.id, 'sql-select-e999', b.id, 'sql-nosuch-m1', 'not-an-id'];
+    codes = { sql: 'SELECT 1;' };
+    await mount(); await flush();
+    const box = $('sq-similar');
+    expect(box.textContent).toContain('Similar questions');
+    const links = [...box.querySelectorAll('a')];
+    expect(links.map((l) => [l.textContent, l.getAttribute('href')])).toEqual([[a.title, `/me/practice/sql/${a.id}`], [b.title, `/me/practice/sql/${b.id}`]]);
+    expect(box.textContent).toContain('Easy');
+    expect(box.textContent).toContain('Medium');
+    const page = host.innerHTML;
+    expect(page.indexOf('data-testid="sq-desc-hints"')).toBeLessThan(page.indexOf('data-testid="sq-similar"'));
+  });
+  it('shows no Similar questions block when none resolve', async () => {
+    P.similar = ['sql-select-e999'];
+    codes = { sql: 'SELECT 1;' };
+    await mount(); await flush();
+    expect($('sq-similar')).toBeNull();
+  });
+});
+
+describe('SQL wrong-answer message', () => {
+  it('names the expected columns when the column count differs', async () => {
+    const { whyDifferent, columnsMessage } = await import('./SqlProblem');
+    const t = (columns, rows = [[1]]) => ({ columns, rows });
+    expect(whyDifferent(t(['a', 'b', 'c']), t(['name', 'city']))).toBe('You returned 3 columns; 2 are expected (name, city).');
+    expect(whyDifferent(t(['a']), t(['name', 'city']))).toBe('You returned 1 column; 2 are expected (name, city).');
+    expect(whyDifferent(t(['a', 'b']), t(['name']))).toBe('You returned 2 columns; 1 is expected (name).');
+    expect(columnsMessage(0, ['x', 'y'])).toBe('You returned 0 columns; 2 are expected (x, y).');
+    // the other messages stay as they were
+    expect(whyDifferent(t(['a'], [[1], [2]]), t(['name']))).toBe('Your query returns 2 rows; the answer has 1.');
+    expect(whyDifferent(t(['a']), t(['name']))).toBe('Same size, but some values (or the row order) are different.');
+    expect(whyDifferent({ ...t(['a']), indexed: true }, t(['x', 'y']))).toContain('did you forget .reset_index()?');
+  });
+  it('shows it under Run', async () => {
+    const before = runSql.getMockImplementation();
+    runSql.mockImplementation((job) => (job.mode === 'preview' ? before(job) : { stop: () => {}, done: Promise.resolve({ status: 'ok', runs: [{ expected: table([['Asha']]), got: { columns: ['name', 'city'], rows: [['Asha', 'Pune']] } }] }) }));
+    try {
+      codes = { sql: 'SELECT name, city FROM customers;' };
+      await mount();
+      await act(async () => { $('sq-run').click(); }); await flush();
+      expect($('sq-why').textContent).toBe('You returned 2 columns; 1 is expected (name).');
+    } finally { runSql.mockImplementation(before); }
+  });
+});
+
+describe('SQL topic page: solved per level', () => {
+  it('shows Easy x/20, Medium x/20, Hard x/10 for the open topic from the solved problems', async () => {
+    const live = SQL_TOPICS.find((t) => t.live);
+    if (!live) return;
+    solvedIds = [`sql-${live.id}-e1`, `sql-${live.id}-e2`, `sql-${live.id}-m3`, `sql-${live.id}-h1`, 'two-sum', 'sql-other-e1'];
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    act(() => root.render(<MemoryRouter initialEntries={[`/me/practice/sql?topic=${live.id}`]}><SqlHome /></MemoryRouter>));
+    await flush(); await flush();
+    expect($('sq-level-progress')).not.toBeNull();
+    const cell = (l) => $(`sq-level-progress-${l}`).textContent;
+    expect(cell('easy')).toBe('Easy2/20');
+    expect(cell('medium')).toBe('Medium1/20');
+    expect(cell('hard')).toBe('Hard1/10');
+    expect($(`sq-topic-done-${live.id}`).textContent).toBe('4/50 solved');
+  });
+});

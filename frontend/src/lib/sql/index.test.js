@@ -1,7 +1,7 @@
 // SQL Practice navigation and progress: Previous / Next in a topic, the next live topic's first Easy problem, and
 // solved problems per topic.
 import { describe, expect, it } from 'vitest';
-import { SQL_TOPICS, loadTopic, solvedPerTopic, sqlNeighbours, sqlNextTopicStart } from './index';
+import { SQL_TOPICS, loadSimilar, loadTopic, solvedPerTopic, sqlNeighbours, sqlNextTopicStart } from './index';
 
 describe('SQL Practice navigation', () => {
   it('Previous / Next come from the topic list', () => {
@@ -26,5 +26,22 @@ describe('SQL Practice navigation', () => {
     expect(n.joins).toBe(1);
     expect(n.windows).toBe(0);
     expect(Object.keys(n)).toHaveLength(SQL_TOPICS.length);
+  });
+});
+
+describe('SQL similar questions', () => {
+  it('resolves similar ids to title and level, in order, skipping ids that do not resolve', async () => {
+    const live = SQL_TOPICS.find((t) => t.live);
+    if (!live) return;
+    const list = await loadTopic(live.id);
+    const p = list[0];
+    const got = await loadSimilar({ ...p, similar: [list[2].id, `sql-${live.id}-e999`, 'sql-nosuch-e1', p.id, list[2].id, 'junk', list[1].id] });
+    expect(got).toEqual([list[2], list[1]].map(({ id, title, level }) => ({ id, title, level })));
+    expect(await loadSimilar({ id: 'x' })).toEqual([]);
+  });
+  it('every similar id in the content resolves', async () => {
+    for (const t of SQL_TOPICS.filter((x) => x.live)) {
+      for (const p of await loadTopic(t.id)) expect((await loadSimilar(p)).length, p.id).toBe(new Set(p.similar.filter((id) => id !== p.id)).size);
+    }
   });
 });
