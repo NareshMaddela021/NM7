@@ -1,0 +1,199 @@
+// The report of a mock company test (/me/practice/mock/report/:id): the total and per-section score, accuracy and
+// average time per question (the server's clock), the tab-switch and full-screen counts, the weak topics (each opens
+// its practice page), the full review (aptitude and verbal: every question with my answer, the right one and the
+// solution; coding: my code and its test results) and my attempt history.
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { MeHead } from '../MeLayout';
+import { IcArrowLeft, IcCheck, IcTarget, IcX } from '../../../components/icons';
+import { LETTERS, LEVEL_NAME, clock, loadPassages, loadTopic } from '../../../lib/aptitude';
+import { problemById } from '../../../lib/coding';
+import { langById } from '../../../lib/coding/langs';
+import { topicName, weakTopics } from '../../../lib/mock';
+import { getAttempt, listTests, mockAvailable } from '../../../lib/mock/api';
+import { Level } from './PracticeHome';
+import { Explain, Options, QuestionBody, QuestionMap } from './aptitude/parts';
+import { History } from './MockHome';
+import { NotAvailable } from './MockAttempt';
+import '../../../styles/practice.css';
+
+const itemState = (x) => (x.choice === null || x.choice === undefined ? 'skipped' : x.right ? 'right' : 'wrong');
+const when = (ms) => { try { return new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+
+/** One aptitude / verbal question in the review: the full question (with its solution) from the practice content. */
+function McqReview({ item, n }) {
+  const [q, setQ] = useState(null);
+  const [passages, setPassages] = useState({});
+  useEffect(() => {
+    let on = true;
+    Promise.all([loadTopic(item.topic), loadPassages(item.topic)]).then(([list, ps]) => {
+      if (!on) return;
+      setQ(list.find((x) => x.id === item.qid) || null);
+      setPassages(ps);
+    }, () => on && setQ(false));
+    return () => { on = false; };
+  }, [item.qid, item.topic]);
+  const s = itemState(item);
+  return (
+    <article className="px-card ap-card" aria-label={`Question ${n} review`} data-testid="mk-review">
+      <div className="ap-q-head">
+        <strong>Question {n}</strong>
+        <span className="small muted">{topicName('aptitude', item.topic)}</span>
+        <Level level={item.level} />
+        <span className={`ap-state ap-state-${s}`}>{s === 'right' ? 'Right' : s === 'wrong' ? `Wrong: you chose ${LETTERS[item.choice]}, the answer is ${LETTERS[item.answer]}` : `Skipped: the answer is ${LETTERS[item.answer]}`}</span>
+        <span className="xs muted">{clock(item.seconds)} on it</span>
+      </div>
+      {q === null && <p className="muted small" role="status">Loading the question...</p>}
+      {q === false && <p className="px-note bad" role="alert">The question did not load. Check your connection.</p>}
+      {q && (
+        <>
+          <QuestionBody q={q} passage={passages[q.passage]} />
+          <Options q={{ ...q, answer: item.answer }} chosen={item.choice} locked result name="mk-r" />
+          <Explain q={q} chosen={item.choice} />
+        </>
+      )}
+    </article>
+  );
+}
+
+function CodingReview({ p, n }) {
+  const prob = problemById(p.pid);
+  const r = p.result;
+  return (
+    <article className="px-card stack g12" aria-label={`Problem ${n} review`} data-testid={`mk-code-review-${n - 1}`}>
+      <div className="ap-q-head">
+        <strong>Problem {n}: {prob?.title || p.pid}</strong>
+        <Level level={p.level} />
+        <span className="small"><strong>{p.marks}</strong> of {p.max} marks</span>
+        {r ? <span className={`ap-state ${r.verdict === 'accepted' ? 'ap-state-right' : 'ap-state-wrong'}`}>{r.verdict === 'accepted' ? 'Accepted' : r.verdict === 'error' ? 'Error' : 'Wrong answer'}: {r.passed} of {r.total} tests passed</span>
+          : <span className="ap-state ap-state-skipped">Not submitted</span>}
+      </div>
+      <div className="stack g4">
+        <span className="small muted">Your code{p.lang ? ` (${langById(p.lang).label})` : ''}</span>
+        <pre className="px-pre px-code" data-testid="mk-your-code">{p.code || 'No code written.'}</pre>
+      </div>
+      {r?.cases?.length > 0 && (
+        <div className="stack g4">
+          <span className="small muted">Test results</span>
+          <ul className="mk-cases">
+            {r.cases.map((c, k) => (
+              <li key={k} data-ok={c.ok ? 'yes' : 'no'}>
+                <span className={`pp-verdict ${c.ok ? 'ok' : 'bad'}`}>{c.ok ? <IcCheck size={14} /> : <IcX size={14} />}Test {k + 1}</span>
+                <span className="small mk-case-text"><code>{c.input}</code>{c.ok ? '' : c.error ? ` · error: ${c.error}` : ` · expected ${c.expected}, got ${c.got || 'nothing'}`}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {prob && <Link className="small" to={`/me/practice/coding/${prob.id}`}>Practise this problem again</Link>}
+    </article>
+  );
+}
+
+function SectionReview({ sec }) {
+  const [open, setOpen] = useState(null);
+  if (sec.kind === 'coding') return <div className="stack g12">{sec.problems.map((p, k) => <CodingReview key={p.pid} p={p} n={k + 1} />)}</div>;
+  return (
+    <div className="stack g8">
+      <span className="xs muted">Tap a question to see it with the solution.</span>
+      <QuestionMap items={sec.items} cur={open} onPick={(k) => setOpen(open === k ? null : k)} stateOf={itemState} testid={`mk-r-${sec.id}`} />
+      {open !== null && <McqReview key={sec.items[open].qid} item={sec.items[open]} n={open + 1} />}
+    </div>
+  );
+}
+
+export function Report({ report }) {
+  const weak = useMemo(() => weakTopics(report), [report]);
+  const h = { tab: 0, fullscreen: 0, ...report.honesty };
+  return (
+    <div className="stack g16" data-testid="mk-report">
+      <section className="px-card stack g12" aria-labelledby="mk-h-score">
+        <h2 className="mcard-title" id="mk-h-score">{report.name}: your result</h2>
+        <span className="small muted">{when(report.startedAt)}</span>
+        <dl className="ap-stats">
+          <div><dt>Total score</dt><dd data-testid="mk-total">{report.summary.score}/{report.summary.max}</dd></div>
+          <div><dt>Percent</dt><dd>{report.summary.pct}%</dd></div>
+          <div><dt>Tab switches</dt><dd data-testid="mk-tabs">{h.tab}</dd></div>
+          <div><dt>Full-screen exits</dt><dd data-testid="mk-fullscreen">{h.fullscreen}</dd></div>
+        </dl>
+        <span className="xs muted">Tab switches and full-screen exits are shown only to you, as a reminder of real test conditions. They never change your score.</span>
+      </section>
+      <section className="stack g8" aria-labelledby="mk-h-sections">
+        <h2 className="mcard-title" id="mk-h-sections">Section by section</h2>
+        <div className="ap-table-wrap">
+          <table className="ap-table mk-table" data-testid="mk-sections">
+            <thead><tr><th scope="col">Section</th><th scope="col">Score</th><th scope="col">Accuracy</th><th scope="col">Average time</th><th scope="col">Time used</th></tr></thead>
+            <tbody>
+              {report.sections.map((s) => (
+                <tr key={s.id} data-testid={`mk-sec-${s.id}`}>
+                  <th scope="row">{s.name}{s.endedBy === 'time' ? <span className="xs muted"> (time up)</span> : null}</th>
+                  <td>{s.score}/{s.max}</td>
+                  <td>{s.accuracy}%</td>
+                  <td>{clock(s.avgSeconds)}<span className="xs muted"> per {s.kind === 'coding' ? 'problem' : 'question'}</span></td>
+                  <td>{clock(s.usedSeconds)} of {clock(s.seconds)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="px-card stack g8" aria-labelledby="mk-h-weak" data-testid="mk-weak">
+        <h2 className="mcard-title" id="mk-h-weak"><IcTarget size={18} /> Weak topics</h2>
+        {weak.length ? (
+          <ul className="pp-similar">
+            {weak.map((t) => (
+              <li key={`${t.kind}-${t.topic}`}>
+                <span className="small">{t.name}: {t.right} of {t.total} right ({t.pct}%){t.kind === 'aptitude' ? `, mostly ${LEVEL_NAME[t.level]}` : ''}</span>
+                <Link className="btn btn-outline" to={t.to} data-testid={`mk-weak-${t.kind}-${t.topic}`}>Practise</Link>
+              </li>
+            ))}
+          </ul>
+        ) : <span className="small">No weak topics this time. Try the test again to keep it that way.</span>}
+      </section>
+      <section className="stack g12" aria-labelledby="mk-h-review">
+        <h2 className="mcard-title" id="mk-h-review">Full review</h2>
+        {report.sections.map((s) => (
+          <details key={s.id} className="px-card mk-review-sec" data-testid={`mk-review-${s.id}`}>
+            <summary><strong>{s.name}</strong><span className="small muted"> · {s.score}/{s.max}</span></summary>
+            <SectionReview sec={s} />
+          </details>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+export default function MockReport() {
+  const { id } = useParams();
+  const [report, setReport] = useState(null);
+  const [history, setHistory] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    if (!mockAvailable()) return undefined;
+    let on = true;
+    setReport(null); setErr('');
+    getAttempt(id).then((r) => on && setReport(r), (e) => on && setErr(e.message || 'The report did not load.'));
+    listTests().then((r) => on && setHistory(r.attempts || []), () => on && setHistory([]));
+    return () => { on = false; };
+  }, [id]);
+  if (report?.status === 'running') return <Navigate to={`/me/practice/mock/attempt/${encodeURIComponent(id)}`} replace />;
+  return (
+    <div className="stack g16">
+      <Link className="px-back" to="/me/practice/mock"><IcArrowLeft size={16} />Mock company tests</Link>
+      <MeHead title="Mock test report" sub="Practice results are only for you; they never count as a verified score." />
+      {!mockAvailable() ? <NotAvailable />
+        : err ? <p className="px-note bad" role="alert">{err}</p>
+          : !report ? <p className="muted" role="status">Loading the report...</p>
+            : <Report report={report} />}
+      {history && (
+        <section className="stack g8" aria-labelledby="mk-h-hist">
+          <h2 className="mcard-title" id="mk-h-hist">Your attempts</h2>
+          <History attempts={history} here={id} />
+        </section>
+      )}
+      <div className="px-actions">
+        <Link className="btn btn-signal" to="/me/practice/mock">Take a test again</Link>
+      </div>
+    </div>
+  );
+}

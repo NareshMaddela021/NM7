@@ -1,10 +1,11 @@
 // Placement aptitude: the pieces both the practice page and the test use: question text (with **bold** and line
 // breaks), the reading passage (sticky beside the questions on a wide screen, folded on a phone), DI data, the four
 // options, and the explanation shown after an answer (solution, shortcut, the common mistake, why my option is wrong).
+// The timed test's countdown and question map are here too: the aptitude test and the mock company tests share them.
 import { Link } from 'react-router-dom';
 import { parseBold } from '../../../../lib/bold';
-import { LETTERS } from '../../../../lib/aptitude';
-import { IcCheck, IcX } from '../../../../components/icons';
+import { LETTERS, clock } from '../../../../lib/aptitude';
+import { IcCheck, IcClock, IcX } from '../../../../components/icons';
 import DataView from './DataView';
 
 export function RichText({ text, className = 'ap-text' }) {
@@ -126,3 +127,28 @@ export const shortText = (t) => {
   const line = String(t || '').replace(/\*\*/g, '').split('\n')[0];
   return line.length > 90 ? `${line.slice(0, 87).replace(/\s+\S*$/, '')}...` : line;
 };
+
+/** A timed test's countdown (red in the last minute). `left` is in seconds. */
+export function TestTimer({ left, testid = 'ap-left' }) {
+  return (
+    <span className="ap-timer" data-low={left <= 60 || undefined} role="timer" aria-label={`Time left ${clock(left)}`} data-testid={testid}><IcClock size={16} />{clock(left)}</span>
+  );
+}
+
+/** The question map (palette) of a timed test: one button per question. stateOf(item) gives 'answered', 'skipped' or
+ *  undefined (not visited yet); a flagged item also gets data-flag. */
+export function QuestionMap({ items, cur, onPick, stateOf, testid }) {
+  return (
+    <ol className="ap-map" data-testid={testid}>
+      {items.map((x, k) => {
+        const state = stateOf(x);
+        return (
+          <li key={k}>
+            <button type="button" className="ap-map-btn" data-state={state} data-flag={x.flagged || undefined} aria-current={k === cur ? 'true' : undefined} onClick={() => onPick(k)}
+              aria-label={`Question ${k + 1}${state ? `, ${state}` : ''}${x.flagged ? ', flagged' : ''}`} data-testid={testid ? `${testid}-${k}` : undefined}>{k + 1}</button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

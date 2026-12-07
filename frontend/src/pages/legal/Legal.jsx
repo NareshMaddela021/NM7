@@ -291,6 +291,7 @@ export function Privacy() {
       'Typing, situational and aptitude test results, joining-day answers and reliability records: 2 years.',
       'Invite counts: about 13 months. Invite reward days: 90 days after they end.',
       'Code saved in the playground: 1 year after you last change it, or until you delete it or take back the consent (snippets and projects). Playground scores: 1 year. Code and scores from timed coding rounds: 1 year.',
+      'Mock company tests (your answers, code and test results, scores, time per section, and how often you left the test tab or full screen): 3 years after the test, or until you delete your account. Only you see them.',
       'WhatsApp messages and call transcripts: 90 days. Location pin: 1 year. Work preferences: 2 years after the last change.',
       'Invoices and payment records: as long as Indian tax law requires, even after you delete your account.',
       L.supportRetention && `Support messages: ${L.supportRetention}.`,

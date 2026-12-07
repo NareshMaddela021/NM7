@@ -171,6 +171,7 @@ from app.seek import roadmaps as seek_roadmaps
 from app.seek import roles as seek_roles
 from app.seek import salary as seek_salary
 from app.seek import support as seek_support
+from app.seek.mock import router as seek_mock
 from app.seo import router as seo_router
 from app.setup.checklist import public as setup_public_router
 from app.setup.checklist import router as checklist_router
@@ -495,6 +496,7 @@ def create_app() -> FastAPI:
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
     app.include_router(seek_coding.me)  # /api/me/coding (Nm7 Practice: coding problems, code and solves)
     app.include_router(seek_aptitude.me)  # /api/me/aptitude (Nm7 Practice: aptitude answers and tests)
+    app.include_router(seek_mock.me)  # /api/me/mock (Nm7 Practice: mock company tests)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)
     app.include_router(seek_salary.me)  # /api/me/salary-hint
     app.include_router(public_reports.public)  # /api/public/reports (G3: the monthly Fresher Hiring Report)
