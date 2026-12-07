@@ -1503,6 +1503,8 @@ WINDOWED = ("the window function's OVER (ORDER BY ...) makes SQLite sort the row
 
 
 MORE_CHECKS = {
+    "E12": ("h1", "INSERT INTO customers (customer_id, name, city, pincode, signup_date) "
+                  "VALUES (901, 'Nikhil Joshi', 'Pune', '411001', '2024-05-20');"),
     "M1": ("h1", "INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, join_date, city) "
                  "SELECT 901, 'Neha Kulkarni', 1, 102, MAX(salary), '2024-04-01', 'Pune' FROM employees WHERE dept_id = 1;"),
     "M6": ("h1", "INSERT INTO products (product_id, name, category, price) VALUES (901, 'Ragi Flour 1kg', 'Grains', 85.0); "
@@ -1514,6 +1516,9 @@ MORE_CHECKS = {
 
 MORE_EQUIVALENT = {
     "E5": {"L5 order: ORDER BY month -> no ORDER BY": GROUPED},
+    "E12": {"L3 join: JOIN -> LEFT JOIN":
+            "a customer with no orders (the hidden rows have one) makes a LEFT JOIN group of exactly one row, so its "
+            "COUNT(*) is 1, and HAVING COUNT(*) >= 3 can never keep it"},
     "E13": {"L4 order: ORDER BY match_date, match_id -> no ORDER BY": WINDOWED},
     "M7": {"L8 round: ROUND(AVG(amount), 2) -> (AVG(amount))":
            "amounts have at most two decimals, so the median is one amount or the mean of two; only an exact half-cent "

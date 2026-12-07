@@ -1705,9 +1705,24 @@ SERIES = ("the recursive CTE makes the series one step at a time, from the first
           "rows can change that")
 
 
-MORE_CHECKS = {}
+MORE_CHECKS = {
+    "E2": ("h1", "INSERT INTO sales (bill_no, product_id, qty, sale_date, payment_mode) VALUES "
+                 "(2001, 999, 2, '2024-10-05', 'cash'), (2002, 1, 1, '2024-10-06', 'UPI'), (2002, 998, 1, '2024-10-06', 'UPI');"),
+    "H10": ("h1", "INSERT INTO colleges (college_id, name, city, tier) VALUES (901, 'Konkan Institute of Technology', 'Ratnagiri', 3); "
+                  "INSERT INTO students (roll_no, name, branch, cgpa, college_id) VALUES "
+                  "('25CE901', 'Pranav Sawant', 'CE', 7.4, 901), ('25ME902', 'Ritu Rana', 'ME', 8.1, 1);"),
+}
+
+H10_B = ("the WHERE tests sb.best_ctc > ca.avg_best, columns of the joined best and college_avg tables: a student "
+         "with no offers has a NULL best_ctc and a student whose college has no average gets a NULL avg_best (the hidden "
+         "rows have a student with no offers and a college whose only student has none), so the WHERE drops every row "
+         "the LEFT JOINs add, and AVG skips the NULL best_ctc, so no college average changes")
 
 MORE_EQUIVALENT = {
+    "E2": {"L4 join: JOIN -> LEFT JOIN":
+           "the WHERE tests total > 500, and total is SUM(s.qty * p.price) over columns of the joined products table: "
+           "a line whose product is unknown adds NULL, so a bill with some unknown lines keeps the same total and a "
+           "bill of only unknown lines (the hidden rows have both) gets a NULL total that the WHERE drops"},
     "E10": {"L6 round: ROUND(total_balance, 2) -> (total_balance)": TOL},
     "E17": {"L13 order: ORDER BY step -> no ORDER BY":
             "the walk up the chain adds one row per step (step 0, then 1, then 2), and each step has one manager, so "
@@ -1720,8 +1735,6 @@ MORE_EQUIVALENT = {
     "H3": {"L20 order: ORDER BY d -> no ORDER BY": SERIES},
     "H5": {"L14 order: ORDER BY days.d -> no ORDER BY": GROUPED},
     "H6": {"L16 order: ORDER BY month -> no ORDER BY": SERIES},
-    "H10": {"all joins: JOIN -> LEFT JOIN":
-            "a student with no offers gets a NULL best_ctc, which AVG skips and which is never above an average, and a "
-            "student whose college_id finds no average compares with NULL, so the WHERE drops every row the LEFT JOINs "
-            "add"},
+    "H10": {"L9 join: JOIN -> LEFT JOIN": H10_B, "L18 join: JOIN -> LEFT JOIN": H10_B,
+            "all joins: JOIN -> LEFT JOIN": H10_B},
 }

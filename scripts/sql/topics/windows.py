@@ -1427,6 +1427,10 @@ TIES_BY_ROWID = ("rows that tie on the window's sort key keep the order SQLite r
 
 
 MORE_CHECKS = {
+    "H2": ("h1", "INSERT INTO customers (customer_id, name, city, pincode, signup_date) "
+                 "VALUES (901, 'Nikhil Joshi', 'Pune', '411001', '2024-05-20'); "
+                 "INSERT INTO orders (order_id, customer_id, order_date, payment_mode, coupon_code) VALUES "
+                 "(9001, 1, '2025-02-01', 'UPI', NULL), (9002, 901, '2025-02-03', 'card', NULL);"),
     "E11": ("h1", "INSERT INTO products (product_id, name, category, brand, price, mrp) "
                   "VALUES (901, 'Air Fryer 4L', 'Kitchen', 'Neer Kitchenware', 899.0, 999.0);"),
     "E15": ("h1", reorder("bookings", "pnr DESC")),
@@ -1479,7 +1483,12 @@ MORE_EQUIVALENT = {
     "M17": {"L9 order: ORDER BY bucket, total_minutes DESC, user_id -> no ORDER BY": WINDOWED},
     "M19": {"L5 order: ORDER BY loan_id, due_date -> no ORDER BY": WINDOWED},
     "H1": {"L8 order: ORDER BY b.player_id -> no ORDER BY": WINDOWED},
-    "H2": {"L16 order: ORDER BY total DESC, customer_id -> no ORDER BY": WINDOWED},
+    "H2": {"L16 order: ORDER BY total DESC, customer_id -> no ORDER BY": WINDOWED,
+           "L4 join: JOIN -> LEFT JOIN":
+           "the WHERE tests cum - total, and total is SUM(oi.qty * oi.price) over columns of the joined order_items "
+           "table: an order with no items adds NULL, so a customer with some empty orders keeps the same total and a "
+           "customer with only empty orders (the hidden rows have both) gets a NULL total, which the window sums skip, "
+           "which sorts after every other total, and which the WHERE drops"},
     "H5": {"L10 order: ORDER BY loan_id, due_date -> no ORDER BY": WINDOWED},
     "H8": {"L10 order: ORDER BY user_id, start_date -> no ORDER BY": WINDOWED},
     "H9": {"L13 order: ORDER BY college_id -> no ORDER BY": GROUPED,

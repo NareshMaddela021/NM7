@@ -1320,18 +1320,26 @@ def by_rowid(table, col):
 
 
 MORE_CHECKS = {
+    "H9": ("h1", "INSERT INTO sales (bill_no, product_id, qty, sale_date, payment_mode) VALUES "
+                 "(2001, 999, 2, '2024-10-05', 'cash'), (2002, 1, 1, '2024-10-06', 'UPI'), (2002, 998, 1, '2024-10-06', 'UPI');"),
     "H10": ("h1", "INSERT INTO players (player_id, name, team_id, role) VALUES (901, 'Aarav Joshi', 1, 'batter'); "
                   "INSERT INTO batting (match_id, player_id, runs, balls) VALUES (1, 901, 50, 40);"),
 }
+
+SALES_B = ("the WHERE tests the bill total, and that total is SUM(s.qty * p.price) over columns of the joined products "
+           "table: a line whose product is unknown adds NULL, so a bill with some unknown lines keeps the same total and a "
+           "bill of only unknown lines (the hidden rows have both) gets a NULL total that the WHERE drops")
 
 MORE_EQUIVALENT = {
     "H1": {"L1 round: ROUND(AVG(e.salary), 2) -> (AVG(e.salary))": TOL},
     "H8": {"all joins: JOIN -> LEFT JOIN": "the WHERE compares o.ctc_lpa with the college's best offer, and o.ctc_lpa is "
                                            "NULL on every row the LEFT JOINs add (a college with no students, a student "
                                            "with no offers), so those rows are dropped either way"},
-    "H9": {"all joins: JOIN -> LEFT JOIN": "a sale of an unknown product adds a NULL price, which SUM ignores; a bill made "
-                                           "only of such sales has a NULL total, which AVG skips and which is never above "
-                                           "the average, so the result is the same",
+    "H9": {"L4 join: JOIN -> LEFT JOIN": SALES_B + "; the average (L9 join) skips that NULL total",
+           "L9 join: JOIN -> LEFT JOIN": "the average is AVG of the same bill totals, built from the joined products "
+                                         "table's price; a bill of only unknown products has a NULL total, which AVG "
+                                         "skips, and a bill with some unknown lines keeps the same total",
+           "all joins: JOIN -> LEFT JOIN": SALES_B + ", and the average skips that NULL total",
            "L1 round: ROUND(total, 2) -> (total)": "qty is a whole number and every price has at most two decimals, so a "
                                                    "bill total already has at most two decimals and ROUND changes nothing"},
 }

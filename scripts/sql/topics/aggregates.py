@@ -1333,6 +1333,8 @@ def by_rowid(table, col):
 
 
 MORE_CHECKS = {
+    "M7": ("h1", "INSERT INTO customers (customer_id, name, city, pan_last4, credit_score, joined_on) "
+                 "VALUES (901, 'Kavya Reddy', 'Hyderabad', '4821', 742, '2024-02-11');"),
     "H6": ("h1", "INSERT INTO sales (bill_no, product_id, qty, sale_date, payment_mode) VALUES "
                  "(2001, 1, 1, '2024-10-05', 'cash'), (2002, 2, 1, '2024-10-05', 'UPI'), (2003, 8, 1, '2024-10-05', 'cash');"),
 }
@@ -1340,5 +1342,9 @@ MORE_CHECKS = {
 MORE_EQUIVALENT = {
     "E12": {"L3 round: ROUND(SUM(balance), 2) -> (SUM(balance))": TOL},
     "M5": {"L1 round: ROUND(AVG(e.salary), 2) -> (AVG(e.salary))": TOL},
+    "M7": {"L3 join: JOIN -> LEFT JOIN":
+           "a customer with no loans (the hidden rows have one) makes a LEFT JOIN group of exactly one row, so its "
+           "COUNT(*) is 1, and HAVING COUNT(*) >= 2 can never keep it; loans whose customer is unknown are dropped "
+           "by both joins because the query starts from customers"},
     "H6": {"L8 order: ORDER BY s.sale_date -> no ORDER BY": GROUPED},
 }
