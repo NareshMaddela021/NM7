@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // /me/templates: the dashboard's Templates page (side menu stays, "Templates" highlighted), the Templates tab by
 // default and Ready resumes with ?tab=ready; the menu item opens it; ready resume links for signed-in people open the
-// Ready resumes tab; a ready resume opens large with "Use this resume", then asks only name, college and location.
+// Ready resumes tab; a ready resume opens large with "Use this resume", then the four steps (step 1: basic details
+// and links).
 import { describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -70,7 +71,7 @@ describe('Templates inside the dashboard', () => {
     expect(tabOf(new URLSearchParams('tab=other'))).toBe('templates');
   });
 
-  it('a ready resume opens large with Use this resume, then asks only name, college and location', () => {
+  it('a ready resume opens large with Use this resume, then step 1 of the four steps', () => {
     const s = SAMPLES[0];
     const look = render(<MemoryRouter><ReadyUse s={s} onClose={() => {}} /></MemoryRouter>);
     expect(look).toContain('role="dialog"');
@@ -78,8 +79,8 @@ describe('Templates inside the dashboard', () => {
     expect(look).toContain('>Close<');
     expect(look).not.toContain('<dialog');
     const ask = render(<MemoryRouter><ReadyUse s={s} onClose={() => {}} startAsk /></MemoryRouter>);
-    expect(ask.match(/<input/g)).toHaveLength(3);
-    for (const l of ['Full name', 'College', 'Location']) expect(ask).toContain(l);
+    expect(ask).toContain('Step 1 of 4');
+    for (const l of ['Full name', 'Email', 'Phone', 'City', 'Experience level', 'LinkedIn', 'GitHub (optional)', 'Portfolio or website (optional)']) expect(ask).toContain(l);
   });
 
   it('ready resume links for signed-in people open /me/templates?tab=ready', () => {

@@ -5,6 +5,7 @@ import { fmtDate, fmtDates } from './design';
 import { visibleResume } from './entries';
 import { plainResume } from '../../lib/bold';
 import { coursesOf } from '../../lib/courses';
+import { isSample } from '../../lib/readySample';
 
 const fullUrl = (u) => (/^https?:\/\//i.test(u) ? u : `https://${u}`);
 const shortUrl = (u) => u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '');
@@ -14,6 +15,7 @@ const linksOf = (o) => (o.links || []).filter((l) => l.url && l.url.trim()).map(
 const printed = (o, ds) => (ds.printLinks ? linksOf(o).map((l) => `${l.label}: ${shortUrl(l.url)}`) : []);
 
 const t = (v) => String(v ?? '').trim(); // a typed value, or ''
+const mark = (d, kind, v) => (isSample(d, kind, v) ? { sample: true } : {}); // only on items that are still sample
 const SIDE_IDS = ['skills', 'langs', 'certs', 'hobbies', 'strengths'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** "2001-05-15" -> "15 May 2001" */
@@ -49,12 +51,14 @@ export function buildSections(data, ds) {
   const d = printable(visibleResume(data)); // switched-off entries are never printed; ** only where bold prints
   const f = ds.dateFormat;
   const by = {};
-  if (d.summary) by.summary = [{ lines: [d.summary] }];
+  // `sample`: still a ready resume's guide text; only screens read it (the "Sample - replace this" marker)
+  if (d.summary) by.summary = [{ lines: [d.summary], ...mark(d, 'summary', d.summary) }];
   by.exp = d.exp.filter((e) => e.company || e.role).map((e) => {
     const role = t(e.role); const type = t(e.employmentType);
     const roleLine = role && type ? `${role} (${type})` : role || type;
     const date = fmtDates(e.from, e.to, e.current, f);
     return {
+      ...mark(d, 'exp', e),
       head: [e.role, e.company].filter(Boolean).join(' · '), links: linksOf(e), date, sub: [e.employmentType, t(e.location)].filter(Boolean).join(' · '), lines: [...bullets(e.description), ...printed(e, ds)],
       // Academic: Company · location / Role (Employment type) · dates
       acad: t(e.company) ? [[t(e.company), t(e.location)], [roleLine, date]] : [[roleLine, t(e.location)], ['', date]],
@@ -63,6 +67,7 @@ export function buildSections(data, ds) {
   by.proj = d.proj.filter((p) => p.title).map((p) => {
     const date = fmtDates(p.from, p.to, p.ongoing, f) || p.status;
     return {
+      ...mark(d, 'proj', p),
       head: p.title, links: linksOf(p), date, sub: [p.tagline, p.tech].filter(Boolean).join(' · '),
       lines: [...bullets(p.description), ...printed(p, ds)],
       acad: [[t(p.title), date], [[t(p.tagline), t(p.tech)].filter(Boolean).join(' · '), '']], // name + links / dates, tech line

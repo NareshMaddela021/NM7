@@ -132,11 +132,23 @@ function Item({ it, ds, s }) {
 // what the "My resume" view shows, in grey, for a core section with nothing in it yet
 const HINT_SECTIONS = [['exp', 'Experience', 'Add your first job'], ['edu', 'Education', 'Add your school or college'], ['skills', 'Skills', 'Add your skills']];
 
+// marks: a ready resume's guide text that is still there gets a dashed box and "Sample - replace this" (screens only)
+const Marks = createContext(false);
+function Sample({ s, children }) {
+  return (
+    <div data-testid="sample-mark" style={{ position: 'relative', outline: `${Math.max(1, 1.2 * s)}px dashed #B7791F`, outlineOffset: 2 * s, background: '#FFF7E6', borderRadius: 2 * s }}>
+      <span style={{ display: 'inline-block', fontFamily: 'var(--font-body)', fontSize: 7.5 * s, fontWeight: 700, color: '#7A4B00', background: '#FCE3B0', borderRadius: 2 * s, padding: `${0.5 * s}px ${4 * s}px`, marginBottom: 1.5 * s }}>Sample - replace this</span>
+      {children}
+    </div>
+  );
+}
+
 function Column({ sections, ds, s }) {
+  const marks = useContext(Marks);
   return sections.map((sec) => (
     <section key={sec.id} className="stack" style={{ gap: ds.itemGap * s }}>
       <Heading title={sec.title} ds={ds} s={s} />
-      {sec.items.map((it, i) => <Item key={i} it={it} ds={ds} s={s} />)}
+      {sec.items.map((it, i) => (marks && it.sample ? <Sample key={i} s={s}><Item it={it} ds={ds} s={s} /></Sample> : <Item key={i} it={it} ds={ds} s={s} />))}
     </section>
   ));
 }
@@ -167,9 +179,11 @@ function CoverBody({ c, ds, s }) {
  */
 /** brand / stamp: organization copies (see lib/branding.js): a header strip with the logo and header line, and the
  * footer line / stamp at the foot. */
+/** marks: show "Sample - replace this" on a ready resume's guide text that is still there (lib/readySample.js). Screens
+ * only, like hints: the PDF and Word makers never read it. */
 /** hints: the builder's "My resume" view — light grey placeholders ("Your name", "Add your first job") where nothing is
  * typed yet. They are only on screen: downloads never use this component, and empty sections are never printed. */
-export default function ResumePreview({ data, design: ds, photo: photoProp, onPages, cover, loadFonts = true, decorative = false, loading = false, brand = null, stamp = '', hints = false }) {
+export default function ResumePreview({ data, design: ds, photo: photoProp, onPages, cover, loadFonts = true, decorative = false, loading = false, brand = null, stamp = '', hints = false, marks = false }) {
   // switched-off entries are hidden everywhere the resume is shown; no stray **. A college's placement format only
   // changes the layout (section order, photo): lib/placementFormat.js
   const d = printable(visibleResume(brand && !cover ? formatData(data, brand) : data));
@@ -226,6 +240,7 @@ export default function ResumePreview({ data, design: ds, photo: photoProp, onPa
 
   return (
     <LinksLive.Provider value={!decorative}>
+    <Marks.Provider value={marks}>
     <div style={{ position: 'relative' }}>
       <article ref={ref} aria-label={cover ? 'Cover letter preview' : 'Resume preview'}
         style={{ ...body, background: '#fff', borderRadius: 4, boxShadow: 'var(--shadow)', padding: m, minHeight: pageH, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: ds.sectionGap * s }}>
@@ -281,6 +296,7 @@ export default function ResumePreview({ data, design: ds, photo: photoProp, onPa
         <div key={i} aria-hidden="true" className="page-break" data-label={`Page ${i + 2} starts`} style={{ top: pageH * (i + 1) }} />
       ))}
     </div>
+    </Marks.Provider>
     </LinksLive.Provider>
   );
 }

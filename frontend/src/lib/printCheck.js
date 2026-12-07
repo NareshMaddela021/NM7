@@ -4,6 +4,7 @@
 import { visibleResume } from '../pages/builder/entries';
 import { buildSections, printable } from '../pages/builder/resumeModel';
 import { checklist } from './placementFormat';
+import { sampleParts } from './readySample';
 
 const t = (s) => String(s ?? '').trim();
 const words = (s) => t(s).split(/\s+/).filter(Boolean).length;
@@ -122,6 +123,9 @@ export function printChecks({ data, design, print, college = null, photo = null,
     items.push({ key: 'cutoff', ok: !cut.length, text: cut.length ? `Text runs off the page on page ${cut[0].page}: “${cut[0].text}”${cut.length > 1 ? ` and ${cut.length - 1} more` : ''}. Break up long words or links.` : 'Nothing is cut off at the page edges' });
   }
   if (cover) return items;
+  // a ready resume's guide text still there (only listed when there is some): never sent by mistake
+  const sample = sampleParts(d);
+  if (sample.length) items.push({ key: 'sample', ok: false, text: `Sample text is still in your resume: ${sample.map((x) => x.label).join(', ')}. Replace it with your own, or remove it.`, fix: sample[0].kind });
   const thin = thinSections(d, design);
   items.push({ key: 'empty', ok: !thin.length, text: thin.length ? `${thin.join(', ')}: a heading with nothing under it. Add details or hide it.` : 'No empty sections', fix: 'sections' });
   const links = resumeLinks(d);
