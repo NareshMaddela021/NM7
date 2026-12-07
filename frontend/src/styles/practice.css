@@ -275,8 +275,10 @@
   .ap-passage[open] { max-height: 40vh; }
 }
 
-/* SQL Practice (/me/practice/sql/:id): the question on the left, the SQL and results on the right; stacked on phones */
-.sq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+/* SQL Practice (/me/practice/sql/:id): the question on the left, the SQL and results on the right; stacked on phones.
+   The grid also has .pp-grid, so on a wide screen it is the coding page's fixed height (the window below the header)
+   and the question's .pp-body scrolls on its own; at 900px and under it stacks and the page scrolls. */
+.sq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .sq-grid > .pp-pane { max-height: none; }
 .sq-editor { min-height: 260px; }
 .sq-editor .pg-editor, .sq-editor .pg-editor-box { min-height: 260px; }
@@ -292,12 +294,11 @@
 .sq-right.sq-three { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
 .sq-grid.sq-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .sq-grid.sq-focus { grid-template-columns: minmax(0, 1fr); }
-.sq-ws.pp-full .sq-editor, .sq-ws.pp-full .sq-editor .pg-editor, .sq-ws.pp-full .sq-editor .pg-editor-box { min-height: 50vh; }
 @media (max-width: 1100px) { .sq-right.sq-three { grid-template-columns: minmax(0, 1fr); } }
 /* the drag handles (problem/Divider): question | answer width, and the editor's height over the result */
 .sq-grid.sq-split { grid-template-columns: var(--sq-split, 50%) 10px minmax(0, 1fr); column-gap: 0; }
 .sq-grid.sq-split > .pp-divider { align-self: stretch; }
-.sq-editor.sq-sized { flex: none; height: var(--sq-editor-h, 320px); min-height: 0; }
+.sq-editor.sq-sized { flex: 0 1 auto; height: var(--sq-editor-h, 320px); min-height: 0; }
 .sq-editor.sq-sized .pg-editor, .sq-editor.sq-sized .pg-editor-box { min-height: 0; }
 .sq-right > .pp-divider-y { margin: -6px 0; }
 /* Compare: your result next to the expected one; missing rows red, extra rows yellow (stacked on narrow screens) */
@@ -306,7 +307,24 @@
 .sq-table tr.sq-row-missing td { background: var(--dangerbg, #fce6e2); color: var(--danger, #b42d1b); }
 .sq-table tr.sq-row-extra td { background: var(--warningbg, #fff0d6); color: var(--warning, #8a5200); }
 .pp-tab:disabled { cursor: default; opacity: 0.6; }
+/* wide screens: the right column is the grid's height. Default: the answer takes the editor's height, shrinking the
+   editor (never the result) when the column is short, and the result keeps at least 140px (SQL_RESULT_MIN in
+   SqlProblem.jsx). Side by side / Note-taking: the answer and the side panels (notes over result, as .pp-side) fill the column. */
+@media (min-width: 901px) {
+  .sq-right { min-height: 0; grid-template-rows: minmax(0, auto) auto minmax(140px, 1fr); align-content: stretch; }
+  .sq-right.sq-three { grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .sq-side { min-height: 0; grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+  .sq-side:has(> :nth-child(2)) { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  /* shrinks with a short window so Run / Submit stay in the panel; contain: size keeps the editor's text out of the
+     panel's min-content height (used for the 901-1100px rows below) */
+  .sq-three .sq-editor { min-height: 120px; contain: size; }
+  .sq-three .sq-editor .pg-editor, .sq-three .sq-editor .pg-editor-box { min-height: 0; }
+}
+/* 901-1100px: the answer over the side panels; the answer never shorter than its bar, editor and buttons */
+@media (min-width: 901px) and (max-width: 1100px) { .sq-right.sq-three { grid-template-rows: minmax(min-content, 1.4fr) minmax(140px, 1fr); } }
 @media (max-width: 900px) {
+  .sq-grid.pp-grid { height: auto; min-height: 0; }
+  .sq-ws.pp-full .sq-editor, .sq-ws.pp-full .sq-editor .pg-editor, .sq-ws.pp-full .sq-editor .pg-editor-box { min-height: 50vh; }
   .sq-grid, .sq-grid.sq-wide, .sq-grid.sq-split { grid-template-columns: minmax(0, 1fr); column-gap: 12px; }
   .sq-grid > .pp-divider, .sq-right > .pp-divider-y { display: none; }
   .sq-editor.sq-sized { height: auto; min-height: 260px; }
