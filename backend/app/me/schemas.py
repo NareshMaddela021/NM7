@@ -40,6 +40,16 @@ class Version(CamelModel):
         return _limit(v, MAX_RESUME_JSON, "resume")
 
 
+class ResumePrep(CamelModel):
+    """A ready resume's mock interview note: the person's weakness and how they are improving it. Purpose: mock
+    interview practice only. It is kept on the resume record, outside `data`, so it is never printed, shared on the
+    public link or shown to a company, college or expert; it is in "Download my data" (the whole resume record) and is
+    deleted with the resume or the account (app/me/erase.py), under the resume retention rule."""
+
+    weakness: str = Field("", max_length=500)
+    purpose: Literal["mock_interview"] = "mock_interview"
+
+
 class ResumeIn(CamelModel):
     id: str = Field(pattern=KEY)
     name: str = Field(min_length=1, max_length=80)
@@ -47,6 +57,7 @@ class ResumeIn(CamelModel):
     jd: str = Field("", max_length=20_000)
     active: bool = False
     versions: list[Version] = Field(default_factory=list, max_length=MAX_VERSIONS)
+    prep: ResumePrep | None = None
 
     @field_validator("data")
     @classmethod
@@ -64,6 +75,7 @@ class ResumePatch(CamelModel):
     # the `updated` stamp the browser last saw: when the server's is newer (another tab or device saved since) the
     # edit is refused with 409 `stale` instead of overwriting it
     if_updated: int | None = Field(None, ge=0)
+    prep: ResumePrep | None = None  # null removes it
 
     @field_validator("data")
     @classmethod
@@ -79,6 +91,7 @@ class ResumeOut(CamelModel):
     jd: str
     versions: list[Version]
     pages: int | None = None
+    prep: ResumePrep | None = None
     created: Ms
     updated: Ms
 

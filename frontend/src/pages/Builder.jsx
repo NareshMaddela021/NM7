@@ -59,6 +59,7 @@ function startModeOf(search) {
 const isSampleDraft = (d) => d.personal?.name === INITIAL.personal.name && d.personal?.email === INITIAL.personal.email;
 import LinkedInNudge from './builder/LinkedInNudge';
 import ResumePreview from './builder/ResumePreview';
+import { sampleParts } from '../lib/readySample';
 import ProjectHelper from './builder/ProjectHelper';
 import ReviewNotes from '../components/ReviewNotes';
 import { FieldGrid, LinkFields, RichArea, SchemaField } from './builder/Fields';
@@ -761,6 +762,7 @@ export default function Builder({ embedded = null }) {
             </div>
             {d.hidden?.[cur.id] && <p className="well small muted">This section is hidden from your resume. It stays saved on your profile.</p>}
             <p className="bld-help">{cur.help}</p>
+            {sampleParts(d).some((x) => x.kind === cur.id) && <p className="well small" data-testid="bld-sample-note" style={{ margin: 0, fontWeight: 600 }}>Sample - replace this: the text marked in the preview is a guide from the ready resume, not about you. Change it to your own, or remove it.</p>}
             {cur.fresherTip && fresher && !(d[cur.id] || []).some((e) => real(e.company) || real(e.role)) && <p className="well small muted" data-testid="fresher-tip">{cur.fresherTip}</p>}
             {cur.id === 'exp' && d.readyIntern && !(d.exp || []).length && (
               <div className="card stack g12" style={{ padding: 20 }} data-testid="ready-intern-prompt">
@@ -1002,7 +1004,7 @@ export default function Builder({ embedded = null }) {
                 <div className="bld-zoomable" data-testid="bld-zoomable" role={phone ? 'button' : undefined} tabIndex={phone ? 0 : undefined}
                   aria-label={phone ? 'Open the resume full size' : undefined}
                   onClick={phone ? () => setZoom(true) : undefined} onKeyDown={phone ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZoom(true); } } : undefined}>
-                  <ResumePreview data={d} design={ds} photo={photo} onPages={onPages} loading={dataLoading} hints />
+                  <ResumePreview data={d} design={ds} photo={photo} onPages={onPages} loading={dataLoading} hints marks />
                   {phone && <span className="bld-zoom-hint xs">Tap to read it full size</span>}
                 </div>
               )}
@@ -1011,7 +1013,7 @@ export default function Builder({ embedded = null }) {
               <Dialog title="Your resume, full size" onClose={() => setZoom(false)} wide>
                 <div className="row between g8" style={{ alignItems: 'center' }}><strong>Your resume</strong><span className="xs muted">Scroll, or pinch to zoom</span></div>
                 <div className="tpv-page bld-zoom-page" data-testid="bld-zoom" tabIndex={0} role="region" aria-label="Resume, full size">
-                  <div className="bld-zoom-sheet"><ResumePreview data={d} design={ds} photo={photo} /></div>
+                  <div className="bld-zoom-sheet"><ResumePreview data={d} design={ds} photo={photo} marks /></div>
                 </div>
                 <div className="row g8 tpv-actions"><button type="button" className="btn btn-outline btn-lg" onClick={() => setZoom(false)}>Close</button></div>
               </Dialog>

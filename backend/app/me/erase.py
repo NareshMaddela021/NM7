@@ -181,7 +181,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
 
     out["squad"] = await forget_squad(db, user_id)  # invite counts, the person's own reward record and bonus days
     out["public_links"] = await gone(SHARES, {"_id": user_id})
-    out["resumes"] = await gone(RESUMES, mine)  # versions are kept inside each resume
+    out["resumes"] = await gone(RESUMES, mine)  # versions and the mock interview note (prep) are inside
     out["cover_letters"] = await gone(COVER_LETTERS, mine)
     out["applications"] = await gone(APPLICATIONS, mine)
     out["ats_checks"] = await gone(ATS_CHECKS, mine)

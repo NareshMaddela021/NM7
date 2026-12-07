@@ -149,6 +149,7 @@ export function Privacy() {
       'Account details: name, email, mobile number, password (stored encrypted).',
       'If you sign in with Google: your Google account ID, email, name and picture link. Never your Google password.',
       'Resume content you add or upload — this can include education, work history, photo, date of birth, family names and address if you choose to add them.',
+      'Ready resumes: if you answer “Your weakness and how you are improving it”, we keep that answer with that resume only for your mock interview practice. It is never printed on the resume or its PDF or Word file, and never shown on your share link or to a company, college or expert.',
       'Job search details: your job profile, saved jobs, applications, the answers you give to companies’ questions, your Auto Apply rules, and the job search exclusions you save as your default (staffing agencies, companies you hide).',
       'Ready to join details, if you turn it on: when you can join, cities, expected salary, notice period and job types.',
       'Skill checks and vetting, if you take them: your answers, scores and what is watched during a check (see “Skill checks and vetting” below).',
@@ -274,7 +275,7 @@ export function Privacy() {
     ], 'Some of these providers process data outside India. We do not sell your personal data and we do not share it for advertising.']],
     ['How long we keep it', [[
       `Files your expert creates: ${PROMISES.retentionDays} days after delivery, then deleted.`,
-      'Your own resumes, cover letters, applications, Auto Apply history and the company replies to your apply address: until you delete them or your account.',
+      'Your own resumes (with a ready resume’s weakness answer for mock interviews), cover letters, applications, Auto Apply history and the company replies to your apply address: until you delete them or your account.',
       'Mail to your Nm7 application address (Integrations): 180 days, or until you turn the address off or delete your account.',
       'Your saved password for company job sites (Integrations) and its sites list: until you delete it, a year after it was last used, or until you delete your account.',
       'Jobs you paste from job platforms and their apply kits (Integrations): 90 days, or until you turn Job platforms off or delete your account.',

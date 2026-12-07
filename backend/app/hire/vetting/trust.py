@@ -518,7 +518,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     return {
         "exportedAt": now().isoformat(),
         "account": _clean(u, secret),
-        "resumes": [_clean(r) async for r in db[RESUMES].find({"user_id": uid})],
+        "resumes": [_clean(r) async for r in db[RESUMES].find({"user_id": uid})],  # with prep: mock interview note
         "readyToJoin": _clean(await db[HIRE_PROFILES].find_one({"_id": uid})),
         "skillChecks": [
             _clean(a, ("order", "question_ids", "wrong", "fp")) async for a in db[SKILL_ATTEMPTS].find({"user_id": uid})
