@@ -51,6 +51,15 @@ export async function sqlNextTopicStart(topicId) {
   return list.find((x) => x.level === 'easy') || list[0] || null;
 }
 
+/** A problem's "Similar questions": [{ id, title, level }] for its `similar` ids, in their order. Ids that do not resolve,
+ *  or that are in a topic that is not live (its problems are not in the app yet), are left out. */
+export async function loadSimilar(p) {
+  const ids = [...new Set((p?.similar || []).filter((id) => id && id !== p.id))];
+  const topics = [...new Set(ids.map(topicOfId))].filter((t) => sqlTopicById(t)?.live);
+  const lists = new Map(await Promise.all(topics.map(async (t) => [t, await loadTopic(t).catch(() => [])])));
+  return ids.map((id) => (lists.get(topicOfId(id)) || []).find((x) => x.id === id)).filter(Boolean).map(({ id, title, level }) => ({ id, title, level }));
+}
+
 /** Solved problems per topic, from the solved ids: { select: 3, joins: 0, ... }. */
 export function solvedPerTopic(solved) {
   const n = Object.fromEntries(SQL_TOPICS.map((t) => [t.id, 0]));

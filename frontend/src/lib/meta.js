@@ -95,6 +95,7 @@ export const ROUTE_META = [
   [/^\/playground\/s\//, 'Shared code · Code playground', 'Code shared from the Nm7 code playground. Open it, run it in your browser and make your own copy.'],
   [/^\/playground(\/|$)/, 'Code playground: run Python, JavaScript and SQL free', 'Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free in your browser, nothing to install. Share a read-only link. Nm7, Blink-it for hiring.'], // also the official page about the playground (src/content/featurePages.js: a test checks)
   // public pages that had no entry, so their first HTML had the home page's title and canonical
+  [/^\/ready-resumes\/[^/]+\/?$/, 'Ready fresher resume', 'A ready, ATS-safe fresher resume: add your details in 4 steps and download it as PDF or Word, free on Nm7.'], // the page sets the course's own title (pages/ready/ReadyResumes.jsx readyMeta)
   [/^\/ready-resumes\/?$/, 'Ready Resumes for Freshers: Pick Your Course, Free', 'Pick your course, add your details and get a ready, ATS-safe fresher resume in 2 minutes. Free on Nm7, for B.Tech, degree, diploma and school leavers.'],
   [/^\/accessibility\/?$/, 'Accessibility', 'How Nm7 works for everyone: the standard we aim for, what we test and how to report a problem.'],
   [/^\/grievance\/?$/, 'Your data when you apply, and complaints', 'What a company sees when you apply on Nm7, for how long, your rights and how to complain.'],

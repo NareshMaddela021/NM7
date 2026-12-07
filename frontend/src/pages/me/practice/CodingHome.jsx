@@ -6,7 +6,7 @@ import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcSearch } from '../../../components/icons';
 import { LEVELS, LEVEL_NAME, PLAN, PLAN_PER_TOPIC, PLANNED, TOPICS, filterProblems, levelProgress, topicById } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
-import { ProblemList } from './PracticeHome';
+import { LevelProgress, ProblemList } from './PracticeHome';
 import '../../../styles/practice.css';
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
@@ -48,18 +48,7 @@ export default function CodingHome() {
           </div>
           {topic.live ? (
             <>
-              <div className="px-levels" data-testid="px-level-progress">
-                {LEVELS.map((l) => {
-                  const p = prog[l];
-                  const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
-                  return (
-                    <div key={l} className="px-level">
-                      <span className="small px-level-head"><strong className={`px-lv px-lv-${l}`}>{LEVEL_NAME[l]}</strong><span>{p.done}/{p.total}</span></span>
-                      <span className="px-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
-                    </div>
-                  );
-                })}
-              </div>
+              <LevelProgress prog={prog} testid="px-level-progress" />
               <div className="px-chips" role="group" aria-label="Level">
                 {CHIPS.map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={level === k} onClick={() => set('level', k)} data-testid={`px-chip-${k}`}>{l}</button>)}
               </div>

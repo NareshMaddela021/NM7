@@ -4,19 +4,23 @@
 // the default), PostgreSQL (PGlite) or Pandas (Pyodide), picked in the dialect list and remembered per person.
 // The editor's toolbar has the coding page's tools (Format, Dark, font size, Full screen, Layouts, Focus mode; shared
 // from problem/EditorTools and remembered the same way), and Previous / Next (or Next topic) at the top.
+// Two drag handles (problem/Divider, as on the coding page): question | answer, and editor / result; arrow keys move
+// them, double-click resets them, both are remembered and both are hidden while the panels stack on a phone.
+// Description ends with the 3 hints (closed) and Similar questions.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcEdit, IcPlay, IcRefresh, IcStop, IcUpload, IcX } from '../../../components/icons';
 import { LEVEL_NAME } from '../../../lib/coding';
 import { useProblem } from '../../../lib/codingStore';
-import { judgeRuns, loadDataset, loadProblem, loadTopic, setupOf, setupsFor, sqlNeighbours, sqlNextTopicStart, sqlTopicById, topicOfId } from '../../../lib/sql';
+import { judgeRuns, loadDataset, loadProblem, loadSimilar, loadTopic, setupOf, setupsFor, sqlNeighbours, sqlNextTopicStart, sqlTopicById, topicOfId } from '../../../lib/sql';
 import { DIALECTS, dialectById, hasDialects, loadDialectAnswers, otherKind, pgSetupsFor, starterFor } from '../../../lib/sql/dialects';
 import { LAYOUTS, usePracticePrefs } from '../../../lib/practicePrefs';
 import { formatCode } from '../../../lib/coding/formatCode';
 import { formatSql, isBlankSql } from '../../../lib/sql/formatSql';
 import { runSql } from '../../../lib/sql/run';
 import CodeEditor from '../../playground/CodeEditor';
-import { Hints } from './problem/Question';
+import { Hints, SimilarList } from './problem/Question';
+import Divider, { clampTo } from './problem/Divider';
 import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
 import { NotesPanel } from './problem/TestPanel';
 import '../../../styles/practice.css';
@@ -33,6 +37,12 @@ const colType = (dialect, col, type) => (dialect === 'postgres' ? PG_TYPE(col, t
 export const SQL_LAYOUTS = LAYOUTS.filter((l) => l.id !== 'debug');
 /** Nothing to run: only spaces and comments (SQL: -- and block comments; Pandas: #). */
 export const isBlankAnswer = (dialect, code) => (dialect === 'pandas' ? !String(code || '').split('\n').some((l) => l.trim() && !l.trim().startsWith('#')) : isBlankSql(code));
+/** The two drag handles (remembered in lib/practicePrefs as sqlSplit and sqlEditor): the question panel's width in %,
+ *  and the editor's height in px (Default layout only, where the result is under the editor). */
+export const SQL_SPLIT = { min: 25, max: 70, def: 50, step: 2 };
+export const SQL_EDITOR = { min: 200, max: 720, def: 320, step: 20 };
+const fitSplit = clampTo(SQL_SPLIT.min, SQL_SPLIT.max, SQL_SPLIT.def);
+const fitEditor = clampTo(SQL_EDITOR.min, SQL_EDITOR.max, SQL_EDITOR.def);
 const runName = (k) => (k === 0 ? 'Sample rows' : `Hidden dataset ${k}`);
 
 /** A result table; NULL shown as NULL. */
@@ -52,11 +62,14 @@ export function DataTable({ columns = [], rows = [], label, max = 200, testid })
 
 const rowsText = (r) => (r?.error ? '' : `${r.total ?? r.rows.length} row${(r.total ?? r.rows.length) === 1 ? '' : 's'}, ${r.columns.length} column${r.columns.length === 1 ? '' : 's'}`);
 
+/** "You returned 3 columns; 2 are expected (name, city)." ("1 column", "1 is expected" when there is one.) */
+export const columnsMessage = (n, expected) => `You returned ${n} column${n === 1 ? '' : 's'}; ${expected.length} ${expected.length === 1 ? 'is' : 'are'} expected (${expected.join(', ')}).`;
+
 /** Why two results differ, in one line. */
 export function whyDifferent(got, exp) {
   if (!got || !exp || got.error || exp.error) return '';
   if (got.columns.length < exp.columns.length && got.indexed) return `Your DataFrame has ${got.columns.length} column${got.columns.length === 1 ? '' : 's'}; the answer has ${exp.columns.length}. The index is not compared: did you forget .reset_index()?`;
-  if (got.columns.length !== exp.columns.length) return `Your query returns ${got.columns.length} column${got.columns.length === 1 ? '' : 's'}; the answer has ${exp.columns.length}.`;
+  if (got.columns.length !== exp.columns.length) return columnsMessage(got.columns.length, exp.columns);
   if (got.rows.length !== exp.rows.length) return `Your query returns ${got.rows.length} row${got.rows.length === 1 ? '' : 's'}; the answer has ${exp.rows.length}.`;
   return 'Same size, but some values (or the row order) are different.';
 }
@@ -167,7 +180,10 @@ export default function SqlProblem() {
   const [nav, setNav] = useState(null);
   const [focus, setFocus] = useState(false);
   const [note, setNote] = useState('');
+  const [similar, setSimilar] = useState([]);
   const job = useRef(null);
+  const grid = useRef(null);
+  const editorBox = useRef(null);
   const editor = useRef(null);
   const root = useRef(null);
   const phone = usePhone();
@@ -184,6 +200,8 @@ export default function SqlProblem() {
   const { dark, fontSize } = prefs;
   const layout = phone || !SQL_LAYOUTS.some((l) => l.id === prefs.layout) ? 'default' : prefs.layout;
   const focusOn = focus && !phone;
+  const split = fitSplit(prefs.sqlSplit);
+  const editorH = fitEditor(prefs.sqlEditor);
   const say = (text) => { setNote(text); if (text) setTimeout(() => setNote((n) => (n === text ? '' : n)), 4000); };
   const [full, fullscreen] = useFullscreen(root, () => say('Full screen is not available in this browser.'));
 
@@ -214,11 +232,12 @@ export default function SqlProblem() {
 
   useEffect(() => {
     let on = true;
-    setP(undefined); setDs(null); setPreview(null); setRes(null); setTab('desc');
+    setP(undefined); setDs(null); setPreview(null); setRes(null); setTab('desc'); setSimilar([]);
     loadProblem(id).then(async (x) => {
       if (!on) return;
       setP(x);
       if (!x) return;
+      loadSimilar(x).then((list) => on && setSimilar(list), () => {});
       const d = await loadDataset(x.dataset);
       if (!on) return;
       setDs(d);
@@ -277,6 +296,8 @@ export default function SqlProblem() {
   };
   const setLayout = (to) => setPrefs({ layout: to });
   const three = !focusOn && layout !== 'default';
+  const resizable = !phone && !focusOn; // the question | answer handle (hidden by CSS too while the panels stack)
+  const tall = !phone && !three; // the editor / result handle: only where the result sits under the editor
   const resultPane = <section className="pp-pane" aria-label="Result"><div className="pp-body"><Result res={res} /></div></section>;
   const T = topicOfId(id);
   return (
@@ -293,7 +314,7 @@ export default function SqlProblem() {
         )}
       </nav>
       <div className={`pp-ws sq-ws ${full ? 'pp-full' : ''}`} ref={root} data-testid="sq-workspace" data-layout={layout} data-focus={focusOn ? '1' : undefined}>
-        <div className={`sq-grid ${focusOn ? 'sq-focus' : three ? 'sq-wide' : ''}`}>
+        <div className={`sq-grid ${focusOn ? 'sq-focus' : three ? 'sq-wide' : ''} ${resizable ? 'sq-split' : ''}`} ref={grid} style={resizable ? { '--sq-split': `${split}%` } : undefined}>
           {!focusOn && (
             <section className="pp-pane" aria-label="Question">
               <div className="pp-tabs" role="tablist" aria-label="Question">
@@ -317,6 +338,8 @@ export default function SqlProblem() {
                     ))}
                     {p.mysql && <p className="small muted">In MySQL: {p.mysql}</p>}
                     {dialect === 'pandas' && answers?.[p.id]?.pandasNote && <p className="small" data-testid="sq-pandas-note">In Pandas: {answers[p.id].pandasNote}</p>}
+                    {p.hints?.length > 0 && <div className="stack g8" data-testid="sq-desc-hints"><strong className="small">Hints</strong><Hints hints={p.hints} idPrefix="sq-dhint" /></div>}
+                    <SimilarList items={similar} base="/me/practice/sql" testid="sq-similar" />
                   </>
                 )}
                 {tab === 'hints' && <Hints hints={p.hints} idPrefix="sq-hint" />}
@@ -325,6 +348,7 @@ export default function SqlProblem() {
               </div>
             </section>
           )}
+          {resizable && <Divider value={split} min={SQL_SPLIT.min} max={SQL_SPLIT.max} def={SQL_SPLIT.def} step={SQL_SPLIT.step} set={(n) => setPrefs({ sqlSplit: n })} boxRef={grid} label="Resize the question panel" testid="sq-divider" />}
           <div className={`sq-right ${three ? 'sq-three' : ''}`}>
             <section className="pp-pane" aria-label="Your answer">
               <div className="pp-bar" role="toolbar" aria-label="Answer tools">
@@ -349,7 +373,7 @@ export default function SqlProblem() {
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => switchTo(other)} data-testid="sq-other-lang-yes">Switch to {dialectById(other).label}</button>
                 </p>
               )}
-              <div className={`pp-editor sq-editor ${dark ? 'dark' : ''}`}>
+              <div ref={editorBox} className={`pp-editor sq-editor ${dark ? 'dark' : ''} ${tall ? 'sq-sized' : ''}`} style={tall ? { '--sq-editor-h': `${editorH}px` } : undefined}>
                 {!saved ? <p className="muted pg-editor-note" role="status">Loading your SQL...</p>
                   : editorState === 'failed'
                     ? <textarea className="px-code pp-plain" value={code} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" onChange={(e) => store.setCode(D.lang, e.target.value)} aria-label={`${D.label} for ${p.title}`} data-testid="sq-code" />
@@ -366,7 +390,7 @@ export default function SqlProblem() {
             </section>
             {three
               ? <div className="sq-side">{layout === 'notes' && <NotesPanel notes={saved?.notes || ''} setNotes={store.setNotes} saving={store.saving} />}{resultPane}</div>
-              : resultPane}
+              : <>{tall && <Divider axis="y" value={editorH} min={SQL_EDITOR.min} max={SQL_EDITOR.max} def={SQL_EDITOR.def} step={SQL_EDITOR.step} set={(n) => setPrefs({ sqlEditor: n })} boxRef={editorBox} label="Resize the editor" testid="sq-divider-y" />}{resultPane}</>}
           </div>
         </div>
       </div>

@@ -26,6 +26,19 @@ export function Hints({ hints, idPrefix = 'pp-hint' }) {
   );
 }
 
+/** "Similar questions": each one's title (a link to it) and level; nothing when the list is empty. */
+export function SimilarList({ items, base = '/me/practice/coding', testid }) {
+  if (!items?.length) return null;
+  return (
+    <div className="stack g8" data-testid={testid}>
+      <strong className="small">Similar questions</strong>
+      <ul className="pp-similar">
+        {items.map((s) => <li key={s.id}><Link to={`${base}/${s.id}`}>{s.title}</Link><Level level={s.level} /></li>)}
+      </ul>
+    </div>
+  );
+}
+
 function Description({ p, solved }) {
   const t = topicById(p.topic);
   const examples = examplesOf(p);
@@ -57,14 +70,7 @@ function Description({ p, solved }) {
       {p.constraints && <div className="stack g4"><strong className="small">Constraints</strong><pre className="px-pre">{p.constraints}</pre></div>}
       {p.followUp && <div className="stack g4"><strong className="small">Follow-up</strong><p className="px-text">{p.followUp}</p></div>}
       {hintsOf(p).length > 0 && <div className="stack g8"><strong className="small">Hints</strong><Hints hints={hintsOf(p)} idPrefix="pp-dhint" /></div>}
-      {similar.length > 0 && (
-        <div className="stack g8">
-          <strong className="small">Similar questions</strong>
-          <ul className="pp-similar">
-            {similar.map((s) => <li key={s.id}><Link to={`/me/practice/coding/${s.id}`}>{s.title}</Link><Level level={s.level} /></li>)}
-          </ul>
-        </div>
-      )}
+      <SimilarList items={similar} />
     </div>
   );
 }

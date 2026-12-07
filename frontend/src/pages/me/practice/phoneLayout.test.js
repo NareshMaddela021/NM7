@@ -26,4 +26,12 @@ describe('practice on a phone', () => {
     expect(css).toMatch(/\.pp-tabs-wrap::after \{[^}]*linear-gradient/);
     expect(css).toMatch(/\.pp-lt-short \{ display: inline; \}/);
   });
+  it('the SQL page hides both drag handles where its panels stack (900px and under)', () => {
+    const at = css.indexOf('.sq-grid.sq-split { grid-template-columns');
+    expect(at).toBeGreaterThan(0);
+    const media = css.slice(css.indexOf('@media (max-width: 900px)', at));
+    const block = media.slice(0, media.indexOf('\n}'));
+    expect(block).toContain('.sq-grid > .pp-divider, .sq-right > .pp-divider-y { display: none; }');
+    expect(block).toMatch(/\.sq-grid\.sq-split \{ grid-template-columns: minmax\(0, 1fr\)/);
+  });
 });

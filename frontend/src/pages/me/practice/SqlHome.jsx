@@ -1,14 +1,15 @@
 // SQL Practice (/me/practice/sql?topic=&level=&q=): 10 topics (a list on the left, a scroll row on phones),
 // Easy / Medium / Hard chips, search and the problem list. A live topic shows how many of its problems I solved
-// ("3/50 solved"); topics whose problems are not in yet say Coming soon.
+// ("3/50 solved") and, for the open topic, solved per level (Easy 2/20, Medium 0/20, Hard 0/10); topics whose
+// problems are not in yet say Coming soon.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcSearch } from '../../../components/icons';
-import { LEVELS, LEVEL_NAME } from '../../../lib/coding';
+import { LEVELS, LEVEL_NAME, levelProgress } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
 import { PLAN, PER_TOPIC, SQL_TOPICS, loadTopic, solvedPerTopic, sqlTopicById } from '../../../lib/sql';
-import { ProblemList } from './PracticeHome';
+import { LevelProgress, ProblemList } from './PracticeHome';
 import '../../../styles/practice.css';
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
@@ -64,6 +65,7 @@ export default function SqlHome() {
             <p className="muted" role="status">Loading the problems...</p>
           ) : (
             <>
+              <LevelProgress prog={levelProgress(problems, solved)} testid="sq-level-progress" />
               <div className="px-chips" role="group" aria-label="Level">
                 {CHIPS.map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={level === k} onClick={() => set('level', k)} data-testid={`sq-chip-${k}`}>{l}</button>)}
               </div>
