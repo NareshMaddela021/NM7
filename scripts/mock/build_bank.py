@@ -8,7 +8,9 @@ the questions itself. The API is deployed from backend/ alone, so this script co
             explanations: the report reads those from the frontend once the section is over), the reading passages,
             and the topics with their group and live flag;
   coding    every problem's id, topic and level (the problems and their tests stay frontend data: the coding section
-            runs them in the browser, like coding practice).
+            runs them in the browser, like coding practice);
+  sql       every SQL practice problem's id, topic and level (the problems, datasets and model answers stay frontend
+            data: an SQL question runs in the browser with the SQL practice judge, SQLite only).
 
 Run it after a content change (backend/tests/test_mock_bank.py fails while the copy is out of date):
 
@@ -62,6 +64,14 @@ def build(content: Path = CONTENT) -> str:
             continue
         rows = sorted(_load(f), key=lambda p: (LEVEL_ORDER.get(p["level"], 9), _num(p["id"])))
         problems += [{"id": p["id"], "topic": t["id"], "level": p["level"]} for p in rows]
+    sqt = _load(content / "sql" / "topics.json")
+    sql = []
+    for t in sqt["topics"]:
+        f = content / "sql" / "problems" / f"{t['id']}.json"
+        if not f.exists():
+            continue
+        rows = sorted(_load(f), key=lambda p: (LEVEL_ORDER.get(p["level"], 9), _num(p["id"])))
+        sql += [{"id": p["id"], "topic": t["id"], "level": p["level"]} for p in rows]
     lines = ["{"]
     lines.append(f'"groups":{dump([g["id"] for g in apt["groups"]])},')
     lines.append(f'"topics":{dump(topics)},')
@@ -71,6 +81,10 @@ def build(content: Path = CONTENT) -> str:
     lines.append("},")
     lines.append('"codingProblems":[')
     lines.append(",\n".join(dump(p) for p in problems))
+    lines.append("],")
+    lines.append(f'"sqlTopics":{dump([t["id"] for t in sqt["topics"]])},')
+    lines.append('"sqlProblems":[')
+    lines.append(",\n".join(dump(p) for p in sql))
     lines.append("],")
     lines.append('"questions":[')
     lines.append(",\n".join(dump(q) for q in questions))
@@ -88,7 +102,9 @@ def main(argv: list[str]) -> int:
         return 0 if same else 1
     OUT.write_text(text, encoding="utf-8")
     d = json.loads(text)
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(d['questions'])} questions, {len(d['codingProblems'])} problems")
+    n = {k: len(d[k]) for k in ("questions", "codingProblems", "sqlProblems")}
+    counts = f"{n['questions']} questions, {n['codingProblems']} problems, {n['sqlProblems']} SQL problems"
+    print(f"wrote {OUT.relative_to(ROOT)}: {counts}")
     return 0
 
 

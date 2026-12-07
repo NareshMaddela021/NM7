@@ -2,6 +2,7 @@
 // links away), the coding practice editor and language picker, Run on the visible cases and Submit on every test
 // (the visible and the hidden ones) with the coding practice judge (lib/coding/run.js: Python and JavaScript in this
 // browser, Java and C++ on Nm7's code runner). The code is autosaved to the server; each Submit sends its test results.
+// A section can also hold SQL questions (type 'sql', SQLite only): those open the SQL workspace (mock/SqlWorkspace).
 import { useEffect, useRef, useState } from 'react';
 import { IcPlay, IcStop, IcUpload } from '../../../../components/icons';
 import CodeEditor from '../../../playground/CodeEditor';
@@ -14,6 +15,7 @@ import { onCodeKey } from '../Problem';
 import { Description } from '../problem/Question';
 import TestPanel from '../problem/TestPanel';
 import { SubmitConfirm } from './McqSection';
+import SqlWorkspace from './SqlWorkspace';
 
 const SAVE_AFTER_MS = 1500;
 const CLIP = 300;
@@ -105,7 +107,7 @@ function Workspace({ entry, onSave, run, Editor }) {
   );
 }
 
-export default function CodingSection({ section, onSave, onSubmit, last, busy, run = runCases, Editor = CodeEditor }) {
+export default function CodingSection({ section, onSave, onSubmit, last, busy, submitAs, run = runCases, sqlRun, Editor = CodeEditor }) {
   const [k, setK] = useState(0);
   const [confirm, setConfirm] = useState(false);
   const [problems, setProblems] = useState(() => section.problems.map((x) => ({ ...x })));
@@ -116,24 +118,29 @@ export default function CodingSection({ section, onSave, onSubmit, last, busy, r
     onSave(body);
   };
   const done = problems.filter((x) => x.result).length;
+  const hasSql = problems.some((x) => x.type === 'sql');
+  const hasCode = problems.some((x) => x.type !== 'sql');
   return (
     <div className="stack g12" data-testid="mk-codingsec">
       {confirm && (
-        <SubmitConfirm name={section.name} counts={{ answered: done, flaggedAnswered: 0, flagged: 0 }} total={problems.length} last={last} busy={busy}
+        <SubmitConfirm name={submitAs?.name || section.name} extra={submitAs?.extra} counts={{ answered: done, flaggedAnswered: 0, flagged: 0 }} total={problems.length} last={last} busy={busy}
           onYes={onSubmit} onNo={() => setConfirm(false)} />
       )}
       <div className="row g8 wrap" style={{ justifyContent: 'space-between' }}>
         <div className="pp-cases" role="tablist" aria-label="Problems">
           {problems.map((x, i) => (
             <button key={x.pid} type="button" role="tab" aria-selected={i === k} className="pp-case" onClick={() => setK(i)} data-testid={`mk-ptab-${i}`}>
-              Problem {i + 1} <Level level={x.level} />
+              {x.type === 'sql' ? 'SQL' : 'Problem'} {i + 1} <Level level={x.level} />
             </button>
           ))}
         </div>
         <button type="button" className="btn btn-outline" onClick={() => setConfirm(true)} data-testid="mk-submit">Submit section</button>
       </div>
-      <p className="small muted" style={{ margin: 0 }}>Run checks your code on the example cases. Submit code checks it on every test, hidden ones too; your last submit counts. Each problem is worth 10 marks, in part for the tests passed.</p>
-      <Workspace key={entry.pid} entry={entry} onSave={save} run={run} Editor={Editor} />
+      {hasCode && <p className="small muted" style={{ margin: 0 }}>Run checks your code on the example cases. Submit code checks it on every test, hidden ones too; your last submit counts. Each problem is worth 10 marks, in part for the tests passed.</p>}
+      {hasSql && <p className="small muted" style={{ margin: 0 }} data-testid="mk-sql-rules">SQL questions use SQLite. Run checks your query on the sample rows; Submit query checks it on the hidden datasets too. Each SQL question is worth 10 marks, in part for the datasets passed.</p>}
+      {entry.type === 'sql'
+        ? <SqlWorkspace key={entry.pid} entry={entry} onSave={save} Editor={Editor} {...(sqlRun ? { run: sqlRun } : {})} />
+        : <Workspace key={entry.pid} entry={entry} onSave={save} run={run} Editor={Editor} />}
     </div>
   );
 }

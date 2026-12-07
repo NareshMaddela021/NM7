@@ -1,13 +1,16 @@
 // The report of a mock company test (/me/practice/mock/report/:id): the total and per-section score, accuracy and
 // average time per question (the server's clock), the tab-switch and full-screen counts, the weak topics (each opens
 // its practice page), the full review (aptitude and verbal: every question with my answer, the right one and the
-// solution; coding: my code and its test results) and my attempt history.
+// solution; coding: my code and its test results; SQL: my query and its result on each dataset) and my attempt history
+// (best score and trend per test, filter by test). Sections of a shared-timer block say so; their time used is the
+// time spent on their questions.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcCheck, IcTarget, IcX } from '../../../components/icons';
 import { LETTERS, LEVEL_NAME, clock, loadPassages, loadTopic } from '../../../lib/aptitude';
 import { problemById } from '../../../lib/coding';
+import { loadProblem as loadSqlProblem } from '../../../lib/sql';
 import { langById } from '../../../lib/coding/langs';
 import { topicName, weakTopics } from '../../../lib/mock';
 import { getAttempt, listTests, mockAvailable } from '../../../lib/mock/api';
@@ -56,6 +59,48 @@ function McqReview({ item, n }) {
   );
 }
 
+/** An SQL question in the review: my query and, per dataset (the sample rows, then each hidden one), whether it
+ *  matched, with the row counts or the error. */
+function SqlReview({ p, n }) {
+  const [prob, setProb] = useState(null);
+  useEffect(() => {
+    let on = true;
+    loadSqlProblem(p.pid).then((x) => on && setProb(x), () => {});
+    return () => { on = false; };
+  }, [p.pid]);
+  const r = p.result;
+  return (
+    <article className="px-card stack g12" aria-label={`SQL question ${n} review`} data-testid={`mk-sql-review-${n - 1}`}>
+      <div className="ap-q-head">
+        <strong>SQL {n}: {prob?.title || p.pid}</strong>
+        <Level level={p.level} />
+        <span className="small"><strong>{p.marks}</strong> of {p.max} marks</span>
+        {r ? <span className={`ap-state ${r.verdict === 'accepted' ? 'ap-state-right' : 'ap-state-wrong'}`}>{r.verdict === 'accepted' ? 'Accepted' : r.verdict === 'error' ? 'Error' : 'Wrong answer'}: {r.passed} of {r.total} datasets</span>
+          : <span className="ap-state ap-state-skipped">Not submitted</span>}
+      </div>
+      {prob?.text && <p className="small">{prob.text}</p>}
+      <div className="stack g4">
+        <span className="small muted">Your query (SQLite)</span>
+        <pre className="px-pre px-code" data-testid="mk-your-query">{p.code || 'No query written.'}</pre>
+      </div>
+      {r?.cases?.length > 0 && (
+        <div className="stack g4">
+          <span className="small muted">Result per dataset</span>
+          <ul className="mk-cases" data-testid="mk-sql-datasets">
+            {r.cases.map((c, k) => (
+              <li key={k} data-ok={c.ok ? 'yes' : 'no'}>
+                <span className={`pp-verdict ${c.ok ? 'ok' : 'bad'}`}>{c.ok ? <IcCheck size={14} /> : <IcX size={14} />}{c.input || `Dataset ${k + 1}`}</span>
+                <span className="small mk-case-text">{c.error ? `error: ${c.error}` : c.ok ? `matched (${c.got})` : `expected ${c.expected}, got ${c.got || 'nothing'}`}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <Link className="small" to={`/me/practice/sql/${encodeURIComponent(p.pid)}`}>Practise this question again</Link>
+    </article>
+  );
+}
+
 function CodingReview({ p, n }) {
   const prob = problemById(p.pid);
   const r = p.result;
@@ -92,7 +137,7 @@ function CodingReview({ p, n }) {
 
 function SectionReview({ sec }) {
   const [open, setOpen] = useState(null);
-  if (sec.kind === 'coding') return <div className="stack g12">{sec.problems.map((p, k) => <CodingReview key={p.pid} p={p} n={k + 1} />)}</div>;
+  if (sec.kind === 'coding') return <div className="stack g12">{sec.problems.map((p, k) => (p.type === 'sql' ? <SqlReview key={p.pid} p={p} n={k + 1} /> : <CodingReview key={p.pid} p={p} n={k + 1} />))}</div>;
   return (
     <div className="stack g8">
       <span className="xs muted">Tap a question to see it with the solution.</span>
@@ -126,7 +171,7 @@ export function Report({ report }) {
             <tbody>
               {report.sections.map((s) => (
                 <tr key={s.id} data-testid={`mk-sec-${s.id}`}>
-                  <th scope="row">{s.name}{s.endedBy === 'time' ? <span className="xs muted"> (time up)</span> : null}</th>
+                  <th scope="row">{s.name}{s.endedBy === 'time' ? <span className="xs muted"> (time up)</span> : null}{s.block ? <span className="xs muted" data-testid={`mk-shared-${s.id}`}> (shared timer: {report.blocks?.[s.block]?.name || 'block'})</span> : null}</th>
                   <td>{s.score}/{s.max}</td>
                   <td>{s.accuracy}%</td>
                   <td>{clock(s.avgSeconds)}<span className="xs muted"> per {s.kind === 'coding' ? 'problem' : 'question'}</span></td>

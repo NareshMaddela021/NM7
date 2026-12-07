@@ -217,3 +217,65 @@ async def test_retention_erase_and_export(client, outbox, db, clock):
     out = await erase_user_data(db, me["id"])
     assert out["mock_tests"] == 1
     assert await db[MOCK_ATTEMPTS].count_documents({"user_id": me["id"]}) == 0
+
+
+async def test_the_list_has_the_six_company_tests_with_their_notes(client, outbox):
+    await signup(client, outbox)
+    tests = {t["id"]: t for t in (await client.get(URL)).json()["tests"]}
+    assert list(tests)[1:] == ["tcs-nqt", "infosys", "wipro", "accenture", "cognizant-genc", "capgemini"]
+    assert tests["wipro"]["company"] == "Wipro" and tests["wipro"]["notIncluded"] == ["Essay"]
+    assert tests["accenture"]["blocks"][0]["seconds"] == 90 * 60
+    assert tests["general-campus"]["company"] is None and tests["general-campus"]["notIncluded"] == []
+
+
+async def test_a_shared_timer_block_is_enforced_by_the_server(client, outbox, clock, db):
+    await signup(client, outbox)
+    r = await client.post(f"{URL}/attempts", json={"testId": "accenture"})
+    a = r.json()
+    aid, block = a["id"], a["section"]["blockSections"]
+    assert a["section"]["block"] == "cognitive" and block[0] == 0 and len(block) >= 3
+    assert a["section"]["remainingMs"] == 90 * 60 * 1000
+    tick(clock, minutes=10)
+    moved = (await client.post(f"{URL}/attempts/{aid}/sections/{block[-1]}/open")).json()
+    assert moved["section"]["index"] == block[-1] and moved["section"]["remainingMs"] == 80 * 60 * 1000
+    coding = len(block)
+    r = await client.post(f"{URL}/attempts/{aid}/sections/{coding}/open")
+    assert r.status_code == 409 and r.json()["error"]["code"] == "not_in_block"
+    q = a["section"]["questions"][0]["qid"]  # a save to another section of the block still counts
+    assert (
+        await client.put(f"{URL}/attempts/{aid}/answers", json={"section": 0, "qid": q, "choice": 1})
+    ).status_code == 200
+    tick(clock, minutes=80)
+    view = (await client.get(f"{URL}/attempts/{aid}")).json()
+    assert view["section"]["index"] == coding and view["section"]["remainingMs"] == 45 * 60 * 1000
+    assert [s["state"] for s in view["sections"]] == ["done"] * coding + ["current"]
+    r = await client.post(f"{URL}/attempts/{aid}/sections/0/open")
+    assert r.status_code == 409  # a finished block never reopens
+    doc = await db[MOCK_ATTEMPTS].find_one({})
+    assert {s["ended_by"] for s in doc["sections"][:coding]} == {"time"}
+
+
+async def test_an_sql_question_takes_sqlite_and_a_clipped_result(client, outbox, clock):
+    await signup(client, outbox)
+    a = (await client.post(f"{URL}/attempts", json={"testId": "cognizant-genc"})).json()
+    aid = a["id"]
+    for idx in range(3):
+        assert (await client.post(f"{URL}/attempts/{aid}/sections/{idx}/submit")).status_code == 200
+    view = (await client.get(f"{URL}/attempts/{aid}")).json()
+    sql = next(p for p in view["section"]["problems"] if p["type"] == "sql")
+    assert sql["lang"] == "sqlite"
+    body = {"section": 3, "pid": sql["pid"], "lang": "python", "code": "x"}
+    r = await client.put(f"{URL}/attempts/{aid}/code", json=body)
+    assert r.status_code == 400 and r.json()["error"]["code"] == "bad_lang"
+    result = {
+        "passed": 3,
+        "total": 3,
+        "verdict": "accepted",
+        "cases": [{"ok": True, "input": "Sample rows", "got": "4 rows"}],
+    }
+    body = {"section": 3, "pid": sql["pid"], "lang": "sqlite", "code": "SELECT 1;", "result": result}
+    r = await client.put(f"{URL}/attempts/{aid}/code", json=body)
+    assert r.status_code == 200 and r.json()["result"]["verdict"] == "accepted"
+    report = (await client.post(f"{URL}/attempts/{aid}/sections/3/submit")).json()
+    p = next(p for p in report["sections"][3]["problems"] if p["type"] == "sql")
+    assert p["code"] == "SELECT 1;" and p["marks"] == 10 and p["result"]["cases"][0]["input"] == "Sample rows"

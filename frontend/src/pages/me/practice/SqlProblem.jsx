@@ -99,7 +99,7 @@ export function whyDifferent(got, exp) {
   return 'Same size, but some values (or the row order) are different.';
 }
 
-function Outputs({ run, ordered }) {
+export function Outputs({ run, ordered }) {
   return (
     <div className="stack g12">
       {run.got.error
@@ -239,7 +239,7 @@ export function CompareView({ res, dialect, at = 0, setAt = () => {}, hidden, or
   );
 }
 
-function Tables({ preview, p, dialect }) {
+export function Tables({ preview, p, dialect }) {
   if (!preview) return <p className="muted small" role="status">Loading the tables...</p>;
   if (preview.error) return <p className="px-note bad small">{preview.error}</p>;
   return (

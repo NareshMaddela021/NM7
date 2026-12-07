@@ -12,10 +12,10 @@ import { Options, QuestionBody, QuestionMap } from '../aptitude/parts';
 const topicName = (id) => aptTopicById(id)?.name || id;
 
 /** Submit-section confirm: what is answered, skipped and flagged. */
-export function SubmitConfirm({ name, counts, total, last, onYes, onNo, busy }) {
+export function SubmitConfirm({ name, counts, total, last, onYes, onNo, busy, extra = '' }) {
   return (
     <div className="pp-confirm" role="alertdialog" aria-label={`Submit ${name}?`} data-testid="mk-confirm">
-      <p><strong>Submit {name} now?</strong> {counts.answered + counts.flaggedAnswered} of {total} answered{counts.flagged ? `, ${counts.flagged} flagged for review` : ''}. You cannot come back to this section. {last ? 'This ends the test.' : 'The next section starts right away.'}</p>
+      <p><strong>Submit {name} now?</strong> {counts.answered + counts.flaggedAnswered} of {total} answered{extra ? ' in this section' : ''}{counts.flagged ? `, ${counts.flagged} flagged for review` : ''}. {extra ? `${extra} ` : ''}You cannot come back to {extra ? 'them' : 'this section'}. {last ? 'This ends the test.' : 'The next section starts right away.'}</p>
       <div className="px-actions">
         <button type="button" className="btn btn-signal" onClick={onYes} disabled={busy} data-testid="mk-confirm-yes">{busy ? 'Submitting...' : 'Yes, submit'}</button>
         <button type="button" className="btn btn-outline" onClick={onNo}>Keep going</button>
@@ -24,7 +24,7 @@ export function SubmitConfirm({ name, counts, total, last, onYes, onNo, busy }) 
   );
 }
 
-export default function McqSection({ section, passages, onSave, onSubmit, last, busy }) {
+export default function McqSection({ section, passages, onSave, onSubmit, last, busy, submitAs }) {
   const { questions } = section;
   const [items, setItems] = useState(() => section.items.map((x) => ({ ...x })));
   const [cur, setCur] = useState(0); // a resumed section opens at question 1; the palette shows what is done
@@ -63,7 +63,7 @@ export default function McqSection({ section, passages, onSave, onSubmit, last, 
   return (
     <div className="stack g12" data-testid="mk-mcq">
       {confirm && (
-        <SubmitConfirm name={section.name} counts={{ ...counts, flaggedAnswered }} total={questions.length} last={last} busy={busy}
+        <SubmitConfirm name={submitAs?.name || section.name} extra={submitAs?.extra} counts={{ ...counts, flaggedAnswered }} total={questions.length} last={last} busy={busy}
           onYes={() => { patch(cur, { seconds: spent(cur) }); onSubmit(); }} onNo={() => setConfirm(false)} />
       )}
       <article className="px-card ap-card" aria-label={`Question ${cur + 1}`} data-testid="mk-question">
@@ -83,13 +83,13 @@ export default function McqSection({ section, passages, onSave, onSubmit, last, 
           <button type="button" className="btn btn-outline" disabled={cur === 0} onClick={() => go(cur - 1)} data-testid="mk-prev"><IcArrowLeft size={16} />Previous</button>
           {cur < questions.length - 1
             ? <button type="button" className="btn btn-outline" onClick={() => go(cur + 1)} data-testid="mk-next">{it.choice === null || it.choice === undefined ? 'Skip' : 'Next'}<IcArrowRight size={16} /></button>
-            : <button type="button" className="btn btn-signal" onClick={() => setConfirm(true)} data-testid="mk-finish">Submit section</button>}
+            : <button type="button" className="btn btn-signal" onClick={() => setConfirm(true)} data-testid="mk-finish">{submitAs ? 'Submit all sections' : 'Submit section'}</button>}
         </div>
       </article>
       <section className="stack g8" aria-labelledby="mk-h-map">
         <div className="row g8 wrap" style={{ justifyContent: 'space-between' }}>
           <h2 className="small" id="mk-h-map" style={{ margin: 0 }}>Question palette</h2>
-          <button type="button" className="btn btn-outline" onClick={() => setConfirm(true)} data-testid="mk-submit">Submit section</button>
+          <button type="button" className="btn btn-outline" onClick={() => setConfirm(true)} data-testid="mk-submit">{submitAs ? 'Submit all sections' : 'Submit section'}</button>
         </div>
         <ul className="ap-legend mk-legend" data-testid="mk-legend">
           {PALETTE.map(([k, label]) => <li key={k} data-state={k}><span className="mk-dot" data-state={k} aria-hidden="true" />{label}: <strong>{counts[k]}</strong></li>)}
