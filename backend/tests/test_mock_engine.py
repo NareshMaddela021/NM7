@@ -112,6 +112,19 @@ def test_resume_after_reload_gets_the_right_time_left():
     assert v["section"]["items"][0]["choice"] == 2 and v["serverNow"] == int(later.timestamp() * 1000)
 
 
+def test_time_left_is_the_same_after_a_trip_through_mongo():
+    """Mongo keeps milliseconds only: times are cut to whole ms, so a reload never loses a millisecond."""
+    t = T0 + timedelta(microseconds=319087)
+    a = fresh(at=t)
+    assert a["sections"][0]["started_at"].microsecond == 319000
+    assert E.remaining_ms(a, t) == 25 * 60 * 1000
+    assert E.remaining_ms(a, t + timedelta(microseconds=900)) == 25 * 60 * 1000
+    E.advance(a, t + secs(25) + timedelta(microseconds=500))
+    nxt = a["sections"][1]
+    assert nxt["started_at"].microsecond == 319000
+    assert E.remaining_ms(a, t + secs(25) + secs(1)) == (nxt["seconds"] - 60) * 1000
+
+
 def test_auto_advance_at_the_deadline_keeps_the_answers():
     a = fresh()
     qid = a["sections"][0]["items"][3]["qid"]

@@ -192,7 +192,13 @@ async def test_other_people_cannot_see_or_change_an_attempt(client, outbox, make
     assert (await client.post(f"{URL}/attempts", json={"testId": "astrology"})).status_code == 404
 
 
-async def test_retention_erase_and_export(client, outbox, db, clock):
+async def test_retention_erase_and_export(client, outbox, db, clock, monkeypatch):
+    from app.hire.vetting import access
+
+    async def public(db):  # Download my data lives on the vetting router, open once the engine is public
+        return {"public": True, "testers": []}
+
+    monkeypatch.setattr(access, "settings", public)
     me = await signup(client, outbox)
     dt = R.TYPES["mock_tests"]
     assert (dt.days, dt.min_days, dt.max_days) == (1095, 90, 1825)  # the same as the aptitude tests

@@ -321,6 +321,7 @@ def _problem(p: dict[str, Any], kind: str) -> dict[str, Any]:
 
 def new_attempt(test_id: str, user_id: str, at: datetime, rand: random.Random) -> dict[str, Any]:
     """A new attempt with its questions picked and the first section (or block) started at `at`."""
+    at = whole_ms(at)
     t = test_of(test_id)
     b = bank()
     used: set[str] = set()
@@ -375,6 +376,14 @@ def new_attempt(test_id: str, user_id: str, at: datetime, rand: random.Random) -
 
 # ---------- time ----------
 
+MS = timedelta(milliseconds=1)
+
+
+def whole_ms(at: datetime) -> datetime:
+    """`at` cut to whole milliseconds. Mongo keeps datetimes to the millisecond, so every time the engine stores or
+    compares is cut first: the time left is then the same before and after the attempt goes through Mongo."""
+    return at.replace(microsecond=at.microsecond // 1000 * 1000)
+
 
 def block_range(a: dict[str, Any], idx: int) -> list[int]:
     """The sections that share section idx's timer (its block), or just idx."""
@@ -393,7 +402,7 @@ def remaining_ms(a: dict[str, Any], at: datetime) -> int:
     if a["status"] != "running":
         return 0
     d = deadline(a["sections"][a["current"]])
-    return max(0, int((d - at).total_seconds() * 1000)) if d else 0
+    return max(0, (d - whole_ms(at)) // MS) if d else 0
 
 
 def close_section(a: dict[str, Any], idx: int, at: datetime, by: str) -> None:
@@ -401,6 +410,7 @@ def close_section(a: dict[str, Any], idx: int, at: datetime, by: str) -> None:
     there, or finishes the attempt."""
     if a["sections"][idx]["ended_at"] is not None:
         return
+    at = whole_ms(at)
     members = block_range(a, idx)
     for i in members:
         sec = a["sections"][i]
@@ -420,6 +430,7 @@ def close_section(a: dict[str, Any], idx: int, at: datetime, by: str) -> None:
 def advance(a: dict[str, Any], at: datetime) -> bool:
     """Closes every section (or block) whose time is over, each at its own deadline. True when something changed."""
     changed = False
+    at = whole_ms(at)
     while a["status"] == "running":
         idx = a["current"]
         d = deadline(a["sections"][idx])
@@ -433,6 +444,7 @@ def advance(a: dict[str, Any], at: datetime) -> bool:
 def submit_section(a: dict[str, Any], idx: int, at: datetime) -> None:
     """The person ends section idx early (after the confirm); in a block, the whole block ends. An expired section
     closes by time instead."""
+    at = whole_ms(at)
     advance(a, at)
     if a["status"] != "running" or idx not in block_range(a, a["current"]):
         raise MockError(409, "section_closed", "This section is already over.")
@@ -442,6 +454,7 @@ def submit_section(a: dict[str, Any], idx: int, at: datetime) -> None:
 def open_section(a: dict[str, Any], idx: int, at: datetime) -> None:
     """Moves to another section of the current block (the timer does not change). Any other section is refused: a
     finished one never opens again and a later one starts only when this block ends."""
+    at = whole_ms(at)
     advance(a, at)
     if a["status"] != "running":
         raise MockError(409, "section_closed", "This test is already over.")
@@ -465,12 +478,13 @@ def _open_for_save(a: dict[str, Any], idx: int, at: datetime) -> dict[str, Any]:
         raise MockError(409, "section_not_started", "This section hasn't started yet.")
     if sec["ended_by"] == "submit":
         raise MockError(409, "section_closed", "This section is already over.")
-    if at > d + GRACE:
+    if whole_ms(at) > d + GRACE:
         raise MockError(409, "time_up", "Time is up for this section. Your earlier answers are saved.")
     return sec
 
 
 def _after_save(a: dict[str, Any], at: datetime) -> None:
+    at = whole_ms(at)
     advance(a, at)
     if a["status"] == "finished":
         a["summary"] = summary(a)  # a late save (within the grace) after the last section closed
@@ -632,7 +646,7 @@ def summary(a: dict[str, Any]) -> dict[str, Any]:
 
 
 def _ms(dt: datetime | None) -> int | None:
-    return int(dt.timestamp() * 1000) if dt else None
+    return round(whole_ms(dt).timestamp() * 1000) if dt else None
 
 
 def _section_state(a: dict[str, Any], i: int) -> str:

@@ -17,7 +17,7 @@ for (const [label, opts] of SIZES) {
       seed('customer', mail, 'Kiran Das', PASSWORD);
       await login(page, mail);
       await expect(page).toHaveURL(/\/me/);
-      await page.goto('/me/practice');
+      await page.goto('/me/practice/tests'); // the practice tests moved here when /me/practice became Practice home
       await expect(page.getByTestId('me-practice')).toContainText('never counts as a verified score');
       await page.getByTestId('pr-start-aptitude-numbers').click();
       const t = page.getByTestId('pr-test');
