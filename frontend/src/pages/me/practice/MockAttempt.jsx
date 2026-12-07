@@ -3,13 +3,15 @@
 // autosaves every answer, and when the time is up it asks the server again, which closes the section and starts the
 // next one (the answers stay). A refresh or a lost connection resumes here with the server's time left.
 // Leaving the tab or full screen shows a warning and is counted for the report; it never ends or submits the test.
+// Sections of a shared-timer block (Accenture-style) start together and share one deadline: tabs move between them
+// (the server checks the move), Submit ends the whole block, and when its time is up the next section starts by itself.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcAlert, IcArrowLeft, IcCheck, IcMaximize, IcX } from '../../../components/icons';
 import { isTransient } from '../../../services/http';
-import { endsAt, secondsLeft, watchHonesty } from '../../../lib/mock';
-import { getAttempt, mockAvailable, saveAnswer, saveCode, sendHonesty, submitSection } from '../../../lib/mock/api';
+import { blockOf, endsAt, secondsLeft, watchHonesty } from '../../../lib/mock';
+import { getAttempt, mockAvailable, openSection, saveAnswer, saveCode, sendHonesty, submitSection } from '../../../lib/mock/api';
 import { TestTimer } from './aptitude/parts';
 import McqSection from './mock/McqSection';
 import CodingSection from './mock/CodingSection';
@@ -27,11 +29,11 @@ export function NotAvailable() {
   );
 }
 
-function Steps({ sections }) {
+function Steps({ sections, current }) {
   return (
     <ol className="mk-steps" aria-label="Sections" data-testid="mk-steps">
       {sections.map((s, k) => (
-        <li key={s.id} data-state={s.state} aria-current={s.state === 'current' ? 'step' : undefined}>
+        <li key={s.id} data-state={s.state} aria-current={k === current ? 'step' : undefined}>
           <span className="mk-step-n">{s.state === 'done' ? <IcCheck size={14} /> : k + 1}</span>
           <span className="small">{s.name}<span className="sr-only">, {STEP_NAME[s.state]}</span></span>
         </li>
@@ -39,6 +41,27 @@ function Steps({ sections }) {
     </ol>
   );
 }
+
+/** The sections of a shared-timer block: one tab each; the one on screen is selected. */
+function BlockTabs({ view, onOpen, busy }) {
+  const idx = blockOf(view.sections, view.section.index);
+  const name = view.blocks?.[view.section.block]?.name || 'This block';
+  return (
+    <div className="stack g4" data-testid="mk-block">
+      <span className="xs muted">{name}: one timer for these sections. Move between them as you like until the time is up.</span>
+      <div className="pp-cases" role="tablist" aria-label={`Sections of ${name}`}>
+        {idx.map((i) => (
+          <button key={i} type="button" role="tab" aria-selected={i === view.section.index} className="pp-case" disabled={busy} onClick={() => i !== view.section.index && onOpen(i)} data-testid={`mk-block-tab-${i}`}>
+            {view.sections[i].name} <span className="xs muted">({view.sections[i].count})</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** What a time-up or submit note calls the part that ended: the block's name, or the section's. */
+const partName = (v) => (v.section.block ? v.blocks?.[v.section.block]?.name || v.section.name : v.section.name);
 
 export default function MockAttempt({ codingProps }) {
   const { id } = useParams();
@@ -61,10 +84,11 @@ export default function MockAttempt({ codingProps }) {
   const apply = useCallback((v, receivedAt, how = 'time') => {
     if (v.status === 'finished') { navigate(`/me/practice/mock/report/${encodeURIComponent(id)}`, { replace: true }); return; }
     const was = viewRef.current;
-    if (was && v.section.index !== was.section.index) {
+    const sameBlock = was && was.section.block && was.section.block === v.section.block;
+    if (was && v.section.index !== was.section.index && !sameBlock) {
       setNote(how === 'submit'
-        ? `${was.section.name} is submitted. ${v.section.name} has started.`
-        : `Time is up for ${was.section.name}. Your answers are saved. ${v.section.name} has started.`);
+        ? `${partName(was)} is submitted. ${partName(v)} has started.`
+        : `Time is up for ${partName(was)}. Your answers are saved. ${partName(v)} has started.`);
     }
     honesty.current = { tab: 0, fullscreen: 0, ...v.honesty };
     viewRef.current = v;
@@ -148,9 +172,22 @@ export default function MockAttempt({ codingProps }) {
     });
   }, [id]);
 
-  // the section is fixed when the change is made, so a save still queued when the section moves on goes to its own section
-  const onSaveAnswer = (body) => { const section = viewRef.current.section.index; return enqueue(() => saveAnswer(id, { section, ...body })); };
-  const onSaveCode = (body) => { const section = viewRef.current.section.index; return enqueue(() => saveCode(id, { section, ...body })); };
+  // the section is fixed when the section is shown (each section's page gets its own save), so a save still queued, or
+  // flushed as the page closes, when the section moves on goes to its own section
+  const onSaveAnswer = (section, body) => enqueue(() => saveAnswer(id, { section, ...body }));
+  const onSaveCode = (section, body) => enqueue(() => saveCode(id, { section, ...body }));
+  /** Another section of the shared-timer block: the saves on their way first, then the server moves (or refuses). */
+  const onOpen = async (n) => {
+    setBusy(true);
+    try {
+      await queue.current;
+      const t = Date.now();
+      apply(await openSection(id, n), t, 'open');
+    } catch (e) {
+      if (e?.status === 409) await load().catch(() => {});
+      else setErr(e.message || 'That section did not open. Try again.');
+    } finally { setBusy(false); }
+  };
   const onSubmit = async () => {
     setBusy(true);
     try {
@@ -177,16 +214,19 @@ export default function MockAttempt({ codingProps }) {
     );
   }
   const sec = view.section;
-  const last = sec.index === view.sections.length - 1;
+  const block = blockOf(view.sections, sec.index);
+  const last = Math.max(...block) === view.sections.length - 1;
+  const blockName = sec.block ? view.blocks?.[sec.block]?.name || '' : '';
+  const submitAs = blockName ? { name: blockName, extra: `This ends every section of ${blockName}: ${block.map((i) => view.sections[i].name).join(', ')}.` } : null;
   return (
     <div className="stack g12 mk-run" data-testid="mk-run">
       <div className="ap-run-bar mk-bar">
-        <span className="small mk-bar-name"><strong>{sec.name}</strong><span className="muted"> · Section {sec.index + 1} of {view.sections.length}</span></span>
+        <span className="small mk-bar-name"><strong>{sec.name}</strong><span className="muted"> · Section {sec.index + 1} of {view.sections.length}{blockName ? ` · shared timer: ${blockName}` : ''}</span></span>
         <TestTimer left={left ?? Math.ceil(sec.remainingMs / 1000)} testid="mk-left" />
         <span className="xs muted" role="status" data-testid="mk-saved">{saving === 'saving' ? 'Saving...' : saving === 'failed' ? 'Not saved: check your connection' : 'Saved'}</span>
         <button type="button" className="btn btn-outline mk-full" onClick={fullscreen} aria-label="Full screen"><IcMaximize size={16} /><span className="mk-hide-phone">Full screen</span></button>
       </div>
-      <Steps sections={view.sections} />
+      <Steps sections={view.sections} current={sec.index} />
       {note && <p className="px-note" role="status" data-testid="mk-note">{note}</p>}
       {warn && (
         <div className="px-note mk-warn" role="alert" data-testid="mk-warn">
@@ -195,9 +235,10 @@ export default function MockAttempt({ codingProps }) {
         </div>
       )}
       {err && <p className="px-note bad" role="alert">{err}</p>}
+      {block.length > 1 && <BlockTabs view={view} onOpen={onOpen} busy={busy} />}
       {sec.kind === 'coding'
-        ? <CodingSection key={sec.index} section={sec} onSave={onSaveCode} onSubmit={onSubmit} last={last} busy={busy} {...codingProps} />
-        : <McqSection key={sec.index} section={sec} passages={view.passages} onSave={onSaveAnswer} onSubmit={onSubmit} last={last} busy={busy} />}
+        ? <CodingSection key={sec.index} section={sec} onSave={(b) => onSaveCode(sec.index, b)} onSubmit={onSubmit} last={last} busy={busy} submitAs={submitAs} {...codingProps} />
+        : <McqSection key={sec.index} section={sec} passages={view.passages} onSave={(b) => onSaveAnswer(sec.index, b)} onSubmit={onSubmit} last={last} busy={busy} submitAs={submitAs} />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
-"""Nm7 Practice: mock company tests. A full timed test in sections (aptitude, verbal, coding), run and marked by the
-server (the rules are in engine.py, the tests in catalog.json).
+"""Nm7 Practice: mock company tests. A full timed test in sections (aptitude, verbal, coding and SQL), run and marked
+by the server (the rules are in engine.py, the tests in catalog.json: the General campus test and six company
+pattern-style tests, none affiliated with the company).
 
   GET  /api/me/mock                               the tests, my attempts (newest first) and my running attempt
   POST /api/me/mock/attempts {testId}             start a test (the first section starts now); while one of mine is
@@ -9,19 +10,27 @@ server (the rules are in engine.py, the tests in catalog.json).
   PUT  /api/me/mock/attempts/{id}/answers {section, qid, choice?, flagged?, visited?, seconds?}
                                                   autosave one question (refused after the deadline plus the grace)
   PUT  /api/me/mock/attempts/{id}/code {section, pid, lang?, code?, result?}
-                                                  autosave one coding problem; result = the last Submit's tests
+                                                  autosave one coding or SQL problem; result = the last Submit's tests
+                                                  (SQL: one case per dataset); an SQL problem takes lang sqlite only
   POST /api/me/mock/attempts/{id}/sections/{n}/submit
-                                                  end section n now (the next one starts); the last one ends the test
+                                                  end section n now (the next one starts); the last one ends the test;
+                                                  in a shared-timer block, the whole block ends
+  POST /api/me/mock/attempts/{id}/sections/{n}/open
+                                                  move to section n of the current shared-timer block (the timer runs
+                                                  on); any other section is refused (409)
   POST /api/me/mock/attempts/{id}/honesty {kind: tab | fullscreen}
                                                   count a tab switch or a full-screen exit (a warning only)
 
 Every request first closes the sections whose time is over. Coding answers are checked in the browser by the coding
-practice judge with the problem's hidden tests (the same as coding practice) and the result is sent here; like every
-practice score, a mock test never counts as a verified score.
+practice judge with the problem's hidden tests (the same as coding practice), and SQL answers by the SQL practice judge
+(SQLite) on the problem's sample and hidden datasets; the result is sent here, where the problem must belong to the
+attempt and the result is clipped. Like every practice score, a mock test never counts as a verified score.
 
 DPDP: attempts (answers, code, test results, time per section and the honesty counts) are in the retention schedule
 (3 years after the test, owner can set 90 days to 5 years, like the aptitude tests), the last 100 per person are
-kept, and they are deleted with the account (app/me/erase.py) and are in "Download my data".
+kept, and they are deleted with the account (app/me/erase.py) and are in "Download my data". The company tests add
+only fields inside the same mock_attempts documents (a section's block, an SQL problem's query and per-dataset results),
+so the same retention, export and erase cover them.
 """
 
 import random
@@ -49,7 +58,7 @@ KEEP_ATTEMPTS = 100
 HISTORY = 30
 STARTS_PER_HOUR = [(10, timedelta(hours=1))]  # a test takes about two hours; this only stops runaway scripts
 MAX_CODE = 64 * 1024
-LANGS = ("python", "javascript", "java", "cpp")
+LANGS = ("python", "javascript", "java", "cpp", E.SQL_LANG)  # sqlite: SQL questions only (the engine checks)
 TRIES = 4  # optimistic writes: retry when another request changed the attempt in between
 
 R.register(R.DataType("mock_tests",
@@ -231,6 +240,12 @@ async def code(aid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, 
 @me.post("/attempts/{aid}/sections/{n}/submit")
 async def submit(aid: str, n: int, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     a, _ = await _mutate(db, auth.user.id, aid, lambda a, at: E.submit_section(a, n, at))
+    return _view(a)
+
+
+@me.post("/attempts/{aid}/sections/{n}/open")
+async def open_section(aid: str, n: int, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    a, _ = await _mutate(db, auth.user.id, aid, lambda a, at: E.open_section(a, n, at))
     return _view(a)
 
 

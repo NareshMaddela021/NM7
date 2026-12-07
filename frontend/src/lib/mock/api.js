@@ -26,3 +26,5 @@ export const saveCode = (id, body) => req(`${at(id)}/code`, { method: 'PUT', bod
 export const submitSection = (id, n) => req(`${at(id)}/sections/${n}/submit`, { method: 'POST' });
 /** A tab switch or a full-screen exit (a warning only). */
 export const sendHonesty = (id, kind) => req(`${at(id)}/honesty`, { method: 'POST', body: { kind } });
+/** Moves to another section of the current shared-timer block (the server refuses any other section). */
+export const openSection = (id, n) => req(`${at(id)}/sections/${n}/open`, { method: 'POST' });
