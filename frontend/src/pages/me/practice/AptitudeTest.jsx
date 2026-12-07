@@ -8,11 +8,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcArrowLeft, IcArrowRight, IcClock, IcFlag, IcTarget } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcFlag, IcTarget } from '../../../components/icons';
 import { LETTERS, LEVEL_NAME, TEST_KINDS, aptTopicById, aptTopics, clock, loadPassages, loadTopic, pickSet, scoreTest, stateOf, topicOfId } from '../../../lib/aptitude';
 import { loadTest, saveTest, useAptitude } from '../../../lib/aptitude/store';
 import { Level } from './PracticeHome';
-import { Explain, Options, QuestionBody } from './aptitude/parts';
+import { Explain, Options, QuestionBody, QuestionMap, TestTimer } from './aptitude/parts';
 import '../../../styles/practice.css';
 
 const topicName = (id) => aptTopicById(id)?.name || id;
@@ -135,7 +135,7 @@ function Runner({ test, onDone }) {
     <div className="stack g12" data-testid="ap-run">
       <div className="ap-run-bar">
         <span className="small"><strong>Question {cur + 1}</strong> of {questions.length}</span>
-        <span className="ap-timer" data-low={low || undefined} role="timer" aria-label={`Time left ${clock(left)}`} data-testid="ap-left"><IcClock size={16} />{clock(left)}</span>
+        <TestTimer left={left} />
         <button type="button" className="btn btn-signal" onClick={() => setConfirm(true)} data-testid="ap-submit">Submit</button>
       </div>
       {low && left > 0 && <p className="sr-only" aria-live="polite">{left > 30 ? 'One minute left.' : ''}</p>}
@@ -169,17 +169,7 @@ function Runner({ test, onDone }) {
       </article>
       <section className="stack g8" aria-labelledby="ap-h-map">
         <h2 className="small" id="ap-h-map" style={{ margin: 0 }}>Question map · {answered} answered{flagged ? ` · ${flagged} flagged` : ''}</h2>
-        <ol className="ap-map">
-          {items.map((x, k) => {
-            const state = x.choice !== null ? 'answered' : x.seen ? 'skipped' : undefined;
-            return (
-              <li key={k}>
-                <button type="button" className="ap-map-btn" data-state={state} data-flag={x.flagged || undefined} aria-current={k === cur ? 'true' : undefined} onClick={() => move(k)}
-                  aria-label={`Question ${k + 1}${state ? `, ${state}` : ''}${x.flagged ? ', flagged' : ''}`}>{k + 1}</button>
-              </li>
-            );
-          })}
-        </ol>
+        <QuestionMap items={items} cur={cur} onPick={move} stateOf={(x) => (x.choice !== null ? 'answered' : x.seen ? 'skipped' : undefined)} />
       </section>
     </div>
   );

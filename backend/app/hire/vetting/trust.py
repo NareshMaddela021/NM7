@@ -37,6 +37,7 @@ from app.core.db import (
     APTITUDE_TESTS,
     DB,
     HIRE_PROFILES,
+    MOCK_ATTEMPTS,
     RESUMES,
     SKILL_ATTEMPTS,
     TRUST_CONSENTS,
@@ -536,6 +537,9 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "aptitudeTests": [
             _clean(x, ("user_id",)) async for x in db[APTITUDE_TESTS].find({"user_id": uid})
         ],  # Nm7 Practice: timed aptitude tests
+        "mockTests": [
+            _clean(x, ("user_id",)) async for x in db[MOCK_ATTEMPTS].find({"user_id": uid})
+        ],  # Nm7 Practice: mock company tests (answers, code, test results, honesty counts)
     }
 
 

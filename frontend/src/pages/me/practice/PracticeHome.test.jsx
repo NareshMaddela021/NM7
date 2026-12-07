@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// Practice home tracks: the tracks with no page yet (Contests, Daily practice, Mock company tests) are hidden but kept
-// in ALL_TRACKS; the visible cards are numbered 1 to 3; the coding card names the four languages and shows its counts
-// in the Indian number format, with no "planned" left on the page.
+// Practice home tracks: the tracks with no page yet (Contests, Daily practice) are hidden but kept in ALL_TRACKS; Mock
+// company tests is visible and opens /me/practice/mock; the visible cards are numbered 1 to 4; the coding card names
+// the four languages and shows its counts in the Indian number format, with no "planned" left on the page.
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
@@ -10,24 +10,29 @@ import CodingHome from './CodingHome';
 import AptitudeHome from './AptitudeHome';
 import { PLANNED, PROBLEMS } from '../../../lib/coding';
 
-const HIDDEN = ['contests', 'daily', 'mock'];
+const HIDDEN = ['contests', 'daily'];
 
 describe('Practice home tracks', () => {
   it('keeps the unbuilt tracks in code but does not show them', () => {
     expect(SHOW_UNBUILT).toBe(false);
     expect(ALL_TRACKS.filter((t) => t.unbuilt).map((t) => t.id).sort()).toEqual([...HIDDEN].sort());
-    expect(TRACKS.map((t) => t.id)).toEqual(['coding', 'aptitude', 'sql']);
-    expect(TRACKS.map((t) => t.n)).toEqual([1, 2, 3]);
+    expect(TRACKS.map((t) => t.id)).toEqual(['coding', 'aptitude', 'sql', 'mock']);
+    expect(TRACKS.map((t) => t.n)).toEqual([1, 2, 3, 4]);
+    expect(TRACKS.find((t) => t.id === 'mock').to).toBe('/me/practice/mock');
   });
 
-  it('renders the three visible cards with the new texts and not the hidden ones', () => {
+  it('renders the four visible cards with the new texts and not the hidden ones', () => {
     const host = document.createElement('div');
     host.innerHTML = renderToStaticMarkup(<MemoryRouter><PracticeHome /></MemoryRouter>);
     for (const id of HIDDEN) expect(host.querySelector(`[data-testid="px-track-${id}"]`)).toBeNull();
-    for (const name of ['Contests', 'Daily practice', 'Mock company tests']) expect(host.textContent).not.toContain(name);
+    for (const name of ['Contests', 'Daily practice']) expect(host.textContent).not.toContain(name);
     const cards = [...host.querySelectorAll('[data-testid^="px-track-"]')];
-    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-coding', 'px-track-aptitude', 'px-track-sql']);
-    expect(cards.map((c) => c.querySelector('.px-num').textContent)).toEqual(['1', '2', '3']);
+    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-coding', 'px-track-aptitude', 'px-track-sql', 'px-track-mock']);
+    expect(cards.map((c) => c.querySelector('.px-num').textContent)).toEqual(['1', '2', '3', '4']);
+    expect(cards[3].tagName).toBe('A');
+    expect(cards[3].getAttribute('href')).toBe('/me/practice/mock');
+    expect(cards[3].textContent).toContain('Mock company tests');
+    expect(cards[3].textContent).toContain('Live');
     const coding = cards[0].textContent;
     expect(coding).toContain('Write Python, JavaScript, Java or C++ and run the tests right here.');
     expect(coding).not.toContain('Python or JavaScript');
