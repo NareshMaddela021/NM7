@@ -8,6 +8,8 @@ export const BANNED_WORDS = /indiabix|prepinsta|geeksforgeeks|javatpoint|lofoya|
 export const BANNED_CHARS = /[\u2190-\u21FF\u2300-\u23FF\u2460-\u24FF\u25A0-\u25FF\u2600-\u27BF\u2900-\u297F\u2B00-\u2BFF\u{1F000}-\u{1FAFF}]|\uFE0F|\u20E3/u;
 const LEVEL = { e: 'easy', m: 'medium', h: 'hard' };
 const TEXT_KEYS = ['text', 'solution', 'shortcut'];
+/** A pseudocode snippet: shown as written in a monospace block, so it must fit a phone (see build_topic.py). */
+export const CODE_LIMITS = { lines: 40, width: 72 };
 const CHARTS = ['bar', 'line', 'pie'];
 
 /** The option as compared for "distinct": lower case, no spaces, commas, rupee signs or a final full stop. */
@@ -39,7 +41,16 @@ function checkData(q, say) {
   if (!d.table && !d.chart) say('data must be { table } or { chart }');
 }
 
-/** Problems in one topic file. full: also the 40 / 40 / 20 counts and the answer spread (off for the test fixture). */
+function checkCode(code, say) {
+  if (typeof code !== 'string' || !code.trim()) return say('a pseudocode question needs code');
+  const lines = code.split('\n');
+  if (code.includes('\t') || lines.length > CODE_LIMITS.lines || lines.some((l) => l.length > CODE_LIMITS.width) || code !== code.replace(/^\n+|\n+$/g, '')) {
+    say(`code: no tabs, at most ${CODE_LIMITS.lines} lines of at most ${CODE_LIMITS.width} characters, no blank first or last line`);
+  }
+}
+
+/** Problems in one topic file. full: also the planned counts (40 / 40 / 20, or the topic's own "plan") and the answer
+ *  spread (off for the test fixture). */
 export function checkTopicFile(list, topic, { full = true, passages = {} } = {}) {
   const out = [];
   const meta = TOPICS_FILE.topics.find((t) => t.id === topic);
@@ -48,8 +59,9 @@ export function checkTopicFile(list, topic, { full = true, passages = {} } = {})
   const ids = new Set(list.map((q) => q.id));
   if (ids.size !== list.length) out.push(`${topic}: repeated ids`);
   const idRe = new RegExp(`^apt-${topic}-([emh])(\\d+)$`);
-  const plan = TOPICS_FILE.plan;
+  const plan = meta.plan || TOPICS_FILE.plan;
   const di = meta.group === 'di';
+  const code = meta.group === 'programming';
   const rc = topic === 'reading-comprehension';
   if (full) {
     for (const lv of ['easy', 'medium', 'hard']) {
@@ -86,6 +98,7 @@ export function checkTopicFile(list, topic, { full = true, passages = {} } = {})
     for (const s of q.similar || []) if (s === q.id || !ids.has(s)) say(`similar ${s} is not another question in this topic`);
     if (!Number.isInteger(q.seconds) || q.seconds < 15 || q.seconds > 600) say('seconds must be 15..600');
     if (di) { if (!q.data) say('a DI question needs data'); else checkData(q, say); } else if (q.data) say('only DI questions carry data');
+    if (code) checkCode(q.code, say); else if (q.code !== undefined) say('only pseudocode questions carry code');
     if (rc) {
       if (!q.passage || !passages[q.passage]?.text) say(`passage ${q.passage} is not in passages/${topic}.json`);
       perPassage[q.passage] = (perPassage[q.passage] || 0) + 1;

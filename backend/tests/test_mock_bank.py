@@ -29,10 +29,17 @@ def test_bank_is_up_to_date_with_the_frontend_content():
 
 def test_bank_has_every_question_and_problem_without_solutions():
     b = E.bank()
-    assert len(b["questions"]) == 2000 and len(b["codingProblems"]) == 1000
-    assert len(b["byId"]) == 2000 and len(b["problemById"]) == 1000
+    assert len(b["questions"]) == 2300 and len(b["codingProblems"]) == 1000
+    assert len(b["byId"]) == 2300 and len(b["problemById"]) == 1000
     for q in b["questions"]:
-        assert set(q) <= {"id", "topic", "level", "text", "options", "answer", "passage", "data"}
+        assert set(q) <= {"id", "topic", "level", "text", "options", "answer", "passage", "data", "code"}
+        assert ("code" in q) == (q["topic"] == "pseudocode")
         assert 0 <= q["answer"] < len(q["options"])
     assert {p["level"] for p in b["codingProblems"]} == {"easy", "medium", "hard"}
-    assert len(b["codingTopics"]) == 20 and len(b["topics"]) == 20
+    assert len(b["codingTopics"]) == 20 and len(b["topics"]) == 21
+
+
+def test_pseudocode_questions_show_their_code_but_never_the_answer():
+    qid = next(q["id"] for q in E.bank()["questions"] if q["topic"] == "pseudocode")
+    v = E.question_view(qid)
+    assert v["code"] and "answer" not in v

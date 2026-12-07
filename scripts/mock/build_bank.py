@@ -4,7 +4,7 @@ The aptitude questions and the coding problems are frontend data (frontend/src/c
 marked by the server, which must not send a right answer to the browser before its section ends, so the server needs
 the questions itself. The API is deployed from backend/ alone, so this script copies what it needs:
 
-  aptitude  every question's id, topic, level, text, options, answer, passage and data (no hints, solutions or
+  aptitude  every question's id, topic, level, text, options, answer, passage, data and code (no hints, solutions or
             explanations: the report reads those from the frontend once the section is over), the reading passages,
             and the topics with their group and live flag;
   coding    every problem's id, topic and level (the problems and their tests stay frontend data: the coding section
@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content"
 OUT = ROOT / "backend" / "app" / "seek" / "mock" / "bank.json"
-KEEP = ("id", "topic", "level", "text", "options", "answer", "passage", "data")
+KEEP = ("id", "topic", "level", "text", "options", "answer", "passage", "data", "code")
 LEVEL_ORDER = {"easy": 0, "medium": 1, "hard": 2}
 
 

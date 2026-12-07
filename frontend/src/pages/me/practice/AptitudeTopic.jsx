@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcClock, IcHelp, IcRefresh, IcX } from '../../../components/icons';
-import { LETTERS, LEVELS, LEVEL_NAME, PER_TOPIC, aptTopicById, clock, loadPassages, loadTopic, passageGroup } from '../../../lib/aptitude';
+import { LETTERS, LEVELS, LEVEL_NAME, aptTopicById, clock, loadPassages, loadTopic, passageGroup } from '../../../lib/aptitude';
 import { useTopicAnswers } from '../../../lib/aptitude/store';
 import { Level } from './PracticeHome';
 import { Explain, Options, QuestionBody, Similar } from './aptitude/parts';
@@ -119,6 +119,12 @@ export default function AptitudeTopic() {
     <div className="stack g16">
       <Link className="px-back" to="/me/practice/aptitude"><IcArrowLeft size={16} />Placement aptitude</Link>
       <MeHead title={topic.name} sub={topic.line} />
+      {topic.intro && (
+        <details className="ap-intro" data-testid="ap-intro">
+          <summary>How to read the pseudocode</summary>
+          <p>{topic.intro}</p>
+        </details>
+      )}
       {!topic.available ? (
         <div className="px-soon" data-testid="ap-soon"><strong>Coming soon</strong></div>
       ) : failed ? (
@@ -128,8 +134,8 @@ export default function AptitudeTopic() {
       ) : (
         <>
           <div className="stack g4">
-            <span className="small"><strong>{solved}/{PER_TOPIC}</strong> solved</span>
-            <span className="px-bar" role="progressbar" aria-valuenow={solved} aria-valuemin={0} aria-valuemax={PER_TOPIC} aria-label={`${topic.name}: solved`}><span style={{ width: `${Math.round((solved / PER_TOPIC) * 100)}%` }} /></span>
+            <span className="small"><strong>{solved}/{topic.total}</strong> solved</span>
+            <span className="px-bar" role="progressbar" aria-valuenow={solved} aria-valuemin={0} aria-valuemax={topic.total} aria-label={`${topic.name}: solved`}><span style={{ width: `${Math.round((solved / topic.total) * 100)}%` }} /></span>
           </div>
           {error && <p className="error" role="alert">{error}</p>}
           <div className="px-chips" role="group" aria-label="Level">

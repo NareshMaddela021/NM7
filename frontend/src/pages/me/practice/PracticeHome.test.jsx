@@ -37,7 +37,8 @@ describe('Practice home tracks', () => {
     expect(coding).toContain('Write Python, JavaScript, Java or C++ and run the tests right here.');
     expect(coding).not.toContain('Python or JavaScript');
     expect(coding).toContain(`0 of ${PROBLEMS.length.toLocaleString('en-IN')} solved · ${PLANNED.toLocaleString('en-IN')} problems`);
-    expect(cards[1].textContent).toContain('2,000 questions in 20 topics, with timed tests');
+    expect(cards[1].textContent).toContain('2,300 questions in 21 topics, with timed tests');
+    expect(cards[1].textContent).toContain('Numbers, reasoning, verbal and pseudocode questions');
     expect(host.textContent).not.toContain('planned');
   });
 
@@ -46,7 +47,7 @@ describe('Practice home tracks', () => {
     expect(coding).toContain('1,000 problems in 20 topics, from easy to hard. Write Python, JavaScript, Java or C++ and run the tests right here.');
     expect(coding).not.toContain('planned');
     const apt = renderToStaticMarkup(<MemoryRouter><AptitudeHome /></MemoryRouter>);
-    expect(apt).toContain('2,000 questions in 20 topics: numbers, reasoning, English and data');
+    expect(apt).toContain('2,300 questions in 21 topics: numbers, reasoning, English, data and pseudocode');
     expect(apt).not.toContain('planned');
   });
 });
