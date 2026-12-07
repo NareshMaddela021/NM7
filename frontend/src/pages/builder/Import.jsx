@@ -4,6 +4,7 @@ import { Icon } from '../../components/ui';
 import { FieldGrid, SchemaField } from './Fields';
 import PhoneInput from '../../components/PhoneInput';
 import { isPhone, showPhone } from '../../lib/phone';
+import { contactInputProps } from '../../lib/profileNormalize';
 import { EXP_LEVELS, LISTS, PINFO_FIELDS, DECL_FIELDS } from './schema';
 import { TEMPLATE_PRESETS, fmtDate } from './design';
 import { applyImport, counts } from '../../lib/import/apply';
@@ -266,7 +267,7 @@ export default function Import({ mode, d, onBack, onDone, onPhotos = null }) {
                 ) : (
                 <div key={k} className="field">
                   <label htmlFor={`rvp-${k}`} className="label row between g8"><span>{l}</span>{x.personal[k] ? <span className="xs" style={{ color: 'var(--success)', display: 'inline-flex' }}><IcCheck size={14} label="Found" /></span> : req ? <span className="xs" style={{ color: 'var(--danger)' }}>Not found</span> : null}</label>
-                  <input id={`rvp-${k}`} className="input" value={x.personal[k] || ''} onChange={(e) => setP(k, e.target.value)} />
+                  <input id={`rvp-${k}`} className="input" {...contactInputProps(k)} value={x.personal[k] || ''} onChange={(e) => setP(k, e.target.value)} />
                 </div>
                 )
               ))}

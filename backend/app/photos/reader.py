@@ -8,6 +8,7 @@ import logging
 from typing import Any
 
 from app.core import claude
+from app.core.profile_norm import clean_contact, clean_text, is_placeholder, norm_entry, norm_key, split_skills
 
 # The schema the model fills. Kept small and flat on purpose: structured outputs compile the schema into a grammar,
 # and the first version (an object per personal field, enums for every confidence) was "too large" for Claude Haiku
@@ -91,6 +92,42 @@ def _s(v: Any) -> str:
     return v.strip() if isinstance(v, str) else ""
 
 
+def _line(v: Any) -> str:
+    """One-line text: separators trimmed at both ends; a template placeholder ("[Company Name]") is dropped."""
+    t = _s(v)
+    return "" if is_placeholder(t) else clean_text(t)
+
+
+def _personal(k: str, v: Any) -> str:
+    t = _s(v)
+    if k == "email":  # never re-cased
+        return "" if is_placeholder(t) else clean_contact(t)
+    if k == "phone":  # checked by the scrubber; a sample "98XXX XXXXX" is dropped
+        return "" if is_placeholder(t) else t
+    return _line(t)
+
+
+def _skills(v: Any, unsure: set[str]) -> list[dict[str, Any]]:
+    """Each answer split on commas / semicolons only, trailing full stops gone, once each (case and punctuation
+    ignored, the first spelling kept)."""
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for raw in _strs(v):
+        for s in split_skills(raw):
+            k = norm_key(s)
+            if k not in seen:
+                seen.add(k)
+                low = raw.lower() in unsure or s.lower() in unsure
+                out.append({"value": s, "confidence": "low" if low else "high"})
+    return out
+
+
+def _job(j: dict[str, Any]) -> dict[str, Any] | None:
+    it = {"role": _s(j.get("role")), "company": _s(j.get("company")), "from": _s(j.get("from")), "to": _s(j.get("to")),
+          "lines": _strs(j.get("lines"))}  # fmt: skip
+    return norm_entry("exp", it, now_word="Present")  # "Till date", "Ongoing", "current" -> "Present"
+
+
 def _strs(v: Any) -> list[str]:
     return [x.strip() for x in v if isinstance(x, str) and x.strip()] if isinstance(v, list) else []
 
@@ -122,46 +159,40 @@ def normalize(raw: Any) -> dict[str, Any]:
             }
         )
     personal = {
-        k: {"value": _s(raw.get(k)), "confidence": "low" if k in unsure else "high", "fromId": k in from_id}
+        k: {"value": _personal(k, raw.get(k)), "confidence": "low" if k in unsure else "high", "fromId": k in from_id}
         for k in PERSONAL
     }
     return {
         "photos": photos,
         "personal": personal,
-        "headline": _s(raw.get("headline")),
+        "headline": _line(raw.get("headline")),
         "experience": [
-            {
-                "role": _s(j.get("role")),
-                "company": _s(j.get("company")),
-                "from": _s(j.get("from")),
-                "to": _s(j.get("to")),
-                "lines": _strs(j.get("lines")),
-                "confidence": _conf(j.get("unsure")),
-            }
+            {**job, "confidence": _conf(j.get("unsure"))}
             for j in _items(raw.get("jobs"))
+            if (job := _job(j)) is not None
         ],
-        "skills": [
-            {"value": v, "confidence": "low" if v.lower() in unsure else "high"} for v in _strs(raw.get("skills"))
-        ],
+        "skills": _skills(raw.get("skills"), unsure),
         "certifications": [
             {
-                "name": _s(c.get("name")),
-                "issuer": _s(c.get("issuer")),
-                "year": _s(c.get("year")),
+                "name": _line(c.get("name")),
+                "issuer": _line(c.get("issuer")),
+                "year": _line(c.get("year")),
                 "confidence": _conf(c.get("unsure")),
             }
             for c in _items(raw.get("certifications"))
+            if not is_placeholder(_s(c.get("name")))
         ],
         "education": [
             {
-                "degree": _s(e.get("degree")),
-                "institution": _s(e.get("institution")),
-                "year": _s(e.get("year")),
-                "grade": _s(e.get("grade")),
-                "courses": _strs(e.get("courses"))[:12],
+                "degree": _line(e.get("degree")),
+                "institution": _line(e.get("institution")),
+                "year": _line(e.get("year")),
+                "grade": _line(e.get("grade")),
+                "courses": [c for c in map(_line, _strs(e.get("courses"))) if c][:12],
                 "confidence": _conf(e.get("unsure")),
             }
             for e in _items(raw.get("education"))
+            if not (is_placeholder(_s(e.get("degree"))) or is_placeholder(_s(e.get("institution"))))
         ],
         "languages": [
             {"value": v, "confidence": "low" if v.lower() in unsure else "high"} for v in _strs(raw.get("languages"))

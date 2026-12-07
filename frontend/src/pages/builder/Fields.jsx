@@ -6,6 +6,7 @@ import ChipList from './ChipList';
 import PhoneInput from '../../components/PhoneInput';
 import { isPhone, showPhone } from '../../lib/phone';
 import { GrowArea } from './GrowArea';
+import { contactInputProps } from '../../lib/profileNormalize';
 
 /** Renders one schema field. `value` / `onChange(value)` are plain values. */
 export function SchemaField({ field, value, onChange, disabled, onAi, idBase, error, entry }) {
@@ -72,7 +73,7 @@ export function SchemaField({ field, value, onChange, disabled, onAi, idBase, er
         <GrowArea id={id} list={field.grow === 'list'} value={value || ''} placeholder={field.ph} disabled={disabled} onChange={onChange}
           invalid={!!error} describedBy={error ? `${id}-err` : undefined} />
       ) : (
-        <input id={id} className="input" type={t} value={value || ''} placeholder={field.ph} disabled={disabled} onChange={(e) => onChange(e.target.value)}
+        <input id={id} className="input" type={t} {...contactInputProps(t)} value={value || ''} placeholder={field.ph} disabled={disabled} onChange={(e) => onChange(e.target.value)}
           aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-err` : undefined} />
       )}
       {error && <span id={`${id}-err`} role="alert" className="error">{error}</span>}
@@ -104,7 +105,7 @@ export function LinkFields({ idBase, links = [], slots = 1, words = ['Link'], ma
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 10 }}>
               <div className="field">
                 <label htmlFor={`${idBase}-lu${i}`} className="label">{slots > 1 ? `Link ${i + 1}` : 'Link'} · optional</label>
-                <input id={`${idBase}-lu${i}`} className="input" type="url" value={r.url} placeholder={i === 1 ? 'github.com/you/project' : 'https://…'} onChange={(e) => set(i, { url: e.target.value })}
+                <input id={`${idBase}-lu${i}`} className="input" {...contactInputProps('url')} value={r.url} placeholder={i === 1 ? 'github.com/you/project' : 'https://…'} onChange={(e) => set(i, { url: e.target.value })}
                   aria-invalid={err ? 'true' : undefined} aria-describedby={err ? `${idBase}-lu${i}-e` : undefined} />
                 {err && <span id={`${idBase}-lu${i}-e`} role="alert" className="error">{err}</span>}
               </div>

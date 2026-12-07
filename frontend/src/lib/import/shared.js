@@ -2,6 +2,7 @@
 import { DEFAULT_SKILL_GROUPS, EXP_LEVELS } from '../../pages/builder/schema';
 import { monthsBetween } from './dates';
 import { skillGroupOf } from './vocab';
+import { dedupeSkills, labelKey, splitSkillText } from '../profileNormalize';
 
 export function emptyResult(source) {
   return {
@@ -17,11 +18,18 @@ export function emptyResult(source) {
   };
 }
 
-/** Sorts a flat skill list into the builder's 4 categories (unknown ones go to Core). */
+/** A labelled list goes into its own category; a flat list (no category in the file) is sorted into the builder's 4
+ * categories (unknown ones go to Core). */
 export function groupSkills(R, list, label) {
-  const clean = list.map((s) => s.replace(/^[•\u25CF\u25AA\u25A0\u25E6‣\-*\u27A2\u27A4\u2713\u2714\u25BA\u25B6]\s*/, '').replace(/[.;]$/, '').trim()).filter((s) => s && s.length < 60);
+  const clean = dedupeSkills(list.flatMap(splitSkillText).filter((s) => s.length < 60));
   if (!clean.length) return;
-  if (label) { R.data.skillGroups.push({ id: `g_${R.data.skillGroups.length}_${Date.now()}`, label, value: clean.join(', ') }); return; }
+  if (label) {
+    // the resume's own category; a second line with the same name joins the first
+    const same = R.data.skillGroups.find((g) => labelKey(g.label) === labelKey(label));
+    if (same) same.value = dedupeSkills([...splitSkillText(same.value), ...clean]).join(', ');
+    else R.data.skillGroups.push({ id: `g_${R.data.skillGroups.length}_${Date.now()}`, label, value: clean.join(', ') });
+    return;
+  }
   const by = {};
   clean.forEach((s) => { const g = skillGroupOf(s) || 'core'; (by[g] = by[g] || []).push(s); });
   DEFAULT_SKILL_GROUPS.forEach((g) => {
