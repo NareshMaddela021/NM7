@@ -3,10 +3,12 @@
 // In:  { mode: 'preview', setup, tables }        -> { type: 'preview', tables: [{ name, columns, types, rows }] }
 //      { mode: 'check', setups, answer, user, after } -> { type: 'ready' }, then
 //                                                    { type: 'result', runs: [{ expected, got }] } (each { columns, rows } | { error })
+//      { mode: 'part', setup, sql, kind, ctes }    -> { type: 'ready' }, then { type: 'part', result } (Run selected and
+//                                                    Run a CTE: one read-only SELECT on the sample rows, never checked)
 import initSqlJs from 'sql.js/dist/sql-wasm.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { lockdown } from '../playground/lockdown';
-import { runAll } from './sqlcore';
+import { runAll, runPart } from './sqlcore';
 
 const post = self.postMessage.bind(self);
 const MAX_ROWS = 500;
@@ -35,6 +37,11 @@ self.onmessage = async (ev) => {
       });
       db.close();
       post({ type: 'preview', tables });
+      return;
+    }
+    if (job.mode === 'part') {
+      const db = new SQL.Database();
+      try { post({ type: 'part', result: cap(runPart(db, job.setup, job.sql, { kind: job.kind, ctes: job.ctes })) }); } finally { db.close(); }
       return;
     }
     const runs = (job.setups || []).map((setup) => {
