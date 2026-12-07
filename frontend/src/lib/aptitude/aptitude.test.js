@@ -9,12 +9,12 @@ import {
 afterEach(() => _setSourcesForTests());
 
 describe('topics', () => {
-  it('has 20 topics in 4 groups, 100 questions each, and the 8 Quantitative topics live', () => {
+  it('has 20 topics in 4 groups, 100 questions each, and the Quantitative and Reasoning topics live', () => {
     expect(aptTopics()).toHaveLength(20);
     expect(PER_TOPIC).toBe(100);
     expect(GROUPS.map((g) => g.name)).toEqual(['Quantitative aptitude', 'Logical reasoning', 'Verbal ability', 'Data interpretation']);
     expect(topicsByGroup().map((g) => g.topics.length)).toEqual([8, 7, 3, 2]);
-    expect([...LIVE_TOPICS].sort()).toEqual(['averages-ages', 'interest', 'percentages', 'pnc-probability', 'profit-loss', 'ratio-proportion', 'time-speed-distance', 'time-work']);
+    expect([...LIVE_TOPICS].sort()).toEqual(['averages-ages', 'blood-relations', 'coding-decoding', 'directions', 'interest', 'percentages', 'pnc-probability', 'profit-loss', 'puzzles', 'ratio-proportion', 'seating', 'series', 'syllogisms', 'time-speed-distance', 'time-work']);
     expect(aptLive()).toBe(true);
   });
   it('a topic is available with its file, and live only when also listed', () => {
