@@ -1,8 +1,12 @@
-// Ready resumes for freshers: the samples (content/readyResumes.json, data only), the search, and the resume made
-// from a sample plus the person's answers. Sections the person didn't tick are left out completely.
+// Ready resumes for freshers: the samples (content/readyResumes.json, data only), the search, the four steps' answers
+// (pre-filled from the Job Profile, which is only ever read) and the resume made from a sample plus those answers.
+// Guide text the person did not replace (the template's career objective, its project) is kept and marked as sample
+// (lib/readySample.js).
 import READY from '../content/readyResumes.json';
 import { TEMPLATE_PRESETS } from '../pages/builder/design';
-import { emptyResume } from '../pages/builder/schema';
+import { emptyResume, EXP_LEVELS, splitList } from '../pages/builder/schema';
+import { sampleKey } from './readySample';
+import { isPhone, maskPhone, showPhone } from './phone';
 
 export const SAMPLES = READY.samples;
 export const FILTERS = READY.filters;
@@ -95,61 +99,155 @@ export function searchSamples(q, filter = 'all', list = SAMPLES) {
   }).filter(Boolean).sort((a, b) => b.score - a.score).map((x) => x.s);
 }
 
-/* ---------- the resume ---------- */
+/* ---------- the person's answers (the four steps) ---------- */
 
-export const blankAnswers = (s, account = {}) => ({
-  course: s.course, spec: s.spec,
-  name: account.name || '', phone: account.phone || '', email: account.email || '', city: '',
-  college: '', university: '', from: '', to: '', studying: false, grade: '',
-  c12: { skip: false, stream: '', board: '', year: '', pct: '' },
-  c10: { skip: false, board: '', year: '', pct: '' },
-  intern: { on: false, role: hasBrackets(s.internship?.role) ? '' : s.internship?.role || '', company: '', city: '', from: '', to: '', lines: s.internship?.lines || [] },
-  // the sample's project, its certificates (not the [fill in] ones) and hobbies are in from the start; the person
-  // changes or removes them. The internship is not: it is only in the resume when the person fills it in.
-  project: { on: !!s.project?.title, title: s.project?.title || '', lines: s.project?.lines || [] },
-  mini: { on: false, title: '', lines: ['', ''] },
-  certs: (s.certificates || []).filter((c) => !hasBrackets(c)), certOther: '',
-  ach: { on: false, text: '' },
-  hobbies: (s.hobbies || []).slice(0, MAX_HOBBIES),
-  linkedin: '', github: '', link: '',
-});
+// Every answer starts from the person's Job Profile where it has one (else from the account, else empty). The Job
+// Profile is only read here: nothing in the ready resume flow ever writes it. Changing a value changes it for this
+// resume only.
+export const MAX_STRENGTHS = 5;
+export const FRESHER = EXP_LEVELS[0];
+/** The weakness answer: kept with this resume (its record, outside the resume content) for mock interview practice
+ * only. Never printed: not in the resume data, the preview, the PDF or the Word file. */
+export const WEAKNESS_PURPOSE = 'mock_interview';
+export const WEAKNESS_MAX = 500;
+
+/** A LinkedIn profile address: linkedin.com/in/<handle>, with or without https:// and www. */
+export const LINKEDIN_RE = /^(https?:\/\/)?(www\.|[a-z]{2}\.)?linkedin\.com\/in\/[A-Za-z0-9\-_%.]{2,100}\/?$/i;
+export const linkedinOk = (v) => LINKEDIN_RE.test(String(v || '').trim());
+export const GITHUB_RE = /^(https?:\/\/)?(www\.)?github\.com\/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/?$/i;
+export const githubOk = (v) => !String(v || '').trim() || GITHUB_RE.test(String(v).trim());
+export const websiteOk = (v) => { const u = String(v || '').trim(); return !u || /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(u); };
+export const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const t = (v) => String(v ?? '').trim();
+const lc = (v) => t(v).toLowerCase();
+const year = (v) => (String(v || '').match(/(19|20)\d{2}/) || [''])[0];
+const pctOf = (v) => (String(v || '').match(/\d{1,3}(\.\d+)?/) || [''])[0];
+const uniq = (xs) => { const seen = new Set(); return xs.filter((x) => { const k = lc(x); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
+const on = (x) => x && !x.off;
+
+/** "a, b (c, d), e" -> ["a", "b (c, d)", "e"]: commas inside brackets stay with their skill. */
+export function splitChips(v) {
+  const out = []; let cur = ''; let depth = 0;
+  for (const ch of String(v || '')) {
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && !depth) { out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur);
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+/** The template's skills as chips, by category: [{ label, items }]. */
+export const skillChips = (s) => (s?.skills || []).map((g) => ({ label: g.label, items: splitChips(g.value) }));
+export const skillKey = (label, item) => `${lc(label)}|${lc(item)}`;
+
+const SCHOOL12 = /class\s*(12|xii)|12th|intermediate|\binter\b|hsc|puc|senior secondary|\+2/i;
+const SCHOOL10 = /class\s*(10|x)\b|10th|ssc|matric|secondary school|sslc/i;
+const schoolOf = (e) => { const k = `${e?.degree || ''} ${e?.field || ''}`; return SCHOOL12.test(k) ? 12 : SCHOOL10.test(k) ? 10 : 0; };
+const firstLine = (v) => String(v || '').split('\n').map((x) => x.trim().replace(/^[•\-*]\s*/, '')).find(Boolean) || '';
+
+/** The answers, pre-filled from the Job Profile (normalized, read only) and the account. */
+export function readyAnswers(s, profile = null, account = {}) {
+  const p = profile || {};
+  const per = p.personal || {};
+  const links = p.links || {};
+  const edu = (p.edu || []).filter(on);
+  const college = edu.find((e) => !schoolOf(e) && (t(e.institution) || t(e.degree))) || {};
+  const school = (n) => { const e = edu.find((x) => schoolOf(x) === n); return e ? { board: t(e.field) || t(e.institution), year: year(e.to || e.from), pct: pctOf(e.grade) } : { board: '', year: '', pct: '' }; };
+  const proj = (p.proj || []).find((x) => on(x) && t(x.title));
+  const intern = (p.intern || []).find((x) => on(x) && (t(x.role) || t(x.company)));
+  const work = proj ? { kind: 'project', title: t(proj.title), line: firstLine(proj.description) }
+    : intern ? { kind: 'internship', title: [t(intern.role), t(intern.company)].filter(Boolean).join(', '), line: firstLine(intern.description) }
+      : { kind: 'project', title: '', line: '' };
+  const fromTemplate = new Set(skillChips(s).flatMap((g) => g.items).map(lc));
+  const summary = (p.summaries || []).find((x) => on(x) && t(x.text));
+  const anyDegree = /^any/i.test(s?.course || '');
+  return {
+    name: t(per.name) || t(account.name), email: t(per.email) || t(account.email), phone: maskPhone(per.phone || account.phone),
+    city: t(per.location), level: t(per.level) || t(account.level) || FRESHER,
+    linkedin: t(links.linkedin), github: t(links.github), portfolio: t(links.portfolio),
+    college: t(college.institution), degree: t(college.degree) || (anyDegree ? '' : s.course), branch: t(college.field) || (s.spec === 'Any' ? '' : s.spec),
+    from: year(college.from), to: year(college.to), expected: !!college.current, grade: t(college.grade),
+    c12: school(12), c10: school(10), schoolSkip: false,
+    skillsOff: [], skillsOwn: uniq((p.skillGroups || []).filter(on).flatMap((g) => splitChips(g.value)).filter((x) => !fromTemplate.has(lc(x)))),
+    work,
+    certs: uniq((p.certs || []).filter(on).map((c) => t(c.name))),
+    hobbies: uniq(splitList(p.hobbies)).slice(0, MAX_HOBBIES),
+    strengths: uniq(splitList(p.strengths)).slice(0, MAX_STRENGTHS),
+    summary: summary ? t(summary.text) : null, // null: the template's career objective, shown as sample text
+    weakness: '',
+  };
+}
+
+/** The template's career objective, with the person's degree and branch where the template names its own. */
+export function objectiveOf(s, a) {
+  const deg = t(a?.degree) || s.course; const br = t(a?.branch) || s.spec;
+  return s.objective.replace(`${s.course} (${s.spec})`, `${deg} (${br})`);
+}
+
+/* ---------- the resume ---------- */
 
 const lines = (xs) => (xs || []).map((x) => String(x || '').trim()).filter(Boolean).join('\n');
 const month = (y) => (/^\d{4}$/.test(String(y || '').trim()) ? `${String(y).trim()}-05` : String(y || '').trim());
 const today = () => { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
-const phoneOf = (p) => { const t = String(p || '').trim(); if (!t) return ''; return t.startsWith('+') ? t : `+91 ${t.replace(/^0+/, '')}`; };
+const phoneOf = (p) => {
+  const v = t(p); if (!v) return '';
+  if (isPhone(v)) return showPhone(v);
+  return v.startsWith('+') ? v : `+91 ${v.replace(/^0+/, '')}`;
+};
+const pct = (v) => (t(v) ? `${t(v).replace(/%$/, '')}%` : '');
+const blankEntry = { tagline: '', type: 'Academic / Research', status: 'Completed', from: '', to: '', ongoing: false, tech: '', links: [] };
 
-/** The resume (builder data) from a sample and the answers. Only what the person ticked or typed is in it. */
+/** The resume (builder data) from a sample and the answers. Never holds the weakness answer (see readyRecord). */
 export function readyResume(s, a) {
   const d = emptyResume();
-  d.personal = { ...d.personal, name: a.name.trim(), headline: s.headline, email: a.email.trim(), phone: phoneOf(a.phone), location: a.city.trim(), level: 'Fresher (0–1 yr)' };
-  d.links = { ...d.links, linkedin: a.linkedin.trim(), github: s.github ? a.github.trim() : '', portfolio: s.link ? String(a.link || '').trim() : '' };
-  d.summary = s.objective.replace(`${s.course} (${s.spec})`, `${a.course} (${a.spec})`);
+  const name = t(a.name); const city = t(a.city);
+  d.personal = { ...d.personal, name, headline: s.headline, email: t(a.email), phone: phoneOf(a.phone), location: city, level: a.level || FRESHER };
+  d.links = { ...d.links, linkedin: t(a.linkedin), github: t(a.github), portfolio: t(a.portfolio) };
+  const objective = objectiveOf(s, a);
+  d.summary = a.summary == null ? objective : t(a.summary);
+  const sampleLeft = [sampleKey('summary', objective)];
   const edu = [{
-    institution: [a.college.trim(), a.university.trim()].filter(Boolean).join(', '), degree: a.course.trim(), field: a.spec.trim(),
-    from: month(a.from), to: a.studying ? '' : month(a.to), current: !!a.studying, grade: a.grade.trim(), courses: s.subjects || [],
+    institution: t(a.college), degree: t(a.degree), field: t(a.branch),
+    from: month(a.from), to: month(a.to), current: !!a.expected, grade: t(a.grade), courses: s.subjects || [],
   }];
-  if (!sscOnly(s) && !a.c12.skip && (a.c12.board || a.c12.year || a.c12.pct)) edu.push({ institution: '', degree: 'Class 12', field: [a.c12.stream, a.c12.board].filter(Boolean).join(', '), from: '', to: month(a.c12.year), current: false, grade: a.c12.pct ? `${a.c12.pct.replace(/%$/, '')}%` : '' });
-  if (!a.c10.skip && (a.c10.board || a.c10.year || a.c10.pct)) edu.push({ institution: '', degree: sscOnly(s) ? 'SSC (Class 10)' : 'Class 10', field: a.c10.board, from: '', to: month(a.c10.year), current: false, grade: a.c10.pct ? `${a.c10.pct.replace(/%$/, '')}%` : '' });
+  const c12 = a.c12 || {}; const c10 = a.c10 || {};
+  if (!a.schoolSkip && !sscOnly(s) && (t(c12.board) || t(c12.year) || t(c12.pct))) edu.push({ institution: '', degree: 'Class 12', field: t(c12.board), from: '', to: month(c12.year), current: false, grade: pct(c12.pct) });
+  if (!a.schoolSkip && (t(c10.board) || t(c10.year) || t(c10.pct))) edu.push({ institution: '', degree: sscOnly(s) ? 'SSC (Class 10)' : 'Class 10', field: t(c10.board), from: '', to: month(c10.year), current: false, grade: pct(c10.pct) });
   d.edu = edu;
-  d.skillGroups = (s.skills || []).map((g, i) => ({ id: `ready${i}`, label: g.label, value: g.value }));
-  d.proj = [
-    ...(a.project.on && a.project.title.trim() ? [{ title: a.project.title.trim(), tagline: '', type: 'Academic / Research', status: 'Completed', from: '', to: '', ongoing: false, description: lines(a.project.lines), tech: '', links: [] }] : []),
-    ...(s.miniProject && a.mini.on && a.mini.title.trim() ? [{ title: a.mini.title.trim(), tagline: 'Mini project', type: 'Academic / Research', status: 'Completed', from: '', to: '', ongoing: false, description: lines(a.mini.lines), tech: '', links: [] }] : []),
-  ];
-  d.exp = a.intern.on ? [{ company: a.intern.company.trim(), role: a.intern.role.trim() || 'Intern', employmentType: 'Internship', location: a.intern.city.trim(), from: a.intern.from, to: a.intern.to, current: false, description: lines(a.intern.lines), links: [] }] : [];
-  d.certs = [...a.certs, ...(a.certOther.trim() ? [a.certOther.trim()] : [])].map((name) => ({ name, issuer: '', issueDate: '', expiryDate: '', credentialId: '', noExpiry: false, links: [] }));
-  d.ach = a.ach.on && a.ach.text.trim() ? [{ title: a.ach.text.trim(), type: '', date: '', issuer: '', description: '', links: [] }] : [];
-  d.hobbies = a.hobbies.slice(0, MAX_HOBBIES).join(', ');
+  const off = new Set(a.skillsOff || []);
+  d.skillGroups = skillChips(s).map((g, i) => ({ id: `ready${i}`, label: g.label, value: g.items.filter((x) => !off.has(skillKey(g.label, x))).join(', ') })).filter((g) => g.value);
+  const own = uniq(a.skillsOwn || []);
+  if (own.length) d.skillGroups.push({ id: 'readyown', label: d.skillGroups.length ? 'Other skills' : 'Skills', value: own.join(', ') });
+  const w = a.work || {};
+  d.proj = []; d.exp = [];
+  if (t(w.title) && w.kind === 'internship') {
+    d.exp = [{ company: '', role: t(w.title), employmentType: 'Internship', location: '', from: '', to: '', current: false, description: t(w.line), links: [] }];
+  } else if (t(w.title)) {
+    d.proj = [{ ...blankEntry, title: t(w.title), description: t(w.line) }];
+  } else if (s.project?.title) { // nothing of their own: the template's project stays as a guide, marked as sample
+    const guide = { ...blankEntry, title: s.project.title, description: lines(s.project.lines) };
+    d.proj = [guide];
+    sampleLeft.push(sampleKey('proj', guide));
+  }
+  d.certs = uniq(a.certs || []).map((nm) => ({ name: nm, issuer: '', issueDate: '', expiryDate: '', credentialId: '', noExpiry: false, links: [] }));
+  d.ach = [];
+  d.hobbies = uniq(a.hobbies || []).slice(0, MAX_HOBBIES).join(', ');
+  d.strengths = uniq(a.strengths || []).slice(0, MAX_STRENGTHS).join(', ');
   d.langs = [];
-  d.decl = { text: READY_DECLARATION, place: a.city.trim(), date: today(), name: a.name.trim() };
-  d.hidden = { strengths: true, pinfo: true, langs: true, hobbies: !d.hobbies, decl: false, ...(d.exp.length ? {} : { exp: true }) };
-  // no internship filled in: the builder offers the sample's one as an optional prompt (never printed as it is)
-  if (!d.exp.length && s.internship) d.readyIntern = { label: internshipLabel(s), role: hasBrackets(s.internship.role) ? '' : s.internship.role || '', lines: s.internship.lines || [] };
-  d.order = ['summary', 'edu', 'skills', 'proj', 'exp', 'certs', 'ach', 'hobbies', 'decl'];
-  d.titles = { summary: 'Career Objective', exp: internshipLabel(s), proj: s.projectLabel || (d.proj.length > 1 ? 'Projects' : 'Project') };
+  d.decl = { text: READY_DECLARATION, place: city, date: today(), name };
+  d.hidden = { strengths: !d.strengths, pinfo: true, langs: true, hobbies: !d.hobbies, decl: false, ...(d.exp.length ? {} : { exp: true }) };
+  d.order = ['summary', 'edu', 'skills', 'proj', 'exp', 'certs', 'ach', 'hobbies', 'strengths', 'decl'];
+  d.titles = { summary: 'Career Objective', exp: internshipLabel(s), proj: projectLabel(s) };
   d.design = { ...TEMPLATE_PRESETS.fresher.design, preset: 'fresher', coursesLabel: 'Key subjects' };
+  d.sampleLeft = sampleLeft;
   return d;
+}
+
+/** What is saved in My resumes: the resume content, and (outside it) the weakness for mock interviews, if given. */
+export function readyRecord(s, a) {
+  const weakness = t(a.weakness).slice(0, WEAKNESS_MAX);
+  return { data: readyResume(s, a), prep: weakness ? { weakness, purpose: WEAKNESS_PURPOSE } : null };
 }
 
 /* ---------- the Sai Varsha preview in the list ---------- */
@@ -183,18 +281,21 @@ const fillAll = (f) => { const go = (x) => (typeof x === 'string' ? f(x) : Array
 export function demoResume(sample) {
   const demoText = fillWith(demoFillsOf(sample));
   const s = fillAll(demoText)(sample);
-  const a = blankAnswers(s, { name: 'Sai Varsha', email: 'saivarsha@example.com', phone: '+91 98XXX XXXXX' });
-  Object.assign(a, { city: 'Chennai', college: s.college || 'Lakeview Degree College', university: s.university || '', from: '2022', to: '2025', grade: 'CGPA 8.4/10' });
-  a.c12 = { skip: false, stream: ((s.class12Streams || [])[0] || '').replace(/^Any$/, ''), board: 'State Board', year: '2022', pct: '91' };
-  a.c10 = { skip: false, board: 'State Board', year: '2020', pct: '93' };
-  a.project = { on: true, title: demoText(s.project?.title), lines: (s.project?.lines || []).map(demoText) };
-  a.intern = { on: !!s.internship, role: demoText(s.internship?.role), company: demoText(s.internship?.company), city: 'Chennai', from: '2024-05', to: '2024-07', lines: (s.internship?.lines || []).map(demoText) };
-  a.certs = (s.certificates || []).slice(0, 2);
+  const a = readyAnswers(s, null, {});
+  Object.assign(a, {
+    name: 'Sai Varsha', email: 'saivarsha@example.com', phone: '98XXX XXXXX', city: 'Chennai',
+    college: s.college || 'Lakeview Degree College', from: '2022', to: '2025', grade: 'CGPA 8.4/10',
+    linkedin: 'linkedin.com/in/sai-varsha-example', github: s.github ? 'github.com/sai-varsha-example' : '', portfolio: s.link ? 'behance.net/sai-varsha-example' : '',
+    c12: { board: 'State Board', year: '2022', pct: '91' }, c10: { board: 'State Board', year: '2020', pct: '93' },
+    certs: (s.certificates || []).slice(0, 2), hobbies: [...(s.hobbies || []).slice(0, 2), 'Cricket'],
+  });
+  const d = readyResume(s, a);
+  if (s.internship) {
+    d.exp = [{ company: s.internship.company || '', role: s.internship.role || '', employmentType: 'Internship', location: 'Chennai', from: '2024-05', to: '2024-07', current: false, description: lines(s.internship.lines), links: [] }];
+    d.hidden = { ...d.hidden, exp: false };
+  }
   const ach = demoAchievementOf(sample);
-  a.ach = { on: !!ach, text: ach || '' };
-  a.hobbies = [...(s.hobbies || []).slice(0, 2), 'Cricket'];
-  a.linkedin = 'linkedin.com/in/sai-varsha-example';
-  if (s.github) a.github = 'github.com/sai-varsha-example';
-  if (s.link) a.link = 'behance.net/sai-varsha-example';
-  return readyResume(s, a);
+  if (ach) d.ach = [{ title: ach, type: '', date: '', issuer: '', description: '', links: [] }];
+  delete d.sampleLeft; // a picture of the template, not a draft
+  return d;
 }
