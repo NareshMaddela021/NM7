@@ -7,7 +7,7 @@ import { pythonEnter } from '../../lib/coding/pyEnter';
 let loading;
 const loadMonaco = () => (loading ||= import('./monaco').then((m) => m.default, (e) => { loading = undefined; throw e; }));
 
-const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dark, fontSize, readOnly, docKey, label, loadingText, failedText, onState, onCursor, tabSize = 2 }, ref) {
+const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dark, fontSize, readOnly, docKey, label, loadingText, failedText, onState, onCursor, onSelection, tabSize = 2 }, ref) {
   const box = useRef(null);
   const ed = useRef(null);
   const models = useRef({});
@@ -19,6 +19,8 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
   tell.current = onState;
   const cursor = useRef(onCursor); // optional: (line, column) as the caret moves (the practice page's Ln / Col)
   cursor.current = onCursor;
+  const selection = useRef(onSelection); // optional: the selected text ('' for none) as it changes (the SQL page's Run selected)
+  selection.current = onSelection;
   useEffect(() => { tell.current?.(state); }, [state]); // 'loading' | 'ready' | 'failed' (the skill check's plain box fallback)
 
   useImperativeHandle(ref, () => ({
@@ -26,6 +28,12 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
     find: () => ed.current?.getAction('actions.find')?.run(),
     replace: () => ed.current?.getAction('editor.action.startFindReplaceAction')?.run(),
     focus: () => ed.current?.focus(),
+    /** The text of the main selection, '' when nothing is selected. */
+    selectedText: () => {
+      const m = ed.current?.getModel();
+      const sel = ed.current?.getSelection();
+      return m && sel && !sel.isEmpty() ? m.getValueInRange(sel) : '';
+    },
     /** Replaces the whole open file as one change that Ctrl+Z can undo (the practice page's Format). */
     replaceAll: (text) => {
       const m = ed.current?.getModel();
@@ -55,6 +63,10 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
         scrollBeyondLastLine: false, tabSize: 2, wordWrap: 'on', ariaLabel: label, fixedOverflowWidgets: true,
       });
       ed.current.onDidChangeCursorPosition((e) => cursor.current?.(e.position.lineNumber, e.position.column));
+      ed.current.onDidChangeCursorSelection((e) => {
+        const m = ed.current?.getModel();
+        selection.current?.(m && !e.selection.isEmpty() ? m.getValueInRange(e.selection) : '');
+      });
       // Python: Enter after a line ending in ":" always indents one more level (Monaco's own rule can miss when typing fast)
       const editor = ed.current;
       editor.addCommand(monaco.KeyCode.Enter, () => {

@@ -95,3 +95,25 @@ export function runAll(db, setup, sql, after) {
   if (!last) return { error: 'Your SQL ran but gave no table to compare. End with a SELECT.' };
   return last;
 }
+
+const NOT_A_QUERY = /syntax error|incomplete input|unrecognized token/i;
+
+/** Run selected and Run a CTE (SQL Debug, part 2): setup, then one read-only SELECT (PRAGMA query_only, so nothing
+ *  can change the tables). -> { columns, rows } | { error }. kind 'selection': a syntax error means the selection is
+ *  not a whole query, so it says notQuery instead; ctes: the editor's CTE names, so a selection that reads one of
+ *  them says to use Run a CTE. kind 'cte': the error as SQLite gave it, without a line (the query is built). */
+export function runPart(db, setup, sql, { kind = 'selection', notQuery = 'Select a full SELECT to run.', ctes = [] } = {}) {
+  db.exec(setup);
+  db.exec('PRAGMA query_only = ON');
+  let last;
+  try { last = runStatements(db, sql); } catch (e) {
+    const msg = String(e?.message || e).replace(/^Error:\s*/, '');
+    if (kind === 'selection' && NOT_A_QUERY.test(msg)) return { error: notQuery };
+    const cte = /no such table: (\S+)/i.exec(msg)?.[1];
+    const hit = cte && ctes.find((n) => n.toLowerCase() === cte.toLowerCase());
+    if (kind === 'selection' && hit) return { error: `${hit} is a CTE of your query: pick it in Run a CTE to see its rows.` };
+    return { error: kind === 'cte' ? friendlyError('', msg, tableNames(db)).replace(/^Line \d+: /, '') : friendlyError(sql, msg, tableNames(db)) };
+  }
+  if (!last) return { error: notQuery };
+  return last;
+}
