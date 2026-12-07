@@ -4,14 +4,17 @@ import { expect, test } from '@playwright/test';
 test('phones: the logo and Sign in stay in view; the menu links are behind a Menu button; For students opens in place', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/');
-  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  // under 400 px the header keeps the logo, Create free account and Menu; Sign in is the first item of the open menu
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Create free account' })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });
   const pricing = nav.getByRole('link', { name: 'Pricing' });
   await expect(pricing).toBeHidden();
   await page.getByRole('button', { name: 'Menu' }).click();
   await expect(pricing).toBeVisible();
-  // round P: Jobs · For companies · For colleges · For students · Pricing · Blog
-  await expect(nav.getByRole('link')).toHaveText(['Jobs', 'For companies', 'For colleges', 'Pricing', 'Blog']);
+  await expect(nav.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2F');
+  // round P: (Sign in on phones) · Jobs · For companies · For colleges · For students · Pricing · Blog
+  await expect(nav.getByRole('link')).toHaveText(['Sign in', 'Jobs', 'For companies', 'For colleges', 'Pricing', 'Blog']);
   await expect(nav.getByRole('link', { name: 'For colleges' })).toHaveAttribute('href', '/for-orgs');
   const students = nav.getByRole('button', { name: 'For students' });
   await students.click();
@@ -22,7 +25,8 @@ test('phones: the logo and Sign in stay in view; the menu links are behind a Men
   await pricing.click();
   await expect(page).toHaveURL(/\/pricing$/); // round P: its own page
   await expect(pricing).toBeHidden(); // closes after choosing
-  await expect(page.getByRole('heading', { name: 'Free to build. Pay only for what you need.' })).toBeInViewport();
+  // the page's own title, at the top (prices shown: "Free to build. ..."; free for now: "Free for now for job seekers")
+  await expect(page.getByRole('heading', { level: 1, name: /^Free (to build\. Pay only for what you need\.|for now for job seekers)$/ })).toBeInViewport();
 });
 
 test('home: no unbacked stats; closing the file picker asks for a file; labelled inputs; skip link', async ({ page }) => {

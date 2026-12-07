@@ -189,6 +189,7 @@ def pick_coding(levels: dict[str, int], rand: random.Random, used: set[str]) -> 
 
 def new_attempt(test_id: str, user_id: str, at: datetime, rand: random.Random) -> dict[str, Any]:
     """A new attempt with its questions picked and the first section started at `at`."""
+    at = whole_ms(at)
     t = test_of(test_id)
     b = bank()
     used: set[str] = set()
@@ -237,6 +238,14 @@ def new_attempt(test_id: str, user_id: str, at: datetime, rand: random.Random) -
 
 # ---------- time ----------
 
+MS = timedelta(milliseconds=1)
+
+
+def whole_ms(at: datetime) -> datetime:
+    """`at` cut to whole milliseconds. Mongo keeps datetimes to the millisecond, so every time the engine stores or
+    compares is cut first: the time left is then the same before and after the attempt goes through Mongo."""
+    return at.replace(microsecond=at.microsecond // 1000 * 1000)
+
 
 def deadline(sec: dict[str, Any]) -> datetime | None:
     return sec["started_at"] + timedelta(seconds=sec["seconds"]) if sec.get("started_at") else None
@@ -247,7 +256,7 @@ def remaining_ms(a: dict[str, Any], at: datetime) -> int:
     if a["status"] != "running":
         return 0
     d = deadline(a["sections"][a["current"]])
-    return max(0, int((d - at).total_seconds() * 1000)) if d else 0
+    return max(0, (d - whole_ms(at)) // MS) if d else 0
 
 
 def close_section(a: dict[str, Any], idx: int, at: datetime, by: str) -> None:
@@ -255,6 +264,7 @@ def close_section(a: dict[str, Any], idx: int, at: datetime, by: str) -> None:
     sec = a["sections"][idx]
     if sec["ended_at"] is not None:
         return
+    at = whole_ms(at)
     sec["ended_at"], sec["ended_by"] = at, by
     if idx + 1 < len(a["sections"]):
         a["current"] = idx + 1
@@ -268,6 +278,7 @@ def close_section(a: dict[str, Any], idx: int, at: datetime, by: str) -> None:
 def advance(a: dict[str, Any], at: datetime) -> bool:
     """Closes every section whose time is over (each at its own deadline). True when something changed."""
     changed = False
+    at = whole_ms(at)
     while a["status"] == "running":
         idx = a["current"]
         d = deadline(a["sections"][idx])
@@ -280,6 +291,7 @@ def advance(a: dict[str, Any], at: datetime) -> bool:
 
 def submit_section(a: dict[str, Any], idx: int, at: datetime) -> None:
     """The person ends section idx early (after the confirm). An expired section closes by time instead."""
+    at = whole_ms(at)
     advance(a, at)
     if a["status"] != "running" or a["current"] != idx:
         raise MockError(409, "section_closed", "This section is already over.")
@@ -297,12 +309,13 @@ def _open_for_save(a: dict[str, Any], idx: int, at: datetime) -> dict[str, Any]:
         raise MockError(409, "section_not_started", "This section hasn't started yet.")
     if sec["ended_by"] == "submit":
         raise MockError(409, "section_closed", "This section is already over.")
-    if at > d + GRACE:
+    if whole_ms(at) > d + GRACE:
         raise MockError(409, "time_up", "Time is up for this section. Your earlier answers are saved.")
     return sec
 
 
 def _after_save(a: dict[str, Any], at: datetime) -> None:
+    at = whole_ms(at)
     advance(a, at)
     if a["status"] == "finished":
         a["summary"] = summary(a)  # a late save (within the grace) after the last section closed
@@ -455,7 +468,7 @@ def summary(a: dict[str, Any]) -> dict[str, Any]:
 
 
 def _ms(dt: datetime | None) -> int | None:
-    return int(dt.timestamp() * 1000) if dt else None
+    return round(whole_ms(dt).timestamp() * 1000) if dt else None
 
 
 def _section_state(a: dict[str, Any], i: int) -> str:
