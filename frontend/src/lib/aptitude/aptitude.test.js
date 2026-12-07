@@ -9,12 +9,12 @@ import {
 afterEach(() => _setSourcesForTests());
 
 describe('topics', () => {
-  it('has 20 topics in 4 groups, 100 questions each, and the Quantitative, Reasoning and Verbal topics live', () => {
+  it('has 20 topics in 4 groups, 100 questions each, and all 20 topics live', () => {
     expect(aptTopics()).toHaveLength(20);
     expect(PER_TOPIC).toBe(100);
     expect(GROUPS.map((g) => g.name)).toEqual(['Quantitative aptitude', 'Logical reasoning', 'Verbal ability', 'Data interpretation']);
     expect(topicsByGroup().map((g) => g.topics.length)).toEqual([8, 7, 3, 2]);
-    expect([...LIVE_TOPICS].sort()).toEqual(['averages-ages', 'blood-relations', 'coding-decoding', 'directions', 'interest', 'percentages', 'pnc-probability', 'profit-loss', 'puzzles', 'ratio-proportion', 'reading-comprehension', 'seating', 'sentence-correction', 'series', 'syllogisms', 'time-speed-distance', 'time-work', 'vocabulary']);
+    expect([...LIVE_TOPICS].sort()).toEqual(['averages-ages', 'blood-relations', 'coding-decoding', 'di-charts', 'di-tables', 'directions', 'interest', 'percentages', 'pnc-probability', 'profit-loss', 'puzzles', 'ratio-proportion', 'reading-comprehension', 'seating', 'sentence-correction', 'series', 'syllogisms', 'time-speed-distance', 'time-work', 'vocabulary']);
     expect(aptLive()).toBe(true);
   });
   it('a topic is available with its file, and live only when also listed', () => {
