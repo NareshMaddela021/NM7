@@ -96,7 +96,16 @@ def is_present(v: Any) -> bool:
 def norm_phone(v: Any) -> str:
     """A 10-digit Indian mobile as "+91 98765 43210"; anything else as it was (trimmed); a sample number dropped."""
     s = v.strip() if isinstance(v, str) else ""
-    return "" if not s or is_placeholder(s) else pretty(s)
+    return "" if not s or is_placeholder(s) or is_sample_phone(s) else pretty(s)
+
+
+def is_sample_phone(v: Any) -> bool:
+    """A made-up number: one digit repeated ("77777 77777") or counting up ("12345 67890"), with or without +91 / 0."""
+    d = re.sub(r"\D", "", v) if isinstance(v, str) else ""
+    if len(d) < 10:
+        return False
+    ten = d[-10:]
+    return len(set(ten)) == 1 or ten in "01234567890123456789"
 
 
 # ---------- skills ----------
@@ -160,10 +169,11 @@ def dedupe(items: list[str], seen: set[str] | None = None) -> list[str]:
     seen = set() if seen is None else seen
     out = []
     for s in items:
-        k = norm_key(s)
+        t = clean_text(s).rstrip(".").strip() if isinstance(s, str) else ""
+        k = norm_key(t)
         if k and k not in seen:
             seen.add(k)
-            out.append(s)
+            out.append(t)
     return out
 
 

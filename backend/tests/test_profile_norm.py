@@ -107,3 +107,15 @@ def test_8_only_what_is_missing_is_added_comparing_cleaned_values():
         }
     )
     assert changes(data, got) == []
+
+
+def test_dedupe_returns_cleaned_text():
+    from app.core.profile_norm import dedupe
+
+    assert dedupe(["Python", "python.", "SQL ", " SQL"]) == ["Python", "SQL"]
+
+
+def test_made_up_phone_left_empty():
+    for p in ["77777 77777", "+91 99999 99999", "0000000000", "12345 67890", "+91 0123456789"]:
+        assert norm_phone(p) == ""
+    assert norm_phone("98765 43210") == "+91 98765 43210"

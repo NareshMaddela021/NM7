@@ -132,3 +132,17 @@ describe('Job Profile copy clean-up', () => {
     expect(second.profile).toEqual(profile);
   });
 });
+
+describe('spot-check fixes', () => {
+  it('returns the cleaned text of the skill it keeps', async () => {
+    const { dedupeSkills } = await import('./profileNormalize');
+    expect(dedupeSkills(['Python', 'python.', 'SQL ', ' SQL'])).toEqual(['Python', 'SQL']);
+    expect(dedupeSkills(['Excel.', ' excel'])).toEqual(['Excel']);
+  });
+  it('leaves a made-up phone empty', async () => {
+    const { normPhone } = await import('./profileNormalize');
+    for (const p of ['77777 77777', '+91 99999 99999', '0000000000', '12345 67890', '+91 0123456789']) expect(normPhone(p)).toBe('');
+    expect(normPhone('98765 43210')).toBe('+91 98765 43210');
+    expect(normPhone('91234 56780')).toBe('+91 91234 56780');
+  });
+});

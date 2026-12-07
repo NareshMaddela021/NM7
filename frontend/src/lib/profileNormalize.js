@@ -58,7 +58,14 @@ export const isPresent = (v) => typeof v === 'string' && NOW_RE.test(cleanText(v
 /* ---------- phone ---------- */
 /** A 10-digit Indian mobile (6-9, with or without +91 / 91 / 0 in front) as "+91 98765 43210"; anything else as it
  * was (trimmed). A sample number ("98XXX XXXXX") is dropped. */
-export const normPhone = (v) => (isPlaceholder(v) ? '' : plusIndia(v));
+/** A made-up number: one digit repeated ("77777 77777") or counting up ("12345 67890"), with or without +91 / 0. */
+export function isSamplePhone(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (d.length < 10) return false;
+  const ten = d.slice(-10);
+  return /^(\d)\1{9}$/.test(ten) || '01234567890123456789'.includes(ten);
+}
+export const normPhone = (v) => (isPlaceholder(v) || isSamplePhone(v) ? '' : plusIndia(v));
 function plusIndia(v) {
   const s = typeof v === 'string' ? v.trim() : '';
   return isPhone(s) ? showPhone(s) : s;
@@ -120,7 +127,15 @@ export function splitSkillText(value) {
 }
 /** Keeps the first spelling of each skill (case and punctuation ignored). */
 export function dedupeSkills(list, seen = new Set()) {
-  return (list || []).filter((s) => { const k = normKey(s); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  const out = [];
+  for (const s of list || []) {
+    const t = typeof s === 'string' ? tidySkill(s) : '';
+    const k = normKey(t);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+  }
+  return out;
 }
 
 /* ---------- skill categories ---------- */
