@@ -1,23 +1,25 @@
 // Nm7 Practice home (/me/practice): Today's challenge, streak, this week, search, the six practice tracks (only
-// Coding practice is live; the rest say Coming soon) and the practice tests that were here before (/me/practice/tests).
+// Coding practice is live, SQL & data once its first topic is in; the rest say Coming soon) and the practice tests that were here before (/me/practice/tests).
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowRight, IcCheck, IcClock, IcSearch } from '../../../components/icons';
 import { LEVEL_NAME, PLANNED, PROBLEMS, filterProblems, lastWeek, streak, todaysChallenge } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
+import { SQL_LIVE, SQL_TOPICS, PER_TOPIC as SQL_PER_TOPIC } from '../../../lib/sql';
 import { ROADMAPS, roadState, roleById } from '../../../lib/learnPaths';
 import { useRoadmaps } from '../../../lib/roadmapStore';
 import { quizFor, quizState } from '../../../lib/stepQuiz';
 import { countOf } from '../../../lib/format';
+import { aptLive, aptTopics, PER_TOPIC as APT_PER_TOPIC } from '../../../lib/aptitude';
 import '../../../styles/practice.css';
 
 export const TRACKS = [
   { n: 1, id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python or JavaScript and run the tests right here.', to: '/me/practice/coding' },
-  { n: 2, id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning and verbal questions like the ones in campus tests.' },
+  { n: 2, id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning and verbal questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${(aptTopics().length * APT_PER_TOPIC).toLocaleString('en-IN')} questions planned in ${aptTopics().length} topics, with timed tests` },
   { n: 3, id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.' },
   { n: 4, id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.' },
-  { n: 5, id: 'sql', name: 'SQL & data', line: 'Write SQL on real tables and check your answer.' },
+  { n: 5, id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems planned in ${SQL_TOPICS.length} topics, SQLite in your browser` },
   { n: 6, id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.' },
 ];
 
@@ -78,12 +80,12 @@ function Search({ solved }) {
   );
 }
 
-export function ProblemList({ problems, solved }) {
+export function ProblemList({ problems, solved, base = '/me/practice/coding' }) {
   return (
     <ul className="px-list" data-testid="px-problems">
       {problems.map((p) => (
         <li key={p.id}>
-          <Link className="px-row" to={`/me/practice/coding/${p.id}`} data-testid={`px-p-${p.id}`}>
+          <Link className="px-row" to={`${base}/${p.id}`} data-testid={`px-p-${p.id}`}>
             <span className="px-id">{p.code || p.id}</span>
             <span style={{ minWidth: 0 }}>{p.title}</span>
             <Level level={p.level} />
@@ -133,8 +135,12 @@ function Track({ t, solvedCount }) {
         <span className="row g8" style={{ justifyContent: 'space-between' }}><span className="px-num">{t.n}</span><span className="px-tag px-tag-live">Live</span></span>
         <strong className="px-card-title">{t.name}</strong>
         <span className="small muted">{t.line}</span>
-        <span className="px-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
-        <span className="xs muted">{solvedCount} of {PROBLEMS.length} solved · {PLANNED.toLocaleString('en-IN')} problems planned</span>
+        {t.id === 'coding' ? (
+          <>
+            <span className="px-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
+            <span className="xs muted">{solvedCount} of {PROBLEMS.length} solved · {PLANNED.toLocaleString('en-IN')} problems planned</span>
+          </>
+        ) : t.note && <span className="xs muted">{t.note}</span>}
         <span className="lp-go row g4" style={{ fontWeight: 600 }}>Start practising <IcArrowRight size={16} /></span>
       </Link>
     );
