@@ -24,7 +24,7 @@ export default function CodingHome() {
   return (
     <div className="stack g20">
       <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
-      <MeHead title="Coding practice" sub={`${PLANNED.toLocaleString('en-IN')} problems planned in ${TOPICS.length} topics, from easy to hard. Write Python or JavaScript and run the tests in your browser.`} />
+      <MeHead title="Coding practice" sub={`${PLANNED.toLocaleString('en-IN')} problems in ${TOPICS.length} topics, from easy to hard. Write Python, JavaScript, Java or C++ and run the tests right here.`} />
       <div className="px-layout">
         <nav className="px-topics" aria-label="Topics">
           <ol>

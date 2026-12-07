@@ -1,5 +1,7 @@
-// Nm7 Practice home (/me/practice): Today's challenge, streak, this week, search, the six practice tracks (only
-// Coding practice is live, SQL & data once its first topic is in; the rest say Coming soon) and the practice tests that were here before (/me/practice/tests).
+// Nm7 Practice home (/me/practice): Today's challenge, streak, this week, search, the practice tracks (Coding practice,
+// Placement aptitude and SQL & data; a track whose content is not in yet says Coming soon) and the practice tests that
+// were here before (/me/practice/tests). Tracks with no page yet (Contests, Daily practice, Mock company tests) stay in
+// ALL_TRACKS but are hidden until they are built (SHOW_UNBUILT); the visible cards are numbered 1, 2, 3 in order.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -14,14 +16,20 @@ import { countOf } from '../../../lib/format';
 import { aptLive, aptTopics, PER_TOPIC as APT_PER_TOPIC } from '../../../lib/aptitude';
 import '../../../styles/practice.css';
 
-export const TRACKS = [
-  { n: 1, id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python or JavaScript and run the tests right here.', to: '/me/practice/coding' },
-  { n: 2, id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning and verbal questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${(aptTopics().length * APT_PER_TOPIC).toLocaleString('en-IN')} questions planned in ${aptTopics().length} topics, with timed tests` },
-  { n: 3, id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.' },
-  { n: 4, id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.' },
-  { n: 5, id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics, SQLite in your browser` },
-  { n: 6, id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.' },
+/** Turn on to show the tracks that have no page yet (unbuilt: true) as Coming soon cards again. */
+export const SHOW_UNBUILT = false;
+
+export const ALL_TRACKS = [
+  { id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python, JavaScript, Java or C++ and run the tests right here.', to: '/me/practice/coding' },
+  { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning and verbal questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${(aptTopics().length * APT_PER_TOPIC).toLocaleString('en-IN')} questions in ${aptTopics().length} topics, with timed tests` },
+  { id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.', unbuilt: true },
+  { id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.', unbuilt: true },
+  { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics, SQLite in your browser` },
+  { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', unbuilt: true },
 ];
+
+/** The tracks shown on Practice home, numbered in the order they show. */
+export const TRACKS = ALL_TRACKS.filter((t) => SHOW_UNBUILT || !t.unbuilt).map((t, k) => ({ ...t, n: k + 1 }));
 
 export function Level({ level }) {
   return <span className={`px-lv px-lv-${level}`}>{LEVEL_NAME[level]}</span>;
@@ -156,7 +164,7 @@ function Track({ t, solvedCount }) {
         {t.id === 'coding' ? (
           <>
             <span className="px-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
-            <span className="xs muted">{solvedCount} of {PROBLEMS.length} solved · {PLANNED.toLocaleString('en-IN')} problems planned</span>
+            <span className="xs muted">{solvedCount.toLocaleString('en-IN')} of {PROBLEMS.length.toLocaleString('en-IN')} solved · {PLANNED.toLocaleString('en-IN')} problems</span>
           </>
         ) : t.note && <span className="xs muted">{t.note}</span>}
         <span className="lp-go row g4" style={{ fontWeight: 600 }}>Start practising <IcArrowRight size={16} /></span>
