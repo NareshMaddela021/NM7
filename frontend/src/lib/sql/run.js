@@ -3,6 +3,7 @@
 // (engine-sql-check.js, the default), PostgreSQL (engine-sql-pg.js) or Pandas (engine-sql-pandas.js); the PostgreSQL
 // and Pandas engines load only when used.
 //   const { done, stop } = runSql(job)   ->   await done: { status: 'ok', runs } | { status: 'preview', tables }
+//                                                    | { status: 'part', result } (mode 'part', SQLite only)
 //                                                    | { status: 'error', error } | { status: 'timeout' | 'loadfail' | 'stopped' }
 import { version as PYODIDE_VERSION } from 'pyodide/package.json';
 
@@ -32,6 +33,7 @@ export function runSql(job, { makeWorker, timeLimit = TIME_LIMIT_MS, loadLimit }
     const m = e.data || {};
     if (m.type === 'ready') { clearTimeout(timer); timer = setTimeout(() => finish({ status: 'timeout' }), timeLimit); }
     else if (m.type === 'preview') finish({ status: 'preview', tables: m.tables });
+    else if (m.type === 'part') finish({ status: 'part', result: m.result });
     else if (m.type === 'result') finish({ status: 'ok', runs: m.runs });
     else if (m.type === 'error') finish({ status: 'error', error: m.text });
   };

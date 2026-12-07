@@ -18,7 +18,9 @@ const DS = { id: 'food', schema: 'CREATE TABLE customers (customer_id INTEGER, n
 const table = (rows) => ({ columns: ['name'], rows });
 const runSql = vi.fn((job) => ({
   stop: () => {},
-  done: Promise.resolve(job.mode === 'preview'
+  done: Promise.resolve(job.mode === 'part'
+    ? { status: 'part', result: { columns: ['name'], rows: [['Asha'], ['Ravi']] } }
+    : job.mode === 'preview'
     ? { status: 'preview', tables: [{ name: 'customers', columns: ['customer_id', 'name', 'city'], types: ['INTEGER', 'TEXT', 'TEXT'], rows: [[1, 'Asha', 'Pune']] }] }
     : { status: 'ok', runs: job.setups.map((_, k) => ({ expected: table([['Asha']]), got: job.user.includes('Pune') ? table([['Asha']]) : k === 0 ? table([['Asha'], ['Ravi']]) : { error: 'Line 1: near "FORM": syntax error' } })) }),
 }));
@@ -26,7 +28,17 @@ let codes = { sql: "SELECT name FROM customers WHERE city = 'Pune';" };
 const passed = vi.fn(); const submitted = vi.fn(); const setCode = vi.fn();
 let solvedIds = [];
 vi.mock('../../../lib/sql/run', () => ({ runSql: (...a) => runSql(...a) }));
-vi.mock('../../playground/CodeEditor', () => ({ default: () => <div data-testid="code-editor" /> }));
+let editorProps = null; let editorSel = '';
+vi.mock('../../playground/CodeEditor', async () => {
+  const { forwardRef, useImperativeHandle } = await import('react');
+  return {
+    default: forwardRef(function MockEditor(props, ref) {
+      editorProps = props;
+      useImperativeHandle(ref, () => ({ selectedText: () => editorSel, replaceAll: () => false }));
+      return <div data-testid="code-editor" />;
+    }),
+  };
+});
 vi.mock('../../../lib/codingStore', () => ({
   useProblem: () => ({ saved: { codes, notes: '', submissions: [], solved: false }, setCode: (...a) => setCode(...a), setNotes: () => {}, passed, submitted, saving: false, error: '' }),
   useCoding: () => ({ solved: solvedIds, days: [], week: 0, goal: 10 }),
@@ -524,5 +536,87 @@ describe('SQL topic page: solved per level', () => {
     expect(cell('medium')).toBe('Medium1/20');
     expect(cell('hard')).toBe('Hard1/10');
     expect($(`sq-topic-done-${live.id}`).textContent).toBe('4/50 solved');
+  });
+});
+
+describe('SQL Debug: Run selected and Run a CTE', () => {
+  const select = (text) => act(() => { editorSel = text; editorProps.onSelection(text); });
+  afterEach(() => { editorSel = ''; });
+  const partCalls = () => runSql.mock.calls.map((c) => c[0]).filter((j) => j.mode === 'part');
+
+  it('Run selected appears only with a selection, runs only it on the sample rows and does not mark the problem solved', async () => {
+    codes = { sql: "SELECT name FROM customers WHERE city IN (SELECT city FROM customers);" };
+    await mount();
+    expect($('sq-run-selected')).toBeNull();
+    select('   ');
+    expect($('sq-run-selected')).toBeNull();
+    select('(SELECT city FROM customers);');
+    expect($('sq-run-selected').textContent).toBe('Run selected');
+    expect($('sq-run-selected').getAttribute('aria-keyshortcuts')).toBe('Control+Shift+Enter Meta+Shift+Enter');
+    await act(async () => { $('sq-run-selected').click(); }); await flush();
+    const job = partCalls().at(-1);
+    expect(job.sql).toBe('SELECT city FROM customers');
+    expect(job.setup).toContain("'Asha','Pune'");
+    expect(job.setups).toBeUndefined(); // never the hidden datasets
+    expect($('sq-part-label').textContent).toBe('Selected part');
+    expect($('sq-part-rows').textContent).toContain('Ravi');
+    expect($('sq-verdict')).toBeNull();
+    expect(passed).not.toHaveBeenCalled();
+    expect(submitted).not.toHaveBeenCalled();
+    expect(setCode).not.toHaveBeenCalled();
+    expect(host.querySelector('.px-solved')).toBeNull();
+    select('');
+    expect($('sq-run-selected')).toBeNull();
+  });
+  it('a fragment says Select a full SELECT to run and runs nothing', async () => {
+    codes = { sql: 'SELECT name FROM customers WHERE city > 1;' };
+    await mount();
+    select('WHERE city > 1');
+    const before = runSql.mock.calls.length;
+    await act(async () => { $('sq-run-selected').click(); }); await flush();
+    expect($('sq-part-error').textContent).toBe('Select a full SELECT to run.');
+    expect(runSql.mock.calls.length).toBe(before);
+  });
+  it('Ctrl+Shift+Enter runs the selection; Run afterwards shows the run again', async () => {
+    codes = { sql: 'SELECT name FROM customers;' };
+    await mount();
+    select('SELECT name FROM customers');
+    await act(async () => { $('sq-workspace').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true })); });
+    await flush();
+    expect(partCalls()).toHaveLength(1);
+    expect($('sq-part-label').textContent).toBe('Selected part');
+    await act(async () => { $('sq-run').click(); }); await flush();
+    expect($('sq-part')).toBeNull();
+    expect($('sq-verdict').textContent).toBe('Does not match yet');
+  });
+  it('Run a CTE lists the CTE names of a WITH query and runs the CTEs up to the one picked', async () => {
+    codes = { sql: "WITH RECURSIVE pune AS (SELECT * FROM customers WHERE city = 'Pune'), names(n) AS (SELECT name FROM pune)\nSELECT n FROM names;" };
+    await mount();
+    const sel = $('sq-run-cte');
+    expect([...sel.options].map((o) => o.textContent)).toEqual(['Run a CTE', 'pune', 'names']);
+    await act(async () => { sel.value = '1'; sel.dispatchEvent(new Event('change', { bubbles: true })); }); await flush();
+    expect(partCalls().at(-1).sql).toBe("WITH RECURSIVE pune AS (SELECT * FROM customers WHERE city = 'Pune'), names(n) AS (SELECT name FROM pune)\nSELECT * FROM names");
+    expect($('sq-part-label').textContent).toBe('CTE: names');
+    expect(passed).not.toHaveBeenCalled();
+    expect(submitted).not.toHaveBeenCalled();
+  });
+  it('no Run a CTE without WITH, or when the query cannot be read safely', async () => {
+    codes = { sql: 'SELECT name FROM customers;' };
+    await mount();
+    expect($('sq-run-cte')).toBeNull();
+    act(() => root.unmount()); host.remove();
+    codes = { sql: 'WITH a AS (SELECT 1 FROM customers SELECT * FROM a;' };
+    await mount();
+    expect($('sq-run-cte')).toBeNull();
+  });
+  it('in PostgreSQL it says Debug works in SQLite for now', async () => {
+    codes = { postgres: 'SELECT name FROM customers;' };
+    await mount();
+    await pickDialect('postgres');
+    select('SELECT name FROM customers');
+    const before = runSql.mock.calls.length;
+    await act(async () => { $('sq-run-selected').click(); }); await flush();
+    expect($('sq-part-error').textContent).toContain('Debug works in SQLite for now');
+    expect(runSql.mock.calls.length).toBe(before);
   });
 });

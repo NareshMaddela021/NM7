@@ -12,7 +12,10 @@
 // The result has three tabs: Result, Compare (your rows next to the expected ones, with a row diff by the judge's own
 // rules from lib/sql/diff; SQLite only) and Steps (coming soon). Debug (next to Run, as on the coding page) opens the
 // Debug layout with Compare; a wrong Submit opens Compare on the first failing dataset, hidden ones included.
-import { useCallback, useEffect, useRef, useState } from 'react';
+// Run selected (with a selection in the editor; Ctrl+Shift+Enter or Cmd+Shift+Enter) runs only the selected SELECT,
+// and Run a CTE (a query that starts with WITH) runs the CTEs up to the one picked, both on the sample rows only, in
+// the Result tab ("Selected part", "CTE: <name>"). Neither is a run or a submission: nothing is judged or saved.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcBug, IcCheck, IcEdit, IcPlay, IcRefresh, IcStop, IcUpload, IcX } from '../../../components/icons';
 import { LEVEL_NAME } from '../../../lib/coding';
@@ -24,6 +27,7 @@ import { formatCode } from '../../../lib/coding/formatCode';
 import { formatSql, isBlankSql } from '../../../lib/sql/formatSql';
 import { runSql } from '../../../lib/sql/run';
 import { DIFF_CAP, columnsMessage, diffResults, orderColumns } from '../../../lib/sql/diff';
+import { SELECT_FULL, cteNames, cteQuery, normalizeSelection } from '../../../lib/sql/sqlParts';
 import CodeEditor from '../../playground/CodeEditor';
 import { Hints, SimilarList } from './problem/Question';
 import Divider, { clampTo } from './problem/Divider';
@@ -116,6 +120,33 @@ const LOADING = { postgres: 'Starting PostgreSQL (the first time takes a few sec
 function NotReady({ res, testid }) {
   if (res.status === 'running') return <p className="px-note" role="status" data-testid={testid}>{LOADING[res.dialect] ? `${LOADING[res.dialect]} ` : ''}{res.kind === 'submit' ? 'Checking every dataset...' : 'Running...'}</p>;
   return <p className="px-note bad" role="alert" data-testid={testid}>{res.error || (res.status === 'loadfail' && LOADFAIL[res.dialect]) || STATUS_TEXT[res.status] || 'Something went wrong.'}</p>;
+}
+
+/** Debug in PostgreSQL and Pandas. */
+export const SQLITE_ONLY = 'Debug works in SQLite for now. Switch the dialect to SQLite to run a selected part or a CTE.';
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+/** Run selected's shortcut, as this computer writes it. */
+export const RUN_SELECTED_KEYS = IS_MAC ? 'Cmd+Shift+Enter' : 'Ctrl+Shift+Enter';
+/** Ctrl+Shift+Enter (Cmd on a Mac). */
+export const isRunSelectedKey = (e) => e.key === 'Enter' && e.shiftKey && (e.ctrlKey || e.metaKey) && !e.altKey;
+
+/** Run selected or Run a CTE: the rows of that part on the sample rows, never judged. */
+function PartResult({ part, onBack }) {
+  return (
+    <div className="stack g12" data-testid="sq-part">
+      <span className="row g8 wrap">
+        <strong className="pp-head" data-testid="sq-part-label">{part.label}</strong>
+        <span className="muted small">Sample rows</span>
+      </span>
+      {part.status === 'running' && <p className="px-note" role="status">Running...</p>}
+      {part.status === 'ok' && (part.result.error
+        ? <pre className="px-note bad" role="alert" data-testid="sq-part-error">{part.result.error}</pre>
+        : <div className="stack g4"><span className="small muted">{rowsText(part.result)}</span><DataTable {...part.result} label={part.label} testid="sq-part-rows" /></div>)}
+      {part.status !== 'ok' && part.status !== 'running' && <NotReady res={part} testid="sq-part-error" />}
+      <p className="xs muted">Only this part, on the sample rows. It is not a run or a submission: nothing is checked or saved.</p>
+      {onBack && <button type="button" className="btn btn-outline btn-sm sq-part-back" onClick={onBack} data-testid="sq-part-back">Show the last run</button>}
+    </div>
+  );
 }
 
 function VerdictLine({ res }) {
@@ -282,7 +313,10 @@ export default function SqlProblem() {
   const [resTab, setResTab] = useState('result');
   const [cmpAt, setCmpAt] = useState(0);
   const [hidden, setHidden] = useState(null);
+  const [part, setPart] = useState(null);
+  const [sel, setSel] = useState({ key: '', text: '' });
   const job = useRef(null);
+  const partJob = useRef(null);
   const grid = useRef(null);
   const editorBox = useRef(null);
   const editor = useRef(null);
@@ -331,12 +365,12 @@ export default function SqlProblem() {
     return () => { on = false; };
   }, [dialect, extraLive, topicId]);
 
-  const pick = (to) => { setPrefs({ sqlDialect: to, ...(to !== 'pandas' ? { sqlLast: to } : {}) }); setRes(null); };
+  const pick = (to) => { setPrefs({ sqlDialect: to, ...(to !== 'pandas' ? { sqlLast: to } : {}) }); setRes(null); setPart(null); };
   const switchTo = (to) => { store.setCode(dialectById(to).lang, code); pick(to); setResetKey((k) => k + 1); };
 
   useEffect(() => {
     let on = true;
-    setP(undefined); setDs(null); setPreview(null); setRes(null); setTab('desc'); setSimilar([]); setResTab('result'); setCmpAt(0); setHidden(null);
+    setP(undefined); setDs(null); setPreview(null); setRes(null); setTab('desc'); setSimilar([]); setResTab('result'); setCmpAt(0); setHidden(null); setPart(null);
     loadProblem(id).then(async (x) => {
       if (!on) return;
       setP(x);
@@ -348,12 +382,13 @@ export default function SqlProblem() {
       const r = await runSql({ mode: 'preview', setup: setupOf(d), tables: x.tables }).done;
       if (on) setPreview(r.status === 'preview' ? { tables: r.tables } : { error: STATUS_TEXT[r.status] || r.error || 'The tables did not load.' });
     }, () => on && setP(null));
-    return () => { on = false; job.current?.stop(); };
+    return () => { on = false; job.current?.stop(); partJob.current?.stop(); };
   }, [id]);
 
   const go = useCallback(async (kind) => {
     if (!p || !ds || !saved) return;
     job.current?.stop();
+    partJob.current?.stop(); partJob.current = null; setPart(null);
     if (isBlankAnswer(dialect, code)) { job.current = null; setRes({ status: 'error', kind, error: 'Write a query first.' }); return; }
     const at = Date.now();
     setRes({ status: 'running', kind, dialect });
@@ -382,6 +417,51 @@ export default function SqlProblem() {
       if (judged.verdict === 'accepted') store.passed(D.lang, code, sub); else store.submitted(D.lang, code, sub);
     }
   }, [p, ds, saved, code, store, dialect, D, topicId]);
+
+  // Run selected and Run a CTE: one read-only SELECT on the sample rows (never the hidden datasets), in the Result tab.
+  // Not a run or a submission: res, the store (solved, streaks, attempts) and Compare stay as they were.
+  const docKey = p ? `${p.id}:${dialect}:${resetKey}` : '';
+  const ctes = useMemo(() => (dialect === 'pandas' ? null : cteNames(code)), [dialect, code]);
+  const selected = sel.key === docKey ? sel.text : '';
+  const hasSel = !!selected.trim();
+  const runPart = useCallback((label, sql, kind) => {
+    if (!ds || res?.status === 'running') return;
+    partJob.current?.stop();
+    setResTab('result');
+    if (dialect !== 'sqlite') { partJob.current = null; setPart({ status: 'error', label, error: SQLITE_ONLY }); return; }
+    if (!sql) { partJob.current = null; setPart({ status: 'ok', label, result: { error: SELECT_FULL } }); return; }
+    setPart({ status: 'running', label });
+    const r = runSql({ mode: 'part', setup: setupOf(ds), sql, kind, ctes: ctes?.ctes.map((c) => c.name) || [] });
+    partJob.current = r;
+    r.done.then((out) => {
+      if (partJob.current !== r) return;
+      partJob.current = null;
+      setPart(out.status === 'part' ? { status: 'ok', label, result: out.result } : { ...out, label, dialect });
+    });
+  }, [ds, res, dialect, ctes]);
+  const runSelected = useCallback(() => {
+    const text = editor.current?.selectedText?.() || selected;
+    if (!text.trim()) return;
+    const n = dialect === 'sqlite' ? normalizeSelection(text) : { sql: text };
+    if (n.error) { partJob.current?.stop(); partJob.current = null; setResTab('result'); setPart({ status: 'ok', label: 'Selected part', result: { error: n.error } }); return; }
+    runPart('Selected part', n.sql, 'selection');
+  }, [selected, dialect, runPart]);
+  const runCte = (i) => { const c = ctes?.ctes[i]; if (c) runPart(`CTE: ${c.name}`, cteQuery(code, ctes, i), 'cte'); };
+  // Ctrl+Shift+Enter (Cmd on a Mac) anywhere on the workspace, the editor included: caught before the editor's own
+  // binding (insert a line above) only while something is selected
+  const keyRef = useRef(null);
+  keyRef.current = (e) => {
+    if (!isRunSelectedKey(e) || !hasSel || !ds || res?.status === 'running') return;
+    e.preventDefault(); e.stopPropagation();
+    runSelected();
+  };
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return undefined;
+    const on = (e) => keyRef.current?.(e);
+    el.addEventListener('keydown', on, true);
+    return () => el.removeEventListener('keydown', on, true);
+  }, [p]);
 
   // Compare on a hidden test shows that test's tables: the same rows the judge used, from the dataset file
   const debugOpen = layout === 'debug';
@@ -440,7 +520,7 @@ export default function SqlProblem() {
       <div className="pp-body">
         {resTab === 'compare'
           ? <CompareView res={res} dialect={dialect} at={cmpAt} setAt={setCmpAt} hidden={hidden?.key === hiddenKey ? hidden.data : null} orderBy={orderColumns(p.answer)} />
-          : <Result res={res} />}
+          : part ? <PartResult part={part} onBack={res ? () => setPart(null) : null} /> : <Result res={res} />}
       </div>
     </section>
   );
@@ -521,8 +601,8 @@ export default function SqlProblem() {
               <div ref={editorBox} className={`pp-editor sq-editor ${dark ? 'dark' : ''} ${tall ? 'sq-sized' : ''}`} style={tall ? { '--sq-editor-h': `${editorH}px` } : undefined}>
                 {!saved ? <p className="muted pg-editor-note" role="status">Loading your SQL...</p>
                   : editorState === 'failed'
-                    ? <textarea className="px-code pp-plain" value={code} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" onChange={(e) => store.setCode(D.lang, e.target.value)} aria-label={`${D.label} for ${p.title}`} data-testid="sq-code" />
-                    : <CodeEditor ref={editor} files={[{ name: D.file, text: code }]} active={D.file} docKey={`${p.id}:${dialect}:${resetKey}`} onChange={(_, text) => store.setCode(D.lang, text)} dark={dark} fontSize={fontSize} tabSize={D.mode === 'python' ? 4 : 2}
+                    ? <textarea className="px-code pp-plain" value={code} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" onChange={(e) => store.setCode(D.lang, e.target.value)} onSelect={(e) => setSel({ key: docKey, text: e.target.value.slice(e.target.selectionStart, e.target.selectionEnd) })} aria-label={`${D.label} for ${p.title}`} data-testid="sq-code" />
+                    : <CodeEditor ref={editor} files={[{ name: D.file, text: code }]} active={D.file} docKey={docKey} onChange={(_, text) => store.setCode(D.lang, text)} dark={dark} fontSize={fontSize} tabSize={D.mode === 'python' ? 4 : 2} onSelection={(text) => setSel({ key: docKey, text })}
                         label={`${D.label} for ${p.title}`} loadingText="Loading the editor..." failedText="The editor did not load." onState={setEditorState} />}
               </div>
               <div className="pp-actions">
@@ -530,6 +610,16 @@ export default function SqlProblem() {
                 {running
                   ? <button type="button" className="btn btn-ink" onClick={() => { job.current?.stop(); }}><IcStop size={16} />Stop</button>
                   : <button type="button" className="btn btn-outline" onClick={() => go('run')} disabled={!saved || !ds} data-testid="sq-run"><IcPlay size={16} />Run</button>}
+                {hasSel && <button type="button" className="btn btn-outline" onClick={runSelected} disabled={!saved || !ds || running} title={`Run only the selected SQL on the sample rows (${RUN_SELECTED_KEYS})`} aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter" data-testid="sq-run-selected"><IcPlay size={16} />Run selected</button>}
+                {ctes && (
+                  <label className="pp-lang">
+                    <span className="sr-only">Run a CTE</span>
+                    <select className="input" value="" onChange={(e) => { if (e.target.value !== '') runCte(Number(e.target.value)); }} disabled={!saved || !ds || running} data-testid="sq-run-cte">
+                      <option value="">Run a CTE</option>
+                      {ctes.ctes.map((c, i) => <option key={`${i}:${c.name}`} value={i}>{c.name}</option>)}
+                    </select>
+                  </label>
+                )}
                 <button type="button" className="btn btn-signal" onClick={() => go('submit')} disabled={!saved || !ds || running} data-testid="sq-submit"><IcUpload size={16} />Submit</button>
                 <span className="xs muted">{store.error ? <span className="error">{store.error}</span> : store.saving ? 'Saving...' : 'Saved'}</span>
               </div>
