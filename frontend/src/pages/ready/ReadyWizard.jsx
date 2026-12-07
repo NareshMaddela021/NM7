@@ -19,8 +19,8 @@ import { addResume, openInBuilder, setResumeData, uniqueName, updateResume, useM
 import { useJobProfile } from '../../lib/profileStore';
 import { isPhone } from '../../lib/phone';
 import {
-  COMMON_HOBBIES, EMAIL_OK, githubOk, hasBrackets, linkedinOk, MAX_HOBBIES, MAX_STRENGTHS, objectiveOf, READ_NOTE,
-  readyAnswers, readyRecord, sampleName, skillChips, skillKey, sscOnly, websiteOk, WEAKNESS_MAX,
+  COMMON_HOBBIES, EMAIL_OK, githubOk, hasBrackets, linkedinOk, MAX_HOBBIES, MAX_SKILL_PICKS, MAX_STRENGTHS, objectiveOf,
+  READ_NOTE, readyAnswers, readyRecord, sampleName, skillChips, skillKey, sscOnly, summaryOf, websiteOk, WEAKNESS_MAX,
 } from '../../lib/readyResumes';
 import { sampleParts, withoutSample } from '../../lib/readySample';
 import { EXP_LEVELS, STRENGTH_IDEAS } from '../builder/schema';
@@ -198,8 +198,12 @@ export default function ReadyWizard({ s, onExit, live = false }) {
   /* ---------- the four steps ---------- */
   const chipsAll = skillChips(s);
   const objective = objectiveOf(s, a);
-  const summaryText = a.summary == null ? objective : a.summary;
-  const summarySample = a.summary == null || a.summary.trim() === objective.trim() || hasBrackets(summaryText);
+  const ownSummary = a.summaryFrom === 'profile' && a.profileSummary != null; // the Job Profile summary: not sample text
+  const summaryText = ownSummary ? a.profileEdit ?? a.profileSummary : a.summary == null ? objective : a.summary;
+  const summarySample = ownSummary ? hasBrackets(summaryText) : a.summary == null || summaryOf(s, a) === objective.trim() || hasBrackets(summaryText);
+  const suggest = a.skillsSuggest || [];
+  const picked = a.skillsPicked || [];
+  const pickFull = picked.length >= MAX_SKILL_PICKS;
   const certList = [...new Set([...(s.certificates || []).filter((c) => !hasBrackets(c)), ...a.certs])];
   const hobbyList = [...new Set([...(s.hobbies || []), ...COMMON_HOBBIES, ...a.hobbies])];
   const strengthList = [...new Set([...STRENGTH_IDEAS, ...a.strengths])];
@@ -272,6 +276,14 @@ export default function ReadyWizard({ s, onExit, live = false }) {
               <Chips label={g.label} items={g.items} picked={(x) => !a.skillsOff.includes(skillKey(g.label, x))} onToggle={(x) => set({ skillsOff: toggle(a.skillsOff, skillKey(g.label, x)) })} testid="ready-skill-chips" />
             </div>
           ))}
+          {suggest.length > 0 && (
+            <div className="stack g4" data-testid="ready-profile-skills">
+              <span className="small strong">From your Job Profile</span>
+              <span className="small muted">Tick the ones that fit this resume (up to {MAX_SKILL_PICKS}). They print under Other skills.</span>
+              <Chips label="Skills from your Job Profile" items={suggest} picked={(x) => picked.includes(x)} onToggle={(x) => set({ skillsPicked: toggle(picked, x, MAX_SKILL_PICKS) })} max={pickFull} testid="ready-profile-skill-chips" />
+              {pickFull && <span className="small muted" role="status" data-testid="ready-skill-limit">You have picked {MAX_SKILL_PICKS}. Untick one to pick another.</span>}
+            </div>
+          )}
           {a.skillsOwn.length > 0 && <div className="rr-chips rr-wrap" role="group" aria-label="Your own skills">{a.skillsOwn.map((x) => <button key={x} type="button" className="chip" aria-pressed onClick={() => set({ skillsOwn: a.skillsOwn.filter((y) => y !== x) })} aria-label={`Remove ${x}`}>{x}<IcX size={14} /></button>)}</div>}
           <AddOwn label="Add a skill" placeholder="Add your own skill" onAdd={(x) => set({ skillsOwn: [...new Set([...a.skillsOwn, x])] })} testid="ready-skill-add" />
         </fieldset>
@@ -284,9 +296,14 @@ export default function ReadyWizard({ s, onExit, live = false }) {
           </Field>
           <Field label="What you did, in one line"><Input value={a.work.line} onChange={(e) => setIn('work', { line: e.target.value })} placeholder="One line about what you did and what came of it" data-testid="ready-work-line" /></Field>
         </fieldset>
-        <Field label={<>Career objective {summarySample && <SampleBadge />}</>} hint={summarySample ? 'This is the template’s text. Change it to your own words, or keep it and edit it later.' : ''}>
-          <textarea className="input" rows={5} value={summaryText} onChange={(e) => set({ summary: e.target.value })} data-testid="ready-summary" />
+        <Field label={<>Career objective {summarySample && <SampleBadge />}</>} hint={ownSummary ? 'Your Job Profile summary. Changes here are for this resume only.' : summarySample ? 'This is the template’s text. Change it to your own words, or keep it and edit it later.' : ''}>
+          <textarea className="input" rows={5} value={summaryText} onChange={(e) => set(ownSummary ? { profileEdit: e.target.value } : { summary: e.target.value })} data-testid="ready-summary" />
         </Field>
+        {a.profileSummary != null && (
+          <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} onClick={() => set({ summaryFrom: ownSummary ? 'template' : 'profile' })} data-testid="ready-summary-switch">
+            {ownSummary ? 'Use the template objective' : 'Use my Job Profile summary instead'}
+          </button>
+        )}
         <fieldset className="rr-set"><legend>Certifications you have</legend>
           <Chips label="Certifications" items={certList} picked={(x) => a.certs.includes(x)} onToggle={(x) => set({ certs: toggle(a.certs, x) })} testid="ready-cert-chips" />
           <AddOwn label="Add a certification" placeholder="Add another certification" onAdd={(x) => set({ certs: [...new Set([...a.certs, x])] })} />

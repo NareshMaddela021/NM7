@@ -71,6 +71,13 @@ describe('Templates inside the dashboard', () => {
     expect(tabOf(new URLSearchParams('tab=other'))).toBe('templates');
   });
 
+  it('the Ready resumes heading says 4 steps and download (the builder is optional), and the old line is gone', () => {
+    const h = inDashboard('/me/templates?tab=ready');
+    expect(h).toContain('Pick your course, add your details in 4 steps and download it.');
+    expect(h).not.toContain('edit it in the builder');
+    expect(src('./MeTemplates.jsx')).not.toContain('edit it in the builder');
+  });
+
   it('a ready resume opens large with Use this resume, then step 1 of the four steps', () => {
     const s = SAMPLES[0];
     const look = render(<MemoryRouter><ReadyUse s={s} onClose={() => {}} /></MemoryRouter>);

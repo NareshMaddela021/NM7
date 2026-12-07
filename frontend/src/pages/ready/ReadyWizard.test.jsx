@@ -62,6 +62,8 @@ const type = (id, v) => {
   act(() => { Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); });
 };
 const click = (id) => act(() => { $(id).click(); });
+const chip = (testid, text) => [...box.querySelectorAll(`[data-testid="${testid}"] button`)].find((b) => b.textContent === text);
+const toStep3 = () => { type('ready-linkedin', 'linkedin.com/in/ravi-teja'); click('ready-next'); click('ready-next'); };
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 
 beforeEach(() => { calls.length = 0; profileStore.data = PROFILE; vi.clearAllMocks(); });
@@ -98,8 +100,8 @@ describe('Use this resume: the four steps', () => {
     expect($('ready-branch').value).toBe('Accounting');
     expect([$('ready-from').value, $('ready-to').value, $('ready-grade').value]).toEqual(['2022', '2025', '8.1 CGPA']);
     click('ready-next');
-    expect($('ready-summary').value).toBe('A summary from the profile.');
-    expect($('sample-badge')).toBeNull();
+    expect($('ready-summary').value).toBe(sampleById('bcom-accounting-finance').objective.replace('B.Com (Accounting & Finance)', 'B.Com (Accounting)'));
+    expect($('sample-badge')).not.toBeNull(); // the template's objective, filled with their degree and branch
   });
 
   it('LinkedIn is required and must be a linkedin.com/in/ profile link', () => {
@@ -197,5 +199,86 @@ describe('Use this resume: the four steps', () => {
     expect(plain.textContent).not.toContain('Sample - replace this');
     expect(plain.textContent).toContain(data.proj[0].title);
     act(() => r2.unmount()); plain.remove();
+  });
+});
+
+describe('Use this resume: pre-fill from the Job Profile', () => {
+  const ece = sampleById('btech-ece');
+  const withSkills = (value, extra = {}) => normalizeProfile({
+    personal: { name: 'Ravi Teja', email: 'ravi.teja@example.com', phone: '+919876543210', level: 'Senior (6–10 yrs)' },
+    edu: [{ institution: 'JNTU', degree: 'B.Tech', field: 'ECE', from: '2021-08', to: '2025-05' }],
+    skillGroups: [{ id: 'core', label: 'Core', value }], ...extra,
+  });
+
+  it('Job Profile skills are suggestion chips under "From your Job Profile", none ticked; only ticked ones print, under Other skills', () => {
+    profileStore.data = withSkills('FastAPI., FastAPI, Python, Machine, Learning, Machine Learning, Docker');
+    mount(ece);
+    toStep3();
+    const box3 = $('ready-profile-skills');
+    expect(box3.textContent).toContain('From your Job Profile');
+    const names = [...box3.querySelectorAll('[data-testid="ready-profile-skill-chips"] button')].map((b) => b.textContent);
+    expect(names).toEqual(['FastAPI', 'Machine Learning', 'Docker']); // one FastAPI, no full stop; Python is in the template as "Python (basics)"
+    expect([...box3.querySelectorAll('button')].every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
+    act(() => chip('ready-profile-skill-chips', 'Docker').click());
+    expect(chip('ready-profile-skill-chips', 'Docker').getAttribute('aria-pressed')).toBe('true');
+    click('ready-next'); click('ready-next');
+    const data = CS.addResume.mock.calls[0][1];
+    expect(data.skillGroups.at(-1)).toMatchObject({ label: 'Other skills', value: 'Docker' });
+    expect(JSON.stringify(data.skillGroups)).not.toMatch(/FastAPI|Machine Learning/);
+    expect(profileWrites()).toEqual([]);
+  });
+
+  it('at most 10 profile skills can be ticked, with a note when the limit is reached', () => {
+    const many = Array.from({ length: 12 }, (_, i) => `Tool ${String.fromCharCode(65 + i)}`);
+    profileStore.data = withSkills(many.join(', '));
+    mount(ece);
+    toStep3();
+    expect($('ready-skill-limit')).toBeNull();
+    many.slice(0, 10).forEach((x) => act(() => chip('ready-profile-skill-chips', x).click()));
+    expect($('ready-skill-limit').textContent).toContain('You have picked 10');
+    expect(chip('ready-profile-skill-chips', many[10]).disabled).toBe(true);
+    act(() => chip('ready-profile-skill-chips', many[10]).click());
+    click('ready-next'); click('ready-next');
+    expect(CS.addResume.mock.calls[0][1].skillGroups.at(-1).value.split(', ')).toEqual(many.slice(0, 10));
+  });
+
+  it('the career objective starts as the template text (sample); the profile summary is a choice that toggles back', () => {
+    profileStore.data = withSkills('Go', { summaries: [{ id: 's1', name: 'Main', text: 'My summary from the profile.' }] });
+    mount(ece);
+    toStep3();
+    expect($('ready-summary').value).toBe(ece.objective);
+    expect($('sample-badge')).not.toBeNull();
+    expect($('ready-summary-switch').textContent).toBe('Use my Job Profile summary instead');
+    click('ready-summary-switch');
+    expect($('ready-summary').value).toBe('My summary from the profile.');
+    expect($('sample-badge')).toBeNull(); // their own text is not sample
+    expect($('ready-summary-switch').textContent).toBe('Use the template objective');
+    click('ready-summary-switch');
+    expect($('ready-summary').value).toBe(ece.objective);
+    expect($('sample-badge')).not.toBeNull();
+    click('ready-summary-switch');
+    type('ready-summary', 'My summary, made shorter.');
+    click('ready-next'); click('ready-next');
+    const data = CS.addResume.mock.calls[0][1];
+    expect(data.summary).toBe('My summary, made shorter.');
+    expect($('ready-sample-left')?.textContent || '').not.toContain('Career objective');
+    expect(profileWrites()).toEqual([]);
+  });
+
+  it('no profile summary: no switch button', () => {
+    profileStore.data = withSkills('Go');
+    mount(ece);
+    toStep3();
+    expect($('ready-summary-switch')).toBeNull();
+  });
+
+  it('a fresher template starts at Fresher even when the profile says another level; it can still be changed', () => {
+    profileStore.data = withSkills('Go');
+    mount(ece);
+    expect($('ready-level').value).toBe('Fresher (0–1 yr)');
+    act(() => { const el = $('ready-level'); el.value = 'Junior (1–3 yrs)'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect($('ready-level').value).toBe('Junior (1–3 yrs)');
+    walk({});
+    expect(CS.addResume.mock.calls[0][1].personal.level).toBe('Junior (1–3 yrs)');
   });
 });
