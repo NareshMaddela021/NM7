@@ -331,6 +331,40 @@ describe('SQL drag handles', () => {
     expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe('320');
   });
 
+  it('fixed height like the coding page: the grid is a .pp-grid and the question scrolls in its own .pp-body', async () => {
+    codes = { sql: 'SELECT 1;' };
+    await mount();
+    const grid = host.querySelector('.sq-grid');
+    expect(grid.classList.contains('pp-grid')).toBe(true);
+    const question = grid.querySelector('section[aria-label="Question"]');
+    expect(question.parentElement).toBe(grid);
+    expect(question.querySelector(':scope > .pp-body')).not.toBeNull();
+    expect(question.querySelector('[data-testid="sq-tables"]').closest('.pp-body')).toBe(question.querySelector('.pp-body'));
+  });
+
+  it('the editor handle stops where the result would drop under its minimum in a short column', async () => {
+    const { editorRoom, SQL_RESULT_MIN } = await import('./SqlProblem');
+    const r = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom, height: bottom - top }) });
+    // column 100-700, editor starts at 160 and ends at 480, the buttons under it end at 540
+    expect(editorRoom(r(100, 700), r(100, 540), r(160, 480))).toBe(700 - 160 - 60 - 22 - SQL_RESULT_MIN);
+    expect(editorRoom(r(0, 0), r(0, 0), r(0, 0))).toBe(720); // not laid out (stacked): the plain maximum
+    expect(editorRoom(null, null, null)).toBe(720);
+    codes = { sql: 'SELECT 1;' };
+    await mount();
+    box(host.querySelector('.sq-right'), { top: 100, bottom: 700, height: 600 });
+    box(host.querySelector('section[aria-label="Your answer"]'), { top: 100, bottom: 540, height: 440 });
+    box(host.querySelector('.sq-editor'), { top: 160, bottom: 480, height: 320 });
+    const d = $('sq-divider-y');
+    fire(d, 'pointerdown', { clientY: 480 });
+    fire(window, 'pointermove', { clientY: 5000 });
+    fire(window, 'pointerup');
+    expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe(String(700 - 160 - 60 - 22 - SQL_RESULT_MIN));
+    key($('sq-divider-y'), 'ArrowDown');
+    expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe(String(700 - 160 - 60 - 22 - SQL_RESULT_MIN));
+    key($('sq-divider-y'), 'ArrowUp');
+    expect($('sq-divider-y').getAttribute('aria-valuenow')).toBe(String(700 - 160 - 60 - 22 - SQL_RESULT_MIN - 20));
+  });
+
   it('the editor / result handle is only in the Default layout; Focus mode drops the question divider', async () => {
     codes = { sql: 'SELECT 1;' };
     await mount();
