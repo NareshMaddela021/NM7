@@ -1,0 +1,579 @@
+"""Mock company tests: the rules, with no database (the router loads an attempt, calls these, and saves it back).
+
+A test (catalog.json) is an ordered list of sections. A section has its own time and question source:
+  aptitude / verbal  `count` multiple-choice questions from the aptitude topics of `groups` (or the listed `topics`),
+                     40 / 40 / 20 easy / medium / hard unless `levels` says otherwise
+  coding             `levels` problems (for example {"easy": 1, "medium": 1}) from the coding problems, each from a
+                     different topic
+
+Timing is the server's: a section starts when the one before it ends (a submitted section: at the submit; a section
+whose time ran out: at its deadline, so the clock never stops while the person is away), its deadline is its start
+plus its time, and `advance` closes every section whose deadline has passed. Answers saved after a deadline plus
+GRACE (network delay) are refused; a finished section never opens again. Right answers are only in `report_view`,
+which needs a finished attempt; `running_view` sends questions without them.
+
+Honesty counts (tab switches, full-screen exits) are warnings only: they never submit or reject anything.
+"""
+
+import json
+import math
+import random
+from copy import deepcopy
+from datetime import datetime, timedelta
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+GRACE = timedelta(seconds=10)
+LEVELS = ("easy", "medium", "hard")
+PLAN = {"easy": 40, "medium": 40, "hard": 20}  # per aptitude topic (frontend/src/content/aptitude/topics.json)
+MCQ = ("aptitude", "verbal")
+CODING_MARKS = 10  # one coding problem; part marks by the share of tests passed
+MAX_CASES = 30
+MAX_TEXT = 300
+WEAK_PCT = 60  # a topic under 60% right is a weak topic
+
+
+class MockError(Exception):
+    """A request the rules refuse: status, code and a plain message (the router turns it into an ApiError)."""
+
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(message)
+        self.status, self.code, self.message = status, code, message
+
+
+# ---------- data ----------
+
+
+@cache
+def bank() -> dict[str, Any]:
+    b = json.loads((HERE / "bank.json").read_text(encoding="utf-8"))
+    b["byId"] = {q["id"]: q for q in b["questions"]}
+    b["problemById"] = {p["id"]: p for p in b["codingProblems"]}
+    return b
+
+
+@cache
+def catalog() -> dict[str, dict[str, Any]]:
+    tests = json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))["tests"]
+    return {t["id"]: t for t in tests}
+
+
+def test_of(test_id: str) -> dict[str, Any]:
+    t = catalog().get(test_id)
+    if not t:
+        raise MockError(404, "not_found", "This test isn't here.")
+    return t
+
+
+def section_topics(sec: dict[str, Any]) -> list[str]:
+    """The live aptitude topics a multiple-choice section draws from, in the order of topics.json."""
+    b = bank()
+    want = set(sec.get("topics") or [])
+    groups = set(sec.get("groups") or [])
+    return [t["id"] for t in b["topics"] if t["live"] and (t["id"] in want or t["group"] in groups)]
+
+
+def section_seconds(sec: dict[str, Any]) -> int:
+    return int(sec["minutes"]) * 60
+
+
+def section_count(sec: dict[str, Any]) -> int:
+    return sum(sec["levels"].values()) if sec["kind"] == "coding" else int(sec["count"])
+
+
+def test_view(t: dict[str, Any]) -> dict[str, Any]:
+    """A test as the list page shows it (no questions)."""
+    secs = [
+        {"id": s["id"], "name": s["name"], "kind": s["kind"], "count": section_count(s), "seconds": section_seconds(s)}
+        for s in t["sections"]
+    ]
+    return {
+        "id": t["id"],
+        "name": t["name"],
+        "line": t.get("line", ""),
+        "sections": secs,
+        "seconds": sum(s["seconds"] for s in secs),
+        "questions": sum(s["count"] for s in secs),
+    }
+
+
+def check_catalog() -> list[str]:
+    """Problems with catalog.json (empty when every test can be built)."""
+    out = []
+    b = bank()
+    for t in catalog().values():
+        for s in t["sections"]:
+            where = f"{t['id']}/{s['id']}"
+            if s["kind"] in MCQ:
+                pool = [q for q in b["questions"] if q["topic"] in set(section_topics(s))]
+                mix = s.get("levels") or level_mix(int(s["count"]))
+                for lv, n in mix.items():
+                    if sum(1 for q in pool if q["level"] == lv) < n:
+                        out.append(f"{where}: not enough {lv} questions")
+                if not pool:
+                    out.append(f"{where}: no topics")
+            elif s["kind"] == "coding":
+                for lv, n in s["levels"].items():
+                    if sum(1 for p in b["codingProblems"] if p["level"] == lv) < n:
+                        out.append(f"{where}: not enough {lv} problems")
+            else:
+                out.append(f"{where}: unknown kind {s['kind']}")
+            if int(s.get("minutes", 0)) <= 0:
+                out.append(f"{where}: no time")
+    return out
+
+
+# ---------- picks ----------
+
+
+def level_mix(n: int) -> dict[str, int]:
+    """How many easy / medium / hard questions a set of n has (40 / 40 / 20, as the aptitude tests)."""
+    total = sum(PLAN.values())
+    hard = math.floor(n * PLAN["hard"] / total + 0.5)
+    easy = math.ceil((n - hard) / 2)
+    return {"easy": easy, "medium": n - hard - easy, "hard": hard}
+
+
+def pick_mcq(pool: dict[str, list[dict]], mix: dict[str, int], rand: random.Random, used: set[str]) -> list[dict]:
+    """Questions for one section: the level mix, going round the topics in turn (so they are spread out), never a
+    question in `used` (which grows). Falls back to any level only when the pool runs out of one."""
+    topics = [t for t in pool if pool[t]]
+    rand.shuffle(topics)
+    left = {t: [q for q in pool[t] if q["id"] not in used] for t in topics}
+    for t in topics:
+        rand.shuffle(left[t])
+    levels = [lv for lv in LEVELS for _ in range(mix.get(lv, 0))]
+    rand.shuffle(levels)
+    out: list[dict] = []
+    turn = 0
+
+    def take(match) -> dict | None:
+        nonlocal turn
+        for k in range(len(topics)):
+            t = topics[(turn + k) % len(topics)]
+            for i, q in enumerate(left[t]):
+                if match(q):
+                    turn = (turn + k + 1) % len(topics)
+                    return left[t].pop(i)
+        return None
+
+    for lv in levels:
+        got = take(lambda q, lv=lv: q["level"] == lv) or take(lambda q: True)
+        if not got:
+            break
+        used.add(got["id"])
+        out.append(got)
+    return out
+
+
+def pick_coding(levels: dict[str, int], rand: random.Random, used: set[str]) -> list[dict]:
+    """Coding problems: `levels` of each level, each from a different topic where possible."""
+    b = bank()
+    out: list[dict] = []
+    topics_used: set[str] = set()
+    for lv in LEVELS:
+        cands = [p for p in b["codingProblems"] if p["level"] == lv and p["id"] not in used]
+        rand.shuffle(cands)
+        for _ in range(levels.get(lv, 0)):
+            p = next((c for c in cands if c["topic"] not in topics_used), None) or (cands[0] if cands else None)
+            if not p:
+                break
+            cands.remove(p)
+            used.add(p["id"])
+            topics_used.add(p["topic"])
+            out.append(p)
+    return out
+
+
+def new_attempt(test_id: str, user_id: str, at: datetime, rand: random.Random) -> dict[str, Any]:
+    """A new attempt with its questions picked and the first section started at `at`."""
+    t = test_of(test_id)
+    b = bank()
+    used: set[str] = set()
+    sections = []
+    for s in t["sections"]:
+        sec: dict[str, Any] = {
+            "id": s["id"],
+            "name": s["name"],
+            "kind": s["kind"],
+            "seconds": section_seconds(s),
+            "started_at": None,
+            "ended_at": None,
+            "ended_by": None,
+        }
+        if s["kind"] == "coding":
+            sec["problems"] = [
+                {"pid": p["id"], "topic": p["topic"], "level": p["level"], "lang": None, "code": "", "result": None}
+                for p in pick_coding(s["levels"], rand, used)
+            ]
+        else:
+            topics = section_topics(s)
+            pool = {tp: [q for q in b["questions"] if q["topic"] == tp] for tp in topics}
+            qs = pick_mcq(pool, s.get("levels") or level_mix(int(s["count"])), rand, used)
+            sec["items"] = [
+                {"qid": q["id"], "topic": q["topic"], "level": q["level"], "choice": None, "flagged": False,
+                 "visited": False, "seconds": 0}
+                for q in qs
+            ]  # fmt: skip
+        sections.append(sec)
+    sections[0]["started_at"] = at
+    return {
+        "user_id": user_id,
+        "test_id": t["id"],
+        "name": t["name"],
+        "status": "running",
+        "current": 0,
+        "sections": sections,
+        "honesty": {"tab": 0, "fullscreen": 0},
+        "summary": None,
+        "rev": 0,
+        "created_at": at,
+        "updated_at": at,
+        "finished_at": None,
+    }
+
+
+# ---------- time ----------
+
+
+def deadline(sec: dict[str, Any]) -> datetime | None:
+    return sec["started_at"] + timedelta(seconds=sec["seconds"]) if sec.get("started_at") else None
+
+
+def remaining_ms(a: dict[str, Any], at: datetime) -> int:
+    """Milliseconds left in the current section (0 when the attempt is over)."""
+    if a["status"] != "running":
+        return 0
+    d = deadline(a["sections"][a["current"]])
+    return max(0, int((d - at).total_seconds() * 1000)) if d else 0
+
+
+def close_section(a: dict[str, Any], idx: int, at: datetime, by: str) -> None:
+    """Ends section idx ("submit" or "time") at `at`; starts the next one there, or finishes the attempt."""
+    sec = a["sections"][idx]
+    if sec["ended_at"] is not None:
+        return
+    sec["ended_at"], sec["ended_by"] = at, by
+    if idx + 1 < len(a["sections"]):
+        a["current"] = idx + 1
+        a["sections"][idx + 1]["started_at"] = at
+    else:
+        a["status"], a["finished_at"] = "finished", at
+        a["summary"] = summary(a)
+    a["updated_at"] = at
+
+
+def advance(a: dict[str, Any], at: datetime) -> bool:
+    """Closes every section whose time is over (each at its own deadline). True when something changed."""
+    changed = False
+    while a["status"] == "running":
+        idx = a["current"]
+        d = deadline(a["sections"][idx])
+        if d is None or at < d:
+            break
+        close_section(a, idx, d, "time")
+        changed = True
+    return changed
+
+
+def submit_section(a: dict[str, Any], idx: int, at: datetime) -> None:
+    """The person ends section idx early (after the confirm). An expired section closes by time instead."""
+    advance(a, at)
+    if a["status"] != "running" or a["current"] != idx:
+        raise MockError(409, "section_closed", "This section is already over.")
+    close_section(a, idx, at, "submit")
+
+
+def _open_for_save(a: dict[str, Any], idx: int, at: datetime) -> dict[str, Any]:
+    """The section if an answer may still be saved to it: started, not submitted, and before its deadline plus
+    GRACE (so a save that was on its way when the time ran out still counts)."""
+    if not (0 <= idx < len(a["sections"])):
+        raise MockError(404, "not_found", "This section isn't here.")
+    sec = a["sections"][idx]
+    d = deadline(sec)
+    if d is None:
+        raise MockError(409, "section_not_started", "This section hasn't started yet.")
+    if sec["ended_by"] == "submit":
+        raise MockError(409, "section_closed", "This section is already over.")
+    if at > d + GRACE:
+        raise MockError(409, "time_up", "Time is up for this section. Your earlier answers are saved.")
+    return sec
+
+
+def _after_save(a: dict[str, Any], at: datetime) -> None:
+    advance(a, at)
+    if a["status"] == "finished":
+        a["summary"] = summary(a)  # a late save (within the grace) after the last section closed
+    a["updated_at"] = at
+
+
+def save_answer(a: dict[str, Any], idx: int, qid: str, patch: dict[str, Any], at: datetime) -> dict[str, Any]:
+    """Autosave of one question: choice (0..3 or None to clear), flagged, visited, seconds (time on it so far)."""
+    sec = _open_for_save(a, idx, at)
+    if sec["kind"] not in MCQ:
+        raise MockError(400, "bad_section", "This section has no multiple-choice questions.")
+    item = next((x for x in sec["items"] if x["qid"] == qid), None)
+    if not item:
+        raise MockError(404, "not_found", "This question isn't in your test.")
+    if "choice" in patch:
+        c = patch["choice"]
+        n = len(bank()["byId"][qid]["options"])
+        if c is not None and not (isinstance(c, int) and 0 <= c < n):
+            raise MockError(400, "bad_choice", "Pick one of the options.")
+        item["choice"] = c
+        item["visited"] = True
+    if "flagged" in patch:
+        item["flagged"] = bool(patch["flagged"])
+    if patch.get("visited"):
+        item["visited"] = True
+    if "seconds" in patch:
+        item["seconds"] = max(0, min(int(patch["seconds"]), sec["seconds"]))
+    _after_save(a, at)
+    return item
+
+
+def _clip(v: Any) -> str:
+    return str(v if v is not None else "")[:MAX_TEXT]
+
+
+def clean_result(r: dict[str, Any] | None) -> dict[str, Any] | None:
+    """A Submit result from the browser (the coding page's judge, with the hidden tests): kept short."""
+    if not r:
+        return None
+    total = max(0, min(int(r.get("total") or 0), 500))
+    passed = max(0, min(int(r.get("passed") or 0), total))
+    verdict = r.get("verdict") if r.get("verdict") in ("accepted", "wrong", "error") else "wrong"
+    if verdict == "accepted" and (passed != total or not total):
+        verdict = "wrong"
+    cases = [
+        {"ok": c.get("ok") if c.get("ok") in (True, False, None) else False, "input": _clip(c.get("input")),
+         "expected": _clip(c.get("expected")), "got": _clip(c.get("got")), "error": _clip(c.get("error"))}
+        for c in (r.get("cases") or [])[:MAX_CASES] if isinstance(c, dict)
+    ]  # fmt: skip
+    return {"passed": passed, "total": total, "verdict": verdict, "cases": cases}
+
+
+def save_code(a: dict[str, Any], idx: int, pid: str, body: dict[str, Any], at: datetime) -> dict[str, Any]:
+    """Autosave of one coding problem's code (and language); with `result`, the last Submit's test results."""
+    sec = _open_for_save(a, idx, at)
+    if sec["kind"] != "coding":
+        raise MockError(400, "bad_section", "This section has no coding problems.")
+    p = next((x for x in sec["problems"] if x["pid"] == pid), None)
+    if not p:
+        raise MockError(404, "not_found", "This problem isn't in your test.")
+    if body.get("code") is not None:
+        p["code"] = body["code"]
+    if body.get("lang"):
+        p["lang"] = body["lang"]
+    if body.get("result") is not None:
+        p["result"] = clean_result(body["result"])
+    _after_save(a, at)
+    return p
+
+
+# ---------- scoring ----------
+
+
+def answer_of(qid: str) -> int | None:
+    q = bank()["byId"].get(qid)
+    return q["answer"] if q else None
+
+
+def coding_marks(p: dict[str, Any]) -> int:
+    r = p.get("result") or {}
+    return math.floor(CODING_MARKS * r["passed"] / r["total"]) if r.get("total") else 0
+
+
+def section_score(sec: dict[str, Any]) -> dict[str, Any]:
+    used = 0
+    if sec.get("started_at") and sec.get("ended_at"):
+        used = max(0, min(sec["seconds"], round((sec["ended_at"] - sec["started_at"]).total_seconds())))
+    if sec["kind"] == "coding":
+        probs = sec["problems"]
+        tried = [p for p in probs if p.get("result")]
+        full = sum(1 for p in probs if (p.get("result") or {}).get("verdict") == "accepted")
+        score = sum(coding_marks(p) for p in probs)
+        n = len(probs)
+        return {
+            "score": score, "max": CODING_MARKS * n, "right": full, "wrong": len(tried) - full,
+            "skipped": n - len(tried), "answered": len(tried), "count": n,
+            "accuracy": round(100 * full / len(tried)) if tried else 0,
+            "usedSeconds": used, "avgSeconds": round(used / n) if n else 0,
+        }  # fmt: skip
+    items = sec["items"]
+    answered = [x for x in items if x.get("choice") is not None]
+    right = sum(1 for x in answered if x["choice"] == answer_of(x["qid"]))
+    n = len(items)
+    return {
+        "score": right, "max": n, "right": right, "wrong": len(answered) - right, "skipped": n - len(answered),
+        "answered": len(answered), "count": n, "accuracy": round(100 * right / len(answered)) if answered else 0,
+        "usedSeconds": used, "avgSeconds": round(used / n) if n else 0,
+    }  # fmt: skip
+
+
+def topic_stats(a: dict[str, Any]) -> list[dict[str, Any]]:
+    """Per topic: right of total, the share right, and the level missed most (for "practise this level")."""
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    for sec in a["sections"]:
+        if sec["kind"] == "coding":
+            pairs = [
+                (p["topic"], p["level"], (p.get("result") or {}).get("verdict") == "accepted") for p in sec["problems"]
+            ]
+            kind = "coding"
+        else:
+            pairs = [(x["topic"], x["level"], x.get("choice") is not None and x["choice"] == answer_of(x["qid"]))
+                     for x in sec["items"]]  # fmt: skip
+            kind = "aptitude"
+        for topic, level, ok in pairs:
+            r = rows.setdefault((kind, topic), {"kind": kind, "topic": topic, "right": 0, "total": 0, "missed": {}})
+            r["total"] += 1
+            if ok:
+                r["right"] += 1
+            else:
+                r["missed"][level] = r["missed"].get(level, 0) + 1
+    out = []
+    for r in rows.values():
+        missed = r.pop("missed")
+        r["pct"] = round(100 * r["right"] / r["total"])
+        r["level"] = max(LEVELS, key=lambda lv: (missed.get(lv, 0), -LEVELS.index(lv))) if missed else "easy"
+        r["weak"] = r["pct"] < WEAK_PCT
+        out.append(r)
+    out.sort(key=lambda r: (r["pct"], -(r["total"] - r["right"]), r["topic"]))
+    return out
+
+
+def summary(a: dict[str, Any]) -> dict[str, Any]:
+    secs = [section_score(s) for s in a["sections"]]
+    score = sum(s["score"] for s in secs)
+    mx = sum(s["max"] for s in secs)
+    return {"score": score, "max": mx, "pct": round(100 * score / mx) if mx else 0}
+
+
+# ---------- views ----------
+
+
+def _ms(dt: datetime | None) -> int | None:
+    return int(dt.timestamp() * 1000) if dt else None
+
+
+def _section_state(a: dict[str, Any], i: int) -> str:
+    sec = a["sections"][i]
+    if sec["ended_at"] is not None:
+        return "done"
+    return "current" if a["status"] == "running" and i == a["current"] else "upcoming"
+
+
+def _outline(a: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        {"id": s["id"], "name": s["name"], "kind": s["kind"], "seconds": s["seconds"], "state": _section_state(a, i),
+         "count": len(s.get("items") or s.get("problems") or [])}
+        for i, s in enumerate(a["sections"])
+    ]  # fmt: skip
+
+
+def question_view(qid: str) -> dict[str, Any]:
+    """A question as the test shows it: never its answer."""
+    q = bank()["byId"][qid]
+    out = {k: q[k] for k in ("topic", "level", "text", "options") if k in q}
+    out["qid"] = qid
+    if q.get("passage"):
+        out["passage"] = q["passage"]
+    if q.get("data"):
+        out["data"] = q["data"]
+    return out
+
+
+def running_view(a: dict[str, Any], at: datetime) -> dict[str, Any]:
+    """The attempt while it runs: the current section's questions and saved state, the time left (server clock)."""
+    idx = a["current"]
+    sec = a["sections"][idx]
+    body: dict[str, Any] = {"index": idx, "id": sec["id"], "name": sec["name"], "kind": sec["kind"],
+                            "seconds": sec["seconds"], "remainingMs": remaining_ms(a, at)}  # fmt: skip
+    passages: dict[str, Any] = {}
+    if sec["kind"] == "coding":
+        body["problems"] = [
+            {"pid": p["pid"], "topic": p["topic"], "level": p["level"], "lang": p.get("lang"),
+             "code": p.get("code", ""), "result": p.get("result")}
+            for p in sec["problems"]
+        ]  # fmt: skip
+    else:
+        body["questions"] = [question_view(x["qid"]) for x in sec["items"]]
+        body["items"] = [
+            {"qid": x["qid"], "choice": x.get("choice"), "flagged": bool(x.get("flagged")),
+             "visited": bool(x.get("visited")), "seconds": x.get("seconds", 0)}
+            for x in sec["items"]
+        ]  # fmt: skip
+        for q in body["questions"]:
+            if q.get("passage") and q["passage"] in bank()["passages"]:
+                passages[q["passage"]] = bank()["passages"][q["passage"]]
+    return {
+        "id": str(a["_id"]) if a.get("_id") is not None else None,
+        "testId": a["test_id"],
+        "name": a["name"],
+        "status": "running",
+        "serverNow": _ms(at),
+        "startedAt": _ms(a["created_at"]),
+        "sections": _outline(a),
+        "section": body,
+        "passages": passages,
+        "honesty": dict(a.get("honesty") or {}),
+        "grace": int(GRACE.total_seconds()),
+    }
+
+
+def report_view(a: dict[str, Any]) -> dict[str, Any]:
+    """The finished attempt: scores, the time per section, weak topics, honesty counts and the full review."""
+    if a["status"] != "finished":
+        raise MockError(409, "not_finished", "The report opens when the test is over.")
+    sections = []
+    for s in a["sections"]:
+        row: dict[str, Any] = {"id": s["id"], "name": s["name"], "kind": s["kind"], "seconds": s["seconds"],
+                               "endedBy": s.get("ended_by"), **section_score(s)}  # fmt: skip
+        if s["kind"] == "coding":
+            row["problems"] = [
+                {"pid": p["pid"], "topic": p["topic"], "level": p["level"], "lang": p.get("lang"),
+                 "code": p.get("code", ""), "result": p.get("result"), "marks": coding_marks(p), "max": CODING_MARKS}
+                for p in s["problems"]
+            ]  # fmt: skip
+        else:
+            row["items"] = [
+                {"qid": x["qid"], "topic": x["topic"], "level": x["level"], "choice": x.get("choice"),
+                 "answer": answer_of(x["qid"]),
+                 "right": x.get("choice") is not None and x["choice"] == answer_of(x["qid"]),
+                 "flagged": bool(x.get("flagged")), "seconds": x.get("seconds", 0)}
+                for x in s["items"]
+            ]  # fmt: skip
+        sections.append(row)
+    return {
+        "id": str(a["_id"]) if a.get("_id") is not None else None,
+        "testId": a["test_id"],
+        "name": a["name"],
+        "status": "finished",
+        "startedAt": _ms(a["created_at"]),
+        "finishedAt": _ms(a.get("finished_at")),
+        "summary": a.get("summary") or summary(a),
+        "sections": sections,
+        "topics": topic_stats(a),
+        "honesty": dict(a.get("honesty") or {}),
+    }
+
+
+def history_view(a: dict[str, Any]) -> dict[str, Any]:
+    s = a.get("summary") or {}
+    return {
+        "id": str(a["_id"]),
+        "testId": a["test_id"],
+        "name": a["name"],
+        "status": a["status"],
+        "score": s.get("score"),
+        "max": s.get("max"),
+        "pct": s.get("pct"),
+        "at": _ms(a["created_at"]),
+        "finishedAt": _ms(a.get("finished_at")),
+    }
+
+
+def snapshot(a: dict[str, Any]) -> dict[str, Any]:
+    return deepcopy({k: a[k] for k in ("status", "current", "sections", "summary", "finished_at")})

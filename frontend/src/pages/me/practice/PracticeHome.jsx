@@ -1,7 +1,7 @@
 // Nm7 Practice home (/me/practice): Today's challenge, streak, this week, search, the practice tracks (Coding practice,
-// Placement aptitude and SQL & data; a track whose content is not in yet says Coming soon) and the practice tests that
-// were here before (/me/practice/tests). Tracks with no page yet (Contests, Daily practice, Mock company tests) stay in
-// ALL_TRACKS but are hidden until they are built (SHOW_UNBUILT); the visible cards are numbered 1, 2, 3 in order.
+// Placement aptitude, SQL & data and Mock company tests; a track whose content is not in yet says Coming soon) and the
+// practice tests that were here before (/me/practice/tests). Tracks with no page yet (Contests, Daily practice) stay in
+// ALL_TRACKS but are hidden until they are built (SHOW_UNBUILT); the visible cards are numbered 1 to 4 in order.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -25,7 +25,7 @@ export const ALL_TRACKS = [
   { id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.', unbuilt: true },
   { id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.', unbuilt: true },
   { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics, SQLite in your browser` },
-  { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', unbuilt: true },
+  { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock', note: 'Timed sections for numbers, reasoning, English and coding, with a full report' },
 ];
 
 /** The tracks shown on Practice home, numbered in the order they show. */

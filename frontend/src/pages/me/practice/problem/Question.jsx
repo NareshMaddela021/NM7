@@ -39,7 +39,8 @@ export function SimilarList({ items, base = '/me/practice/coding', testid }) {
   );
 }
 
-function Description({ p, solved }) {
+/** The problem's statement. exam: a timed test (mock company tests) shows no hints and no links to other problems. */
+export function Description({ p, solved, exam = false }) {
   const t = topicById(p.topic);
   const examples = examplesOf(p);
   const similar = similarOf(p);
@@ -69,8 +70,8 @@ function Description({ p, solved }) {
       ))}
       {p.constraints && <div className="stack g4"><strong className="small">Constraints</strong><pre className="px-pre">{p.constraints}</pre></div>}
       {p.followUp && <div className="stack g4"><strong className="small">Follow-up</strong><p className="px-text">{p.followUp}</p></div>}
-      {hintsOf(p).length > 0 && <div className="stack g8"><strong className="small">Hints</strong><Hints hints={hintsOf(p)} idPrefix="pp-dhint" /></div>}
-      <SimilarList items={similar} />
+      {!exam && hintsOf(p).length > 0 && <div className="stack g8"><strong className="small">Hints</strong><Hints hints={hintsOf(p)} idPrefix="pp-dhint" /></div>}
+      {!exam && <SimilarList items={similar} />}
     </div>
   );
 }

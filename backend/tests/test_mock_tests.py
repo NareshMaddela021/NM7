@@ -1,0 +1,219 @@
+"""Nm7 Practice, mock company tests (API): the test list, starting and resuming, autosave, the server's section clock
+(auto-advance, resume with the right time left), deadline enforcement with the grace, submit, no right answers before
+the test is over, coding results, honesty counts (warnings only), the report, other people's attempts, and DPDP: in the
+retention schedule, cleaned by the daily job, erased with the account and in "Download my data"."""
+
+from datetime import timedelta
+
+import pytest
+
+from app.core.db import MOCK_ATTEMPTS
+from app.core.time import now
+from app.me.erase import erase_user_data
+from app.seek.mock import engine as E
+from app.seek.mock import router as mock_router
+from app.trust import retention as R
+from tests.conftest import signup
+
+URL = "/api/me/mock"
+
+
+def keys(x):
+    """Every key in a JSON answer, at any depth."""
+    if isinstance(x, dict):
+        return set(x) | {k for v in x.values() for k in keys(v)}
+    if isinstance(x, list):
+        return {k for v in x for k in keys(v)}
+    return set()
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    state = {"t": now()}
+    monkeypatch.setattr(mock_router, "now", lambda: state["t"])
+    return state
+
+
+def tick(clock, **kw):
+    clock["t"] = clock["t"] + timedelta(**kw)
+
+
+async def start(client):
+    r = await client.post(f"{URL}/attempts", json={"testId": "general-campus"})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+async def test_list_shows_the_general_campus_test(client, outbox):
+    await signup(client, outbox)
+    r = (await client.get(URL)).json()
+    assert r["attempts"] == [] and r["running"] is None
+    t = r["tests"][0]
+    assert t["id"] == "general-campus" and t["name"] == "General campus test"
+    assert [(s["name"], s["count"], s["seconds"]) for s in t["sections"]] == [
+        ("Numerical", 20, 1500),
+        ("Logical reasoning", 20, 1500),
+        ("Verbal", 20, 1200),
+        ("Coding", 2, 2700),
+    ]
+
+
+async def test_signed_in_only(client):
+    assert (await client.get(URL)).status_code == 401
+    assert (await client.post(f"{URL}/attempts", json={"testId": "general-campus"})).status_code == 401
+
+
+async def test_start_resume_and_no_answers_before_the_end(client, outbox, clock):
+    await signup(client, outbox)
+    a = await start(client)
+    assert a["status"] == "running" and a["resumed"] is False
+    sec = a["section"]
+    assert sec["id"] == "numerical" and sec["remainingMs"] == 25 * 60 * 1000 and len(sec["questions"]) == 20
+    assert not keys(a) & {"answer", "right", "solution", "summary"}
+    # starting again resumes the same attempt; the list shows it as running
+    again = await start(client)
+    assert again["id"] == a["id"] and again["resumed"] is True
+    assert (await client.get(URL)).json()["running"]["id"] == a["id"]
+
+    qid = sec["questions"][0]["qid"]
+    tick(clock, minutes=4)
+    r = await client.put(
+        f"{URL}/attempts/{a['id']}/answers", json={"section": 0, "qid": qid, "choice": 2, "seconds": 50}
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["item"] == {"qid": qid, "choice": 2, "flagged": False, "visited": True, "seconds": 50}
+    await client.put(f"{URL}/attempts/{a['id']}/answers", json={"section": 0, "qid": qid, "flagged": True})
+    # a reload: the saved answer and the time left by the server's clock
+    tick(clock, minutes=6)
+    back = (await client.get(f"{URL}/attempts/{a['id']}")).json()
+    assert back["section"]["remainingMs"] == 15 * 60 * 1000
+    assert back["section"]["items"][0] == {"qid": qid, "choice": 2, "flagged": True, "visited": True, "seconds": 50}
+    assert not keys(back) & {"answer", "right"}
+
+
+async def test_the_server_moves_on_at_the_deadline_and_refuses_late_saves(client, outbox, clock, db):
+    await signup(client, outbox)
+    a = await start(client)
+    q0, q1 = (x["qid"] for x in a["section"]["questions"][:2])
+    tick(clock, minutes=25, seconds=4)  # a save on its way when the time ran out still counts
+    r = await client.put(f"{URL}/attempts/{a['id']}/answers", json={"section": 0, "qid": q0, "choice": 1})
+    assert r.status_code == 200 and r.json()["current"] == 1
+    tick(clock, seconds=10)  # past the grace
+    r = await client.put(f"{URL}/attempts/{a['id']}/answers", json={"section": 0, "qid": q1, "choice": 1})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "time_up"
+    view = (await client.get(f"{URL}/attempts/{a['id']}")).json()
+    assert view["section"]["id"] == "logical"
+    assert view["section"]["remainingMs"] == (25 * 60 - 14) * 1000  # it started at the first section's deadline
+    assert [s["state"] for s in view["sections"]] == ["done", "current", "upcoming", "upcoming"]
+    doc = await db[MOCK_ATTEMPTS].find_one({})
+    items = doc["sections"][0]["items"]
+    assert items[0]["choice"] == 1 and items[1]["choice"] is None
+
+
+async def test_an_expired_section_closes_on_the_next_request_even_after_a_long_break(client, outbox, clock, db):
+    await signup(client, outbox)
+    a = await start(client)
+    tick(clock, hours=3)
+    r = (await client.get(f"{URL}/attempts/{a['id']}")).json()
+    assert r["status"] == "finished" and r["summary"]["max"] == 80
+    assert [s["endedBy"] for s in r["sections"]] == ["time"] * 4
+    assert (await client.get(URL)).json()["running"] is None
+
+
+async def test_submit_sections_coding_results_and_the_report(client, outbox, clock):
+    await signup(client, outbox)
+    a = await start(client)
+    aid = a["id"]
+    for idx in range(3):
+        view = (await client.get(f"{URL}/attempts/{aid}")).json()
+        assert view["section"]["index"] == idx
+        for q in view["section"]["questions"][:5]:
+            right = E.answer_of(q["qid"])
+            await client.put(f"{URL}/attempts/{aid}/answers", json={"section": idx, "qid": q["qid"], "choice": right})
+        tick(clock, minutes=3)
+        r = await client.post(f"{URL}/attempts/{aid}/sections/{idx}/submit")
+        assert r.status_code == 200, r.text
+        assert (await client.post(f"{URL}/attempts/{aid}/sections/{idx}/submit")).status_code == 409  # never reopens
+    view = (await client.get(f"{URL}/attempts/{aid}")).json()
+    assert view["section"]["kind"] == "coding" and len(view["section"]["problems"]) == 2
+    p0, p1 = (p["pid"] for p in view["section"]["problems"])
+    body = {"section": 3, "pid": p0, "lang": "python", "code": "def solve(n):\n    return n\n"}
+    assert (await client.put(f"{URL}/attempts/{aid}/code", json=body)).status_code == 200
+    result = {"passed": 10, "total": 10, "verdict": "accepted", "cases": [{"ok": True, "input": "n = 2", "got": "2"}]}
+    r = await client.put(f"{URL}/attempts/{aid}/code", json={"section": 3, "pid": p0, "result": result})
+    assert r.json()["result"]["verdict"] == "accepted"
+    bad = {"section": 3, "pid": p1, "lang": "cobol", "code": "x"}
+    assert (await client.put(f"{URL}/attempts/{aid}/code", json=bad)).status_code == 422
+    elsewhere = {"section": 3, "pid": "basics-e99", "code": "x"}
+    assert (await client.put(f"{URL}/attempts/{aid}/code", json=elsewhere)).status_code == 404
+    reload = (await client.get(f"{URL}/attempts/{aid}")).json()
+    assert reload["section"]["problems"][0]["code"].startswith("def solve")
+    tick(clock, minutes=10)
+    report = (await client.post(f"{URL}/attempts/{aid}/sections/3/submit")).json()
+    assert report["status"] == "finished"
+    s = {x["id"]: x for x in report["sections"]}
+    assert s["numerical"]["score"] == 5 and s["numerical"]["skipped"] == 15 and s["numerical"]["usedSeconds"] == 180
+    assert s["coding"]["score"] == 10 and s["coding"]["problems"][0]["result"]["cases"][0]["got"] == "2"
+    assert report["summary"]["score"] == 25 and report["summary"]["max"] == 80
+    item = s["numerical"]["items"][0]
+    assert item["right"] is True and item["answer"] == item["choice"]
+    assert any(t["weak"] for t in report["topics"])
+    hist = (await client.get(URL)).json()["attempts"]
+    assert hist[0]["id"] == aid and hist[0]["score"] == 25 and hist[0]["status"] == "finished"
+
+
+async def test_honesty_counts_are_warnings_only(client, outbox, clock):
+    await signup(client, outbox)
+    a = await start(client)
+    for kind in ("tab", "tab", "fullscreen"):
+        r = await client.post(f"{URL}/attempts/{a['id']}/honesty", json={"kind": kind})
+        assert r.status_code == 200
+    assert r.json() == {"honesty": {"tab": 2, "fullscreen": 1}, "status": "running"}  # still running
+    assert (await client.post(f"{URL}/attempts/{a['id']}/honesty", json={"kind": "copy"})).status_code == 422
+    view = (await client.get(f"{URL}/attempts/{a['id']}")).json()
+    assert view["status"] == "running" and view["honesty"] == {"tab": 2, "fullscreen": 1}
+    tick(clock, hours=3)
+    report = (await client.get(f"{URL}/attempts/{a['id']}")).json()
+    assert report["honesty"] == {"tab": 2, "fullscreen": 1}
+    r = await client.post(f"{URL}/attempts/{a['id']}/honesty", json={"kind": "tab"})
+    assert r.json()["honesty"]["tab"] == 2  # not counted once the test is over
+
+
+async def test_other_people_cannot_see_or_change_an_attempt(client, outbox, make_client, clock):
+    await signup(client, outbox)
+    a = await start(client)
+    other = make_client()
+    await signup(other, outbox, email="ravi@example.com", name="Ravi Kumar")
+    assert (await other.get(f"{URL}/attempts/{a['id']}")).status_code == 404
+    qid = a["section"]["questions"][0]["qid"]
+    body = {"section": 0, "qid": qid, "choice": 1}
+    assert (await other.put(f"{URL}/attempts/{a['id']}/answers", json=body)).status_code == 404
+    assert (await other.get(f"{URL}/attempts/not-an-id")).status_code == 404
+    assert (await client.post(f"{URL}/attempts", json={"testId": "astrology"})).status_code == 404
+
+
+async def test_retention_erase_and_export(client, outbox, db, clock):
+    me = await signup(client, outbox)
+    dt = R.TYPES["mock_tests"]
+    assert (dt.days, dt.min_days, dt.max_days) == (1095, 90, 1825)  # the same as the aptitude tests
+    assert dt.collection == MOCK_ATTEMPTS and dt.field == "created_at" and dt.purpose is None
+    a = await start(client)
+    await client.post(f"{URL}/attempts/{a['id']}/honesty", json={"kind": "tab"})
+    await db[MOCK_ATTEMPTS].insert_one(
+        {
+            "user_id": me["id"],
+            "test_id": "general-campus",
+            "status": "finished",
+            "created_at": now() - timedelta(days=1100),
+        }
+    )
+    assert await R.clean_type(db, dt, 1095, now()) == 1
+    assert await db[MOCK_ATTEMPTS].count_documents({"user_id": me["id"]}) == 1
+    labels = [x["label"] for x in await R.schedule(db)]
+    assert any(x.startswith("Mock company tests") for x in labels)
+    ex = (await client.get("/api/me/data-export")).json()
+    assert ex["mockTests"][0]["test_id"] == "general-campus" and ex["mockTests"][0]["honesty"]["tab"] == 1
+    assert "user_id" not in ex["mockTests"][0]
+    out = await erase_user_data(db, me["id"])
+    assert out["mock_tests"] == 1
+    assert await db[MOCK_ATTEMPTS].count_documents({"user_id": me["id"]}) == 0

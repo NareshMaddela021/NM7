@@ -53,4 +53,14 @@ describe('practice on a phone', () => {
     expect(block).toContain('.sq-grid > .pp-divider, .sq-right > .pp-divider-y { display: none; }');
     expect(block).toMatch(/\.sq-grid\.sq-split \{ grid-template-columns: minmax\(0, 1fr\)/);
   });
+  it('mock company tests: the coding section stacks at 900px and under, and the test bar wraps on a phone', () => {
+    expect(rule('.mk-coding')).toContain('grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr)');
+    const at = css.indexOf('.mk-coding {');
+    const media = css.slice(css.indexOf('@media (max-width: 900px)', at));
+    expect(media.slice(0, media.indexOf('\n}'))).toContain('.mk-coding { grid-template-columns: minmax(0, 1fr); }');
+    expect(rule('.mk-bar')).toContain('flex-wrap: wrap');
+    const phone = css.slice(css.indexOf('@media (max-width: 520px)', at));
+    expect(phone.slice(0, phone.indexOf('\n}'))).toContain('.mk-hide-phone { display: none; }');
+    expect(rule('.mk-x')).toContain('min-height: 44px'); // touch-size close button
+  });
 });

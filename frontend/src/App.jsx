@@ -143,6 +143,9 @@ const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
 const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
 const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
 const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
+const MeMock = lazy(() => import('./pages/me/practice/MockHome')); // Mock company tests: the tests and my attempts
+const MeMockAttempt = lazy(() => import('./pages/me/practice/MockAttempt'));
+const MeMockReport = lazy(() => import('./pages/me/practice/MockReport'));
 const MeOfferCheck = lazy(() => import('./pages/me/MeOfferCheck'));
 const MeFeedback = lazy(() => import('./pages/me/MeFeedback'));
 const MePrograms = lazy(() => import('./pages/me/MePrograms'));
@@ -568,6 +571,9 @@ export default function App() {
           <Route path="practice/coding/:id" element={<MeCodingProblem />} />
           <Route path="practice/sql" element={<MeSql />} />
           <Route path="practice/sql/:id" element={<MeSqlProblem />} />
+          <Route path="practice/mock" element={<MeMock />} />
+          <Route path="practice/mock/attempt/:id" element={<MeMockAttempt />} />
+          <Route path="practice/mock/report/:id" element={<MeMockReport />} />
           <Route path="offer-check" element={<MeOfferCheck />} />
           <Route path="feedback" element={<MeFeedback />} />
           <Route path="programs" element={<MePrograms />} />

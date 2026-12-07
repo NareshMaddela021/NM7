@@ -1,0 +1,252 @@
+"""Nm7 Practice: mock company tests. A full timed test in sections (aptitude, verbal, coding), run and marked by the
+server (the rules are in engine.py, the tests in catalog.json).
+
+  GET  /api/me/mock                               the tests, my attempts (newest first) and my running attempt
+  POST /api/me/mock/attempts {testId}             start a test (the first section starts now); while one of mine is
+                                                  running, the same test resumes it and another test is refused (409)
+  GET  /api/me/mock/attempts/{id}                 running: the current section (questions without answers, my saved
+                                                  answers, the time left by the server's clock); finished: the report
+  PUT  /api/me/mock/attempts/{id}/answers {section, qid, choice?, flagged?, visited?, seconds?}
+                                                  autosave one question (refused after the deadline plus the grace)
+  PUT  /api/me/mock/attempts/{id}/code {section, pid, lang?, code?, result?}
+                                                  autosave one coding problem; result = the last Submit's tests
+  POST /api/me/mock/attempts/{id}/sections/{n}/submit
+                                                  end section n now (the next one starts); the last one ends the test
+  POST /api/me/mock/attempts/{id}/honesty {kind: tab | fullscreen}
+                                                  count a tab switch or a full-screen exit (a warning only)
+
+Every request first closes the sections whose time is over. Coding answers are checked in the browser by the coding
+practice judge with the problem's hidden tests (the same as coding practice) and the result is sent here; like every
+practice score, a mock test never counts as a verified score.
+
+DPDP: attempts (answers, code, test results, time per section and the honesty counts) are in the retention schedule
+(3 years after the test, owner can set 90 days to 5 years, like the aptitude tests), the last 100 per person are
+kept, and they are deleted with the account (app/me/erase.py) and are in "Download my data".
+"""
+
+import random
+import secrets
+from datetime import timedelta
+from typing import Any, Literal
+
+from bson import ObjectId
+from bson.errors import InvalidId
+from fastapi import APIRouter
+from pydantic import Field
+
+from app.auth.deps import CustomerAuth
+from app.core import rate_limit
+from app.core.db import DB, MOCK_ATTEMPTS
+from app.core.errors import ApiError
+from app.core.schemas import CamelModel
+from app.core.time import now
+from app.seek.mock import engine as E
+from app.trust import retention as R
+
+me = APIRouter(prefix="/api/me/mock", tags=["job seekers"])
+
+KEEP_ATTEMPTS = 100
+HISTORY = 30
+STARTS_PER_HOUR = [(10, timedelta(hours=1))]  # a test takes about two hours; this only stops runaway scripts
+MAX_CODE = 64 * 1024
+LANGS = ("python", "javascript", "java", "cpp")
+TRIES = 4  # optimistic writes: retry when another request changed the attempt in between
+
+R.register(R.DataType("mock_tests",
+                      "Mock company tests (your answers, code and test results, scores, time per section, and the "
+                      "tab-switch and full-screen counts)",
+                      1095, 90, 1825, MOCK_ATTEMPTS, field="created_at",
+                      note="Last 100 kept; deleted 3 years after the test, or with the account"))  # fmt: skip
+
+
+def _err(e: E.MockError) -> ApiError:
+    return ApiError(e.status, e.code, e.message)
+
+
+def _oid(aid: str) -> ObjectId:
+    try:
+        return ObjectId(aid)
+    except (InvalidId, TypeError):
+        raise ApiError(404, "not_found", "This test attempt isn't here.") from None
+
+
+async def _load(db: Any, uid: str, aid: str) -> dict[str, Any]:
+    a = await db[MOCK_ATTEMPTS].find_one({"_id": _oid(aid), "user_id": uid})
+    if not a:
+        raise ApiError(404, "not_found", "This test attempt isn't here.")
+    return a
+
+
+async def _write(db: Any, a: dict[str, Any], rev: int) -> bool:
+    fields = {k: a[k] for k in ("status", "current", "sections", "summary", "finished_at", "updated_at")}
+    r = await db[MOCK_ATTEMPTS].update_one({"_id": a["_id"], "rev": rev}, {"$set": {**fields, "rev": rev + 1}})
+    if r.matched_count:
+        a["rev"] = rev + 1
+    return bool(r.matched_count)
+
+
+async def _mutate(db: Any, uid: str, aid: str, fn=None) -> tuple[dict[str, Any], Any]:
+    """Loads the attempt, closes the sections whose time is over, applies fn(a, at) and saves it if anything changed
+    (only if nobody changed it in between; else tries again). A refused fn still saves the closed sections."""
+    for _ in range(TRIES):
+        a = await _load(db, uid, aid)
+        rev = a.get("rev", 0)
+        before = E.snapshot(a)
+        at = now()
+        E.advance(a, at)
+        out, err = None, None
+        if fn:
+            try:
+                out = fn(a, at)
+            except E.MockError as e:
+                err = e
+                a.update(before)  # keep only what advance did
+                E.advance(a, at)
+        if E.snapshot(a) != before and not await _write(db, a, rev):
+            continue
+        if err:
+            raise _err(err)
+        return a, out
+    raise ApiError(409, "busy", "Your test changed in another tab. Please try again.")
+
+
+def _view(a: dict[str, Any]) -> dict[str, Any]:
+    return E.running_view(a, now()) if a["status"] == "running" else E.report_view(a)
+
+
+@me.get("")
+async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    uid = auth.user.id
+    running = await db[MOCK_ATTEMPTS].find_one({"user_id": uid, "status": "running"})
+    if running:
+        running, _ = await _mutate(db, uid, str(running["_id"]))
+    cur = db[MOCK_ATTEMPTS].find({"user_id": uid}, {"sections": 0}).sort("created_at", -1).limit(HISTORY)
+    attempts = [E.history_view(a) async for a in cur]
+    return {
+        "tests": [E.test_view(t) for t in E.catalog().values()],
+        "attempts": attempts,
+        "running": E.history_view(running) if running and running["status"] == "running" else None,
+    }
+
+
+class StartIn(CamelModel):
+    test_id: str = Field(max_length=60)
+
+
+@me.post("/attempts")
+async def start(body: StartIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    uid = auth.user.id
+    try:
+        E.test_of(body.test_id)
+    except E.MockError as e:
+        raise _err(e) from None
+    running = await db[MOCK_ATTEMPTS].find_one({"user_id": uid, "status": "running"})
+    if running:
+        running, _ = await _mutate(db, uid, str(running["_id"]))
+        if running["status"] == "running":
+            if running["test_id"] != body.test_id:
+                raise ApiError(409, "attempt_running", f"Finish your {running['name']} first.")
+            return {**_view(running), "resumed": True}
+    key = f"mock-start:{uid}"
+    await rate_limit.check(db, key, STARTS_PER_HOUR)
+    await rate_limit.record(db, key)
+    a = E.new_attempt(body.test_id, uid, now(), random.Random(secrets.randbits(64)))
+    a["_id"] = ObjectId()
+    await db[MOCK_ATTEMPTS].insert_one(a)
+    old = [
+        x["_id"]
+        async for x in db[MOCK_ATTEMPTS].find({"user_id": uid}, {"_id": 1}).sort("created_at", -1).skip(KEEP_ATTEMPTS)
+    ]
+    if old:
+        await db[MOCK_ATTEMPTS].delete_many({"_id": {"$in": old}})
+    return {**_view(a), "resumed": False}
+
+
+@me.get("/attempts/{aid}")
+async def one(aid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    a, _ = await _mutate(db, auth.user.id, aid)
+    return _view(a)
+
+
+class AnswerIn(CamelModel):
+    section: int = Field(ge=0, le=20)
+    qid: str = Field(max_length=60)
+    choice: int | None = Field(None, ge=0, le=3)
+    clear: bool = False  # true: take the answer back (choice None)
+    flagged: bool | None = None
+    visited: bool | None = None
+    seconds: int | None = Field(None, ge=0, le=4 * 3600)
+
+
+@me.put("/attempts/{aid}/answers")
+async def answer(aid: str, body: AnswerIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    patch: dict[str, Any] = {}
+    if body.choice is not None or body.clear:
+        patch["choice"] = None if body.clear else body.choice
+    if body.flagged is not None:
+        patch["flagged"] = body.flagged
+    if body.visited:
+        patch["visited"] = True
+    if body.seconds is not None:
+        patch["seconds"] = body.seconds
+    a, item = await _mutate(db, auth.user.id, aid, lambda a, at: E.save_answer(a, body.section, body.qid, patch, at))
+    return {
+        "saved": True,
+        "item": {k: item[k] for k in ("qid", "choice", "flagged", "visited", "seconds")},
+        "status": a["status"],
+        "current": a["current"],
+    }
+
+
+class CaseIn(CamelModel):
+    ok: bool | None = None
+    input: str = Field("", max_length=2000)
+    expected: str = Field("", max_length=2000)
+    got: str = Field("", max_length=2000)
+    error: str = Field("", max_length=2000)
+
+
+class ResultIn(CamelModel):
+    passed: int = Field(ge=0, le=500)
+    total: int = Field(ge=0, le=500)
+    verdict: Literal["accepted", "wrong", "error"]
+    cases: list[CaseIn] = Field(default_factory=list, max_length=60)
+
+
+class CodeIn(CamelModel):
+    section: int = Field(ge=0, le=20)
+    pid: str = Field(max_length=60)
+    lang: Literal[LANGS] | None = None  # type: ignore[valid-type]
+    code: str | None = Field(None, max_length=MAX_CODE)
+    result: ResultIn | None = None
+
+
+@me.put("/attempts/{aid}/code")
+async def code(aid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    data = body.model_dump()
+    a, p = await _mutate(db, auth.user.id, aid, lambda a, at: E.save_code(a, body.section, body.pid, data, at))
+    return {"saved": True, "result": p.get("result"), "status": a["status"], "current": a["current"]}
+
+
+@me.post("/attempts/{aid}/sections/{n}/submit")
+async def submit(aid: str, n: int, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    a, _ = await _mutate(db, auth.user.id, aid, lambda a, at: E.submit_section(a, n, at))
+    return _view(a)
+
+
+class HonestyIn(CamelModel):
+    kind: Literal["tab", "fullscreen"]
+
+
+@me.post("/attempts/{aid}/honesty")
+async def honesty(aid: str, body: HonestyIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    """A warning only: the count goes on the report; nothing is submitted or refused because of it."""
+    uid = auth.user.id
+    a, _ = await _mutate(db, uid, aid)
+    if a["status"] == "running":
+        await db[MOCK_ATTEMPTS].update_one(
+            {"_id": a["_id"], "status": "running", f"honesty.{body.kind}": {"$lt": 1000}},
+            {"$inc": {f"honesty.{body.kind}": 1}},
+        )
+    doc = await db[MOCK_ATTEMPTS].find_one({"_id": a["_id"]}, {"honesty": 1})
+    return {"honesty": dict((doc or {}).get("honesty") or {}), "status": a["status"]}
