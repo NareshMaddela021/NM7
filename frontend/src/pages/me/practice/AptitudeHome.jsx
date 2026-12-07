@@ -36,7 +36,7 @@ export default function AptitudeHome() {
   return (
     <div className="stack g20">
       <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
-      <MeHead title="Placement aptitude" sub={`${total.toLocaleString('en-IN')} questions planned in ${aptTopics().length} topics: numbers, reasoning, English and data, like the ones in campus placement tests. Every question has hints, the solution, a shortcut and the common mistake.`} />
+      <MeHead title="Placement aptitude" sub={`${total.toLocaleString('en-IN')} questions in ${aptTopics().length} topics: numbers, reasoning, English and data, like the ones in campus placement tests. Every question has hints, the solution, a shortcut and the common mistake.`} />
       {mine.error && <p className="error" role="alert">{mine.error}</p>}
       {aptLive() && (
         <section className="px-card" data-testid="ap-tests">
