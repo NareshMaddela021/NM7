@@ -1,6 +1,8 @@
-// Placement aptitude practice: 20 topics in four groups (content/aptitude/topics.json), 100 questions per topic
-// (content/aptitude/questions/<topic>.json, built and checked by scripts/aptitude/build_topic.py) and the reading
+// Placement aptitude practice: 21 topics in five groups (content/aptitude/topics.json), 100 questions per topic
+// (40 / 40 / 20) unless a topic sets its own "plan" (Pseudocode: 300, 120 / 120 / 60), in
+// content/aptitude/questions/<topic>.json (built and checked by scripts/aptitude/build_topic.py), and the reading
 // passages (content/aptitude/passages/<topic>.json). Topic files load only when opened, so Practice stays small.
+// Every question has the same shape; a pseudocode question also carries "code" (shown monospace, as written).
 //
 // A topic is "available" when its questions file is in the app, and "live" when it is also listed in LIVE_TOPICS (a
 // topic switches on with "live": true on its own line in topics.json, so content PRs never touch the same line).
@@ -16,8 +18,11 @@ let PASSAGE_FILES = byId(import.meta.glob('../../content/aptitude/passages/*.jso
 /** Topic ids switched on for everyone (empty until the first content PR sets "live": true in topics.json). */
 export let LIVE_TOPICS = new Set(TOPICS_FILE.topics.filter((t) => t.live).map((t) => t.id));
 
+/** The shared easy / medium / hard plan (40 / 40 / 20) and its total; a topic may set its own (see planOf). */
 export const PLAN = TOPICS_FILE.plan;
 export const PER_TOPIC = PLAN.easy + PLAN.medium + PLAN.hard;
+/** The Pseudocode topic's id (mock tests draw from it by this id; its questions have the usual shape plus "code"). */
+export const PSEUDOCODE_TOPIC = 'pseudocode';
 export const GROUPS = TOPICS_FILE.groups;
 export const LEVELS = ['easy', 'medium', 'hard'];
 export const LEVEL_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
@@ -27,11 +32,18 @@ export const TEST_KINDS = {
   mixed: { count: 20, seconds: 25 * 60, name: 'Mixed test' },
   topic: { count: 10, seconds: 12 * 60, name: 'Topic test' },
 };
-const BASE_TOPICS = TOPICS_FILE.topics.map((t, k) => ({ id: t.id, group: t.group, name: t.name, line: t.line, n: k + 1 }));
+const sum = (plan) => plan.easy + plan.medium + plan.hard;
+const BASE_TOPICS = TOPICS_FILE.topics.map((t, k) => ({
+  id: t.id, group: t.group, name: t.name, line: t.line, intro: t.intro || '', n: k + 1, plan: t.plan || PLAN, total: sum(t.plan || PLAN),
+}));
+/** { easy, medium, hard } for one topic (its own plan, else the shared one). */
+export const planOf = (id) => BASE_TOPICS.find((t) => t.id === id)?.plan || PLAN;
+/** Questions in every topic together (2,300: 20 topics of 100 and Pseudocode's 300). */
+export const TOTAL_QUESTIONS = BASE_TOPICS.reduce((n, t) => n + t.total, 0);
 
 export const isAvailable = (id) => !!QUESTION_FILES[id];
 export const isLive = (id) => LIVE_TOPICS.has(id) && isAvailable(id);
-/** [{ id, group, name, line, n, available, live }] */
+/** [{ id, group, name, line, intro, n, plan, total, available, live }] */
 export const aptTopics = () => BASE_TOPICS.map((t) => ({ ...t, available: isAvailable(t.id), live: isLive(t.id) }));
 export const aptTopicById = (id) => aptTopics().find((t) => t.id === id) || null;
 /** True when at least one topic is live (Practice home then opens the aptitude pages). */

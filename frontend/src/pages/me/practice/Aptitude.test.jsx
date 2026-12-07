@@ -65,10 +65,11 @@ describe('Practice home card', () => {
 });
 
 describe('topic list', () => {
-  it('groups the 20 topics; topics not live say Coming soon', async () => {
+  it('groups the 21 topics; topics not live say Coming soon', async () => {
     await show('/me/practice/aptitude');
-    for (const g of ['Quantitative aptitude', 'Logical reasoning', 'Verbal ability', 'Data interpretation']) expect(text()).toContain(g);
-    expect(qa('[data-testid^="ap-topic-"]')).toHaveLength(20);
+    for (const g of ['Quantitative aptitude', 'Logical reasoning', 'Verbal ability', 'Data interpretation', 'Programming logic']) expect(text()).toContain(g);
+    expect(qa('[data-testid^="ap-topic-"]')).toHaveLength(21);
+    expect(q('[data-testid="ap-topic-pseudocode"]').textContent).toContain('Pseudocode');
     expect(q('[data-testid="ap-topic-percentages"]').tagName).toBe('DIV');
     expect(q('[data-testid="ap-topic-percentages"]').textContent).toContain('Coming soon');
     expect(q('[data-testid="ap-tests"]')).toBeNull();
@@ -81,6 +82,13 @@ describe('topic list', () => {
     expect(card.getAttribute('href')).toBe('/me/practice/aptitude/percentages');
     expect(card.textContent).toContain('1/100 solved');
     expect(q('[data-testid="ap-tests"]')).toBeTruthy();
+  });
+  it('the live Pseudocode topic counts out of its 300 questions', async () => {
+    _setSourcesForTests({ questions: FIXTURE.questions, live: ['pseudocode'] });
+    await show('/me/practice/aptitude');
+    const card = q('[data-testid="ap-topic-pseudocode"]');
+    expect(card.getAttribute('href')).toBe('/me/practice/aptitude/pseudocode');
+    expect(card.textContent).toContain('0/300 solved');
   });
 });
 
@@ -123,6 +131,26 @@ describe('practice', () => {
     expect(text()).toContain('Question 1 of 1');
     expect(text()).toContain('price of petrol');
     expect(q('[data-testid="ap-prev"]').disabled).toBe(true);
+  });
+  it('shows pseudocode as a monospace block with its spaces and line breaks, and the reading rules', async () => {
+    await show('/me/practice/aptitude/pseudocode?q=apt-pseudocode-e2');
+    expect(text()).toContain('0/300 solved');
+    const intro = q('[data-testid="ap-intro"]');
+    expect(intro.querySelector('summary').textContent).toBe('How to read the pseudocode');
+    expect(intro.textContent).toContain('-7 / 2 is -3');
+    const block = q('[data-testid="ap-code"]');
+    expect(block.tagName).toBe('PRE');
+    expect(block.className).toBe('ap-code');
+    expect(block.querySelector('code').textContent).toBe(FIXTURE.questions.pseudocode[1].code);
+    expect(block.textContent).toContain('\n    r = r + s[i]\n'); // indentation and line breaks kept as written
+    expect(block.innerHTML).not.toContain('<br');
+    await click('[data-testid="ap-opt-2"]');
+    await click('[data-testid="ap-check"]');
+    expect(q('[data-testid="ap-verdict"]').textContent).toContain('Right.');
+    expect(q('[data-testid="ap-similar-apt-pseudocode-e1"]').textContent).toBe('Integer a, b, x / Set a = 4, b = 3 / x = a + b * 2');
+    await show('/me/practice/aptitude/percentages');
+    expect(q('[data-testid="ap-code"]')).toBeNull();
+    expect(q('[data-testid="ap-intro"]')).toBeNull();
   });
   it('opens a question from ?q= and says Coming soon for a topic without questions', async () => {
     await show('/me/practice/aptitude/seating?q=apt-seating-m1');

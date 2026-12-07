@@ -1,15 +1,15 @@
-// Placement aptitude (/me/practice/aptitude): timed tests, then the 20 topics in four groups (Quantitative aptitude,
-// Logical reasoning, Verbal ability, Data interpretation), each with how many of its 100 questions I solved. Topics
-// whose questions are not live yet say Coming soon.
+// Placement aptitude (/me/practice/aptitude): timed tests, then the 21 topics in five groups (Quantitative aptitude,
+// Logical reasoning, Verbal ability, Data interpretation, Programming logic), each with how many of its questions I
+// solved (100 per topic, 300 for Pseudocode). Topics whose questions are not live yet say Coming soon.
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcClock } from '../../../components/icons';
-import { PER_TOPIC, TEST_KINDS, aptLive, aptTopics, topicsByGroup } from '../../../lib/aptitude';
+import { TEST_KINDS, TOTAL_QUESTIONS, aptLive, aptTopics, topicsByGroup } from '../../../lib/aptitude';
 import { useAptitude } from '../../../lib/aptitude/store';
 import '../../../styles/practice.css';
 
 function TopicCard({ t, solved }) {
-  const pct = Math.round((solved / PER_TOPIC) * 100);
+  const pct = Math.round((solved / t.total) * 100);
   const inner = (
     <>
       <span className="row g8" style={{ justifyContent: 'space-between' }}>
@@ -20,7 +20,7 @@ function TopicCard({ t, solved }) {
       {t.live && (
         <>
           <span className="px-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
-          <span className="xs muted">{solved}/{PER_TOPIC} solved</span>
+          <span className="xs muted">{solved}/{t.total} solved</span>
         </>
       )}
     </>
@@ -32,11 +32,10 @@ function TopicCard({ t, solved }) {
 
 export default function AptitudeHome() {
   const mine = useAptitude();
-  const total = aptTopics().length * PER_TOPIC;
   return (
     <div className="stack g20">
       <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
-      <MeHead title="Placement aptitude" sub={`${total.toLocaleString('en-IN')} questions in ${aptTopics().length} topics: numbers, reasoning, English and data, like the ones in campus placement tests. Every question has hints, the solution, a shortcut and the common mistake.`} />
+      <MeHead title="Placement aptitude" sub={`${TOTAL_QUESTIONS.toLocaleString('en-IN')} questions in ${aptTopics().length} topics: numbers, reasoning, English, data and pseudocode, like the ones in campus placement tests. Every question has hints, the solution, a shortcut and the common mistake.`} />
       {mine.error && <p className="error" role="alert">{mine.error}</p>}
       {aptLive() && (
         <section className="px-card" data-testid="ap-tests">

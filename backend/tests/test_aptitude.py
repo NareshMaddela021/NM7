@@ -199,3 +199,19 @@ async def test_in_download_my_data(client, outbox, monkeypatch):
     assert ex["aptitudeAnswers"][0]["qid"] == "apt-percentages-e1" and ex["aptitudeAnswers"][0]["solved"] is True
     assert "user_id" not in ex["aptitudeAnswers"][0]
     assert ex["aptitudeTests"][0]["items"][0]["qid"] == "apt-series-e2" and "user_id" not in ex["aptitudeTests"][0]
+
+
+def test_topics_match_the_frontend_and_take_pseudocode_ids():
+    """The API's topic list is the frontend's topics.json (so a new topic's answers are saved), and the 300-question
+    Pseudocode topic's ids (e1..e120, m1..m120, h1..h60) are read."""
+    import json
+    from pathlib import Path
+
+    from app.seek.aptitude import TOPICS, qid_topic
+
+    path = Path(__file__).resolve().parents[2] / "frontend/src/content/aptitude/topics.json"
+    if not path.exists():  # the backend image ships without the frontend
+        pytest.skip("frontend/ is not in this checkout")
+    assert list(TOPICS) == [t["id"] for t in json.loads(path.read_text(encoding="utf-8"))["topics"]]
+    assert qid_topic("apt-pseudocode-e120") == "pseudocode" and qid_topic("apt-pseudocode-h60") == "pseudocode"
+    assert qid_topic("apt-pseudocode-m1000") is None

@@ -1,5 +1,5 @@
 // Placement aptitude: the pieces both the practice page and the test use: question text (with **bold** and line
-// breaks), the reading passage (sticky beside the questions on a wide screen, folded on a phone), DI data, the four
+// breaks), a pseudocode snippet (monospace, spaces kept, as plain text), the reading passage (sticky beside the questions on a wide screen, folded on a phone), DI data, the four
 // options, and the explanation shown after an answer (solution, shortcut, the common mistake, why my option is wrong).
 import { Link } from 'react-router-dom';
 import { parseBold } from '../../../../lib/bold';
@@ -33,13 +33,23 @@ export function Passage({ passage, of }) {
   );
 }
 
-/** Passage (if any), data (if any) and the question text. */
+/** A pseudocode snippet exactly as written: monospace, spaces and line breaks kept, scrolls sideways on a phone.
+ *  Rendered as text (never as HTML), so nothing in it can run. */
+export function CodeBlock({ code }) {
+  return (
+    // tabIndex: a region that scrolls sideways must be reachable by keyboard
+    <pre className="ap-code" tabIndex={0} role="region" aria-label="Pseudocode" data-testid="ap-code"><code>{String(code)}</code></pre>
+  );
+}
+
+/** Passage (if any), data (if any), the question text and its pseudocode (if any). */
 export function QuestionBody({ q, passage, passageNote }) {
   return (
     <div className="stack g12">
       {q.passage && <Passage passage={passage} of={passageNote} />}
       {q.data && <DataView data={q.data} />}
       <RichText text={q.text} />
+      {q.code && <CodeBlock code={q.code} />}
     </div>
   );
 }
@@ -113,13 +123,16 @@ export function Similar({ q, list }) {
       <ul className="pp-similar">
         {items.map((s) => (
           <li key={s.id}>
-            <Link to={`/me/practice/aptitude/${s.topic}?q=${s.id}`} data-testid={`ap-similar-${s.id}`}>{shortText(s.text)}</Link>
+            <Link to={`/me/practice/aptitude/${s.topic}?q=${s.id}`} data-testid={`ap-similar-${s.id}`}>{s.code ? codeLine(s.code) : shortText(s.text)}</Link>
           </li>
         ))}
       </ul>
     </section>
   );
 }
+
+/** A pseudocode question's link text (they share one prompt): its first lines joined with " / ", cut at 90. */
+export const codeLine = (code) => shortText(String(code || '').split('\n').slice(0, 3).map((l) => l.trim()).join(' / '));
 
 /** The first line of a question, without bold markers, cut at 90 characters. */
 export const shortText = (t) => {

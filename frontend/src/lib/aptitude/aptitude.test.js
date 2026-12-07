@@ -2,20 +2,29 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import FIXTURE from './testFixture.json';
 import {
-  GROUPS, LIVE_TOPICS, PER_TOPIC, TEST_KINDS, _setSourcesForTests, aptLive, aptTopicById, aptTopics, clock, idOrder, levelMix,
-  levelOfId, loadPassages, loadTopic, passageGroup, pickSet, rng, scoreTest, stateOf, topicOfId, topicsByGroup,
+  GROUPS, LIVE_TOPICS, PER_TOPIC, PSEUDOCODE_TOPIC, TEST_KINDS, TOTAL_QUESTIONS, _setSourcesForTests, aptLive, aptTopicById, aptTopics, clock, idOrder, levelMix,
+  levelOfId, loadPassages, loadTopic, passageGroup, pickSet, planOf, rng, scoreTest, stateOf, topicOfId, topicsByGroup,
 } from './index';
 
 afterEach(() => _setSourcesForTests());
 
 describe('topics', () => {
-  it('has 20 topics in 4 groups, 100 questions each, and all 20 topics live', () => {
-    expect(aptTopics()).toHaveLength(20);
+  it('has 21 topics in 5 groups, 100 questions each (Pseudocode 300), and all 21 topics live', () => {
+    expect(aptTopics()).toHaveLength(21);
     expect(PER_TOPIC).toBe(100);
-    expect(GROUPS.map((g) => g.name)).toEqual(['Quantitative aptitude', 'Logical reasoning', 'Verbal ability', 'Data interpretation']);
-    expect(topicsByGroup().map((g) => g.topics.length)).toEqual([8, 7, 3, 2]);
-    expect([...LIVE_TOPICS].sort()).toEqual(['averages-ages', 'blood-relations', 'coding-decoding', 'di-charts', 'di-tables', 'directions', 'interest', 'percentages', 'pnc-probability', 'profit-loss', 'puzzles', 'ratio-proportion', 'reading-comprehension', 'seating', 'sentence-correction', 'series', 'syllogisms', 'time-speed-distance', 'time-work', 'vocabulary']);
+    expect(GROUPS.map((g) => g.name)).toEqual(['Quantitative aptitude', 'Logical reasoning', 'Verbal ability', 'Data interpretation', 'Programming logic']);
+    expect(topicsByGroup().map((g) => g.topics.length)).toEqual([8, 7, 3, 2, 1]);
+    expect([...LIVE_TOPICS].sort()).toEqual(['averages-ages', 'blood-relations', 'coding-decoding', 'di-charts', 'di-tables', 'directions', 'interest', 'percentages', 'pnc-probability', 'profit-loss', 'pseudocode', 'puzzles', 'ratio-proportion', 'reading-comprehension', 'seating', 'sentence-correction', 'series', 'syllogisms', 'time-speed-distance', 'time-work', 'vocabulary']);
     expect(aptLive()).toBe(true);
+  });
+  it('counts each topic by its own plan: 2,300 questions in all', () => {
+    expect(PSEUDOCODE_TOPIC).toBe('pseudocode');
+    expect(planOf('pseudocode')).toEqual({ easy: 120, medium: 120, hard: 60 });
+    expect(planOf('percentages')).toEqual({ easy: 40, medium: 40, hard: 20 });
+    expect(aptTopicById('pseudocode')).toMatchObject({ total: 300, group: 'programming' });
+    expect(aptTopicById('seating').total).toBe(100);
+    expect(TOTAL_QUESTIONS).toBe(2300);
+    expect(aptTopics().reduce((n, t) => n + t.total, 0)).toBe(TOTAL_QUESTIONS);
   });
   it('a topic is available with its file, and live only when also listed', () => {
     _setSourcesForTests({ questions: { percentages: FIXTURE.questions.percentages, seating: FIXTURE.questions.seating }, live: ['percentages', 'vocabulary'] });

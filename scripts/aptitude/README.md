@@ -1,6 +1,7 @@
 # Placement aptitude: writing a topic
 
-Each of the 20 topics (`frontend/src/content/aptitude/topics.json`) gets 100 questions: 40 easy, 40 medium, 20 hard.
+Each of the 21 topics (`frontend/src/content/aptitude/topics.json`) gets 100 questions: 40 easy, 40 medium, 20 hard,
+unless its line in `topics.json` sets its own `"plan"` (Pseudocode: 300 questions, 120 / 120 / 60; see below).
 You write them in a Python source file, `scripts/aptitude/topics/<topic>.py`, and the builder checks every question
 and writes the app's file:
 
@@ -8,6 +9,7 @@ and writes the app's file:
 python3 scripts/aptitude/build_topic.py <topic> scripts/aptitude/topics/<topic>.py            # check and write
 python3 scripts/aptitude/build_topic.py <topic> scripts/aptitude/topics/<topic>.py --partial  # check a draft only
 python3 scripts/aptitude/build_topic.py <topic> scripts/aptitude/topics/<topic>.py --balance  # spread answers A..D
+python3 scripts/aptitude/build_topic.py <topic> scripts/aptitude/topics/<topic>.py --verify   # are the files up to date?
 python3 scripts/aptitude/build_topic.py --self-test                                            # test the builder
 ```
 
@@ -41,6 +43,9 @@ has `PASSAGES = {"rc-1": {"title": "...", "text": "..."}}` and each of its quest
 | `values` | Optional: the exact value of each option (`None` for a non-number), when the text can't be read as a number. |
 | `time_unit` | Optional: when options mix units (`"2 hours 30 minutes"`, `"150 minutes"`), the unit the check returns. |
 | `solve` | Reasoning (required, or a `check` for a numeric series): a function that tries every possibility and returns the set of option indices that fit. |
+| `code` | Pseudocode only (required): the snippet, shown monospace exactly as written; at most 40 lines of 72 characters, no tabs. |
+| `python` | Pseudocode only (required, stays in the source): the snippet translated to Python; the builder runs it. |
+| `subtopic` | Pseudocode only (stays in the source): the idea tested, e.g. `"loops"`. |
 
 ### How `check` is compared
 
@@ -71,6 +76,21 @@ It returns the option indices that are consistent with the question; the builder
 - Our own words, Indian context. Never name outside practice sites, never link anywhere, never say a company asked a
   question ("the kind asked in service-company campus tests" is fine). No emoji, arrows or check-mark symbols; the
   rupee and degree signs are fine.
+
+### Pseudocode (`scripts/aptitude/topics/pseudocode.py`)
+
+Build with `--balance`. Each question's `python` runs with a small prelude: `div(a, b)` and `mod(a, b)` are integer
+division and remainder that truncate toward zero (C style: `div(-7, 2)` is -3, `mod(-7, 3)` is -1) and `show(...)`
+is Print (every value goes on one line, separated by one space). Exactly one option must equal what it prints, and
+it must be `answer`, or nothing is written. Translate line for line and write C precedence out with brackets (Python
+puts `&`, `^`, `|` above the comparisons; C puts them below), use `int(a > b)` where a comparison is used as a
+number, `range(lo, hi + 1)` for an inclusive for loop, 0-based lists for arrays and strings, `global` for globals,
+and a module-level variable for a `static` one. The topic's `intro` in `topics.json` tells the learner the same rules.
+
+The build also writes `scripts/aptitude/verified/pseudocode.json`: per question its id, level, subtopic, the printed
+output, the SHA-256 of the code and the translation. `aptitudeTopics.test.js` re-checks the app's file against it
+without Python (the code shown is the code that ran, the output is the answer and no other option), and with python3
+(required on CI) runs `--verify`, which re-runs every translation and fails if a file is out of date.
 
 ## Two complete examples
 

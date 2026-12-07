@@ -13,7 +13,7 @@ import { ROADMAPS, roadState, roleById } from '../../../lib/learnPaths';
 import { useRoadmaps } from '../../../lib/roadmapStore';
 import { quizFor, quizState } from '../../../lib/stepQuiz';
 import { countOf } from '../../../lib/format';
-import { aptLive, aptTopics, PER_TOPIC as APT_PER_TOPIC } from '../../../lib/aptitude';
+import { aptLive, aptTopics, TOTAL_QUESTIONS as APT_TOTAL } from '../../../lib/aptitude';
 import '../../../styles/practice.css';
 
 /** Turn on to show the tracks that have no page yet (unbuilt: true) as Coming soon cards again. */
@@ -21,7 +21,7 @@ export const SHOW_UNBUILT = false;
 
 export const ALL_TRACKS = [
   { id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python, JavaScript, Java or C++ and run the tests right here.', to: '/me/practice/coding' },
-  { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning and verbal questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${(aptTopics().length * APT_PER_TOPIC).toLocaleString('en-IN')} questions in ${aptTopics().length} topics, with timed tests` },
+  { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal and pseudocode questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${APT_TOTAL.toLocaleString('en-IN')} questions in ${aptTopics().length} topics, with timed tests` },
   { id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.', unbuilt: true },
   { id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.', unbuilt: true },
   { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics, SQLite in your browser` },

@@ -2,6 +2,7 @@
 """Builds one Nm7 Placement aptitude topic file from a Python source file, checking every question.
 
     python3 scripts/aptitude/build_topic.py <topic-id> scripts/aptitude/topics/<topic-id>.py [--balance] [--partial]
+                                            [--verify]
     python3 scripts/aptitude/build_topic.py --self-test
 
 The source defines QUESTIONS, a list of dicts (write them by hand or generate them with code), and for reading
@@ -21,14 +22,20 @@ Each question is checked before anything is written:
     cases) and returns the option indices consistent with the question; it must return exactly {answer}. A numeric
     series question may use "check" instead.
   - verbal: no code check (an independent review marks each question); "check" / "solve" are used if given.
+  - programming (pseudocode): "code" is the pseudocode shown (monospace, at most 40 lines of 72 characters) and
+    "python" its Python translation, run with PRELUDE below (C-style "/" and "mod", show() for Print); exactly one
+    option must equal what it prints, and it must be "answer". "subtopic" names the idea tested. Both stay in the
+    source; the build also writes scripts/aptitude/verified/<topic>.json (each id with its subtopic, the printed
+    output, the code's SHA-256 and the translation) so the app's tests can re-check the answers without Python.
   - every question: level, text, 4 options distinct after normalising (and as numbers), answer 0..3, 3 hints,
     solution, shortcut, mistake {option: a wrong option, text}, distractors explaining every wrong option, 2 or 3
     similar ids in this topic, seconds 15..600 (default 45 / 75 / 120 by level), data only and always for DI (a table
     {caption, columns, rows} or a chart {type bar|line|pie, title, labels, series [{name, values}]}), a passage only and
     always for reading comprehension (3 to 5 questions per passage); no outside sites, links, "asked by <company>",
     emoji, arrows or check marks.
-  - the topic: 40 easy, 40 medium, 20 hard (--partial checks a draft and never writes), each answer slot A..D
-    between 15% and 35% of the topic (--balance swaps options so the answers spread evenly; then no text may say
+  - the topic: 40 easy, 40 medium, 20 hard, or the topic's own "plan" in topics.json (pseudocode: 120 / 120 / 60)
+    (--partial checks a draft and never writes; --verify builds in memory and fails if the written files differ),
+    each answer slot A..D between 15% and 35% of the topic (--balance swaps options so the answers spread evenly; then no text may say
     "option B"), no question that is a near-duplicate (numbers masked, word 5-grams, Jaccard > 0.8) of one in any other
     topic file already built, and no two questions in the topic with the same text.
 
@@ -37,12 +44,14 @@ passages/<topic>.json.
 """
 
 import copy
+import hashlib
 import inspect
 import json
 import math
 import random
 import re
 import runpy
+import signal
 import sys
 import tempfile
 from fractions import Fraction
@@ -53,16 +62,37 @@ CONTENT = ROOT / "frontend/src/content/aptitude"
 LEVEL = {"e": "easy", "m": "medium", "h": "hard"}
 PLAN = {"easy": 40, "medium": 40, "hard": 20}
 SECONDS = {"easy": 45, "medium": 75, "hard": 120}
-CODE_CHECK = {"quant": "check", "di": "check", "reasoning": "solve"}
+CODE_CHECK = {"quant": "check", "di": "check", "reasoning": "solve", "programming": "python"}
 BANNED = re.compile(r"indiabix|prepinsta|geeksforgeeks|geeks for geeks|javatpoint|lofoya|sawaal|freshersworld|"
                     r"asked by \w|https?:|www\.", re.IGNORECASE)  # fmt: skip
 # the characters frontend/src/noEmoji.test.js bans: arrows, symbols used as icons, emoji, VS16, keycap
 SYMBOLS = re.compile("[\u2190-\u21ff\u2300-\u23ff\u2460-\u24ff\u25a0-\u25ff\u2600-\u27bf\u2900-\u297f\u2b00-\u2bff"
                      "\U0001f000-\U0001faff\ufe0f\u20e3]")  # fmt: skip
 LETTER_REF = re.compile(r"\b(?:option|choice|answer)\s*\(?[A-D]\)?(?![a-z])|\([a-d]\)")
-OUT_KEYS = ["id", "topic", "level", "passage", "text", "data", "options", "answer", "hints", "solution", "shortcut",
-            "mistake", "distractors", "similar", "seconds"]  # fmt: skip
-SOURCE_ONLY = {"check", "solve", "values", "time_unit"}
+OUT_KEYS = ["id", "topic", "level", "passage", "text", "code", "data", "options", "answer", "hints", "solution",
+            "shortcut", "mistake", "distractors", "similar", "seconds"]  # fmt: skip
+SOURCE_ONLY = {"check", "solve", "values", "time_unit", "python", "subtopic"}
+VERIFIED = ROOT / "scripts/aptitude/verified"
+# Pseudocode topics (group "programming"): each question's "python" (a translation of its "code") runs with these
+# helpers, which pin down the conventions the topic intro states: "/" between integers truncates toward zero (C
+# style, so -7 / 2 is -3), "mod" keeps the sign of the left number (-7 mod 2 is -1), and every Print adds one value to
+# a single output line (values separated by one space). Comparisons are written as int(...) where the pseudocode
+# uses them as numbers (true is 1, false is 0), and C operator precedence is written out with brackets.
+PRELUDE = """
+def div(a, b):
+    if b == 0:
+        raise ZeroDivisionError("division by zero in the pseudocode")
+    q = abs(a) // abs(b)
+    return q if (a >= 0) == (b >= 0) else -q
+
+def mod(a, b):
+    return a - div(a, b) * b
+
+__out = []
+
+def show(*xs):
+    __out.extend(str(x) for x in xs)
+"""
 
 
 class Bad(Exception):
@@ -263,6 +293,45 @@ def run_check(q):
         raise Bad(f"check gives {target[1]} which matches options {hits}, answer is {q['answer']} (options read as {shown})")
 
 
+def run_python(source, seconds=5):
+    """Runs a pseudocode question's Python translation with PRELUDE; -> the printed line (values joined by spaces)."""
+    ns = {"__name__": "pseudocode"}
+
+    def stop(*_):
+        raise Bad(f"the Python translation ran for over {seconds} s")
+
+    old = signal.signal(signal.SIGALRM, stop) if hasattr(signal, "SIGALRM") else None
+    if old is not None:
+        signal.alarm(seconds)
+    try:
+        exec(compile(PRELUDE + "\n" + source, "<python>", "exec"), ns)  # noqa: S102  (our own source files)
+    finally:
+        if old is not None:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old)
+    return " ".join(" ".join(ns["_" + "_out"]).split())
+
+
+def same_output(a, b):
+    return " ".join(str(a).split()) == " ".join(str(b).split())
+
+
+def run_program(q):
+    got = run_python(q["python"])
+    hits = [k for k, o in enumerate(q["options"]) if same_output(o, got)]
+    if hits != [q["answer"]]:
+        raise Bad(f"the Python translation prints {got!r}, which matches options {hits}; answer is {q['answer']}")
+    q["_output"] = got
+
+
+def check_code(code):
+    if not isinstance(code, str) or not code.strip():
+        raise Bad("a pseudocode question needs code")
+    lines = code.split("\n")
+    if "\t" in code or len(lines) > 40 or any(len(x) > 72 for x in lines) or code != code.strip("\n"):
+        raise Bad("code: no tabs, at most 40 lines of at most 72 characters, no blank first or last line")
+
+
 def run_solve(q):
     got = call(q["solve"], q)
     got = {got} if isinstance(got, int) else set(got)
@@ -300,7 +369,8 @@ def check_data(d):
 
 def texts(q):
     """Every piece of text a person reads (for the banned-word and letter checks)."""
-    out = [q.get("text", ""), q.get("solution", ""), q.get("shortcut", ""), *q.get("options", []), *q.get("hints", [])]
+    out = [q.get("text", ""), q.get("code", ""), q.get("solution", ""), q.get("shortcut", ""), *q.get("options", []),
+           *q.get("hints", [])]
     out += [(q.get("mistake") or {}).get("text", ""), *[str(v) for v in (q.get("distractors") or {}).values()]]
     d = q.get("data") or {}
     out.append(json.dumps(d, ensure_ascii=False))
@@ -334,6 +404,12 @@ def check_question(q, group, rc, passages):
         raise Bad(f"distractors must explain every wrong option {wrong}")
     if not isinstance(q.get("seconds"), int) or not 15 <= q["seconds"] <= 600:
         raise Bad("seconds must be 15..600")
+    if group == "programming":
+        check_code(q.get("code"))
+        if "python" not in q:
+            raise Bad("a pseudocode question needs its Python translation")
+    elif "code" in q:
+        raise Bad("only pseudocode questions carry code")
     if group == "di":
         if "data" not in q:
             raise Bad("a DI question needs data")
@@ -355,6 +431,8 @@ def check_question(q, group, rc, passages):
         raise Bad("a quant / DI question needs a check")
     if need == "solve" and "solve" not in q and "check" not in q:
         raise Bad("a reasoning question needs solve (or a check for a numeric series)")
+    if "python" in q:
+        run_program(q)
     if "check" in q:
         run_check(q)
     if "solve" in q:
@@ -405,7 +483,7 @@ def balance(qs):
         rnd.shuffle(block)
         slots += block
     for q, want in zip(qs, slots, strict=False):
-        for t in texts(q):
+        for t in texts({k: v for k, v in q.items() if k != "code"}):
             if LETTER_REF.search(t):
                 raise Bad(f"{q['id']}: --balance moves options, so the text may not name one: {LETTER_REF.search(t).group(0)!r}")
         a = q["answer"]
@@ -431,6 +509,12 @@ def remap_solve(fn, swap):
 
     solved.__signature__ = inspect.signature(fn)
     return solved
+
+
+def plan_of(meta):
+    """The topic's easy / medium / hard counts: its own "plan" in topics.json, else the shared one (40 / 40 / 20)."""
+    plan = (meta or {}).get("plan") or PLAN
+    return {lv: plan[lv] for lv in PLAN}
 
 
 def prepare(topic, raw):
@@ -479,6 +563,7 @@ def build(topic, raw, passages=None, *, content=CONTENT, partial=False, do_balan
     if not meta:
         raise Bad(f"{topic} is not a topic in topics.json")
     group, rc = meta["group"], topic == "reading-comprehension"
+    plan = plan_of(meta)
     passages = passages or {}
     errors, warnings = [], []
     qs = prepare(topic, raw)
@@ -496,9 +581,9 @@ def build(topic, raw, passages=None, *, content=CONTENT, partial=False, do_balan
         if not 2 <= len(sim) <= 3 or len(set(sim)) != len(sim) or any(s == q["id"] or s not in ids for s in sim):
             errors.append(f"{q['id']}: similar must be 2 or 3 other ids in this topic, got {sim}")
     counts = {lv: sum(1 for q in qs if q["level"] == lv) for lv in PLAN}
-    full = counts == PLAN
+    full = counts == plan
     if not full and not partial:
-        errors.append(f"counts {counts}, planned {PLAN} (use --partial to check a draft)")
+        errors.append(f"counts {counts}, planned {plan} (use --partial to check a draft)")
     if full or len(qs) >= 20:
         for k in range(4):
             share = sum(1 for q in qs if q["answer"] == k) / len(qs)
@@ -520,7 +605,7 @@ def build(topic, raw, passages=None, *, content=CONTENT, partial=False, do_balan
         errors.append("only reading comprehension has PASSAGES")
     seen = {}
     for q in qs:
-        key = re.sub(r"\s+", " ", q["text"].strip().lower())
+        key = re.sub(r"\s+", " ", (q["text"] + "\n" + q.get("code", "")).strip().lower())
         if key in seen and not rc:
             errors.append(f"{q['id']}: the same text as {seen[key]}")
         seen.setdefault(key, q["id"])
@@ -533,13 +618,56 @@ def build(topic, raw, passages=None, *, content=CONTENT, partial=False, do_balan
         errors.append(f"{a}: near-duplicate of {b} (similarity {j})")
     within = near_duplicates([(q["id"], shingles(q["text"])) for q in qs], [(q["id"], shingles(q["text"])) for q in qs])
     close = sorted({tuple(sorted((a, b))) for a, b, _ in within if a != b})
-    if close:
+    if close and group != "programming":  # pseudocode questions share one prompt; their code differs
         warnings.append(f"{len(close)} pairs in this topic read almost the same with numbers masked, e.g. {close[:3]}")
     out = [{k: q[k] for k in OUT_KEYS if k in q and k not in SOURCE_ONLY} for q in qs]
+    if group == "programming":
+        out = {"questions": out, "verified": [verified_row(q) for q in qs]}
     return out, (passages if rc else None), errors, warnings
 
 
-def write(topic, out, passages, content=CONTENT):
+def verified_row(q):
+    """What the app's tests re-check without Python: the snippet, its translation and what the translation printed."""
+    return {"id": q["id"], "level": q["level"], "subtopic": q.get("subtopic", ""), "output": q.get("_output"),
+            "code_sha256": hashlib.sha256(q.get("code", "").encode("utf-8")).hexdigest(), "python": q.get("python", "")}
+
+
+def rendered(out, passages):
+    """{relative path: file text} for what build() made."""
+    verified = None
+    if isinstance(out, dict):
+        out, verified = out["questions"], out["verified"]
+    files = {}
+    lines = [json.dumps(q, ensure_ascii=False, separators=(", ", ": ")) for q in out]
+    files["questions"] = "[\n" + ",\n".join(lines) + "\n]\n"
+    if passages is not None:
+        files["passages"] = json.dumps(passages, ensure_ascii=False, indent=1) + "\n"
+    if verified is not None:
+        rows = [json.dumps(v, ensure_ascii=False, separators=(", ", ": ")) for v in verified]
+        files["verified"] = "[\n" + ",\n".join(rows) + "\n]\n"
+    return files
+
+
+def paths_for(topic, content=CONTENT, verified_dir=VERIFIED):
+    return {"questions": content / "questions" / f"{topic}.json", "passages": content / "passages" / f"{topic}.json",
+            "verified": verified_dir / f"{topic}.json"}  # fmt: skip
+
+
+def verify(topic, out, passages, content=CONTENT, verified_dir=VERIFIED):
+    """--verify: [the files that differ from what the source builds now] (nothing is written)."""
+    where = paths_for(topic, content, verified_dir)
+    return [str(where[k].relative_to(ROOT) if where[k].is_relative_to(ROOT) else where[k])
+            for k, text in rendered(out, passages).items()
+            if not where[k].exists() or where[k].read_text(encoding="utf-8") != text]  # fmt: skip
+
+
+def write(topic, out, passages, content=CONTENT, verified_dir=VERIFIED):
+    if isinstance(out, dict) or passages is not None:
+        where = paths_for(topic, content, verified_dir)
+        for k, text in rendered(out, passages).items():
+            where[k].parent.mkdir(parents=True, exist_ok=True)
+            where[k].write_text(text, encoding="utf-8")
+        return
     (content / "questions").mkdir(parents=True, exist_ok=True)
     lines = [json.dumps(q, ensure_ascii=False, separators=(", ", ": ")) for q in out]
     (content / "questions" / f"{topic}.json").write_text("[\n" + ",\n".join(lines) + "\n]\n", encoding="utf-8")
@@ -572,11 +700,19 @@ def main(argv):
         for e in errors:
             print(f"  {e}")
         return 1
+    n = len(out["questions"] if isinstance(out, dict) else out)
     if "--partial" in flags:
-        print(f"draft OK: {len(out)} questions checked; nothing written (--partial)")
+        print(f"draft OK: {n} questions checked; nothing written (--partial)")
+        return 0
+    if "--verify" in flags:
+        stale = verify(topic, out, passages)
+        if stale:
+            print(f"FAILED: out of date with {source} (run the builder to write them): {', '.join(stale)}")
+            return 1
+        print(f"verify OK: {n} questions match {source}")
         return 0
     write(topic, out, passages)
-    print(f"wrote {len(out)} questions to frontend/src/content/aptitude/questions/{topic}.json")
+    print(f"wrote {n} questions to frontend/src/content/aptitude/questions/{topic}.json")
     return 0
 
 
@@ -699,6 +835,33 @@ def self_test():
         raise AssertionError("solve should disagree")
     except Bad as e:
         eq("solve() says options [0]" in str(e), True, "solve mismatch")
+    # pseudocode: the Python translation must print exactly the answer
+    code_q = {**base, "text": "What is printed?", "code": "Integer a\nSet a = -7\nPrint a / 2, a mod 2",
+              "python": "a = -7\nshow(div(a, 2), mod(a, 2))",
+              "options": ["-3 -1", "-4 1", "-3 1", "-4 -1"]}  # fmt: skip
+    del code_q["check"]
+    check_question(dict(code_q), "programming", False, {})
+    eq(run_python("show(div(7, -2), mod(7, -2), div(-9, -4), mod(-9, -4))"), "-3 1 2 -1", "C-style / and mod")
+    eq(run_python("show(1)\nshow('x', 2)"), "1 x 2", "Print joins with spaces")
+    moved = {"answer": 1, "mistake": {"option": 0, "text": "m"}, "distractors": {"0": "a", "2": "b", "3": "c"}}
+    for patch, match in [(moved, "prints '-3 -1'"),
+                         ({"python": "show(-7 // 2, -7 % 2)"}, "matches options [1]"),
+                         ({"code": ""}, "needs code"), ({"code": "x" * 80}, "72 characters")]:  # fmt: skip
+        try:
+            check_question({**code_q, **patch}, "programming", False, {})
+            raise AssertionError(f"{patch} should fail")
+        except Bad as e:
+            eq(match in str(e), True, f"pseudocode check refuses {patch}: {e}")
+    try:
+        check_question({k: v for k, v in code_q.items() if k != "python"}, "programming", False, {})
+        raise AssertionError("a pseudocode question without python should fail")
+    except Bad:
+        ok += 1
+    try:
+        check_question({**base, "code": "Print 1"}, "quant", False, {})
+        raise AssertionError("code outside pseudocode should fail")
+    except Bad:
+        ok += 1
     # near-duplicates: numbers masked
     a = shingles("A train 120 m long passes a pole in 6 seconds. Find its speed in km/h.")
     b = shingles("A train 150 m long passes a pole in 9 seconds. Find its speed in km/h.")
