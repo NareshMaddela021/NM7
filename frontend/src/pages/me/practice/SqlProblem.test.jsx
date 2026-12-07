@@ -154,6 +154,64 @@ describe('SQL dialects', () => {
   });
 });
 
+describe('SQL Debug and Compare', () => {
+  it('the result has Result, Compare and Steps tabs; Steps is disabled and coming soon', async () => {
+    await mount();
+    expect($('sq-rtab-result').getAttribute('aria-selected')).toBe('true');
+    expect($('sq-rtab-compare').getAttribute('aria-selected')).toBe('false');
+    expect($('sq-rtab-steps').disabled).toBe(true);
+    expect($('sq-rtab-steps').textContent).toContain('Coming soon');
+    act(() => $('sq-rtab-compare').click());
+    expect($('sq-compare').textContent).toContain('Press Run to compare');
+  });
+  it('Run shows Compare with the row diff on the sample rows', async () => {
+    codes = { sql: 'SELECT name FROM customers;' };
+    await mount();
+    await act(async () => { $('sq-run').click(); }); await flush();
+    act(() => $('sq-rtab-compare').click());
+    expect($('sq-compare-name').textContent).toBe('Sample rows');
+    expect($('sq-diff-message').textContent).toBe('You returned 2 rows; 1 is expected. 1 row is extra.');
+    expect($('sq-cmp-got').querySelector('tr.sq-row-extra').textContent).toBe('Ravi');
+    expect($('sq-diff-list').textContent).toContain('Extra');
+  });
+  it('a wrong Submit opens Compare on the first failing dataset, with a hidden test and its tables', async () => {
+    codes = { sql: 'SELECT name FROM customers;' };
+    const prev = runSql.getMockImplementation();
+    runSql.mockImplementation((job) => (job.mode === 'preview' ? prev(job) : {
+      stop: () => {},
+      done: Promise.resolve({ status: 'ok', runs: job.setups.map((_, k) => ({ expected: table([['Asha']]), got: k === 2 ? table([]) : table([['Asha']]) })) }),
+    }));
+    try {
+      await mount();
+      await act(async () => { $('sq-submit').click(); }); await flush(); await flush();
+      expect($('sq-rtab-compare').getAttribute('aria-selected')).toBe('true');
+      expect($('sq-verdict').textContent).toBe('Wrong answer');
+      expect($('sq-compare-name').textContent).toBe('Hidden test 2/2');
+      expect($('sq-diff-message').textContent).toContain('1 expected row is missing');
+      expect($('sq-hidden-tables').textContent).toContain('Asha');
+      expect(runSql.mock.calls.at(-1)[0].mode).toBe('preview');
+    } finally { runSql.mockImplementation(prev); }
+  });
+  it('Debug opens the Debug layout with Compare, and runs once', async () => {
+    codes = { sql: 'SELECT name FROM customers;' };
+    await mount();
+    await act(async () => { $('sq-debug-btn').click(); }); await flush();
+    expect($('sq-workspace').dataset.layout).toBe('debug');
+    expect($('sq-rtab-compare').getAttribute('aria-selected')).toBe('true');
+    expect($('sq-diff-message')).not.toBeNull();
+    expect($('sq-debug-btn').textContent).toBe('Close debug');
+    act(() => $('sq-debug-btn').click());
+    expect($('sq-workspace').dataset.layout).toBe('default');
+  });
+  it('Compare says Debug works in SQLite for now in PostgreSQL and Pandas', async () => {
+    codes = {};
+    await mount();
+    await pickDialect('postgres');
+    act(() => $('sq-rtab-compare').click());
+    expect($('sq-compare').textContent).toContain('Debug works in SQLite for now');
+  });
+});
+
 describe('SQL editor tools', () => {
   it('has the coding page tools: Format, Reset, Dark, font size, Full screen, Layouts, Focus mode', async () => {
     await mount();
@@ -184,7 +242,7 @@ describe('SQL editor tools', () => {
     expect($('pp-dark').textContent).toBe('Light');
     expect($('pp-font').value).toBe('18');
   });
-  it('Focus mode hides the question; Layouts offers Default, Side by side and Note-taking (no Debug)', async () => {
+  it('Focus mode hides the question; Layouts offers Default, Side by side, Note-taking and Debug', async () => {
     codes = { sql: 'SELECT 1;' };
     await mount();
     act(() => $('pp-focus').click());
@@ -193,7 +251,7 @@ describe('SQL editor tools', () => {
     act(() => $('pp-focus').click());
     expect($('sq-text')).not.toBeNull();
     act(() => $('pp-layouts').click());
-    expect(document.querySelector('[data-testid="pp-layout-debug"]')).toBeNull();
+    expect(document.querySelector('[data-testid="pp-layout-debug"]')).not.toBeNull();
     act(() => document.querySelector('[data-testid="pp-layout-notes"]').click());
     expect($('sq-workspace').dataset.layout).toBe('notes');
     expect(host.querySelector('[data-testid="pp-notes"]')).not.toBeNull();

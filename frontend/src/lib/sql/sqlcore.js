@@ -19,11 +19,15 @@ export function sameCell(a, b) {
   return String(a) === String(b);
 }
 
-const sortKey = (row) => row.map((v) => {
+/** The judge's sort key for a row: unordered results are sorted by it before their rows are matched. */
+export const sortKey = (row) => row.map((v) => {
   if (v == null) return '0';
   const n = asNum(v);
   return n !== null ? `1${Number(n.toPrecision(6))}` : `2${String(v)}`;
 }).join('\u0001');
+
+/** Two rows match: the same length and every cell matches (sameCell). */
+export const sameRow = (a, b) => a.length === b.length && a.every((v, j) => sameCell(v, b[j]));
 
 /** Same result: the same number of columns and rows, and every cell matches; row order counts only if ordered. */
 export function sameResult(got, exp, ordered = false) {
@@ -31,7 +35,7 @@ export function sameResult(got, exp, ordered = false) {
   if (got.columns.length !== exp.columns.length || got.rows.length !== exp.rows.length) return false;
   const g = ordered ? got.rows : [...got.rows].sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0));
   const e = ordered ? exp.rows : [...exp.rows].sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0));
-  return g.every((row, k) => row.length === e[k].length && row.every((v, j) => sameCell(v, e[k][j])));
+  return g.every((row, k) => sameRow(row, e[k]));
 }
 
 /** The line of a SQLite error in the person's SQL: near "X" -> the line of the last X; incomplete input -> the last line. */
