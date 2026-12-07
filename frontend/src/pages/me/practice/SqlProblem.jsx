@@ -411,7 +411,7 @@ export default function SqlProblem() {
     const judged = judgeRuns(out.runs, !!p.ordered);
     setRes({ status: 'ok', kind, judged, ordered: !!p.ordered });
     setCmpAt(judged.firstBad >= 0 ? judged.firstBad : 0);
-    if (kind === 'submit' && judged.verdict === 'wrong') setResTab('compare'); // the first failing dataset, hidden or not
+    if (kind === 'submit' && judged.verdict === 'wrong' && dialect === 'sqlite') setResTab('compare'); // the first failing dataset, hidden or not; other dialects stay on Result (Compare is SQLite only)
     if (kind === 'submit') {
       const sub = { lang: D.lang, verdict: judged.verdict, passed: judged.passed, total: judged.total, ms: Date.now() - at };
       if (judged.verdict === 'accepted') store.passed(D.lang, code, sub); else store.submitted(D.lang, code, sub);
