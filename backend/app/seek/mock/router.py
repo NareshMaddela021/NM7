@@ -15,6 +15,9 @@ pattern-style tests, none affiliated with the company).
   POST /api/me/mock/attempts/{id}/sections/{n}/submit
                                                   end section n now (the next one starts); the last one ends the test;
                                                   in a shared-timer block, the whole block ends
+  POST /api/me/mock/attempts/{id}/submit          submit the whole test now: the current section (or block) and every
+                                                  later one close (later ones unanswered, 0 time); repeating it sends
+                                                  the same report
   POST /api/me/mock/attempts/{id}/sections/{n}/open
                                                   move to section n of the current shared-timer block (the timer runs
                                                   on); any other section is refused (409)
@@ -240,6 +243,14 @@ async def code(aid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, 
 @me.post("/attempts/{aid}/sections/{n}/submit")
 async def submit(aid: str, n: int, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     a, _ = await _mutate(db, auth.user.id, aid, lambda a, at: E.submit_section(a, n, at))
+    return _view(a)
+
+
+@me.post("/attempts/{aid}/submit")
+async def submit_test(aid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    """Submit the whole test: the current section (or block) and every later one close now; the later ones count as
+    unanswered with 0 time. Safe to repeat: a finished attempt sends its report again."""
+    a, _ = await _mutate(db, auth.user.id, aid, lambda a, at: E.submit_test(a, at))
     return _view(a)
 
 

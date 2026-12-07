@@ -473,6 +473,17 @@ def test_the_real_bank_has_pseudocode_and_switches_the_three_sections_on(monkeyp
         assert all(E.question_view(x["qid"]).get("code") for x in sec["items"])
 
 
+def test_submit_test_inside_a_block_ends_the_block_and_the_rest():
+    a = fresh("accenture")
+    E.open_section(a, 2, T0 + mins(4))  # sections 0 and 1 of the block are open but not on screen
+    E.submit_test(a, T0 + mins(20))
+    assert a["status"] == "finished"
+    assert [s["ended_by"] for s in a["sections"]] == ["submit"] * 4
+    assert all(s["ended_at"] == T0 + mins(20) for s in a["sections"])
+    coding = E.report_view(a)["sections"][3]
+    assert coding["score"] == 0 and coding["usedSeconds"] == 0
+
+
 def test_card_lines_have_no_stale_not_ready_wording():
     for tid in E.catalog():
         line = E.catalog()[tid].get("line", "").lower()

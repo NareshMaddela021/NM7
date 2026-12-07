@@ -327,3 +327,42 @@ def test_history_view_has_the_score():
     a = _finish_with(fresh(), [1, 1, 1, 0], [None, None])
     h = E.history_view(a)
     assert h["name"] == "General campus test" and h["status"] == "finished" and h["max"] == 80
+
+
+def test_submit_test_closes_every_section_and_later_ones_score_zero_with_zero_time():
+    a = fresh()
+    q = a["sections"][0]["items"][0]
+    E.save_answer(a, 0, q["qid"], {"choice": E.answer_of(q["qid"])}, T0 + secs(2))
+    E.submit_section(a, 0, T0 + secs(5))
+    at = T0 + secs(9) + timedelta(microseconds=123456)  # cut to whole ms like every stored time
+    E.submit_test(a, at)
+    cut = E.whole_ms(at)
+    assert a["status"] == "finished" and a["finished_at"] == cut
+    assert all(s["ended_at"] is not None for s in a["sections"])
+    assert a["sections"][1]["ended_by"] == "submit" and a["sections"][1]["ended_at"] == cut
+    r = E.report_view(a)
+    assert r["sections"][0]["score"] == 1
+    assert r["sections"][1]["usedSeconds"] == 4 * 60
+    for s in r["sections"][2:]:  # never started: unanswered, 0 marks, 0 time
+        assert s["score"] == 0 and s["answered"] == 0 and s["usedSeconds"] == 0 and s["skipped"] == s["count"]
+    assert r["summary"]["score"] == 1
+    # no save reaches a closed section afterwards, even within the grace
+    with pytest.raises(E.MockError) as e:
+        E.save_answer(a, 2, a["sections"][2]["items"][0]["qid"], {"choice": 1}, cut)
+    assert e.value.code == "section_closed"
+
+
+def test_submit_test_again_is_safe_and_keeps_the_same_finished_state():
+    a = fresh()
+    E.submit_test(a, T0 + secs(3))
+    before = E.snapshot(a)
+    E.submit_test(a, T0 + secs(8))
+    assert E.snapshot(a) == before and a["finished_at"] == T0 + secs(3)
+
+
+def test_submit_test_after_the_time_ran_out_closes_by_time_first():
+    a = fresh()
+    E.submit_test(a, T0 + secs(30))  # numerical (25 min) ran out at 25 min; logical runs on
+    assert a["sections"][0]["ended_by"] == "time" and a["sections"][0]["ended_at"] == T0 + secs(25)
+    assert a["sections"][1]["ended_by"] == "submit" and a["sections"][1]["ended_at"] == T0 + secs(30)
+    assert a["status"] == "finished"

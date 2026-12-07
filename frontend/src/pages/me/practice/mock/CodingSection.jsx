@@ -16,6 +16,7 @@ import { Description } from '../problem/Question';
 import TestPanel from '../problem/TestPanel';
 import { SubmitConfirm } from './McqSection';
 import SqlWorkspace from './SqlWorkspace';
+import useFlusher from './useFlusher';
 
 const SAVE_AFTER_MS = 1500;
 const CLIP = 300;
@@ -31,7 +32,7 @@ export function submission(out, total) {
   return null; // stopped, could not load, or the language is not available yet: nothing to keep
 }
 
-function Workspace({ entry, onSave, run, Editor }) {
+function Workspace({ entry, onSave, run, Editor, flushers }) {
   const p = problemById(entry.pid);
   const [lang, setLang] = useState(entry.lang || 'python');
   const [codes, setCodes] = useState(() => ({ [entry.lang || 'python']: entry.code || '' }));
@@ -46,6 +47,7 @@ function Workspace({ entry, onSave, run, Editor }) {
   const code = codes[lang] || starterFor(p, lang);
   const flush = () => { if (pending.current) { clearTimeout(timer.current); onSave(pending.current); pending.current = null; } };
   useEffect(() => () => { flush(); job.current?.stop(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useFlusher(flushers, flush);
   useEffect(() => { warmUp(lang); }, [lang]);
   const setCode = (text) => {
     setCodes((c) => ({ ...c, [lang]: text }));
@@ -107,7 +109,7 @@ function Workspace({ entry, onSave, run, Editor }) {
   );
 }
 
-export default function CodingSection({ section, onSave, onSubmit, last, busy, submitAs, run = runCases, sqlRun, Editor = CodeEditor }) {
+export default function CodingSection({ section, onSave, onSubmit, last, busy, submitAs, flushers, run = runCases, sqlRun, Editor = CodeEditor }) {
   const [k, setK] = useState(0);
   const [confirm, setConfirm] = useState(false);
   const [problems, setProblems] = useState(() => section.problems.map((x) => ({ ...x })));
@@ -121,7 +123,7 @@ export default function CodingSection({ section, onSave, onSubmit, last, busy, s
   const hasSql = problems.some((x) => x.type === 'sql');
   const hasCode = problems.some((x) => x.type !== 'sql');
   return (
-    <div className="stack g12" data-testid="mk-codingsec">
+    <div className="stack g12 mk-codingsec" data-testid="mk-codingsec">
       {confirm && (
         <SubmitConfirm name={submitAs?.name || section.name} extra={submitAs?.extra} counts={{ answered: done, flaggedAnswered: 0, flagged: 0 }} total={problems.length} last={last} busy={busy}
           onYes={onSubmit} onNo={() => setConfirm(false)} />
@@ -139,8 +141,8 @@ export default function CodingSection({ section, onSave, onSubmit, last, busy, s
       {hasCode && <p className="small muted" style={{ margin: 0 }}>Run checks your code on the example cases. Submit code checks it on every test, hidden ones too; your last submit counts. Each problem is worth 10 marks, in part for the tests passed.</p>}
       {hasSql && <p className="small muted" style={{ margin: 0 }} data-testid="mk-sql-rules">SQL questions use SQLite. Run checks your query on the sample rows; Submit query checks it on the hidden datasets too. Each SQL question is worth 10 marks, in part for the datasets passed.</p>}
       {entry.type === 'sql'
-        ? <SqlWorkspace key={entry.pid} entry={entry} onSave={save} Editor={Editor} {...(sqlRun ? { run: sqlRun } : {})} />
-        : <Workspace key={entry.pid} entry={entry} onSave={save} run={run} Editor={Editor} />}
+        ? <SqlWorkspace key={entry.pid} entry={entry} onSave={save} Editor={Editor} flushers={flushers} {...(sqlRun ? { run: sqlRun } : {})} />
+        : <Workspace key={entry.pid} entry={entry} onSave={save} run={run} Editor={Editor} flushers={flushers} />}
     </div>
   );
 }
