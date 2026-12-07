@@ -1,0 +1,206 @@
+{
+ "sql-ctes-e1": {
+  "postgres": "WITH delivered AS (\n  SELECT order_id, amount\n  FROM orders\n  WHERE status = 'delivered'\n)\nSELECT order_id, amount\nFROM delivered\nWHERE amount > 500;",
+  "pandas": "def solve(orders):\n    delivered = orders[orders.status == 'delivered'][['order_id', 'amount']]\n    return delivered[delivered.amount > 500]\n"
+ },
+ "sql-ctes-e2": {
+  "postgres": "WITH bill_totals AS (\n  SELECT s.bill_no, SUM(s.qty * p.price) AS total\n  FROM sales s\n  JOIN products p ON p.product_id = s.product_id\n  GROUP BY s.bill_no\n)\nSELECT bill_no, total\nFROM bill_totals\nWHERE total > 500;",
+  "pandas": "def solve(sales, products):\n    lines = sales.merge(products, on='product_id')\n    lines['total'] = lines.qty * lines.price\n    bill_totals = lines.groupby('bill_no')['total'].sum().reset_index()\n    return bill_totals[bill_totals.total > 500]\n"
+ },
+ "sql-ctes-e3": {
+  "postgres": "WITH doctor_load AS (\n  SELECT doctor_id, COUNT(*) AS appt_count\n  FROM appointments\n  GROUP BY doctor_id\n)\nSELECT doctor_id, appt_count\nFROM doctor_load\nWHERE appt_count >= 3;",
+  "pandas": "def solve(appointments):\n    load = appointments.groupby('doctor_id').size().reset_index(name='appt_count')\n    return load[load.appt_count >= 3]\n"
+ },
+ "sql-ctes-e4": {
+  "postgres": "WITH RECURSIVE nums(n) AS (\n  SELECT 1\n  UNION ALL\n  SELECT n + 1 FROM nums\n  WHERE n < (SELECT MAX(qty) FROM sales)\n)\nSELECT n FROM nums;",
+  "pandas": "def solve(sales):\n    top = int(sales.qty.max())\n    return pd.DataFrame({'n': range(1, top + 1)})\n"
+ },
+ "sql-ctes-e5": {
+  "postgres": "WITH train_ages AS (\n  SELECT train_no, AVG(age) AS avg_age\n  FROM bookings\n  GROUP BY train_no\n)\nSELECT train_no, ROUND(avg_age, 2) AS avg_age\nFROM train_ages\nWHERE avg_age > 40;",
+  "pandas": "def solve(bookings):\n    ages = bookings.groupby('train_no')['age'].mean().reset_index(name='avg_age')\n    ages = ages[ages.avg_age > 40]\n    return ages.assign(avg_age=ages.avg_age.round(2))\n"
+ },
+ "sql-ctes-e6": {
+  "postgres": "WITH player_runs AS (\n  SELECT player_id, SUM(runs) AS total_runs\n  FROM batting\n  GROUP BY player_id\n)\nSELECT player_id, total_runs\nFROM player_runs\nWHERE total_runs >= 50;",
+  "pandas": "def solve(batting):\n    runs = batting.groupby('player_id')['runs'].sum().reset_index(name='total_runs')\n    return runs[runs.total_runs >= 50]\n"
+ },
+ "sql-ctes-e7": {
+  "postgres": "WITH ok AS (\n  SELECT sender_id, amount\n  FROM transactions\n  WHERE status = 'success'\n)\nSELECT sender_id, COUNT(*) AS txn_count\nFROM ok\nGROUP BY sender_id;",
+  "pandas": "def solve(transactions):\n    ok = transactions[transactions.status == 'success']\n    return ok.groupby('sender_id').size().reset_index(name='txn_count')\n"
+ },
+ "sql-ctes-e8": {
+  "postgres": "WITH best AS (\n  SELECT roll_no, MAX(ctc_lpa) AS best_ctc\n  FROM offers\n  GROUP BY roll_no\n)\nSELECT roll_no, best_ctc\nFROM best\nWHERE best_ctc >= 12;",
+  "pandas": "def solve(offers):\n    best = offers.groupby('roll_no')['ctc_lpa'].max().reset_index(name='best_ctc')\n    return best[best.best_ctc >= 12]\n"
+ },
+ "sql-ctes-e9": {
+  "postgres": "WITH device_minutes AS (\n  SELECT device, SUM(minutes_watched) AS total_minutes\n  FROM watch_history\n  WHERE device IS NOT NULL\n  GROUP BY device\n)\nSELECT device, total_minutes\nFROM device_minutes;",
+  "pandas": "def solve(watch_history):\n    known = watch_history.dropna(subset=['device'])\n    return known.groupby('device')['minutes_watched'].sum().reset_index(name='total_minutes')\n"
+ },
+ "sql-ctes-e10": {
+  "postgres": "WITH holdings AS (\n  SELECT customer_id, SUM(balance) AS total_balance\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT customer_id, ROUND(total_balance, 2) AS total_balance\nFROM holdings\nWHERE total_balance > 500000;",
+  "pandas": "def solve(accounts):\n    holdings = accounts.groupby('customer_id')['balance'].sum().reset_index(name='total_balance')\n    holdings = holdings[holdings.total_balance > 500000]\n    return holdings.assign(total_balance=holdings.total_balance.round(2))\n"
+ },
+ "sql-ctes-e11": {
+  "postgres": "WITH completed AS (\n  SELECT doctor_id, fee\n  FROM appointments\n  WHERE status = 'completed'\n)\nSELECT doctor_id, SUM(fee) AS total_fees\nFROM completed\nGROUP BY doctor_id;",
+  "pandas": "def solve(appointments):\n    completed = appointments[appointments.status == 'completed']\n    return completed.groupby('doctor_id')['fee'].sum().reset_index(name='total_fees')\n"
+ },
+ "sql-ctes-e12": {
+  "postgres": "WITH progress AS (\n  SELECT learner_id, COUNT(*) AS lessons\n  FROM lessons_done\n  GROUP BY learner_id\n)\nSELECT learner_id, lessons\nFROM progress\nWHERE lessons >= 3;",
+  "pandas": "def solve(lessons_done):\n    progress = lessons_done.groupby('learner_id').size().reset_index(name='lessons')\n    return progress[progress.lessons >= 3]\n"
+ },
+ "sql-ctes-e13": {
+  "postgres": "WITH order_totals AS (\n  SELECT order_id, SUM(qty * price) AS total\n  FROM order_items\n  GROUP BY order_id\n)\nSELECT order_id, total\nFROM order_totals\nWHERE total > 2000;",
+  "pandas": "def solve(order_items):\n    items = order_items.assign(total=order_items.qty * order_items.price)\n    totals = items.groupby('order_id')['total'].sum().reset_index()\n    return totals[totals.total > 2000]\n"
+ },
+ "sql-ctes-e14": {
+  "postgres": "WITH RECURSIVE days(d) AS (\n  SELECT MIN(sale_date) FROM sales\n  UNION ALL\n  SELECT d + 1 FROM days\n  WHERE d < (SELECT MAX(sale_date) FROM sales)\n)\nSELECT d AS sale_date FROM days;",
+  "pandas": "def solve(sales):\n    days = pd.date_range(sales.sale_date.min(), sales.sale_date.max())\n    return pd.DataFrame({'sale_date': days.strftime('%Y-%m-%d')})\n"
+ },
+ "sql-ctes-e15": {
+  "postgres": "WITH avg_cgpa AS (\n  SELECT AVG(cgpa) AS a FROM students\n)\nSELECT s.roll_no, s.name, s.cgpa\nFROM students s\nCROSS JOIN avg_cgpa\nWHERE s.cgpa > avg_cgpa.a;",
+  "pandas": "def solve(students):\n    avg_cgpa = students.cgpa.mean()\n    return students[students.cgpa > avg_cgpa][['roll_no', 'name', 'cgpa']]\n"
+ },
+ "sql-ctes-e16": {
+  "postgres": "WITH counts AS (\n  SELECT restaurant_id, COUNT(*) AS order_count\n  FROM orders\n  GROUP BY restaurant_id\n)\nSELECT r.name, c.order_count\nFROM counts c\nJOIN restaurants r ON r.restaurant_id = c.restaurant_id;",
+  "pandas": "def solve(orders, restaurants):\n    counts = orders.groupby('restaurant_id').size().reset_index(name='order_count')\n    return counts.merge(restaurants, on='restaurant_id')[['name', 'order_count']]\n"
+ },
+ "sql-ctes-e17": {
+  "postgres": "WITH RECURSIVE up(emp_id, name, manager_id, step) AS (\n  SELECT emp_id, name, manager_id, 0\n  FROM employees\n  WHERE emp_id = 111\n  UNION ALL\n  SELECT e.emp_id, e.name, e.manager_id, u.step + 1\n  FROM employees e\n  JOIN up u ON e.emp_id = u.manager_id\n  WHERE u.step < 20\n)\nSELECT step, emp_id, name\nFROM up\nORDER BY step;",
+  "pandas": "def solve(employees):\n    cur = employees[employees.emp_id == 111]\n    steps = []\n    for step in range(21):\n        if cur.empty:\n            break\n        steps.append(cur.assign(step=step))\n        cur = employees[employees.emp_id.isin(cur.manager_id)]\n    return pd.concat(steps)[['step', 'emp_id', 'name']]\n"
+ },
+ "sql-ctes-e18": {
+  "postgres": "WITH decided AS (\n  SELECT winner\n  FROM matches\n  WHERE winner IS NOT NULL\n)\nSELECT t.name, COUNT(*) AS wins\nFROM decided d\nJOIN teams t ON t.team_id = d.winner\nGROUP BY t.team_id, t.name;",
+  "pandas": "def solve(matches, teams):\n    decided = matches.dropna(subset=['winner'])\n    wins = decided.merge(teams, left_on='winner', right_on='team_id')\n    return wins.groupby(['team_id', 'name']).size().reset_index(name='wins')[['name', 'wins']]\n"
+ },
+ "sql-ctes-e19": {
+  "postgres": "WITH confirmed AS (\n  SELECT class\n  FROM bookings\n  WHERE status = 'CNF'\n)\nSELECT class, COUNT(*) AS seats\nFROM confirmed\nGROUP BY class;",
+  "pandas": "def solve(bookings):\n    confirmed = bookings[bookings.status == 'CNF']\n    return confirmed.groupby('class').size().reset_index(name='seats')\n"
+ },
+ "sql-ctes-e20": {
+  "postgres": "WITH movies AS (\n  SELECT title_id, name\n  FROM titles\n  WHERE type = 'movie'\n),\nmovie_views AS (\n  SELECT m.title_id, m.name, w.minutes_watched\n  FROM movies m\n  JOIN watch_history w ON w.title_id = m.title_id\n)\nSELECT name, SUM(minutes_watched) AS total_minutes\nFROM movie_views\nGROUP BY title_id, name;",
+  "pandas": "def solve(titles, watch_history):\n    movies = titles[titles.type == 'movie'][['title_id', 'name']]\n    views = movies.merge(watch_history, on='title_id')\n    out = views.groupby(['title_id', 'name'])['minutes_watched'].sum().reset_index()\n    return out[['name', 'minutes_watched']]\n"
+ },
+ "sql-ctes-m1": {
+  "postgres": "WITH spend AS (\n  SELECT customer_id, SUM(amount) AS total\n  FROM orders\n  WHERE status = 'delivered'\n  GROUP BY customer_id\n),\navg_spend AS (\n  SELECT AVG(total) AS a FROM spend\n)\nSELECT c.name, s.total\nFROM spend s\nJOIN customers c ON c.customer_id = s.customer_id\nWHERE s.total > (SELECT a FROM avg_spend);",
+  "pandas": "def solve(orders, customers):\n    delivered = orders[orders.status == 'delivered']\n    spend = delivered.groupby('customer_id')['amount'].sum().reset_index(name='total')\n    above = spend[spend.total > spend.total.mean()]\n    return above.merge(customers, on='customer_id')[['name', 'total']]\n"
+ },
+ "sql-ctes-m2": {
+  "postgres": "WITH RECURSIVE days(d) AS (\n  SELECT MIN(sale_date) FROM sales\n  UNION ALL\n  SELECT d + 1 FROM days\n  WHERE d < (SELECT MAX(sale_date) FROM sales)\n),\ndaily AS (\n  SELECT s.sale_date, SUM(s.qty * p.price) AS revenue\n  FROM sales s\n  JOIN products p ON p.product_id = s.product_id\n  GROUP BY s.sale_date\n)\nSELECT days.d AS sale_date, COALESCE(daily.revenue, 0) AS revenue\nFROM days\nLEFT JOIN daily ON daily.sale_date = days.d\nORDER BY days.d;",
+  "pandas": "def solve(sales, products):\n    lines = sales.merge(products, on='product_id')\n    lines['revenue'] = lines.qty * lines.price\n    daily = lines.groupby('sale_date')['revenue'].sum()\n    days = pd.date_range(sales.sale_date.min(), sales.sale_date.max()).strftime('%Y-%m-%d')\n    out = daily.reindex(days, fill_value=0).rename_axis('sale_date').reset_index()\n    return out\n"
+ },
+ "sql-ctes-m3": {
+  "postgres": "WITH RECURSIVE team(emp_id, name, depth) AS (\n  SELECT emp_id, name, 1\n  FROM employees\n  WHERE manager_id = 102\n  UNION ALL\n  SELECT e.emp_id, e.name, t.depth + 1\n  FROM employees e\n  JOIN team t ON e.manager_id = t.emp_id\n  WHERE t.depth < 20\n)\nSELECT emp_id, name\nFROM team;",
+  "pandas": "def solve(employees):\n    cur = employees[employees.manager_id == 102]\n    team = []\n    for depth in range(20):\n        if cur.empty:\n            break\n        team.append(cur)\n        cur = employees[employees.manager_id.isin(cur.emp_id)]\n    return pd.concat(team)[['emp_id', 'name']]\n"
+ },
+ "sql-ctes-m4": {
+  "postgres": "WITH RECURSIVE org(emp_id, name, level) AS (\n  SELECT emp_id, name, 1\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.emp_id, e.name, o.level + 1\n  FROM employees e\n  JOIN org o ON e.manager_id = o.emp_id\n  WHERE o.level < 20\n)\nSELECT emp_id, name, level\nFROM org;",
+  "pandas": "def solve(employees):\n    cur = employees[employees.manager_id.isna()]\n    levels = []\n    for level in range(1, 21):\n        if cur.empty:\n            break\n        levels.append(cur.assign(level=level))\n        cur = employees[employees.manager_id.isin(cur.emp_id)]\n    return pd.concat(levels)[['emp_id', 'name', 'level']]\n"
+ },
+ "sql-ctes-m5": {
+  "postgres": "WITH order_totals AS (\n  SELECT order_id, SUM(qty * price) AS total\n  FROM order_items\n  GROUP BY order_id\n)\nSELECT order_id, total\nFROM order_totals\nWHERE total = (SELECT MAX(total) FROM order_totals);",
+  "pandas": "def solve(order_items):\n    items = order_items.assign(total=order_items.qty * order_items.price)\n    totals = items.groupby('order_id')['total'].sum().reset_index()\n    return totals[totals.total == totals.total.max()]\n"
+ },
+ "sql-ctes-m6": {
+  "postgres": "WITH late AS (\n  SELECT loan_id, COUNT(*) AS late_count\n  FROM emi_payments\n  WHERE paid_date IS NULL OR paid_date > due_date\n  GROUP BY loan_id\n)\nSELECT c.name, l.loan_id, late.late_count\nFROM late\nJOIN loans l ON l.loan_id = late.loan_id\nJOIN customers c ON c.customer_id = l.customer_id;",
+  "pandas": "def solve(emi_payments, loans, customers):\n    is_late = emi_payments.paid_date.isna() | (emi_payments.paid_date > emi_payments.due_date)\n    late = emi_payments[is_late].groupby('loan_id').size().reset_index(name='late_count')\n    out = late.merge(loans, on='loan_id').merge(customers, on='customer_id')\n    return out[['name', 'loan_id', 'late_count']]\n"
+ },
+ "sql-ctes-m7": {
+  "postgres": "WITH sent AS (\n  SELECT sender_id AS user_id, SUM(amount) AS total\n  FROM transactions\n  WHERE status = 'success'\n  GROUP BY sender_id\n),\nreceived AS (\n  SELECT receiver_id AS user_id, SUM(amount) AS total\n  FROM transactions\n  WHERE status = 'success'\n  GROUP BY receiver_id\n)\nSELECT u.name,\n       COALESCE(s.total, 0) AS sent,\n       COALESCE(r.total, 0) AS received\nFROM users u\nLEFT JOIN sent s ON s.user_id = u.user_id\nLEFT JOIN received r ON r.user_id = u.user_id;",
+  "pandas": "def solve(users, transactions):\n    ok = transactions[transactions.status == 'success']\n    sent = ok.groupby('sender_id')['amount'].sum().rename('sent')\n    received = ok.groupby('receiver_id')['amount'].sum().rename('received')\n    out = users.merge(sent, left_on='user_id', right_index=True, how='left')\n    out = out.merge(received, left_on='user_id', right_index=True, how='left')\n    return out[['name', 'sent', 'received']].fillna(0)\n"
+ },
+ "sql-ctes-m8": {
+  "postgres": "WITH title_avg AS (\n  SELECT title_id, AVG(stars) AS avg_stars\n  FROM ratings\n  GROUP BY title_id\n)\nSELECT t.name, ROUND(ta.avg_stars, 2) AS avg_stars\nFROM title_avg ta\nJOIN titles t ON t.title_id = ta.title_id\nWHERE ta.avg_stars > (SELECT AVG(avg_stars) FROM title_avg);",
+  "pandas": "def solve(ratings, titles):\n    title_avg = ratings.groupby('title_id')['stars'].mean().reset_index(name='avg_stars')\n    above = title_avg[title_avg.avg_stars > title_avg.avg_stars.mean()]\n    out = above.merge(titles, on='title_id')\n    return out.assign(avg_stars=out.avg_stars.round(2))[['name', 'avg_stars']]\n"
+ },
+ "sql-ctes-m9": {
+  "postgres": "WITH college_offers AS (\n  SELECT s.college_id, COUNT(*) AS offer_count\n  FROM offers o\n  JOIN students s ON s.roll_no = o.roll_no\n  GROUP BY s.college_id\n)\nSELECT c.name, COALESCE(co.offer_count, 0) AS offer_count\nFROM colleges c\nLEFT JOIN college_offers co ON co.college_id = c.college_id;",
+  "pandas": "def solve(offers, students, colleges):\n    joined = offers.merge(students, on='roll_no')\n    counts = joined.groupby('college_id').size().reset_index(name='offer_count')\n    out = colleges.merge(counts, on='college_id', how='left')\n    return out[['name', 'offer_count']].fillna(0)\n"
+ },
+ "sql-ctes-m10": {
+  "postgres": "WITH fees AS (\n  SELECT patient_id, SUM(fee) AS total\n  FROM appointments\n  WHERE status = 'completed'\n  GROUP BY patient_id\n),\npharmacy AS (\n  SELECT patient_id, SUM(amount) AS total\n  FROM pharmacy_bills\n  GROUP BY patient_id\n)\nSELECT p.name,\n       COALESCE(f.total, 0) + COALESCE(ph.total, 0) AS total_spend\nFROM patients p\nLEFT JOIN fees f ON f.patient_id = p.patient_id\nLEFT JOIN pharmacy ph ON ph.patient_id = p.patient_id;",
+  "pandas": "def solve(patients, appointments, pharmacy_bills):\n    done = appointments[appointments.status == 'completed']\n    fees = done.groupby('patient_id')['fee'].sum()\n    pharmacy = pharmacy_bills.groupby('patient_id')['amount'].sum()\n    ids = patients.patient_id\n    total = fees.reindex(ids, fill_value=0).values + pharmacy.reindex(ids, fill_value=0).values\n    return pd.DataFrame({'name': patients.name, 'total_spend': total})\n"
+ },
+ "sql-ctes-m11": {
+  "postgres": "WITH RECURSIVE days(d) AS (\n  SELECT DATE '2024-06-01'\n  UNION ALL\n  SELECT d + 1 FROM days\n  WHERE d < DATE '2024-06-30'\n),\ndaily AS (\n  SELECT done_on, COUNT(*) AS lessons\n  FROM lessons_done\n  GROUP BY done_on\n)\nSELECT days.d AS day, COALESCE(daily.lessons, 0) AS lessons\nFROM days\nLEFT JOIN daily ON daily.done_on = days.d\nORDER BY days.d;",
+  "pandas": "def solve(lessons_done):\n    days = pd.date_range('2024-06-01', '2024-06-30').strftime('%Y-%m-%d')\n    daily = lessons_done.groupby('done_on').size()\n    return daily.reindex(days, fill_value=0).rename_axis('day').reset_index(name='lessons')\n"
+ },
+ "sql-ctes-m12": {
+  "postgres": "WITH player_runs AS (\n  SELECT p.team_id, p.name, SUM(b.runs) AS total_runs\n  FROM batting b\n  JOIN players p ON p.player_id = b.player_id\n  GROUP BY p.player_id, p.team_id, p.name\n),\nteam_best AS (\n  SELECT team_id, MAX(total_runs) AS best\n  FROM player_runs\n  GROUP BY team_id\n)\nSELECT t.name AS team, pr.name AS player, pr.total_runs\nFROM player_runs pr\nJOIN team_best tb ON tb.team_id = pr.team_id AND tb.best = pr.total_runs\nJOIN teams t ON t.team_id = pr.team_id;",
+  "pandas": "def solve(batting, players, teams):\n    joined = batting.merge(players, on='player_id')\n    runs = joined.groupby(['player_id', 'team_id', 'name'])['runs'].sum().reset_index()\n    top = runs[runs.runs == runs.groupby('team_id')['runs'].transform('max')]\n    out = top.merge(teams, on='team_id', suffixes=('_player', '_team'))\n    return out[['name_team', 'name_player', 'runs']]\n"
+ },
+ "sql-ctes-m13": {
+  "postgres": "WITH per_train AS (\n  SELECT train_no, COUNT(*) AS booking_count\n  FROM bookings\n  GROUP BY train_no\n)\nSELECT t.name, pt.booking_count\nFROM per_train pt\nJOIN trains t ON t.train_no = pt.train_no\nWHERE pt.booking_count > (SELECT AVG(booking_count) FROM per_train);",
+  "pandas": "def solve(bookings, trains):\n    per_train = bookings.groupby('train_no').size().reset_index(name='booking_count')\n    busy = per_train[per_train.booking_count > per_train.booking_count.mean()]\n    return busy.merge(trains, on='train_no')[['name', 'booking_count']]\n"
+ },
+ "sql-ctes-m14": {
+  "postgres": "WITH RECURSIVE nums(n) AS (\n  SELECT 1\n  UNION ALL\n  SELECT n + 1 FROM nums\n  WHERE n < (SELECT MAX(qty) FROM sales)\n),\nper_qty AS (\n  SELECT qty, COUNT(*) AS lines\n  FROM sales\n  GROUP BY qty\n)\nSELECT nums.n AS qty, COALESCE(per_qty.lines, 0) AS lines\nFROM nums\nLEFT JOIN per_qty ON per_qty.qty = nums.n\nORDER BY nums.n;",
+  "pandas": "def solve(sales):\n    nums = range(1, int(sales.qty.max()) + 1)\n    per_qty = sales.groupby('qty').size()\n    return per_qty.reindex(nums, fill_value=0).rename_axis('qty').reset_index(name='lines')\n"
+ },
+ "sql-ctes-m15": {
+  "postgres": "WITH RECURSIVE months(m) AS (\n  SELECT date_trunc('month', MIN(txn_time)) FROM transactions\n  UNION ALL\n  SELECT m + INTERVAL '1 month' FROM months\n  WHERE m < (SELECT date_trunc('month', MAX(txn_time)) FROM transactions)\n),\nmonthly AS (\n  SELECT to_char(txn_time, 'YYYY-MM') AS ym, COUNT(*) AS txns\n  FROM transactions\n  WHERE status = 'success'\n  GROUP BY ym\n)\nSELECT to_char(months.m, 'YYYY-MM') AS month, COALESCE(monthly.txns, 0) AS txns\nFROM months\nLEFT JOIN monthly ON monthly.ym = to_char(months.m, 'YYYY-MM')\nORDER BY month;",
+  "pandas": "def solve(transactions):\n    times = pd.to_datetime(transactions.txn_time)\n    months = pd.period_range(times.min(), times.max(), freq='M').astype(str)\n    ok = transactions[transactions.status == 'success']\n    monthly = ok.groupby(ok.txn_time.str[:7]).size()\n    return monthly.reindex(months, fill_value=0).rename_axis('month').reset_index(name='txns')\n"
+ },
+ "sql-ctes-m16": {
+  "postgres": "WITH revenue AS (\n  SELECT product_id, SUM(qty * price) AS total\n  FROM order_items\n  GROUP BY product_id\n),\nreturned AS (\n  SELECT product_id, COUNT(*) AS return_count\n  FROM returns\n  GROUP BY product_id\n)\nSELECT p.name, r.total AS revenue, COALESCE(rt.return_count, 0) AS returns\nFROM revenue r\nJOIN products p ON p.product_id = r.product_id\nLEFT JOIN returned rt ON rt.product_id = r.product_id;",
+  "pandas": "def solve(order_items, returns, products):\n    items = order_items.assign(revenue=order_items.qty * order_items.price)\n    revenue = items.groupby('product_id')['revenue'].sum().reset_index()\n    returned = returns.groupby('product_id').size().rename('returns')\n    out = revenue.merge(products, on='product_id')\n    out = out.merge(returned, left_on='product_id', right_index=True, how='left')\n    return out.assign(returns=out.returns.fillna(0))[['name', 'revenue', 'returns']]\n"
+ },
+ "sql-ctes-m17": {
+  "postgres": "WITH RECURSIVE org(emp_id, level) AS (\n  SELECT emp_id, 1\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.emp_id, o.level + 1\n  FROM employees e\n  JOIN org o ON e.manager_id = o.emp_id\n  WHERE o.level < 20\n)\nSELECT level, COUNT(*) AS headcount\nFROM org\nGROUP BY level\nORDER BY level;",
+  "pandas": "def solve(employees):\n    cur = employees[employees.manager_id.isna()]\n    rows = []\n    for level in range(1, 21):\n        if cur.empty:\n            break\n        rows.append({'level': level, 'headcount': len(cur)})\n        cur = employees[employees.manager_id.isin(cur.emp_id)]\n    return pd.DataFrame(rows)\n"
+ },
+ "sql-ctes-m18": {
+  "postgres": "WITH borrowed AS (\n  SELECT customer_id, SUM(amount) AS total_loans\n  FROM loans\n  GROUP BY customer_id\n  HAVING SUM(amount) > 1000000\n),\nacct AS (\n  SELECT customer_id, COUNT(*) AS accounts\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, b.total_loans, COALESCE(a.accounts, 0) AS accounts\nFROM borrowed b\nJOIN customers c ON c.customer_id = b.customer_id\nLEFT JOIN acct a ON a.customer_id = b.customer_id;",
+  "pandas": "def solve(loans, accounts, customers):\n    borrowed = loans.groupby('customer_id')['amount'].sum().reset_index(name='total_loans')\n    borrowed = borrowed[borrowed.total_loans > 1000000]\n    acct = accounts.groupby('customer_id').size().rename('accounts')\n    out = borrowed.merge(customers, on='customer_id')\n    out = out.merge(acct, left_on='customer_id', right_index=True, how='left')\n    return out.assign(accounts=out.accounts.fillna(0))[['name', 'total_loans', 'accounts']]\n"
+ },
+ "sql-ctes-m19": {
+  "postgres": "WITH watched AS (\n  SELECT user_id, SUM(minutes_watched) AS minutes\n  FROM watch_history\n  GROUP BY user_id\n),\nrated AS (\n  SELECT user_id, COUNT(*) AS ratings\n  FROM ratings\n  GROUP BY user_id\n)\nSELECT u.name, w.minutes, COALESCE(r.ratings, 0) AS ratings\nFROM watched w\nJOIN users u ON u.user_id = w.user_id\nLEFT JOIN rated r ON r.user_id = w.user_id;",
+  "pandas": "def solve(watch_history, ratings, users):\n    watched = watch_history.groupby('user_id')['minutes_watched'].sum().reset_index(name='minutes')\n    rated = ratings.groupby('user_id').size().rename('ratings')\n    out = watched.merge(users, on='user_id')\n    out = out.merge(rated, left_on='user_id', right_index=True, how='left')\n    return out.assign(ratings=out.ratings.fillna(0))[['name', 'minutes', 'ratings']]\n"
+ },
+ "sql-ctes-m20": {
+  "postgres": "WITH done AS (\n  SELECT partner_id, COUNT(*) AS deliveries, AVG(amount) AS avg_amount\n  FROM orders\n  WHERE status = 'delivered'\n  GROUP BY partner_id\n)\nSELECT dp.name, COALESCE(d.deliveries, 0) AS deliveries, ROUND(d.avg_amount, 2) AS avg_amount\nFROM delivery_partners dp\nLEFT JOIN done d ON d.partner_id = dp.partner_id;",
+  "pandas": "def solve(orders, delivery_partners):\n    delivered = orders[orders.status == 'delivered']\n    done = delivered.groupby('partner_id')['amount'].agg(deliveries='size', avg_amount='mean').reset_index()\n    out = delivery_partners.merge(done, on='partner_id', how='left')\n    return pd.DataFrame({'name': out.name, 'deliveries': out.deliveries.fillna(0),\n                         'avg_amount': out.avg_amount.round(2)})\n"
+ },
+ "sql-ctes-h1": {
+  "postgres": "WITH RECURSIVE paths(emp_id, path, depth) AS (\n  SELECT emp_id, name, 1\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.emp_id, p.path || ' > ' || e.name, p.depth + 1\n  FROM employees e\n  JOIN paths p ON e.manager_id = p.emp_id\n  WHERE p.depth < 20\n)\nSELECT emp_id, path\nFROM paths\nORDER BY emp_id;",
+  "pandas": "def solve(employees):\n    cur = employees[employees.manager_id.isna()].assign(path=lambda d: d.name)[['emp_id', 'path']]\n    paths = []\n    for depth in range(20):\n        if cur.empty:\n            break\n        paths.append(cur)\n        nxt = employees.merge(cur.rename(columns={'emp_id': 'manager_id'}), on='manager_id')\n        cur = nxt.assign(path=nxt.path + ' > ' + nxt.name)[['emp_id', 'path']]\n    return pd.concat(paths).sort_values('emp_id')\n"
+ },
+ "sql-ctes-h2": {
+  "postgres": "WITH RECURSIVE below(boss_id, emp_id, depth) AS (\n  SELECT manager_id, emp_id, 1\n  FROM employees\n  WHERE manager_id IS NOT NULL\n  UNION ALL\n  SELECT b.boss_id, e.emp_id, b.depth + 1\n  FROM employees e\n  JOIN below b ON e.manager_id = b.emp_id\n  WHERE b.depth < 20\n)\nSELECT m.emp_id, m.name, COUNT(*) AS total_reports\nFROM below b\nJOIN employees m ON m.emp_id = b.boss_id\nGROUP BY m.emp_id, m.name\nORDER BY total_reports DESC, m.emp_id;",
+  "pandas": "def solve(employees):\n    cur = employees.dropna(subset=['manager_id'])\n    cur = pd.DataFrame({'boss_id': cur.manager_id, 'emp_id': cur.emp_id})\n    pairs = []\n    for depth in range(20):\n        if cur.empty:\n            break\n        pairs.append(cur)\n        nxt = employees.merge(cur.rename(columns={'emp_id': 'manager_id'}), on='manager_id')\n        cur = nxt[['boss_id', 'emp_id']]\n    counts = pd.concat(pairs).groupby('boss_id').size().reset_index(name='total_reports')\n    out = counts.merge(employees, left_on='boss_id', right_on='emp_id')\n    out = out.sort_values(['total_reports', 'emp_id'], ascending=[False, True])\n    return out[['emp_id', 'name', 'total_reports']]\n"
+ },
+ "sql-ctes-h3": {
+  "postgres": "WITH RECURSIVE daily AS (\n  SELECT s.sale_date, SUM(s.qty * p.price) AS revenue\n  FROM sales s\n  JOIN products p ON p.product_id = s.product_id\n  GROUP BY s.sale_date\n),\nrunning(d, total) AS (\n  SELECT sale_date, revenue\n  FROM daily\n  WHERE sale_date = (SELECT MIN(sale_date) FROM daily)\n  UNION ALL\n  SELECT r.d + 1,\n         r.total + COALESCE((SELECT revenue FROM daily WHERE sale_date = r.d + 1), 0)\n  FROM running r\n  WHERE r.d < (SELECT MAX(sale_date) FROM daily)\n)\nSELECT d AS sale_date, total AS running_revenue\nFROM running\nORDER BY d;",
+  "pandas": "def solve(sales, products):\n    lines = sales.merge(products, on='product_id')\n    lines['revenue'] = lines.qty * lines.price\n    daily = lines.groupby('sale_date')['revenue'].sum()\n    days = pd.date_range(daily.index.min(), daily.index.max()).strftime('%Y-%m-%d')\n    running = daily.reindex(days, fill_value=0).cumsum()\n    return running.rename_axis('sale_date').reset_index(name='running_revenue')\n",
+  "pgChecks": {
+   "2": "INSERT INTO sales (bill_no, product_id, qty, sale_date, payment_mode) SELECT 99001, 999, 1, MIN(sale_date) - 1, 'cash' FROM sales;"
+  }
+ },
+ "sql-ctes-h4": {
+  "postgres": "WITH RECURSIVE team(head_id, emp_id, salary, depth) AS (\n  SELECT e.emp_id, e.emp_id, e.salary, 1\n  FROM employees e\n  JOIN employees boss ON boss.emp_id = e.manager_id\n  WHERE boss.manager_id IS NULL\n  UNION ALL\n  SELECT t.head_id, e.emp_id, e.salary, t.depth + 1\n  FROM employees e\n  JOIN team t ON e.manager_id = t.emp_id\n  WHERE t.depth < 20\n)\nSELECT h.name, COUNT(*) AS team_size, SUM(t.salary) AS team_salary\nFROM team t\nJOIN employees h ON h.emp_id = t.head_id\nGROUP BY t.head_id, h.name\nORDER BY team_salary DESC, h.name;",
+  "pandas": "def solve(employees):\n    tops = employees[employees.manager_id.isna()].emp_id\n    heads = employees[employees.manager_id.isin(tops)]\n    cur = pd.DataFrame({'head_id': heads.emp_id, 'emp_id': heads.emp_id, 'salary': heads.salary})\n    members = []\n    for depth in range(20):\n        if cur.empty:\n            break\n        members.append(cur)\n        nxt = employees.merge(cur[['head_id', 'emp_id']].rename(columns={'emp_id': 'manager_id'}), on='manager_id')\n        cur = nxt[['head_id', 'emp_id', 'salary']]\n    team = pd.concat(members).groupby('head_id')['salary'].agg(team_size='size', team_salary='sum').reset_index()\n    out = team.merge(employees[['emp_id', 'name']], left_on='head_id', right_on='emp_id')\n    out = out.sort_values(['team_salary', 'name'], ascending=[False, True])\n    return out[['name', 'team_size', 'team_salary']]\n"
+ },
+ "sql-ctes-h5": {
+  "postgres": "WITH RECURSIVE days(d) AS (\n  SELECT DATE '2025-05-01'\n  UNION ALL\n  SELECT d + 1 FROM days\n  WHERE d < DATE '2025-05-31'\n)\nSELECT days.d AS day, COUNT(a.admission_id) AS in_hospital\nFROM days\nLEFT JOIN admissions a\n  ON a.admit_date <= days.d\n AND (a.discharge_date IS NULL OR a.discharge_date > days.d)\nGROUP BY days.d\nORDER BY days.d;",
+  "pandas": "def solve(admissions):\n    days = pd.DataFrame({'day': pd.date_range('2025-05-01', '2025-05-31').strftime('%Y-%m-%d')})\n    pairs = days.merge(admissions, how='cross')\n    stays = pairs[(pairs.admit_date <= pairs.day)\n                  & (pairs.discharge_date.isna() | (pairs.discharge_date > pairs.day))]\n    counts = stays.groupby('day').size()\n    return counts.reindex(days.day, fill_value=0).reset_index(name='in_hospital')\n"
+ },
+ "sql-ctes-h6": {
+  "postgres": "WITH RECURSIVE months(m) AS (\n  SELECT date_trunc('month', MIN(order_time)) FROM orders\n  UNION ALL\n  SELECT m + INTERVAL '1 month' FROM months\n  WHERE m < (SELECT date_trunc('month', MAX(order_time)) FROM orders)\n),\ndelivered_months AS (\n  SELECT DISTINCT to_char(order_time, 'YYYY-MM') AS ym\n  FROM orders\n  WHERE status = 'delivered'\n)\nSELECT to_char(m, 'YYYY-MM') AS month\nFROM months\nWHERE to_char(m, 'YYYY-MM') NOT IN (SELECT ym FROM delivered_months)\nORDER BY month;",
+  "pandas": "def solve(orders):\n    times = pd.to_datetime(orders.order_time)\n    months = pd.Series(pd.period_range(times.min(), times.max(), freq='M').astype(str))\n    delivered = orders[orders.status == 'delivered'].order_time.str[:7]\n    return months[~months.isin(delivered)].to_frame('month')\n"
+ },
+ "sql-ctes-h7": {
+  "postgres": "WITH RECURSIVE schedule(loan_id, start_date, tenure, n) AS (\n  SELECT loan_id, start_date, tenure_months, 1\n  FROM loans\n  WHERE tenure_months <= 12\n  UNION ALL\n  SELECT loan_id, start_date, tenure, n + 1\n  FROM schedule\n  WHERE n < tenure\n)\nSELECT s.loan_id, s.n AS installment_no,\n       d.due_date, e.paid_date\nFROM schedule s\n-- like SQLite, a day past the month's end rolls over (31 Jan + 1 month = 2 Mar)\nCROSS JOIN LATERAL (\n  SELECT (date_trunc('month', s.start_date) + s.n * INTERVAL '1 month')::date\n         + (EXTRACT(DAY FROM s.start_date)::int - 1) AS due_date\n) d\nLEFT JOIN emi_payments e\n  ON e.loan_id = s.loan_id AND e.due_date = d.due_date\nORDER BY s.loan_id, s.n;",
+  "pandas": "def solve(loans, emi_payments):\n    short = loans[loans.tenure_months <= 12]\n    start = pd.to_datetime(short.start_date)\n    first = start.dt.to_period('M').dt.to_timestamp()\n    parts = []\n    for n in range(1, 13):\n        has = short.tenure_months >= n\n        # like SQLite, a day past the month's end rolls over (31 Jan + 1 month = 2 Mar)\n        due = first[has] + pd.DateOffset(months=n) + pd.to_timedelta(start[has].dt.day - 1, unit='D')\n        parts.append(pd.DataFrame({'loan_id': short.loan_id[has], 'installment_no': n,\n                                   'due_date': due.dt.strftime('%Y-%m-%d')}))\n    schedule = pd.concat(parts)\n    out = schedule.merge(emi_payments[['loan_id', 'due_date', 'paid_date']], on=['loan_id', 'due_date'], how='left')\n    out = out.sort_values(['loan_id', 'installment_no'])\n    return out[['loan_id', 'installment_no', 'due_date', 'paid_date']]\n",
+  "pandasNote": "A due date past the end of a month rolls over into the next month (31 Jan + 1 month = 2 Mar), as in the SQLite answer."
+ },
+ "sql-ctes-h8": {
+  "postgres": "WITH RECURSIVE active AS (\n  SELECT DISTINCT learner_id, done_on AS d\n  FROM lessons_done\n),\nstreak(learner_id, d, len) AS (\n  SELECT a.learner_id, a.d, 1\n  FROM active a\n  WHERE NOT EXISTS (\n    SELECT 1 FROM active b\n    WHERE b.learner_id = a.learner_id AND b.d = a.d - 1\n  )\n  UNION ALL\n  SELECT s.learner_id, a.d, s.len + 1\n  FROM streak s\n  JOIN active a ON a.learner_id = s.learner_id AND a.d = s.d + 1\n  WHERE s.len < 1000\n)\nSELECT learner_id, MAX(len) AS longest_streak\nFROM streak\nGROUP BY learner_id;",
+  "pandas": "def solve(lessons_done):\n    active = lessons_done.assign(d=pd.to_datetime(lessons_done.done_on)).sort_values(['learner_id', 'd'])\n    gap = active.groupby('learner_id')['d'].diff().dt.days\n    active['run'] = (gap > 1).cumsum()\n    runs = active.groupby(['learner_id', 'run'])['d'].nunique()\n    return runs.groupby('learner_id').max().reset_index(name='longest_streak')\n"
+ },
+ "sql-ctes-h9": {
+  "postgres": "WITH appearances AS (\n  SELECT team1 AS team_id, winner FROM matches\n  UNION ALL\n  SELECT team2, winner FROM matches\n),\nrecord AS (\n  SELECT team_id,\n         COUNT(*) AS played,\n         SUM(CASE WHEN winner = team_id THEN 1 ELSE 0 END) AS won\n  FROM appearances\n  GROUP BY team_id\n)\nSELECT t.name, r.played, r.won, ROUND(100.0 * r.won / r.played, 2) AS win_pct\nFROM record r\nJOIN teams t ON t.team_id = r.team_id\nORDER BY win_pct DESC, t.name;",
+  "pandas": "def solve(matches, teams):\n    appearances = pd.concat([\n        matches[['team1', 'winner']].rename(columns={'team1': 'team_id'}),\n        matches[['team2', 'winner']].rename(columns={'team2': 'team_id'}),\n    ])\n    appearances['won'] = (appearances.winner == appearances.team_id).astype(int)\n    record = appearances.groupby('team_id')['won'].agg(played='size', won='sum').reset_index()\n    out = record.merge(teams, on='team_id')\n    out['win_pct'] = (100.0 * out.won / out.played).round(2)\n    out = out.sort_values(['win_pct', 'name'], ascending=[False, True])\n    return out[['name', 'played', 'won', 'win_pct']]\n"
+ },
+ "sql-ctes-h10": {
+  "postgres": "WITH best AS (\n  SELECT roll_no, MAX(ctc_lpa) AS best_ctc\n  FROM offers\n  GROUP BY roll_no\n),\nstudent_best AS (\n  SELECT s.name, s.college_id, b.best_ctc\n  FROM students s\n  JOIN best b ON b.roll_no = s.roll_no\n),\ncollege_avg AS (\n  SELECT college_id, AVG(best_ctc) AS avg_best\n  FROM student_best\n  GROUP BY college_id\n)\nSELECT sb.name, sb.best_ctc, ROUND(ca.avg_best, 2) AS college_avg\nFROM student_best sb\nJOIN college_avg ca ON ca.college_id = sb.college_id\nWHERE sb.best_ctc > ca.avg_best;",
+  "pandas": "def solve(offers, students):\n    best = offers.groupby('roll_no')['ctc_lpa'].max().reset_index(name='best_ctc')\n    sb = students.merge(best, on='roll_no')\n    sb['avg_best'] = sb.groupby('college_id')['best_ctc'].transform('mean')\n    above = sb[sb.best_ctc > sb.avg_best]\n    return above.assign(college_avg=above.avg_best.round(2))[['name', 'best_ctc', 'college_avg']]\n"
+ }
+}
