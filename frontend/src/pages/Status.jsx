@@ -22,7 +22,7 @@ export function statusRows(s) {
 }
 
 export default function Status() {
-  usePageMeta({ title: 'Status', description: 'Is Nm7 working right now? Website, API and email.', path: '/status' });
+  usePageMeta({ title: 'Status', description: 'Is Nm7 working right now? Website, API and email.', path: '/status', noindex: true, follow: true }); // an ops page, not for search
   const [s, setS] = useState(LIVE ? null : { api: 'ok', email: 'ok', checkedAt: Date.now() });
   useEffect(() => {
     if (!LIVE) return undefined;
