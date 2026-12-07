@@ -471,3 +471,9 @@ def test_the_real_bank_has_pseudocode_and_switches_the_three_sections_on(monkeyp
         sec = next(s for s in fresh(tid, 3)["sections"] if s["id"] == sid)
         assert {x["topic"] for x in sec["items"]} == {PSEUDO}
         assert all(E.question_view(x["qid"]).get("code") for x in sec["items"])
+
+
+def test_card_lines_have_no_stale_not_ready_wording():
+    for tid in E.catalog():
+        line = E.catalog()[tid].get("line", "").lower()
+        assert "once it is ready" not in line and "once the bank" not in line, tid
