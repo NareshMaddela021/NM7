@@ -26,6 +26,25 @@ describe('practice on a phone', () => {
     expect(css).toMatch(/\.pp-tabs-wrap::after \{[^}]*linear-gradient/);
     expect(css).toMatch(/\.pp-lt-short \{ display: inline; \}/);
   });
+  it('the SQL page is the coding page\'s fixed height on a wide screen and stacks with a scrolling page at 900px and under', () => {
+    // the coding page: .pp-grid fills the window under the header, panels clip and .pp-body scrolls inside
+    expect(rule('.pp-grid')).toContain('height: calc(100vh - 150px)');
+    expect(rule('.pp-pane')).toMatch(/min-height: 0;[^}]*overflow: hidden/);
+    expect(rule('.pp-body')).toMatch(/overflow: auto; flex: 1; min-height: 0/);
+    // SQL reuses .pp-grid (SqlProblem.jsx), so its grid rows stretch instead of growing with the question
+    expect(rule('.sq-grid')).not.toContain('align-items: start');
+    const wide = css.slice(css.indexOf('@media (min-width: 901px) {'));
+    const wideBlock = wide.slice(0, wide.indexOf('\n}'));
+    expect(wideBlock).toContain('.sq-right { min-height: 0; grid-template-rows: minmax(0, auto) auto minmax(140px, 1fr);');
+    expect(wideBlock).toContain('.sq-right.sq-three { grid-template-rows: minmax(0, 1fr);');
+    // stacked: the page scrolls as before (no fixed height), and the editor is its stacked height
+    const at = css.indexOf('.sq-grid.sq-split { grid-template-columns');
+    const media = css.slice(css.indexOf('@media (max-width: 900px)', at));
+    const block = media.slice(0, media.indexOf('\n}'));
+    expect(block).toContain('.sq-grid.pp-grid { height: auto; min-height: 0; }');
+    expect(block).toContain('.sq-editor.sq-sized { height: auto; min-height: 260px; }');
+    expect(css.indexOf('.sq-grid.pp-grid { height: auto')).toBeGreaterThan(css.indexOf('.pp-full .pp-grid {'));
+  });
   it('the SQL page hides both drag handles where its panels stack (900px and under)', () => {
     const at = css.indexOf('.sq-grid.sq-split { grid-template-columns');
     expect(at).toBeGreaterThan(0);

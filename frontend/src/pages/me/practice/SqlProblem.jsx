@@ -6,6 +6,8 @@
 // from problem/EditorTools and remembered the same way), and Previous / Next (or Next topic) at the top.
 // Two drag handles (problem/Divider, as on the coding page): question | answer, and editor / result; arrow keys move
 // them, double-click resets them, both are remembered and both are hidden while the panels stack on a phone.
+// On a wide screen the page is the coding page's fixed height (.pp-grid): the question scrolls inside its panel and
+// the editor, Run / Submit and the result stay in view; at 900px and under the panels stack and the page scrolls.
 // Description ends with the 3 hints (closed) and Similar questions.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -41,6 +43,19 @@ export const isBlankAnswer = (dialect, code) => (dialect === 'pandas' ? !String(
  *  and the editor's height in px (Default layout only, where the result is under the editor). */
 export const SQL_SPLIT = { min: 25, max: 70, def: 50, step: 2 };
 export const SQL_EDITOR = { min: 200, max: 720, def: 320, step: 20 };
+/** On a wide screen the grid is the window's height (as on the coding page): the result under the editor keeps at
+ *  least this many px (the same number as .sq-right's last row in practice.css), so the editor handle stops there. */
+export const SQL_RESULT_MIN = 140;
+const DIVIDER_Y = 22; // the editor handle's row: 10px plus the column's 12px gaps less its -6px margins
+/** The tallest editor that leaves the result its minimum: the column's bottom less the answer panel's bar and buttons
+ *  under the editor, the handle and the result. No measured column (stacked, or not laid out): SQL_EDITOR.max. */
+export function editorRoom(column, pane, editorEl) {
+  const c = column?.getBoundingClientRect?.();
+  const p = pane?.getBoundingClientRect?.();
+  const e = editorEl?.getBoundingClientRect?.();
+  if (!c || !p || !e || !c.height) return SQL_EDITOR.max;
+  return Math.floor(c.bottom - e.top - (p.bottom - e.bottom) - DIVIDER_Y - SQL_RESULT_MIN);
+}
 const fitSplit = clampTo(SQL_SPLIT.min, SQL_SPLIT.max, SQL_SPLIT.def);
 const fitEditor = clampTo(SQL_EDITOR.min, SQL_EDITOR.max, SQL_EDITOR.def);
 const runName = (k) => (k === 0 ? 'Sample rows' : `Hidden dataset ${k}`);
@@ -186,6 +201,8 @@ export default function SqlProblem() {
   const editorBox = useRef(null);
   const editor = useRef(null);
   const root = useRef(null);
+  const right = useRef(null);
+  const answer = useRef(null);
   const phone = usePhone();
   const store = useProblem(id);
   const saved = store.saved;
@@ -298,6 +315,8 @@ export default function SqlProblem() {
   const three = !focusOn && layout !== 'default';
   const resizable = !phone && !focusOn; // the question | answer handle (hidden by CSS too while the panels stack)
   const tall = !phone && !three; // the editor / result handle: only where the result sits under the editor
+  // the editor handle's limit: 200-720px, and never so tall that the result drops under its minimum
+  const fitEditorRoom = (n) => Math.max(SQL_EDITOR.min, Math.min(fitEditor(n), editorRoom(right.current, answer.current, editorBox.current)));
   const resultPane = <section className="pp-pane" aria-label="Result"><div className="pp-body"><Result res={res} /></div></section>;
   const T = topicOfId(id);
   return (
@@ -314,7 +333,7 @@ export default function SqlProblem() {
         )}
       </nav>
       <div className={`pp-ws sq-ws ${full ? 'pp-full' : ''}`} ref={root} data-testid="sq-workspace" data-layout={layout} data-focus={focusOn ? '1' : undefined}>
-        <div className={`sq-grid ${focusOn ? 'sq-focus' : three ? 'sq-wide' : ''} ${resizable ? 'sq-split' : ''}`} ref={grid} style={resizable ? { '--sq-split': `${split}%` } : undefined}>
+        <div className={`pp-grid sq-grid ${focusOn ? 'sq-focus' : three ? 'sq-wide' : ''} ${resizable ? 'sq-split' : ''}`} ref={grid} style={resizable ? { '--sq-split': `${split}%` } : undefined}>
           {!focusOn && (
             <section className="pp-pane" aria-label="Question">
               <div className="pp-tabs" role="tablist" aria-label="Question">
@@ -349,8 +368,8 @@ export default function SqlProblem() {
             </section>
           )}
           {resizable && <Divider value={split} min={SQL_SPLIT.min} max={SQL_SPLIT.max} def={SQL_SPLIT.def} step={SQL_SPLIT.step} set={(n) => setPrefs({ sqlSplit: n })} boxRef={grid} label="Resize the question panel" testid="sq-divider" />}
-          <div className={`sq-right ${three ? 'sq-three' : ''}`}>
-            <section className="pp-pane" aria-label="Your answer">
+          <div className={`sq-right ${three ? 'sq-three' : ''}`} ref={right}>
+            <section className="pp-pane" aria-label="Your answer" ref={answer}>
               <div className="pp-bar" role="toolbar" aria-label="Answer tools">
                 <label className="pp-lang">
                   <span className="sr-only">Dialect</span>
@@ -390,7 +409,7 @@ export default function SqlProblem() {
             </section>
             {three
               ? <div className="sq-side">{layout === 'notes' && <NotesPanel notes={saved?.notes || ''} setNotes={store.setNotes} saving={store.saving} />}{resultPane}</div>
-              : <>{tall && <Divider axis="y" value={editorH} min={SQL_EDITOR.min} max={SQL_EDITOR.max} def={SQL_EDITOR.def} step={SQL_EDITOR.step} set={(n) => setPrefs({ sqlEditor: n })} boxRef={editorBox} label="Resize the editor" testid="sq-divider-y" />}{resultPane}</>}
+              : <>{tall && <Divider axis="y" value={editorH} min={SQL_EDITOR.min} max={SQL_EDITOR.max} def={SQL_EDITOR.def} step={SQL_EDITOR.step} clamp={fitEditorRoom} set={(n) => setPrefs({ sqlEditor: n })} boxRef={editorBox} label="Resize the editor" testid="sq-divider-y" />}{resultPane}</>}
           </div>
         </div>
       </div>
