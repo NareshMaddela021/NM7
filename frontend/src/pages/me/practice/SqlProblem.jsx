@@ -2,17 +2,23 @@
 // the model answer, my submissions; the editor (autosaved per dialect), Run (the sample rows: your output next to the
 // expected one) and Submit (the sample rows and 2-3 hidden datasets). Everything runs in this browser: SQLite (sql.js,
 // the default), PostgreSQL (PGlite) or Pandas (Pyodide), picked in the dialect list and remembered per person.
+// The editor's toolbar has the coding page's tools (Format, Dark, font size, Full screen, Layouts, Focus mode; shared
+// from problem/EditorTools and remembered the same way), and Previous / Next (or Next topic) at the top.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { IcArrowLeft, IcCheck, IcPlay, IcRefresh, IcStop, IcUpload, IcX } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCheck, IcEdit, IcPlay, IcRefresh, IcStop, IcUpload, IcX } from '../../../components/icons';
 import { LEVEL_NAME } from '../../../lib/coding';
 import { useProblem } from '../../../lib/codingStore';
-import { judgeRuns, loadDataset, loadProblem, setupOf, setupsFor, sqlTopicById, topicOfId } from '../../../lib/sql';
+import { judgeRuns, loadDataset, loadProblem, loadTopic, setupOf, setupsFor, sqlNeighbours, sqlNextTopicStart, sqlTopicById, topicOfId } from '../../../lib/sql';
 import { DIALECTS, dialectById, hasDialects, loadDialectAnswers, otherKind, pgSetupsFor, starterFor } from '../../../lib/sql/dialects';
-import { usePracticePrefs } from '../../../lib/practicePrefs';
+import { LAYOUTS, usePracticePrefs } from '../../../lib/practicePrefs';
+import { formatCode } from '../../../lib/coding/formatCode';
+import { formatSql, isBlankSql } from '../../../lib/sql/formatSql';
 import { runSql } from '../../../lib/sql/run';
 import CodeEditor from '../../playground/CodeEditor';
 import { Hints } from './problem/Question';
+import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
+import { NotesPanel } from './problem/TestPanel';
 import '../../../styles/practice.css';
 
 const TABS = [['desc', 'Description'], ['hints', 'Hints'], ['solution', 'Solution'], ['subs', 'My submissions']];
@@ -23,6 +29,10 @@ const LANG_NAME = { sql: 'SQLite', postgres: 'PostgreSQL', pandas: 'Pandas' };
 const PG_TYPE = (col, type) => (/^REAL$/i.test(type) ? 'NUMERIC' : /^TEXT$/i.test(type) && /_(date|on)$/.test(col) ? 'DATE' : /^TEXT$/i.test(type) && /_(time|at)$/.test(col) ? 'TIMESTAMP' : type);
 const PD_TYPE = { INTEGER: 'int', REAL: 'float', TEXT: 'str' };
 const colType = (dialect, col, type) => (dialect === 'postgres' ? PG_TYPE(col, type) : dialect === 'pandas' ? PD_TYPE[String(type).toUpperCase()] || type : type);
+/** The layouts SQL offers: the coding page's, without Debug (a remembered Debug shows as Default here). */
+export const SQL_LAYOUTS = LAYOUTS.filter((l) => l.id !== 'debug');
+/** Nothing to run: only spaces and comments (SQL: -- and block comments; Pandas: #). */
+export const isBlankAnswer = (dialect, code) => (dialect === 'pandas' ? !String(code || '').split('\n').some((l) => l.trim() && !l.trim().startsWith('#')) : isBlankSql(code));
 const runName = (k) => (k === 0 ? 'Sample rows' : `Hidden dataset ${k}`);
 
 /** A result table; NULL shown as NULL. */
@@ -154,7 +164,13 @@ export default function SqlProblem() {
   const [res, setRes] = useState(null);
   const [editorState, setEditorState] = useState('loading');
   const [resetKey, setResetKey] = useState(0);
+  const [nav, setNav] = useState(null);
+  const [focus, setFocus] = useState(false);
+  const [note, setNote] = useState('');
   const job = useRef(null);
+  const editor = useRef(null);
+  const root = useRef(null);
+  const phone = usePhone();
   const store = useProblem(id);
   const saved = store.saved;
   const [prefs, setPrefs] = usePracticePrefs();
@@ -165,6 +181,27 @@ export default function SqlProblem() {
   const D = dialectById(dialect);
   const code = saved && p ? saved.codes[D.lang] || starterFor(dialect, p) : '';
   const other = saved && p ? otherKind(dialect, code, p, prefs.sqlLast) : null;
+  const { dark, fontSize } = prefs;
+  const layout = phone || !SQL_LAYOUTS.some((l) => l.id === prefs.layout) ? 'default' : prefs.layout;
+  const focusOn = focus && !phone;
+  const say = (text) => { setNote(text); if (text) setTimeout(() => setNote((n) => (n === text ? '' : n)), 4000); };
+  const [full, fullscreen] = useFullscreen(root, () => say('Full screen is not available in this browser.'));
+
+  // Previous / Next in this topic; after its last problem, the next live topic's first Easy problem
+  useEffect(() => {
+    let on = true;
+    setNav(null);
+    loadTopic(topicOfId(id)).then(async (list) => {
+      const n = sqlNeighbours(list, id);
+      if (!on) return;
+      const last = !n.next && list.some((x) => x.id === id);
+      setNav({ ...n, nextStart: last ? undefined : null });
+      if (!last) return;
+      const start = await sqlNextTopicStart(topicOfId(id)).catch(() => null);
+      if (on) setNav((v) => ({ ...v, nextStart: start }));
+    }, () => on && setNav({ prev: null, next: null, nextStart: null }));
+    return () => { on = false; };
+  }, [id]);
 
   useEffect(() => {
     let on = true;
@@ -194,6 +231,7 @@ export default function SqlProblem() {
   const go = useCallback(async (kind) => {
     if (!p || !ds || !saved) return;
     job.current?.stop();
+    if (isBlankAnswer(dialect, code)) { job.current = null; setRes({ status: 'error', kind, error: 'Write a query first.' }); return; }
     const at = Date.now();
     setRes({ status: 'running', kind, dialect });
     let a = null;
@@ -231,75 +269,106 @@ export default function SqlProblem() {
   }
   const topic = sqlTopicById(topicOfId(p.id));
   const running = res?.status === 'running';
+  const format = () => {
+    const tidy = dialect === 'pandas' ? formatCode('python', code) : formatSql(code);
+    if (tidy === code || tidy.trim() === code.trim()) { say(dialect === 'pandas' ? 'Your code is already tidy.' : 'Your SQL is already tidy.'); return; }
+    if (!editor.current?.replaceAll(tidy)) store.setCode(D.lang, tidy);
+    say(dialect === 'pandas' ? 'Formatted: indentation in steps of 4, no spaces at line ends.' : 'Formatted: keywords in capitals, each clause on its own line.');
+  };
+  const setLayout = (to) => setPrefs({ layout: to });
+  const three = !focusOn && layout !== 'default';
+  const resultPane = <section className="pp-pane" aria-label="Result"><div className="pp-body"><Result res={res} /></div></section>;
+  const T = topicOfId(id);
   return (
     <div className="stack g12 sq-page">
-      <Link className="px-back" to={`/me/practice/sql?topic=${topic?.id || ''}`}><IcArrowLeft size={16} />{topic ? `${topic.n}. ${topic.name}` : 'SQL practice'}</Link>
-      <div className="sq-grid">
-        <section className="pp-pane" aria-label="Question">
-          <div className="pp-tabs" role="tablist" aria-label="Question">
-            {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="pp-tab" onClick={() => setTab(k)} data-testid={`sq-tab-${k}`}>{l}</button>)}
-          </div>
-          <div className="pp-body stack g16">
-            {tab === 'desc' && (
-              <>
-                <div className="stack g8">
-                  <h1 className="pp-title">{p.code}. {p.title}</h1>
-                  <span className="row g8"><span className={`px-lv px-lv-${p.level}`}>{LEVEL_NAME[p.level]}</span>{saved?.solved && <span className="px-solved"><IcCheck size={14} />Solved</span>}</span>
-                </div>
-                <p data-testid="sq-text">{p.text}</p>
-                <Tables preview={preview} p={p} dialect={dialect} />
-                {p.examples.map((e, k) => (
-                  <div key={k} className="stack g4 pp-example">
-                    <strong className="small">Example {k + 1}</strong>
-                    <pre className="px-pre">{`${e.input}\n-> ${e.output}`}</pre>
-                    {e.explanation && <p className="small muted">{e.explanation}</p>}
-                  </div>
-                ))}
-                {p.mysql && <p className="small muted">In MySQL: {p.mysql}</p>}
-                {dialect === 'pandas' && answers?.[p.id]?.pandasNote && <p className="small" data-testid="sq-pandas-note">In Pandas: {answers[p.id].pandasNote}</p>}
-              </>
-            )}
-            {tab === 'hints' && <Hints hints={p.hints} idPrefix="sq-hint" />}
-            {tab === 'solution' && <Solution key={p.id} p={p} dialect={dialect} answers={answers} />}
-            {tab === 'subs' && <Submissions list={saved?.submissions || []} />}
-          </div>
-        </section>
-        <section className="pp-pane" aria-label="Your answer">
-          <div className="pp-bar" role="toolbar" aria-label="Answer tools">
-            <label className="pp-lang">
-              <span className="sr-only">Dialect</span>
-              <select className="input" value={dialect} onChange={(e) => pick(e.target.value)} data-testid="sq-dialect">
-                {DIALECTS.map((d) => {
-                  const off = d.soon || (d.id !== 'sqlite' && !extraLive);
-                  return <option key={d.id} value={d.id} disabled={off}>{off ? `${d.label} (coming soon)` : d.label}</option>;
-                })}
-              </select>
-            </label>
-            <button type="button" className="pp-tool" onClick={() => { store.setCode(D.lang, starterFor(dialect, p)); setResetKey((k) => k + 1); }} disabled={!saved} data-testid="sq-reset"><IcRefresh size={16} />Reset</button>
-          </div>
-          {D.note && <p className="xs muted sq-dialect-note" data-testid="sq-dialect-note">{D.note}</p>}
-          {other && (
-            <p className="px-note small row g8 wrap" data-testid="sq-other-lang">
-              <span>This looks like {other === 'pandas' ? 'Pandas (Python)' : 'SQL'}.</span>
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => switchTo(other)} data-testid="sq-other-lang-yes">Switch to {dialectById(other).label}</button>
-            </p>
+      <nav className="pp-top" aria-label="Problems">
+        <Link className="px-back" to={`/me/practice/sql?topic=${topic?.id || ''}`}><IcArrowLeft size={16} />{topic ? `${topic.n}. ${topic.name}` : 'SQL practice'}</Link>
+        {nav && (
+          <span className="row g8">
+            {nav.prev ? <Link className="btn btn-outline pp-navbtn" to={`/me/practice/sql/${nav.prev.id}`} data-testid="px-prev" aria-label="Previous problem"><IcArrowLeft size={16} />Previous</Link> : null}
+            {nav.next ? <Link className="btn btn-outline pp-navbtn" to={`/me/practice/sql/${nav.next.id}`} data-testid="px-next" aria-label="Next problem">Next<IcArrowRight size={16} /></Link> : null}
+            {!nav.next && nav.nextStart ? <Link className="btn btn-outline pp-navbtn" to={`/me/practice/sql/${nav.nextStart.id}`} data-testid="px-next-topic" aria-label={`Next topic: ${sqlTopicById(topicOfId(nav.nextStart.id))?.name || ''}`}>Next topic<IcArrowRight size={16} /></Link> : null}
+            {!nav.next && nav.nextStart === null && T ? <Link className="btn btn-outline pp-navbtn" to="/me/practice/sql" data-testid="px-all-topics">Back to all topics</Link> : null}
+          </span>
+        )}
+      </nav>
+      <div className={`pp-ws sq-ws ${full ? 'pp-full' : ''}`} ref={root} data-testid="sq-workspace" data-layout={layout} data-focus={focusOn ? '1' : undefined}>
+        <div className={`sq-grid ${focusOn ? 'sq-focus' : three ? 'sq-wide' : ''}`}>
+          {!focusOn && (
+            <section className="pp-pane" aria-label="Question">
+              <div className="pp-tabs" role="tablist" aria-label="Question">
+                {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="pp-tab" onClick={() => setTab(k)} data-testid={`sq-tab-${k}`}>{l}</button>)}
+              </div>
+              <div className="pp-body stack g16">
+                {tab === 'desc' && (
+                  <>
+                    <div className="stack g8">
+                      <h1 className="pp-title">{p.code}. {p.title}</h1>
+                      <span className="row g8"><span className={`px-lv px-lv-${p.level}`}>{LEVEL_NAME[p.level]}</span>{saved?.solved && <span className="px-solved"><IcCheck size={14} />Solved</span>}</span>
+                    </div>
+                    <p data-testid="sq-text">{p.text}</p>
+                    <Tables preview={preview} p={p} dialect={dialect} />
+                    {p.examples.map((e, k) => (
+                      <div key={k} className="stack g4 pp-example">
+                        <strong className="small">Example {k + 1}</strong>
+                        <pre className="px-pre">{`${e.input}\n-> ${e.output}`}</pre>
+                        {e.explanation && <p className="small muted">{e.explanation}</p>}
+                      </div>
+                    ))}
+                    {p.mysql && <p className="small muted">In MySQL: {p.mysql}</p>}
+                    {dialect === 'pandas' && answers?.[p.id]?.pandasNote && <p className="small" data-testid="sq-pandas-note">In Pandas: {answers[p.id].pandasNote}</p>}
+                  </>
+                )}
+                {tab === 'hints' && <Hints hints={p.hints} idPrefix="sq-hint" />}
+                {tab === 'solution' && <Solution key={p.id} p={p} dialect={dialect} answers={answers} />}
+                {tab === 'subs' && <Submissions list={saved?.submissions || []} />}
+              </div>
+            </section>
           )}
-          <div className="pp-editor sq-editor">
-            {!saved ? <p className="muted pg-editor-note" role="status">Loading your SQL...</p>
-              : editorState === 'failed'
-                ? <textarea className="px-code pp-plain" value={code} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" onChange={(e) => store.setCode(D.lang, e.target.value)} aria-label={`${D.label} for ${p.title}`} data-testid="sq-code" />
-                : <CodeEditor files={[{ name: D.file, text: code }]} active={D.file} docKey={`${p.id}:${dialect}:${resetKey}`} onChange={(_, text) => store.setCode(D.lang, text)} fontSize={14} tabSize={D.mode === 'python' ? 4 : 2}
-                    label={`${D.label} for ${p.title}`} loadingText="Loading the editor..." failedText="The editor did not load." onState={setEditorState} />}
+          <div className={`sq-right ${three ? 'sq-three' : ''}`}>
+            <section className="pp-pane" aria-label="Your answer">
+              <div className="pp-bar" role="toolbar" aria-label="Answer tools">
+                <label className="pp-lang">
+                  <span className="sr-only">Dialect</span>
+                  <select className="input" value={dialect} onChange={(e) => pick(e.target.value)} data-testid="sq-dialect">
+                    {DIALECTS.map((d) => {
+                      const off = d.soon || (d.id !== 'sqlite' && !extraLive);
+                      return <option key={d.id} value={d.id} disabled={off}>{off ? `${d.label} (coming soon)` : d.label}</option>;
+                    })}
+                  </select>
+                </label>
+                <button type="button" className="pp-tool" onClick={format} disabled={!saved} data-testid="sq-format"><IcEdit size={16} />Format</button>
+                <button type="button" className="pp-tool" onClick={() => { store.setCode(D.lang, starterFor(dialect, p)); setResetKey((k) => k + 1); }} disabled={!saved} data-testid="sq-reset"><IcRefresh size={16} />Reset</button>
+                <ViewTools dark={dark} fontSize={fontSize} setPrefs={setPrefs} phone={phone} full={full} onFullscreen={fullscreen} layout={layout} setLayout={setLayout} focus={focusOn} setFocus={setFocus} layouts={SQL_LAYOUTS} />
+              </div>
+              {note && <p className="px-note pp-flash" role="status" data-testid="sq-note">{note}</p>}
+              {D.note && <p className="xs muted sq-dialect-note" data-testid="sq-dialect-note">{D.note}</p>}
+              {other && (
+                <p className="px-note small row g8 wrap" data-testid="sq-other-lang">
+                  <span>This looks like {other === 'pandas' ? 'Pandas (Python)' : 'SQL'}.</span>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => switchTo(other)} data-testid="sq-other-lang-yes">Switch to {dialectById(other).label}</button>
+                </p>
+              )}
+              <div className={`pp-editor sq-editor ${dark ? 'dark' : ''}`}>
+                {!saved ? <p className="muted pg-editor-note" role="status">Loading your SQL...</p>
+                  : editorState === 'failed'
+                    ? <textarea className="px-code pp-plain" value={code} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" onChange={(e) => store.setCode(D.lang, e.target.value)} aria-label={`${D.label} for ${p.title}`} data-testid="sq-code" />
+                    : <CodeEditor ref={editor} files={[{ name: D.file, text: code }]} active={D.file} docKey={`${p.id}:${dialect}:${resetKey}`} onChange={(_, text) => store.setCode(D.lang, text)} dark={dark} fontSize={fontSize} tabSize={D.mode === 'python' ? 4 : 2}
+                        label={`${D.label} for ${p.title}`} loadingText="Loading the editor..." failedText="The editor did not load." onState={setEditorState} />}
+              </div>
+              <div className="pp-actions">
+                {running
+                  ? <button type="button" className="btn btn-ink" onClick={() => { job.current?.stop(); }}><IcStop size={16} />Stop</button>
+                  : <button type="button" className="btn btn-outline" onClick={() => go('run')} disabled={!saved || !ds} data-testid="sq-run"><IcPlay size={16} />Run</button>}
+                <button type="button" className="btn btn-signal" onClick={() => go('submit')} disabled={!saved || !ds || running} data-testid="sq-submit"><IcUpload size={16} />Submit</button>
+                <span className="xs muted">{store.error ? <span className="error">{store.error}</span> : store.saving ? 'Saving...' : 'Saved'}</span>
+              </div>
+            </section>
+            {three
+              ? <div className="sq-side">{layout === 'notes' && <NotesPanel notes={saved?.notes || ''} setNotes={store.setNotes} saving={store.saving} />}{resultPane}</div>
+              : resultPane}
           </div>
-          <div className="pp-actions">
-            {running
-              ? <button type="button" className="btn btn-ink" onClick={() => { job.current?.stop(); }}><IcStop size={16} />Stop</button>
-              : <button type="button" className="btn btn-outline" onClick={() => go('run')} disabled={!saved || !ds} data-testid="sq-run"><IcPlay size={16} />Run</button>}
-            <button type="button" className="btn btn-signal" onClick={() => go('submit')} disabled={!saved || !ds || running} data-testid="sq-submit"><IcUpload size={16} />Submit</button>
-            <span className="xs muted">{store.error ? <span className="error">{store.error}</span> : store.saving ? 'Saving...' : 'Saved'}</span>
-          </div>
-          <div className="pp-body"><Result res={res} /></div>
-        </section>
+        </div>
       </div>
     </div>
   );

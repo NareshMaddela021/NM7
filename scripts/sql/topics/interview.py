@@ -1475,3 +1475,61 @@ WHERE pairs.bills = (SELECT MAX(bills) FROM pairs);
               "SELECT 70000 + n.i, p.id, 1, '2025-06-01', 'cash' FROM n, "
               "(SELECT 0 AS id UNION ALL SELECT 3 UNION ALL SELECT 999) p;")]),
 ]
+
+
+# ---- more hidden rows -------------------------------------------------------------------------------------------
+# Rows that catch more wrong answers: a value whose ROUND matters (more than two decimals before rounding), rows
+# stored out of order so that leaving out the final ORDER BY changes the result, ties that RANK and ROW_NUMBER number
+# differently, and rows that an INNER JOIN drops but a LEFT JOIN keeps. build_topic.py adds each entry as one more
+# hidden check; MORE_EQUIVALENT lists the mutants no data can catch, with the reason.
+def reorder(table, order):
+    """Store a table's rows again in the given order (same rows, a different scan order)."""
+    return (f"CREATE TABLE tmp_{table} AS SELECT * FROM {table}; DELETE FROM {table}; "
+            f"INSERT INTO {table} SELECT * FROM tmp_{table} ORDER BY {order}; DROP TABLE tmp_{table};")
+
+
+TOL = ("the values here are many thousands of rupees, and taking the ROUND away changes them by less than 0.005, "
+       "which is below the judge's number tolerance (1e-6 of the value), so the results count as equal")
+GROUPED = ("the final ORDER BY sorts by the GROUP BY key, and SQLite sorts the groups by that key to form them, so "
+           "the rows come out in this order with or without ORDER BY; no hidden rows can change that")
+
+
+def by_rowid(table, col):
+    return (f"{col} is the INTEGER PRIMARY KEY of {table} (its rowid): SQLite reads {table} in rowid order (looking any "
+            f"joined rows up by key), so the rows come out by {col} with or without ORDER BY; no hidden rows can change "
+            "that")
+WINDOWED = ("the window function's OVER (ORDER BY ...) makes SQLite sort the rows in that same order to compute it, so "
+            "they come out in this order with or without the final ORDER BY; no hidden rows can change that")
+
+
+MORE_CHECKS = {
+    "E12": ("h1", "INSERT INTO customers (customer_id, name, city, pincode, signup_date) "
+                  "VALUES (901, 'Nikhil Joshi', 'Pune', '411001', '2024-05-20');"),
+    "M1": ("h1", "INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, join_date, city) "
+                 "SELECT 901, 'Neha Kulkarni', 1, 102, MAX(salary), '2024-04-01', 'Pune' FROM employees WHERE dept_id = 1;"),
+    "M6": ("h1", "INSERT INTO products (product_id, name, category, price) VALUES (901, 'Ragi Flour 1kg', 'Grains', 85.0); "
+                 "INSERT INTO sales (bill_no, product_id, qty, sale_date, payment_mode) VALUES "
+                 "(1010, 901, 8, '2024-09-05', 'cash'), (1011, 901, 7, '2024-09-06', 'UPI');"),
+    "M18": ("h1", "INSERT INTO players (player_id, name, team_id, role) VALUES (901, 'Aditya Rane', 1, 'batter'); "
+                  "INSERT INTO batting (match_id, player_id, runs, balls) VALUES (1, 901, 45, 31);"),
+}
+
+MORE_EQUIVALENT = {
+    "E5": {"L5 order: ORDER BY month -> no ORDER BY": GROUPED},
+    "E12": {"L3 join: JOIN -> LEFT JOIN":
+            "a customer with no orders (the hidden rows have one) makes a LEFT JOIN group of exactly one row, so its "
+            "COUNT(*) is 1, and HAVING COUNT(*) >= 3 can never keep it"},
+    "E13": {"L4 order: ORDER BY match_date, match_id -> no ORDER BY": WINDOWED},
+    "M7": {"L8 round: ROUND(AVG(amount), 2) -> (AVG(amount))":
+           "amounts have at most two decimals, so the median is one amount or the mean of two; only an exact half-cent "
+           "mean would change, and engines round an exact half differently, so the hidden rows leave that case out"},
+    "M8": {"L10 order: ORDER BY sale_date -> no ORDER BY": WINDOWED},
+    "M9": {"L10 order: ORDER BY month -> no ORDER BY": WINDOWED},
+    "M13": {"L8 order: ORDER BY lesson_id -> no ORDER BY": GROUPED},
+    "H3": {"L18 order: ORDER BY cohort -> no ORDER BY": GROUPED},
+    "H4": {"L13 order: ORDER BY month -> no ORDER BY": WINDOWED},
+    "H5": {"L18 order: ORDER BY u.plan -> no ORDER BY": GROUPED},
+    "H7": {"L3 rank: RANK() -> ROW_NUMBER()":
+           "same_pay = 1 already demands that nobody else on the team has the top salary, so the top row is unique and "
+           "RANK and ROW_NUMBER both give it 1"},
+}

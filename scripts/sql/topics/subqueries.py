@@ -1294,3 +1294,52 @@ ORDER BY b.match_id, p.name;
        ("h3", "")],
       ordered=True),
 ]
+
+
+# ---- more hidden rows -------------------------------------------------------------------------------------------
+# Rows that catch more wrong answers: a value whose ROUND matters (more than two decimals before rounding), rows
+# stored out of order so that leaving out the final ORDER BY changes the result, ties that RANK and ROW_NUMBER number
+# differently, and rows that an INNER JOIN drops but a LEFT JOIN keeps. build_topic.py adds each entry as one more
+# hidden check; MORE_EQUIVALENT lists the mutants no data can catch, with the reason.
+def reorder(table, order):
+    """Store a table's rows again in the given order (same rows, a different scan order)."""
+    return (f"CREATE TABLE tmp_{table} AS SELECT * FROM {table}; DELETE FROM {table}; "
+            f"INSERT INTO {table} SELECT * FROM tmp_{table} ORDER BY {order}; DROP TABLE tmp_{table};")
+
+
+TOL = ("the values here are many thousands of rupees, and taking the ROUND away changes them by less than 0.005, "
+       "which is below the judge's number tolerance (1e-6 of the value), so the results count as equal")
+GROUPED = ("the final ORDER BY sorts by the GROUP BY key, and SQLite sorts the groups by that key to form them, so "
+           "the rows come out in this order with or without ORDER BY; no hidden rows can change that")
+
+
+def by_rowid(table, col):
+    return (f"{col} is the INTEGER PRIMARY KEY of {table} (its rowid): SQLite reads {table} in rowid order (looking any "
+            f"joined rows up by key), so the rows come out by {col} with or without ORDER BY; no hidden rows can change "
+            "that")
+
+
+MORE_CHECKS = {
+    "H9": ("h1", "INSERT INTO sales (bill_no, product_id, qty, sale_date, payment_mode) VALUES "
+                 "(2001, 999, 2, '2024-10-05', 'cash'), (2002, 1, 1, '2024-10-06', 'UPI'), (2002, 998, 1, '2024-10-06', 'UPI');"),
+    "H10": ("h1", "INSERT INTO players (player_id, name, team_id, role) VALUES (901, 'Aarav Joshi', 1, 'batter'); "
+                  "INSERT INTO batting (match_id, player_id, runs, balls) VALUES (1, 901, 50, 40);"),
+}
+
+SALES_B = ("the WHERE tests the bill total, and that total is SUM(s.qty * p.price) over columns of the joined products "
+           "table: a line whose product is unknown adds NULL, so a bill with some unknown lines keeps the same total and a "
+           "bill of only unknown lines (the hidden rows have both) gets a NULL total that the WHERE drops")
+
+MORE_EQUIVALENT = {
+    "H1": {"L1 round: ROUND(AVG(e.salary), 2) -> (AVG(e.salary))": TOL},
+    "H8": {"all joins: JOIN -> LEFT JOIN": "the WHERE compares o.ctc_lpa with the college's best offer, and o.ctc_lpa is "
+                                           "NULL on every row the LEFT JOINs add (a college with no students, a student "
+                                           "with no offers), so those rows are dropped either way"},
+    "H9": {"L4 join: JOIN -> LEFT JOIN": SALES_B + "; the average (L9 join) skips that NULL total",
+           "L9 join: JOIN -> LEFT JOIN": "the average is AVG of the same bill totals, built from the joined products "
+                                         "table's price; a bill of only unknown products has a NULL total, which AVG "
+                                         "skips, and a bill with some unknown lines keeps the same total",
+           "all joins: JOIN -> LEFT JOIN": SALES_B + ", and the average skips that NULL total",
+           "L1 round: ROUND(total, 2) -> (total)": "qty is a whole number and every price has at most two decimals, so a "
+                                                   "bill total already has at most two decimals and ROUND changes nothing"},
+}
