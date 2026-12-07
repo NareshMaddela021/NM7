@@ -673,6 +673,8 @@ def question_view(qid: str) -> dict[str, Any]:
         out["passage"] = q["passage"]
     if q.get("data"):
         out["data"] = q["data"]
+    if q.get("code"):
+        out["code"] = q["code"]  # a pseudocode snippet
     return out
 
 

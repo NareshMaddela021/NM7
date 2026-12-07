@@ -452,3 +452,22 @@ def test_the_outline_marks_the_whole_block_current():
     v = E.running_view(a, T0 + mins(1))
     assert [s["state"] for s in v["sections"]] == ["current", "current", "current", "upcoming"]
     assert v["section"]["index"] == 1
+
+
+def test_the_real_bank_has_pseudocode_and_switches_the_three_sections_on(monkeypatch):
+    real = E.index_bank(json.loads((E.HERE / "bank.json").read_text(encoding="utf-8")))
+    monkeypatch.setattr(E, "bank", lambda: real)
+    assert sum(q["topic"] == PSEUDO for q in real["questions"]) == 300
+    ni = {tid: E.test_view(E.catalog()[tid])["notIncluded"] for tid in ("infosys", "accenture", "capgemini")}
+    assert ni == {
+        "infosys": ["Essay"],
+        "accenture": ["MS Office", "Networking and Cloud MCQs"],
+        "capgemini": ["Technical MCQs", "Game-based test", "Behavioural"],
+    }
+    assert ("Pseudocode", 5, 10, None) in rows("infosys")
+    assert ("Pseudocode", 18, 90, "cognitive") in rows("accenture")
+    assert ("Technical (pseudocode)", 40, 40, None) in rows("capgemini")
+    for tid, sid in (("infosys", "pseudocode"), ("accenture", "pseudocode"), ("capgemini", "technical")):
+        sec = next(s for s in fresh(tid, 3)["sections"] if s["id"] == sid)
+        assert {x["topic"] for x in sec["items"]} == {PSEUDO}
+        assert all(E.question_view(x["qid"]).get("code") for x in sec["items"])
