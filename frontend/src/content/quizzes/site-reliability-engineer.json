@@ -1,0 +1,1273 @@
+{
+  "passPct": 70,
+  "steps": {
+    "s1": {
+      "key": "srelinux",
+      "questions": [
+        {
+          "id": "srelinux-1",
+          "level": "easy",
+          "q": "Which command lists open files and the process holding each one?",
+          "code": "",
+          "options": [
+            "lsblk",
+            "lsof",
+            "lscpu",
+            "lsattr"
+          ],
+          "answer": 1,
+          "why": "lsof -i :8080 shows who holds a port."
+        },
+        {
+          "id": "srelinux-2",
+          "level": "easy",
+          "q": "A process uses 100% CPU and must stop cleanly. Which signal do you send first?",
+          "code": "",
+          "options": [
+            "SIGKILL (kill -9 PID)",
+            "SIGSTOP",
+            "SIGTERM (plain kill PID)",
+            "SIGINT to PID 1"
+          ],
+          "answer": 2,
+          "why": "SIGTERM lets it finish requests and close files; SIGKILL is the last resort."
+        },
+        {
+          "id": "srelinux-3",
+          "level": "medium",
+          "q": "An app logs 'Too many open files'. What do you check?",
+          "code": "",
+          "options": [
+            "The file descriptor limit (ulimit -n or LimitNOFILE) and whether the app leaks connections",
+            "Disk space only",
+            "The DNS servers",
+            "The CPU model"
+          ],
+          "answer": 0,
+          "why": "ls /proc/PID/fd | wc -l shows how many it holds now."
+        },
+        {
+          "id": "srelinux-4",
+          "level": "medium",
+          "q": "Which tool shows the system calls a running process makes?",
+          "code": "",
+          "options": [
+            "strace -p PID",
+            "top -s",
+            "dig",
+            "du -h"
+          ],
+          "answer": 0,
+          "why": "Useful when a process hangs: you see what it is waiting on."
+        },
+        {
+          "id": "srelinux-5",
+          "level": "medium",
+          "q": "iostat shows one disk near 100% util with high await. The bottleneck is…",
+          "code": "",
+          "options": [
+            "network bandwidth",
+            "DNS",
+            "disk I/O",
+            "CPU cache"
+          ],
+          "answer": 2,
+          "why": "Find the process with iotop or pidstat -d."
+        },
+        {
+          "id": "srelinux-6",
+          "level": "medium",
+          "q": "What does the TLS handshake do before HTTP data flows?",
+          "code": "",
+          "options": [
+            "Compresses images",
+            "Agrees on encryption keys and checks the server's certificate",
+            "Looks up DNS",
+            "Assigns an IP address"
+          ],
+          "answer": 1,
+          "why": "Expired or wrong certificates fail here."
+        },
+        {
+          "id": "srelinux-7",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "printf '200\\n500\\n200\\n404\\n500\\n500\\n' | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'",
+          "options": [
+            "200",
+            "404",
+            "3",
+            "500"
+          ],
+          "answer": 3,
+          "why": "uniq -c counts each code; sort -rn puts the most common first; awk prints the code."
+        },
+        {
+          "id": "srelinux-8",
+          "level": "hard",
+          "q": "dig shows the new IP for api.example.com, but the app still connects to the old one after a DNS change. A likely reason is…",
+          "code": "",
+          "options": [
+            "The disk is full",
+            "The TLS certificate is wrong",
+            "The old record is still cached (TTL not expired) in the app, its runtime or a local resolver",
+            "The CPU is too slow"
+          ],
+          "answer": 2,
+          "why": "Lower the TTL before a planned move; some runtimes cache DNS for ever by default."
+        },
+        {
+          "id": "srelinux-9",
+          "level": "easy",
+          "q": "A load balancer's health check is used to…",
+          "code": "",
+          "options": [
+            "send traffic only to backends that respond correctly",
+            "encrypt the disk",
+            "count users",
+            "rotate logs"
+          ],
+          "answer": 0,
+          "why": "Keep health checks cheap and about the instance itself."
+        },
+        {
+          "id": "srelinux-10",
+          "level": "hard",
+          "q": "Your app was killed and the server shows high memory use. What tells you if the OOM killer did it and why?",
+          "code": "",
+          "options": [
+            "ls -l /proc",
+            "The kernel log (dmesg or journalctl -k) with the OOM killer messages",
+            "The browser console",
+            "The DNS cache"
+          ],
+          "answer": 1,
+          "why": "The message lists the killed process and its memory use; in Kubernetes the pod shows OOMKilled."
+        }
+      ],
+      "tasks": [
+        "On a Linux VM, run a small web app, then use ss, lsof, strace and journalctl to show its port, open files, system calls and logs; write what each told you.",
+        "Trace one HTTPS request to a site you use: dig the DNS, curl -v the connection, and note the TCP, TLS and HTTP steps with timings."
+      ]
+    },
+    "s2": {
+      "key": "srecode",
+      "questions": [
+        {
+          "id": "srecode-1",
+          "level": "easy",
+          "q": "What does this print?",
+          "code": "codes = [200, 200, 500, 200, 503]\nprint(sum(1 for c in codes if c >= 500))",
+          "options": [
+            "3",
+            "1",
+            "2",
+            "5"
+          ],
+          "answer": 2,
+          "why": "500 and 503 are both 5xx server errors."
+        },
+        {
+          "id": "srecode-2",
+          "level": "easy",
+          "q": "Why write tests for automation scripts?",
+          "code": "",
+          "options": [
+            "So a change does not silently break a tool that runs in production",
+            "Tests make scripts run faster",
+            "Only to impress reviewers",
+            "Tests replace monitoring"
+          ],
+          "answer": 0,
+          "why": "Run them in CI on every pull request."
+        },
+        {
+          "id": "srecode-3",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import json\ns = '{\"service\": \"checkout\", \"latency_ms\": [120, 80, 300]}'\nd = json.loads(s)\nprint(max(d[\"latency_ms\"]) - min(d[\"latency_ms\"]))",
+          "options": [
+            "220",
+            "300",
+            "80",
+            "500"
+          ],
+          "answer": 0,
+          "why": "max is 300 and min is 80."
+        },
+        {
+          "id": "srecode-4",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "import re\nline = \"2026-01-05 12:00:01 ERROR payment timeout after 3000ms\"\nm = re.search(r\"after (\\d+)ms\", line)\nprint(int(m.group(1)) // 1000)",
+          "options": [
+            "3000",
+            "3.0",
+            "3",
+            "None"
+          ],
+          "answer": 2,
+          "why": "The group captures 3000; // 1000 is whole-number division."
+        },
+        {
+          "id": "srecode-5",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "attempts = 0\ndef call():\n    global attempts\n    attempts += 1\n    if attempts < 3:\n        raise TimeoutError\n    return \"ok\"\nfor _ in range(5):\n    try:\n        print(call(), attempts)\n        break\n    except TimeoutError:\n        pass",
+          "options": [
+            "ok 1",
+            "ok 3",
+            "ok 5",
+            "TimeoutError"
+          ],
+          "answer": 1,
+          "why": "The first two calls raise and are retried; the third succeeds, then the loop breaks."
+        },
+        {
+          "id": "srecode-6",
+          "level": "medium",
+          "q": "What does this print?",
+          "code": "for svc in api web db; do\n  [ \"$svc\" = \"web\" ] && continue\n  echo -n \"$svc \"\ndone\necho",
+          "options": [
+            "api web db",
+            "web",
+            "api",
+            "api db"
+          ],
+          "answer": 3,
+          "why": "continue skips 'web' and moves to the next item."
+        },
+        {
+          "id": "srecode-7",
+          "level": "medium",
+          "q": "In Go, a goroutine is…",
+          "code": "",
+          "options": [
+            "Go's package manager",
+            "a kind of loop",
+            "a lightweight function running concurrently, managed by the Go runtime",
+            "a new OS process for each call"
+          ],
+          "answer": 2,
+          "why": "Start one with the go keyword; channels pass data between them."
+        },
+        {
+          "id": "srecode-8",
+          "level": "hard",
+          "q": "What does this print?",
+          "code": "from collections import Counter\nlogs = [\"GET /a 200\", \"GET /b 500\", \"POST /a 500\", \"GET /a 500\"]\nc = Counter(l.split()[1] for l in logs if l.endswith(\"500\"))\nprint(c.most_common(1)[0])",
+          "options": [
+            "('/a', 2)",
+            "('/b', 1)",
+            "('/a', 3)",
+            "('500', 3)"
+          ],
+          "answer": 0,
+          "why": "Only lines ending in 500 are counted: /b once, /a twice."
+        },
+        {
+          "id": "srecode-9",
+          "level": "easy",
+          "q": "Why open a pull request before changing production automation?",
+          "code": "",
+          "options": [
+            "It makes Git faster",
+            "Another engineer reviews it and CI tests it before it runs",
+            "It deletes old branches",
+            "It skips testing"
+          ],
+          "answer": 1,
+          "why": "Small, reviewed changes are easier to roll back."
+        },
+        {
+          "id": "srecode-10",
+          "level": "hard",
+          "q": "What does this print?",
+          "code": "lat = sorted([100, 120, 90, 300, 110, 95, 105, 2000, 115, 98])\np90 = lat[int(0.9 * len(lat)) - 1]\nprint(p90)",
+          "options": [
+            "2000",
+            "115",
+            "120",
+            "300"
+          ],
+          "answer": 3,
+          "why": "Sorted, the 9th of 10 values (nearest-rank p90) is 300. The one slow 2000 ms request would pull the mean up to about 323."
+        }
+      ],
+      "tasks": [
+        "Write a Python script that reads a web server access log and prints requests per minute, the error rate and the p95 response time; add 3 tests with pytest.",
+        "Write a small CLI (Python or Go) that checks a list of URLs, prints status and latency, and exits non-zero if any fail; run it from a GitHub Actions workflow."
+      ]
+    },
+    "s3": {
+      "key": "slo",
+      "questions": [
+        {
+          "id": "slo-1",
+          "level": "easy",
+          "q": "An SLO is…",
+          "code": "",
+          "options": [
+            "an internal target, like 99.9% of requests succeeding over 30 days",
+            "a legal contract with penalties",
+            "a server name",
+            "a log format"
+          ],
+          "answer": 0,
+          "why": "The SLA is the external contract; SLOs are usually stricter than SLAs."
+        },
+        {
+          "id": "slo-2",
+          "level": "easy",
+          "q": "Which is a good SLI for a web API?",
+          "code": "",
+          "options": [
+            "The share of requests that succeed within 300 ms",
+            "Number of servers",
+            "Lines of code",
+            "Team size"
+          ],
+          "answer": 0,
+          "why": "Good SLIs measure what users feel."
+        },
+        {
+          "id": "slo-3",
+          "level": "medium",
+          "q": "What does this print? (minutes of error budget in 30 days)",
+          "code": "slo = 99.9\nminutes = 30 * 24 * 60\nprint(round(minutes * (100 - slo) / 100, 1))",
+          "options": [
+            "4.3",
+            "432.0",
+            "43.2",
+            "43.0"
+          ],
+          "answer": 2,
+          "why": "0.1% of 43,200 minutes is 43.2 minutes."
+        },
+        {
+          "id": "slo-4",
+          "level": "medium",
+          "q": "The error budget is used up halfway through the month. A typical error budget policy says…",
+          "code": "",
+          "options": [
+            "ship more features faster",
+            "pause risky launches and spend effort on reliability until the budget recovers",
+            "delete the SLO",
+            "ignore it until next quarter"
+          ],
+          "answer": 1,
+          "why": "The budget turns reliability into a shared decision between product and SRE."
+        },
+        {
+          "id": "slo-5",
+          "level": "medium",
+          "q": "Which is the best example of toil?",
+          "code": "",
+          "options": [
+            "Designing a new architecture",
+            "Writing a postmortem",
+            "Building a deployment pipeline",
+            "Restarting the same service by hand every night"
+          ],
+          "answer": 3,
+          "why": "Toil is manual, repetitive, automatable and grows with the service."
+        },
+        {
+          "id": "slo-6",
+          "level": "medium",
+          "q": "The four golden signals are…",
+          "code": "",
+          "options": [
+            "CPU, RAM, disk and network only",
+            "uptime, cost, users and tickets",
+            "latency, traffic, errors and saturation",
+            "logs, traces, events and builds"
+          ],
+          "answer": 2,
+          "why": "From the Google SRE book's monitoring chapter."
+        },
+        {
+          "id": "slo-7",
+          "level": "hard",
+          "q": "What does this print? (burn rate)",
+          "code": "slo = 0.999\nbudget = 1 - slo\nerror_rate = 0.0144\nprint(round(error_rate / budget, 1))",
+          "options": [
+            "14.4",
+            "1.4",
+            "144.0",
+            "0.1"
+          ],
+          "answer": 0,
+          "why": "Errors arrive 14.4 times faster than the budget allows; for 1 hour that spends 2% of a 30-day budget, a common fast-burn page level."
+        },
+        {
+          "id": "slo-8",
+          "level": "medium",
+          "q": "Why is 100% usually the wrong reliability target?",
+          "code": "",
+          "options": [
+            "Because 100% is easy",
+            "It costs too much, blocks change, and users cannot tell 99.99% from 100%",
+            "Because monitoring cannot count to 100",
+            "Because SLAs forbid it"
+          ],
+          "answer": 1,
+          "why": "Users' own networks and phones fail more often than that."
+        },
+        {
+          "id": "slo-9",
+          "level": "easy",
+          "q": "Which company started the SRE practice and wrote the first SRE book?",
+          "code": "",
+          "options": [
+            "Microsoft",
+            "Netflix",
+            "Amazon",
+            "Google"
+          ],
+          "answer": 3,
+          "why": "Ben Treynor Sloss started the first SRE team at Google in 2003."
+        },
+        {
+          "id": "slo-10",
+          "level": "hard",
+          "q": "What does this print? (two services in series)",
+          "code": "a = 0.999\nb = 0.995\nprint(round(a * b * 100, 2))",
+          "options": [
+            "99.9",
+            "99.5",
+            "99.95",
+            "99.4"
+          ],
+          "answer": 3,
+          "why": "Dependencies in series multiply, so the whole is less reliable than either part."
+        }
+      ],
+      "tasks": [
+        "Pick an app you use daily (say a UPI or food delivery app) and write 3 SLIs and SLOs for it, with the error budget in minutes per month.",
+        "Write a one-page error budget policy: what happens at 50%, 75% and 100% of the budget spent, and who decides."
+      ]
+    },
+    "s4": {
+      "key": "obs",
+      "questions": [
+        {
+          "id": "obs-1",
+          "level": "easy",
+          "q": "Which shows the path of one request across many services?",
+          "code": "",
+          "options": [
+            "Traces",
+            "Metrics",
+            "Logs only",
+            "Uptime checks"
+          ],
+          "answer": 0,
+          "why": "Each span in a trace is one step, with its timing."
+        },
+        {
+          "id": "obs-2",
+          "level": "easy",
+          "q": "Prometheus collects metrics mainly by…",
+          "code": "",
+          "options": [
+            "reading emails",
+            "users uploading CSV files",
+            "pulling (scraping) /metrics endpoints on a schedule",
+            "the browser pushing them"
+          ],
+          "answer": 2,
+          "why": "Short batch jobs can use the Pushgateway."
+        },
+        {
+          "id": "obs-3",
+          "level": "medium",
+          "q": "Which PromQL gives the per-second rate of HTTP requests over the last 5 minutes?",
+          "code": "",
+          "options": [
+            "sum(http_requests_total)",
+            "rate(http_requests_total[5m])",
+            "http_requests_total[5m] / 5",
+            "count(http_requests_total)"
+          ],
+          "answer": 1,
+          "why": "rate() works on counters and handles restarts."
+        },
+        {
+          "id": "obs-4",
+          "level": "medium",
+          "q": "Why look at p99 latency and not only the average?",
+          "code": "",
+          "options": [
+            "p99 is always smaller",
+            "Grafana does not allow averages",
+            "p99 counts only errors",
+            "The average hides the slow requests the unluckiest users feel"
+          ],
+          "answer": 3,
+          "why": "At scale, 1% of users is a lot of people."
+        },
+        {
+          "id": "obs-5",
+          "level": "medium",
+          "q": "A metric label like user_id with millions of values causes…",
+          "code": "",
+          "options": [
+            "faster dashboards",
+            "nothing at all",
+            "high cardinality: too many time series, slow queries and big storage cost",
+            "better alerts for free"
+          ],
+          "answer": 2,
+          "why": "Put such IDs in logs or traces instead."
+        },
+        {
+          "id": "obs-6",
+          "level": "medium",
+          "q": "A good page-worthy alert is…",
+          "code": "",
+          "options": [
+            "urgent, needs a human now and is tied to user impact (an SLO)",
+            "CPU over 70% for one minute on any server",
+            "every warning in the log",
+            "a daily disk usage report"
+          ],
+          "answer": 0,
+          "why": "Everything else can be a ticket or a dashboard."
+        },
+        {
+          "id": "obs-7",
+          "level": "easy",
+          "q": "OpenTelemetry is…",
+          "code": "",
+          "options": [
+            "a paid monitoring vendor",
+            "an open standard and set of SDKs for traces, metrics and logs",
+            "a Kubernetes distribution",
+            "a database"
+          ],
+          "answer": 1,
+          "why": "It lets you switch backends without changing app code."
+        },
+        {
+          "id": "obs-8",
+          "level": "hard",
+          "q": "What does this print? (cumulative histogram buckets)",
+          "code": "buckets = {0.1: 700, 0.3: 950, 1.0: 990, float(\"inf\"): 1000}\ntotal = 1000\np95 = next(le for le, count in buckets.items() if count >= 0.95 * total)\nprint(p95)",
+          "options": [
+            "0.1",
+            "1.0",
+            "inf",
+            "0.3"
+          ],
+          "answer": 3,
+          "why": "950 of 1000 requests took 0.3 s or less, so p95 falls in the 0.3 s bucket; histogram_quantile works this way."
+        },
+        {
+          "id": "obs-9",
+          "level": "medium",
+          "q": "A synthetic check (blackbox probe) is useful because it…",
+          "code": "",
+          "options": [
+            "replaces all logs",
+            "counts CPU cores",
+            "stores traces",
+            "tests the service from outside like a user, even when there is no real traffic"
+          ],
+          "answer": 3,
+          "why": "Run probes from more than one region."
+        },
+        {
+          "id": "obs-10",
+          "level": "hard",
+          "q": "One database fails and Alertmanager sends 200 alerts. Which features cut the noise?",
+          "code": "",
+          "options": [
+            "Turning off all alerts",
+            "Grouping and inhibition rules, so related alerts are bundled or muted",
+            "Adding more Grafana panels",
+            "Scraping less often"
+          ],
+          "answer": 1,
+          "why": "Page on the cause, not on every symptom."
+        }
+      ],
+      "tasks": [
+        "Run Prometheus and Grafana with Docker Compose, scrape a demo app and node_exporter, and build a golden-signals dashboard.",
+        "Write two alert rules in Prometheus (one fast-burn SLO alert, one disk-filling alert) and route them through Alertmanager to email or a chat webhook."
+      ]
+    },
+    "s5": {
+      "key": "k8s",
+      "questions": [
+        {
+          "id": "k8s-1",
+          "level": "easy",
+          "q": "The smallest deployable unit in Kubernetes is…",
+          "code": "",
+          "options": [
+            "a node",
+            "a namespace",
+            "a pod",
+            "a cluster"
+          ],
+          "answer": 2,
+          "why": "A pod holds one or more containers that share a network."
+        },
+        {
+          "id": "k8s-2",
+          "level": "easy",
+          "q": "Which command shows why a pod is stuck, with recent events?",
+          "code": "",
+          "options": [
+            "kubectl get nodes",
+            "kubectl describe pod <name>",
+            "kubectl version",
+            "kubectl apply -f"
+          ],
+          "answer": 1,
+          "why": "Events at the bottom show scheduling, image pull and probe failures."
+        },
+        {
+          "id": "k8s-3",
+          "level": "medium",
+          "q": "A pod is in CrashLoopBackOff. What do you check first?",
+          "code": "",
+          "options": [
+            "Delete the cluster",
+            "Scale to 100 replicas",
+            "Rename the namespace",
+            "kubectl logs <pod> --previous, to see why the container exited"
+          ],
+          "answer": 3,
+          "why": "--previous shows logs from the crashed container, not the new one."
+        },
+        {
+          "id": "k8s-4",
+          "level": "medium",
+          "q": "A failing readiness probe means…",
+          "code": "",
+          "options": [
+            "the pod is restarted at once",
+            "the node is deleted",
+            "the pod is taken out of the Service's endpoints until it is ready again",
+            "nothing happens"
+          ],
+          "answer": 2,
+          "why": "A failing liveness probe is what restarts the container."
+        },
+        {
+          "id": "k8s-5",
+          "level": "medium",
+          "q": "A container keeps getting OOMKilled. The usual cause is…",
+          "code": "",
+          "options": [
+            "it uses more memory than its memory limit",
+            "its CPU request is too low",
+            "its image tag is latest",
+            "its Service type is ClusterIP"
+          ],
+          "answer": 0,
+          "why": "Fix the leak or raise the limit based on measured use."
+        },
+        {
+          "id": "k8s-6",
+          "level": "medium",
+          "q": "The Horizontal Pod Autoscaler scales…",
+          "code": "",
+          "options": [
+            "each node's disk size",
+            "the number of pod replicas, based on metrics such as CPU use",
+            "the number of clusters",
+            "the image size"
+          ],
+          "answer": 1,
+          "why": "It needs resource requests set to work with CPU percentages."
+        },
+        {
+          "id": "k8s-7",
+          "level": "hard",
+          "q": "A pod stays Pending with 'Insufficient cpu'. This means…",
+          "code": "",
+          "options": [
+            "the container uses too much CPU while running",
+            "the image cannot be pulled",
+            "DNS is broken",
+            "no node has enough unrequested CPU for the pod's CPU request"
+          ],
+          "answer": 3,
+          "why": "Scheduling uses requests, not actual use; add nodes or lower requests."
+        },
+        {
+          "id": "k8s-8",
+          "level": "medium",
+          "q": "By default, a Kubernetes Secret is…",
+          "code": "",
+          "options": [
+            "strongly encrypted with no setup",
+            "visible to nobody, ever",
+            "stored inside the container image",
+            "only base64-encoded, so protect it with RBAC and encryption at rest"
+          ],
+          "answer": 3,
+          "why": "Many teams use an external secret store as well."
+        },
+        {
+          "id": "k8s-9",
+          "level": "easy",
+          "q": "kubectl drain <node> is used to…",
+          "code": "",
+          "options": [
+            "wipe the node's disk",
+            "move pods off a node safely before maintenance",
+            "add a node",
+            "restart every cluster"
+          ],
+          "answer": 1,
+          "why": "Run kubectl uncordon afterwards."
+        },
+        {
+          "id": "k8s-10",
+          "level": "hard",
+          "q": "A PodDisruptionBudget with minAvailable: 2 on a 3-replica Deployment means…",
+          "code": "",
+          "options": [
+            "only 2 pods can ever run",
+            "the pods never restart",
+            "a voluntary disruption like a drain can evict only one of those pods at a time",
+            "the Deployment scales down to 2"
+          ],
+          "answer": 2,
+          "why": "PDBs protect against voluntary disruptions, not node crashes."
+        }
+      ],
+      "tasks": [
+        "Deploy an app on kind or minikube with 3 replicas, readiness and liveness probes, requests and limits; delete a pod and watch it come back.",
+        "Add an HPA, generate load with a simple loop or k6, and record the replica count going up and down."
+      ]
+    },
+    "s6": {
+      "key": "iac",
+      "questions": [
+        {
+          "id": "iac-1",
+          "level": "easy",
+          "q": "What does terraform plan do?",
+          "code": "",
+          "options": [
+            "Deletes everything",
+            "Shows the changes Terraform would make, without making them",
+            "Applies changes at once",
+            "Installs Terraform"
+          ],
+          "answer": 1,
+          "why": "Review the plan in the pull request before apply."
+        },
+        {
+          "id": "iac-2",
+          "level": "easy",
+          "q": "A canary release means…",
+          "code": "",
+          "options": [
+            "releasing to everyone at once",
+            "releasing only at night",
+            "deploying to a test laptop",
+            "sending a small share of traffic to the new version first and watching its metrics"
+          ],
+          "answer": 3,
+          "why": "If the canary looks bad, roll back before most users notice."
+        },
+        {
+          "id": "iac-3",
+          "level": "medium",
+          "q": "Why keep Terraform state remotely with locking?",
+          "code": "",
+          "options": [
+            "To make plans faster only",
+            "Because local state is illegal",
+            "So the team shares one state and two people cannot apply at the same time",
+            "To hide resources from the cloud"
+          ],
+          "answer": 2,
+          "why": "Remote backends such as S3 or Terraform Cloud support locking."
+        },
+        {
+          "id": "iac-4",
+          "level": "medium",
+          "q": "Blue-green deployment lets you…",
+          "code": "",
+          "options": [
+            "switch traffic to a fully ready new environment and switch back fast if it fails",
+            "run two colours of UI",
+            "deploy without any servers",
+            "skip testing"
+          ],
+          "answer": 0,
+          "why": "It needs double capacity during the switch."
+        },
+        {
+          "id": "iac-5",
+          "level": "medium",
+          "q": "GitOps (for example with Argo CD) means…",
+          "code": "",
+          "options": [
+            "engineers SSH into servers to edit files",
+            "Git holds the desired state and a controller keeps the cluster matching it",
+            "CI deletes the repo after deploy",
+            "no version control"
+          ],
+          "answer": 1,
+          "why": "Rollback is a git revert."
+        },
+        {
+          "id": "iac-6",
+          "level": "medium",
+          "q": "Someone changed a security group by hand in the console. Terraform calls this…",
+          "code": "",
+          "options": [
+            "a module",
+            "a provider",
+            "an output",
+            "drift: the next plan shows the difference from the code"
+          ],
+          "answer": 3,
+          "why": "Fix it in code, or import the change, so code stays the truth."
+        },
+        {
+          "id": "iac-7",
+          "level": "hard",
+          "q": "Immutable infrastructure means…",
+          "code": "",
+          "options": [
+            "servers can never be deleted",
+            "config is edited live over SSH",
+            "infrastructure has no versions",
+            "servers are not patched in place; you build a new image and replace them"
+          ],
+          "answer": 3,
+          "why": "It removes snowflake servers that nobody can rebuild."
+        },
+        {
+          "id": "iac-8",
+          "level": "medium",
+          "q": "Where should database passwords for a pipeline live?",
+          "code": "",
+          "options": [
+            "In the Git repo",
+            "In a secret store (Vault or the cloud's secret manager), injected at runtime",
+            "In the Dockerfile",
+            "In the README"
+          ],
+          "answer": 1,
+          "why": "Rotate them and keep access logged."
+        },
+        {
+          "id": "iac-9",
+          "level": "easy",
+          "q": "Terraform modules help by…",
+          "code": "",
+          "options": [
+            "making Terraform run on phones",
+            "replacing state",
+            "reusing tested building blocks across environments",
+            "removing providers"
+          ],
+          "answer": 2,
+          "why": "Same module, different variables for dev, staging and prod."
+        },
+        {
+          "id": "iac-10",
+          "level": "hard",
+          "q": "What does this print? (automatic canary check)",
+          "code": "baseline = {\"requests\": 10000, \"errors\": 20}\ncanary = {\"requests\": 500, \"errors\": 6}\nrate = lambda d: d[\"errors\"] / d[\"requests\"]\nprint(\"rollback\" if rate(canary) > 2 * rate(baseline) else \"promote\")",
+          "options": [
+            "rollback",
+            "promote",
+            "error",
+            "None"
+          ],
+          "answer": 0,
+          "why": "Canary error rate 1.2% is more than twice the baseline's 0.2%."
+        }
+      ],
+      "tasks": [
+        "Write Terraform for a small setup (a VM or container service plus networking) with remote state, plan it in a pull request and apply it from CI.",
+        "Build a GitHub Actions pipeline that tests, builds a container image and deploys with a rolling update; then practise a rollback."
+      ]
+    },
+    "s7": {
+      "key": "incident",
+      "questions": [
+        {
+          "id": "incident-1",
+          "level": "easy",
+          "q": "During an incident, the first priority is…",
+          "code": "",
+          "options": [
+            "to find who caused it",
+            "to write the postmortem",
+            "to refactor the code",
+            "to reduce user impact (roll back, fail over, scale), then find the root cause"
+          ],
+          "answer": 3,
+          "why": "Mitigate first; investigate when users are safe."
+        },
+        {
+          "id": "incident-2",
+          "level": "easy",
+          "q": "A blameless postmortem focuses on…",
+          "code": "",
+          "options": [
+            "finding a person to punish",
+            "hiding the incident",
+            "what happened, why the system allowed it and how to prevent it, without blaming people",
+            "only the chat timeline"
+          ],
+          "answer": 2,
+          "why": "People share the truth only when they feel safe."
+        },
+        {
+          "id": "incident-3",
+          "level": "medium",
+          "q": "The Incident Commander's job is to…",
+          "code": "",
+          "options": [
+            "coordinate the response, assign roles and make decisions, not type every fix",
+            "fix everything alone",
+            "only update the status page",
+            "write code for new features"
+          ],
+          "answer": 0,
+          "why": "Separate roles keep big incidents calm."
+        },
+        {
+          "id": "incident-4",
+          "level": "medium",
+          "q": "A runbook is…",
+          "code": "",
+          "options": [
+            "a log of CPU use",
+            "step-by-step instructions for handling a known alert or task",
+            "a type of load balancer",
+            "a sprint plan"
+          ],
+          "answer": 1,
+          "why": "Link it from the alert itself."
+        },
+        {
+          "id": "incident-5",
+          "level": "medium",
+          "q": "What does this print? (mean time to resolve, in minutes)",
+          "code": "incidents = [{\"detect\": 5, \"resolve\": 65}, {\"detect\": 2, \"resolve\": 32}, {\"detect\": 10, \"resolve\": 100}]\nprint(sum(i[\"resolve\"] - i[\"detect\"] for i in incidents) / len(incidents))",
+          "options": [
+            "65.67",
+            "180.0",
+            "5.67",
+            "60.0"
+          ],
+          "answer": 3,
+          "why": "Average of (65-5), (32-2) and (100-10): (60 + 30 + 90) / 3."
+        },
+        {
+          "id": "incident-6",
+          "level": "medium",
+          "q": "SEV1 usually means…",
+          "code": "",
+          "options": [
+            "a typo on a help page",
+            "a slow internal report",
+            "a planned change",
+            "a major outage or data loss hitting many users: all hands now"
+          ],
+          "answer": 3,
+          "why": "Each company defines its own levels; know yours before you go on call."
+        },
+        {
+          "id": "incident-7",
+          "level": "hard",
+          "q": "An alert fires at 3 a.m.; there is no runbook and the fix was a manual restart. The best follow-up is…",
+          "code": "",
+          "options": [
+            "mute the alert for ever",
+            "write a runbook now, then automate the restart or fix the root cause so the page stops",
+            "keep restarting by hand each night",
+            "remove the service's monitoring"
+          ],
+          "answer": 1,
+          "why": "Every page should lead to fewer pages next time."
+        },
+        {
+          "id": "incident-8",
+          "level": "medium",
+          "q": "During a big outage, status page updates should be…",
+          "code": "",
+          "options": [
+            "posted only after the fix",
+            "full of internal jargon",
+            "regular, honest and in plain words, even if the update is 'still investigating'",
+            "left blank to avoid panic"
+          ],
+          "answer": 2,
+          "why": "Silence makes customers assume the worst."
+        },
+        {
+          "id": "incident-9",
+          "level": "easy",
+          "q": "MTTD measures…",
+          "code": "",
+          "options": [
+            "how long it takes to detect a problem",
+            "how long a deploy takes",
+            "mean time to delete data",
+            "daily deploy count"
+          ],
+          "answer": 0,
+          "why": "Good alerts on SLOs cut MTTD."
+        },
+        {
+          "id": "incident-10",
+          "level": "hard",
+          "q": "During an incident, two engineers start changing the same system at once. What prevents this?",
+          "code": "",
+          "options": [
+            "One Incident Commander who assigns work, with every change announced in the incident channel",
+            "Let everyone try fixes in parallel",
+            "Turn off chat",
+            "Wait until morning"
+          ],
+          "answer": 0,
+          "why": "Untracked parallel changes make incidents longer and confuse the timeline."
+        }
+      ],
+      "tasks": [
+        "Write a runbook for 'API error rate high': checks, dashboards, likely causes and safe fixes, with exact commands.",
+        "Run a tabletop drill with a friend: one plays the incident, the other is Incident Commander; then write a blameless postmortem."
+      ]
+    },
+    "s8": {
+      "key": "resil",
+      "questions": [
+        {
+          "id": "resil-1",
+          "level": "easy",
+          "q": "A cache like Redis in front of a database mainly…",
+          "code": "",
+          "options": [
+            "stores data permanently instead of the database",
+            "encrypts traffic",
+            "cuts database load and speeds up repeated reads",
+            "replaces backups"
+          ],
+          "answer": 2,
+          "why": "Plan for cache misses and expiry storms."
+        },
+        {
+          "id": "resil-2",
+          "level": "easy",
+          "q": "In disaster recovery planning, RPO (Recovery Point Objective) means…",
+          "code": "",
+          "options": [
+            "the most data loss, measured in time, you can accept, such as 15 minutes",
+            "the time to restore service",
+            "the number of replicas",
+            "the cost of a region"
+          ],
+          "answer": 0,
+          "why": "RTO is how long recovery may take."
+        },
+        {
+          "id": "resil-3",
+          "level": "medium",
+          "q": "What does this print? (exponential backoff delays in seconds)",
+          "code": "base = 1\nprint([base * 2 ** i for i in range(5)])",
+          "options": [
+            "[1, 2, 3, 4, 5]",
+            "[1, 2, 4, 8, 16]",
+            "[2, 4, 8, 16, 32]",
+            "[1, 4, 9, 16, 25]"
+          ],
+          "answer": 1,
+          "why": "Each retry waits twice as long as the last."
+        },
+        {
+          "id": "resil-4",
+          "level": "medium",
+          "q": "Why add random jitter to retry delays?",
+          "code": "",
+          "options": [
+            "To make logs look nicer",
+            "Jitter speeds up the CPU",
+            "To skip retries",
+            "So thousands of clients do not retry at the same moment and overload the service again"
+          ],
+          "answer": 3,
+          "why": "Backoff plus jitter is the standard retry pattern."
+        },
+        {
+          "id": "resil-5",
+          "level": "medium",
+          "q": "A circuit breaker…",
+          "code": "",
+          "options": [
+            "cuts the power to a server",
+            "doubles the retries",
+            "restarts the database",
+            "stops calling a failing dependency for a while and fails fast instead"
+          ],
+          "answer": 3,
+          "why": "It gives the dependency time to recover."
+        },
+        {
+          "id": "resil-6",
+          "level": "medium",
+          "q": "Load testing before a big festive sale on an e-commerce app is done to…",
+          "code": "",
+          "options": [
+            "slow the site for users on purpose",
+            "find the breaking point and bottlenecks before real users do",
+            "replace monitoring",
+            "test the colour scheme"
+          ],
+          "answer": 1,
+          "why": "Test with realistic traffic: logins, search, cart, payment."
+        },
+        {
+          "id": "resil-7",
+          "level": "hard",
+          "q": "What does this print? (pods needed for peak with 30% headroom)",
+          "code": "import math\npeak_rps = 12000\nper_pod_rps = 800\nheadroom = 0.3\nprint(math.ceil(peak_rps * (1 + headroom) / per_pod_rps))",
+          "options": [
+            "15",
+            "19",
+            "20",
+            "26"
+          ],
+          "answer": 2,
+          "why": "12000 x 1.3 / 800 = 19.5, rounded up to 20 pods."
+        },
+        {
+          "id": "resil-8",
+          "level": "medium",
+          "q": "Chaos engineering means…",
+          "code": "",
+          "options": [
+            "injecting failures on purpose, in a controlled way, to find weaknesses",
+            "deploying without tests",
+            "making random code changes",
+            "removing monitoring"
+          ],
+          "answer": 0,
+          "why": "Start small, with a clear hypothesis and a stop button."
+        },
+        {
+          "id": "resil-9",
+          "level": "easy",
+          "q": "Running an app across several availability zones protects against…",
+          "code": "",
+          "options": [
+            "one zone (data centre) failing",
+            "bugs in your code",
+            "a bad deploy everywhere",
+            "every region failing at once"
+          ],
+          "answer": 0,
+          "why": "Multi-region design protects against a whole region failing."
+        },
+        {
+          "id": "resil-10",
+          "level": "hard",
+          "q": "Graceful degradation during overload means…",
+          "code": "",
+          "options": [
+            "shutting the whole site down",
+            "sending users random errors",
+            "turning off non-essential features (like recommendations) so core actions like checkout keep working",
+            "removing rate limits"
+          ],
+          "answer": 2,
+          "why": "Decide in advance which features can be switched off."
+        }
+      ],
+      "tasks": [
+        "Load test your app with k6, find the requests per second where p95 latency breaks your SLO, and write a capacity note with 30% headroom.",
+        "Add timeouts, retries with backoff and jitter, and a simple circuit breaker to a service call; show the behaviour when the dependency is down."
+      ]
+    },
+    "s9": {
+      "key": "sreproj",
+      "questions": [
+        {
+          "id": "sreproj-1",
+          "level": "easy",
+          "q": "What makes an SRE project convincing in an interview?",
+          "code": "",
+          "options": [
+            "Real SLOs, dashboards, alerts, a runbook and proof from a load test or failure drill",
+            "A screenshot of a terminal",
+            "A list of tools",
+            "A copied tutorial with the name changed"
+          ],
+          "answer": 0,
+          "why": "Show how you measured and improved reliability."
+        },
+        {
+          "id": "sreproj-2",
+          "level": "medium",
+          "q": "Which SRE project description is strongest?",
+          "code": "",
+          "options": [
+            "Know Kubernetes",
+            "Set a 99.5% availability SLO for a Flask app, added burn-rate alerts, and a load test showed HPA scaling from 2 to 8 pods at 1,500 requests per second",
+            "Used Prometheus",
+            "Did a DevOps course"
+          ],
+          "answer": 1,
+          "why": "Numbers and outcomes invite good follow-up questions."
+        },
+        {
+          "id": "sreproj-3",
+          "level": "easy",
+          "q": "A good postmortem write-up includes…",
+          "code": "",
+          "options": [
+            "names of people to blame",
+            "only the final fix",
+            "no dates or numbers",
+            "impact, timeline, root cause and contributing factors, what went well, and action items with owners"
+          ],
+          "answer": 3,
+          "why": "Use the same template for your drill project."
+        },
+        {
+          "id": "sreproj-4",
+          "level": "medium",
+          "q": "The best way to explain a reliability design in an interview is…",
+          "code": "",
+          "options": [
+            "list every CNCF tool",
+            "start with the cloud bill",
+            "say it will never fail",
+            "clarify -> measure (SLIs) -> design -> failure modes -> monitoring -> recovery -> trade-offs"
+          ],
+          "answer": 3,
+          "why": "Interviewers want to see how you think about failure."
+        },
+        {
+          "id": "sreproj-5",
+          "level": "hard",
+          "q": "Before making your project repo public you should…",
+          "code": "",
+          "options": [
+            "commit the kubeconfig so others can test",
+            "remove cloud keys and kubeconfigs, use a secret store, and add a teardown step to avoid bills",
+            "put the cloud keys in the README",
+            "leave the cluster running for viewers"
+          ],
+          "answer": 1,
+          "why": "Leaked cloud keys are found by bots within minutes."
+        }
+      ],
+      "tasks": []
+    }
+  }
+}

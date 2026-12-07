@@ -1,0 +1,202 @@
+{
+ "sql-windows-e1": {
+  "postgres": "SELECT emp_id, name, salary,\n       ROW_NUMBER() OVER (ORDER BY salary DESC NULLS LAST, emp_id) AS rn\nFROM employees\nORDER BY rn;",
+  "pandas": "def solve(employees):\n    df = employees.sort_values(['salary', 'emp_id'], ascending=[False, True])\n    df['rn'] = range(1, len(df) + 1)\n    return df[['emp_id', 'name', 'salary', 'rn']]\n"
+ },
+ "sql-windows-e2": {
+  "postgres": "SELECT name, price,\n       RANK() OVER (ORDER BY price DESC NULLS LAST) AS price_rank\nFROM products\nORDER BY price_rank, name;",
+  "pandas": "def solve(products):\n    df = products.copy()\n    df['price_rank'] = df['price'].rank(method='min', ascending=False, na_option='bottom')\n    return df.sort_values(['price_rank', 'name'])[['name', 'price', 'price_rank']]\n"
+ },
+ "sql-windows-e3": {
+  "postgres": "SELECT match_id, player_id, runs,\n       DENSE_RANK() OVER (ORDER BY runs DESC NULLS LAST) AS run_rank\nFROM batting\nORDER BY run_rank, match_id, player_id;",
+  "pandas": "def solve(batting):\n    df = batting.copy()\n    df['run_rank'] = df['runs'].rank(method='dense', ascending=False, na_option='bottom')\n    return df.sort_values(['run_rank', 'match_id', 'player_id'])[['match_id', 'player_id', 'runs', 'run_rank']]\n"
+ },
+ "sql-windows-e4": {
+  "postgres": "SELECT pnr, train_no, travel_date,\n       ROW_NUMBER() OVER (PARTITION BY train_no ORDER BY travel_date, pnr) AS seq\nFROM bookings\nORDER BY train_no, seq;",
+  "pandas": "def solve(bookings):\n    df = bookings.sort_values(['train_no', 'travel_date', 'pnr'])\n    df['seq'] = df.groupby('train_no').cumcount() + 1\n    return df[['pnr', 'train_no', 'travel_date', 'seq']]\n"
+ },
+ "sql-windows-e5": {
+  "postgres": "SELECT order_id, order_time, amount,\n       SUM(amount) OVER (ORDER BY order_time, order_id) AS running_total\nFROM orders\nORDER BY order_time, order_id;",
+  "pandas": "def solve(orders):\n    df = orders.sort_values(['order_time', 'order_id'])\n    df['running_total'] = df['amount'].cumsum()\n    return df[['order_id', 'order_time', 'amount', 'running_total']]\n"
+ },
+ "sql-windows-e6": {
+  "postgres": "SELECT txn_id, txn_time, amount,\n       LAG(amount) OVER (ORDER BY txn_time, txn_id) AS prev_amount\nFROM transactions\nORDER BY txn_time, txn_id;",
+  "pandas": "def solve(transactions):\n    df = transactions.sort_values(['txn_time', 'txn_id'])\n    df['prev_amount'] = df['amount'].shift()\n    return df[['txn_id', 'txn_time', 'amount', 'prev_amount']]\n"
+ },
+ "sql-windows-e7": {
+  "postgres": "SELECT patient_id, name, age,\n       ROUND(AVG(age) OVER (), 2) AS avg_age\nFROM patients\nORDER BY patient_id;",
+  "pandas": "def solve(patients):\n    df = patients.sort_values('patient_id')\n    df['avg_age'] = round(df['age'].mean(), 2)\n    return df[['patient_id', 'name', 'age', 'avg_age']]\n"
+ },
+ "sql-windows-e8": {
+  "postgres": "SELECT roll_no, college_id, cgpa,\n       ROUND(AVG(cgpa) OVER w, 2) AS college_avg\nFROM students\nWINDOW w AS (PARTITION BY college_id)\nORDER BY college_id, roll_no;",
+  "pandas": "def solve(students):\n    df = students.sort_values(['college_id', 'roll_no'])\n    df['college_avg'] = df.groupby('college_id')['cgpa'].transform('mean').round(2)\n    return df[['roll_no', 'college_id', 'cgpa', 'college_avg']]\n"
+ },
+ "sql-windows-e9": {
+  "postgres": "SELECT user_id, title_id, stars,\n       COUNT(*) OVER (PARTITION BY title_id) AS title_ratings\nFROM ratings\nORDER BY title_id, user_id;",
+  "pandas": "def solve(ratings):\n    df = ratings.sort_values(['title_id', 'user_id'])\n    df['title_ratings'] = df.groupby('title_id')['user_id'].transform('size')\n    return df[['user_id', 'title_id', 'stars', 'title_ratings']]\n"
+ },
+ "sql-windows-e10": {
+  "postgres": "SELECT account_no, balance,\n       NTILE(4) OVER (ORDER BY balance DESC, account_no) AS quartile\nFROM accounts\nORDER BY balance DESC, account_no;",
+  "pandas": "import numpy as np\n\ndef solve(accounts):\n    df = accounts.sort_values(['balance', 'account_no'], ascending=[False, True])\n    # NTILE: split the sorted rows into 4 parts, the first parts one row longer when it does not divide evenly\n    parts = np.array_split(np.arange(len(df)), 4)\n    df['quartile'] = np.concatenate([np.full(len(p), i + 1) for i, p in enumerate(parts)])\n    return df[['account_no', 'balance', 'quartile']]\n"
+ },
+ "sql-windows-e11": {
+  "postgres": "SELECT category, name, price,\n       RANK() OVER (PARTITION BY category ORDER BY price DESC) AS cat_rank\nFROM products\nORDER BY category, cat_rank, name;",
+  "pandas": "def solve(products):\n    df = products.copy()\n    df['cat_rank'] = df.groupby('category')['price'].rank(method='min', ascending=False)\n    return df.sort_values(['category', 'cat_rank', 'name'])[['category', 'name', 'price', 'cat_rank']]\n"
+ },
+ "sql-windows-e12": {
+  "postgres": "SELECT emp_id, name, salary,\n       DENSE_RANK() OVER (ORDER BY salary DESC NULLS LAST) AS salary_level\nFROM employees\nORDER BY salary_level, emp_id;",
+  "pandas": "def solve(employees):\n    df = employees.copy()\n    df['salary_level'] = df['salary'].rank(method='dense', ascending=False, na_option='bottom')\n    return df.sort_values(['salary_level', 'emp_id'])[['emp_id', 'name', 'salary', 'salary_level']]\n"
+ },
+ "sql-windows-e13": {
+  "postgres": "SELECT bill_no, product_id, qty,\n       ROW_NUMBER() OVER (PARTITION BY bill_no ORDER BY product_id) AS line_no\nFROM sales\nORDER BY bill_no, line_no;",
+  "pandas": "def solve(sales):\n    df = sales.sort_values(['bill_no', 'product_id'], kind='stable')\n    df['line_no'] = df.groupby('bill_no').cumcount() + 1\n    return df[['bill_no', 'product_id', 'qty', 'line_no']]\n"
+ },
+ "sql-windows-e14": {
+  "postgres": "SELECT player_id, match_id, runs,\n       LAG(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS prev_runs\nFROM batting\nORDER BY player_id, match_id;",
+  "pandas": "def solve(batting):\n    df = batting.sort_values(['player_id', 'match_id'])\n    df['prev_runs'] = df.groupby('player_id')['runs'].shift()\n    return df[['player_id', 'match_id', 'runs', 'prev_runs']]\n"
+ },
+ "sql-windows-e15": {
+  "postgres": "SELECT pnr, train_no, age,\n       MAX(age) OVER (PARTITION BY train_no) AS oldest_on_train\nFROM bookings\nORDER BY train_no, pnr;",
+  "pandas": "def solve(bookings):\n    df = bookings.sort_values(['train_no', 'pnr'])\n    df['oldest_on_train'] = df.groupby('train_no')['age'].transform('max')\n    return df[['pnr', 'train_no', 'age', 'oldest_on_train']]\n"
+ },
+ "sql-windows-e16": {
+  "postgres": "SELECT user_id, title_id, watched_on,\n       FIRST_VALUE(watched_on) OVER (PARTITION BY user_id ORDER BY watched_on) AS first_watch\nFROM watch_history\nORDER BY user_id, watched_on, title_id;",
+  "pandas": "def solve(watch_history):\n    df = watch_history.sort_values(['user_id', 'watched_on', 'title_id'])\n    df['first_watch'] = df.groupby('user_id')['watched_on'].transform('first')\n    return df[['user_id', 'title_id', 'watched_on', 'first_watch']]\n"
+ },
+ "sql-windows-e17": {
+  "postgres": "SELECT txn_id, amount,\n       ROUND(100.0 * amount / SUM(amount) OVER (), 2) AS pct_of_total\nFROM transactions\nORDER BY txn_id;",
+  "pandas": "def solve(transactions):\n    df = transactions.sort_values('txn_id')\n    df['pct_of_total'] = (100 * df['amount'] / df['amount'].sum()).round(2)\n    return df[['txn_id', 'amount', 'pct_of_total']]\n"
+ },
+ "sql-windows-e18": {
+  "postgres": "SELECT loan_id, due_date,\n       ROW_NUMBER() OVER (PARTITION BY loan_id ORDER BY due_date) AS installment_no\nFROM emi_payments\nORDER BY loan_id, installment_no;",
+  "pandas": "def solve(emi_payments):\n    df = emi_payments.sort_values(['loan_id', 'due_date'])\n    df['installment_no'] = df.groupby('loan_id').cumcount() + 1\n    return df[['loan_id', 'due_date', 'installment_no']]\n"
+ },
+ "sql-windows-e19": {
+  "postgres": "SELECT learner_id, lesson_id, done_on,\n       LEAD(done_on) OVER (PARTITION BY learner_id ORDER BY done_on, lesson_id) AS next_done_on\nFROM lessons_done\nORDER BY learner_id, done_on, lesson_id;",
+  "pandas": "def solve(lessons_done):\n    df = lessons_done.sort_values(['learner_id', 'done_on', 'lesson_id'])\n    df['next_done_on'] = df.groupby('learner_id')['done_on'].shift(-1)\n    return df[['learner_id', 'lesson_id', 'done_on', 'next_done_on']]\n"
+ },
+ "sql-windows-e20": {
+  "postgres": "SELECT bill_id, patient_id, bill_date,\n       LAG(bill_date) OVER (PARTITION BY patient_id ORDER BY bill_date, bill_id) AS prev_bill_date\nFROM pharmacy_bills\nORDER BY patient_id, bill_date, bill_id;",
+  "pandas": "def solve(pharmacy_bills):\n    df = pharmacy_bills.sort_values(['patient_id', 'bill_date', 'bill_id'])\n    df['prev_bill_date'] = df.groupby('patient_id')['bill_date'].shift()\n    return df[['bill_id', 'patient_id', 'bill_date', 'prev_bill_date']]\n"
+ },
+ "sql-windows-m1": {
+  "postgres": "WITH ranked AS (\n  SELECT d.name AS department, e.name, e.salary, e.emp_id,\n         ROW_NUMBER() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC NULLS LAST, e.emp_id) AS rn\n  FROM employees e\n  JOIN departments d ON d.dept_id = e.dept_id\n)\nSELECT department, name, salary\nFROM ranked\nWHERE rn <= 2\nORDER BY department, salary DESC NULLS LAST, emp_id;",
+  "pandas": "def solve(employees, departments):\n    depts = departments.rename(columns={'name': 'department'})\n    df = employees.merge(depts, on='dept_id', how='inner')\n    df = df.sort_values(['salary', 'emp_id'], ascending=[False, True])\n    top = df.groupby('dept_id').head(2)\n    top = top.sort_values(['department', 'salary', 'emp_id'], ascending=[True, False, True])\n    return top[['department', 'name', 'salary']]\n"
+ },
+ "sql-windows-m2": {
+  "postgres": "SELECT emp_id, name, salary,\n       SUM(salary) OVER (ORDER BY salary DESC NULLS LAST) AS paid_at_least_this\nFROM employees\nORDER BY salary DESC NULLS LAST, emp_id;",
+  "pandas": "def solve(employees):\n    df = employees.sort_values(['salary', 'emp_id'], ascending=[False, True])\n    df['paid_at_least_this'] = df['salary'].fillna(0).cumsum()\n    # people on the same salary all get the total up to the last of them\n    df['paid_at_least_this'] = df.groupby('salary', dropna=False)['paid_at_least_this'].transform('max')\n    return df[['emp_id', 'name', 'salary', 'paid_at_least_this']]\n"
+ },
+ "sql-windows-m3": {
+  "postgres": "SELECT DISTINCT ON (customer_id) customer_id, order_id, order_time, amount\nFROM orders\nORDER BY customer_id, order_time DESC, order_id DESC;",
+  "pandas": "def solve(orders):\n    df = orders.sort_values(['order_time', 'order_id'], ascending=False)\n    latest = df.drop_duplicates('customer_id', keep='first')\n    return latest.sort_values('customer_id')[['customer_id', 'order_id', 'order_time', 'amount']]\n"
+ },
+ "sql-windows-m4": {
+  "postgres": "WITH daily AS (\n  SELECT txn_time::date AS day, SUM(amount) AS total\n  FROM transactions\n  WHERE status = 'success'\n  GROUP BY txn_time::date\n)\nSELECT day, total,\n       total - LAG(total) OVER (ORDER BY day) AS change\nFROM daily\nORDER BY day;",
+  "pandas": "def solve(transactions):\n    ok = transactions[transactions['status'] == 'success']\n    daily = ok.groupby(ok['txn_time'].str[:10])['amount'].sum().reset_index()\n    daily['change'] = daily['amount'].diff()\n    return daily\n"
+ },
+ "sql-windows-m5": {
+  "postgres": "SELECT learner_id, lesson_id, done_on,\n       done_on - LAG(done_on) OVER (PARTITION BY learner_id ORDER BY done_on, lesson_id) AS gap_days\nFROM lessons_done\nORDER BY learner_id, done_on, lesson_id;",
+  "pandas": "def solve(lessons_done):\n    df = lessons_done.sort_values(['learner_id', 'done_on', 'lesson_id'])\n    d = pd.to_datetime(df['done_on'])\n    df['gap_days'] = (d - d.groupby(df['learner_id']).shift()).dt.days\n    return df[['learner_id', 'lesson_id', 'done_on', 'gap_days']]\n"
+ },
+ "sql-windows-m6": {
+  "postgres": "SELECT b.player_id, m.match_date, b.runs,\n       SUM(b.runs) OVER (PARTITION BY b.player_id ORDER BY m.match_date, m.match_id) AS career_runs\nFROM batting b\nJOIN matches m ON m.match_id = b.match_id\nORDER BY b.player_id, m.match_date, m.match_id;",
+  "pandas": "def solve(batting, matches):\n    df = batting.merge(matches, on='match_id', how='inner')\n    df = df.sort_values(['player_id', 'match_date', 'match_id'])\n    df['career_runs'] = df.groupby('player_id')['runs'].cumsum()\n    # an innings with no runs recorded keeps the total so far\n    df['career_runs'] = df.groupby('player_id')['career_runs'].ffill()\n    return df[['player_id', 'match_date', 'runs', 'career_runs']]\n"
+ },
+ "sql-windows-m7": {
+  "postgres": "SELECT customer_id, account_no, balance,\n       ROUND(100.0 * balance / NULLIF(SUM(balance) OVER (PARTITION BY customer_id), 0), 2) AS pct_of_customer\nFROM accounts\nORDER BY customer_id, account_no;",
+  "pandas": "def solve(accounts):\n    df = accounts.sort_values(['customer_id', 'account_no'])\n    total = df.groupby('customer_id')['balance'].transform('sum')\n    df['pct_of_customer'] = (100 * df['balance'] / total).round(2)\n    return df[['customer_id', 'account_no', 'balance', 'pct_of_customer']]\n"
+ },
+ "sql-windows-m8": {
+  "postgres": "SELECT user_id, watched_on, minutes_watched,\n       ROUND(AVG(minutes_watched) OVER (PARTITION BY user_id\n                                        ORDER BY watched_on, title_id, episode_id NULLS FIRST, minutes_watched\n                                        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moving_avg\nFROM watch_history\nORDER BY user_id, watched_on, title_id, episode_id NULLS FIRST, minutes_watched;",
+  "pandas": "def solve(watch_history):\n    keys = ['user_id', 'watched_on', 'title_id', 'episode_id', 'minutes_watched']\n    df = watch_history.sort_values(keys, na_position='first')\n    df['moving_avg'] = (df.groupby('user_id')['minutes_watched']\n                          .transform(lambda s: s.rolling(3, min_periods=1).mean())\n                          .round(2))\n    return df[['user_id', 'watched_on', 'minutes_watched', 'moving_avg']]\n"
+ },
+ "sql-windows-m9": {
+  "postgres": "SELECT DISTINCT ON (o.roll_no) o.roll_no, c.name AS company, o.ctc_lpa\nFROM offers o\nJOIN companies c ON c.company_id = o.company_id\nORDER BY o.roll_no, o.ctc_lpa DESC NULLS LAST, o.offer_date;",
+  "pandas": "def solve(offers, companies):\n    df = offers.merge(companies.rename(columns={'name': 'company'}), on='company_id', how='inner')\n    df = df.sort_values(['ctc_lpa', 'offer_date'], ascending=[False, True])\n    best = df.drop_duplicates('roll_no', keep='first')\n    return best.sort_values('roll_no')[['roll_no', 'company', 'ctc_lpa']]\n"
+ },
+ "sql-windows-m10": {
+  "postgres": "SELECT customer_id, order_id, order_date,\n       ROW_NUMBER() OVER w AS order_no,\n       order_date - LAG(order_date) OVER w AS days_since_prev\nFROM orders\nWINDOW w AS (PARTITION BY customer_id ORDER BY order_date, order_id)\nORDER BY customer_id, order_no;",
+  "pandas": "def solve(orders):\n    df = orders.sort_values(['customer_id', 'order_date', 'order_id'])\n    d = pd.to_datetime(df['order_date'])\n    df['order_no'] = df.groupby('customer_id').cumcount() + 1\n    df['days_since_prev'] = (d - d.groupby(df['customer_id']).shift()).dt.days\n    return df[['customer_id', 'order_id', 'order_date', 'order_no', 'days_since_prev']]\n"
+ },
+ "sql-windows-m11": {
+  "postgres": "SELECT travel_date, COUNT(*) AS bookings,\n       SUM(COUNT(*)) OVER (ORDER BY travel_date) AS cumulative_bookings\nFROM bookings\nGROUP BY travel_date\nORDER BY travel_date;",
+  "pandas": "def solve(bookings):\n    daily = bookings.groupby('travel_date').size().reset_index(name='bookings')\n    daily['cumulative_bookings'] = daily['bookings'].cumsum()\n    return daily\n"
+ },
+ "sql-windows-m12": {
+  "postgres": "SELECT d.name, SUM(a.fee) AS earned,\n       DENSE_RANK() OVER (ORDER BY SUM(a.fee) DESC NULLS LAST) AS fee_rank\nFROM appointments a\nJOIN doctors d ON d.doctor_id = a.doctor_id\nWHERE a.status = 'completed'\nGROUP BY d.doctor_id, d.name\nORDER BY fee_rank, d.name;",
+  "pandas": "def solve(appointments, doctors):\n    done = appointments[appointments['status'] == 'completed']\n    per = done.groupby('doctor_id')['fee'].sum(min_count=1).reset_index(name='earned')\n    per = per.merge(doctors, on='doctor_id', how='inner')\n    per['fee_rank'] = per['earned'].rank(method='dense', ascending=False, na_option='bottom')\n    return per.sort_values(['fee_rank', 'name'])[['name', 'earned', 'fee_rank']]\n"
+ },
+ "sql-windows-m13": {
+  "postgres": "SELECT emp_id, name, dept_id, salary,\n       ROUND(salary - AVG(salary) OVER (PARTITION BY dept_id), 2) AS diff_from_dept_avg\nFROM employees\nWHERE dept_id IS NOT NULL\nORDER BY dept_id, emp_id;",
+  "pandas": "def solve(employees):\n    df = employees[employees['dept_id'].notna()].sort_values(['dept_id', 'emp_id'])\n    dept_avg = df.groupby('dept_id')['salary'].transform('mean')\n    df['diff_from_dept_avg'] = (df['salary'] - dept_avg).round(2)\n    return df[['emp_id', 'name', 'dept_id', 'salary', 'diff_from_dept_avg']]\n"
+ },
+ "sql-windows-m14": {
+  "postgres": "WITH daily AS (\n  SELECT s.sale_date, SUM(s.qty * p.price) AS revenue\n  FROM sales s\n  JOIN products p ON p.product_id = s.product_id\n  GROUP BY s.sale_date\n)\nSELECT sale_date, revenue,\n       ROUND(AVG(revenue) OVER (ORDER BY sale_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS avg_3_days\nFROM daily\nORDER BY sale_date;",
+  "pandas": "def solve(sales, products):\n    df = sales.merge(products, on='product_id', how='inner')\n    df['revenue'] = df['qty'] * df['price']\n    daily = df.groupby('sale_date')['revenue'].sum(min_count=1).reset_index()\n    daily['avg_3_days'] = daily['revenue'].rolling(3, min_periods=1).mean().round(2)\n    return daily\n"
+ },
+ "sql-windows-m15": {
+  "postgres": "SELECT r.name, SUM(o.amount) AS revenue,\n       ROUND(100.0 * SUM(o.amount) / SUM(SUM(o.amount)) OVER (), 2) AS pct_share\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nWHERE o.status = 'delivered'\nGROUP BY r.restaurant_id, r.name\nORDER BY revenue DESC, r.name;",
+  "pandas": "def solve(orders, restaurants):\n    done = orders[orders['status'] == 'delivered']\n    per = done.groupby('restaurant_id')['amount'].sum().reset_index(name='revenue')\n    per = per.merge(restaurants, on='restaurant_id', how='inner')\n    per['pct_share'] = (100 * per['revenue'] / per['revenue'].sum()).round(2)\n    per = per.sort_values(['revenue', 'name'], ascending=[False, True])\n    return per[['name', 'revenue', 'pct_share']]\n"
+ },
+ "sql-windows-m16": {
+  "postgres": "WITH ranked AS (\n  SELECT sender_id, txn_id, amount,\n         RANK() OVER (PARTITION BY sender_id ORDER BY amount DESC) AS rnk\n  FROM transactions\n  WHERE status = 'success'\n)\nSELECT sender_id, txn_id, amount\nFROM ranked\nWHERE rnk = 1\nORDER BY sender_id, txn_id;",
+  "pandas": "def solve(transactions):\n    df = transactions[transactions['status'] == 'success'].copy()\n    df['rnk'] = df.groupby('sender_id')['amount'].rank(method='min', ascending=False)\n    return df[df['rnk'] == 1].sort_values(['sender_id', 'txn_id'])[['sender_id', 'txn_id', 'amount']]\n"
+ },
+ "sql-windows-m17": {
+  "postgres": "WITH totals AS (\n  SELECT user_id, SUM(minutes_watched) AS total_minutes\n  FROM watch_history\n  GROUP BY user_id\n)\nSELECT user_id, total_minutes,\n       NTILE(3) OVER (ORDER BY total_minutes DESC, user_id) AS bucket\nFROM totals\nORDER BY bucket, total_minutes DESC, user_id;",
+  "pandas": "import numpy as np\n\ndef solve(watch_history):\n    totals = watch_history.groupby('user_id')['minutes_watched'].sum().reset_index(name='total_minutes')\n    totals = totals.sort_values(['total_minutes', 'user_id'], ascending=[False, True])\n    # NTILE(3): three parts in this order, the first ones one row longer when it does not divide evenly\n    parts = np.array_split(np.arange(len(totals)), 3)\n    totals['bucket'] = np.concatenate([np.full(len(p), i + 1) for i, p in enumerate(parts)])\n    return totals\n"
+ },
+ "sql-windows-m18": {
+  "postgres": "WITH ranked AS (\n  SELECT b.match_id, p.name, b.runs,\n         RANK() OVER (PARTITION BY b.match_id ORDER BY b.runs DESC NULLS LAST) AS rnk\n  FROM batting b\n  JOIN players p ON p.player_id = b.player_id\n)\nSELECT match_id, name, runs\nFROM ranked\nWHERE rnk = 1\nORDER BY match_id, name;",
+  "pandas": "def solve(batting, players):\n    df = batting.merge(players, on='player_id', how='inner')\n    df['rnk'] = df.groupby('match_id')['runs'].rank(method='min', ascending=False, na_option='bottom')\n    return df[df['rnk'] == 1].sort_values(['match_id', 'name'])[['match_id', 'name', 'runs']]\n"
+ },
+ "sql-windows-m19": {
+  "postgres": "SELECT loan_id, due_date, paid_date, amount,\n       SUM(amount) OVER (PARTITION BY loan_id ORDER BY due_date) AS paid_so_far\nFROM emi_payments\nWHERE paid_date IS NOT NULL\nORDER BY loan_id, due_date;",
+  "pandas": "def solve(emi_payments):\n    df = emi_payments[emi_payments['paid_date'].notna()].sort_values(['loan_id', 'due_date'])\n    df['paid_so_far'] = df.groupby('loan_id')['amount'].cumsum()\n    return df[['loan_id', 'due_date', 'paid_date', 'amount', 'paid_so_far']]\n"
+ },
+ "sql-windows-m20": {
+  "postgres": "SELECT c.name, COUNT(DISTINCT o.roll_no) AS placed,\n       RANK() OVER (ORDER BY COUNT(DISTINCT o.roll_no) DESC) AS college_rank\nFROM offers o\nJOIN students s ON s.roll_no = o.roll_no\nJOIN colleges c ON c.college_id = s.college_id\nGROUP BY c.college_id, c.name\nORDER BY college_rank, c.name;",
+  "pandas": "def solve(offers, students, colleges):\n    df = offers.merge(students[['roll_no', 'college_id']], on='roll_no')\n    placed = df.groupby('college_id')['roll_no'].nunique().reset_index(name='placed')\n    per = placed.merge(colleges, on='college_id', how='inner')\n    per['college_rank'] = per['placed'].rank(method='min', ascending=False)\n    return per.sort_values(['college_rank', 'name'])[['name', 'placed', 'college_rank']]\n"
+ },
+ "sql-windows-h1": {
+  "postgres": "SELECT DISTINCT b.player_id,\n       FIRST_VALUE(b.runs) OVER w AS first_runs,\n       LAST_VALUE(b.runs) OVER w AS latest_runs\nFROM batting b\nJOIN matches m ON m.match_id = b.match_id\nWINDOW w AS (PARTITION BY b.player_id ORDER BY m.match_date, m.match_id\n             ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)\nORDER BY b.player_id;",
+  "pandas": "def solve(batting, matches):\n    df = batting.merge(matches, on='match_id', how='inner')\n    df = df.sort_values(['player_id', 'match_date', 'match_id'])\n    first = df.drop_duplicates('player_id', keep='first').set_index('player_id')['runs']\n    latest = df.drop_duplicates('player_id', keep='last').set_index('player_id')['runs']\n    return pd.DataFrame({'first_runs': first, 'latest_runs': latest}).reset_index()\n"
+ },
+ "sql-windows-h2": {
+  "postgres": "WITH spend AS (\n  SELECT o.customer_id, SUM(oi.qty * oi.price) AS total\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  GROUP BY o.customer_id\n),\nrunning AS (\n  SELECT customer_id, total,\n         SUM(total) OVER (ORDER BY total DESC, customer_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cum,\n         SUM(total) OVER () AS grand\n  FROM spend\n)\nSELECT customer_id, total, ROUND(100.0 * cum / grand, 2) AS cum_pct\nFROM running\nWHERE cum - total < 0.8 * grand\nORDER BY total DESC, customer_id;",
+  "pandas": "def solve(orders, order_items):\n    df = orders.merge(order_items, on='order_id', how='inner')\n    df['line'] = df['qty'] * df['price']\n    spend = df.groupby('customer_id')['line'].sum().reset_index(name='total')\n    spend = spend.sort_values(['total', 'customer_id'], ascending=[False, True])\n    grand = spend['total'].sum()\n    spend['cum'] = spend['total'].cumsum()\n    spend['cum_pct'] = (100 * spend['cum'] / grand).round(2)\n    return spend[spend['cum'] - spend['total'] < 0.8 * grand][['customer_id', 'total', 'cum_pct']]\n"
+ },
+ "sql-windows-h3": {
+  "postgres": "WITH days AS (\n  SELECT DISTINCT learner_id, done_on\n  FROM lessons_done\n),\ngrp AS (\n  SELECT learner_id, done_on,\n         done_on - (ROW_NUMBER() OVER (PARTITION BY learner_id ORDER BY done_on))::int AS island\n  FROM days\n),\nstreaks AS (\n  SELECT learner_id, COUNT(*) AS streak_len\n  FROM grp\n  GROUP BY learner_id, island\n)\nSELECT learner_id, MAX(streak_len) AS longest_streak\nFROM streaks\nGROUP BY learner_id\nORDER BY longest_streak DESC, learner_id;",
+  "pandas": "def solve(lessons_done):\n    days = lessons_done[['learner_id', 'done_on']].drop_duplicates()\n    days = days.sort_values(['learner_id', 'done_on'])\n    # consecutive days minus their position in the run give the same island date\n    step = pd.to_timedelta(days.groupby('learner_id').cumcount(), unit='D')\n    days['island'] = pd.to_datetime(days['done_on']) - step\n    streaks = days.groupby(['learner_id', 'island']).size()\n    best = streaks.groupby('learner_id').max().reset_index(name='longest_streak')\n    return best.sort_values(['longest_streak', 'learner_id'], ascending=[False, True])\n"
+ },
+ "sql-windows-h4": {
+  "postgres": "SELECT txn_id, sender_id, txn_time, amount\nFROM (\n  SELECT txn_id, sender_id, txn_time, amount,\n         COUNT(*) OVER (PARTITION BY sender_id ORDER BY txn_time\n                        RANGE BETWEEN INTERVAL '30 days' PRECEDING AND CURRENT ROW) AS in_window\n  FROM transactions\n  WHERE status = 'success'\n) t\nWHERE in_window >= 2\nORDER BY txn_id;",
+  "pandas": "def solve(transactions):\n    ok = transactions[transactions['status'] == 'success'].copy()\n    ok['t'] = pd.to_datetime(ok['txn_time'])\n    pairs = ok.merge(ok, on='sender_id', suffixes=('', '_other'))\n    gap = pairs['t'] - pairs['t_other']\n    near = pairs[(pairs['txn_id'] != pairs['txn_id_other'])\n                 & gap.between(pd.Timedelta(0), pd.Timedelta(days=30))]\n    out = ok[ok['txn_id'].isin(near['txn_id'])]\n    return out.sort_values('txn_id')[['txn_id', 'sender_id', 'txn_time', 'amount']]\n"
+ },
+ "sql-windows-h5": {
+  "postgres": "WITH flagged AS (\n  SELECT loan_id, due_date, paid_date,\n         LAG(paid_date IS NULL, 1, false) OVER w AS prev_missed,\n         LAG(due_date) OVER w AS prev_due\n  FROM emi_payments\n  WINDOW w AS (PARTITION BY loan_id ORDER BY due_date)\n)\nSELECT loan_id, prev_due AS first_missed, due_date AS second_missed\nFROM flagged\nWHERE paid_date IS NULL AND prev_missed\nORDER BY loan_id, due_date;",
+  "pandas": "def solve(emi_payments):\n    df = emi_payments.sort_values(['loan_id', 'due_date'])\n    df['missed'] = df['paid_date'].isna()\n    g = df.groupby('loan_id')\n    df['prev_missed'] = g['missed'].shift(fill_value=False)\n    df['first_missed'] = g['due_date'].shift()\n    out = df[df['missed'] & df['prev_missed']]\n    return out[['loan_id', 'first_missed', 'due_date']]\n"
+ },
+ "sql-windows-h6": {
+  "postgres": "WITH seq AS (\n  SELECT customer_id, amount,\n         LAG(amount) OVER (PARTITION BY customer_id ORDER BY order_time, order_id) AS prev_amount\n  FROM orders\n  WHERE status = 'delivered'\n)\nSELECT c.name, COUNT(*) AS delivered_orders\nFROM seq s\nJOIN customers c ON c.customer_id = s.customer_id\nGROUP BY s.customer_id, c.name\nHAVING COUNT(*) >= 2\n   AND COUNT(*) FILTER (WHERE s.amount <= s.prev_amount) = 0\nORDER BY c.name;",
+  "pandas": "def solve(orders, customers):\n    d = orders[orders['status'] == 'delivered'].sort_values(['customer_id', 'order_time', 'order_id'])\n    d['prev'] = d.groupby('customer_id')['amount'].shift()\n    d['not_up'] = d['amount'] <= d['prev']\n    per = d.groupby('customer_id').agg(delivered_orders=('order_id', 'size'), not_up=('not_up', 'sum')).reset_index()\n    per = per[(per['delivered_orders'] >= 2) & (per['not_up'] == 0)]\n    out = per.merge(customers, on='customer_id', how='inner')\n    return out.sort_values('name')[['name', 'delivered_orders']]\n"
+ },
+ "sql-windows-h7": {
+  "postgres": "WITH prev AS (\n  SELECT patient_id, admission_id, admit_date,\n         LAG(admit_date) OVER (PARTITION BY patient_id ORDER BY admit_date, admission_id) AS prev_admit\n  FROM admissions\n)\nSELECT patient_id, admission_id, prev_admit, admit_date,\n       admit_date - prev_admit AS days_since_prev\nFROM prev\nWHERE admit_date - prev_admit <= 60\nORDER BY patient_id, admission_id;",
+  "pandas": "def solve(admissions):\n    df = admissions.sort_values(['patient_id', 'admit_date', 'admission_id'])\n    df['prev_admit'] = df.groupby('patient_id')['admit_date'].shift()\n    df['days_since_prev'] = (pd.to_datetime(df['admit_date']) - pd.to_datetime(df['prev_admit'])).dt.days\n    out = df[df['days_since_prev'] <= 60].sort_values(['patient_id', 'admission_id'])\n    return out[['patient_id', 'admission_id', 'prev_admit', 'admit_date', 'days_since_prev']]\n"
+ },
+ "sql-windows-h8": {
+  "postgres": "WITH s AS (\n  SELECT user_id, plan, start_date, amount,\n         LAG(plan) OVER w AS prev_plan,\n         LAG(amount) OVER w AS prev_amount\n  FROM subscriptions\n  WINDOW w AS (PARTITION BY user_id ORDER BY start_date)\n)\nSELECT user_id, prev_plan, plan AS new_plan, start_date\nFROM s\nWHERE amount > prev_amount\nORDER BY user_id, start_date;",
+  "pandas": "def solve(subscriptions):\n    df = subscriptions.sort_values(['user_id', 'start_date'])\n    g = df.groupby('user_id')\n    df['prev_plan'] = g['plan'].shift()\n    df['prev_amount'] = g['amount'].shift()\n    out = df[df['amount'] > df['prev_amount']]\n    return out[['user_id', 'prev_plan', 'plan', 'start_date']]\n"
+ },
+ "sql-windows-h9": {
+  "postgres": "SELECT s.college_id,\n       ROUND((PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY o.ctc_lpa))::numeric, 2) AS median_ctc\nFROM offers o\nJOIN students s ON s.roll_no = o.roll_no\nWHERE o.ctc_lpa IS NOT NULL\nGROUP BY s.college_id\nORDER BY s.college_id;",
+  "pandas": "def solve(offers, students):\n    df = offers.merge(students, on='roll_no', how='inner').dropna(subset=['ctc_lpa'])\n    return df.groupby('college_id', dropna=False)['ctc_lpa'].median().round(2).reset_index()\n"
+ },
+ "sql-windows-h10": {
+  "postgres": "WITH ranked AS (\n  SELECT train_no, passenger, age,\n         DENSE_RANK() OVER (PARTITION BY train_no ORDER BY age DESC) AS age_rank\n  FROM bookings\n  WHERE age IS NOT NULL\n)\nSELECT t.name, r.passenger, r.age\nFROM ranked r\nJOIN trains t ON t.train_no = r.train_no\nWHERE r.age_rank = 2\nORDER BY t.name, r.passenger;",
+  "pandas": "def solve(bookings, trains):\n    b = bookings[bookings['age'].notna()].copy()\n    b['age_rank'] = b.groupby('train_no')['age'].rank(method='dense', ascending=False)\n    out = b[b['age_rank'] == 2].merge(trains, on='train_no', how='inner')\n    return out.sort_values(['name', 'passenger'])[['name', 'passenger', 'age']]\n"
+ }
+}
