@@ -102,6 +102,7 @@ def resume_out(d: dict[str, Any]) -> ResumeOut:
         jd=d.get("jd", ""),
         versions=d.get("versions", []),
         pages=d.get("pages"),
+        prep=d.get("prep"),
         created=ms(d["created_at"]),
         updated=ms(d["updated_at"]),
     )
@@ -160,11 +161,11 @@ def _fields(body: BaseModel, *, exclude: set[str] | None = None) -> dict[str, An
 
 def without_id_numbers(fields: dict[str, Any], what: str) -> dict[str, Any]:
     """Resume text with an Aadhaar / PAN / passport / licence / account number in it is saved without the number
-    (`data`, and the `versions` snapshots). Logged as a count only, never the text."""
+    (`data`, the `versions` snapshots and a ready resume's `prep` note). Logged as a count only, never the text."""
     n = 0
     if isinstance(fields.get("data"), dict):
         fields["data"] = clean_rich(fields["data"])  # summary / descriptions: text + bold only, no other markup
-    for k in ("data", "versions"):
+    for k in ("data", "versions", "prep"):
         if fields.get(k) is not None:
             fields[k], m = scrub_id_numbers(fields[k])
             n += m

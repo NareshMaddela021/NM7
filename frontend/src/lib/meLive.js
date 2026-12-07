@@ -96,7 +96,8 @@ export async function fetchState() {
   };
 }
 
-export const createResume = (r) => http('/api/me/resumes', { method: 'POST', body: { id: r.id, name: r.name, data: r.data, jd: r.jd || '', active: !!r.active, versions: r.versions || [] } }).then((saved) => { noteServerStamps([saved]); return saved; });
+// prep: a ready resume's mock interview note (the weakness answer), kept with the resume, never in its data or print
+export const createResume = (r) => http('/api/me/resumes', { method: 'POST', body: { id: r.id, name: r.name, data: r.data, jd: r.jd || '', active: !!r.active, versions: r.versions || [], ...(r.prep ? { prep: r.prep } : {}) } }).then((saved) => { noteServerStamps([saved]); return saved; });
 
 /* ---------- saving changes: compare before/after and send only what changed ---------- */
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -219,6 +220,7 @@ export function persist(prev, next) {
     if (!old) { send(createResume(r)); return; }
     const patch = {};
     ['name', 'data', 'jd', 'versions', 'pages'].forEach((k) => { if (!same(old[k], r[k])) patch[k] = r[k]; });
+    if (!same(old.prep ?? null, r.prep ?? null)) patch.prep = r.prep || null; // null clears it
     if (r.active && !old.active) patch.active = true;
     if (Object.keys(patch).length) saveResumeSoon(id, patch);
   });

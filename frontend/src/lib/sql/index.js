@@ -33,6 +33,31 @@ export async function loadProblem(id) {
   return list.find((p) => p.id === id) || null;
 }
 
+/** The problems before and after this one in its topic's list (for Previous / Next). */
+export function sqlNeighbours(list, id) {
+  const i = (list || []).findIndex((x) => x.id === id);
+  if (i < 0) return { prev: null, next: null };
+  return { prev: list[i - 1] || null, next: list[i + 1] || null };
+}
+
+/** After a topic's last problem: the first Easy problem of the next live topic (topics still Soon are skipped), or
+ *  null after the last live topic. */
+export async function sqlNextTopicStart(topicId) {
+  const at = SQL_TOPICS.findIndex((t) => t.id === topicId);
+  if (at < 0) return null;
+  const t = SQL_TOPICS.slice(at + 1).find((x) => x.live);
+  if (!t) return null;
+  const list = await loadTopic(t.id);
+  return list.find((x) => x.level === 'easy') || list[0] || null;
+}
+
+/** Solved problems per topic, from the solved ids: { select: 3, joins: 0, ... }. */
+export function solvedPerTopic(solved) {
+  const n = Object.fromEntries(SQL_TOPICS.map((t) => [t.id, 0]));
+  for (const id of solved || []) { const t = topicOfId(id); if (t in n) n[t] += 1; }
+  return n;
+}
+
 /** The rows of one run: the dataset's schema, then its visible or hidden rows, then the problem's extra rows. */
 export function setupOf(ds, base = 'visible', extra = '') {
   const rows = base === 'visible' ? ds.visible : ds.hidden?.[base] || '';

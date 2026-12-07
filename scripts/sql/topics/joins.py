@@ -1127,3 +1127,38 @@ P("H10", "Loans and missed EMIs per customer",
   "Writing WHERE e.paid_date IS NULL: it keeps rows where no EMI matched at all, mixing up 'no unpaid EMI' with 'unpaid EMI'.",
   ["H4", "M13", "M14"],
   [("h1", ""), ("h3", ""), ("h2", "")])
+
+
+# ---- more hidden rows -------------------------------------------------------------------------------------------
+# Rows that catch more wrong answers: a value whose ROUND matters (more than two decimals before rounding), rows
+# stored out of order so that leaving out the final ORDER BY changes the result, ties that RANK and ROW_NUMBER number
+# differently, and rows that an INNER JOIN drops but a LEFT JOIN keeps. build_topic.py adds each entry as one more
+# hidden check; MORE_EQUIVALENT lists the mutants no data can catch, with the reason.
+def reorder(table, order):
+    """Store a table's rows again in the given order (same rows, a different scan order)."""
+    return (f"CREATE TABLE tmp_{table} AS SELECT * FROM {table}; DELETE FROM {table}; "
+            f"INSERT INTO {table} SELECT * FROM tmp_{table} ORDER BY {order}; DROP TABLE tmp_{table};")
+
+
+TOL = ("the values here are many thousands of rupees, and taking the ROUND away changes them by less than 0.005, "
+       "which is below the judge's number tolerance (1e-6 of the value), so the results count as equal")
+GROUPED = ("the final ORDER BY sorts by the GROUP BY key, and SQLite sorts the groups by that key to form them, so "
+           "the rows come out in this order with or without ORDER BY; no hidden rows can change that")
+
+
+def by_rowid(table, col):
+    return (f"{col} is the INTEGER PRIMARY KEY of {table} (its rowid): SQLite reads {table} in rowid order (looking any "
+            f"joined rows up by key), so the rows come out by {col} with or without ORDER BY; no hidden rows can change "
+            "that")
+
+
+MORE_CHECKS = {
+    "M14": ("h1", reorder("emi_payments", "loan_id DESC, due_date DESC")),
+}
+
+MORE_EQUIVALENT = {
+    "E2": {"L4 order: ORDER BY o.order_id -> no ORDER BY": by_rowid("orders", "order_id")},
+    "E17": {"L4 order: ORDER BY t.txn_id -> no ORDER BY": by_rowid("transactions", "txn_id")},
+    "E20": {"L5 order: ORDER BY t.txn_id -> no ORDER BY": by_rowid("transactions", "txn_id")},
+    "M3": {"L6 order: ORDER BY o.order_id -> no ORDER BY": by_rowid("orders", "order_id")},
+}

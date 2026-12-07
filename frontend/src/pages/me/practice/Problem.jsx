@@ -5,11 +5,10 @@
 // Layouts (remembered): Default, Side by side, Note-taking, Debug, and Focus mode (hides the question).
 // Python and JavaScript run in this browser; Java and C++ on Nm7's code runner when it is set up (else "coming soon").
 // On a phone: Question / Code / Result / Debug tabs at the top, no layouts.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcArrowLeft, IcArrowRight, IcBug, IcCheck, IcColumns, IcEdit, IcFocus, IcMaximize, IcMinimize, IcMoon, IcPlay, IcRefresh, IcStop, IcSun, IcUpload } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcBug, IcEdit, IcPlay, IcRefresh, IcStop, IcUpload } from '../../../components/icons';
 import CodeEditor from '../../playground/CodeEditor';
 import { neighbours, nextTopicStart, problemById, topicById } from '../../../lib/coding';
 import { allCases, startCases, withAnswers } from '../../../lib/coding/cases';
@@ -17,9 +16,12 @@ import { LANGS, langById, looksLike, starterFor } from '../../../lib/coding/lang
 import { formatCode } from '../../../lib/coding/formatCode';
 import { allPassed, runCases, warmUp } from '../../../lib/coding/run';
 import { useProblem } from '../../../lib/codingStore';
-import { FONT_SIZES, LAYOUTS, clampSplit, usePracticePrefs } from '../../../lib/practicePrefs';
+import { clampSplit, usePracticePrefs } from '../../../lib/practicePrefs';
 import Question from './problem/Question';
 import TestPanel, { DebugPanel, NotesPanel } from './problem/TestPanel';
+import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
+
+export { LayoutPicture, placeMenu } from './problem/EditorTools';
 import '../../../styles/practice.css';
 
 let pythonReady = false; // after the first run in this tab, Python comes from the browser's cache
@@ -45,101 +47,7 @@ export function onCodeKey(e, setValue) {
   requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = a + 4; });
 }
 
-const PHONE = '(max-width: 760px)';
-function usePhone() {
-  const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(PHONE).matches);
-  useEffect(() => {
-    const m = window.matchMedia?.(PHONE);
-    if (!m) return undefined;
-    const f = () => setOn(m.matches);
-    m.addEventListener?.('change', f);
-    return () => m.removeEventListener?.('change', f);
-  }, []);
-  return on;
-}
-
 const PHONE_TABS = [['question', 'Question'], ['code', 'Code'], ['result', 'Result'], ['debug', 'Debug']];
-
-/* Small pictures of each layout: Q question, C code, T tests, N notes, D debug. */
-const PICTURES = {
-  default: [['Q'], ['C', 'T']],
-  side: [['Q'], ['C'], ['T']],
-  notes: [['Q'], ['C'], ['N', 'T']],
-  debug: [['Q'], ['C'], ['D', 'T']],
-  focus: [['C', 'T']],
-};
-const PART = { Q: 'Question', C: 'Code', T: 'Tests', N: 'Notes', D: 'Debug' };
-
-export function LayoutPicture({ id }) {
-  return (
-    <span className="pp-pic" aria-hidden="true">
-      {PICTURES[id].map((col, k) => (
-        <span key={k} className="pp-pic-col">
-          {col.map((x) => <span key={x} className={`pp-pic-box pp-pic-${x}`} title={PART[x]}>{x}</span>)}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Where the open menu goes: under the button, or above it when there is no room, always inside the window. */
-export function placeMenu(btn, menu, view) {
-  const gap = 6;
-  const left = Math.min(Math.max(8, btn.right - menu.width), Math.max(8, view.width - menu.width - 8));
-  let top = btn.bottom + gap;
-  if (top + menu.height > view.height - 8) top = btn.top - gap - menu.height >= 8 ? btn.top - gap - menu.height : Math.max(8, view.height - menu.height - 8);
-  return { left, top };
-}
-
-function LayoutMenu({ layout, setLayout, focus, setFocus }) {
-  const [open, setOpen] = useState(false);
-  const [at, setAt] = useState(null);
-  const btn = useRef(null);
-  const menu = useRef(null);
-  useLayoutEffect(() => {
-    if (!open) { setAt(null); return undefined; }
-    const place = () => {
-      if (!btn.current || !menu.current) return;
-      const r = menu.current.getBoundingClientRect();
-      setAt(placeMenu(btn.current.getBoundingClientRect(), { width: r.width, height: r.height }, { width: window.innerWidth, height: window.innerHeight }));
-    };
-    place();
-    window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
-    return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
-  }, [open]);
-  useEffect(() => {
-    if (!open) return undefined;
-    const off = (e) => { if (!btn.current?.contains(e.target) && !menu.current?.contains(e.target)) setOpen(false); };
-    const esc = (e) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
-    document.addEventListener('pointerdown', off);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
-  }, [open]);
-  const pick = (fn) => { fn(); setOpen(false); };
-  const list = (
-    <div ref={menu} className="pp-menu" role="menu" aria-label="Layouts" style={at ? { left: at.left, top: at.top } : { left: -9999, top: 0 }} data-testid="pp-layout-menu">
-      <div className="pp-menu-grid">
-        {LAYOUTS.map((l) => (
-          <button key={l.id} type="button" role="menuitemradio" aria-checked={!focus && layout === l.id} className="pp-menu-card" onClick={() => pick(() => { setFocus(false); setLayout(l.id); })} data-testid={`pp-layout-${l.id}`}>
-            <LayoutPicture id={l.id} />
-            <span className="pp-menu-name">{!focus && layout === l.id && <IcCheck size={14} />}{l.label}</span>
-          </button>
-        ))}
-      </div>
-      <button type="button" role="menuitemcheckbox" aria-checked={focus} className="pp-menu-card pp-menu-focus" onClick={() => pick(() => setFocus(!focus))} data-testid="pp-layout-focus">
-        <LayoutPicture id="focus" />
-        <span className="stack"><span className="pp-menu-name">{focus && <IcCheck size={14} />}Focus mode</span><span className="small muted">{focus ? 'Click again to show the question' : 'Hides the question'}</span></span>
-      </button>
-    </div>
-  );
-  return (
-    <>
-      <button ref={btn} type="button" className="pp-tool" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="pp-layouts"><IcColumns size={16} />Layouts</button>
-      {open && createPortal(list, document.body)}
-    </>
-  );
-}
 
 function Workspace({ p }) {
   const [prefs, setPrefs] = usePracticePrefs();
@@ -159,17 +67,11 @@ function Workspace({ p }) {
   const [resetKey, setResetKey] = useState(0);
   const [note, setNote] = useState('');
   const [editorState, setEditorState] = useState('loading');
-  const [full, setFull] = useState(false);
   const job = useRef(null);
   const root = useRef(null);
   const editor = useRef(null);
   const grid = useRef(null);
   useEffect(() => () => job.current?.stop(), []);
-  useEffect(() => {
-    const f = () => setFull(document.fullscreenElement === root.current);
-    document.addEventListener('fullscreenchange', f);
-    return () => document.removeEventListener('fullscreenchange', f);
-  }, []);
 
   const L = langById(lang);
   const code = saved ? saved.codes[lang] || starterFor(p, lang) : '';
@@ -215,10 +117,7 @@ function Workspace({ p }) {
     if (!res) go('run');
   };
   const setLayout = (id) => { if (id !== 'debug') setPrevLayout(id); setPrefs({ layout: id }); };
-  const fullscreen = () => {
-    if (document.fullscreenElement) document.exitFullscreen?.();
-    else root.current?.requestFullscreen?.().catch(() => say('Full screen is not available in this browser.'));
-  };
+  const [full, fullscreen] = useFullscreen(root, () => say('Full screen is not available in this browser.'));
   const format = () => {
     const tidy = formatCode(lang, code);
     if (tidy === code || tidy.trim() === code.trim()) { say('Your code is already tidy.'); return; }
@@ -256,15 +155,7 @@ function Workspace({ p }) {
       </label>
       <button type="button" className="pp-tool" onClick={format} data-testid="pp-format"><IcEdit size={16} />Format</button>
       <button type="button" className="pp-tool" onClick={() => setResetAsk(true)} disabled={!saved} data-testid="pp-reset"><IcRefresh size={16} />Reset</button>
-      <button type="button" className="pp-tool" onClick={() => setPrefs({ dark: !dark })} aria-pressed={dark}>{dark ? <IcSun size={16} /> : <IcMoon size={16} />}{dark ? 'Light' : 'Dark'}</button>
-      <label className="pp-font"><span className="sr-only">Font size</span>
-        <select className="input" value={fontSize} onChange={(e) => setPrefs({ fontSize: Number(e.target.value) })} aria-label="Font size">
-          {FONT_SIZES.map((s) => <option key={s} value={s}>{s}px</option>)}
-        </select>
-      </label>
-      {!phone && <button type="button" className="pp-tool" onClick={fullscreen} data-testid="pp-full">{full ? <IcMinimize size={16} /> : <IcMaximize size={16} />}{full ? 'Exit full screen' : 'Full screen'}</button>}
-      {!phone && <LayoutMenu layout={layout} setLayout={setLayout} focus={focus} setFocus={setFocus} />}
-      {!phone && <button type="button" className="pp-tool" aria-pressed={focus} onClick={() => setFocus(!focus)} data-testid="pp-focus"><IcFocus size={16} />{focus ? 'Exit focus' : 'Focus mode'}</button>}
+      <ViewTools dark={dark} fontSize={fontSize} setPrefs={setPrefs} phone={phone} full={full} onFullscreen={fullscreen} layout={layout} setLayout={setLayout} focus={focus} setFocus={setFocus} />
     </div>
   );
 

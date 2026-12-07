@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { Dialog } from '../../components/ui';
 import ResumePreview from '../builder/ResumePreview';
 import { designOf } from '../builder/design';
-import { blankAnswers, readyResume, sampleById } from '../../lib/readyResumes';
+import { readyAnswers, readyResume, sampleById } from '../../lib/readyResumes';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 globalThis.ResizeObserver ||= class { observe() {} disconnect() {} };
@@ -22,7 +22,7 @@ function mount(el) {
 describe('ready resumes fixes', () => {
   it('a fresher resume from a sample shows no "Add your first job" placeholder after the Declaration', () => {
     const s = sampleById('btech-cse-aiml');
-    const d = readyResume(s, { ...blankAnswers(s, { name: 'Ravi Kumar' }), college: 'ABC College', city: 'Guntur' });
+    const d = readyResume(s, { ...readyAnswers(s, null, { name: 'Ravi Kumar' }), college: 'ABC College', city: 'Guntur' });
     const { box, unmount } = mount(<ResumePreview data={d} design={designOf(d)} hints loadFonts={false} />);
     const text = box.textContent;
     expect(text).not.toContain('Add your first job');

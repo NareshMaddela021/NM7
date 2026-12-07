@@ -1,16 +1,17 @@
 // /me/templates: templates and ready resumes inside the dashboard (the side menu stays). Two tabs, kept in the URL:
 // "Templates" (default; builder/TemplateGallery, the same gallery as the public /templates) and "Ready resumes"
 // (?tab=ready; ready/ReadyPicker, the same list as /ready-resumes). A card opens it large in place. "Use this
-// template" opens the builder with the person's details; "Use this resume" asks only name, college and location,
-// then makes the resume (ready/useReadyCreate, the same step as the public flow) and opens it in the builder.
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+// template" opens the builder with the person's details; "Use this resume" opens the four steps (ready/ReadyWizard,
+// the same steps as the public flow, pre-filled from the Job Profile, which it never writes), then the finished
+// resume with Download PDF, Download Word and Edit more in builder.
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Dialog } from '../../components/ui';
-import { IcArrowLeft, IcArrowRight, IcX } from '../../components/icons';
-import { useMe } from '../../lib/customerStore';
-import { blankAnswers, sampleName } from '../../lib/readyResumes';
+import { IcX } from '../../components/icons';
+import { sampleName } from '../../lib/readyResumes';
 import TemplateGallery from '../builder/TemplateGallery';
-import { DemoPreview, Field, Input, ReadyPicker, useReadyCreate } from '../ready/ReadyResumes';
+import { DemoPreview, ReadyPicker } from '../ready/ReadyResumes';
+import ReadyWizard from '../ready/ReadyWizard';
 import { MeHead } from './MeLayout';
 import '../../styles/ready.css';
 
@@ -35,22 +36,10 @@ export default function MeTemplates() {
   );
 }
 
-/** One ready resume, large; "Use this resume" asks name, college and location, then opens it in the builder. */
+/** One ready resume, large; "Use this resume" opens the four steps and then the finished resume, in the same dialog. */
 export function ReadyUse({ s, onClose, startAsk = false }) {
-  const me = useMe();
-  const nav = useNavigate();
-  const make = useReadyCreate();
   const [ask, setAsk] = useState(startAsk);
-  const [a, setA] = useState(() => ({ name: me.account?.name || '', college: '', city: '' }));
-  const first = useRef();
-  useEffect(() => { if (ask) first.current?.focus(); }, [ask]);
   const title = sampleName(s);
-  const go = (e) => {
-    e.preventDefault();
-    if (!a.name.trim()) return;
-    const made = make(s, { ...blankAnswers(s, me.account || {}), name: a.name, college: a.college, city: a.city }, title);
-    if (made) nav('/builder', { state: { open: 'build' } });
-  };
   return (
     <Dialog title={title} onClose={onClose} wide>
       <div className="row between g8" style={{ alignItems: 'flex-start' }}>
@@ -60,18 +49,7 @@ export function ReadyUse({ s, onClose, startAsk = false }) {
         </div>
         <button type="button" className="btn btn-icon mt-close" aria-label="Close" onClick={onClose}><IcX size={18} /></button>
       </div>
-      {ask ? (
-        <form className="stack g12" onSubmit={go} data-testid="ready-ask">
-          <span className="small muted">Just three things. You can change everything in the builder.</span>
-          <Field label="Full name"><input className="input" ref={first} value={a.name} onChange={(e) => setA({ ...a, name: e.target.value })} autoComplete="name" placeholder="Your full name" required data-testid="ready-ask-name" /></Field>
-          <Field label="College"><Input value={a.college} onChange={(e) => setA({ ...a, college: e.target.value })} placeholder="College name" /></Field>
-          <Field label="Location"><Input value={a.city} onChange={(e) => setA({ ...a, city: e.target.value })} autoComplete="address-level2" placeholder="For example: Guntur" /></Field>
-          <div className="row g8 tpv-actions">
-            <button type="submit" className="btn btn-ink btn-lg" disabled={!a.name.trim()} data-testid="ready-ask-go">Open in builder<IcArrowRight size={18} /></button>
-            <button type="button" className="btn btn-outline btn-lg" onClick={() => setAsk(false)}><IcArrowLeft size={18} />Back</button>
-          </div>
-        </form>
-      ) : (
+      {ask ? <ReadyWizard s={s} onExit={() => setAsk(false)} /> : (
         <>
           <div className="tpv-page rr-full" data-testid="ready-preview" tabIndex={0} role="region" aria-label="Resume preview, scroll to see all of it"><DemoPreview s={s} /></div>
           <div className="row g8 tpv-actions">
