@@ -1395,3 +1395,104 @@ ORDER BY t.name, r.passenger;
               "('9000000002', 99999, 'Test Two', 60, 'SL', '2025-01-01', 'CNF');"),
        ("h2", ""), ("h3", "")], ordered=True),
 ]
+
+
+# ---- more hidden rows -------------------------------------------------------------------------------------------
+# Rows that catch more wrong answers: a value whose ROUND matters (more than two decimals before rounding), rows
+# stored out of order so that leaving out the final ORDER BY changes the result, ties that RANK and ROW_NUMBER number
+# differently, and rows that an INNER JOIN drops but a LEFT JOIN keeps. build_topic.py adds each entry as one more
+# hidden check; MORE_EQUIVALENT lists the mutants no data can catch, with the reason.
+def reorder(table, order):
+    """Store a table's rows again in the given order (same rows, a different scan order)."""
+    return (f"CREATE TABLE tmp_{table} AS SELECT * FROM {table}; DELETE FROM {table}; "
+            f"INSERT INTO {table} SELECT * FROM tmp_{table} ORDER BY {order}; DROP TABLE tmp_{table};")
+
+
+TOL = ("the values here are many thousands of rupees, and taking the ROUND away changes them by less than 0.005, "
+       "which is below the judge's number tolerance (1e-6 of the value), so the results count as equal")
+GROUPED = ("the final ORDER BY sorts by the GROUP BY key, and SQLite sorts the groups by that key to form them, so "
+           "the rows come out in this order with or without ORDER BY; no hidden rows can change that")
+
+
+def by_rowid(table, col):
+    return (f"{col} is the INTEGER PRIMARY KEY of {table} (its rowid): SQLite reads {table} in rowid order (looking any "
+            f"joined rows up by key), so the rows come out by {col} with or without ORDER BY; no hidden rows can change "
+            "that")
+WINDOWED = ("the window's PARTITION BY and ORDER BY make SQLite sort the rows by those columns to compute it, which is "
+            "the order the final ORDER BY asks for, so the rows come out in this order with or without it; no hidden "
+            "rows can change that")
+TIES_BY_ROWID = ("rows that tie on the window's sort key keep the order SQLite read them in, which is emp_id (the "
+                 "INTEGER PRIMARY KEY, its rowid) order, the same tie-break the final ORDER BY asks for; no hidden rows "
+                 "can change that")
+
+
+MORE_CHECKS = {
+    "H2": ("h1", "INSERT INTO customers (customer_id, name, city, pincode, signup_date) "
+                 "VALUES (901, 'Nikhil Joshi', 'Pune', '411001', '2024-05-20'); "
+                 "INSERT INTO orders (order_id, customer_id, order_date, payment_mode, coupon_code) VALUES "
+                 "(9001, 1, '2025-02-01', 'UPI', NULL), (9002, 901, '2025-02-03', 'card', NULL);"),
+    "E11": ("h1", "INSERT INTO products (product_id, name, category, brand, price, mrp) "
+                  "VALUES (901, 'Air Fryer 4L', 'Kitchen', 'Neer Kitchenware', 899.0, 999.0);"),
+    "E15": ("h1", reorder("bookings", "pnr DESC")),
+    "E16": ("h1", "INSERT INTO watch_history (user_id, title_id, episode_id, watched_on, minutes_watched, device) VALUES "
+                  "(1, 4, NULL, '2025-03-08', 52, 'tv'), (1, 2, NULL, '2025-03-08', 61, 'tv');"),
+    "M12": ("h1", "INSERT INTO doctors (doctor_id, name, department, experience_years) VALUES (901, 'Dr. Aarti Joshi', 'Cardiology', 9); "
+                  "INSERT INTO appointments (appt_id, patient_id, doctor_id, appt_date, status, fee) "
+                  "VALUES (901, 2, 901, '2024-06-04', 'completed', 1050.0);"),
+    "M13": ("h1", "INSERT INTO departments (dept_id, name) VALUES (6, 'Audit'); "
+                  "INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, join_date, city) VALUES "
+                  "(901, 'Farhan Qureshi', 6, 101, 1200000, '2024-02-01', 'Lucknow'), "
+                  "(902, 'Ishita Bose', 6, 901, 1200000, '2024-05-13', 'Kolkata'), "
+                  "(903, 'Manav Shah', 6, 901, 1200001, '2024-08-19', 'Surat');"),
+    "H7": ("h1", "INSERT INTO admissions (admission_id, patient_id, ward, admit_date, discharge_date, bill_amount) VALUES "
+                 "(901, 2, 'General', '2025-03-20', '2025-03-25', 15000.0), "
+                 "(902, 2, 'General', '2025-02-10', '2025-02-14', 12000.0), "
+                 "(903, 2, 'General', '2025-01-15', '2025-01-18', 9000.0);"),
+}
+
+MORE_EQUIVALENT = {
+    "E1": {"L4 order: ORDER BY rn -> no ORDER BY": WINDOWED},
+    "E4": {"L4 order: ORDER BY train_no, seq -> no ORDER BY": WINDOWED},
+    "E5": {"L4 order: ORDER BY order_time, order_id -> no ORDER BY": WINDOWED},
+    "E6": {"L4 order: ORDER BY txn_time, txn_id -> no ORDER BY": WINDOWED},
+    "E7": {"L4 order: ORDER BY patient_id -> no ORDER BY": by_rowid("patients", "patient_id")},
+    "E10": {"L4 order: ORDER BY balance DESC, account_no -> no ORDER BY": WINDOWED},
+    "E12": {"L4 order: ORDER BY salary_level, emp_id -> no ORDER BY": TIES_BY_ROWID},
+    "E13": {"L4 order: ORDER BY bill_no, line_no -> no ORDER BY": WINDOWED},
+    "E14": {"L4 order: ORDER BY player_id, match_id -> no ORDER BY": WINDOWED},
+    "E17": {"L4 order: ORDER BY txn_id -> no ORDER BY": by_rowid("transactions", "txn_id")},
+    "E18": {"L4 order: ORDER BY loan_id, installment_no -> no ORDER BY": WINDOWED},
+    "E19": {"L4 order: ORDER BY learner_id, done_on, lesson_id -> no ORDER BY": WINDOWED},
+    "E20": {"L4 order: ORDER BY patient_id, bill_date, bill_id -> no ORDER BY": WINDOWED},
+    "M2": {"L4 order: ORDER BY salary DESC, emp_id -> no ORDER BY": TIES_BY_ROWID},
+    "M3": {"L9 order: ORDER BY customer_id -> no ORDER BY": WINDOWED},
+    "M4": {"L10 order: ORDER BY day -> no ORDER BY": WINDOWED},
+    "M5": {"L4 order: ORDER BY learner_id, done_on, lesson_id -> no ORDER BY": WINDOWED},
+    "M6": {"L5 order: ORDER BY b.player_id, m.match_date, m.match_id -> no ORDER BY": WINDOWED},
+    "M8": {"L5 order: ORDER BY user_id, watched_on, title_id, episode_id, minutes_watched -> no ORDER BY": WINDOWED},
+    "M9": {"L10 order: ORDER BY roll_no -> no ORDER BY": WINDOWED},
+    "M10": {"L5 order: ORDER BY customer_id, order_no -> no ORDER BY": WINDOWED},
+    "M11": {"L5 order: ORDER BY travel_date -> no ORDER BY": WINDOWED},
+    "M13": {"L5 order: ORDER BY dept_id, emp_id -> no ORDER BY":
+            "the window sorts by dept_id, and inside a department the rows keep the order SQLite read them in, which "
+            "is emp_id (the INTEGER PRIMARY KEY, its rowid) order; no hidden rows can change that"},
+    "M14": {"L10 order: ORDER BY sale_date -> no ORDER BY": WINDOWED},
+    "M16": {"L10 order: ORDER BY sender_id, txn_id -> no ORDER BY":
+            "the window sorts by sender_id, and a sender's tied top amounts keep the order SQLite read them in, which "
+            "is txn_id (the INTEGER PRIMARY KEY, its rowid) order; no hidden rows can change that"},
+    "M17": {"L9 order: ORDER BY bucket, total_minutes DESC, user_id -> no ORDER BY": WINDOWED},
+    "M19": {"L5 order: ORDER BY loan_id, due_date -> no ORDER BY": WINDOWED},
+    "H1": {"L8 order: ORDER BY b.player_id -> no ORDER BY": WINDOWED},
+    "H2": {"L16 order: ORDER BY total DESC, customer_id -> no ORDER BY": WINDOWED,
+           "L4 join: JOIN -> LEFT JOIN":
+           "the WHERE tests cum - total, and total is SUM(oi.qty * oi.price) over columns of the joined order_items "
+           "table: an order with no items adds NULL, so a customer with some empty orders keeps the same total and a "
+           "customer with only empty orders (the hidden rows have both) gets a NULL total, which the window sums skip, "
+           "which sorts after every other total, and which the WHERE drops"},
+    "H5": {"L10 order: ORDER BY loan_id, due_date -> no ORDER BY": WINDOWED},
+    "H8": {"L10 order: ORDER BY user_id, start_date -> no ORDER BY": WINDOWED},
+    "H9": {"L13 order: ORDER BY college_id -> no ORDER BY": GROUPED,
+           "L9 round: ROUND(AVG(ctc_lpa), 2) -> (AVG(ctc_lpa))":
+           "every ctc_lpa has one decimal, so the median (one value or the mean of two) has at most two decimals and "
+           "ROUND changes nothing"},
+}

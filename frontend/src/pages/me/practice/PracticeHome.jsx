@@ -19,7 +19,7 @@ export const TRACKS = [
   { n: 2, id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning and verbal questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${(aptTopics().length * APT_PER_TOPIC).toLocaleString('en-IN')} questions planned in ${aptTopics().length} topics, with timed tests` },
   { n: 3, id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.' },
   { n: 4, id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.' },
-  { n: 5, id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems planned in ${SQL_TOPICS.length} topics, SQLite in your browser` },
+  { n: 5, id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics, SQLite in your browser` },
   { n: 6, id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.' },
 ];
 

@@ -851,3 +851,48 @@ PROBLEMS = [
         "checks": [("h1", ""), ("h2", ""), ("h3", "")],
     },
 ]
+
+
+# ---- more hidden rows -------------------------------------------------------------------------------------------
+# Rows that catch more wrong answers: a value whose ROUND matters (more than two decimals before rounding), rows
+# stored out of order so that leaving out the final ORDER BY changes the result, ties that RANK and ROW_NUMBER number
+# differently, and rows that an INNER JOIN drops but a LEFT JOIN keeps. build_topic.py adds each entry as one more
+# hidden check; MORE_EQUIVALENT lists the mutants no data can catch, with the reason.
+def reorder(table, order):
+    """Store a table's rows again in the given order (same rows, a different scan order)."""
+    return (f"CREATE TABLE tmp_{table} AS SELECT * FROM {table}; DELETE FROM {table}; "
+            f"INSERT INTO {table} SELECT * FROM tmp_{table} ORDER BY {order}; DROP TABLE tmp_{table};")
+
+
+TOL = ("the values here are many thousands of rupees, and taking the ROUND away changes them by less than 0.005, "
+       "which is below the judge's number tolerance (1e-6 of the value), so the results count as equal")
+GROUPED = ("the final ORDER BY sorts by the GROUP BY key, and SQLite sorts the groups by that key to form them, so "
+           "the rows come out in this order with or without ORDER BY; no hidden rows can change that")
+
+
+def by_rowid(table, col):
+    return (f"{col} is the INTEGER PRIMARY KEY of {table} (its rowid): SQLite reads {table} in rowid order (looking any "
+            f"joined rows up by key), so the rows come out by {col} with or without ORDER BY; no hidden rows can change "
+            "that")
+
+
+MORE_CHECKS = {
+    "E3": ("h1", "INSERT INTO products (product_id, name, category, price) VALUES (9001, 'Toor Dal 1kg', 'Staples', 99.99);"),
+    "E12": ("h2", "INSERT INTO orders (order_id, customer_id, restaurant_id, partner_id, order_time, amount, status) "
+                  "VALUES (9001, 1, 1, 1, '2024-03-02 13:05:00', 123.45, 'delivered');"),
+    "E20": ("h1", reorder("lessons_done", "done_on DESC, learner_id DESC, lesson_id DESC")),
+    "M5": ("h1", "INSERT INTO orders (order_id, customer_id, restaurant_id, partner_id, order_time, amount, status) "
+                 "VALUES (9001, 1, 1, 1, '2024-03-02 13:05:00', 1999.87, 'delivered');"),
+    "M20": ("h1", "INSERT INTO appointments (appt_id, patient_id, doctor_id, appt_date, status, fee) "
+                  "VALUES (901, 2, 3, '2024-03-05', 'completed', 333.33);"),
+}
+
+MORE_EQUIVALENT = {
+    "E13": {"L1 round: ROUND(salary / 12.0, 2) -> (salary / 12.0)": TOL},
+    "E18": {"L1 round: ROUND(amount * interest_rate / 100, 2) -> (amount * interest_rate / 100)": TOL},
+    "M9": {"L1 round: ROUND(ctc_lpa * 100000 / 12, 2) -> (ctc_lpa * 100000 / 12)": TOL},
+    "H4": {"L2 round: ROUND(amount * interest_rate / 100 * tenure_months / 12.0, 2) -> (amount * interest_rate / 100 * tenure_months / 12.0)": TOL,
+           "L3 round: ROUND(amount + amount * interest_rate / 100 * tenure_months / 12.0, 2) -> (amount + amount * interest_rate / 100 * tenure_months / 12.0)": TOL},
+    "H8": {"L1 round: ROUND(qty * price * 1.18, 2) -> (qty * price * 1.18)": TOL},
+    "M18": {"L3 order: ORDER BY customer_id -> no ORDER BY": by_rowid("customers", "customer_id")},
+}

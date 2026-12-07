@@ -1,12 +1,13 @@
 // SQL Practice (/me/practice/sql?topic=&level=&q=): 10 topics (a list on the left, a scroll row on phones),
-// Easy / Medium / Hard chips, search and the problem list. Topics whose problems are not in yet say Coming soon.
+// Easy / Medium / Hard chips, search and the problem list. A live topic shows how many of its problems I solved
+// ("3/50 solved"); topics whose problems are not in yet say Coming soon.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcSearch } from '../../../components/icons';
 import { LEVELS, LEVEL_NAME } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
-import { PLAN, PER_TOPIC, SQL_TOPICS, loadTopic, sqlTopicById } from '../../../lib/sql';
+import { PLAN, PER_TOPIC, SQL_TOPICS, loadTopic, solvedPerTopic, sqlTopicById } from '../../../lib/sql';
 import { ProblemList } from './PracticeHome';
 import '../../../styles/practice.css';
 
@@ -16,6 +17,7 @@ export default function SqlHome() {
   const [params, setParams] = useSearchParams();
   const c = useCoding();
   const solved = useMemo(() => new Set(c.solved), [c.solved]);
+  const done = useMemo(() => solvedPerTopic(c.solved), [c.solved]);
   const topic = sqlTopicById(params.get('topic')) || SQL_TOPICS.find((t) => t.live) || SQL_TOPICS[0];
   const level = CHIPS.some(([k]) => k === params.get('level')) ? params.get('level') : 'all';
   const q = params.get('q') || '';
@@ -35,7 +37,7 @@ export default function SqlHome() {
   return (
     <div className="stack g20">
       <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
-      <MeHead title="SQL & data" sub={`${(SQL_TOPICS.length * PER_TOPIC).toLocaleString('en-IN')} problems planned in ${SQL_TOPICS.length} topics. Write SQL on practice tables (food delivery, UPI, cricket, placements and more) and check it in your browser with SQLite.`} />
+      <MeHead title="SQL & data" sub={`${(SQL_TOPICS.length * PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics. Write SQL on practice tables (food delivery, UPI, cricket, placements and more) and check it in your browser with SQLite.`} />
       <div className="px-layout">
         <nav className="px-topics" aria-label="Topics">
           <ol>
@@ -43,7 +45,7 @@ export default function SqlHome() {
               <li key={t.id}>
                 <button type="button" aria-current={t.id === topic.id ? 'true' : undefined} onClick={() => set('topic', t.id)} data-testid={`sq-topic-${t.id}`}>
                   <span>{t.n}. {t.name}</span>
-                  <span className="xs muted">{t.live ? `${PER_TOPIC}` : 'Soon'}</span>
+                  <span className="xs muted" data-testid={`sq-topic-done-${t.id}`}>{t.live ? `${done[t.id]}/${PER_TOPIC} solved` : 'Soon'}</span>
                 </button>
               </li>
             ))}

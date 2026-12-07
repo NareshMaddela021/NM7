@@ -6,8 +6,11 @@
 The source defines PROBLEMS, a list of 50 dicts in order E1-E20, M1-M20, H1-H10:
     code, title, text, dataset (a family in frontend/src/content/sql/datasets), tables [names shown with sample rows],
     examples [(input, output, explanation)] x3, hints [3, gentle to direct], answer (the model SQL),
-    how, commonMistake, similar [codes], checks [(base, extra_sql)] (2 or 3 hidden runs: base is h1, h2, h3 or
+    how, commonMistake, similar [codes], checks [(base, extra_sql)] (2 to 4 hidden runs: base is h1, h2, h3 or
     visible; extra_sql is run after the base rows, "" for none)
+The source may also define MORE_CHECKS {code: (base, extra_sql)}, one more hidden check for that problem (when it
+already has 4, the extra rows join its last check), and MORE_EQUIVALENT {code: {mutant description: why}}: hidden
+rows and equivalents added after a problem was written, kept together at the end of the file.
   optional: ordered (True when the question asks for an order: rows are compared in order), after (for DELETE /
     UPDATE / CREATE / INSERT problems: the SELECT whose result is compared after the statements run),
     mysql (a one-line note on how MySQL differs), equivalent {mutant description: why it is not a bug},
@@ -16,9 +19,10 @@ The source defines PROBLEMS, a list of 50 dicts in order E1-E20, M1-M20, H1-H10:
 Checks (nothing is written unless all pass): 20 Easy, 20 Medium, 10 Hard; every field there; the answer runs on the
 visible rows and on every hidden run (Python sqlite3, and again in sql.js through node, the app's own engine, with
 the same answers); the visible answer has rows; a query that hard-codes the visible answer fails at least one hidden
-run; mutants of the answer (< vs <=, INNER vs LEFT JOIN, COUNT(*) vs COUNT(col), no DISTINCT, ASC vs DESC, LIMIT and
-OFFSET +-1, dates +-1 day) all give a wrong answer somewhere, unless listed in `equivalent`; no outside practice
-sites are named.
+run; mutants of the answer (< vs <=, INNER vs LEFT JOIN one by one and all at once, COUNT(*) vs COUNT(col), no
+DISTINCT, ASC vs DESC, LIMIT and OFFSET +-1, dates +-1 day, RANK / DENSE_RANK vs ROW_NUMBER, ROUND taken away, and on
+ordered problems the final ORDER BY taken away) all give a wrong answer somewhere, unless listed in `equivalent`; no
+outside practice sites are named.
 """
 
 import datetime as dt
@@ -187,14 +191,98 @@ def shift_date(s, days):
         return None
 
 
-def mutants(sql):
+def depth_map(sql):
+    """For each character of sql: its parenthesis depth, or -1 inside a '...' string or a -- / /* */ comment."""
+    out, depth, i = [-1] * len(sql), 0, 0
+    while i < len(sql):
+        c, two = sql[i], sql[i:i + 2]
+        if c == "'":
+            j = i + 1
+            while j < len(sql):
+                if sql[j] == "'":
+                    if sql[j + 1:j + 2] == "'":
+                        j += 2; continue
+                    break
+                j += 1
+            i = j + 1; continue
+        if two == "--":
+            j = sql.find("\n", i); i = len(sql) if j < 0 else j; continue
+        if two == "/*":
+            j = sql.find("*/", i + 2); i = len(sql) if j < 0 else j + 2; continue
+        if c == "(":
+            out[i] = depth; depth += 1
+        elif c == ")":
+            depth -= 1; out[i] = depth
+        else:
+            out[i] = depth
+        i += 1
+    return out
+
+
+def flat(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def no_order_by(sql):
+    """The final top-level ORDER BY removed (up to a top-level LIMIT, a ; or the end), for ordered problems."""
+    dm = depth_map(sql)
+    starts = [m for m in re.finditer(r"\bORDER\s+BY\b", sql, re.I) if dm[m.start()] == 0]
+    if not starts:
+        return []
+    m = starts[-1]
+    end = len(sql)
+    for e in re.finditer(r"\bLIMIT\b|;", sql[m.end():], re.I):
+        if dm[m.end() + e.start()] == 0:
+            end = m.end() + e.start(); break
+    clause = sql[m.start():end]
+    line = sql.count("\n", 0, m.start()) + 1
+    tail = "\n" if clause.endswith("\n") else ""
+    return [(f"L{line} order: {flat(clause)} -> no ORDER BY", sql[:m.start()].rstrip() + tail + sql[end:])]
+
+
+def no_round(sql):
+    """One mutant per ROUND(x[, n]) with the ROUND taken away: (x)."""
+    out, dm = [], depth_map(sql)
+    for m in re.finditer(r"\bROUND\s*\(", sql, re.I):
+        if dm[m.start()] < 0:
+            continue
+        d0, comma, j = dm[m.end() - 1], None, m.end()
+        while j < len(sql) and not (sql[j] == ")" and dm[j] == d0):
+            if sql[j] == "," and dm[j] == d0 + 1:
+                comma = j
+            j += 1
+        if j >= len(sql):
+            continue
+        arg = sql[m.end():comma if comma is not None else j].strip()
+        line = sql.count("\n", 0, m.start()) + 1
+        out.append((f"L{line} round: {flat(sql[m.start():j + 1])} -> ({flat(arg)})", sql[:m.start()] + f"({arg})" + sql[j + 1:]))
+    return out
+
+
+INNER_JOIN = r"(?<!LEFT )(?<!RIGHT )(?<!CROSS )(?<!FULL )(?<!OUTER )(?<!NATURAL )\b(INNER\s+)?JOIN\b"
+
+
+def all_left(sql):
+    """Every inner join made a LEFT JOIN at once (a single join is already covered one by one)."""
+    spans = outside_quotes(sql)
+    hits = [m for m in re.finditer(INNER_JOIN, sql, re.I) if any(a <= m.start() and m.end() <= b for a, b in spans)]
+    if len(hits) < 2:
+        return []
+    new = sql
+    for m in reversed(hits):
+        new = new[:m.start()] + "LEFT JOIN" + new[m.end():]
+    return [("all joins: JOIN -> LEFT JOIN", new)]
+
+
+def mutants(sql, ordered=False):
     m = []
     m += subs(sql, r"<=", "<", "cmp")
     m += subs(sql, r">=", ">", "cmp")
     m += subs(sql, r"(?<![<>!=])<(?![=>])", "<=", "cmp")
     m += subs(sql, r"(?<![<>!=-])>(?!=)", ">=", "cmp")
     m += subs(sql, r"\bLEFT\s+(OUTER\s+)?JOIN\b", "JOIN", "join")
-    m += subs(sql, r"(?<!LEFT )(?<!RIGHT )(?<!CROSS )(?<!FULL )(?<!OUTER )\b(INNER\s+)?JOIN\b", "LEFT JOIN", "join")
+    m += subs(sql, INNER_JOIN, "LEFT JOIN", "join")
+    m += all_left(sql)
     m += subs(sql, r"\bCOUNT\(\s*(?!\*)(?!DISTINCT\b)([^()]+?)\s*\)", "COUNT(*)", "count")
     m += subs(sql, r"\bCOUNT\(\s*DISTINCT\s+([^()]+?)\s*\)", r"COUNT(\1)", "count")
     m += subs(sql, r"\bDISTINCT\s+", "", "distinct")
@@ -205,6 +293,10 @@ def mutants(sql):
     m += subs(sql, r"\bLIMIT\s+(\d+)", lambda x: f"LIMIT {int(x.group(1)) - 1}" if int(x.group(1)) > 1 else None, "limit")
     m += subs(sql, r"\bOFFSET\s+(\d+)", lambda x: f"OFFSET {int(x.group(1)) + 1}", "limit")
     m += subs(sql, r"\bOFFSET\s+(\d+)", lambda x: f"OFFSET {int(x.group(1)) - 1}" if int(x.group(1)) > 0 else None, "limit")
+    m += subs(sql, r"\b(DENSE_)?RANK\(\s*\)", "ROW_NUMBER()", "rank")
+    m += no_round(sql)
+    if ordered:
+        m += no_order_by(sql)
     m += subs(sql, r"\d{4}-\d{2}-\d{2}", lambda x: shift_date(x.group(0), 1), "date", quoted=True)
     m += subs(sql, r"\d{4}-\d{2}-\d{2}", lambda x: shift_date(x.group(0), -1), "date", quoted=True)
     m += subs(sql, r"([-+]?)(\d+)( days?| months?)", lambda x: f"{x.group(1)}{int(x.group(2)) + 1}{x.group(3)}", "date", quoted=True)
@@ -271,7 +363,7 @@ def build(topic, problems):
         if bad:
             errors.append(f"{c}: tables {bad} are not in {p['dataset']}")
         eq = p.get("equivalent") or {}
-        for desc, msql in mutants(p["answer"]):
+        for desc, msql in mutants(p["answer"], ordered and not after):
             killed = False
             for (b, e), r in zip(runs, res):
                 try:
@@ -314,11 +406,30 @@ def build(topic, problems):
     return out, errors
 
 
+def load(src):
+    """PROBLEMS of a topic source, with its MORE_CHECKS and MORE_EQUIVALENT merged in."""
+    ns = runpy.run_path(str(src))
+    problems = ns["PROBLEMS"]
+    by = {p.get("code"): p for p in problems}
+    for code, (base, extra) in (ns.get("MORE_CHECKS") or {}).items():
+        p = by[code]
+        checks = list(p["checks"])
+        if len(checks) < 4:
+            checks.append((base, extra))
+        else:
+            b, e = checks[-1]
+            checks[-1] = (b, f"{e}\n{extra}" if e else extra)
+        p["checks"] = checks
+    for code, eq in (ns.get("MORE_EQUIVALENT") or {}).items():
+        by[code]["equivalent"] = {**(by[code].get("equivalent") or {}), **eq}
+    return problems
+
+
 def main(argv):
     if len(argv) < 3:
         raise SystemExit(__doc__)
     topic, src = argv[1], argv[2]
-    problems = runpy.run_path(src)["PROBLEMS"]
+    problems = load(src)
     out, errors = build(topic, problems)
     if errors:
         print("\n".join(errors))

@@ -1677,3 +1677,64 @@ WHERE sb.best_ctc > ca.avg_best;
       [("h1", ""), ("h2", ""), ("h3", "")],
       equivalent={"L9 join: JOIN -> LEFT JOIN": "a student with no offers would get a NULL best_ctc, which AVG skips and which is never above an average, so the output is the same", "L18 join: JOIN -> LEFT JOIN": "every college_id in student_best has a group in college_avg; the only misses are NULL college ids, whose rows compare with NULL and are dropped by the WHERE anyway"}),
 ]
+
+
+# ---- more hidden rows -------------------------------------------------------------------------------------------
+# Rows that catch more wrong answers: a value whose ROUND matters (more than two decimals before rounding), rows
+# stored out of order so that leaving out the final ORDER BY changes the result, ties that RANK and ROW_NUMBER number
+# differently, and rows that an INNER JOIN drops but a LEFT JOIN keeps. build_topic.py adds each entry as one more
+# hidden check; MORE_EQUIVALENT lists the mutants no data can catch, with the reason.
+def reorder(table, order):
+    """Store a table's rows again in the given order (same rows, a different scan order)."""
+    return (f"CREATE TABLE tmp_{table} AS SELECT * FROM {table}; DELETE FROM {table}; "
+            f"INSERT INTO {table} SELECT * FROM tmp_{table} ORDER BY {order}; DROP TABLE tmp_{table};")
+
+
+TOL = ("the values here are many thousands of rupees, and taking the ROUND away changes them by less than 0.005, "
+       "which is below the judge's number tolerance (1e-6 of the value), so the results count as equal")
+GROUPED = ("the final ORDER BY sorts by the GROUP BY key, and SQLite sorts the groups by that key to form them, so "
+           "the rows come out in this order with or without ORDER BY; no hidden rows can change that")
+
+
+def by_rowid(table, col):
+    return (f"{col} is the INTEGER PRIMARY KEY of {table} (its rowid): SQLite reads {table} in rowid order (looking any "
+            f"joined rows up by key), so the rows come out by {col} with or without ORDER BY; no hidden rows can change "
+            "that")
+SERIES = ("the recursive CTE makes the series one step at a time, from the first value up, and the series is the "
+          "left (outer) table of the query, so the rows come out in series order with or without ORDER BY; no hidden "
+          "rows can change that")
+
+
+MORE_CHECKS = {
+    "E2": ("h1", "INSERT INTO sales (bill_no, product_id, qty, sale_date, payment_mode) VALUES "
+                 "(2001, 999, 2, '2024-10-05', 'cash'), (2002, 1, 1, '2024-10-06', 'UPI'), (2002, 998, 1, '2024-10-06', 'UPI');"),
+    "H10": ("h1", "INSERT INTO colleges (college_id, name, city, tier) VALUES (901, 'Konkan Institute of Technology', 'Ratnagiri', 3); "
+                  "INSERT INTO students (roll_no, name, branch, cgpa, college_id) VALUES "
+                  "('25CE901', 'Pranav Sawant', 'CE', 7.4, 901), ('25ME902', 'Ritu Rana', 'ME', 8.1, 1);"),
+}
+
+H10_B = ("the WHERE tests sb.best_ctc > ca.avg_best, columns of the joined best and college_avg tables: a student "
+         "with no offers has a NULL best_ctc and a student whose college has no average gets a NULL avg_best (the hidden "
+         "rows have a student with no offers and a college whose only student has none), so the WHERE drops every row "
+         "the LEFT JOINs add, and AVG skips the NULL best_ctc, so no college average changes")
+
+MORE_EQUIVALENT = {
+    "E2": {"L4 join: JOIN -> LEFT JOIN":
+           "the WHERE tests total > 500, and total is SUM(s.qty * p.price) over columns of the joined products table: "
+           "a line whose product is unknown adds NULL, so a bill with some unknown lines keeps the same total and a "
+           "bill of only unknown lines (the hidden rows have both) gets a NULL total that the WHERE drops"},
+    "E10": {"L6 round: ROUND(total_balance, 2) -> (total_balance)": TOL},
+    "E17": {"L13 order: ORDER BY step -> no ORDER BY":
+            "the walk up the chain adds one row per step (step 0, then 1, then 2), and each step has one manager, so "
+            "the CTE gives its rows in step order with or without ORDER BY; no hidden rows can change that"},
+    "M2": {"L17 order: ORDER BY days.d -> no ORDER BY": SERIES},
+    "M11": {"L16 order: ORDER BY days.d -> no ORDER BY": SERIES},
+    "M14": {"L15 order: ORDER BY nums.n -> no ORDER BY": SERIES},
+    "M15": {"L17 order: ORDER BY month -> no ORDER BY": SERIES},
+    "M17": {"L14 order: ORDER BY level -> no ORDER BY": GROUPED},
+    "H3": {"L20 order: ORDER BY d -> no ORDER BY": SERIES},
+    "H5": {"L14 order: ORDER BY days.d -> no ORDER BY": GROUPED},
+    "H6": {"L16 order: ORDER BY month -> no ORDER BY": SERIES},
+    "H10": {"L9 join: JOIN -> LEFT JOIN": H10_B, "L18 join: JOIN -> LEFT JOIN": H10_B,
+            "all joins: JOIN -> LEFT JOIN": H10_B},
+}
