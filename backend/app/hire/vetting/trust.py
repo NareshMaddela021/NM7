@@ -33,6 +33,8 @@ from app.audit import audit
 from app.auth.deps import CustomerAuth
 from app.core.config import get_settings
 from app.core.db import (
+    APTITUDE_ANSWERS,
+    APTITUDE_TESTS,
     DB,
     HIRE_PROFILES,
     RESUMES,
@@ -528,6 +530,12 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "consents": [
             _clean(x, ("_id", "user_id")) async for x in db[TRUST_CONSENTS].find({"user_id": uid})
         ],  # Vetting Trust T1
+        "aptitudeAnswers": [
+            _clean(x, ("_id", "user_id")) async for x in db[APTITUDE_ANSWERS].find({"user_id": uid})
+        ],  # Nm7 Practice: placement aptitude answers
+        "aptitudeTests": [
+            _clean(x, ("user_id",)) async for x in db[APTITUDE_TESTS].find({"user_id": uid})
+        ],  # Nm7 Practice: timed aptitude tests
     }
 
 

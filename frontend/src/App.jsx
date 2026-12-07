@@ -135,9 +135,14 @@ const MeRoles = lazy(() => import('./pages/me/MeRoles'));
 const MeLearn = lazy(() => import('./pages/me/MeLearn'));
 const MeRoadmap = lazy(() => import('./pages/me/learn/Roadmap')); // Learning paths 2.0: one role's roadmap
 const MePractice = lazy(() => import('./pages/me/MePractice'));
+const MeAptitude = lazy(() => import('./pages/me/practice/AptitudeHome')); // Placement aptitude: topics
+const MeAptitudeTopic = lazy(() => import('./pages/me/practice/AptitudeTopic'));
+const MeAptitudeTest = lazy(() => import('./pages/me/practice/AptitudeTest'));
 const MePracticeHome = lazy(() => import('./pages/me/practice/PracticeHome'));
 const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
 const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
+const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
+const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
 const MeOfferCheck = lazy(() => import('./pages/me/MeOfferCheck'));
 const MeFeedback = lazy(() => import('./pages/me/MeFeedback'));
 const MePrograms = lazy(() => import('./pages/me/MePrograms'));
@@ -555,9 +560,14 @@ export default function App() {
           <Route path="learn" element={<MeLearn />} />
           <Route path="learn/:slug" element={<MeRoadmap />} />
           <Route path="practice" element={<MePracticeHome />} />
+          <Route path="practice/aptitude" element={<MeAptitude />} />
+          <Route path="practice/aptitude/test" element={<MeAptitudeTest />} />
+          <Route path="practice/aptitude/:topic" element={<MeAptitudeTopic />} />
           <Route path="practice/tests" element={<MePractice />} />
           <Route path="practice/coding" element={<MeCoding />} />
           <Route path="practice/coding/:id" element={<MeCodingProblem />} />
+          <Route path="practice/sql" element={<MeSql />} />
+          <Route path="practice/sql/:id" element={<MeSqlProblem />} />
           <Route path="offer-check" element={<MeOfferCheck />} />
           <Route path="feedback" element={<MeFeedback />} />
           <Route path="programs" element={<MePrograms />} />
