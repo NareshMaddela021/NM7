@@ -1307,3 +1307,38 @@ PROBLEMS = [
         "checks": [("h1", ""), ("h2", ""), ("h3", "")],
     },
 ]
+
+
+# ---- more hidden rows -------------------------------------------------------------------------------------------
+# Rows that catch more wrong answers: a value whose ROUND matters (more than two decimals before rounding), rows
+# stored out of order so that leaving out the final ORDER BY changes the result, ties that RANK and ROW_NUMBER number
+# differently, and rows that an INNER JOIN drops but a LEFT JOIN keeps. build_topic.py adds each entry as one more
+# hidden check; MORE_EQUIVALENT lists the mutants no data can catch, with the reason.
+def reorder(table, order):
+    """Store a table's rows again in the given order (same rows, a different scan order)."""
+    return (f"CREATE TABLE tmp_{table} AS SELECT * FROM {table}; DELETE FROM {table}; "
+            f"INSERT INTO {table} SELECT * FROM tmp_{table} ORDER BY {order}; DROP TABLE tmp_{table};")
+
+
+TOL = ("the values here are many thousands of rupees, and taking the ROUND away changes them by less than 0.005, "
+       "which is below the judge's number tolerance (1e-6 of the value), so the results count as equal")
+GROUPED = ("the final ORDER BY sorts by the GROUP BY key, and SQLite sorts the groups by that key to form them, so "
+           "the rows come out in this order with or without ORDER BY; no hidden rows can change that")
+
+
+def by_rowid(table, col):
+    return (f"{col} is the INTEGER PRIMARY KEY of {table} (its rowid): SQLite reads {table} in rowid order (looking any "
+            f"joined rows up by key), so the rows come out by {col} with or without ORDER BY; no hidden rows can change "
+            "that")
+
+
+MORE_CHECKS = {
+    "H6": ("h1", "INSERT INTO sales (bill_no, product_id, qty, sale_date, payment_mode) VALUES "
+                 "(2001, 1, 1, '2024-10-05', 'cash'), (2002, 2, 1, '2024-10-05', 'UPI'), (2003, 8, 1, '2024-10-05', 'cash');"),
+}
+
+MORE_EQUIVALENT = {
+    "E12": {"L3 round: ROUND(SUM(balance), 2) -> (SUM(balance))": TOL},
+    "M5": {"L1 round: ROUND(AVG(e.salary), 2) -> (AVG(e.salary))": TOL},
+    "H6": {"L8 order: ORDER BY s.sale_date -> no ORDER BY": GROUPED},
+}

@@ -184,7 +184,7 @@
   "how": "PARTITION BY category creates a separate ranking for each category, and ORDER BY price DESC puts the most expensive first inside it.",
   "commonMistake": "Putting category in the ORDER BY instead of PARTITION BY: the rank then runs across all products without restarting.",
   "similar": ["sql-windows-e2", "sql-windows-e4", "sql-windows-m1"],
-  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}],
+  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}, {"base": "h1", "extra": "INSERT INTO products (product_id, name, category, brand, price, mrp) VALUES (901, 'Air Fryer 4L', 'Kitchen', 'Neer Kitchenware', 899.0, 999.0);"}],
   "ordered": true
  },
  {
@@ -252,7 +252,7 @@
   "how": "MAX(age) OVER (PARTITION BY train_no) finds the largest age in each train's rows and puts it on all of them; NULL ages are ignored.",
   "commonMistake": "Adding ORDER BY age inside OVER: the default frame then stops at the current row and gives a running maximum.",
   "similar": ["sql-windows-e9", "sql-windows-e8", "sql-windows-h10"],
-  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}],
+  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}, {"base": "h1", "extra": "CREATE TABLE tmp_bookings AS SELECT * FROM bookings; DELETE FROM bookings; INSERT INTO bookings SELECT * FROM tmp_bookings ORDER BY pnr DESC; DROP TABLE tmp_bookings;"}],
   "ordered": true
  },
  {
@@ -269,7 +269,7 @@
   "how": "With ORDER BY watched_on, the frame always starts at the user's earliest row, so FIRST_VALUE is the first date. (MIN(watched_on) OVER (PARTITION BY user_id) gives the same here.)",
   "commonMistake": "Using LAST_VALUE with the same OVER to get the latest date: the default frame ends at the current row, so it just returns the current row's date.",
   "similar": ["sql-windows-h1", "sql-windows-e19", "sql-windows-m8"],
-  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}],
+  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}, {"base": "h1", "extra": "INSERT INTO watch_history (user_id, title_id, episode_id, watched_on, minutes_watched, device) VALUES (1, 4, NULL, '2025-03-08', 52, 'tv'), (1, 2, NULL, '2025-03-08', 61, 'tv');"}],
   "ordered": true
  },
  {
@@ -547,7 +547,7 @@
   "how": "WHERE keeps completed visits, GROUP BY makes one row per doctor, and DENSE_RANK then orders those grouped rows by their totals. Grouping by doctor_id keeps two doctors with the same name apart.",
   "commonMistake": "Ranking by a.fee instead of SUM(a.fee): after GROUP BY there is no single fee per doctor to rank on.",
   "similar": ["sql-windows-m20", "sql-windows-m15", "sql-windows-e3"],
-  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}],
+  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}, {"base": "h1", "extra": "INSERT INTO doctors (doctor_id, name, department, experience_years) VALUES (901, 'Dr. Aarti Joshi', 'Cardiology', 9); INSERT INTO appointments (appt_id, patient_id, doctor_id, appt_date, status, fee) VALUES (901, 2, 901, '2024-06-04', 'completed', 1050.0);"}],
   "ordered": true
  },
  {
@@ -564,7 +564,7 @@
   "how": "The WHERE runs first and removes people without a department; then AVG OVER (PARTITION BY dept_id) puts each department's average on its rows, ready to subtract.",
   "commonMistake": "Joining to a GROUP BY subquery works too, but forgetting the IS NOT NULL filter would make the NULL-department people a group of their own.",
   "similar": ["sql-windows-e8", "sql-windows-e7", "sql-windows-m7"],
-  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}],
+  "checks": [{"base": "h1", "extra": ""}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}, {"base": "h1", "extra": "INSERT INTO departments (dept_id, name) VALUES (6, 'Audit'); INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, join_date, city) VALUES (901, 'Farhan Qureshi', 6, 101, 1200000, '2024-02-01', 'Lucknow'), (902, 'Ishita Bose', 6, 901, 1200000, '2024-05-13', 'Kolkata'), (903, 'Manav Shah', 6, 901, 1200001, '2024-08-19', 'Surat');"}],
   "ordered": true
  },
  {
@@ -805,7 +805,7 @@
   "how": "LAG finds the previous admission of the same patient. The filter has to be in the outer query because window results are not available in the WHERE of the query that computes them. First admissions have a NULL previous date, so the comparison is NULL and they drop out.",
   "commonMistake": "Using < 60: an admission exactly 60 days later is left out, though the task includes it.",
   "similar": ["sql-windows-m10", "sql-windows-m5", "sql-windows-e20"],
-  "checks": [{"base": "h1", "extra": "INSERT INTO admissions (admission_id, patient_id, ward, admit_date, discharge_date, bill_amount) VALUES (9001, 9001, 'General', '2026-01-01', '2026-01-05', 1000.0), (9002, 9001, 'General', '2026-03-02', '2026-03-04', 1000.0);"}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}],
+  "checks": [{"base": "h1", "extra": "INSERT INTO admissions (admission_id, patient_id, ward, admit_date, discharge_date, bill_amount) VALUES (9001, 9001, 'General', '2026-01-01', '2026-01-05', 1000.0), (9002, 9001, 'General', '2026-03-02', '2026-03-04', 1000.0);"}, {"base": "h2", "extra": ""}, {"base": "h3", "extra": ""}, {"base": "h1", "extra": "INSERT INTO admissions (admission_id, patient_id, ward, admit_date, discharge_date, bill_amount) VALUES (901, 2, 'General', '2025-03-20', '2025-03-25', 15000.0), (902, 2, 'General', '2025-02-10', '2025-02-14', 12000.0), (903, 2, 'General', '2025-01-15', '2025-01-18', 9000.0);"}],
   "ordered": true,
   "mysql": "MySQL: DATEDIFF(admit_date, prev_admit) <= 60."
  },
