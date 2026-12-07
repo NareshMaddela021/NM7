@@ -144,20 +144,24 @@ export function pickSet(pool, count, seed = Date.now()) {
   return out;
 }
 
-/** The result of a test. items = [{ q, choice (0..3 or null), seconds, flagged }].
- *  Score = right answers (no minus marks); accuracy = right of the answered; the average time is over every question;
- *  "next" lists the weakest topics (lowest share right, then most missed) with the level missed most in each. */
+/** The result of a test. items = [{ q, choice (0..3 or null), seconds, flagged, seen? }].
+ *  Score = right answers (no minus marks); accuracy = right of the answered; the average time is over every question.
+ *  An unanswered question is "skipped" when it was shown and "not reached" when the time ran out (or the test was
+ *  submitted) before it was shown (seen === false; tests saved before seen was kept count as skipped).
+ *  "next" lists the weakest topics (lowest share right, then most not right) with the level got wrong or skipped most
+ *  in each, and how many were wrong, skipped and not reached. */
 export function scoreTest(items, usedSeconds) {
   const total = items.length;
   const answered = items.filter((x) => x.choice !== null && x.choice !== undefined);
   const right = answered.filter((x) => x.choice === x.q.answer).length;
+  const notReached = items.filter((x) => stateOf(x) === 'not-reached').length;
   const spent = usedSeconds ?? items.reduce((s, x) => s + (x.seconds || 0), 0);
   const byTopic = new Map();
   for (const x of items) {
     const t = x.q.topic;
-    const row = byTopic.get(t) || { topic: t, right: 0, wrong: 0, skipped: 0, total: 0, levels: {} };
+    const row = byTopic.get(t) || { topic: t, right: 0, wrong: 0, skipped: 0, notReached: 0, total: 0, levels: {} };
     const state = stateOf(x);
-    row[state] += 1; row.total += 1;
+    row[state === 'not-reached' ? 'notReached' : state] += 1; row.total += 1;
     if (state !== 'right') row.levels[x.q.level] = (row.levels[x.q.level] || 0) + 1;
     byTopic.set(t, row);
   }
@@ -165,12 +169,13 @@ export function scoreTest(items, usedSeconds) {
   const next = topics.filter((r) => r.right < r.total)
     .sort((a, b) => a.pct - b.pct || (b.total - b.right) - (a.total - a.right))
     .slice(0, 3)
-    .map((r) => ({ topic: r.topic, level: LEVELS.reduce((best, lv) => ((r.levels[lv] || 0) > (r.levels[best] || 0) ? lv : best), 'easy'), missed: r.total - r.right, pct: r.pct }));
+    .map((r) => ({ topic: r.topic, level: LEVELS.reduce((best, lv) => ((r.levels[lv] || 0) > (r.levels[best] || 0) ? lv : best), 'easy'), wrong: r.wrong, skipped: r.skipped, notReached: r.notReached, pct: r.pct }));
   return {
     total,
     right,
     wrong: answered.length - right,
-    skipped: total - answered.length,
+    skipped: total - answered.length - notReached,
+    notReached,
     answered: answered.length,
     accuracy: answered.length ? Math.round((right / answered.length) * 100) : 0,
     usedSeconds: spent,
@@ -179,8 +184,17 @@ export function scoreTest(items, usedSeconds) {
     next,
   };
 }
-/** 'right' | 'wrong' | 'skipped' for one test item. */
-export const stateOf = (x) => (x.choice === null || x.choice === undefined ? 'skipped' : x.choice === x.q.answer ? 'right' : 'wrong');
+/** 'right' | 'wrong' | 'skipped' (shown, not answered) | 'not-reached' (never shown) for one test item. */
+export const stateOf = (x) => (x.choice === null || x.choice === undefined ? (x.seen === false ? 'not-reached' : 'skipped') : x.choice === x.q.answer ? 'right' : 'wrong');
+
+/** The label of a test item's state in the review. */
+export const STATE_LABEL = { right: 'Right', wrong: 'Wrong', skipped: 'Skipped', 'not-reached': 'Not reached' };
+
+/** "2 wrong, 3 skipped, 1 not reached" for a topic of the result (the parts that are not zero). */
+export function notRightText(n) {
+  return [[n.wrong, 'wrong'], [n.skipped, 'skipped'], [n.notReached, 'not reached']]
+    .filter(([k]) => k > 0).map(([k, w]) => `${k} ${w}`).join(', ');
+}
 
 /** The questions sharing a passage (reading comprehension), in id order. */
 export const passageGroup = (list, q) => (q?.passage ? list.filter((x) => x.passage === q.passage) : []);

@@ -215,3 +215,31 @@ def test_topics_match_the_frontend_and_take_pseudocode_ids():
     assert list(TOPICS) == [t["id"] for t in json.loads(path.read_text(encoding="utf-8"))["topics"]]
     assert qid_topic("apt-pseudocode-e120") == "pseudocode" and qid_topic("apt-pseudocode-h60") == "pseudocode"
     assert qid_topic("apt-pseudocode-m1000") is None
+
+
+def test_a_test_reads_back_not_reached_only_when_the_app_sent_it():
+    from app.seek.aptitude import TestIn, test_view
+
+    base = {
+        "_id": "t1",
+        "kind": "mixed",
+        "limit_seconds": 1500,
+        "used_seconds": 1500,
+        "total": 3,
+        "right": 0,
+        "wrong": 0,
+    }
+    body = TestIn(
+        kind="mixed",
+        limitSeconds=1500,
+        usedSeconds=1500,
+        items=[
+            {"qid": "apt-seating-e1", "choice": None, "seen": True},  # skipped
+            {"qid": "apt-seating-e2", "choice": None, "seen": False},  # not reached
+            {"qid": "apt-seating-e3", "choice": None},  # an older app: not known
+        ],
+    )
+    items = [x.model_dump() for x in body.items]
+    v = test_view({**base, "skipped": 3, "items": items})
+    assert [x.get("seen") for x in v["items"]] == [True, False, None]
+    assert "seen" not in v["items"][2]

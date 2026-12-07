@@ -8,7 +8,8 @@ answer to each question (right or not, solved once right, tries) and the timed t
                                            one practice answer: the last try, solved once right, tries + 1,
                                            the last 10 tries kept
   POST /api/me/aptitude/tests {kind, topic?, limitSeconds, usedSeconds, items: [{qid, choice, right, seconds, flagged}]}
-                                           a finished test (mixed or one topic); the last 200 are kept
+                                           a finished test (mixed or one topic); the last 200 are kept; an item's
+                                           optional seen=false marks a question never shown ("not reached")
   GET  /api/me/aptitude/tests              my last 50 tests (summaries)
   GET  /api/me/aptitude/tests/{id}         one test with every item
 
@@ -134,6 +135,7 @@ def test_view(t: dict) -> dict[str, Any]:
                 "right": bool(x.get("right")),
                 "seconds": x.get("seconds", 0),
                 "flagged": bool(x.get("flagged")),
+                **({"seen": x["seen"]} if isinstance(x.get("seen"), bool) else {}),
             }
             for x in t.get("items") or []
         ],
@@ -210,6 +212,7 @@ class ItemIn(CamelModel):
     right: bool = False
     seconds: int = Field(0, ge=0, le=86400)
     flagged: bool = False
+    seen: bool | None = None  # False: never shown before the test ended ("not reached"); None: not known (older apps)
 
 
 class TestIn(CamelModel):

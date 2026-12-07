@@ -231,13 +231,14 @@ describe('timed tests', () => {
     expect(q('[data-testid="ap-review"]').textContent).toContain('Skipped');
     expect(q('[data-testid="ap-review"]').textContent).toContain('Solution');
     expect(text()).toContain('Seating arrangement');
-    expect(q('[data-testid="ap-next-up"]').textContent).toContain('Seating arrangement: 1 missed (67% right)');
+    expect(q('[data-testid="ap-next-up"]').textContent).toContain('Seating arrangement: 1 skipped (67% right)');
+    expect(q('[data-testid="ap-result"]').textContent).not.toMatch(/missed/i);
     expect(first).toBeTruthy(); expect(third).toBeTruthy();
     await settle();
     const saved = JSON.parse(localStorage.getItem('nm7-aptitude-v1')).tests;
     expect(saved).toHaveLength(1);
     expect(saved[0]).toMatchObject({ kind: 'topic', topic: 'seating', total: 3, right: 2, skipped: 1, limitSeconds: 720 });
-    expect(saved[0].items[1]).toMatchObject({ choice: null, right: false, flagged: true });
+    expect(saved[0].items[1]).toMatchObject({ choice: null, right: false, flagged: true, seen: true });
     expect(text()).toContain('Saved to your practice history.');
     await click('[data-testid="ap-again-test"]');
     expect(text()).toContain('Your past tests');
@@ -253,7 +254,15 @@ describe('timed tests', () => {
     await settle();
     expect(q('[data-testid="ap-result"]')).toBeTruthy();
     expect(q('[data-testid="ap-score"]').textContent).toBe('0/3');
-    expect(text()).toContain('3 skipped');
+    // the first question was on screen when the time ran out (skipped); the other two were never shown
+    expect(text()).toContain('0 right, 0 wrong, 1 skipped, 2 not reached');
+    expect(q('[data-testid="ap-skipped"]').textContent).toBe('1');
+    expect(q('[data-testid="ap-not-reached"]').textContent).toBe('2');
+    expect(qa('[data-testid^="ap-r-"]').map((b) => b.dataset.state)).toEqual(['skipped', 'not-reached', 'not-reached']);
+    await click('[data-testid="ap-r-2"]');
+    expect(q('[data-testid="ap-review"]').textContent).toContain('Not reached');
+    expect(q('[data-testid="ap-next-up"]').textContent).toMatch(/: 1 skipped, 2 not reached \(0% right\)/);
+    expect(q('[data-testid="ap-result"]').textContent).not.toMatch(/missed/i);
   });
   it('a mixed test draws across the live topics', async () => {
     _setSourcesForTests({ questions: FIXTURE.questions, passages: FIXTURE.passages, live: ['percentages', 'seating', 'di-tables'] });

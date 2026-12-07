@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { aptTopics } from '../aptitude';
 import { TOPICS as CODING_TOPICS } from '../coding';
 import { metaFor } from '../meta';
-import { endsAt, minutes, paletteCounts, paletteState, practiceLink, secondsLeft, watchHonesty, weakTopics } from './index';
+import { WEAK_MAX, endsAt, minutes, paletteCounts, paletteState, practiceLink, secondsLeft, skippedCount, skippedNote, watchHonesty, weakTopics } from './index';
 
 describe('palette', () => {
   it('names every state: answered, skipped, flagged, not visited', () => {
@@ -86,7 +86,7 @@ describe('weak topic links', () => {
       ...CODING_TOPICS.map((t) => ({ kind: 'coding', topic: t.id, right: 0, total: 1, pct: 0, level: 'easy', weak: true })),
       { kind: 'aptitude', topic: 'percentages', right: 5, total: 5, pct: 100, level: 'easy', weak: false },
     ];
-    const weak = weakTopics({ topics });
+    const weak = weakTopics({ topics }, Infinity);
     expect(weak).toHaveLength(aptTopics().length + CODING_TOPICS.length);
     expect(routes).toEqual(expect.arrayContaining(['/me/practice/aptitude/:topic', '/me/practice/coding', '/me/practice/mock', '/me/practice/mock/report/:id']));
     for (const t of weak) {
@@ -103,6 +103,26 @@ describe('weak topic links', () => {
     expect(practiceLink('aptitude', 'astrology', 'easy')).toBe('/me/practice/aptitude');
     expect(practiceLink('coding', 'astrology')).toBe('/me/practice/coding');
     expect(weakTopics(null)).toEqual([]);
+  });
+
+  it('weak topics: only the ones the server marked, weakest first then the most answered, at most 5', () => {
+    const t = (topic, pct, answered, weak = true) => ({ kind: 'aptitude', topic, right: 0, answered, total: answered + 3, pct, level: 'easy', weak });
+    const topics = [t('seating', 40, 2), t('time-work', 0, 2), t('averages-ages', 0, 5), t('percentages', 10, 3), t('profit-loss', 0, 3), t('series', 30, 4), t('blood-relations', 0, 0, false)];
+    const weak = weakTopics({ topics });
+    expect(WEAK_MAX).toBe(5);
+    expect(weak.map((x) => x.topic)).toEqual(['averages-ages', 'profit-loss', 'time-work', 'percentages', 'series']);
+  });
+
+  it('skipped counts come from the sections (server counts, or the questions themselves for an older report)', () => {
+    const sections = [
+      { kind: 'aptitude', count: 20, skipped: 18, items: [] },
+      { kind: 'aptitude', items: [{ choice: 1 }, { choice: null }, {}] },
+      { kind: 'coding', problems: [{ result: { verdict: 'wrong' } }, { result: null }] },
+    ];
+    expect(skippedCount({ sections })).toEqual({ skipped: 18 + 2 + 1, total: 25, answered: 4 });
+    expect(skippedNote({ sections })).toBe('You skipped 21 of 25 questions. There are no minus marks, so answer every question next time.');
+    expect(skippedNote({ sections: [{ kind: 'aptitude', count: 10, skipped: 5 }] })).toBeNull(); // exactly half: no note
+    expect(skippedNote({ sections: [] })).toBeNull();
   });
 });
 

@@ -121,8 +121,8 @@ export function sqlSubmission(judged, name) {
   };
 }
 
-/** The practice page for a topic of the report (aptitude topic page at the level missed most, the coding topic or the
- *  SQL topic). */
+/** The practice page for a topic of the report (aptitude topic page at the level answered wrong most, the coding topic
+ *  or the SQL topic). */
 export function practiceLink(kind, topic, level) {
   if (kind === 'sql') return sqlTopicById(topic) ? `/me/practice/sql?topic=${encodeURIComponent(topic)}` : '/me/practice/sql';
   if (kind === 'coding') return codingTopicById(topic) ? `/me/practice/coding?topic=${encodeURIComponent(topic)}` : '/me/practice/coding';
@@ -133,12 +133,41 @@ export function practiceLink(kind, topic, level) {
 /** A topic's name for the report. */
 export const topicName = (kind, topic) => (kind === 'sql' ? sqlTopicById(topic)?.name : kind === 'coding' ? codingTopicById(topic)?.name : aptTopicById(topic)?.name) || topic;
 
-/** The weak topics of a report (the server marks a topic weak under 60% right), weakest first, each with its name and
- *  the practice page to open. */
-export function weakTopics(report) {
+/** The most weak topics a report shows. */
+export const WEAK_MAX = 5;
+
+/** The weak topics of a report, weakest first (lowest share right, then the most answered), at most `max`, each with
+ *  its name and the practice page to open. The server decides which topics are weak each time the report is read:
+ *  only answered questions count, a topic needs at least 2 answered and under 60% right of them (a coding or SQL
+ *  problem counts as answered once submitted). */
+export function weakTopics(report, max = WEAK_MAX) {
   return (report?.topics || [])
     .filter((t) => t.weak)
+    .sort((a, b) => a.pct - b.pct || (b.answered ?? b.total) - (a.answered ?? a.total))
+    .slice(0, max)
     .map((t) => ({ ...t, name: topicName(t.kind, t.topic), to: practiceLink(t.kind, t.topic, t.level) }));
+}
+
+/** A report section's questions not answered (coding and SQL: problems not submitted), from its questions. */
+export const sectionSkipped = (s) => (s.kind === 'coding' ? (s.problems || []).filter((p) => !p.result).length : (s.items || []).filter((x) => x.choice === null || x.choice === undefined).length);
+
+/** Questions (and coding problems) skipped of all in a report: { skipped, total, answered }. */
+export function skippedCount(report) {
+  let skipped = 0;
+  let total = 0;
+  for (const s of report?.sections || []) {
+    const list = s.items || s.problems || [];
+    total += s.count ?? list.length;
+    skipped += s.skipped ?? sectionSkipped(s);
+  }
+  return { skipped, total, answered: total - skipped };
+}
+
+/** The note above the weak topics when over half the test was skipped (null otherwise). */
+export function skippedNote(report) {
+  const { skipped, total } = skippedCount(report);
+  if (!total || skipped * 2 <= total) return null;
+  return `You skipped ${skipped} of ${total} questions. There are no minus marks, so answer every question next time.`;
 }
 
 /** Counts leaving the test: a tab switch (the page becomes hidden) and leaving full screen (after being in it).

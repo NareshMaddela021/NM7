@@ -3,20 +3,20 @@
 //    ?topic=<id> also offers a topic whose questions are in the app but not live yet. My past tests are listed.
 //  Run: a countdown, one question at a time; skip, flag, go back, jump from the question map; Submit, or it submits
 //    by itself when the time is up.
-//  Result: score, accuracy, skipped, average time per question, the question map (right / wrong / skipped; tap one to
+//  Result: score, accuracy, skipped (and not reached), average time per question, the question map (right / wrong /
+//    skipped / not reached; tap one to
 //    see it with the solution), topic-wise bars and "What to practise next". The test is saved to my account.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcFlag, IcTarget } from '../../../components/icons';
-import { LETTERS, LEVEL_NAME, TEST_KINDS, aptTopicById, aptTopics, clock, loadPassages, loadTopic, pickSet, scoreTest, stateOf, topicOfId } from '../../../lib/aptitude';
+import { LETTERS, LEVEL_NAME, STATE_LABEL, TEST_KINDS, aptTopicById, aptTopics, clock, loadPassages, loadTopic, notRightText, pickSet, scoreTest, stateOf, topicOfId } from '../../../lib/aptitude';
 import { loadTest, saveTest, useAptitude } from '../../../lib/aptitude/store';
 import { Level } from './PracticeHome';
 import { Explain, Options, QuestionBody, QuestionMap, TestTimer } from './aptitude/parts';
 import '../../../styles/practice.css';
 
 const topicName = (id) => aptTopicById(id)?.name || id;
-const STATE_NAME = { right: 'right', wrong: 'wrong', skipped: 'skipped' };
 
 async function loadPools(ids) {
   const lists = await Promise.all(ids.map((t) => loadTopic(t)));
@@ -141,7 +141,7 @@ function Runner({ test, onDone }) {
       {low && left > 0 && <p className="sr-only" aria-live="polite">{left > 30 ? 'One minute left.' : ''}</p>}
       {confirm && (
         <div className="pp-confirm" role="alertdialog" aria-label="Submit the test?">
-          <p><strong>Submit the test now?</strong> {answered} of {questions.length} answered{flagged ? `, ${flagged} flagged` : ''}. Questions you did not answer count as skipped.</p>
+          <p><strong>Submit the test now?</strong> {answered} of {questions.length} answered{flagged ? `, ${flagged} flagged` : ''}. Questions you did not answer score 0.</p>
           <div className="px-actions">
             <button type="button" className="btn btn-signal" onClick={finish} data-testid="ap-submit-yes">Yes, submit</button>
             <button type="button" className="btn btn-outline" onClick={() => setConfirm(false)}>Keep going</button>
@@ -186,10 +186,11 @@ function Result({ test, saveNote }) {
         <dl className="ap-stats">
           <div><dt>Score</dt><dd data-testid="ap-score">{r.right}/{r.total}</dd></div>
           <div><dt>Accuracy</dt><dd>{r.accuracy}%</dd></div>
-          <div><dt>Skipped</dt><dd>{r.skipped}</dd></div>
+          <div><dt>Skipped</dt><dd data-testid="ap-skipped">{r.skipped}</dd></div>
+          {r.notReached > 0 && <div><dt>Not reached</dt><dd data-testid="ap-not-reached">{r.notReached}</dd></div>}
           <div><dt>Average time</dt><dd>{clock(r.avgSeconds)}<span className="xs muted"> per question</span></dd></div>
         </dl>
-        <span className="small muted">{r.right} right, {r.wrong} wrong, {r.skipped} skipped · time used {clock(r.usedSeconds)}{test.limitSeconds ? ` of ${clock(test.limitSeconds)}` : ''}</span>
+        <span className="small muted">{r.right} right, {r.wrong} wrong, {r.skipped} skipped{r.notReached ? `, ${r.notReached} not reached` : ''} · time used {clock(r.usedSeconds)}{test.limitSeconds ? ` of ${clock(test.limitSeconds)}` : ''}</span>
         {saveNote && <span className="xs muted" role="status">{saveNote}</span>}
       </section>
       <section className="stack g8" aria-labelledby="ap-h-rmap">
@@ -200,7 +201,7 @@ function Result({ test, saveNote }) {
             const s = stateOf(x);
             return (
               <li key={x.q.id}>
-                <button type="button" className="ap-map-btn" data-state={s} aria-current={open === k ? 'true' : undefined} onClick={() => setOpen(open === k ? null : k)} aria-label={`Question ${k + 1}, ${STATE_NAME[s]}`} data-testid={`ap-r-${k}`}>{k + 1}</button>
+                <button type="button" className="ap-map-btn" data-state={s} aria-current={open === k ? 'true' : undefined} onClick={() => setOpen(open === k ? null : k)} aria-label={`Question ${k + 1}, ${STATE_LABEL[s].toLowerCase()}`} data-testid={`ap-r-${k}`}>{k + 1}</button>
               </li>
             );
           })}
@@ -211,7 +212,7 @@ function Result({ test, saveNote }) {
               <strong>Question {open + 1}</strong>
               <span className="small muted">{topicName(pick.q.topic)}</span>
               <Level level={pick.q.level} />
-              <span className={`ap-state ap-state-${stateOf(pick)}`}>{stateOf(pick) === 'right' ? 'Right' : stateOf(pick) === 'wrong' ? `Wrong: you chose ${LETTERS[pick.choice]}` : 'Skipped'}</span>
+              <span className={`ap-state ap-state-${stateOf(pick)}`}>{stateOf(pick) === 'wrong' ? `Wrong: you chose ${LETTERS[pick.choice]}` : STATE_LABEL[stateOf(pick)]}</span>
             </div>
             <QuestionBody q={pick.q} passage={test.passages?.[pick.q.passage]} />
             <Options q={pick.q} chosen={pick.choice} locked result name="ap-r" />
@@ -237,7 +238,7 @@ function Result({ test, saveNote }) {
           <ul className="pp-similar">
             {r.next.map((n) => (
               <li key={n.topic}>
-                <span className="small">{topicName(n.topic)}: {n.missed} missed ({n.pct}% right), mostly {LEVEL_NAME[n.level]}</span>
+                <span className="small">{topicName(n.topic)}: {notRightText(n)} ({n.pct}% right), mostly {LEVEL_NAME[n.level]}</span>
                 <Link className="btn btn-outline" to={`/me/practice/aptitude/${n.topic}?level=${n.level}`}>Practise</Link>
               </li>
             ))}
@@ -269,7 +270,7 @@ export default function AptitudeTest() {
       const ids = [...new Set(t.items.map((x) => topicOfId(x.qid)).filter(Boolean))];
       const { pool, passages } = await loadPools(ids);
       const byId = new Map(Object.values(pool).flat().map((q) => [q.id, q]));
-      const items = t.items.filter((x) => byId.has(x.qid)).map((x) => ({ q: byId.get(x.qid), choice: x.choice ?? null, seconds: x.seconds || 0, flagged: !!x.flagged }));
+      const items = t.items.filter((x) => byId.has(x.qid)).map((x) => ({ q: byId.get(x.qid), choice: x.choice ?? null, seconds: x.seconds || 0, flagged: !!x.flagged, ...(typeof x.seen === 'boolean' ? { seen: x.seen } : {}) }));
       if (on) setResult({ kind: t.kind, topic: t.topic, items, usedSeconds: t.usedSeconds, limitSeconds: t.limitSeconds, passages });
     })().catch((e) => on && setErr(e.message || 'The test did not load.'));
     return () => { on = false; };
@@ -288,10 +289,10 @@ export default function AptitudeTest() {
   };
   const done = useCallback(async (items, used) => {
     const t = running;
-    const full = { kind: t.kind, topic: t.topic, limitSeconds: t.limit, usedSeconds: used, passages: t.passages, items: t.questions.map((q, k) => ({ q, choice: items[k].choice, seconds: items[k].seconds, flagged: items[k].flagged })) };
+    const full = { kind: t.kind, topic: t.topic, limitSeconds: t.limit, usedSeconds: used, passages: t.passages, items: t.questions.map((q, k) => ({ q, choice: items[k].choice, seconds: items[k].seconds, flagged: items[k].flagged, seen: items[k].seen })) };
     setRunning(null); setResult(full); setSaveNote('Saving your result...');
     try {
-      const saved = await saveTest({ kind: full.kind, topic: full.topic, limitSeconds: full.limitSeconds, usedSeconds: used, items: full.items.map((x) => ({ qid: x.q.id, choice: x.choice, right: x.choice === x.q.answer, seconds: x.seconds, flagged: x.flagged })) });
+      const saved = await saveTest({ kind: full.kind, topic: full.topic, limitSeconds: full.limitSeconds, usedSeconds: used, items: full.items.map((x) => ({ qid: x.q.id, choice: x.choice, right: x.choice === x.q.answer, seconds: x.seconds, flagged: x.flagged, seen: x.seen })) });
       if (saved?.id) setJustSaved((xs) => [saved, ...xs]);
       setSaveNote('Saved to your practice history.');
     } catch (e) { setSaveNote(`Not saved: ${e.message}`); }
