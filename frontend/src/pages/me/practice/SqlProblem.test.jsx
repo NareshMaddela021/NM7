@@ -215,6 +215,25 @@ describe('SQL Debug and Compare', () => {
     act(() => $('sq-debug-btn').click());
     expect($('sq-workspace').dataset.layout).toBe('default');
   });
+  it('a wrong Submit in PostgreSQL or Pandas stays on Result with the verdict and both outputs', async () => {
+    const prev = runSql.getMockImplementation();
+    runSql.mockImplementation((job) => (job.mode === 'preview' ? prev(job) : {
+      stop: () => {},
+      done: Promise.resolve({ status: 'ok', runs: job.setups.map(() => ({ expected: table([['Asha']]), got: table([['Ravi']]) })) }),
+    }));
+    try {
+      for (const d of ['postgres', 'pandas']) {
+        codes = { [d]: d === 'pandas' ? PANDAS : 'SELECT name FROM customers;' };
+        await mount();
+        await pickDialect(d);
+        await act(async () => { $('sq-submit').click(); }); await flush(); await flush();
+        expect($('sq-rtab-result').getAttribute('aria-selected')).toBe('true');
+        expect($('sq-rtab-compare').getAttribute('aria-selected')).toBe('false');
+        expect($('sq-verdict').textContent).toBe('Wrong answer');
+        expect($('sq-compare')).toBeNull();
+      }
+    } finally { runSql.mockImplementation(prev); }
+  });
   it('Compare says Debug works in SQLite for now in PostgreSQL and Pandas', async () => {
     codes = {};
     await mount();
