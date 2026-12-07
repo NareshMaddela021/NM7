@@ -47,7 +47,7 @@ describe('Job Profile', () => {
   it('a new resume from the profile copies every section, and no job preferences', () => {
     const p = full();
     const d = profileToResume(p, INITIAL);
-    expect(d.personal).toMatchObject({ name: 'Asha K', headline: 'Data Analyst', phone: '98765 43210', location: 'Chennai', level: 'Fresher (0–1 yr)' });
+    expect(d.personal).toMatchObject({ name: 'Asha K', headline: 'Data Analyst', phone: '+91 98765 43210', location: 'Chennai', level: 'Fresher (0–1 yr)' });
     expect(d.summary).toMatch(/^Data analyst who/);
     expect(d.exp.map((e) => e.company)).toEqual(['Zoho', 'TCS']);
     expect(d.exp[0].off).toBe(true); // hidden in the profile stays hidden
@@ -120,7 +120,7 @@ describe('Job Profile', () => {
     let next = applyUpdate(d, ups.find((u) => u.section === 'proj'), true);
     expect(next.proj[0].tech).toBe('Power BI, SQL');
     next = applyUpdate(next, ups.find((u) => u.section === 'personal'), false);
-    expect(next.personal.phone).toBe('98765 43210'); // skipped
+    expect(next.personal.phone).toBe('+91 98765 43210'); // skipped (copied with +91)
     expect(profileUpdates(next, later)).toEqual([]); // and not asked again
     // a field the user changed in the resume is theirs: not offered
     const own = { ...d, personal: { ...d.personal, phone: '99999 00000' } };

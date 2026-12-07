@@ -5,6 +5,7 @@ import { http, LIVE, ApiError } from '../services/http';
 import { addCourses } from './courses';
 import { normDate } from './import/dates';
 import { emptyResume } from '../pages/builder/schema';
+import { isPresent } from './profileNormalize';
 
 export const MAX_PHOTOS = 6;
 export const MAX_BYTES = 10 * 1024 * 1024;
@@ -104,8 +105,8 @@ export function reviewToResume(r, base = emptyResume()) {
   if (pinfoOn.length && !id.guardian?.show) { pinfo.father = base.pinfo?.father || ''; pinfo.spouse = ''; }
   d.pinfo = pinfo;
   d.exp = r.experience.filter((e) => e.keep && (e.role || e.company || e.text.trim())).map((e) => {
-    const to = /present|now|current|till/i.test(e.to) ? '' : normDate(e.to);
-    return { company: e.company, role: e.role, employmentType: '', from: normDate(e.from), to, current: /present|now|current|till/i.test(e.to), description: e.text.trim(), links: [] };
+    const now = isPresent(e.to);
+    return { company: e.company, role: e.role, employmentType: '', from: normDate(e.from), to: now ? '' : normDate(e.to), current: now, description: e.text.trim(), links: [] };
   });
   const skills = r.skills.filter((s) => s.keep && s.text.trim()).map((s) => s.text.trim());
   d.skillGroups = (d.skillGroups || []).map((g, i) => ({ ...g, value: i === 0 ? skills.join(', ') : '' }));

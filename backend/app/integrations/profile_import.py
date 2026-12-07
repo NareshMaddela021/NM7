@@ -44,6 +44,15 @@ from app.auth.deps import CustomerAuth
 from app.core import rate_limit
 from app.core.db import DB, INT_IMPORTS, RESUMES, USERS
 from app.core.errors import ApiError
+from app.core.profile_norm import (
+    clean_paragraph,
+    clean_text,
+    is_placeholder,
+    is_present,
+    norm_entry,
+    norm_key,
+    split_skills,
+)
 from app.core.reviewer import is_reviewer
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -148,13 +157,12 @@ def clean(raw: dict[str, Any]) -> dict[str, Any]:
     raw = raw if isinstance(raw, dict) else {}
     out: dict[str, Any] = {}
     for k, (_, limit) in SCALARS.items():
-        if v := _s(raw.get(k), limit):
+        v = _s(raw.get(k), limit)
+        if v := clean_paragraph(v) if k == "summary" else ("" if is_placeholder(v) else clean_text(v)):
             out[k] = v
-    skills: list[str] = []
-    for x in raw.get("skills") or [] if isinstance(raw.get("skills"), list) else []:
-        s = _s(x, 60)
-        if s and s.lower() not in {y.lower() for y in skills}:
-            skills.append(s)
+    # split on commas / semicolons only, trailing full stops gone, duplicates gone (app/core/profile_norm.py)
+    raw_skills = raw.get("skills") if isinstance(raw.get("skills"), list) else []
+    skills = [x for x in split_skills([_s(x, 300) for x in raw_skills]) if len(x) <= 60]
     if skills:
         out["skills"] = skills[:60]
     for k, (_, fields, ident, most) in LISTS.items():
@@ -165,6 +173,13 @@ def clean(raw: dict[str, Any]) -> dict[str, Any]:
             it: dict[str, Any] = {f: _s(x.get(f), n) for f, n in fields.items()}
             for b in BOOLS.get(k, ()):
                 it[b] = bool(x.get(b))
+            if "to" in it and is_present(x.get("to")):  # "Present", "Till date", "Ongoing": still there, no end date
+                it["to"] = ""
+                it[BOOLS[k][0]] = True
+            cleaned = norm_entry(k, it)  # separators trimmed; a template placeholder entry is skipped
+            if cleaned is None:
+                continue
+            it = cleaned
             if k == "proj":
                 links = [lk for lk in (x.get("links") or [])[:2] if isinstance(lk, dict)]
                 it["links"] = [
@@ -193,7 +208,7 @@ def current_skills(data: dict[str, Any]) -> list[str]:
 
 
 def _ident(it: dict[str, Any], fields: tuple[str, ...]) -> str:
-    return "|".join(re.sub(r"\W+", " ", str(it.get(f) or "")).strip().lower() for f in fields)
+    return "|".join(norm_key(it.get(f)) for f in fields)
 
 
 def changes(data: dict[str, Any], got: dict[str, Any]) -> list[dict[str, Any]]:
@@ -207,8 +222,8 @@ def changes(data: dict[str, Any], got: dict[str, Any]) -> list[dict[str, Any]]:
         if new and new != cur:
             out.append({"key": k, "label": label, "kind": "set", "current": cur, "proposed": new,
                         "replaces": bool(cur)})  # fmt: skip
-    have = {s.lower() for s in current_skills(data)}
-    if add := [s for s in got.get("skills") or [] if s.lower() not in have]:
+    have = {norm_key(s) for s in current_skills(data)}
+    if add := [s for s in got.get("skills") or [] if norm_key(s) not in have]:
         out.append({"key": "skills", "label": "Skills", "kind": "add", "items": add})
     for k, (label, _, ident, _) in LISTS.items():
         have_ids = {_ident(x, ident) for x in data.get(k) or [] if isinstance(x, dict)}

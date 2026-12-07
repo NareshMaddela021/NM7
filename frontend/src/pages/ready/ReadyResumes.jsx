@@ -5,6 +5,7 @@
 // (ReadyPicker) and the steps (ReadyWizard) are shared with the dashboard's Ready resumes tab (me/MeTemplates).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { usePageMeta } from '../../lib/meta';
 import Header from '../../components/Header';
 import SiteFooter from '../../components/SiteFooter';
 import { IcArrowRight, IcEdit, IcSearch, IcUser } from '../../components/icons';
@@ -105,10 +106,20 @@ function NoReady() {
 /* ---------- "Use this resume" on its own page ---------- */
 
 /** /ready-resumes/:id: the four steps (ReadyWizard) with the resume beside them, then the finished resume. */
+/** The browser title and description for one ready resume ("B.Tech ECE fresher resume"); an unknown id is a real
+ * "not found" (not indexed), so search engines never see a found page with a not-found title. */
+export function readyMeta(s) {
+  if (!s) return { title: 'Page not found', description: 'This ready resume isn’t here.', noindex: true };
+  const spec = /^(general|any)$/i.test(s.spec || '') ? '' : ` ${s.spec}`;
+  const name = `${s.course}${spec} fresher resume`;
+  return { title: name, description: `A ready ${name}${s.headline ? ` (${s.headline})` : ''}. Add your details in 4 steps and download it as PDF or Word, free on Nm7.` };
+}
+
 export function ReadyFlow() {
   const { id } = useParams();
   const s = sampleById(id);
   const nav = useNavigate();
+  usePageMeta(readyMeta(s));
   if (!s) return <><Header /><main id="main" className="container stack g16 rr-page"><h1 className="display">This ready resume isn’t here</h1><NoReady /></main><SiteFooter /></>;
   return (
     <>
