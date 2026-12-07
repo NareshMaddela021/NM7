@@ -195,7 +195,9 @@ export default function ResumePreview({ data, design: ds, photo: photoProp, onPa
     if (!loadFonts) return undefined;
     let alive = true;
     setFontsOk(false);
-    ensureFonts([ds.font, headFontOf(ds)]).then(() => { if (alive) setFontsOk(true); });
+    // a font that fails to load (offline, or the page already closed) still shows the preview, and never leaves an
+    // unhandled rejection behind
+    ensureFonts([ds.font, headFontOf(ds)]).catch(() => {}).then(() => { if (alive) setFontsOk(true); });
     return () => { alive = false; };
   }, [loadFonts, ds.font, ds.headFont]); // eslint-disable-line react-hooks/exhaustive-deps
   const page = PAGE[ds.pageSize] || PAGE.a4;
