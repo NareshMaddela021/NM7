@@ -1,13 +1,16 @@
 // A multiple-choice section of a mock company test (aptitude or verbal): one question at a time, the question map
 // (palette: answered / skipped / flagged / not visited), Skip, Flag for review, Clear, Previous / Next, and Submit
 // section with a confirm. Every change is saved to the server at once (onSave); the server sent the questions without
-// their answers. The question, its options and the map are the aptitude test's own pieces.
+// their answers. The question, its options and the map are the aptitude test's own pieces. On a wide screen (1024px and
+// up) the question scrolls on the left and the palette, its counts and Submit section stay in a panel on the right;
+// on a phone they stack under the question.
 import { useEffect, useRef, useState } from 'react';
 import { IcArrowLeft, IcArrowRight, IcFlag } from '../../../../components/icons';
 import { aptTopicById } from '../../../../lib/aptitude';
 import { PALETTE, mapState, paletteCounts } from '../../../../lib/mock';
 import { Level } from '../PracticeHome';
 import { Options, QuestionBody, QuestionMap } from '../aptitude/parts';
+import useFlusher from './useFlusher';
 
 const topicName = (id) => aptTopicById(id)?.name || id;
 
@@ -24,7 +27,7 @@ export function SubmitConfirm({ name, counts, total, last, onYes, onNo, busy, ex
   );
 }
 
-export default function McqSection({ section, passages, onSave, onSubmit, last, busy, submitAs }) {
+export default function McqSection({ section, passages, onSave, onSubmit, last, busy, submitAs, flushers }) {
   const { questions } = section;
   const [items, setItems] = useState(() => section.items.map((x) => ({ ...x })));
   const [cur, setCur] = useState(0); // a resumed section opens at question 1; the palette shows what is done
@@ -56,16 +59,17 @@ export default function McqSection({ section, passages, onSave, onSubmit, last, 
     setCur(to);
     setConfirm(false);
   };
+  // Submit test: the time on the question on screen is saved first
+  const curRef = useRef(cur);
+  curRef.current = cur;
+  useFlusher(flushers, () => patch(curRef.current, { seconds: spent(curRef.current) }));
   const q = questions[cur];
   const it = items[cur];
   const counts = paletteCounts(items);
   const flaggedAnswered = items.filter((x) => x.flagged && x.choice !== null && x.choice !== undefined).length;
   return (
-    <div className="stack g12" data-testid="mk-mcq">
-      {confirm && (
-        <SubmitConfirm name={submitAs?.name || section.name} extra={submitAs?.extra} counts={{ ...counts, flaggedAnswered }} total={questions.length} last={last} busy={busy}
-          onYes={() => { patch(cur, { seconds: spent(cur) }); onSubmit(); }} onNo={() => setConfirm(false)} />
-      )}
+    <div className="stack g12 mk-mcq" data-testid="mk-mcq">
+      <div className="stack g12 mk-main" data-testid="mk-main">
       <article className="px-card ap-card" aria-label={`Question ${cur + 1}`} data-testid="mk-question">
         <div className="ap-q-head">
           <strong className="small">Question {cur + 1} of {questions.length}</strong>
@@ -86,7 +90,12 @@ export default function McqSection({ section, passages, onSave, onSubmit, last, 
             : <button type="button" className="btn btn-signal" onClick={() => setConfirm(true)} data-testid="mk-finish">{submitAs ? 'Submit all sections' : 'Submit section'}</button>}
         </div>
       </article>
-      <section className="stack g8" aria-labelledby="mk-h-map">
+      </div>
+      <section className="stack g8 mk-side" aria-labelledby="mk-h-map" data-testid="mk-side">
+        {confirm && (
+          <SubmitConfirm name={submitAs?.name || section.name} extra={submitAs?.extra} counts={{ ...counts, flaggedAnswered }} total={questions.length} last={last} busy={busy}
+            onYes={() => { if (flushers) onSubmit(); else { patch(cur, { seconds: spent(cur) }); onSubmit(); } }} onNo={() => setConfirm(false)} />
+        )}
         <div className="row g8 wrap" style={{ justifyContent: 'space-between' }}>
           <h2 className="small" id="mk-h-map" style={{ margin: 0 }}>Question palette</h2>
           <button type="button" className="btn btn-outline" onClick={() => setConfirm(true)} data-testid="mk-submit">{submitAs ? 'Submit all sections' : 'Submit section'}</button>

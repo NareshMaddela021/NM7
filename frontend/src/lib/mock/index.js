@@ -157,6 +157,16 @@ export function watchHonesty(doc, onEvent) {
   return () => { doc.removeEventListener('visibilitychange', vis); doc.removeEventListener('fullscreenchange', full); };
 }
 
+/** How many sections "Submit test" ends: the current one (every section of its shared-timer block) and the later ones. */
+export function sectionsLeft(sections) {
+  return (sections || []).filter((s) => s.state !== 'done').length;
+}
+
+/** The "Submit test" confirm. */
+export function submitTestText(n) {
+  return `You have ${n} ${n === 1 ? 'section' : 'sections'} left. Unanswered questions score 0. Submit the whole test now?`;
+}
+
 /** "45 min" or "1 h 55 min". */
 export function minutes(seconds) {
   const m = Math.round((Number(seconds) || 0) / 60);

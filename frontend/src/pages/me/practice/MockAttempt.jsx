@@ -5,13 +5,17 @@
 // Leaving the tab or full screen shows a warning and is counted for the report; it never ends or submits the test.
 // Sections of a shared-timer block (Accenture-style) start together and share one deadline: tabs move between them
 // (the server checks the move), Submit ends the whole block, and when its time is up the next section starts by itself.
+// It runs in the focused layout (MockFocusLayout: no dashboard menu or links away). Full screen is a toggle that
+// follows the browser's fullscreenchange (leaving it, by the button or Esc, is one full-screen exit for the report).
+// "Submit test" saves what is pending, then the server ends this and every later section (later ones unanswered, 0
+// time) and the report opens. While the test runs, closing or reloading the tab asks first (beforeunload).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcAlert, IcArrowLeft, IcCheck, IcMaximize, IcX } from '../../../components/icons';
+import { IcAlert, IcArrowLeft, IcCheck, IcMaximize, IcMinimize, IcX } from '../../../components/icons';
 import { isTransient } from '../../../services/http';
-import { blockOf, endsAt, secondsLeft, watchHonesty } from '../../../lib/mock';
-import { getAttempt, mockAvailable, openSection, saveAnswer, saveCode, sendHonesty, submitSection } from '../../../lib/mock/api';
+import { blockOf, endsAt, secondsLeft, sectionsLeft, submitTestText, watchHonesty } from '../../../lib/mock';
+import { getAttempt, mockAvailable, openSection, saveAnswer, saveCode, sendHonesty, submitSection, submitTest } from '../../../lib/mock/api';
 import { TestTimer } from './aptitude/parts';
 import McqSection from './mock/McqSection';
 import CodingSection from './mock/CodingSection';
@@ -19,6 +23,46 @@ import '../../../styles/practice.css';
 
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const STEP_NAME = { done: 'done', current: 'now', upcoming: 'next' };
+const doc = () => (typeof document !== 'undefined' ? document : null);
+export const LEFT_BY_BUTTON = 'You left full screen. This is shown on your report. Your test goes on.';
+export const NO_FULLSCREEN = 'Full screen is not available in this browser. You can carry on.';
+
+/** True while the page is in full screen, from the browser's fullscreenchange event. */
+export function useFullscreen() {
+  const [on, setOn] = useState(() => !!doc()?.fullscreenElement);
+  useEffect(() => {
+    const d = doc();
+    if (!d?.addEventListener) return undefined;
+    const sync = () => setOn(!!d.fullscreenElement);
+    sync();
+    d.addEventListener('fullscreenchange', sync);
+    return () => d.removeEventListener('fullscreenchange', sync);
+  }, []);
+  return on;
+}
+
+/** The browser's own "Leave site?" prompt while `on` (a running test); removed when it ends or the page closes. */
+export function useLeaveWarning(on) {
+  useEffect(() => {
+    if (!on || typeof window === 'undefined') return undefined;
+    const ask = (e) => { e.preventDefault(); e.returnValue = ''; return ''; };
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [on]);
+}
+
+/** The "Submit test" confirm. */
+function SubmitTestConfirm({ left, onYes, onNo, busy }) {
+  return (
+    <div className="pp-confirm" role="alertdialog" aria-label="Submit the whole test?" data-testid="mk-test-confirm">
+      <p>{submitTestText(left)}</p>
+      <div className="px-actions">
+        <button type="button" className="btn btn-signal" onClick={onYes} disabled={busy} data-testid="mk-test-yes">{busy ? 'Submitting...' : 'Yes, submit the test'}</button>
+        <button type="button" className="btn btn-outline" onClick={onNo} disabled={busy} data-testid="mk-test-no">Keep going</button>
+      </div>
+    </div>
+  );
+}
 
 export function NotAvailable() {
   return (
@@ -74,7 +118,12 @@ export default function MockAttempt({ codingProps }) {
   const [warn, setWarn] = useState('');
   const [saving, setSaving] = useState('saved');
   const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
+  const [askTest, setAskTest] = useState(false);
+  const full = useFullscreen();
   const queue = useRef(Promise.resolve());
+  const flushers = useRef(new Set()); // each section's "save what is still waiting" (code typed, time on a question)
+  const leftByButton = useRef(false);
   const waiting = useRef(0);
   const viewRef = useRef(null);
   const asking = useRef(false);
@@ -82,7 +131,7 @@ export default function MockAttempt({ codingProps }) {
   viewRef.current = view;
 
   const apply = useCallback((v, receivedAt, how = 'time') => {
-    if (v.status === 'finished') { navigate(`/me/practice/mock/report/${encodeURIComponent(id)}`, { replace: true }); return; }
+    if (v.status === 'finished') { setOver(true); navigate(`/me/practice/mock/report/${encodeURIComponent(id)}`, { replace: true }); return; }
     const was = viewRef.current;
     const sameBlock = was && was.section.block && was.section.block === v.section.block;
     if (was && v.section.index !== was.section.index && !sameBlock) {
@@ -165,9 +214,12 @@ export default function MockAttempt({ codingProps }) {
       if (!viewRef.current) return;
       honesty.current = { ...honesty.current, [kind]: (honesty.current[kind] || 0) + 1 };
       const n = honesty.current[kind];
+      const byButton = kind === 'fullscreen' && leftByButton.current;
+      if (kind === 'fullscreen') leftByButton.current = false;
       setWarn(kind === 'tab'
         ? `You left the test tab (${n} ${n === 1 ? 'time' : 'times'}). This is shown on your report. Your test goes on.`
-        : `You left full screen (${n} ${n === 1 ? 'time' : 'times'}). This is shown on your report. Your test goes on.`);
+        : byButton ? LEFT_BY_BUTTON
+          : `You left full screen (${n} ${n === 1 ? 'time' : 'times'}). This is shown on your report. Your test goes on.`);
       sendHonesty(id, kind).catch(() => {});
     });
   }, [id]);
@@ -188,9 +240,12 @@ export default function MockAttempt({ codingProps }) {
       else setErr(e.message || 'That section did not open. Try again.');
     } finally { setBusy(false); }
   };
+  /** Sends what each section still holds (code typed in the last moments, time on the question) into the save queue. */
+  const flushAll = () => { flushers.current.forEach((f) => { try { f(); } catch { /* the other saves still go */ } }); };
   const onSubmit = async () => {
     setBusy(true);
     try {
+      flushAll();
       await queue.current;
       const t = Date.now();
       apply(await submitSection(id, viewRef.current.section.index), t, 'submit');
@@ -199,10 +254,34 @@ export default function MockAttempt({ codingProps }) {
       else setErr(e.message || 'The section was not submitted. Try again.');
     } finally { setBusy(false); }
   };
-  const fullscreen = () => {
-    const el = typeof document !== 'undefined' ? document.documentElement : null;
-    el?.requestFullscreen?.().catch(() => setWarn('Full screen is not available in this browser. You can carry on.'));
+  /** Submit test (after the confirm): the pending saves first, then the server ends the test; the report opens. */
+  const onSubmitTest = async () => {
+    setBusy(true);
+    try {
+      flushAll();
+      await queue.current;
+      const t = Date.now();
+      const r = await submitTest(id);
+      setAskTest(false);
+      apply(r, t, 'submit');
+    } catch (e) {
+      if (e?.status === 409) await load().catch(() => {});
+      else setErr(e.message || 'The test was not submitted. Check your connection and try again.');
+    } finally { setBusy(false); }
   };
+  const toggleFullscreen = () => {
+    const d = doc();
+    if (d?.fullscreenElement) {
+      // the fullscreenchange that follows counts the exit (once), as an Esc does
+      leftByButton.current = true;
+      Promise.resolve(d.exitFullscreen?.()).catch(() => { leftByButton.current = false; });
+      return;
+    }
+    const el = d?.documentElement;
+    if (typeof el?.requestFullscreen !== 'function') { setWarn(NO_FULLSCREEN); return; }
+    Promise.resolve(el.requestFullscreen()).catch(() => setWarn(NO_FULLSCREEN));
+  };
+  useLeaveWarning(!!view && !over && view.status === 'running');
 
   if (!mockAvailable()) return <div className="stack g16"><MeHead title="Mock company tests" /><NotAvailable /></div>;
   if (!view) {
@@ -218,14 +297,19 @@ export default function MockAttempt({ codingProps }) {
   const last = Math.max(...block) === view.sections.length - 1;
   const blockName = sec.block ? view.blocks?.[sec.block]?.name || '' : '';
   const submitAs = blockName ? { name: blockName, extra: `This ends every section of ${blockName}: ${block.map((i) => view.sections[i].name).join(', ')}.` } : null;
+  const fullLabel = full ? 'Exit full screen' : 'Full screen';
   return (
     <div className="stack g12 mk-run" data-testid="mk-run">
       <div className="ap-run-bar mk-bar">
-        <span className="small mk-bar-name"><strong>{sec.name}</strong><span className="muted"> · Section {sec.index + 1} of {view.sections.length}{blockName ? ` · shared timer: ${blockName}` : ''}</span></span>
+        <span className="small mk-bar-name"><strong data-testid="mk-test-name">{view.name}</strong><span className="muted"> · {sec.name} · Section {sec.index + 1} of {view.sections.length}{blockName ? ` · shared timer: ${blockName}` : ''}</span></span>
         <TestTimer left={left ?? Math.ceil(sec.remainingMs / 1000)} testid="mk-left" />
         <span className="xs muted" role="status" data-testid="mk-saved">{saving === 'saving' ? 'Saving...' : saving === 'failed' ? 'Not saved: check your connection' : 'Saved'}</span>
-        <button type="button" className="btn btn-outline mk-full" onClick={fullscreen} aria-label="Full screen"><IcMaximize size={16} /><span className="mk-hide-phone">Full screen</span></button>
+        <button type="button" className="btn btn-outline mk-full" onClick={toggleFullscreen} aria-label={fullLabel} aria-pressed={full} data-testid="mk-full-toggle">
+          {full ? <IcMinimize size={16} /> : <IcMaximize size={16} />}<span className="mk-hide-phone">{fullLabel}</span>
+        </button>
+        <button type="button" className="btn btn-signal mk-submit-test" onClick={() => setAskTest(true)} disabled={busy} data-testid="mk-submit-test">Submit test</button>
       </div>
+      {askTest && <SubmitTestConfirm left={sectionsLeft(view.sections)} busy={busy} onYes={onSubmitTest} onNo={() => setAskTest(false)} />}
       <Steps sections={view.sections} current={sec.index} />
       {note && <p className="px-note" role="status" data-testid="mk-note">{note}</p>}
       {warn && (
@@ -237,8 +321,8 @@ export default function MockAttempt({ codingProps }) {
       {err && <p className="px-note bad" role="alert">{err}</p>}
       {block.length > 1 && <BlockTabs view={view} onOpen={onOpen} busy={busy} />}
       {sec.kind === 'coding'
-        ? <CodingSection key={sec.index} section={sec} onSave={(b) => onSaveCode(sec.index, b)} onSubmit={onSubmit} last={last} busy={busy} submitAs={submitAs} {...codingProps} />
-        : <McqSection key={sec.index} section={sec} passages={view.passages} onSave={(b) => onSaveAnswer(sec.index, b)} onSubmit={onSubmit} last={last} busy={busy} submitAs={submitAs} />}
+        ? <CodingSection key={sec.index} section={sec} onSave={(b) => onSaveCode(sec.index, b)} onSubmit={onSubmit} last={last} busy={busy} submitAs={submitAs} flushers={flushers} {...codingProps} />
+        : <McqSection key={sec.index} section={sec} passages={view.passages} onSave={(b) => onSaveAnswer(sec.index, b)} onSubmit={onSubmit} last={last} busy={busy} submitAs={submitAs} flushers={flushers} />}
     </div>
   );
 }

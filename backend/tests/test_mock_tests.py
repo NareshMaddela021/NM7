@@ -192,6 +192,44 @@ async def test_other_people_cannot_see_or_change_an_attempt(client, outbox, make
     assert (await client.post(f"{URL}/attempts", json={"testId": "astrology"})).status_code == 404
 
 
+async def test_submit_test_closes_every_section_once_for_the_owner_only(client, outbox, make_client, clock, db):
+    await signup(client, outbox)
+    a = await start(client)
+    aid = a["id"]
+    q = a["section"]["questions"][0]["qid"]
+    await client.put(f"{URL}/attempts/{aid}/answers", json={"section": 0, "qid": q, "choice": E.answer_of(q)})
+    tick(clock, minutes=2, microseconds=345678)  # times are cut to whole ms, so the Mongo round trip changes nothing
+    # someone else gets the same 404 as every other route, and nothing changes
+    other = make_client()
+    await signup(other, outbox, email="ravi@example.com", name="Ravi Kumar")
+    assert (await other.post(f"{URL}/attempts/{aid}/submit")).status_code == 404
+    assert (await other.post(f"{URL}/attempts/not-an-id/submit")).status_code == 404
+    assert (await client.get(f"{URL}/attempts/{aid}")).json()["status"] == "running"
+
+    r = await client.post(f"{URL}/attempts/{aid}/submit")
+    assert r.status_code == 200, r.text
+    report = r.json()
+    assert report["status"] == "finished"
+    s = {x["id"]: x for x in report["sections"]}
+    assert s["numerical"]["score"] == 1 and s["numerical"]["usedSeconds"] == 120
+    for sid in ("logical", "verbal", "coding"):  # never started: unanswered, 0 marks, 0 time
+        sec = s[sid]
+        assert sec["score"] == 0 and sec["answered"] == 0 and sec["usedSeconds"] == 0
+    assert report["summary"]["score"] == 1
+    doc = await db[MOCK_ATTEMPTS].find_one({})
+    assert doc["status"] == "finished" and {x["ended_by"] for x in doc["sections"]} == {"submit"}
+    assert len({x["ended_at"] for x in doc["sections"]}) == 1
+
+    # again (a double click, a retry): the same finished report, nothing changes
+    tick(clock, minutes=1)
+    again = await client.post(f"{URL}/attempts/{aid}/submit")
+    assert again.status_code == 200 and again.json() == report
+    assert (await client.get(f"{URL}/attempts/{aid}")).json() == report
+    late = await client.put(f"{URL}/attempts/{aid}/answers", json={"section": 0, "qid": q, "choice": 0})
+    assert late.status_code == 409
+    assert (await client.get(URL)).json()["running"] is None
+
+
 async def test_retention_erase_and_export(client, outbox, db, clock, monkeypatch):
     from app.hire.vetting import access
 

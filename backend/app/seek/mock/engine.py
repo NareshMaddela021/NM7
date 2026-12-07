@@ -451,6 +451,25 @@ def submit_section(a: dict[str, Any], idx: int, at: datetime) -> None:
     close_section(a, idx, at, "submit")
 
 
+def submit_test(a: dict[str, Any], at: datetime) -> None:
+    """The person ends the whole test now (after the confirm): the current section, every section of its shared-timer
+    block and every later section close as submitted at `at`. A section that never started starts and ends at `at`,
+    so it counts as unanswered with 0 time. Sections whose time ran out first close by time (advance). Safe to repeat:
+    a finished attempt is left as it is."""
+    at = whole_ms(at)
+    advance(a, at)
+    if a["status"] != "running":
+        return
+    for sec in a["sections"]:
+        if sec["ended_at"] is None:
+            if sec["started_at"] is None:
+                sec["started_at"] = at
+            sec["ended_at"], sec["ended_by"] = at, "submit"
+    a["status"], a["finished_at"] = "finished", at
+    a["summary"] = summary(a)
+    a["updated_at"] = at
+
+
 def open_section(a: dict[str, Any], idx: int, at: datetime) -> None:
     """Moves to another section of the current block (the timer does not change). Any other section is refused: a
     finished one never opens again and a later one starts only when this block ends."""

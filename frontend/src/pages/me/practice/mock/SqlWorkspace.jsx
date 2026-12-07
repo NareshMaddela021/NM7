@@ -15,6 +15,7 @@ import { sqlSubmission } from '../../../../lib/mock';
 import { Level } from '../PracticeHome';
 import { onCodeKey } from '../Problem';
 import { Outputs, Tables, caseName } from '../SqlProblem';
+import useFlusher from './useFlusher';
 
 const SAVE_AFTER_MS = 1500;
 const STATUS = { timeout: 'Your query took longer than 10 seconds and was stopped.', loadfail: 'SQLite did not load. Check your connection and try again.', stopped: 'Stopped.' };
@@ -48,7 +49,7 @@ function SqlResult({ res }) {
   );
 }
 
-export default function SqlWorkspace({ entry, onSave, run = runSql, Editor = CodeEditor }) {
+export default function SqlWorkspace({ entry, onSave, run = runSql, Editor = CodeEditor, flushers }) {
   const [p, setP] = useState(undefined);
   const [ds, setDs] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -61,6 +62,7 @@ export default function SqlWorkspace({ entry, onSave, run = runSql, Editor = Cod
   const pending = useRef(null);
   const flush = () => { if (pending.current) { clearTimeout(timer.current); onSave(pending.current); pending.current = null; } };
   useEffect(() => () => { flush(); job.current?.stop(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useFlusher(flushers, flush);
 
   useEffect(() => {
     let on = true;

@@ -28,3 +28,6 @@ export const submitSection = (id, n) => req(`${at(id)}/sections/${n}/submit`, { 
 export const sendHonesty = (id, kind) => req(`${at(id)}/honesty`, { method: 'POST', body: { kind } });
 /** Moves to another section of the current shared-timer block (the server refuses any other section). */
 export const openSection = (id, n) => req(`${at(id)}/sections/${n}/open`, { method: 'POST' });
+/** Submits the whole test: the current section (or block) and every later one close on the server (later ones count
+ * as unanswered with 0 time). Safe to repeat: a finished attempt sends its report again. */
+export const submitTest = (id) => req(`${at(id)}/submit`, { method: 'POST' });

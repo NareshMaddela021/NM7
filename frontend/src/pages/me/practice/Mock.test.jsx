@@ -4,7 +4,8 @@
 // moving on by itself when the server's time is up (answers kept); resume after a reload with the server's time left;
 // the honesty counter (a warning, never a submit); no right answers on the page while the test runs; the submit
 // confirm; the coding section's Submit with the hidden tests; and the report (scores, honesty counts, weak topic links,
-// review with solutions, code and test results, attempt history).
+// review with solutions, code and test results, attempt history). The focused test screen (no dashboard menu or links
+// away), the full-screen toggle, Submit test (the server ends every section left) and the leave-page warning.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -19,6 +20,8 @@ const { default: MockHome } = await import('./MockHome');
 const { default: MockAttempt } = await import('./MockAttempt');
 const { default: MockReport } = await import('./MockReport');
 const { submission } = await import('./mock/CodingSection');
+const { default: MockFocusLayout } = await import('./MockFocusLayout');
+const { LEFT_BY_BUTTON, NO_FULLSCREEN } = await import('./MockAttempt');
 
 const PROBLEM = PROBLEMS.find((p) => p.level === 'easy');
 const Q = (topic, k) => {
@@ -102,6 +105,10 @@ function fakeServer() {
       Object.assign(pr, Object.fromEntries(Object.entries(body).filter(([k, v]) => ['lang', 'code', 'result'].includes(k) && v !== undefined)));
       return { saved: true, result: pr.result, status: a.status, current: a.current };
     }
+    if (rest === '/submit') { // the whole test: every section left closes (idempotent)
+      if (a.status === 'running') { a.sections.forEach((s) => { if (!s.endedBy) s.endedBy = 'submit'; }); a.status = 'finished'; }
+      return view();
+    }
     if (rest === '/honesty') { a.honesty[body.kind] += 1; return { honesty: { ...a.honesty }, status: a.status }; }
     const sub = /^\/sections\/(\d+)\/submit$/.exec(rest);
     if (sub) {
@@ -130,7 +137,9 @@ const show = async (path) => {
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/me/practice/mock" element={<MockHome />} />
-          <Route path="/me/practice/mock/attempt/:id" element={<MockAttempt codingProps={{ run: (...a) => runner(...a), Editor }} />} />
+          <Route element={<MockFocusLayout />}>
+            <Route path="/me/practice/mock/attempt/:id" element={<MockAttempt codingProps={{ run: (...a) => runner(...a), Editor }} />} />
+          </Route>
           <Route path="/me/practice/mock/report/:id" element={<MockReport />} />
         </Routes>
       </MemoryRouter>,
@@ -334,5 +343,157 @@ describe('report', () => {
     expect(q('[data-testid="mk-code-review-0"]').textContent).toContain('Not submitted');
     expect(q('[data-testid="mk-history"]').textContent).toContain('General campus test');
     expect(q('[data-testid="mk-hist-att1"]').getAttribute('aria-current')).toBe('page');
+  });
+});
+
+describe('focused test screen', () => {
+  it('has no dashboard menu, bar or links while the test runs: only the test name, timer, Saved, steps, section and controls', async () => {
+    await startTest();
+    const focus = q('[data-testid="mk-focus"]');
+    expect(focus.tagName).toBe('MAIN');
+    expect(host.querySelectorAll('nav, header, .me-side, .me-tabs, .app-side')).toHaveLength(0);
+    expect(host.querySelectorAll('a[href]')).toHaveLength(0);
+    expect(host.textContent).not.toMatch(/Open builder|Edit menu|My dashboard/);
+    expect(q('[data-testid="mk-test-name"]').textContent).toBe('General campus test');
+    for (const id of ['mk-left', 'mk-saved', 'mk-steps', 'mk-question', 'mk-full-toggle', 'mk-submit-test']) expect(q(`[data-testid="${id}"]`), id).toBeTruthy();
+  });
+
+  it('wide screens: the question scrolls on the left, the palette, counts and Submit section sit in the side panel', async () => {
+    await startTest();
+    const main = q('[data-testid="mk-main"]');
+    const side = q('[data-testid="mk-side"]');
+    expect(main.contains(q('[data-testid="mk-question"]'))).toBe(true);
+    for (const id of ['mk-prev', 'mk-next', 'mk-flag']) expect(main.contains(q(`[data-testid="${id}"]`)), id).toBe(true);
+    for (const id of ['mk-map', 'mk-legend', 'mk-submit']) expect(side.contains(q(`[data-testid="${id}"]`)), id).toBe(true);
+    await click('[data-testid="mk-submit"]');
+    expect(side.contains(q('[data-testid="mk-confirm"]'))).toBe(true); // the confirm opens next to the button
+  });
+});
+
+describe('full screen toggle', () => {
+  let fsEl;
+  const fire = async () => { await act(async () => { document.dispatchEvent(new Event('fullscreenchange')); }); await settle(); };
+  const honestyCalls = () => server.calls.filter(([m, p, b]) => m === 'POST' && p.endsWith('/honesty') && b.kind === 'fullscreen');
+  beforeEach(() => {
+    fsEl = null;
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => fsEl });
+    document.documentElement.requestFullscreen = vi.fn(async () => { fsEl = document.documentElement; document.dispatchEvent(new Event('fullscreenchange')); });
+    document.exitFullscreen = vi.fn(async () => { fsEl = null; document.dispatchEvent(new Event('fullscreenchange')); });
+  });
+  afterEach(() => { delete document.fullscreenElement; delete document.documentElement.requestFullscreen; delete document.exitFullscreen; });
+  const toggle = () => q('[data-testid="mk-full-toggle"]');
+
+  it('the label and state follow fullscreenchange, however full screen starts or ends', async () => {
+    await startTest();
+    expect(toggle().textContent).toBe('Full screen');
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    fsEl = document.documentElement; await fire(); // full screen from the browser's own menu
+    expect(toggle().textContent).toBe('Exit full screen');
+    expect(toggle().getAttribute('aria-label')).toBe('Exit full screen');
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    fsEl = null; await fire(); // Esc
+    expect(toggle().textContent).toBe('Full screen');
+    expect(q('[data-testid="mk-warn"]').textContent).toContain('You left full screen (1 time). This is shown on your report. Your test goes on.');
+    expect(honestyCalls()).toHaveLength(1);
+  });
+
+  it('the button enters full screen, and its exit calls exitFullscreen and counts one exit, never a submit', async () => {
+    await startTest();
+    await click(toggle());
+    expect(document.documentElement.requestFullscreen).toHaveBeenCalledTimes(1);
+    await settle();
+    expect(toggle().textContent).toBe('Exit full screen');
+    expect(honestyCalls()).toHaveLength(0);
+    await click(toggle());
+    await settle();
+    expect(document.exitFullscreen).toHaveBeenCalledTimes(1);
+    expect(toggle().textContent).toBe('Full screen');
+    expect(q('[data-testid="mk-warn"]').textContent).toContain(LEFT_BY_BUTTON);
+    expect(honestyCalls()).toHaveLength(1);
+    expect(server.state().honesty.fullscreen).toBe(1);
+    // the next exit, by Esc, is the second one
+    await click(toggle()); await settle();
+    fsEl = null; await fire();
+    expect(honestyCalls()).toHaveLength(2);
+    expect(q('[data-testid="mk-warn"]').textContent).toContain('You left full screen (2 times).');
+    expect(server.state().status).toBe('running');
+    expect(server.calls.some(([m, p]) => m === 'POST' && p.includes('submit'))).toBe(false);
+  });
+
+  it('says so when the browser has no full screen', async () => {
+    delete document.documentElement.requestFullscreen;
+    const had = Object.getOwnPropertyDescriptor(Element.prototype, 'requestFullscreen');
+    if (had) delete Element.prototype.requestFullscreen;
+    try {
+      await startTest();
+      expect(typeof document.documentElement.requestFullscreen).not.toBe('function');
+      await click(toggle());
+      expect(q('[data-testid="mk-warn"]').textContent).toContain(NO_FULLSCREEN);
+    } finally { if (had) Object.defineProperty(Element.prototype, 'requestFullscreen', had); }
+  });
+});
+
+describe('submit test', () => {
+  it('asks with the sections left, saves what is pending, ends the test on the server and opens the report', async () => {
+    await startTest();
+    await click('[data-testid="mk-submit-test"]');
+    expect(q('[data-testid="mk-test-confirm"]').textContent).toContain('You have 3 sections left. Unanswered questions score 0. Submit the whole test now?');
+    await click('[data-testid="mk-test-no"]');
+    expect(q('[data-testid="mk-test-confirm"]')).toBeNull();
+    await click('[data-testid="mk-submit"]'); await click('[data-testid="mk-confirm-yes"]');
+    await click('[data-testid="mk-submit"]'); await click('[data-testid="mk-confirm-yes"]');
+    expect(q('[data-testid="mk-codingsec"]')).toBeTruthy();
+    // code typed a moment ago (its autosave has not gone yet) is saved before the test ends
+    const ed = q('[data-testid="mk-fake-editor"]');
+    const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+    await act(async () => { set.call(ed, 'def solve(n):\n    return 42\n'); ed.dispatchEvent(new Event('input', { bubbles: true })); });
+    await settle();
+    expect(server.calls.some(([m, p]) => m === 'PUT' && p.endsWith('/code'))).toBe(false);
+    await click('[data-testid="mk-submit-test"]');
+    expect(q('[data-testid="mk-test-confirm"]').textContent).toContain('You have 1 section left.');
+    await click('[data-testid="mk-test-yes"]');
+    for (let i = 0; i < 10 && !q('[data-testid="mk-report"]'); i += 1) await settle();
+    const codeAt = server.calls.findIndex(([m, p, b]) => m === 'PUT' && p.endsWith('/code') && b.code?.includes('return 42'));
+    const submitAt = server.calls.findIndex(([m, p]) => m === 'POST' && p === '/attempts/att1/submit');
+    expect(codeAt).toBeGreaterThan(-1);
+    expect(submitAt).toBeGreaterThan(codeAt);
+    expect(server.state().status).toBe('finished');
+    expect(q('[data-testid="mk-report"]')).toBeTruthy();
+  });
+
+  it('counts the current section and every later one (a fresh test has them all)', async () => {
+    const { sectionsLeft, submitTestText } = await import('../../../lib/mock');
+    expect(sectionsLeft([{ state: 'done' }, { state: 'current' }, { state: 'current' }, { state: 'upcoming' }])).toBe(3);
+    expect(submitTestText(1)).toBe('You have 1 section left. Unanswered questions score 0. Submit the whole test now?');
+    expect(submitTestText(2)).toBe('You have 2 sections left. Unanswered questions score 0. Submit the whole test now?');
+  });
+});
+
+describe('leave-page warning', () => {
+  const leave = () => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
+  it('is on only while the test runs, and off once it is submitted or the page closes', async () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(window, 'removeEventListener');
+    try {
+      expect(leave()).toBe(false);
+      await show('/me/practice/mock');
+      expect(add.mock.calls.filter(([t]) => t === 'beforeunload')).toHaveLength(0);
+      await click('[data-testid="mk-start-general-campus"]');
+      await click('[data-testid="mk-start-yes"]');
+      expect(add.mock.calls.filter(([t]) => t === 'beforeunload')).toHaveLength(1);
+      expect(leave()).toBe(true);
+      await click('[data-testid="mk-submit-test"]');
+      await click('[data-testid="mk-test-yes"]');
+      for (let i = 0; i < 10 && !q('[data-testid="mk-report"]'); i += 1) await settle();
+      expect(q('[data-testid="mk-report"]')).toBeTruthy();
+      expect(remove.mock.calls.filter(([t]) => t === 'beforeunload')).toHaveLength(1);
+      expect(leave()).toBe(false);
+      // a running test whose page closes (unmount) removes it too
+      server = fakeServer(); _setApiForTests(server.api);
+      await startTest();
+      expect(leave()).toBe(true);
+      act(() => root.unmount()); root = createRoot(host);
+      expect(leave()).toBe(false);
+    } finally { add.mockRestore(); remove.mockRestore(); }
   });
 });

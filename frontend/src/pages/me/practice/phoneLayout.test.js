@@ -1,11 +1,16 @@
 // Practice on a phone: the Run / Debug / Submit bar sits above the dashboard's bottom menu (not behind it), code never
 // wraps, the Question tabs scroll with a fade and a short "Submissions" name, and the level cards share one layout.
+// Mock tests: the focused test screen (its own layout route, no dashboard menu), fixed to the window with a side panel
+// at 1024px and up, stacked with a scrolling page below it (360px phones included).
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const css = readFileSync(fileURLToPath(new URL('../../../styles/practice.css', import.meta.url)), 'utf8');
 const base = readFileSync(fileURLToPath(new URL('../../../styles/base.css', import.meta.url)), 'utf8');
+const app = readFileSync(fileURLToPath(new URL('../../../App.jsx', import.meta.url)), 'utf8');
+/** The body of the first `@media (<query>) {` block after `from` (to its closing brace at the line start). */
+const mediaBlock = (query, from = 0) => { const m = css.slice(css.indexOf(`@media (${query}) {`, from)); return m.slice(0, m.indexOf('\n}')); };
 const rule = (sel) => { const i = css.indexOf(`${sel} {`); return i < 0 ? '' : css.slice(i, css.indexOf('}', i)); };
 
 describe('practice on a phone', () => {
@@ -62,5 +67,39 @@ describe('practice on a phone', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 520px)', at));
     expect(phone.slice(0, phone.indexOf('\n}'))).toContain('.mk-hide-phone { display: none; }');
     expect(rule('.mk-x')).toContain('min-height: 44px'); // touch-size close button
+  });
+  it('mock company tests: the running test has its own layout route (no dashboard menu), the report keeps the dashboard', () => {
+    expect(app).toMatch(/<Route element=\{C\(<MeMockFocus \/>\)\}>\s*<Route path="\/me\/practice\/mock\/attempt\/:id" element=\{<MeMockAttempt \/>\} \/>\s*<\/Route>/);
+    const meBlock = app.slice(app.indexOf('<Route path="/me" element={C(<MeLayout />)}>'));
+    const me = meBlock.slice(0, meBlock.indexOf('\n        </Route>'));
+    expect(me).not.toContain('mock/attempt');
+    expect(me).toContain('<Route path="practice/mock/report/:id" element={<MeMockReport />} />');
+  });
+  it('mock company tests: at 1024px and up the test fits the window, the question scrolls left and the palette panel stays right', () => {
+    const wide = mediaBlock('min-width: 1024px', css.indexOf('.mk-focus {'));
+    expect(wide).toContain('.mk-focus { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column;');
+    expect(wide).toContain('.mk-focus > .mk-run { flex: 1; min-height: 0; }');
+    expect(wide).toContain('.mk-run > .mk-mcq, .mk-run > .mk-codingsec { flex: 1 1 0; min-height: 0; }');
+    expect(wide).toMatch(/\.mk-run > \.mk-mcq \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(280px, 340px\); grid-template-rows: minmax\(0, 1fr\);/);
+    expect(wide).toContain('.mk-mcq > .mk-main { min-height: 0; overflow: auto;');
+    expect(wide).toMatch(/\.mk-mcq > \.mk-side \{ min-height: 0; overflow: auto;/);
+    // coding and SQL sections: the statement and the code each scroll inside the window, never the page
+    expect(wide).toContain('.mk-codingsec .mk-coding { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }');
+    expect(wide).toContain('.mk-codingsec .mk-statement { max-height: none; }');
+    expect(wide).toContain('.mk-codingsec .mk-code { min-height: 0; overflow: auto; }');
+  });
+  it('mock company tests: under 1024px the focused screen stacks and the page scrolls, with a 16px gutter for 360px phones', () => {
+    const base = rule('.mk-focus');
+    expect(base).toContain('min-height: 100vh');
+    expect(base).toContain('padding: 12px 16px 24px');
+    expect(base).toContain('box-sizing: border-box');
+    expect(base).not.toContain('overflow: hidden');
+    expect(base).not.toMatch(/(^|[ ;{])height: 100vh/); // only min-height: the page grows and scrolls
+    // the side-by-side grid and the fixed height only exist inside the 1024px media query
+    const outside = css.replace(mediaBlock('min-width: 1024px', css.indexOf('.mk-focus {')), '');
+    expect(outside).not.toContain('.mk-run > .mk-mcq { display: grid');
+    expect(outside).not.toContain('.mk-mcq > .mk-main { min-height: 0; overflow: auto');
+    expect(rule('.mk-main, .mk-side')).toContain('min-width: 0');
+    expect(rule('.mk-bar')).toContain('flex-wrap: wrap'); // name, timer, Saved, Full screen and Submit test wrap at 360px
   });
 });

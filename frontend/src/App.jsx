@@ -145,6 +145,7 @@ const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
 const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
 const MeMock = lazy(() => import('./pages/me/practice/MockHome')); // Mock company tests: the tests and my attempts
 const MeMockAttempt = lazy(() => import('./pages/me/practice/MockAttempt'));
+const MeMockFocus = lazy(() => import('./pages/me/practice/MockFocusLayout')); // a running mock test: no dashboard menu or bar
 const MeMockReport = lazy(() => import('./pages/me/practice/MockReport'));
 const MeOfferCheck = lazy(() => import('./pages/me/MeOfferCheck'));
 const MeFeedback = lazy(() => import('./pages/me/MeFeedback'));
@@ -536,6 +537,10 @@ export default function App() {
           <Route path="dashboard-menu" element={<ADMIN.DashboardMenu />} />
         </Route>
         <Route path="/me/simple/*" element={<RequireAuth role="customer" keep><SimpleApp /></RequireAuth>} />
+        {/* a mock test while it runs: the focused layout (no dashboard menu, top bar or links away); the report keeps MeLayout */}
+        <Route element={C(<MeMockFocus />)}>
+          <Route path="/me/practice/mock/attempt/:id" element={<MeMockAttempt />} />
+        </Route>
         <Route path="/me" element={C(<MeLayout />)}>
           <Route index element={<MeHome />} />
           <Route path="orders" element={<OrdersList />} />
@@ -572,7 +577,6 @@ export default function App() {
           <Route path="practice/sql" element={<MeSql />} />
           <Route path="practice/sql/:id" element={<MeSqlProblem />} />
           <Route path="practice/mock" element={<MeMock />} />
-          <Route path="practice/mock/attempt/:id" element={<MeMockAttempt />} />
           <Route path="practice/mock/report/:id" element={<MeMockReport />} />
           <Route path="offer-check" element={<MeOfferCheck />} />
           <Route path="feedback" element={<MeFeedback />} />
