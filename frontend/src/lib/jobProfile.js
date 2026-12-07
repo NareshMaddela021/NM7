@@ -5,6 +5,7 @@
 // "Your profile has N updates" work.
 import { DEFAULT_SKILL_GROUPS, DECL_TEXT, emptyResume, splitList } from '../pages/builder/schema';
 import { stripSample } from './sampleData';
+import { IDENT, cleanParagraph, entryKey, findGroup, normFields, normKey, normLinks, normList, normPersonal, normSkillGroups, splitSkillText } from './profileNormalize';
 
 export const PROFILE_LISTS = ['exp', 'intern', 'proj', 'edu', 'certs', 'ach', 'langs', 'extra'];
 export const EXTRA_TITLE = 'Extracurricular Activities';
@@ -71,6 +72,8 @@ export function profileHasData(p) {
 }
 
 /* ---------- profile -> resume ---------- */
+// The profile's own fields going into a resume: trimmed, +91 on mobiles, never dropped as samples.
+const OWN = { samples: false };
 // The resume remembers what its contact fields were when copied, as short fingerprints (not the values, so
 // a phone number removed from a resume doesn't linger in its data or on its share link).
 const PERSONAL_SYNC = ['name', 'headline', 'email', 'phone', 'location'];
@@ -100,14 +103,15 @@ export const toResumeEntry = (src) => (src.list === 'intern' ? internAsExp(src.x
 export function profileToResume(p, base = emptyResume()) {
   const d = structuredClone(base);
   const summary = p.summaries.find((s) => s.text.trim()) || p.summaries[0];
-  d.personal = { ...d.personal, ...p.personal, level: p.personal.level || d.personal?.level || '' };
+  d.personal = { ...d.personal, ...normPersonal(p.personal, OWN), level: p.personal.level || d.personal?.level || '' };
   d.summary = summary?.text || '';
   d.exp = sourcesFor(p, 'exp').map(toResumeEntry);
   ['proj', 'edu', 'certs', 'ach', 'langs'].forEach((k) => { d[k] = p[k].map(copyEntry); });
   d.skillGroups = p.skillGroups.map((g) => ({ ...copyEntry(g), id: g.id, label: g.label, value: g.value }));
   d.hobbies = p.hobbies; d.strengths = p.strengths; d.offLines = { ...(p.offLines || {}) };
   d.pinfo = { ...d.pinfo, ...p.pinfo }; d.decl = { ...d.decl, ...p.decl };
-  d.links = { ...(d.links || {}), linkedin: p.links.linkedin, github: p.links.github, portfolio: p.links.portfolio };
+  const links = normLinks(p.links, OWN);
+  d.links = { ...(d.links || {}), linkedin: links.linkedin, github: links.github, portfolio: links.portfolio };
   d.custom = p.extra.length ? [{ id: 'c_extra', title: EXTRA_TITLE, items: p.extra.map(copyEntry) }] : [];
   d.hidden = { ...(d.hidden || {}), hobbies: !p.hobbies.trim(), strengths: !p.strengths.trim() };
   d.fromProfile = { personal: fingerprints(d.personal), at: Date.now() };
@@ -115,25 +119,25 @@ export function profileToResume(p, base = emptyResume()) {
 }
 
 /* ---------- resume / import -> profile ---------- */
-const lc = (s) => (s || '').toString().trim().toLowerCase();
-const KEY = {
-  exp: (x) => `${lc(x.company)}|${lc(x.role)}`, intern: (x) => `${lc(x.company)}|${lc(x.role)}`, proj: (x) => lc(x.title),
-  edu: (x) => `${lc(x.institution)}|${lc(x.degree)}`, certs: (x) => lc(x.name), ach: (x) => lc(x.title), langs: (x) => lc(x.name), extra: (x) => lc(x.title),
-};
-const hasContent = (k, x) => !!KEY[k](x).replace(/\|/g, '');
+// Two entries are the same when their naming fields match however they are written (profileNormalize: normKey).
+const KEY = Object.fromEntries(PROFILE_LISTS.map((k) => [k, (x) => entryKey(k, x)]));
+const hasContent = (k, x) => IDENT[k].some((f) => normKey(x?.[f]));
 
-/** Builder-shaped data (a resume, an imported file) as profile sections. */
+/** Builder-shaped data (a resume, an imported file) as profile sections, cleaned the same way for every path
+ * (lib/profileNormalize.js): trimmed fields, +91 mobiles, "Present" end dates, skills split and deduped in the
+ * resume's own categories, template placeholders left out. */
 export function resumeToProfileParts(input) {
   const d = stripSample(input); // the sample person never goes into a Job Profile
-  const exp = (d.exp || []).filter((e) => !/intern/i.test(e.employmentType || ''));
-  const intern = (d.exp || []).filter((e) => /intern/i.test(e.employmentType || ''));
-  const extra = (d.custom || []).filter((c) => /extra|activit|volunt|club|responsib/i.test(c.title || '')).flatMap((c) => c.items || []);
+  const jobs = normList('exp', d.exp);
+  const exp = jobs.filter((e) => !/intern/i.test(e.employmentType || ''));
+  const intern = jobs.filter((e) => /intern/i.test(e.employmentType || ''));
+  const extra = normList('extra', (d.custom || []).filter((c) => /extra|activit|volunt|club|responsib/i.test(c.title || '')).flatMap((c) => c.items || []));
+  const personal = normPersonal({ name: d.personal?.name || '', headline: d.personal?.headline || '', email: d.personal?.email || '', phone: d.personal?.phone || '', location: d.personal?.location || '' });
+  const links = normLinks({ linkedin: d.links?.linkedin || '', github: d.links?.github || '', portfolio: d.links?.portfolio || '' });
   return {
-    personal: { name: d.personal?.name || '', headline: d.personal?.headline || '', email: d.personal?.email || '', phone: d.personal?.phone || '', location: d.personal?.location || '' },
-    links: { linkedin: d.links?.linkedin || '', github: d.links?.github || '', portfolio: d.links?.portfolio || '' },
-    summary: d.summary || '',
-    exp, intern, proj: d.proj || [], edu: d.edu || [], certs: d.certs || [], ach: d.ach || [], langs: d.langs || [], extra,
-    skillGroups: d.skillGroups || [], hobbies: d.hobbies || '', strengths: d.strengths || '', pinfo: d.pinfo || {}, level: d.personal?.level || '',
+    personal, links, summary: cleanParagraph(d.summary || ''),
+    exp, intern, proj: normList('proj', d.proj), edu: normList('edu', d.edu), certs: normList('certs', d.certs), ach: normList('ach', d.ach), langs: normList('langs', d.langs), extra,
+    skillGroups: normSkillGroups(d.skillGroups), hobbies: cleanParagraph(d.hobbies || ''), strengths: cleanParagraph(d.strengths || ''), pinfo: normFields(d.pinfo), level: d.personal?.level || '',
   };
 }
 
@@ -143,37 +147,53 @@ export function mergeIntoProfile(p, parts) {
   let added = 0;
   ['name', 'headline', 'email', 'phone', 'location'].forEach((k) => { if (!out.personal[k] && parts.personal[k]) { out.personal[k] = parts.personal[k]; added += 1; } });
   ['linkedin', 'github', 'portfolio'].forEach((k) => { if (!out.links[k] && parts.links[k]) { out.links[k] = parts.links[k]; added += 1; } });
-  if (parts.summary?.trim() && !out.summaries.some((s) => lc(s.text) === lc(parts.summary))) {
+  if (parts.summary?.trim() && !out.summaries.some((s) => normKey(s.text) === normKey(parts.summary))) {
     const empty = out.summaries.find((s) => !s.text.trim());
     if (empty) empty.text = parts.summary;
     else if (out.summaries.length < 3) out.summaries.push({ id: uid(), name: `Version ${out.summaries.length + 1}`, text: parts.summary });
     added += 1;
   }
+  const jobKeys = new Set([...out.exp, ...out.intern].map(KEY.exp)); // a job is the same job in either list
   PROFILE_LISTS.forEach((k) => {
-    const have = new Set(out[k].map(KEY[k]));
+    const have = k === 'exp' || k === 'intern' ? jobKeys : new Set(out[k].map(KEY[k]));
     (parts[k] || []).filter((x) => hasContent(k, x) && !have.has(KEY[k](x))).forEach((x) => {
       out[k].push({ ...strip(x), pid: uid(), pu: Date.now() }); have.add(KEY[k](x)); added += 1;
     });
   });
-  (parts.skillGroups || []).forEach((g) => {
-    const items = (g.value || '').split(',').map((s) => s.trim()).filter(Boolean);
-    if (!items.length) return;
-    const target = out.skillGroups.find((x) => x.id === g.id) || out.skillGroups.find((x) => lc(x.label) === lc(g.label));
-    const known = new Set(out.skillGroups.flatMap((x) => (x.value || '').split(',').map((s) => lc(s))));
-    const fresh = items.filter((s) => !known.has(lc(s)));
+  // skills: into the category of the same name (or a new one with the resume's name); one copy of each skill
+  const known = new Set(out.skillGroups.flatMap((x) => splitSkillText(x.value)).map(normKey));
+  normSkillGroups(parts.skillGroups).forEach((g) => {
+    const fresh = splitSkillText(g.value).filter((s) => { const key = normKey(s); if (known.has(key)) return false; known.add(key); return true; });
     if (!fresh.length) return;
+    const target = findGroup(out.skillGroups, g);
     if (target) target.value = [...(target.value || '').split(',').map((s) => s.trim()).filter(Boolean), ...fresh].join(', ');
-    else out.skillGroups.push({ id: g.id || uid(), label: g.label || 'Skills', value: fresh.join(', '), pid: uid(), pu: Date.now() });
+    else {
+      const id = g.id && !out.skillGroups.some((x) => x.id === g.id) ? g.id : uid();
+      out.skillGroups.push({ id, label: g.label || 'Skills', value: fresh.join(', '), pid: uid(), pu: Date.now() });
+    }
     added += fresh.length;
   });
   ['hobbies', 'strengths'].forEach((k) => {
-    const have = new Set(splitList(out[k]).map(lc));
-    const fresh = splitList(parts[k]).filter((x) => !have.has(lc(x)));
+    const have = new Set(splitList(out[k]).map(normKey));
+    const fresh = splitList(parts[k]).filter((x) => { const key = normKey(x); if (have.has(key)) return false; have.add(key); return true; });
     if (fresh.length) { out[k] = [...splitList(out[k]), ...fresh].join('\n'); added += fresh.length; }
   });
   Object.entries(parts.pinfo || {}).forEach(([k, v]) => { if (v && !out.pinfo[k]) { out.pinfo[k] = v; added += 1; } });
   if (parts.level && !out.personal.level) out.personal.level = parts.level;
   return { profile: out, added };
+}
+
+/** "Fill these into my resume": the profile's name, contact details and links into resume data `d` (cleaned the
+ * same way as the copy the other way: +91 mobiles, trimmed fields, email case kept). */
+export function fillResumeFromProfile(d, p) {
+  const me = normPersonal(p.personal, OWN);
+  const links = Object.fromEntries(Object.entries(normLinks(p.links, OWN)).filter(([, v]) => v));
+  return {
+    ...d,
+    personal: { ...d.personal, name: me.name || d.personal.name, email: me.email || d.personal.email, phone: me.phone || d.personal.phone, location: me.location || d.personal.location, headline: d.personal.headline || me.headline, level: p.personal.level || d.personal.level },
+    links: { ...d.links, ...links },
+    prefs: { ...d.prefs, locations: p.prefs?.cities || d.prefs?.locations },
+  };
 }
 
 /* ---------- keeping resumes and the profile in step ---------- */
@@ -223,8 +243,9 @@ export function profileUpdates(d, p) {
   }));
   const snap = d.fromProfile?.personal;
   if (snap) {
+    const mine = normPersonal(p.personal, OWN); // what profileToResume copied (and fingerprinted)
     PERSONAL_SYNC.forEach((k) => {
-      const now = p.personal[k] || '';
+      const now = mine[k] || '';
       if (snap[k] !== undefined && fp(now) !== snap[k] && fp(d.personal?.[k]) === snap[k]) out.push({ key: `personal:${k}`, section: 'personal', field: k, label: k[0].toUpperCase() + k.slice(1), from: d.personal?.[k] || '', to: now });
     });
   }
@@ -253,6 +274,7 @@ export const targetRoleOf = (p) => (p ? (p.personal.headline.split(/[·|]/)[0] |
 export function withProfileContact(d, p) {
   if (!p || !d) return d;
   const personal = { ...d.personal };
-  ['name', 'email', 'phone', 'location'].forEach((k) => { if (!(personal[k] || '').trim() && p.personal[k]) personal[k] = p.personal[k]; });
+  const mine = normPersonal(p.personal, OWN);
+  ['name', 'email', 'phone', 'location'].forEach((k) => { if (!(personal[k] || '').trim() && mine[k]) personal[k] = mine[k]; });
   return { ...d, personal };
 }

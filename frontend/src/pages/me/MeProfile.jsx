@@ -7,7 +7,7 @@ import PhotoImport from '../builder/PhotoImport';
 import { reviewToResume } from '../../lib/photoImport';
 import { useMe, activeResume, getMe, setResumeData, blankResume } from '../../lib/customerStore';
 import { useJobProfile, setJobProfile, setPrivacy, reloadJobProfile } from '../../lib/profileStore';
-import { EXTRA_TITLE, mergeIntoProfile, newPid, profileCompleteness, profileToResume, resumeToProfileParts } from '../../lib/jobProfile';
+import { EXTRA_TITLE, fillResumeFromProfile, mergeIntoProfile, newPid, profileCompleteness, profileToResume, resumeToProfileParts } from '../../lib/jobProfile';
 import SummaryWriter from '../builder/SummaryWriter';
 import { DECL_FIELDS, EXP_LEVELS, LINK_SLOTS, LINK_WORDS, LINK_WORD_MAX, LISTS, PINFO_FIELDS, fieldError } from '../builder/schema';
 import { FieldGrid, LinkFields, SchemaField } from '../builder/Fields';
@@ -189,8 +189,7 @@ export default function MeProfile() {
   const fillResume = () => {
     const r = activeResume(getMe());
     if (!r) return;
-    const d = r.data;
-    const next = { ...d, personal: { ...d.personal, name: p.personal.name || d.personal.name, email: p.personal.email || d.personal.email, phone: p.personal.phone || d.personal.phone, location: p.personal.location || d.personal.location, headline: d.personal.headline || p.personal.headline, level: p.personal.level || d.personal.level }, links: { ...d.links, ...Object.fromEntries(Object.entries(p.links).filter(([, v]) => v)) }, prefs: { ...d.prefs, locations: p.prefs.cities || d.prefs?.locations } };
+    const next = fillResumeFromProfile(r.data, p);
     setResumeData(r.id, next);
     toast(`Filled your contact details into “${r.name}”`);
   };
