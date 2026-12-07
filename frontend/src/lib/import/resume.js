@@ -7,6 +7,7 @@ import {
   langLevel, linkSlot, cleanUrl,
 } from './vocab';
 import { emptyResult, groupSkills, splitDegree } from './shared';
+import { categoryLine, joinSkillLines, splitSkillText } from '../profileNormalize';
 
 const BULLET_RE = /^[•\u25CF\u25AA\u25A0\u25E6‣\-*\u27A2\u27A4\u2713\u2714\u25BA\u25B6\u25C6\u25C7\u25A1\u2756·]\s*/;
 const isBullet = (l) => BULLET_RE.test(l.text) && !/^-\s*\d/.test(l.text);
@@ -283,10 +284,12 @@ function skills(R, L) {
         it.done = true;
       }
     });
-    [...b.head, ...b.items.filter((it) => !it.done).map((it) => it.t)].forEach((x) => {
-      const m = x.match(/^([A-Za-z][A-Za-z /&()-]{2,40})\s*[:–-]\s*(.+)$/);
-      if (m && m[2].includes(',')) groupSkills(R, m[2].split(/\s*,\s*/), m[1].trim());
-      else flat.push(...x.split(/\s*[,;|•]\s*/));
+    // a wrapped line goes on with the line above ("Machine" + "Learning"); a "Category: ..." line keeps its own name
+    // even with one skill ("Databases: MySQL"), and the lines wrapped under it stay in it (lib/profileNormalize.js)
+    joinSkillLines([...b.head, ...b.items.filter((it) => !it.done).map((it) => `\u2022 ${it.t}`)]).forEach((x) => {
+      const cat = categoryLine(x);
+      if (cat && cat[1]) groupSkills(R, splitSkillText(cat[1]), cat[0]);
+      else if (!cat) flat.push(...splitSkillText(x.replace(/\s*[|\u2022]\s*/g, ', ')));
     });
   });
   groupSkills(R, flat);

@@ -75,7 +75,7 @@ describe('Snap photos review', () => {
     const { profile } = mergeIntoProfile(p, resumeToProfileParts(reviewToResume(toReview(RES), blankResume({}))));
     expect(profile.personal.name).toBe('Ramesh K'); // never overwritten
     expect(profile.personal.location).toBe('Secunderabad');
-    expect(profile.personal.phone).toBe('98765 43210'); // was empty -> added
+    expect(profile.personal.phone).toBe('+91 98765 43210'); // was empty -> added, with +91
     expect(profile.skillGroups[0].value).toBe('LMV driving licence, Basic vehicle repair');
     expect(profile.exp[0].company).toBe('Sri Sai Transports');
   });
