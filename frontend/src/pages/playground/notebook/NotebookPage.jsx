@@ -5,8 +5,7 @@
 // kind "notebook" (the same consent as saved code), downloadable as a .ipynb file. Its own lazy chunk.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import Header from '../../../components/Header';
-import { headerLabels, useLang } from '../../../lib/i18n';
+import { useLang } from '../../../lib/i18n';
 import { LIVE, useAuth } from '../../../lib/auth';
 import { PYODIDE_BASE } from '../../../lib/playground/engines';
 import { CELL_TIMEOUT_MS, makeNotebook, startKernel } from '../../../lib/playground/notebook/kernel';
@@ -17,6 +16,8 @@ import ModeNav, { learnT } from '../ModeNav';
 import { OutItem } from '../Playground';
 import '../../../styles/playground.css';
 import '../../../styles/playground-learn.css';
+import { PgHeader, PgMain } from '../PgChrome';
+import { usePgPath } from '../pgBase';
 
 const AUTOSAVE_MS = 2000;
 
@@ -63,6 +64,7 @@ function Cell({ cell, n, out, st, running, onChange, onRun, onAct, t }) {
 }
 
 export default function NotebookPage() {
+  const pg = usePgPath();
   const [t0, lang] = useLang();
   const t = useMemo(() => learnT(lang, PG), [lang]);
   const [search, setSearch] = useSearchParams();
@@ -209,8 +211,8 @@ export default function NotebookPage() {
 
   return (
     <>
-      <Header labels={headerLabels(t0)} lang={lang} />
-      <main id="main" className="pg-page" data-testid="playground-notebook">
+      <PgHeader t0={t0} lang={lang} />
+      <PgMain id="main" className="pg-page" data-testid="playground-notebook">
         <div className="pg-shell">
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
@@ -268,7 +270,7 @@ export default function NotebookPage() {
             <section className="card-sm stack g8 pg-panel" aria-label={t('pgl.nb.mine')}>
               {mine?.length ? mine.map((p) => (
                 <div key={p.id} className="row g8">
-                  <Link to={`/playground/notebook?id=${encodeURIComponent(p.id)}`} onClick={() => setPanel('')}>{p.title}</Link>
+                  <Link to={pg(`/notebook?id=${encodeURIComponent(p.id)}`)} onClick={() => setPanel('')}>{p.title}</Link>
                   <span className="xs muted">{fmtWhen(p.updatedAt)}</span>
                 </div>
               )) : <p className="xs muted">{t('pgl.nb.none')}</p>}
@@ -276,7 +278,7 @@ export default function NotebookPage() {
           )}
           <p className="xs muted pg-foot">{t('pg.privacy')} <Link to="/privacy#playground">{t('pg.privacyLink')}</Link></p>
         </div>
-      </main>
+      </PgMain>
     </>
   );
 }

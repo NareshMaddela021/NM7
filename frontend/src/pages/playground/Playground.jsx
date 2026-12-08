@@ -8,8 +8,7 @@
 // (src/i18n/playground.json) are their own chunks: nothing here is in the main bundle.
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import Header from '../../components/Header';
-import { headerLabels, translate, useLang } from '../../lib/i18n';
+import { translate, useLang } from '../../lib/i18n';
 import { LIVE, useAuth } from '../../lib/auth';
 import { DEFAULT_INPUT, LANGUAGES, languageOf, starter } from '../../lib/playground/templates';
 import { TIMEOUT_MS, runWorker } from '../../lib/playground/run';
@@ -26,6 +25,8 @@ import ModeNav from './ModeNav';
 
 const Modes = lazy(() => import('./Modes')); // STEP C: /playground/<mode> (project, notebook, ...), each its own chunk
 import '../../styles/playground.css';
+import { PgHeader, PgMain } from './PgChrome';
+import { ME_PG, usePgPath } from './pgBase';
 
 const PREFS = 'nm7-playground-prefs';
 const AUTOSAVE_MS = 1500;
@@ -65,6 +66,8 @@ export default function Playground() {
 }
 
 function SnippetPlayground() {
+  const pg = usePgPath();
+  const inMe = pg('') === ME_PG; // inside the dashboard: no "About the playground" page text under the editor
   const [t0, lang] = useLang();
   const t = useCallback((k, v) => translate(lang, k, v, PG), [lang]);
   const { token } = useParams();
@@ -192,7 +195,7 @@ function SnippetPlayground() {
     setSnip(null);
     setShared(null);
     setTitle('');
-    if (token) navigate('/playground');
+    if (token) navigate(pg(''));
     else if (sid) setSearch({}, { replace: true });
     load(lng, starter(lng), { stdin: DEFAULT_INPUT[lng] || '' });
   };
@@ -295,7 +298,7 @@ function SnippetPlayground() {
     try {
       const s = await api.forkSnippet({ token, consent: ticked });
       setConsent((c) => (c ? { ...c, granted: true } : c));
-      navigate(`/playground?id=${encodeURIComponent(s.id)}`);
+      navigate(pg(`?id=${encodeURIComponent(s.id)}`));
       refreshMine();
     } catch {
       setSaveState('failed');
@@ -334,13 +337,13 @@ function SnippetPlayground() {
 
   return (
     <>
-      <Header labels={headerLabels(t0)} lang={lang} />
-      <main id="main" className="pg-page" data-testid="playground">
+      <PgHeader t0={t0} lang={lang} />
+      <PgMain id="main" className="pg-page" data-testid="playground">
         <div ref={box} className={`pg-shell${full ? ' pg-full' : ''}${dark ? ' pg-dark' : ''}`}>
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
               <h1 className="pg-title">{t('pg.title')}</h1>
-              {!full && <p className="muted xs pg-intro">{t('pg.intro')} <Link to="/playground/interview" data-testid="pg-mock">{t('pg.mock')}</Link></p>}
+              {!full && <p className="muted xs pg-intro">{t('pg.intro')} <Link to={pg('/interview')} data-testid="pg-mock">{t('pg.mock')}</Link></p>}
               {!full && !readOnly && <ModeNav lang={lang} />}
             </div>
             <label className="pg-field">
@@ -467,7 +470,7 @@ function SnippetPlayground() {
               <div className="row g8"><button type="button" className="btn btn-outline pg-small" onClick={() => { setPanel(''); pickLanguage(language); }}>{t('pg.new')}</button></div>
               {mine?.length ? mine.map((s) => (
                 <div key={s.id} className="row g8">
-                  <Link to={`/playground?id=${encodeURIComponent(s.id)}`} onClick={() => setPanel('')}>{s.title}</Link>
+                  <Link to={pg(`?id=${encodeURIComponent(s.id)}`)} onClick={() => setPanel('')}>{s.title}</Link>
                   <span className="xs muted">{languageOf(s.language)?.label || s.language} · {fmtWhen(s.updatedAt)}</span>
                   <button type="button" className="btn btn-ghost pg-small" onClick={() => remove(s.id)}>{t('pg.delete')}</button>
                 </div>
@@ -477,8 +480,8 @@ function SnippetPlayground() {
 
           {!full && <p className="xs muted pg-foot">{t('pg.privacy')} <Link to="/privacy">{t('pg.privacyLink')}</Link></p>}
         </div>
-        {!full && !token && <PlaygroundAbout />}
-      </main>
+        {!full && !token && !inMe && <PlaygroundAbout />}
+      </PgMain>
     </>
   );
 }

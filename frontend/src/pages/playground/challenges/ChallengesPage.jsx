@@ -5,8 +5,7 @@
 // (never the answer) or explains an error. Its own lazy chunk.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import Header from '../../../components/Header';
-import { headerLabels, useLang } from '../../../lib/i18n';
+import { useLang } from '../../../lib/i18n';
 import { LIVE, useAuth } from '../../../lib/auth';
 import { runWorker } from '../../../lib/playground/run';
 import { ENGINES, PYODIDE_BASE } from '../../../lib/playground/engines';
@@ -18,6 +17,8 @@ import ModeNav, { learnT } from '../ModeNav';
 import TutorPanel from '../tutor/TutorPanel';
 import '../../../styles/playground.css';
 import '../../../styles/playground-learn.css';
+import { PgHeader, PgMain } from '../PgChrome';
+import { usePgPath } from '../pgBase';
 
 const ROLE_KEY = 'nm7-playground-role';
 const FILE = { python: 'main.py', javascript: 'main.js' };
@@ -27,6 +28,7 @@ let sucrase;
 const commonJs = () => (sucrase ||= import('sucrase').then(({ transform }) => (code) => transform(code, { transforms: ['imports'], disableESTransforms: true }).code));
 
 export default function ChallengesPage() {
+  const pg = usePgPath();
   const [t0, lang] = useLang();
   const t = useMemo(() => learnT(lang, PG), [lang]);
   const [search] = useSearchParams();
@@ -113,8 +115,8 @@ export default function ChallengesPage() {
 
   return (
     <>
-      <Header labels={headerLabels(t0)} lang={lang} />
-      <main id="main" className="pg-page" data-testid="playground-challenges">
+      <PgHeader t0={t0} lang={lang} />
+      <PgMain id="main" className="pg-page" data-testid="playground-challenges">
         <div className="pg-shell">
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
@@ -195,14 +197,14 @@ export default function ChallengesPage() {
             <section className="card-sm stack g8 pg-panel" aria-label={t('pgl.ch.all')}>
               <h2 className="pg-pane-title">{t('pgl.ch.all')}</h2>
               <ul className="row g8 pgl-ch-list">
-                {list.map((p) => <li key={p.id}><Link to={`/playground/challenges?problem=${encodeURIComponent(p.id)}`}>{p.title}</Link> <span className="xs muted">{t(`pgl.ch.level.${p.level}`)}</span></li>)}
+                {list.map((p) => <li key={p.id}><Link to={pg(`/challenges?problem=${encodeURIComponent(p.id)}`)}>{p.title}</Link> <span className="xs muted">{t(`pgl.ch.level.${p.level}`)}</span></li>)}
               </ul>
-              {practice && <Link className="xs" to="/playground/challenges">{t('pgl.ch.backToday')}</Link>}
+              {practice && <Link className="xs" to={pg('/challenges')}>{t('pgl.ch.backToday')}</Link>}
             </section>
           )}
           <p className="xs muted pg-foot">{t('pgl.ch.privacy')} <Link to="/privacy#playground">{t('pg.privacyLink')}</Link></p>
         </div>
-      </main>
+      </PgMain>
     </>
   );
 }

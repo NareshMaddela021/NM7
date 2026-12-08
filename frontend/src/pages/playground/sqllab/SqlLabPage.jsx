@@ -5,8 +5,7 @@
 // the snippet playground's saved code (same consent). Its own lazy chunk.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Header from '../../../components/Header';
-import { headerLabels, useLang } from '../../../lib/i18n';
+import { useLang } from '../../../lib/i18n';
 import { LIVE, useAuth } from '../../../lib/auth';
 import { runWorker } from '../../../lib/playground/run';
 import { ENGINES } from '../../../lib/playground/engines';
@@ -18,6 +17,8 @@ import ModeNav, { learnT } from '../ModeNav';
 import { OutItem } from '../Playground';
 import '../../../styles/playground.css';
 import '../../../styles/playground-learn.css';
+import { PgHeader, PgMain } from '../PgChrome';
+import { usePgPath } from '../pgBase';
 
 const FILE = 'query.sql';
 
@@ -46,6 +47,7 @@ function Schema({ schema, onPreview, t }) {
 }
 
 export default function SqlLabPage() {
+  const pg = usePgPath();
   const [t0, lang] = useLang();
   const t = useMemo(() => learnT(lang, PG), [lang]);
   const { user } = useAuth();
@@ -118,8 +120,8 @@ export default function SqlLabPage() {
 
   return (
     <>
-      <Header labels={headerLabels(t0)} lang={lang} />
-      <main id="main" className="pg-page" data-testid="playground-sql">
+      <PgHeader t0={t0} lang={lang} />
+      <PgMain id="main" className="pg-page" data-testid="playground-sql">
         <div className="pg-shell">
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
@@ -186,7 +188,7 @@ export default function SqlLabPage() {
                   </label>
                 )}
                 <button type="button" className="btn btn-ink" onClick={save} data-testid="pg-save">{t('pg.save')}</button>
-                {snip && <Link className="btn btn-outline" to={`/playground?id=${encodeURIComponent(snip.id)}`}>{t('pgl.sql.openSaved')}</Link>}
+                {snip && <Link className="btn btn-outline" to={pg(`?id=${encodeURIComponent(snip.id)}`)}>{t('pgl.sql.openSaved')}</Link>}
               </>
             )}
             {!user && LIVE && <Link className="btn btn-outline" to={`/login?next=${encodeURIComponent('/playground/sql')}`}>{t('pg.signIn')}</Link>}
@@ -194,7 +196,7 @@ export default function SqlLabPage() {
           </div>
           <p className="xs muted pg-foot">{t('pg.privacy')} <Link to="/privacy#playground">{t('pg.privacyLink')}</Link></p>
         </div>
-      </main>
+      </PgMain>
     </>
   );
 }
