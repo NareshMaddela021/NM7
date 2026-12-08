@@ -91,7 +91,7 @@ BANNED = re.compile(
     "[←-⇿⌀-⏿①-⓿■-◿☀-➿⤀-⥿⬀-⯿"
     "\U0001f000-\U0001faff️⃣]"
 )
-LINK = re.compile(r"(https?:|www\.|://|\.com\b|\.org\b|\.io\b)", re.I)
+LINK = re.compile(r"(https?:|www\.|://|\.com\b|\.org\b|\.io\b(?!\.))", re.I)
 READS = re.compile(r"\binput\s*\(|sys\.stdin")
 
 
@@ -331,8 +331,8 @@ SKELETON = {
     "javascript": "// Write your program below\n",
 }
 LANG_READS = {
-    "c": re.compile(r"\b(scanf|fgets|getchar|getline)\s*\("),
-    "cpp": re.compile(r"\bcin\b|\bgetline\s*\("),
+    "c": re.compile(r"\b(scanf|getchar)\s*\(|\b(fgets|getline)\s*\([^;]*\bstdin\b"),
+    "cpp": re.compile(r"\bcin\b"),
     "java": re.compile(r"System\.in\b"),
     "javascript": re.compile(r"readFileSync\(\s*(0|\"/dev/stdin\")"),
 }
