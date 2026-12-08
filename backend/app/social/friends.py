@@ -803,9 +803,15 @@ def nudge_email(u: dict[str, Any], n: int) -> Email:
     )
 
 
+WHATSAPP_NUDGES_ON = False  # PLACEHOLDER, switched off: no WhatsApp friend nudges are sent (email nudges only)
+
+
 async def notify_whatsapp(db, u: dict[str, Any], n: int) -> bool:
-    """The WhatsApp hook (later): nothing is sent yet, there is no WhatsApp sending for students."""
-    return False
+    """PLACEHOLDER, switched off (WHATSAPP_NUDGES_ON = False): nothing is ever sent. There is no WhatsApp sending for
+    students yet; when there is, it goes here, only with WhatsApp consent and the person's settings."""
+    if not WHATSAPP_NUDGES_ON:
+        return False
+    return False  # not built: even switched on, nothing is sent until a WhatsApp sender exists
 
 
 async def send_nudges(db, mailer: Mailer, limit: int = 200, t: datetime | None = None) -> int:
