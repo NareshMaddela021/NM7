@@ -213,7 +213,13 @@ async def test_old_ticks_and_links_still_work(client, outbox, db):
     assert "github" not in raw  # the old field goes once there is proof
 
 
-async def test_export_erase_and_retention_include_the_files(client, outbox, db):
+async def test_export_erase_and_retention_include_the_files(client, outbox, db, monkeypatch):
+    from app.hire.vetting import access
+
+    async def public(db):
+        return {"public": True, "testers": []}
+
+    monkeypatch.setattr(access, "settings", public)  # Download my data sits behind the vetting switch
     me = await signup(client, outbox, name="Asha Rao")
     uid = me["id"]
     await upload(client, T1, jpeg())
