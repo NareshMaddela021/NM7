@@ -60,6 +60,7 @@ from app.college import autoapply as college_autoapply
 from app.college import campuses as college_campuses
 from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
+from app.college import joining as college_joining
 from app.college import offers as college_offers
 from app.college import reminders as college_reminders
 from app.college import report as college_report
@@ -644,6 +645,7 @@ def create_app() -> FastAPI:
     app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)
     app.include_router(college_autoapply.staff)  # /api/org/{org_id}/auto-apply (progress, default on / off)
     app.include_router(college_campuses.admin)  # /api/admin/college-groups
+    app.include_router(college_joining.admin)  # /api/admin/orgs/{id}/college, /api/admin/college-requests (PR C)
     app.include_router(stories.admin)  # /api/admin/stories
     app.include_router(stories.public)  # /api/public/stories
     app.include_router(about.router)  # /api/public/about: live numbers and open features for /about (round G1)
@@ -656,6 +658,7 @@ def create_app() -> FastAPI:
     app.include_router(squad.router)  # /api/me/squad (WhatsApp invites, invite status, Auto Apply bonus)
     app.include_router(college_campuses.owner)  # /api/college-group/{id} (roll-up, shared format, drives, invites)
     app.include_router(college_campuses.me)  # /api/me/college-groups
+    app.include_router(college_joining.me)  # /api/me/college: find, check and join my college (PR C)
     app.include_router(college_reviews.staff)  # /api/org/{org_id}/reviewers (invite, assign)
     app.include_router(college_reviews.reviewer)  # /api/review/{org_id} (assigned students, comments, status)
     app.include_router(college_reviews.me)  # /api/me/review-comments

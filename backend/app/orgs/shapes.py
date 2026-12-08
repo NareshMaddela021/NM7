@@ -66,6 +66,7 @@ class OrgIn(CamelModel):
     name: str = Field(min_length=2, max_length=120)
     type: OrgType
     city: str = Field("", max_length=60)
+    state: str = Field("", max_length=60)
     logo_url: str = Field("", max_length=500, pattern=r"^(https://.*)?$")
 
 
@@ -73,6 +74,7 @@ class OrgPatch(CamelModel):
     name: str | None = Field(None, min_length=2, max_length=120)
     type: OrgType | None = None
     city: str | None = Field(None, max_length=60)
+    state: str | None = Field(None, max_length=60)
     logo_url: str | None = Field(None, max_length=500, pattern=r"^(https://.*)?$")
     status: Literal["active", "archived"] | None = None
 
@@ -218,6 +220,7 @@ def org_out(o: dict[str, Any], groups: int = 0, members: int = 0) -> dict[str, A
         "type": o["type"],
         "typeName": ORG_TYPE_NAMES.get(o["type"], o["type"]),
         "city": o.get("city", ""),
+        "state": o.get("state", ""),
         "logoUrl": o.get("logo_url", ""),
         "status": o.get("status", "active"),
         "createdAt": ms(o["created_at"]),
@@ -338,6 +341,19 @@ def membership_out(m: dict[str, Any], g: dict[str, Any] | None, o: dict[str, Any
         "shareWithRecruiters": recruiters_on(g, o),
         "recruiterOptIn": bool(m.get("recruiter_opt_in")),
         "format": _format(g, o),  # the college's official placement format, when the group prints in it
+        "college": _college(m, o),  # college joining check (app/college/joining.py): how it was checked
+    }
+
+
+def _college(m: dict[str, Any], o: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not (o and o.get("type") == "college"):
+        return None
+    c = m.get("college") or {}
+    return {
+        "method": c.get("method", "group_code"),
+        "status": c.get("status", "unverified"),
+        "branch": c.get("branch", ""),
+        "year": c.get("year"),
     }
 
 

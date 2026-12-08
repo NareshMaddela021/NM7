@@ -2,6 +2,8 @@
 // Joining = consent + the group's questions + which resume to share. Leaving removes the resume from the
 // organization's view at once.
 import Marks from './Marks';
+import FieldInputs from './FieldInputs';
+import MyCollege from '../me/MyCollege';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Header from '../../components/Header';
@@ -57,21 +59,6 @@ function useServer(path) {
 
 /** Newest first, the default being the most recently updated. */
 const byUpdated = (rs) => [...(rs || [])].sort((a, b) => (b.updated || 0) - (a.updated || 0));
-
-/** The group's questions (roll number, branch …) — shared by the join page and "Edit answers". */
-function FieldInputs({ defs, values, set, idPrefix = 'jf' }) {
-  return defs.map((f) => (
-    <div className="field" key={f.key}>
-      <label className="label" htmlFor={`${idPrefix}-${f.key}`}>{f.label}{f.required ? ' *' : ''}</label>
-      {f.type === 'select' ? (
-        <select id={`${idPrefix}-${f.key}`} className="input" value={values[f.key] || ''} onChange={(e) => set({ ...values, [f.key]: e.target.value })}>
-          <option value="">Choose…</option>
-          {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
-        </select>
-      ) : <input id={`${idPrefix}-${f.key}`} className="input" value={values[f.key] || ''} maxLength={120} onChange={(e) => set({ ...values, [f.key]: e.target.value })} />}
-    </div>
-  ));
-}
 
 function Frame({ children }) {
   return (<><Header /><main id="main" className="container stack g20 og-join-page" style={{ maxWidth: 680, padding: '32px 16px 72px' }}>{children}</main><SiteFooter /></>);
@@ -225,6 +212,7 @@ export function MeGroups() {
   return (
     <div className="stack g20">
       <MeHead title="My groups" sub="Colleges, institutes and job fairs you share your resume with." />
+      <MyCollege />
       <form className="mcard mcard-accent acc-join" aria-label="Join a group" onSubmit={(e) => { e.preventDefault(); if (cleanCode(code)) nav(`/join/${cleanCode(code)}`); }}>
         <span className="mcard-ic" aria-hidden="true"><IcFlag /></span>
         <div className="field" style={{ flex: '1 1 220px' }}>
