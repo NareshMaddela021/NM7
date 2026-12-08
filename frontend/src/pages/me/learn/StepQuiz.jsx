@@ -7,7 +7,7 @@ import { IcAlert, IcCheck, IcRefresh, IcSwap, IcUndo, IcUpload, IcX } from '../.
 import ProofShown from '../../../components/ProofShown';
 import { LEVEL_NAME } from '../../../lib/coding';
 import { newAttempt, passMark, quizFor, quizState, taskId } from '../../../lib/stepQuiz';
-import { MAX_TEXT, MAX_URL, MIN_WORDS, PROOF_LABEL, STATUS_LABEL, fileError, fileSize, normTask, normValue, proofError, stepTaskProgress, taskStatus, wordCount } from '../../../lib/taskProof';
+import { MAX_TEXT, MAX_URL, MIN_WORDS, PROOFS, PROOF_LABEL, STATUS_LABEL, fileError, fileSize, normTask, normValue, proofError, stepTaskProgress, taskStatus, wordCount } from '../../../lib/taskProof';
 import '../../../styles/practice.css';
 
 function Quiz({ questions, onFinish, onClose }) {
@@ -113,9 +113,11 @@ function ProofInput({ id, kind, initial, busy, onSave, onCancel }) {
 }
 
 function Task({ id, task, value, onAction }) {
-  const v = normValue(value);
+  const v = normValue(value, task.proof);
   const status = taskStatus(value);
   const [editing, setEditing] = useState(false);
+  // The suggested kind is chosen at first; the person can use another kind (a saved proof keeps the kind it was saved as).
+  const [kind, setKind] = useState(v.proof?.type || task.proof);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const run = async (action) => {
@@ -129,17 +131,28 @@ function Task({ id, task, value, onAction }) {
         <span className="lp-task-text">{task.text}</span>
         <span className={`lp-tag lp-st lp-st-${status}`} data-testid={`${id}-status`}>{status === 'done' && <IcCheck size={12} />}{STATUS_LABEL[status]}</span>
       </div>
-      <span className="xs muted">Proof: {PROOF_LABEL[task.proof]}</span>
+      <span className="xs muted" data-testid={`${id}-suggested`}>Suggested proof: {PROOF_LABEL[task.proof]}</span>
       {v.needsProof && (
         <p className="xs lp-proof-remind" role="note" data-testid={`${id}-remind`}><IcAlert size={14} />Add proof for this task. It stays done, but it can only show on your Job Profile once it has proof.</p>
       )}
       {v.proof && !editing && (
         <div className="stack g4 lp-proof-saved">
+          <span className="xs muted" data-testid={`${id}-kind`}>Your proof: {PROOF_LABEL[v.proof.type]}</span>
           <ProofShown proof={v.proof} filePath={(fid) => `/api/me/roadmap-proofs/file/${fid}`} />
           <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setEditing(true)} disabled={busy} data-testid={`${id}-replace`}><IcSwap size={14} />Replace proof</button>
         </div>
       )}
-      {showInput && <ProofInput key={editing ? 'edit' : 'new'} id={id} kind={task.proof} initial={v.github || ''} busy={busy} onSave={run} onCancel={editing ? () => setEditing(false) : null} />}
+      {showInput && (
+        <>
+          <div className="lp-proof-kind">
+            <label className="small" htmlFor={`${id}-kind-select`}>Use another kind of proof</label>
+            <select id={`${id}-kind-select`} className="input" value={kind} disabled={busy} onChange={(e) => setKind(e.target.value)} data-testid={`${id}-kind-select`}>
+              {PROOFS.map((p) => <option key={p} value={p}>{PROOF_LABEL[p]}{p === task.proof ? ' (suggested)' : ''}</option>)}
+            </select>
+          </div>
+          <ProofInput key={editing ? 'edit' : 'new'} id={id} kind={kind} initial={v.github || ''} busy={busy} onSave={run} onCancel={editing ? () => setEditing(false) : null} />
+        </>
+      )}
       <div className="row g8 lp-task-actions">
         {v.done
           ? <button type="button" className="btn btn-outline" disabled={busy} onClick={() => run({ kind: 'done', on: false })} data-testid={`${id}-undo`}><IcUndo size={16} />Undo done</button>

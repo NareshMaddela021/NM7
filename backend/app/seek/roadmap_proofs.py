@@ -14,8 +14,13 @@ Upload checks are on the server: the type comes from the first bytes (JPEG, PNG 
 browser's Content-Type are never trusted), at most 5 MB, counted while the body arrives. JPEG and PNG are re-encoded
 so camera and location details (EXIF) never stay. Replacing or removing a proof deletes the old file.
 
+The proof kind is the one the person chose on the task (the task's suggested kind is chosen at first; any other kind
+can be used), stored as proof.type and checked by that kind. Replacing a proof with another kind is fine: the task
+stays done, and an old file is deleted when the new proof is not that file.
+
 Old progress keeps working: a task saved before proofs ({done, github}) shows its link as the proof when it is a
-valid https link; a tick without proof stays done, shows "Add proof", and can't be shown on the Job Profile.
+valid https link; a proof saved without a kind gets the kind its content shows; a tick without proof stays done,
+shows "Add proof", and can't be shown on the Job Profile.
 
 DPDP: purpose (show your own work, and on your Job Profile only when you tick it), retention (with the roadmap
 progress: 3 years after the last change, or until removed or the account is deleted; schedule entry
@@ -179,11 +184,22 @@ def _valid_link(v: str) -> dict[str, Any] | None:
 
 
 def proof_of(raw: dict[str, Any] | None) -> dict[str, Any] | None:
-    """The task's proof: a saved one, or an old GitHub link that passes today's link check."""
+    """The task's proof: a saved one (with the kind the person chose), or an old GitHub link that passes today's link
+    check. A proof saved without a kind gets the kind its content shows; the page then uses the task's suggested
+    kind where the content fits it (frontend/src/lib/taskProof.js, proofKind)."""
     v = raw or {}
     p = v.get("proof")
     if isinstance(p, dict) and p.get("type") in ("github", "link", "text", "file"):
         return p
+    if isinstance(p, dict) and not p.get("type"):
+        if isinstance(p.get("file"), dict) and p["file"].get("id"):
+            return {**p, "type": "file"}
+        if isinstance(p.get("text"), str) and p["text"].strip():
+            return {**p, "type": "text"}
+        if p.get("url"):
+            link = _valid_link(str(p["url"]))
+            if link:
+                return {**p, **link}
     if v.get("github"):
         return _valid_link(v["github"])
     return None

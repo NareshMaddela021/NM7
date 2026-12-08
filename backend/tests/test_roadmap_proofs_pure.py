@@ -110,13 +110,70 @@ def test_old_records_read_safely():
     assert P.task_view({"done": False, "show": True, "proof": {"type": "link", "url": "https://x.io"}})["show"] is False
 
 
+def test_the_chosen_kind_sets_the_check_and_is_stored():
+    url = "https://example.com/my-work"
+    assert bad(P.clean_proof, "github", url).status == 400  # the same value, checked by the kind chosen
+    assert bad(P.clean_proof, "text", url).status == 400
+    assert P.clean_proof("link", url) == {"type": "link", "url": url}
+    assert P.clean_proof("text", WORDS40) == {"type": "text", "text": WORDS40}
+    for proof in ({"type": "link", "url": url}, {"type": "text", "text": WORDS40}):
+        assert P.task_view({"done": True, "proof": proof})["proof"]["type"] == proof["type"]
+
+
+def test_an_old_proof_without_a_kind_still_reads():
+    f = {"id": "f" * 24, "name": "plan.pdf", "type": "application/pdf", "size": 10}
+    assert P.task_view({"done": True, "proof": {"file": f}})["proof"]["type"] == "file"
+    assert P.task_view({"done": True, "proof": {"text": WORDS40}})["proof"]["type"] == "text"
+    assert P.task_view({"proof": {"url": "https://github.com/a/b"}})["proof"]["type"] == "github"
+    assert P.task_view({"proof": {"url": "https://example.com/x"}})["proof"]["type"] == "link"
+    gone = P.task_view({"done": True, "proof": {"url": "http://old.example.com"}})
+    assert gone["proof"] is None and gone["needsProof"] is True
+
+
+# Fixed cases: tasks a reviewer found classified wrong, and how each must come out (a set where two kinds fit).
+FIXED = [
+    ("Recreate the home screen of a popular app pixel for pixel in Figma using only auto layout and components.",
+     {"link"}),
+    ("Make a table of 10 common OBD-II codes, their meaning and the first test for each.", {"text", "file"}),
+    ("Make a one-page sheet of 20 common T-codes across FI, MM, SD and ABAP, with one line on what each does.",
+     {"link", "file"}),
+    ("Write 5 data quality checks in SQL (row counts, negatives, missing keys, duplicates, future dates) and run them "
+     "on your data.", {"github"}),
+    ("Write a URDF for a simple 2-wheel robot and show it in RViz with working joints.", {"github"}),
+    ("Size a solid shaft for 7.5 kW at 960 rpm with a pulley load in the middle, using maximum shear stress theory "
+     "and a factor of safety of 2.", {"file"}),
+    ("Read a drawing with GD&T and list how each callout would be checked and with which instrument.", {"text"}),
+    ("Ask a friend to act as a client, give feedback on one of your designs, and turn it into a written list of "
+     "changes before you revise.", {"text"}),
+    ("Write 15 unit tests with mocks and 5 integration tests for your API.", {"github"}),
+    ("Pick one company you use (a bank app, a food-delivery app or a telecom operator) and write a one-page note: its "
+     "customers, main teams, how it makes money and 3 problems a BA could help solve.", {"text"}),
+    ("Install Ubuntu in a VM and configure a static IP", {"file"}),  # a setup task: a screenshot
+    ("Set up SSH key login from your laptop", {"file"}),
+    ("Install WordPress and build a 3-page site", {"link"}),
+    ("Make a sheet of 20 HSN codes with their GST rates", {"link"}),  # HSN codes are not programming
+    ("List 10 ICD-10 codes for diabetes", {"text"}),
+    ("Clean up the code in your Python project", {"github"}),
+    ("Apply for three jobs", {"link"}),  # "app" is a whole word only
+    ("Draw the circuit on paper", {"file"}),
+    ("Calculate by hand the EMI", {"file"}),
+    ("Design a poster in Canva", {"link"}),
+    ("Explain in 3 sentences", {"text"}),
+    ("Build a REST API with tests", {"github"}),
+    ("Write a Python script that cleans the sheet", {"github"}),  # the first rule wins
+    ("Visit a shop", {"link"}),  # the default
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("text", "want"), FIXED)
+def test_classifier_fixed_cases(text, want):
+    assert _classifier().classify(text) in want
+
+
 def test_classifier_is_deterministic_and_the_content_matches_it():
     c = _classifier()
-    assert c.classify("Build a REST API with tests") == "github"
-    assert c.classify("Apply for three jobs") == "link"  # "app" is a whole word only
-    assert c.classify("Draw the circuit on paper") == "file" and c.classify("Calculate by hand the EMI") == "file"
-    assert c.classify("Design a poster in Canva") == "link" and c.classify("Explain in 3 sentences") == "text"
-    assert c.classify("Code the app, then explain it") == "github"  # the first rule wins
+    assert [c.classify(t) for t, _ in FIXED] == [c.classify(t) for t, _ in FIXED]
+    assert c.classify("Size a solid shaft", why=True) == ("file", "drawing and calculating")
     n = 0
     for f in sorted((ROOT / "frontend/src/content/quizzes").glob("*.json")):
         for step in json.loads(f.read_text())["steps"].values():

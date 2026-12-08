@@ -4,22 +4,121 @@
 // Proof kinds: 'github' (a GitHub repo link), 'link' (any https link), 'file' (JPG, PNG or PDF up to 5 MB) and
 // 'text' (a written answer of at least 40 words). Tasks in content/quizzes/<role>.json are {text, proof}; an old
 // plain-string task is classified here with the same rules as scripts/paths/classify_task_proof.py (word
-// boundaries, first match wins), and a test checks both give the same answer for every task.
+// boundaries, first match wins; that file's docstring lists the rules), and a test checks both give the same answer
+// for every task. The suggested proof is only the default: the learner can choose another kind of proof.
 
+const words = (...ws) => `\\b(?:${ws.join('|')})\\b`;
 const NUM = '(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten)';
-export const PROOF_RULES = [
-  ['github', /\b(?:code|codes|script|scripts|program|programs|api|apis|app|apps|repo|repos|repository)\b/],
-  ['file', /\b(?:draw|drawing|drawings|sketch|sketches|diagram|diagrams|handwritten|on paper|by hand)\b/],
-  ['link', /\b(?:design|designs|figma|canva|simulate|simulation|sheet|sheets|spreadsheet|spreadsheets|dashboard|dashboards|deck|decks|video|videos)\b/],
-  ['text', new RegExp(`\\b(?:explain|write|describe|list|compare|in ${NUM} sentences)\\b`)],
+const LANG = [
+  'python', 'javascript', 'typescript', 'java', 'kotlin', 'swift', 'dart', 'php', 'sql', 'html', 'css', 'bash',
+  'shell', 'powershell', 'verilog', 'vhdl', 'systemverilog', 'apex', 'c\\+\\+', 'c#', 'go', 'rust', 'ruby', 'matlab',
+  'arduino', 'react', 'flutter', 'node',
+].join('|');
+// taken out before matching: codes that are not programming, and job titles that name a language
+const NOT_CODE_KINDS = [
+  'fault', 'obd(?:-ii)?', 'dtc', 'error', 'trouble', 'diagnostic', 't', 'hs', 'icd(?:-10)?(?:-cm)?', 'cpt', 'gst',
+  'hsn', 'sac', 'dress', 'bar', 'qr', 'zip', 'pin', 'postal', 'promo', 'discount', 'coupon', 'colou?r', 'status',
+  'reason', 'response', 'ifsc', 'swift', 'sap',
 ];
+const NOT_CODE = [
+  `\\b(?:${NOT_CODE_KINDS.join('|')})[- ]codes?\\b`,
+  '\\bcode ?books?\\b',
+  '\\brag status\\b',
+  `\\b(?:${LANG}|qa automation)(?: \\w+)? (?:developers?|engineers?|roles?|jobs?)\\b`,
+].join('|');
+const CODE_NEAR = `(?:programs?|scripts?|functions?|repo|repository|${LANG})`;
+const CODE_CTX = [
+  `\\bcodes?\\b(?:\\W+\\w+){0,3}?\\W+${CODE_NEAR}\\b`,
+  `\\b${CODE_NEAR}\\b(?:\\W+\\w+){0,3}?\\W+codes?\\b`,
+  '\\b(?:write|your|the|clean|working|sample|source|test|in) codes?\\b',
+].join('|');
+const SCRIPT = [
+  '\\b(?:python|bash|shell|small|tiny|numpy|node|powershell|test|flow|automation|a|the) scripts? '
+    + '(?:that|which|to|into|with|for (?:it|each|this))\\b',
+  '\\b(?:python|bash|shell|numpy|powershell|test|flow|automation) scripts?\\b',
+  '\\b(?:with|from|using|in) (?:a|your) (?:small |tiny )?scripts?\\b',
+].join('|');
+const TRAIN = '(?:^|and |, )train (?:a |your )?(?:[\\w-]+ ){0,2}?(?:models?|classifiers?)';
+const CODING_WORDS = [
+  'sql', 'mysql', 'postgres', 'postgresql', 'sqlite', 'urdf', 'ros', 'ros 2', 'ros2', 'rviz', 'gazebo', 'notebooks?',
+  'jupyter', 'colab', 'python', 'in python', 'pandas', 'numpy', 'scikit-learn', 'sklearn', 'pytorch', 'tensorflow',
+  'keras', 'javascript', 'typescript', 'react', 'angular', 'vue', 'next\\.js', 'node\\.js', 'nodejs', 'express',
+  'django', 'flask', 'fastapi', 'spring boot', 'kotlin', 'swiftui', 'jetpack compose', 'flutter', 'dart',
+  'react native', 'laravel', 'html', 'css', 'java', 'asp\\.net', 'git', 'github', 'repo', 'repos', 'repository',
+  'unit tests?', 'integration tests?', 'widget tests?', 'ui tests?', 'selenium', 'playwright', 'cypress', 'pytest',
+  'junit', 'xunit', 'dockerfile', 'docker', 'kubernetes', 'k8s', 'helm', 'terraform', 'ansible', 'serverless',
+  'opencv', 'cv2', 'contours', 'flexbox', 'arduino', 'esp32', 'stm32', 'firmware', 'verilog', 'vhdl',
+  'systemverilog', 'testbench', 'apex', 'lwc', 'programming', 'firebase', 'firestore', 'json', 'webhooks?',
+  'middleware', '(?:two|three|\\d+) endpoints', 'error handler', 'background worker', 'circuit breaker',
+  'pagination', 'paging 3', 'workmanager', 'riverpod', 'image_picker', 'serilog', 'ef core', 'mvc',
+  'navigationstack', 'tabview', 'swift playground', 'pydantic', 'csv module',
+  'read (?:a|\\d+ (?:[\\w-]+ ){0,3}?)csvs?', 'with classes', 'sealed class', 'data classes', 'structs', 'an enum',
+  'async function', 'small function', 'abstract \\w+ class', 'ci/cd', 'airflow', 'prefect', 'dag', 'dbt',
+  'great expectations', 'freertos', 'mutex', 'interrupt', 'the adc', 'with pwm', 'over uart', 'uart transmitter',
+  'hpa', 'k6', 'rag', 'chroma', 'pgvector', 'embeddings', 'agent with', 'your agent', 'small agent', 'step limit',
+  'fine-tune', 'transfer learning', 'resnet',
+  TRAIN, 'platformer', 'game scene',
+  'roll-a-ball', 'unity game', 'unreal engine', 'blueprints', 'cinemachine', 'netcode', 'prefabs',
+  'scriptableobjects', 'gamemanager', 'object pooling', 'tilemap', 'merge conflict', 'alv', 'cds view', 'debugger',
+  'breakpoint', 'hardfault', 'mlflow', 'mqtt (?:readings|broker)', 'influxdb', 'grep', 'custom event', 'undistort',
+  'reprojection', 'run a detector', 'your detector', 'moveit 2', 'two pointers', 'hash maps', 'linked lists?',
+  'analysis queries', 'dev and prod',
+];
+const CODING = words(...CODING_WORDS) + '|^implement\\b|(?<![\\w.])php\\b|(?<!\\w)(?:c\\+\\+|c#)(?!\\w)';
+const TOOLS = words(
+  'figma', 'canva', 'excel', 'google sheets?', 'sheets?', 'spreadsheets?', 'power bi', 'tableau', 'looker',
+  'registers?', 'trackers?', 'bom', 'dashboards?', 'decks?', 'slides', 'powerpoint', 'pivots?', 'sumifs', 'countifs',
+  'xlookup', 'vlookup', 'power query', 'record a macro', 'vba', 'formulas?',
+) + '|\\b(?:make|build|create|in|pivot) (?:[\\w-]+ ){0,4}?tables?\\b(?! of)';
+const DRAW_CALC = words(
+  'draw', 'draws', 'sketch', 'sketches', 'sketched', 'diagrams?', 'handwritten', 'drawings of', 'redraw',
+  'storyboard', 'calculate', 'calculates', 'hand calculations?', 'derive', 'derives', 'work out', 'works out',
+  'simulate', 'simulated', 'simulator', 'method of joints', 'thevenin', 'rate analysis', 'take off', 'sculpt',
+  'retopologi[sz]e', 'unwrap', 'uv layout', 'clean quads', 'render a still', 'bake', 'ladder logic', 'plc',
+) + '|^model\\b|\\bmodel a simple\\b|^solve\\b|^size\\b|\\bsize (?:a|an|the)\\b|\\byour (?:\\w+ )?drawing\\b';
+const WRITTEN = words(
+  'list', 'lists', 'explain', 'explains', 'describe', 'describes', 'compare', 'compares', 'comparison', 'write',
+  'writes', 'written', 'rewrite', 'note', 'notes', 'document', 'summari[sz]e', `in ${NUM} sentences`, 'table of',
+);
+const BUILD_APP = '\\b(?:build|rebuild|recreate|refactor|profile|dockeri[sz]e|containeri[sz]e|deploy|publish|upload|call|fetch'
+  + '|add|implement|test|expose|serve)\\b(?:\\W+[\\w-]+){0,9}?\\W+(?:apps?|apis?|bots?)\\b'
+  + '|\\byour (?:\\w+ )?(?:apps?|apis?|bots?)\\b';
+const CAPTURE = words(
+  'capture', 'captures', 'breadboard', 'multimeter', 'photograph', 'vernier', 'micrometer', 'oscilloscope',
+  'on a bench', 'before and after photos',
+);
+const LAB = words(
+  'selinux', 'packet tracer', 'gns3', 'vlans?', 'ospf', 'hsrp', 'routers', 'firewalld', 'ufw', 'fstab', 'lvm',
+  'sysmon', 'audit logging', 'mfa', 'iam', 'snapshot', 'tallyprime', 'certification', 'record-triggered flow',
+  'screen flow', 'permission set', 'custom object', 'developer edition', 'sign up for',
+) + '|/etc/|/srv/';
+/** [proof, rule name, regex] in order; the first match wins. */
+export const PROOF_RULES = [
+  ['file', 'on paper or by hand, then checked', '\\b(?:on paper|by hand)\\b.*\\bthen\\b'],
+  ['github', 'code', CODE_CTX],
+  ['github', 'a script', SCRIPT],
+  ['github', 'coding words', CODING],
+  ['file', 'on paper or by hand', words('on paper', 'by hand')],
+  ['text', 'a written task', '^(?:write|draft|make a table of)\\b'],
+  ['link', 'design tools and sheets', TOOLS],
+  ['file', 'drawing and calculating', DRAW_CALC],
+  ['text', 'written answers', WRITTEN],
+  ['github', 'building an app or API', BUILD_APP],
+  ['file', 'a capture or a photo of physical work', CAPTURE],
+  ['file', 'a lab or admin setup', LAB],
+  ['link', 'a site', words('site', 'website', 'blog', 'woocommerce')],
+  ['file', 'a setup task', words(
+  'install', 'installs', 'configure', 'configures', 'set up', 'sets up', 'ssh', 'static ip',
+)],
+].map(([proof, name, rx]) => [proof, name, new RegExp(rx)]);
+const NOT_CODE_RX = new RegExp(NOT_CODE, 'g');
 export const PROOFS = ['github', 'file', 'link', 'text'];
 
 /** The proof a task's wording asks for (first rule that matches; 'link' when none does). */
-export function classifyTask(text) {
-  const t = String(text || '').toLowerCase();
-  for (const [proof, rx] of PROOF_RULES) if (rx.test(t)) return proof;
-  return 'link';
+export function classifyTask(text, why = false) {
+  const t = String(text || '').toLowerCase().replace(NOT_CODE_RX, ' ');
+  for (const [proof, name, rx] of PROOF_RULES) if (rx.test(t)) return why ? [proof, name] : proof;
+  return why ? ['link', 'default'] : 'link';
 }
 
 /** A task from the content files: {text, proof}, also for an old plain string. */
@@ -75,9 +174,25 @@ export function fileError(file) {
 /* ---------- a task's saved state ---------- */
 
 /** A task's saved value, also from before proofs ({done, github}): {done, proof, show, needsProof, github?}. */
-export function normValue(v) {
+/**
+ * The kind of a saved proof: the kind the person chose, stored with it. An old proof saved without one falls back to
+ * the task's suggested kind when its content fits that kind, else to the kind its content shows.
+ */
+export function proofKind(p, suggested) {
+  if (!p || typeof p !== 'object') return null;
+  if (PROOFS.includes(p.type)) return p.type;
+  if (p.file && typeof p.file === 'object') return 'file';
+  if (typeof p.text === 'string' && p.text.trim()) return 'text';
+  const url = String(p.url || '').trim();
+  if (!isHttpsUrl(url)) return null;
+  if (suggested === 'link' || (suggested === 'github' && isGithubUrl(url))) return suggested;
+  return isGithubUrl(url) ? 'github' : 'link';
+}
+
+export function normValue(v, suggested) {
   const x = v || {};
-  let proof = x.proof && PROOFS.includes(x.proof.type) ? x.proof : null;
+  const kind = proofKind(x.proof, suggested);
+  let proof = kind ? { ...x.proof, type: kind } : null;
   let github;
   if (!proof && x.github) {
     const url = String(x.github).trim();

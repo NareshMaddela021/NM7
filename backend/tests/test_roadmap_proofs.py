@@ -116,6 +116,30 @@ async def test_upload_type_size_owner_only_and_replace(client, outbox, make_clie
     assert await db[ROADMAP_PROOFS].count_documents({}) == 0
 
 
+async def test_another_kind_of_proof_is_stored_and_switching_keeps_done(client, outbox, db):
+    await signup(client, outbox, name="Asha Rao")
+    # the suggested kind is only the default: a GitHub link, a file and a written answer all work on the same task
+    r = await proof(client, T1, "github", GH)
+    p = r.json()["tasks"][T1]["proof"]
+    assert p["type"] == "github" and p["url"] == GH
+    assert (await done(client, T1)).status_code == 200
+    r = await upload(client, T1, PDF, name="plan.pdf")
+    t = r.json()["tasks"][T1]
+    assert t["proof"]["type"] == "file" and t["done"] is True  # replacing keeps the task done
+    fid = t["proof"]["file"]["id"]
+    assert await db[ROADMAP_PROOFS].count_documents({"_id": fid}) == 1
+    r = await proof(client, T1, "text", WORDS40)
+    t = r.json()["tasks"][T1]
+    assert t["proof"]["type"] == "text" and t["done"] is True
+    assert await db[ROADMAP_PROOFS].count_documents({"_id": fid}) == 0  # the old file is gone
+    doc = await db[ROADMAP_PROGRESS].find_one({})
+    assert doc["tasks"][T1]["proof"]["type"] == "text"
+    got = await client.get(BASE)
+    assert got.json()["tasks"][T1]["proof"]["type"] == "text"  # the stored kind comes back
+    r = await proof(client, T1, "github", "https://example.com/not-github")  # checked by the kind chosen
+    assert r.status_code == 400 and err(r) == "bad_proof"
+
+
 async def test_profile_shows_only_ticked_tasks_and_files_only_while_shown(
     client, outbox, make_client, db, razorpay, admin_client
 ):
