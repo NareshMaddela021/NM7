@@ -13,6 +13,7 @@ import { Chip } from '../../me/kit';
 import { Hero, Initial } from './SetupKit';
 import { Loading, day, emptyIf, http, rupees, useAction, useApi, when } from './common';
 import { Deletions, Tickets, ViewAsUser } from './PeoplePages';
+import { MakeTeamMember, TeamBadge } from './TeamAccess';
 import { IcLock, IcPhone, IcUsers } from '../../../components/icons';
 
 export const STATUS = { active: ['Active', 'ok'], paused: ['Paused', 'bad'], unverified: ['Email not confirmed', 'warn'], deleting: ['Deletion in 7 days', 'warn'] };
@@ -381,6 +382,23 @@ export function UserHeader({ h }) {
         <span className="row g8" style={{ flexWrap: 'wrap' }}><Chip tone={tone}>{label}</Chip>{(h.roles || []).map((r) => <Chip key={r}>{r}</Chip>)}</span>
       </span></div>
       {h.nm7Id ? <Nm7Id id={h.nm7Id} label="nm7 ID" /> : <span className="xs muted">No nm7 ID yet (given at the next sign-in or by the backfill)</span>}
+      <TeamBadge m={h.teamMember} />
+    </div>
+  );
+}
+
+/** PR U2: "Make team member", for Owners only (the server checks again). Someone already on the team is changed on
+ * Team and access; an invite not used yet can be sent again. */
+export function TeamPanel({ p, onDone }) {
+  const [open, setOpen] = useState(false);
+  const [sent, setSent] = useState(false); // reload the page after the dialog closes (not while it shows step 3)
+  const m = p.teamMember;
+  if (!p.canMakeTeamMember || (m && m.status !== 'invited')) return null;
+  return (
+    <div className="as-block" data-testid="team-panel"><strong className="small">Team</strong>
+      <span className="xs faint">{m ? 'The invite hasn’t been used yet.' : 'Give them admin access. They set their own admin password and authenticator from an emailed invite.'}</span>
+      <button type="button" className="btn btn-outline" style={{ justifyContent: 'flex-start', minHeight: 40 }} onClick={() => setOpen(true)}><IcUsers /> {m ? 'Send a new invite' : 'Make team member'}</button>
+      {open && <MakeTeamMember person={{ id: p.id, name: p.name, email: p.email }} onClose={() => { setOpen(false); if (sent) onDone(); }} onDone={() => setSent(true)} />}
     </div>
   );
 }
@@ -421,6 +439,7 @@ export function LiveUserPage() {
             </div>
             <aside className="stack g12" style={{ flex: '1 1 280px' }} aria-label="Actions and notes">
               <ActionsPanel actions={p.actions} status={p.status} onRun={onRun} />
+              <TeamPanel p={p} onDone={st.reload} />
               <ViewAsUser id={p.id} name={p.name} />
               <NotesPanel id={p.id} />
             </aside>

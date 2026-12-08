@@ -8,14 +8,12 @@ from datetime import datetime, timedelta
 from typing import Any, Literal
 
 from fastapi import APIRouter, Query, Request, Response
-from pydantic import EmailStr, Field, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pymongo import DESCENDING
 
 from app.admin.deps import AdminAuth
 from app.audit import audit
-from app.auth.admin_service import create_admin, provisioning_uri
 from app.auth.models import User
-from app.auth.service import find_user
 from app.auth.sessions import client_ip
 from app.automation import run_rules
 from app.core import ai_quota
@@ -1146,84 +1144,5 @@ async def run_now(request: Request, db: DB, mailer: MailerDep, auth: AdminAuth("
 
 
 # ---------- team ----------
-
-
-@router.get("/team")
-async def team(db: DB, _: AdminAuth("team")) -> list[dict[str, Any]]:
-    out = []
-    async for u in db[USERS].find({"role": "admin"}).sort("created_at", 1):
-        last = await db[SESSIONS].find_one({"user_id": u["_id"], "two_step": True}, sort=[("created_at", -1)])
-        out.append(
-            {
-                "id": u["_id"],
-                "name": u["name"],
-                "email": u["email"],
-                "role": u["admin_role"],
-                "twoStep": bool(u.get("totp_secret_enc")),
-                "disabled": u.get("disabled_at") is not None,
-                "lastLogin": ms(last["created_at"]) if last else None,
-            }
-        )
-    return out
-
-
-class NewAdminIn(CamelModel):
-    email: EmailStr
-    name: str = Field(min_length=1, max_length=80)
-    role: Literal["owner", "ops", "finance", "support", "quality"]
-    password: str = Field(max_length=200)  # strength checked like every other password
-
-
-@router.post("/team", status_code=201)
-async def add_admin(body: NewAdminIn, request: Request, db: DB, auth: AdminAuth("team")) -> dict[str, Any]:
-    """Creates the account and returns its authenticator setup and recovery codes ONCE — hand them over in person."""
-    if await find_user(db, body.email):
-        raise ApiError(409, "email_taken", "An account with this email already exists.")
-    try:
-        user, secret, codes = await create_admin(db, body.email, body.name, body.role, body.password)
-    except ValueError as e:
-        raise ApiError(400, "invalid", str(e).capitalize() + ".") from None
-    await audit(
-        db, auth.user.id, "team.added", target=user.id, data={"email": user.email, "role": body.role}, ip=_ip(request)
-    )
-    return {"id": user.id, "otpauthUri": provisioning_uri(user, secret), "secret": secret, "recoveryCodes": codes}
-
-
-class TeamPatch(CamelModel):
-    role: Literal["owner", "ops", "finance", "support", "quality"] | None = None
-    disabled: bool | None = None
-
-
-@router.patch("/team/{user_id}")
-async def change_admin(user_id: str, body: TeamPatch, request: Request, db: DB, auth: AdminAuth("team")) -> list[dict]:
-    u = await db[USERS].find_one({"_id": user_id, "role": "admin"})
-    if not u:
-        raise ApiError(404, "not_found", "No such team member.")
-    if user_id == auth.user.id:
-        raise ApiError(400, "not_yourself", "You can’t change your own role or switch yourself off.")
-    sets: dict[str, Any] = {}
-    if body.role and body.role != u["admin_role"]:
-        sets["admin_role"] = body.role
-    if body.disabled is not None and body.disabled != (u.get("disabled_at") is not None):
-        sets["disabled_at"] = now() if body.disabled else None
-    losing_owner = u["admin_role"] == "owner" and (sets.get("admin_role") or sets.get("disabled_at"))
-    if losing_owner:
-        owners = await db[USERS].count_documents({"role": "admin", "admin_role": "owner", "disabled_at": None})
-        if owners <= 1:
-            raise ApiError(400, "last_owner", "Keep at least one active owner.")
-    if sets:
-        await db[USERS].update_one({"_id": user_id}, {"$set": {**sets, "updated_at": now()}})
-        if sets.get("disabled_at") or "admin_role" in sets:
-            await db[SESSIONS].update_many({"user_id": user_id, "revoked_at": None}, {"$set": {"revoked_at": now()}})
-        await audit(
-            db,
-            auth.user.id,
-            "team.changed",
-            target=user_id,
-            data={
-                "from": {"role": u["admin_role"], "disabled": u.get("disabled_at") is not None},
-                "to": body.model_dump(exclude_none=True),
-            },
-            ip=_ip(request),
-        )
-    return await team(db, auth)
+# Moved to app/admin/team.py (Team and access, PR U2): invites instead of handed-over passwords. The CLI
+# (python -m app.cli create-admin) and the one-time /admin/setup stay for recovery when no Owner can sign in.

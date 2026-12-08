@@ -154,6 +154,12 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         done["payment_check_flags"] = await payment_check(db)  # once a day: nm7.si vs Razorpay
         done["health_emails"] = await health_batch(db, mailer or get_mailer())  # once a day; each person ≤ 1 / 14 days
         done["accounts_erased"] = await erase_due(db)  # self-serve deletions whose 7-day undo window is over
+        from app.admin import team as admin_team
+
+        # Team and access (PR U2): admins past their "access until" date are switched off. Every pass, not only once
+        # a day: it is one indexed query, and access then ends within minutes even for someone who never comes back
+        # (every admin request checks the date too, app/auth/sessions.py).
+        done["team_access_ended"] = await admin_team.end_expired(db)
         done["daily_summary"] = await send_daily(db, mailer or get_mailer())  # 8:00 IST, once a day
         done["daily_report"] = await daily_report.daily_if_due(db)  # Admin → Daily report: 06:30 IST, once a day
         from app.reports import api as public_reports

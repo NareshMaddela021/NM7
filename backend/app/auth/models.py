@@ -20,6 +20,20 @@ def new_id() -> str:
     return str(uuid.uuid4())
 
 
+def admin_email_lc(email: str, role: str, linked_user_id: str | None, removed_at: Any, uid: str) -> str:
+    """The stored, unique email key. A linked admin sign-in ends in "#admin" (never a valid address, so nothing that
+    looks a person up by email reaches it); a removed admin's key is freed for a later invite."""
+    base = email.strip().lower()
+    if role == "admin" and removed_at is not None:
+        return f"{base}#removed:{uid}"
+    if role == "admin" and linked_user_id:
+        return f"{base}{ADMIN_SUFFIX}"
+    return base
+
+
+ADMIN_SUFFIX = "#admin"
+
+
 class User(Doc):
     id: str = Field(default_factory=new_id, alias="_id")
     email: str  # as typed; unique and matched case-insensitively through email_lc
@@ -27,7 +41,16 @@ class User(Doc):
     name: str
     phone: str | None = None
     role: str  # customer / expert / admin
-    admin_role: str | None = None  # owner / ops / finance / support / quality
+    admin_role: str | None = None  # app/admin/roles.py ROLES: owner / ops / finance / support / quality / … / custom
+    # Team and access (PR U2). An admin sign-in made from an invite is its own account, linked to the person's
+    # customer account by id (linked_user_id); its email_lc carries "#admin" so no customer sign-in, Google sign-in or
+    # password reset can ever find it. Its password and authenticator are set by the person on the invite page.
+    admin_sections: list[str] = Field(default_factory=list)  # Custom only: the ticked sections
+    admin_access_until: datetime | None = None  # access ends at this moment (00:00 IST on the chosen date)
+    admin_added_by: str | None = None  # the Owner who added them
+    admin_added_at: datetime | None = None
+    admin_removed_at: datetime | None = None  # removed from the team: kept (the audit log names them), never signs in
+    linked_user_id: str | None = None
     expert_status: str | None = None  # draft / review / test / approved / rejected
     password_hash: str  # "" = no password (an account made with Google until a password is set)
     totp_secret_enc: str | None = None  # admins: encrypted authenticator secret
@@ -61,7 +84,7 @@ class User(Doc):
     updated_at: datetime = Field(default_factory=now)
 
     def model_post_init(self, _ctx) -> None:
-        self.email_lc = self.email.strip().lower()
+        self.email_lc = admin_email_lc(self.email, self.role, self.linked_user_id, self.admin_removed_at, self.id)
         if self.role not in ROLES or (self.role == "admin") != (self.admin_role is not None):
             raise ValueError("invalid role / admin_role")
 

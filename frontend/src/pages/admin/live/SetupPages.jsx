@@ -1,17 +1,14 @@
 // Live admin: settings (prices, delivery promise), automation rules, team + audit log.
 import { useEffect, useState } from 'react';
 import { useToast } from '../../../components/ui';
-import { passwordIssue, useAuth } from '../../../lib/auth';
+import { useAuth } from '../../../lib/auth';
 import { Chip } from '../../me/kit';
 import { Hero, Initial } from './SetupKit';
-import { ROLES } from '../roles';
-import { Loading, emptyIf, http, useAction, useApi, when } from './common';
-import { auditText } from './auditText';
+import { Loading, http, useAction, useApi, when } from './common';
 import { PaymentSettings } from './PaymentsSettings';
 import { TestUsers } from './TestUsers';
 import { SquadAdmin } from './SquadAdmin';
-import { IcBolt, IcBuilding, IcClock, IcFile, IcHeart, IcHome, IcLock, IcMail, IcSettings, IcShield, IcTrash, IcUser } from '../../../components/icons';
-import { actionWords } from '../../../lib/activityWords';
+import { IcBolt, IcBuilding, IcClock, IcHeart, IcHome, IcMail, IcSettings, IcShield, IcTrash, IcUser } from '../../../components/icons';
 
 /* ---------- settings & prices ---------- */
 // same limits as the server (app/admin/console.py), which checks them again
@@ -313,75 +310,5 @@ export function LiveAutomation() {
   );
 }
 
-/* ---------- team & audit log ---------- */
-export function LiveTeam() {
-  const toast = useToast();
-  const { user } = useAuth();
-  const st = useApi('/api/admin/team');
-  const [busy, run] = useAction(toast);
-  const [f, setF] = useState({ name: '', email: '', role: 'support', password: '' });
-  const [created, setCreated] = useState(null);
-  const [action, setAction] = useState(''); // what's typed
-  const [filter, setFilter] = useState(''); // what's asked for: 300 ms after typing stops, not on every key
-  useEffect(() => { const t = setTimeout(() => setFilter(action.trim()), 300); return () => clearTimeout(t); }, [action]);
-  const log = useApi(`/api/admin/audit-log?limit=100${filter ? `&action=${encodeURIComponent(filter)}` : ''}`);
-  const patch = (id, body, ok) => run(async () => { await http(`/api/admin/team/${id}`, { method: 'PATCH', body }); st.reload(); log.reload(); }, ok);
-  return (
-    <>
-      <Hero icon={<IcLock />} title="Team & audit log" sub="Every admin uses two-step login. Role changes sign that person out."
-        stats={st.data ? [['Team members', st.data.length], ['Two-step set up', st.data.filter((t) => t.twoStep).length, 'ok'], ['Switched off', st.data.filter((t) => t.disabled).length]] : null} />
-      <Loading st={st}>{(team) => (
-        <ul className="as-team" aria-label="Team" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {team.map((t) => (
-            <li key={t.id} className={`as-member${t.disabled ? ' is-off' : ''}`}>
-              <span className="as-name"><Initial name={t.name} /><span className="small"><strong>{t.name}</strong><div className="xs faint">{t.email}</div></span></span>
-              <div>{t.id === user?.id ? <Chip tone="accent">{ROLES[t.role]?.label} (you)</Chip> : (
-                  <select aria-label={`Role for ${t.name}`} className="input" style={{ height: 36, width: 'auto' }} value={t.role} disabled={busy} onChange={(e) => patch(t.id, { role: e.target.value }, 'Role changed')}>
-                    {Object.entries(ROLES).map(([k, r]) => <option key={k} value={k}>{r.label}</option>)}
-                  </select>)}</div>
-              <div className="as-member-meta">
-                <span><b>Two-step</b><Chip tone={t.twoStep ? 'ok' : 'warn'}>{t.twoStep ? 'Set up' : 'Not set up'}</Chip></span>
-                <span><b>Last sign-in</b>{when(t.lastLogin)}</span>
-              </div>
-              {t.id !== user?.id && <button type="button" className="link-btn small" disabled={busy} onClick={() => patch(t.id, { disabled: !t.disabled }, t.disabled ? 'Switched on' : 'Switched off and signed out')}>{t.disabled ? 'Switch on' : 'Switch off'}</button>}
-            </li>
-          ))}
-        </ul>
-      )}</Loading>
-
-      <form className="mcard" aria-label="Add a team member" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await http('/api/admin/team', { method: 'POST', body: f }); setCreated({ ...r, email: f.email }); setF({ name: '', email: '', role: 'support', password: '' }); st.reload(); log.reload(); }, 'Team member added'); }}>
-        <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true">+</span><span className="mcard-ht"><h2 className="mcard-title">Add a team member</h2><span className="mcard-sub">They get an authenticator key and recovery codes, shown once below.</span></span></header>
-        <div className="row g12">
-          <div className="field" style={{ flex: '1 1 180px' }}><label className="label" htmlFor="tm-n">Name</label><input id="tm-n" className="input" style={{ height: 40 }} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
-          <div className="field" style={{ flex: '1 1 220px' }}><label className="label" htmlFor="tm-e">Work email</label><input id="tm-e" type="email" className="input" style={{ height: 40 }} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
-          <div className="field" style={{ flex: '1 1 160px' }}><label className="label" htmlFor="tm-r">Role</label><select id="tm-r" className="input" style={{ height: 40 }} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{Object.entries(ROLES).map(([k, r]) => <option key={k} value={k}>{r.label}</option>)}</select></div>
-          <div className="field" style={{ flex: '1 1 200px' }}><label className="label" htmlFor="tm-p">First password</label><input id="tm-p" type="password" autoComplete="new-password" className="input" style={{ height: 40 }} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /><span className="xs faint">{f.password && passwordIssue(f.password) ? passwordIssue(f.password) : 'Hand it over in person.'}</span></div>
-        </div>
-        <button type="submit" className="btn btn-signal" style={{ alignSelf: 'flex-start' }} disabled={busy || !f.name.trim() || !f.email.trim() || !!passwordIssue(f.password)}>Add</button>
-        {created && (
-          <div className="as-secret" role="status">
-            <strong>Shown once — give these to {created.email} in person</strong>
-            <span>Authenticator key: <code style={{ userSelect: 'all' }}>{created.secret}</code></span>
-            <span className="xs">Or the setup link: <code style={{ userSelect: 'all', overflowWrap: 'anywhere' }}>{created.otpauthUri}</code></span>
-            <span>Recovery codes: <code style={{ userSelect: 'all' }}>{created.recoveryCodes.join('  ')}</code></span>
-            <button type="button" className="link-btn xs" style={{ alignSelf: 'flex-start' }} onClick={() => setCreated(null)}>I’ve handed them over — hide</button>
-          </div>
-        )}
-      </form>
-
-      <section className="mcard as-audit" aria-label="Audit log">
-        <div className="row between g8" style={{ flexWrap: 'wrap' }}><span className="as-name"><span className="mcard-ic violet" aria-hidden="true"><IcFile /></span><h2 className="mcard-title">Audit log</h2></span>
-          <label className="row g8 small">Action <input className="input" style={{ height: 36, width: 200 }} placeholder="e.g. settings.changed" value={action} onChange={(e) => setAction(e.target.value)} /></label></div>
-        {filter && log.data?.length === 0 ? (
-          <div className="well row between g8 small" role="status" style={{ padding: 16 }}>
-            <span>No entries match “{filter}”.</span>
-            <button type="button" className="btn btn-outline" style={{ minHeight: 34 }} onClick={() => { setAction(''); setFilter(''); }}>Clear</button>
-          </div>
-        ) : <Loading st={log} empty={emptyIf((d) => !d.length, 'Nothing logged yet.')}>{(rows) => (
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table — scroll sideways to see all columns"><table className="table"><thead><tr><th>#</th><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
-            <tbody>{rows.map((a) => <tr key={a.id}><td className="xs mono">{a.id}</td><td className="small">{when(a.at)}</td><td className="small">{a.actorName || 'System / customer'}</td><td className="small" title={a.action}>{actionWords(a.action)}</td><td className="small mono">{a.target || '—'}</td><td className="xs" style={{ maxWidth: 320, overflowWrap: 'anywhere' }}>{auditText(a.data)}</td></tr>)}</tbody></table></div>
-        )}</Loading>}
-      </section>
-    </>
-  );
-}
+/* ---------- Team and access (PR U2): its own file ---------- */
+export { LiveTeam } from './TeamAccess';

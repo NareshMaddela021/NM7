@@ -347,7 +347,7 @@ async def _plan(db, uid: str) -> dict[str, Any]:
     return {"kind": "free", "label": PLAN_LABEL["free"], "until": None}
 
 
-def _header(u: dict[str, Any], role: str | None) -> dict[str, Any]:
+def _header(u: dict[str, Any], role: str | None, sections: list[str] | None = None) -> dict[str, Any]:
     return {
         "id": u["_id"],
         "nm7Id": u.get("nm7_id"),
@@ -355,9 +355,10 @@ def _header(u: dict[str, Any], role: str | None) -> dict[str, Any]:
         "email": u.get("email", ""),
         "status": status_of(u),
         "roles": u.get("roles") or [],
-        "tabs": list(user_tabs(role)),
-        "actions": list(user_actions(role)),
-        "teamMember": None,  # PR U2: the Team member badge (role, added by, date)
+        "tabs": list(user_tabs(role, sections)),
+        "actions": list(user_actions(role, sections)),
+        "teamMember": None,  # PR U2: the Team member badge (role, added by, date), filled in by user_page
+        "canMakeTeamMember": role == "owner",  # PR U2: only Owners see "Make team member" (the server checks again)
     }
 
 
@@ -691,13 +692,16 @@ async def user_page(
         "overview", "profile", "resumes", "practice", "jobs", "money", "learning", "support", "activity"
     ] = "overview",
 ) -> dict[str, Any]:
-    allowed = user_tabs(auth.user.admin_role)
+    allowed = user_tabs(auth.user.admin_role, auth.user.admin_sections)
     if tab not in allowed:
         raise NO_TAB
     u = await target(db, request, auth, key)
     await db[ADMIN_USER_VIEWS].insert_one({"admin_id": auth.user.id, "user_id": u["_id"], "tab": tab, "at": now()})
     data = await TABS[tab](db, u)
-    return strip_secrets({**_header(u, auth.user.admin_role), "tab": tab, "data": data})
+    from app.admin.team import team_badge
+
+    head = {**_header(u, auth.user.admin_role, auth.user.admin_sections), "teamMember": await team_badge(db, u["_id"])}
+    return strip_secrets({**head, "tab": tab, "data": data})
 
 
 class ReasonIn(CamelModel):
@@ -708,7 +712,7 @@ class ReasonIn(CamelModel):
 async def show_phone(
     key: str, body: ReasonIn, request: Request, db: DB, auth: AdminAuth("customers")
 ) -> dict[str, Any]:
-    if "overview" not in user_tabs(auth.user.admin_role):
+    if "overview" not in user_tabs(auth.user.admin_role, auth.user.admin_sections):
         raise NO_TAB
     u = await target(db, request, auth, key)
     await audit(
@@ -719,7 +723,7 @@ async def show_phone(
 
 @router.post("/{key}/expert-messages")
 async def expert_messages(key: str, body: ReasonIn, request: Request, db: DB, auth: AdminAuth("customers")) -> dict:
-    if "support" not in user_tabs(auth.user.admin_role):
+    if "support" not in user_tabs(auth.user.admin_role, auth.user.admin_sections):
         raise NO_TAB
     u = await target(db, request, auth, key)
     gate = await messages_unlocked(db, u["_id"])
@@ -768,7 +772,7 @@ async def _notes(db, uid: str) -> list[dict[str, Any]]:
 
 @router.get("/{key}/notes")
 async def notes(key: str, request: Request, db: DB, auth: AdminAuth("customers")) -> list[dict[str, Any]]:
-    if not user_tabs(auth.user.admin_role):
+    if not user_tabs(auth.user.admin_role, auth.user.admin_sections):
         raise NO_TAB
     u = await target(db, request, auth, key)
     return await _notes(db, u["_id"])
@@ -776,7 +780,7 @@ async def notes(key: str, request: Request, db: DB, auth: AdminAuth("customers")
 
 @router.post("/{key}/notes", status_code=201)
 async def add_note(key: str, body: NoteIn, request: Request, db: DB, auth: AdminAuth("customers")) -> list[dict]:
-    if not user_tabs(auth.user.admin_role):
+    if not user_tabs(auth.user.admin_role, auth.user.admin_sections):
         raise NO_TAB
     u = await target(db, request, auth, key)
     from app.auth.models import new_id
@@ -822,7 +826,7 @@ async def act(
     mailer: MailerDep,
     auth: AdminAuth("customers"),
 ) -> dict[str, Any]:
-    if action not in user_actions(auth.user.admin_role):
+    if action not in user_actions(auth.user.admin_role, auth.user.admin_sections):
         raise NO_ACTION
     raw = await target(db, request, auth, key)
     u = User.load(raw)

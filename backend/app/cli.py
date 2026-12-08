@@ -24,8 +24,7 @@ import os
 import sys
 
 from app.audit import audit
-from app.auth.admin_service import create_admin, provisioning_uri, set_up_two_step
-from app.auth.service import find_user
+from app.auth.admin_service import create_admin, find_admin, provisioning_uri, set_up_two_step
 from app.auth.sessions import revoke_all
 from app.core.db import USERS, close_client, ensure_indexes, get_database, transaction
 from app.core.security import hash_password, password_issue
@@ -53,8 +52,8 @@ def _print_two_step(user, secret: str, codes: list[str]) -> None:
 
 
 async def _admin(db, email: str):
-    user = await find_user(db, email)
-    if not user or user.role != "admin":
+    user = await find_admin(db, email)  # also a sign-in made from a Team and access invite (PR U2)
+    if not user:
         sys.exit(f"No admin account with email {email}.")
     return user
 
@@ -65,7 +64,7 @@ async def run(argv: list[str]) -> None:
     c = sub.add_parser("create-admin", help="create an admin with two-step login")
     c.add_argument("--email", required=True)
     c.add_argument("--name", required=True)
-    c.add_argument("--role", default="owner", help="owner / ops / finance / support / quality")
+    c.add_argument("--role", default="owner", help="a role in app/admin/roles.py (not custom)")
     for name in ("reset-admin-password", "reset-admin-2fa"):
         sub.add_parser(name).add_argument("--email", required=True)
     sub.add_parser("expire-orders", help="mark orders unpaid for 24 hours as expired")
