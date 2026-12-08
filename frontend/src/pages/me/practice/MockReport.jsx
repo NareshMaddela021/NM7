@@ -4,7 +4,10 @@
 // skipped), the full review (aptitude and verbal: every question with my answer, the right one and the solution;
 // coding: my code and its test results; SQL: my query and its result on each dataset) and my attempt history (best
 // score and trend per test, filter by test). Sections of a shared-timer block say so; their time used is the time
-// spent on their questions.
+// spent on their questions. An essay section (Infosys- and Wipro-style) shows my essay and its feedback: the AI's
+// scores, corrections, tips and an improved paragraph, or the basic checks with a note when the AI feedback is still
+// to come (today's AI checks used up, or the AI unavailable); its score is the AI's overall score scaled to its marks,
+// or the basic checks' score.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -14,11 +17,12 @@ import { problemById } from '../../../lib/coding';
 import { loadProblem as loadSqlProblem } from '../../../lib/sql';
 import { langById } from '../../../lib/coding/langs';
 import { sectionSkipped, skippedCount, skippedNote, topicName, weakTopics } from '../../../lib/mock';
-import { getAttempt, listTests, mockAvailable } from '../../../lib/mock/api';
+import { getReport, listTests, mockAvailable } from '../../../lib/mock/api';
 import { Level } from './PracticeHome';
 import { Explain, Options, QuestionBody, QuestionMap } from './aptitude/parts';
 import { History } from './MockHome';
 import { NotAvailable } from './MockAttempt';
+import EssayFeedback from './essay/EssayFeedback';
 import '../../../styles/practice.css';
 
 const itemState = (x) => (x.choice === null || x.choice === undefined ? 'skipped' : x.right ? 'right' : 'wrong');
@@ -136,8 +140,28 @@ function CodingReview({ p, n }) {
   );
 }
 
+/** The essay of an essay section: the topic, what I wrote, how it was scored and its feedback. */
+export function EssayReview({ sec }) {
+  const e = sec.essay || {};
+  const how = e.scoredBy === 'basic' ? 'Scored by the basic checks' : e.scoredBy === 'ai' ? 'Scored by AI feedback' : '';
+  const note = e.state === 'checking' ? 'Your essay is being checked. Open this report again in a minute.' : e.note;
+  return (
+    <article className="px-card stack g12" aria-label="Essay review" data-testid="mk-essay-review">
+      <div className="ap-q-head">
+        <strong>{e.topic?.title || 'Essay'}</strong>
+        <span className="small"><strong>{sec.score}</strong> of {sec.max} marks{e.score10 != null ? ` (${e.score10}/10)` : ''}</span>
+        {how && <span className="xs muted" data-testid="mk-essay-how">{how}</span>}
+      </div>
+      {e.topic?.prompt && <p className="small muted es-prompt">{e.topic.prompt}</p>}
+      <p className="es-text" data-testid="mk-essay-text">{e.text || 'No essay written.'}</p>
+      <EssayFeedback feedback={e.feedback} basic={e.basic} note={note} waiting={e.state === 'queued' || e.state === 'checking'} />
+    </article>
+  );
+}
+
 function SectionReview({ sec }) {
   const [open, setOpen] = useState(null);
+  if (sec.kind === 'essay') return <EssayReview sec={sec} />;
   if (sec.kind === 'coding') return <div className="stack g12">{sec.problems.map((p, k) => (p.type === 'sql' ? <SqlReview key={p.pid} p={p} n={k + 1} /> : <CodingReview key={p.pid} p={p} n={k + 1} />))}</div>;
   return (
     <div className="stack g8">
@@ -178,7 +202,7 @@ export function Report({ report }) {
                   <td>{s.score}/{s.max}</td>
                   <td>{s.accuracy}%</td>
                   <td data-testid={`mk-skipped-${s.id}`}>{s.skipped ?? sectionSkipped(s)}<span className="xs muted"> of {s.count ?? (s.items || s.problems || []).length}</span></td>
-                  <td>{clock(s.avgSeconds)}<span className="xs muted"> per {s.kind === 'coding' ? 'problem' : 'question'}</span></td>
+                  <td>{clock(s.avgSeconds)}<span className="xs muted"> per {s.kind === 'coding' ? 'problem' : s.kind === 'essay' ? 'essay' : 'question'}</span></td>
                   <td>{clock(s.usedSeconds)} of {clock(s.seconds)}</td>
                 </tr>
               ))}
@@ -203,7 +227,7 @@ export function Report({ report }) {
       <section className="stack g12" aria-labelledby="mk-h-review">
         <h2 className="mcard-title" id="mk-h-review">Full review</h2>
         {report.sections.map((s) => (
-          <details key={s.id} className="px-card mk-review-sec" data-testid={`mk-review-${s.id}`}>
+          <details key={s.id} className="px-card mk-review-sec" open={s.kind === 'essay' || undefined} data-testid={`mk-review-${s.id}`}>
             <summary><strong>{s.name}</strong><span className="small muted"> · {s.score}/{s.max}</span></summary>
             <SectionReview sec={s} />
           </details>
@@ -222,7 +246,7 @@ export default function MockReport() {
     if (!mockAvailable()) return undefined;
     let on = true;
     setReport(null); setErr('');
-    getAttempt(id).then((r) => on && setReport(r), (e) => on && setErr(e.message || 'The report did not load.'));
+    getReport(id).then((r) => on && setReport(r), (e) => on && setErr(e.message || 'The report did not load.'));
     listTests().then((r) => on && setHistory(r.attempts || []), () => on && setHistory([]));
     return () => { on = false; };
   }, [id]);

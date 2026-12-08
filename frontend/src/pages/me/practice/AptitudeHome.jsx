@@ -4,7 +4,7 @@
 // not live yet say Coming soon.
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcArrowLeft, IcArrowRight, IcClock } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcClock, IcEdit } from '../../../components/icons';
 import { TEST_KINDS, TOTAL_QUESTIONS, aptLive, aptTopics, topicsByGroup } from '../../../lib/aptitude';
 import { useAptitude } from '../../../lib/aptitude/store';
 import '../../../styles/practice.css';
@@ -54,6 +54,14 @@ export default function AptitudeHome() {
           </ul>
         </section>
       ))}
+      <section className="stack g12" aria-labelledby="ap-h-written">
+        <h2 className="mcard-title" id="ap-h-written">Written English</h2>
+        <Link className="px-card" to="/me/practice/aptitude/essay" data-testid="ap-essay">
+          <span className="row g8 small muted"><IcEdit size={16} />Essay writing · 100 topics</span>
+          <strong className="px-card-title">Write an essay, get AI feedback</strong>
+          <span className="small muted">200 to 300 words in 20 minutes, like the written-English round of campus tests. Scores for structure, grammar, vocabulary and relevance, with corrections, tips and an improved paragraph. 3 AI checks a day.</span>
+        </Link>
+      </section>
     </div>
   );
 }

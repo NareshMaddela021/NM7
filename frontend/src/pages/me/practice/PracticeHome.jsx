@@ -208,6 +208,11 @@ export default function PracticeHome() {
         <span className="small muted">Aptitude, English and basic coding questions, with the reason after every answer. Free and unlimited.</span>
         <Link className="btn btn-outline px-go" to="/me/practice/tests" style={{ alignSelf: 'flex-start' }}>Open practice tests<IcArrowRight size={16} /></Link>
       </section>
+      <section className="px-card" data-testid="px-essay">
+        <strong className="px-card-title">Written English</strong>
+        <span className="small muted">Essay topics like the written-English round of campus tests, with AI feedback on structure, grammar, vocabulary and relevance. 3 AI checks a day.</span>
+        <Link className="btn btn-outline px-go" to="/me/practice/aptitude/essay" style={{ alignSelf: 'flex-start' }}>Write an essay<IcArrowRight size={16} /></Link>
+      </section>
     </div>
   );
 }

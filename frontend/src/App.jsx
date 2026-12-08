@@ -138,6 +138,9 @@ const MePractice = lazy(() => import('./pages/me/MePractice'));
 const MeAptitude = lazy(() => import('./pages/me/practice/AptitudeHome')); // Placement aptitude: topics
 const MeAptitudeTopic = lazy(() => import('./pages/me/practice/AptitudeTopic'));
 const MeAptitudeTest = lazy(() => import('./pages/me/practice/AptitudeTest'));
+const MeEssays = lazy(() => import('./pages/me/practice/EssayHome')); // Written English: essay topics, my essays
+const MeEssayWrite = lazy(() => import('./pages/me/practice/EssayWrite'));
+const MeEssayView = lazy(() => import('./pages/me/practice/EssayView'));
 const MePracticeHome = lazy(() => import('./pages/me/practice/PracticeHome'));
 const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
 const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
@@ -155,7 +158,7 @@ const MeGuidance = lazy(() => import('./pages/me/MeGuidance'));
 const MeProgress = lazy(() => import('./pages/me/MeProgress'));
 const Verify = lazy(() => import('./pages/Verify')); // Phase 6 S8: certificate check
 const VerifiedTag = lazy(() => import('./pages/VerifiedTag')); // the 10-minute check's Verified tag link
-const Playground = lazy(() => import('./pages/playground/Entry')); // code playground, shared links, timed rounds (Entry.jsx)
+const Playground = lazy(() => import('./pages/playground/Entry')); // code playground, shared links, timed rounds (Entry.jsx); also /me/playground/*
 const meShare = () => import('./pages/me/MeShare');
 const MeShare = named(meShare, 'default');
 const RecruiterPortal = lazy(() => import('./pages/recruit/RecruiterPortal')); // /recruiter/<token>: college recruiter invites
@@ -570,6 +573,9 @@ export default function App() {
           <Route path="learn/:slug" element={<MeRoadmap />} />
           <Route path="practice" element={<MePracticeHome />} />
           <Route path="practice/aptitude" element={<MeAptitude />} />
+          <Route path="practice/aptitude/essay" element={<MeEssays />} />
+          <Route path="practice/aptitude/essay/topic/:topicId" element={<MeEssayWrite />} />
+          <Route path="practice/aptitude/essay/:id" element={<MeEssayView />} />
           <Route path="practice/aptitude/test" element={<MeAptitudeTest />} />
           <Route path="practice/aptitude/:topic" element={<MeAptitudeTopic />} />
           <Route path="practice/daily" element={<MeDaily />} />
@@ -580,6 +586,7 @@ export default function App() {
           <Route path="practice/sql/:id" element={<MeSqlProblem />} />
           <Route path="practice/mock" element={<MeMock />} />
           <Route path="practice/mock/report/:id" element={<MeMockReport />} />
+          <Route path="playground/*" element={<Playground />} /> {/* the code playground inside the dashboard (pages/playground/pgBase.js) */}
           <Route path="offer-check" element={<MeOfferCheck />} />
           <Route path="feedback" element={<MeFeedback />} />
           <Route path="programs" element={<MePrograms />} />

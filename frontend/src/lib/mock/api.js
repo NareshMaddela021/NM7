@@ -23,11 +23,16 @@ export const getAttempt = (id) => req(at(id));
 export const saveAnswer = (id, body) => req(`${at(id)}/answers`, { method: 'PUT', body });
 /** { section, pid, lang?, code?, result? } */
 export const saveCode = (id, body) => req(`${at(id)}/code`, { method: 'PUT', body });
-export const submitSection = (id, n) => req(`${at(id)}/sections/${n}/submit`, { method: 'POST' });
+const AI_WAIT = 120_000; // ending the test runs the essay's AI check (Infosys- and Wipro-style tests)
+/** The finished attempt's report (the essay is checked first when it is due, so this may take longer). */
+export const getReport = (id) => req(at(id), { timeout: AI_WAIT });
+/** { section, text }: the essay of an essay section. */
+export const saveEssay = (id, body) => req(`${at(id)}/essay`, { method: 'PUT', body });
+export const submitSection = (id, n) => req(`${at(id)}/sections/${n}/submit`, { method: 'POST', timeout: AI_WAIT });
 /** A tab switch or a full-screen exit (a warning only). */
 export const sendHonesty = (id, kind) => req(`${at(id)}/honesty`, { method: 'POST', body: { kind } });
 /** Moves to another section of the current shared-timer block (the server refuses any other section). */
 export const openSection = (id, n) => req(`${at(id)}/sections/${n}/open`, { method: 'POST' });
 /** Submits the whole test: the current section (or block) and every later one close on the server (later ones count
  * as unanswered with 0 time). Safe to repeat: a finished attempt sends its report again. */
-export const submitTest = (id) => req(`${at(id)}/submit`, { method: 'POST' });
+export const submitTest = (id) => req(`${at(id)}/submit`, { method: 'POST', timeout: AI_WAIT });

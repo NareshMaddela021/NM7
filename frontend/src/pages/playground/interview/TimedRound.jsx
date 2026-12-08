@@ -6,8 +6,7 @@
 // (only the editor). Strings: src/i18n/rounds.json (this page's own chunk).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import Header from '../../../components/Header';
-import { headerLabels, translate, useLang } from '../../../lib/i18n';
+import { translate, useLang } from '../../../lib/i18n';
 import * as R from '../../../lib/playground/rounds';
 import { runWorker } from '../../../lib/playground/run';
 import { ENGINES, PYODIDE_BASE } from '../../../lib/playground/engines';
@@ -16,6 +15,8 @@ import RD from '../../../i18n/rounds.json';
 import CodeEditor from '../CodeEditor';
 import '../../../styles/playground.css';
 import '../../../styles/rounds.css';
+import { PgHeader, PgMain } from '../PgChrome';
+import { usePgPath } from '../pgBase';
 
 function Results({ results, t }) {
   return (
@@ -68,6 +69,7 @@ export function Report({ round, t, onSaved }) {
 }
 
 export default function TimedRound() {
+  const pg = usePgPath();
   const { id } = useParams();
   const [t0, lang] = useLang();
   const t = useCallback((k, v) => translate(lang, k, v, RD), [lang]);
@@ -178,9 +180,9 @@ export default function TimedRound() {
   const sub = round?.submission;
   return (
     <>
-      <Header labels={headerLabels(t0)} lang={lang} />
-      <main className="pg-page stack g12" data-testid="rd-page">
-        <p className="small"><Link to="/playground/interview">{t('rd.back')}</Link> · <Link to="/playground/tests">{t('rd.testsTitle')}</Link></p>
+      <PgHeader t0={t0} lang={lang} />
+      <PgMain className="pg-page stack g12" data-testid="rd-page">
+        <p className="small"><Link to={pg('/interview')}>{t('rd.back')}</Link> · <Link to={pg('/tests')}>{t('rd.testsTitle')}</Link></p>
         {err && <p className="error" role="alert">{err}</p>}
         {!round && !err && <p className="muted" role="status">{t('rd.loading')}</p>}
         {round && (
@@ -236,7 +238,7 @@ export default function TimedRound() {
             {round.report && <Report round={round} t={t} onSaved={take} />}
           </>
         )}
-      </main>
+      </PgMain>
     </>
   );
 }
