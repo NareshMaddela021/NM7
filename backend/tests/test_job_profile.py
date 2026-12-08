@@ -21,7 +21,7 @@ async def test_save_and_read_back(client, outbox):
     r = await client.get("/api/me/job-profile")
     assert r.json() == {
         "data": {},
-        "privacy": {"experts": False, "salary": False, "personal": False},
+        "privacy": {"experts": False, "salary": False, "personal": False, "activity": False},
         "version": 0,
         "updated": None,
     }

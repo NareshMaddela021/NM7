@@ -9,6 +9,8 @@
     python -m app.cli job-search-atlas     # PR C: Atlas Search index + synonyms (then JOBS_SEARCH_ENGINE=atlas)
     python -m app.cli jobs-quality --dry-run | --apply   # round Q: tidy careers-site jobs (titles, cities, work
                                                           # type, experience); the dry run writes nothing
+    python -m app.cli points-backfill --dry-run | --apply [--user ID]   # practice points from practice history
+                                                          # (idempotent, never on deploy: app/seek/points_backfill.py)
 
 Passwords are asked for on the terminal (or read from NM7_ADMIN_PASSWORD for scripts).
 """
@@ -75,6 +77,11 @@ async def run(argv: list[str]) -> None:
     how.add_argument("--apply", action="store_true", help="write the changes (batched, resumable, idempotent)")
     q.add_argument("--batch", type=int, default=200, help="jobs read at a time")
     q.add_argument("--safe", action="store_true", help="with --apply: titles, cities and work types only")
+    b = sub.add_parser("points-backfill", help="practice points from practice history: a dry run or apply")
+    how = b.add_mutually_exclusive_group(required=True)
+    how.add_argument("--dry-run", action="store_true", help="report what would be awarded; write nothing")
+    how.add_argument("--apply", action="store_true", help="award it (idempotent: safe to run again)")
+    b.add_argument("--user", help="one person's user id only")
     args = p.parse_args(argv)
 
     db = get_database()
@@ -114,6 +121,14 @@ async def run(argv: list[str]) -> None:
             await audit(db, None, "job.quality_apply", data={"scanned": st["scanned"], "changed": st["changed"],
                                                              "parts": parts, **st["counts"]})  # fmt: skip
         print(quality.report_text(st))
+    elif args.cmd == "points-backfill":
+        from app.seek import points_backfill
+
+        st = await points_backfill.run(db, "apply" if args.apply else "dry", user=args.user)
+        if args.apply:
+            await audit(db, None, "points.backfill_apply", data=st)
+        word = "Awarded" if args.apply else "Would award"
+        print(f"{word} {st['awards']} award(s), {st['points']} points, for {st['people']} people.")
     elif args.cmd == "expire-orders":
         n = await expire_unpaid(db)
         print(f"{n} unpaid order(s) marked expired.")

@@ -18,6 +18,10 @@ Queued feedback (here and in the mock tests) is processed when its owner next op
 check is left that day: no background job, so nothing runs for people who never come back, a check is only used for
 someone who is looking, and it needs no new scheduler.
 
+Practice points (app/seek/points.py): an essay earns its overall score x 3 (at most 30) once, when real AI feedback
+arrives (right away or queued and added later); the basic checks earn nothing. Essays in mock tests count in the mock
+test's score instead.
+
 Owner only: every query filters on the signed-in person. Privacy (DPDP): the essay is sent only to Anthropic, only
 for feedback, and never logged; essays and feedback are in the retention schedule (3 years, the owner can set 90 days
 to 5 years), the last 200 per person are kept, and they are in "Download my data" and deleted with the account
@@ -38,6 +42,7 @@ from app.core.db import DB, ESSAYS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
+from app.seek import points
 from app.seek.essay import checks as C
 from app.seek.essay import content, service
 from app.trust import retention as R
@@ -155,6 +160,8 @@ async def _run(db, auth, d: dict[str, Any], states: tuple[str, ...], peek: bool)
         raise
     fields = result_fields(result, was, now())
     await db[ESSAYS].update_one({"_id": d["_id"]}, {"$set": fields})
+    if fields["state"] == "checked":  # real AI feedback, also queued feedback landing now
+        await points.on_essay(db, auth.user.id, d["_id"], fields.get("feedback"), fields["checked_at"])
     return {**d, **fields}
 
 
@@ -219,6 +226,8 @@ async def write(body: EssayIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
         raise
     fields = result_fields(result, None, now())
     await db[ESSAYS].update_one({"_id": d["_id"]}, {"$set": fields})
+    if fields["state"] == "checked":  # practice points: overall x 3, at most 30, once per essay (never raises)
+        await points.on_essay(db, uid, d["_id"], fields.get("feedback"), fields["checked_at"])
     return view({**d, **fields}, await service.left(db, uid))
 
 
