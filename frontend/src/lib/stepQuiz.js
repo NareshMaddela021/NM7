@@ -1,5 +1,6 @@
 // Learning paths 2.0: the practice quiz and hands-on tasks for each roadmap step (content/quizzes/<roadmap>.json:
-// { passPct, steps: { s1: { questions: [{ id, level, q, code, options[4], answer, why }], tasks: [text] } } }).
+// { passPct, steps: { s1: { questions: [{ id, level, q, code, options[4], answer, why }], tasks: [{ text, proof }] } } };
+// proof is github | file | link | text, see lib/taskProof.js).
 // Pass mark 70%: 7 of 10, or 4 of 5 for the projects step. Options are shuffled on every attempt.
 import AI_ENGINEER from '../content/quizzes/ai-engineer.json';
 import DATA_ANALYST from '../content/quizzes/data-analyst.json';

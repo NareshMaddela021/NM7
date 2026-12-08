@@ -21,6 +21,7 @@ import { applyImport } from '../../lib/import/apply';
 import { PLANS, ADDONS, expertPayout, inr } from '../../lib/pricing';
 import { LIVE, http } from '../../services/http';
 import { entryLabel } from '../../lib/jobProfile';
+import LearnProjects from '../../components/LearnProjects';
 import { IcAlert, IcArrowLeft, IcArrowRight, IcCheck, IcClock, IcX } from '../../components/icons';
 
 /** The customer's Job Profile, only when they allowed it (personal details only if they allowed those too). */
@@ -29,7 +30,7 @@ function CustomerProfile({ orderId }) {
   useEffect(() => {
     if (!LIVE) return undefined;
     let on = true;
-    http(`/api/work/${orderId}/profile`).then((r) => on && setSt({ data: r.data, privacy: r.privacy, photo: r.photo || null }), (e) => on && setSt({ error: e.status === 404 || e.status === 405 ? 'none' : e.message }));
+    http(`/api/work/${orderId}/profile`).then((r) => on && setSt({ data: r.data, privacy: r.privacy, photo: r.photo || null, learn: r.learnProjects || [] }), (e) => on && setSt({ error: e.status === 404 || e.status === 405 ? 'none' : e.message }));
     return () => { on = false; };
   }, [orderId]);
   if (st.loading) return null;
@@ -45,6 +46,12 @@ function CustomerProfile({ orderId }) {
       {(p.summaries || []).filter((x) => x.text?.trim()).map((x) => <span key={x.id}><strong>{x.name || 'Summary'}:</strong> {x.text}</span>)}
       {lists.filter(([, l]) => l?.length).map(([t, l]) => <span key={t}><strong>{t}:</strong> {l.map(entryLabel).join(' · ')}</span>)}
       {(p.skillGroups || []).some((g) => g.value) && <span><strong>Skills:</strong> {p.skillGroups.map((g) => g.value).filter(Boolean).join(', ')}</span>}
+      {st.learn?.length > 0 && (
+        <div className="stack g4">
+          <strong>Projects from learning paths:</strong>
+          <LearnProjects items={st.learn} filePath={(fid) => `/api/work/${orderId}/profile/proofs/${fid}`} />
+        </div>
+      )}
     </div>
   );
 }

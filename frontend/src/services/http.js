@@ -61,6 +61,7 @@ export const onSlow = (fn) => { slowSubs.add(fn); fn(waking()); return () => slo
 export const isSlow = () => waking();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const isBlob = (b) => typeof Blob !== 'undefined' && b instanceof Blob;
 
 async function once(path, { method, body, signal, timeout }) {
   const ctl = new AbortController();
@@ -74,8 +75,9 @@ async function once(path, { method, body, signal, timeout }) {
     const res = await fetch(API_BASE + path, {
       method,
       credentials: 'include',
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      // a Blob (a file the person picked) goes as it is; anything else as JSON
+      headers: body === undefined ? undefined : isBlob(body) ? { 'Content-Type': 'application/octet-stream' } : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : isBlob(body) ? body : JSON.stringify(body),
       signal: ctl.signal,
     });
     lastAnswer = Date.now(); // the server answered (any status): it's awake

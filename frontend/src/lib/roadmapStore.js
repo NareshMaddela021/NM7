@@ -1,7 +1,8 @@
 // Learning paths 2.0: my progress per roadmap and my "Notify me" taps. Saved to the account (/api/me/roadmaps);
 // the preview build (no API) keeps them in this browser. Changes autosave a moment after the last tap.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LIVE, http } from '../services/http';
+import { API_BASE, LIVE, http } from '../services/http';
+import { fileError, normValue, proofError } from './taskProof';
 
 const KEY = 'nm7-roadmaps-v1';
 const local = {
@@ -70,5 +71,85 @@ export function useRoadmap(slug) {
     setProg((p) => ({ ...p, quiz: r.quiz, started: true }));
     return r.quiz[step];
   }, [slug]);
-  return { prog, save, saving, error, recordQuiz };
+  /** Hands-on tasks (lib/taskProof.js): proof, done (needs proof) and "Show on my Job Profile". The live site saves
+   *  each change at once on the server, which checks the same rules; the preview keeps them in this browser. */
+  const taskAction = useCallback(async (tid, action) => {
+    if (!LIVE) {
+      const l = local.get();
+      const was = { ...blankProgress(slug), ...(l.progress?.[slug] || {}) };
+      const tasks = { ...(was.tasks || {}), [tid]: localTask(was.tasks?.[tid], action) };
+      local.set({ ...l, progress: { ...(l.progress || {}), [slug]: { ...was, tasks, started: true } } });
+      setProg((p) => ({ ...p, tasks, started: true }));
+      return tasks[tid];
+    }
+    const base = `/api/me/roadmaps/${slug}/tasks/${tid}`;
+    const r = action.kind === 'file'
+      ? await http(`/api/me/roadmap-proofs/${slug}/${tid}?name=${encodeURIComponent(action.file.name || '')}`, { method: 'PUT', body: action.file, timeout: 60_000 })
+      : action.kind === 'proof' ? await http(`${base}/proof`, { method: 'PUT', body: { type: action.type, value: action.value } })
+        : action.kind === 'remove' ? await http(`${base}/proof`, { method: 'DELETE' })
+          : await http(`${base}/${action.kind}`, { method: 'POST', body: { [action.kind]: action.on } });
+    setProg((p) => ({ ...p, tasks: r.tasks, started: true }));
+    return r.tasks[tid];
+  }, [slug]);
+  return { prog, save, saving, error, recordQuiz, taskAction };
+}
+
+/** The preview build's copy of the server's task rules (no file is kept: only its name and size). */
+export function localTask(v, action) {
+  const n = normValue(v);
+  const t = { done: n.done, show: n.show, ...(n.proof ? { proof: n.proof } : {}) };
+  if (action.kind === 'proof') {
+    if (proofError(action.type, action.value)) throw new Error(proofError(action.type, action.value));
+    return { ...t, proof: action.type === 'text' ? { type: 'text', text: action.value.trim() } : { type: action.type, url: action.value.trim() } };
+  }
+  if (action.kind === 'file') {
+    if (fileError(action.file)) throw new Error(fileError(action.file));
+    return { ...t, proof: { type: 'file', file: { id: '', name: action.file.name, type: action.file.type, size: action.file.size } } };
+  }
+  if (action.kind === 'remove') return { done: false, show: false };
+  if (action.kind === 'done') {
+    if (action.on && !n.proof) throw new Error('Add your proof first, then mark the task as done.');
+    return action.on ? { ...t, done: true } : { ...t, done: false, show: false };
+  }
+  if (action.kind === 'show') {
+    if (action.on && !(n.done && n.proof)) throw new Error('Mark the task as done with proof before you show it on your Job Profile.');
+    return { ...t, show: !!action.on };
+  }
+  return t;
+}
+
+/** Saves a task proof file the person may see (their own, or one shown to them on a shared Job Profile). */
+export async function downloadProofFile(path, name = 'Nm7_task_proof') {
+  if (!LIVE || !path) throw new Error('The file opens on the live site.');
+  let res;
+  try { res = await fetch(API_BASE + path, { credentials: 'include' }); } catch { throw new Error('We can’t reach the server. Check your internet and try again.'); }
+  if (!res.ok) throw new Error(res.status === 404 ? 'This file isn’t available any more.' : 'Could not open the file. Please try again.');
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
+/** "Projects from learning paths": done tasks with proof that I chose to show on my Job Profile. */
+export function useShownTasks() {
+  const [state, setState] = useState({ loading: true, items: [] });
+  useEffect(() => {
+    if (!LIVE) { setState({ loading: false, items: shownFromLocal(local.get().progress) }); return undefined; }
+    let on = true;
+    http('/api/me/roadmaps-shown').then((r) => on && setState({ loading: false, items: r.items || [] }), () => on && setState({ loading: false, items: [] }));
+    return () => { on = false; };
+  }, []);
+  return state;
+}
+
+export function shownFromLocal(progress) {
+  const out = [];
+  for (const [slug, p] of Object.entries(progress || {})) {
+    for (const [taskId, v] of Object.entries(p?.tasks || {})) {
+      const n = normValue(v);
+      if (n.show) out.push({ slug, taskId, proof: n.proof });
+    }
+  }
+  return out;
 }

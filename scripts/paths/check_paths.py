@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks learning-path roadmaps and quizzes before a PR: structure, Nm7-only practice links, no resume lines, ASCII.
+"""Checks learning-path roadmaps and quizzes before a PR: structure, Nm7-only practice links, no resume lines, ASCII,
+and every hands-on task as {text, proof} with the proof its wording asks for (classify_task_proof.py).
 
 python3 scripts/paths/check_paths.py <role-id> [<role-id> ...]   (no ids: every roadmap)
 """
@@ -8,6 +9,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from classify_task_proof import PROOFS, classify  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content"
@@ -62,6 +66,11 @@ def check(role):
             errs.append(f"{sid}: {len(qs)} questions, want {want}")
         if len(q.get("tasks", [])) != (0 if k == 9 else 2):
             errs.append(f"{sid}: {len(q.get('tasks', []))} tasks")
+        for i, t in enumerate(q.get("tasks", [])):
+            if not isinstance(t, dict) or not t.get("text") or t.get("proof") not in PROOFS:
+                errs.append(f"{sid} task {i + 1}: needs {{text, proof}} (run scripts/paths/classify_task_proof.py)")
+            elif t["proof"] != classify(t["text"]):
+                errs.append(f"{sid} task {i + 1}: proof is not what the wording says (run classify_task_proof.py)")
         for i, x in enumerate(qs):
             opts = x.get("options", [])
             if len(opts) != 4 or len({o.strip() for o in opts}) != 4:
