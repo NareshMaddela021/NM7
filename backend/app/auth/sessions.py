@@ -5,6 +5,7 @@ from datetime import timedelta
 from fastapi import Request, Response
 from pymongo.asynchronous.database import AsyncDatabase
 
+from app.admin.team_rules import access_ended
 from app.auth.models import User, UserSession
 from app.core.config import get_settings
 from app.core.db import KIOSKS, SESSIONS, USERS, Session
@@ -112,6 +113,13 @@ async def load_session(
         return None
     user = User.load(await db[USERS].find_one({"_id": session.user_id, "disabled_at": None}))
     if user is None:
+        return None
+    if user.role == "admin" and (user.admin_removed_at or access_ended(user.admin_access_until, now())):
+        # Team and access (PR U2): checked on every request. Past the "access until" moment the admin is switched
+        # off, signed out everywhere and logged (once); the automation pass does the same for those who are away.
+        from app.admin.team import end_access
+
+        await end_access(db, user.id)
         return None
     if session.kiosk_id:  # a kiosk sign-in ends with the kiosk (revoked or expired) and is never extended
         k = await db[KIOSKS].find_one({"_id": session.kiosk_id}, {"revoked_at": 1, "expires_at": 1})

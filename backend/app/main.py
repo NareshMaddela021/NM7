@@ -17,6 +17,7 @@ from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
 from app.admin import loadtest as loadtest_links
 from app.admin import pagespeed as admin_pagespeed
+from app.admin import team as admin_team
 from app.admin import test_users
 from app.admin import users as admin_users
 from app.admin import views as admin_views
@@ -24,6 +25,7 @@ from app.admin.console import router as admin_console_router
 from app.admin.router import router as admin_router
 from app.admin.setup import router as admin_setup_router
 from app.auth import nm7id
+from app.auth.admin_invite import router as admin_invite_router
 from app.auth.admin_router import router as admin_auth_router
 from app.auth.google_router import router as google_auth_router
 from app.auth.roles import router as roles_router
@@ -361,11 +363,13 @@ def create_app() -> FastAPI:
     app.include_router(setup_college_router)  # profile setup P3: /api/org/{org_id}/checklist
     app.include_router(google_auth_router)
     app.include_router(admin_auth_router)
+    app.include_router(admin_invite_router)  # /api/auth/admin/invite: the Team and access invite page (PR U2)
     app.include_router(admin_setup_router)  # before admin_router: /api/admin/setup is public
     app.include_router(admin_views.router)  # /api/admin/views (Switch to …, View as this user, Back to Admin)
     app.include_router(test_users.router)  # /api/admin/test-users (100 test users for checking the live site)
     app.include_router(loadtest_links.router)  # /api/public/loadtest (test users only, off without LOADTEST_KEY)
     app.include_router(admin_users.router)  # /api/admin/users: Admin → Users and the user page (PR U1)
+    app.include_router(admin_team.router)  # /api/admin/team: Team and access (PR U2), before admin_console_router
     app.include_router(admin_router)
     app.include_router(org_demo_login.admin)  # /api/admin/demo-org/coordinator (before orgs.admin)
     app.include_router(org_demo_login.public)  # /api/public/demo-coordinator

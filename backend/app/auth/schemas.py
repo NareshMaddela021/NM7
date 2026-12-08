@@ -73,6 +73,7 @@ class UserOut(CamelModel):
     verified: bool
     expert_status: str | None
     admin_role: str | None
+    admin_sections: list[str] = []  # Custom admins: the sections they may open (the menu shows only these)
     created_at: datetime
     view: dict | None = None  # an admin's view (app/auth/views.py): {mode, role, label, readOnly, path, expiresAt}
     has_password: bool = True
