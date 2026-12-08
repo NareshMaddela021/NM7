@@ -25,8 +25,9 @@ test('phones: the logo and Sign in stay in view; the menu links are behind a Men
   await pricing.click();
   await expect(page).toHaveURL(/\/pricing$/); // round P: its own page
   await expect(pricing).toBeHidden(); // closes after choosing
-  // the page's own title, at the top (prices shown: "Free to build. ..."; free for now: "Free for now for job seekers")
-  await expect(page.getByRole('heading', { level: 1, name: /^Free (to build\. Pay only for what you need\.|for now for job seekers)$/ })).toBeInViewport();
+  // the page's own title, at the top (PricingPage hero). The browser tests start with prices shown (api.sh:
+  // site-pricing on): "Prices for job seekers, colleges and organizations"; free for now: "Free for now for job seekers"
+  await expect(page.getByRole('heading', { level: 1, name: /^(Prices for job seekers, colleges and organizations|Free for now for job seekers)$/ })).toBeInViewport();
 });
 
 test('home: no unbacked stats; closing the file picker asks for a file; labelled inputs; skip link', async ({ page }) => {

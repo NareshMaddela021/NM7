@@ -10,7 +10,8 @@ after 90 days (a TTL index): only the last 30 are needed.
 
 Done is worked out on the server, with server time in Asia/Kolkata: aptitude answers (app/seek/aptitude.py) and coding
 / SQL solves (app/seek/coding.py) call `mark_solved` when an item is solved, and the GET checks today's items against
-the same practice records (in case a mark was missed). A person's done items per day are kept in daily_progress
+the same practice records (in case a mark was missed). Finishing the set earns practice points (app/seek/points.py:
+15, +5 when every item was right the first time). A person's done items per day are kept in daily_progress
 (_id = user:day). DPDP: in the retention schedule (3 years after the last change, like coding practice), erased with
 the account (app/me/erase.py) and in "Download my data". Owner-only: every read is the signed-in person's own.
 """
@@ -26,6 +27,7 @@ from app.auth.deps import CustomerAuth
 from app.core.db import APTITUDE_ANSWERS, CODING_PROGRESS, DAILY_PROGRESS, DAILY_SETS, DB
 from app.core.time import now
 from app.seek import daily_rules as D
+from app.seek import points
 from app.trust import retention as R
 
 log = logging.getLogger("nm7.daily")
@@ -83,6 +85,7 @@ async def _add_done(db, uid: str, day: str, ids: list[str], items: list[dict[str
     done = doc.get("done") or []
     if items and not doc.get("complete") and {x["id"] for x in items} <= set(done):
         await db[DAILY_PROGRESS].update_one({"_id": doc["_id"]}, {"$set": {"complete": True, "completed_at": t}})
+        await points.on_daily(db, uid, day, items, t)  # practice points: 15 (+5 all right first time), never raises
     return done
 
 

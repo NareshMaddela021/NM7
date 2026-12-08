@@ -13,6 +13,7 @@ answer to each question (right or not, solved once right, tries) and the timed t
   GET  /api/me/aptitude/tests              my last 50 tests (summaries)
   GET  /api/me/aptitude/tests/{id}         one test with every item
 
+A practice answer marked right earns 2 practice points the first time (app/seek/points.py); the timed tests earn none.
 Like coding practice, a right answer is the browser's word: practice never counts as a verified score (only official
 skill checks do). DPDP: both collections are in the retention schedule (3 years after the last change, owner can set
 90 days to 5 years), are deleted with the account (app/me/erase.py) and are in "Download my data".
@@ -34,7 +35,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.me.service import ms
-from app.seek import daily
+from app.seek import daily, points
 from app.trust import retention as R
 
 me = APIRouter(prefix="/api/me/aptitude", tags=["job seekers"])
@@ -211,6 +212,7 @@ async def answer(qid: str, body: AnswerIn, auth: CustomerAuth, db: DB) -> dict[s
         await db[APTITUDE_ANSWERS].update_one({"_id": doc["_id"]}, {"$set": {"solved_at": t}})
     if body.right:
         await daily.mark_solved(db, uid, qid, t)  # counts for today's daily set when it is one of its items
+        await points.on_answer(db, uid, qid, t)  # practice points: 2, once per question (never raises)
     return answer_view(doc)
 
 

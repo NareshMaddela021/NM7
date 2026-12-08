@@ -6,8 +6,7 @@
 // nothing new runs code. This page is its own lazy chunk; ZIP (fflate) and Sucrase load only when used.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import Header from '../../../components/Header';
-import { headerLabels, useLang } from '../../../lib/i18n';
+import { useLang } from '../../../lib/i18n';
 import { LIVE, useAuth } from '../../../lib/auth';
 import { runWorker } from '../../../lib/playground/run';
 import { ENGINES, PYODIDE_BASE } from '../../../lib/playground/engines';
@@ -25,6 +24,8 @@ import TestsPanel from './TestsPanel';
 import TutorPanel from '../tutor/TutorPanel';
 import '../../../styles/playground.css';
 import '../../../styles/playground-learn.css';
+import { PgHeader, PgMain } from '../PgChrome';
+import { usePgPath } from '../pgBase';
 
 const LANGS = ['python', 'javascript', 'web'];
 const AUTOSAVE_MS = 1500;
@@ -39,6 +40,7 @@ const cleanPyError = (e) => { const s = String(e || ''); const at = s.indexOf('R
 const guessLanguage = (files, fallback) => (files.some((f) => f.path === 'main.py') ? 'python' : files.some((f) => f.path === 'main.js') ? 'javascript' : files.some((f) => f.path === 'index.html') ? 'web' : fallback);
 
 export default function ProjectPage() {
+  const pg = usePgPath();
   const [t0, lang] = useLang();
   const t = useMemo(() => learnT(lang, PG), [lang]);
   const route = modeOf(useParams()['*']); // /playground/* (Modes.jsx): /playground/p/<pub> is a published project
@@ -144,7 +146,7 @@ export default function ProjectPage() {
   };
 
   const pickLanguage = (lng) => {
-    if (proj || view) { setProj(null); setView(null); setTitle(''); if (pub) navigate('/playground/project'); else setSearch({}, { replace: true }); }
+    if (proj || view) { setProj(null); setView(null); setTitle(''); if (pub) navigate(pg('/project')); else setSearch({}, { replace: true }); }
     load(lng, starterProject(lng));
     setStdin(lng === 'python' ? 'Asha' : lng === 'javascript' ? 'Ravi' : '');
   };
@@ -243,7 +245,7 @@ export default function ProjectPage() {
     if (!consent?.keep?.granted && !ticked) { setSaveState('consent'); return; }
     try {
       const p = await api.forkProject(view.pub, ticked);
-      navigate(`/playground/project?id=${encodeURIComponent(p.id)}`);
+      navigate(pg(`/project?id=${encodeURIComponent(p.id)}`));
       refreshMine();
     } catch { setSaveState('failed'); }
   };
@@ -293,8 +295,8 @@ export default function ProjectPage() {
 
   return (
     <>
-      <Header labels={headerLabels(t0)} lang={lang} />
-      <main id="main" className="pg-page" data-testid="playground-project">
+      <PgHeader t0={t0} lang={lang} />
+      <PgMain id="main" className="pg-page" data-testid="playground-project">
         <div className="pg-shell">
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
@@ -429,7 +431,7 @@ export default function ProjectPage() {
               <div className="row g8"><button type="button" className="btn btn-outline pg-small" onClick={() => { setPanel(''); pickLanguage(language); }}>{t('pgl.p.new')}</button></div>
               {mine?.length ? mine.map((p) => (
                 <div key={p.id} className="row g8">
-                  <Link to={`/playground/${p.kind === 'notebook' ? 'notebook' : 'project'}?id=${encodeURIComponent(p.id)}`} onClick={() => setPanel('')}>{p.title}</Link>
+                  <Link to={pg(`/${p.kind === 'notebook' ? 'notebook' : 'project'}?id=${encodeURIComponent(p.id)}`)} onClick={() => setPanel('')}>{p.title}</Link>
                   <span className="xs muted">{t(`pgl.lang.${p.language}`)} · {fmtWhen(p.updatedAt)}{p.pub ? ` · ${t('pgl.pub.isOn')}` : ''}</span>
                   <button type="button" className="btn btn-ghost pg-small" onClick={() => removeProject(p.id)}>{t('pg.delete')}</button>
                 </div>
@@ -438,7 +440,7 @@ export default function ProjectPage() {
           )}
           <p className="xs muted pg-foot">{t('pg.privacy')} <Link to="/privacy#playground">{t('pg.privacyLink')}</Link></p>
         </div>
-      </main>
+      </PgMain>
     </>
   );
 }

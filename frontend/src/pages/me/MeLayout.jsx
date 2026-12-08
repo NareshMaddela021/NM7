@@ -33,7 +33,7 @@ export const ME_NAV = [
   ['roles', '/me/roles', 'Find my role', IcTarget],
   ['learn', '/me/learn', 'Learning paths', IcBook],
   ['practice', '/me/practice', 'Practice', IcEdit],
-  ['playground', '/playground', 'Code playground', IcPlay],
+  ['playground', '/me/playground', 'Code playground', IcPlay], // inside the dashboard (signed-in visitors of /playground are sent here)
   ['offercheck', '/me/offer-check', 'Offer checker', IcScale],
   ['feedback', '/me/feedback', 'Interview feedback', IcThumb],
   ['programs', '/me/programs', 'Internships & projects', IcGrid],

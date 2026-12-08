@@ -48,7 +48,8 @@ export default function AccountPanel({ user, onClose }) {
   return (
     <div role="menu" className="card stack g4" style={{ position: 'absolute', right: 0, top: 48, width: 230, zIndex: 30, padding: 8, boxShadow: 'var(--shadow)' }}>
       <span className="xs muted" style={{ padding: '4px 8px' }}>{user.email}</span>
-      <Link role="menuitem" to={homeFor(user)} className="admin-link">{homeLabel}</Link>
+      {/* My dashboard opens its Home (/me) for every customer, students too (homeFor is where sign-in lands) */}
+      <Link role="menuitem" to={user.role === 'customer' && !user.rolesPending ? '/me' : homeFor(user)} className="admin-link">{homeLabel}</Link>
       {user.role === 'customer' && <Link role="menuitem" to="/me/settings" className="admin-link">Profile & settings</Link>}
       {user.role === 'expert' && <Link role="menuitem" to="/expert/profile" className="admin-link">Expert profile</Link>}
       {LIVE && (user.view || user.role === 'admin') && <Suspense fallback={null}><AdminViewItems view={user.view} /></Suspense>}
