@@ -65,10 +65,11 @@ describe('Practice home card', () => {
 });
 
 describe('topic list', () => {
-  it('groups the 21 topics; topics not live say Coming soon', async () => {
+  it('groups the 26 topics; topics not live say Coming soon', async () => {
     await show('/me/practice/aptitude');
-    for (const g of ['Quantitative aptitude', 'Logical reasoning', 'Verbal ability', 'Data interpretation', 'Programming logic']) expect(text()).toContain(g);
-    expect(qa('[data-testid^="ap-topic-"]')).toHaveLength(21);
+    for (const g of ['Quantitative aptitude', 'Logical reasoning', 'Verbal ability', 'Data interpretation', 'Programming logic', 'Technical']) expect(text()).toContain(g);
+    expect(qa('[data-testid^="ap-topic-"]')).toHaveLength(26);
+    expect(q('[data-testid="ap-topic-cs-fundamentals"]').textContent).toContain('CS fundamentals');
     expect(q('[data-testid="ap-topic-pseudocode"]').textContent).toContain('Pseudocode');
     expect(q('[data-testid="ap-topic-percentages"]').tagName).toBe('DIV');
     expect(q('[data-testid="ap-topic-percentages"]').textContent).toContain('Coming soon');
@@ -148,8 +149,23 @@ describe('practice', () => {
     await click('[data-testid="ap-check"]');
     expect(q('[data-testid="ap-verdict"]').textContent).toContain('Right.');
     expect(q('[data-testid="ap-similar-apt-pseudocode-e1"]').textContent).toBe('Integer a, b, x / Set a = 4, b = 3 / x = a + b * 2');
+    expect(block.getAttribute('aria-label')).toBe('Pseudocode');
     await show('/me/practice/aptitude/percentages');
     expect(q('[data-testid="ap-code"]')).toBeNull();
+    expect(q('[data-testid="ap-intro"]')).toBeNull();
+  });
+  it('shows a technical question\'s SQL as a code block, with no pseudocode rules', async () => {
+    await show('/me/practice/aptitude/cs-fundamentals?q=apt-cs-fundamentals-e2');
+    expect(q('[data-testid="ap-code"]')).toBeNull(); // a question without code has no block
+    await click('[data-testid="ap-opt-1"]');
+    await click('[data-testid="ap-check"]');
+    expect(q('[data-testid="ap-verdict"]').textContent).toContain('Right.');
+    expect(q('[data-testid="ap-similar-apt-cs-fundamentals-e1"]').textContent).toBe('How many rows does this query count?');
+    await show('/me/practice/aptitude/cs-fundamentals?q=apt-cs-fundamentals-e1');
+    const block = q('[data-testid="ap-code"]');
+    expect(block.getAttribute('aria-label')).toBe('Code');
+    expect(block.querySelector('code').textContent).toBe(FIXTURE.questions['cs-fundamentals'][0].code);
+    expect(block.textContent).toContain('\n  1, Asha\n'); // spaces and line breaks kept
     expect(q('[data-testid="ap-intro"]')).toBeNull();
   });
   it('opens a question from ?q= and says Coming soon for a topic without questions', async () => {

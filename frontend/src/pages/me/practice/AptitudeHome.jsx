@@ -1,6 +1,7 @@
-// Placement aptitude (/me/practice/aptitude): timed tests, then the 21 topics in five groups (Quantitative aptitude,
-// Logical reasoning, Verbal ability, Data interpretation, Programming logic), each with how many of its questions I
-// solved (100 per topic, 300 for Pseudocode). Topics whose questions are not live yet say Coming soon.
+// Placement aptitude (/me/practice/aptitude): timed tests, then the 26 topics in six groups (Quantitative aptitude,
+// Logical reasoning, Verbal ability, Data interpretation, Programming logic, Technical), each with how many of its
+// questions I solved (100 per topic; 300 for Pseudocode, 60 for Cloud, 40 for AI literacy). Topics whose questions are
+// not live yet say Coming soon.
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcClock } from '../../../components/icons';
@@ -35,7 +36,7 @@ export default function AptitudeHome() {
   return (
     <div className="stack g20">
       <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
-      <MeHead title="Placement aptitude" sub={`${TOTAL_QUESTIONS.toLocaleString('en-IN')} questions in ${aptTopics().length} topics: numbers, reasoning, English, data and pseudocode, like the ones in campus placement tests. Every question has hints, the solution, a shortcut and the common mistake.`} />
+      <MeHead title="Placement aptitude" sub={`${TOTAL_QUESTIONS.toLocaleString('en-IN')} questions in ${aptTopics().length} topics: numbers, reasoning, English, data, pseudocode and technical subjects, like the ones in campus placement tests. Every question has hints, the solution, a shortcut and the common mistake.`} />
       {mine.error && <p className="error" role="alert">{mine.error}</p>}
       {aptLive() && (
         <section className="px-card" data-testid="ap-tests">

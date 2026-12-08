@@ -29,17 +29,35 @@ def test_bank_is_up_to_date_with_the_frontend_content():
 
 def test_bank_has_every_question_and_problem_without_solutions():
     b = E.bank()
-    assert len(b["questions"]) == 2300 and len(b["codingProblems"]) == 1000
-    assert len(b["byId"]) == 2300 and len(b["problemById"]) == 1000
+    assert len(b["questions"]) == 2700 and len(b["codingProblems"]) == 1000
+    assert len(b["byId"]) == 2700 and len(b["problemById"]) == 1000
+    group = {t["id"]: t["group"] for t in b["topics"]}
     for q in b["questions"]:
         assert set(q) <= {"id", "topic", "level", "text", "options", "answer", "passage", "data", "code"}
-        assert ("code" in q) == (q["topic"] == "pseudocode")
+        if q["topic"] == "pseudocode":
+            assert q["code"]
+        elif "code" in q:  # a technical question may show an SQL query or a code snippet
+            assert group[q["topic"]] == "technical" and q["code"]
         assert 0 <= q["answer"] < len(q["options"])
     assert {p["level"] for p in b["codingProblems"]} == {"easy", "medium", "hard"}
-    assert len(b["codingTopics"]) == 20 and len(b["topics"]) == 21
+    assert len(b["codingTopics"]) == 20 and len(b["topics"]) == 26
 
 
 def test_pseudocode_questions_show_their_code_but_never_the_answer():
     qid = next(q["id"] for q in E.bank()["questions"] if q["topic"] == "pseudocode")
     v = E.question_view(qid)
     assert v["code"] and "answer" not in v
+
+
+def test_technical_topics_are_in_the_bank_with_their_counts():
+    b = E.bank()
+    count = {}
+    for q in b["questions"]:
+        count[q["topic"]] = count.get(q["topic"], 0) + 1
+    tech = {t["id"] for t in b["topics"] if t["group"] == "technical"}
+    assert {t: count[t] for t in sorted(tech)} == {
+        "ai-literacy": 40, "cloud": 60, "cs-fundamentals": 100, "ms-office": 100, "networking-security": 100,
+    }  # fmt: skip
+    sql = next(q for q in b["questions"] if q["topic"] == "cs-fundamentals" and "SELECT" in q.get("code", ""))
+    v = E.question_view(sql["id"])
+    assert "SELECT" in v["code"] and "answer" not in v

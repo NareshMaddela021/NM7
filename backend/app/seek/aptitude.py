@@ -38,7 +38,7 @@ from app.trust import retention as R
 
 me = APIRouter(prefix="/api/me/aptitude", tags=["job seekers"])
 
-# the 21 topics of frontend/src/content/aptitude/topics.json (pseudocode has 300 questions: ids up to e120 / m120 / h60)
+# the 26 topics of frontend/src/content/aptitude/topics.json (pseudocode has 300 questions: ids up to e120 / m120 / h60)
 TOPICS = (
     "percentages",
     "profit-loss",
@@ -61,6 +61,11 @@ TOPICS = (
     "di-tables",
     "di-charts",
     "pseudocode",
+    "ms-office",
+    "networking-security",
+    "cloud",
+    "cs-fundamentals",
+    "ai-literacy",
 )
 QID = re.compile(r"^apt-([a-z0-9-]+)-[emh]([1-9]\d{0,2})$")
 KEEP_TRIES = 10
