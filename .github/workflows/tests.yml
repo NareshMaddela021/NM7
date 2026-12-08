@@ -108,16 +108,40 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e:blogcls
 
+  # Programming basics in C, C++, Java and JavaScript: every reference solution compiled and run against its tests
+  # (gcc, g++, javac / java, node), every Fix it / Change it starter failing, checkpoint and Learn outputs checked, and
+  # the app's langs files up to date (build.py --verify; the frontend job checks Python). Programs that already passed
+  # are remembered in the cache (keyed by their text), so a run only compiles what changed: about 2 min warm.
+  basics-langs:
+    runs-on: ubuntu-24.04 # gcc, g++ and python3 come with the image
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21" # javac --release 15, the code runner's Java
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/nm7-basics
+          key: nm7-basics-${{ hashFiles('scripts/basics/**', 'frontend/src/content/basics/**', 'frontend/src/lib/coding/harnessStdioJs.js') }}
+          restore-keys: nm7-basics-
+      - run: python3 scripts/basics/build.py --verify
+
   # The one pass/fail for the workflow (the go-live script reads the workflow's result; a required check, if one is
-  # added later, should be this job): green only when the lint, every backend shard and the frontend passed.
+  # added later, should be this job): green only when the lint, every backend shard, the frontend and the Programming
+  # basics languages passed.
   result:
     name: tests result
     if: always()
-    needs: [lint, backend, frontend]
+    needs: [lint, backend, frontend, basics-langs]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: All test jobs passed
         run: |
-          echo "lint: ${{ needs.lint.result }}  backend: ${{ needs.backend.result }}  frontend: ${{ needs.frontend.result }}"
-          [ "${{ needs.lint.result }}" = success ] && [ "${{ needs.backend.result }}" = success ] && [ "${{ needs.frontend.result }}" = success ]
+          echo "lint: ${{ needs.lint.result }}  backend: ${{ needs.backend.result }}  frontend: ${{ needs.frontend.result }}  basics-langs: ${{ needs.basics-langs.result }}"
+          [ "${{ needs.lint.result }}" = success ] && [ "${{ needs.backend.result }}" = success ] && [ "${{ needs.frontend.result }}" = success ] && [ "${{ needs.basics-langs.result }}" = success ]

@@ -213,7 +213,7 @@ function Workspace({ p: problem }) {
       {solvedNow && <SharePrompt what={{ kind: 'solve', item: p.id, title: p.title }} label="Share this solve" text="Solved. Nice work!" challenge={p.id} title={p.title} testid="pp-share" />}
     </>
   );
-  const tests = <TestPanel p={p} tab={bottomTab} setTab={setBottomTab} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} />;
+  const tests = <TestPanel p={p} tab={bottomTab} setTab={setBottomTab} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} lang={lang} />;
   const question = <Question p={p} tab={leftTab} setTab={setLeftTab} lang={lang} saved={saved} onSawSolution={store.sawSolution} />;
 
   if (phone) {
@@ -223,8 +223,8 @@ function Workspace({ p: problem }) {
           {PHONE_TABS.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={phoneTab === k} className="pp-tab" onClick={() => setPhoneTab(k)} data-testid={`pp-ptab-${k}`}>{label}</button>)}
         </div>
         {phoneTab === 'question' && question}
-        {phoneTab === 'code' && <>{editorBox}<TestPanel p={p} tab="cases" setTab={() => setPhoneTab('result')} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} /></>}
-        {phoneTab === 'result' && <TestPanel p={p} tab="result" setTab={(t) => { if (t === 'cases') setPhoneTab('code'); }} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} />}
+        {phoneTab === 'code' && <>{editorBox}<TestPanel p={p} tab="cases" setTab={() => setPhoneTab('result')} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} lang={lang} /></>}
+        {phoneTab === 'result' && <TestPanel p={p} tab="result" setTab={(t) => { if (t === 'cases') setPhoneTab('code'); }} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} lang={lang} />}
         {phoneTab === 'debug' && <DebugPanel res={res} loadingPython={loadingPython} />}
         {actions}
         {share}

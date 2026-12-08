@@ -18,6 +18,7 @@ import { allCases, startCases, testCount } from '../../lib/coding/cases';
 import { langsOf, starterFor } from '../../lib/coding/langs';
 import { runStdio, runCases } from '../../lib/coding/run';
 import { HARNESS_STDIO } from '../../lib/coding/harnessStdio';
+import { BASICS_SOON } from '../../lib/coding/runner';
 import { problemById, topicOf, filterProblems } from '../../lib/coding';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -206,12 +207,13 @@ describe('input fed to the program', () => {
     expect(r[3].error).toBe('Line 1: ValueError');
     expect(r[0]).toMatchObject({ stdio: true, input: '3\n', got: '6\n' });
   });
-  it('a basics problem offers its own languages (Python now) and starts from its starter code', () => {
-    expect(langsOf(p).map((l) => l.id)).toEqual(['python']);
+  it('a basics problem offers Python until its other languages load, and starts from its starter code', () => {
+    expect(langsOf(p).map((l) => l.id)).toEqual(['python']); // the other four load with the problem (basicsLangs.test.js)
     expect(starterFor(basicsProblemById('pb-if-else-3'), 'python')).toBe(basicsProblemById('pb-if-else-3').langs.python.starter);
   });
-  it('another language says coming soon instead of running', async () => {
-    expect(await runStdio({ lang: 'java', code: '', p, cases: startCases(p) }).done).toEqual({ status: 'soon' });
+  it('C, C++ and Java say coming soon while the code runner is off (this build has none)', async () => {
+    for (const lang of ['c', 'cpp', 'java']) expect(await runStdio({ lang, code: 'x', p, cases: startCases(p) }).done).toEqual({ status: 'soon', error: BASICS_SOON });
+    expect(await runStdio({ lang: 'ruby', code: '', p, cases: startCases(p) }).done).toEqual({ status: 'soon' });
   });
   it.skipIf(!python)('the real harness feeds the input to input() and compares the output (stand-in worker running python3)', async () => {
     const makeWorker = () => {
@@ -254,8 +256,10 @@ describe.skipIf(!python)('the builder (python3)', () => {
     expect(r.stdout + r.stderr).toMatch(/self-test passed/);
     expect(r.status).toBe(0);
   }, 130000);
-  it('every reference solution passes its own tests and the app files are up to date (--verify)', () => {
-    const r = spawnSync('python3', [BUILDER, '--verify'], { encoding: 'utf8', timeout: 300000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+  // Python here; C, C++, Java and JavaScript need gcc, g++, a JDK and node, so CI checks them in their own job
+  // (basics-langs in .github/workflows/ci.yml runs build.py --verify for all five).
+  it('every Python reference solution passes its own tests and the app files are up to date (--verify --python-only)', () => {
+    const r = spawnSync('python3', [BUILDER, '--verify', '--python-only'], { encoding: 'utf8', timeout: 300000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
     expect(r.stdout + r.stderr).toMatch(/every reference solution passes its tests/);
     expect(r.status).toBe(0);
   }, 310000);

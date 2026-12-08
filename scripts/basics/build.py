@@ -30,7 +30,8 @@ its own output and its own text); Fix it and Change it starters must fail a test
 use Python words (PY_ONLY); a predict question's right option is what the code prints. Java's public class Main
 comes first. CI runs this in its own job (.github/workflows/tests.yml, basics-langs) with a cache of the runs.
 
-Standard library only. CI runs --verify through the frontend tests (src/content/basics/basics.test.js).
+Standard library only. CI runs --verify --python-only through the frontend tests (src/content/basics/basics.test.js)
+and the full --verify in the basics-langs job.
 """
 
 import concurrent.futures as cf
