@@ -293,6 +293,7 @@ export function Privacy() {
       'Invite counts: about 13 months. Invite reward days: 90 days after they end.',
       'Code saved in the playground: 1 year after you last change it, or until you delete it or take back the consent (snippets and projects). Playground scores: 1 year. Code and scores from timed coding rounds: 1 year.',
       'Mock company tests (your answers, code and test results, scores, time per section, and how often you left the test tab or full screen): 3 years after the test, or until you delete your account. Only you see them.',
+      'Written English essays and their feedback: kept only for you, 3 years after writing, and deleted with your account. An essay is sent only to our AI provider Anthropic, only to write its feedback, and is not used to train AI models.',
       'Learning path progress and the proof you add to tasks (links, written answers and files): until you replace or remove it, 3 years after your last change to that learning path, or until you delete your account. Files are deleted with it, and listed in Download my data.',
       'WhatsApp messages and call transcripts: 90 days. Location pin: 1 year. Work preferences: 2 years after the last change.',
       'Invoices and payment records: as long as Indian tax law requires, even after you delete your account.',

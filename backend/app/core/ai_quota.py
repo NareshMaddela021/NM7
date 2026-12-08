@@ -31,13 +31,13 @@ Feature = Literal[
     "photos", "summary", "linkedin", "jobs", "projects", "roles", "offers", "vetting", "interview", "autoapply_tailor",
     "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer", "company_about",
     "smart_reply",
-    "tutor",
+    "tutor", "essay",
 ]  # fmt: skip
 FEATURES: tuple[Feature, ...] = (
     "photos", "summary", "linkedin", "jobs", "projects", "roles", "offers", "vetting", "interview", "autoapply_tailor",
     "autoapply_reply", "agent_reply", "criteria", "explain", "spoken", "regrade", "helper_answer", "company_about",
     "smart_reply",
-    "tutor",
+    "tutor", "essay",
 )  # fmt: skip
 PER_PERSON: dict[str, int] = {
     "photos": 5,
@@ -60,6 +60,7 @@ PER_PERSON: dict[str, int] = {
     "tutor": 15,  # code playground AI tutor: explain an error, a hint, a code review (app/playground/tutor.py)
     "company_about": 40,  # About the company: Admin's "Write About" button (20 a press; the daily run has its own cap)
     "smart_reply": 10,  # Integrations E2: "Draft a reply" to a mail in the Replies inbox (the person sends it)
+    "essay": 3,  # Written English: AI feedback on an essay (app/seek/essay); a failed check is given back (give_back)
 }
 PER_KIOSK: dict[str, int] = {
     "photos": 300,
@@ -82,6 +83,7 @@ PER_KIOSK: dict[str, int] = {
     "tutor": 600,
     "company_about": 600,
     "smart_reply": 600,
+    "essay": 600,
 }
 DAILY_CAP = 2000  # every AI call on the site, all features together
 OUTCOMES = ("fallback", "failed", "limited", "capped", "dropped")  # always present per feature in usage()
@@ -106,6 +108,7 @@ PERSON_MESSAGE = {
     "helper_answer": "Smart answers are paused for today, type this one yourself.",
     "smart_reply": "You can draft replies with AI 10 times a day. Here is a short reply to start from instead.",
     "tutor": "You've used today's 15 AI tutor answers. The tips below come from the error itself.",
+    "essay": "You've used today's 3 AI essay checks. Your essay is saved: check it tomorrow.",
 }
 KIOSK_MESSAGE = "This kiosk has used today's AI limit. Please type your details instead."
 
@@ -176,6 +179,25 @@ async def take(db: AsyncDatabase, feature: Feature, user_id: str, kiosk_id: str 
     await undo()
     await note(db, feature, outcome, d)
     raise refused
+
+
+async def left(db: AsyncDatabase, feature: Feature, user_id: str, at: datetime | None = None) -> int:
+    """This person's AI attempts left today for `feature` (0 when used up)."""
+    d = today(at)
+    doc = await db[AI_USAGE].find_one({"_id": _key(d, "person", feature, str(user_id))}, {"n": 1})
+    return max(0, PER_PERSON[feature] - int((doc or {}).get("n", 0)))
+
+
+async def give_back(
+    db: AsyncDatabase, feature: Feature, user_id: str, kiosk_id: str | None = None, day: str | None = None
+) -> None:
+    """Takes back one attempt `take` counted today for this person (and kiosk link) when the call gave nothing usable,
+    for a feature that promises N successful results a day (the essay checks). The site-wide count and the stats stay:
+    the call was still made. `day`: the day the attempt was taken (a call that ran past midnight)."""
+    d = day or today()
+    keys = [_key(d, "person", feature, str(user_id))] + ([_key(d, "kiosk", feature, str(kiosk_id))] if kiosk_id else [])
+    for key in keys:
+        await db[AI_USAGE].update_one({"_id": key, "n": {"$gt": 0}}, {"$inc": {"n": -1}})
 
 
 async def cap_reached(db: AsyncDatabase) -> bool:
