@@ -101,6 +101,7 @@ const Signup = named(auth, 'Signup');
 const ForgotPassword = named(auth, 'ForgotPassword');
 const AdminLogin = named(auth, 'AdminLogin');
 const AdminSetup = named(auth, 'AdminSetup');
+const AdminInvite = lazy(() => import('./pages/auth/AdminInvite')); // Team and access (PR U2): the emailed invite
 const Welcome = named(auth, 'Welcome'); // "What would you like to do?" after sign-up; "Add another role"
 const QuickStart = named(auth, 'QuickStart'); // each role's quick start and first results (its own chunk)
 const legal = () => import('./pages/legal/Legal');
@@ -494,6 +495,7 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/setup" element={<AdminSetup />} />
+        <Route path="/admin/invite" element={<AdminInvite />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/refund-policy" element={<RefundPolicy />} />

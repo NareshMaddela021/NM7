@@ -175,43 +175,13 @@ async def test_quality_audit(client, outbox, razorpay, db, admin_client):
     assert (await q.put(f"/api/admin/quality/{order['id']}", json={"scores": [1]})).status_code == 422
 
 
-async def test_team(admin_client, db, make_client):
+async def test_team(admin_client):
+    # Team and access (PR U2): invites, role changes and the last-Owner rule are tested in test_admin_team.py
     owner = await admin_client()
     team = (await owner.get("/api/admin/team")).json()
     assert [t["role"] for t in team] == ["owner"] and team[0]["twoStep"] and team[0]["lastLogin"]
-    r = await owner.post(
-        "/api/admin/team", json={"email": "ops2@nm7.si", "name": "Ops", "role": "ops", "password": PASSWORD}
-    )
-    assert (
-        r.status_code == 201 and r.json()["otpauthUri"].startswith("otpauth://") and len(r.json()["recoveryCodes"]) > 0
-    )
-    new_id = r.json()["id"]
-    assert (
-        await owner.post(
-            "/api/admin/team", json={"email": "ops2@nm7.si", "name": "x", "role": "ops", "password": PASSWORD}
-        )
-    ).status_code == 409
-    r = await owner.patch(f"/api/admin/team/{new_id}", json={"role": "support"})
-    assert [t["role"] for t in r.json()] == ["owner", "support"]
-    me = team[0]["id"]
-    assert err(await owner.patch(f"/api/admin/team/{me}", json={"disabled": True})) == "not_yourself"
-    r = await owner.patch(f"/api/admin/team/{new_id}", json={"disabled": True})
-    assert r.json()[1]["disabled"] is True
-    assert await actions(db) == ["team.added", "team.changed", "team.changed"]
-
-
-async def test_last_owner_is_kept(admin_client):
-    owner = await admin_client()
-    second = await admin_client("owner", "owner2@nm7.si")
-    team = (await second.get("/api/admin/team")).json()
-    first_id = team[0]["id"]
-    assert (await second.patch(f"/api/admin/team/{first_id}", json={"role": "ops"})).status_code == 200
-    assert (await owner.get("/api/admin/team")).status_code == 401  # role change signs them out
-    second_id = team[1]["id"]
-    third = await admin_client("owner", "owner3@nm7.si")
-    await third.patch(f"/api/admin/team/{second_id}", json={"disabled": True})
-    r = await second.get("/api/admin/team")
-    assert r.status_code == 401
+    assert team[0]["status"] == "active" and team[0]["accessUntil"] is None
+    assert (await owner.post("/api/admin/team", json={"email": "ops2@nm7.si"})).status_code == 405  # no hand-over
 
 
 async def test_setup_status(client, admin_client):

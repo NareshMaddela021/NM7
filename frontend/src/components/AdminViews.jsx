@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { VIEW_LABELS, backToAdmin, bannerText, switchTo } from '../lib/adminViews';
 import { useAuth } from '../lib/auth';
-import { ROLES } from '../pages/admin/roles';
+import { adminCan } from '../pages/admin/roles';
 import '../styles/admin-views.css';
 
 /** "You are viewing as Student (admin preview) · Back to Admin": in the page flow at the very top, so it never covers
@@ -33,7 +33,7 @@ export const ROLES_IN_MENU = ['jobseeker', 'student', 'expert', 'company', 'coll
 export function SwitchToItems({ onError }) {
   const { user } = useAuth();
   const [busy, setBusy] = useState('');
-  const roles = ROLES_IN_MENU.filter((r) => !NEEDS[r] || (ROLES[user?.adminRole]?.can || []).includes(NEEDS[r]));
+  const roles = ROLES_IN_MENU.filter((r) => !NEEDS[r] || adminCan(user).includes(NEEDS[r]));
   const open = async (r) => {
     setBusy(r);
     try { await switchTo(r); } catch (e) { setBusy(''); onError?.(e?.message || 'Couldn’t open that view.'); }

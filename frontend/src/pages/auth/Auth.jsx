@@ -19,6 +19,7 @@ import { backToAdmin, bannerText } from '../../lib/adminViews';
 import { addRoles, fits, roleFor, roleFromLink, rolesOf, switchRole } from '../../lib/roles';
 import '../../styles/admin-ops.css';
 import { IcCheck, IcKey, IcShield } from '../../components/icons';
+import QrCode from '../../components/QrCode';
 
 const isPreview = import.meta.env.VITE_PREVIEW === '1';
 // "Continue with Google": its own small chunk; it renders nothing while the server has no Google client ID.
@@ -345,7 +346,7 @@ export function AdminLogin() {
           run(async () => { const r = await adminPassword(email, password); if (r.signedIn) nav(next?.startsWith('/admin') ? next : '/admin', { replace: true }); else setStep(r); });
         }}>
           <span className="ad-auth-top"><span className="ad-auth-ic"><IcKey size={22} /></span><span className="ad-auth-kicker">STEP 1 OF 2 · PASSWORD</span><span className="ad-auth-steps" aria-hidden="true"><i className="on" /><i /></span></span>
-          <p className="ad-auth-help">Use your Nm7 work email. After the password you’ll enter a code from your authenticator app.</p>
+          <p className="ad-auth-help">Use the email your admin sign-in was set up with, and your admin password (not your Nm7 account password). Then enter a code from your authenticator app.</p>
           <Field id="ad-e" name="email" label="Work email" type="email" autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
           <Field id="ad-p" name="password" label="Password" type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
           {err && <p role="alert" className="error" style={{ margin: 0 }}>{err}</p>}
@@ -373,16 +374,6 @@ export function AdminLogin() {
 }
 
 /* ---------- one-time owner setup: /admin/setup (live only) ---------- */
-function QrCode({ text, size = 200 }) {
-  const [src, setSrc] = useState('');
-  useEffect(() => {
-    let on = true;
-    // Made in the browser: the authenticator secret never goes to another website.
-    import('qrcode').then((m) => m.default.toDataURL(text, { width: size, margin: 1 })).then((u) => on && setSrc(u)).catch(() => {});
-    return () => { on = false; };
-  }, [text, size]);
-  return src ? <img src={src} width={size} height={size} alt="QR code for your authenticator app" style={{ background: '#fff', borderRadius: 8, padding: 6 }} /> : <div style={{ width: size, height: size }} aria-busy="true" />;
-}
 
 export function AdminSetup() {
   const [f, setF] = useState({ token: '', email: '', name: '', password: '', confirm: '' });
