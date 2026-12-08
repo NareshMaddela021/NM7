@@ -1,7 +1,7 @@
 // Customer dashboard frame: a grouped side menu on desktop, bottom tab bar + a grouped "More" sheet on phones (round P:
 // the new design; the links and their order inside each group are unchanged). Round W: the frame is components/AppShell
 // (full width, a full-height side menu that folds to icons); phones keep the bottom tabs (phone="none").
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import { useMe, unreadCount, syncFromBuilder, reloadMe } from '../../lib/customerStore';
@@ -15,10 +15,11 @@ import AppShell from '../../components/AppShell';
 import StatusPill from './StatusPill';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
-import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
-import { phoneTabs, tabLabel } from '../../lib/meTabs';
-import { chooseSaved, resolveMenu, sameMenu, toSaved, visibleGroups } from '../../lib/meMenu';
+import { phoneTabs } from '../../lib/meTabs';
+import { groupLabel, isNew, localToday, mergeMenu, pageHeading, sameMenu, toSaved, visibleGroups } from '../../lib/meMenu';
+import { namedNav, navEntry } from './menuNav';
 import { usePageMeta } from '../../lib/meta';
 import { navMeta } from '../../lib/navTitle';
 import { useFriendsUnread } from '../../lib/shareCards';
@@ -92,13 +93,18 @@ const artFor = (pathname) => {
   return SECTION_ART[group?.[0]] || SECTION_ART.Overview;
 };
 
-/** A dashboard page's header: title, line under it, buttons, and the section's small dotted shape (desktop only). */
+/** Admin's "Also use as the page heading" (Admin > Setup > Dashboard menu): (pathname) => the new h1, or ''. */
+const HeadingContext = createContext(null);
+
+/** A dashboard page's header: title, line under it, buttons, and the section's small dotted shape (desktop only).
+ * When Admin renamed this page's menu item and ticked "Also use as the page heading", the h1 is the new name. */
 export function MeHead({ title, sub, right }) {
   const { pathname } = useLocation();
   const [shape, tint] = artFor(pathname);
+  const heading = useContext(HeadingContext)?.(pathname);
   return (
     <div className="me-head">
-      <div className="stack g4 me-head-text"><h1 className="display me-h1">{title}</h1>{sub && <span className="small muted">{sub}</span>}</div>
+      <div className="stack g4 me-head-text"><h1 className="display me-h1">{heading || title}</h1>{sub && <span className="small muted">{sub}</span>}</div>
       {right && <div className="row g8 me-head-right">{right}</div>}
       <span className="me-head-art" aria-hidden="true" data-tint={tint}><Still shape={shape} tint={tint} className="me-head-still" /></span>
     </div>
@@ -124,12 +130,14 @@ export default function MeLayout() {
   const defaults = meGroups(student);
   const menuOpts = { defaultTabs: phoneTabs(autoOn), noTab: autoOn ? [] : ['auto'] };
   const adminDefault = simple?.menuDefault?.[role];
-  const menu = resolveMenu(defaults, chooseSaved(simple?.menu?.[role], adminDefault), menuOpts);
+  // Admin's names, sections and shortcuts reach everyone; a person with their own menu keeps its order and hiding
+  const menu = mergeMenu(defaults, simple?.menu?.[role], adminDefault, menuOpts);
+  const today = simple?.today || localToday(); // the "New" tag's end date: the server's date (this device's: display only)
   const [edit, setEdit] = useState(null); // { menu, phone } while the editor is open (nothing is saved until Done)
   const [saving, setSaving] = useState(false);
   const TABS = menu.tabs;
   const groups = visibleGroups(menu);
-  const here = (k) => { const to = ME_NAV.find((n) => n[0] === k)[1]; return pathname === to || pathname.startsWith(`${to}/`); };
+  const here = (k) => { const e = navEntry(menu, ME_NAV, k); if (!e || e.external) return false; const to = e.to.split('?')[0]; return pathname === to || pathname.startsWith(`${to}/`); };
   const moreKeys = groups.find(([g]) => g === MORE_GROUP)?.[1] || [];
   // an empty section is left out of the menu; More stays while it holds the Hidden list
   const navGroups = groups.some(([g]) => g === MORE_GROUP) || !menu.hidden.length ? groups : [...groups, [MORE_GROUP, []]];
@@ -140,11 +148,11 @@ export default function MeLayout() {
   // the Easy dashboard (Phase 4): people whose dashboard is Simple land there; everyone can switch at the top
   const [t] = useLang();
   const go = useNavigate();
-  usePageMeta(navMeta(pathname, ME_NAV, { home: '/me', generic: 'My dashboard' })); // the tab title: this page's name (Batch E item 46)
+  usePageMeta(navMeta(pathname, namedNav(menu, ME_NAV), { home: '/me', generic: 'My dashboard', renamed: Object.keys(menu.names || {}) })); // the tab title: this page's name (Batch E item 46), Admin's name when renamed
   useEffect(() => { loadSimple().then(setSimple, () => {}); }, []);
   if (simple?.on && simple.mode === 'simple' && pathname === '/me') return <Navigate to="/me/simple" replace />;
   const openEdit = (phone) => { setMore(false); setEdit({ menu, phone }); };
-  const defaultMenu = () => resolveMenu(defaults, adminDefault, menuOpts); // "Reset to default": Admin's default if set
+  const defaultMenu = () => mergeMenu(defaults, null, adminDefault, menuOpts); // "Reset to default": Admin's default if set
   const saveMenu = async (next) => {
     // the same as the default: nothing of their own is kept, so they follow the default (and Admin's later changes)
     const saved = sameMenu(next, defaultMenu()) ? null : toSaved(next);
@@ -160,16 +168,30 @@ export default function MeLayout() {
   const hiddenLinks = (cls) => menu.hidden.length > 0 && (
     <div className="me-group" role="group" aria-label="Hidden" data-testid="me-hidden">
       <span className={`me-group-h ${cls}`} aria-hidden="true">Hidden</span>
-      {menu.hidden.map((k) => link(ME_NAV.find((n) => n[0] === k)))}
+      {menu.hidden.map((k) => link(k))}
     </div>
   );
   const toSimple = async () => { try { await savePrefs({ mode: 'simple' }); } catch { /* open it anyway */ } go('/me/simple'); };
-  const link = ([k, to, l, Ic], cls = 'admin-link') => (
-    <NavLink key={k} to={to} end={to === '/me'} className={cls} title={l}>
-      <Ic style={{ flex: 'none' }} /><span className="app-side-text">{l}</span>
-      {k === 'messages' && unread > 0 && <span className="badge b-danger" style={{ marginLeft: 'auto', padding: '1px 7px', fontSize: 11 }} aria-label={`${unread} unread`}>{unread}</span>}
-    </NavLink>
-  );
+  // one menu link: Admin's name (as text), the "New" tag until its end date, and for an outside link a new tab with
+  // rel="noopener noreferrer" and the small external-link icon
+  const link = (k, cls = 'admin-link') => {
+    const e = navEntry(menu, ME_NAV, k);
+    if (!e) return null;
+    const { Icon } = e;
+    const inner = (
+      <>
+        <Icon style={{ flex: 'none' }} /><span className="app-side-text">{e.label}</span>
+        {isNew(menu, k, today) && <span className="badge b-accent me-new" data-testid={`me-new-${k}`}>New</span>}
+        {e.external && <IcExternal size={14} className="me-ext" />}
+        {k === 'messages' && unread > 0 && <span className="badge b-danger" style={{ marginLeft: 'auto', padding: '1px 7px', fontSize: 11 }} aria-label={`${unread} unread`}>{unread}</span>}
+      </>
+    );
+    if (e.external) {
+      return <a key={k} href={e.to} target="_blank" rel="noopener noreferrer" className={cls} title={`${e.label} (opens another website)`} data-external="true">{inner}<span className="sr-only"> (opens another website)</span></a>;
+    }
+    return <NavLink key={k} to={e.to} end={e.to === '/me'} className={cls} title={e.label}>{inner}</NavLink>;
+  };
+  const moreName = groupLabel(menu, MORE_GROUP);
   return (
     <>
       <Header variant="me" right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to="/builder" state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }}>Open builder</Link></span>} />
@@ -178,14 +200,14 @@ export default function MeLayout() {
         foot={<span className="xs muted">Signed in as <strong>{me.account.name}</strong></span>}
         nav={navGroups.map(([g, keys]) => (g === MORE_GROUP ? (
           <details key={g} className="me-group me-more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} data-testid="me-more">
-            <summary className="admin-link" title="More"><IcGrid style={{ flex: 'none' }} /><span className="app-side-text">More</span></summary>
-            <div role="group" aria-label={g} className="me-group">{keys.map((k) => link(ME_NAV.find((n) => n[0] === k)))}</div>
+            <summary className="admin-link" title={moreName}><IcGrid style={{ flex: 'none' }} /><span className="app-side-text">{moreName}</span></summary>
+            <div role="group" aria-label={moreName} className="me-group">{keys.map((k) => link(k))}</div>
             {hiddenLinks('app-side-h')}
           </details>
         ) : (
-          <div key={g} className="me-group" role="group" aria-label={g}>
-            <span className="me-group-h app-side-h" aria-hidden="true">{g}</span>
-            {keys.map((k) => link(ME_NAV.find((n) => n[0] === k)))}
+          <div key={g} className="me-group" role="group" aria-label={groupLabel(menu, g)}>
+            <span className="me-group-h app-side-h" aria-hidden="true">{groupLabel(menu, g)}</span>
+            {keys.map((k) => link(k))}
           </div>
         ))).concat(
           <button key="edit-menu" type="button" className="admin-link me-edit-menu" title="Edit menu" onClick={() => openEdit(false)} data-testid="edit-menu"><IcEdit style={{ flex: 'none' }} /><span className="app-side-text">Edit menu</span></button>,
@@ -199,22 +221,24 @@ export default function MeLayout() {
           </div>
         )}
         {!me.loading && <StatusPill routeKey={pathname} />}
-        {!me.loading && <Outlet />}
+        {!me.loading && <HeadingContext.Provider value={(p) => pageHeading(menu, ME_NAV, p)}><Outlet /></HeadingContext.Provider>}
       </AppShell>
       {/* phones: bottom tabs */}
       <nav aria-label="My dashboard (tabs)" className="me-tabs">
-        {TABS.map((k) => ME_NAV.find((n) => n[0] === k)).map(([k, to, _l, Ic]) => (
-          <NavLink key={k} to={to} end={to === '/me'} data-tab={k}><Ic size={20} />{tabLabel(k, _l)}</NavLink>
-        ))}
+        {TABS.map((k) => navEntry(menu, ME_NAV, k)).filter(Boolean).map(({ key: k, to, tab, Icon, external }) => (external ? (
+          <a key={k} href={to} target="_blank" rel="noopener noreferrer" data-tab={k} title={`${tab} (opens another website)`}><Icon size={20} />{tab}<span className="sr-only"> (opens another website)</span></a>
+        ) : (
+          <NavLink key={k} to={to} end={to === '/me'} data-tab={k}><Icon size={20} />{tab}</NavLink>
+        )))}
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)}><IcMenu size={20} />More{unread > 0 && <span className="dot" aria-label={`${unread} unread messages`} />}</button>
       </nav>
       {more && (
         <MoreSheet onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
           <button type="button" className="admin-link me-edit-menu" onClick={() => openEdit(true)} data-testid="edit-menu-phone"><IcEdit style={{ flex: 'none' }} /><span>Edit menu</span></button>
           {groups.map(([g, keys]) => keys.filter((k) => !TABS.includes(k)).length > 0 && (
-            <div key={g} className="me-group" role="group" aria-label={g}>
-              <span className="me-group-h" aria-hidden="true">{g}</span>
-              {keys.filter((k) => !TABS.includes(k)).map((k) => link(ME_NAV.find((n) => n[0] === k)))}
+            <div key={g} className="me-group" role="group" aria-label={groupLabel(menu, g)}>
+              <span className="me-group-h" aria-hidden="true">{groupLabel(menu, g)}</span>
+              {keys.filter((k) => !TABS.includes(k)).map((k) => link(k))}
             </div>
           ))}
           {hiddenLinks('')}

@@ -24,3 +24,17 @@ describe('tab title per page', () => {
     expect(admin('/admin')).toBe('Dashboard · Admin');
   });
 });
+
+describe('tab title with Admin’s names (Dashboard menu)', () => {
+  const named = [['home', '/me', 'Start'], ['messages', '/me/messages', 'Inbox'], ['profile', '/me/profile', 'Job Profile'], ['learn', '/me/learn', 'My paths']];
+  const t = (p) => navMeta(p, named, { home: '/me', generic: 'My dashboard', renamed: ['messages', 'learn', 'home'] }).title;
+  it('a renamed item’s own page gets the new name, also over a route-table title', () => {
+    expect(t('/me/messages')).toBe('Inbox');
+    expect(t('/me/learn/')).toBe('My paths');
+    expect(t('/me')).toBe('Start');
+  });
+  it('items not renamed, and the pages under a renamed one, keep their titles', () => {
+    expect(t('/me/profile')).toBe(me('/me/profile'));
+    expect(t('/me/learn/data-analyst')).toBe(navMeta('/me/learn/data-analyst', named, { home: '/me', generic: 'My dashboard' }).title);
+  });
+});

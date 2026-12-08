@@ -33,7 +33,7 @@ from app.core.schemas import CamelModel
 from app.core.time import now
 from app.orgs.ats import _list, all_skills, ats_score, printed
 from app.orgs.scope import OrgScope
-from app.simple.me_menu import MenuIn
+from app.simple.me_menu import MenuIn, live_default, menu_today
 from app.site import get_site, lang_for, langs_on
 
 router = APIRouter(prefix="/api/me/simple", tags=["easy dashboard"])
@@ -117,6 +117,7 @@ def mode_of(prefs: dict[str, Any], site: dict[str, Any], college: bool, hint: st
 async def home(db: DB, auth: CustomerAuth, hint: str | None = None) -> dict[str, Any]:
     uid = auth.user.id
     site = await get_site(db)
+    today = menu_today()
     u = await db[USERS].find_one({"_id": uid}, {"simple": 1, "auto_apply": 1, "name": 1}) or {}
     prefs = u.get("simple") or {}
     counts = {
@@ -139,7 +140,9 @@ async def home(db: DB, auth: CustomerAuth, hint: str | None = None) -> dict[str,
         "menu": prefs.get("menu") if isinstance(prefs.get("menu"), dict) else {},
         # Admin's default menu per role (None = Nm7's built-in order): used while the person has no menu of their own,
         # and by their "Reset to default" (Admin > Setup > Dashboard menu)
-        "menuDefault": site["me_menu"],
+        # (Admin's names, sections and shortcuts; "New" tags past their end date left out by the server's date)
+        "menuDefault": {r: live_default(m, today) for r, m in site["me_menu"].items()},
+        "today": today.isoformat(),  # the "New" tags count by the server's date
         "name": (u.get("name") or "").split(" ")[0],
         "next": next_step(
             await resume_for(db, uid),

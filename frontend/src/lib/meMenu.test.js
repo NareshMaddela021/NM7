@@ -258,3 +258,236 @@ describe('the editor history', () => {
     expect(undoHistory(h)).toBe(h); // nothing left to undo
   });
 });
+
+/* ---------- Dashboard menu upgrade: Admin's names, sections and shortcuts ---------- */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import {
+  ITEM_NAME, MAX_ITEMS, MAX_SECTIONS, SECTION_NAME, TARGETS, addItem, addSection, cleanName, decodeName, extrasOf, groupLabel, isNew, isTarget,
+  itemLabel, linkIssue, mergeMenu, menuIssues, nameIssue, newId, pageHeading, removeItem, removeSection, renameGroup, renameItem, sameAdminMenu,
+  setHeading, setNewUntil, targetIssue, toAdminSaved, undoOpen, withCustom,
+} from './meMenu';
+import { fromQuery } from './jobSearch';
+import { ROADMAPS, roleById } from './learnPaths';
+import { ME_NAV } from '../pages/me/MeLayout';
+
+const OPTS = { defaultTabs: TABS };
+const SHORT = { key: 'x_mock01', name: 'Mock tests', icon: 'book', to: '/me/practice/mock', external: false, section: 's_tests1' };
+const ADMIN = {
+  groups: [['Overview', ['home', 'orders', 'messages']], ['s_tests1', ['x_mock01']], ['Jobs', ['jobs', 'auto', 'hire']], ['Resume tools', ['resumes', 'profile']], ['More', ['covers', 'settings', 'help']]],
+  hidden: ['covers'],
+  tabs: ['home', 'resumes'],
+  names: { resumes: 'CV studio' },
+  groupNames: { Jobs: 'Work &amp; offers' },
+  sections: [{ id: 's_tests1', name: 'Tests' }],
+  items: [SHORT],
+};
+
+describe('names: plain text, lengths, no links', () => {
+  it('items 2-28 characters, sections 2-24', () => {
+    expect(nameIssue('A', ITEM_NAME)).toContain('at least 2');
+    expect(nameIssue('ab', ITEM_NAME)).toBe('');
+    expect(nameIssue('x'.repeat(28), ITEM_NAME)).toBe('');
+    expect(nameIssue('x'.repeat(29), ITEM_NAME)).toContain('at most 28');
+    expect(nameIssue('x'.repeat(24), SECTION_NAME)).toBe('');
+    expect(nameIssue('x'.repeat(25), SECTION_NAME)).toContain('at most 24');
+    expect(nameIssue('   spaced    out  ', ITEM_NAME)).toBe('');
+    expect(cleanName('   spaced    out  ')).toBe('spaced out');
+  });
+  it('rejects < >, links and bare domains; keeps ordinary words and &', () => {
+    for (const bad of ['<b>Jobs</b>', 'a > b', 'https://x.com', 'Visit www.site', 'nm7.si jobs', 'go to example.co.in', 'javascript:alert', 'data:x', 'mailto:me']) expect(nameIssue(bad, ITEM_NAME), bad).not.toBe('');
+    for (const ok of ['Jobs & offers', 'My CV, my way', 'Practice (new)', 'ఉద్యోగాలు', 'Step 1: start']) expect(nameIssue(ok, ITEM_NAME), ok).toBe('');
+  });
+  it('names stored escaped by the server come back as plain text', () => {
+    expect(decodeName('Work &amp; offers')).toBe('Work & offers');
+    expect(decodeName('Tom&#x27;s &quot;tips&quot;')).toBe('Tom\'s "tips"');
+    expect(decodeName('&amp;lt;')).toBe('&lt;'); // one step only
+  });
+});
+
+describe('outside links and the allow-list', () => {
+  it('https links only, and only with the tick', () => {
+    expect(linkIssue('https://example.org/jobs?x=1#top')).toBe('');
+    for (const bad of ['javascript:alert(1)', 'JavaScript:alert(1)', 'data:text/html,hi', 'http://example.org', '//example.org', 'https://', 'https://example', 'https://user@example.org', 'https://example.org:8443/', 'https://exa mple.org', 'https://example.org/"onmouseover', 'ftp://example.org', ' ', `https://example.org/${'a'.repeat(300)}`]) {
+      expect(linkIssue(bad), bad).not.toBe('');
+    }
+    expect(targetIssue('https://example.org', false)).not.toBe(''); // no tick: an nm7 page only
+    expect(targetIssue('https://example.org', true)).toBe('');
+    expect(targetIssue('/me/practice/mock', false)).toBe('');
+    expect(targetIssue('/me/practice/mock', true)).not.toBe(''); // the tick needs an https link
+    expect(targetIssue('/admin', false)).not.toBe('');
+    expect(targetIssue('/me/practice/../../admin', false)).not.toBe('');
+  });
+  it('the allow-list holds every menu page and the deep pages, all real routes', () => {
+    const app = readFileSync(fileURLToPath(new URL('../App.jsx', import.meta.url)), 'utf8');
+    const meRoutes = [...app.slice(app.indexOf('<Route path="/me" element={C(<MeLayout />)}>')).matchAll(/<Route path="([^"/][^"]*)"/g)].map((m) => m[1]).slice(0, 80);
+    const routeOk = (path) => {
+      if (path === '/me' || path === '/jobs') return true;
+      const rest = path.replace(/^\/me\//, '');
+      return meRoutes.some((r) => new RegExp(`^${r.replace(/:[a-zA-Z]+/g, '[^/]+').replace(/\/\*$/, '(/.*)?')}$`).test(rest));
+    };
+    for (const { to } of TARGETS) expect(routeOk(to.split('?')[0]), to).toBe(true);
+    for (const [, to] of ME_NAV) expect(isTarget(to), to).toBe(true);
+    for (const deep of ['/me/practice/mock', '/me/practice/daily', '/me/practice/aptitude/essay', '/me/practice/aptitude']) expect(isTarget(deep)).toBe(true);
+    // learning paths: real, ready roadmaps
+    const paths = TARGETS.filter((t) => t.to.startsWith('/me/learn/'));
+    expect(paths.length).toBeGreaterThan(0);
+    for (const { to } of paths) { const slug = to.split('/').pop(); expect(ROADMAPS[slug], slug).toBeTruthy(); expect(roleById(slug)?.ready, slug).toBe(true); }
+    // Find jobs with filters: the job search reads these query params
+    expect(fromQuery('experience=fresher').experience).toEqual(['fresher']);
+    expect(fromQuery('jobType=internship').jobType).toEqual(['internship']);
+    expect(fromQuery('workType=remote').workType).toEqual(['remote']);
+    for (const t of TARGETS.filter((x) => x.to.startsWith('/jobs?'))) {
+      const s = fromQuery(t.to.split('?')[1]);
+      expect(s.experience.length + s.jobType.length + s.workType.length, t.to).toBeGreaterThan(0);
+    }
+  });
+  it('a stored link that breaks the rules is dropped, never shown', () => {
+    const ex = extrasOf({ items: [{ ...SHORT, key: 'x_bad001', to: 'javascript:alert(1)', external: true }, { ...SHORT, key: 'x_bad002', to: '/admin' }, SHORT] });
+    expect(ex.items.map((i) => i.key)).toEqual(['x_mock01']);
+  });
+});
+
+describe('Admin’s menu: names, sections and items laid over the defaults', () => {
+  it('Admin’s default as is for people without a menu of their own', () => {
+    const m = mergeMenu(DEF, null, ADMIN, OPTS);
+    expect(names(m)).toEqual(['Overview', 's_tests1', 'Jobs', 'Resume tools', 'More']);
+    expect(groupLabel(m, 'Jobs')).toBe('Work & offers');
+    expect(groupLabel(m, 's_tests1')).toBe('Tests');
+    expect(itemLabel(m, 'resumes', 'My resumes')).toBe('CV studio');
+    expect(itemLabel(m, 'x_mock01')).toBe('Mock tests');
+    expect(keysOf(m, 's_tests1')).toEqual(['x_mock01']);
+    expect(m.hidden).toEqual(['covers']);
+    expect(m.tabs).toEqual(['home', 'resumes']);
+  });
+  it('a person’s own menu keeps its order, hiding and bar, and gets Admin’s names, sections and items', () => {
+    const own = { groups: [['Resume tools', ['profile', 'resumes']], ['Jobs', ['hire', 'jobs', 'auto']]], hidden: ['auto'], tabs: ['home', 'jobs'] };
+    const m = mergeMenu(DEF, own, ADMIN, OPTS);
+    expect(keysOf(m, 'Resume tools')).toEqual(['profile', 'resumes']);
+    expect(keysOf(m, 'Jobs')).toEqual(['hire', 'jobs', 'auto']);
+    // their order; the new section next to the section it follows in the defaults (Resume tools)
+    expect(names(m)).toEqual(['Overview', 'Resume tools', 's_tests1', 'Jobs', 'More']);
+    expect(m.hidden).toEqual(['auto']); // theirs, not Admin's
+    expect(m.tabs).toEqual(['home', 'jobs']);
+    expect(itemLabel(m, 'resumes', 'My resumes')).toBe('CV studio');
+    expect(groupLabel(m, 'Jobs')).toBe('Work & offers');
+    expect(keysOf(m, 's_tests1')).toEqual(['x_mock01']); // the new item, in its default section
+  });
+  it('a new item goes to its default section, also an nm7 one, at the end', () => {
+    const admin = { items: [{ ...SHORT, key: 'x_fresh1', to: '/jobs?experience=fresher', section: 'Jobs' }] };
+    const own = { groups: [['Jobs', ['hire', 'jobs']]], hidden: [], tabs: [] };
+    expect(keysOf(mergeMenu(DEF, own, admin, OPTS), 'Jobs')).toEqual(['hire', 'jobs', 'auto', 'x_fresh1']);
+    // a person who already moved it keeps it where they put it
+    const moved = { groups: [['Resume tools', ['x_fresh1', 'resumes', 'profile']]], hidden: [], tabs: [] };
+    const m = mergeMenu(DEF, moved, admin, OPTS);
+    expect(keysOf(m, 'Resume tools')[0]).toBe('x_fresh1');
+    expect(keysOf(m, 'Jobs')).not.toContain('x_fresh1');
+  });
+  it('an item whose section is gone goes to More; removed items and sections drop out of personal menus', () => {
+    expect(withCustom(DEF, extrasOf({ items: [{ ...SHORT, section: 's_gone99' }] }))[3][1].at(-1)).toBe('x_mock01');
+    const own = { groups: [['s_old001', ['x_old001']], ['Jobs', ['x_old001', 'jobs']]], hidden: ['x_old001'], tabs: ['home', 'x_old001'] };
+    const m = mergeMenu(DEF, own, null, OPTS);
+    expect(names(m)).toEqual(['Overview', 'Jobs', 'Resume tools', 'More']);
+    expect(m.groups.flatMap(([, k]) => k)).not.toContain('x_old001');
+    expect(m.hidden).toEqual([]);
+    expect(m.tabs).toEqual(['home']);
+  });
+  it('the page heading tick: that item’s own page only, and only when renamed', () => {
+    const nav = [['practice', '/me/practice'], ['resumes', '/me/resumes']];
+    const m = setHeading(renameItem(mergeMenu(DEF, null, null), 'practice', 'Practice zone', 'Practice'), 'practice', true);
+    expect(pageHeading(m, nav, '/me/practice')).toBe('Practice zone');
+    expect(pageHeading(m, nav, '/me/practice/')).toBe('Practice zone');
+    expect(pageHeading(m, nav, '/me/practice/mock')).toBe('');
+    expect(pageHeading(m, nav, '/me/resumes')).toBe('');
+    expect(pageHeading(setHeading(m, 'practice', false), nav, '/me/practice')).toBe('');
+  });
+});
+
+describe('the New tag', () => {
+  const m = setNewUntil(mergeMenu(DEF, null, null), 'jobs', '2026-12-10');
+  it('shows up to and including its end date, then goes by itself', () => {
+    expect(isNew(m, 'jobs', '2026-12-08')).toBe(true);
+    expect(isNew(m, 'jobs', '2026-12-10')).toBe(true);
+    expect(isNew(m, 'jobs', '2026-12-11')).toBe(false);
+    expect(isNew(m, 'jobs', '2027-01-01')).toBe(false);
+    expect(isNew(m, 'auto', '2026-12-08')).toBe(false);
+    expect(isNew(m, 'jobs', undefined)).toBe(false);
+    expect(isNew(setNewUntil(m, 'jobs', ''), 'jobs', '2026-12-08')).toBe(false);
+  });
+  it('a malformed date is dropped', () => {
+    expect(extrasOf({ newUntil: { jobs: '2026-13-01', auto: 'soon', hire: '2026-12-31' } }).newUntil).toEqual({ hire: '2026-12-31' });
+  });
+});
+
+describe('Admin’s edits and the checks before Save', () => {
+  const base = () => mergeMenu(DEF, null, null, OPTS);
+  it('rename and reset; nm7’s own name counts as no rename', () => {
+    let m = renameItem(base(), 'jobs', '  Applied   jobs ', 'Applications');
+    expect(m.names).toEqual({ jobs: 'Applied jobs' });
+    m = renameItem(m, 'jobs', 'Applications', 'Applications');
+    expect(m.names).toEqual({});
+    m = renameGroup(base(), 'Jobs', 'Work');
+    expect(m.groupNames).toEqual({ Jobs: 'Work' });
+    expect(renameGroup(m, 'Jobs', '').groupNames).toEqual({});
+  });
+  it('sections: added before More, removed only when empty; at most MAX_SECTIONS', () => {
+    let m = addSection(base(), 's_abcd01', 'Tests');
+    expect(names(m)).toEqual(['Overview', 'Jobs', 'Resume tools', 's_abcd01', 'More']);
+    m = addItem(m, { ...SHORT, section: 's_abcd01' });
+    expect(removeSection(m, 's_abcd01')).toBe(m); // not empty
+    expect(removeSection(m, 'Jobs')).toBe(m); // nm7's sections stay
+    m = removeItem(m, 'x_mock01');
+    expect(names(removeSection(m, 's_abcd01'))).not.toContain('s_abcd01');
+    let full = base();
+    for (let i = 0; i < MAX_SECTIONS + 2; i += 1) full = addSection(full, `s_full0${i}`, `Section ${i}`);
+    expect(full.sections).toHaveLength(MAX_SECTIONS);
+  });
+  it('items: only Admin’s can be removed; at most MAX_ITEMS', () => {
+    const m = base();
+    expect(removeItem(m, 'jobs')).toBe(m);
+    let full = m;
+    for (let i = 0; i < MAX_ITEMS + 2; i += 1) full = addItem(full, { ...SHORT, key: `x_item${String(i).padStart(2, '0')}`, section: 'Jobs' });
+    expect(full.items).toHaveLength(MAX_ITEMS);
+  });
+  it('menuIssues: lengths, < >, links, duplicate section names (any case), Overview first and More last', () => {
+    expect(menuIssues(base())).toEqual([]);
+    expect(menuIssues(renameGroup(base(), 'Jobs', 'resume tools')).join()).toContain('Two sections are called');
+    expect(menuIssues(addSection(base(), 's_abcd01', 'OVERVIEW')).join()).toContain('Two sections are called');
+    expect(menuIssues({ ...base(), names: { jobs: '<i>x</i>' } }).join()).toContain('no < or >');
+    expect(menuIssues({ ...base(), names: { jobs: 'x' } }).join()).toContain('at least 2');
+    expect(menuIssues({ ...base(), groupNames: { Jobs: 'see nm7.si' } }).join()).toContain('No links');
+    expect(menuIssues(addItem(base(), { ...SHORT, to: 'http://x.com', external: true, section: 'Jobs' })).join()).toContain('https://');
+    const swapped = { ...base(), groups: [base().groups[1], base().groups[0], ...base().groups.slice(2)] };
+    expect(menuIssues(swapped).join()).toContain('Overview stays first');
+    const moreFirst = { ...base(), groups: [...base().groups.slice(0, 1), base().groups.at(-1), ...base().groups.slice(1, -1)] };
+    expect(menuIssues(moreFirst).join()).toContain('More stays last');
+  });
+  it('toAdminSaved: only the extras in use; an item’s section follows where it was moved', () => {
+    expect(toAdminSaved(base())).toEqual(toSaved(base()));
+    let m = addItem(base(), { ...SHORT, section: 'Jobs' });
+    m = moveTo(m, 'x_mock01', 'Resume tools');
+    expect(toAdminSaved(m).items[0].section).toBe('Resume tools');
+    expect(toAdminSaved(setHeading(base(), 'jobs', true)).heading).toBeUndefined(); // the tick counts only for a renamed item
+    expect(sameAdminMenu(base(), renameItem(base(), 'jobs', 'Applied', 'Applications'))).toBe(false);
+    expect(sameMenu(base(), renameItem(base(), 'jobs', 'Applied', 'Applications'))).toBe(true); // the layout is the same
+  });
+  it('the editor’s Undo counts a rename as a change', () => {
+    const h = startHistory(base());
+    expect(pushHistory(h, renameItem(base(), 'jobs', 'Applied', 'Applications')).past).toHaveLength(1);
+  });
+  it('fresh ids match the patterns', () => {
+    expect(newId('s')).toMatch(/^s_[a-z0-9]{8}$/);
+    expect(newId('x')).toMatch(/^x_[a-z0-9]{8}$/);
+  });
+});
+
+describe('Undo last save: 7 days', () => {
+  it('open within 7 days of the save, closed after', () => {
+    const at = '2026-12-01T10:00:00Z';
+    expect(undoOpen(at, '2026-12-01T10:00:00Z')).toBe(true);
+    expect(undoOpen(at, '2026-12-08T10:00:00Z')).toBe(true);
+    expect(undoOpen(at, '2026-12-08T10:00:01Z')).toBe(false);
+    expect(undoOpen(at, '2026-11-30T10:00:00Z')).toBe(false);
+    expect(undoOpen(undefined, '2026-12-02T10:00:00Z')).toBe(false);
+  });
+});
