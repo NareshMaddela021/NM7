@@ -51,10 +51,13 @@ function nextAnswer(was, body) {
   };
 }
 
-/** One topic's answers: { answers: { qid: answer }, record(qid, { choice, right, seconds, hints }), error }. */
+/** One topic's answers: { answers: { qid: answer }, record(qid, { choice, right, seconds, hints }), error, share }.
+ *  `share` is the latest right answer's share block from the server ({ qid, panel, note, firstSolve, streak, points };
+ *  components/PracticeShare.jsx), live only. */
 export function useTopicAnswers(topic) {
   const [answers, setAnswers] = useState({});
   const [error, setError] = useState('');
+  const [share, setShare] = useState(null);
   useEffect(() => {
     setAnswers({}); setError('');
     if (!topic) return undefined;
@@ -74,12 +77,14 @@ export function useTopicAnswers(topic) {
       local.set({ ...l, answers: { ...(l.answers || {}), [qid]: nextAnswer((l.answers || {})[qid], body) } });
       return;
     }
+    setShare(null); // never a stale Share button while the server answers
     try {
-      const saved = await http(`/api/me/aptitude/answers/${qid}`, { method: 'PUT', body });
+      const { share: sh, ...saved } = await http(`/api/me/aptitude/answers/${qid}`, { method: 'PUT', body });
       setAnswers((a) => ({ ...a, [qid]: saved })); setError('');
+      if (sh) setShare({ ...sh, qid });
     } catch (e) { setError(e.message); }
   }, []);
-  return { answers, record, error };
+  return { answers, record, error, share };
 }
 
 /** Saves a finished test: { kind, topic, limitSeconds, usedSeconds, items: [{ qid, choice, right, seconds, flagged }] }. */

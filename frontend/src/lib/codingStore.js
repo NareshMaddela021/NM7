@@ -71,13 +71,15 @@ function localView(c) {
 }
 
 /** One problem: { saved: { codes, notes, submissions, solved } | null, setCode(lang, code), setNotes(text),
- *  passed(lang, code, submission), submitted(submission), saving, savedOnce, error }. Code and notes autosave a moment
+ *  passed(lang, code, submission), submitted(submission), saving, savedOnce, error, share }. `share`: the server's
+ *  share block after an accepted submit (the once-a-day panel or first-practice note; components/PracticeShare.jsx). Code and notes autosave a moment
  *  after typing (each language on its own). */
 export function useProblem(id) {
   const [saved, setSaved] = useState(null);
   const [saving, setSaving] = useState(false);
   const [savedOnce, setSavedOnce] = useState(false);
   const [error, setError] = useState('');
+  const [share, setShare] = useState(null); // the server's share block after an accepted submit (live only)
   const pending = useRef({});
   const timer = useRef(null);
   useEffect(() => {
@@ -112,9 +114,13 @@ export function useProblem(id) {
     setSaved((s) => ({ ...(s || shape(null)), solved: (s?.solved || false) || pass, submissions: [sub, ...(s?.submissions || [])].slice(0, 50) }));
     const { [lang]: _drop, ...rest } = pending.current;
     pending.current = rest;
-    try { await put(id, { lang, code, submission, ...(pass ? { passed: true } : {}) }); setError(''); setSavedOnce(true); } catch (e) { setError(e.message); }
+    try {
+      const r = await put(id, { lang, code, submission, ...(pass ? { passed: true } : {}) });
+      setError(''); setSavedOnce(true);
+      if (r?.share) setShare(r.share);
+    } catch (e) { setError(e.message); }
   }, [id]);
   const passed = useCallback((lang, code, submission) => record(lang, code, submission, true), [record]);
   const submitted = useCallback((lang, code, submission) => record(lang, code, submission, false), [record]);
-  return { saved, setCode, setNotes, passed, submitted, saving, savedOnce, error };
+  return { saved, setCode, setNotes, passed, submitted, saving, savedOnce, error, share };
 }

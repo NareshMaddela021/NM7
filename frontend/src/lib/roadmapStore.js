@@ -89,7 +89,7 @@ export function useRoadmap(slug) {
         : action.kind === 'remove' ? await http(`${base}/proof`, { method: 'DELETE' })
           : await http(`${base}/${action.kind}`, { method: 'POST', body: { [action.kind]: action.on } });
     setProg((p) => ({ ...p, tasks: r.tasks, started: true }));
-    return r.tasks[tid];
+    return r.share ? { ...r.tasks[tid], share: r.share } : r.tasks[tid]; // share: the first "done with proof" only
   }, [slug]);
   return { prog, save, saving, error, recordQuiz, taskAction };
 }

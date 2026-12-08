@@ -12,6 +12,14 @@
                                               anything URL-like, rules.has_link), reaction (fire, clap, muscle), card
                                               (one of my share cards; at most 20 a day, IST), challenge (one of my
                                               challenges). Nothing else: no files, no photos, no other fields.
+  POST   /api/me/friends/cards {to: [uid], card: {kind, item?}, note?}
+                                              a private card (share after practice, app/social/practice.py) to up to
+                                              20 friends at once: one card message each, with a small payload (kind
+                                              streak, score or solved, numbers from my own records, a page on nm7 from
+                                              rules.CARD_ROUTES) and the optional note (200 characters, no links). It
+                                              makes no share record and no public /s/ link. Only accepted friends with
+                                              no block either way get it (a pending request gets nothing, and nothing
+                                              is kept for later); each friend counts as one of the 20 cards a day.
   POST   /api/me/friends/{uid}/block          ends the friendship; no requests, messages or suggestions either way
   DELETE /api/me/friends/blocks/{uid}         unblock (they are not friends again until both accept)
   POST   /api/me/friends/{uid}/report {reason, note, block}   Admin -> Settings -> Friend reports
@@ -436,14 +444,17 @@ async def messages(other: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     return {"messages": [_msg_out(m, uid) for m in reversed(rows)]}
 
 
-async def _take_card(db, uid: str, t: datetime) -> None:
-    """One card more today, refused at CARDS_A_DAY (the count is an IST day; two sends at once can't pass it)."""
+async def _take_card(db, uid: str, t: datetime, n: int = 1) -> None:
+    """n cards more today (one per friend), refused when they don't all fit in CARDS_A_DAY (the count is an IST day;
+    two sends at once can't pass it: the update only matches a count with room for all n)."""
+    if not 1 <= n <= S.CARDS_A_DAY:
+        raise ApiError(429, "card_limit", f"You can send up to {S.CARDS_A_DAY} cards a day. More tomorrow.")
     key = S.cards_key(uid, t)
     try:
         await db[SOCIAL_MARKS].find_one_and_update(
-            {"_id": key, "n": {"$lt": S.CARDS_A_DAY}},
+            {"_id": key, "n": {"$lt": S.CARDS_A_DAY - n + 1}},
             {
-                "$inc": {"n": 1},
+                "$inc": {"n": n},
                 "$setOnInsert": {
                     "user_id": uid,
                     "kind": "cards",
@@ -455,6 +466,11 @@ async def _take_card(db, uid: str, t: datetime) -> None:
             upsert=True,
         )
     except DuplicateKeyError:
+        if n > 1:
+            left = max(0, S.CARDS_A_DAY - await cards_today(db, uid))
+            cards = "1 card" if left == 1 else f"{left} cards"
+            msg = f"You have {cards} left today. Pick fewer friends, or send more tomorrow."
+            raise ApiError(429, "card_limit", msg) from None
         raise ApiError(429, "card_limit", f"You can send up to {S.CARDS_A_DAY} cards a day. More tomorrow.") from None
 
 
@@ -505,6 +521,86 @@ async def send(other: str, body: MessageIn, auth: CustomerAuth, db: DB) -> dict[
     await db[FRIEND_MESSAGES].insert_one(m)
     await db[FRIENDSHIPS].update_one({"_id": f["_id"]}, {"$set": {"updated_at": t, "last": last}})
     return _msg_out(m, uid)
+
+
+# ---------- private cards (share after practice) ----------
+
+
+class CardWhat(CamelModel):
+    model_config = ConfigDict(extra="forbid")  # what the card says comes from my records, never from the browser
+
+    kind: Literal["streak", "daily", "solve", "answer", "mock", "essay", "proof"]
+    item: str | None = Field(None, max_length=80)
+
+
+class CardsIn(CamelModel):
+    model_config = ConfigDict(extra="forbid")
+
+    to: list[str] = Field(min_length=1, max_length=S.CARDS_A_DAY)
+    card: CardWhat
+    note: str | None = Field(None, max_length=1000)
+
+
+async def friend_ids(db, uid: str) -> set[str]:
+    """My accepted friends."""
+    rows = db[FRIENDSHIPS].find({"users": uid, "status": "accepted"}, {"_id": 1})
+    return {S.other(f["_id"], uid) async for f in rows}
+
+
+@me.post("/cards", status_code=201)
+async def send_cards(body: CardsIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    """A private card to one or more friends: one friend message each (kind card, with the card payload and the
+    optional note). No share record and no public /s/ link is made. Only accepted friends with no block either way get
+    it; each one counts as one of today's cards."""
+    from app.social.practice import card_record
+
+    uid = auth.user.id
+    note = None
+    if body.note is not None and body.note.strip():
+        try:
+            note = S.clean_note(body.note)
+        except S.NoteError as e:
+            raise ApiError(422, e.code, e.message) from None
+    made = await card_record(db, uid, body.card.kind, body.card.item)
+    mine, theirs = await _blocks(db, uid)
+    ok, skipped = S.card_recipients(uid, body.to, await friend_ids(db, uid), mine | theirs)
+    people = await _users(db, ok)  # deleted or disabled accounts get nothing
+    skipped += [x for x in ok if x not in people]
+    ok = [x for x in ok if x in people]
+    if not ok:
+        raise ApiError(404, "not_friends", "You can send cards only to friends.")
+    key = f"friend-msg:{uid}"
+    await rate_limit.check(db, key, MESSAGE_RULES, "Slow down a little, then try again.")
+    t = now()
+    await _take_card(db, uid, t, len(ok))
+    await rate_limit.record(db, key)
+    rows = []
+    for other in ok:
+        m: dict[str, Any] = {
+            "_id": new_id(),
+            "pair": S.pair_id(uid, other),
+            "from": uid,
+            "to": other,
+            "kind": "card",
+            "card": made["card"],
+            "at": t,
+            "day": P.ist_day(t),
+            "read_at": None,
+            "created_at": t,
+        }
+        if note:
+            m["text"] = note
+        rows.append(m)
+    await db[FRIEND_MESSAGES].insert_many(rows)
+    await db[FRIENDSHIPS].update_many(
+        {"_id": {"$in": [m["pair"] for m in rows]}}, {"$set": {"updated_at": t, "last": "Sent a card"}}
+    )
+    return {
+        "sent": len(rows),
+        "skipped": len(skipped),
+        "cardsLeftToday": max(0, S.CARDS_A_DAY - await cards_today(db, uid)),
+        "card": made["card"],
+    }
 
 
 # ---------- block and report ----------

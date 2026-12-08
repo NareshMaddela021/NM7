@@ -11,6 +11,8 @@ problems they solved (every test passed), and the IST days with a solve (for the
 
 A solve is the browser's word: practice never counts as a verified score (only official skill checks do). The first
 solve of a problem in the question bank earns practice points by its level (app/seek/points.py); a re-solve earns none.
+A passed save also carries `share` (app/social/practice.py): the once-a-day "Today's set done" panel or first-practice
+note, and firstSolve (the first accepted solve of that problem; never true on a repeat).
 """
 
 import re
@@ -27,6 +29,7 @@ from app.core.schemas import CamelModel
 from app.core.time import IST, ist_day, now
 from app.me.service import ms
 from app.seek import daily, points
+from app.social import practice as social_practice
 from app.trust import retention as R
 
 me = APIRouter(prefix="/api/me", tags=["job seekers"])
@@ -136,15 +139,21 @@ async def save(pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, 
     doc = await db[CODING_PROGRESS].find_one_and_update(
         {"_id": f"{uid}:{pid}"}, update, upsert=True, return_document=True
     )
+    share = None
     if body.passed:
-        if not doc.get("solved_at"):
-            await db[CODING_PROGRESS].update_one({"_id": doc["_id"]}, {"$set": {"solved_at": t}})
+        first = False
+        if not doc.get("solved_at"):  # the first accepted solve: only one request can set solved_at
+            r = await db[CODING_PROGRESS].update_one({"_id": doc["_id"], "solved_at": None}, {"$set": {"solved_at": t}})
+            first = bool(r.modified_count)
         today = ist_day(t)
         oldest = ist_day(t - timedelta(days=KEEP_DAYS))
         await db[CODING_DAYS].update_one(
             {"_id": uid}, {"$addToSet": {"days": today}, "$set": {"updated_at": t}}, upsert=True
         )
         await db[CODING_DAYS].update_one({"_id": uid}, {"$pull": {"days": {"$lt": oldest}}})
-        await daily.mark_solved(db, uid, pid, t)  # counts for today's daily set when it is one of its items
-        await points.on_solve(db, uid, pid, t)  # practice points: once per problem, by its level (never raises)
-    return view(doc, pid)
+        in_set = await daily.mark_solved(db, uid, pid, t)  # counts for today's daily set when it is one of its items
+        got = await points.on_solve(db, uid, pid, t)  # practice points: once per problem, by its level (never raises)
+        # share after practice: the "Today's set done" panel, the first-practice note, firstSolve
+        share = await social_practice.after_practice(db, uid, in_set=in_set, got=got, first_solve=first, at=t)
+    out = view(doc, pid)
+    return {**out, "share": share} if share is not None else out

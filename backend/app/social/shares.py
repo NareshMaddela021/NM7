@@ -3,7 +3,11 @@
   POST   /api/me/shares {kind, item?, title?, theme, size?, showCollege, photo, image?}
                          a new card. kind: solve (item = a problem I solved), daily (today's set, finished), mock (item
                          = a finished mock test attempt), streak (my activity streak), milestone (item = a milestone I
-                         reached). What the card says is worked out here from my own records, never taken from the
+                         reached), answer (item = an aptitude / pseudocode / technical MCQ question I solved), essay
+                         (item = my AI-checked essay), proof (item = slug:task, a learning-path task done with proof).
+                         Only this makes a public link (/s/<code>): a card sent to friends inside nm7 doesn't
+                         (POST /api/me/friends/cards).
+                         What the card says is worked out here from my own records, never taken from the
                          browser (the one exception: a problem's title, which the server's question bank doesn't have;
                          it is checked by rules.clean_title). photo: profile (my profile photo, read when the card is
                          drawn, so removing the photo removes it from my cards), upload (a photo just for this card:
@@ -128,12 +132,13 @@ R.register(
 R.register(
     R.DataType(
         "share_milestones",
-        "Share prompts already offered (7/30/100-day streak, first Hard, ...)",
+        "Share prompts already offered (7/30/100-day streak, first Hard, ..., and the day the practice panel or note "
+        "was offered)",
         1095,
         90,
         1825,
         SOCIAL_MARKS,
-        note="Deleted 3 years after the milestone, or with the account",
+        note="Deleted 3 years after the milestone (the once-a-day practice offers after 3 days), or with the account",
     )
 )
 
@@ -239,7 +244,7 @@ async def prompt(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 class ShareIn(CamelModel):
     model_config = ConfigDict(extra="forbid")  # a card never takes code, answers or anything else
 
-    kind: Literal["solve", "daily", "mock", "streak", "milestone"]
+    kind: Literal["solve", "daily", "mock", "streak", "milestone", "answer", "essay", "proof"]
     item: str | None = Field(None, max_length=60)
     title: str | None = Field(None, max_length=120)
     theme: Literal["violet", "night", "sunrise"] = "violet"
@@ -307,6 +312,10 @@ async def _action(db, uid: str, body: ShareIn, college: str | None) -> dict[str,
         if not await db[SOCIAL_MARKS].find_one({"_id": f"{uid}:m:{key}"}, {"_id": 1}):
             raise ApiError(404, "not_found", "Reach this milestone first, then share it.")
         return {"action": S.milestone_text(key, college)}
+    if body.kind in ("answer", "essay", "proof"):  # share after practice (app/social/practice.py)
+        from app.social.practice import card_record
+
+        return {"action": (await card_record(db, uid, body.kind, body.item))["action"]}
     return {}  # streak: from the stats
 
 
@@ -566,7 +575,11 @@ async def export(db, uid: str) -> dict[str, Any]:
         {"milestone": m["key"], "at": ms(m.get("created_at")), "offeredAt": ms(m.get("shown_at"))}
         async for m in db[SOCIAL_MARKS].find({"user_id": uid, "kind": "milestone"}).sort("created_at", 1)
     ]
-    return {"cards": cards, "milestones": marks}
+    offers = [
+        {"offer": m["kind"].removeprefix("practice_"), "day": m.get("day"), "at": ms(m.get("created_at"))}
+        async for m in db[SOCIAL_MARKS].find({"user_id": uid, "kind": {"$in": ["practice_panel", "practice_note"]}})
+    ]
+    return {"cards": cards, "milestones": marks, "practiceOffers": offers}
 
 
 async def erase(db, uid: str) -> dict[str, int]:

@@ -3,6 +3,8 @@
 // wrong, the solution, the shortcut, the common mistake and similar questions; then Next / Previous. Easy / Medium /
 // Hard chips filter the list, "All questions" jumps to any question, and the topic shows x/100 solved. A topic whose
 // questions are in the app opens here even before it is live (for review); one without questions says Coming soon.
+// Live: after a right answer the server's share block may show the once-a-day "Today's set done" panel or the
+// first-practice note (PracticeShare), and a Share button only on the first right answer to that question.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -12,6 +14,7 @@ import { useTopicAnswers } from '../../../lib/aptitude/store';
 import { Level } from './PracticeHome';
 import { Explain, Options, QuestionBody, Similar } from './aptitude/parts';
 import DailyBack from './DailyBack';
+import PracticeShare, { FirstSolveShare } from '../../../components/PracticeShare';
 import '../../../styles/practice.css';
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
@@ -29,7 +32,7 @@ export function useTicker(running, resetKey) {
   return secs;
 }
 
-function Practice({ q, list, passages, answer, onRecord, index, count, onMove }) {
+function Practice({ q, list, passages, answer, onRecord, index, count, onMove, share }) {
   const [chosen, setChosen] = useState(null);
   const [checked, setChecked] = useState(false);
   const [hints, setHints] = useState(0);
@@ -71,6 +74,7 @@ function Practice({ q, list, passages, answer, onRecord, index, count, onMove })
             {right ? <><IcCheck size={16} /> Right. </> : <><IcX size={16} /> Not right. The answer is {LETTERS[q.answer]}: {q.options[q.answer]}. </>}
             <span className="small">Time: {clock(secs)}{hints ? ` · ${hints} hint${hints > 1 ? 's' : ''}` : ''}</span>
           </p>
+          {right && <FirstSolveShare share={share?.qid === q.id ? share : null} what={{ kind: 'answer', item: q.id }} label="Share this" testid="ap-share" />}
           <Explain q={q} chosen={chosen} />
           <Similar q={q} list={list} />
         </div>
@@ -91,7 +95,7 @@ export default function AptitudeTopic() {
   const [list, setList] = useState(null);
   const [passages, setPassages] = useState({});
   const [failed, setFailed] = useState(false);
-  const { answers, record, error } = useTopicAnswers(topic?.available ? topic.id : '');
+  const { answers, record, error, share } = useTopicAnswers(topic?.available ? topic.id : '');
   useEffect(() => {
     let on = true;
     setList(null); setFailed(false);
@@ -140,11 +144,12 @@ export default function AptitudeTopic() {
             <span className="px-bar" role="progressbar" aria-valuenow={solved} aria-valuemin={0} aria-valuemax={topic.total} aria-label={`${topic.name}: solved`}><span style={{ width: `${Math.round((solved / topic.total) * 100)}%` }} /></span>
           </div>
           {error && <p className="error" role="alert">{error}</p>}
+          <PracticeShare share={share} />
           <div className="px-chips" role="group" aria-label="Level">
             {CHIPS.map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={level === k} onClick={() => go({ level: k, q: '' })} data-testid={`ap-chip-${k}`}>{l}</button>)}
           </div>
           {q ? (
-            <Practice key={q.id} q={q} list={list} passages={passages} answer={answers[q.id]} onRecord={record} index={index} count={shown.length} onMove={(d) => go({ q: shown[index + d]?.id })} />
+            <Practice key={q.id} q={q} list={list} passages={passages} answer={answers[q.id]} onRecord={record} index={index} count={shown.length} onMove={(d) => go({ q: shown[index + d]?.id })} share={share} />
           ) : <p className="small muted">No question at this level yet.</p>}
           <details className="ap-all">
             <summary>All questions ({shown.length})</summary>

@@ -2,13 +2,14 @@
 // accepted, or a challenge link accepted). Friends can send only share cards (up to 20 a day), challenges, reactions
 // (fire, clap, strong: icons with words, never emoji) and notes of up to 200 characters with no links; the server
 // refuses anything else, links included. No files or photos. Every friend can be blocked or reported. "People you may
-// know" are members of the same college; "Hide me" takes you out of other people's suggestions.
+// know" are members of the same college; "Hide me" takes you out of other people's suggestions. A private card sent
+// from a practice page (no public link) shows what the friend did with a button to the same page and quick reactions.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Dialog, Spinner, useToast } from '../../components/ui';
 import { IcClap, IcFlag, IcFlame, IcMuscle, IcUsers, IcX } from '../../components/icons';
 import {
-  NOTE_MAX, REACTIONS, REPORT_REASONS, acceptRequest, blockFriend, getFriends, getMessages, listShares, noteIssue,
+  CARD_TITLE, NOTE_MAX, REACTIONS, REPORT_REASONS, acceptRequest, cardButton, blockFriend, getFriends, getMessages, listShares, noteIssue,
   refreshFriendsUnread, removeFriend, reportFriend, saveFriendSettings, sendMessage, sendRequest, unblock,
 } from '../../lib/shareCards';
 import { fmtWhen } from './shared';
@@ -22,12 +23,38 @@ export function Reaction({ kind, size = 16 }) {
   return <span className="row g4 fr-reaction">{I && <I size={size} />}<span>{REACTION_NAME[kind] || kind}</span></span>;
 }
 
-function Bubble({ m, friend }) {
+/** A private card a friend sent from a practice page (no public link): what they did, the numbers, a button to the
+ *  same page on nm7 (only pages on the allow-list, lib/shareCards cardRouteOk) and quick reactions. */
+export function PrivateCard({ card, text, mine, onReact }) {
+  const btn = cardButton(card);
+  return (
+    <span className="stack g4 fr-pcard" data-testid="fr-pcard">
+      <strong className="small row g4">{card.kind === 'streak' && <IcFlame size={14} />}{CARD_TITLE[card.kind] || 'Card'}</strong>
+      <span className="small">{card.action}</span>
+      {(card.streak > 0 || card.points > 0 || card.score != null) && (
+        <span className="xs muted" data-testid="fr-pcard-nums">
+          {[card.streak > 0 && `Day ${card.streak} streak`, card.points > 0 && `+${card.points} points today`, card.score != null && `${card.score}${card.outOf === 100 ? '%' : card.outOf ? `/${card.outOf}` : ''}`].filter(Boolean).join(' · ')}
+        </span>
+      )}
+      {text && <span className="small" style={{ whiteSpace: 'pre-wrap' }}>{text}</span>}
+      {btn && <Link to={btn.to} className="btn btn-outline sc-btn" data-testid="fr-pcard-go">{btn.label}</Link>}
+      {!mine && onReact && (
+        <span className="row g4 wrap" role="group" aria-label="React to this card">
+          {REACTIONS.map(([k, l]) => <button key={k} type="button" className="chip" onClick={() => onReact(k)} aria-label={`Send ${l}`} data-testid={`fr-pcard-react-${k}`}><Reaction kind={k} size={14} /></button>)}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Bubble({ m, friend, onReact }) {
+  const privateCard = m.kind === 'card' && m.card && !m.card.code;
   return (
     <div className={`mbubble ${m.mine ? 'me' : 'them'}`} data-testid="fr-msg">
       {m.kind === 'note' && <span style={{ whiteSpace: 'pre-wrap' }}>{m.text}</span>}
       {m.kind === 'reaction' && <Reaction kind={m.reaction} />}
-      {m.kind === 'card' && <span className="stack g4"><strong className="small">Share card</strong><span className="small">{m.card.action}</span><Link to={m.card.url} className="small">Open the card</Link></span>}
+      {privateCard && <PrivateCard card={m.card} text={m.text} mine={m.mine} onReact={onReact} />}
+      {m.kind === 'card' && !privateCard && <span className="stack g4"><strong className="small">Share card</strong><span className="small">{m.card.action}</span><Link to={m.card.url} className="small">Open the card</Link></span>}
       {m.kind === 'challenge' && <span className="stack g4"><strong className="small">Challenge</strong><span className="small">{m.challenge.title || 'A practice problem'}</span><Link to={`/me/challenge/${m.challenge.code}`} className="small">{m.mine ? 'See you vs them' : 'Accept the challenge'}</Link></span>}
       <span className="mbubble-meta">{m.mine ? 'You' : friend.name} · {fmtWhen(m.at)}</span>
     </div>
@@ -101,7 +128,7 @@ function Conversation({ friend, cardsLeft, onChanged }) {
         </span>
       </header>
       <div className="mchat acc-chat-body" aria-live="polite">
-        {!msgs ? <Spinner /> : msgs.length === 0 ? <span className="small muted acc-chat-hi">Say well done with a reaction, or send a card.</span> : msgs.map((m) => <Bubble key={m.id} m={m} friend={friend} />)}
+        {!msgs ? <Spinner /> : msgs.length === 0 ? <span className="small muted acc-chat-hi">Say well done with a reaction, or send a card.</span> : msgs.map((m) => <Bubble key={m.id} m={m} friend={friend} onReact={(k) => post({ kind: 'reaction', reaction: k })} />)}
         <span ref={end} />
       </div>
       <div className="acc-composer">

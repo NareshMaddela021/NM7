@@ -9,11 +9,13 @@ import { IcArrowLeft, IcCalendar, IcSpark } from '../../../components/icons';
 import { FALLBACK } from '../../../lib/essay';
 import { checkEssay, essayAvailable, getEssay, queueEssay } from '../../../lib/essay/api';
 import EssayFeedback from './essay/EssayFeedback';
+import SharePrompt from '../../../components/SharePrompt';
 import { EssayNotAvailable, Quota } from './EssayHome';
 import '../../../styles/practice.css';
 import '../../../styles/essay.css';
 
-/** The essay and its feedback, with Check now / Check tomorrow for a saved one. `onChange(essay)` after an action. */
+/** The essay and its feedback, with Check now / Check tomorrow for a saved one. `onChange(essay)` after an action.
+ *  Once the AI checked it (live only): Share my score (a card to friends inside nm7, or a public card). */
 export function EssayResult({ essay, onChange }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -40,6 +42,7 @@ export function EssayResult({ essay, onChange }) {
       )}
       {err && <p className="px-note bad" role="alert">{err}</p>}
       <EssayFeedback feedback={essay.feedback} basic={essay.basic} note={essay.note || (waiting && essay.aiOn === false ? FALLBACK : '')} waiting={waiting} />
+      {essay.state === 'checked' && essay.overall != null && <SharePrompt what={{ kind: 'essay', item: essay.id }} label="Share my score" testid="es-share" />}
     </div>
   );
 }

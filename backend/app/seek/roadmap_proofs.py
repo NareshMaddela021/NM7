@@ -23,7 +23,7 @@ valid https link; a proof saved without a kind gets the kind its content shows; 
 shows "Add proof", and can't be shown on the Job Profile.
 
 Practice points (app/seek/points.py): marking a task done with proof awards 25, once per task (undo and redo give
-nothing more).
+nothing more). That reply also carries share.firstSolve (true only that first time) for the page's Share button.
 
 DPDP: purpose (show your own work, and on your Job Profile only when you tick it), retention (with the roadmap
 progress: 3 years after the last change, or until removed or the account is deleted; schedule entry
@@ -52,7 +52,7 @@ from pydantic import Field
 
 from app.auth.deps import CustomerAuth
 from app.core import rate_limit
-from app.core.db import DB, ROADMAP_PROGRESS, ROADMAP_PROOFS
+from app.core.db import DB, POINTS_LEDGER, ROADMAP_PROGRESS, ROADMAP_PROOFS
 from app.core.errors import ApiError
 from app.core.filenames import slug as name_slug
 from app.core.pii import has_id_number
@@ -60,6 +60,7 @@ from app.core.schemas import CamelModel
 from app.core.time import now
 from app.me.service import ms
 from app.seek import points
+from app.seek import points_rules as P
 from app.seek.roadmaps import slug_of, view
 from app.trust import retention as R
 
@@ -345,8 +346,12 @@ async def set_done(slug: str, tid: str, body: DoneIn, auth: CustomerAuth, db: DB
     if body.done:
         if not proof_of(await _task(db, uid, slug, tid)):
             raise ApiError(409, "proof_needed", "Add your proof first, then mark the task as done.")
+        award = P.award_key(uid, "proof", f"{slug}:{tid}")
+        first = not await db[POINTS_LEDGER].find_one({"_id": award}, {"_id": 1})  # never done with proof before
         doc = await _write(db, uid, slug, {f"tasks.{tid}.done": True, f"tasks.{tid}.done_at": now()})
         await points.on_proof(db, uid, slug, tid)  # practice points: 25, once per task even after an undo
+        # share after practice: a Share button only the first time this task is done with proof (never after a redo)
+        return {**view(doc, slug), "share": {"firstSolve": first}}
     else:  # undo done: hidden from the Job Profile again
         doc = await _write(db, uid, slug, {f"tasks.{tid}.done": False, f"tasks.{tid}.show": False})
     return view(doc, slug)

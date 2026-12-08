@@ -18,6 +18,16 @@ Milestones (a Share prompt once each): a 7, 30 and 100-day activity streak, the 
 test score (once for each new best, beating an earlier finished test) and top 10 in the college this week (once).
 
 The friend streak: the days in a row on which both friends practised (both had an activity on the points grid).
+
+Share after practice (app/social/practice.py): after a right answer on a practice page the server says what the page
+may show. The "Today's set done" panel when this solve finished today's Daily practice set (once per IST day, the
+server remembers it offered it); otherwise the small "Day N - Share" note when it was the day's first practice (the
+activity streak went up; once per IST day too); and a Share button only when it was the first right answer to that
+question (never on a repeat).
+
+Private cards to friends: a card sent inside nm7 is a friend message with a small payload (kind streak, score or
+solved, a few numbers, the words and a page on nm7 to open: only the pages in CARD_ROUTES). It makes no public share
+record and no /s/ link. Each friend it goes to counts as one card of the CARDS_A_DAY a day.
 """
 
 import re
@@ -110,6 +120,11 @@ def cards_key(uid: str, at: datetime) -> str:
 
 def under_card_limit(sent_today: int) -> bool:
     return int(sent_today) < CARDS_A_DAY
+
+
+def cards_fit(sent_today: int, n: int) -> bool:
+    """Whether n more cards (one per friend) still fit in today's limit."""
+    return int(n) >= 1 and int(sent_today) + int(n) <= CARDS_A_DAY
 
 
 # ---------- friendships ----------
@@ -272,3 +287,115 @@ def new_code() -> str:
 def grid_levels(grid: dict[str, Any]) -> list[list[int]]:
     """points_rules.grid(..., weeks=12) as levels only (a column per week, Monday first; days after today are -1)."""
     return [[(c["level"] if c else -1) for c in col] for col in grid.get("weeks") or []]
+
+
+# ---------- share after practice ----------
+
+OFFERS = ("panel", "note")
+
+
+def offer_key(uid: str, what: str, at: datetime) -> str:
+    """The once-a-day mark of an offer ("panel" or "note") for one person and IST day."""
+    if what not in OFFERS:
+        raise ValueError(what)
+    return f"{uid}:{what}:{P.ist_day(at)}"
+
+
+def practice_offer(*, first_solve: bool, set_done: bool, first_today: bool) -> dict[str, bool]:
+    """What a practice page may show after a right answer, before the once-a-day marks: the panel when this solve
+    finished today's set, else the note when it was the day's first practice; a Share button only on a first solve."""
+    return {
+        "panel": bool(set_done),
+        "note": bool(first_today) and not set_done,
+        "firstSolve": bool(first_solve),
+    }
+
+
+# ---------- private cards to friends ----------
+
+CARD_KINDS = ("streak", "score", "solved")
+# what the browser asks to send -> the card's kind (the numbers come from the server's records)
+SEND_KINDS = {
+    "streak": "streak",
+    "daily": "streak",
+    "solve": "solved",
+    "answer": "solved",
+    "proof": "solved",
+    "mock": "score",
+    "essay": "score",
+}
+# the only pages a card can open (all inside nm7; never another site)
+CARD_ROUTES = (
+    re.compile(r"^/me/practice/daily$"),
+    re.compile(r"^/me/practice/(?:coding|sql)/[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"),
+    re.compile(r"^/me/practice/aptitude/[a-z0-9][a-z0-9-]{1,39}(?:\?q=apt-[a-z0-9-]+-[emh][1-9][0-9]{0,2})?$"),
+    re.compile(r"^/me/practice/mock$"),
+    re.compile(r"^/me/learn/[a-z0-9][a-z0-9-]{1,59}$"),
+)
+TECH_TOPICS = ("ms-office", "networking-security", "cloud", "cs-fundamentals", "ai-literacy")
+QID_LEVEL = {"e": "easy", "m": "medium", "h": "hard"}
+PROOF_TEXT = "Finished a hands-on learning path task with proof"
+ACTION_MAX = 120
+
+
+def route_ok(path: Any) -> bool:
+    return isinstance(path, str) and any(r.fullmatch(path) for r in CARD_ROUTES)
+
+
+def answer_text(topic: str, level: str | None) -> str:
+    what = (
+        "a pseudocode question"
+        if topic == "pseudocode"
+        else "a technical MCQ"
+        if topic in TECH_TOPICS
+        else "an aptitude question"
+    )
+    lvl = f" ({LEVEL_NAMES[level]})" if level in LEVEL_NAMES else ""
+    return f"Solved {what}{lvl}"
+
+
+def essay_text(overall: Any) -> str:
+    return f"Scored {int(overall)}/10 in a Written English essay"
+
+
+def _count(v: Any, top: int = 100_000) -> int | None:
+    if v is None:
+        return None
+    if isinstance(v, bool) or not isinstance(v, int | float):
+        raise ValueError("a card number must be a number")
+    n = int(round(float(v)))
+    if n < 0 or n > top:
+        raise ValueError("a card number is out of range")
+    return n
+
+
+def card_payload(kind: str, *, action: str, route: str, streak: Any = None, points: Any = None, score: Any = None,
+                 out_of: Any = None, level: str | None = None) -> dict[str, Any]:  # fmt: skip
+    """A private card as stored in the friend message: only these fields, a route on CARD_ROUTES, plain words with no
+    link. Raises ValueError otherwise (the server builds it from its own records, so this is a last check)."""
+    if kind not in CARD_KINDS:
+        raise ValueError("unknown card kind")
+    if not route_ok(route):
+        raise ValueError("this page can't be on a card")
+    text = re.sub(r"\s+", " ", str(action or "")).strip()
+    if not text or len(text) > ACTION_MAX or has_link(text):
+        raise ValueError("bad card words")
+    out: dict[str, Any] = {"kind": kind, "action": text, "route": route, "private": True}
+    for k, v in (("streak", streak), ("points", points), ("score", score), ("outOf", out_of)):
+        n = _count(v)
+        if n is not None:
+            out[k] = n
+    if level in LEVEL_NAMES:
+        out["level"] = level
+    return out
+
+
+def card_recipients(me: str, to: list[str], friends: set[str], blocked: set[str]) -> tuple[list[str], list[str]]:
+    """(who gets the card, who doesn't): each person once, never me; only accepted friends with no block either way.
+    A pending request is not a friend: nothing is queued for later."""
+    seen: list[str] = []
+    for x in to:
+        if x and x != me and x not in seen:
+            seen.append(x)
+    ok = [x for x in seen if x in friends and x not in blocked]
+    return ok, [x for x in seen if x not in ok]
