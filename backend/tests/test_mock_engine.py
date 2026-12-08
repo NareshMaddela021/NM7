@@ -269,19 +269,96 @@ def test_a_browser_cannot_claim_accepted_without_passing_every_test():
 
 def test_weak_topics_are_the_low_ones_with_the_level_missed_most():
     a = _finish_with(fresh(3), [20, 0, 20, 0], [None, None])
+    for x in a["sections"][1]["items"]:
+        x["choice"] = _wrong(x["qid"])  # every reasoning question answered wrong
     topics = E.report_view(a)["topics"]
     weak = [t for t in topics if t["weak"]]
-    assert weak and all(t["pct"] < E.WEAK_PCT for t in weak)
-    kinds = {t["kind"] for t in weak}
-    assert kinds == {"aptitude", "coding"}  # every reasoning topic and both coding problems were missed
+    assert weak and all(t["pct"] < E.WEAK_PCT and t["answered"] >= E.WEAK_MIN_ANSWERED for t in weak)
+    assert {t["kind"] for t in weak} == {"aptitude"}  # coding was never submitted, so it is skipped, not weak
     reasoning = {x["id"] for x in E.bank()["topics"] if x["group"] == "reasoning"}
-    assert (
-        {t["topic"] for t in weak if t["kind"] == "aptitude"}
-        == {x["topic"] for x in a["sections"][1]["items"]}
-        <= reasoning
-    )
+    assert {t["topic"] for t in weak} <= {x["topic"] for x in a["sections"][1]["items"]} <= reasoning
     assert all(t["level"] in E.LEVELS for t in topics)
-    assert [t["pct"] for t in topics] == sorted(t["pct"] for t in topics)
+    answered = [t for t in topics if t["answered"]]
+    assert [t["pct"] for t in answered] == sorted(t["pct"] for t in answered)
+    assert all(t["answered"] == 0 for t in topics[len(answered) :])  # topics with nothing answered come last
+
+
+def _mcq(topic: str, level: str = "easy") -> dict:
+    """A bank question of the topic and level (any one)."""
+    return next(q for q in E.bank()["byId"].values() if q.get("topic") == topic and q.get("level") == level)
+
+
+def _attempt_of(rows: list[tuple[str, str]], coding: list[tuple[str, str | None]] = ()) -> dict:
+    """A finished attempt from (topic, "right" | "wrong" | "skip") rows and (topic, verdict | None) problems."""
+    items = []
+    for topic, how in rows:
+        q = _mcq(topic)
+        choice = None if how == "skip" else q["answer"] if how == "right" else (q["answer"] + 1) % 4
+        items.append({"qid": q["id"], "topic": topic, "level": "easy", "choice": choice})
+    probs = [
+        {
+            "pid": f"p{k}",
+            "topic": t,
+            "level": "easy",
+            "type": "code",
+            "result": {"passed": 1, "total": 1, "verdict": v} if v else None,
+        }
+        for k, (t, v) in enumerate(coding)
+    ]
+    return {"sections": [{"kind": "aptitude", "items": items}, {"kind": "coding", "problems": probs}]}
+
+
+def _topics_with_answers() -> list[str]:
+    return sorted({q["topic"] for q in E.bank()["byId"].values() if q.get("topic") and q.get("level") == "easy"})
+
+
+def test_weak_topics_count_only_answered_questions():
+    t = _topics_with_answers()
+    # 9 skipped and 1 wrong in one topic: one answer is too few; 2 wrong and 8 skipped in another: weak at 0%
+    a = _attempt_of([(t[0], "skip")] * 9 + [(t[0], "wrong")] + [(t[1], "skip")] * 8 + [(t[1], "wrong")] * 2)
+    rows = {r["topic"]: r for r in E.topic_stats(a)}
+    assert (rows[t[0]]["answered"], rows[t[0]]["skipped"], rows[t[0]]["weak"]) == (1, 9, False)
+    assert (rows[t[1]]["answered"], rows[t[1]]["pct"], rows[t[1]]["weak"]) == (2, 0, True)
+
+
+def test_a_skipped_only_topic_is_never_weak():
+    t = _topics_with_answers()
+    a = _attempt_of([(t[0], "skip")] * 10, [("arrays", None)])
+    rows = E.topic_stats(a)
+    assert not any(r["weak"] for r in rows) and all(r["pct"] == 0 and r["answered"] == 0 for r in rows)
+
+
+def test_weak_topics_sort_by_accuracy_then_answered_and_stop_at_five():
+    t = _topics_with_answers()
+    a = _attempt_of(
+        [(t[0], "right"), (t[0], "wrong"), (t[0], "wrong")]  # 33%, 3 answered
+        + [(t[1], "wrong")] * 2  # 0%, 2 answered
+        + [(t[2], "wrong")] * 4  # 0%, 4 answered
+        + [(t[3], "right"), (t[3], "wrong")]  # 50%
+        + [(t[4], "wrong")] * 3  # 0%, 3 answered
+        + [(t[5], "right"), (t[5], "wrong"), (t[5], "wrong"), (t[5], "wrong")]  # 25%
+        + [(t[6], "right")] * 2  # 100%: not weak
+        + [(t[7], "right"), (t[7], "wrong"), (t[7], "wrong"), (t[7], "wrong"), (t[7], "wrong")]  # 20%
+    )
+    weak = [r["topic"] for r in E.topic_stats(a) if r["weak"]]
+    assert weak == [t[2], t[4], t[1], t[7], t[5]]  # 0% (4, 3, 2 answered), then 20%, 25%; 33% and 50% cut at five
+    assert len(weak) == E.WEAK_MAX
+
+
+def test_a_submitted_coding_problem_counts_as_answered():
+    a = _attempt_of([], [("arrays", "wrong"), ("arrays", "error"), ("strings", None)])
+    rows = {r["topic"]: r for r in E.topic_stats(a)}
+    assert (rows["arrays"]["answered"], rows["arrays"]["right"], rows["arrays"]["weak"]) == (2, 0, True)
+    assert (rows["strings"]["answered"], rows["strings"]["skipped"], rows["strings"]["weak"]) == (0, 1, False)
+
+
+def test_an_old_finished_attempt_reads_with_the_new_rule():
+    a = fresh(3)
+    E.submit_test(a, T0 + secs(1))  # every question skipped
+    a["summary"] = {"score": 0, "max": 80, "pct": 0}  # stored by the old code
+    r = E.report_view(a)
+    assert r["topics"] and not any(t["weak"] for t in r["topics"])
+    assert all(s["skipped"] == s["count"] for s in r["sections"])
 
 
 def test_no_right_answers_before_the_test_is_over():

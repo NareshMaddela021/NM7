@@ -157,7 +157,7 @@ async def test_submit_sections_coding_results_and_the_report(client, outbox, clo
     assert report["summary"]["score"] == 25 and report["summary"]["max"] == 80
     item = s["numerical"]["items"][0]
     assert item["right"] is True and item["answer"] == item["choice"]
-    assert any(t["weak"] for t in report["topics"])
+    assert not any(t["weak"] for t in report["topics"])  # every answered question was right; skipped never count
     hist = (await client.get(URL)).json()["attempts"]
     assert hist[0]["id"] == aid and hist[0]["score"] == 25 and hist[0]["status"] == "finished"
 

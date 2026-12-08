@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import FIXTURE from './testFixture.json';
 import {
   GROUPS, LIVE_TOPICS, PER_TOPIC, PSEUDOCODE_TOPIC, TEST_KINDS, TOTAL_QUESTIONS, _setSourcesForTests, aptLive, aptTopicById, aptTopics, clock, idOrder, levelMix,
-  levelOfId, loadPassages, loadTopic, passageGroup, pickSet, planOf, rng, scoreTest, stateOf, topicOfId, topicsByGroup,
+  levelOfId, loadPassages, loadTopic, passageGroup, pickSet, planOf, rng, scoreTest, stateOf, topicOfId, topicsByGroup, notRightText, STATE_LABEL,
 } from './index';
 
 afterEach(() => _setSourcesForTests());
@@ -93,12 +93,26 @@ describe('scoring', () => {
     expect(scoreTest(items).usedSeconds).toBe(150);
     expect(items.map(stateOf)).toEqual(['right', 'wrong', 'skipped', 'right', 'right']);
   });
-  it('topic-wise rows and what to practise next (weakest first, with the level missed most)', () => {
+  it('topic-wise rows and what to practise next (weakest first, with the level got wrong or skipped most)', () => {
     const r = scoreTest(items, 200);
     expect(r.topics.map((t) => [t.topic, t.right, t.total, t.pct])).toEqual([['percentages', 1, 3, 33], ['seating', 2, 2, 100]]);
-    expect(r.next).toEqual([{ topic: 'percentages', level: 'easy', missed: 2, pct: 33 }]);
+    expect(r.next).toEqual([{ topic: 'percentages', level: 'easy', wrong: 1, skipped: 1, notReached: 0, pct: 33 }]);
+    expect(notRightText(r.next[0])).toBe('1 wrong, 1 skipped');
     expect(scoreTest(items.filter((x) => stateOf(x) === 'right')).next).toEqual([]);
     expect(scoreTest([]).accuracy).toBe(0);
+  });
+  it('a question never shown is not reached; one shown and left is skipped; an old item without seen is skipped', () => {
+    const more = [
+      { q: qs.percentages[0], choice: null, seconds: 12, seen: true },
+      { q: qs.percentages[1], choice: null, seconds: 0, seen: false },
+      { q: qs.percentages[2], choice: null, seconds: 0, seen: false },
+      { q: qs.seating[0], choice: null, seconds: 0 },
+    ];
+    expect(more.map(stateOf)).toEqual(['skipped', 'not-reached', 'not-reached', 'skipped']);
+    const r = scoreTest(more, 60);
+    expect(r).toMatchObject({ total: 4, right: 0, wrong: 0, skipped: 2, notReached: 2, answered: 0 });
+    expect(r.next.map(notRightText)).toEqual(['1 skipped, 2 not reached', '1 skipped']);
+    expect(more.map((x) => STATE_LABEL[stateOf(x)])).toEqual(['Skipped', 'Not reached', 'Not reached', 'Skipped']);
   });
   it('groups reading questions by passage', () => {
     const rc = qs['reading-comprehension'];

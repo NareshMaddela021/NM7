@@ -376,7 +376,8 @@ def test_sql_results_are_clipped_and_marked_per_dataset():
     assert got["code"]["marks"] == 10
     assert sec["score"] == 16 and sec["max"] == 20 and sec["right"] == 1
     kinds = {t["kind"]: t for t in r["topics"] if t["kind"] in ("sql", "coding")}
-    assert kinds["sql"]["topic"] == sql["topic"] and kinds["sql"]["weak"] is True
+    assert kinds["sql"]["topic"] == sql["topic"] and (kinds["sql"]["answered"], kinds["sql"]["right"]) == (1, 0)
+    assert kinds["sql"]["weak"] is False  # one submitted problem is too few to call a topic weak
     assert kinds["coding"]["weak"] is False
 
 

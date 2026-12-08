@@ -1,9 +1,10 @@
-// The report of a mock company test (/me/practice/mock/report/:id): the total and per-section score, accuracy and
-// average time per question (the server's clock), the tab-switch and full-screen counts, the weak topics (each opens
-// its practice page), the full review (aptitude and verbal: every question with my answer, the right one and the
-// solution; coding: my code and its test results; SQL: my query and its result on each dataset) and my attempt history
-// (best score and trend per test, filter by test). Sections of a shared-timer block say so; their time used is the
-// time spent on their questions.
+// The report of a mock company test (/me/practice/mock/report/:id): the total and per-section score, accuracy, the
+// questions skipped and average time per question (the server's clock), the tab-switch and full-screen counts, the
+// weak topics (each opens its practice page; only answered questions count, with a note when over half the test was
+// skipped), the full review (aptitude and verbal: every question with my answer, the right one and the solution;
+// coding: my code and its test results; SQL: my query and its result on each dataset) and my attempt history (best
+// score and trend per test, filter by test). Sections of a shared-timer block say so; their time used is the time
+// spent on their questions.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -12,7 +13,7 @@ import { LETTERS, LEVEL_NAME, clock, loadPassages, loadTopic } from '../../../li
 import { problemById } from '../../../lib/coding';
 import { loadProblem as loadSqlProblem } from '../../../lib/sql';
 import { langById } from '../../../lib/coding/langs';
-import { topicName, weakTopics } from '../../../lib/mock';
+import { sectionSkipped, skippedCount, skippedNote, topicName, weakTopics } from '../../../lib/mock';
 import { getAttempt, listTests, mockAvailable } from '../../../lib/mock/api';
 import { Level } from './PracticeHome';
 import { Explain, Options, QuestionBody, QuestionMap } from './aptitude/parts';
@@ -149,6 +150,8 @@ function SectionReview({ sec }) {
 
 export function Report({ report }) {
   const weak = useMemo(() => weakTopics(report), [report]);
+  const note = useMemo(() => skippedNote(report), [report]);
+  const noneAnswered = useMemo(() => skippedCount(report).answered === 0, [report]);
   const h = { tab: 0, fullscreen: 0, ...report.honesty };
   return (
     <div className="stack g16" data-testid="mk-report">
@@ -167,13 +170,14 @@ export function Report({ report }) {
         <h2 className="mcard-title" id="mk-h-sections">Section by section</h2>
         <div className="ap-table-wrap">
           <table className="ap-table mk-table" data-testid="mk-sections">
-            <thead><tr><th scope="col">Section</th><th scope="col">Score</th><th scope="col">Accuracy</th><th scope="col">Average time</th><th scope="col">Time used</th></tr></thead>
+            <thead><tr><th scope="col">Section</th><th scope="col">Score</th><th scope="col">Accuracy</th><th scope="col">Skipped</th><th scope="col">Average time</th><th scope="col">Time used</th></tr></thead>
             <tbody>
               {report.sections.map((s) => (
                 <tr key={s.id} data-testid={`mk-sec-${s.id}`}>
                   <th scope="row">{s.name}{s.endedBy === 'time' ? <span className="xs muted"> (time up)</span> : null}{s.block ? <span className="xs muted" data-testid={`mk-shared-${s.id}`}> (shared timer: {report.blocks?.[s.block]?.name || 'block'})</span> : null}</th>
                   <td>{s.score}/{s.max}</td>
                   <td>{s.accuracy}%</td>
+                  <td data-testid={`mk-skipped-${s.id}`}>{s.skipped ?? sectionSkipped(s)}<span className="xs muted"> of {s.count ?? (s.items || s.problems || []).length}</span></td>
                   <td>{clock(s.avgSeconds)}<span className="xs muted"> per {s.kind === 'coding' ? 'problem' : 'question'}</span></td>
                   <td>{clock(s.usedSeconds)} of {clock(s.seconds)}</td>
                 </tr>
@@ -184,16 +188,17 @@ export function Report({ report }) {
       </section>
       <section className="px-card stack g8" aria-labelledby="mk-h-weak" data-testid="mk-weak">
         <h2 className="mcard-title" id="mk-h-weak"><IcTarget size={18} /> Weak topics</h2>
-        {weak.length ? (
+        {note && <p className="px-note" role="note" data-testid="mk-skipped-note">{note}</p>}
+        {noneAnswered ? null : weak.length ? (
           <ul className="pp-similar">
             {weak.map((t) => (
               <li key={`${t.kind}-${t.topic}`}>
-                <span className="small">{t.name}: {t.right} of {t.total} right ({t.pct}%){t.kind === 'aptitude' ? `, mostly ${LEVEL_NAME[t.level]}` : ''}</span>
+                <span className="small">{t.name}: {t.right} of {t.answered ?? t.total} answered right ({t.pct}%){t.kind === 'aptitude' ? `, mostly ${LEVEL_NAME[t.level]}` : ''}</span>
                 <Link className="btn btn-outline" to={t.to} data-testid={`mk-weak-${t.kind}-${t.topic}`}>Practise</Link>
               </li>
             ))}
           </ul>
-        ) : <span className="small">No weak topics this time. Try the test again to keep it that way.</span>}
+        ) : <span className="small">No weak topics this time. Weak topics need at least 2 answered questions in a topic.</span>}
       </section>
       <section className="stack g12" aria-labelledby="mk-h-review">
         <h2 className="mcard-title" id="mk-h-review">Full review</h2>

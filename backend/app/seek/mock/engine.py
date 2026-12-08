@@ -44,7 +44,9 @@ KINDS = (*MCQ, "coding")
 CODING_MARKS = 10  # one coding or SQL problem; part marks by the share of tests (datasets) passed
 MAX_CASES = 30
 MAX_TEXT = 300
-WEAK_PCT = 60  # a topic under 60% right is a weak topic
+WEAK_PCT = 60  # a topic under 60% right (of the questions answered in it) is a weak topic
+WEAK_MIN_ANSWERED = 2  # a topic needs at least this many answered questions to be called weak
+WEAK_MAX = 5  # the report shows at most this many weak topics
 SQL_LANG = "sqlite"  # SQL questions in a mock test are SQLite only
 
 
@@ -623,34 +625,49 @@ def section_score(sec: dict[str, Any]) -> dict[str, Any]:
 
 
 def topic_stats(a: dict[str, Any]) -> list[dict[str, Any]]:
-    """Per topic: right of total, the share right, and the level missed most (for "practise this level")."""
+    """Per topic: right of answered (and skipped of total), the share right of the answered, and the level answered
+    wrong most (for "practise this level"). Skipped questions say nothing about a topic, so they never make it weak:
+    a weak topic has at least WEAK_MIN_ANSWERED answered and under WEAK_PCT right of them; the weakest WEAK_MAX are
+    marked (lowest share right first, then the most answered). A coding or SQL problem counts as answered once it was
+    submitted (it has a result) and as right when accepted. Computed from the stored questions each time the report
+    is read, so attempts finished before this rule read the same way."""
     rows: dict[tuple[str, str], dict[str, Any]] = {}
     for sec in a["sections"]:
         if sec["kind"] == "coding":
-            pairs = [
-                ("sql" if p.get("type") == "sql" else "coding", p["topic"], p["level"],
+            quads = [
+                ("sql" if p.get("type") == "sql" else "coding", p["topic"], p["level"], bool(p.get("result")),
                  (p.get("result") or {}).get("verdict") == "accepted")
                 for p in sec["problems"]
             ]  # fmt: skip
         else:
-            pairs = [("aptitude", x["topic"], x["level"],
+            quads = [("aptitude", x["topic"], x["level"], x.get("choice") is not None,
                       x.get("choice") is not None and x["choice"] == answer_of(x["qid"]))
                      for x in sec["items"]]  # fmt: skip
-        for kind, topic, level, ok in pairs:
-            r = rows.setdefault((kind, topic), {"kind": kind, "topic": topic, "right": 0, "total": 0, "missed": {}})
+        for kind, topic, level, done, ok in quads:
+            r = rows.setdefault(
+                (kind, topic),
+                {"kind": kind, "topic": topic, "right": 0, "answered": 0, "skipped": 0, "total": 0, "wrong_at": {}},
+            )
             r["total"] += 1
+            if not done:
+                r["skipped"] += 1
+                continue
+            r["answered"] += 1
             if ok:
                 r["right"] += 1
             else:
-                r["missed"][level] = r["missed"].get(level, 0) + 1
+                r["wrong_at"][level] = r["wrong_at"].get(level, 0) + 1
     out = []
     for r in rows.values():
-        missed = r.pop("missed")
-        r["pct"] = round(100 * r["right"] / r["total"])
-        r["level"] = max(LEVELS, key=lambda lv: (missed.get(lv, 0), -LEVELS.index(lv))) if missed else "easy"
-        r["weak"] = r["pct"] < WEAK_PCT
+        wrong_at = r.pop("wrong_at")
+        r["pct"] = round(100 * r["right"] / r["answered"]) if r["answered"] else 0
+        r["level"] = max(LEVELS, key=lambda lv: (wrong_at.get(lv, 0), -LEVELS.index(lv))) if wrong_at else "easy"
+        r["weak"] = False
         out.append(r)
-    out.sort(key=lambda r: (r["pct"], -(r["total"] - r["right"]), r["topic"]))
+    out.sort(key=lambda r: (r["answered"] == 0, r["pct"], -r["answered"], r["topic"]))
+    weak = [r for r in out if r["answered"] >= WEAK_MIN_ANSWERED and r["pct"] < WEAK_PCT]
+    for r in weak[:WEAK_MAX]:
+        r["weak"] = True
     return out
 
 
