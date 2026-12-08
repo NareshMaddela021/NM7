@@ -828,6 +828,9 @@ int find(const char *w) {
 }
 
 void swapAt(int a, int b) {
+    if (a == b) {
+        return;
+    }
     char word[50];
     strcpy(word, words[a]);
     strcpy(words[a], words[b]);
