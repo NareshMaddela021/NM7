@@ -37,6 +37,8 @@ def _match(doc: dict, q: dict) -> bool:
                     return False
                 if op == "$lte" and (have is None or have > v):
                     return False
+                if op == "$exists" and (_get(doc, k) is not None) != bool(v):
+                    return False
         elif have != want:
             return False
     return True
@@ -83,6 +85,10 @@ class Coll:
     def find(self, q: dict | None = None, projection: dict | None = None) -> Cursor:
         return Cursor([deepcopy(d) for d in self.docs.values() if _match(d, q or {})])
 
+    async def count_documents(self, q: dict, limit: int = 0) -> int:
+        n = sum(1 for d in self.docs.values() if _match(d, q))
+        return min(n, limit) if limit else n
+
     async def distinct(self, key: str):
         return sorted({_get(d, key) for d in self.docs.values() if _get(d, key) is not None})
 
@@ -107,6 +113,9 @@ class Coll:
         for k, v in (upd.get("$max") or {}).items():
             cur = _get(doc, k)
             _set(doc, k, v if cur is None or v > cur else cur)
+        for k, v in (upd.get("$min") or {}).items():
+            cur = _get(doc, k)
+            _set(doc, k, v if cur is None or v < cur else cur)
         return SimpleNamespace(matched_count=0 if upserted else 1, modified_count=1, upserted_id=upserted)
 
 

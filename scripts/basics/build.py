@@ -300,8 +300,22 @@ def check_checkpoint(tid, items, h):
             hits = [i for i, o in enumerate(opts) if norm(o) == printed]
             if hits != [q["answer"]]:
                 raise Bad(f"{where}: the code prints {printed!r}; that must be exactly the right option")
-        out.append({k: q[k] for k in ("kind", "q", "code", "options", "answer", "why")})
+        opts, answer = mix_options(f"{tid}:{j}", opts, q["answer"])
+        out.append({"kind": q["kind"], "q": q["q"], "code": q["code"], "options": opts, "answer": answer, "why": q["why"]})
     return out
+
+
+ORDERED = re.compile(r"^(Line \d+|No line|No bug|Both|Both lines)$")
+
+
+def mix_options(key, opts, answer):
+    """Authors tend to put the right option first, so the options are put in a fixed mixed order (the same every
+    build). Options that read as a list of line numbers keep their order."""
+    if any(ORDERED.match(o) for o in opts):
+        return list(opts), answer
+    seed = sum((i + 1) * ord(c) for i, c in enumerate(key))
+    order = sorted(range(4), key=lambda i: (seed * (i + 7) * 2654435761) % 1000003)
+    return [opts[i] for i in order], order.index(answer)
 
 
 def source_of(tid):
