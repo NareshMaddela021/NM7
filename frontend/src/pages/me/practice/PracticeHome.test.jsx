@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-// Practice home tracks: the tracks with no page yet (Contests, Daily practice) are hidden but kept in ALL_TRACKS; Mock
-// company tests is visible and opens /me/practice/mock; the visible cards are numbered 1 to 4; the coding card names
-// the four languages and shows its counts in the Indian number format, with no "planned" left on the page.
+// Practice home tracks: the track with no page yet (Contests) is hidden but kept in ALL_TRACKS; Daily practice is
+// built and opens /me/practice/daily; Mock company tests is visible and opens /me/practice/mock; the visible cards are
+// numbered 1 to 5; the coding card names the four languages and shows its counts in the Indian number format, with no
+// "planned" left on the page.
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
@@ -10,29 +11,38 @@ import CodingHome from './CodingHome';
 import AptitudeHome from './AptitudeHome';
 import { PLANNED, PROBLEMS } from '../../../lib/coding';
 
-const HIDDEN = ['contests', 'daily'];
+const HIDDEN = ['contests'];
 
 describe('Practice home tracks', () => {
   it('keeps the unbuilt tracks in code but does not show them', () => {
     expect(SHOW_UNBUILT).toBe(false);
     expect(ALL_TRACKS.filter((t) => t.unbuilt).map((t) => t.id).sort()).toEqual([...HIDDEN].sort());
-    expect(TRACKS.map((t) => t.id)).toEqual(['coding', 'aptitude', 'sql', 'mock']);
-    expect(TRACKS.map((t) => t.n)).toEqual([1, 2, 3, 4]);
+    expect(TRACKS.map((t) => t.id)).toEqual(['coding', 'aptitude', 'daily', 'sql', 'mock']);
+    expect(TRACKS.map((t) => t.n)).toEqual([1, 2, 3, 4, 5]);
     expect(TRACKS.find((t) => t.id === 'mock').to).toBe('/me/practice/mock');
+    expect(TRACKS.find((t) => t.id === 'daily').to).toBe('/me/practice/daily');
+    expect(ALL_TRACKS.find((t) => t.id === 'daily').unbuilt).toBeUndefined();
   });
 
-  it('renders the four visible cards with the new texts and not the hidden ones', () => {
+  it('renders the five visible cards with the new texts and not the hidden one', () => {
     const host = document.createElement('div');
     host.innerHTML = renderToStaticMarkup(<MemoryRouter><PracticeHome /></MemoryRouter>);
     for (const id of HIDDEN) expect(host.querySelector(`[data-testid="px-track-${id}"]`)).toBeNull();
-    for (const name of ['Contests', 'Daily practice']) expect(host.textContent).not.toContain(name);
+    expect(host.textContent).not.toContain('Contests');
     const cards = [...host.querySelectorAll('[data-testid^="px-track-"]')];
-    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-coding', 'px-track-aptitude', 'px-track-sql', 'px-track-mock']);
-    expect(cards.map((c) => c.querySelector('.px-num').textContent)).toEqual(['1', '2', '3', '4']);
-    expect(cards[3].tagName).toBe('A');
-    expect(cards[3].getAttribute('href')).toBe('/me/practice/mock');
-    expect(cards[3].textContent).toContain('Mock company tests');
-    expect(cards[3].textContent).toContain('Live');
+    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-coding', 'px-track-aptitude', 'px-track-daily', 'px-track-sql', 'px-track-mock']);
+    expect(cards.map((c) => c.querySelector('.px-num').textContent)).toEqual(['1', '2', '3', '4', '5']);
+    expect(cards[4].tagName).toBe('A');
+    expect(cards[4].getAttribute('href')).toBe('/me/practice/mock');
+    expect(cards[4].textContent).toContain('Mock company tests');
+    expect(cards[4].textContent).toContain('Live');
+    const daily = cards[2];
+    expect(daily.tagName).toBe('A');
+    expect(daily.getAttribute('href')).toBe('/me/practice/daily');
+    expect(daily.textContent).toContain('Daily practice');
+    expect(daily.textContent).toContain('Live');
+    expect(daily.textContent).toContain('2 aptitude, 1 pseudocode, 1 SQL and 1 coding question a day');
+    expect(daily.textContent).not.toContain('Coming soon');
     const coding = cards[0].textContent;
     expect(coding).toContain('Write Python, JavaScript, Java or C++ and run the tests right here.');
     expect(coding).not.toContain('Python or JavaScript');

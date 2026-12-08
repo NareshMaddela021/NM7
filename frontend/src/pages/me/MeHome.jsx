@@ -26,6 +26,7 @@ import { IcBriefcase, IcCheckCircle, IcClock, IcMessage, IcTarget } from '../../
 import { LIVE, useAuth } from '../../lib/auth';
 import ResumeCard from '../start/ResumeCard';
 import { stageCount, useBoardSaved } from './savedJobs'; // profile setup P1: "Pick up where you left off"
+import DailyChip from './practice/DailyChip'; // Daily practice: "Today's set: N/5"
 
 const Understood = lazy(() => import('../start/Understood')); // Batch P1b: "What Nm7 understood", until closed
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup P2: the checklist, its own chunk
@@ -154,6 +155,7 @@ export default function MeHome() {
         {photo && <span className="pph-circle" style={{ width: 52, height: 52 }}><img src={photo} alt="" width={52} height={52} /></span>}
         <div className="stack g4"><span className="kicker">My dashboard</span><h1 className="display me-h1">Hi {first}</h1></div>
       </div>
+      {LIVE && user && <DailyChip />}
       {LIVE && user && <ResumeCard user={user} role="jobseeker" />}
       {LIVE && user && <Suspense fallback={null}><Understood /></Suspense>}
       {LIVE && user && <Suspense fallback={null}><SetupChecklist onShown={setSetupOpen} /></Suspense>}
