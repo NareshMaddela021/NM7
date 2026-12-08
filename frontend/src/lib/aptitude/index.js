@@ -1,8 +1,9 @@
-// Placement aptitude practice: 21 topics in five groups (content/aptitude/topics.json), 100 questions per topic
-// (40 / 40 / 20) unless a topic sets its own "plan" (Pseudocode: 300, 120 / 120 / 60), in
+// Placement aptitude practice: 26 topics in six groups (content/aptitude/topics.json), 100 questions per topic
+// (40 / 40 / 20) unless a topic sets its own "plan" (Pseudocode: 300; Cloud: 60; AI literacy: 40), in
 // content/aptitude/questions/<topic>.json (built and checked by scripts/aptitude/build_topic.py), and the reading
 // passages (content/aptitude/passages/<topic>.json). Topic files load only when opened, so Practice stays small.
-// Every question has the same shape; a pseudocode question also carries "code" (shown monospace, as written).
+// Every question has the same shape; a pseudocode question also carries "code" (shown monospace, as written), and so
+// may a technical one (an SQL query with its tables, or a short code snippet).
 //
 // A topic is "available" when its questions file is in the app, and "live" when it is also listed in LIVE_TOPICS (a
 // topic switches on with "live": true on its own line in topics.json, so content PRs never touch the same line).
@@ -38,7 +39,7 @@ const BASE_TOPICS = TOPICS_FILE.topics.map((t, k) => ({
 }));
 /** { easy, medium, hard } for one topic (its own plan, else the shared one). */
 export const planOf = (id) => BASE_TOPICS.find((t) => t.id === id)?.plan || PLAN;
-/** Questions in every topic together (2,300: 20 topics of 100 and Pseudocode's 300). */
+/** Questions in every topic together (2,700: 23 topics of 100, Pseudocode's 300, Cloud's 60 and AI literacy's 40). */
 export const TOTAL_QUESTIONS = BASE_TOPICS.reduce((n, t) => n + t.total, 0);
 
 export const isAvailable = (id) => !!QUESTION_FILES[id];

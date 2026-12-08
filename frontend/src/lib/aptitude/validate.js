@@ -62,6 +62,7 @@ export function checkTopicFile(list, topic, { full = true, passages = {} } = {})
   const plan = meta.plan || TOPICS_FILE.plan;
   const di = meta.group === 'di';
   const code = meta.group === 'programming';
+  const codeAllowed = code || meta.group === 'technical'; // technical questions may show SQL or a code snippet
   const rc = topic === 'reading-comprehension';
   if (full) {
     for (const lv of ['easy', 'medium', 'hard']) {
@@ -98,7 +99,7 @@ export function checkTopicFile(list, topic, { full = true, passages = {} } = {})
     for (const s of q.similar || []) if (s === q.id || !ids.has(s)) say(`similar ${s} is not another question in this topic`);
     if (!Number.isInteger(q.seconds) || q.seconds < 15 || q.seconds > 600) say('seconds must be 15..600');
     if (di) { if (!q.data) say('a DI question needs data'); else checkData(q, say); } else if (q.data) say('only DI questions carry data');
-    if (code) checkCode(q.code, say); else if (q.code !== undefined) say('only pseudocode questions carry code');
+    if (code || (codeAllowed && q.code !== undefined)) checkCode(q.code, say); else if (q.code !== undefined) say('only pseudocode and technical questions carry code');
     if (rc) {
       if (!q.passage || !passages[q.passage]?.text) say(`passage ${q.passage} is not in passages/${topic}.json`);
       perPassage[q.passage] = (perPassage[q.passage] || 0) + 1;

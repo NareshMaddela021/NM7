@@ -27,6 +27,13 @@ Each question is checked before anything is written:
     option must equal what it prints, and it must be "answer". "subtopic" names the idea tested. Both stay in the
     source; the build also writes scripts/aptitude/verified/<topic>.json (each id with its subtopic, the printed
     output, the code's SHA-256 and the translation) so the app's tests can re-check the answers without Python.
+  - technical (MS Office, networking and security, cloud, CS fundamentals, AI literacy): what a program can work out
+    is worked out by tech_verify.py, from a source-only key: "excel" (a small spreadsheet evaluator; formula copies
+    with $ references), "sql" (run on SQLite), "ip" (Python's ipaddress) or "complexity" (the code is run for growing
+    n and must fit exactly one class clearly); exactly one option must equal the result, and it must be "answer". The
+    rest have no code check (an independent review reads them). "code" (a monospace block, as in pseudocode) is
+    optional. No two questions in the group read nearly the same: within the topic the masked 5-gram check is an
+    error (over text and code), and across the five topics so is a difflib ratio of 0.9 or more on the normalised text.
   - every question: level, text, 4 options distinct after normalising (and as numbers), answer 0..3, 3 hints,
     solution, shortcut, mistake {option: a wrong option, text}, distractors explaining every wrong option, 2 or 3
     similar ids in this topic, seconds 15..600 (default 45 / 75 / 120 by level), data only and always for DI (a table
@@ -46,6 +53,7 @@ passages/<topic>.json.
 import copy
 import hashlib
 import inspect
+import ipaddress
 import json
 import math
 import random
@@ -54,8 +62,11 @@ import runpy
 import signal
 import sys
 import tempfile
+from difflib import SequenceMatcher
 from fractions import Fraction
 from pathlib import Path
+
+import tech_verify
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend/src/content/aptitude"
@@ -71,7 +82,9 @@ SYMBOLS = re.compile("[\u2190-\u21ff\u2300-\u23ff\u2460-\u24ff\u25a0-\u25ff\u260
 LETTER_REF = re.compile(r"\b(?:option|choice|answer)\s*\(?[A-D]\)?(?![a-z])|\([a-d]\)")
 OUT_KEYS = ["id", "topic", "level", "passage", "text", "code", "data", "options", "answer", "hints", "solution",
             "shortcut", "mistake", "distractors", "similar", "seconds"]  # fmt: skip
-SOURCE_ONLY = {"check", "solve", "values", "time_unit", "python", "subtopic"}
+SOURCE_ONLY = {"check", "solve", "values", "time_unit", "python", "subtopic", "excel", "sql", "ip", "complexity"}
+TECHNICAL = "technical"  # the group whose answers tech_verify.py works out where it can
+SIMILAR_RATIO = 0.9  # technical: difflib ratio of two normalised questions at or over which they are near-duplicates
 VERIFIED = ROOT / "scripts/aptitude/verified"
 # Pseudocode topics (group "programming"): each question's "python" (a translation of its "code") runs with these
 # helpers, which pin down the conventions the topic intro states: "/" between integers truncates toward zero (C
@@ -93,6 +106,9 @@ __out = []
 def show(*xs):
     __out.extend(str(x) for x in xs)
 """
+
+
+WORKED_OUT = {}  # technical topic -> {kind: how many answers tech_verify.py worked out} (filled by build)
 
 
 class Bad(Exception):
@@ -332,6 +348,29 @@ def check_code(code):
         raise Bad("code: no tabs, at most 40 lines of at most 72 characters, no blank first or last line")
 
 
+def run_technical(q):
+    """Works out a technical question's answer where a program can (tech_verify.py); -> the kind checked, or None."""
+    try:
+        got = tech_verify.work_out(q)
+    except Bad:
+        raise
+    except Exception as e:  # a formula, query or snippet that does not run
+        raise Bad(f"could not work the answer out: {type(e).__name__}: {e}") from e
+    if got is None:
+        return None
+    kind, value = got
+    hits = tech_verify.matches(kind, value, q["options"])
+    if hits != [q["answer"]]:
+        raise Bad(f"{kind} check gives {value!r}, which matches options {hits}; answer is {q['answer']}")
+    if kind == "excel":
+        other = tech_verify.cross_check_excel(q["excel"], value)
+        if other not in ("same", "skipped"):
+            raise Bad(f"excel cross-check: {other}")
+        q["_cross_checked"] = other == "same"
+    q["_verified"] = kind
+    return kind
+
+
 def run_solve(q):
     got = call(q["solve"], q)
     got = {got} if isinstance(got, int) else set(got)
@@ -408,8 +447,10 @@ def check_question(q, group, rc, passages):
         check_code(q.get("code"))
         if "python" not in q:
             raise Bad("a pseudocode question needs its Python translation")
+    elif group == TECHNICAL and "code" in q:
+        check_code(q["code"])
     elif "code" in q:
-        raise Bad("only pseudocode questions carry code")
+        raise Bad("only pseudocode and technical questions carry code")
     if group == "di":
         if "data" not in q:
             raise Bad("a DI question needs data")
@@ -431,10 +472,16 @@ def check_question(q, group, rc, passages):
         raise Bad("a quant / DI question needs a check")
     if need == "solve" and "solve" not in q and "check" not in q:
         raise Bad("a reasoning question needs solve (or a check for a numeric series)")
+    if group == TECHNICAL:
+        run_technical(q)
+    elif any(k in q for k in tech_verify.KINDS):
+        raise Bad("excel / sql / ip / complexity checks are for technical questions")
     if "python" in q:
         run_program(q)
     if "check" in q:
         run_check(q)
+        if group == TECHNICAL:
+            q["_verified"] = "check"
     if "solve" in q:
         run_solve(q)
 
@@ -448,6 +495,28 @@ def shingles(text):
     if len(words) < 5:
         return {tuple(words)}
     return {tuple(words[i : i + 5]) for i in range(len(words) - 4)}
+
+
+def norm_question(text):
+    """A question as compared for near-duplicates: lower case, ** and punctuation dropped, spaces collapsed."""
+    return " ".join(re.sub(r"[^a-z0-9√%$=<>+*/^-]+", " ", str(text).lower().replace("**", "")).split())
+
+
+def similar_pairs(mine, pool, limit=SIMILAR_RATIO):
+    """[(my id, other id, ratio)] for each pair whose normalised texts are a difflib ratio of `limit` or more apart."""
+    out, seen = [], set()
+    for a, x in mine:
+        for b, y in pool:
+            if a == b or (b, a) in seen:
+                continue
+            m = SequenceMatcher(None, x, y, autojunk=False)
+            if m.real_quick_ratio() < limit or m.quick_ratio() < limit:
+                continue
+            r = m.ratio()
+            if r >= limit:
+                seen.add((a, b))
+                out.append((a, b, round(r, 2)))
+    return out
 
 
 def jaccard(a, b):
@@ -580,6 +649,13 @@ def build(topic, raw, passages=None, *, content=CONTENT, partial=False, do_balan
         sim = q.get("similar") or []
         if not 2 <= len(sim) <= 3 or len(set(sim)) != len(sim) or any(s == q["id"] or s not in ids for s in sim):
             errors.append(f"{q['id']}: similar must be 2 or 3 other ids in this topic, got {sim}")
+    if group == TECHNICAL:
+        WORKED_OUT[topic] = {}
+        for q in qs:
+            if q.get("_verified"):
+                WORKED_OUT[topic][q["_verified"]] = WORKED_OUT[topic].get(q["_verified"], 0) + 1
+            if q.get("_cross_checked"):
+                WORKED_OUT[topic]["excel also by formulas"] = WORKED_OUT[topic].get("excel also by formulas", 0) + 1
     counts = {lv: sum(1 for q in qs if q["level"] == lv) for lv in PLAN}
     full = counts == plan
     if not full and not partial:
@@ -609,16 +685,27 @@ def build(topic, raw, passages=None, *, content=CONTENT, partial=False, do_balan
         if key in seen and not rc:
             errors.append(f"{q['id']}: the same text as {seen[key]}")
         seen.setdefault(key, q["id"])
-    others = []
+    tech = group == TECHNICAL
+    whole = (lambda q: q["text"] + "\n" + q.get("code", "")) if tech else (lambda q: q["text"])
+    others, tech_others = [], []
+    tech_topics = {k for k, t in topics().items() if t["group"] == TECHNICAL}
     for f in sorted((content / "questions").glob("*.json")):
         if f.stem == topic:
             continue
-        others += [(o["id"], shingles(o["text"])) for o in json.loads(f.read_text(encoding="utf-8"))]
+        rows = json.loads(f.read_text(encoding="utf-8"))
+        others += [(o["id"], shingles(o["text"])) for o in rows]
+        if tech and f.stem in tech_topics:
+            tech_others += [(o["id"], norm_question(whole(o))) for o in rows]
     for a, b, j in near_duplicates([(q["id"], shingles(q["text"])) for q in qs], others):
         errors.append(f"{a}: near-duplicate of {b} (similarity {j})")
-    within = near_duplicates([(q["id"], shingles(q["text"])) for q in qs], [(q["id"], shingles(q["text"])) for q in qs])
+    within = near_duplicates([(q["id"], shingles(whole(q))) for q in qs], [(q["id"], shingles(whole(q))) for q in qs])
     close = sorted({tuple(sorted((a, b))) for a, b, _ in within if a != b})
-    if close and group != "programming":  # pseudocode questions share one prompt; their code differs
+    if tech:
+        mine = [(q["id"], norm_question(whole(q))) for q in qs]
+        errors += [f"{a}: near-duplicate of {b} in this topic (word 5-grams, numbers masked)" for a, b in close]
+        pairs = similar_pairs(mine, mine + tech_others)
+        errors += [f"{a}: near-duplicate of {b} (normalised text, ratio {r})" for a, b, r in pairs]
+    elif close and group != "programming":  # pseudocode questions share one prompt; their code differs
         warnings.append(f"{len(close)} pairs in this topic read almost the same with numbers masked, e.g. {close[:3]}")
     out = [{k: q[k] for k in OUT_KEYS if k in q and k not in SOURCE_ONLY} for q in qs]
     if group == "programming":
@@ -701,6 +788,11 @@ def main(argv):
             print(f"  {e}")
         return 1
     n = len(out["questions"] if isinstance(out, dict) else out)
+    kinds = WORKED_OUT.get(topic)
+    if kinds is not None:
+        main_kinds = {k: v for k, v in kinds.items() if k in tech_verify.KINDS or k == "check"}
+        print("worked out by a program: " + (", ".join(f"{k} {v}" for k, v in sorted(kinds.items())) or "none")
+              + f"; {n - sum(main_kinds.values())} reviewed by hand")  # fmt: skip
     if "--partial" in flags:
         print(f"draft OK: {n} questions checked; nothing written (--partial)")
         return 0
@@ -862,6 +954,53 @@ def self_test():
         raise AssertionError("code outside pseudocode should fail")
     except Bad:
         ok += 1
+    # technical: excel, sql, ip and complexity answers are worked out; code is allowed but not required
+    tech = {**base, "text": "What does it return?", "options": ["60", "30", "3", "20"], "answer": 0}
+    del tech["check"]
+    cases = [
+        ({"excel": {"cells": {"A1": 12, "A2": 18, "A3": 30}, "formula": "=SUM(A1:A3)"}}, "60"),
+        ({"excel": {"cells": {}, "formula": "=-2^2"}}, "4"),
+        ({"excel": {"cells": {}, "formula": "=MOD(-7,3)"}}, "2"),
+        ({"excel": {"cells": {"A1": 5, "B1": 0}, "formula": "=A1/B1"}}, "#DIV/0!"),
+        ({"excel": {"copy": ["=$A1*B$1", "B2", "D4"]}}, "=$A3*D$1"),
+        ({"sql": {"setup": "CREATE TABLE t (x); INSERT INTO t VALUES (1), (NULL), (3);",
+                  "query": "SELECT COUNT(x) FROM t"}}, "2"),
+        ({"sql": {"setup": "CREATE TABLE t (x); INSERT INTO t VALUES (1), (NULL);",
+                  "query": "SELECT x FROM t WHERE x NOT IN (SELECT NULL)", "rows": True}}, "0"),
+        ({"ip": lambda: str(ipaddress.ip_network("192.168.5.130/25", strict=False).broadcast_address)},
+         "192.168.5.255"),
+        ({"complexity": {"python": "def f(n):\n    i = 1\n    while i < n:\n        work()\n        i *= 2"}},
+         "O(log n)"),
+        ({"complexity": {"python": "def f(n):\n    for i in range(n):\n"
+                                   "        for j in range(i):\n            work()"}}, "O(n^2)"),
+    ]  # fmt: skip
+    for patch, want in cases:
+        q = {**tech, **patch, "options": [want, "w1", "w2", "w3"]}
+        check_question(q, TECHNICAL, False, {})
+        eq(q["_verified"], next(iter(patch)), f"technical check {want}")
+        moved = {**q, "answer": 1, "mistake": {"option": 0, "text": "m"}, "distractors": {"0": "a", "2": "b", "3": "c"}}
+        try:
+            check_question(moved, TECHNICAL, False, {})
+            raise AssertionError(f"a wrong answer for {want} should fail")
+        except Bad as e:
+            eq("matches options [0]" in str(e), True, f"technical mismatch {want}")
+    check_question({**tech, "code": "SELECT 1;"}, TECHNICAL, False, {})
+    try:
+        unclear = {"python": "def f(n):\n    for i in range(n % 7):\n        work()"}
+        check_question({**tech, "complexity": unclear}, TECHNICAL, False, {})
+        raise AssertionError("an unclear complexity should fail")
+    except Bad as e:
+        eq("could not work the answer out" in str(e), True, "unclear complexity refused")
+    try:
+        check_question({**tech, "sql": {"setup": "", "query": "SELECT 60"}}, "verbal", False, {})
+        raise AssertionError("sql outside the technical group should fail")
+    except Bad:
+        ok += 1
+    x = [("a", norm_question("Which port does HTTPS use by default?")),
+         ("b", norm_question("Which device joins two different networks?"))]
+    eq([p[:2] for p in similar_pairs(x[:1], x)], [], "different questions are not near-duplicates")
+    y = [("c", norm_question("Which port does **HTTPS** use, by default?"))]
+    eq([p[:2] for p in similar_pairs(y, x)], [("c", "a")], "a reworded copy is a near-duplicate")
     # near-duplicates: numbers masked
     a = shingles("A train 120 m long passes a pole in 6 seconds. Find its speed in km/h.")
     b = shingles("A train 150 m long passes a pole in 9 seconds. Find its speed in km/h.")

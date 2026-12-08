@@ -2,8 +2,9 @@
 count and minutes as specified, the topic mapping (groups, topics, the hard-only advanced section, Wipro's 12 / 12 / 12
 split), the shared timer of a block (server-enforced: move only inside the block, one deadline, auto-advance), the SQL
 question (SQLite only, the problem must be in the attempt, the result clipped, part marks per dataset), and a section
-whose topic is not in the bank yet (Pseudocode): left out and listed under "Not included yet", then switched on by a
-bank that has it, with no code change."""
+whose topics are not in the bank yet (Pseudocode, the technical topics): left out and listed under "Not included yet",
+then switched on by a bank that has them, with no code change. Capgemini's technical section mixes four topics in fixed
+parts (pseudocode 15, CS fundamentals 15, networking and cloud 5, AI literacy 5)."""
 
 import copy
 import json
@@ -17,6 +18,8 @@ from app.seek.mock import engine as E
 T0 = datetime(2026, 12, 7, 10, 0, tzinfo=UTC)
 COMPANY = ["tcs-nqt", "infosys", "wipro", "accenture", "cognizant-genc", "capgemini"]
 PSEUDO = "pseudocode"  # the aptitude topic id the Pseudocode PR adds to frontend/src/content/aptitude/topics.json
+TECH = ["ms-office", "networking-security", "cloud", "cs-fundamentals", "ai-literacy"]  # the Technical group
+WAITING = {PSEUDO, *TECH}  # the topics the "waiting" sections need
 
 
 def mins(m: float) -> timedelta:
@@ -36,10 +39,10 @@ def rows(test_id: str) -> list[tuple]:
 
 
 def _raw_without_pseudocode() -> dict:
-    """The real bank less any Pseudocode topic, so these tests read the same before and after the Pseudocode PR."""
+    """The real bank less the Pseudocode and Technical topics, so these tests read the same as the bank grows."""
     raw = json.loads((E.HERE / "bank.json").read_text(encoding="utf-8"))
-    raw["topics"] = [t for t in raw["topics"] if t["id"] != PSEUDO]
-    raw["questions"] = [q for q in raw["questions"] if q["topic"] != PSEUDO]
+    raw["topics"] = [t for t in raw["topics"] if t["id"] not in WAITING]
+    raw["questions"] = [q for q in raw["questions"] if q["topic"] not in WAITING]
     raw["groups"] = sorted({t["group"] for t in raw["topics"]}, key=raw["groups"].index)
     return raw
 
@@ -130,15 +133,15 @@ def test_question_counts_and_minutes_are_exactly_as_specified():
     assert acc["blocks"] == [{"id": "cognitive", "name": "Cognitive and technical", "seconds": 90 * 60}]
 
 
-def test_not_included_lists_the_rounds_nm7_does_not_run_and_the_missing_pseudocode():
+def test_not_included_lists_the_rounds_nm7_does_not_run_and_the_missing_sections():
     ni = {tid: E.test_view(E.catalog()[tid])["notIncluded"] for tid in COMPANY}
     assert ni == {
         "tcs-nqt": [],
         "infosys": ["Pseudocode", "Essay"],
         "wipro": ["Essay"],
-        "accenture": ["Pseudocode", "MS Office", "Networking and Cloud MCQs"],
+        "accenture": ["Pseudocode", "MS Office", "Networking, Security and Cloud"],
         "cognizant-genc": ["Communication round"],
-        "capgemini": ["Technical (pseudocode)", "Technical MCQs", "Game-based test", "Behavioural"],
+        "capgemini": ["Technical", "Game-based test", "Behavioural"],
     }
 
 
@@ -169,8 +172,19 @@ def test_topic_mapping_per_company():
     cog = _secs("cognizant-genc")
     assert groups(cog["numerical"]) == {"quant", "di"} and groups(cog["logical"]) == {"reasoning"}
     assert groups(_secs("capgemini")["english"]) == {"verbal"}
-    for tid, sid in (("infosys", "pseudocode"), ("accenture", "pseudocode"), ("capgemini", "technical")):
+    for tid, sid in (("infosys", "pseudocode"), ("accenture", "pseudocode")):
         assert _secs(tid)[sid]["topics"] == [PSEUDO] and _secs(tid)[sid]["whenAvailable"] is True
+    assert acc["ms-office"]["topics"] == ["ms-office"] and acc["ms-office"]["count"] == 12
+    assert acc["networking"]["topics"] == ["networking-security", "cloud"] and acc["networking"]["count"] == 11
+    assert acc["ms-office"]["whenAvailable"] is True and acc["networking"]["whenAvailable"] is True
+    tech = _secs("capgemini")["technical"]
+    assert tech["whenAvailable"] is True and (tech["count"], tech["minutes"]) == (40, 40)
+    assert [(p.get("topics"), p["count"]) for p in tech["parts"]] == [
+        ([PSEUDO], 15),
+        (["cs-fundamentals"], 15),
+        (["networking-security", "cloud"], 5),
+        (["ai-literacy"], 5),
+    ]
 
 
 @pytest.mark.parametrize("seed", [1, 2, 3, 42])
@@ -394,12 +408,17 @@ def test_an_old_attempt_without_problem_types_still_reads():
 
 
 def test_without_pseudocode_in_the_bank_its_sections_are_left_out():
-    assert PSEUDO not in {t["id"] for t in E.bank()["topics"]}
-    for tid, sid in (("infosys", "pseudocode"), ("accenture", "pseudocode"), ("capgemini", "technical")):
+    assert not WAITING & {t["id"] for t in E.bank()["topics"]}
+    waits = (("infosys", "pseudocode"), ("accenture", "pseudocode"), ("accenture", "ms-office"),
+             ("accenture", "networking"), ("capgemini", "technical"))  # fmt: skip
+    for tid, sid in waits:
         t = E.catalog()[tid]
         assert sid not in [s["id"] for s in E.live_sections(t)]
         assert sid not in [s["id"] for s in fresh(tid)["sections"]]
-        assert E.shortfalls(_secs(tid)[sid]) == [f"no topic {PSEUDO}", "no questions"]
+        assert E.shortfalls(_secs(tid)[sid])
+    assert E.shortfalls(_secs("infosys")["pseudocode"]) == [f"no topic {PSEUDO}", "no questions"]
+    net = ["no topic networking-security", "no topic cloud", "no questions"]
+    assert E.shortfalls(_secs("accenture")["networking"]) == net
 
 
 def test_a_bank_with_pseudocode_switches_the_sections_on(with_pseudocode):
@@ -418,16 +437,13 @@ def test_a_bank_with_pseudocode_switches_the_sections_on(with_pseudocode):
         ("Pseudocode", 18, 90, "cognitive"),
         ("Coding", 2, 45, None),
     ]
-    assert rows("capgemini") == [
-        ("English", 30, 30, None),
-        ("Technical (pseudocode)", 40, 40, None),
-        ("Coding", 2, 45, None),
-    ]
+    # Capgemini's technical section also needs the other technical topics, so it keeps waiting
+    assert rows("capgemini") == [("English", 30, 30, None), ("Coding", 2, 45, None)]
     ni = {tid: E.test_view(E.catalog()[tid])["notIncluded"] for tid in ("infosys", "accenture", "capgemini")}
     assert ni == {
         "infosys": ["Essay"],
-        "accenture": ["MS Office", "Networking and Cloud MCQs"],
-        "capgemini": ["Technical MCQs", "Game-based test", "Behavioural"],
+        "accenture": ["MS Office", "Networking, Security and Cloud"],
+        "capgemini": ["Technical", "Game-based test", "Behavioural"],
     }
     a = fresh("accenture")
     assert E.block_range(a, 0) == [0, 1, 2, 3] and a["sections"][3]["started_at"] == T0
@@ -435,7 +451,7 @@ def test_a_bank_with_pseudocode_switches_the_sections_on(with_pseudocode):
     inf = {s["id"]: s for s in fresh("infosys")["sections"]}
     levels = [x["level"] for x in inf["pseudocode"]["items"]]
     assert (levels.count("easy"), levels.count("medium"), levels.count("hard")) == (2, 2, 1)
-    assert E.test_view(E.catalog()["capgemini"])["questions"] == 30 + 40 + 2
+    assert E.test_view(E.catalog()["capgemini"])["questions"] == 30 + 2
 
 
 def test_a_thin_topic_keeps_a_section_off(with_pseudocode, monkeypatch):
@@ -443,7 +459,8 @@ def test_a_thin_topic_keeps_a_section_off(with_pseudocode, monkeypatch):
     thin["questions"] = [q for q in thin["questions"] if not (q["topic"] == PSEUDO and q["level"] == "hard")]
     fake = E.index_bank(thin)
     monkeypatch.setattr(E, "bank", lambda: fake)
-    assert "Technical (pseudocode)" in E.test_view(E.catalog()["capgemini"])["notIncluded"]
+    assert "Pseudocode" in E.test_view(E.catalog()["infosys"])["notIncluded"]
+    assert "Pseudocode" in E.test_view(E.catalog()["accenture"])["notIncluded"]
     assert E.check_catalog() == []  # waiting is not an error
 
 
@@ -455,23 +472,61 @@ def test_the_outline_marks_the_whole_block_current():
     assert v["section"]["index"] == 1
 
 
-def test_the_real_bank_has_pseudocode_and_switches_the_three_sections_on(monkeypatch):
+def _real_bank(monkeypatch) -> dict:
     real = E.index_bank(json.loads((E.HERE / "bank.json").read_text(encoding="utf-8")))
     monkeypatch.setattr(E, "bank", lambda: real)
+    return real
+
+
+def test_the_real_bank_switches_every_waiting_section_on(monkeypatch):
+    real = _real_bank(monkeypatch)
+    assert E.check_catalog() == []
     assert sum(q["topic"] == PSEUDO for q in real["questions"]) == 300
     ni = {tid: E.test_view(E.catalog()[tid])["notIncluded"] for tid in ("infosys", "accenture", "capgemini")}
-    assert ni == {
-        "infosys": ["Essay"],
-        "accenture": ["MS Office", "Networking and Cloud MCQs"],
-        "capgemini": ["Technical MCQs", "Game-based test", "Behavioural"],
-    }
+    assert ni == {"infosys": ["Essay"], "accenture": [], "capgemini": ["Game-based test", "Behavioural"]}
     assert ("Pseudocode", 5, 10, None) in rows("infosys")
-    assert ("Pseudocode", 18, 90, "cognitive") in rows("accenture")
-    assert ("Technical (pseudocode)", 40, 40, None) in rows("capgemini")
-    for tid, sid in (("infosys", "pseudocode"), ("accenture", "pseudocode"), ("capgemini", "technical")):
+    assert rows("accenture") == [
+        ("Verbal ability", 17, 90, "cognitive"),
+        ("Reasoning ability", 18, 90, "cognitive"),
+        ("Numerical ability", 15, 90, "cognitive"),
+        ("Pseudocode", 18, 90, "cognitive"),
+        ("MS Office", 12, 90, "cognitive"),
+        ("Networking, Security and Cloud", 11, 90, "cognitive"),
+        ("Coding", 2, 45, None),
+    ]
+    assert rows("capgemini") == [("English", 30, 30, None), ("Technical", 40, 40, None), ("Coding", 2, 45, None)]
+    assert E.test_view(E.catalog()["capgemini"])["questions"] == 30 + 40 + 2
+    for tid, sid in (("infosys", "pseudocode"), ("accenture", "pseudocode")):
         sec = next(s for s in fresh(tid, 3)["sections"] if s["id"] == sid)
         assert {x["topic"] for x in sec["items"]} == {PSEUDO}
         assert all(E.question_view(x["qid"]).get("code") for x in sec["items"])
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3, 42])
+def test_the_real_bank_fills_the_accenture_technical_sections(monkeypatch, seed):
+    _real_bank(monkeypatch)
+    a = fresh("accenture", seed)
+    secs = {s["id"]: s for s in a["sections"]}
+    assert E.block_range(a, 0) == [0, 1, 2, 3, 4, 5]
+    assert len(secs["ms-office"]["items"]) == 12 and {x["topic"] for x in secs["ms-office"]["items"]} == {"ms-office"}
+    net = secs["networking"]["items"]
+    assert len(net) == 11 and {x["topic"] for x in net} <= {"networking-security", "cloud"}
+    qids = [x["qid"] for s in a["sections"] for x in s.get("items", [])]
+    assert len(qids) == len(set(qids))
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3, 42])
+def test_the_real_bank_fills_capgemini_technical_in_its_four_parts(monkeypatch, seed):
+    _real_bank(monkeypatch)
+    sec = next(s for s in fresh("capgemini", seed)["sections"] if s["id"] == "technical")
+    items = sec["items"]
+    assert len(items) == 40 and len({x["qid"] for x in items}) == 40
+    topics = [x["topic"] for x in items]
+    count = lambda ts: sum(t in ts for t in topics)  # noqa: E731
+    assert count({PSEUDO}) == 15 and count({"cs-fundamentals"}) == 15
+    assert count({"networking-security", "cloud"}) == 5 and count({"ai-literacy"}) == 5
+    for x in items:  # what the test shows never carries the answer
+        assert "answer" not in E.question_view(x["qid"])
 
 
 def test_submit_test_inside_a_block_ends_the_block_and_the_rest():

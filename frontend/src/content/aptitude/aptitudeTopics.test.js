@@ -1,5 +1,5 @@
 // Every Placement aptitude topic file in the app (content/aptitude/questions/*.json): 40 easy, 40 medium and 20 hard
-// questions (Pseudocode: 120 / 120 / 60), every field there, 4 distinct options, the answer in range and spread over A to D, every wrong option
+// questions (Pseudocode: 120 / 120 / 60, Cloud: 24 / 24 / 12, AI literacy: 16 / 16 / 8), every field there, 4 distinct options, the answer in range and spread over A to D, every wrong option
 // explained, similar ids in the same topic, reading passages present, DI data well formed, and no outside sites,
 // links or emoji. Topics not written yet are skipped. The test fixture (lib/aptitude/testFixture.json) proves the
 // checks pass on good questions and catch broken ones.
@@ -20,15 +20,20 @@ const list = (dir) => { try { return readdirSync(join(here, dir)).filter((f) => 
 const files = list('questions');
 
 describe('topics.json', () => {
-  it('has the 21 planned topics in five groups with the 40 / 40 / 20 plan (Pseudocode: 120 / 120 / 60)', () => {
+  it('has the 26 planned topics in six groups with the 40 / 40 / 20 plan (Pseudocode, Cloud and AI literacy: their own)', () => {
     expect(TOPICS.plan).toEqual({ easy: 40, medium: 40, hard: 20 });
-    expect(TOPICS.groups.map((g) => g.id)).toEqual(['quant', 'reasoning', 'verbal', 'di', 'programming']);
+    expect(TOPICS.groups.map((g) => g.id)).toEqual(['quant', 'reasoning', 'verbal', 'di', 'programming', 'technical']);
     expect(TOPICS.topics.map((t) => t.id)).toEqual([
       'percentages', 'profit-loss', 'ratio-proportion', 'averages-ages', 'time-work', 'time-speed-distance', 'interest', 'pnc-probability',
       'series', 'coding-decoding', 'blood-relations', 'directions', 'seating', 'syllogisms', 'puzzles',
       'reading-comprehension', 'sentence-correction', 'vocabulary', 'di-tables', 'di-charts', 'pseudocode',
+      'ms-office', 'networking-security', 'cloud', 'cs-fundamentals', 'ai-literacy',
     ]);
-    expect(TOPICS.topics.filter((t) => t.plan).map((t) => [t.id, t.plan])).toEqual([['pseudocode', { easy: 120, medium: 120, hard: 60 }]]);
+    expect(TOPICS.topics.filter((t) => t.plan).map((t) => [t.id, t.plan])).toEqual([
+      ['pseudocode', { easy: 120, medium: 120, hard: 60 }],
+      ['cloud', { easy: 24, medium: 24, hard: 12 }],
+      ['ai-literacy', { easy: 16, medium: 16, hard: 8 }],
+    ]);
     for (const t of TOPICS.topics) {
       expect(TOPICS.groups.some((g) => g.id === t.group), t.id).toBe(true);
       expect(t.name && t.line, t.id).toBeTruthy();
@@ -69,7 +74,7 @@ describe('the checks themselves (test fixture)', () => {
     expect(broken({ text: 'Asked by Acme last year' }).join()).toMatch(/outside site/);
     expect(broken({ data: { table: { caption: 'x', columns: ['a', 'b'], rows: [[1, 2]] } } }).join()).toMatch(/only DI/);
     expect(broken({ solution: 'Right \u2714' }).join()).toMatch(/emoji/);
-    expect(broken({ code: 'Print 1' }).join()).toMatch(/only pseudocode questions carry code/);
+    expect(broken({ code: 'Print 1' }).join()).toMatch(/only pseudocode and technical questions carry code/);
     const code = FIXTURE.questions.pseudocode;
     const badCode = (patch) => checkTopicFile(code.map((q, k) => (k ? q : { ...q, ...patch })), 'pseudocode', { full: false }).join();
     expect(badCode({ code: '' })).toMatch(/needs code/);
@@ -135,6 +140,47 @@ describe('pseudocode topic', () => {
     expect(python, 'python3 is needed on CI to re-run the pseudocode translations').toBe(true);
     const r = spawnSync('python3', [BUILDER, 'pseudocode', SOURCE, '--balance', '--verify'], { encoding: 'utf8', timeout: 120000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
     expect(r.stdout + r.stderr).toMatch(/verify OK: 300 questions/);
+    expect(r.status).toBe(0);
+  }, 130000);
+});
+
+// Technical (MS Office, Networking and security, Cloud, CS fundamentals, AI literacy): written in
+// scripts/aptitude/topics/<topic>.py. The builder works out every answer a program can (Excel formulas with its
+// spreadsheet evaluator, subnetting with Python's ipaddress, SQL on SQLite, unambiguous complexity by running the code)
+// and refuses near-duplicate questions across the five topics. With python3 (always on CI) each topic is re-built here
+// with --verify, which re-runs those checks and fails if the app's file is out of date.
+const TECH = { 'ms-office': 100, 'networking-security': 100, cloud: 60, 'cs-fundamentals': 100, 'ai-literacy': 40 };
+
+describe('technical topics', () => {
+  it('are live in the Technical group with the planned counts, about 40 / 40 / 20 by level', () => {
+    for (const [id, n] of Object.entries(TECH)) {
+      const t = aptTopics().find((x) => x.id === id);
+      expect(t, id).toMatchObject({ group: 'technical', available: true, live: true, total: n });
+      const qs = read(`questions/${id}.json`);
+      expect(qs, id).toHaveLength(n);
+      expect(['easy', 'medium', 'hard'].map((lv) => qs.filter((q) => q.level === lv).length), id).toEqual([n * 0.4, n * 0.4, n * 0.2]);
+    }
+  });
+  it('show SQL and code snippets as code blocks that fit a phone', () => {
+    const cs = read('questions/cs-fundamentals.json');
+    const withCode = cs.filter((q) => q.code);
+    expect(withCode.length).toBeGreaterThanOrEqual(20);
+    expect(withCode.some((q) => q.code.includes('SELECT'))).toBe(true);
+    expect(withCode.some((q) => q.code.includes('def f(n):'))).toBe(true);
+  });
+  it('never repeat a question text across the five topics', () => {
+    const norm = (q) => `${q.text}\n${q.code || ''}`.toLowerCase().replace(/\*\*/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const all = Object.keys(TECH).flatMap((id) => read(`questions/${id}.json`).map(norm));
+    expect(new Set(all).size).toBe(all.length);
+  });
+});
+
+describe.skipIf(!python && !process.env.CI)('technical topics, re-built with python3', () => {
+  it.each(Object.entries(TECH))('re-checks %s with the builder (--verify)', (id, n) => {
+    expect(python, 'python3 is needed on CI to re-check the technical topics').toBe(true);
+    const source = fileURLToPath(new URL(`../../../../scripts/aptitude/topics/${id}.py`, import.meta.url));
+    const r = spawnSync('python3', [BUILDER, id, source, '--balance', '--verify'], { encoding: 'utf8', timeout: 120000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+    expect(r.stdout + r.stderr).toMatch(new RegExp(`verify OK: ${n} questions`));
     expect(r.status).toBe(0);
   }, 130000);
 });
