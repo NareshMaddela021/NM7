@@ -142,7 +142,8 @@ def message(n: dict[str, Any], title: str) -> str:
 
 
 async def _owners(db: AsyncDatabase) -> list[tuple[str, str]]:
-    q = {"role": "admin", "admin_role": "owner", "disabled_at": None}
+    q = {"role": "admin", "admin_role": "owner", "disabled_at": None, "admin_removed_at": None}
+    q["password_hash"] = {"$nin": ["", None]}  # an Owner invite not yet accepted (PR U2) gets nothing
     return [(u["email"], u.get("name", "")) async for u in db[USERS].find(q, {"email": 1, "name": 1})]
 
 

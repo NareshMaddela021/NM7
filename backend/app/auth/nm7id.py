@@ -141,7 +141,8 @@ async def backfill(db, apply: bool = False) -> dict[str, Any]:
     gets one meanwhile from a sign-in) is skipped. Dry run (apply=False): counts only, nothing written."""
     rows: list[dict[str, Any]] = []
     for coll in ACCOUNT_COLLECTIONS:
-        q = {FIELD: None, "demo": {"$ne": True}, "test_user": {"$ne": True}, "deleted_at": None}
+        # a linked admin sign-in (PR U2) is not a second person: the nm7 ID is on the account it is linked to
+        q = {FIELD: None, "demo": {"$ne": True}, "test_user": {"$ne": True}, "deleted_at": None, "linked_user_id": None}
         rows += [{**r, "_coll": coll} async for r in db[coll].find(q, {"_id": 1, "created_at": 1})]
     plan = plan_backfill(rows)
     stats: dict[str, Any] = {"accounts": sum(len(v) for v in plan.values()), "assigned": 0, "years": {}}

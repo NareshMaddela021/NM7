@@ -14,7 +14,7 @@ describe('page titles', () => {
     expect(metaFor('/me/messages').title).toBe('Messages');
     expect(metaFor('/admin').title).toBe('Dashboard · Admin');
     expect(metaFor('/admin/payments').title).toBe('Payments & invoices · Admin');
-    expect(metaFor('/admin/team').title).toBe('Team & audit log · Admin');
+    expect(metaFor('/admin/team').title).toBe('Team and access · Admin');
     expect(metaFor('/me/launch').title).toBe('Career Launch');
     // organization pages are never "Page not found" (the portal's pages add the organization / group name)
     for (const [path, title] of [

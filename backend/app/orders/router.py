@@ -165,7 +165,11 @@ async def invoice_pdf(order_id: str, auth: CurrentAuth, db: DB):
     from app.payments.customer_invoice import invoice_for
 
     order = await get_order(db, order_id)
-    is_admin = auth.user.role == "admin" and auth.session.two_step and can(auth.user.admin_role, "orders")
+    is_admin = (
+        auth.user.role == "admin"
+        and auth.session.two_step
+        and can(auth.user.admin_role, "orders", auth.user.admin_sections)
+    )
     if order is None or (order.customer_id != auth.user.id and not is_admin):
         raise NOT_FOUND
     doc = await invoice_for(db, order.id)
@@ -194,7 +198,11 @@ async def get_one_order(order_id: str, auth: CurrentAuth, db: DB) -> OrderOut:
     order = await get_order(db, order_id)
     if order is None:
         raise NOT_FOUND
-    is_admin = auth.user.role == "admin" and auth.session.two_step and can(auth.user.admin_role, "orders")
+    is_admin = (
+        auth.user.role == "admin"
+        and auth.session.two_step
+        and can(auth.user.admin_role, "orders", auth.user.admin_sections)
+    )
     if order.customer_id != auth.user.id and not is_admin:
         raise NOT_FOUND  # don't reveal other people's order numbers
     return await order_view(db, order)

@@ -6,11 +6,12 @@ from typing import Literal
 from fastapi import APIRouter, Request, Response
 from pydantic import EmailStr, Field
 
+from app.admin.team_rules import access_ended
 from app.audit import audit
-from app.auth.admin_service import claim_totp, require_two_step_set_up, use_recovery_code
+from app.auth.admin_service import claim_totp, find_admin, require_two_step_set_up, use_recovery_code
 from app.auth.models import AdminChallenge, TrustedDevice, User
 from app.auth.schemas import Ok, UserOut
-from app.auth.service import LOGIN_FAIL_EMAIL, LOGIN_FAIL_IP, find_user, login_keys
+from app.auth.service import LOGIN_FAIL_EMAIL, LOGIN_FAIL_IP, login_keys
 from app.auth.sessions import clear_cookie, client_ip, set_cookie, start_session
 from app.core import rate_limit
 from app.core.db import ADMIN_CHALLENGES, DB, TRUSTED_DEVICES, USERS
@@ -48,6 +49,16 @@ class AdminLoginOut(CamelModel):
     user: UserOut | None = None
 
 
+def _may_sign_in(user: User) -> bool:
+    """An admin sign-in that is switched off, removed from the team or past its "access until" moment can't sign in."""
+    return (
+        user.role == "admin"
+        and user.disabled_at is None
+        and user.admin_removed_at is None
+        and not access_ended(user.admin_access_until, now())
+    )
+
+
 async def _trusted(db: DB, request: Request, user: User) -> bool:
     token = request.cookies.get(TRUST_COOKIE)
     if not token:
@@ -67,9 +78,9 @@ async def admin_login(body: AdminLoginIn, request: Request, response: Response, 
     if len(keys) > 1:
         await rate_limit.check(db, keys[1], [LOGIN_FAIL_IP])
 
-    user = await find_user(db, body.email)
+    user = await find_admin(db, body.email)  # the admin sign-in only: a customer account never gets past here
     ok = await verify_password(user.password_hash if user else None, body.password)
-    if not ok or not user or user.role != "admin" or user.disabled_at:
+    if not ok or not user or not _may_sign_in(user):
         await rate_limit.record(db, *keys)
         if user and user.role == "admin":
             await audit(db, user.id, "admin.login_failed", data={"step": "password"}, ip=ip)
@@ -104,7 +115,7 @@ async def admin_verify(body: AdminVerifyIn, request: Request, response: Response
     if challenge is None:
         raise NO_CHALLENGE
     user = User.load(await db[USERS].find_one({"_id": challenge.user_id, "disabled_at": None}))
-    if user is None:
+    if user is None or not _may_sign_in(user):
         raise NO_CHALLENGE
 
     ip = client_ip(request)
