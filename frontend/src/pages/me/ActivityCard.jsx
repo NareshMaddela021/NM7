@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import ActivityGrid from '../../components/ActivityGrid';
 import { IcSpark } from '../../components/icons';
 import { POINTS_RULES, plural, usePoints } from '../../lib/points';
+import SharePrompt from '../../components/SharePrompt';
 
 /** The five numbers: total points, this week, activity streak, best activity streak, activities in the last year. */
 export function ActivityStats({ stats }) {
@@ -57,7 +58,13 @@ export function ActivityCardView({ d, title = 'My practice activity', compact = 
 
 export default function ActivityCard() {
   const { data } = usePoints();
-  return <ActivityCardView d={data} />;
+  if (!data?.stats) return null;
+  return (
+    <>
+      <ActivityCardView d={data} />
+      {data.stats.currentStreak > 0 && <SharePrompt what={{ kind: 'streak' }} label="Share my streak" testid="home-share" />}
+    </>
+  );
 }
 
 /** The Job Profile's preview of what others see with "Show my activity" on (loads only then). */

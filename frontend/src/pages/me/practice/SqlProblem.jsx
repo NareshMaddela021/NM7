@@ -34,6 +34,7 @@ import Divider, { clampTo } from './problem/Divider';
 import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
 import { NotesPanel } from './problem/TestPanel';
 import DailyBack from './DailyBack';
+import SharePrompt from '../../../components/SharePrompt';
 import '../../../styles/practice.css';
 
 const TABS = [['desc', 'Description'], ['hints', 'Hints'], ['solution', 'Solution'], ['subs', 'My submissions']];
@@ -625,6 +626,7 @@ export default function SqlProblem() {
                 <button type="button" className="btn btn-signal" onClick={() => go('submit')} disabled={!saved || !ds || running} data-testid="sq-submit"><IcUpload size={16} />Submit</button>
                 <span className="xs muted">{store.error ? <span className="error">{store.error}</span> : store.saving ? 'Saving...' : 'Saved'}</span>
               </div>
+              {res?.kind === 'submit' && res.judged?.verdict === 'accepted' && <SharePrompt what={{ kind: 'solve', item: p.id, title: p.title }} label="Share this solve" text="Solved. Nice work!" challenge={p.id} title={p.title} testid="sq-share" />}
             </section>
             {three
               ? <div className="sq-side">{layout === 'notes' && <NotesPanel notes={saved?.notes || ''} setNotes={store.setNotes} saving={store.saving} />}{resultPane}</div>

@@ -7,7 +7,8 @@ are in app/seek/points_rules.py; this module keeps the ledger and gives everyone
 
 Kept on the server only, never sent by the browser: the practice endpoints call one `on_*` hook after they save
 (coding.py, aptitude.py, daily.py, mock/router.py, roadmap_proofs.py, essay/router.py), like `daily.mark_solved`.
-A hook never raises: practice saving must not fail because of points.
+A hook never raises: practice saving must not fail because of points. After an award the hooks also tell PR B's share
+cards and friend challenges (`_after`: milestones for the Share prompt, "You vs friend" results; app/social).
 
 Two collections:
   points_ledger  one row per award, _id = user:source:item (mock tests: user:mock:test:IST day), so a re-solve, a
@@ -142,6 +143,18 @@ async def award(db, uid: str, source: str, item: str, want: int, at: datetime | 
 # ---------- the hooks (one line each in the practice endpoints) ----------
 
 
+async def _after(db, uid: str, source: str, *, pid: str | None = None, attempt: dict[str, Any] | None = None) -> None:
+    """Share prompts (milestones reached) and friend challenges (a challenged problem solved), app/social."""
+    try:
+        from app.social import friends, shares
+
+        if pid:
+            await friends.after_solve(db, uid, pid)
+        await shares.after_award(db, uid, source, attempt)
+    except Exception:  # noqa: BLE001
+        log.exception("points: share prompts")
+
+
 async def on_solve(db, uid: str, pid: str, at: datetime | None = None) -> int:
     """A coding or SQL practice problem accepted (every test / dataset passed)."""
     try:
@@ -149,7 +162,9 @@ async def on_solve(db, uid: str, pid: str, at: datetime | None = None) -> int:
         if not found:
             return 0
         kind, level = found
-        return await award(db, uid, kind, pid, P.problem_points(kind, level), at, meta={"level": level})
+        got = await award(db, uid, kind, pid, P.problem_points(kind, level), at, meta={"level": level})
+        await _after(db, uid, kind, pid=pid)
+        return got
     except Exception:  # noqa: BLE001
         log.exception("points: solve")
         return 0
@@ -180,7 +195,9 @@ async def on_daily(db, uid: str, day: str, items: list[dict[str, str]], at: date
         if await db[POINTS_LEDGER].find_one({"_id": P.award_key(uid, "daily", day)}, {"_id": 1}):
             return 0
         bonus = await first_try_right(db, uid, items)
-        return await award(db, uid, "daily", day, P.daily_points(bonus), at, meta={"allRight": bonus})
+        got = await award(db, uid, "daily", day, P.daily_points(bonus), at, meta={"allRight": bonus})
+        await _after(db, uid, "daily")
+        return got
     except Exception:  # noqa: BLE001
         log.exception("points: daily")
         return 0
@@ -195,8 +212,10 @@ async def on_mock(db, uid: str, a: dict[str, Any]) -> int:
         pct = (a.get("summary") or {}).get("pct")
         tabs = int((a.get("honesty") or {}).get("tab") or 0)
         meta = {"attempt": str(a.get("_id")), "pct": pct, "tabWarnings": tabs}
-        return await award(db, uid, "mock", a["test_id"], P.mock_points(pct, tabs), a.get("finished_at"),
-                           per_day=True, meta=meta)  # fmt: skip
+        got = await award(db, uid, "mock", a["test_id"], P.mock_points(pct, tabs), a.get("finished_at"),
+                          per_day=True, meta=meta)  # fmt: skip
+        await _after(db, uid, "mock", attempt=a)
+        return got
     except Exception:  # noqa: BLE001
         log.exception("points: mock")
         return 0
@@ -213,7 +232,9 @@ async def on_essay(db, uid: str, essay_id: Any, feedback: dict[str, Any] | None,
         overall = ((feedback or {}).get("scores") or {}).get("overall")
         if overall is None:
             return 0
-        return await award(db, uid, "essay", str(essay_id), P.essay_points(overall), at, meta={"overall": overall})
+        got = await award(db, uid, "essay", str(essay_id), P.essay_points(overall), at, meta={"overall": overall})
+        await _after(db, uid, "essay")
+        return got
     except Exception:  # noqa: BLE001
         log.exception("points: essay")
         return 0

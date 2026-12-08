@@ -82,6 +82,7 @@ export const ROUTE_META = [
   [/^\/r\//, 'Resume', 'A resume shared via Nm7.'],
   [/^\/org\/invite\//, 'Organization invite', 'Accept your invite to run resume drives on Nm7.'],
   [/^\/org(\/|$)/, 'My organization', 'Run your organization’s resume drive on Nm7.'],
+  [/^\/s\/[^/]+\/?$/, 'Practice card', 'A practice streak shared from Nm7.'],
   [/^\/join\//, 'Join a group', 'Share your resume with your organization for printing and placement support.'],
   [/^\/groups\/stop/, 'Reminders stopped', 'Stop reminder emails from a group.'],
   [/^\/kiosk\//, 'Kiosk', 'Build and print your resume at this event.'],
@@ -107,7 +108,7 @@ export const ROUTE_META = [
 ];
 
 // whole path segments only: /expert-terms is a public page, /expert/orders is not
-const PRIVATE = /^\/(new-home|old-home|me|admin|expert|orders|checkout|login|signup|forgot-password|r|org|join|groups|kiosk|continue|partner|company|playground\/s|playground\/round)(\/|$)/; // shared playground code and a person's coding rounds are their own
+const PRIVATE = /^\/(new-home|old-home|me|admin|expert|orders|checkout|login|signup|forgot-password|r|s|org|join|groups|kiosk|continue|partner|company|playground\/s|playground\/round)(\/|$)/; // shared playground code and a person's coding rounds are their own
 
 function setMeta(name, content) {
   let el = document.head.querySelector(`meta[name="${name}"]`);

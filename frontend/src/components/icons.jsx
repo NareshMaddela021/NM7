@@ -118,3 +118,8 @@ export const IcMinimize = make(<><path d="M9 4v5H4" /><path d="M15 4v5h5" /><pat
 export const IcColumns = make(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path d="M15 4v16" /></>);
 export const IcBug = make(<><rect x="8" y="7" width="8" height="12" rx="4" /><path d="M12 7V5" /><path d="M9.5 5.5 8 4" /><path d="M14.5 5.5 16 4" /><path d="M8 11H4" /><path d="M20 11h-4" /><path d="M8 15H5" /><path d="M19 15h-3" /></>);
 export const IcFocus = make(<><circle cx="12" cy="12" r="3" /><path d="M4 8V5a1 1 0 0 1 1-1h3" /><path d="M16 4h3a1 1 0 0 1 1 1v3" /><path d="M20 16v3a1 1 0 0 1-1 1h-3" /><path d="M8 20H5a1 1 0 0 1-1-1v-3" /></>);
+// Friends' reactions (fire, clap, strong) and Share: always shown with a text label, never as emoji
+export const IcFlame = make(<path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.1 2-5.2 3.6-7 .4 1.8 1.4 3 2.6 3.4C11 7.6 12.4 5 15 3c.3 3 1.6 4.6 2.7 6.2.9 1.3 1.3 2.7 1.3 4.2 0 4.4-3.1 7.6-7 7.6zm0 0c-1.7 0-3-1.3-3-3 0-1.5 1-2.6 1.9-3.5.3 1 .9 1.6 1.6 1.8.3-1 .9-1.8 1.7-2.5.6 1.2 1.8 2.4 1.8 4.2 0 1.7-1.3 3-3 3z" />);
+export const IcClap = make(<path d="M8.5 13.5l-2-2a1.4 1.4 0 012-2l3 3M10 9.5L7.6 7.1a1.4 1.4 0 012-2l4.4 4.4M12.5 7.5l-1-1a1.4 1.4 0 012-2l4 4a6 6 0 01-8.5 8.5l-4.3-4.3a1.4 1.4 0 012-2l1.8 1.8M15 2.5l.5-1.5M18 3.5l1-1M19.5 6.5l1.5-.5" />);
+export const IcMuscle = make(<path d="M4 18c0-6 2-11 5-13l2 1-1 3 2 1c1.5-1 3.5-1 5 0 2 1.4 3 3.6 3 6 0 1.7-1 3-2.6 3.5C14 20.5 8 20 4 18zM9 9l2 3M13 13c1 .7 2.2.8 3.3.3" />);
+export const IcShare = make(<path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6z" />);

@@ -117,6 +117,8 @@ const meOrders = () => import('./pages/me/MeOrders');
 const OrdersList = named(meOrders, 'OrdersList');
 const OrderDetail = named(meOrders, 'OrderDetail');
 const MeMessages = lazy(() => import('./pages/me/MeMessages'));
+const MeChallenge = lazy(() => import('./pages/me/MeChallenge')); // a friend challenge and "You vs friend"
+const ShareCardPage = lazy(() => import('./pages/ShareCardPage')); // a public share card, nm7.si/s/<code>
 const MeResumes = lazy(() => import('./pages/me/MeResumes'));
 const MeTemplates = lazy(() => import('./pages/me/MeTemplates')); // /me/templates: templates and ready resumes inside the dashboard
 const MeProfile = lazy(() => import('./pages/me/MeProfile'));
@@ -550,6 +552,7 @@ export default function App() {
           <Route path="orders" element={<OrdersList />} />
           <Route path="orders/:id" element={<OrderDetail />} />
           <Route path="messages" element={<MeMessages />} />
+          <Route path="challenge/:code" element={<MeChallenge />} />
           <Route path="profile" element={<MeProfile />} />
           <Route path="certificates" element={<MeCertificates />} />
           <Route path="drive" element={<MeDrive />} />
@@ -601,6 +604,7 @@ export default function App() {
           <Route path="help" element={<MeHelp />} />
         </Route>
         <Route path="/r/:slug" element={<ShareRoute />} />
+        <Route path="/s/:code" element={<ShareCardPage />} />
         <Route path="/recruiter" element={<RecruiterHome />} />
         <Route path="/recruiter/drives" element={<RecruiterHome />} />
         <Route path="/recruiter/:token" element={<RecruiterPortal />} />

@@ -21,6 +21,7 @@ import { phoneTabs, tabLabel } from '../../lib/meTabs';
 import { chooseSaved, resolveMenu, sameMenu, toSaved, visibleGroups } from '../../lib/meMenu';
 import { usePageMeta } from '../../lib/meta';
 import { navMeta } from '../../lib/navTitle';
+import { useFriendsUnread } from '../../lib/shareCards';
 import '../../styles/me-kit.css';
 
 export const ME_NAV = [
@@ -107,7 +108,8 @@ export function MeHead({ title, sub, right }) {
 export default function MeLayout() {
   const me = useMe();
   useExpertOrders(); // re-render when the expert sends something
-  const unread = unreadCount(me);
+  const friendsUnread = useFriendsUnread(); // Messages -> Friends (live only)
+  const unread = unreadCount(me) + friendsUnread;
   const [more, setMore] = useState(false);
   const { pathname } = useLocation();
   const autoOn = useSiteFlags().autoApply;

@@ -190,6 +190,8 @@ from app.simple import menu_admin as simple_menu_admin
 from app.simple import practice as simple_practice
 from app.simple import readiness as simple_readiness
 from app.simple import router as simple
+from app.social import friends as social_friends
+from app.social import shares as social_shares
 from app.summary.router import router as summary_router
 from app.trust import admin as trust_admin
 from app.trust import age as trust_age
@@ -504,6 +506,12 @@ def create_app() -> FastAPI:
     app.include_router(seek_aptitude.me)  # /api/me/aptitude (Nm7 Practice: aptitude answers and tests)
     app.include_router(seek_daily.me)  # /api/me/daily (Nm7 Practice: daily set, streak)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)
+    app.include_router(social_shares.me)  # /api/me/shares (share cards: make, list, delete, the milestone prompt)
+    app.include_router(social_shares.public)  # /api/public/s/{code} (the public card page, its image and link preview)
+    app.include_router(social_friends.me)  # /api/me/friends (friends in Messages: requests, notes, block, report)
+    app.include_router(social_friends.challenges)  # /api/me/challenges (a friend challenge and "You vs friend")
+    app.include_router(social_friends.public)  # /api/public/friends/stop-nudges
+    app.include_router(social_friends.admin)  # /api/admin/friend-reports
     app.include_router(seek_mock.me)  # /api/me/mock (Nm7 Practice: mock company tests)
     app.include_router(seek_essay.me)  # /api/me/essays (Nm7 Practice: Written English essays with AI feedback)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)

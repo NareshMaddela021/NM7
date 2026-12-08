@@ -12,6 +12,7 @@ import { problemById } from '../../../lib/coding';
 import { sqlTopicById, topicOfId as sqlTopicOfId } from '../../../lib/sql';
 import { countOf } from '../../../lib/format';
 import { Level } from './PracticeHome';
+import SharePrompt from '../../../components/SharePrompt';
 import '../../../styles/practice.css';
 
 const STATE_NAME = { done: 'all 5 done', frozen: 'covered by a freeze', today: 'today', missed: 'not done' };
@@ -74,7 +75,7 @@ export function DailyView({ d }) {
         <span className="row g8 small muted"><IcClock size={16} />Today’s set · {dayName(d.day)} · about 15 min</span>
         <strong className="px-card-title" data-testid="dp-progress">{d.done} of {d.total} done</strong>
         <span className="px-bar" role="progressbar" aria-valuenow={d.done} aria-valuemin={0} aria-valuemax={d.total} aria-label="Today’s set"><span style={{ width: `${pct}%` }} /></span>
-        {all ? <p className="px-note ok" data-testid="dp-all-done"><IcCheck size={16} /> All done for today. A new set comes at midnight (IST).</p>
+        {all ? <><p className="px-note ok" data-testid="dp-all-done"><IcCheck size={16} /> All done for today. A new set comes at midnight (IST).</p><SharePrompt what={{ kind: 'daily' }} label="Share today’s set" testid="dp-share" /></>
           : <span className="xs muted">The same set for everyone today. Solve each one on its practice page; it counts when you get it right today.</span>}
         {d.items.length ? <Items items={d.items} /> : <span className="small muted">No set today. Check again tomorrow.</span>}
       </section>

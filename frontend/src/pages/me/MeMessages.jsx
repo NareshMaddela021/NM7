@@ -1,5 +1,6 @@
-// Messages with experts, one thread per order (the same thread the expert sees in their workspace).
-import { useEffect, useRef, useState } from 'react';
+// Messages: expert chats, one thread per order (the same thread the expert sees in their workspace), and, on the live
+// site, Friends (FriendsPanel: cards, challenges, reactions and short notes; ?tab=friends).
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMe, markSeen } from '../../lib/customerStore';
 import { useExpertOrders, updateOrder } from '../../lib/expertStore';
@@ -7,11 +8,15 @@ import { PLANS } from '../../lib/pricing';
 import { MeHead } from './MeLayout';
 import { fmtWhen } from './shared';
 import { Empty } from './kit';
+import { LIVE } from '../../services/http';
+import { useFriendsUnread } from '../../lib/shareCards';
 import '../../styles/me-account.css';
+
+const FriendsPanel = lazy(() => import('./FriendsPanel'));
 
 const QUICK = ['Here are the numbers you asked for:', 'Can we keep it to one page?', 'Thanks! Looks great.'];
 
-export default function MeMessages() {
+function ExpertChats({ tabs }) {
   const me = useMe();
   const all = useExpertOrders();
   const [params, setParams] = useSearchParams();
@@ -28,10 +33,11 @@ export default function MeMessages() {
     updateOrder(cur.o.id, (x) => ({ messages: [...(x.messages || []), { from: 'customer', text: v, at: Date.now() }] }));
     setText('');
   };
-  if (!cur) return <><MeHead title="Messages" sub="Chat with your expert about your order." /><Empty shape="handshake" title="No messages yet" action={<Link to="/me/orders" className="btn btn-signal">See my orders</Link>}>No expert orders yet — messages appear here once an expert picks up your order.</Empty></>;
+  if (!cur) return <><MeHead title="Messages" sub="Chat with your expert about your order." />{tabs}<Empty shape="handshake" title="No messages yet" action={<Link to="/me/orders" className="btn btn-signal">See my orders</Link>}>No expert orders yet — messages appear here once an expert picks up your order.</Empty></>;
   return (
     <>
       <MeHead title="Messages" sub="Chat with your expert. Replies also reach you on WhatsApp and email (see Settings)." />
+      {tabs}
       <div className="acc-chatwrap">
         <nav aria-label="Conversations" className="mcard acc-threads">
           <span className="mkicker">Conversations</span>
@@ -72,6 +78,27 @@ export default function MeMessages() {
           </div>
         </section>
       </div>
+    </>
+  );
+}
+
+/** Expert chats and, on the live site, Friends. */
+export default function MeMessages() {
+  const [params, setParams] = useSearchParams();
+  const friends = LIVE && params.get('tab') === 'friends';
+  const unread = useFriendsUnread(LIVE);
+  const tabs = LIVE ? (
+    <div className="row g8 fr-tabs" role="tablist" aria-label="Messages">
+      <button type="button" role="tab" aria-selected={!friends} className="chip" onClick={() => setParams({})} data-testid="msg-tab-experts">Expert chats</button>
+      <button type="button" role="tab" aria-selected={friends} className="chip" onClick={() => setParams({ tab: 'friends' })} data-testid="msg-tab-friends">Friends{unread > 0 && <span className="badge b-danger fr-badge" aria-label={`${unread} unread`}>{unread}</span>}</button>
+    </div>
+  ) : null;
+  if (!friends) return <ExpertChats tabs={tabs} />;
+  return (
+    <>
+      <MeHead title="Messages" sub="Friends: share cards, challenges, reactions and short notes. Expert chats are in the other tab." />
+      {tabs}
+      <Suspense fallback={null}><FriendsPanel /></Suspense>
     </>
   );
 }
