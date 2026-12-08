@@ -1,5 +1,5 @@
 """The first contest's seed (app/contests/data/first_contest.json): 4 original problems (Easy 3, Medium 4, Medium 5,
-Hard 7), each passing the coding source's checks, not taken from the practice bank, and every reference solution (Python,
+Hard 7), each passing the coding source checks, not taken from the practice bank, and every reference solution (Python,
 JavaScript, Java, C++) giving the expected output on every sample and hidden test. The programs run here, in the test
 only, the way the repo's practice content scripts verify solutions (scripts/coding); on the live site the publish gate
 runs them through the code sandbox instead. Languages whose compiler is missing on this machine are skipped (CI has

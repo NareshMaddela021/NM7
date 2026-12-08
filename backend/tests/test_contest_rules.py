@@ -337,3 +337,86 @@ def test_contest_scope_and_source_in_the_leaderboard_registry():
     assert LB.SOURCES["practice"] is LB.practice_points  # #515's own stays as it was
     per = B.period_of(contest())
     assert (per.kind, per.start, per.end) == ("custom", "2026-12-13", "2026-12-13")
+
+
+# ---------- the copy check ----------
+
+ORIG = """import sys
+
+def main():
+    data = sys.stdin.read().split()
+    n, bal = int(data[0]), int(data[1])
+    rides = 0
+    for i in range(n):
+        fare = int(data[2 + i])
+        if fare <= bal:
+            bal -= fare
+            rides += 1
+    print(rides, bal)
+
+main()
+"""
+RENAMED = """import sys
+# my own work, honest
+def main():
+    tokens = sys.stdin.read().split()   # read all
+    count, money = int(tokens[0]), int(tokens[1])
+    taken = 0
+    for j in range(count):
+        cost = int(tokens[2 + j])
+        if cost <= money:
+            money -= cost
+            taken += 1
+    print(taken, money)
+main()
+"""
+OTHER = """import sys
+data = list(map(int, sys.stdin.read().split()))
+n, b = data[0], data[1]
+fares = data[2:2 + n]
+done = [f for f in fares if False]
+left = b
+count = 0
+while fares:
+    f = fares.pop(0)
+    if f > left:
+        continue
+    left = left - f
+    count = count + 1
+print(count, left)
+"""
+
+
+def test_normalise_strips_comments_whitespace_and_renames_identifiers():
+    from app.contests import copycheck as CC
+
+    assert CC.normalise("x = 1  # note\ny = x + 2") == CC.normalise("total=5\nother =   total+9")
+    assert CC.normalise('s = "hello # not a comment"') == ["v1", "=", "STR"]
+    assert CC.normalise("/* a */ int a = b; // c") == ["int", "v1", "=", "v2", ";"]
+    assert CC.normalise("#include <bits/stdc++.h>")[0] == "#"
+    assert CC.similarity(ORIG, RENAMED) == 1.0
+    assert CC.similarity(ORIG, OTHER) < 0.5
+
+
+def test_copy_flags_need_similarity_and_count_tab_switches_but_never_disqualify():
+    from app.contests import copycheck as CC
+
+    def acc(uid, code, minute, lang="python", pid="a"):
+        return {"user_id": uid, "pid": pid, "language": lang, "code": code, "verdict": "accepted",
+                "at": START + timedelta(minutes=minute)}  # fmt: skip
+
+    subs = [acc("u1", ORIG, 10), acc("u2", RENAMED, 12), acc("u3", OTHER, 14),
+            acc("u4", ORIG, 15, lang="javascript"),  # another language: not compared
+            {**acc("u5", ORIG, 16), "verdict": "wrong"},  # not accepted: not compared
+            acc("u6", "print(1)", 3)]  # too short to compare  # fmt: skip
+    flags = CC.check(subs, {"u1": 0, "u2": 4})
+    assert [(f["users"], f["similarity"]) for f in flags] == [(["u1", "u2"], 1.0)]
+    assert flags[0]["tabs"] == {"u1": 0, "u2": 4} and set(flags[0]) == {
+        "pid",
+        "language",
+        "users",
+        "similarity",
+        "tabs",
+    }
+    assert CC.flag_pair(0.8, 0, 3) and not CC.flag_pair(0.8, 1, 2) and CC.flag_pair(0.9, 0, 0)
+    assert not CC.flag_pair(0.7, 9, 9)
