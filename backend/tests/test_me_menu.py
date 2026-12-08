@@ -1,9 +1,28 @@
 """The /me dashboard menu in the person's own order: saved on the account per role, known items only, size-capped,
 reset with `saved: null`, logged. Edit menu 2.0: items may sit in another group. Admin's default menu per role
-(Admin > Setup > Dashboard menu): owner + two-step only, audited, sent to people with no menu of their own."""
+(Admin > Setup > Dashboard menu): owner + two-step only, audited, sent to people with no menu of their own.
+Dashboard menu upgrade: Owner only (also against a role holding Settings), the Owner's two-step code on every change,
+audit entries with old -> new for every rename, add and remove, "Undo last save" within 7 days, and the server
+refusing bad names and shortcut targets."""
 
-from app.core.db import AUDIT_LOG, SESSIONS, USERS
+from datetime import timedelta
+
+import pyotp
+
+from app.admin.roles import ROLES
+from app.core.db import AUDIT_LOG, SESSIONS, SETTINGS, USERS
+from app.core.security import decrypt
+from app.core.time import now
+from app.site import SITE
 from tests.conftest import signup
+
+
+async def fresh_code(db, email="owner@nm7.si") -> str:
+    """A two-step code the Owner has not used yet (each code works once; the test frees the last step first)."""
+    await db[USERS].update_one({"email": email}, {"$set": {"totp_last_step": None}})
+    u = await db[USERS].find_one({"email": email})
+    return pyotp.TOTP(decrypt(u["totp_secret_enc"])).now()
+
 
 URL = "/api/me/simple"
 SAVED = {
@@ -82,7 +101,7 @@ async def test_admin_default_menu(client, outbox, db, admin_client, make_client)
     assert r.json()["default"] == {"seeker": None, "student": None}
 
     # save the job seekers' default: people without their own menu get it at once; audited with before and after
-    r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": ADMIN_DEFAULT})
+    r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": ADMIN_DEFAULT, "code": await fresh_code(db)})
     assert r.status_code == 200, r.text
     assert r.json()["default"]["seeker"] == ADMIN_DEFAULT and r.json()["default"]["student"] is None
     home = (await client.get(URL)).json()
@@ -91,7 +110,7 @@ async def test_admin_default_menu(client, outbox, db, admin_client, make_client)
     assert log and log["target"] == "me_menu.seeker" and log["data"]["to"] == ADMIN_DEFAULT
     assert log["data"]["from"] is None and log["data"]["reset"] is False
     # the same checks as a person's own menu
-    bad = {"role": "seeker", "saved": {"hidden": ["settings"]}}
+    bad = {"role": "seeker", "saved": {"hidden": ["settings"]}, "code": "123456"}
     assert (await owner.put(MENU_ADMIN, json=bad)).status_code == 422
     assert (await owner.put(MENU_ADMIN, json={"role": "admin", "saved": None})).status_code == 422
 
@@ -101,6 +120,10 @@ async def test_admin_default_menu(client, outbox, db, admin_client, make_client)
     assert (await owner.get(MENU_ADMIN)).json()["customised"] == {"seeker": 1, "student": 1}
     assert (await owner.post(f"{MENU_ADMIN}/apply-all", json={"role": "seeker", "confirm": False})).status_code == 422
     r = await owner.post(f"{MENU_ADMIN}/apply-all", json={"role": "seeker", "confirm": True})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "code_needed"  # the two-step code too
+    r = await owner.post(
+        f"{MENU_ADMIN}/apply-all", json={"role": "seeker", "confirm": True, "code": await fresh_code(db)}
+    )
     assert r.status_code == 200, r.text
     assert r.json()["cleared"] == 1 and r.json()["customised"] == {"seeker": 0, "student": 1}
     menu = (await client.get(URL)).json()["menu"]
@@ -112,7 +135,7 @@ async def test_admin_default_menu(client, outbox, db, admin_client, make_client)
     }
 
     # back to Nm7's original
-    r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": None})
+    r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": None, "code": await fresh_code(db)})
     assert r.json()["default"]["seeker"] is None
     assert await db[AUDIT_LOG].find_one({"action": "me_menu.default", "data.reset": True})
 
@@ -127,3 +150,150 @@ async def test_admin_default_menu(client, outbox, db, admin_client, make_client)
     assert r.status_code == 403 and r.json()["error"]["code"] == "admin_only"
     r = await owner.post(f"{MENU_ADMIN}/apply-all", json={"role": "student", "confirm": True})
     assert r.status_code == 403
+
+
+UPGRADE = {
+    "groups": [
+        ["Overview", ["home", "orders", "messages"]],
+        ["s_tests1", ["x_mock01"]],
+        ["Jobs", ["jobs", "findjobs", "x_gov001"]],
+        ["More", ["covers", "settings", "help"]],
+    ],
+    "hidden": [],
+    "tabs": ["home", "jobs"],
+    "names": {"practice": "Practice zone"},
+    "groupNames": {"Jobs": "Work & offers"},
+    "sections": [{"id": "s_tests1", "name": "Tests"}],
+    "items": [
+        {"key": "x_mock01", "name": "Mock tests", "icon": "book", "to": "/me/practice/mock", "section": "s_tests1"},
+        {"key": "x_gov001", "name": "Govt jobs", "icon": "globe", "to": "https://example.org/jobs", "external": True,
+         "section": "Jobs"},
+    ],
+    "heading": ["practice"],
+    "newUntil": {"x_mock01": "2099-12-31", "practice": "2020-01-01"},
+}  # fmt: skip
+
+
+async def test_menu_editor_owner_only_and_two_step_code(client, outbox, db, admin_client, monkeypatch):
+    owner = await admin_client("owner")
+    body = {"role": "seeker", "saved": UPGRADE}
+    # no code, a wrong code, a used code: refused, nothing saved
+    r = await owner.put(MENU_ADMIN, json=body)
+    assert r.status_code == 403 and r.json()["error"]["code"] == "code_needed"
+    r = await owner.put(MENU_ADMIN, json={**body, "code": "000000"})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "code_wrong"
+    code = await fresh_code(db)
+    assert (await owner.put(MENU_ADMIN, json={**body, "code": code})).status_code == 200
+    r = await owner.put(MENU_ADMIN, json={**body, "code": code})  # a code works once
+    assert r.status_code == 403 and r.json()["error"]["code"] == "code_wrong"
+    # a role that holds Settings but is not the Owner can't open or change it (e.g. a Custom role ticked for Settings)
+    monkeypatch.setitem(ROLES, "ops", ROLES["ops"] | {"settings"})
+    ops = await admin_client("ops", "ops@nm7.si")
+    assert (await ops.get(MENU_ADMIN)).status_code == 403
+    assert (await ops.put(MENU_ADMIN, json={**body, "code": await fresh_code(db, "ops@nm7.si")})).status_code == 403
+    assert (await ops.post(f"{MENU_ADMIN}/undo", json={"role": "seeker", "code": "123456"})).status_code == 403
+    me = await signup(client, outbox, email="menu5@example.com", name="Menu Five")
+    assert me and (await client.put(MENU_ADMIN, json=body)).status_code == 403
+
+
+async def test_menu_editor_saves_escaped_names_and_people_get_them(client, outbox, db, admin_client):
+    await signup(client, outbox, email="menu6@example.com", name="Menu Six")
+    owner = await admin_client("owner")
+    r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": UPGRADE, "code": await fresh_code(db)})
+    assert r.status_code == 200, r.text
+    stored = r.json()["default"]["seeker"]
+    assert stored["groupNames"] == {"Jobs": "Work &amp; offers"}  # stored escaped, rendered as text
+    assert stored["items"][1]["to"] == "https://example.org/jobs" and stored["items"][1]["external"] is True
+    assert r.json()["undo"]["seeker"] and r.json()["today"]
+    home = (await client.get(URL)).json()
+    assert home["menuDefault"]["seeker"]["names"] == {"practice": "Practice zone"}
+    assert home["menuDefault"]["seeker"]["newUntil"] == {
+        "x_mock01": "2099-12-31"
+    }  # the ended tag is gone (server date)
+    assert len(home["today"]) == 10
+    # a person's own menu may list Admin's sections and items by id, never names or links of its own
+    own = {"groups": [["s_tests1", ["x_mock01", "learn"]]], "hidden": ["x_gov001"], "tabs": ["home", "x_mock01"]}
+    r = await client.put(f"{URL}/prefs", json={"menu": {"role": "seeker", "saved": own}})
+    assert r.status_code == 200, r.text
+    assert "names" not in r.json()["menu"]["seeker"]
+
+
+async def test_menu_editor_audit_old_new_and_undo(client, outbox, db, admin_client):
+    owner = await admin_client("owner")
+    await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": UPGRADE, "code": await fresh_code(db)})
+    changed = {
+        **UPGRADE,
+        "names": {"practice": "Practice hub"},
+        "sections": [{"id": "s_tests1", "name": "Tests and more"}],
+        "items": [UPGRADE["items"][0]],
+        "groups": [g if g[0] != "Jobs" else ["Jobs", ["jobs", "findjobs"]] for g in UPGRADE["groups"]],
+    }
+    r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": changed, "code": await fresh_code(db)})
+    assert r.status_code == 200, r.text
+    logs = [a async for a in db[AUDIT_LOG].find({"action": "me_menu.change"})]
+    got = {(a["data"]["kind"], a["data"]["key"], a["data"]["from"], a["data"]["to"]) for a in logs}
+    assert ("rename_item", "practice", None, "Practice zone") in got  # the first save
+    assert ("add_section", "s_tests1", None, "Tests") in got
+    assert ("add_item", "x_gov001", None, "Govt jobs (https://example.org/jobs)") in got
+    assert ("rename_section", "Jobs", None, "Work & offers") in got  # plain text in the log
+    assert ("rename_item", "practice", "Practice zone", "Practice hub") in got  # the second save: old -> new
+    assert ("rename_section", "s_tests1", "Tests", "Tests and more") in got
+    assert ("remove_item", "x_gov001", "Govt jobs (https://example.org/jobs)", None) in got
+    assert all(a["actor_id"] and a["target"] == "me_menu.seeker" for a in logs)
+
+    # Undo last save: back to the version before, audited, then nothing left to undo
+    r = await owner.post(f"{MENU_ADMIN}/undo", json={"role": "seeker"})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "code_needed"
+    r = await owner.post(f"{MENU_ADMIN}/undo", json={"role": "seeker", "code": await fresh_code(db)})
+    assert r.status_code == 200, r.text
+    assert r.json()["default"]["seeker"]["names"] == {"practice": "Practice zone"}
+    assert r.json()["undo"]["seeker"] is None
+    undo_log = await db[AUDIT_LOG].find_one(
+        {"action": "me_menu.change", "data.via": "me_menu.undo", "data.key": "practice"}
+    )
+    assert undo_log["data"]["from"] == "Practice hub" and undo_log["data"]["to"] == "Practice zone"
+    r = await owner.post(f"{MENU_ADMIN}/undo", json={"role": "seeker", "code": await fresh_code(db)})
+    assert r.status_code == 409
+
+    # more than 7 days after a save: Undo is closed
+    await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": changed, "code": await fresh_code(db)})
+    old = now() - timedelta(days=7, minutes=1)
+    await db[SETTINGS].update_one({"_id": SITE}, {"$set": {"me_menu_prev.seeker.at": old}})
+    assert (await owner.get(MENU_ADMIN)).json()["undo"]["seeker"] is None
+    r = await owner.post(f"{MENU_ADMIN}/undo", json={"role": "seeker", "code": await fresh_code(db)})
+    assert r.status_code == 409
+
+
+async def test_menu_editor_rejects_bad_targets_and_names(db, admin_client):
+    owner = await admin_client("owner")
+    item = UPGRADE["items"][0]
+
+    def with_item(**kw):
+        return {**UPGRADE, "items": [{**item, **kw}], "groups": [g for g in UPGRADE["groups"] if g[0] != "Jobs"]}
+
+    bad = [
+        with_item(to="javascript:alert(1)", external=True),
+        with_item(to="data:text/html,hi", external=True),
+        with_item(to="http://example.org", external=True),
+        with_item(to="//example.org", external=True),
+        with_item(to="https://example.org"),  # outside link without the tick
+        with_item(to="/admin"),  # not on the allow-list
+        with_item(to="/me/practice/mock", external=True),  # the tick needs an https link
+        with_item(name="<b>Mock</b>"),
+        with_item(name="x"),
+        with_item(name="x" * 29),
+        with_item(name="Go to nm7.si"),
+        with_item(icon="rocket"),
+        {**UPGRADE, "names": {"practice": "https://evil.example"}},
+        {**UPGRADE, "groupNames": {"Jobs": "x" * 25}},
+        {**UPGRADE, "groupNames": {"Jobs": "tests"}},  # the same as the new section, ignoring case
+        {**UPGRADE, "groupNames": {"Jobs": "Overview"}},
+        {**UPGRADE, "groups": [UPGRADE["groups"][1], UPGRADE["groups"][0], *UPGRADE["groups"][2:]]},  # Overview first
+        {**UPGRADE, "groups": [*UPGRADE["groups"][:1], UPGRADE["groups"][-1], *UPGRADE["groups"][1:-1]]},  # More last
+        {**UPGRADE, "sections": []},  # a group id with no section
+        {**UPGRADE, "newUntil": {"x_mock01": "2026-02-30"}},
+    ]
+    for saved in bad:
+        r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": saved, "code": "123456"})
+        assert r.status_code == 422, saved
+    assert (await owner.get(MENU_ADMIN)).json()["default"]["seeker"] is None

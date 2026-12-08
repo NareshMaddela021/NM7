@@ -284,6 +284,9 @@ RUNNER_RUNS = "runner_runs"  # Playground B: one row per program run on Nm7's ru
 # and the cheap log of every user-page view (who, which user, which tab, when; kept 2 years)
 ADMIN_USER_NOTES = "admin_user_notes"
 ADMIN_USER_VIEWS = "admin_user_views"
+# Team and access (PR U2): one per "Make team member" invite. Only a keyed hash of the link's token is stored; single
+# use, 48 hours. Kept 30 days after it ends (the audit log keeps the history for good).
+ADMIN_INVITES = "admin_invites"
 COLLECTIONS = (
     USERS,
     EMAIL_CODES,
@@ -508,6 +511,7 @@ COLLECTIONS = (
     PUBLIC_REPORTS,
     ADMIN_USER_NOTES,
     ADMIN_USER_VIEWS,
+    ADMIN_INVITES,
 )
 
 DAY = 86_400
@@ -558,6 +562,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("last_active_at", sparse=True),
         IndexModel("active_days", sparse=True),
         IndexModel("nm7_id", unique=True, partialFilterExpression=_str("nm7_id")),  # the permanent nm7 ID (PR U1)
+        IndexModel("linked_user_id", sparse=True),  # Team and access (PR U2): the admin sign-in linked to a person
     ],
     EMAIL_CODES: [
         IndexModel([("user_id", ASCENDING), ("purpose", ASCENDING), ("used_at", ASCENDING)]),
@@ -955,6 +960,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("nm7_id", unique=True, partialFilterExpression=_str("nm7_id")),  # the permanent nm7 ID (PR U1)
     ],
     ADMIN_USER_NOTES: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
+    ADMIN_INVITES: [
+        IndexModel("token_hash", unique=True),
+        IndexModel("admin_id"),
+        IndexModel("expires_at", expireAfterSeconds=30 * DAY),
+    ],
     ADMIN_USER_VIEWS: [
         IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]),
         IndexModel([("admin_id", ASCENDING), ("at", DESCENDING)]),

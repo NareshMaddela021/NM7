@@ -118,7 +118,7 @@ async def ensure_persona(db, admin, role: str) -> dict[str, Any]:
 
 def _allowed(admin, role: str) -> bool:
     perm = VIEWS[role][1]
-    return perm is None or can(admin.admin_role, perm)
+    return perm is None or can(admin.admin_role, perm, admin.admin_sections)
 
 
 @router.get("")

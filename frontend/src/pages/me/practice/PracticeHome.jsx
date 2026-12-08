@@ -1,36 +1,49 @@
-// Nm7 Practice home (/me/practice): Today's challenge, streak, this week, search, the practice tracks (Coding practice,
-// Placement aptitude, SQL & data and Mock company tests; a track whose content is not in yet says Coming soon) and the
-// practice tests that were here before (/me/practice/tests), and Daily practice (/me/practice/daily). Tracks with no
-// page yet (Contests) stay in ALL_TRACKS but are hidden until they are built (SHOW_UNBUILT); the visible cards are
-// numbered 1 to 5 in order.
-import { useMemo, useState } from 'react';
+// Nm7 Practice home (/me/practice): the Today's set strip at the top (Daily practice: "Today's set - N of 5 done -
+// Day N - Continue", or "All done today - Share"), Today's challenge, streak, this week, search, the practice cards
+// (Programming basics, Coding practice, SQL & data, Placement aptitude and Mock company tests, each with my own
+// progress; a card whose content is not in yet says Coming soon) and the practice tests that were here before
+// (/me/practice/tests). Programming basics carries "New to coding? Start here" and a New tag for its first 14 days,
+// and moves to the end as "Revise basics" once I have 20+ coding problems solved or all basics topics done
+// (lib/practiceCards.js). Card names follow the Dashboard menu editor (Admin's shortcut names, else its defaults).
+// Tracks with no page yet (Contests) stay in ALL_TRACKS but are hidden until they are built (SHOW_UNBUILT).
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MeHead } from '../MeLayout';
-import { IcArrowRight, IcCheck, IcClock, IcSearch } from '../../../components/icons';
-import { LEVELS, LEVEL_NAME, PLANNED, PROBLEMS, filterProblems, lastWeek, streak, todaysChallenge } from '../../../lib/coding';
+import { MeHead, useMeMenu } from '../MeLayout';
+import { IcArrowRight, IcCheck, IcClock, IcFlame, IcSearch, IcShare } from '../../../components/icons';
+import { LEVELS, LEVEL_NAME, PLANNED, PROBLEMS, TOPICS, filterProblems, lastWeek, problemById, streak, todaysChallenge } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
-import { SQL_LIVE, SQL_TOPICS, PER_TOPIC as SQL_PER_TOPIC } from '../../../lib/sql';
+import { SQL_LIVE, SQL_TOPICS, PER_TOPIC as SQL_PER_TOPIC, topicOfId as sqlTopicOfId } from '../../../lib/sql';
 import { ROADMAPS, roadState, roleById } from '../../../lib/learnPaths';
 import { useRoadmaps } from '../../../lib/roadmapStore';
 import { quizFor, quizState } from '../../../lib/stepQuiz';
 import { countOf } from '../../../lib/format';
-import { aptLive, aptTopics, TOTAL_QUESTIONS as APT_TOTAL } from '../../../lib/aptitude';
+import { aptLive, TOTAL_QUESTIONS as APT_TOTAL } from '../../../lib/aptitude';
+import { useAptitude } from '../../../lib/aptitude/store';
+import { DAILY_PATH, useDaily } from '../../../lib/daily';
+import { historyByTest } from '../../../lib/mock';
+import { listTests, mockAvailable } from '../../../lib/mock/api';
+import { BASICS_SINCE, BASICS_TO, basicsProgress, cardName, codingSolvedCount, dailyStrip, isNewCard, orderCards } from '../../../lib/practiceCards';
 import '../../../styles/practice.css';
+
+const ShareCardSheet = lazy(() => import('../../../components/ShareCardSheet'));
 
 /** Turn on to show the tracks that have no page yet (unbuilt: true) as Coming soon cards again. */
 export const SHOW_UNBUILT = false;
 
+const SQL_TOTAL = SQL_TOPICS.length * SQL_PER_TOPIC;
+const en = (n) => n.toLocaleString('en-IN');
+
 export const ALL_TRACKS = [
+  { id: 'basics', name: 'Programming basics', tag: 'New to coding? Start here', line: 'Start from the very first line of Python: output, variables, if and else, loops, lists and functions, one small step at a time.', to: BASICS_TO },
   { id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python, JavaScript, Java or C++ and run the tests right here.', to: '/me/practice/coding' },
-  { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal, pseudocode and technical questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${APT_TOTAL.toLocaleString('en-IN')} questions in ${aptTopics().length} topics, with timed tests` },
+  { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined },
+  { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal, pseudocode and technical questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined },
   { id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.', unbuilt: true },
-  { id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.', to: '/me/practice/daily', note: '2 aptitude, 1 pseudocode, 1 SQL and 1 coding question a day, about 15 minutes, with a streak' },
-  { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics, SQLite in your browser` },
-  { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock', note: 'Timed sections for numbers, reasoning, English and coding, with a full report' },
+  { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock' },
 ];
 
-/** The tracks shown on Practice home, numbered in the order they show. */
-export const TRACKS = ALL_TRACKS.filter((t) => SHOW_UNBUILT || !t.unbuilt).map((t, k) => ({ ...t, n: k + 1 }));
+/** The tracks shown on Practice home, in their default order (before "Revise basics" may move basics to the end). */
+export const TRACKS = ALL_TRACKS.filter((t) => SHOW_UNBUILT || !t.unbuilt);
 
 export function Level({ level }) {
   return <span className={`px-lv px-lv-${level}`}>{LEVEL_NAME[level]}</span>;
@@ -154,42 +167,115 @@ export function FromPath({ progress }) {
   );
 }
 
-function Track({ t, solvedCount }) {
-  if (t.to) {
-    const pct = PROBLEMS.length ? Math.round((solvedCount / PROBLEMS.length) * 100) : 0;
+/** The Today's set strip: "Today's set - N of 5 done - Day N - Continue", or "All done today - Share" (the Share card
+ * sheet from the share prompts). d: GET /api/me/daily, or null while loading or signed out. */
+export function DailyStrip({ d }) {
+  const [share, setShare] = useState(false);
+  const s = dailyStrip(d);
+  if (s.state === 'done') {
     return (
-      <Link className="px-card" to={t.to} data-testid={`px-track-${t.id}`}>
-        <span className="row g8" style={{ justifyContent: 'space-between' }}><span className="px-num">{t.n}</span><span className="px-tag px-tag-live">Live</span></span>
+      <section className="px-card px-strip" data-testid="px-strip" data-state="done">
+        <span className="px-strip-text"><IcCheck size={16} /><strong>All done today</strong></span>
+        <span className="px-strip-sep" aria-hidden="true">-</span>
+        <button type="button" className="btn btn-outline px-strip-go" onClick={() => setShare(true)} data-testid="px-strip-share"><IcShare size={16} />Share</button>
+        {share && <Suspense fallback={null}><ShareCardSheet what={{ kind: 'daily' }} onClose={() => setShare(false)} /></Suspense>}
+      </section>
+    );
+  }
+  return (
+    <section className="px-card px-strip" data-testid="px-strip" data-state={s.state}>
+      <strong className="px-strip-text">Today’s set</strong>
+      <span className="px-strip-sep" aria-hidden="true">-</span>
+      {s.state === 'todo' ? (
+        <>
+          <span data-testid="px-strip-done">{s.done} of {s.total} done</span>
+          <span className="px-strip-sep" aria-hidden="true">-</span>
+          <span className="px-strip-day" data-testid="px-strip-day"><IcFlame size={16} />Day {s.day}</span>
+        </>
+      ) : <span className="muted">5 short questions, about 15 min</span>}
+      <span className="px-strip-sep" aria-hidden="true">-</span>
+      <Link className="btn btn-signal px-strip-go" to={DAILY_PATH} data-testid="px-strip-go">Continue<IcArrowRight size={16} /></Link>
+    </section>
+  );
+}
+
+/** One practice card. `progress`: my own progress line; `pct`: a bar (coding). */
+function Track({ t }) {
+  const top = (t.tag || t.isNew) && (
+    <span className="row g8 wrap">
+      {t.isNew && <span className="px-tag px-tag-new" data-testid={`px-new-${t.id}`}>New</span>}
+      {t.tag && <span className="px-tag" data-testid={`px-tag-${t.id}`}>{t.tag}</span>}
+    </span>
+  );
+  if (t.to) {
+    return (
+      <Link className="px-card" to={t.to} data-testid={`px-track-${t.id}`} data-revise={t.revise || undefined}>
+        {top}
         <strong className="px-card-title">{t.name}</strong>
         <span className="small muted">{t.line}</span>
-        {t.id === 'coding' ? (
-          <>
-            <span className="px-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
-            <span className="xs muted">{solvedCount.toLocaleString('en-IN')} of {PROBLEMS.length.toLocaleString('en-IN')} solved · {PLANNED.toLocaleString('en-IN')} problems</span>
-          </>
-        ) : t.note && <span className="xs muted">{t.note}</span>}
-        <span className="lp-go row g4" style={{ fontWeight: 600 }}>Start practising <IcArrowRight size={16} /></span>
+        {t.pct !== undefined && <span className="px-bar" aria-hidden="true"><span style={{ width: `${t.pct}%` }} /></span>}
+        {t.progress && <span className="xs muted" data-testid={`px-progress-${t.id}`}>{t.progress}</span>}
+        <span className="lp-go row g4" style={{ fontWeight: 600 }}>{t.revise ? 'Revise' : 'Start practising'} <IcArrowRight size={16} /></span>
       </Link>
     );
   }
   return (
     <div className="px-card" data-testid={`px-track-${t.id}`}>
-      <span className="row g8" style={{ justifyContent: 'space-between' }}><span className="px-num">{t.n}</span><span className="px-tag px-tag-soon">Coming soon</span></span>
+      <span className="row g8"><span className="px-tag px-tag-soon">Coming soon</span></span>
       <strong className="px-card-title">{t.name}</strong>
       <span className="small muted">{t.line}</span>
     </div>
   );
 }
 
+/** My best mock test score in % (null: none finished), from GET /api/me/mock (live only). */
+function useBestMock() {
+  const [best, setBest] = useState(null);
+  useEffect(() => {
+    if (!mockAvailable()) return undefined;
+    let on = true;
+    listTests().then((r) => {
+      const pcts = historyByTest(r?.attempts).map((g) => g.best?.pct).filter((n) => Number.isFinite(n));
+      if (on) setBest(pcts.length ? Math.max(...pcts) : null);
+    }, () => {});
+    return () => { on = false; };
+  }, []);
+  return best;
+}
+
+/** The cards with names, tags and my progress, in order. Pure apart from its inputs (tested through the page). */
+export function practiceCards({ menu, solved = [], aptSolved = 0, bestMock = null, today, topics = TOPICS }) {
+  const basics = basicsProgress(topics, solved);
+  const codingSolved = codingSolvedCount(solved, (id) => !!problemById(id), basics.ids);
+  const sqlSolved = new Set(solved.filter((id) => sqlTopicOfId(id))).size;
+  const codingTotal = Math.max(0, PROBLEMS.length - basics.ids.size);
+  const extra = {
+    basics: { isNew: isNewCard(BASICS_SINCE, today), progress: `${basics.topicsDone} of ${basics.topicsTotal} topics done · ${en(basics.solved)} of ${en(basics.total)} problems solved` },
+    coding: { pct: codingTotal ? Math.round((codingSolved / codingTotal) * 100) : 0, progress: `${en(codingSolved)} of ${en(codingTotal)} solved · ${en(PLANNED)} problems` },
+    sql: { progress: `${en(sqlSolved)} of ${en(SQL_TOTAL)} solved` },
+    aptitude: { progress: `${en(aptSolved)} of ${en(APT_TOTAL)} solved` },
+    mock: { progress: bestMock === null ? 'No test taken yet' : `Best score ${bestMock}%` },
+  };
+  const cards = TRACKS.map((t) => ({ ...t, ...(t.to ? extra[t.id] : {}), name: cardName(menu, t.to || '', t.name) }));
+  return orderCards(cards, { codingSolved, basicsAllDone: basics.allDone });
+}
+
 export default function PracticeHome() {
   const c = useCoding();
   const rm = useRoadmaps();
+  const apt = useAptitude();
+  const daily = useDaily();
+  const bestMock = useBestMock();
+  const menu = useMeMenu();
   const solved = useMemo(() => new Set(c.solved), [c.solved]);
   const challenge = todaysChallenge(c.today);
+  const aptSolved = Object.values(apt.topics || {}).reduce((n, t) => n + (Number(t?.solved) || 0), 0);
+  const cards = practiceCards({ menu, solved: c.solved, aptSolved, bestMock, today: c.today });
   return (
     <div className="stack g20">
       <MeHead title="Practice" sub="Practice for interviews, tests and contests, all in one place, free." />
       {c.error && <p className="error" role="alert">{c.error}</p>}
+      <DailyStrip d={daily.data} />
       <div className="px-top">
         <Today problem={challenge} solved={challenge ? solved.has(challenge.id) : false} />
         <Streak days={c.days} today={c.today} />
@@ -200,7 +286,7 @@ export default function PracticeHome() {
       <section className="stack g12" aria-labelledby="px-h-tracks">
         <h2 className="mcard-title" id="px-h-tracks">Practice tracks</h2>
         <ul className="px-grid">
-          {TRACKS.map((t) => <li key={t.id}><Track t={t} solvedCount={c.solved.length} /></li>)}
+          {cards.map((t) => <li key={t.id}><Track t={t} /></li>)}
         </ul>
       </section>
       <section className="px-card" data-testid="px-tests">

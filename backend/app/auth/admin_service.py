@@ -8,7 +8,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
 from app.auth import nm7id
-from app.auth.models import RecoveryCode, User
+from app.auth.models import ADMIN_SUFFIX, RecoveryCode, User
 from app.auth.service import find_user
 from app.auth.sessions import revoke_all
 from app.core.db import RECOVERY_CODES, TRUSTED_DEVICES, USERS, Session, transaction
@@ -63,6 +63,17 @@ async def set_up_two_step(db: AsyncDatabase, user: User, session: Session = None
     return secret, codes
 
 
+async def find_admin(db: AsyncDatabase, email: str) -> User | None:
+    """The admin sign-in for an email: the one linked to a person's account (Team and access, "#admin") first, else
+    an older admin account made with the CLI. Never a customer account, whatever its email."""
+    e = email.strip().lower()
+    for key in (f"{e}{ADMIN_SUFFIX}", e):
+        user = User.load(await db[USERS].find_one({"email_lc": key, "role": "admin"}))
+        if user is not None:
+            return user
+    return None
+
+
 def provisioning_uri(user: User, secret: str) -> str:
     return pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name=ISSUER)
 
@@ -70,8 +81,8 @@ def provisioning_uri(user: User, secret: str) -> str:
 async def create_admin(db: AsyncDatabase, email: str, name: str, admin_role: str, password: str):
     from app.admin.roles import ROLES
 
-    if admin_role not in ROLES:
-        raise ValueError(f"admin role must be one of {', '.join(ROLES)}")
+    if admin_role not in ROLES or admin_role == "custom":  # Custom needs its ticks: add those people by invite
+        raise ValueError(f"admin role must be one of {', '.join(r for r in ROLES if r != 'custom')}")
     if issue := password_issue(password):
         raise ValueError(f"password: {issue}")
     if await find_user(db, email):
