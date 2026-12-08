@@ -135,7 +135,8 @@ def JAVA(body, top="", after="", throws=None):
     import re
 
     full = "\n".join((top, body, after))
-    util = [n for n in _JAVA_UTIL if re.search(rf"\b{n}\b", full)]
+    own = set(re.findall(r"\bclass\s+(\w+)", full))  # a class the program defines itself is never imported
+    util = [n for n in _JAVA_UTIL if n not in own and re.search(rf"\b{n}\b", full)]
     io = [n for n in _JAVA_IO if re.search(rf"\b{n}\b", full)]
     big = [n for n in ("BigInteger", "BigDecimal") if re.search(rf"\b{n}\b", full)]
     more = [f"java.util.stream.{n}" for n in ("IntStream", "Collectors", "Stream") if re.search(rf"\b{n}\b", full)]
