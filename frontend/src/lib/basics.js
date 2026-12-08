@@ -43,7 +43,7 @@ function shape(p, t, lang = 'python') {
     solution: { ...solution, how: own.notes || '', commonMistake: own.mistake || p.mistake || '' },
     first: p.n === 1,
     langs: { ...p.langs },
-    base: { text: p.text, hints: p.hints || [], mistake: p.mistake || '', tests: p.tests },
+    base: { title: p.title, text: p.text, hints: p.hints || [], mistake: p.mistake || '', tests: p.tests },
   };
 }
 
@@ -80,6 +80,7 @@ export function basicsFor(p, lang = 'python') {
   const code = Object.fromEntries(Object.entries(all).map(([l, x]) => [l, x.solution]));
   return {
     ...p,
+    title: own.title || p.base.title,
     text: own.text || p.base.text,
     hints: own.hints || p.base.hints,
     mistake: own.mistake || p.base.mistake,

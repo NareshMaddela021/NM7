@@ -40,15 +40,15 @@ def bug(q, code, options, answer, why):
 # (C(), CPP() and JAVA() below write the usual first and last lines). start: the Fix it / Change it starter, either
 # whole programs {lang: code} or replacements [(old, new), ...] made in each solution (the old text must be there).
 # text / hints / mistake / notes: one value for all four languages or {lang: value}; the Python text, hints and
-# mistake are used where a language has none (the build refuses Python words like print( in them). own=True: this
+# mistake are used where a language has none (title: a language's own title, when the Python one does not fit) (the build refuses Python words like print( in them). own=True: this
 # language prints something else than Python (its own expected output; the text must then be the language's own).
 
 LANGS = ("c", "cpp", "java", "javascript")
 
 
-def X(c, cpp, java, javascript, start=None, text=None, hints=None, mistake=None, notes=None, own=False):
+def X(c, cpp, java, javascript, start=None, text=None, hints=None, mistake=None, notes=None, own=False, title=None):
     return {"code": {"c": c, "cpp": cpp, "java": java, "javascript": javascript}, "start": start, "text": text,
-            "hints": hints, "mistake": mistake, "notes": notes, "own": own}  # fmt: skip
+            "hints": hints, "mistake": mistake, "notes": notes, "own": own, "title": title}  # fmt: skip
 
 
 def per(value, lang):
@@ -154,7 +154,7 @@ def JS(body):
 JS_LINES = 'const lines = require("fs").readFileSync(0, "utf8").split("\\n");'
 
 
-def reads(lang, spec, first=True):
+def reads(lang, spec, first=True, mut=()):
     """The usual lines that read input, one value per line: spec like "i:a i:b d:price w:name l:text" (int, double,
     one word, a whole line). JavaScript takes lines[0], lines[1], ... in order."""
     items = [x.split(":") for x in spec.split()]
@@ -171,6 +171,8 @@ def reads(lang, spec, first=True):
                 out.append(f"double {name};\nscanf(\"%lf\", &{name});")
             elif t == "w":
                 out.append(f"char {name}[100];\nscanf(\"%99s\", {name});")
+            elif t == "c":
+                out.append(f"char {name};\nscanf(\" %c\", &{name});")
             else:
                 out.append(f"char {name}[200];\nscanf(\" %199[^\\n]\", {name});")
         elif lang == "cpp":
@@ -178,6 +180,8 @@ def reads(lang, spec, first=True):
                 out.append(f"{'int' if t == 'i' else 'double'} {name};\ncin >> {name};")
             elif t == "w":
                 out.append(f"string {name};\ncin >> {name};")
+            elif t == "c":
+                out.append(f"char {name};\ncin >> {name};")
             else:
                 out.append(f"string {name};\ngetline(cin >> ws, {name});")
         elif lang == "java":
@@ -187,13 +191,17 @@ def reads(lang, spec, first=True):
                 out.append(f"double {name} = sc.nextDouble();")
             elif t == "w":
                 out.append(f"String {name} = sc.next();")
+            elif t == "c":
+                out.append(f"char {name} = sc.next().charAt(0);")
             else:
                 if prev not in (None, "l"):
                     out.append("sc.nextLine();")
                 out.append(f"String {name} = sc.nextLine();")
         else:
             if t in "id":
-                out.append(f"const {name} = Number(lines[{k}]);")
+                out.append(f"{'let' if name in mut else 'const'} {name} = Number(lines[{k}]);")
+            elif t == "c":
+                out.append(f"const {name} = lines[{k}][0];")
             else:
                 out.append(f"const {name} = lines[{k}];")
         prev = t
@@ -311,18 +319,23 @@ def tpl(code, lang):
             else:
                 rep = _print(lang, args[0][1:-1], args[1:], nl)
             code = code[:a] + rep + code[b:]
+    for a, b, inner in _calls(code, "STREQ"):
+        x, y = _args(inner)
+        rep = {"c": f"strcmp({x}, {y}) == 0", "cpp": f"{x} == {y}", "java": f"{x}.equals({y})", "javascript": f"{x} === {y}"}[lang]
+        code = code[:a] + rep + code[b:]
     if lang == "javascript":
+        code = re.sub(r"(?<=\s)(==|!=)(?=\s)", lambda m: m.group(1) + "=", code)
         code = re.sub(r"\b(int|double|bool|long long|long)\s+(?=[A-Za-z_]\w*\s*(=|;|,))", "let ", code)
     if lang == "java":
         code = re.sub(r"\bbool\b", "boolean", code)
     return code
 
 
-def prog(spec, body, top="", c_top=None, cpp_top=None, java_top=None, js_top=None, after=""):
+def prog(spec, body, top="", c_top=None, cpp_top=None, java_top=None, js_top=None, after="", mut=()):
     """The four whole programs (C, C++, Java, JavaScript) that read spec (see reads) and run the same body."""
     out = []
     for lang, wrap, t in (("c", C, c_top), ("cpp", CPP, cpp_top), ("java", JAVA, java_top), ("javascript", JS, js_top)):
-        head = reads(lang, spec) + "\n" if spec else ""
+        head = reads(lang, spec, mut=mut) + "\n" if spec else ""
         b = head + tpl(body, lang)
         tt = tpl(t if t is not None else top, lang)
         if lang == "javascript":
@@ -332,3 +345,17 @@ def prog(spec, body, top="", c_top=None, cpp_top=None, java_top=None, js_top=Non
         else:
             out.append(wrap(b, top=tt))
     return tuple(out)
+
+
+def P4(spec, body, **kw):
+    """X() for a problem whose four programs read spec and run the same body (see prog)."""
+    pk = {k: kw.pop(k) for k in ("top", "c_top", "cpp_top", "java_top", "js_top", "after", "mut") if k in kw}
+    st = kw.get("start")
+    if isinstance(st, str):  # a buggy body: the starter is the same program with it
+        kw["start"] = dict(zip(LANGS, prog(spec, st, **pk)))
+    return X(*prog(spec, body, **pk), **kw)
+
+
+def ex4(body, top=""):
+    """{lang: program} for an example or checkpoint written once (see tpl)."""
+    return dict(zip(LANGS, prog("", body, top=top)))

@@ -483,6 +483,13 @@ def check_lang_problem(tid, k, lang, x, p, src, runs):
     hints = per(x.get("hints"), lang) or p["hints"]
     mistake = per(x.get("mistake"), lang) or p["mistake"]
     notes = per(x.get("notes"), lang) or ""
+    title = per(x.get("title"), lang)
+    _no_python(f"{where} title", title or p["title"])
+    if title:
+        _text_ok(f"{where} title", title)
+        _no_python(f"{where} title", title)
+        if len(title) > 60:
+            raise Bad(f"{where}: title over 60 characters")
     if len(hints) != 2:
         raise Bad(f"{where}: needs exactly 2 hints")
     for j, h_ in enumerate(hints):
@@ -514,6 +521,8 @@ def check_lang_problem(tid, k, lang, x, p, src, runs):
         if kind != "write" and not isinstance(got, dict) and all(not r["error"] and compare(t_["out"], r["out"])[0] for t_, r in zip(outs, got)):
             raise Bad(f"{where}: the starter already passes every test")
     out = {"starter": starter, "solution": sol}
+    if title and title != p["title"]:
+        out["title"] = title
     if notes:
         out["notes"] = notes
     if text:
