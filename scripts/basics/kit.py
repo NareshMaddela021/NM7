@@ -203,7 +203,7 @@ def reads(lang, spec, first=True, mut=()):
             elif t == "c":
                 out.append(f"const {name} = lines[{k}][0];")
             else:
-                out.append(f"const {name} = lines[{k}];")
+                out.append(f"{'let' if name in mut else 'const'} {name} = lines[{k}];")
         prev = t
     return "\n".join(out)
 
