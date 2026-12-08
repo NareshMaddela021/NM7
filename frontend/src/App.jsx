@@ -145,6 +145,7 @@ const MeEssays = lazy(() => import('./pages/me/practice/EssayHome')); // Written
 const MeEssayWrite = lazy(() => import('./pages/me/practice/EssayWrite'));
 const MeEssayView = lazy(() => import('./pages/me/practice/EssayView'));
 const MePracticeHome = lazy(() => import('./pages/me/practice/PracticeHome'));
+const MeLeaderboard = lazy(() => import('./pages/me/practice/Leaderboard'));
 const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
 const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
 const MeBasics = lazy(() => import('./pages/me/practice/BasicsHome')); // Programming basics: 25 topics, same problem page
@@ -590,6 +591,7 @@ export default function App() {
           <Route path="practice/aptitude/test" element={<MeAptitudeTest />} />
           <Route path="practice/aptitude/:topic" element={<MeAptitudeTopic />} />
           <Route path="practice/daily" element={<MeDaily />} />
+          <Route path="practice/leaderboard" element={<MeLeaderboard />} />
           <Route path="practice/tests" element={<MePractice />} />
           <Route path="practice/coding" element={<MeCoding />} />
           <Route path="practice/coding/:id" element={<MeCodingProblem />} />

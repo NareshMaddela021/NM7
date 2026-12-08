@@ -234,6 +234,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.social import friends as social_friends
 
         done["friend_nudges"] = await social_friends.send_nudges(db, mailer or get_mailer())  # ≤ 1 a day, 9 AM-9 PM
+        from app.social import leaderboards as social_leaderboards
+
+        done["leaderboard_weeks"] = await social_leaderboards.weekly_if_due(db)  # from Monday IST: last week, once
         from app.setup import checklist as setup_checklist
 
         done["setup_reminders"] = await setup_checklist.remind(db, mailer or get_mailer())  # P2: ≤ 1 a week, capped

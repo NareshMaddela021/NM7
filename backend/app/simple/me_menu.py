@@ -70,6 +70,7 @@ TARGETS = frozenset(
         "/me/learn/ai-engineer", "/me/learn/cloud-engineer", "/me/learn/accountant", "/me/practice",
         "/me/practice/mock", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude",
         "/me/practice/tests", "/me/practice/coding", "/me/practice/basics", "/me/practice/sql",
+        "/me/practice/leaderboard",
         "/me/playground", "/me/offer-check",
         "/me/feedback", "/me/programs", "/me/guidance", "/me/progress", "/me/ats", "/me/covers", "/me/certificates",
         "/jobs", "/jobs?experience=fresher", "/jobs?jobType=internship", "/jobs?workType=remote",

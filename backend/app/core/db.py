@@ -264,6 +264,7 @@ FRIEND_BLOCKS = "friend_blocks"  # Friends, _id = blocker:blocked: no requests, 
 FRIEND_REPORTS = "friend_reports"  # Friends: a report about a friend (Admin -> Settings -> Friend reports)
 FRIEND_CHALLENGES = "friend_challenges"  # Friends, _id = code: a challenge link to one problem, and who solved it
 SOCIAL_MARKS = "social_marks"  # Share milestones fired (user:m:key) and cards sent per IST day (user:cards:day)
+LEADERBOARD_WEEKS = "leaderboard_weeks"  # Leaderboards: weekly snapshot, _id = college:org:monday | colleges:monday
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
@@ -495,6 +496,7 @@ COLLECTIONS = (
     FRIEND_REPORTS,
     FRIEND_CHALLENGES,
     SOCIAL_MARKS,
+    LEADERBOARD_WEEKS,
     OFFER_CHECKS,
     INTERVIEW_REVIEWS,
     PROGRAMS,
@@ -596,6 +598,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("user_id", ASCENDING), ("group_id", ASCENDING)], unique=True),
         IndexModel([("group_id", ASCENDING), ("left_at", ASCENDING)]),
         IndexModel([("org_id", ASCENDING), ("left_at", ASCENDING)]),
+        IndexModel([("college.status", ASCENDING), ("org_id", ASCENDING)]),  # leaderboards: verified members
     ],
     EXPORT_JOBS: [IndexModel("created_at", expireAfterSeconds=DAY)],
     JOBS: [
@@ -758,6 +761,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     FRIEND_REPORTS: [IndexModel([("state", ASCENDING), ("at", DESCENDING)]), IndexModel("from"), IndexModel("about")],
     FRIEND_CHALLENGES: [IndexModel("user_id"), IndexModel("solvers.user_id"), IndexModel("created_at")],
     SOCIAL_MARKS: [IndexModel("user_id"), IndexModel("created_at"), IndexModel("expires_at", expireAfterSeconds=0)],
+    LEADERBOARD_WEEKS: [
+        IndexModel("rows.user_id"),
+        IndexModel("created_at"),
+        IndexModel([("kind", ASCENDING), ("week", ASCENDING)]),
+    ],
     OFFER_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     INTERVIEW_REVIEWS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     JOININGS: [

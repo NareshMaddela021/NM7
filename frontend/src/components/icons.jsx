@@ -38,6 +38,7 @@ export const IcX = make(<path d="M6 6l12 12M18 6L6 18" />);
 export const IcPlus = make(<path d="M12 5v14M5 12h14" />);
 export const IcEdit = make(<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16zM13.5 6.5l4 4" />);
 export const IcMail = make(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>);
+export const IcTrophy = make(<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5v1.5A3.5 3.5 0 008.5 11M16 6h3v1.5A3.5 3.5 0 0115.5 11M12 13v4M8.5 20h7M10 17h4l.5 3h-5z" />);
 export const IcStar = make(<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z" />);
 export const IcAlert = make(<><path d="M12 4L2.5 20h19z" /><path d="M12 10v4M12 17h.01" /></>);
 export const IcInfo = make(<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>);
