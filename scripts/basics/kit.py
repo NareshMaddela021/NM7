@@ -319,12 +319,36 @@ def tpl(code, lang):
             else:
                 rep = _print(lang, args[0][1:-1], args[1:], nl)
             code = code[:a] + rep + code[b:]
+    for a, b, inner in _calls(code, "INSTR"):
+        x, y = _args(inner)
+        rep = {"c": f"strchr({x}, {y}) != NULL", "cpp": f"string({x}).find({y}) != string::npos", "java": f"{x}.indexOf({y}) >= 0",
+               "javascript": f"{x}.includes({y})"}[lang]  # fmt: skip
+        code = code[:a] + rep + code[b:]
+    code = re.sub(r"\bSTR (\w+) = ", lambda m: {"c": f"char {m.group(1)}[] = ", "cpp": f"string {m.group(1)} = ", "java": f"String {m.group(1)} = ",
+                                                 "javascript": f"let {m.group(1)} = "}[lang], code)  # fmt: skip
+
+    def each(m):
+        ind, v, s = m.group(1), m.group(2), m.group(3)
+        return {"c": f"{ind}for (int i = 0; {s}[i] != '\\0'; i++) {{\n{ind}    char {v} = {s}[i];", "cpp": f"{ind}for (char {v} : {s}) {{",
+                "java": f"{ind}for (char {v} : {s}.toCharArray()) {{", "javascript": f"{ind}for (const {v} of {s}) {{"}[lang]  # fmt: skip
+
+    code = re.sub(r"(?m)^( *)FOREACH\((\w+), (\w+)\) \{", each, code)
+
+    def readi(m):
+        ind, t, v = m.group(1), m.group(2), m.group(3)
+        fmt = "%d" if t == "int" else "%lf"
+        jt = "Int" if t == "int" else "Double"
+        return {"c": f"{ind}{t} {v};\n{ind}scanf(\"{fmt}\", &{v});", "cpp": f"{ind}{t} {v};\n{ind}cin >> {v};",
+                "java": f"{ind}{t} {v} = sc.next{jt}();", "javascript": f"{ind}let {v} = Number(lines[pos++]);"}[lang]  # fmt: skip
+
+    code = re.sub(r"(?m)^( *)(int|double) (\w+) = READ\(\);", readi, code)
     for a, b, inner in _calls(code, "STREQ"):
         x, y = _args(inner)
         rep = {"c": f"strcmp({x}, {y}) == 0", "cpp": f"{x} == {y}", "java": f"{x}.equals({y})", "javascript": f"{x} === {y}"}[lang]
         code = code[:a] + rep + code[b:]
     if lang == "javascript":
         code = re.sub(r"(?<=\s)(==|!=)(?=\s)", lambda m: m.group(1) + "=", code)
+        code = code.replace("(double) ", "")
         code = re.sub(r"\b(int|double|bool|long long|long)\s+(?=[A-Za-z_]\w*\s*(=|;|,))", "let ", code)
     if lang == "java":
         code = re.sub(r"\bbool\b", "boolean", code)
@@ -336,7 +360,10 @@ def prog(spec, body, top="", c_top=None, cpp_top=None, java_top=None, js_top=Non
     out = []
     for lang, wrap, t in (("c", C, c_top), ("cpp", CPP, cpp_top), ("java", JAVA, java_top), ("javascript", JS, js_top)):
         head = reads(lang, spec, mut=mut) + "\n" if spec else ""
-        b = head + tpl(body, lang)
+        b = tpl(body, lang)
+        if lang == "javascript" and "pos++" in b:
+            head += f"let pos = {len(spec.split())};\n"
+        b = head + b
         tt = tpl(t if t is not None else top, lang)
         if lang == "javascript":
             out.append(JS((tt + "\n\n" if tt.strip() else "") + b))
