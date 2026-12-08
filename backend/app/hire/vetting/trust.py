@@ -517,6 +517,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     """Everything Nm7 holds about you, as one JSON file (DPDP). Internal security fields (password hash, session and
     secret keys, device hashes) are left out; they are not data about you a person can read."""
     from app.seek import roadmap_proofs
+    from app.seek.essay import router as essays
 
     uid = auth.user.id
     u = await db[USERS].find_one({"_id": uid})
@@ -548,13 +549,14 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "mockTests": [
             _clean(x, ("user_id",)) async for x in db[MOCK_ATTEMPTS].find({"user_id": uid})
         ],  # Nm7 Practice: mock company tests (answers, code, test results, honesty counts)
-        "learningPaths": await roadmap_proofs.export(db, uid),  # Learning paths 2.0: progress, task proofs and files
         "memberships": [
             _clean(x, ("user_id",)) async for x in db[MEMBERSHIPS].find({"user_id": uid})
         ],  # organizations and colleges joined: consent, answers, college check (method, status), branch and year
         "collegeRequests": [
             _clean(x, ("user_id", "decided_by")) async for x in db[COLLEGE_REQUESTS].find({"user_id": uid})
         ],  # "My college isn't listed" requests and Nm7's answer
+        "learningPaths": await roadmap_proofs.export(db, uid),  # Learning paths 2.0: progress, task proofs and files
+        "essays": await essays.export(db, uid),  # Nm7 Practice, Written English: essays and their AI feedback
     }
 
 

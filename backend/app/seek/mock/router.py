@@ -23,6 +23,15 @@ pattern-style tests, none affiliated with the company).
                                                   on); any other section is refused (409)
   POST /api/me/mock/attempts/{id}/honesty {kind: tab | fullscreen}
                                                   count a tab switch or a full-screen exit (a warning only)
+  PUT  /api/me/mock/attempts/{id}/essay {section, text}
+                                                  autosave the essay of an essay section (Infosys- and Wipro-style)
+
+Essay sections: once the test is over, opening (or submitting) the report runs the AI check of the essay
+(app/seek/essay/service.py) when one of today's 3 checks is left: the score is the AI's overall score out of 10 scaled
+to the section's marks. Over the limit, or with the AI unavailable, the essay is scored by the basic checks and its AI
+feedback is queued: it is added the next time the report is opened on a day with a check left (the score stays). Only
+one request checks an essay at a time (the essay is taken atomically, and the attempt's rev goes up so no other write
+can undo it).
 
 Every request first closes the sections whose time is over. Coding answers are checked in the browser by the coding
 practice judge with the problem's hidden tests (the same as coding practice), and SQL answers by the SQL practice judge
@@ -52,6 +61,8 @@ from app.core.db import DB, MOCK_ATTEMPTS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
+from app.seek.essay import content as essay_content
+from app.seek.essay import service as essay_service
 from app.seek.mock import engine as E
 from app.trust import retention as R
 
@@ -63,6 +74,7 @@ STARTS_PER_HOUR = [(10, timedelta(hours=1))]  # a test takes about two hours; th
 MAX_CODE = 64 * 1024
 LANGS = ("python", "javascript", "java", "cpp", E.SQL_LANG)  # sqlite: SQL questions only (the engine checks)
 TRIES = 4  # optimistic writes: retry when another request changed the attempt in between
+ESSAY_STALE = timedelta(minutes=10)  # an essay check that never finished (a restart) can be taken again after this
 
 R.register(R.DataType("mock_tests",
                       "Mock company tests (your answers, code and test results, scores, time per section, and the "
@@ -126,6 +138,69 @@ def _view(a: dict[str, Any]) -> dict[str, Any]:
     return E.running_view(a, now()) if a["status"] == "running" else E.report_view(a)
 
 
+def essays_due(a: dict[str, Any], at) -> list[int]:
+    """The essay sections of a finished attempt that need a check now: not checked yet, queued (AI feedback waiting),
+    or a check that never finished."""
+    if a["status"] != "finished":
+        return []
+    out = []
+    for i, sec in enumerate(a["sections"]):
+        es = sec.get("essay") if sec["kind"] == E.ESSAY else None
+        if not es:
+            continue
+        started = es.get("checking_at")
+        stale = es.get("state") == "checking" and (started is None or started < at - ESSAY_STALE)
+        if es.get("state") in ("pending", "queued") or stale:
+            out.append(i)
+    return out
+
+
+async def essay_followup(db: Any, uid: str, kiosk_id: str | None, a: dict[str, Any]) -> dict[str, Any]:
+    """Checks the essay sections that are due (essays_due) and stores the result (E.set_essay_check); returns the
+    attempt as it is now. A queued essay only uses a check when one is left today (peek)."""
+    for i in essays_due(a, now()):
+        es = a["sections"][i]["essay"]
+        was = es.get("state")
+        at = now()
+        path = f"sections.{i}.essay"
+        claimed = await db[MOCK_ATTEMPTS].update_one(
+            {"_id": a["_id"], "user_id": uid, "$or": [
+                {f"{path}.state": {"$in": ["pending", "queued"]}},
+                {f"{path}.state": "checking", f"{path}.checking_at": {"$lt": at - ESSAY_STALE}}]},
+            {"$set": {f"{path}.state": "checking", f"{path}.checking_at": at}, "$inc": {"rev": 1}},
+        )  # fmt: skip
+        if not claimed.modified_count:
+            continue  # another request is checking it
+        topic = essay_content.topic_by_id(es["topic"]) or {"id": es["topic"], "title": "Essay", "prompt": ""}
+        try:
+            r = await essay_service.check(db, uid, kiosk_id, topic, es.get("text", ""), peek=was == "queued")
+        except BaseException:
+            await db[MOCK_ATTEMPTS].update_one(
+                {"_id": a["_id"], f"{path}.state": "checking"}, {"$set": {f"{path}.state": was}, "$inc": {"rev": 1}}
+            )
+            raise
+        if was == "queued" and r["outcome"] != "ai":
+            # still waiting: put it back as it was (the score is already the basic one)
+            await db[MOCK_ATTEMPTS].update_one(
+                {"_id": a["_id"], f"{path}.state": "checking"},
+                {"$set": {f"{path}.state": "queued", f"{path}.note": r["note"], f"{path}.checking_at": None},
+                 "$inc": {"rev": 1}},
+            )  # fmt: skip
+            continue
+        for _ in range(TRIES):
+            cur = await _load(db, uid, str(a["_id"]))
+            rev = cur.get("rev", 0)
+            E.set_essay_check(cur, i, r["outcome"], r.get("feedback"), r["note"], now())
+            done = await db[MOCK_ATTEMPTS].update_one(
+                {"_id": cur["_id"], "rev": rev},
+                {"$set": {path: cur["sections"][i]["essay"], "summary": cur["summary"], "updated_at": cur["updated_at"],
+                          "rev": rev + 1}},
+            )  # fmt: skip
+            if done.matched_count:
+                break
+    return await _load(db, uid, str(a["_id"]))
+
+
 @me.get("")
 async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid = auth.user.id
@@ -174,10 +249,17 @@ async def start(body: StartIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     return {**_view(a), "resumed": False}
 
 
+async def _finished_view(db: Any, auth: Any, a: dict[str, Any]) -> dict[str, Any]:
+    """The view; a finished attempt with an essay due is checked first (essay_followup)."""
+    if essays_due(a, now()):
+        a = await essay_followup(db, auth.user.id, auth.session.kiosk_id, a)
+    return _view(a)
+
+
 @me.get("/attempts/{aid}")
 async def one(aid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     a, _ = await _mutate(db, auth.user.id, aid)
-    return _view(a)
+    return await _finished_view(db, auth, a)
 
 
 class AnswerIn(CamelModel):
@@ -243,7 +325,7 @@ async def code(aid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, 
 @me.post("/attempts/{aid}/sections/{n}/submit")
 async def submit(aid: str, n: int, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     a, _ = await _mutate(db, auth.user.id, aid, lambda a, at: E.submit_section(a, n, at))
-    return _view(a)
+    return await _finished_view(db, auth, a)
 
 
 @me.post("/attempts/{aid}/submit")
@@ -251,13 +333,24 @@ async def submit_test(aid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     """Submit the whole test: the current section (or block) and every later one close now; the later ones count as
     unanswered with 0 time. Safe to repeat: a finished attempt sends its report again."""
     a, _ = await _mutate(db, auth.user.id, aid, lambda a, at: E.submit_test(a, at))
-    return _view(a)
+    return await _finished_view(db, auth, a)
 
 
 @me.post("/attempts/{aid}/sections/{n}/open")
 async def open_section(aid: str, n: int, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     a, _ = await _mutate(db, auth.user.id, aid, lambda a, at: E.open_section(a, n, at))
     return _view(a)
+
+
+class EssayIn(CamelModel):
+    section: int = Field(ge=0, le=20)
+    text: str = Field(max_length=E.essay_checks.MAX_CHARS + 2000)  # clipped to MAX_CHARS by the engine
+
+
+@me.put("/attempts/{aid}/essay")
+async def essay(aid: str, body: EssayIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    a, es = await _mutate(db, auth.user.id, aid, lambda a, at: E.save_essay(a, body.section, body.text, at))
+    return {"saved": True, "words": es["words"], "status": a["status"], "current": a["current"]}
 
 
 class HonestyIn(CamelModel):
