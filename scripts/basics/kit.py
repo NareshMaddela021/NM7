@@ -324,7 +324,9 @@ def tpl(code, lang):
         rep = {"c": f"strchr({x}, {y}) != NULL", "cpp": f"string({x}).find({y}) != string::npos", "java": f"{x}.indexOf({y}) >= 0",
                "javascript": f"{x}.includes({y})"}[lang]  # fmt: skip
         code = code[:a] + rep + code[b:]
-    code = re.sub(r"\bSTR (\w+) = ", lambda m: {"c": f"char {m.group(1)}[] = ", "cpp": f"string {m.group(1)} = ", "java": f"String {m.group(1)} = ",
+    code = re.sub(r"\bARR (\w+) = \{(.*?)\};", lambda m: {"c": f"int {m.group(1)}[] = {{{m.group(2)}}};", "cpp": f"int {m.group(1)}[] = {{{m.group(2)}}};",
+                                                           "java": f"int[] {m.group(1)} = {{{m.group(2)}}};", "javascript": f"const {m.group(1)} = [{m.group(2)}];"}[lang], code)  # fmt: skip
+    code = re.sub(r"\bSTR (\w+) = ", lambda m: {"c": f"char {m.group(1)}[100] = ", "cpp": f"string {m.group(1)} = ", "java": f"String {m.group(1)} = ",
                                                  "javascript": f"let {m.group(1)} = "}[lang], code)  # fmt: skip
 
     def each(m):
@@ -333,6 +335,23 @@ def tpl(code, lang):
                 "java": f"{ind}for (char {v} : {s}.toCharArray()) {{", "javascript": f"{ind}for (const {v} of {s}) {{"}[lang]  # fmt: skip
 
     code = re.sub(r"(?m)^( *)FOREACH\((\w+), (\w+)\) \{", each, code)
+
+    def nums(m):
+        ind, kind, v = m.group(1), m.group(2), m.group(3)
+        if kind == "NUMS":
+            return {"c": f"{ind}int {v};\n{ind}while (scanf(\"%d\", &{v}) == 1) {{", "cpp": f"{ind}int {v};\n{ind}while (cin >> {v}) {{",
+                    "java": f"{ind}for (String piece : sc.nextLine().trim().split(\" \")) {{\n{ind}    int {v} = Integer.parseInt(piece);",
+                    "javascript": f"{ind}for (const piece of lines[pos++].trim().split(\" \")) {{\n{ind}    const {v} = Number(piece);"}[lang]  # fmt: skip
+        return {"c": f"{ind}char {v}[100];\n{ind}while (scanf(\"%99s\", {v}) == 1) {{", "cpp": f"{ind}string {v};\n{ind}while (cin >> {v}) {{",
+                "java": f"{ind}for (String {v} : sc.nextLine().trim().split(\" \")) {{",
+                "javascript": f"{ind}for (const {v} of lines[pos++].trim().split(\" \")) {{"}[lang]  # fmt: skip
+
+    code = re.sub(r"(?m)^( *)READ(NUMS|WORDS)\((\w+)\) \{", nums, code)
+    for name, forms in (("LEN", {"c": "(int) strlen({0})", "cpp": "(int) {0}.size()", "java": "{0}.length()", "javascript": "{0}.length"}),
+                        ("AT", {"c": "{0}[{1}]", "cpp": "{0}[{1}]", "java": "{0}.charAt({1})", "javascript": "{0}[{1}]"}),
+                        ("SET", {"c": "strcpy({0}, {1})", "cpp": "{0} = {1}", "java": "{0} = {1}", "javascript": "{0} = {1}"})):
+        for a, b, inner in _calls(code, name):
+            code = code[:a] + forms[lang].format(*_args(inner)) + code[b:]
 
     def readi(m):
         ind, t, v = m.group(1), m.group(2), m.group(3)

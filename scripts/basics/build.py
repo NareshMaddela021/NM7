@@ -322,7 +322,7 @@ def check_checkpoint(tid, items, h, lang=LANG, runner=None):
 # Python words that must not reach a C, C++, Java or JavaScript student: such a text, hint or mistake needs the
 # language's own wording in the langs file.
 PY_ONLY = re.compile(r"(?<![.\w])print\(|(?<![.\w])input\(|\belif\b|\bdef |range\(|\bsep=|\bend=|\.append\(|\bf\"|\bf'|\bNone\b|\bself\b|"
-                     r"__init__|\bf-string|with open|\bexcept\b|\blambda\b|\.items\(\)|\bint\(input|\bTrue\b|\bFalse\b|"
+                     r"__init__|\bf-string|with open|\bexcept\s*(:|\w*Error|Exception)|\blambda\b|\.items\(\)|\bint\(input|\bTrue\b|\bFalse\b|"
                      r"\bPython\b|\bTuple|\btuple|\.py\b")  # fmt: skip
 SKELETON = {
     "c": "#include <stdio.h>\n\nint main(void) {\n    // Write your program here\n    return 0;\n}\n",
