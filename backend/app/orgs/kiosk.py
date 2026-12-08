@@ -21,6 +21,7 @@ from pydantic import Field, field_validator
 from pymongo.errors import DuplicateKeyError
 
 from app.audit import audit
+from app.auth import nm7id
 from app.auth.deps import CustomerAuth
 from app.auth.models import EmailCode, User, new_id
 from app.auth.service import CODE_MAX_ATTEMPTS, CODE_TTL, find_user, may_send_code
@@ -375,6 +376,7 @@ async def verify(token: str, body: VerifyIn, request: Request, response: Respons
         try:
             await db[USERS].insert_one(user.to_mongo())
             created = True
+            await nm7id.assign(db, user.id)  # the permanent nm7 ID (never fails the sign-up)
         except DuplicateKeyError:
             user = await find_user(db, body.email)
     if not user or user.role != "customer" or user.disabled_at:

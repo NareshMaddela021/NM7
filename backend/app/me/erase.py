@@ -223,6 +223,9 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["trust_consents"] = await gone(TRUST_CONSENTS, mine)  # the consent history goes with the account
     out["trust_age"] = await gone(TRUST_PROFILES, {"_id": user_id}) + await gone(TRUST_PARENTS, mine)
     out["coupon_uses_anonymised"] = await forget_user(db, user_id)
+    from app.core.db import ADMIN_USER_NOTES
+
+    out["staff_notes"] = await gone(ADMIN_USER_NOTES, mine)  # PR U1: the team's internal notes about them
     return out
 
 
@@ -282,6 +285,7 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
             },
             "$unset": {
                 "google": "",  # the Google sign-in link (sub, email, name, picture)
+                "admin_notes": "",  # the old Customers panel's team note (PR U1 keeps notes apart)
                 "deletion": "",
                 "auto_apply": "",
                 "simple": "",

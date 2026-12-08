@@ -17,6 +17,7 @@ import LineEntries from '../builder/LineEntries';
 import { moveItem, removeItem, toggleItem } from '../builder/entries';
 import { HOBBY_IDEAS, STRENGTH_IDEAS } from '../builder/schema';
 import { MeHead } from './MeLayout';
+import Nm7Id from '../../components/Nm7Id';
 import ProfilePhoto from './ProfilePhoto';
 import { ProfileCollege } from './MyCollege';
 import { Chip, ScoreRing, Skel, StickyBar, useHashScroll } from './kit';
@@ -202,6 +203,7 @@ export default function MeProfile() {
   return (
     <>
       <MeHead title="Job Profile" sub="Your master career record. Start any resume from it, or fill a section of a resume with one click." right={<span className="xs muted" aria-live="polite">{pr.saving ? 'Saving…' : 'All changes saved'}</span>} />
+      <Nm7Id compact />
       <section className="mcard pf-hero" aria-label="Profile completeness">
         <ScoreRing value={pct} label="Profile complete" sub="%" size={120} good={80} fair={40} />
         <div className="mstack" style={{ gap: 8, flex: '1 1 260px' }}>

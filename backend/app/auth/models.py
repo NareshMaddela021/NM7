@@ -56,6 +56,7 @@ class User(Doc):
     password_changed_at: datetime | None = None
     # "Sign in with Google": only {sub, email, name, picture, linked_at}; never a Google token (app/auth/google.py)
     google: dict[str, Any] | None = None
+    nm7_id: str | None = None  # the permanent nm7 ID, NM7-YY-NNNNNN (app/auth/nm7id.py): given once, never a sign-in
     created_at: datetime = Field(default_factory=now)
     updated_at: datetime = Field(default_factory=now)
 

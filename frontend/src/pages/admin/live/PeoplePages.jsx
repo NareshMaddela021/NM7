@@ -1,6 +1,7 @@
-// Live admin: experts + applications, customers + support tickets, quality audits, reports.
+// Live admin: experts + applications, support tickets + deletion requests (tabs of Admin > Users), quality audits, reports.
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import Nm7Id from '../../../components/Nm7Id';
 import { useToast } from '../../../components/ui';
 import { PLANS } from '../../../lib/pricing';
 import { savePdf } from '../../builder/resumePdf';
@@ -8,13 +9,11 @@ import { BarChart, Kpi, Panel, Tabs } from '../AdminUI';
 import { Chip, MeCard } from '../../me/kit';
 import { Hero, Initial } from './SetupKit';
 import { API_BASE } from '../../../services/http';
-import { Loading, STATUS_LABEL, day, emptyIf, http, rupees, useAction, useApi, when } from './common';
-import { SortTh, useSort } from './sort';
+import { Loading, day, emptyIf, http, rupees, useAction, useApi, when } from './common';
 import { useAuth } from '../../../lib/auth';
 import { viewAsUser } from '../../../lib/adminViews';
 import { WaReport } from './PaymentsSettings';
-import { IcChart, IcStar, IcThumb, IcTrash, IcUsers } from '../../../components/icons';
-import { showPhone } from '../../../lib/phone';
+import { IcChart, IcStar, IcThumb, IcTrash } from '../../../components/icons';
 
 /* ---------- experts and applications ---------- */
 const EXPERT_STATUS = { draft: 'Filling in profile', review: 'To review', changes: 'Asked for changes', test: 'Doing test task', testReview: 'Test to score', approved: 'Approved', rejected: 'Not approved' };
@@ -134,22 +133,10 @@ function ExpertPanel({ id, onClose, onChanged }) {
   );
 }
 
-/* ---------- customers and support tickets ---------- */
-export function LiveCustomers() {
-  const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') || 'customers';
-  return (
-    <>
-      <Hero icon={<IcUsers />} title="Customers & support" sub="Accounts, their orders, and support tickets from “Raise an issue”." />
-      <div className="as-bar"><Tabs label="View" tabs={[['customers', 'Customers'], ['tickets', 'Support tickets'], ['deletions', 'Deletion requests']]} value={tab} onChange={(v) => setParams({ tab: v })} /></div>
-      {tab === 'customers' ? <CustomerList initial={params.get('id')} /> : tab === 'tickets' ? <Tickets /> : <Deletions />}
-    </>
-  );
-}
-
+/* ---------- support tickets and deletion requests (Admin > Users, UserPages.jsx, shows them as tabs) ---------- */
 const DELETION = { pending: ['Waiting 7 days', 'b-warning'], undone: ['Undone', 'b-neutral'], erased: ['Erased', 'b-success'] };
 /** Self-serve account deletions: the name and email are shown only while the request is open. */
-function Deletions() {
+export function Deletions() {
   const st = useApi('/api/admin/deletion-requests');
   return (
     <MeCard as="section" icon={<IcTrash />} title="Deletion requests" label="Deletion requests" sub="People who chose Delete account. Erased automatically 7 days after they confirm with an email code, unless they undo it. Paid orders and invoices are kept for GST, without their name or email.">
@@ -173,123 +160,9 @@ function Deletions() {
   );
 }
 
-function CustomerList({ initial }) {
-  const [q, setQ] = useState('');
-  const [search, setSearch] = useState('');
-  const [open, setOpen] = useState(initial);
-  const st = useApi(`/api/admin/customers?limit=100${search ? `&q=${encodeURIComponent(search)}` : ''}`);
-  return (
-    <>
-      <form className="as-bar" role="search" onSubmit={(e) => { e.preventDefault(); setSearch(q.trim()); }}>
-        <label htmlFor="c-q" className="sr-only">Search customers</label>
-        <input id="c-q" className="input" style={{ height: 40, width: 300 }} placeholder="Name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button type="submit" className="btn btn-outline" style={{ minHeight: 40 }}>Search</button>
-        {search && <span className="xs muted">Showing results for “{search}”</span>}
-      </form>
-      <div className="as-split">
-        <div style={{ minWidth: 0 }}>
-          <Loading st={st} failText={search ? 'Search couldn’t run — try different words.' : undefined} empty={emptyIf((d) => !d.items.length, search ? 'No customers match.' : 'No customers yet.')}>{(d) => (
-            <div className="mcard as-tcard">
-              <div className="table-wrap" tabIndex={0} role="region" aria-label="Table — scroll sideways to see all columns">
-                <CustomersTable items={d.items} open={open} setOpen={setOpen} />
-              </div>
-              <div className="xs faint as-tcard-f">{d.total} customer(s)</div>
-            </div>
-          )}</Loading>
-        </div>
-        {open && <CustomerPanel id={open} onClose={() => setOpen(null)} onChanged={st.reload} />}
-      </div>
-    </>
-  );
-}
-
-const CUSTOMER_SORT = { name: (c) => c.name, joined: (c) => c.joined, orders: (c) => c.orders, spent: (c) => c.spent };
-
-function CustomersTable({ items, open, setOpen }) {
-  const { rows, sort, onSort } = useSort(items, CUSTOMER_SORT);
-  const th = (k, l) => <SortTh k={k} sort={sort} onSort={onSort}>{l}</SortTh>;
-  return (
-                <table className="table mtable"><thead><tr>{th('name', 'Name')}{th('joined', 'Joined')}{th('orders', 'Orders')}{th('spent', 'Spent')}<th scope="col"><span className="sr-only">Account</span></th></tr></thead>
-                  <tbody>{rows.map((c) => (
-                    <tr key={c.id} onClick={() => setOpen(c.id)} className={open === c.id ? 'as-row-on' : undefined} style={{ cursor: 'pointer' }}>
-                      <td className="small"><span className="as-name"><Initial name={c.name} /><span><button type="button" className="link-btn small" onClick={() => setOpen(c.id)}>{c.name}</button><div className="xs faint">{c.email}</div></span></span></td>
-                      <td className="small" data-label="Joined">{day(c.joined)}</td><td className="small as-num" data-label="Orders">{c.orders}</td><td className="small as-num" data-label="Spent">{rupees(c.spent)}</td>
-                      <td>{c.blocked ? <Chip tone="bad">Blocked</Chip> : !c.verified ? <Chip>Email not confirmed</Chip> : null}</td>
-                    </tr>
-                  ))}</tbody></table>
-  );
-}
-
-function CustomerPanel({ id, onClose, onChanged }) {
-  const toast = useToast();
-  const st = useApi(`/api/admin/customers/${id}`);
-  const [busy, run] = useAction(toast);
-  const [notes, setNotes] = useState(null);
-  return (
-    <Panel title="Customer" onClose={onClose}>
-      <Loading st={st}>{(c) => (
-        <div className="stack g12">
-          <div className="as-who"><Initial name={c.name} /><span className="as-who-t">
-            <span className="small"><strong>{c.name}</strong> · {c.email}{c.phone ? ` · ${showPhone(c.phone)}` : ''}</span>
-            <span className="xs muted">Joined {day(c.joined)}{c.targetRole ? ` · target role ${c.targetRole}` : ''}{c.blocked ? ' · BLOCKED' : ''}</span>
-          </span></div>
-          <div className="as-block">
-          <strong className="small">Orders</strong>
-          {c.orders.length ? c.orders.map((o) => <span key={o.id} className="small as-line">{o.id} · {o.planName} · {rupees(o.amount)} · {STATUS_LABEL[o.status] || o.status}</span>) : <span className="xs muted">No orders.</span>}
-          </div>
-          <div className="as-block">
-          <strong className="small">LinkedIn pack</strong>
-          <div className="row between g8 small as-line" data-testid="admin-li-pack" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-            <span>{!c.linkedinPack ? 'Not unlocked' : c.linkedinPack.source === 'grant' ? `Granted by an admin · ${day(c.linkedinPack.purchasedAt)}` : c.linkedinPack.source === 'pass' ? 'Included in the annual pass' : `Paid · ${c.linkedinPack.orderId}${c.linkedinPack.source === 'launch' ? ' (Career Launch)' : ''}`}</span>
-            {!c.linkedinPack ? (
-              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => run(async () => { await http(`/api/admin/customers/${id}/linkedin-pack`, { method: 'POST', body: { granted: true, note: notes || '' } }); st.reload(); }, 'LinkedIn pack granted')}>Grant LinkedIn pack</button>
-            ) : c.linkedinPack.source === 'grant' ? (
-              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => run(async () => { await http(`/api/admin/customers/${id}/linkedin-pack`, { method: 'POST', body: { granted: false } }); st.reload(); }, 'LinkedIn pack taken back')}>Take back</button>
-            ) : <span className="xs muted">Paid: refund the order to take it back</span>}
-          </div>
-          </div>
-          <div className="as-block">
-          <strong className="small">Job search packs</strong>
-          {[['tailor', 'Tailor pack'], ['interview', 'Interview pack']].map(([k, label]) => {
-            const g = c.jobPacks?.[k];
-            return (
-              <div key={k} className="row between g8 small as-line" data-testid={`admin-job-${k}`} style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                <span>{label}: {!g ? 'Not unlocked' : g.source === 'grant' ? 'Granted by an admin' : g.source === 'pass' ? 'Included in the annual pass' : g.source === 'plan' ? `Included in a plan · ${g.orderId}` : `Paid · ${g.orderId}`}</span>
-                {!g ? <button type="button" className="btn btn-outline" disabled={busy} onClick={() => run(async () => { await http(`/api/admin/customers/${id}/job-pack`, { method: 'POST', body: { feature: k, granted: true, note: notes || '' } }); st.reload(); }, `${label} granted`)}>Grant {label}</button>
-                  : g.source === 'grant' ? <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => run(async () => { await http(`/api/admin/customers/${id}/job-pack`, { method: 'POST', body: { feature: k, granted: false } }); st.reload(); }, `${label} taken back`)}>Take back</button>
-                    : <span className="xs muted">Paid: refund the order to take it back</span>}
-              </div>
-            );
-          })}
-          </div>
-          <div className="as-block">
-          <strong className="small">Annual pass</strong>
-          <div className="row between g8 small as-line" data-testid="admin-pass" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-            <span>{!c.annualPass ? 'No pass' : `${c.annualPass.source === 'grant' ? 'Granted by an admin' : `Paid · ${c.annualPass.orderId}`} · until ${day(c.annualPass.until)}`}</span>
-            {!c.annualPass ? <button type="button" className="btn btn-outline" disabled={busy} onClick={() => run(async () => { await http(`/api/admin/customers/${id}/annual-pass`, { method: 'POST', body: { granted: true, note: notes || '' } }); st.reload(); }, 'Annual pass granted for 12 months')}>Grant annual pass</button>
-              : c.annualPass.source === 'grant' ? <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => run(async () => { await http(`/api/admin/customers/${id}/annual-pass`, { method: 'POST', body: { granted: false } }); st.reload(); }, 'Annual pass taken back')}>Take back</button>
-                : <span className="xs muted">Paid: refund the order to take it back</span>}
-          </div>
-          </div>
-          <div className="as-block">
-          <strong className="small">Support tickets</strong>
-          {c.tickets.length ? c.tickets.map((t) => <span key={t.id} className="small as-line">{t.id} · {t.topic} · {t.status} — {t.text.slice(0, 80)}</span>) : <span className="xs muted">No tickets.</span>}
-          </div>
-          <ViewAsUser id={id} name={c.name} />
-          <div className="field"><label className="label" htmlFor="c-notes">Private notes (team only)</label><textarea id="c-notes" className="input" rows={3} value={notes ?? c.notes} onChange={(e) => setNotes(e.target.value)} /></div>
-          <div className="as-actions">
-            <button type="button" className="btn btn-outline" disabled={busy || notes == null} onClick={() => run(async () => { await http(`/api/admin/customers/${id}/notes`, { method: 'PUT', body: { notes } }); }, 'Notes saved')}>Save notes</button>
-            <button type="button" className="btn btn-ghost" style={{ color: c.blocked ? undefined : 'var(--danger)' }} disabled={busy} onClick={() => run(async () => { await http(`/api/admin/customers/${id}/block`, { method: 'POST', body: { blocked: !c.blocked, reason: notes || '' } }); st.reload(); onChanged(); }, c.blocked ? 'Customer unblocked' : 'Customer blocked and signed out')}>{c.blocked ? 'Unblock' : 'Block account'}</button>
-          </div>
-        </div>
-      )}</Loading>
-    </Panel>
-  );
-}
-
 /** Support (owner only): see this person's screens read-only. The server refuses every change while it is open,
  *  sends nothing, hides private details and writes the reason to the audit log. */
-function ViewAsUser({ id, name }) {
+export function ViewAsUser({ id, name }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -319,7 +192,7 @@ function ViewAsUser({ id, name }) {
   );
 }
 
-function Tickets() {
+export function Tickets() {
   const toast = useToast();
   const [status, setStatus] = useState('open');
   const st = useApi(`/api/admin/tickets${status ? `?status=${status}` : ''}`);
@@ -331,7 +204,7 @@ function Tickets() {
       <Loading st={st} empty={emptyIf((d) => !d.length, status === 'open' ? 'No open tickets.' : 'No tickets.')}>{(d) => (
         <div className="stack g12">{d.map((t) => (
           <section key={t.id} className={`mcard mcard-tight as-ticket${t.status === 'resolved' ? ' is-done' : ''}`} aria-label={t.id}>
-            <span className="row between g8" style={{ flexWrap: 'wrap' }}><span className="as-name"><Initial name={t.customer.name} /><span><strong className="small">{t.id} · {t.topic}{t.orderId ? ` · ${t.orderId}` : ''}</strong><br /><span className="xs muted">{t.customer.name} · {t.customer.email} · {when(t.at)}</span></span></span><Chip tone={t.status === 'resolved' ? 'ok' : 'warn'}>{t.status}</Chip></span>
+            <span className="row between g8" style={{ flexWrap: 'wrap' }}><span className="as-name"><Initial name={t.customer.name} /><span><strong className="small">{t.id} · {t.topic}{t.orderId ? ` · ${t.orderId}` : ''}</strong><br /><span className="xs muted"><Link to={`/admin/users/${t.customer.id}?tab=support`} className="link-btn xs">{t.customer.name}</Link> · {t.customer.email} · {when(t.at)}</span>{t.customer.nm7Id && <Nm7Id id={t.customer.nm7Id} label="" compact />}</span></span><Chip tone={t.status === 'resolved' ? 'ok' : 'warn'}>{t.status}</Chip></span>
             <p className="as-quote">{t.text}</p>
             {t.reply && <span className="small muted"><strong>Reply:</strong> {t.reply}</span>}
             {t.status === 'open' && (

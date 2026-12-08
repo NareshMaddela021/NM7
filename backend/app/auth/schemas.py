@@ -80,6 +80,7 @@ class UserOut(CamelModel):
     roles: list[str] = []
     active_role: str | None = None
     roles_pending: bool = False
+    nm7_id: str | None = None  # the permanent nm7 ID (shown with a copy button; never a sign-in name)
 
     @model_validator(mode="before")
     @classmethod

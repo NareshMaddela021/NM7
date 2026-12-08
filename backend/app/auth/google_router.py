@@ -30,7 +30,7 @@ from fastapi import APIRouter, Request, Response
 from pymongo.errors import DuplicateKeyError
 
 from app.audit import audit
-from app.auth import google
+from app.auth import google, nm7id
 from app.auth.deps import CurrentAuth
 from app.auth.models import User
 from app.auth.router import new_account_fields
@@ -138,6 +138,7 @@ async def _create(db, request: Request, body: GoogleIn, g: google.GoogleId) -> U
         await db[USERS].insert_one(user.to_mongo())
     except DuplicateKeyError:  # the same address or Google account at the same moment
         raise ApiError(409, "exists", "Please try again.") from None
+    user.nm7_id = await nm7id.assign(db, user.id)  # the permanent nm7 ID (never fails the sign-up)
     await audit(db, user.id, "auth.google_signup", target=user.id, data={"role": user.role})
     return user
 

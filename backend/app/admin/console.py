@@ -368,6 +368,7 @@ async def tickets(
             "id": t["user_id"],
             "name": (t.get("u") or {}).get("name"),
             "email": (t.get("u") or {}).get("email"),
+            "nm7Id": (t.get("u") or {}).get("nm7_id"),  # the permanent nm7 ID (PR U1), shown with a copy button
         }
         out.append(row)
     return out

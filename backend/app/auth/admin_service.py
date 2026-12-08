@@ -7,6 +7,7 @@ import pyotp
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
+from app.auth import nm7id
 from app.auth.models import RecoveryCode, User
 from app.auth.service import find_user
 from app.auth.sessions import revoke_all
@@ -92,6 +93,7 @@ async def create_admin(db: AsyncDatabase, email: str, name: str, admin_role: str
         secret, codes = await transaction(save)
     except DuplicateKeyError:
         raise ValueError("an account with this email already exists") from None
+    user.nm7_id = await nm7id.assign(db, user.id)  # admins' own accounts get one too (outside the transaction)
     return user, secret, codes
 
 

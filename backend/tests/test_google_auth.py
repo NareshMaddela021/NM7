@@ -182,6 +182,7 @@ async def test_new_job_seeker_signs_up_with_google(client, db, outbox):
     me = r.json()
     assert me["isNew"] and me["role"] == "customer" and me["verified"] and me["hasPassword"] is False
     assert me["google"]["email"] == "asha@gmail.com" and me["name"] == "Asha Rao"
+    assert re.match(r"^NM7-\d{2}-\d{6}$", me["nm7Id"])  # PR U1: the permanent nm7 ID at sign-up
     assert (await client.get("/api/auth/me")).json()["id"] == me["id"]
     u = await db[USERS].find_one({"_id": me["id"]})
     assert u["terms_accepted_at"] and u["email_verified_at"] and u["password_hash"] == ""

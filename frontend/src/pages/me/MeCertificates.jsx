@@ -8,6 +8,7 @@ import { activeResume, updateResume, useMe } from '../../lib/customerStore';
 import { ID_WARNING, MAX_FILES, addToResume, compressImage, fileProblem, kb, openCertFile, toBase64 } from '../../lib/certs';
 import { API_BASE, http } from '../../services/http';
 import { MeHead } from './MeLayout';
+import Nm7Id from '../../components/Nm7Id';
 import { Chip, Empty, Skel } from './kit';
 import '../../styles/me-resume.css';
 import { IcAlert, IcCap, IcSwap, IcX } from '../../components/icons';
@@ -58,6 +59,7 @@ export default function MeCertificates() {
   return (
     <div className="mstack">
       <MeHead title="Certificates" sub="Keep your course and internship certificates in one place. Add any of them to your resume in one tap." />
+      <Nm7Id compact />
       <div className="mcard mcard-warn mcard-tight ct-note" role="note" data-testid="cert-id-warning"><span aria-hidden="true" className="ct-note-ic"><IcAlert /></span><span><strong>{ID_WARNING}</strong> Certificates only — your files stay private unless you share them.</span></div>
       {err && <p role="alert" className="error">{err}</p>}
       {!st ? <Skel cards={3} lines={2} label="Loading…" /> : (

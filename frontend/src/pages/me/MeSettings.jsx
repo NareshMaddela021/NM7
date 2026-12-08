@@ -5,6 +5,7 @@ import { langsShown } from '../../lib/i18n';
 import SiteLanguage from './SiteLanguage';
 import MyStories from './MyStories';
 import DeleteAccount from './DeleteAccount';
+import Nm7Id from '../../components/Nm7Id';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useTrustOn } from '../../lib/trustAccess';
 import { Link } from 'react-router-dom';
@@ -194,6 +195,7 @@ export function MeSettings() {
           <PhoneInput id="p-p" label="Mobile (WhatsApp)" value={f.phone || ''} onChange={(v) => setF({ ...f, phone: v })} error={tried ? errs.phone || '' : ''} />
           <div className="field full"><label htmlFor="p-e" className="label">Email</label><input id="p-e" type="email" className="input" style={{ background: 'var(--sunken)', color: 'var(--text2)', cursor: 'not-allowed' }} value={me.account.email} readOnly aria-readonly="true" aria-describedby="p-e-h" /><span id="p-e-h" className="xs faint">This is your sign-in email. To change it, write to info@nm7.si from this address.</span></div>
         </FieldGroup>
+        <Nm7Id />
         {error && <span className="small" role="alert" style={{ color: 'var(--danger)' }}>{error}</span>}
         <Link to="/me/profile" className="btn btn-outline acc-jp">Target role, cities &amp; career details: Job Profile <IcArrowRight size={16} /></Link>
         <StickyBar label="Profile actions"><button type="submit" className="btn btn-signal" disabled={busy}>{busy ? <Spinner /> : 'Save'}</button></StickyBar>
@@ -355,6 +357,7 @@ export function MeHelp() {
             try { await raiseIssue({ topic: t.topic, order: t.order || null, text: t.text.trim() }); setT({ ...t, text: '' }); toast('Sent — our team replies by email within 24 hours'); } catch (err) { setSendError(err.message || 'Not sent. Please try again.'); } finally { setSending(false); }
           }}>
             <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true"><IcMail /></span><span className="mcard-ht"><h2 className="mcard-title">Raise an issue</h2><span className="mcard-sub">Our team replies by email within 24 hours.</span></span></header>
+            <Nm7Id label="Quote your nm7 ID if you write or call us" compact />
             <FieldGroup>
               <div className="field"><label htmlFor="is-t" className="label">About</label><select id="is-t" className="input" value={t.topic} onChange={(e) => setT({ ...t, topic: e.target.value })}>{['Order', 'Payment', 'Refund', 'Expert', 'Builder', 'Account', 'Other'].map((x) => <option key={x}>{x}</option>)}</select></div>
               <div className="field"><label htmlFor="is-o" className="label">Order</label><select id="is-o" className="input" value={t.order} onChange={(e) => setT({ ...t, order: e.target.value })}><option value="">None</option>{me.orders.map((o) => <option key={o.id}>{o.id}</option>)}</select></div>
