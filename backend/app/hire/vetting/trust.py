@@ -514,6 +514,8 @@ def _clean(doc: dict[str, Any] | None, drop: tuple[str, ...] = ()) -> Any:
 async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     """Everything Nm7 holds about you, as one JSON file (DPDP). Internal security fields (password hash, session and
     secret keys, device hashes) are left out; they are not data about you a person can read."""
+    from app.seek import roadmap_proofs
+
     uid = auth.user.id
     u = await db[USERS].find_one({"_id": uid})
     secret = ("password_hash", "totp_secret", "tokens", "sessions", "recovery_codes")
@@ -544,6 +546,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "mockTests": [
             _clean(x, ("user_id",)) async for x in db[MOCK_ATTEMPTS].find({"user_id": uid})
         ],  # Nm7 Practice: mock company tests (answers, code, test results, honesty counts)
+        "learningPaths": await roadmap_proofs.export(db, uid),  # Learning paths 2.0: progress, task proofs and files
     }
 
 

@@ -240,6 +240,7 @@ JOINING_REPORTS = "joining_reports"  # Phase 6 S10: "not as promised" reports fr
 PRACTICE_ATTEMPTS = "practice_attempts"  # Phase 6 S3: practice tests (never a verified score; kept apart from H3)
 ROADMAP_PROGRESS = "roadmap_progress"  # Learning paths 2.0, _id = user:slug: level, topics ticked, project links
 ROADMAP_INTEREST = "roadmap_interest"  # Learning paths 2.0, _id = user:slug: "Notify me" on a coming-soon roadmap
+ROADMAP_PROOFS = "roadmap_proofs"  # Learning paths 2.0: task proof files, owner-only (app/seek/roadmap_proofs.py)
 ROADMAP_REQUESTS = "roadmap_requests"  # Learning paths 2.0, _id = day:word: "Don't see your role?" counts, no person
 CODING_PROGRESS = "coding_progress"  # Nm7 Practice, _id = user:problem: my code and whether all tests passed
 CODING_DAYS = "coding_days"  # Nm7 Practice, _id = user: the IST days with a solve (streak, this week)
@@ -449,6 +450,7 @@ COLLECTIONS = (
     LEARN_PROGRESS,
     ROADMAP_PROGRESS,
     ROADMAP_INTEREST,
+    ROADMAP_PROOFS,
     ROADMAP_REQUESTS,
     PRACTICE_ATTEMPTS,
     CODING_PROGRESS,
@@ -678,6 +680,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     LEARN_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)])],
     ROADMAP_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]), IndexModel("updated_at")],
     ROADMAP_INTEREST: [IndexModel("user_id"), IndexModel("slug")],
+    ROADMAP_PROOFS: [IndexModel([("user_id", ASCENDING), ("slug", ASCENDING)]), IndexModel("created_at")],
     ROADMAP_REQUESTS: [IndexModel("day")],
     PRACTICE_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("started_at", DESCENDING)])],
     CODING_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]), IndexModel("updated_at")],
