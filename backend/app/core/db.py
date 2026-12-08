@@ -268,6 +268,10 @@ PAGESPEED_RUNS = "pagespeed_runs"  # Daily report: weekly PageSpeed (6 pages) + 
 HIRE_PROFILES = "hire_profiles"  # Phase 5 H1, _id = user: "Ready to join" (join date, cities, salary), consent
 PUBLIC_REPORTS = "public_reports"  # G3: Nm7's own reports (_id "fresher-hiring:YYYY-MM"): frozen once published
 RUNNER_RUNS = "runner_runs"  # Playground B: one row per program run on Nm7's runner (language, time, status; no code)
+# Admin → Users (PR U1): staff notes about a person (team only; in their Download my data, erased with the account)
+# and the cheap log of every user-page view (who, which user, which tab, when; kept 2 years)
+ADMIN_USER_NOTES = "admin_user_notes"
+ADMIN_USER_VIEWS = "admin_user_views"
 COLLECTIONS = (
     USERS,
     EMAIL_CODES,
@@ -480,6 +484,8 @@ COLLECTIONS = (
     PAGESPEED_RUNS,
     RUNNER_RUNS,
     PUBLIC_REPORTS,
+    ADMIN_USER_NOTES,
+    ADMIN_USER_VIEWS,
 )
 
 DAY = 86_400
@@ -529,6 +535,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("created_at"),
         IndexModel("last_active_at", sparse=True),
         IndexModel("active_days", sparse=True),
+        IndexModel("nm7_id", unique=True, partialFilterExpression=_str("nm7_id")),  # the permanent nm7 ID (PR U1)
     ],
     EMAIL_CODES: [
         IndexModel([("user_id", ASCENDING), ("purpose", ASCENDING), ("used_at", ASCENDING)]),
@@ -903,7 +910,17 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("students.user_id"),
         IndexModel([("cancelled_at", ASCENDING), ("starts_at", ASCENDING)]),
     ],
-    RECRUITERS: [IndexModel("email_lc", unique=True), IndexModel("sessions.hash")],
+    RECRUITERS: [
+        IndexModel("email_lc", unique=True),
+        IndexModel("sessions.hash"),
+        IndexModel("nm7_id", unique=True, partialFilterExpression=_str("nm7_id")),  # the permanent nm7 ID (PR U1)
+    ],
+    ADMIN_USER_NOTES: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
+    ADMIN_USER_VIEWS: [
+        IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]),
+        IndexModel([("admin_id", ASCENDING), ("at", DESCENDING)]),
+        IndexModel("at", expireAfterSeconds=730 * DAY),
+    ],
     STORIES: [IndexModel([("status", ASCENDING), ("decided_at", DESCENDING)]), IndexModel("user_id")],
     ORG_TRANSFERS: [IndexModel([("org_id", ASCENDING), ("status", ASCENDING)]), IndexModel("to_email_lc")],
     ORG_STAFF: [

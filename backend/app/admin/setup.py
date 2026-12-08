@@ -22,6 +22,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
 from app.audit import audit
+from app.auth import nm7id
 from app.auth.admin_service import ISSUER, check_totp, new_recovery_code, recovery_hash
 from app.auth.models import RecoveryCode, User
 from app.auth.service import check_new_password, find_user
@@ -206,6 +207,7 @@ async def verify_setup(body: VerifyIn, request: Request, response: Response, db:
         raise ApiError(
             409, "email_taken", "This email already has an account. Start again with another email."
         ) from None
+    await nm7id.assign(db, user.id)  # the permanent nm7 ID (after the transaction; never fails the setup)
     clear_cookie(response, TICKET_COOKIE, path=COOKIE_PATH)
     log.warning("First owner admin %s created through /api/admin/setup — remove ADMIN_SETUP_TOKEN now", user.email)
     return VerifyOut(email=user.email)

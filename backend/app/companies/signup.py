@@ -24,6 +24,7 @@ from fastapi import APIRouter, Header, Request
 from pydantic import Field
 
 from app.audit import audit
+from app.auth import nm7id
 from app.auth.models import new_id
 from app.auth.sessions import client_ip
 from app.companies import checks
@@ -100,12 +101,14 @@ async def signup_code(body: SignupCodeIn, request: Request, db: DB, mailer: Mail
     await rate_limit.check(db, key, CODE_SEND_RULES, "Too many codes today. Please try again tomorrow.")
     await rate_limit.record(db, ip_key, key)
     code = new_code()
-    await db[RECRUITERS].update_one(
+    r = await db[RECRUITERS].update_one(
         {"email_lc": body.email},
         {"$set": {"code_hash": _hash("code", body.email, code), "code_exp": now() + timedelta(minutes=CODE_MINUTES)},
          "$setOnInsert": {"_id": new_id(), "name": body.name.strip(), "sessions": [], "created_at": now()}},
         upsert=True,
     )  # fmt: skip
+    if r.upserted_id:  # a new company account: its permanent nm7 ID (never fails the sign-up)
+        await nm7id.assign(db, r.upserted_id, RECRUITERS)
     await _code_email(mailer, body.email, body.name, code, "confirms your email for your company account on Nm7")
     return {"sent": True}
 

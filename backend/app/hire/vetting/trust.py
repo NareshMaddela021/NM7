@@ -510,6 +510,19 @@ def _clean(doc: dict[str, Any] | None, drop: tuple[str, ...] = ()) -> Any:
     return out
 
 
+async def staff_notes_export(db, uid: str) -> list[dict[str, Any]]:
+    """Internal notes Nm7's team wrote about this person (Admin → Users). They are team-only on screen, but they are
+    personal data about the person, so Download my data includes them: the text and the date, not who wrote it."""
+    from app.core.db import ADMIN_USER_NOTES
+
+    out = [
+        {"text": n["text"], "at": n["at"].isoformat()}
+        async for n in db[ADMIN_USER_NOTES].find({"user_id": uid}).sort("at", 1)
+    ]
+    legacy = (await db[USERS].find_one({"_id": uid}, {"admin_notes": 1}) or {}).get("admin_notes")
+    return ([{"text": legacy, "at": None}] if legacy else []) + out
+
+
 @me.get("/data-export")
 async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     """Everything Nm7 holds about you, as one JSON file (DPDP). Internal security fields (password hash, session and
@@ -519,10 +532,12 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
     uid = auth.user.id
     u = await db[USERS].find_one({"_id": uid})
-    secret = ("password_hash", "totp_secret", "tokens", "sessions", "recovery_codes")
+    secret = ("password_hash", "totp_secret", "tokens", "sessions", "recovery_codes", "admin_notes")
     return {
         "exportedAt": now().isoformat(),
+        "nm7Id": (u or {}).get("nm7_id"),  # the permanent nm7 ID (PR U1)
         "account": _clean(u, secret),
+        "staffNotes": await staff_notes_export(db, uid),  # PR U1: what support wrote about you (DPDP: your data)
         "resumes": [_clean(r) async for r in db[RESUMES].find({"user_id": uid})],  # with prep: mock interview note
         "readyToJoin": _clean(await db[HIRE_PROFILES].find_one({"_id": uid})),
         "skillChecks": [

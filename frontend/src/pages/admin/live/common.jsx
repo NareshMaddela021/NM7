@@ -22,7 +22,7 @@ export const NAV = [
   ['experts', '/admin/experts', 'Experts', <IcStar key="i" />],
   ['refunds', '/admin/refunds', 'Refunds & disputes', <IcRefresh key="i" />],
   ['payments', '/admin/payments', 'Payments & invoices', <IcWallet key="i" />],
-  ['customers', '/admin/customers', 'Customers & support', <IcUsers key="i" />],
+  ['customers', '/admin/users', 'Users', <IcUsers key="i" />], // PR U1: was Customers & support (/admin/customers still opens it)
   ['customers', '/admin/stories', 'Stories', <IcMessage key="i" />],
   ['jobs', '/admin/jobs', 'Jobs', <IcBriefcase key="i" />],
   ['companies', '/admin/companies', 'Companies', <IcBuilding key="i" />],
@@ -114,7 +114,7 @@ export const tone = (s) => ({ refunded: 'neutral', expired: 'neutral', cancelled
 export const NAV_GROUPS = [
   ['Overview', ['/admin/daily-report', '/admin', '/admin/reports', '/admin/seo', '/admin/quality']],
   ['Orders & money', ['/admin/orders', '/admin/refunds', '/admin/payments', '/admin/org-invoices', '/admin/partners', '/admin/billing-settings']],
-  ['People', ['/admin/customers', '/admin/experts', '/admin/stories', '/admin/team']],
+  ['People', ['/admin/users', '/admin/experts', '/admin/stories', '/admin/team']],
   ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/coding-tests', '/admin/integrations', '/admin/programs', '/admin/joining-reports', '/admin/hiring-reports']],
   ['Colleges', ['/admin/orgs', '/admin/college-groups', '/admin/shared-resumes', '/admin/plans']],
   ['Setup', ['/admin/settings', '/admin/dashboard-menu', '/admin/codes', '/admin/courses', '/admin/learn-paths', '/admin/automation', '/admin/code-runner']],

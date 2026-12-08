@@ -11,6 +11,8 @@
                                                           # type, experience); the dry run writes nothing
     python -m app.cli points-backfill --dry-run | --apply [--user ID]   # practice points from practice history
                                                           # (idempotent, never on deploy: app/seek/points_backfill.py)
+    python -m app.cli nm7-id-backfill --dry-run | --apply   # PR U1: the permanent nm7 ID for accounts without one
+                                                          # (by created year, in sign-up order; idempotent)
 
 Passwords are asked for on the terminal (or read from NM7_ADMIN_PASSWORD for scripts).
 """
@@ -82,6 +84,10 @@ async def run(argv: list[str]) -> None:
     how.add_argument("--dry-run", action="store_true", help="report what would be awarded; write nothing")
     how.add_argument("--apply", action="store_true", help="award it (idempotent: safe to run again)")
     b.add_argument("--user", help="one person's user id only")
+    n = sub.add_parser("nm7-id-backfill", help="the permanent nm7 ID for accounts without one: a dry run or apply")
+    how = n.add_mutually_exclusive_group(required=True)
+    how.add_argument("--dry-run", action="store_true", help="count the accounts per year; write nothing")
+    how.add_argument("--apply", action="store_true", help="number them (idempotent: safe to run again)")
     args = p.parse_args(argv)
 
     db = get_database()
@@ -129,6 +135,15 @@ async def run(argv: list[str]) -> None:
             await audit(db, None, "points.backfill_apply", data=st)
         word = "Awarded" if args.apply else "Would award"
         print(f"{word} {st['awards']} award(s), {st['points']} points, for {st['people']} people.")
+    elif args.cmd == "nm7-id-backfill":
+        from app.auth import nm7id
+
+        st = await nm7id.backfill(db, apply=args.apply)
+        if args.apply:
+            await audit(db, None, "nm7_id.backfill_apply", data=st)
+        years = ", ".join(f"{y}: {n}" for y, n in st["years"].items()) or "none"
+        word = f"Numbered {st['assigned']}" if args.apply else f"Would number {st['accounts']}"
+        print(f"{word} account(s) without an nm7 ID (by year: {years}).")
     elif args.cmd == "expire-orders":
         n = await expire_unpaid(db)
         print(f"{n} unpaid order(s) marked expired.")

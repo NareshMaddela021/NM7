@@ -6,7 +6,7 @@ from datetime import timedelta
 from fastapi import APIRouter, Request, Response
 from pymongo.errors import DuplicateKeyError
 
-from app.auth import emails
+from app.auth import emails, nm7id
 from app.auth.deps import CurrentAuth, MaybeAuth
 from app.auth.models import User
 from app.auth.schemas import ChangePasswordIn, EmailCodeIn, EmailIn, LoginIn, Ok, ResetIn, SignupIn, SignupOut, UserOut
@@ -134,6 +134,7 @@ async def signup(body: SignupIn, request: Request, response: Response, db: DB, m
             if existing is None:
                 raise ApiError(409, "exists", "Please try again.") from None
             return await _already_registered(db, mailer, existing)
+    await nm7id.assign(db, user.id)  # the permanent nm7 ID (never fails the sign-up; retried at sign-in)
     code = await issue_code(db, user, "verify_email", client_ip(request))
     sent = await send_safely(mailer, emails.verify_email(user.email, user.name, code))
     return SignupOut(email=user.email, code_sent=sent)
@@ -306,6 +307,8 @@ async def logout(auth: MaybeAuth, request: Request, response: Response, db: DB) 
 @router.get("/me")
 async def me(auth: CurrentAuth, request: Request, db: DB) -> UserOut:
     out = UserOut.model_validate(auth.user)
+    if not out.nm7_id and not auth.session.view_id:  # sign-up couldn't give it one (logged): try again now
+        out.nm7_id = await nm7id.assign(db, auth.user.id)
     if auth.session.view_id:  # the banner: "You are viewing as Student (admin preview)"
         from app.auth.views import find_view, public
 

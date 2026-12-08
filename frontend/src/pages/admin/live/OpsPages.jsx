@@ -70,7 +70,7 @@ export function LiveDashboard() {
               [s.unassigned, 'paid order(s) without an expert', '/admin/orders?status=offer', 'var(--warning)'],
               [s.openOrders, 'open order(s) in progress', '/admin/orders'],
               [s.refundsInReview, 'refund request(s) to review', '/admin/refunds'],
-              [s.ticketsOpen, 'open support ticket(s)', '/admin/customers?tab=tickets'],
+              [s.ticketsOpen, 'open support ticket(s)', '/admin/users?tab=tickets'],
               [s.applicationsWaiting, 'expert application(s) to review', '/admin/experts?tab=applications'],
             ].map(([n, text, to, color]) => (
               <li key={text}><Link to={to} className={`ops-attn-item ${!n ? 'quiet' : color === 'var(--danger)' ? 'hot' : color ? 'warm' : ''}`}><strong>{n}</strong> {text}</Link></li>

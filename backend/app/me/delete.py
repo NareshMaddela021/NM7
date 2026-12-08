@@ -14,7 +14,7 @@ Admin > Customers > Deletion requests lists them (name and email only while the 
 """
 
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 from html import escape
 from typing import Any
 
@@ -115,6 +115,14 @@ async def schedule(body: ConfirmIn, request: Request, db: DB, mailer: MailerDep,
         raise ApiError(409, "owner_first", "You own an organization. Transfer it first (Org > Team).")
     if not await check_code(db, u, PURPOSE, body.code):
         raise ApiError(400, "wrong_code", "That code isn’t right, or it has expired. Ask for a new one.")
+    erase_at = await start_deletion(db, mailer, u)
+    await audit(db, u.id, "account.delete_requested", target=u.id, ip=client_ip(request))
+    return _state({"deletion": {"erase_at": erase_at}}, [])
+
+
+async def start_deletion(db: AsyncDatabase, mailer, u) -> datetime:
+    """Schedules the erase 7 days from now (the person can sign in and undo it until then) and emails them. Used by
+    the self-serve flow above and by Admin → Users → Start deletion (with a reason, audit-logged there)."""
     t = now()
     erase_at = t + UNDO
     await db[USERS].update_one({"_id": u.id}, {"$set": {"deletion": {"requested_at": t, "erase_at": erase_at}}})
@@ -124,10 +132,9 @@ async def schedule(body: ConfirmIn, request: Request, db: DB, mailer: MailerDep,
         {"$set": {"name": u.name, "email": u.email, "requested_at": t, "erase_at": erase_at, "status": "pending"}},
         upsert=True,
     )
-    await audit(db, u.id, "account.delete_requested", target=u.id, ip=client_ip(request))
     when = f"{erase_at.astimezone(IST):%d %b %Y}"
     await send_safely(mailer, _scheduled_email(u.email, u.name, when))
-    return _state({"deletion": {"erase_at": erase_at}}, [])
+    return erase_at
 
 
 @me.delete("", status_code=204)

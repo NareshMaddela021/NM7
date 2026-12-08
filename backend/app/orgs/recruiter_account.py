@@ -23,6 +23,7 @@ from fastapi import APIRouter, Header, Request, Response
 from pydantic import Field, field_validator
 
 from app.audit import audit
+from app.auth import nm7id
 from app.auth.models import new_id
 from app.auth.sessions import client_ip
 from app.core import rate_limit
@@ -110,6 +111,7 @@ async def issue_session(db, email_lc: str, name: str = "", request: Request | No
         acc = {"_id": new_id(), "email_lc": email_lc, "name": name, "sessions": [], "created_at": t}
         try:
             await db[RECRUITERS].insert_one(acc)
+            await nm7id.assign(db, acc["_id"], RECRUITERS)  # the permanent nm7 ID (never fails the sign-in)
         except Exception:  # made at the same moment by another request
             acc = await db[RECRUITERS].find_one({"email_lc": email_lc})
     sessions = [s for s in acc.get("sessions") or [] if s["exp"] > t][-4:]
@@ -166,7 +168,7 @@ async def send_code(body: EmailIn, request: Request, response: Response, db: DB,
         if invites
         else next((m.get("name", "") for m in company["members"] if m["email_lc"] == body.email), "")
     )
-    await db[RECRUITERS].update_one(
+    r = await db[RECRUITERS].update_one(
         {"email_lc": body.email},
         {
             "$set": {"code_hash": _hash("code", body.email, code), "code_exp": now() + timedelta(minutes=CODE_MINUTES)},
@@ -174,6 +176,8 @@ async def send_code(body: EmailIn, request: Request, response: Response, db: DB,
         },
         upsert=True,
     )
+    if r.upserted_id:  # a new recruiter account: its permanent nm7 ID (never fails the sign-in)
+        await nm7id.assign(db, r.upserted_id, RECRUITERS)
     text = (
         f"Your Nm7 recruiter sign-in code: {code}\n\nIt works for {CODE_MINUTES} minutes and opens My drives: every "
         "college that invited you. If you didn't ask for it, ignore this email.\n\nNm7 · nm7.si"
