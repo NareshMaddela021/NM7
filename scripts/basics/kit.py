@@ -133,7 +133,8 @@ def JAVA(body, top="", after="", throws=None):
     full = "\n".join((top, body, after))
     util = [n for n in _JAVA_UTIL if re.search(rf"\b{n}\b", full)]
     io = [n for n in _JAVA_IO if re.search(rf"\b{n}\b", full)]
-    heads = [f"import java.util.{n};" for n in util] + [f"import java.io.{n};" for n in io]
+    big = [n for n in ("BigInteger", "BigDecimal") if re.search(rf"\b{n}\b", full)]
+    heads = [f"import java.util.{n};" for n in util] + [f"import java.io.{n};" for n in io] + [f"import java.math.{n};" for n in big]
     if throws is None:
         throws = "IOException" if io else ""
     if throws and "IOException" in throws and "IOException" not in io:
@@ -148,3 +149,52 @@ def JAVA(body, top="", after="", throws=None):
 
 def JS(body):
     return body.strip("\n") + "\n"
+
+
+JS_LINES = 'const lines = require("fs").readFileSync(0, "utf8").split("\\n");'
+
+
+def reads(lang, spec, first=True):
+    """The usual lines that read input, one value per line: spec like "i:a i:b d:price w:name l:text" (int, double,
+    one word, a whole line). JavaScript takes lines[0], lines[1], ... in order."""
+    items = [x.split(":") for x in spec.split()]
+    out, prev = [], None
+    if lang == "java" and first:
+        out.append("Scanner sc = new Scanner(System.in);")
+    if lang == "javascript" and first:
+        out.append(JS_LINES)
+    for k, (t, name) in enumerate(items):
+        if lang == "c":
+            if t == "i":
+                out.append(f"int {name};\nscanf(\"%d\", &{name});")
+            elif t == "d":
+                out.append(f"double {name};\nscanf(\"%lf\", &{name});")
+            elif t == "w":
+                out.append(f"char {name}[100];\nscanf(\"%99s\", {name});")
+            else:
+                out.append(f"char {name}[200];\nscanf(\" %199[^\\n]\", {name});")
+        elif lang == "cpp":
+            if t in "id":
+                out.append(f"{'int' if t == 'i' else 'double'} {name};\ncin >> {name};")
+            elif t == "w":
+                out.append(f"string {name};\ncin >> {name};")
+            else:
+                out.append(f"string {name};\ngetline(cin >> ws, {name});")
+        elif lang == "java":
+            if t == "i":
+                out.append(f"int {name} = sc.nextInt();")
+            elif t == "d":
+                out.append(f"double {name} = sc.nextDouble();")
+            elif t == "w":
+                out.append(f"String {name} = sc.next();")
+            else:
+                if prev not in (None, "l"):
+                    out.append("sc.nextLine();")
+                out.append(f"String {name} = sc.nextLine();")
+        else:
+            if t in "id":
+                out.append(f"const {name} = Number(lines[{k}]);")
+            else:
+                out.append(f"const {name} = lines[{k}];")
+        prev = t
+    return "\n".join(out)
