@@ -27,6 +27,7 @@ class Privacy(CamelModel):
     experts: bool = False  # my expert may see my Job Profile
     salary: bool = False  # …including my expected salary
     personal: bool = False  # …including personal information (DOB, parents, address)
+    activity: bool = False  # "Show my activity": the practice activity grid where the Job Profile is shown (Nm7 points)
 
 
 class ProfileIn(CamelModel):

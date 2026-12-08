@@ -33,6 +33,9 @@ feedback is queued: it is added the next time the report is opened on a day with
 one request checks an essay at a time (the essay is taken atomically, and the attempt's rev goes up so no other write
 can undo it).
 
+Practice points (app/seek/points.py): the request that finishes an attempt (a submit, or the time running out) awards
+its score %, once per test per IST day, halved with 3 or more tab-switch warnings.
+
 Every request first closes the sections whose time is over. Coding answers are checked in the browser by the coding
 practice judge with the problem's hidden tests (the same as coding practice), and SQL answers by the SQL practice judge
 (SQLite) on the problem's sample and hidden datasets; the result is sent here, where the problem must belong to the
@@ -61,6 +64,7 @@ from app.core.db import DB, MOCK_ATTEMPTS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
+from app.seek import points
 from app.seek.essay import content as essay_content
 from app.seek.essay import service as essay_service
 from app.seek.mock import engine as E
@@ -115,6 +119,7 @@ async def _mutate(db: Any, uid: str, aid: str, fn=None) -> tuple[dict[str, Any],
     for _ in range(TRIES):
         a = await _load(db, uid, aid)
         rev = a.get("rev", 0)
+        was = a["status"]
         before = E.snapshot(a)
         at = now()
         E.advance(a, at)
@@ -128,6 +133,8 @@ async def _mutate(db: Any, uid: str, aid: str, fn=None) -> tuple[dict[str, Any],
                 E.advance(a, at)
         if E.snapshot(a) != before and not await _write(db, a, rev):
             continue
+        if was == "running" and a["status"] == "finished":
+            await points.on_mock(db, uid, a)  # practice points: score %, once per test per IST day (never raises)
         if err:
             raise _err(err)
         return a, out

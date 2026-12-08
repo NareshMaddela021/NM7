@@ -514,7 +514,7 @@ def _clean(doc: dict[str, Any] | None, drop: tuple[str, ...] = ()) -> Any:
 async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     """Everything Nm7 holds about you, as one JSON file (DPDP). Internal security fields (password hash, session and
     secret keys, device hashes) are left out; they are not data about you a person can read."""
-    from app.seek import roadmap_proofs
+    from app.seek import points, roadmap_proofs
     from app.seek.essay import router as essays
 
     uid = auth.user.id
@@ -549,6 +549,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         ],  # Nm7 Practice: mock company tests (answers, code, test results, honesty counts)
         "learningPaths": await roadmap_proofs.export(db, uid),  # Learning paths 2.0: progress, task proofs and files
         "essays": await essays.export(db, uid),  # Nm7 Practice, Written English: essays and their AI feedback
+        "practicePoints": await points.export(db, uid),  # Nm7 Practice: points awards, activity per day, Job Profile
     }
 
 

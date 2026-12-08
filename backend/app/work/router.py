@@ -69,10 +69,15 @@ async def _shared_profile(order_id: str, auth, db) -> tuple[Order, dict[str, Any
 async def customer_profile(order_id: str, auth: CurrentAuth, db: DB) -> dict[str, Any]:
     """The assigned expert (or an admin) sees the customer's Job Profile only if the customer allowed it.
     Salary and personal information are left out unless the customer switched those on too. "Projects from learning
-    paths" are the done tasks with proof the customer chose to show (app/seek/roadmap_proofs.py)."""
+    paths" are the done tasks with proof the customer chose to show (app/seek/roadmap_proofs.py). The practice
+    activity grid (app/seek/points.py) is added only when the customer turned on "Show my activity"."""
     order, doc, p = await _shared_profile(order_id, auth, db)
     out = {"data": strip_private(doc["data"], salary=p["salary"], personal=p["personal"]), "privacy": p}
     out["learnProjects"] = await shown_items(db, order.customer_id)
+    if p["activity"]:  # "Show my activity": the practice activity grid and stats, only with that switch on
+        from app.seek import points
+
+        out["activity"] = await points.summary(db, order.customer_id)
     if p["personal"]:  # the photo is personal information: only with that switch on too
         from app.me.photo import photo_of
 

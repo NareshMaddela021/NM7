@@ -71,6 +71,8 @@ from app.core.db import (
     ORDER_WORK,
     ORDERS,
     ORG_STAFF,
+    POINTS_DAYS,
+    POINTS_LEDGER,
     PRACTICE_ATTEMPTS,
     PROFILE_PHOTOS,
     PROGRAM_APPS,
@@ -162,6 +164,8 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["aptitude_tests"] = await gone(APTITUDE_TESTS, mine)  # Nm7 Practice: timed aptitude tests
     out["mock_tests"] = await gone(MOCK_ATTEMPTS, mine)  # Nm7 Practice: mock company tests (answers, code, honesty)
     out["daily_practice"] = await gone(DAILY_PROGRESS, mine)  # Nm7 Practice: daily set items done per day (streak)
+    out["practice_points"] = await gone(POINTS_LEDGER, mine)  # Nm7 Practice: one row per points award
+    out["practice_activity"] = await gone(POINTS_DAYS, mine)  # Nm7 Practice: points and activities per day (grid)
     out["offer_checks"] = await gone(OFFER_CHECKS, mine)  # Phase 6 S5
     out["interview_reviews"] = await gone(INTERVIEW_REVIEWS, mine)  # Phase 6 S6
     out["joinings"] = await gone(

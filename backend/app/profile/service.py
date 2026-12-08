@@ -19,4 +19,9 @@ def strip_private(data: dict[str, Any], *, salary: bool = False, personal: bool 
 
 def privacy_of(doc: dict[str, Any] | None) -> dict[str, bool]:
     p = (doc or {}).get("privacy") or {}
-    return {"experts": bool(p.get("experts")), "salary": bool(p.get("salary")), "personal": bool(p.get("personal"))}
+    return {
+        "experts": bool(p.get("experts")),
+        "salary": bool(p.get("salary")),
+        "personal": bool(p.get("personal")),
+        "activity": bool(p.get("activity")),  # "Show my activity" (practice points grid), off by default
+    }

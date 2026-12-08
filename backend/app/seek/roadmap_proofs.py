@@ -22,6 +22,9 @@ Old progress keeps working: a task saved before proofs ({done, github}) shows it
 valid https link; a proof saved without a kind gets the kind its content shows; a tick without proof stays done,
 shows "Add proof", and can't be shown on the Job Profile.
 
+Practice points (app/seek/points.py): marking a task done with proof awards 25, once per task (undo and redo give
+nothing more).
+
 DPDP: purpose (show your own work, and on your Job Profile only when you tick it), retention (with the roadmap
 progress: 3 years after the last change, or until removed or the account is deleted; schedule entry
 "roadmap_proofs"), data export (app/hire/vetting/trust.py) and erase with the account (app/me/erase.py).
@@ -56,6 +59,7 @@ from app.core.pii import has_id_number
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.me.service import ms
+from app.seek import points
 from app.seek.roadmaps import slug_of, view
 from app.trust import retention as R
 
@@ -342,6 +346,7 @@ async def set_done(slug: str, tid: str, body: DoneIn, auth: CustomerAuth, db: DB
         if not proof_of(await _task(db, uid, slug, tid)):
             raise ApiError(409, "proof_needed", "Add your proof first, then mark the task as done.")
         doc = await _write(db, uid, slug, {f"tasks.{tid}.done": True, f"tasks.{tid}.done_at": now()})
+        await points.on_proof(db, uid, slug, tid)  # practice points: 25, once per task even after an undo
     else:  # undo done: hidden from the Job Profile again
         doc = await _write(db, uid, slug, {f"tasks.{tid}.done": False, f"tasks.{tid}.show": False})
     return view(doc, slug)

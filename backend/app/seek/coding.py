@@ -9,7 +9,8 @@ problems they solved (every test passed), and the IST days with a solve (for the
                                   passed=true marks it solved (whichever language) and counts today;
                                   submission={lang, verdict, passed, total, ms} adds one to My submissions (last 50)
 
-A solve is the browser's word: practice never counts as a verified score (only official skill checks do).
+A solve is the browser's word: practice never counts as a verified score (only official skill checks do). The first
+solve of a problem in the question bank earns practice points by its level (app/seek/points.py); a re-solve earns none.
 """
 
 import re
@@ -25,7 +26,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import IST, ist_day, now
 from app.me.service import ms
-from app.seek import daily
+from app.seek import daily, points
 from app.trust import retention as R
 
 me = APIRouter(prefix="/api/me", tags=["job seekers"])
@@ -145,4 +146,5 @@ async def save(pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, 
         )
         await db[CODING_DAYS].update_one({"_id": uid}, {"$pull": {"days": {"$lt": oldest}}})
         await daily.mark_solved(db, uid, pid, t)  # counts for today's daily set when it is one of its items
+        await points.on_solve(db, uid, pid, t)  # practice points: once per problem, by its level (never raises)
     return view(doc, pid)
