@@ -380,8 +380,10 @@ def _starter_of(lang, kind, x, sol, where):
                 raise Bad(f"{where}: the starter replacement {old!r} is not in the solution")
             out = out.replace(old, new, 1)
         return out
-    if start is not None:
-        raise Bad(f"{where}: only Fix it and Change it problems have a starter")
+    if start is not None and kind == "type":
+        raise Bad(f"{where}: a Type it problem has no starter")
+    if isinstance(start, str):  # a Write it problem may start from a given outline, like its Python starter
+        return start.strip("\n") + "\n"
     return "" if kind == "type" else SKELETON[lang]
 
 

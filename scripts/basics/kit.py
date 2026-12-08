@@ -489,3 +489,30 @@ def sw(lang, var, cases, default=None, text=False, ind=""):
     if default:
         out.append("    default:\n" + block(default, 8))
     return ind + ("\n" + ind).join(out) + "\n" + ind + "}"
+
+
+def whole(lang, top, body):
+    """One whole program: top (functions, classes) above main and body inside it."""
+    top, body = top.strip("\n"), body.strip("\n")
+    if lang == "c":
+        return C(body, top=top)
+    if lang == "cpp":
+        return CPP(body, top=top)
+    if lang == "java":
+        return JAVA(body, top=top)
+    return JS(top + "\n\n" + body if top else body)
+
+
+def F(code, start=None, **kw):
+    """X() from {lang: (top, body)}; start the same (or {lang: whole program text})."""
+    if start is not None:
+        kw["start"] = {lang: (whole(lang, *start[lang]) if isinstance(start[lang], tuple) else start[lang]) for lang in LANGS}
+    return X(*[whole(lang, *code[lang]) for lang in LANGS], **kw)
+
+
+def line_of(code, text):
+    """'Line N' of the first line of code that contains text."""
+    for k, line in enumerate(code.split("\n")):
+        if text in line:
+            return f"Line {k + 1}"
+    raise ValueError(f"{text!r} is not in the code")
