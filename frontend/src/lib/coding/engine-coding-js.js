@@ -2,19 +2,30 @@
 // is loaded and its function is called once per case. console.log is captured per case. Whole numbers bigger than
 // 2^53 arrive as BigInt. Answers go back as JSON text (BigInt as its digits), and the page compares them with the
 // expected values without ever parsing those as JavaScript numbers (lib/coding/rawjson.js).
-// In:  { code, fn, cases (JSON text [{ a: [args], e? }]) }.
+// In:  { code, fn, cases (JSON text [{ a: [args], e? }]) }, or { mode: 'stdio', code, cases (JSON text [{ in, files? }]) }
+//      for a whole program (Programming basics, harnessStdioJs.js; the result is { error } or { tests: [{ out, error }] }).
 // Out: { type: 'ready' } as soon as the engine has loaded (the page starts the time limit then), then
 //      { type: 'result', json: { printed, error?, cases: [{ got, out, error }] } }.
 import { lockdown } from '../playground/lockdown';
 import { show } from '../playground/format';
 import { parse } from './rawjson';
 import { toJson, toValue, where } from './jsvalues';
+import { runJsStdio } from './harnessStdioJs';
 
 const post = self.postMessage.bind(self);
 
 self.onmessage = (ev) => {
   self.onmessage = null;
-  const { code = '', fn = '', cases = '[]' } = ev.data || {};
+  const { code = '', fn = '', cases = '[]', mode = '' } = ev.data || {};
+  if (mode === 'stdio') {
+    lockdown(self);
+    const r = runJsStdio(String(code), JSON.parse(String(cases)));
+    if (!r.syntax) { post({ type: 'result', json: JSON.stringify(r) }); return; }
+    const e = { name: 'SyntaxError', message: r.error.replace(/^SyntaxError: /, '') };
+    import('./jsSyntax').then((m) => m.syntaxWhere(code, e), () => r.error)
+      .then((error) => post({ type: 'result', json: JSON.stringify({ error }) }));
+    return;
+  }
   let buf = [];
   const line = (...a) => { if (buf.length < 200) buf.push(a.map((x) => (typeof x === 'string' ? x : show(x))).join(' ')); };
   const console = { log: line, info: line, debug: line, warn: line, error: line, table: line, dir: line, trace: line, group: line, groupEnd: () => {}, time: () => {}, timeEnd: () => {}, assert: (ok, ...a) => { if (!ok) line('Assertion failed:', ...a); }, clear: () => {} };

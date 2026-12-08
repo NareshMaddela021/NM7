@@ -5,7 +5,9 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcCheck, IcStar, IcX } from '../../../components/icons';
-import { BASICS_BASE, PASS_MARK, basicsTopicById, checkpointOf } from '../../../lib/basics';
+import { BASICS_BASE, PASS_MARK, basicsTopicById, checkpointLang, checkpointOf, useBasicsLangs } from '../../../lib/basics';
+import { BASICS_LANGS } from '../../../lib/coding/langs';
+import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { submitCheckpoint } from '../../../lib/basicsStore';
 import { CHECKPOINT_NOTE } from './problem/BasicsParts';
 import '../../../styles/practice.css';
@@ -49,9 +51,15 @@ export function Question({ q, k, pick, setPick, result }) {
 export default function BasicsCheckpoint() {
   const { topic: tid } = useParams();
   const t = basicsTopicById(tid);
-  const qs = checkpointOf(t);
+  const [prefs, setPrefs] = usePracticePrefs();
+  useBasicsLangs(t ? t.id : null); // the questions in C, C++, Java and JavaScript load now
+  const langs = BASICS_LANGS.filter((l) => t?.checkpoint?.[l.id]);
+  const lang = checkpointLang(t, prefs.lang);
+  const qs = checkpointOf(t, lang);
   const [picks, setPicks] = useState(() => qs.map(() => -1));
   const [res, setRes] = useState(null);
+  const [shownLang, setShownLang] = useState(lang);
+  if (shownLang !== lang) { setShownLang(lang); setPicks(qs.map(() => -1)); setRes(null); } // new language: new questions
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   if (!t || !qs.length) {
@@ -65,13 +73,21 @@ export default function BasicsCheckpoint() {
   const ready = picks.every((x) => x >= 0);
   const send = async () => {
     setBusy(true); setError('');
-    try { setRes(await submitCheckpoint(t.id, 'python', picks)); } catch (e) { setError(e.message); } finally { setBusy(false); }
+    try { setRes(await submitCheckpoint(t.id, lang, picks)); } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
   const again = () => { setPicks(qs.map(() => -1)); setRes(null); };
   return (
     <div className="stack g20">
       <Link className="px-back" to={`${BASICS_BASE}?topic=${t.id}`}><IcArrowLeft size={16} />{t.name}</Link>
       <MeHead title={`Checkpoint: ${t.name}`} sub={CHECKPOINT_NOTE} />
+      {langs.length > 1 && (
+        <label className="row g8 small">
+          <span>Language</span>
+          <select className="input" value={lang} onChange={(e) => setPrefs({ lang: e.target.value })} data-testid="pb-cp-lang">
+            {langs.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </select>
+        </label>
+      )}
       {qs.map((q, k) => <Question key={`${k}-${res ? 1 : 0}`} q={q} k={k} pick={picks[k]} setPick={(j) => setPicks(picks.map((x, i) => (i === k ? j : x)))} result={res ? (res.results[k] ? 'ok' : 'bad') : null} />)}
       {error && <p className="error" role="alert">{error}</p>}
       {res ? (

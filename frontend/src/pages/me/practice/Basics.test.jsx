@@ -163,3 +163,44 @@ describe('Daily practice and points', () => {
     expect(text).toMatch(/Programming basics/);
   });
 });
+
+describe('C, C++, Java and JavaScript on the problem page', () => {
+  it('the picker offers the five languages once the topic\'s other languages load, and the page follows the pick', async () => {
+    const { loadBasicsLangs } = await import('../../../lib/basics');
+    const { writePrefs, DEFAULTS } = await import('../../../lib/practicePrefs');
+    await loadBasicsLangs('input');
+    const out = problem('pb-input-2');
+    for (const l of ['Python', 'C', 'C++', 'Java', 'JavaScript']) expect(out).toContain(`>${l}</option>`);
+    const store = new Map();
+    vi.stubGlobal('localStorage', { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) });
+    try {
+      writePrefs({ ...DEFAULTS, lang: 'java' });
+      const java = problem('pb-input-2');
+      expect(java).toMatch(/<option value="java" selected="">Java<\/option>/);
+      expect(java).toContain('Run feeds it to your Scanner for you.');
+      expect(java).toContain('Input (what your program reads, one line each)');
+      expect(java).toContain('Java · Ln 1');
+      expect(out).toContain('Input (what input() reads, one line each)');
+    } finally { vi.unstubAllGlobals(); }
+  });
+  it('shows that language\'s text and its notes in the solution tab', async () => {
+    const { loadBasicsLangs, basicsFor } = await import('../../../lib/basics');
+    const { SolutionBody } = await import('./problem/Question');
+    await loadBasicsLangs('tuples');
+    const raw = basicsProblemById('pb-tuples-1');
+    const p = basicsFor(raw, 'java');
+    const desc = renderToStaticMarkup(<MemoryRouter><BasicsDescription p={p} solved={false} lang="java" /></MemoryRouter>);
+    expect(desc).toContain(raw.langs.java.text ? raw.langs.java.text.slice(0, 20) : raw.base.text.slice(0, 20));
+    const sol = renderToStaticMarkup(<SolutionBody p={p} lang="java" />);
+    expect(sol).toContain('data-testid="pp-sol-notes"');
+    expect(sol).toContain('Notes for Java');
+    for (const l of ['Python', 'C', 'C++', 'Java', 'JavaScript']) expect(sol).toContain(`>${l}<`);
+  });
+  it('the checkpoint page has a language picker once the questions in other languages load', async () => {
+    const { loadBasicsLangs } = await import('../../../lib/basics');
+    await loadBasicsLangs('match');
+    const out = at('/me/practice/basics/checkpoint/match', '/me/practice/basics/checkpoint/:topic', <BasicsCheckpoint />);
+    expect(out).toContain('data-testid="pb-cp-lang"');
+    for (const l of ['Python', 'C', 'C++', 'Java', 'JavaScript']) expect(out).toContain(`>${l}</option>`);
+  });
+});
