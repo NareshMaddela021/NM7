@@ -34,6 +34,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.me.service import ms
+from app.seek import daily
 from app.trust import retention as R
 
 me = APIRouter(prefix="/api/me/aptitude", tags=["job seekers"])
@@ -203,6 +204,8 @@ async def answer(qid: str, body: AnswerIn, auth: CustomerAuth, db: DB) -> dict[s
     )
     if body.right and not doc.get("solved_at"):
         await db[APTITUDE_ANSWERS].update_one({"_id": doc["_id"]}, {"$set": {"solved_at": t}})
+    if body.right:
+        await daily.mark_solved(db, uid, qid, t)  # counts for today's daily set when it is one of its items
     return answer_view(doc)
 
 
