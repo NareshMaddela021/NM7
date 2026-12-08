@@ -159,6 +159,7 @@ from app.reports import api as public_reports
 from app.runner import router as runner
 from app.seek import aptitude as seek_aptitude
 from app.seek import coding as seek_coding
+from app.seek import daily as seek_daily
 from app.seek import demo as seek_demo
 from app.seek import feedback as seek_feedback
 from app.seek import first90 as seek_first90
@@ -498,6 +499,7 @@ def create_app() -> FastAPI:
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
     app.include_router(seek_coding.me)  # /api/me/coding (Nm7 Practice: coding problems, code and solves)
     app.include_router(seek_aptitude.me)  # /api/me/aptitude (Nm7 Practice: aptitude answers and tests)
+    app.include_router(seek_daily.me)  # /api/me/daily (Nm7 Practice: daily set, streak)
     app.include_router(seek_mock.me)  # /api/me/mock (Nm7 Practice: mock company tests)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)
     app.include_router(seek_salary.me)  # /api/me/salary-hint

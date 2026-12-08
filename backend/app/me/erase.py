@@ -38,6 +38,7 @@ from app.core.db import (
     CODING_DAYS,
     CODING_PROGRESS,
     COVER_LETTERS,
+    DAILY_PROGRESS,
     DRIVE_CHECKINS,
     DRIVES,
     EMAIL_CODES,
@@ -158,6 +159,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["aptitude_answers"] = await gone(APTITUDE_ANSWERS, mine)  # Nm7 Practice: aptitude answers and solves
     out["aptitude_tests"] = await gone(APTITUDE_TESTS, mine)  # Nm7 Practice: timed aptitude tests
     out["mock_tests"] = await gone(MOCK_ATTEMPTS, mine)  # Nm7 Practice: mock company tests (answers, code, honesty)
+    out["daily_practice"] = await gone(DAILY_PROGRESS, mine)  # Nm7 Practice: daily set items done per day (streak)
     out["offer_checks"] = await gone(OFFER_CHECKS, mine)  # Phase 6 S5
     out["interview_reviews"] = await gone(INTERVIEW_REVIEWS, mine)  # Phase 6 S6
     out["joinings"] = await gone(

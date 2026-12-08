@@ -1,7 +1,8 @@
 // Nm7 Practice home (/me/practice): Today's challenge, streak, this week, search, the practice tracks (Coding practice,
 // Placement aptitude, SQL & data and Mock company tests; a track whose content is not in yet says Coming soon) and the
-// practice tests that were here before (/me/practice/tests). Tracks with no page yet (Contests, Daily practice) stay in
-// ALL_TRACKS but are hidden until they are built (SHOW_UNBUILT); the visible cards are numbered 1 to 4 in order.
+// practice tests that were here before (/me/practice/tests), and Daily practice (/me/practice/daily). Tracks with no
+// page yet (Contests) stay in ALL_TRACKS but are hidden until they are built (SHOW_UNBUILT); the visible cards are
+// numbered 1 to 5 in order.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -23,7 +24,7 @@ export const ALL_TRACKS = [
   { id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python, JavaScript, Java or C++ and run the tests right here.', to: '/me/practice/coding' },
   { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal, pseudocode and technical questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${APT_TOTAL.toLocaleString('en-IN')} questions in ${aptTopics().length} topics, with timed tests` },
   { id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.', unbuilt: true },
-  { id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.', unbuilt: true },
+  { id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.', to: '/me/practice/daily', note: '2 aptitude, 1 pseudocode, 1 SQL and 1 coding question a day, about 15 minutes, with a streak' },
   { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics, SQLite in your browser` },
   { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock', note: 'Timed sections for numbers, reasoning, English and coding, with a full report' },
 ];

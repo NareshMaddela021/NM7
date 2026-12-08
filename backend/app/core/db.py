@@ -247,6 +247,8 @@ CODING_DAYS = "coding_days"  # Nm7 Practice, _id = user: the IST days with a sol
 APTITUDE_ANSWERS = "aptitude_answers"  # Nm7 Practice, _id = user:question: my last aptitude answer, solved
 APTITUDE_TESTS = "aptitude_tests"  # Nm7 Practice: my timed aptitude tests (score, item by item; last 200)
 MOCK_ATTEMPTS = "mock_attempts"  # Nm7 Practice: mock company tests (sections, answers, code, honesty counts; last 100)
+DAILY_SETS = "daily_sets"  # Nm7 Practice, _id = IST day: the daily practice set, the same for everyone (90 days)
+DAILY_PROGRESS = "daily_progress"  # Nm7 Practice, _id = user:day: the daily set items I finished that day
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
@@ -456,6 +458,8 @@ COLLECTIONS = (
     APTITUDE_ANSWERS,
     APTITUDE_TESTS,
     MOCK_ATTEMPTS,
+    DAILY_SETS,
+    DAILY_PROGRESS,
     OFFER_CHECKS,
     INTERVIEW_REVIEWS,
     PROGRAMS,
@@ -688,6 +692,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("user_id", ASCENDING), ("status", ASCENDING)]),
         IndexModel("created_at"),
     ],
+    DAILY_SETS: [IndexModel("expires_at", expireAfterSeconds=0)],
+    DAILY_PROGRESS: [IndexModel([("user_id", ASCENDING), ("complete", ASCENDING)]), IndexModel("updated_at")],
     OFFER_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     INTERVIEW_REVIEWS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     JOININGS: [

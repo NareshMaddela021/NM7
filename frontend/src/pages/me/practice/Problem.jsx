@@ -22,6 +22,7 @@ import Question from './problem/Question';
 import TestPanel, { DebugPanel, NotesPanel } from './problem/TestPanel';
 import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
 import Divider from './problem/Divider';
+import DailyBack from './DailyBack';
 
 export { LayoutPicture, placeMenu } from './problem/EditorTools';
 import '../../../styles/practice.css';
@@ -246,6 +247,7 @@ export default function Problem() {
   const nextStart = next ? null : nextTopicStart(p.id);
   return (
     <div className="stack g12 pp-page">
+      <DailyBack />
       <nav className="pp-top" aria-label="Problems">
         <Link className="px-back" to={`/me/practice/coding?topic=${t.id}`}><IcArrowLeft size={16} />{t.name}</Link>
         <span className="row g8">

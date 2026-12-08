@@ -35,6 +35,7 @@ from app.core.config import get_settings
 from app.core.db import (
     APTITUDE_ANSWERS,
     APTITUDE_TESTS,
+    DAILY_PROGRESS,
     DB,
     HIRE_PROFILES,
     MOCK_ATTEMPTS,
@@ -533,6 +534,9 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "consents": [
             _clean(x, ("_id", "user_id")) async for x in db[TRUST_CONSENTS].find({"user_id": uid})
         ],  # Vetting Trust T1
+        "dailyPractice": [
+            _clean(x, ("_id", "user_id")) async for x in db[DAILY_PROGRESS].find({"user_id": uid})
+        ],  # Nm7 Practice: daily set items done per day (for the streak)
         "aptitudeAnswers": [
             _clean(x, ("_id", "user_id")) async for x in db[APTITUDE_ANSWERS].find({"user_id": uid})
         ],  # Nm7 Practice: placement aptitude answers

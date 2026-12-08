@@ -143,6 +143,7 @@ const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
 const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
 const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
 const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
+const MeDaily = lazy(() => import('./pages/me/practice/DailyHome')); // Daily practice: today's 5 items, streak
 const MeMock = lazy(() => import('./pages/me/practice/MockHome')); // Mock company tests: the tests and my attempts
 const MeMockAttempt = lazy(() => import('./pages/me/practice/MockAttempt'));
 const MeMockFocus = lazy(() => import('./pages/me/practice/MockFocusLayout')); // a running mock test: no dashboard menu or bar
@@ -571,6 +572,7 @@ export default function App() {
           <Route path="practice/aptitude" element={<MeAptitude />} />
           <Route path="practice/aptitude/test" element={<MeAptitudeTest />} />
           <Route path="practice/aptitude/:topic" element={<MeAptitudeTopic />} />
+          <Route path="practice/daily" element={<MeDaily />} />
           <Route path="practice/tests" element={<MePractice />} />
           <Route path="practice/coding" element={<MeCoding />} />
           <Route path="practice/coding/:id" element={<MeCodingProblem />} />
