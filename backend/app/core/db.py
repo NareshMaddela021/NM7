@@ -244,6 +244,7 @@ ROADMAP_PROOFS = "roadmap_proofs"  # Learning paths 2.0: task proof files, owner
 ROADMAP_REQUESTS = "roadmap_requests"  # Learning paths 2.0, _id = day:word: "Don't see your role?" counts, no person
 CODING_PROGRESS = "coding_progress"  # Nm7 Practice, _id = user:problem: my code and whether all tests passed
 CODING_DAYS = "coding_days"  # Nm7 Practice, _id = user: the IST days with a solve (streak, this week)
+ESSAYS = "essays"  # Nm7 Practice, Written English: my essays and their feedback (owner only; last 200)
 APTITUDE_ANSWERS = "aptitude_answers"  # Nm7 Practice, _id = user:question: my last aptitude answer, solved
 APTITUDE_TESTS = "aptitude_tests"  # Nm7 Practice: my timed aptitude tests (score, item by item; last 200)
 MOCK_ATTEMPTS = "mock_attempts"  # Nm7 Practice: mock company tests (sections, answers, code, honesty counts; last 100)
@@ -453,6 +454,7 @@ COLLECTIONS = (
     PRACTICE_ATTEMPTS,
     CODING_PROGRESS,
     CODING_DAYS,
+    ESSAYS,
     APTITUDE_ANSWERS,
     APTITUDE_TESTS,
     MOCK_ATTEMPTS,
@@ -681,6 +683,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     PRACTICE_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("started_at", DESCENDING)])],
     CODING_PROGRESS: [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)]), IndexModel("updated_at")],
     CODING_DAYS: [IndexModel("updated_at")],
+    ESSAYS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("created_at")],
     APTITUDE_ANSWERS: [IndexModel([("user_id", ASCENDING), ("topic", ASCENDING)]), IndexModel("updated_at")],
     APTITUDE_TESTS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("created_at")],
     MOCK_ATTEMPTS: [

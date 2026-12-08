@@ -138,6 +138,9 @@ const MePractice = lazy(() => import('./pages/me/MePractice'));
 const MeAptitude = lazy(() => import('./pages/me/practice/AptitudeHome')); // Placement aptitude: topics
 const MeAptitudeTopic = lazy(() => import('./pages/me/practice/AptitudeTopic'));
 const MeAptitudeTest = lazy(() => import('./pages/me/practice/AptitudeTest'));
+const MeEssays = lazy(() => import('./pages/me/practice/EssayHome')); // Written English: essay topics, my essays
+const MeEssayWrite = lazy(() => import('./pages/me/practice/EssayWrite'));
+const MeEssayView = lazy(() => import('./pages/me/practice/EssayView'));
 const MePracticeHome = lazy(() => import('./pages/me/practice/PracticeHome'));
 const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
 const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
@@ -569,6 +572,9 @@ export default function App() {
           <Route path="learn/:slug" element={<MeRoadmap />} />
           <Route path="practice" element={<MePracticeHome />} />
           <Route path="practice/aptitude" element={<MeAptitude />} />
+          <Route path="practice/aptitude/essay" element={<MeEssays />} />
+          <Route path="practice/aptitude/essay/topic/:topicId" element={<MeEssayWrite />} />
+          <Route path="practice/aptitude/essay/:id" element={<MeEssayView />} />
           <Route path="practice/aptitude/test" element={<MeAptitudeTest />} />
           <Route path="practice/aptitude/:topic" element={<MeAptitudeTopic />} />
           <Route path="practice/tests" element={<MePractice />} />

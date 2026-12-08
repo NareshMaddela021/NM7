@@ -77,7 +77,7 @@ def test_the_catalog_builds_and_every_section_has_enough_questions():
         t = E.catalog()[tid]
         for s in E.live_sections(t):
             assert E.shortfalls(s) == [], (tid, s["id"])
-            if s["kind"] != "coding":
+            if s["kind"] not in ("coding", "essay"):
                 assert E.section_topics(s), (tid, s["id"])
 
 
@@ -110,8 +110,9 @@ def test_question_counts_and_minutes_are_exactly_as_specified():
         ("Mathematical ability", 10, 35, None),
         ("Verbal ability", 20, 20, None),
         ("Puzzles", 4, 10, None),
+        ("Essay", 1, 20, None),
     ]
-    assert rows("wipro") == [("Aptitude", 36, 48, None), ("Coding", 2, 60, None)]
+    assert rows("wipro") == [("Aptitude", 36, 48, None), ("Essay", 1, 20, None), ("Coding", 2, 60, None)]
     assert rows("accenture") == [
         ("Verbal ability", 17, 90, "cognitive"),
         ("Reasoning ability", 18, 90, "cognitive"),
@@ -134,8 +135,8 @@ def test_not_included_lists_the_rounds_nm7_does_not_run_and_the_missing_pseudoco
     ni = {tid: E.test_view(E.catalog()[tid])["notIncluded"] for tid in COMPANY}
     assert ni == {
         "tcs-nqt": [],
-        "infosys": ["Pseudocode", "Essay"],
-        "wipro": ["Essay"],
+        "infosys": ["Pseudocode"],
+        "wipro": [],
         "accenture": ["Pseudocode", "MS Office", "Networking and Cloud MCQs"],
         "cognizant-genc": ["Communication round"],
         "capgemini": ["Technical (pseudocode)", "Technical MCQs", "Game-based test", "Behavioural"],
@@ -178,7 +179,7 @@ def test_every_company_test_picks_exact_counts_with_no_repeats(seed):
     for tid in COMPANY:
         a = fresh(tid, seed)
         want = [c for _, c, _, _ in rows(tid)]
-        got = [len(s.get("items") or s.get("problems")) for s in a["sections"]]
+        got = [1 if s["kind"] == "essay" else len(s.get("items") or s.get("problems")) for s in a["sections"]]
         assert got == want, tid
         ids = [x["qid"] for s in a["sections"] for x in s.get("items", [])]
         ids += [p["pid"] for s in a["sections"] for p in s.get("problems", [])]
@@ -201,7 +202,7 @@ def test_tcs_advanced_is_hard_only_and_puzzles_are_puzzles(seed):
 def test_wipro_aptitude_is_12_quant_12_logical_12_verbal_in_one_section(seed):
     a = fresh("wipro", seed)
     apt = a["sections"][0]
-    assert len(a["sections"]) == 2 and len(apt["items"]) == 36
+    assert len(a["sections"]) == 3 and len(apt["items"]) == 36
     blocks = [[_group(x["topic"]) for x in apt["items"][k : k + 12]] for k in (0, 12, 24)]
     assert [set(b) for b in blocks] == [{"quant"}, {"reasoning"}, {"verbal"}]
     for b in (apt["items"][k : k + 12] for k in (0, 12, 24)):
@@ -410,6 +411,7 @@ def test_a_bank_with_pseudocode_switches_the_sections_on(with_pseudocode):
         ("Verbal ability", 20, 20, None),
         ("Pseudocode", 5, 10, None),
         ("Puzzles", 4, 10, None),
+        ("Essay", 1, 20, None),
     ]
     assert rows("accenture") == [
         ("Verbal ability", 17, 90, "cognitive"),
@@ -425,7 +427,7 @@ def test_a_bank_with_pseudocode_switches_the_sections_on(with_pseudocode):
     ]
     ni = {tid: E.test_view(E.catalog()[tid])["notIncluded"] for tid in ("infosys", "accenture", "capgemini")}
     assert ni == {
-        "infosys": ["Essay"],
+        "infosys": [],
         "accenture": ["MS Office", "Networking and Cloud MCQs"],
         "capgemini": ["Technical MCQs", "Game-based test", "Behavioural"],
     }
@@ -461,7 +463,7 @@ def test_the_real_bank_has_pseudocode_and_switches_the_three_sections_on(monkeyp
     assert sum(q["topic"] == PSEUDO for q in real["questions"]) == 300
     ni = {tid: E.test_view(E.catalog()[tid])["notIncluded"] for tid in ("infosys", "accenture", "capgemini")}
     assert ni == {
-        "infosys": ["Essay"],
+        "infosys": [],
         "accenture": ["MS Office", "Networking and Cloud MCQs"],
         "capgemini": ["Technical MCQs", "Game-based test", "Behavioural"],
     }

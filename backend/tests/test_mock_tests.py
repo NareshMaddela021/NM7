@@ -267,7 +267,7 @@ async def test_the_list_has_the_six_company_tests_with_their_notes(client, outbo
     await signup(client, outbox)
     tests = {t["id"]: t for t in (await client.get(URL)).json()["tests"]}
     assert list(tests)[1:] == ["tcs-nqt", "infosys", "wipro", "accenture", "cognizant-genc", "capgemini"]
-    assert tests["wipro"]["company"] == "Wipro" and tests["wipro"]["notIncluded"] == ["Essay"]
+    assert tests["wipro"]["company"] == "Wipro" and tests["wipro"]["notIncluded"] == []
     assert tests["accenture"]["blocks"][0]["seconds"] == 90 * 60
     assert tests["general-campus"]["company"] is None and tests["general-campus"]["notIncluded"] == []
 

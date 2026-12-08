@@ -8,6 +8,12 @@ A test (catalog.json) is an ordered list of sections. A section has its own time
   coding             `levels` coding problems (for example {"easy": 1, "medium": 1}), each from a different topic, and
                      `sql` SQL practice problems (SQLite, optionally only from `sqlTopics`). Both run in the browser
                      with the practice judges; the server checks the problem is in the attempt and clips the result.
+  essay              one essay on a topic picked from the Written English topics (app/seek/essay/topics.json, not the
+                     multiple-choice bank), worth `marks`. Its score is the AI's overall score out of 10 scaled to
+                     the marks; until the AI has marked it (or when today's AI checks are used up or the AI is
+                     unavailable) the basic checks' score out of 10 is used instead (app/seek/essay/checks.py). The
+                     router runs the AI check once the test is over (`essay_followup` in router.py) and stores the
+                     result with `set_essay_check`.
 
 A section with `whenAvailable` is built only when the question bank can fill it (its topic is in bank.json with enough
 questions at each level). Until then it is left out and listed under "Not included yet" (`not_included`), so a new
@@ -35,12 +41,17 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from app.seek.essay import checks as essay_checks
+from app.seek.essay import content as essay_content
+
 HERE = Path(__file__).resolve().parent
 GRACE = timedelta(seconds=10)
 LEVELS = ("easy", "medium", "hard")
 PLAN = {"easy": 40, "medium": 40, "hard": 20}  # per aptitude topic (frontend/src/content/aptitude/topics.json)
 MCQ = ("aptitude", "verbal")
-KINDS = (*MCQ, "coding")
+ESSAY = "essay"
+KINDS = (*MCQ, "coding", ESSAY)
+ESSAY_MARKS = 10  # an essay section's marks unless the catalog says `marks`
 CODING_MARKS = 10  # one coding or SQL problem; part marks by the share of tests (datasets) passed
 MAX_CASES = 30
 MAX_TEXT = 300
@@ -120,6 +131,8 @@ def sql_pool(sec: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def section_count(sec: dict[str, Any]) -> int:
+    if sec["kind"] == ESSAY:
+        return 1
     if sec["kind"] == "coding":
         return sum((sec.get("levels") or {}).values()) + sum((sec.get("sql") or {}).values())
     return int(sec["count"])
@@ -149,6 +162,8 @@ def shortfalls(sec: dict[str, Any]) -> list[str]:
         for lv, n in (sec.get("sql") or {}).items():
             if sum(1 for p in pool if p["level"] == lv) < n:
                 out.append(f"not enough {lv} SQL problems")
+    elif sec["kind"] == ESSAY and not essay_content.topics():
+        out.append("no essay topics")
     return out
 
 
@@ -232,6 +247,8 @@ def check_catalog() -> list[str]:
                         out.append(f"{where}: levels do not add up to the count")
             if section_count(s) <= 0:
                 out.append(f"{where}: no questions")
+            if s["kind"] == ESSAY and (int(s.get("count", 1)) != 1 or int(s.get("marks", ESSAY_MARKS)) <= 0):
+                out.append(f"{where}: an essay section has one essay and some marks")
             if not s.get("whenAvailable"):
                 out += [f"{where}: {x}" for x in shortfalls(s)]
             b = s.get("block")
@@ -339,7 +356,10 @@ def new_attempt(test_id: str, user_id: str, at: datetime, rand: random.Random) -
             "ended_at": None,
             "ended_by": None,
         }
-        if s["kind"] == "coding":
+        if s["kind"] == ESSAY:
+            sec["marks"] = int(s.get("marks", ESSAY_MARKS))
+            sec["essay"] = new_essay(rand.choice(essay_content.topics())["id"])
+        elif s["kind"] == "coding":
             sec["problems"] = [_problem(p, "code") for p in pick_coding(s.get("levels") or {}, rand, used)] + [
                 _problem(p, "sql") for p in pick_problems(sql_pool(s), s.get("sql") or {}, rand, used)
             ]
@@ -537,6 +557,70 @@ def save_answer(a: dict[str, Any], idx: int, qid: str, patch: dict[str, Any], at
     return item
 
 
+def new_essay(topic_id: str) -> dict[str, Any]:
+    """An essay section's state: the topic, the text, and the check. state: pending (not checked yet), checking (the
+    AI check is running), checked (AI feedback), queued (scored by the basic checks; the AI feedback comes later),
+    basic (too short or empty for an AI check: the basic checks only)."""
+    return {"topic": topic_id, "text": "", "words": 0, "state": "pending", "basic": None, "feedback": None,
+            "score10": None, "scored_by": None, "note": "", "checking_at": None}  # fmt: skip
+
+
+def save_essay(a: dict[str, Any], idx: int, text: str, at: datetime) -> dict[str, Any]:
+    """Autosave of the essay's text. Refused once the AI check has started (the text it marks is final)."""
+    sec = _open_for_save(a, idx, at)
+    if sec["kind"] != ESSAY:
+        raise MockError(400, "bad_section", "This section has no essay.")
+    if sec["essay"]["state"] != "pending":
+        raise MockError(409, "time_up", "Time is up for this section. Your earlier answers are saved.")
+    t = essay_checks.clip(text)
+    sec["essay"]["text"] = t
+    sec["essay"]["words"] = essay_checks.words(t)
+    _after_save(a, at)
+    return sec["essay"]
+
+
+def essay_score10(es: dict[str, Any]) -> int:
+    """The essay's score out of 10: the stored one (AI or basic, fixed when it was checked), else the basic checks'."""
+    if es.get("score10") is not None:
+        return int(es["score10"])
+    return essay_checks.basic(es.get("text", ""))["score"]
+
+
+def set_essay_check(a: dict[str, Any], idx: int, outcome: str, feedback: dict[str, Any] | None, note: str,
+                    at: datetime) -> None:  # fmt: skip
+    """Stores an essay check on a finished attempt and updates its score. outcome: ai (feedback; the score is the AI's
+    overall unless the essay was already scored by the basic checks, which stays), limit or unavailable (scored by the
+    basic checks now, AI feedback queued), short (basic checks only, nothing queued)."""
+    es = a["sections"][idx]["essay"]
+    es["basic"] = essay_checks.basic(es.get("text", ""))
+    es["checking_at"] = None
+    es["note"] = note
+    if outcome == "ai":
+        es["feedback"] = feedback
+        es["state"] = "checked"
+        if es.get("score10") is None:
+            es["score10"], es["scored_by"] = int(feedback["scores"]["overall"]), "ai"
+    else:
+        es["state"] = "queued" if outcome in ("limit", "unavailable") else "basic"
+        if es.get("score10") is None:
+            es["score10"], es["scored_by"] = es["basic"]["score"], "basic"
+    a["summary"] = summary(a)
+    a["updated_at"] = whole_ms(at)
+
+
+def essay_view(sec: dict[str, Any], report: bool) -> dict[str, Any]:
+    es = sec["essay"]
+    t = essay_content.topic_by_id(es["topic"]) or {"id": es["topic"], "title": "Essay", "prompt": ""}
+    out = {"topic": {"id": t["id"], "title": t["title"], "prompt": t["prompt"]}, "text": es.get("text", ""),
+           "words": es.get("words", 0), "minutes": essay_checks.MINUTES,
+           "target": list(essay_checks.TARGET)}  # fmt: skip
+    if report:
+        out.update(state=es.get("state"), basic=es.get("basic") or essay_checks.basic(es.get("text", "")),
+                   feedback=es.get("feedback"), note=es.get("note", ""), score10=essay_score10(es),
+                   scoredBy=es.get("scored_by"), marks=sec.get("marks", ESSAY_MARKS))  # fmt: skip
+    return out
+
+
 def _clip(v: Any) -> str:
     return str(v if v is not None else "")[:MAX_TEXT]
 
@@ -601,6 +685,14 @@ def section_score(sec: dict[str, Any]) -> dict[str, Any]:
         used = max(0, min(sec["seconds"], round((sec["ended_at"] - sec["started_at"]).total_seconds())))
     if sec.get("block") and sec["kind"] in MCQ:
         used = min(used, sum(int(x.get("seconds") or 0) for x in sec["items"]))  # its share of the shared time
+    if sec["kind"] == ESSAY:
+        mx = int(sec.get("marks", ESSAY_MARKS))
+        done = 1 if (sec["essay"].get("text") or "").strip() else 0
+        score = essay_checks.marks(essay_score10(sec["essay"]), mx) if done else 0
+        return {
+            "score": score, "max": mx, "right": 0, "wrong": 0, "skipped": 1 - done, "answered": done, "count": 1,
+            "accuracy": round(100 * score / mx) if mx else 0, "usedSeconds": used, "avgSeconds": used,
+        }  # fmt: skip
     if sec["kind"] == "coding":
         probs = sec["problems"]
         tried = [p for p in probs if p.get("result")]
@@ -633,6 +725,8 @@ def topic_stats(a: dict[str, Any]) -> list[dict[str, Any]]:
     is read, so attempts finished before this rule read the same way."""
     rows: dict[tuple[str, str], dict[str, Any]] = {}
     for sec in a["sections"]:
+        if sec["kind"] == ESSAY:
+            continue  # no topic to practise from the bank; the essay's feedback is in its review
         if sec["kind"] == "coding":
             quads = [
                 ("sql" if p.get("type") == "sql" else "coding", p["topic"], p["level"], bool(p.get("result")),
@@ -695,7 +789,8 @@ def _section_state(a: dict[str, Any], i: int) -> str:
 def _outline(a: dict[str, Any]) -> list[dict[str, Any]]:
     return [
         {"id": s["id"], "name": s["name"], "kind": s["kind"], "seconds": s["seconds"], "state": _section_state(a, i),
-         "count": len(s.get("items") or s.get("problems") or []), "block": s.get("block")}
+         "count": 1 if s["kind"] == ESSAY else len(s.get("items") or s.get("problems") or []),
+         "block": s.get("block")}
         for i, s in enumerate(a["sections"])
     ]  # fmt: skip
 
@@ -722,7 +817,9 @@ def running_view(a: dict[str, Any], at: datetime) -> dict[str, Any]:
                             "seconds": sec["seconds"], "remainingMs": remaining_ms(a, at),
                             "block": sec.get("block"), "blockSections": block_range(a, idx)}  # fmt: skip
     passages: dict[str, Any] = {}
-    if sec["kind"] == "coding":
+    if sec["kind"] == ESSAY:
+        body["essay"] = essay_view(sec, report=False)
+    elif sec["kind"] == "coding":
         body["problems"] = [
             {"pid": p["pid"], "topic": p["topic"], "level": p["level"], "type": p.get("type", "code"),
              "lang": p.get("lang"), "code": p.get("code", ""), "result": p.get("result")}
@@ -762,7 +859,9 @@ def report_view(a: dict[str, Any]) -> dict[str, Any]:
     for s in a["sections"]:
         row: dict[str, Any] = {"id": s["id"], "name": s["name"], "kind": s["kind"], "seconds": s["seconds"],
                                "block": s.get("block"), "endedBy": s.get("ended_by"), **section_score(s)}  # fmt: skip
-        if s["kind"] == "coding":
+        if s["kind"] == ESSAY:
+            row["essay"] = essay_view(s, report=True)
+        elif s["kind"] == "coding":
             row["problems"] = [
                 {"pid": p["pid"], "topic": p["topic"], "level": p["level"], "type": p.get("type", "code"),
                  "lang": p.get("lang"), "code": p.get("code", ""), "result": p.get("result"), "marks": coding_marks(p),
