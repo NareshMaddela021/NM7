@@ -500,7 +500,7 @@ def check_lang_problem(tid, k, lang, x, p, src, runs):
     _no_python(f"{where} mistake", mistake)
     if notes:
         _text_ok(f"{where} notes", notes)
-        _no_python(f"{where} notes", notes)
+        _no_python(f"{where} notes", re.sub(r"(?i)\btuples?\b", "", notes))  # notes may say a language has no tuples
     inputs = [c["in"] for c in p["tests"]]
     files = p.get("files")
     rows = runs.ask(lang, sol, inputs, files)
