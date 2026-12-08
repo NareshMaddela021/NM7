@@ -28,7 +28,9 @@ in the automation pass):
      The values are absolute, never increments, so nothing is applied twice.
   3. once the badges are given too, the contest is marked rating.at; later calls return at once (an unrated
      contest is marked as well, with rating.rated False).
-Contests are rated in the order they end (catch_up sorts by end_at).
+Contests are rated in the order they end (catch_up sorts by end_at). While a contest still has open copy-check flags
+(entries waiting for Admin's Keep / Disqualify) its rating and badges wait, and so do later contests, so a later
+Disqualify can never leave a rating computed with that entry in it.
 
 DPDP: contest_ratings and contest_rating_history are in the retention schedule (3 years after the last rated
 contest), in "Download my data" and erased with the account (app/contests/record.py export / erase). The rating shows
@@ -44,7 +46,7 @@ from typing import Any
 from pymongo.errors import DuplicateKeyError
 
 from app.contests import kinds as K
-from app.core.db import CONTEST_RATING_HISTORY, CONTEST_RATINGS, CONTESTS
+from app.core.db import CONTEST_ENTRIES, CONTEST_FLAGS, CONTEST_RATING_HISTORY, CONTEST_RATINGS, CONTESTS
 from app.core.time import now
 from app.trust import retention as R
 
@@ -244,6 +246,14 @@ async def rate(db, c: dict[str, Any], at: datetime | None = None) -> dict[str, A
     return {"rated": len(rows), "changed": changed, "skipped": None}
 
 
+async def under_review(db, cid: str) -> bool:
+    """Copy-check flags still open (or entries waiting for Admin's Keep / Disqualify): the final ranks may still lose
+    a disqualified entry, so the rating and badges wait (the safe choice: never rate with someone later removed)."""
+    if await db[CONTEST_FLAGS].find_one({"contest_id": cid, "state": "open"}, {"_id": 1}):
+        return True
+    return bool(await db[CONTEST_ENTRIES].find_one({"contest_id": cid, "review": "pending"}, {"_id": 1}))
+
+
 async def on_final(db, contest: dict[str, Any] | str, at: datetime | None = None) -> dict[str, Any]:
     """Call once a contest's final rows (contest_entries) are stored and it is marked final. Safe to call again.
     Rates it (rated kinds only) and gives the per-contest badges and the 4-week streak badge."""
@@ -254,6 +264,8 @@ async def on_final(db, contest: dict[str, Any] | str, at: datetime | None = None
         return {"rated": 0, "changed": 0, "skipped": "not_final", "badges": 0}
     if (c.get("rating") or {}).get("at"):
         return {"rated": 0, "changed": 0, "skipped": "done", "badges": 0}
+    if await under_review(db, c["_id"]):
+        return {"rated": 0, "changed": 0, "skipped": "under_review", "badges": 0}
     out = await rate(db, c, at)
     out["badges"] = await badges.award(db, c, at)
     mark = {"rating.at": at or now(), "rating.people": out["rated"], "rating.rated": out["skipped"] is None}
@@ -267,7 +279,9 @@ async def catch_up(db, at: datetime | None = None, limit: int = 20) -> int:
     q = {"status": "final", "rating.at": {"$exists": False}}
     for c in [x async for x in db[CONTESTS].find(q).sort("end_at", 1).limit(limit)]:
         try:
-            await on_final(db, c, at)
+            out = await on_final(db, c, at)
+            if out["skipped"] == "under_review":
+                break  # keep the order: a later contest waits until this one's review is done
             n += 1
         except Exception:  # one bad contest must not stop the pass; the next pass tries again
             log.exception("contest rating: %s failed", c.get("_id"))

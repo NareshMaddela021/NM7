@@ -68,8 +68,8 @@ async def past(db, uid: str, limit: int = PAGE, before: datetime | None = None) 
     q: dict[str, Any] = {"status": "final"}
     if before:
         q["start_at"] = {"$lt": before}
-    cs = [c async for c in db[CONTESTS].find(q, {"kind": 1, "title": 1, "start_at": 1, "end_at": 1, "rating": 1,
-                                                  "rated": 1}).sort("start_at", -1).limit(limit + 1)]  # fmt: skip
+    fields = {"kind": 1, "title": 1, "start_at": 1, "end_at": 1, "rating": 1, "ranked": 1, "rated": 1}
+    cs = [c async for c in db[CONTESTS].find(q, fields).sort("start_at", -1).limit(limit + 1)]
     more = len(cs) > limit
     cs = cs[:limit]
     ids = [c["_id"] for c in cs]
@@ -90,7 +90,7 @@ async def past(db, uid: str, limit: int = PAGE, before: datetime | None = None) 
         if e:
             h = hist.get(c["_id"]) or {}
             dq = bool(e.get("disqualified"))
-            total = h.get("total")
+            total = h.get("total") or c.get("ranked")  # C1 stores how many were ranked on the final contest
             if total is None and not dq:
                 total = await db[CONTEST_ENTRIES].count_documents(
                     {"contest_id": c["_id"], "disqualified": {"$ne": True}}

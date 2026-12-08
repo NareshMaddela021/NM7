@@ -374,3 +374,19 @@ def test_retention_export_and_erase():
     assert gone == {"contest_ratings": 1, "contest_rating_history": 4, "contest_badges": 1}
     assert run(REC.export(db, "me"))["rating"] is None
     assert db[CONTEST_RATINGS].docs["filler"]  # nobody else's rows
+
+
+def test_rating_waits_for_the_copy_check_review():
+    from app.core.db import CONTEST_FLAGS
+
+    db = DB()
+    c1, c2 = contest("c1", SUNDAYS[3]), contest("c2", SUNDAYS[4])
+    seed(db, c1, [entry("c1", "a", 9), entry("c1", "b", 5), entry("c1", "x", 7)])
+    seed(db, c2, [entry("c2", "a", 9), entry("c2", "b", 5)])
+    db[CONTEST_FLAGS].docs["f1"] = {"_id": "f1", "contest_id": "c1", "users": ["b", "x"], "state": "open"}
+    assert run(RT.on_final(db, c1))["skipped"] == "under_review"
+    assert run(RT.catch_up(db)) == 0 and not db[CONTEST_RATINGS].docs  # c2 waits too: the order is kept
+    db[CONTEST_FLAGS].docs["f1"]["state"] = "done"  # Admin decided: x disqualified
+    db[CONTEST_ENTRIES].docs["c1:x"]["disqualified"] = True
+    assert run(RT.catch_up(db)) == 2
+    assert "x" not in db[CONTEST_RATINGS].docs and db[CONTEST_RATINGS].docs["a"]["contests"] == 2
