@@ -8,7 +8,7 @@ from datetime import timedelta
 
 import pytest
 
-from app.core.db import APTITUDE_ANSWERS, DAILY_PROGRESS, DAILY_SETS
+from app.core.db import APTITUDE_ANSWERS, CODING_PROGRESS, DAILY_PROGRESS, DAILY_SETS
 from app.core.time import ist_day, now
 from app.me.erase import erase_user_data
 from app.seek import daily
@@ -37,12 +37,22 @@ async def solve(client, item, right=True):
     )
 
 
+async def coder(db, uid):
+    """Not new to coding: a Coding practice problem solved last week (new coders get a basics problem instead)."""
+    pid = daily._bank()["codingProblems"][0]["id"]
+    t = now() - timedelta(days=7)
+    await db[CODING_PROGRESS].insert_one(
+        {"_id": f"{uid}:{pid}", "user_id": uid, "pid": pid, "solved": True, "solved_at": t, "updated_at": t}
+    )
+
+
 async def test_signed_out_is_refused(client):
     assert (await client.get(URL)).status_code == 401
 
 
 async def test_todays_set_is_stored_and_the_same_for_everyone(client, outbox, make_client, db):
-    await signup(client, outbox)
+    me = await signup(client, outbox)
+    await coder(db, me["id"])
     r = await client.get(URL)
     assert r.status_code == 200, r.text
     d = r.json()
@@ -55,13 +65,15 @@ async def test_todays_set_is_stored_and_the_same_for_everyone(client, outbox, ma
     assert await db[DAILY_PROGRESS].count_documents({}) == 0  # nothing saved about me until I solve one
     daily._sets.clear()
     other = make_client()
-    await signup(other, outbox, email="ravi@example.com", name="Ravi Kumar")
+    ravi = await signup(other, outbox, email="ravi@example.com", name="Ravi Kumar")
+    await coder(db, ravi["id"])
     assert [x["id"] for x in (await other.get(URL)).json()["items"]] == [x["id"] for x in d["items"]]
     assert await db[DAILY_SETS].count_documents({}) == 1
 
 
 async def test_each_item_type_counts_when_solved_and_all_five_make_a_streak(client, outbox, db):
     me = await signup(client, outbox)
+    await coder(db, me["id"])
     items = (await client.get(URL)).json()["items"]
     by_kind = {}
     for x in items:
@@ -85,6 +97,15 @@ async def test_each_item_type_counts_when_solved_and_all_five_make_a_streak(clie
     assert d["calendar"][-1] == {"day": ist_day(), "state": "done"} and len(d["calendar"]) == 30
     doc = await db[DAILY_PROGRESS].find_one({"_id": f"{me['id']}:{ist_day()}"})
     assert doc["complete"] is True and doc["completed_at"]
+
+
+async def test_a_new_coder_gets_a_basics_problem_and_nothing_is_saved_for_viewing(client, outbox, db):
+    await signup(client, outbox)
+    d = (await client.get(URL)).json()
+    assert [x["kind"] for x in d["items"]] == ["aptitude", "aptitude", "pseudocode", "sql", "basics"]
+    stored = await db[DAILY_SETS].find_one({"_id": d["day"]})
+    assert [x["kind"] for x in stored["items"]][-1] == "coding"  # the shared set is unchanged
+    assert await db[DAILY_PROGRESS].count_documents({}) == 0
 
 
 async def test_an_item_outside_the_set_does_not_count(client, outbox, db):

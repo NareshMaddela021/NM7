@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { PLANNED, PROBLEMS } from '../../../lib/coding';
 import { BASICS_TO } from '../../../lib/practiceCards';
+import { BASICS_PROBLEMS, BASICS_TOPICS } from '../../../lib/basics';
 
 const menuRef = vi.hoisted(() => ({ current: null }));
 vi.mock('../MeLayout', async (orig) => ({ ...(await orig()), useMeMenu: () => menuRef.current }));
@@ -79,6 +80,28 @@ describe('Practice home cards', () => {
     const cards = practiceCards({ solved: fakeSolved(20), today: '2026-12-08' });
     expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'mock', 'basics']);
     expect(cards[4]).toMatchObject({ name: 'Revise basics', tag: '', isNew: false });
+  });
+
+  it('shows Programming basics progress from the basics topics, solves and checkpoints, and links to its page', () => {
+    const p1 = BASICS_TOPICS[0];
+    const fresh = practiceCards({ today: '2026-12-08' }).find((c) => c.id === 'basics');
+    expect(fresh.to).toBe('/me/practice/basics');
+    expect(fresh.progress).toBe('0 of 25 topics done · 0 of 471 problems solved');
+    const some = practiceCards({ solved: p1.problems.map((p) => p.id), checkpoints: { [BASICS_TOPICS[1].id]: { passed: true } } }).find((c) => c.id === 'basics');
+    expect(some.progress).toBe(`2 of 25 topics done · ${p1.problems.length} of 471 problems solved`);
+    // basics solves do not count as coding problems
+    const coding = practiceCards({ solved: BASICS_PROBLEMS.slice(0, 30).map((p) => p.id) }).find((c) => c.id === 'coding');
+    expect(coding.progress).toMatch(/^0 of 1,000 solved/);
+  });
+
+  it('moves basics to the end as Revise basics once all 25 basics topics are done', () => {
+    const all = Object.fromEntries(BASICS_TOPICS.map((t) => [t.id, { passed: true }]));
+    const almost = { ...all };
+    delete almost[BASICS_TOPICS[24].id];
+    expect(practiceCards({ checkpoints: almost })[0].id).toBe('basics');
+    const cards = practiceCards({ checkpoints: all, today: '2026-12-08' });
+    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'mock', 'basics']);
+    expect(cards[4]).toMatchObject({ name: 'Revise basics', progress: '25 of 25 topics done · 0 of 471 problems solved' });
   });
 
   it('names the cards after the Dashboard menu editor, so renames show', () => {
