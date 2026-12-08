@@ -557,6 +557,9 @@ export default function App() {
         {/* a mock test while it runs: the focused layout (no dashboard menu, top bar or links away); the report keeps MeLayout */}
         <Route element={C(<MeMockFocus />)}>
           <Route path="/me/practice/mock/attempt/:id" element={<MeMockAttempt />} />
+        </Route>
+        {/* C2: the Aptitude Sprint runs on the same focused mock-test screen */}
+        <Route element={C(<MeMockFocus />)}>
           <Route path="/me/practice/contests/:id/sprint" element={<MeContestSprint />} />
         </Route>
         <Route path="/me" element={C(<MeLayout />)}>
