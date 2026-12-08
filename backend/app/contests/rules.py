@@ -1,0 +1,122 @@
+"""Contest rules with no database: the phase by the server's clock, the timer lock and what of a problem may leave
+the server in each phase.
+
+Phases (phase(contest, at)):
+  draft     not published: only Admin sees it
+  upcoming  published, before start_at: registration is open; NOTHING of the problems leaves the server except how
+            many there are, their letter, level and points (outline)
+  live      start_at <= now < end_at: registered people see statements and visible samples and may Run and Submit
+  ended     after end_at, results not final yet (about 15 minutes, FINAL_AFTER): reference solutions and
+            explanations unlock, practise-after mode opens, nothing counts any more
+  final     results stored (contest_entries): the archive
+
+The timer is the server's only. Nothing that counts is accepted outside [start_at, end_at): a submit that reaches
+the server at or after end_at is refused with 409 contest_over, whatever the browser's clock says, and there is no
+grace (a late request must never count). Hidden tests never leave the server in any phase; Submit answers only how
+many passed.
+"""
+
+from datetime import datetime, timedelta
+from typing import Any
+
+from app.contests.schedule import utc
+from app.core.errors import ApiError
+
+PHASES = ("draft", "upcoming", "live", "ended", "final")
+FINAL_AFTER = timedelta(minutes=15)  # results become final this long after the end (the automation pass)
+LETTERS = "ABCDEFGHIJ"
+# Keys that may only appear in a problem view once the contest has started / ended. tests check every response.
+LIVE_KEYS = frozenset({"title", "statement", "samples", "starter", "languages", "inputFormat", "outputFormat"})
+ENDED_KEYS = frozenset({"solution", "solutions", "explanation", "reference"})
+NEVER_KEYS = frozenset({"hidden", "tests", "expected_hidden"})
+
+TEXT = {
+    "not_started": "This contest hasn't started yet.",
+    "contest_over": "Time is up. The contest has ended, so this submit was not counted.",
+    "not_registered": "Register for this contest to take part.",
+    "registration_closed": "Registration closed when the contest started. You can practise its problems after it ends.",
+    "draft": "This contest isn't published.",
+}
+
+
+def phase(c: dict[str, Any], at: datetime) -> str:
+    if c.get("status") == "draft":
+        return "draft"
+    if c.get("status") == "final":
+        return "final"
+    t = utc(at)
+    if t < utc(c["start_at"]):
+        return "upcoming"
+    if t < utc(c["end_at"]):
+        return "live"
+    return "ended"
+
+
+def started(c: dict[str, Any], at: datetime) -> bool:
+    return phase(c, at) in ("live", "ended", "final")
+
+
+def over(c: dict[str, Any], at: datetime) -> bool:
+    return phase(c, at) in ("ended", "final")
+
+
+def can_register(c: dict[str, Any], at: datetime) -> bool:
+    return phase(c, at) == "upcoming"
+
+
+def due_final(c: dict[str, Any], at: datetime) -> bool:
+    return phase(c, at) == "ended" and utc(at) >= utc(c["end_at"]) + FINAL_AFTER
+
+
+def lock(c: dict[str, Any], at: datetime) -> str | None:
+    """None while a counted submit is allowed, else the reason (TEXT key)."""
+    p = phase(c, at)
+    if p == "draft":
+        return "draft"
+    if p == "upcoming":
+        return "not_started"
+    if p in ("ended", "final"):
+        return "contest_over"
+    return None
+
+
+def require_live(c: dict[str, Any], at: datetime) -> None:
+    """The server-held timer: raises 409 outside the live window (404 for a draft)."""
+    why = lock(c, at)
+    if why == "draft":
+        raise ApiError(404, "not_found", "This contest isn't here.")
+    if why:
+        raise ApiError(409, why, TEXT[why])
+
+
+def seconds_left(c: dict[str, Any], at: datetime) -> int:
+    return max(0, int((utc(c["end_at"]) - utc(at)).total_seconds()))
+
+
+def seconds_to_start(c: dict[str, Any], at: datetime) -> int:
+    return max(0, int((utc(c["start_at"]) - utc(at)).total_seconds()))
+
+
+def letter(i: int) -> str:
+    return LETTERS[i] if 0 <= i < len(LETTERS) else str(i + 1)
+
+
+def outline(problems: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """What anyone may see before the start: the letter, level and points. Never a title or a statement."""
+    return [{"id": p["_id"], "letter": letter(i), "level": p.get("level"), "points": int(p.get("points") or 0)}
+            for i, p in enumerate(sorted(problems, key=lambda x: x.get("order", 0)))]  # fmt: skip
+
+
+def problem_view(p: dict[str, Any], c: dict[str, Any], at: datetime, index: int = 0) -> dict[str, Any] | None:
+    """A problem as a student may see it now: None before the start; the statement and samples while live; with the
+    reference solutions and the explanation once the contest has ended. The hidden tests never."""
+    from app.contests import sources
+
+    if not started(c, at):
+        return None
+    src = sources.get(p.get("source") or "coding")
+    out = {"id": p["_id"], "letter": letter(index), "level": p.get("level"), "points": int(p.get("points") or 0),
+           **src.public(p)}  # fmt: skip
+    if over(c, at):
+        out.update(src.solution(p))
+    return out

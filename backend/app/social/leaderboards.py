@@ -170,6 +170,8 @@ Loader = Callable[[Any, str | None], Awaitable[list[Entry]]]
 Source = Callable[[Any, list[str], Period], Awaitable[dict[str, int]]]
 SCOPES: dict[str, Loader] = {"college": college_entries}
 SOURCES: dict[str, Source] = {"practice": practice_points}
+# Sources whose points belong to one scope (a contest's scores): they are called with scope=... as well
+SCOPED: set[str] = set()
 
 
 async def entries_for(db, scope: Scope) -> list[Entry]:
@@ -187,7 +189,13 @@ async def ranked(db, scope: Scope, per: Period, source: str = "practice") -> tup
     if hit is not None:
         return hit
     es = await entries_for(db, scope)
-    pts = await SOURCES[source](db, [e.uid for e in es], per) if es else {}
+    uids = [e.uid for e in es]
+    if not es:
+        pts = {}
+    elif source in SCOPED:
+        pts = await SOURCES[source](db, uids, per, scope=scope)  # type: ignore[call-arg]
+    else:
+        pts = await SOURCES[source](db, uids, per)
     return _put(key, (es, pts), CACHE_TTL)
 
 
