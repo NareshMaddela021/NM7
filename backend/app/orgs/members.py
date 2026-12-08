@@ -129,8 +129,17 @@ async def join(body: JoinIn, request: Request, auth: CustomerAuth, db: DB) -> di
         raise
 
 
-async def _join(body: JoinIn, request: Request, auth: CustomerAuth, db: DB, via: dict | None = None) -> dict[str, Any]:
-    """`via`: extra audit details, e.g. {"kiosk": id} for a join made at an event kiosk."""
+async def _join(
+    body: JoinIn,
+    request: Request | None,
+    auth: CustomerAuth,
+    db: DB,
+    via: dict | None = None,
+    consent_words: str | None = None,
+) -> dict[str, Any]:
+    """`via`: extra audit details, e.g. {"kiosk": id} for a join made at an event kiosk, or {"college": "code"} for a
+    college join (app/college/joining.py). `consent_words`: the exact words the member agreed to when they were not
+    this organization's own consent text (an approved "add my college" request); `request` is None then."""
     uid = auth.user.id
     key = f"join:{uid}"
     await rate_limit.check(db, key, JOIN_RULES)
@@ -160,7 +169,7 @@ async def _join(body: JoinIn, request: Request, auth: CustomerAuth, db: DB, via:
         "org_id": o["_id"],
         "resume_id": body.resume_id,
         "field_values": values,
-        "consent": {"given": True, "text": consent_text(o["name"]), "at": t},  # no IP stored
+        "consent": {"given": True, "text": consent_words or consent_text(o["name"]), "at": t},  # no IP stored
         "recruiter_opt_in": bool(body.recruiter_opt_in and recruiters_on(g, o)),
         "left_at": None,
         "updated_at": t,
@@ -185,7 +194,7 @@ async def _join(body: JoinIn, request: Request, auth: CustomerAuth, db: DB, via:
         **({"rejoin": True} if mine and not already else {}),
         **(via or {}),
     }
-    await audit(db, uid, action, target=mid, data=data, ip=_ip(request))
+    await audit(db, uid, action, target=mid, data=data, ip=_ip(request) if request else None)
     log.info("%s: membership %s in group %s", action, mid, g["_id"])
     return next(x for x in await _my(db, uid) if x["code"] == g["code"])
 

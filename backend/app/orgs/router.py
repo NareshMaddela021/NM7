@@ -210,6 +210,8 @@ ORG_ACTIONS = [
     "wa_batch", "wa_sent", "wa_phones_csv",
     "alumni_invite", "reviewer_assign", "review_comment",
     "college_format_shared", "college_drive_shared", "college_invite_shared",
+    "college_domains", "college_code_rotate", "college_join_group", "college_verify",
+    "college_request_approve", "college_request_reject",
 ]  # fmt: skip
 
 
