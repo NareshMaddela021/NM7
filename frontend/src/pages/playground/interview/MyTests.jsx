@@ -5,18 +5,20 @@
 // is off until I turn it on, and I can turn it off any time. Strings: src/i18n/rounds.json.
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Header from '../../../components/Header';
-import { headerLabels, translate, useLang } from '../../../lib/i18n';
+import { translate, useLang } from '../../../lib/i18n';
 import { LIVE, useAuth } from '../../../lib/auth';
 import { http } from '../../../services/http';
 import RD from '../../../i18n/rounds.json';
 import '../../../styles/playground.css';
 import '../../../styles/rounds.css';
+import { PgHeader, PgMain } from '../PgChrome';
+import { usePgPath } from '../pgBase';
 
 const enc = encodeURIComponent;
 const when = (ms, lang) => (ms ? new Date(ms).toLocaleString(lang === 'en' ? 'en-IN' : `${lang}-IN`, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 
 export function TestRow({ x, t, lang, onStart, onShare }) {
+  const pg = usePgPath();
   const started = !!x.roundId;
   return (
     <li className="pg-pane stack g8" data-testid="rd-test">
@@ -31,7 +33,7 @@ export function TestRow({ x, t, lang, onStart, onShare }) {
       )}
       <div className="row g8">
         {started
-          ? <Link className="btn btn-outline" to={`/playground/round/${x.roundId}`}>{t('rd.open')}</Link>
+          ? <Link className="btn btn-outline" to={pg(`/round/${x.roundId}`)}>{t('rd.open')}</Link>
           : <button type="button" className="btn btn-signal" onClick={() => onStart(x)} data-testid="rd-start-test">{t('rd.startTest')}</button>}
       </div>
     </li>
@@ -39,6 +41,7 @@ export function TestRow({ x, t, lang, onStart, onShare }) {
 }
 
 export default function MyTests() {
+  const pg = usePgPath();
   const [t0, lang] = useLang();
   const t = useCallback((k, v) => translate(lang, k, v, RD), [lang]);
   const { user } = useAuth();
@@ -53,7 +56,7 @@ export default function MyTests() {
     if (!window.confirm(t('rd.startConfirm', { n: x.minutes }))) return;
     setMsg('');
     const url = x.kind === 'company' ? `/api/me/playground/tests/${enc(x.id)}/start` : `/api/me/playground/sets/${enc(x.id)}/start`;
-    try { const r = await http(url, { method: 'POST' }); navigate(`/playground/round/${r.id}`); } catch (e) { setMsg(e.message); }
+    try { const r = await http(url, { method: 'POST' }); navigate(pg(`/round/${r.id}`)); } catch (e) { setMsg(e.message); }
   };
   const share = async (x, on) => {
     try { await http(`/api/me/playground/tests/${enc(x.id)}/share`, { method: 'PUT', body: { on } }); setMsg(on ? t('rd.shareOn') : t('rd.shareOff')); load(); } catch (e) { setMsg(e.message); }
@@ -61,18 +64,18 @@ export default function MyTests() {
   const all = d ? [...d.company, ...d.college] : null;
   return (
     <>
-      <Header labels={headerLabels(t0)} lang={lang} />
-      <main className="pg-page stack g16" data-testid="rd-tests">
+      <PgHeader t0={t0} lang={lang} />
+      <PgMain className="pg-page stack g16" data-testid="rd-tests">
         <div className="pg-head">
           <h1 className="pg-title">{t('rd.testsTitle')}</h1>
           <p className="pg-intro small">{t('rd.testsIntro')}</p>
-          <p className="small"><Link to="/playground/interview">{t('rd.mockTitle')}</Link></p>
+          <p className="small"><Link to={pg('/interview')}>{t('rd.mockTitle')}</Link></p>
         </div>
         {!can && <p className="pg-banner small">{t('rd.signInTests')} <Link to="/login?next=/playground/tests">{t('rd.signInLink')}</Link></p>}
         {msg && <p className="small" role="status">{msg}</p>}
         {all && !all.length && <p className="small muted">{t('rd.noTests')}</p>}
         {all?.length > 0 && <ul className="rd-list stack g8">{all.map((x) => <TestRow key={`${x.kind}-${x.id}`} x={x} t={t} lang={lang} onStart={start} onShare={share} />)}</ul>}
-      </main>
+      </PgMain>
     </>
   );
 }

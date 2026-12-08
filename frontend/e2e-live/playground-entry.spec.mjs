@@ -1,7 +1,9 @@
 // The code playground's entry points: "For students" in the header and the footer link to /playground, and every
 // kind of signed-in account (admin, expert, job seeker, student, college staff, company) opens all four playground
-// pages without a "Different account needed" block. Who is signed in is set by answering /api/auth/me in the browser
-// (as data-safety.spec.mjs does), so no accounts are seeded.
+// pages without a "Different account needed" block. Personal accounts (job seeker, student, college staff: role
+// "customer") are sent to the same page inside their dashboard, /me/playground/..., with the side menu's "Code
+// playground" highlighted; the others stay on the public /playground/... Who is signed in is set by answering
+// /api/auth/me in the browser (as data-safety.spec.mjs does), so no accounts are seeded.
 import { expect, test } from '@playwright/test';
 
 const PAGES = ['/playground', '/playground/project', '/playground/notebook', '/playground/sql'];
@@ -43,10 +45,18 @@ for (const [label, user] of ACCOUNTS) {
       ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(user) })
       : route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: { code: 'unauthorized', message: 'Sign in' } }) })));
     if (!user) await page.addInitScript(() => { try { localStorage.setItem('nm7-recruiter-account', 'pg-company-session'); } catch { /* blocked */ } });
+    const customer = user?.role === 'customer';
     for (const path of PAGES) {
       await page.goto(path);
-      await expect(page.getByTestId('pg-modes')).toBeVisible({ timeout: 30_000 });
-      await expect(page).toHaveURL(new RegExp(`${path}$`));
+      if (customer) {
+        // the dashboard copy (replace navigation); the dashboard's own data is not seeded here, so only the frame is checked
+        await expect(page).toHaveURL(new RegExp(`/me${path}$`), { timeout: 30_000 });
+        const side = page.getByRole('navigation', { name: 'My dashboard', exact: true });
+        await expect(side.getByRole('link', { name: 'Code playground' })).toHaveAttribute('aria-current', 'page');
+      } else {
+        await expect(page.getByTestId('pg-modes')).toBeVisible({ timeout: 30_000 });
+        await expect(page).toHaveURL(new RegExp(`(?<!/me)${path}$`));
+      }
       await expect(page.getByText('Different account needed')).toHaveCount(0);
       await expect(page.getByText('This page is for')).toHaveCount(0);
     }
