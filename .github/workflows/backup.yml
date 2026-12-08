@@ -23,36 +23,77 @@ jobs:
   dump:
     runs-on: ubuntu-24.04 # pinned: Playwright has no Chromium for ubuntu-26.04 yet (18 Nov)
     timeout-minutes: 20
+    env:
+      MIN_BYTES: "102400" # a gzipped archive smaller than 100 KB means the dump is empty or nearly so
     steps:
+      # A missing secret fails the job (red run, GitHub emails the owner) instead of a green run that saved nothing.
       - name: Check the secrets are set
         env:
           URI: ${{ secrets.MONGODB_BACKUP_URI }}
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          if [ -z "$URI" ] || [ -z "$PASS" ]; then
-            echo "::warning::MONGODB_BACKUP_URI and BACKUP_PASSPHRASE are not both set; nothing was backed up."
-            echo "skip=1" >> "$GITHUB_ENV"
+          missing=""
+          [ -n "$URI" ] || missing="MONGODB_BACKUP_URI"
+          [ -n "$PASS" ] || missing="${missing:+$missing and }BACKUP_PASSPHRASE"
+          if [ -n "$missing" ]; then
+            echo "::error title=Backup not configured::Repository secret(s) not set: $missing. Nothing was backed up. Add them under Settings > Secrets and variables > Actions as described in the comment at the top of .github/workflows/backup.yml."
+            exit 1
           fi
       - name: Install MongoDB Database Tools
-        if: env.skip != '1'
         run: |
           curl -fsSL https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2404-x86_64-100.12.0.deb -o tools.deb
           sudo dpkg -i tools.deb
+          rm -f tools.deb
           mongodump --version | head -1
-      - name: Dump and encrypt
-        if: env.skip != '1'
+      # mongodump's log (stderr) goes to dump.log: it names each collection and its document count, which the next
+      # step turns into the summary. The URI stays in an env var and is never echoed.
+      - name: Dump, check the size and encrypt
+        shell: bash
         env:
           URI: ${{ secrets.MONGODB_BACKUP_URI }}
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
+          set -euo pipefail
           day=$(TZ=Asia/Kolkata date +%F)
-          mongodump --uri "$URI" --archive=dump.archive.gz --gzip --quiet
+          if ! mongodump --uri "$URI" --archive=dump.archive.gz --gzip 2> dump.log; then
+            echo "::error title=mongodump failed::mongodump exited with an error. Last log lines (connection strings hidden):"
+            tail -n 20 dump.log | sed -E 's#mongodb(\+srv)?://[^ ]*#<uri hidden>#g'
+            exit 1
+          fi
+          # the size check is on the gzipped archive, before encryption (encryption adds only a few bytes)
+          size=$(stat -c %s dump.archive.gz)
+          echo "Gzipped archive (before encryption): $size bytes ($(numfmt --to=iec --suffix=B "$size"))"
+          echo "BACKUP_BYTES=$size" >> "$GITHUB_ENV"
+          if [ "$size" -lt "$MIN_BYTES" ]; then
+            echo "::error title=Backup too small::The gzipped archive is $size bytes, under the $MIN_BYTES byte (100 KB) minimum. The dump is probably empty: check that MONGODB_BACKUP_URI points at the nm7 database and that the user can read it."
+            exit 1
+          fi
           openssl enc -aes-256-cbc -pbkdf2 -salt -in dump.archive.gz -out "nm7-$day.archive.gz.enc" -pass env:PASS
           rm -f dump.archive.gz
           ls -l "nm7-$day.archive.gz.enc"
           echo "name=nm7-$day" >> "$GITHUB_ENV"
+      # Collection names and document counts only, read from mongodump's own "done dumping nm7.X (N documents)"
+      # lines. No data and no URI reach the summary. Runs after a too-small archive too, to help see why.
+      - name: Summary of the collections dumped
+        if: always() && hashFiles('dump.log') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "## Nightly backup"
+            if [ -n "${BACKUP_BYTES:-}" ]; then
+              echo "Gzipped archive (before encryption): $BACKUP_BYTES bytes ($(numfmt --to=iec --suffix=B "$BACKUP_BYTES"))"
+              echo
+            fi
+            echo "| Collection | Documents |"
+            echo "| --- | ---: |"
+            sed -nE 's/.*done dumping ([^ ]+) \(([0-9]+) documents?\).*/| \1 | \2 |/p' dump.log | sort
+            n=$(grep -cE 'done dumping [^ ]+ \([0-9]+ documents?\)' dump.log || true)
+            echo
+            echo "$n collections dumped."
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f dump.log
       - uses: actions/upload-artifact@v7
-        if: env.skip != '1'
         with:
           name: ${{ env.name }}
           path: nm7-*.archive.gz.enc
