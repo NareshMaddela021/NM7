@@ -25,6 +25,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import IST, ist_day, now
 from app.me.service import ms
+from app.seek import daily
 from app.trust import retention as R
 
 me = APIRouter(prefix="/api/me", tags=["job seekers"])
@@ -143,4 +144,5 @@ async def save(pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, 
             {"_id": uid}, {"$addToSet": {"days": today}, "$set": {"updated_at": t}}, upsert=True
         )
         await db[CODING_DAYS].update_one({"_id": uid}, {"$pull": {"days": {"$lt": oldest}}})
+        await daily.mark_solved(db, uid, pid, t)  # counts for today's daily set when it is one of its items
     return view(doc, pid)

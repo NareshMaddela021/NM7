@@ -33,6 +33,7 @@ import { Hints, SimilarList } from './problem/Question';
 import Divider, { clampTo } from './problem/Divider';
 import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
 import { NotesPanel } from './problem/TestPanel';
+import DailyBack from './DailyBack';
 import '../../../styles/practice.css';
 
 const TABS = [['desc', 'Description'], ['hints', 'Hints'], ['solution', 'Solution'], ['subs', 'My submissions']];
@@ -527,6 +528,7 @@ export default function SqlProblem() {
   const T = topicOfId(id);
   return (
     <div className="stack g12 sq-page">
+      <DailyBack />
       <nav className="pp-top" aria-label="Problems">
         <Link className="px-back" to={`/me/practice/sql?topic=${topic?.id || ''}`}><IcArrowLeft size={16} />{topic ? `${topic.n}. ${topic.name}` : 'SQL practice'}</Link>
         {nav && (

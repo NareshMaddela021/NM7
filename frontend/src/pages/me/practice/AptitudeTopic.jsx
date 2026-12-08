@@ -11,6 +11,7 @@ import { LETTERS, LEVELS, LEVEL_NAME, aptTopicById, clock, loadPassages, loadTop
 import { useTopicAnswers } from '../../../lib/aptitude/store';
 import { Level } from './PracticeHome';
 import { Explain, Options, QuestionBody, Similar } from './aptitude/parts';
+import DailyBack from './DailyBack';
 import '../../../styles/practice.css';
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
@@ -117,6 +118,7 @@ export default function AptitudeTopic() {
   }
   return (
     <div className="stack g16">
+      <DailyBack />
       <Link className="px-back" to="/me/practice/aptitude"><IcArrowLeft size={16} />Placement aptitude</Link>
       <MeHead title={topic.name} sub={topic.line} />
       {topic.intro && (
