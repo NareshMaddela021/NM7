@@ -71,7 +71,12 @@ export const similarOf = (p) => (p.similar || []).map(problemById).filter(Boolea
  * space?, commonMistake? }: code per language, then one explanation, the time / space cost and a common mistake. */
 export const solutionOf = (p, lang) => (p.solution && typeof p.solution === 'object' && typeof p.solution[lang] === 'string' ? p.solution[lang] : '');
 /** { how, time, space, commonMistake } that go with the solution ('' for any the problem doesn't have). */
-export const solutionNotes = (p) => Object.fromEntries(['how', 'time', 'space', 'commonMistake'].map((k) => [k, String(p.solution?.[k] || '')]));
+export const solutionNotes = (p, lang) => {
+  const out = Object.fromEntries(['how', 'time', 'space', 'commonMistake'].map((k) => [k, String(p.solution?.[k] || '')]));
+  if (lang && p.solution?.howBy) out.how = String(p.solution.howBy[lang] || ''); // Programming basics: notes per language
+  if (lang && p.solution?.mistakeBy?.[lang]) out.commonMistake = String(p.solution.mistakeBy[lang]);
+  return out;
+};
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
