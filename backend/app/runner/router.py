@@ -5,6 +5,9 @@
   POST /api/runner/run          {language: c | cpp | java | go | javascript, source, stdin?}  (signed in)
                                 → {status: ok | compile_error | runtime_error | time_limit | memory_limit | output_limit,
                                    stdout, stderr, compileOutput, exitCode, timeMs, memoryKb, truncated, totalMs, version}
+                                With cases [{stdin}] (1 to 8; Programming basics: a whole program and its tests) the
+                                program runs once per case, as one run for the rate limits, and the answer is
+                                {status: ok | compile_error, compileOutput, results: [one answer as above per case]}
                                 503 runner_off / runner_not_set_up / runner_busy / runner_down, 429 rate_limited
 Admin ("jobs" to read, "settings" to change; audited):
   GET  /api/admin/runner        switch, rate limits, set / not set (never values), queue, runs per language, errors,
@@ -46,10 +49,15 @@ HELLO = {
 }
 
 
+class CaseIn(CamelModel):
+    stdin: str = Field("", max_length=S.MAX_STDIN)
+
+
 class RunIn(CamelModel):
     language: str = Field(max_length=20)
     source: str = Field(max_length=S.MAX_SOURCE)
     stdin: str = Field("", max_length=S.MAX_STDIN)
+    cases: list[CaseIn] | None = Field(None, min_length=1, max_length=S.MAX_CASES)
 
 
 @me.get("/status")
@@ -59,6 +67,8 @@ async def status(db: DB) -> dict[str, Any]:
 
 @me.post("/run")
 async def run(body: RunIn, db: DB, auth: CustomerAuth) -> dict[str, Any]:
+    if body.cases is not None:
+        return await S.run_cases(db, auth.user.id, body.language, body.source, [c.stdin for c in body.cases])
     return await S.run(db, auth.user.id, body.language, body.source, body.stdin)
 
 

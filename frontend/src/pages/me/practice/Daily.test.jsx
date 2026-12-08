@@ -63,6 +63,10 @@ describe('daily page', () => {
     const el = draw(DATA);
     expect(el.querySelector('[data-testid="dp-current"]').textContent).toBe('3 days');
     expect(el.querySelector('[data-testid="dp-best"]').textContent).toBe('9 days');
+    const box = el.querySelector('[data-testid="dp-streak"]');
+    expect(box.textContent).toContain('Daily practice streak');
+    expect(box.textContent).toContain('Best daily practice streak');
+    expect(box.getAttribute('title')).toBe('Days in a row with all 5 Daily practice items done.');
     expect(el.textContent).toContain('one free freeze a week');
     expect(el.textContent).toContain('This week’s freeze is used.');
     const cells = [...el.querySelectorAll('[data-testid="dp-calendar"] li')];

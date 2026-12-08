@@ -28,6 +28,7 @@ DEFAULTS: dict[str, Any] = {"on": False, "runs_per_minute": 10, "runs_per_day": 
 BOUNDS: dict[str, tuple[int, int]] = {"runs_per_minute": (1, 60), "runs_per_day": (10, 5000)}
 MAX_SOURCE = 64 * 1024
 MAX_STDIN = 64 * 1024
+MAX_CASES = 8  # a Programming basics problem has at most 8 tests (scripts/basics/build.py)
 
 TEXT = {
     "runner_off": "Running C, C++, Java, Go and Node isn’t open yet. It is coming soon.",
@@ -124,6 +125,58 @@ async def run(db, uid: str, language: str, source: str, stdin: str = "", admin_t
     ms = int((time.monotonic() - t0) * 1000)
     await _record(db, uid, language, "done", None if res.status == "ok" else res.status, ms, res.time_ms)
     return result_out(res, ms)
+
+
+async def run_cases(db, uid: str, language: str, source: str, stdins: list[str]) -> dict[str, Any]:
+    """A whole program on each test's input (Programming basics): one run for the switch and the rate limits, one
+    queue slot, then the program once per case in a fresh sandbox. Stops at a compile error (it is the same for all)."""
+    from app.site import get_site
+
+    s = state(await get_site(db))
+    if s != "ready":
+        raise ApiError(503, f"runner_{s}", TEXT[f"runner_{s}"])
+    if language not in RC.LANGUAGES:
+        raise ApiError(400, "language", "This language can’t run on Nm7’s runner.")
+    if not source.strip():
+        raise ApiError(400, "empty", "Write some code first.")
+    if not 1 <= len(stdins) <= MAX_CASES:
+        raise ApiError(400, "cases", f"Send 1 to {MAX_CASES} cases.")
+    st = settings_of(await get_site(db))
+    key = f"runner:{uid}"
+    await rate_limit.check(db, key, [(st["runs_per_minute"], timedelta(minutes=1)), (st["runs_per_day"], timedelta(days=1))], TEXT["rate_limited"])  # fmt: skip
+    await rate_limit.record(db, key)
+    t0 = time.monotonic()
+    results: list[RC.Result] = []
+    try:
+        async with queue().slot():
+            for stdin in stdins:
+                res = await RC.execute(language, source, stdin)
+                results.append(res)
+                if res.status == "compile_error":
+                    break
+    except QueueFull:
+        await _record(db, uid, language, "busy", "queue_full", int((time.monotonic() - t0) * 1000))
+        raise ApiError(503, "runner_busy", TEXT["runner_busy"], headers={"Retry-After": "5"}) from None
+    except RC.RunnerDown as e:
+        await _record(db, uid, language, "failed", e.kind.split(":")[0], int((time.monotonic() - t0) * 1000))
+        raise ApiError(503, "runner_down", TEXT["runner_down"], headers={"Retry-After": "10"}) from None
+    ms = int((time.monotonic() - t0) * 1000)
+    out = cases_out(results, ms)
+    worst = next((r.status for r in results if r.status != "ok"), None)
+    await _record(db, uid, language, "done", worst, ms, sum(r.time_ms or 0 for r in results))
+    return out
+
+
+def cases_out(results: list[RC.Result], ms: int) -> dict[str, Any]:
+    """{status: ok | compile_error, compileOutput, results}: the answer to a run with cases."""
+    if results and results[-1].status == "compile_error":
+        return {"status": "compile_error", "compileOutput": results[-1].compile_output, "results": [], "totalMs": ms}
+    return {
+        "status": "ok",
+        "compileOutput": "",
+        "results": [result_out(r, r.time_ms or 0) for r in results],
+        "totalMs": ms,
+    }
 
 
 async def admin_numbers(db, days: int = 30) -> dict[str, Any]:

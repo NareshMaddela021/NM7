@@ -6,7 +6,7 @@ from tests.conftest import signup
 async def test_code_saves_and_a_pass_counts(client, outbox, make_client):
     await signup(client, outbox)
     r = await client.get("/api/me/coding/b001")
-    blank = {"python": "", "javascript": "", "java": "", "cpp": "", "sql": "", "postgres": "", "pandas": ""}
+    blank = {"python": "", "javascript": "", "java": "", "cpp": "", "sql": "", "postgres": "", "pandas": "", "c": ""}
     assert r.status_code == 200 and r.json() == {
         "id": "b001",
         "code": "",
@@ -47,6 +47,7 @@ async def test_code_per_language_notes_and_submissions(client, outbox):
         "sql": "",
         "postgres": "",
         "pandas": "",
+        "c": "",
     }
     assert r.json()["code"] == "def f(): pass"  # the Python code stays in "code" (older pages read it)
     r = await client.put("/api/me/coding/b001", json={"notes": "Use n % 2."})
