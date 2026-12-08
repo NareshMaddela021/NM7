@@ -4,11 +4,13 @@
 //   as "Revise basics" (orderCards).
 // - Card names come from the Dashboard menu editor (lib/meMenu.js): an nm7 shortcut Admin added for the card's page
 //   gives its name; else the page's default label in TARGETS ("Practice: SQL & data" -> "SQL & data").
-// - Programming basics progress comes from the coding topics tagged group: 'basics' (the Programming basics group);
-//   with none yet it shows 0 of the planned 25 topics and 471 problems, and never counts as all done.
+// - Programming basics progress comes from the basics topics (lib/basics.js BASICS_TOPICS, passed in), my solved
+//   problem ids (the coding store) and my checkpoints (GET /api/me/basics): a topic is done when its checkpoint is
+//   passed (its badge) or every one of its problems is solved. With no topics it shows 0 of the planned 25 topics and
+//   471 problems, and never counts as all done.
 import { TARGETS } from './meMenu';
 
-export const BASICS_TO = '/me/practice/coding?group=basics';
+export const BASICS_TO = '/me/practice/basics';
 export const BASICS_PLAN = { topics: 25, problems: 471 };
 export const REVISE_AFTER = 20; // coding problems solved
 export const NEW_DAYS = 14;
@@ -32,16 +34,15 @@ export function cardName(menu, to, fallback) {
   return t ? t.label.replace(/^Practice: /, '') : fallback;
 }
 
-/** The Programming basics topics among coding topics (each { id, problems: [{ id }], group: 'basics' }). */
-export const basicsTopicsOf = (topics) => (Array.isArray(topics) ? topics : []).filter((t) => t && t.group === 'basics');
-
-/** { topicsDone, topicsTotal, solved, total, allDone, ids } for the basics topics and my solved ids. A topic is done
- * when it says so (done: true) or every one of its problems is solved. */
-export function basicsProgress(topics, solved) {
-  const list = basicsTopicsOf(topics);
+/** { topicsDone, topicsTotal, solved, total, allDone, ids } from the basics topics ([{ id, problems: [{ id }] }]),
+ * my solved ids and my checkpoints ({ topic: { passed } }). A topic is done when its checkpoint is passed (the badge)
+ * or every one of its problems is solved; allDone (every topic done) moves the card to "Revise basics". */
+export function basicsProgress(topics, solved, checkpoints = {}) {
+  const list = (Array.isArray(topics) ? topics : []).filter((t) => t && t.id);
   const have = new Set(Array.isArray(solved) ? solved : []);
   const ids = new Set(list.flatMap((t) => (t.problems || []).map((p) => p.id)));
-  const topicsDone = list.filter((t) => t.done === true || ((t.problems || []).length > 0 && t.problems.every((p) => have.has(p.id)))).length;
+  const done = (t) => checkpoints?.[t.id]?.passed === true || ((t.problems || []).length > 0 && t.problems.every((p) => have.has(p.id)));
+  const topicsDone = list.filter(done).length;
   return {
     topicsDone,
     topicsTotal: list.length || BASICS_PLAN.topics,
