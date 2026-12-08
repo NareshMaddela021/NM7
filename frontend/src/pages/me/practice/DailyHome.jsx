@@ -11,6 +11,7 @@ import { aptTopicById } from '../../../lib/aptitude';
 import { problemById } from '../../../lib/coding';
 import { sqlTopicById, topicOfId as sqlTopicOfId } from '../../../lib/sql';
 import { countOf } from '../../../lib/format';
+import { STREAKS } from '../../../lib/practiceCards';
 import { Level } from './PracticeHome';
 import SharePrompt from '../../../components/SharePrompt';
 import '../../../styles/practice.css';
@@ -79,10 +80,10 @@ export function DailyView({ d }) {
           : <span className="xs muted">The same set for everyone today. Solve each one on its practice page; it counts when you get it right today.</span>}
         {d.items.length ? <Items items={d.items} /> : <span className="small muted">No set today. Check again tomorrow.</span>}
       </section>
-      <section className="px-card" data-testid="dp-streak">
+      <section className="px-card" data-testid="dp-streak" title={STREAKS.daily.hint}>
         <div className="dp-streaks">
-          <span className="stack g4"><span className="small muted">Current streak</span><span className="px-big" data-testid="dp-current">{countOf(d.streak.current, 'day')}</span></span>
-          <span className="stack g4"><span className="small muted">Best streak</span><span className="px-big" data-testid="dp-best">{countOf(d.streak.best, 'day')}</span></span>
+          <span className="stack g4"><span className="small muted">{STREAKS.daily.name}</span><span className="px-big" data-testid="dp-current">{countOf(d.streak.current, 'day')}</span></span>
+          <span className="stack g4"><span className="small muted">Best daily practice streak</span><span className="px-big" data-testid="dp-best">{countOf(d.streak.best, 'day')}</span></span>
         </div>
         <span className="xs muted">Finish all 5 every day to keep it going. If you miss a day, one free freeze a week (Monday to Sunday) keeps your streak.{d.streak.freezeUsedThisWeek ? ' This week’s freeze is used.' : ''}</span>
         <Calendar days={d.calendar} />
