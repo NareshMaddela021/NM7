@@ -32,8 +32,8 @@ describe('side menu groups (Batch C items 23, 24)', async () => {
       expect(g.find(([name]) => name === 'Learning')[1]).toContain('playground'); // the code playground, in Learning
     });
   }
-  it('the code playground link opens /playground', () => {
-    expect(ME_NAV.find(([k]) => k === 'playground')[1]).toBe('/playground');
+  it('the code playground link opens /me/playground, inside the dashboard', () => {
+    expect(ME_NAV.find(([k]) => k === 'playground')[1]).toBe('/me/playground');
   });
   it('students: learning, internships and skill checks first, then the resume, then jobs', () => {
     const keys = meGroups(true).flatMap(([, k]) => k);

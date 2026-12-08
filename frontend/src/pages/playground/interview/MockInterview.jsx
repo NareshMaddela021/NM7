@@ -6,23 +6,25 @@
 // Strings: src/i18n/rounds.json (this page's own chunk).
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Header from '../../../components/Header';
-import { headerLabels, translate, useLang } from '../../../lib/i18n';
+import { translate, useLang } from '../../../lib/i18n';
 import { LIVE, useAuth } from '../../../lib/auth';
 import * as R from '../../../lib/playground/rounds';
 import RD from '../../../i18n/rounds.json';
 import '../../../styles/playground.css';
 import '../../../styles/rounds.css';
+import { PgHeader, PgMain } from '../PgChrome';
+import { usePgPath } from '../pgBase';
 
 export const MINUTES = [15, 30, 45, 60];
 
 export function RoundList({ rounds, t }) {
+  const pg = usePgPath();
   if (!rounds?.length) return <p className="small muted">{t('rd.none')}</p>;
   return (
     <ul className="rd-list stack g8" data-testid="rd-rounds">
       {rounds.map((r) => (
         <li key={r.id} className="pg-pane row g8">
-          <Link to={`/playground/round/${r.id}`}><strong>{r.title}</strong></Link>
+          <Link to={pg(`/round/${r.id}`)}><strong>{r.title}</strong></Link>
           <span className="small muted">{t(`rd.kind.${r.kind}`)}{r.label ? ` · ${r.label}` : ''}</span>
           <span className="small">{r.status === 'done' ? t('rd.line', { passed: r.passed, total: r.total }) : t(`rd.status.${r.status}`)}</span>
         </li>
@@ -68,6 +70,7 @@ export function MockSetup({ ready, list, pick, onPick, minutes, onMinutes, busy,
 }
 
 export default function MockInterview() {
+  const pg = usePgPath();
   const [t0, lang] = useLang();
   const t = useCallback((k, v) => translate(lang, k, v, RD), [lang]);
   const { user } = useAuth();
@@ -91,23 +94,23 @@ export default function MockInterview() {
   const start = async () => {
     if (!pick) return;
     setBusy(true); setMsg('');
-    try { const r = await R.startMock(pick, minutes); navigate(`/playground/round/${r.id}`); } catch (e) { if (e.code === 'sandbox_down') setReady(false); else setMsg(e.message); setBusy(false); }
+    try { const r = await R.startMock(pick, minutes); navigate(pg(`/round/${r.id}`)); } catch (e) { if (e.code === 'sandbox_down') setReady(false); else setMsg(e.message); setBusy(false); }
   };
 
   return (
     <>
-      <Header labels={headerLabels(t0)} lang={lang} />
-      <main className="pg-page stack g16" data-testid="rd-mock">
+      <PgHeader t0={t0} lang={lang} />
+      <PgMain className="pg-page stack g16" data-testid="rd-mock">
         <div className="pg-head rd-head">
           <h1 className="pg-title">{t('rd.mockTitle')}</h1>
           <p className="pg-intro small">{t('rd.mockIntro')}</p>
-          <p className="small"><Link to="/playground">{t('rd.toPlayground')}</Link></p>
+          <p className="small"><Link to={pg('')}>{t('rd.toPlayground')}</Link></p>
         </div>
         {!can ? (
           <p className="pg-banner small" data-testid="rd-signin">{t('rd.signIn')} <Link to="/login?next=/playground/interview">{t('rd.signInLink')}</Link></p>
         ) : (
           <MockSetup ready={ready} list={list} pick={pick} onPick={setPick} minutes={minutes} onMinutes={setMinutes} busy={busy}
-            onStart={start} msg={msg} t={t} practice={<p className="small"><Link to="/playground" data-testid="rd-practice">{t('rd.soonLink')}</Link></p>} />
+            onStart={start} msg={msg} t={t} practice={<p className="small"><Link to={pg('')} data-testid="rd-practice">{t('rd.soonLink')}</Link></p>} />
         )}
         {can && (
           <section className="stack g8" aria-label={t('rd.myRounds')}>
@@ -115,7 +118,7 @@ export default function MockInterview() {
             <RoundList rounds={rounds} t={t} />
           </section>
         )}
-      </main>
+      </PgMain>
     </>
   );
 }
