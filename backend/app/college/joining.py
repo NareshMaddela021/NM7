@@ -682,8 +682,8 @@ async def rotate_code(org_id: str, request: Request, db: DB, scope: AdminScope) 
 async def list_requests(
     db: DB, _: AdminScope, status: Literal["pending", "approved", "rejected"] = "pending"
 ) -> list[dict[str, Any]]:
-    rows = await db[COLLEGE_REQUESTS].find({"status": status}).sort("created_at", 1 if status == "pending" else -1)
-    rows = await rows.limit(200).to_list(None)
+    order = 1 if status == "pending" else -1
+    rows = await db[COLLEGE_REQUESTS].find({"status": status}).sort("created_at", order).limit(200).to_list(None)
     users = {
         u["_id"]: u
         async for u in db[USERS].find({"_id": {"$in": list({r["user_id"] for r in rows})}}, {"name": 1, "email": 1})
