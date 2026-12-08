@@ -23,6 +23,7 @@ import TestPanel, { DebugPanel, NotesPanel } from './problem/TestPanel';
 import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
 import Divider from './problem/Divider';
 import DailyBack from './DailyBack';
+import SharePrompt from '../../../components/SharePrompt';
 
 export { LayoutPicture, placeMenu } from './problem/EditorTools';
 import '../../../styles/practice.css';
@@ -193,6 +194,9 @@ function Workspace({ p }) {
     </div>
   );
 
+  // after an accepted submit: share a card (never the code) or challenge a friend to the same problem
+  const solvedNow = res?.kind === 'submit' && res.status === 'ok' && allPassed(res);
+  const share = solvedNow ? <SharePrompt what={{ kind: 'solve', item: p.id, title: p.title }} label="Share this solve" text="Solved. Nice work!" challenge={p.id} title={p.title} testid="pp-share" /> : null;
   const tests = <TestPanel p={p} tab={bottomTab} setTab={setBottomTab} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} />;
   const question = <Question p={p} tab={leftTab} setTab={setLeftTab} lang={lang} saved={saved} />;
 
@@ -207,6 +211,7 @@ function Workspace({ p }) {
         {phoneTab === 'result' && <TestPanel p={p} tab="result" setTab={(t) => { if (t === 'cases') setPhoneTab('code'); }} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} />}
         {phoneTab === 'debug' && <DebugPanel res={res} loadingPython={loadingPython} />}
         {actions}
+        {share}
       </div>
     );
   }
@@ -225,6 +230,7 @@ function Workspace({ p }) {
             ? <div className="pp-side">{third}{tests}</div>
             : tests}
           {actions}
+          {share}
         </div>
       </div>
     </div>

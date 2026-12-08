@@ -24,6 +24,8 @@ const WORDS = {
   'company.hire_features': 'Hiring features changed',
   'company.company_type': 'Company type changed',
   org_create: 'Organization created', group_create: 'Group created', group_update: 'Group changed',
+  college_domains: 'College email domains changed', college_code_rotate: 'New college code made', college_join_group: 'College join group changed',
+  college_verify: 'Student verified for the college', college_request_approve: 'College request approved', college_request_reject: 'College request rejected',
   member_update: 'Member changed', member_leave: 'Member left', export_csv: 'CSV file downloaded',
   print_bulk: 'Resumes printed in bulk', placement_export: 'Placement report downloaded', kiosk_create: 'Kiosk created', kiosk_revoke: 'Kiosk turned off',
   kiosk_print: 'Resume printed at a kiosk', kiosk_session: 'Kiosk session started',

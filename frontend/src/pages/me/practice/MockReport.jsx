@@ -23,6 +23,7 @@ import { Explain, Options, QuestionBody, QuestionMap } from './aptitude/parts';
 import { History } from './MockHome';
 import { NotAvailable } from './MockAttempt';
 import EssayFeedback from './essay/EssayFeedback';
+import SharePrompt from '../../../components/SharePrompt';
 import '../../../styles/practice.css';
 
 const itemState = (x) => (x.choice === null || x.choice === undefined ? 'skipped' : x.right ? 'right' : 'wrong');
@@ -258,7 +259,7 @@ export default function MockReport() {
       {!mockAvailable() ? <NotAvailable />
         : err ? <p className="px-note bad" role="alert">{err}</p>
           : !report ? <p className="muted" role="status">Loading the report...</p>
-            : <Report report={report} />}
+            : <><Report report={report} />{report.status === 'finished' && <SharePrompt what={{ kind: 'mock', item: id }} label="Share my score" testid="mk-share" />}</>}
       {history && (
         <section className="stack g8" aria-labelledby="mk-h-hist">
           <h2 className="mcard-title" id="mk-h-hist">Your attempts</h2>
