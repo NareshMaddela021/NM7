@@ -198,3 +198,137 @@ def reads(lang, spec, first=True):
                 out.append(f"const {name} = lines[{k}];")
         prev = t
     return "\n".join(out)
+
+
+# ---------- one body for all four languages (the if / loop syntax is the same) ----------
+#   say("text")            prints the text and a new line
+#   sayf("Profit %d", e)   prints a C-style format (%d, %s, %c, %.2f) with its values, and a new line
+#   sayn(e)                prints one value and a new line
+#   saw("text") / sawf("%d ", e)   the same without the new line
+# int and double declarations become let in JavaScript; bool becomes boolean in Java.
+
+
+def _args(s):
+    out, depth, cur, q = [], 0, "", None
+    for ch in s:
+        if q:
+            cur += ch
+            if ch == q and not cur.endswith("\\" + q):
+                q = None
+            continue
+        if ch in "\"'":
+            q = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def _calls(code, name):
+    """(start, end, inner) of each name(...) call in code."""
+    import re
+
+    for m in list(re.finditer(rf"\b{name}\(", code))[::-1]:
+        i, depth, q = m.end(), 1, None
+        while depth:
+            ch = code[i]
+            if q:
+                if ch == q and code[i - 1] != "\\":
+                    q = None
+            elif ch in "\"'":
+                q = ch
+            elif ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+            i += 1
+        yield m.start(), i, code[m.end() : i - 1]
+
+
+def _fmt_parts(fmt):
+    import re
+
+    return re.split(r"(%(?:\.\d+)?[dsfc])", fmt)
+
+
+def _print(lang, fmt, vals, nl):
+    import re
+
+    if lang == "c":
+        inner = f'"{fmt}{chr(92) + "n" if nl else ""}"' + "".join(", " + v for v in vals)
+        return f"printf({inner})"
+    parts, k, pieces = _fmt_parts(fmt), 0, []
+    for j, part in enumerate(parts):
+        if j % 2 == 0:
+            if part:
+                pieces.append(("lit", part))
+        else:
+            v = vals[k]
+            k += 1
+            m = re.fullmatch(r"%\.(\d+)f", part)
+            if m:
+                prec = m.group(1)
+                if lang == "cpp":
+                    v = f"fixed << setprecision({prec}) << {v}"
+                elif lang == "java":
+                    v = f'String.format("%.{prec}f", {v})'
+                else:
+                    v = f"({v}).toFixed({prec})"
+            pieces.append(("val", v))
+    if lang == "cpp":
+        body = " << ".join(f'"{p}"' if t == "lit" else p for t, p in pieces) or '""'
+        return f"cout << {body}" + (" << endl" if nl else "")
+    if not pieces:
+        pieces = [("lit", "")]
+    joined = " + ".join(f'"{p}"' if t == "lit" else (f"({p})" if re.search(r"[-+*/%<>=?]", p) and lang in ("java", "javascript") else p) for t, p in pieces)
+    if pieces[0][0] == "val" and len(pieces) > 1:
+        joined = '"" + ' + joined
+    if lang == "java":
+        return ("System.out.println(" if nl else "System.out.print(") + joined + ")"
+    return ("console.log(" + joined + ")") if nl else ("process.stdout.write(" + ("String(" + joined + ")" if pieces[0][0] == "val" and len(pieces) == 1 else joined) + ")")
+
+
+def tpl(code, lang):
+    """One body written once (C-style) as the code of one language."""
+    import re
+
+    for name, nl in (("sayf", True), ("sawf", False), ("say", True), ("saw", False), ("sayn", True), ("sawn", False)):
+        for a, b, inner in _calls(code, name):
+            args = _args(inner)
+            if name in ("say", "saw"):
+                fmt, vals = args[0][1:-1].replace("%", "%%") if lang == "c" else args[0][1:-1], []
+                rep = _print(lang, fmt, vals, nl) if lang != "c" else f'printf("{fmt}{chr(92) + "n" if nl else ""}")'
+            elif name in ("sayn", "sawn"):
+                rep = _print(lang, "%d", args, nl) if lang != "javascript" else (f"console.log({args[0]})" if nl else f"process.stdout.write(String({args[0]}))")
+            else:
+                rep = _print(lang, args[0][1:-1], args[1:], nl)
+            code = code[:a] + rep + code[b:]
+    if lang == "javascript":
+        code = re.sub(r"\b(int|double|bool|long long|long)\s+(?=[A-Za-z_]\w*\s*(=|;|,))", "let ", code)
+    if lang == "java":
+        code = re.sub(r"\bbool\b", "boolean", code)
+    return code
+
+
+def prog(spec, body, top="", c_top=None, cpp_top=None, java_top=None, js_top=None, after=""):
+    """The four whole programs (C, C++, Java, JavaScript) that read spec (see reads) and run the same body."""
+    out = []
+    for lang, wrap, t in (("c", C, c_top), ("cpp", CPP, cpp_top), ("java", JAVA, java_top), ("javascript", JS, js_top)):
+        head = reads(lang, spec) + "\n" if spec else ""
+        b = head + tpl(body, lang)
+        tt = tpl(t if t is not None else top, lang)
+        if lang == "javascript":
+            out.append(JS((tt + "\n\n" if tt.strip() else "") + b))
+        elif lang == "java":
+            out.append(JAVA(b, top=tt, after=after))
+        else:
+            out.append(wrap(b, top=tt))
+    return tuple(out)
