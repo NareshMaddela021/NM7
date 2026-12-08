@@ -9,6 +9,9 @@ import { PaymentSettings } from './PaymentsSettings';
 import { TestUsers } from './TestUsers';
 import { SquadAdmin } from './SquadAdmin';
 import { IcBolt, IcBuilding, IcClock, IcHeart, IcHome, IcMail, IcSettings, IcShield, IcTrash, IcUser } from '../../../components/icons';
+import { FriendReports } from './FriendReports';
+import { IcBolt, IcBuilding, IcClock, IcFile, IcHeart, IcHome, IcLock, IcMail, IcSettings, IcShield, IcTrash, IcUser } from '../../../components/icons';
+import { actionWords } from '../../../lib/activityWords';
 
 /* ---------- settings & prices ---------- */
 // same limits as the server (app/admin/console.py), which checks them again
@@ -211,6 +214,7 @@ export function LiveSettings() {
           </div>
           <ReferralRewards />
           <SquadAdmin />
+          <FriendReports />
           {owner && <SampleCleanup />}
           {owner && <TestUsers />}
           </div>

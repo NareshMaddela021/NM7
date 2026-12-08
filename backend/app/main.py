@@ -64,6 +64,7 @@ from app.college import autoapply as college_autoapply
 from app.college import campuses as college_campuses
 from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
+from app.college import joining as college_joining
 from app.college import offers as college_offers
 from app.college import reminders as college_reminders
 from app.college import report as college_report
@@ -193,6 +194,8 @@ from app.simple import menu_admin as simple_menu_admin
 from app.simple import practice as simple_practice
 from app.simple import readiness as simple_readiness
 from app.simple import router as simple
+from app.social import friends as social_friends
+from app.social import shares as social_shares
 from app.summary.router import router as summary_router
 from app.trust import admin as trust_admin
 from app.trust import age as trust_age
@@ -511,6 +514,12 @@ def create_app() -> FastAPI:
     app.include_router(seek_aptitude.me)  # /api/me/aptitude (Nm7 Practice: aptitude answers and tests)
     app.include_router(seek_daily.me)  # /api/me/daily (Nm7 Practice: daily set, streak)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)
+    app.include_router(social_shares.me)  # /api/me/shares (share cards: make, list, delete, the milestone prompt)
+    app.include_router(social_shares.public)  # /api/public/s/{code} (the public card page, its image and link preview)
+    app.include_router(social_friends.me)  # /api/me/friends (friends in Messages: requests, notes, block, report)
+    app.include_router(social_friends.challenges)  # /api/me/challenges (a friend challenge and "You vs friend")
+    app.include_router(social_friends.public)  # /api/public/friends/stop-nudges
+    app.include_router(social_friends.admin)  # /api/admin/friend-reports
     app.include_router(seek_mock.me)  # /api/me/mock (Nm7 Practice: mock company tests)
     app.include_router(seek_essay.me)  # /api/me/essays (Nm7 Practice: Written English essays with AI feedback)
     app.include_router(seek_salary.public)  # /api/public/salaries (salary guide, Phase 6 S4)
@@ -652,6 +661,7 @@ def create_app() -> FastAPI:
     app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)
     app.include_router(college_autoapply.staff)  # /api/org/{org_id}/auto-apply (progress, default on / off)
     app.include_router(college_campuses.admin)  # /api/admin/college-groups
+    app.include_router(college_joining.admin)  # /api/admin/orgs/{id}/college, /api/admin/college-requests (PR C)
     app.include_router(stories.admin)  # /api/admin/stories
     app.include_router(stories.public)  # /api/public/stories
     app.include_router(about.router)  # /api/public/about: live numbers and open features for /about (round G1)
@@ -664,6 +674,7 @@ def create_app() -> FastAPI:
     app.include_router(squad.router)  # /api/me/squad (WhatsApp invites, invite status, Auto Apply bonus)
     app.include_router(college_campuses.owner)  # /api/college-group/{id} (roll-up, shared format, drives, invites)
     app.include_router(college_campuses.me)  # /api/me/college-groups
+    app.include_router(college_joining.me)  # /api/me/college: find, check and join my college (PR C)
     app.include_router(college_reviews.staff)  # /api/org/{org_id}/reviewers (invite, assign)
     app.include_router(college_reviews.reviewer)  # /api/review/{org_id} (assigned students, comments, status)
     app.include_router(college_reviews.me)  # /api/me/review-comments

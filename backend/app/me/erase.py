@@ -37,6 +37,7 @@ from app.core.db import (
     CERTIFICATES,
     CODING_DAYS,
     CODING_PROGRESS,
+    COLLEGE_REQUESTS,
     COVER_LETTERS,
     DAILY_PROGRESS,
     DRIVE_CHECKINS,
@@ -166,6 +167,11 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["daily_practice"] = await gone(DAILY_PROGRESS, mine)  # Nm7 Practice: daily set items done per day (streak)
     out["practice_points"] = await gone(POINTS_LEDGER, mine)  # Nm7 Practice: one row per points award
     out["practice_activity"] = await gone(POINTS_DAYS, mine)  # Nm7 Practice: points and activities per day (grid)
+    from app.social import friends as social_friends
+    from app.social import shares as social_shares
+
+    out.update(await social_shares.erase(db, user_id))  # share cards (their photos and images) and milestones offered
+    out.update(await social_friends.erase(db, user_id))  # friends, messages, blocks, reports, challenges: both sides
     out["offer_checks"] = await gone(OFFER_CHECKS, mine)  # Phase 6 S5
     out["interview_reviews"] = await gone(INTERVIEW_REVIEWS, mine)  # Phase 6 S6
     out["joinings"] = await gone(
@@ -208,7 +214,9 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["linkedin"] = await gone(LINKEDIN, {"_id": user_id})
     out["tickets"] = await gone(TICKETS, mine)
     out["stories"] = await gone(STORIES, mine)
-    out["memberships"] = await _memberships(db, user_id)
+    out["memberships"] = await _memberships(db, user_id)  # with the college check, branch and year (PR C)
+    out["college_requests"] = await gone(COLLEGE_REQUESTS, mine)  # "My college isn't listed" requests (PR C)
+    await db[USERS].update_one({"_id": user_id}, {"$unset": {"college_email_proof": ""}})  # a proved college domain
     from app.trust.retention import erase_user as erase_trust
 
     out.update({f"trust_{k}": v for k, v in (await erase_trust(db, user_id)).items()})  # Vetting Trust data types

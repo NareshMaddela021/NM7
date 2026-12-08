@@ -6,6 +6,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom';
 import { Spinner, useToast } from '../../../components/ui';
 import { http, when } from './common';
+import BackupTile from './BackupTile';
 import { bandWord, change, dayShort, inr, msText, num, pct, reasonList, shortCommit, sourceRows, sparkPoints, trendWords } from './dailyReportText';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-daily.css';
@@ -257,6 +258,7 @@ function Report({ d, toast }) {
             ) : <span className="small muted">No runs found.</span>) : <span className="dr-tile-v dr-tile-none">Not connected</span>}
             {!gh.connected && <span className="xs muted">Set GITHUB_STATUS_TOKEN on the server to show them.</span>}
           </div>
+          <BackupTile gh={gh} when={when} />
           <Tile m={m} k="errors" label="Server errors" lower />
           <Tile m={m} k="aiUsed" label="AI calls used today" note={ai.cap ? `Daily allowance ${num(ai.cap)}` : undefined} />
           <Tile m={m} k="aiCollector" label="Collector AI summaries" note={ai.collectorLimit ? `Daily allowance ${num(ai.collectorLimit)}` : undefined} />

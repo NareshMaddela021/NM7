@@ -93,3 +93,23 @@ export function squadLines(p) {
   if (p.takenBack) lines.push(`Taken back after a refund: ${num(p.takenBack)}`);
   return lines;
 }
+
+/** A size in bytes, in words: 5242880 -> "5.0 MB". */
+export function bytesText(n) {
+  if (n == null) return '—';
+  if (n < 1024) return `${n} B`;
+  const units = ['KB', 'MB', 'GB'];
+  let v = n / 1024;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) { v /= 1024; i += 1; }
+  return `${v.toFixed(1)} ${units[i]}`;
+}
+
+/** The status word of one backup run: only a green run that left an archive is "backed up". */
+export function backupWord(run) {
+  if (!run) return 'no runs';
+  if (run.backedUp) return 'backed up';
+  if (run.conclusion === 'success') return 'skipped, no archive';
+  if (run.conclusion === 'failure') return 'failed';
+  return String(run.conclusion || 'unknown').replace(/_/g, ' ');
+}

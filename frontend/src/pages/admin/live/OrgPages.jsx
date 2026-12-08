@@ -42,6 +42,7 @@ import '../../../styles/org-groups.css';
 import { IcArrowDown, IcArrowRight, IcArrowUp, IcFile, IcPrint, IcSearch, IcSettings, IcSpark, IcUser, IcUsers } from '../../../components/icons';
 import { actionWords } from '../../../lib/activityWords';
 import { showPhone } from '../../../lib/phone';
+import { CollegeJoining, CollegeRequests } from './CollegeJoinAdmin';
 
 export const ORG_TYPES = [
   ['college', 'College'], ['institute', 'Coaching / training institute'], ['job_fair', 'Job fair'], ['skill_centre', 'Skill centre'],
@@ -374,13 +375,13 @@ function OrgDetail({ id, onBack, onPlacement }) {
   const [busy, run] = useAction(toast);
   const [edit, setEdit] = useState(null);
   return (
-    <Loading st={st}>{(o) => { const ctx = { ...ADMIN_CTX, orgId: null, orgName: o.name, features: o.features || {} }; const jump = [['ao-groups', 'Groups'], ['ao-coordinators', 'Coordinators'], ['ao-billing', 'Plan and billing'], ['ao-features', 'Features'], ...(o.features?.kiosk ? [['ao-kiosks', 'Kiosks']] : []), ...(o.features?.branding ? [['ao-branding', 'Branding']] : []), ...(o.features?.recruiterLinks ? [['ao-recruiters', 'Recruiters']] : [])]; return (
+    <Loading st={st}>{(o) => { const ctx = { ...ADMIN_CTX, orgId: null, orgName: o.name, features: o.features || {} }; const jump = [['ao-groups', 'Groups'], ...(o.type === 'college' ? [['ao-college', 'College joining']] : []), ['ao-coordinators', 'Coordinators'], ['ao-billing', 'Plan and billing'], ['ao-features', 'Features'], ...(o.features?.kiosk ? [['ao-kiosks', 'Kiosks']] : []), ...(o.features?.branding ? [['ao-branding', 'Branding']] : []), ...(o.features?.recruiterLinks ? [['ao-recruiters', 'Recruiters']] : [])]; return (
       <div className="stack g16">
         <div className="ao-hero">
           <span className="ao-hero-av" aria-hidden="true">{o.logoUrl ? <img src={o.logoUrl} alt="" /> : (o.name || '?').trim().charAt(0).toUpperCase()}</span>
           <div className="ao-hero-main">
             <PageHead title={o.name} sub={`${o.typeName}${o.city ? ` · ${o.city}` : ''} · ${o.groups} group${o.groups === 1 ? '' : 's'} · ${o.members} member${o.members === 1 ? '' : 's'}${o.status === 'archived' ? ' · archived' : ''}`}
-              right={<><button type="button" className="btn btn-signal" onClick={onPlacement}>Placement dashboard</button><button type="button" className="btn btn-outline" onClick={() => setEdit(edit ? null : { name: o.name, type: o.type, city: o.city, logoUrl: o.logoUrl, status: o.status })}>Edit organization</button><button type="button" className="btn btn-outline" onClick={onBack}>All organizations</button></>} />
+              right={<><button type="button" className="btn btn-signal" onClick={onPlacement}>Placement dashboard</button><button type="button" className="btn btn-outline" onClick={() => setEdit(edit ? null : { name: o.name, type: o.type, city: o.city, state: o.state || '', logoUrl: o.logoUrl, status: o.status })}>Edit organization</button><button type="button" className="btn btn-outline" onClick={onBack}>All organizations</button></>} />
             <div className="ao-hero-chips">
               <Chip tone="accent">{o.plan?.name || 'Free'} plan</Chip>
               {o.status === 'archived' && <Chip>Archived</Chip>}
@@ -407,6 +408,7 @@ function OrgDetail({ id, onBack, onPlacement }) {
           {o.groupList.length === 0 && <Empty compact shape="college" tint="admin" title="No groups yet">A group is one batch, event or drive with its own join code.</Empty>}
           <NewGroup ctx={ctx} url={`/api/admin/orgs/${id}/groups`} busy={busy} run={run} reload={st.reload} />
         </div>
+        {o.type === 'college' && <div className="ao-anchor"><CollegeJoining o={o} /></div>}
         <Coordinators orgId={id} groups={o.groupList} />
         <div id="ao-billing" className="ao-anchor"><OrgBilling orgId={id} /></div>
         <Features o={o} reload={st.reload} />
@@ -424,6 +426,7 @@ function OrgFields({ f, set, idp }) {
       <div className="field ao-span2"><label className="label" htmlFor={`${idp}-n`}>Organization name</label><input id={`${idp}-n`} className="input" style={inputStyle} value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} /></div>
       <div className="field"><label className="label" htmlFor={`${idp}-t`}>Type</label><select id={`${idp}-t`} className="input" style={inputStyle} value={f.type} onChange={(e) => set({ ...f, type: e.target.value })}>{ORG_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
       <div className="field"><label className="label" htmlFor={`${idp}-c`}>City</label><input id={`${idp}-c`} className="input" style={inputStyle} value={f.city} onChange={(e) => set({ ...f, city: e.target.value })} /></div>
+      <div className="field"><label className="label" htmlFor={`${idp}-s`}>State</label><input id={`${idp}-s`} className="input" style={inputStyle} maxLength={60} value={f.state || ''} onChange={(e) => set({ ...f, state: e.target.value })} /></div>
       <div className="field ao-span2"><label className="label" htmlFor={`${idp}-l`}>Logo URL (optional, https)</label><input id={`${idp}-l`} className="input" style={inputStyle} value={f.logoUrl} onChange={(e) => set({ ...f, logoUrl: e.target.value.trim() })} /></div>
     </div>
   );
@@ -648,6 +651,7 @@ export function LiveOrgs() {
         </form>
         <DemoOrg onOpen={(id) => setParams({ org: id, view: 'placement' })} reload={st.reload} />
       </div>
+      <CollegeRequests />
       <AuditList url="/api/admin/org-audit?limit=100" />
     </>
   );
