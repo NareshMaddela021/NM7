@@ -13,12 +13,15 @@ START = datetime(2026, 12, 13, 14, 30, tzinfo=UTC)  # Sunday 8:00 pm IST
 
 async def _final_contest(db, uid: str, other: str = "fake-other-student") -> str:
     cid = "coding-2026-12-13"
-    await db[CONTESTS].insert_one({"_id": cid, "kind": "coding", "title": "Weekly Coding Contest, 13 Dec 2026",
-                                   "start_at": START, "end_at": START + timedelta(minutes=90), "status": "final"})  # fmt: skip
+    end = START + timedelta(minutes=90)
+    title = "Weekly Coding Contest, 13 Dec 2026"
+    await db[CONTESTS].insert_one(
+        {"_id": cid, "kind": "coding", "title": title, "start_at": START, "end_at": end, "status": "final"}
+    )
     await db["users"].update_one({"_id": other}, {"$set": {"name": "Fake Other", "role": "customer"}}, upsert=True)
     for u, score in ((uid, 12), (other, 3)):
-        await db[CONTEST_ENTRIES].insert_one({"_id": f"{cid}:{u}", "contest_id": cid, "user_id": u, "score": score,
-                                              "solved": 2, "time": 1800, "submits": 2, "rank": 1 if u == uid else 2})  # fmt: skip
+        row = {"_id": f"{cid}:{u}", "contest_id": cid, "user_id": u, "score": score, "solved": 2, "time": 1800}
+        await db[CONTEST_ENTRIES].insert_one({**row, "submits": 2, "rank": 1 if u == uid else 2})
     out = await RT.on_final(db, cid)
     assert out["rated"] == 2
     return cid
