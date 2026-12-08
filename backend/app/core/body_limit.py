@@ -12,6 +12,7 @@ LIMITS: list[tuple[str, int]] = [
     ("/api/me/photo-import", 85 * MB),
     ("/api/me/profile-photo", 7 * MB),  # a 5 MB photo as base64 (the browser normally sends a 400x400 one)
     ("/api/me/certificates", 3 * MB),
+    ("/api/me/roadmap-proofs", 5 * MB),  # Learning paths: a task proof file (raw body, JPG/PNG/PDF up to 5 MB)
     ("/api/me/skill-checks", 4 * MB),  # Vetting V2: an optional photo of past work with the practical task
     ("/api/me/trust/face", 6 * MB),  # Vetting Trust T3: 2–3 selfie frames and a photo of the ID card (memory only)
 ]  # longest prefix first when they overlap

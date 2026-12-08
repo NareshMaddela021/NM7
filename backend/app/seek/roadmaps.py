@@ -4,8 +4,10 @@ roadmaps that are coming soon, and "Don't see your role?" requests (the words on
 
   GET  /api/me/roadmaps                       my progress on every roadmap + the roadmaps I asked to be told about
   GET  /api/me/roadmaps/{slug}                my progress on one
-  PUT  /api/me/roadmaps/{slug} {level?, done?, known?, unknown?, cloud?, projects?, tasks?}   autosave (fields
-                                              given replace)
+  PUT  /api/me/roadmaps/{slug} {level?, done?, known?, unknown?, cloud?, projects?}   autosave (fields given
+                                              replace). Hands-on tasks (proof, done, show on the Job Profile) have
+                                              their own routes with the done-lock: app/seek/roadmap_proofs.py; a
+                                              `tasks` field sent here (an old page) is ignored.
   POST /api/me/roadmaps/{slug}/quiz {step, score, total}   a step quiz attempt: keeps the best score per step
   POST /api/me/roadmaps/{slug}/notify {on}    "Notify me" for a roadmap that is coming soon
   POST /api/me/roadmaps-request {q}           "Don't see your role?" (counted per IST day and word; no user id kept)
@@ -27,7 +29,7 @@ from app.admin.deps import AdminAuth
 from app.auth.deps import CustomerAuth
 from app.auth.sessions import client_ip
 from app.core import rate_limit
-from app.core.db import DB, ROADMAP_INTEREST, ROADMAP_PROGRESS, ROADMAP_REQUESTS
+from app.core.db import DB, ROADMAP_INTEREST, ROADMAP_PROGRESS, ROADMAP_PROOFS, ROADMAP_REQUESTS
 from app.core.errors import ApiError
 from app.core.pii import has_id_number
 from app.core.schemas import CamelModel
@@ -42,13 +44,24 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,59}$")
 TOPIC = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 CONTACT = re.compile(r"@|\d{6,}")
 REQUEST_RULES = [(20, timedelta(hours=1))]
-FIELDS = ("level", "done", "known", "unknown", "cloud", "projects", "tasks")
+FIELDS = ("level", "done", "known", "unknown", "cloud", "projects")
 STEP = re.compile(r"^s[0-9]{1,2}$")
 PASS_PCT = 70
 
-R.register(R.DataType("roadmap_progress", "Learning path progress (topics ticked, level, project links)",
-                      1095, 90, 1825, ROADMAP_PROGRESS, field="updated_at",
-                      note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
+
+async def _clean_progress(db, cutoff, cap: int) -> int:
+    """Progress not changed for the retention time, with the task proof files that belong to it."""
+    n = 0
+    async for d in db[ROADMAP_PROGRESS].find({"updated_at": {"$lt": cutoff}}, {"user_id": 1, "slug": 1}).limit(cap):
+        await db[ROADMAP_PROOFS].delete_many({"user_id": d.get("user_id"), "slug": d.get("slug")})
+        n += (await db[ROADMAP_PROGRESS].delete_one({"_id": d["_id"], "updated_at": {"$lt": cutoff}})).deleted_count
+    return n
+
+
+R.register(R.DataType("roadmap_progress", "Learning path progress (topics ticked, level, project links, task proof)",
+                      1095, 90, 1825, ROADMAP_PROGRESS, field="updated_at", clean=_clean_progress,
+                      note="Deleted by the daily job 3 years after the last change (with its proof files), "
+                           "or with the account"))  # fmt: skip
 R.register(R.DataType("roadmap_interest", "Learning paths you asked to be told about (Notify me)", 730, 30, 1095,
                       ROADMAP_INTEREST, field="at", note="Deleted by the daily job, or with the account"))  # fmt: skip
 
@@ -95,16 +108,6 @@ class ProjectLinks(CamelModel):
         return _url(v)
 
 
-class TaskIn(CamelModel):
-    done: bool = False
-    github: str = ""
-
-    @field_validator("github")
-    @classmethod
-    def _link(cls, v: str) -> str:
-        return _url(v)
-
-
 class ProgressIn(CamelModel):
     level: Literal["fresher", "mid", "senior"] | None = None
     done: list[str] | None = Field(None, max_length=400)
@@ -112,7 +115,6 @@ class ProgressIn(CamelModel):
     unknown: list[str] | None = Field(None, max_length=40)
     cloud: Literal["aws", "azure", "gcp", ""] | None = None
     projects: dict[str, ProjectLinks] | None = Field(None, max_length=20)
-    tasks: dict[str, TaskIn] | None = Field(None, max_length=40)
 
     @field_validator("done", "known", "unknown")
     @classmethod
@@ -123,7 +125,7 @@ class ProgressIn(CamelModel):
             raise ValueError("Unknown topic.")
         return sorted(set(v))
 
-    @field_validator("projects", "tasks")
+    @field_validator("projects")
     @classmethod
     def _pids(cls, v):
         if v is not None and any(not TOPIC.match(k) for k in v):
@@ -132,6 +134,8 @@ class ProgressIn(CamelModel):
 
 
 def view(doc: dict | None, slug: str) -> dict[str, Any]:
+    from app.seek.roadmap_proofs import tasks_view
+
     d = doc or {}
     return {
         "slug": slug,
@@ -142,7 +146,7 @@ def view(doc: dict | None, slug: str) -> dict[str, Any]:
         "unknown": d.get("unknown") or [],
         "cloud": d.get("cloud") or "",
         "projects": d.get("projects") or {},
-        "tasks": d.get("tasks") or {},
+        "tasks": tasks_view(d.get("tasks")),
         "quiz": d.get("quiz") or {},
         "updatedAt": ms(d.get("updated_at")),
     }
@@ -171,7 +175,7 @@ async def save(slug: str, body: ProgressIn, auth: CustomerAuth, db: DB) -> dict[
     for k in FIELDS:
         v = getattr(body, k)
         if v is not None:
-            patch[k] = {p: x.model_dump() for p, x in v.items()} if k in ("projects", "tasks") else v
+            patch[k] = {p: x.model_dump() for p, x in v.items()} if k == "projects" else v
     doc = await db[ROADMAP_PROGRESS].find_one_and_update(
         {"_id": f"{uid}:{slug}"},
         {"$set": patch, "$setOnInsert": {"user_id": uid, "slug": slug, "started_at": t}},

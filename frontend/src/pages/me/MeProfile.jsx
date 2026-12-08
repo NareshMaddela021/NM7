@@ -22,9 +22,11 @@ import { Chip, ScoreRing, Skel, StickyBar, useHashScroll } from './kit';
 import { useMyLevel } from './LevelCard';
 import LevelBadge from '../../components/LevelBadge';
 import '../../styles/me-resume.css';
-import { IcBriefcase, IcBuilding, IcCap, IcCheck, IcCheckCircle, IcEdit, IcFile, IcFlag, IcGlobe, IcGrid, IcHeart, IcLock, IcMessage, IcShield, IcStar, IcSun, IcUpload, IcUser } from '../../components/icons';
+import LearnProjects from '../../components/LearnProjects';
+import { useShownTasks } from '../../lib/roadmapStore';
+import { IcBook, IcBriefcase, IcBuilding, IcCap, IcCheck, IcCheckCircle, IcEdit, IcFile, IcFlag, IcGlobe, IcGrid, IcHeart, IcLock, IcMessage, IcShield, IcStar, IcSun, IcUpload, IcUser } from '../../components/icons';
 
-const ICONS = { basics: IcUser, summary: IcMessage, exp: IcBriefcase, intern: IcBuilding, proj: IcGrid, edu: IcCap, certs: IcFile, skills: IcCheckCircle, ach: IcStar, langs: IcGlobe, extra: IcFlag, hobbies: IcSun, strengths: IcHeart, pinfo: IcLock, decl: IcEdit, privacy: IcShield };
+const ICONS = { basics: IcUser, summary: IcMessage, exp: IcBriefcase, intern: IcBuilding, proj: IcGrid, learnproj: IcBook, edu: IcCap, certs: IcFile, skills: IcCheckCircle, ach: IcStar, langs: IcGlobe, extra: IcFlag, hobbies: IcSun, strengths: IcHeart, pinfo: IcLock, decl: IcEdit, privacy: IcShield };
 
 const f = (key, label, type = 'text', extra = {}) => ({ key, label, type, ...extra });
 const BASICS = [
@@ -33,7 +35,7 @@ const BASICS = [
 ];
 const LINKS = [f('linkedin', 'LinkedIn', 'url', { ph: 'linkedin.com/in/you' }), f('github', 'GitHub', 'url', { ph: 'github.com/you' }), f('portfolio', 'Portfolio / website', 'url', { ph: 'yourname.dev' })];
 const SECTIONS = [
-  ['basics', 'Basics'], ['summary', 'Summary'], ['exp', 'Experience'], ['intern', 'Internships'], ['proj', 'Projects'], ['edu', 'Education'],
+  ['basics', 'Basics'], ['summary', 'Summary'], ['exp', 'Experience'], ['intern', 'Internships'], ['proj', 'Projects'], ['learnproj', 'Projects from learning paths'], ['edu', 'Education'],
   ['certs', 'Certifications'], ['skills', 'Skills'], ['ach', 'Achievements'], ['langs', 'Languages'], ['extra', 'Extracurricular'],
   ['hobbies', 'Hobbies'], ['strengths', 'Strengths'], ['pinfo', 'Personal information'], ['decl', 'Declaration'], ['privacy', 'Privacy'],
 ];
@@ -172,6 +174,7 @@ export default function MeProfile() {
   const pr = useJobProfile();
   const lv = useMyLevel(); // Vetting V1: the level chip next to the completeness
   const toast = useToast();
+  const shown = useShownTasks(); // "Projects from learning paths": read only, never saved into the Job Profile
   useHashScroll(!!pr.data, HASH_IDS); // a setup step's /me/profile#skills or #edu opens at that section (Batch C item 22)
   if (pr.loading || (!pr.data && pr.available && !pr.error)) return <><MeHead title="Job Profile" /><Skel cards={2} lines={4} label="Loading your Job Profile…" /></>;
   if (!pr.available) {
@@ -249,6 +252,10 @@ export default function MeProfile() {
       <Section id="exp" title="Experience" sub="Jobs, most recent first."><EntryList p={p} k="exp" /></Section>
       <Section id="intern" title="Internships" sub="They go into a resume’s Experience section."><EntryList p={p} k="intern" /></Section>
       <Section id="proj" title="Projects"><EntryList p={p} k="proj" /></Section>
+      <Section id="learnproj" title="Projects from learning paths" sub="Hands-on tasks you finished with proof and chose to show. Your expert sees them only if you share your Job Profile below.">
+        <LearnProjects items={shown.items} filePath={(fid) => `/api/me/roadmap-proofs/file/${fid}`}
+          empty={<span className="small muted" data-testid="learn-projects-empty">{shown.loading ? 'Loading…' : <>Nothing here yet. In <Link to="/me/learn">Learning paths</Link>, finish a hands-on task with proof and tick “Show on my Job Profile”.</>}</span>} />
+      </Section>
       <Section id="edu" title="Education"><EntryList p={p} k="edu" /></Section>
       <Section id="certs" title="Certifications"><EntryList p={p} k="certs" /></Section>
       <Section id="skills" title="Skills" sub="Grouped like on your resume. Separate items with commas.">
