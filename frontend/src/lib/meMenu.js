@@ -184,6 +184,320 @@ export const sameMenu = (a, b) => JSON.stringify(toSaved(a)) === JSON.stringify(
 const MAX_UNDO = 100;
 export const startHistory = (menu) => ({ past: [], now: menu });
 /** A change: the menu before it goes on the Undo stack (a change that changes nothing is not one). */
-export const pushHistory = (h, next) => (next === h.now || sameMenu(next, h.now) ? h : { past: [...h.past, h.now].slice(-MAX_UNDO), now: next });
+export const pushHistory = (h, next) => (next === h.now || sameAdminMenu(next, h.now) ? h : { past: [...h.past, h.now].slice(-MAX_UNDO), now: next });
 /** One step back. */
 export const undoHistory = (h) => (h.past.length ? { past: h.past.slice(0, -1), now: h.past[h.past.length - 1] } : h);
+
+/* ---------- Admin's names, sections and shortcuts (Admin > Setup > Dashboard menu, Owner only) ----------
+ * Admin's default menu per role may also hold (site settings me_menu.<role>, checked again by the server in
+ * backend/app/simple/me_menu.py, which mirrors these rules):
+ *   names: { key: name }          nm7 items renamed (2-28 characters)
+ *   groupNames: { group: name }   nm7 sections renamed (2-24 characters; Overview stays first, More stays last)
+ *   sections: [{ id, name }]      sections Admin added (id s_xxxx)
+ *   items: [{ key, name, icon, to, external, section }]   shortcuts Admin added (key x_xxxx)
+ *   heading: [key]                "Also use as the page heading": the new name is the page's h1 too
+ *   newUntil: { key: 'YYYY-MM-DD' } the "New" tag, shown up to and including that day
+ * Names are plain text: no < or >, no links or website names. The server stores them HTML-escaped; decodeName undoes
+ * that, and the pages render names as text only. A person with a menu of their own keeps their order and hiding but
+ * gets Admin's names, new sections and new items (mergeMenu); a new item lands in its own section. */
+
+export const SECTION_NAME = { min: 2, max: 24 };
+export const ITEM_NAME = { min: 2, max: 28 };
+export const MAX_SECTIONS = 5; // sections Admin may add
+export const MAX_ITEMS = 12; // shortcuts Admin may add
+export const MAX_URL = 300;
+export const SECTION_ID = /^s_[a-z0-9]{4,12}$/;
+export const ITEM_ID = /^x_[a-z0-9]{4,12}$/;
+/** The icons a shortcut may use (components/icons.jsx; pages/me/menuNav.js maps the names). */
+export const MENU_ICONS = ['link', 'book', 'edit', 'play', 'search', 'briefcase', 'cap', 'chart', 'target', 'star', 'bolt', 'file', 'grid', 'flag', 'trend', 'users', 'mail', 'message', 'help', 'info', 'calendar', 'clock', 'globe', 'spark', 'heart', 'building', 'wallet'];
+
+/** Where a shortcut may open inside nm7: real routes only (App.jsx; meMenu.test.js checks each one), including deep
+ * pages. The server keeps the same list (backend/app/simple/me_menu.py TARGETS; its test compares the two). */
+export const TARGETS = [
+  { to: '/me', label: 'Home' },
+  { to: '/me/orders', label: 'My orders' },
+  { to: '/me/messages', label: 'Messages' },
+  { to: '/me/resumes', label: 'My resumes' },
+  { to: '/me/templates', label: 'Templates' },
+  { to: '/me/profile', label: 'Job Profile' },
+  { to: '/me/roles', label: 'Find my role' },
+  { to: '/me/learn', label: 'Learning paths' },
+  { to: '/me/learn/data-analyst', label: 'Learning path: Data Analyst' },
+  { to: '/me/learn/full-stack-developer', label: 'Learning path: Full Stack Developer' },
+  { to: '/me/learn/software-tester', label: 'Learning path: Software Tester' },
+  { to: '/me/learn/ai-engineer', label: 'Learning path: AI Engineer' },
+  { to: '/me/learn/cloud-engineer', label: 'Learning path: Cloud Engineer' },
+  { to: '/me/learn/accountant', label: 'Learning path: Accountant' },
+  { to: '/me/practice', label: 'Practice' },
+  { to: '/me/practice/mock', label: 'Practice: Mock company tests' },
+  { to: '/me/practice/daily', label: 'Practice: Daily practice' },
+  { to: '/me/practice/aptitude/essay', label: 'Practice: Essay writing' },
+  { to: '/me/practice/aptitude', label: 'Practice: Placement aptitude' },
+  { to: '/me/practice/tests', label: 'Practice: Practice tests' },
+  { to: '/me/practice/coding', label: 'Practice: Coding practice' },
+  { to: '/me/practice/sql', label: 'Practice: SQL & data' },
+  { to: '/me/playground', label: 'Code playground' },
+  { to: '/me/offer-check', label: 'Offer checker' },
+  { to: '/me/feedback', label: 'Interview feedback' },
+  { to: '/me/programs', label: 'Internships & projects' },
+  { to: '/me/guidance', label: 'Guidance' },
+  { to: '/me/progress', label: 'My progress' },
+  { to: '/me/ats', label: 'ATS & job match' },
+  { to: '/me/covers', label: 'Cover letters' },
+  { to: '/me/certificates', label: 'Certificates' },
+  { to: '/jobs', label: 'Find jobs' },
+  { to: '/jobs?experience=fresher', label: 'Find jobs: Fresher' },
+  { to: '/jobs?jobType=internship', label: 'Find jobs: Internships' },
+  { to: '/jobs?workType=remote', label: 'Find jobs: Remote' },
+  { to: '/jobs?experience=fresher&workType=remote', label: 'Find jobs: Fresher, remote' },
+  { to: '/me/jobs', label: 'Applications' },
+  { to: '/me/auto-apply/v2', label: 'Auto Apply' },
+  { to: '/me/integrations', label: 'Integrations' },
+  { to: '/me/hire', label: 'Ready to join' },
+  { to: '/me/skill-checks', label: 'Skill checks' },
+  { to: '/me/share', label: 'Share link' },
+  { to: '/me/groups', label: 'My groups' },
+  { to: '/me/launch', label: 'Career Launch' },
+  { to: '/me/payments', label: 'Payments & refunds' },
+  { to: '/me/upgrade', label: 'Upgrade & add-ons' },
+  { to: '/me/settings', label: 'Profile & settings' },
+  { to: '/me/help', label: 'Help & referral' },
+];
+const TARGET_SET = new Set(TARGETS.map((t) => t.to));
+
+const hasControl = (s) => [...s].some((c) => { const n = c.charCodeAt(0); return n < 32 || n === 127; });
+const LINKISH = /(:\/\/|www\.|\b[a-z0-9-]+\.[a-z]{2,}\b|\b(?:https?|ftp|javascript|data|mailto|vbscript|file):)/i;
+
+/** Spaces tidied: no spaces at the ends, one space between words. */
+export const cleanName = (s) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '');
+
+/** Why a name can't be used ('' when it can): plain text, `min` to `max` characters, no < >, no links or domains. */
+export function nameIssue(name, { min, max } = ITEM_NAME) {
+  const s = cleanName(name);
+  if (s.length < min) return `Use at least ${min} characters.`;
+  if (s.length > max) return `Use at most ${max} characters.`;
+  if (/[<>]/.test(s) || hasControl(s)) return 'Plain text only: no < or > signs.';
+  if (LINKISH.test(s)) return 'No links or website names in a name.';
+  return '';
+}
+
+const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#x27;': "'", '&lt;': '<', '&gt;': '>' };
+/** The server stores names HTML-escaped (Python html.escape); this gives the plain text back (rendered as text). */
+export const decodeName = (s) => (typeof s === 'string' ? s.replace(/&(?:amp|quot|#x27|lt|gt);/g, (m) => ENTITIES[m]) : '');
+
+/** An outside link: https only, a plain host name (no user name, no port), no spaces or quotes. The same pattern as
+ * the server's. javascript:, data:, http: and //host links never match. */
+export const HTTPS_LINK = /^https:\/\/[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:[/?#][^\s\\<>"'`]*)?$/;
+export function linkIssue(url) {
+  const s = typeof url === 'string' ? url.trim() : '';
+  if (!s) return 'Add the website address (it starts with https://).';
+  if (s.length > MAX_URL) return `Use at most ${MAX_URL} characters.`;
+  if (hasControl(s) || !HTTPS_LINK.test(s)) return 'Only https:// website addresses are allowed.';
+  return '';
+}
+
+/** Why a shortcut can't open `to` ('' when it can): an nm7 page from TARGETS, or (only with the tick "This opens
+ * another website") an https link. */
+export function targetIssue(to, external) {
+  if (external) return linkIssue(to);
+  return TARGET_SET.has(to) ? '' : 'Pick an nm7 page from the list.';
+}
+export const isTarget = (to) => TARGET_SET.has(to);
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const validDate = (s) => typeof s === 'string' && DATE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+const pad = (n) => String(n).padStart(2, '0');
+/** Today as YYYY-MM-DD on this device (only when the server's date is not known: display only). */
+export const localToday = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** Admin's extras from a saved default (names decoded, anything malformed dropped). */
+export function extrasOf(admin) {
+  const a = isObj(admin) ? admin : {};
+  const dict = (x, ok) => Object.fromEntries(Object.entries(isObj(x) ? x : {}).filter(([k, v]) => typeof v === 'string' && ok(k, v)).map(([k, v]) => [k, decodeName(v)]));
+  const seen = new Set();
+  const once = (id) => (seen.has(id) ? false : (seen.add(id), true));
+  const sections = arr(a.sections)
+    .filter((s) => isObj(s) && typeof s.id === 'string' && SECTION_ID.test(s.id) && typeof s.name === 'string' && once(s.id))
+    .slice(0, MAX_SECTIONS)
+    .map((s) => ({ id: s.id, name: decodeName(s.name) }));
+  const items = arr(a.items)
+    .filter((i) => isObj(i) && typeof i.key === 'string' && ITEM_ID.test(i.key) && typeof i.name === 'string' && typeof i.to === 'string' && once(i.key))
+    .filter((i) => !targetIssue(i.to, !!i.external)) // never trust a stored link blindly
+    .slice(0, MAX_ITEMS)
+    .map((i) => ({ key: i.key, name: decodeName(i.name), icon: MENU_ICONS.includes(i.icon) ? i.icon : 'link', to: i.to, external: !!i.external, section: typeof i.section === 'string' ? i.section : LAST_GROUP }));
+  return {
+    names: dict(a.names, (k) => !ITEM_ID.test(k)),
+    groupNames: dict(a.groupNames, (k) => !SECTION_ID.test(k)),
+    sections,
+    items,
+    heading: uniq(arr(a.heading).filter((k) => typeof k === 'string')),
+    newUntil: Object.fromEntries(Object.entries(isObj(a.newUntil) ? a.newUntil : {}).filter(([, v]) => validDate(v))),
+  };
+}
+
+/** nm7's defaults with Admin's sections (before More, in Admin's order) and shortcuts (at the end of their section;
+ * a shortcut whose section is gone goes to More). */
+export function withCustom(defaults, ex, order = []) {
+  const ids = ex.sections.map((s) => s.id);
+  const sorted = [...order.filter((g) => ids.includes(g)), ...ids.filter((g) => !order.includes(g))];
+  const out = defaults.map(([g, keys]) => [g, [...keys]]);
+  const at = out.findIndex(([g]) => g === LAST_GROUP);
+  out.splice(at < 0 ? out.length : at, 0, ...uniq(sorted).map((id) => [id, []]));
+  ex.items.forEach((i) => {
+    const g = out.find(([n]) => n === i.section) || out.find(([n]) => n === LAST_GROUP) || out[out.length - 1];
+    if (g) g[1].push(i.key);
+  });
+  return out;
+}
+
+/**
+ * The menu a person sees. `own`: their saved menu (null: none); `admin`: Admin's default for their role (null: none).
+ * With a menu of their own they keep its order, hiding and bottom bar, and get Admin's names, sections and shortcuts:
+ * a section or shortcut they have not seen yet goes to its default place (a new shortcut at the end of its section).
+ * Without one they get Admin's default as it is. Returns resolveMenu's { groups, hidden, tabs } plus Admin's extras.
+ */
+export function mergeMenu(defaults, own, admin, opts = {}) {
+  const a = isObj(admin) ? admin : null;
+  const ex = extrasOf(a);
+  const order = arr(a?.groups).map((g) => (Array.isArray(g) ? g[0] : null)).filter((g) => typeof g === 'string');
+  const menu = resolveMenu(withCustom(defaults, ex, order), isObj(own) ? own : a, opts);
+  return { ...menu, ...ex };
+}
+
+/** A section's name: Admin's name, else nm7's. */
+export const groupLabel = (menu, g) => menu.sections?.find((s) => s.id === g)?.name || menu.groupNames?.[g] || g;
+/** A custom shortcut ({ key, name, icon, to, external, section }) or undefined. */
+export const itemOf = (menu, k) => menu.items?.find((i) => i.key === k);
+/** An item's name: Admin's name (or the shortcut's), else nm7's original. */
+export const itemLabel = (menu, k, original = k) => itemOf(menu, k)?.name || menu.names?.[k] || original;
+/** The "New" tag: shown up to and including its end date (`today` as YYYY-MM-DD, from the server where possible). */
+export const isNew = (menu, k, today) => {
+  const until = menu.newUntil?.[k];
+  return !!until && typeof today === 'string' && DATE.test(today) && today <= until;
+};
+/** The h1 for `pathname` when Admin ticked "Also use as the page heading" on that page's item ('' otherwise). The
+ * item's own page only (not the pages under it). `nav`: [key, path, label][]. */
+export function pageHeading(menu, nav, pathname) {
+  const path = String(pathname || '').replace(/\/+$/, '') || '/';
+  const hit = nav.find(([, to]) => to === path);
+  if (!hit || !arr(menu.heading).includes(hit[0])) return '';
+  return menu.names?.[hit[0]] || '';
+}
+
+const without = (o, k) => { const n = { ...(o || {}) }; delete n[k]; return n; };
+
+/** Rename an item; '' (or nm7's own name) goes back to nm7's name. A shortcut always keeps a name. */
+export function renameItem(menu, k, name, original) {
+  const s = cleanName(name);
+  if (itemOf(menu, k)) return s ? { ...menu, items: menu.items.map((i) => (i.key === k ? { ...i, name: s } : i)) } : menu;
+  return { ...menu, names: !s || s === original ? without(menu.names, k) : { ...(menu.names || {}), [k]: s } };
+}
+/** Rename a section; '' (or nm7's own name) goes back to nm7's name. A section Admin added always keeps a name. */
+export function renameGroup(menu, g, name) {
+  const s = cleanName(name);
+  if (menu.sections?.some((x) => x.id === g)) return s ? { ...menu, sections: menu.sections.map((x) => (x.id === g ? { ...x, name: s } : x)) } : menu;
+  return { ...menu, groupNames: !s || s === g ? without(menu.groupNames, g) : { ...(menu.groupNames || {}), [g]: s } };
+}
+/** Add a section (before More). */
+export function addSection(menu, id, name) {
+  if (!SECTION_ID.test(id) || menu.groups.some(([g]) => g === id) || (menu.sections || []).length >= MAX_SECTIONS) return menu;
+  const groups = [...menu.groups];
+  const at = groups.findIndex(([g]) => g === LAST_GROUP);
+  groups.splice(at < 0 ? groups.length : at, 0, [id, []]);
+  return { ...menu, groups, sections: [...(menu.sections || []), { id, name: cleanName(name) }] };
+}
+/** Remove a section Admin added, only while it is empty (nm7's sections stay). */
+export function removeSection(menu, g) {
+  const group = menu.groups.find(([n]) => n === g);
+  if (!SECTION_ID.test(g) || !group || group[1].length) return menu;
+  return { ...menu, groups: menu.groups.filter(([n]) => n !== g), sections: (menu.sections || []).filter((s) => s.id !== g) };
+}
+/** Add a shortcut at the end of its section. */
+export function addItem(menu, item) {
+  const { key } = item;
+  if (!ITEM_ID.test(key) || itemOf(menu, key) || (menu.items || []).length >= MAX_ITEMS) return menu;
+  const section = menu.groups.some(([g]) => g === item.section) ? item.section : LAST_GROUP;
+  const clean = { key, name: cleanName(item.name), icon: MENU_ICONS.includes(item.icon) ? item.icon : 'link', to: String(item.to || '').trim(), external: !!item.external, section };
+  return { ...menu, items: [...(menu.items || []), clean], groups: menu.groups.map(([g, keys]) => [g, g === section ? [...keys, key] : keys]) };
+}
+/** Change a shortcut's icon or where it opens. */
+export function updateItem(menu, k, patch) {
+  if (!itemOf(menu, k)) return menu;
+  const pick = {};
+  if ('icon' in patch && MENU_ICONS.includes(patch.icon)) pick.icon = patch.icon;
+  if ('to' in patch) pick.to = String(patch.to || '').trim();
+  if ('external' in patch) pick.external = !!patch.external;
+  return { ...menu, items: menu.items.map((i) => (i.key === k ? { ...i, ...pick } : i)) };
+}
+/** Remove a shortcut Admin added (nm7's own items can only be hidden). */
+export function removeItem(menu, k) {
+  if (!ITEM_ID.test(k) || !itemOf(menu, k)) return menu;
+  return {
+    ...menu,
+    items: menu.items.filter((i) => i.key !== k),
+    groups: menu.groups.map(([g, keys]) => [g, keys.filter((x) => x !== k)]),
+    hidden: menu.hidden.filter((x) => x !== k),
+    tabs: menu.tabs.filter((x) => x !== k),
+    newUntil: without(menu.newUntil, k),
+  };
+}
+/** "Also use as the page heading" on or off. */
+export const setHeading = (menu, k, on) => ({ ...menu, heading: on ? uniq([...(menu.heading || []), k]) : (menu.heading || []).filter((x) => x !== k) });
+/** The "New" tag's end date ('' takes the tag off). */
+export const setNewUntil = (menu, k, date) => ({ ...menu, newUntil: date ? { ...(menu.newUntil || {}), [k]: date } : without(menu.newUntil, k) });
+
+/** A fresh id for a section ('s') or shortcut ('x'). */
+export const newId = (kind, rand = Math.random) => `${kind}_${Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(rand() * 36)]).join('')}`;
+
+/** Every reason Admin's menu can't be saved yet (an empty list: it can). */
+export function menuIssues(menu) {
+  const out = [];
+  const labels = menu.groups.map(([g]) => groupLabel(menu, g));
+  menu.groups.forEach(([g]) => {
+    const custom = menu.sections?.find((s) => s.id === g);
+    const name = custom ? custom.name : menu.groupNames?.[g];
+    if (name === undefined) return;
+    const issue = nameIssue(name, SECTION_NAME);
+    if (issue) out.push(`Section “${name || g}”: ${issue}`);
+  });
+  const lower = labels.map((l) => l.toLowerCase());
+  lower.forEach((l, i) => { if (lower.indexOf(l) !== i) out.push(`Two sections are called “${labels[i]}”. Each section needs its own name.`); });
+  const ids = menu.groups.map(([g]) => g);
+  if (ids.includes(FIRST_GROUP) && ids[0] !== FIRST_GROUP) out.push(`${groupLabel(menu, FIRST_GROUP)} stays first.`);
+  if (ids.includes(LAST_GROUP) && ids[ids.length - 1] !== LAST_GROUP) out.push(`${groupLabel(menu, LAST_GROUP)} stays last.`);
+  if ((menu.sections || []).length > MAX_SECTIONS) out.push(`At most ${MAX_SECTIONS} new sections.`);
+  if ((menu.items || []).length > MAX_ITEMS) out.push(`At most ${MAX_ITEMS} new items.`);
+  Object.entries(menu.names || {}).forEach(([k, n]) => { const issue = nameIssue(n, ITEM_NAME); if (issue) out.push(`Item “${n || k}”: ${issue}`); });
+  (menu.items || []).forEach((i) => {
+    const issue = nameIssue(i.name, ITEM_NAME);
+    if (issue) out.push(`Item “${i.name || i.key}”: ${issue}`);
+    const where = targetIssue(i.to, i.external);
+    if (where) out.push(`Item “${i.name || i.key}”: ${where}`);
+  });
+  Object.entries(menu.newUntil || {}).forEach(([k, d]) => { if (!validDate(d)) out.push(`The New tag of ${itemLabel(menu, k)} needs a date.`); });
+  return uniq(out);
+}
+
+/** What Admin saves: the layout plus the extras that are in use (an unchanged menu saves the same as before). */
+export function toAdminSaved(menu) {
+  const out = toSaved(menu);
+  if (Object.keys(menu.names || {}).length) out.names = { ...menu.names };
+  if (Object.keys(menu.groupNames || {}).length) out.groupNames = { ...menu.groupNames };
+  if ((menu.sections || []).length) out.sections = menu.sections.map((s) => ({ ...s }));
+  if ((menu.items || []).length) out.items = menu.items.map((i) => ({ ...i, section: groupOf(menu, i.key) || i.section }));
+  const heading = (menu.heading || []).filter((k) => menu.names?.[k]);
+  if (heading.length) out.heading = heading;
+  const newUntil = Object.fromEntries(Object.entries(menu.newUntil || {}).filter(([, d]) => validDate(d)));
+  if (Object.keys(newUntil).length) out.newUntil = newUntil;
+  return out;
+}
+/** Same menu for Admin (layout and extras)? */
+export const sameAdminMenu = (a, b) => JSON.stringify(toAdminSaved(a)) === JSON.stringify(toAdminSaved(b));
+
+/** 'Undo last save' is open for 7 days after the save (`savedAt`, `now`: dates or ISO strings). */
+export const UNDO_DAYS = 7;
+export function undoOpen(savedAt, now = new Date()) {
+  const t = new Date(savedAt).getTime();
+  const n = new Date(now).getTime();
+  return Number.isFinite(t) && Number.isFinite(n) && n >= t && n - t <= UNDO_DAYS * 86400000;
+}
