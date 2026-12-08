@@ -237,6 +237,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.social import leaderboards as social_leaderboards
 
         done["leaderboard_weeks"] = await social_leaderboards.weekly_if_due(db)  # from Monday IST: last week, once
+        from app.contests import rating as contest_rating
+
+        done["contest_ratings"] = await contest_rating.catch_up(db)  # C3: final contests not rated yet, oldest first
         from app.setup import checklist as setup_checklist
 
         done["setup_reminders"] = await setup_checklist.remind(db, mailer or get_mailer())  # P2: ≤ 1 a week, capped

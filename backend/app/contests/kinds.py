@@ -84,5 +84,6 @@ CODING = register(
         minutes=WEEKLY_CODING.minutes,
         problems=4,
         title=_coding_title,
+        extra={"rated": True},  # C3: the contest rating (app/contests/rating.py is_rated)
     )
 )
