@@ -35,9 +35,11 @@ from app.core.config import get_settings
 from app.core.db import (
     APTITUDE_ANSWERS,
     APTITUDE_TESTS,
+    COLLEGE_REQUESTS,
     DAILY_PROGRESS,
     DB,
     HIRE_PROFILES,
+    MEMBERSHIPS,
     MOCK_ATTEMPTS,
     RESUMES,
     SKILL_ATTEMPTS,
@@ -547,6 +549,12 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
             _clean(x, ("user_id",)) async for x in db[MOCK_ATTEMPTS].find({"user_id": uid})
         ],  # Nm7 Practice: mock company tests (answers, code, test results, honesty counts)
         "learningPaths": await roadmap_proofs.export(db, uid),  # Learning paths 2.0: progress, task proofs and files
+        "memberships": [
+            _clean(x, ("user_id",)) async for x in db[MEMBERSHIPS].find({"user_id": uid})
+        ],  # organizations and colleges joined: consent, answers, college check (method, status), branch and year
+        "collegeRequests": [
+            _clean(x, ("user_id", "decided_by")) async for x in db[COLLEGE_REQUESTS].find({"user_id": uid})
+        ],  # "My college isn't listed" requests and Nm7's answer
     }
 
 

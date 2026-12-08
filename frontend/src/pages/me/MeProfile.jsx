@@ -18,6 +18,7 @@ import { moveItem, removeItem, toggleItem } from '../builder/entries';
 import { HOBBY_IDEAS, STRENGTH_IDEAS } from '../builder/schema';
 import { MeHead } from './MeLayout';
 import ProfilePhoto from './ProfilePhoto';
+import { ProfileCollege } from './MyCollege';
 import { Chip, ScoreRing, Skel, StickyBar, useHashScroll } from './kit';
 import { useMyLevel } from './LevelCard';
 import LevelBadge from '../../components/LevelBadge';
@@ -214,6 +215,7 @@ export default function MeProfile() {
           <span className="xs faint">“Fill these into my resume” copies your name, contact details and links into the resume you’re editing.</span>
         </div>
       </section>
+      <ProfileCollege />
       <div className="pf-layout">
       <nav aria-label="Profile sections" className="pf-nav">
         <span className="mkicker pf-nav-h">Sections</span>

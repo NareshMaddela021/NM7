@@ -100,6 +100,9 @@ ALUMNI_REQUESTS = (
 REVIEW_COMMENTS = (
     "review_comments"  # a faculty reviewer's comments on a student's shared resume (section, line, resolved)
 )
+# College joining check (app/college/joining.py): a student's "My college isn't listed" request (name, city, state,
+# website / domain, consent words, the resume to share) and Nm7's answer; deleted after a year (app/trust/retention.py)
+COLLEGE_REQUESTS = "college_requests"
 COLLEGE_GROUPS = (
     "college_groups"  # a parent college group: its campus organizations, owners (roll-up only), group price
 )
@@ -331,6 +334,7 @@ COLLECTIONS = (
     ALUMNI_REQUESTS,
     REVIEW_COMMENTS,
     COLLEGE_GROUPS,
+    COLLEGE_REQUESTS,
     REFERRAL_REWARDS,
     ORG_TRANSFERS,
     DELETION_REQUESTS,
@@ -547,6 +551,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("name"),
         IndexModel([("created_at", DESCENDING)]),
         IndexModel("subscription.ends_on"),  # renewals due, end-of-plan reminders
+        # college joining: the college code (unique while set) and the college's email domains
+        IndexModel("college.code", unique=True, partialFilterExpression={"college.code": {"$type": "string"}}),
+        IndexModel("college.email_domains"),
     ],
     ORG_GROUPS: [IndexModel("code", unique=True), IndexModel("org_id")],
     MEMBERSHIPS: [
@@ -961,6 +968,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("org_id"),
     ],
     COLLEGE_GROUPS: [IndexModel("owner_ids"), IndexModel("org_ids")],
+    COLLEGE_REQUESTS: [
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel([("status", ASCENDING), ("created_at", ASCENDING)]),
+        IndexModel("created_at"),  # the retention job
+    ],
     REVIEW_COMMENTS: [IndexModel([("org_id", ASCENDING), ("membership_id", ASCENDING)]), IndexModel("user_id")],
     REMINDER_BATCHES: [IndexModel([("org_id", ASCENDING), ("created_at", DESCENDING)])],
     OFFERS: [IndexModel([("org_id", ASCENDING), ("membership_id", ASCENDING)]), IndexModel("user_id")],
