@@ -7,13 +7,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { PLANNED, PROBLEMS } from '../../../lib/coding';
-import { BASICS_TO } from '../../../lib/practiceCards';
+import { BASICS_TO, STREAKS, weekGoalText } from '../../../lib/practiceCards';
 import { BASICS_PROBLEMS, BASICS_TOPICS } from '../../../lib/basics';
 
 const menuRef = vi.hoisted(() => ({ current: null }));
 vi.mock('../MeLayout', async (orig) => ({ ...(await orig()), useMeMenu: () => menuRef.current }));
 
-const { default: PracticeHome, ALL_TRACKS, DailyStrip, SHOW_UNBUILT, TRACKS, practiceCards } = await import('./PracticeHome');
+const { default: PracticeHome, ALL_TRACKS, DailyStrip, SHOW_UNBUILT, Streak, TRACKS, Week, practiceCards } = await import('./PracticeHome');
 const { default: CodingHome } = await import('./CodingHome');
 const { default: AptitudeHome } = await import('./AptitudeHome');
 
@@ -132,12 +132,13 @@ describe("Today's set strip", () => {
     expect(host.querySelector('[data-testid="px-strip-go"]').getAttribute('href')).toBe('/me/practice/daily');
   });
 
-  it('shows N of 5 done, the fire icon with Day N, and Continue', () => {
+  it('shows N of 5 done, the fire icon with the Daily practice streak day, and Continue', () => {
     const host = render(<DailyStrip d={{ done: 2, total: 5, streak: { current: 6 } }} />);
     const strip = host.querySelector('[data-testid="px-strip"]');
     expect(strip.dataset.state).toBe('todo');
-    expect(strip.textContent).toBe('Today’s set-2 of 5 done-Day 7-Continue');
+    expect(strip.textContent).toBe('Today’s set-2 of 5 done-Daily practice streak: day 7-Continue');
     expect(host.querySelector('[data-testid="px-strip-day"] svg')).not.toBeNull();
+    expect(host.querySelector('[data-testid="px-strip-day"]').getAttribute('title')).toBe('Days in a row with all 5 Daily practice items done.');
     expect(host.querySelector('[data-testid="px-strip-share"]')).toBeNull();
   });
 
@@ -147,5 +148,51 @@ describe("Today's set strip", () => {
     expect(strip.dataset.state).toBe('done');
     expect(strip.textContent).toBe('All done today-Share');
     expect(host.querySelector('[data-testid="px-strip-go"]')).toBeNull();
+  });
+});
+
+describe('Streak names and the weekly goal', () => {
+  it('names the three streaks apart, each with a plain hint', () => {
+    expect(Object.values(STREAKS).map((x) => x.name)).toEqual(['Daily practice streak', 'Today’s challenge streak', 'Activity streak']);
+    expect(STREAKS.daily.hint).toBe('Days in a row with all 5 Daily practice items done.');
+    expect(STREAKS.challenge.hint).toBe('Days in a row with at least one coding or SQL problem solved.');
+    expect(STREAKS.activity.hint).toBe('Days in a row with any practice.');
+  });
+
+  it("labels the card next to Today's challenge as the Today's challenge streak", () => {
+    const host = render(<Streak days={['2026-12-07', '2026-12-08']} today="2026-12-08" />);
+    const card = host.querySelector('[data-testid="px-streak"]');
+    expect(host.querySelector('[data-testid="px-streak-name"]').textContent).toBe('Today’s challenge streak');
+    expect(host.querySelector('[data-testid="px-streak-name"] svg')).not.toBeNull();
+    expect(host.querySelector('[data-testid="px-streak-hint"]').textContent).toBe(STREAKS.challenge.hint);
+    expect(card.getAttribute('title')).toBe(STREAKS.challenge.hint);
+    expect(card.textContent).toContain('2 days');
+    expect(card.textContent).not.toMatch(/^Streak/);
+  });
+
+  it('shows the Today’s challenge streak and the weekly goal on the page', () => {
+    const host = render(<PracticeHome />);
+    expect(host.querySelector('[data-testid="px-streak-name"]').textContent).toBe('Today’s challenge streak');
+    expect(host.querySelector('[data-testid="px-week-text"]').textContent).toBe('This week: 0 of 10 solved');
+  });
+
+  it('reads "This week: N of 10 solved" below the goal', () => {
+    expect(weekGoalText(0, 10)).toBe('This week: 0 of 10 solved');
+    expect(weekGoalText(9, 10)).toBe('This week: 9 of 10 solved');
+    const host = render(<Week week={4} goal={10} />);
+    expect(host.querySelector('[data-testid="px-week-text"]').textContent).toBe('This week: 4 of 10 solved');
+    expect(host.textContent).toContain('6 more to reach this week’s goal.');
+    expect(host.textContent).not.toContain('Goal reached');
+  });
+
+  it('reads "Goal reached: N solved this week" at and above the goal', () => {
+    expect(weekGoalText(10, 10)).toBe('Goal reached: 10 solved this week');
+    expect(weekGoalText(13, 10)).toBe('Goal reached: 13 solved this week');
+    const at = render(<Week week={10} goal={10} />);
+    expect(at.querySelector('[data-testid="px-week-text"]').textContent).toBe('Goal reached: 10 solved this week');
+    const above = render(<Week week={12} goal={10} />);
+    expect(above.querySelector('[data-testid="px-week-text"]').textContent).toBe('Goal reached: 12 solved this week');
+    expect(above.textContent).not.toContain('12 of 10');
+    expect(above.textContent).not.toContain('more to reach');
   });
 });

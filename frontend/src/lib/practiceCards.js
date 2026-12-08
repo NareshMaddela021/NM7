@@ -19,6 +19,24 @@ export const BASICS_SINCE = '2026-12-08';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** The three streaks a student sees around Practice, each with one name and a short hint (shown as a grey line or
+ * a title), so they are never mixed up:
+ * - daily:     the Today's set strip and the Daily practice page (GET /api/me/daily streak: all 5 items done).
+ * - challenge: the card next to Today's challenge (the coding store's days: a coding or SQL problem accepted).
+ * - activity:  the small note after a right answer (the server's activity streak: any practice that day). */
+export const STREAKS = {
+  daily: { name: 'Daily practice streak', hint: 'Days in a row with all 5 Daily practice items done.' },
+  challenge: { name: 'Today’s challenge streak', hint: 'Days in a row with at least one coding or SQL problem solved.' },
+  activity: { name: 'Activity streak', hint: 'Days in a row with any practice.' },
+};
+
+/** The weekly goal line: "This week: N of 10 solved" before the goal, "Goal reached: N solved this week" from it. */
+export function weekGoalText(week, goal) {
+  const n = Math.max(0, Number(week) || 0);
+  const g = Math.max(1, Number(goal) || 0);
+  return n >= g ? `Goal reached: ${n} solved this week` : `This week: ${n} of ${g} solved`;
+}
+
 /** True from `since` for `days` days (since counts as day 1). Dates are YYYY-MM-DD; anything else is not new. */
 export function isNewCard(since, today, days = NEW_DAYS) {
   if (!DATE.test(String(since || '')) || !DATE.test(String(today || ''))) return false;
