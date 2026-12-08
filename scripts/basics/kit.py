@@ -264,7 +264,7 @@ def _calls(code, name):
 def _fmt_parts(fmt):
     import re
 
-    return re.split(r"(%(?:\.\d+)?[dsfc])", fmt)
+    return re.split(r"(%(?:\.\d+)?[dsfc]|%\d+d)", fmt)
 
 
 def _print(lang, fmt, vals, nl):
@@ -282,7 +282,11 @@ def _print(lang, fmt, vals, nl):
             v = vals[k]
             k += 1
             m = re.fullmatch(r"%\.(\d+)f", part)
-            if m:
+            w = re.fullmatch(r"%(\d+)d", part)
+            if w:
+                n = w.group(1)
+                v = {"cpp": f"setw({n}) << {v}", "java": f'String.format("%{n}d", {v})', "javascript": f"String({v}).padStart({n})"}[lang]
+            elif m:
                 prec = m.group(1)
                 if lang == "cpp":
                     v = f"fixed << setprecision({prec}) << {v}"
