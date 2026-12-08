@@ -67,7 +67,7 @@ def test_the_kind_plugs_into_the_core():
     assert k.extra["rated"] is False  # not rated (C3's rating pass skips it)
     assert k.title_for("2026-12-12") == "Beginner Contest, 12 Dec 2026"
     assert SR.get("basics") is BS.BASICS
-    assert k.extra["entry_check"] is BG.refusal and k.extra["activity_points"] is BG.activity_points
+    assert k.extra["entry_check"] is BG.entry_check and k.extra["activity_points"] is BG.activity_points
 
 
 def test_points_lower_than_the_coding_contest_and_no_hard():
@@ -378,3 +378,21 @@ def test_every_seed_reference_solution_passes_every_test(lang, tmp_path):
             got = run_ref(lang, p["reference"][lang], t["stdin"], work)
             assert BS.compare(t["expected"], got) == (True, ""), (p["title"], t["stdin"], got)
             assert got == t["expected"], (p["title"], t["stdin"])  # exact, not just within the compare rule
+
+
+def test_entry_check_takes_the_user_document():
+    import asyncio
+
+    seen = {}
+
+    async def fake(db, uid, c):
+        seen["uid"] = uid
+        return None
+
+    orig = BG.refusal
+    BG.refusal = fake
+    try:
+        assert asyncio.run(BG.entry_check(None, {"_id": "u1"}, {})) is None
+    finally:
+        BG.refusal = orig
+    assert seen["uid"] == "u1"

@@ -71,6 +71,11 @@ async def refusal(db, uid: str, c: dict[str, Any]) -> str | None:
     return None if await daily._new_coder(db, uid, ist_day(c["start_at"])) else REFUSED
 
 
+async def entry_check(db, user: dict[str, Any], c: dict[str, Any]) -> str | None:
+    """The core's kind hook: called as (db, user document, contest)."""
+    return await refusal(db, str(user["_id"]), c)
+
+
 def _title(day: str) -> str:
     d = date.fromisoformat(day)
     return f"Beginner Contest, {d.day} {d:%b} {d.year}"
@@ -93,7 +98,7 @@ BEGINNER = K.register(
             "levels": LEVELS,
             "points": POINTS,
             "activity_points": activity_points,
-            "entry_check": refusal,
+            "entry_check": entry_check,
             "note": NOTE,
         },
     )
