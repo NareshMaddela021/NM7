@@ -5,8 +5,7 @@
 // tap a line number. The AI tutor can explain an error. Its own lazy chunk; acorn loads only for JavaScript.
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Header from '../../../components/Header';
-import { headerLabels, useLang } from '../../../lib/i18n';
+import { useLang } from '../../../lib/i18n';
 import { runWorker } from '../../../lib/playground/run';
 import { ENGINES, PYODIDE_BASE } from '../../../lib/playground/engines';
 import { MAX_STEPS, nextStop, outputAt, readTrace, stepOver } from '../../../lib/playground/debug/trace';
@@ -17,6 +16,7 @@ import ModeNav, { learnT } from '../ModeNav';
 import TutorPanel from '../tutor/TutorPanel';
 import '../../../styles/playground.css';
 import '../../../styles/playground-learn.css';
+import { PgHeader, PgMain } from '../PgChrome';
 
 export const SAMPLES = {
   python: { file: 'main.py', input: 'Asha', code: 'def average(marks):\n    total = 0\n    for m in marks:\n        total += m\n    return total / len(marks)\n\nname = input()\nmarks = [78, 85, 92]\nresult = average(marks)\nprint(name, "has an average of", round(result, 1))\n' },
@@ -77,8 +77,8 @@ export default function DebugPage() {
 
   return (
     <>
-      <Header labels={headerLabels(t0)} lang={lang} />
-      <main id="main" className="pg-page" data-testid="playground-debug">
+      <PgHeader t0={t0} lang={lang} />
+      <PgMain id="main" className="pg-page" data-testid="playground-debug">
         <div className="pg-shell">
           <div className="pg-top row g12">
             <div className="stack g4 pg-head">
@@ -159,7 +159,7 @@ export default function DebugPage() {
           </div>
           <p className="xs muted pg-foot">{t('pg.privacy')} <Link to="/privacy#playground">{t('pg.privacyLink')}</Link></p>
         </div>
-      </main>
+      </PgMain>
     </>
   );
 }

@@ -155,7 +155,7 @@ const MeGuidance = lazy(() => import('./pages/me/MeGuidance'));
 const MeProgress = lazy(() => import('./pages/me/MeProgress'));
 const Verify = lazy(() => import('./pages/Verify')); // Phase 6 S8: certificate check
 const VerifiedTag = lazy(() => import('./pages/VerifiedTag')); // the 10-minute check's Verified tag link
-const Playground = lazy(() => import('./pages/playground/Entry')); // code playground, shared links, timed rounds (Entry.jsx)
+const Playground = lazy(() => import('./pages/playground/Entry')); // code playground, shared links, timed rounds (Entry.jsx); also /me/playground/*
 const meShare = () => import('./pages/me/MeShare');
 const MeShare = named(meShare, 'default');
 const RecruiterPortal = lazy(() => import('./pages/recruit/RecruiterPortal')); // /recruiter/<token>: college recruiter invites
@@ -580,6 +580,7 @@ export default function App() {
           <Route path="practice/sql/:id" element={<MeSqlProblem />} />
           <Route path="practice/mock" element={<MeMock />} />
           <Route path="practice/mock/report/:id" element={<MeMockReport />} />
+          <Route path="playground/*" element={<Playground />} /> {/* the code playground inside the dashboard (pages/playground/pgBase.js) */}
           <Route path="offer-check" element={<MeOfferCheck />} />
           <Route path="feedback" element={<MeFeedback />} />
           <Route path="programs" element={<MePrograms />} />
