@@ -224,7 +224,7 @@ def check_problem(tid, k, n, src, h):
         if not isinstance(t, str) or len(t) > 2000 or not t.isascii():
             raise Bad(f"{where}: a test input must be ASCII text under 2,000 characters")
     reads = bool(READS.search(sol))
-    if reads and (len(tests) < 2 or len(set(tests)) != len(tests) or not all(t.strip() for t in tests)):
+    if reads and (len(tests) < 2 or len(set(tests)) != len(tests) or not all(tests)):
         raise Bad(f"{where}: reads input, so it needs 2 or more tests with different, non-empty inputs")
     if not reads and tests != [""]:
         raise Bad(f"{where}: reads no input, so it has exactly one test with no input")
