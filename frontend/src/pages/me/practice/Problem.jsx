@@ -6,6 +6,7 @@
 // problem and language), and the tests panel (Testcase / Test result) with Debug, Run and Submit.
 // Layouts (remembered): Default, Side by side, Note-taking, Debug, and Focus mode (hides the question).
 // Python and JavaScript run in this browser; Java and C++ on Nm7's code runner when it is set up (else "coming soon").
+// Programming basics also offers C (on the runner too); its problems show the picked language's text and notes.
 // On a phone: Question / Code / Result / Debug tabs at the top, no layouts.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -13,9 +14,9 @@ import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcBug, IcEdit, IcPlay, IcRefresh, IcStop, IcUpload } from '../../../components/icons';
 import CodeEditor from '../../playground/CodeEditor';
 import { neighbours, nextTopicStart, problemById, topicOf } from '../../../lib/coding';
-import { BASICS_BASE } from '../../../lib/basics';
+import { BASICS_BASE, basicsFor, isBasics, useBasicsLangs } from '../../../lib/basics';
 import { allCases, startCases, withAnswers } from '../../../lib/coding/cases';
-import { langById, langsOf, looksLike, starterFor } from '../../../lib/coding/langs';
+import { BASICS_FILES, langById, langsOf, looksLike, starterFor } from '../../../lib/coding/langs';
 import { formatCode } from '../../../lib/coding/formatCode';
 import { allPassed, runCases, warmUp } from '../../../lib/coding/run';
 import { useProblem } from '../../../lib/codingStore';
@@ -56,11 +57,13 @@ export function onCodeKey(e, setValue) {
 
 const PHONE_TABS = [['question', 'Question'], ['code', 'Code'], ['result', 'Result'], ['debug', 'Debug']];
 
-function Workspace({ p }) {
+function Workspace({ p: problem }) {
   const [prefs, setPrefs] = usePracticePrefs();
   const { layout, split, dark, fontSize } = prefs;
-  const LANGS = langsOf(p); // a Programming basics problem: only the languages it has a starter and a solution in
+  useBasicsLangs(isBasics(problem) ? problem.topic : null); // Programming basics: C, C++, Java and JavaScript load now
+  const LANGS = langsOf(problem); // a Programming basics problem: only the languages it has a starter and a solution in
   const lang = LANGS.some((l) => l.id === prefs.lang) ? prefs.lang : LANGS[0].id;
+  const p = basicsFor(problem, lang); // a basics problem's text, hints and expected output in that language
   const store = useProblem(p.id);
   const { saved } = store;
   const phone = usePhone();
@@ -82,7 +85,8 @@ function Workspace({ p }) {
   const grid = useRef(null);
   useEffect(() => () => job.current?.stop(), []);
 
-  const L = langById(lang);
+  const L0 = langById(lang);
+  const L = p.kind === 'stdio' ? { ...L0, file: BASICS_FILES[lang] || L0.file } : L0;
   const code = saved ? saved.codes[lang] || starterFor(p, lang) : '';
   const running = res?.status === 'running';
   const setCode = (text) => store.setCode(lang, text);
@@ -180,7 +184,7 @@ function Workspace({ p }) {
           : editorState === 'failed'
             ? <textarea className="px-code pp-plain" value={code} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => onCodeKey(e, setCode)} onFocus={(e) => { delete e.currentTarget.dataset.escaped; }} aria-label={`${L.label} code for ${p.title}`} data-testid="px-code" />
             : <CodeEditor ref={editor} files={[{ name: L.file, text: code }]} active={L.file} docKey={`${p.id}:${lang}:${resetKey}`} onChange={(_, text) => setCode(text)} dark={dark} fontSize={fontSize}
-                tabSize={lang === 'python' || lang === 'java' ? 4 : 2} label={`${L.label} code for ${p.title}`} loadingText="Loading the editor..." failedText="The editor did not load." onState={setEditorState}
+                tabSize={lang === 'javascript' ? 2 : 4} label={`${L.label} code for ${p.title}`} loadingText="Loading the editor..." failedText="The editor did not load." onState={setEditorState}
                 onCursor={(ln, col) => setCursor({ ln, col })} />}
       </div>
       <div className="pp-status small muted" data-testid="pp-status">

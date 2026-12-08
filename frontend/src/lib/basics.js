@@ -8,11 +8,16 @@
 //   checkpoint  { python: [5 x { kind: 'predict' | 'bug', q, code, options: [4], answer, why }] } (per language)
 //   problems    [{ id, n, type: 'type' | 'fix' | 'change' | 'write', level, title, text, hints: [2], mistake,
 //                  tests: [{ in, out }], files?: { name: text }, langs: { python: { starter, solution, notes? } } }]
-// Per language (P3 adds c, cpp, java, javascript next to python): langs.<lang> may also carry text, hints or mistake
-// where that language differs; learn.example and checkpoint are keyed by language too.
+// Per language: langs.<lang> may also carry text, hints, mistake or notes where that language differs, and tests when
+// it prints something else than Python (own expected output); learn.example, learn.langLines and checkpoint are keyed
+// by language too. C, C++, Java and JavaScript come from content/basics/langs/<topic>.json, loaded only when a basics
+// problem or checkpoint opens (loadBasicsLangs / useBasicsLangs) and put into that same shape, so the four extra
+// languages never weigh on the pages that only need the topic list and Python.
+import { useEffect, useState } from 'react';
 import TOPICS_FILE from '../content/basics/topics.json';
 
 const FILES = import.meta.glob('../content/basics/topics/*.json', { eager: true, import: 'default' });
+const LANG_FILES = import.meta.glob('../content/basics/langs/*.json', { import: 'default' });
 const byId = Object.fromEntries(Object.values(FILES).map((t) => [t.id, t]));
 
 export const BASICS_BASE = '/me/practice/basics';
@@ -37,6 +42,8 @@ function shape(p, t, lang = 'python') {
     mistake: own.mistake || p.mistake || '',
     solution: { ...solution, how: own.notes || '', commonMistake: own.mistake || p.mistake || '' },
     first: p.n === 1,
+    langs: { ...p.langs },
+    base: { text: p.text, hints: p.hints || [], mistake: p.mistake || '', tests: p.tests },
   };
 }
 
@@ -53,12 +60,67 @@ export const basicsTopicById = (id) => BASICS_TOPICS.find((t) => t.id === id) ||
 export const basicsProblemById = (id) => (id in INDEX ? BASICS_PROBLEMS[INDEX[id]] : null);
 export const isBasics = (p) => p?.group === 'basics';
 
-/** The topic's 5 checkpoint questions in a language (Python until P3 adds the others). */
+/** The topic's 5 checkpoint questions in a language (Python when that language has not loaded). */
 export const checkpointOf = (t, lang = 'python') => (t?.checkpoint?.[lang] || t?.checkpoint?.python || []);
+/** The language the checkpoint is actually in (the one asked for once it has loaded, else Python). */
+export const checkpointLang = (t, lang = 'python') => (t?.checkpoint?.[lang] ? lang : 'python');
 /** The Learn box: { lines, example } in a language. */
 export function learnOf(t, lang = 'python') {
   if (!t?.learn) return null;
-  return { lines: t.learn.lines || [], example: t.learn.example?.[lang] || t.learn.example?.python || '' };
+  const own = !!t.learn.example?.[lang];
+  return { lines: (own && t.learn.langLines?.[lang]) || t.learn.lines || [], example: t.learn.example?.[lang] || t.learn.example?.python || '', lang: own ? lang : 'python' };
+}
+
+/** A basics problem as the page shows it in one language: that language's text, hints, mistake, expected output
+ *  (when it prints its own) and notes; the solution tab gets every language's code and the notes per language. */
+export function basicsFor(p, lang = 'python') {
+  if (!p || p.group !== 'basics') return p;
+  const own = p.langs?.[lang] ? p.langs[lang] : p.langs?.python || {};
+  const all = p.langs || {};
+  const code = Object.fromEntries(Object.entries(all).map(([l, x]) => [l, x.solution]));
+  return {
+    ...p,
+    text: own.text || p.base.text,
+    hints: own.hints || p.base.hints,
+    mistake: own.mistake || p.base.mistake,
+    tests: own.tests || p.base.tests,
+    solution: {
+      ...code,
+      how: own.notes || '',
+      commonMistake: own.mistake || p.base.mistake,
+      howBy: Object.fromEntries(Object.entries(all).map(([l, x]) => [l, x.notes || ''])),
+      mistakeBy: Object.fromEntries(Object.entries(all).map(([l, x]) => [l, x.mistake || p.base.mistake])),
+    },
+  };
+}
+
+const loading = {};
+/** Loads a topic's C, C++, Java and JavaScript (once) and puts them into the topic and its problems. */
+export function loadBasicsLangs(topicId) {
+  const t = basicsTopicById(topicId);
+  const load = LANG_FILES[`../content/basics/langs/${topicId}.json`];
+  if (!t || !load) return Promise.resolve(t);
+  loading[topicId] ||= load().then((d) => {
+    t.learn = { ...t.learn, langLines: { ...d.learn.langLines }, example: { ...t.learn.example, ...d.learn.example } };
+    t.checkpoint = { ...t.checkpoint, ...d.checkpoint };
+    for (const p of t.problems) Object.assign(p.langs, d.problems[p.id] || {});
+    t.langsLoaded = true;
+    return t;
+  }, (e) => { delete loading[topicId]; throw e; });
+  return loading[topicId];
+}
+/** true once the topic's other languages are in (a topic with none, or no topic: true at once). */
+export function useBasicsLangs(topicId) {
+  const t = topicId ? basicsTopicById(topicId) : null;
+  const need = !!t && !t.langsLoaded && !!LANG_FILES[`../content/basics/langs/${topicId}.json`];
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!need) return undefined;
+    let live = true;
+    loadBasicsLangs(topicId).then(() => { if (live) setTick((k) => k + 1); }, () => {});
+    return () => { live = false; };
+  }, [need, topicId]);
+  return !need;
 }
 
 /** Wrong submits so far (the solution opens after TRIES_FOR_SOLUTION of them). */
