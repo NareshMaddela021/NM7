@@ -36,13 +36,14 @@ export const endsAt = (remainingMs, receivedAt) => receivedAt + Math.max(0, Numb
 /** Whole seconds left until `end` (0 once it has passed). */
 export const secondsLeft = (end, nowMs) => Math.max(0, Math.ceil((end - nowMs) / 1000));
 
-export const KIND_NAME = { aptitude: 'Aptitude', verbal: 'Verbal', coding: 'Coding', sql: 'SQL' };
+export const KIND_NAME = { aptitude: 'Aptitude', verbal: 'Verbal', coding: 'Coding', sql: 'SQL', essay: 'Essay' };
 
 /** The kinds a test card lists: a coding section with an SQL question lists SQL too. */
 export const testKinds = (sections) => [...new Set(sections.flatMap((s) => (s.sql ? (s.count > s.sql ? [s.kind, 'sql'] : ['sql']) : [s.kind])))].map((k) => KIND_NAME[k]);
 
-/** A section's size for the card: "20", "2 problems", or "1 problem, 1 SQL query". */
+/** A section's size for the card: "20", "2 problems", "1 problem, 1 SQL query" or "1 essay". */
 export function sectionSize(s) {
+  if (s.kind === 'essay') return `${s.count} ${s.count === 1 ? 'essay' : 'essays'}`;
   if (s.kind !== 'coding') return String(s.count);
   const code = s.count - (s.sql || 0);
   const parts = [];
@@ -149,7 +150,7 @@ export function weakTopics(report, max = WEAK_MAX) {
 }
 
 /** A report section's questions not answered (coding and SQL: problems not submitted), from its questions. */
-export const sectionSkipped = (s) => (s.kind === 'coding' ? (s.problems || []).filter((p) => !p.result).length : (s.items || []).filter((x) => x.choice === null || x.choice === undefined).length);
+export const sectionSkipped = (s) => (s.kind === 'essay' ? (s.essay?.text?.trim() ? 0 : 1) : s.kind === 'coding' ? (s.problems || []).filter((p) => !p.result).length : (s.items || []).filter((x) => x.choice === null || x.choice === undefined).length);
 
 /** Questions (and coding problems) skipped of all in a report: { skipped, total, answered }. */
 export function skippedCount(report) {

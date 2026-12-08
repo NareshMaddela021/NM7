@@ -9,16 +9,19 @@
 // follows the browser's fullscreenchange (leaving it, by the button or Esc, is one full-screen exit for the report).
 // "Submit test" saves what is pending, then the server ends this and every later section (later ones unanswered, 0
 // time) and the report opens. While the test runs, closing or reloading the tab asks first (beforeunload).
+// An essay section (Infosys- and Wipro-style) shows the essay box with paste turned off; its text autosaves, and is
+// saved once more when the time is up (each section's flush), before the server moves on.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcAlert, IcArrowLeft, IcCheck, IcMaximize, IcMinimize, IcX } from '../../../components/icons';
 import { isTransient } from '../../../services/http';
 import { blockOf, endsAt, secondsLeft, sectionsLeft, submitTestText, watchHonesty } from '../../../lib/mock';
-import { getAttempt, mockAvailable, openSection, saveAnswer, saveCode, sendHonesty, submitSection, submitTest } from '../../../lib/mock/api';
+import { getAttempt, mockAvailable, openSection, saveAnswer, saveCode, saveEssay, sendHonesty, submitSection, submitTest } from '../../../lib/mock/api';
 import { TestTimer } from './aptitude/parts';
 import McqSection from './mock/McqSection';
 import CodingSection from './mock/CodingSection';
+import EssaySection from './mock/EssaySection';
 import '../../../styles/practice.css';
 
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -195,6 +198,7 @@ export default function MockAttempt({ codingProps }) {
     if (left !== 0 || !view || asking.current || secondsLeft(end, Date.now()) > 0) return;
     asking.current = true;
     (async () => {
+      flushers.current.forEach((f) => { try { f(); } catch { /* the other saves still go */ } }); // the essay (or code) typed in the last moments goes first
       await queue.current;
       for (let i = 0; i < 5; i += 1) {
         const before = viewRef.current?.section.index;
@@ -228,6 +232,7 @@ export default function MockAttempt({ codingProps }) {
   // flushed as the page closes, when the section moves on goes to its own section
   const onSaveAnswer = (section, body) => enqueue(() => saveAnswer(id, { section, ...body }));
   const onSaveCode = (section, body) => enqueue(() => saveCode(id, { section, ...body }));
+  const onSaveEssay = (section, body) => enqueue(() => saveEssay(id, { section, ...body }));
   /** Another section of the shared-timer block: the saves on their way first, then the server moves (or refuses). */
   const onOpen = async (n) => {
     setBusy(true);
@@ -320,7 +325,8 @@ export default function MockAttempt({ codingProps }) {
       )}
       {err && <p className="px-note bad" role="alert">{err}</p>}
       {block.length > 1 && <BlockTabs view={view} onOpen={onOpen} busy={busy} />}
-      {sec.kind === 'coding'
+      {sec.kind === 'essay' && <EssaySection key={sec.index} section={sec} onSave={(b) => onSaveEssay(sec.index, b)} onSubmit={onSubmit} last={last} busy={busy} flushers={flushers} />}
+      {sec.kind === 'essay' ? null : sec.kind === 'coding'
         ? <CodingSection key={sec.index} section={sec} onSave={(b) => onSaveCode(sec.index, b)} onSubmit={onSubmit} last={last} busy={busy} submitAs={submitAs} flushers={flushers} {...codingProps} />
         : <McqSection key={sec.index} section={sec} passages={view.passages} onSave={(b) => onSaveAnswer(sec.index, b)} onSubmit={onSubmit} last={last} busy={busy} submitAs={submitAs} flushers={flushers} />}
     </div>
