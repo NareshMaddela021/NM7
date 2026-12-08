@@ -74,7 +74,7 @@ _C_INC = [
 _CPP_INC = [
     ("string", r"\b(string|getline|to_string|stoi|stod|stol)\b"),
     ("vector", r"\bvector\b"),
-    ("algorithm", r"\b(sort|reverse|max_element|min_element|count|find|swap|min|max|all_of|any_of|unique|count_if|fill)\s*[(<]"),
+    ("algorithm", r"\b(sort|stable_sort|reverse|max_element|min_element|count|find|swap|min|max|all_of|any_of|unique|count_if|fill)\s*[(<]"),
     ("cmath", r"\b(sqrt|pow|abs|floor|ceil|round|fabs|fmod|log10|hypot)\s*\("),
     ("iomanip", r"\b(setprecision|fixed|setw|setfill)\b"),
     ("map", r"\bmap\s*<"),
@@ -87,6 +87,7 @@ _CPP_INC = [
     ("cctype", r"\b(isdigit|isalpha|isupper|islower|toupper|tolower|isspace|isalnum|ispunct)\s*\("),
     ("climits", r"\b(INT_MAX|INT_MIN|LLONG_MAX|LLONG_MIN)\b"),
     ("utility", r"\bpair\s*<"),
+    ("tuple", r"\b(tie|make_tuple)\s*\(|\btuple\s*<"),
     ("stdexcept", r"\b(runtime_error|invalid_argument|out_of_range|logic_error)\b"),
 ]
 _JAVA_UTIL = ("Scanner", "ArrayList", "List", "HashMap", "Map", "HashSet", "Set", "LinkedHashMap", "TreeMap", "TreeSet",
