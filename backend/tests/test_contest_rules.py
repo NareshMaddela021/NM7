@@ -69,10 +69,12 @@ def test_kinds_registry_is_ready_for_later_kinds():
     k = K.get("coding")
     assert k.source == "coding" and k.scoring == "solved_time" and k.schedule == WEEKLY_CODING
     assert k.title_for("2026-12-13") == "Weekly Coding Contest, 13 Dec 2026"
-    assert set(K.RESERVED) == {"aptitude", "sql", "college", "beginner"} and not set(K.RESERVED) & set(K.KINDS)
+    assert set(K.RESERVED) == {"aptitude", "sql", "college", "beginner"}
+    # a reserved key is only ever taken by its own later kind (C2 registers aptitude and sql when imported)
+    assert all(K.KINDS[r].key == r for r in set(K.RESERVED) & set(K.KINDS))
     assert K.CODING in K.weekly()
     with pytest.raises(KeyError):
-        K.get("sql")
+        K.get("no-such-kind")
     with pytest.raises(ValueError):
         K.register(K.Kind(key="x", label="X", source="coding", scoring="solved_time", audience="nobody"))
     assert "x" not in K.KINDS
