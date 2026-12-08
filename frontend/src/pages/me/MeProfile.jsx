@@ -27,6 +27,7 @@ import '../../styles/me-resume.css';
 import LearnProjects from '../../components/LearnProjects';
 import { useShownTasks } from '../../lib/roadmapStore';
 import { ProfileActivity, ShowActivity } from './ActivityCard'; // practice points: "Show my activity" (off by default)
+import { ShowBasicsCert } from './BasicsCertCard'; // Programming basics certificate (off by default)
 import { IcBook, IcBriefcase, IcBuilding, IcCap, IcCheck, IcCheckCircle, IcEdit, IcFile, IcFlag, IcGlobe, IcGrid, IcHeart, IcLock, IcMessage, IcShield, IcStar, IcSun, IcUpload, IcUser } from '../../components/icons';
 
 const ICONS = { basics: IcUser, summary: IcMessage, exp: IcBriefcase, intern: IcBuilding, proj: IcGrid, learnproj: IcBook, edu: IcCap, certs: IcFile, skills: IcCheckCircle, ach: IcStar, langs: IcGlobe, extra: IcFlag, hobbies: IcSun, strengths: IcHeart, pinfo: IcLock, decl: IcEdit, privacy: IcShield };
@@ -289,6 +290,7 @@ export default function MeProfile() {
         <label className="sh-check"><input type="checkbox" role="switch" checked={pr.privacy.experts} onChange={(e) => setPrivacy({ experts: e.target.checked, ...(e.target.checked ? {} : { personal: false }) })} />Let my expert see my Job Profile while they work on my order</label>
         <label className="sh-check" style={{ paddingLeft: 28, opacity: pr.privacy.experts ? 1 : 0.5 }}><input type="checkbox" role="switch" disabled={!pr.privacy.experts} checked={pr.privacy.personal} onChange={(e) => setPrivacy({ personal: e.target.checked })} />…including my personal information</label>
         <ShowActivity on={!!pr.privacy.activity} onChange={(v) => setPrivacy({ activity: v })}><ProfileActivity /></ShowActivity>
+        <ShowBasicsCert on={!!pr.privacy.basicsCert} onChange={(v) => setPrivacy({ basicsCert: v })} />
       </Section>
       </div>
       </div>

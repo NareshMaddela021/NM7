@@ -28,6 +28,7 @@ class Privacy(CamelModel):
     salary: bool = False  # …including my expected salary
     personal: bool = False  # …including personal information (DOB, parents, address)
     activity: bool = False  # "Show my activity": the practice activity grid where the Job Profile is shown (Nm7 points)
+    basics_cert: bool = False  # "Show my Programming basics certificate" where the Job Profile is shown (once earned)
 
 
 class ProfileIn(CamelModel):

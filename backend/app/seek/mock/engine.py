@@ -81,6 +81,9 @@ def bank() -> dict[str, Any]:
 def index_bank(b: dict[str, Any]) -> dict[str, Any]:
     """Adds the lookups the rules use (also used by the tests to build a fake bank)."""
     b.setdefault("sqlProblems", [])
+    b.setdefault("basicsTopics", [])
+    b.setdefault("basicsProblems", [])  # Programming basics: points and Daily practice only, never in a mock test
+    b.setdefault("basicsCheckpoints", {})
     b["byId"] = {q["id"]: q for q in b["questions"]}
     b["problemById"] = {p["id"]: p for p in b["codingProblems"]}
     b["sqlById"] = {p["id"]: p for p in b["sqlProblems"]}

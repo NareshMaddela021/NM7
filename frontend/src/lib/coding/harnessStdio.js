@@ -1,0 +1,68 @@
+// The Python that runs a whole-program answer (Programming basics): the code runs once per test, with the test's
+// input fed to input() / sys.stdin, in a fresh empty folder (with the problem's files written into it first), and
+// everything it prints is sent back as text. The browser compares it with the expected output (stdio.js), so the
+// comparison has one home. The same Python runs in CI: scripts/basics/build.py reads it out of this file and checks
+// every reference solution with it, so the browser and CI can never disagree about what a program prints.
+//   _nm7_stdio(code, cases_json) -> JSON text of { error } (the code does not compile) or
+//                                   { tests: [{ out, error }] }
+// cases_json: [{"in": "the input text", "files": {"name.txt": "text"}}]. input() never prints its prompt here, so
+// input("Enter a number: ") and input() read the same; asking for more input than the test gives is an EOFError.
+// A program that calls exit() or sys.exit() just ends. Output is capped (a loop that never ends fills it quickly).
+export const HARNESS_STDIO = String.raw`
+import io as _nm7_io, json as _nm7_json, os as _nm7_os, sys as _nm7_sys, tempfile as _nm7_tmp, traceback as _nm7_tb
+
+_NM7_OUT_LIMIT = 200000
+
+class _Nm7Out(_nm7_io.StringIO):
+    def write(self, s):
+        if self.tell() > _NM7_OUT_LIMIT:
+            raise RuntimeError("Your code printed too much (over 200,000 characters). Look for a loop that never ends.")
+        return super().write(s)
+
+def _nm7_swhere(e):
+    if isinstance(e, SyntaxError):
+        return "Line " + str(e.lineno) + ": " + type(e).__name__ + ": " + str(e.msg)
+    tail = _nm7_tb.format_exception_only(type(e), e)[-1].strip()
+    mine = [f for f in _nm7_tb.extract_tb(e.__traceback__) if f.filename == "<code>"]
+    return ("Line " + str(mine[-1].lineno) + ": " + tail) if mine else tail
+
+def _nm7_stdio(code, cases_json):
+    try:
+        compiled = compile(code, "<code>", "exec")
+    except SyntaxError as e:
+        return _nm7_json.dumps({"error": _nm7_swhere(e)})
+    results = []
+    real_out, real_in = _nm7_sys.stdout, _nm7_sys.stdin
+    home = _nm7_os.getcwd()
+    for case in _nm7_json.loads(cases_json):
+        buf = _Nm7Out()
+        src = _nm7_io.StringIO(str(case.get("in") or "").replace("\r\n", "\n"))
+
+        def _input(prompt="", _src=src):
+            line = _src.readline()
+            if not line:
+                raise EOFError("your code asked for more input than this test gives (input() found no more lines)")
+            return line[:-1] if line.endswith("\n") else line
+
+        row = {"out": "", "error": ""}
+        try:
+            work = _nm7_tmp.mkdtemp(prefix="nm7-")
+            _nm7_os.chdir(work)
+            for name, text in (case.get("files") or {}).items():
+                with open(name, "w", encoding="utf-8") as f:
+                    f.write(text)
+            _nm7_sys.stdout, _nm7_sys.stdin = buf, src
+            exec(compiled, {"__name__": "__main__", "input": _input})
+        except SystemExit:
+            pass
+        except RecursionError:
+            row["error"] = "RecursionError: too many calls inside calls (is there a base case?)"
+        except BaseException as e:
+            row["error"] = _nm7_swhere(e)
+        finally:
+            _nm7_sys.stdout, _nm7_sys.stdin = real_out, real_in
+            _nm7_os.chdir(home)
+        row["out"] = buf.getvalue()[:20000]
+        results.append(row)
+    return _nm7_json.dumps({"tests": results})
+`;

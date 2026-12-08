@@ -35,6 +35,7 @@ from app.core.config import get_settings
 from app.core.db import (
     APTITUDE_ANSWERS,
     APTITUDE_TESTS,
+    BASICS_CHECKPOINTS,
     COLLEGE_REQUESTS,
     DAILY_PROGRESS,
     DB,
@@ -557,6 +558,9 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "dailyPractice": [
             _clean(x, ("_id", "user_id")) async for x in db[DAILY_PROGRESS].find({"user_id": uid})
         ],  # Nm7 Practice: daily set items done per day (for the streak)
+        "basicsCheckpoints": [
+            _clean(x, ("_id", "user_id")) async for x in db[BASICS_CHECKPOINTS].find({"user_id": uid})
+        ],  # Nm7 Practice: Programming basics checkpoints (badges)
         "aptitudeAnswers": [
             _clean(x, ("_id", "user_id")) async for x in db[APTITUDE_ANSWERS].find({"user_id": uid})
         ],  # Nm7 Practice: placement aptitude answers

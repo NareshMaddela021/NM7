@@ -1,0 +1,90 @@
+from kit import P, bug, predict
+
+NAME = "Input"
+LEARN = [
+    "input() reads one line typed by the user and gives it to you as text (a str).",
+    "Store it: name = input(). Each call to input() reads the next line.",
+    "Input is always text. For a number, convert it: age = int(input()) or price = float(input()).",
+    "Here the tests type the input for you: the Testcase panel shows each line that input() will read.",
+    "A message inside input(\"Your name: \") is not printed in these tests, so input() and input(\"...\") read the same.",
+]
+EXAMPLE = """
+name = input()
+age = int(input())
+print("Hello", name)
+print("In 5 years you will be", age + 5)
+"""
+EXAMPLE_INPUT = "Meena\n19\n"
+CHECKPOINT = [
+    predict("What does this print? (x stands for what input() gives when the user types 4.)", 'x = "4"  # what input() would give\nprint(x + x)', ["8", "44", "4 4", "16"], 1, "input() gives text, so x + x joins \"4\" and \"4\"."),
+    predict("What does this print? (x stands for what input() gives when the user types 4.)", 'x = int("4")  # int(input())\nprint(x + x)', ["8", "44", "4", "An error"], 0, "int() turns the text into a number, so 4 + 4 is 8."),
+    predict("What does this print?", 'line = "  hi  "\nprint(len(line.strip()))', ["6", "2", "4", "0"], 1, "strip() removes spaces at both ends, leaving hi, which has 2 letters."),
+    bug("The user types 10. Why does this fail?", 'n = input()\nprint(n + 5)', ["input() needs a message", "n is text, so n + 5 mixes text and a number", "print cannot add", "5 must be in quotes"], 1, "Convert first: n = int(input())."),
+    bug("This should read two numbers on two lines and print their sum. Which line has the bug?", "a = int(input())\nb = input()\nprint(a + b)", ["Line 1", "Line 2", "Line 3", "No bug"], 1, "b is still text. It needs int(input()) too."),
+]
+
+PROBLEMS = [
+    P("type", "Say hello", "Type this program. It reads a name and greets that person. The test types the name for you.",
+      'name = input()\nprint("Hello,", name)',
+      tests=["Asha\n", "Ravi\n", "Kiran\n", "Zoya\n"],
+      hints=["input() reads the name the test types.", "The comma in print() adds a space after Hello,."],
+      mistake='Printing "Hello, name" in quotes. That prints the word name instead of the real name.'),
+    P("type", "Double a number", "Type this program. It reads a whole number and prints twice its value.",
+      "n = int(input())\nprint(n * 2)",
+      tests=["4\n", "15\n", "0\n", "-3\n"],
+      hints=["int() turns the typed text into a number.", "n * 2 doubles it."],
+      mistake="Leaving out int(). Then n is text, and n * 2 repeats it: 44 instead of 8."),
+    P("fix", "Fix the sum", "This program reads two whole numbers, one per line, and should print their sum. It prints them joined instead. Fix it.",
+      "a = int(input())\nb = int(input())\nprint(a + b)",
+      starter="a = input()\nb = input()\nprint(a + b)",
+      tests=["3\n4\n", "10\n25\n", "100\n1\n", "7\n0\n"],
+      hints=["input() gives text, and text + text joins.", "Wrap each input() in int()."],
+      mistake="Converting only one of them. Then Python cannot add text and a number."),
+    P("fix", "Fix the float", "This program reads a price like `12.5` and should print double the price. It crashes. Fix it.",
+      "price = float(input())\nprint(price * 2)",
+      starter="price = int(input())\nprint(price * 2)",
+      tests=["12.5\n", "3.25\n", "100.0\n", "0.5\n"],
+      hints=["int() cannot read a number with a point.", "float() reads numbers like 12.5."],
+      mistake="Using int(float(input())). That loses the .5 and gives the wrong answer."),
+    P("change", "Greet with age", "The program reads a name and prints `Hi <name>`. Change it so it also reads an age on the next line and prints a second line `Age <age>`.",
+      'name = input()\nage = input()\nprint("Hi", name)\nprint("Age", age)',
+      starter='name = input()\nprint("Hi", name)',
+      tests=["Asha\n20\n", "Ravi\n31\n", "Nila\n18\n"],
+      hints=["Each input() reads the next line.", "Add age = input() and a second print()."],
+      mistake="Reading the age before the name. The name is on the first line of input."),
+    P("write", "Square it", "Read a whole number and print its square (the number times itself).",
+      "n = int(input())\nprint(n * n)",
+      tests=["5\n", "12\n", "0\n", "-4\n"],
+      hints=["Read with int(input()).", "The square of n is n * n (or n ** 2)."],
+      mistake="Writing n * 2. That doubles the number; the square is n * n."),
+    P("write", "Full name", "Read a first name and a last name, on two lines, and print the full name with one space between them.",
+      "first = input()\nlast = input()\nprint(first, last)",
+      tests=["Asha\nRao\n", "Ravi\nKumar\n", "Li\nWei\n"],
+      hints=["Call input() twice.", "print(first, last) adds the space for you."],
+      mistake="Using first + last, which prints the names stuck together without a space."),
+    P("write", "Rectangle area", "Read the length and then the width of a rectangle (whole numbers, one per line) and print `Area: <area>`.",
+      'length = int(input())\nwidth = int(input())\nprint("Area:", length * width)',
+      tests=["4\n5\n", "10\n3\n", "7\n7\n", "1\n100\n"],
+      hints=["Area is length times width.", 'print("Area:", length * width)'],
+      mistake="Adding the two numbers instead of multiplying them."),
+    P("write", "Minutes to hours", "Read a number of minutes and print how many whole hours and minutes that is, as `<h> hours <m> minutes`.",
+      'total = int(input())\nprint(total // 60, "hours", total % 60, "minutes")',
+      tests=["135\n", "60\n", "59\n", "600\n"],
+      hints=["// gives the whole hours; % gives what is left.", "135 // 60 is 2 and 135 % 60 is 15."],
+      mistake="Using / instead of //, which gives 2.25 hours instead of 2."),
+    P("write", "Average of three", "Read three whole numbers, one per line, and print their average with exactly 2 digits after the point, for example `4.33`.",
+      'a = int(input())\nb = int(input())\nc = int(input())\nprint(f"{(a + b + c) / 3:.2f}")',
+      tests=["4\n4\n5\n", "10\n20\n30\n", "1\n2\n2\n", "0\n0\n1\n"],
+      hints=["Add them and divide by 3.", 'f"{value:.2f}" shows exactly 2 digits after the point.'],
+      mistake="Writing a + b + c / 3, which divides only c by 3. Put brackets around the sum."),
+    P("write", "Two on one line", "Read one line with two whole numbers separated by a space, like `7 5`, and print their product.",
+      "a, b = input().split()\nprint(int(a) * int(b))",
+      tests=["7 5\n", "10 10\n", "3 0\n", "12 4\n"],
+      hints=["input().split() breaks the line into pieces at the spaces.", "a, b = input().split() gives two pieces of text; convert each with int()."],
+      mistake="Calling int(input()) on the whole line. \"7 5\" is not a single number."),
+    P("write", "Shopping bill", "Read an item name, its price (a whole number) and the quantity, each on its own line. Print `<quantity> x <item> = <total>`, for example `3 x Pen = 30`.",
+      'item = input()\nprice = int(input())\nqty = int(input())\nprint(qty, "x", item, "=", price * qty)',
+      tests=["Pen\n10\n3\n", "Notebook\n45\n2\n", "Bag\n500\n1\n"],
+      hints=["Read the three lines in order: item, price, quantity.", "The total is price * qty; print the parts with commas."],
+      mistake="Reading the quantity before the price. The input order is item, price, quantity."),
+]

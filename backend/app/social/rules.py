@@ -251,8 +251,14 @@ def minutes(started: datetime | None, solved: datetime | None) -> int | None:
     return max(1, m) if 0 <= m <= 180 else None
 
 
+def practice_route(kind: str, pid: str) -> str:
+    """The practice page of a solved problem: /me/practice/sql|basics|coding/<id>."""
+    return f"/me/practice/{kind if kind in ('sql', 'basics') else 'coding'}/{pid}"
+
+
 def solve_text(title: str | None, kind: str, level: str | None, mins: int | None) -> str:
-    name = title or ("an SQL problem" if kind == "sql" else "a coding problem")
+    plain = {"sql": "an SQL problem", "basics": "a Programming basics problem"}
+    name = title or plain.get(kind, "a coding problem")
     lvl = f" ({LEVEL_NAMES[level]})" if level in LEVEL_NAMES else ""
     took = f" in {mins} min" if mins else ""
     return f"Solved {name}{lvl}{took}"

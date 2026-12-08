@@ -15,6 +15,12 @@ Done: an item counts for a day when it was solved during that IST day (server ti
 practice answer marked right on the aptitude page (after any number of tries), or a coding / SQL submission accepted
 (every test or dataset passed). Older solves do not count: the set is today's practice.
 
+New to coding: a student who is new to coding gets 1 Programming basics problem in place of the coding problem (the
+other 4 items are the same as everyone's). The basics problem of a day is a pure function of the date too
+(`basics_item`: a fixed shuffle of every basics problem, one a day in turn, so none repeats for 471 days). Who is new
+to coding is decided once per person per day and kept with their day (daily_progress.new_coder), so their set never
+changes during the day; see `is_new_coder` for the signal.
+
 Streak: consecutive IST days with all 5 done. One freeze per ISO week (Monday to Sunday) is used automatically on the
 first missed day of that week while a streak is running: the streak goes on (the frozen day itself is not counted).
 Today never breaks a streak while it is still going.
@@ -31,7 +37,8 @@ NO_REPEAT_DAYS = 30
 CALENDAR_DAYS = 30
 APTITUDE_GROUPS = ("quant", "reasoning", "verbal", "di")  # pseudocode ("programming") has its own slot
 PSEUDOCODE_TOPIC = "pseudocode"
-KINDS = ("aptitude", "pseudocode", "sql", "coding")
+KINDS = ("aptitude", "pseudocode", "sql", "coding", "basics")
+CODE_KINDS = ("sql", "coding", "basics")  # checked against coding_progress (the others: aptitude_answers)
 # (kind, level) per slot, in the order shown; a slot with nothing left at its level tries the other easy / medium level
 PLAN = (
     ("aptitude", "easy"),
@@ -95,6 +102,7 @@ def pools(bank: dict[str, Any]) -> dict[str, list[dict[str, str]]]:
         "pseudocode": rows(qs, lambda q: q["topic"] == PSEUDOCODE_TOPIC and q["topic"] in live),
         "sql": rows(bank.get("sqlProblems") or [], lambda p: True),
         "coding": rows(bank.get("codingProblems") or [], lambda p: True),
+        "basics": rows(bank.get("basicsProblems") or [], lambda p: True),
     }
 
 
@@ -131,6 +139,36 @@ def recent_ids(sets: list[dict[str, Any]], day: str) -> set[str]:
     return {x["id"] for s in sets if first <= s["_id"] < day for x in s.get("items") or []}
 
 
+# ---------- new to coding: a basics problem in place of the coding one ----------
+
+
+def basics_item(day: str, basics: list[dict[str, str]]) -> dict[str, str] | None:
+    """The day's Programming basics problem: {id, kind: "basics", topic, level}, from a fixed shuffle of every basics
+    problem (seeded, so the order never depends on the server), one a day in turn; None when there are none."""
+    if not basics:
+        return None
+    order = sorted(basics, key=lambda x: x["id"])
+    random.Random("nm7-daily-basics").shuffle(order)
+    n = date.fromisoformat(day).toordinal()
+    x = order[n % len(order)]
+    return {"id": x["id"], "kind": "basics", "topic": x["topic"], "level": x["level"]}
+
+
+def is_new_coder(coding_solved: int, all_badges: bool) -> bool:
+    """New to coding: no Coding practice problem solved yet (Programming basics and SQL do not count) and not every
+    basics topic badge earned. The safest signal the site already has: there is no "I am new to coding" answer
+    anywhere, and a student who has solved even one coding problem keeps the usual coding item, so nobody who already
+    codes is moved to easier work; a new student gets the basics problem until they solve their first coding problem."""
+    return coding_solved == 0 and not all_badges
+
+
+def personal(items: list[dict[str, str]], new_coder: bool, basics: dict[str, str] | None) -> list[dict[str, str]]:
+    """The day's set for one person: a new coder's coding item is swapped for the day's basics problem."""
+    if not new_coder or not basics:
+        return items
+    return [basics if x["kind"] == "coding" else x for x in items]
+
+
 # ---------- done ----------
 
 
@@ -155,7 +193,7 @@ def code_done(doc: dict[str, Any] | None, day: str) -> bool:
 
 
 def done_from(item: dict[str, str], doc: dict[str, Any] | None, day: str) -> bool:
-    return mcq_done(doc, day) if item["kind"] in ("aptitude", "pseudocode") else code_done(doc, day)
+    return code_done(doc, day) if item["kind"] in CODE_KINDS else mcq_done(doc, day)
 
 
 # ---------- streak ----------

@@ -1,4 +1,5 @@
-// One coding problem (/me/practice/coding/:id), Practice problem page 2.0. Two panels with a draggable divider (arrow keys too;
+// One coding problem (/me/practice/coding/:id) or Programming basics problem (/me/practice/basics/:id: a whole
+// program checked by its output, lib/basics.js), Practice problem page 2.0. Two panels with a draggable divider (arrow keys too;
 // double-click resets it):
 // LEFT the question (Description / Hints / Solution / My submissions), RIGHT the code: language picker (Python,
 // JavaScript, Java, C++; remembered), Format, Reset, Full screen, Layouts, the playground's editor (autosaved per
@@ -11,9 +12,10 @@ import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcBug, IcEdit, IcPlay, IcRefresh, IcStop, IcUpload } from '../../../components/icons';
 import CodeEditor from '../../playground/CodeEditor';
-import { neighbours, nextTopicStart, problemById, topicById } from '../../../lib/coding';
+import { neighbours, nextTopicStart, problemById, topicOf } from '../../../lib/coding';
+import { BASICS_BASE } from '../../../lib/basics';
 import { allCases, startCases, withAnswers } from '../../../lib/coding/cases';
-import { LANGS, langById, looksLike, starterFor } from '../../../lib/coding/langs';
+import { langById, langsOf, looksLike, starterFor } from '../../../lib/coding/langs';
 import { formatCode } from '../../../lib/coding/formatCode';
 import { allPassed, runCases, warmUp } from '../../../lib/coding/run';
 import { useProblem } from '../../../lib/codingStore';
@@ -56,7 +58,9 @@ const PHONE_TABS = [['question', 'Question'], ['code', 'Code'], ['result', 'Resu
 
 function Workspace({ p }) {
   const [prefs, setPrefs] = usePracticePrefs();
-  const { lang, layout, split, dark, fontSize } = prefs;
+  const { layout, split, dark, fontSize } = prefs;
+  const LANGS = langsOf(p); // a Programming basics problem: only the languages it has a starter and a solution in
+  const lang = LANGS.some((l) => l.id === prefs.lang) ? prefs.lang : LANGS[0].id;
   const store = useProblem(p.id);
   const { saved } = store;
   const phone = usePhone();
@@ -131,7 +135,8 @@ function Workspace({ p }) {
   };
   const reset = () => { setCode(starterFor(p, lang)); setResetKey((k) => k + 1); setResetAsk(false); };
 
-  const other = saved ? looksLike(lang, code) : null;
+  const other0 = saved ? looksLike(lang, code) : null;
+  const other = other0 && LANGS.some((l) => l.id === other0) ? other0 : null;
   /** Keeps the code and moves it to the other language (the person typed Python with JavaScript picked, or back). */
   const switchTo = (to) => { store.setCode(to, code); setPrefs({ lang: to }); setRes(null); };
   const loadingPython = running && lang === 'python' && !pythonReady && !res?.ready;
@@ -205,7 +210,7 @@ function Workspace({ p }) {
     </>
   );
   const tests = <TestPanel p={p} tab={bottomTab} setTab={setBottomTab} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} />;
-  const question = <Question p={p} tab={leftTab} setTab={setLeftTab} lang={lang} saved={saved} />;
+  const question = <Question p={p} tab={leftTab} setTab={setLeftTab} lang={lang} saved={saved} onSawSolution={store.sawSolution} />;
 
   if (phone) {
     return (
@@ -247,6 +252,7 @@ function Workspace({ p }) {
 export default function Problem() {
   const { id } = useParams();
   const p = problemById(id);
+  const base = p?.group === 'basics' ? BASICS_BASE : '/me/practice/coding';
   if (!p) {
     return (
       <div className="stack g16">
@@ -255,19 +261,20 @@ export default function Problem() {
       </div>
     );
   }
-  const t = topicById(p.topic);
+  const t = topicOf(p);
   const { prev, next } = neighbours(p.id);
   const nextStart = next ? null : nextTopicStart(p.id);
   return (
     <div className="stack g12 pp-page">
       <DailyBack />
       <nav className="pp-top" aria-label="Problems">
-        <Link className="px-back" to={`/me/practice/coding?topic=${t.id}`}><IcArrowLeft size={16} />{t.name}</Link>
+        <Link className="px-back" to={`${base}?topic=${t.id}`}><IcArrowLeft size={16} />{t.name}</Link>
         <span className="row g8">
-          {prev ? <Link className="btn btn-outline pp-navbtn" to={`/me/practice/coding/${prev.id}`} data-testid="px-prev" aria-label="Previous problem"><IcArrowLeft size={16} />Previous</Link> : null}
-          {next ? <Link className="btn btn-outline pp-navbtn" to={`/me/practice/coding/${next.id}`} data-testid="px-next" aria-label="Next problem">Next<IcArrowRight size={16} /></Link> : null}
-          {!next && nextStart ? <Link className="btn btn-outline pp-navbtn" to={`/me/practice/coding/${nextStart.id}`} data-testid="px-next-topic" aria-label={`Next topic: ${topicById(nextStart.topic).name}`}>Next topic<IcArrowRight size={16} /></Link> : null}
-          {!next && !nextStart ? <Link className="btn btn-outline pp-navbtn" to="/me/practice/coding" data-testid="px-all-topics">Back to all topics</Link> : null}
+          {prev ? <Link className="btn btn-outline pp-navbtn" to={`${base}/${prev.id}`} data-testid="px-prev" aria-label="Previous problem"><IcArrowLeft size={16} />Previous</Link> : null}
+          {next ? <Link className="btn btn-outline pp-navbtn" to={`${base}/${next.id}`} data-testid="px-next" aria-label="Next problem">Next<IcArrowRight size={16} /></Link> : null}
+          {!next && p.group === 'basics' ? <Link className="btn btn-outline pp-navbtn" to={`${BASICS_BASE}/checkpoint/${t.id}`} data-testid="pb-to-checkpoint">Checkpoint</Link> : null}
+          {!next && nextStart ? <Link className="btn btn-outline pp-navbtn" to={`${base}/${nextStart.id}`} data-testid="px-next-topic" aria-label={`Next topic: ${topicOf(nextStart).name}`}>Next topic<IcArrowRight size={16} /></Link> : null}
+          {!next && !nextStart ? <Link className="btn btn-outline pp-navbtn" to={base} data-testid="px-all-topics">Back to all topics</Link> : null}
         </span>
       </nav>
       <Workspace key={p.id} p={p} />

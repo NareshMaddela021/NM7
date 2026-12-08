@@ -161,6 +161,7 @@ from app.projects.router import router as projects_router
 from app.reports import api as public_reports
 from app.runner import router as runner
 from app.seek import aptitude as seek_aptitude
+from app.seek import basics as seek_basics
 from app.seek import coding as seek_coding
 from app.seek import daily as seek_daily
 from app.seek import demo as seek_demo
@@ -509,6 +510,7 @@ def create_app() -> FastAPI:
     app.include_router(seek_coding.me)  # /api/me/coding (Nm7 Practice: coding problems, code and solves)
     app.include_router(seek_aptitude.me)  # /api/me/aptitude (Nm7 Practice: aptitude answers and tests)
     app.include_router(seek_daily.me)  # /api/me/daily (Nm7 Practice: daily set, streak)
+    app.include_router(seek_basics.me)  # /api/me/basics (Nm7 Practice: Programming basics checkpoints, certificate)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)
     app.include_router(social_shares.me)  # /api/me/shares (share cards: make, list, delete, the milestone prompt)
     app.include_router(social_shares.public)  # /api/public/s/{code} (the public card page, its image and link preview)

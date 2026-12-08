@@ -14,6 +14,7 @@ export const SOURCE_NAME = {
   mock: 'Mock tests',
   proof: 'Learning-path tasks',
   essay: 'Essays',
+  basics: 'Programming basics',
 };
 
 /** How points are earned, in the order shown under "How points work". */
@@ -25,6 +26,8 @@ export const POINTS_RULES = [
   ['Mock test', 'Your score % (up to 100), once per test a day; half with 3 or more tab-switch warnings'],
   ['Learning-path task done with proof', '25'],
   ['Essay checked by AI', 'Overall score × 3 (up to 30)'],
+  ['Programming basics problem, first solve', '5 (0 if you opened the solution first)'],
+  ['Programming basics checkpoint passed', '10, once per topic'],
 ];
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

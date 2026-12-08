@@ -29,7 +29,7 @@ export function headline(res) {
 }
 
 /** The function gave back nothing (Python None, JavaScript undefined) where the answer is not itself null. */
-export const returnedNothing = (c) => !c.error && (c.got === 'null' || c.got === '') && c.expected !== 'null';
+export const returnedNothing = (c) => !c.stdio && !c.error && (c.got === 'null' || c.got === '') && c.expected !== 'null';
 
 function Nothing() {
   return (
@@ -72,18 +72,38 @@ function Testcase({ p, cases, setCases }) {
       <CaseTabs count={cases.length} active={k} setActive={setActive}
         onAdd={() => { setCases([...cases, { args: [...(cases[cases.length - 1]?.args || params.map(() => ''))] }]); setActive(cases.length); }}
         onRemove={(i) => { setCases(cases.filter((_, n) => n !== i)); setActive(Math.max(0, i - 1)); }} />
-      {c && params.map((x, j) => (
+      {c && p.kind === 'stdio' && (
+        <label key={`${k}-in`} className="stack g4">
+          <span className="small muted">Input (what input() reads, one line each)</span>
+          <textarea className="input pp-arg pb-stdin" rows={Math.min(8, Math.max(2, String(c.args[0] ?? '').split('\n').length))} value={c.args[0] ?? ''} onChange={(e) => edit(0, e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" placeholder="(no input)" data-testid="pp-stdin" />
+        </label>
+      )}
+      {c && p.kind !== 'stdio' && params.map((x, j) => (
         <label key={`${k}-${j}`} className="stack g4">
           <span className="small muted"><code>{x.name} =</code></span>
           <input className="input pp-arg" value={c.args[j] ?? ''} onChange={(e) => edit(j, e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" data-testid={`pp-arg-${j}`} />
         </label>
       ))}
-      <p className="muted small">Change a value to try your own case. Your own cases show your output; only the problem’s cases have an expected answer.</p>
+      <p className="muted small">{p.kind === 'stdio' ? 'Change the input to try your own. Only the problem’s own inputs have an expected output.' : <>Change a value to try your own case. Your own cases show your output; only the problem’s cases have an expected answer.</>}</p>
     </div>
   );
 }
 
-function Detail({ c }) {
+function StdioDetail({ c, mistake }) {
+  return (
+    <div className="stack g8" data-testid="pb-detail">
+      <div className="stack g4"><span className="small muted">Input</span><pre className="px-pre">{c.input === '' ? '(no input)' : c.input}</pre></div>
+      {c.message && <p className="px-note bad" data-testid="pb-message">{c.message}</p>}
+      {c.expected !== '' && <div className="stack g4"><span className="small muted">Expected output</span><pre className="px-pre">{c.expected}</pre></div>}
+      <div className="stack g4"><span className="small muted">Your output</span><pre className={`px-pre ${c.ok === false ? 'pp-wrong' : ''}`} data-testid="pb-got">{c.got === '' ? '(nothing printed)' : c.got}</pre></div>
+      {c.error && <div className="stack g4"><span className="small muted">Error</span><pre className="px-note bad">{c.error}</pre></div>}
+      {mistake && c.ok === false && <div className="pp-mistake" data-testid="pb-mistake"><strong className="small">Common mistake</strong><p>{mistake}</p></div>}
+    </div>
+  );
+}
+
+function Detail({ c, mistake }) {
+  if (c.stdio) return <StdioDetail c={c} mistake={mistake} />;
   return (
     <div className="stack g8">
       <div className="stack g4"><span className="small muted">Input</span><pre className="px-pre">{c.input}</pre></div>
@@ -96,7 +116,7 @@ function Detail({ c }) {
   );
 }
 
-export function Result({ res, loadingPython }) {
+export function Result({ res, loadingPython, mistake = '' }) {
   const [pick, setPick] = useState(-1);
   if (!res) return <p className="muted" data-testid="pp-result">Run your code to see the results here.</p>;
   if (res.status === 'running') return <p className="px-note" role="status" data-testid="pp-result">{loadingPython ? 'Loading Python (first time only)...' : res.kind === 'submit' ? 'Checking every test...' : 'Running...'}</p>;
@@ -120,8 +140,8 @@ export function Result({ res, loadingPython }) {
         {res.kind === 'submit' && <span className="muted small">{known.filter((c) => c.ok).length} / {known.length} tests passed</span>}
       </p>
       {res.kind === 'submit'
-        ? (firstBad >= 0 && <><span className="small muted">First failed test</span><Detail c={res.cases[firstBad]} /></>)
-        : <><CaseTabs count={res.cases.length} active={k} setActive={setPick} results={res.cases} /><Detail c={res.cases[k]} /></>}
+        ? (firstBad >= 0 && <><span className="small muted">First failed test</span><Detail c={res.cases[firstBad]} mistake={mistake} /></>)
+        : <><CaseTabs count={res.cases.length} active={k} setActive={setPick} results={res.cases} /><Detail c={res.cases[k]} mistake={mistake} /></>}
     </div>
   );
 }
@@ -134,7 +154,7 @@ export default function TestPanel({ p, tab, setTab, cases, setCases, res, loadin
         <button type="button" role="tab" aria-selected={tab === 'result'} className="pp-tab" onClick={() => setTab('result')} data-testid="pp-tab-result">Test result</button>
       </div>
       <div className="pp-body">
-        {tab === 'cases' ? <Testcase p={p} cases={cases} setCases={setCases} /> : <Result key={res?.at || 0} res={res} loadingPython={loadingPython} />}
+        {tab === 'cases' ? <Testcase p={p} cases={cases} setCases={setCases} /> : <Result key={res?.at || 0} res={res} loadingPython={loadingPython} mistake={p.kind === 'stdio' ? p.mistake : ''} />}
       </div>
     </section>
   );

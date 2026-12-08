@@ -3,6 +3,7 @@
 // constraints, hint, fn, sig, tests } where tests is the RAW JSON text of [[args, expected], ...]: some expected
 // values are bigger than 2^53, so the tests are never parsed in JavaScript; Python reads them (see lib/coding/).
 import TOPICS_FILE from '../content/coding/topics.json';
+import { BASICS_TOPICS, basicsProblemById, basicsTopicById } from './basics';
 
 const FILES = import.meta.glob('../content/coding/problems/*.json', { eager: true, import: 'default' });
 
@@ -22,13 +23,17 @@ export const PROBLEMS = TOPICS.flatMap((t) => t.problems);
 const INDEX = Object.fromEntries(PROBLEMS.map((p, i) => [p.id, i]));
 
 export const topicById = (id) => TOPICS.find((t) => t.id === id) || null;
-export const problemById = (id) => (id in INDEX ? PROBLEMS[INDEX[id]] : null);
+/** A coding problem, or a Programming basics problem (lib/basics.js: same page and engine, its own list). */
+export const problemById = (id) => (id in INDEX ? PROBLEMS[INDEX[id]] : basicsProblemById(id));
+/** The topic a problem is in, from its own group (a basics topic id may match a coding topic id). */
+export const topicOf = (p) => (!p ? null : p.group === 'basics' ? basicsTopicById(p.topic) : topicById(p.topic));
+const topicsOf = (p) => (p?.group === 'basics' ? BASICS_TOPICS : TOPICS);
 
 /** The problems before and after this one in its topic (for Previous / Next). */
 export function neighbours(id) {
   const p = problemById(id);
   if (!p) return { prev: null, next: null };
-  const list = topicById(p.topic).problems;
+  const list = topicOf(p).problems;
   const i = list.findIndex((x) => x.id === id);
   return { prev: list[i - 1] || null, next: list[i + 1] || null };
 }
@@ -38,7 +43,8 @@ export function neighbours(id) {
 export function nextTopicStart(id) {
   const p = problemById(id);
   if (!p || neighbours(id).next) return null;
-  const t = TOPICS[TOPICS.findIndex((x) => x.id === p.topic) + 1];
+  const all = topicsOf(p);
+  const t = all[all.findIndex((x) => x.id === p.topic) + 1];
   if (!t || !t.live) return null;
   return t.problems.find((x) => x.level === 'easy') || t.problems[0];
 }
@@ -70,13 +76,13 @@ export const solutionNotes = (p) => Object.fromEntries(['how', 'time', 'space', 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** Problems in a topic (or all topics) that match the level and the words typed (title, id or topic name). */
-export function filterProblems({ topic = '', level = 'all', q = '' } = {}) {
+export function filterProblems({ topic = '', level = 'all', q = '', list = PROBLEMS } = {}) {
   const words = norm(q).split(' ').filter(Boolean);
-  return PROBLEMS.filter((p) => {
+  return list.filter((p) => {
     if (topic && p.topic !== topic) return false;
     if (level !== 'all' && p.level !== level) return false;
     if (!words.length) return true;
-    const hay = norm(`${p.code || p.id} ${p.title} ${topicById(p.topic).name}`);
+    const hay = norm(`${p.code || p.id} ${p.title} ${topicOf(p)?.name || ''}`);
     return words.every((w) => hay.includes(w));
   });
 }

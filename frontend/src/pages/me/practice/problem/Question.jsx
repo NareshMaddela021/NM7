@@ -5,6 +5,7 @@ import { IcCheck, IcChevronDown, IcLock, IcX } from '../../../../components/icon
 import { examplesOf, hintsOf, similarOf, solutionNotes, solutionOf, topicById } from '../../../../lib/coding';
 import { LANGS, langById } from '../../../../lib/coding/langs';
 import { Level } from '../PracticeHome';
+import { BasicsDescription, BasicsSolution } from './BasicsParts';
 
 export const LEFT_TABS = [['desc', 'Description'], ['hints', 'Hints'], ['solution', 'Solution'], ['subs', 'My submissions']];
 
@@ -145,21 +146,25 @@ function Submissions({ list }) {
   );
 }
 
-export default function Question({ p, tab, setTab, lang, saved }) {
+export default function Question({ p, tab, setTab, lang, saved, onSawSolution = () => {} }) {
   const solved = !!saved?.solved;
+  const basics = p.group === 'basics';
+  const locked = basics ? !solved && !saved?.sawSolution : !solved;
   return (
     <section className="pp-pane pp-question" aria-label="The question">
       <div className="pp-tabs-wrap"><div className="pp-tabs" role="tablist" aria-label="Question">
         {LEFT_TABS.map(([k, label]) => (
           <button key={k} type="button" role="tab" id={`pp-lt-${k}`} aria-selected={tab === k} aria-controls="pp-left-body" className="pp-tab" onClick={() => setTab(k)} data-testid={`pp-tab-${k}`}>
-            {k === 'solution' && !solved && <IcLock size={14} />}{k === 'subs' ? <><span className="pp-lt-long">{label}</span><span className="pp-lt-short">Submissions</span></> : label}
+            {k === 'solution' && locked && <IcLock size={14} />}{k === 'subs' ? <><span className="pp-lt-long">{label}</span><span className="pp-lt-short">Submissions</span></> : label}
           </button>
         ))}
       </div></div>
       <div className="pp-body" id="pp-left-body" role="tabpanel" aria-labelledby={`pp-lt-${tab}`}>
-        {tab === 'desc' && <Description p={p} solved={solved} />}
+        {tab === 'desc' && (basics ? <BasicsDescription p={p} solved={solved} lang={lang} /> : <Description p={p} solved={solved} />)}
         {tab === 'hints' && <Hints hints={hintsOf(p)} />}
-        {tab === 'solution' && <Solution key={p.id} p={p} lang={lang} solved={solved} />}
+        {tab === 'solution' && (basics
+          ? <BasicsSolution key={p.id} saved={saved} onSaw={onSawSolution}><SolutionBody p={p} lang={lang} /></BasicsSolution>
+          : <Solution key={p.id} p={p} lang={lang} solved={solved} />)}
         {tab === 'subs' && <Submissions list={saved?.submissions || []} />}
       </div>
     </section>
