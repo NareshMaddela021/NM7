@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { IcAlert, IcCheck, IcRefresh, IcSwap, IcUndo, IcUpload, IcX } from '../../../components/icons';
 import ProofShown from '../../../components/ProofShown';
+import { FirstSolveShare } from '../../../components/PracticeShare';
 import { LEVEL_NAME } from '../../../lib/coding';
 import { newAttempt, passMark, quizFor, quizState, taskId } from '../../../lib/stepQuiz';
 import { MAX_TEXT, MAX_URL, MIN_WORDS, PROOFS, PROOF_LABEL, STATUS_LABEL, fileError, fileSize, normTask, normValue, proofError, stepTaskProgress, taskStatus, wordCount } from '../../../lib/taskProof';
@@ -112,7 +113,7 @@ function ProofInput({ id, kind, initial, busy, onSave, onCancel }) {
   );
 }
 
-function Task({ id, task, value, onAction }) {
+function Task({ id, task, value, onAction, slug }) {
   const v = normValue(value, task.proof);
   const status = taskStatus(value);
   const [editing, setEditing] = useState(false);
@@ -120,9 +121,14 @@ function Task({ id, task, value, onAction }) {
   const [kind, setKind] = useState(v.proof?.type || task.proof);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [share, setShare] = useState(null); // the server's share block after "Mark as done" (first time only)
   const run = async (action) => {
     setBusy(true); setError('');
-    try { await onAction(action); if (action.kind === 'proof' || action.kind === 'file') setEditing(false); } catch (e) { setError(e.message || 'Could not save. Please try again.'); } finally { setBusy(false); }
+    try {
+      const r = await onAction(action);
+      if (action.kind === 'proof' || action.kind === 'file') setEditing(false);
+      setShare(action.kind === 'done' && action.on ? r?.share || null : null);
+    } catch (e) { setError(e.message || 'Could not save. Please try again.'); } finally { setBusy(false); }
   };
   const showInput = !v.proof || editing;
   return (
@@ -165,6 +171,7 @@ function Task({ id, task, value, onAction }) {
           <span>Show on my Job Profile</span>
         </label>
       )}
+      {v.done && slug && <FirstSolveShare share={share} what={{ kind: 'proof', item: `${slug}:${id}` }} label="Share this" testid={`${id}-share`} />}
       {error && <span className="xs error" role="alert">{error}</span>}
     </li>
   );
@@ -199,7 +206,7 @@ export default function StepPractice({ slug, step, prog, recordQuiz, taskAction 
           <span className="lp-bar" role="progressbar" aria-label="Hands-on tasks done" aria-valuemin={0} aria-valuemax={tp.m} aria-valuenow={tp.n}><span style={{ width: `${tp.pct}%` }} /></span>
           <span className="xs muted">Add proof of your work to finish a task. Done tasks can show on your Job Profile if you tick it.</span>
           <ul className="lp-tasks">
-            {tasks.map((t, i) => <Task key={ids[i]} id={ids[i]} task={t} value={prog.tasks?.[ids[i]]} onAction={(a) => taskAction(ids[i], a)} />)}
+            {tasks.map((t, i) => <Task key={ids[i]} id={ids[i]} slug={slug} task={t} value={prog.tasks?.[ids[i]]} onAction={(a) => taskAction(ids[i], a)} />)}
           </ul>
         </div>
       )}

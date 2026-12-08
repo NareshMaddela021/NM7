@@ -14,6 +14,8 @@ answer to each question (right or not, solved once right, tries) and the timed t
   GET  /api/me/aptitude/tests/{id}         one test with every item
 
 A practice answer marked right earns 2 practice points the first time (app/seek/points.py); the timed tests earn none.
+A right answer's reply also carries `share` (app/social/practice.py): the once-a-day "Today's set done" panel or
+first-practice note, and firstSolve (the first right answer to that question; never true on a repeat).
 Like coding practice, a right answer is the browser's word: practice never counts as a verified score (only official
 skill checks do). DPDP: both collections are in the retention schedule (3 years after the last change, owner can set
 90 days to 5 years), are deleted with the account (app/me/erase.py) and are in "Download my data".
@@ -36,6 +38,7 @@ from app.core.schemas import CamelModel
 from app.core.time import now
 from app.me.service import ms
 from app.seek import daily, points
+from app.social import practice as social_practice
 from app.trust import retention as R
 
 me = APIRouter(prefix="/api/me/aptitude", tags=["job seekers"])
@@ -208,12 +211,17 @@ async def answer(qid: str, body: AnswerIn, auth: CustomerAuth, db: DB) -> dict[s
         upsert=True,
         return_document=True,
     )
-    if body.right and not doc.get("solved_at"):
-        await db[APTITUDE_ANSWERS].update_one({"_id": doc["_id"]}, {"$set": {"solved_at": t}})
-    if body.right:
-        await daily.mark_solved(db, uid, qid, t)  # counts for today's daily set when it is one of its items
-        await points.on_answer(db, uid, qid, t)  # practice points: 2, once per question (never raises)
-    return answer_view(doc)
+    if not body.right:
+        return answer_view(doc)
+    first = False
+    if not doc.get("solved_at"):  # the first right answer: only one request can set solved_at
+        r = await db[APTITUDE_ANSWERS].update_one({"_id": doc["_id"], "solved_at": None}, {"$set": {"solved_at": t}})
+        first = bool(r.modified_count)
+    in_set = await daily.mark_solved(db, uid, qid, t)  # counts for today's daily set when it is one of its items
+    got = await points.on_answer(db, uid, qid, t)  # practice points: 2, once per question (never raises)
+    # share after practice: the "Today's set done" panel, the first-practice note, the first-solve Share button
+    share = await social_practice.after_practice(db, uid, in_set=in_set, got=got, first_solve=first, at=t)
+    return {**answer_view(doc), "share": share}
 
 
 class ItemIn(CamelModel):

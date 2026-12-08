@@ -1,7 +1,7 @@
 // Customer dashboard frame: a grouped side menu on desktop, bottom tab bar + a grouped "More" sheet on phones (round P:
 // the new design; the links and their order inside each group are unchanged). Round W: the frame is components/AppShell
 // (full width, a full-height side menu that folds to icons); phones keep the bottom tabs (phone="none").
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import { useMe, unreadCount, syncFromBuilder, reloadMe } from '../../lib/customerStore';
@@ -116,6 +116,12 @@ export default function MeLayout() {
   const student = useAuth().user?.activeRole === 'student';
   const role = student ? 'student' : 'seeker';
   const toast = useToast();
+  // a notification when friends send something new (a card, a note) while the dashboard is open; the badge stays
+  const seenFriends = useRef(null);
+  useEffect(() => {
+    if (seenFriends.current !== null && friendsUnread > seenFriends.current) toast?.('New from your friends. See Messages, Friends.');
+    seenFriends.current = friendsUnread;
+  }, [friendsUnread]); // eslint-disable-line react-hooks/exhaustive-deps
   const [simple, setSimple] = useState(null);
   // the menu in the person's own order (Edit menu; saved on the account, the same on phone and computer). Which order:
   // their own saved menu > Admin's default for their role (Admin > Setup > Dashboard menu) > Nm7's built-in order

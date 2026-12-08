@@ -11,6 +11,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const calls = [];
 let overview;
 let shares;
+let thread;
 const ASHA = { id: 'u-asha', name: 'Asha Rao', initials: 'AR', streak: 4, unread: 2, last: 'Note' };
 vi.mock('../../services/http', async (real) => {
   const mod = await real();
@@ -23,7 +24,7 @@ vi.mock('../../services/http', async (real) => {
       if (url === '/api/me/friends/unread') return { unread: 0 };
       if (url === '/api/me/shares' && !opts.method) return shares;
       if (url.startsWith('/api/me/shares/')) return null;
-      if (url.endsWith('/messages') && !opts.method) return { messages: [{ id: 'm1', mine: false, kind: 'reaction', reaction: 'fire', at: Date.now() }] };
+      if (url.endsWith('/messages') && !opts.method) return { messages: thread };
       if (url.endsWith('/messages')) return { id: `m${calls.length}`, mine: true, at: Date.now(), ...opts.body, card: opts.body.share ? { code: opts.body.share, action: 'Solved Two sum (Easy)', url: `/s/${opts.body.share}` } : undefined };
       return {};
     }),
@@ -62,6 +63,7 @@ beforeEach(() => {
     cardsLeftToday: 20,
     noteMax: 200,
   };
+  thread = [{ id: 'm1', mine: false, kind: 'reaction', reaction: 'fire', at: Date.now() }];
   shares = [{ code: 'abcd2345', action: 'Solved Two sum (Easy)', createdAt: Date.now(), views: 3, url: 'https://nm7.si/s/abcd2345?ref=ASHA7', short: 'https://nm7.si/s/abcd2345' }];
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -110,6 +112,30 @@ describe('FriendsPanel', () => {
     await click('[data-testid="fr-card-send"]');
     expect(sent((c) => c.url.endsWith('/messages')).at(-1).body).toEqual({ kind: 'card', share: 'abcd2345' });
     expect(qa('[data-testid="fr-msg"]').at(-1).textContent).toContain('Share card');
+  });
+
+  it('a private card from a practice page: what they did, a button to the same page, reactions', async () => {
+    thread = [
+      { id: 'm1', mine: false, kind: 'card', text: 'Your turn', at: Date.now(), card: { kind: 'streak', action: '6-day practice streak', streak: 6, points: 40, route: '/me/practice/daily', private: true } },
+      { id: 'm2', mine: false, kind: 'card', at: Date.now(), card: { kind: 'solved', action: 'Solved an aptitude question (Medium)', level: 'medium', route: '/me/practice/aptitude/percentages?q=apt-percentages-m3', private: true } },
+      { id: 'm3', mine: false, kind: 'card', at: Date.now(), card: { kind: 'score', action: 'Scored 72% in the TCS mock test', score: 72, outOf: 100, route: 'https://evil.example', private: true } },
+    ];
+    await show(<FriendsPanel />);
+    await click('[data-testid="fr-friend"]');
+    const cards = qa('[data-testid="fr-pcard"]');
+    expect(cards).toHaveLength(3);
+    expect(cards[0].textContent).toContain('Streak card');
+    expect(cards[0].textContent).toContain('Day 6 streak · +40 points today');
+    expect(cards[0].textContent).toContain('Your turn');
+    expect(cards[0].querySelector('[data-testid="fr-pcard-go"]').getAttribute('href')).toBe('/me/practice/daily');
+    expect(cards[0].querySelector('[data-testid="fr-pcard-go"]').textContent).toBe('Open Daily practice');
+    expect(cards[1].querySelector('[data-testid="fr-pcard-go"]').getAttribute('href')).toBe('/me/practice/aptitude/percentages?q=apt-percentages-m3');
+    expect(cards[1].textContent).toContain('Try this problem');
+    expect(cards[2].textContent).toContain('72%');
+    expect(cards[2].querySelector('[data-testid="fr-pcard-go"]')).toBeNull(); // a page off the allow-list gets no button
+    expect(document.body.innerHTML).not.toContain('/s/');
+    await click(cards[0].querySelector('[data-testid="fr-pcard-react-clap"]'));
+    expect(sent((c) => c.url === '/api/me/friends/u-asha/messages').at(-1).body).toEqual({ kind: 'reaction', reaction: 'clap' });
   });
 
   it('no card can go once 20 were sent today', async () => {

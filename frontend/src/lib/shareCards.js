@@ -102,6 +102,8 @@ export const blockFriend = (uid) => http(`${F}/${id(uid)}/block`, { method: 'POS
 export const unblock = (uid) => http(`${F}/blocks/${id(uid)}`, { method: 'DELETE' });
 export const reportFriend = (uid, body) => http(`${F}/${id(uid)}/report`, { method: 'POST', body });
 export const saveFriendSettings = (body) => http(`${F}/settings`, { method: 'PUT', body });
+/** A private card to friends inside nm7 (POST /api/me/friends/cards): one friend message each, no public link. */
+export const sendCard = (body) => http(`${F}/cards`, { method: 'POST', body });
 export const makeChallenge = (problemId, title) => http('/api/me/challenges', { method: 'POST', body: { problemId, title } });
 export const getChallenge = (code) => http(`/api/me/challenges/${id(code)}`);
 export const acceptChallenge = (code) => http(`/api/me/challenges/${id(code)}/accept`, { method: 'POST' });
@@ -140,3 +142,38 @@ export function resultText(r) {
   if (r.total) parts.push(`${r.passed ?? r.total}/${r.total} tests passed`);
   return parts.join(', ') || 'Solved';
 }
+
+/* ---------- share after practice: private cards to friends ---------- */
+
+/** What a Share card can send to friends inside nm7 ({ kind, item? } as POST /api/me/friends/cards takes it; the server
+ *  works out the words and numbers from my own records), or null when this card can only be shared outside. */
+export function friendCardFor(what) {
+  if (!what) return null;
+  if (what.kind === 'streak' || what.kind === 'daily') return { kind: what.kind };
+  if (['solve', 'answer', 'mock', 'essay', 'proof'].includes(what.kind)) return what.item ? { kind: what.kind, item: what.item } : null;
+  if (what.kind === 'milestone' && /^streak\d+$/.test(what.item || '')) return { kind: 'streak' };
+  return null;
+}
+
+// The pages a card may open (the server's rules.CARD_ROUTES): only pages inside nm7, never another site.
+const CARD_ROUTES = [
+  /^\/me\/practice\/daily$/,
+  /^\/me\/practice\/(?:coding|sql)\/[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/,
+  /^\/me\/practice\/aptitude\/[a-z0-9][a-z0-9-]{1,39}(?:\?q=apt-[a-z0-9-]+-[emh][1-9][0-9]{0,2})?$/,
+  /^\/me\/practice\/mock$/,
+  /^\/me\/learn\/[a-z0-9][a-z0-9-]{1,59}$/,
+];
+export const cardRouteOk = (path) => typeof path === 'string' && CARD_ROUTES.some((r) => r.test(path));
+
+/** The button on a card in Messages, Friends: where it goes and what it says (null when the page isn't allowed). */
+export function cardButton(card) {
+  const to = card?.route;
+  if (!cardRouteOk(to)) return null;
+  if (to === '/me/practice/daily') return { to, label: 'Open Daily practice' };
+  if (to === '/me/practice/mock') return { to, label: 'Try a mock test' };
+  if (to === '/me/practice/aptitude/essay') return { to, label: 'Write an essay' };
+  if (to.startsWith('/me/learn/')) return { to, label: 'Open the learning path' };
+  return { to, label: 'Try this problem' };
+}
+
+export const CARD_TITLE = { streak: 'Streak card', score: 'Score card', solved: 'Solved card' };

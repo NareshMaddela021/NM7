@@ -3,13 +3,18 @@
 // its EXIF and keeps it only with this share) and "Show my college" (off unless ticked). Step 2 shows the card with an
 // editable message: on a phone the phone's share sheet with the image file (navigator.canShare({ files })); on a
 // laptop WhatsApp Web, LinkedIn, X, Telegram, Copy link and Download. The card never shows code or answers.
+// First option: "Send to nm7 friends (private, no public link)" (FriendPicker): it sends the card inside nm7 and makes
+// no share record or /s/ page. Only the outside apps, Copy link and Download (after "Make my card") make a public link.
 import '../styles/social.css';
 import { useEffect, useState } from 'react';
 import { Dialog, Spinner, useToast } from './ui';
 import { trackShare } from './ShareButton';
-import { IcDownload, IcCopy, IcShare } from './icons';
+import { IcDownload, IcCopy, IcShare, IcUsers } from './icons';
+import FriendPicker from './FriendPicker';
 import { useProfilePhoto, photoFileError } from '../lib/profilePhoto';
-import { SIZES, THEMES, cardFile, canShareFile, createShare, downloadFile, laptopTargets, shareFile } from '../lib/shareCards';
+import { SIZES, THEMES, cardFile, canShareFile, createShare, downloadFile, friendCardFor, laptopTargets, shareFile } from '../lib/shareCards';
+
+const PUBLIC_NOTE = 'WhatsApp, other apps, Copy link and Download make a public link: anyone with it can see the card. Delete it any time in Settings, My share cards.';
 
 const readAsDataUrl = (file) => new Promise((ok, bad) => {
   const r = new FileReader();
@@ -48,7 +53,7 @@ function Options({ f, set, hasPhoto, busy, onMake, error }) {
       <label className="row g8 small"><input type="checkbox" checked={f.showCollege} onChange={(e) => set({ showCollege: e.target.checked })} data-testid="sc-college" />Show my college</label>
       {error && <span className="error small" role="alert">{error}</span>}
       <button type="submit" className="btn btn-signal" disabled={busy} data-testid="sc-make">{busy ? <Spinner /> : null}Make my card</button>
-      <span className="xs muted">Anyone with the link can see the card. Delete it any time in Settings, My share cards.</span>
+      <span className="xs muted" data-testid="sc-public-note">{PUBLIC_NOTE}</span>
     </form>
   );
 }
@@ -86,6 +91,7 @@ export function ShareStep({ card, size, nav, onDone }) {
       <label className="field"><span className="label">Message</span>
         <textarea className="input" rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} data-testid="sc-message" /></label>
       <span className="mono xs muted" style={{ overflowWrap: 'anywhere' }} data-testid="sc-url">{card.url.replace(/^https:\/\//, '')}</span>
+      <span className="xs muted" data-testid="sc-public-note">This card has a public link. Anyone with it can see the card.</span>
       {phone && !menu ? (
         <button type="button" className="btn btn-signal" onClick={share} data-testid="sc-native"><IcShare size={16} />Share</button>
       ) : (
@@ -101,8 +107,11 @@ export function ShareStep({ card, size, nav, onDone }) {
   );
 }
 
-/** The dialog. `what`: { kind, item?, title? } as POST /api/me/shares takes them. */
-export default function ShareCardSheet({ what, onClose, nav = typeof navigator !== 'undefined' ? navigator : null }) {
+/** The dialog. `what`: { kind, item?, title? } as POST /api/me/shares takes them. `start="friends"` opens on the
+ *  friend picker (the practice panel's "Send to friends"). */
+export default function ShareCardSheet({ what, onClose, start, nav = typeof navigator !== 'undefined' ? navigator : null }) {
+  const friendCard = friendCardFor(what);
+  const [friends, setFriends] = useState(start === 'friends' && !!friendCard);
   const photo = useProfilePhoto();
   const hasPhoto = !!photo?.photo;
   const [f, setF] = useState({ size: 'square', theme: 'violet', photo: 'initials', image: null, showCollege: false });
@@ -123,9 +132,27 @@ export default function ShareCardSheet({ what, onClose, nav = typeof navigator !
     } catch (e) { setError(e.message || 'The card was not made. Please try again.'); }
     setBusy(false);
   };
+  if (friends) {
+    return (
+      <Dialog title="Send to nm7 friends" showTitle onClose={onClose}>
+        <FriendPicker card={friendCard} onDone={onClose} onBack={start === 'friends' ? null : () => setFriends(false)} />
+      </Dialog>
+    );
+  }
   return (
     <Dialog title={card ? 'Share your card' : 'Make a share card'} showTitle onClose={onClose}>
-      {card ? <ShareStep card={card} size={f.size} nav={nav} onDone={onClose} /> : <Options f={f} set={set} hasPhoto={hasPhoto} busy={busy} onMake={make} error={error} />}
+      {card ? <ShareStep card={card} size={f.size} nav={nav} onDone={onClose} /> : (
+        <div className="stack g16">
+          {friendCard && (
+            <div className="stack g4 sc-friends">
+              <button type="button" className="btn btn-signal" onClick={() => setFriends(true)} data-testid="sc-friends"><IcUsers size={16} />Send to nm7 friends (private, no public link)</button>
+              <span className="xs muted">Only the friends you pick see it, in Messages.</span>
+            </div>
+          )}
+          {friendCard && <span className="label">Or share outside nm7</span>}
+          <Options f={f} set={set} hasPhoto={hasPhoto} busy={busy} onMake={make} error={error} />
+        </div>
+      )}
     </Dialog>
   );
 }

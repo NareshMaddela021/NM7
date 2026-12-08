@@ -20,6 +20,7 @@ vi.mock('../services/http', async (real) => {
 });
 vi.mock('../lib/profilePhoto', () => ({ useProfilePhoto: () => null, photoFileError: () => null }));
 vi.mock('./ShareButton', () => ({ trackShare: vi.fn() }));
+vi.mock('./FriendPicker', () => ({ default: ({ card }) => <div data-testid="fp-mock" data-card={JSON.stringify(card)} /> }));
 
 const { default: ShareCardSheet } = await import('./ShareCardSheet');
 
@@ -108,5 +109,29 @@ describe('ShareCardSheet', () => {
     expect(writeText).toHaveBeenCalledWith('Day 3 done https://nm7.si/s/abcd2345?ref=ASHA7');
     expect(q('[data-testid="sc-download"]').disabled).toBe(false);
     expect(document.body.textContent).not.toContain('def ');
+  });
+
+  it('first option: send to nm7 friends, private, with no public card made', async () => {
+    await show(null);
+    const first = q('[data-testid="sc-friends"]');
+    expect(first.textContent).toBe('Send to nm7 friends (private, no public link)');
+    expect(first.compareDocumentPosition(q('[data-testid="sc-make"]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(q('[data-testid="sc-public-note"]').textContent).toContain('make a public link');
+    await click('[data-testid="sc-friends"]');
+    expect(JSON.parse(q('[data-testid="fp-mock"]').dataset.card)).toEqual({ kind: 'solve', item: 'c-1' });
+    expect(calls).toHaveLength(0); // no POST /api/me/shares: no share record, no /s/ page
+  });
+
+  it('opens straight on the friend picker from the practice panel', async () => {
+    await act(async () => { root.render(<ShareCardSheet what={{ kind: 'daily' }} start="friends" onClose={() => {}} nav={null} />); });
+    expect(JSON.parse(q('[data-testid="fp-mock"]').dataset.card)).toEqual({ kind: 'daily' });
+    expect(q('[data-testid="sc-make"]')).toBeNull();
+  });
+
+  it('the public card says it has a public link', async () => {
+    await show({ canShare: () => false, share: vi.fn() });
+    await click('[data-testid="sc-make"]');
+    await flush();
+    expect(q('[data-testid="sc-public-note"]').textContent).toContain('public link');
   });
 });

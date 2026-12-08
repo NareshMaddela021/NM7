@@ -24,6 +24,7 @@ import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
 import Divider from './problem/Divider';
 import DailyBack from './DailyBack';
 import SharePrompt from '../../../components/SharePrompt';
+import PracticeShare from '../../../components/PracticeShare';
 
 export { LayoutPicture, placeMenu } from './problem/EditorTools';
 import '../../../styles/practice.css';
@@ -194,9 +195,15 @@ function Workspace({ p }) {
     </div>
   );
 
-  // after an accepted submit: share a card (never the code) or challenge a friend to the same problem
+  // after an accepted submit: share a card (never the code) or challenge a friend to the same problem; the server's
+  // share block may add the once-a-day "Today's set done" panel or the first-practice note
   const solvedNow = res?.kind === 'submit' && res.status === 'ok' && allPassed(res);
-  const share = solvedNow ? <SharePrompt what={{ kind: 'solve', item: p.id, title: p.title }} label="Share this solve" text="Solved. Nice work!" challenge={p.id} title={p.title} testid="pp-share" /> : null;
+  const share = (
+    <>
+      <PracticeShare share={store.share} />
+      {solvedNow && <SharePrompt what={{ kind: 'solve', item: p.id, title: p.title }} label="Share this solve" text="Solved. Nice work!" challenge={p.id} title={p.title} testid="pp-share" />}
+    </>
+  );
   const tests = <TestPanel p={p} tab={bottomTab} setTab={setBottomTab} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} />;
   const question = <Question p={p} tab={leftTab} setTab={setLeftTab} lang={lang} saved={saved} />;
 
