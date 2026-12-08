@@ -82,10 +82,10 @@ RULES = [
     "After the contest you can practise the problems and read the solutions. Practice after the end does not change ranks or points.",
 ]
 
-R.register(R.DataType("contest_registrations", "Contest registrations (which contests you registered for, Show as Anonymous, reminders sent, tab-switch counts)",
+R.register(R.DataType("contest_registrations", "Contest registrations (which contests you registered for, Show as Anonymous, reminders sent, tab-switch and full-screen counts)",
                       1095, 90, 1825, CONTEST_REGISTRATIONS, field="at",
                       note="Deleted 3 years after the contest, or with the account"))  # fmt: skip
-R.register(R.DataType("contest_submissions", "Contest submissions (your code, language, result and time for each Submit)",
+R.register(R.DataType("contest_submissions", "Contest submissions (your code or chosen answer, language, result and time for each Submit)",
                       1095, 90, 1825, CONTEST_SUBMISSIONS, field="at",
                       note="Deleted 3 years after the contest, or with the account"))  # fmt: skip
 R.register(R.DataType("contest_entries", "Contest results (your rank, score, problems solved and time in each contest)",
@@ -174,7 +174,7 @@ async def overview(db, uid: str, at: datetime | None = None) -> dict[str, Any]:
         out["thisWeek"] = this_week(probs, nxt, t)
         if reg and (reg.get("site_at") or RU.phase(nxt, t) == "live"):
             ph = RU.phase(nxt, t)
-            out["alert"] = {"contest": nxt["_id"], "phase": ph, "text": ("Your contest has started. Good luck!" if ph == "live"
+            out["alert"] = {"contest": nxt["_id"], "kind": nxt.get("kind"), "phase": ph, "text": ("Your contest has started. Good luck!" if ph == "live"
                             else f"Your contest starts at {ist_text(nxt['start_at'])}. Get ready.")}  # fmt: skip
     past = [
         c
@@ -730,13 +730,15 @@ async def decide_flag(db, fid: str, decision: str, reason: str, actor: str, ip: 
 
 
 async def export(db, uid: str) -> dict[str, Any]:
-    """For "Download my data": my registrations, submissions (with my code), results and the copy-check flags about me
-    (the other person on a flag is not named)."""
+    """For "Download my data": my registrations (with every honesty count on the row, whichever kind wrote it), my
+    submissions (with my code, or the answer I chose: the "choice" field later kinds store), results and the copy-check
+    flags about me (the other person on a flag is not named)."""
     regs = [{"contest": r["contest_id"], "anonymous": bool(r.get("anonymous")), "registeredAt": ms(r.get("at")), "honesty": r.get("honesty") or {},
              "emailReminderAt": ms(r.get("email_at")), "siteReminderAt": ms(r.get("site_at"))}
             async for r in db[CONTEST_REGISTRATIONS].find({"user_id": uid}).sort("at", 1)]  # fmt: skip
     subs = [{"contest": s["contest_id"], "problem": s["pid"], "language": s.get("language"), "code": s.get("code"), "verdict": s.get("verdict"),
-             "passed": s.get("passed"), "total": s.get("total"), "at": ms(s.get("at")), "practice": bool(s.get("practice"))}
+             "passed": s.get("passed"), "total": s.get("total"), "at": ms(s.get("at")), "practice": bool(s.get("practice")),
+             **({"choice": s.get("choice")} if "choice" in s else {})}
             async for s in db[CONTEST_SUBMISSIONS].find({"user_id": uid}).sort("at", 1)]  # fmt: skip
     entries = [{"contest": e["contest_id"], "rank": e.get("rank"), "score": e.get("score"), "solved": e.get("solved"), "time": e.get("time"),
                 "points": e.get("points") or 0, "disqualified": bool(e.get("disqualified")), "review": e.get("review")}

@@ -475,8 +475,19 @@ def test_download_my_data_and_erase(env):
         assert exp["registrations"][0]["anonymous"] is True and exp["submissions"][0]["code"] == COPIED
         assert exp["results"][0]["rank"] == 1 and exp["copyCheckFlags"][0]["similarity"] == 1.0
         assert "u2" not in text(exp["copyCheckFlags"])  # the other person on a flag is not named
+        assert "choice" not in exp["submissions"][0]
+        # later kinds (C2's sprint) store a "choice" on submission rows and more honesty counts on the registration
+        await db[CONTEST_SUBMISSIONS].insert_one(
+            {"contest_id": "aptitude-x", "user_id": "u1", "pid": "q1", "choice": "B", "verdict": "accepted", "at": END}
+        )
+        await db[CONTEST_REGISTRATIONS].update_one(
+            {"_id": f"{CID}:u1"}, {"$set": {"honesty": {"tab": 2, "fullscreen": 1, "copy": 3}}}
+        )
+        exp = await SV.export(db, "u1")
+        assert exp["submissions"][-1]["choice"] == "B"
+        assert exp["registrations"][0]["honesty"] == {"tab": 2, "fullscreen": 1, "copy": 3}
         gone = await SV.erase(db, "u1")
-        assert gone == {"contest_registrations": 1, "contest_submissions": 1, "contest_entries": 1, "contest_flags": 1}
+        assert gone == {"contest_registrations": 1, "contest_submissions": 2, "contest_entries": 1, "contest_flags": 1}
         assert await SV.export(db, "u1") == {
             "registrations": [],
             "submissions": [],

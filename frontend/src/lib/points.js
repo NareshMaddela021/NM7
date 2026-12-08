@@ -15,6 +15,7 @@ export const SOURCE_NAME = {
   proof: 'Learning-path tasks',
   essay: 'Essays',
   basics: 'Programming basics',
+  contest: 'Contests',
 };
 
 /** How points are earned, in the order shown under "How points work". */
@@ -28,6 +29,7 @@ export const POINTS_RULES = [
   ['Essay checked by AI', 'Overall score × 3 (up to 30)'],
   ['Programming basics problem, first solve', '5 (0 if you opened the solution first)'],
   ['Programming basics checkpoint passed', '10, once per topic'],
+  ['Weekly Coding Contest', '20 for taking part; top 3 get 50, 30 or 20 more; the top 10% get 10 more. Once per contest'],
 ];
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
