@@ -205,6 +205,7 @@ export function Privacy() {
         'Skill checks: companies see your badge and level, and your scores only if you choose to share them. They never see what was watched during a check. For integrity they see only a short label (such as “Low risk” or “Reviewed by Nm7”).',
         'The Verified tag from the 10-minute check (skill, score, date and a link to check it) goes to a company only when you tick “Add my Verified tag” on that application, or turn on “Add my Verified tag” in Auto Apply 2.0: then each Auto Apply application to a matching job carries it (on Nm7, by email, on the company’s form and in your apply kit), only while the tag is valid. Turn it off any time.',
         'Colleges and other organizations: when you join a group with its join code, the organization sees the resume you chose to share, the details the group asks for (such as roll number and branch), your resume review and print status, your ATS score, whether your resume is LinkedIn-ready, drive-day check-ins, shortlists from recruiters it invited, and the offers recorded for you. You can change the shared resume or leave at any time.',
+        'My college: when you join your college on Nm7 we keep your branch, year of passing and whether you are verified (by your college email or college code). For a college email we keep only its domain, not the address. If you ask us to add a missing college, we keep the request for up to a year.',
       ],
     ]],
     ['Skill checks and vetting', [

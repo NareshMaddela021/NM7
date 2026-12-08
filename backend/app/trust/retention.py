@@ -28,6 +28,7 @@ from typing import Any
 
 from app.core.db import (
     AUDIT_LOG,
+    COLLEGE_REQUESTS,
     SKILL_ATTEMPTS,
     TRUST_DOCUMENTS,
     TRUST_RUNS,
@@ -142,6 +143,8 @@ register(DataType("webcam_snapshots", "Webcam snapshots during a test", 30, 1, 6
                   purpose="webcam_snapshots", note="Deleted by the daily job"))  # fmt: skip
 register(DataType("work_photos", "Photos of past work (practical tasks)", 30, 1, 30, VETTING_PHOTOS,
                   note="Daily job; a database expiry index also removes them at 30 days"))  # fmt: skip
+register(DataType("college_requests", "Requests to add a missing college (name, city, state, website)", 365, 30, 730,
+                  COLLEGE_REQUESTS, note="Deleted by the daily job a year after the request, or with the account"))  # fmt: skip
 register(DataType("audit_ips", "Raw IP addresses in the activity log", 30, 7, 30, clean=_audit_ips, erase=_no_user_rows,
                   runner="vetting", note="Cleared (set to empty) by the vetting daily pass once Skill checks is live"))  # fmt: skip
 register(DataType("device_hashes", "Device fingerprints on skill checks", 30, 7, 30, clean=_device_hashes,

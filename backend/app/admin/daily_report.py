@@ -82,6 +82,9 @@ STARTED = now()  # when this server process started (shown next to the deploy co
 NE = {"$ne": True}
 HTTP_CLIENT: httpx.AsyncClient | None = None  # tests put a mock transport here
 WORKFLOWS = (("nightly", "e2e.yml"), ("smoke-live", "smoke-live.yml"))
+BACKUP_WORKFLOW = "backup.yml"  # nightly MongoDB dump (.github/workflows/backup.yml); its artifact is the backup
+BACKUP_RUNS = 10  # recent backup runs read in one call
+BACKUP_LOOKUPS = 5  # at most this many artifact lookups when searching back for the last good backup
 
 # every number with a 30-day series. "state" numbers describe the moment of the snapshot (only today's run knows
 # them; backfilled days leave them empty)
@@ -344,7 +347,8 @@ async def ping_ms(db: AsyncDatabase) -> int | None:
 
 
 async def github_status() -> dict[str, Any]:
-    """The latest nightly (e2e) and smoke-live runs, when GITHUB_STATUS_TOKEN is set; else "not connected"."""
+    """The latest nightly (e2e) and smoke-live runs and the backup status, when GITHUB_STATUS_TOKEN is set; else
+    "not connected"."""
     s = get_settings()
     if not s.github_status_token:
         return {"connected": False, "runs": []}
@@ -365,10 +369,53 @@ async def github_status() -> dict[str, Any]:
             if last:
                 runs.append({"name": label, "conclusion": last.get("conclusion") or last.get("status") or "unknown",
                              "at": last.get("updated_at"), "url": last.get("html_url") or ""})  # fmt: skip
+        backup = await backup_status(client, s.github_status_repo, headers)
     finally:
         if HTTP_CLIENT is None:
             await client.aclose()
-    return {"connected": True, "runs": runs}
+    return {"connected": True, "runs": runs, "backup": backup}
+
+
+async def _artifact_bytes(client: httpx.AsyncClient, repo: str, headers: dict[str, str], run_id: Any) -> int:
+    """Total size of a run's artifacts that can still be downloaded (expired ones are gone: not a backup)."""
+    r = await client.get(f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/artifacts", headers=headers)
+    r.raise_for_status()
+    return sum(int(a.get("size_in_bytes") or 0) for a in r.json().get("artifacts") or [] if not a.get("expired"))
+
+
+async def backup_status(client: httpx.AsyncClient, repo: str, headers: dict[str, str]) -> dict[str, Any]:
+    """The last backup run (date, status, size) and the last good one.
+
+    A run counts as backed up only when it succeeded and left an artifact. A failed or cancelled run, a green run
+    with no artifact (the old "secrets not set, skipped" runs) and no runs at all are not backups. `lastGood` None
+    is "No backup yet" on the page. `error` True: GitHub didn't answer, so nothing is known.
+    """
+    out: dict[str, Any] = {"last": None, "lastGood": None, "error": False}
+    try:
+        url = f"https://api.github.com/repos/{repo}/actions/workflows/{BACKUP_WORKFLOW}/runs?per_page={BACKUP_RUNS}"
+        r = await client.get(url, headers=headers)
+        r.raise_for_status()
+        wruns = r.json().get("workflow_runs") or []
+        lookups = 0
+        for i, w in enumerate(wruns):
+            conclusion = w.get("conclusion") or w.get("status") or "unknown"
+            size = 0
+            if conclusion == "success" and lookups < BACKUP_LOOKUPS:
+                lookups += 1
+                size = await _artifact_bytes(client, repo, headers, w.get("id"))
+            item = {"at": w.get("updated_at"), "conclusion": conclusion, "url": w.get("html_url") or "",
+                    "bytes": size or None, "backedUp": size > 0}  # fmt: skip
+            if i == 0:
+                out["last"] = item
+            if item["backedUp"]:
+                out["lastGood"] = item
+                break
+            if lookups >= BACKUP_LOOKUPS:
+                break
+    except Exception as e:  # noqa: BLE001  (a GitHub hiccup never stops the report)
+        log.warning("daily report: GitHub backup status failed: %s", type(e).__name__)
+        out["error"] = True
+    return out
 
 
 async def state(db: AsyncDatabase, day: date) -> tuple[dict[str, Any], dict[str, Any]]:

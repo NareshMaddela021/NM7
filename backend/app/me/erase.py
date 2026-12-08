@@ -37,6 +37,7 @@ from app.core.db import (
     CERTIFICATES,
     CODING_DAYS,
     CODING_PROGRESS,
+    COLLEGE_REQUESTS,
     COVER_LETTERS,
     DAILY_PROGRESS,
     DRIVE_CHECKINS,
@@ -213,7 +214,9 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["linkedin"] = await gone(LINKEDIN, {"_id": user_id})
     out["tickets"] = await gone(TICKETS, mine)
     out["stories"] = await gone(STORIES, mine)
-    out["memberships"] = await _memberships(db, user_id)
+    out["memberships"] = await _memberships(db, user_id)  # with the college check, branch and year (PR C)
+    out["college_requests"] = await gone(COLLEGE_REQUESTS, mine)  # "My college isn't listed" requests (PR C)
+    await db[USERS].update_one({"_id": user_id}, {"$unset": {"college_email_proof": ""}})  # a proved college domain
     from app.trust.retention import erase_user as erase_trust
 
     out.update({f"trust_{k}": v for k, v in (await erase_trust(db, user_id)).items()})  # Vetting Trust data types
