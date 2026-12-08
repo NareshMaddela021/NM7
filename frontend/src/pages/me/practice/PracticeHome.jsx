@@ -22,7 +22,7 @@ export const SHOW_UNBUILT = false;
 
 export const ALL_TRACKS = [
   { id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python, JavaScript, Java or C++ and run the tests right here.', to: '/me/practice/coding' },
-  { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal and pseudocode questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${APT_TOTAL.toLocaleString('en-IN')} questions in ${aptTopics().length} topics, with timed tests` },
+  { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal, pseudocode and technical questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined, note: `${APT_TOTAL.toLocaleString('en-IN')} questions in ${aptTopics().length} topics, with timed tests` },
   { id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.', unbuilt: true },
   { id: 'daily', name: 'Daily practice', line: 'A short set every day across topics, to keep the habit going.', to: '/me/practice/daily', note: '2 aptitude, 1 pseudocode, 1 SQL and 1 coding question a day, about 15 minutes, with a streak' },
   { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, note: `${(SQL_TOPICS.length * SQL_PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics, SQLite in your browser` },

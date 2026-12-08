@@ -1,7 +1,8 @@
 # Placement aptitude: writing a topic
 
-Each of the 21 topics (`frontend/src/content/aptitude/topics.json`) gets 100 questions: 40 easy, 40 medium, 20 hard,
-unless its line in `topics.json` sets its own `"plan"` (Pseudocode: 300 questions, 120 / 120 / 60; see below).
+Each of the 26 topics (`frontend/src/content/aptitude/topics.json`) gets 100 questions: 40 easy, 40 medium, 20 hard,
+unless its line in `topics.json` sets its own `"plan"` (Pseudocode: 300 questions, 120 / 120 / 60; Cloud: 60,
+24 / 24 / 12; AI literacy: 40, 16 / 16 / 8; see below).
 You write them in a Python source file, `scripts/aptitude/topics/<topic>.py`, and the builder checks every question
 and writes the app's file:
 
@@ -46,6 +47,7 @@ has `PASSAGES = {"rc-1": {"title": "...", "text": "..."}}` and each of its quest
 | `code` | Pseudocode only (required): the snippet, shown monospace exactly as written; at most 40 lines of 72 characters, no tabs. |
 | `python` | Pseudocode only (required, stays in the source): the snippet translated to Python; the builder runs it. |
 | `subtopic` | Pseudocode only (stays in the source): the idea tested, e.g. `"loops"`. |
+| `excel`, `sql`, `ip`, `complexity` | Technical only (optional, stay in the source): what the builder works out itself; see Technical below. |
 
 ### How `check` is compared
 
@@ -91,6 +93,27 @@ The build also writes `scripts/aptitude/verified/pseudocode.json`: per question 
 output, the SHA-256 of the code and the translation. `aptitudeTopics.test.js` re-checks the app's file against it
 without Python (the code shown is the code that ran, the output is the answer and no other option), and with python3
 (required on CI) runs `--verify`, which re-runs every translation and fails if a file is out of date.
+
+### Technical (MS Office, networking and security, cloud, CS fundamentals, AI literacy)
+
+The five sources build their questions with `scripts/aptitude/techkit.py` (`Topic.add(level, subtopic, text, right,
+[(wrong, why) x 3], hints, solution, shortcut, ...)`). Build with `--balance`. A technical question may show `code`
+(an SQL query with its tables, a short Python or C snippet), labelled Code in the app. Where the answer can be worked
+out by a program, the source says how and the builder (`scripts/aptitude/tech_verify.py`, standard library only)
+works it out; exactly one option must equal the result and it must be `answer`, or nothing is written:
+
+- `excel`: `{"cells": {"A1": 12, ...}, "formula": "=SUM(A1:A3)"}`, or `{"copy": [formula, "C2", "D5"]}` for what a
+  copied formula becomes. A small Excel evaluator works it out (precedence, blanks, text, the common functions). If the
+  `formulas` package is installed the builder also checks the value with it and fails on a difference; CI does not need it.
+- `sql`: `{"setup": "CREATE TABLE ...; INSERT ...", "query": "SELECT ..."}`, run on SQLite in memory.
+- `ip`: a function returning the answer, computed with Python's `ipaddress`.
+- `complexity`: `{"python": "def f(n): ... work()"}`; the builder counts `work()` calls for growing `n` and fits a
+  Big-O class. It refuses a fit that is not clear-cut, so only use it for loops whose growth is unambiguous.
+- `check`: as for quant (a number).
+
+The rest (concepts, definitions, which tool does what) are reviewed by hand. In the technical group a masked 5-gram
+near-duplicate inside a topic is an error, and so is a question whose text (and code) is 90% or more the same as
+another technical question by `difflib`.
 
 ## Two complete examples
 

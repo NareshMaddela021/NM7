@@ -1,7 +1,7 @@
 // Mock company tests, the company pattern-style pieces: the not-affiliated note and the "Not included yet" line, a
 // shared block's rows and section indexes, a section's size with SQL, the history's best and trend per test, the SQL
 // Submit result kept for the server, SQL report links, and the server's catalog (backend/app/seek/mock/catalog.json)
-// pointing only at aptitude groups, topics and SQL topics that exist in this app (or at Pseudocode, which waits).
+// pointing only at aptitude groups, topics and SQL topics that exist in this app (or at Pseudocode, which may wait).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import APT from '../../content/aptitude/topics.json';
