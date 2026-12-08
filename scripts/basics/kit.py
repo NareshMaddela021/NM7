@@ -359,3 +359,39 @@ def P4(spec, body, **kw):
 def ex4(body, top=""):
     """{lang: program} for an example or checkpoint written once (see tpl)."""
     return dict(zip(LANGS, prog("", body, top=top)))
+
+
+def P4L(spec, body, start=None, **kw):
+    """P4 with a body (and starter body) that differ by language: body(lang) gives that language's body."""
+    pk = {k: kw.pop(k) for k in ("top", "c_top", "cpp_top", "java_top", "js_top", "after", "mut") if k in kw}
+
+    def one(fn, lang):
+        return prog(spec, fn(lang), **pk)[LANGS.index(lang)]
+
+    if callable(start):
+        start = {lang: one(start, lang) for lang in LANGS}
+    return X(*[one(body, lang) for lang in LANGS], start=start, **kw)
+
+
+def sw(lang, var, cases, default=None, text=False, ind=""):
+    """A switch on var with cases [(values, body)], or for text in C and C++ (no switch on text there) the same as
+    if / else if with STREQ. Bodies are written once (see tpl), without the break."""
+
+    def block(b, n):
+        return "\n".join(ind + " " * n + x for x in b.strip("\n").split("\n"))
+
+    if text and lang in ("c", "cpp"):
+        out = []
+        for j, (vals, b) in enumerate(cases):
+            cond = " || ".join(f"STREQ({var}, {v})" for v in vals)
+            out.append(("if" if j == 0 else "} else if") + f" ({cond}) {{\n" + block(b, 4))
+        if default:
+            out.append("} else {\n" + block(default, 4))
+        return ind + ("\n" + ind).join(out) + "\n" + ind + "}"
+    out = [f"switch ({var}) {{"]
+    for vals, b in cases:
+        out += [f"    case {v}:" for v in vals]
+        out.append(block(b, 8) + "\n" + ind + "        break;")
+    if default:
+        out.append("    default:\n" + block(default, 8))
+    return ind + ("\n" + ind).join(out) + "\n" + ind + "}"
