@@ -28,6 +28,10 @@ def _set(doc: dict, path: str, value: Any) -> None:
 
 def _match(doc: dict, q: dict) -> bool:
     for k, want in q.items():
+        if k == "$or":
+            if not any(_match(doc, sub) for sub in want):
+                return False
+            continue
         have = _get(doc, k)
         if isinstance(want, dict) and any(op.startswith("$") for op in want):
             for op, v in want.items():
@@ -36,6 +40,8 @@ def _match(doc: dict, q: dict) -> bool:
                 if op == "$gte" and (have is None or have < v):
                     return False
                 if op == "$lte" and (have is None or have > v):
+                    return False
+                if op == "$lt" and (have is None or have >= v):
                     return False
                 if op == "$exists" and (_get(doc, k) is not None) != bool(v):
                     return False

@@ -72,41 +72,35 @@ async def set_for(db, day: str, at: datetime | None = None) -> list[dict[str, st
     return doc["items"]
 
 
-async def _new_coder(db, uid: str) -> bool:
-    """New to coding (daily_rules.is_new_coder): no Coding practice problem solved and not every basics badge."""
+async def _new_coder(db, uid: str, day: str) -> bool:
+    """New to coding (daily_rules.is_new_coder) as of the start of this IST day: no Coding practice problem solved
+    before the day began and not every basics badge passed before it. Only records from before the day count, so
+    the answer cannot change during the day and nothing needs saving about the person just for viewing the set."""
+    start, _ = D.day_range(day)
     coding = [p["id"] for p in _bank().get("codingProblems") or []]
     solved = await db[CODING_PROGRESS].count_documents(
-        {"user_id": uid, "solved": True, "pid": {"$in": coding}}, limit=1
+        {
+            "user_id": uid,
+            "solved": True,
+            "pid": {"$in": coding},
+            "$or": [{"solved_at": {"$lt": start}}, {"solved_at": None}],  # older rows without solved_at count
+        },
+        limit=1,
     )
     if solved:
         return False
     from app.seek import basics
 
-    return D.is_new_coder(0, await basics.all_badges(db, uid))
+    return D.is_new_coder(0, await basics.all_badges(db, uid, before=start))
 
 
 async def items_for(db, uid: str, day: str, items: list[dict[str, str]], t: datetime) -> list[dict[str, str]]:
-    """The day's set for this person. Whether they are new to coding is decided the first time it is needed that day
-    and kept on their day's row (new_coder), so the set never changes during the day."""
+    """The day's set for this person: a new-to-coding person gets one basics problem in place of the coding item.
+    Decided from records made before the day began, so the set never changes during the day."""
     basics_item = D.basics_item(day, D.pools(_bank()).get("basics") or [])
     if not basics_item or not any(x["kind"] == "coding" for x in items):
         return items
-    doc = await db[DAILY_PROGRESS].find_one({"_id": f"{uid}:{day}"}, {"new_coder": 1})
-    if doc is None or "new_coder" not in doc:
-        flag = await _new_coder(db, uid)
-        try:
-            await db[DAILY_PROGRESS].update_one(
-                {"_id": f"{uid}:{day}", "new_coder": {"$exists": False}},
-                {
-                    "$set": {"new_coder": flag, "updated_at": t},
-                    "$setOnInsert": {"user_id": uid, "day": day, "created_at": t},
-                },
-                upsert=True,
-            )
-        except DuplicateKeyError:  # the row exists and already has new_coder (another request set it first)
-            pass
-        doc = await db[DAILY_PROGRESS].find_one({"_id": f"{uid}:{day}"}, {"new_coder": 1}) or {"new_coder": flag}
-    return D.personal(items, bool(doc.get("new_coder")), basics_item)
+    return D.personal(items, await _new_coder(db, uid, day), basics_item)
 
 
 async def _add_done(db, uid: str, day: str, ids: list[str], items: list[dict[str, str]], t: datetime) -> list[str]:

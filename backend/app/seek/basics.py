@@ -98,9 +98,13 @@ async def certificate_of(db, uid: str) -> dict[str, Any]:
     return certificate(await _docs(db, uid), topics())
 
 
-async def all_badges(db, uid: str) -> bool:
-    """Every topic's checkpoint passed (Daily practice: such a person is no longer "new to coding")."""
-    return certificate(await _docs(db, uid), topics())["earned"]
+async def all_badges(db, uid: str, before: datetime | None = None) -> bool:
+    """Every topic's checkpoint passed (Daily practice: such a person is no longer "new to coding"); with `before`,
+    only checkpoints passed before that time count."""
+    docs = await _docs(db, uid)
+    if before is not None:
+        docs = [d for d in docs if isinstance(d.get("passed_at"), datetime) and d["passed_at"] < before]
+    return certificate(docs, topics())["earned"]
 
 
 @me.get("")

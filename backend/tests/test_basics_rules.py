@@ -201,27 +201,35 @@ def test_who_is_new_to_coding_and_the_swap():
     assert D.done_from(b, doc, DAY) is True
 
 
-async def test_items_for_swaps_once_a_day_for_a_new_coder():
+async def test_items_for_swaps_for_a_new_coder_and_saves_nothing():
     db = FakeDB()
     items = [{"id": "q1", "kind": "aptitude"}, {"id": "c1", "kind": "coding"}]
     t = ist(DAY)
     got = await daily.items_for(db, UID, DAY, items, t)
     assert got[1]["kind"] == "basics" and got[0] == items[0]
-    assert db[DAILY_PROGRESS].docs[f"{UID}:{DAY}"]["new_coder"] is True
+    assert db[DAILY_PROGRESS].docs == {}  # nothing saved about the person just for viewing the set
     # solving a coding problem later that day does not change today's set; tomorrow it is the coding item again
     coding = bank()["codingProblems"][0]["id"]
-    await db[CODING_PROGRESS].insert_one({"_id": f"{UID}:{coding}", "user_id": UID, "pid": coding, "solved": True})
+    await db[CODING_PROGRESS].insert_one(
+        {"_id": f"{UID}:{coding}", "user_id": UID, "pid": coding, "solved": True, "solved_at": t}
+    )
     assert (await daily.items_for(db, UID, DAY, items, t))[1]["kind"] == "basics"
     tomorrow = D.shift(DAY, 1)
     assert await daily.items_for(db, UID, tomorrow, items, ist(tomorrow)) == items
-    assert db[DAILY_PROGRESS].docs[f"{UID}:{tomorrow}"]["new_coder"] is False
+
+
+async def test_an_older_coding_solve_without_a_time_still_counts():
+    db = FakeDB()
+    coding = bank()["codingProblems"][0]["id"]
+    await db[CODING_PROGRESS].insert_one({"_id": f"{UID}:{coding}", "user_id": UID, "pid": coding, "solved": True})
+    assert await daily._new_coder(db, UID, DAY) is False
 
 
 async def test_a_basics_solve_does_not_end_new_to_coding():
     db = FakeDB()
     pid = basics_ids(1)[0]
     await db[CODING_PROGRESS].insert_one({"_id": f"{UID}:{pid}", "user_id": UID, "pid": pid, "solved": True})
-    assert await daily._new_coder(db, UID) is True
+    assert await daily._new_coder(db, UID, DAY) is True
 
 
 # ---------- sharing ----------

@@ -18,8 +18,8 @@ practice answer marked right on the aptitude page (after any number of tries), o
 New to coding: a student who is new to coding gets 1 Programming basics problem in place of the coding problem (the
 other 4 items are the same as everyone's). The basics problem of a day is a pure function of the date too
 (`basics_item`: a fixed shuffle of every basics problem, one a day in turn, so none repeats for 471 days). Who is new
-to coding is decided once per person per day and kept with their day (daily_progress.new_coder), so their set never
-changes during the day; see `is_new_coder` for the signal.
+to coding is decided from records made before the day began (nothing is saved just for viewing), so their set
+never changes during the day; see `is_new_coder` for the signal.
 
 Streak: consecutive IST days with all 5 done. One freeze per ISO week (Monday to Sunday) is used automatically on the
 first missed day of that week while a streak is running: the streak goes on (the frozen day itself is not counted).
