@@ -35,6 +35,8 @@ RUN_JS = HERE / "run_js.mjs"
 LANGS = ("c", "cpp", "java", "javascript")
 NAMES = {"python": "Python", "c": "C", "cpp": "C++", "java": "Java", "javascript": "JavaScript"}
 TIMEOUT = 10  # seconds per test, like the runner
+MAX_OUT = 1_000_000  # characters of output kept; a program that prints more is stopped
+STARTERS = set()  # (lang, code) of Fix it / Change it starters (see run)
 COMPILE_TIMEOUT = 60
 
 
@@ -115,16 +117,39 @@ def _limit(text):
     return text[-600:].strip()
 
 
+def _small_files():
+    """No file the program writes (its output included) may grow past a few MB: disk space is precious."""
+    import resource
+
+    resource.setrlimit(resource.RLIMIT_FSIZE, (4 * MAX_OUT, 4 * MAX_OUT))
+
+
 def _run_proc(cmd, stdin, cwd):
-    try:
-        r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, timeout=TIMEOUT, cwd=cwd, env=_env(),
-                           errors="replace")  # fmt: skip
-    except subprocess.TimeoutExpired:
+    """Runs one test with the time limit; output goes to files so an endless print cannot fill the memory."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=out, stderr=err, cwd=cwd, env=_env(), preexec_fn=_small_files)
+        try:
+            p.communicate(stdin.encode(), timeout=TIMEOUT)
+            timed_out = False
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()
+            timed_out = True
+        except BrokenPipeError:
+            p.wait()
+            timed_out = False
+        out.seek(0)
+        stdout = out.read(MAX_OUT + 1).decode("utf-8", "replace")
+        err.seek(0)
+        stderr = err.read(20000).decode("utf-8", "replace")
+    if timed_out:
         return {"out": "", "error": f"took longer than {TIMEOUT} seconds"}
-    if r.returncode != 0:
-        why = f"exit code {r.returncode}" if r.returncode > 0 else f"killed by signal {-r.returncode}"
-        return {"out": r.stdout, "error": f"{why}: {_limit(r.stderr)}"}
-    return {"out": r.stdout, "error": ""}
+    if len(stdout) > MAX_OUT:
+        return {"out": stdout[:MAX_OUT], "error": "printed too much"}
+    if p.returncode != 0:
+        why = f"exit code {p.returncode}" if p.returncode > 0 else f"killed by signal {-p.returncode}"
+        return {"out": stdout, "error": f"{why}: {_limit(stderr)}"}
+    return {"out": stdout, "error": ""}
 
 
 def _per_test(work, files, cmd, inputs):
@@ -203,7 +228,9 @@ def run(lang, code, inputs, files=None, cache=True):
             pass
     res = _javascript(code, inputs, files) if lang == "javascript" else _compiled(lang, code, inputs, files)
     timed_out = isinstance(res, list) and any("took longer" in r["error"] for r in res)
-    if cache and not timed_out:  # a slow machine is never remembered as a failure
+    # a slow machine is never remembered as a failure, except for a starter, which is meant to fail (often by never
+    # ending) and would otherwise cost the full time limit on every build
+    if cache and (not timed_out or (lang, code) in STARTERS):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(res), encoding="utf-8")
     return res

@@ -412,6 +412,7 @@ def lang_jobs(lmod, py_mod, probs_src, t):
             except Bad:
                 continue
             if p["type"] in ("fix", "change"):
+                langrun.STARTERS.add((lang, st))
                 jobs.append((lang, st, inputs, files_of[k]))
     return jobs
 

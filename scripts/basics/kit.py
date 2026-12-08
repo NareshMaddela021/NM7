@@ -336,12 +336,27 @@ def tpl(code, lang):
 
     def readi(m):
         ind, t, v = m.group(1), m.group(2), m.group(3)
+        if t == "word":
+            return {"c": f"{ind}char {v}[100];\n{ind}scanf(\"%99s\", {v});", "cpp": f"{ind}string {v};\n{ind}cin >> {v};",
+                    "java": f"{ind}String {v} = sc.next();", "javascript": f"{ind}let {v} = lines[pos++];"}[lang]  # fmt: skip
         fmt = "%d" if t == "int" else "%lf"
         jt = "Int" if t == "int" else "Double"
         return {"c": f"{ind}{t} {v};\n{ind}scanf(\"{fmt}\", &{v});", "cpp": f"{ind}{t} {v};\n{ind}cin >> {v};",
                 "java": f"{ind}{t} {v} = sc.next{jt}();", "javascript": f"{ind}let {v} = Number(lines[pos++]);"}[lang]  # fmt: skip
 
-    code = re.sub(r"(?m)^( *)(int|double) (\w+) = READ\(\);", readi, code)
+    code = re.sub(r"(?m)^( *)(int|double|word) (\w+) = READ\(\);", readi, code)
+
+    def reread(m):
+        ind, t, v = m.group(1), m.group(2), m.group(3)
+        return {"c": f'{ind}scanf("{ {"I": "%d", "D": "%lf", "W": "%99s"}[t]}", {"" if t == "W" else "&"}{v});', "cpp": f"{ind}cin >> {v};",
+                "java": f"{ind}{v} = sc.{ {'I': 'nextInt', 'D': 'nextDouble', 'W': 'next'}[t]}();",
+                "javascript": f"{ind}{v} = {'lines[pos++]' if t == 'W' else 'Number(lines[pos++])'};"}[lang]  # fmt: skip
+
+    code = re.sub(r"(?m)^( *)READ([IDW])\((\w+)\);", reread, code)
+    for a, b, inner in _calls(code, "IDIV"):
+        x, y = _args(inner)
+        rep = f"Math.trunc({x} / {y})" if lang == "javascript" else f"{x} / {y}"
+        code = code[:a] + rep + code[b:]
     for a, b, inner in _calls(code, "STREQ"):
         x, y = _args(inner)
         rep = {"c": f"strcmp({x}, {y}) == 0", "cpp": f"{x} == {y}", "java": f"{x}.equals({y})", "javascript": f"{x} === {y}"}[lang]
@@ -359,7 +374,7 @@ def prog(spec, body, top="", c_top=None, cpp_top=None, java_top=None, js_top=Non
     """The four whole programs (C, C++, Java, JavaScript) that read spec (see reads) and run the same body."""
     out = []
     for lang, wrap, t in (("c", C, c_top), ("cpp", CPP, cpp_top), ("java", JAVA, java_top), ("javascript", JS, js_top)):
-        head = reads(lang, spec, mut=mut) + "\n" if spec else ""
+        head = reads(lang, spec, mut=mut) + "\n" if spec or "READ" in body else ""
         b = tpl(body, lang)
         if lang == "javascript" and "pos++" in b:
             head += f"let pos = {len(spec.split())};\n"
