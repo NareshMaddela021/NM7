@@ -215,6 +215,8 @@ def test_topics_match_the_frontend_and_take_pseudocode_ids():
     assert list(TOPICS) == [t["id"] for t in json.loads(path.read_text(encoding="utf-8"))["topics"]]
     assert qid_topic("apt-pseudocode-e120") == "pseudocode" and qid_topic("apt-pseudocode-h60") == "pseudocode"
     assert qid_topic("apt-pseudocode-m1000") is None
+    for tid in ("ms-office", "networking-security", "cloud", "cs-fundamentals", "ai-literacy"):
+        assert qid_topic(f"apt-{tid}-e1") == tid and qid_topic(f"apt-{tid}-h8") == tid
 
 
 def test_a_test_reads_back_not_reached_only_when_the_app_sent_it():

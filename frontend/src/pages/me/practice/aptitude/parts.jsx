@@ -1,10 +1,10 @@
 // Placement aptitude: the pieces both the practice page and the test use: question text (with **bold** and line
-// breaks), a pseudocode snippet (monospace, spaces kept, as plain text), the reading passage (sticky beside the questions on a wide screen, folded on a phone), DI data, the four
+// breaks), a pseudocode snippet or a technical question's SQL / code (monospace, spaces kept, as plain text), the reading passage (sticky beside the questions on a wide screen, folded on a phone), DI data, the four
 // options, and the explanation shown after an answer (solution, shortcut, the common mistake, why my option is wrong).
 // The timed test's countdown and question map are here too: the aptitude test and the mock company tests share them.
 import { Link } from 'react-router-dom';
 import { parseBold } from '../../../../lib/bold';
-import { LETTERS, clock } from '../../../../lib/aptitude';
+import { LETTERS, PSEUDOCODE_TOPIC, clock } from '../../../../lib/aptitude';
 import { IcCheck, IcClock, IcX } from '../../../../components/icons';
 import DataView from './DataView';
 
@@ -34,23 +34,23 @@ export function Passage({ passage, of }) {
   );
 }
 
-/** A pseudocode snippet exactly as written: monospace, spaces and line breaks kept, scrolls sideways on a phone.
- *  Rendered as text (never as HTML), so nothing in it can run. */
-export function CodeBlock({ code }) {
+/** A pseudocode snippet (or a technical question's SQL or code) exactly as written: monospace, spaces and line breaks
+ *  kept, scrolls sideways on a phone. Rendered as text (never as HTML), so nothing in it can run. */
+export function CodeBlock({ code, label = 'Pseudocode' }) {
   return (
     // tabIndex: a region that scrolls sideways must be reachable by keyboard
-    <pre className="ap-code" tabIndex={0} role="region" aria-label="Pseudocode" data-testid="ap-code"><code>{String(code)}</code></pre>
+    <pre className="ap-code" tabIndex={0} role="region" aria-label={label} data-testid="ap-code"><code>{String(code)}</code></pre>
   );
 }
 
-/** Passage (if any), data (if any), the question text and its pseudocode (if any). */
+/** Passage (if any), data (if any), the question text and its code block (if any). */
 export function QuestionBody({ q, passage, passageNote }) {
   return (
     <div className="stack g12">
       {q.passage && <Passage passage={passage} of={passageNote} />}
       {q.data && <DataView data={q.data} />}
       <RichText text={q.text} />
-      {q.code && <CodeBlock code={q.code} />}
+      {q.code && <CodeBlock code={q.code} label={q.topic === PSEUDOCODE_TOPIC ? 'Pseudocode' : 'Code'} />}
     </div>
   );
 }
@@ -124,7 +124,7 @@ export function Similar({ q, list }) {
       <ul className="pp-similar">
         {items.map((s) => (
           <li key={s.id}>
-            <Link to={`/me/practice/aptitude/${s.topic}?q=${s.id}`} data-testid={`ap-similar-${s.id}`}>{s.code ? codeLine(s.code) : shortText(s.text)}</Link>
+            <Link to={`/me/practice/aptitude/${s.topic}?q=${s.id}`} data-testid={`ap-similar-${s.id}`}>{s.code && s.topic === PSEUDOCODE_TOPIC ? codeLine(s.code) : shortText(s.text)}</Link>
           </li>
         ))}
       </ul>

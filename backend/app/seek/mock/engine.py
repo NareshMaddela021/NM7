@@ -805,7 +805,7 @@ def question_view(qid: str) -> dict[str, Any]:
     if q.get("data"):
         out["data"] = q["data"]
     if q.get("code"):
-        out["code"] = q["code"]  # a pseudocode snippet
+        out["code"] = q["code"]  # a pseudocode snippet, an SQL query or a code sample
     return out
 
 
