@@ -95,6 +95,10 @@ const artFor = (pathname) => {
 
 /** Admin's "Also use as the page heading" (Admin > Setup > Dashboard menu): (pathname) => the new h1, or ''. */
 const HeadingContext = createContext(null);
+/** The menu as shown (mergeMenu's result: Admin's names and shortcuts), for pages that name things after it (Practice
+ * home's cards). null outside the dashboard frame. */
+const MenuContext = createContext(null);
+export const useMeMenu = () => useContext(MenuContext);
 
 /** A dashboard page's header: title, line under it, buttons, and the section's small dotted shape (desktop only).
  * When Admin renamed this page's menu item and ticked "Also use as the page heading", the h1 is the new name. */
@@ -227,7 +231,7 @@ export default function MeLayout() {
           </div>
         )}
         {!me.loading && <StatusPill routeKey={pathname} />}
-        {!me.loading && <HeadingContext.Provider value={(p) => pageHeading(menu, ME_NAV, p)}><Outlet /></HeadingContext.Provider>}
+        {!me.loading && <HeadingContext.Provider value={(p) => pageHeading(menu, ME_NAV, p)}><MenuContext.Provider value={menu}><Outlet /></MenuContext.Provider></HeadingContext.Provider>}
       </AppShell>
       {/* phones: bottom tabs */}
       <nav aria-label="My dashboard (tabs)" className="me-tabs">
