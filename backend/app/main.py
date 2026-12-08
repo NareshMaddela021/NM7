@@ -62,6 +62,7 @@ from app.certs.router import router as certs_router
 from app.college import alumni as college_alumni
 from app.college import autoapply as college_autoapply
 from app.college import campuses as college_campuses
+from app.college import contests as college_contests
 from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
 from app.college import joining as college_joining
@@ -664,6 +665,8 @@ def create_app() -> FastAPI:
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
     app.include_router(college_practice.staff)  # /api/org/{org_id}/practice-insights (PR E, Campus)
+    app.include_router(college_contests.staff)  # /api/org/{org_id}/college-contests (C4, Campus)
+    app.include_router(college_contests.me)  # /api/me/college-contests (C4: the student side)
     app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)
     app.include_router(college_autoapply.staff)  # /api/org/{org_id}/auto-apply (progress, default on / off)
     app.include_router(college_campuses.admin)  # /api/admin/college-groups
