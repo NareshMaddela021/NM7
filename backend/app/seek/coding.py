@@ -39,7 +39,7 @@ me = APIRouter(prefix="/api/me", tags=["job seekers"])
 PID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$")
 KEEP_DAYS = 60
 WEEK_GOAL = 10
-LANGS = ("python", "javascript", "java", "cpp", "sql", "postgres", "pandas")
+LANGS = ("python", "javascript", "java", "cpp", "sql", "postgres", "pandas", "c")  # c: Programming basics only
 KEEP_SUBMISSIONS = 50
 
 R.register(R.DataType("coding_progress",
@@ -107,7 +107,7 @@ async def one(pid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
 
 class SubmissionIn(CamelModel):
-    lang: Literal["python", "javascript", "java", "cpp", "sql", "postgres", "pandas"]
+    lang: Literal["python", "javascript", "java", "cpp", "sql", "postgres", "pandas", "c"]
     verdict: Literal["accepted", "wrong", "error"]
     passed: int = Field(ge=0, le=1000)
     total: int = Field(ge=0, le=1000)
@@ -116,7 +116,7 @@ class SubmissionIn(CamelModel):
 
 class CodeIn(CamelModel):
     code: str | None = Field(None, max_length=20000)
-    lang: Literal["python", "javascript", "java", "cpp", "sql", "postgres", "pandas"] = "python"
+    lang: Literal["python", "javascript", "java", "cpp", "sql", "postgres", "pandas", "c"] = "python"
     notes: str | None = Field(None, max_length=5000)
     passed: bool = False
     submission: SubmissionIn | None = None
