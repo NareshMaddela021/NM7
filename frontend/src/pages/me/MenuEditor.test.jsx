@@ -6,7 +6,8 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MenuEditor from './MenuEditor';
 import { ME_NAV, meGroups } from './MeLayout';
-import { resolveMenu } from '../../lib/meMenu';
+import { mergeMenu, resolveMenu } from '../../lib/meMenu';
+import { MENU_ICON } from './menuNav';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root; let host;
@@ -111,5 +112,158 @@ describe('Edit menu 2.0', () => {
     for (const k of ['resumes', 'templates', 'profile', 'ats']) { click($(`mm-to-${k}`)); click($(`mm-to-${k}-Jobs`)); }
     expect(keysIn('Resume tools')).toEqual([]);
     expect($('mm-group-Resume-tools').textContent).toContain('empty, hidden in the menu');
+  });
+});
+
+describe('Admin mode: names, sections and items', () => {
+  const type = (el, v) => act(() => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, v);
+    el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+  });
+  let n = 0;
+  const makeId = (kind) => `${kind}_test${++n}`;
+  const adminMount = (props = {}) => mount({ admin: true, icons: MENU_ICON, makeId, initial: mergeMenu(DEF, null, null, { defaultTabs: ['home', 'orders', 'resumes', 'jobs'] }), ...props });
+  beforeEach(() => { n = 0; });
+
+  it('people’s own editor has no pencil, Add section or Add item', () => {
+    mount();
+    expect($('mm-rename-practice')).toBeNull();
+    expect($('mm-add')).toBeNull();
+  });
+
+  it('the pencil renames an item; the old name shows in grey as “(was X)”; Reset name goes back', () => {
+    const p = adminMount();
+    click($('mm-rename-practice'));
+    expect($('mm-original-practice').textContent).toBe('nm7’s name: Practice');
+    type($('mm-name-practice'), 'Practice zone');
+    click($('mm-name-practice-save'));
+    expect($('mm-practice').textContent).toContain('Practice zone');
+    expect($('mm-was-practice').textContent).toBe('(was Practice)');
+    click($('mm-reset-practice'));
+    expect($('mm-was-practice')).toBeNull();
+    expect($('mm-practice').textContent).toContain('Practice');
+    click($('menu-undo')); // a reset can be undone
+    expect($('mm-was-practice')).not.toBeNull();
+    click($('menu-done'));
+    expect(p.onDone.mock.calls[0][0].names).toEqual({ practice: 'Practice zone' });
+  });
+
+  it('names are checked: length, < >, links, and section names that are already taken', () => {
+    adminMount();
+    click($('mm-rename-practice'));
+    for (const [v, msg] of [['P', 'at least 2'], ['x'.repeat(29), 'at most 28'], ['<b>Hi</b>', 'no < or >'], ['Go to nm7.si', 'No links'], ['https://x.com', 'No links']]) {
+      type($('mm-name-practice'), v);
+      click($('mm-name-practice-save'));
+      expect($('mm-name-practice-err').textContent).toContain(msg);
+    }
+    click($('mg-rename-Jobs'));
+    type($('mg-name-Jobs'), 'resume TOOLS');
+    click($('mg-name-Jobs-save'));
+    expect($('mg-name-Jobs-err').textContent).toContain('Another section is already called');
+    type($('mg-name-Jobs'), 'x'.repeat(25));
+    click($('mg-name-Jobs-save'));
+    expect($('mg-name-Jobs-err').textContent).toContain('at most 24');
+    type($('mg-name-Jobs'), 'Work');
+    click($('mg-name-Jobs-save'));
+    expect($('mm-group-Jobs').textContent).toContain('Work');
+    expect($('mg-was-Jobs').textContent).toBe(' (was Jobs)');
+    click($('mg-reset-Jobs'));
+    expect($('mg-was-Jobs')).toBeNull();
+  });
+
+  it('Overview and More can be renamed but stay first and last', () => {
+    adminMount();
+    click($('mg-rename-More'));
+    type($('mg-name-More'), 'Everything else');
+    click($('mg-name-More-save'));
+    const sections = [...host.querySelectorAll('[data-testid^="mm-group-"]')];
+    expect(sections.at(-1).textContent).toContain('Everything else');
+    expect(sections[0].dataset.testid).toBe('mm-group-Overview');
+    expect(host.querySelector('#mg-More-up')).toBeNull(); // no arrows: it stays last
+  });
+
+  it('the h1 tick needs a rename first and is saved with it', () => {
+    const p = adminMount();
+    click($('mm-rename-practice'));
+    expect($('mm-heading-practice').disabled).toBe(true);
+    type($('mm-name-practice'), 'Practice zone');
+    click($('mm-name-practice-save'));
+    expect($('mm-heading-practice').disabled).toBe(false);
+    click($('mm-heading-practice'));
+    expect($('mm-heading-practice').checked).toBe(true);
+    click($('menu-done'));
+    expect(p.onDone.mock.calls[0][0].heading).toEqual(['practice']);
+  });
+
+  it('Add section adds an empty section (hidden in the menu) that can be removed while empty', () => {
+    adminMount();
+    type($('mm-section-name'), 'learning');
+    click($('mm-add-section'));
+    expect($('mm-section-err').textContent).toContain('Another section is already called');
+    type($('mm-section-name'), 'Tests & more');
+    click($('mm-add-section'));
+    const g = $('mm-group-s-test1');
+    expect(g.textContent).toContain('Tests & more');
+    expect(g.textContent).toContain('empty, hidden in the menu');
+    const ids = [...host.querySelectorAll('[data-testid^="mm-group-"]')].map((x) => x.dataset.testid);
+    expect(ids.at(-2)).toBe('mm-group-s-test1'); // before More
+    click($('mg-remove-s-test1'));
+    expect($('mm-group-s-test1')).toBeNull();
+  });
+
+  it('Add item: an nm7 page from the allow-list, in its section; a custom item can be removed', () => {
+    const p = adminMount();
+    click($('mm-add-item'));
+    type($('ai-name'), 'Mock tests');
+    type($('ai-icon'), 'book');
+    type($('ai-section'), 'Learning');
+    expect([...$('ai-target').options].map((o) => o.value)).toEqual(expect.arrayContaining(['/me/practice/mock', '/me/practice/daily', '/jobs?experience=fresher']));
+    type($('ai-target'), '/me/practice/mock');
+    click($('ai-add'));
+    expect(keysIn('Learning').at(-1)).toBe('x_test1');
+    expect($('mm-x_test1').textContent).toContain('Mock tests');
+    click($('menu-done'));
+    expect(p.onDone.mock.calls[0][0].items).toEqual([{ key: 'x_test1', name: 'Mock tests', icon: 'book', to: '/me/practice/mock', external: false, section: 'Learning' }]);
+    click($('mm-rename-x_test1'));
+    click($('mm-remove-x_test1'));
+    expect($('mm-x_test1')).toBeNull();
+    // nm7's own items have no Remove, only Hide
+    click($('mm-rename-practice'));
+    expect($('mm-remove-practice')).toBeNull();
+    expect($('mm-hide-practice')).not.toBeNull();
+  });
+
+  it('an outside link needs the tick and https; it shows the external-link icon', () => {
+    adminMount();
+    click($('mm-add-item'));
+    type($('ai-name'), 'Govt jobs');
+    expect($('ai-url')).toBeNull(); // no address box without the tick
+    click($('ai-external'));
+    for (const bad of ['javascript:alert(1)', 'http://example.org', '//example.org', 'data:text/html,hi', 'https://user@example.org']) {
+      type($('ai-url'), bad);
+      click($('ai-add'));
+      expect($('ai-err').textContent).toContain('https://');
+    }
+    type($('ai-url'), 'https://example.org/jobs');
+    click($('ai-add'));
+    const row = $('mm-x_test1');
+    expect(row.textContent).toContain('Govt jobs');
+    expect(row.querySelector('svg[aria-label="Opens another website"]')).not.toBeNull();
+  });
+
+  it('the New tag takes an end date', () => {
+    const p = adminMount();
+    click($('mm-rename-practice'));
+    type($('mm-new-practice'), '2026-12-31');
+    expect($('mm-practice').textContent).toContain('New until 2026-12-31');
+    click($('menu-done'));
+    expect(p.onDone.mock.calls[0][0].newUntil).toEqual({ practice: '2026-12-31' });
+  });
+
+  it('Save is blocked while a name breaks the rules (e.g. two sections with one name)', () => {
+    const initial = mergeMenu(DEF, null, { groupNames: { Jobs: 'Learning' } }, {});
+    adminMount({ initial });
+    expect($('menu-issues').textContent).toContain('Two sections are called');
+    expect($('menu-done').disabled).toBe(true);
   });
 });

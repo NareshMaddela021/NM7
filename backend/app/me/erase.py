@@ -258,6 +258,9 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
                 await db[WEBHOOK_EVENTS].update_many({key: val}, {"$set": {key: ""}})
     await db[LINKEDIN_PACKS].delete_many({"_id": user_id})
     await db[FEATURE_GRANTS].delete_many({"_id": {"$regex": f":{user_id}$"}})
+    from app.admin.team import erase_linked_admin
+
+    out["admin_sign_ins_removed"] = await erase_linked_admin(db, user_id, tag)  # PR U2: their admin sign-in, if any
     await db[SESSIONS].delete_many({"user_id": user_id})
     await db[EMAIL_CODES].delete_many({"user_id": user_id})
     await db[ORG_STAFF].update_many(

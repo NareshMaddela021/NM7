@@ -153,14 +153,14 @@ class Scope:
 
 def _is_org_admin(auth: Auth) -> bool:
     u = auth.user
-    return u.role == "admin" and auth.session.two_step and admin_can(u.admin_role, "organizations")
+    return u.role == "admin" and auth.session.two_step and admin_can(u.admin_role, "organizations", u.admin_sections)
 
 
 async def admin_scope(auth: Annotated[Auth, Depends(get_auth)]) -> Scope:
     """/api/admin/…: the super-admin, every organization."""
     if auth.user.role != "admin" or not auth.session.two_step:
         raise ApiError(403, "admin_only", "This needs an admin account with two-step login.")
-    if not admin_can(auth.user.admin_role, "organizations"):
+    if not admin_can(auth.user.admin_role, "organizations", auth.user.admin_sections):
         raise ApiError(403, "no_permission", "Your admin role can’t open this.")
     return Scope(actor_id=auth.user.id, role="admin")
 

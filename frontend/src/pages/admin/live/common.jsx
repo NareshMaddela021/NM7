@@ -10,7 +10,7 @@ import { useAuth } from '../../../lib/auth';
 import { usePageMeta } from '../../../lib/meta';
 import { navMeta } from '../../../lib/navTitle';
 import { http } from '../../../services/http';
-import { ROLES } from '../roles';
+import { ROLES, adminCan } from '../roles';
 import '../../../styles/admin.css';
 import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMenu, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcStar, IcSun, IcSwap, IcTarget, IcThumb, IcTrend, IcUsers, IcWallet } from '../../../components/icons';
 
@@ -43,7 +43,7 @@ export const NAV = [
   ['settings', '/admin/dashboard-menu', 'Dashboard menu', <IcMenu key="i" />],
   ['automation', '/admin/automation', 'Automation', <IcBolt key="i" />],
   ['jobs', '/admin/code-runner', 'Code runner', <IcPlay key="i" />],
-  ['team', '/admin/team', 'Team & audit log', <IcLock key="i" />],
+  ['team', '/admin/team', 'Team and access', <IcLock key="i" />], // PR U2: was Team & audit log
   ['organizations', '/admin/orgs', 'Organizations', <IcCap key="i" />],
   ['organizations', '/admin/college-groups', 'College groups', <IcGlobe key="i" />],
   ['organizations', '/admin/shared-resumes', 'Shared resumes', <IcLink key="i" />],
@@ -135,7 +135,7 @@ function KeysBanner() {
 export function LiveAdminLayout() {
   const { user } = useAuth();
   const { pathname, search } = useLocation();
-  const can = ROLES[user?.adminRole]?.can || [];
+  const can = adminCan(user); // Custom: only its ticked sections
   const current = NAV.find(([, to]) => (to === '/admin' ? pathname === '/admin' || pathname === '/admin/' : pathname.startsWith(to)));
   const allowed = !current || can.includes(current[0]);
   usePageMeta(navMeta(pathname, NAV, { home: '/admin', generic: 'Admin console', suffix: ' · Admin' })); // the tab title (Batch E item 46)

@@ -21,7 +21,11 @@ EXPERT_PLANS = ("expert", "launch")
 
 
 def _is_admin(auth) -> bool:
-    return auth.user.role == "admin" and auth.session.two_step and can(auth.user.admin_role, "orders")
+    return (
+        auth.user.role == "admin"
+        and auth.session.two_step
+        and can(auth.user.admin_role, "orders", auth.user.admin_sections)
+    )
 
 
 @router.get("")

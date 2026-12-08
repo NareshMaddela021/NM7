@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     email_from: str = "Nm7 <no-reply@nm7.si>"
     email_reply_to: str = "info@nm7.si"
     support_inbox: str = "info@nm7.si"  # support tickets are emailed here
+    # Team and access (PR U2): the owner is emailed here whenever someone is added to the team or a role changes.
+    # Empty (the default): the support inbox above gets it.
+    owner_notify_email: str = ""
     site_url: str = "https://nm7.si"  # links in emails
     resend_api_key: str = ""
     resend_url: str = "https://api.resend.com/emails"
