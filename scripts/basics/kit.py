@@ -376,6 +376,30 @@ def tpl(code, lang):
                 "javascript": f"{ind}{v} = {'lines[pos++]' if t == 'W' else 'Number(lines[pos++])'};"}[lang]  # fmt: skip
 
     code = re.sub(r"(?m)^( *)READ([IDW])\((\w+)\);", reread, code)
+
+    def tok(m):
+        ind, v = m.group(1), m.group(2)
+        return {"c": f'{ind}int {v};\n{ind}scanf("%d", &{v});', "cpp": f"{ind}int {v};\n{ind}cin >> {v};", "java": f"{ind}int {v} = sc.nextInt();",
+                "javascript": f"{ind}const {v} = Number(tok[ti++]);"}[lang]  # fmt: skip
+
+    code = re.sub(r"(?m)^( *)int (\w+) = TOK\(\);", tok, code)
+    code = re.sub(r"(?m)^( *)READTO\((.+)\);", lambda m: {"c": f'{m.group(1)}scanf("%d", &{m.group(2)});', "cpp": f"{m.group(1)}cin >> {m.group(2)};",
+                                                            "java": f"{m.group(1)}{m.group(2)} = sc.nextInt();",
+                                                            "javascript": f"{m.group(1)}{m.group(2)} = Number(tok[ti++]);"}[lang], code)  # fmt: skip
+    code = re.sub(r"(?m)^( *)GRID\((\w+), (\w+), (\w+)\);", lambda m: m.group(1) + {
+        "c": f"int {m.group(2)}[20][20];", "cpp": f"vector<vector<int>> {m.group(2)}({m.group(3)}, vector<int>({m.group(4)}));",
+        "java": f"int[][] {m.group(2)} = new int[{m.group(3)}][{m.group(4)}];",
+        "javascript": f"const {m.group(2)} = Array.from({{ length: {m.group(3)} }}, () => new Array({m.group(4)}).fill(0));"}[lang], code)  # fmt: skip
+
+    def arr2(m):
+        ind, v, r, c, init = m.groups()
+        if lang in ("c", "cpp"):
+            return f"{ind}int {v}[{r}][{c}] = {init};"
+        if lang == "java":
+            return f"{ind}int[][] {v} = {init};"
+        return f"{ind}const {v} = {init.replace('{', '[').replace('}', ']')};"
+
+    code = re.sub(r"(?m)^( *)ARR2 (\w+)\[(\d+)\]\[(\d+)\] = (\{.*\});", arr2, code)
     for a, b, inner in _calls(code, "IDIV"):
         x, y = _args(inner)
         rep = f"Math.trunc({x} / {y})" if lang == "javascript" else f"{x} / {y}"
@@ -393,11 +417,16 @@ def tpl(code, lang):
     return code
 
 
+TOK_HEAD = 'const tok = require("fs").readFileSync(0, "utf8").split(/\\s+/).filter((x) => x !== "");\nlet ti = 0;'
+
+
 def prog(spec, body, top="", c_top=None, cpp_top=None, java_top=None, js_top=None, after="", mut=()):
     """The four whole programs (C, C++, Java, JavaScript) that read spec (see reads) and run the same body."""
     out = []
     for lang, wrap, t in (("c", C, c_top), ("cpp", CPP, cpp_top), ("java", JAVA, java_top), ("javascript", JS, js_top)):
-        head = reads(lang, spec, mut=mut) + "\n" if spec or "READ" in body else ""
+        head = reads(lang, spec, mut=mut) + "\n" if spec or "READ" in body or "TOK()" in body else ""
+        if lang == "javascript" and ("TOK()" in body or "READTO(" in body):
+            head = TOK_HEAD + "\n"
         b = tpl(body, lang)
         if lang == "javascript" and "pos++" in b:
             head += f"let pos = {len(spec.split())};\n"
