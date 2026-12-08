@@ -70,6 +70,7 @@ _C_INC = [
     ("ctype.h", r"\b(isdigit|isalpha|isupper|islower|toupper|tolower|isspace|isalnum|ispunct)\s*\("),
     ("stdbool.h", r"\b(bool|true|false)\b"),
     ("limits.h", r"\b(INT_MAX|INT_MIN|LLONG_MAX|LLONG_MIN)\b"),
+    ("time.h", r"\b(mktime|time|difftime|localtime|gmtime|strftime)\s*\(|\bstruct tm\b"),
 ]
 _CPP_INC = [
     ("string", r"\b(string|getline|to_string|stoi|stod|stol)\b"),
@@ -89,6 +90,8 @@ _CPP_INC = [
     ("utility", r"\bpair\s*<"),
     ("tuple", r"\b(tie|make_tuple)\s*\(|\btuple\s*<"),
     ("stdexcept", r"\b(runtime_error|invalid_argument|out_of_range|logic_error)\b"),
+    ("ctime", r"\b(mktime|time|difftime|localtime|gmtime|strftime)\s*\(|\btm\b"),
+    ("random", r"\b(mt19937|uniform_int_distribution|random_device)\b"),
 ]
 _JAVA_UTIL = ("Scanner", "ArrayList", "List", "HashMap", "Map", "HashSet", "Set", "LinkedHashMap", "TreeMap", "TreeSet",
               "Arrays", "Collections", "LinkedList", "ArrayDeque", "Deque", "Random", "Iterator", "LinkedHashSet",
@@ -135,7 +138,11 @@ def JAVA(body, top="", after="", throws=None):
     util = [n for n in _JAVA_UTIL if re.search(rf"\b{n}\b", full)]
     io = [n for n in _JAVA_IO if re.search(rf"\b{n}\b", full)]
     big = [n for n in ("BigInteger", "BigDecimal") if re.search(rf"\b{n}\b", full)]
+    more = [f"java.util.stream.{n}" for n in ("IntStream", "Collectors", "Stream") if re.search(rf"\b{n}\b", full)]
+    more += [f"java.time.{n}" for n in ("LocalDate", "DayOfWeek") if re.search(rf"\b{n}\b", full)]
+    more += [f"java.time.temporal.{n}" for n in ("ChronoUnit",) if re.search(rf"\b{n}\b", full)]
     heads = [f"import java.util.{n};" for n in util] + [f"import java.io.{n};" for n in io] + [f"import java.math.{n};" for n in big]
+    heads += [f"import {n};" for n in more]
     if throws is None:
         throws = "IOException" if io else ""
     if throws and "IOException" in throws and "IOException" not in io:
