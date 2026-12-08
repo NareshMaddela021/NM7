@@ -5,9 +5,8 @@ import { BASICS_PLAN, BASICS_TO, REVISE_AFTER, basicsProgress, cardName, codingS
 
 const CARDS = ['basics', 'coding', 'sql', 'aptitude', 'mock'].map((id) => ({ id, name: id, tag: id === 'basics' ? 'New to coding? Start here' : '' }));
 const fakeTopics = [
-  { id: 'b-hello', group: 'basics', problems: [{ id: 'b1' }, { id: 'b2' }] },
-  { id: 'b-vars', group: 'basics', problems: [{ id: 'b3' }] },
-  { id: 'arrays', problems: [{ id: 'a1' }] },
+  { id: 'b-hello', problems: [{ id: 'b1' }, { id: 'b2' }] },
+  { id: 'b-vars', problems: [{ id: 'b3' }] },
 ];
 
 describe('New tag', () => {
@@ -40,17 +39,18 @@ describe('card order and Revise basics', () => {
 });
 
 describe('basics progress', () => {
-  it('is zero of the plan while there is no Programming basics group, and never all done', () => {
-    const p = basicsProgress([{ id: 'basics', problems: [{ id: 'x' }] }], ['x']);
-    expect(p).toMatchObject({ topicsDone: 0, topicsTotal: BASICS_PLAN.topics, solved: 0, total: BASICS_PLAN.problems, allDone: false });
+  it('is zero of the plan while there are no basics topics, and never all done', () => {
+    expect(basicsProgress([], ['x'])).toMatchObject({ topicsDone: 0, topicsTotal: BASICS_PLAN.topics, solved: 0, total: BASICS_PLAN.problems, allDone: false });
     expect(basicsProgress(undefined, undefined).allDone).toBe(false);
   });
 
-  it('counts topics and problems from the group when it exists', () => {
+  it('counts problems solved and topics done (every problem solved, or the checkpoint passed)', () => {
     expect(basicsProgress(fakeTopics, ['b1', 'a1'])).toMatchObject({ topicsDone: 0, topicsTotal: 2, solved: 1, total: 3, allDone: false });
     expect(basicsProgress(fakeTopics, ['b1', 'b2'])).toMatchObject({ topicsDone: 1, solved: 2 });
     expect(basicsProgress(fakeTopics, ['b1', 'b2', 'b3']).allDone).toBe(true);
-    expect(basicsProgress([{ ...fakeTopics[0], done: true }], []).allDone).toBe(true);
+    expect(basicsProgress(fakeTopics, [], { 'b-vars': { passed: true } })).toMatchObject({ topicsDone: 1, solved: 0, allDone: false });
+    expect(basicsProgress(fakeTopics, ['b3'], { 'b-hello': { passed: true } }).allDone).toBe(true);
+    expect(basicsProgress(fakeTopics, [], { 'b-hello': { passed: false } }).topicsDone).toBe(0);
   });
 
   it('leaves basics problems out of the coding count', () => {
@@ -63,6 +63,7 @@ describe('card names', () => {
   it('uses the menu editor default labels without "Practice: "', () => {
     expect(cardName(null, '/me/practice/sql', 'x')).toBe('SQL & data');
     expect(cardName({}, '/me/practice/coding', 'x')).toBe('Coding practice');
+    expect(BASICS_TO).toBe('/me/practice/basics');
     expect(cardName(null, BASICS_TO, 'x')).toBe('Programming basics');
     expect(cardName(null, '', 'Contests')).toBe('Contests');
   });

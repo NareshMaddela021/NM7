@@ -10,8 +10,10 @@ import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MeHead, useMeMenu } from '../MeLayout';
 import { IcArrowRight, IcCheck, IcClock, IcFlame, IcSearch, IcShare } from '../../../components/icons';
-import { LEVELS, LEVEL_NAME, PLANNED, PROBLEMS, TOPICS, filterProblems, lastWeek, problemById, streak, todaysChallenge } from '../../../lib/coding';
+import { LEVELS, LEVEL_NAME, PLANNED, PROBLEMS, filterProblems, lastWeek, problemById, streak, todaysChallenge } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
+import { BASICS_TOPICS } from '../../../lib/basics';
+import { useBasics } from '../../../lib/basicsStore';
 import { SQL_LIVE, SQL_TOPICS, PER_TOPIC as SQL_PER_TOPIC, topicOfId as sqlTopicOfId } from '../../../lib/sql';
 import { ROADMAPS, roadState, roleById } from '../../../lib/learnPaths';
 import { useRoadmaps } from '../../../lib/roadmapStore';
@@ -244,11 +246,11 @@ function useBestMock() {
 }
 
 /** The cards with names, tags and my progress, in order. Pure apart from its inputs (tested through the page). */
-export function practiceCards({ menu, solved = [], aptSolved = 0, bestMock = null, today, topics = TOPICS }) {
-  const basics = basicsProgress(topics, solved);
+export function practiceCards({ menu, solved = [], aptSolved = 0, bestMock = null, today, basicsTopics = BASICS_TOPICS, checkpoints = {} }) {
+  const basics = basicsProgress(basicsTopics, solved, checkpoints);
   const codingSolved = codingSolvedCount(solved, (id) => !!problemById(id), basics.ids);
   const sqlSolved = new Set(solved.filter((id) => sqlTopicOfId(id))).size;
-  const codingTotal = Math.max(0, PROBLEMS.length - basics.ids.size);
+  const codingTotal = PROBLEMS.length; // Coding practice only: Programming basics problems are a list of their own
   const extra = {
     basics: { isNew: isNewCard(BASICS_SINCE, today), progress: `${basics.topicsDone} of ${basics.topicsTotal} topics done · ${en(basics.solved)} of ${en(basics.total)} problems solved` },
     coding: { pct: codingTotal ? Math.round((codingSolved / codingTotal) * 100) : 0, progress: `${en(codingSolved)} of ${en(codingTotal)} solved · ${en(PLANNED)} problems` },
@@ -270,7 +272,8 @@ export default function PracticeHome() {
   const solved = useMemo(() => new Set(c.solved), [c.solved]);
   const challenge = todaysChallenge(c.today);
   const aptSolved = Object.values(apt.topics || {}).reduce((n, t) => n + (Number(t?.solved) || 0), 0);
-  const cards = practiceCards({ menu, solved: c.solved, aptSolved, bestMock, today: c.today });
+  const pb = useBasics();
+  const cards = practiceCards({ menu, solved: c.solved, aptSolved, bestMock, today: c.today, checkpoints: pb.checkpoints });
   return (
     <div className="stack g20">
       <MeHead title="Practice" sub="Practice for interviews, tests and contests, all in one place, free." />

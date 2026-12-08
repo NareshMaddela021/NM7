@@ -24,4 +24,5 @@ def privacy_of(doc: dict[str, Any] | None) -> dict[str, bool]:
         "salary": bool(p.get("salary")),
         "personal": bool(p.get("personal")),
         "activity": bool(p.get("activity")),  # "Show my activity" (practice points grid), off by default
+        "basics_cert": bool(p.get("basics_cert")),  # "Show my Programming basics certificate", off by default
     }

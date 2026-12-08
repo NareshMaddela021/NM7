@@ -10,7 +10,10 @@ the questions itself. The API is deployed from backend/ alone, so this script co
   coding    every problem's id, topic and level (the problems and their tests stay frontend data: the coding section
             runs them in the browser, like coding practice);
   sql       every SQL practice problem's id, topic and level (the problems, datasets and model answers stay frontend
-            data: an SQL question runs in the browser with the SQL practice judge, SQLite only).
+            data: an SQL question runs in the browser with the SQL practice judge, SQLite only);
+  basics    every Programming basics problem's id, topic and level (for points and Daily practice; never in a mock
+            test) and each topic's checkpoint answers per language (the server marks a checkpoint again before it
+            gives the badge and points: app/seek/basics.py).
 
 Run it after a content change (backend/tests/test_mock_bank.py fails while the copy is out of date):
 
@@ -72,6 +75,15 @@ def build(content: Path = CONTENT) -> str:
             continue
         rows = sorted(_load(f), key=lambda p: (LEVEL_ORDER.get(p["level"], 9), _num(p["id"])))
         sql += [{"id": p["id"], "topic": t["id"], "level": p["level"]} for p in rows]
+    bas = _load(content / "basics" / "topics.json") if (content / "basics" / "topics.json").exists() else {"topics": []}
+    basics, checkpoints = [], {}
+    for t in bas["topics"]:
+        f = content / "basics" / "topics" / f"{t['id']}.json"
+        if not f.exists():
+            continue
+        d = _load(f)
+        basics += [{"id": p["id"], "topic": t["id"], "level": p["level"]} for p in d["problems"]]
+        checkpoints[t["id"]] = {lang: [q["answer"] for q in qs] for lang, qs in sorted(d.get("checkpoint", {}).items())}
     lines = ["{"]
     lines.append(f'"groups":{dump([g["id"] for g in apt["groups"]])},')
     lines.append(f'"topics":{dump(topics)},')
@@ -86,6 +98,11 @@ def build(content: Path = CONTENT) -> str:
     lines.append('"sqlProblems":[')
     lines.append(",\n".join(dump(p) for p in sql))
     lines.append("],")
+    lines.append(f'"basicsTopics":{dump([t["id"] for t in bas["topics"]])},')
+    lines.append('"basicsProblems":[')
+    lines.append(",\n".join(dump(p) for p in basics))
+    lines.append("],")
+    lines.append(f'"basicsCheckpoints":{dump(checkpoints)},')
     lines.append('"questions":[')
     lines.append(",\n".join(dump(q) for q in questions))
     lines.append("]")

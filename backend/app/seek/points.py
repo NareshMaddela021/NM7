@@ -6,7 +6,8 @@ are in app/seek/points_rules.py; this module keeps the ledger and gives everyone
                         source, and whether "Show my activity" is on for my Job Profile
 
 Kept on the server only, never sent by the browser: the practice endpoints call one `on_*` hook after they save
-(coding.py, aptitude.py, daily.py, mock/router.py, roadmap_proofs.py, essay/router.py), like `daily.mark_solved`.
+(coding.py, aptitude.py, daily.py, mock/router.py, roadmap_proofs.py, essay/router.py, basics.py), like
+`daily.mark_solved`.
 A hook never raises: practice saving must not fail because of points. After an award the hooks also tell PR B's share
 cards and friend challenges (`_after`: milestones for the Share prompt, "You vs friend" results; app/social).
 
@@ -75,13 +76,24 @@ def _content() -> tuple[dict[str, str], dict[str, str], frozenset[str]]:
     return coding, sql, frozenset(q["id"] for q in b["questions"])
 
 
+@cache
+def _basics() -> dict[str, str]:
+    from app.seek.mock.engine import bank
+
+    return {p["id"]: p["level"] for p in bank()["basicsProblems"]}
+
+
 def problem_of(pid: str) -> tuple[str, str] | None:
-    """(kind, level) of a coding or SQL practice problem; None when it is not in the bank (no points)."""
+    """(kind, level) of a coding, SQL or Programming basics practice problem; None when it is not in the bank (no
+    points). Kind is "coding", "sql" or "basics"."""
     coding, sql, _ = _content()
     if pid in sql:
         return "sql", sql[pid]
     if pid in coding:
         return "coding", coding[pid]
+    basics = _basics()
+    if pid in basics:
+        return "basics", basics[pid]
     return None
 
 
@@ -155,18 +167,34 @@ async def _after(db, uid: str, source: str, *, pid: str | None = None, attempt: 
         log.exception("points: share prompts")
 
 
-async def on_solve(db, uid: str, pid: str, at: datetime | None = None) -> int:
-    """A coding or SQL practice problem accepted (every test / dataset passed)."""
+async def on_solve(db, uid: str, pid: str, at: datetime | None = None, *, saw_solution: bool = False) -> int:
+    """A coding, SQL or Programming basics practice problem accepted (every test / dataset passed). A basics problem
+    whose solution was opened before this first solve gets 0 points (still an activity for the streak and grid)."""
     try:
         found = problem_of(pid)
         if not found:
             return 0
         kind, level = found
-        got = await award(db, uid, kind, pid, P.problem_points(kind, level), at, meta={"level": level})
+        want = 0 if kind == "basics" and saw_solution else P.problem_points(kind, level)
+        meta: dict[str, Any] = {"level": level}
+        if kind == "basics" and saw_solution:
+            meta["solutionShown"] = True
+        got = await award(db, uid, kind, pid, want, at, meta=meta)
         await _after(db, uid, kind, pid=pid)
         return got
     except Exception:  # noqa: BLE001
         log.exception("points: solve")
+        return 0
+
+
+async def on_checkpoint(db, uid: str, topic: str, at: datetime | None = None) -> int:
+    """A Programming basics topic checkpoint passed: 10, once per topic (the ledger key makes a re-pass a no-op)."""
+    try:
+        got = await award(db, uid, "basics", f"checkpoint:{topic}", P.CHECKPOINT, at, meta={"checkpoint": topic})
+        await _after(db, uid, "basics")
+        return got
+    except Exception:  # noqa: BLE001
+        log.exception("points: checkpoint")
         return 0
 
 

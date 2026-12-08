@@ -254,6 +254,7 @@ MOCK_ATTEMPTS = "mock_attempts"  # Nm7 Practice: mock company tests (sections, a
 DAILY_SETS = "daily_sets"  # Nm7 Practice, _id = IST day: the daily practice set, the same for everyone (90 days)
 DAILY_PROGRESS = "daily_progress"  # Nm7 Practice, _id = user:day: the daily set items I finished that day
 POINTS_LEDGER = "points_ledger"  # Nm7 Practice points, _id = user:source:item[:day]: one row per award (owner only)
+BASICS_CHECKPOINTS = "basics_checkpoints"  # Nm7 Practice, _id = user:topic: a Programming basics checkpoint (badge)
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
 SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
@@ -485,6 +486,7 @@ COLLECTIONS = (
     DAILY_PROGRESS,
     POINTS_LEDGER,
     POINTS_DAYS,
+    BASICS_CHECKPOINTS,
     SHARE_CARDS,
     SHARE_CARD_IMAGES,
     FRIENDSHIPS,
@@ -737,6 +739,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     DAILY_SETS: [IndexModel("expires_at", expireAfterSeconds=0)],
     DAILY_PROGRESS: [IndexModel([("user_id", ASCENDING), ("complete", ASCENDING)]), IndexModel("updated_at")],
     POINTS_LEDGER: [IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]), IndexModel("created_at")],
+    BASICS_CHECKPOINTS: [IndexModel("user_id"), IndexModel("updated_at")],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)

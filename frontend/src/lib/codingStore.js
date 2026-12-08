@@ -45,6 +45,7 @@ function shape(r) {
     notes: r?.notes || '',
     submissions: Array.isArray(r?.submissions) ? r.submissions : [],
     solved: !!r?.solved,
+    sawSolution: !!r?.sawSolution, // Programming basics: the solution was opened before the first solve (no points)
   };
 }
 
@@ -57,6 +58,7 @@ async function put(id, body) {
     const next = { ...was, codes: { ...(was.codes || {}) } };
     if (body.code !== undefined) { if (lang === 'python') next.code = body.code; else next.codes[lang] = body.code; }
     if (body.notes !== undefined) next.notes = body.notes;
+    if (body.sawSolution && !was.solved) next.sawSolution = true;
     if (body.submission) next.submissions = [...(was.submissions || []), { ...body.submission, at: Date.now() }].slice(-50);
     if (body.passed) { next.solved = true; next.solvedOn = was.solvedOn || today; }
     const days = body.passed ? [...new Set([...(l.days || []), today])].sort().slice(-60) : l.days || [];
@@ -67,11 +69,11 @@ async function put(id, body) {
 }
 
 function localView(c) {
-  return { code: c.code || '', codes: { python: c.code || '', ...(c.codes || {}) }, notes: c.notes || '', submissions: [...(c.submissions || [])].reverse(), solved: !!c.solved };
+  return { code: c.code || '', codes: { python: c.code || '', ...(c.codes || {}) }, notes: c.notes || '', submissions: [...(c.submissions || [])].reverse(), solved: !!c.solved, sawSolution: !!c.sawSolution };
 }
 
 /** One problem: { saved: { codes, notes, submissions, solved } | null, setCode(lang, code), setNotes(text),
- *  passed(lang, code, submission), submitted(submission), saving, savedOnce, error, share }. `share`: the server's
+ *  passed(lang, code, submission), submitted(submission), sawSolution(), saving, savedOnce, error, share }. `share`: the server's
  *  share block after an accepted submit (the once-a-day panel or first-practice note; components/PracticeShare.jsx). Code and notes autosave a moment
  *  after typing (each language on its own). */
 export function useProblem(id) {
@@ -121,6 +123,11 @@ export function useProblem(id) {
     } catch (e) { setError(e.message); }
   }, [id]);
   const passed = useCallback((lang, code, submission) => record(lang, code, submission, true), [record]);
+  /** Programming basics: the solution was opened (before a solve it means no points for this problem). */
+  const sawSolution = useCallback(async () => {
+    setSaved((s) => (s ? { ...s, sawSolution: true } : s));
+    try { await put(id, { sawSolution: true }); setError(''); } catch (e) { setError(e.message); }
+  }, [id]);
   const submitted = useCallback((lang, code, submission) => record(lang, code, submission, false), [record]);
-  return { saved, setCode, setNotes, passed, submitted, saving, savedOnce, error, share };
+  return { saved, setCode, setNotes, passed, submitted, sawSolution, saving, savedOnce, error, share };
 }

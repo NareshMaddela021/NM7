@@ -19,7 +19,7 @@ const STATE_NAME = { done: 'all 5 done', frozen: 'covered by a freeze', today: '
 
 /** A short name for an item: the coding problem's title, else its topic. */
 export function itemTitle(item) {
-  if (item.kind === 'coding') return problemById(item.id)?.title || item.id;
+  if (item.kind === 'coding' || item.kind === 'basics') return problemById(item.id)?.title || item.id;
   if (item.kind === 'sql') return sqlTopicById(item.topic || sqlTopicOfId(item.id))?.name || 'SQL problem';
   return aptTopicById(item.topic)?.name || item.topic;
 }

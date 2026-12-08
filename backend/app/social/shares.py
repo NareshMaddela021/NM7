@@ -485,7 +485,7 @@ async def _card(db, code: str, fields: dict | None = None) -> dict[str, Any]:
 def problem_path(p: dict[str, Any] | None) -> str | None:
     if not p:
         return None
-    return f"/me/practice/{'sql' if p['kind'] == 'sql' else 'coding'}/{quote(p['id'], safe='')}"
+    return S.practice_route(p["kind"], quote(p["id"], safe=""))
 
 
 @public.get("/{code}")

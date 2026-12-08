@@ -21,12 +21,17 @@ export const camel = (fn) => String(fn).replace(/_+([a-z0-9])/gi, (_, c) => c.to
 
 /** A problem's parameters and answer type (older problems without them: every parameter a whole number). */
 export function signature(p) {
+  if (p.kind === 'stdio') return { params: [{ name: 'input', type: 'string' }], returns: 'string' }; // a whole program
   const params = p.params?.length ? p.params : String(p.sig || '').split(',').map((s) => s.trim()).filter(Boolean).map((name) => ({ name, type: 'long' }));
   return { params, returns: p.returns || 'long' };
 }
 
 /** The name the code must use in a language. */
-export const fnName = (p, lang) => (lang === 'python' ? p.fn : camel(p.fn));
+export const fnName = (p, lang) => (lang === 'python' ? p.fn : camel(p.fn || ''));
+
+/** The languages a problem can be written in: all four for the function problems, those with a starter and a
+ *  solution for a whole-program (Programming basics) problem. */
+export const langsOf = (p) => (p?.kind === 'stdio' ? LANGS.filter((l) => p.langs?.[l.id]) : LANGS);
 
 /** The item type of a list type (long[][] -> long[], long?[] -> long?). */
 const base = (t) => String(t).replace(/\[\]$/, '');
@@ -56,6 +61,7 @@ export function cppType(t) {
 
 /** The empty function a person starts from, in one language. */
 export function starterFor(p, lang) {
+  if (p.kind === 'stdio') return String(p.langs?.[lang]?.starter ?? ''); // Programming basics: the problem's own starter
   const { params, returns } = signature(p);
   const name = fnName(p, lang);
   if (lang === 'javascript') {

@@ -34,6 +34,7 @@ from app.core.db import (
     AUTO_MAIL,
     AUTO_MORNINGS,
     AUTO_REPLIES,
+    BASICS_CHECKPOINTS,
     CERTIFICATES,
     CODING_DAYS,
     CODING_PROGRESS,
@@ -165,6 +166,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["aptitude_tests"] = await gone(APTITUDE_TESTS, mine)  # Nm7 Practice: timed aptitude tests
     out["mock_tests"] = await gone(MOCK_ATTEMPTS, mine)  # Nm7 Practice: mock company tests (answers, code, honesty)
     out["daily_practice"] = await gone(DAILY_PROGRESS, mine)  # Nm7 Practice: daily set items done per day (streak)
+    out["basics_checkpoints"] = await gone(BASICS_CHECKPOINTS, mine)  # Nm7 Practice: Programming basics checkpoints
     out["practice_points"] = await gone(POINTS_LEDGER, mine)  # Nm7 Practice: one row per points award
     out["practice_activity"] = await gone(POINTS_DAYS, mine)  # Nm7 Practice: points and activities per day (grid)
     from app.social import friends as social_friends

@@ -9,6 +9,8 @@ Points per award (one award per person, source and item; a re-solve of the same 
            with 3 or more tab-switch warnings
   proof    a learning-path task marked done with proof: 25
   essay    a practice essay checked by the AI: overall score (0 to 10) x 3, at most 30
+  basics   a Programming basics problem solved for the first time: 5 (0 when its solution was opened before the
+           solve; it still counts as an activity); a basics topic checkpoint passed for the first time: 10
 
 Cap: 300 points per person per IST day. An award that would go over the cap gets the part up to the cap (the rest is
 dropped, never carried over); once the cap is reached an award still counts as an activity, with 0 points.
@@ -35,7 +37,9 @@ ESSAY_TIMES = 3
 ESSAY_MAX = 30
 MOCK_MAX = 100
 MOCK_TAB_WARNINGS = 3  # this many tab-switch warnings or more halve a mock test's points
-SOURCES = ("coding", "sql", "mcq", "daily", "mock", "proof", "essay")
+BASICS = 5
+CHECKPOINT = 10
+SOURCES = ("coding", "sql", "mcq", "daily", "mock", "proof", "essay", "basics")
 GRID_WEEKS = 53
 LEVELS = (0, 1, 3, 6, 10)  # the least activities for shade 0, 1, 2, 3, 4
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -45,7 +49,9 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 
 def problem_points(kind: str, level: str | None) -> int:
-    """A coding or SQL problem's points by its level (0 for an unknown kind or level)."""
+    """A coding or SQL problem's points by its level, a basics problem's flat 5 (0 for an unknown kind or level)."""
+    if kind == "basics":
+        return BASICS if level in CODING else 0
     table = SQL if kind == "sql" else CODING if kind == "coding" else {}
     return table.get(level or "", 0)
 

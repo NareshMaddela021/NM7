@@ -1,5 +1,6 @@
 """Nm7 Practice: daily practice. Every IST day one set of 5 items, the same for everyone (2 aptitude, 1 pseudocode,
-1 SQL and 1 coding); the rules are in app/seek/daily_rules.py.
+1 SQL and 1 coding; a student new to coding gets 1 Programming basics problem in place of the coding one); the rules
+are in app/seek/daily_rules.py.
 
   GET /api/me/daily     today's set with what I have done today ("N of 5"), my current and best streak, whether this
                         week's freeze is used, and the last 30 days (done / frozen / today / missed)
@@ -71,6 +72,37 @@ async def set_for(db, day: str, at: datetime | None = None) -> list[dict[str, st
     return doc["items"]
 
 
+async def _new_coder(db, uid: str, day: str) -> bool:
+    """New to coding (daily_rules.is_new_coder) as of the start of this IST day: no Coding practice problem solved
+    before the day began and not every basics badge passed before it. Only records from before the day count, so
+    the answer cannot change during the day and nothing needs saving about the person just for viewing the set."""
+    start, _ = D.day_range(day)
+    coding = [p["id"] for p in _bank().get("codingProblems") or []]
+    solved = await db[CODING_PROGRESS].count_documents(
+        {
+            "user_id": uid,
+            "solved": True,
+            "pid": {"$in": coding},
+            "$or": [{"solved_at": {"$lt": start}}, {"solved_at": None}],  # older rows without solved_at count
+        },
+        limit=1,
+    )
+    if solved:
+        return False
+    from app.seek import basics
+
+    return D.is_new_coder(0, await basics.all_badges(db, uid, before=start))
+
+
+async def items_for(db, uid: str, day: str, items: list[dict[str, str]], t: datetime) -> list[dict[str, str]]:
+    """The day's set for this person: a new-to-coding person gets one basics problem in place of the coding item.
+    Decided from records made before the day began, so the set never changes during the day."""
+    basics_item = D.basics_item(day, D.pools(_bank()).get("basics") or [])
+    if not basics_item or not any(x["kind"] == "coding" for x in items):
+        return items
+    return D.personal(items, await _new_coder(db, uid, day), basics_item)
+
+
 async def _add_done(db, uid: str, day: str, ids: list[str], items: list[dict[str, str]], t: datetime) -> list[str]:
     doc = await db[DAILY_PROGRESS].find_one_and_update(
         {"_id": f"{uid}:{day}"},
@@ -96,7 +128,7 @@ async def mark_solved(db, uid: str, item_id: str, at: datetime | None = None) ->
     try:
         t = at or now()
         day = D.ist_date(t)
-        items = await set_for(db, day, t)
+        items = await items_for(db, uid, day, await set_for(db, day, t), t)
         if item_id not in {x["id"] for x in items}:
             return False
         await _add_done(db, uid, day, [item_id], items, t)
@@ -112,7 +144,7 @@ async def _check_records(db, uid: str, day: str, items: list[dict[str, str]], do
     if not left:
         return []
     mcq = [f"{uid}:{x['id']}" for x in left if x["kind"] in ("aptitude", "pseudocode")]
-    code = [f"{uid}:{x['id']}" for x in left if x["kind"] in ("sql", "coding")]
+    code = [f"{uid}:{x['id']}" for x in left if x["kind"] in D.CODE_KINDS]
     docs: dict[str, dict] = {}
     if mcq:
         docs |= {d["qid"]: d async for d in db[APTITUDE_ANSWERS].find({"_id": {"$in": mcq}})}
@@ -126,7 +158,7 @@ async def today(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid = auth.user.id
     t = now()
     day = D.ist_date(t)
-    items = await set_for(db, day, t)
+    items = await items_for(db, uid, day, await set_for(db, day, t), t)
     mine = await db[DAILY_PROGRESS].find_one({"_id": f"{uid}:{day}"}) or {}
     done = set(mine.get("done") or [])
     found = await _check_records(db, uid, day, items, done)
@@ -141,4 +173,5 @@ async def today(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "total": len(items),
         "streak": {"current": st["current"], "best": st["best"], "freezeUsedThisWeek": st["freeze_used_this_week"]},
         "calendar": D.calendar(complete, st["frozen"], day),
+        "newToCoding": any(x["kind"] == "basics" for x in items),
     }

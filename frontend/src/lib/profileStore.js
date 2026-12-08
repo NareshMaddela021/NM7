@@ -7,7 +7,7 @@ import { currentUser, onSignOut } from './auth';
 import { normalizeProfile } from './jobProfile';
 
 const SAVE_MS = 800;
-const blank = { for: null, loading: false, available: true, data: null, privacy: { experts: false, salary: false, personal: false, activity: false }, version: 0, saving: false, error: null };
+const blank = { for: null, loading: false, available: true, data: null, privacy: { experts: false, salary: false, personal: false, activity: false, basicsCert: false }, version: 0, saving: false, error: null };
 let state = blank;
 let timer = null;
 let pending = null; // { data, privacy } waiting to be saved

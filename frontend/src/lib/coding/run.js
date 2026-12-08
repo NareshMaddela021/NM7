@@ -11,6 +11,7 @@ import { fnName } from './langs';
 import { casesText } from './rawjson';
 import { inputText, judge } from './judge';
 import { runOnRunner } from './runner';
+import { judgeStdio } from './stdio';
 
 export { inputText, judge };
 
@@ -83,7 +84,26 @@ function inWorker(make, message, { onReady, timeLimit, loadLimit, warm = null })
   return { done, stop: () => finish({ status: 'stopped' }) };
 }
 
+/** A whole program (Programming basics): each case's input is fed to the program, its output compared (stdio.js).
+ *  Python only for now; another language says "coming soon" (the code is still saved). */
+export function runStdio({ lang, code, p, cases }, { onReady, makeWorker, timeLimit = TIME_LIMIT_MS, loadLimit = LOAD_LIMIT_MS } = {}) {
+  if (lang !== 'python') return { done: Promise.resolve({ status: 'soon' }), stop: () => {} };
+  const list = cases.map((c) => ({ in: String(c.args[0] ?? ''), ...(p.files ? { files: p.files } : {}) }));
+  const job = inWorker(makeWorker || makePy, { mode: 'stdio', code, cases: JSON.stringify(list), base: PYODIDE_BASE }, { onReady, timeLimit, loadLimit });
+  return {
+    stop: job.stop,
+    done: job.done.then((r) => {
+      if (r.status !== 'raw') return r;
+      let j;
+      try { j = JSON.parse(r.json); } catch { return { status: 'error', error: 'The checker sent something it should not.' }; }
+      if (typeof j?.error === 'string') return { status: 'error', error: j.error, printed: '' };
+      return { status: 'ok', printed: '', cases: judgeStdio(cases, Array.isArray(j?.tests) ? j.tests : []) };
+    }),
+  };
+}
+
 export function runCases({ lang, code, p, cases }, { onReady, makeWorker, timeLimit = TIME_LIMIT_MS, loadLimit = LOAD_LIMIT_MS, runner = runOnRunner } = {}) {
+  if (p.kind === 'stdio') return runStdio({ lang, code, p, cases }, { onReady, makeWorker, timeLimit, loadLimit });
   if (lang === 'java' || lang === 'cpp') return runner({ lang, code, p, cases });
   const name = fnName(p, lang);
   const text = casesText(cases);

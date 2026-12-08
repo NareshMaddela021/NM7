@@ -4,10 +4,12 @@ problems they solved (every test passed), and the IST days with a solve (for the
 
   GET /api/me/coding              my solved problems, days with a solve (last 60), solved this week (IST), the goal
   GET /api/me/coding/{pid}        my saved code (per language), notes, submissions, and whether I solved it
-  PUT /api/me/coding/{pid} {code?, lang?, notes?, passed?, submission?}
+  PUT /api/me/coding/{pid} {code?, lang?, notes?, passed?, submission?, sawSolution?}
                                   autosave the code of one language (python by default) or the notes;
                                   passed=true marks it solved (whichever language) and counts today;
-                                  submission={lang, verdict, passed, total, ms} adds one to My submissions (last 50)
+                                  submission={lang, verdict, passed, total, ms} adds one to My submissions (last 50);
+                                  sawSolution=true (Programming basics) notes that the solution was opened before the
+                                  first solve: that problem then gives 0 points (app/seek/points.py)
 
 A solve is the browser's word: practice never counts as a verified score (only official skill checks do). The first
 solve of a problem in the question bank earns practice points by its level (app/seek/points.py); a re-solve earns none.
@@ -76,6 +78,7 @@ def view(doc: dict | None, pid: str) -> dict[str, Any]:
             for s in reversed(d.get("submissions") or [])
         ],
         "solved": bool(d.get("solved")),
+        "sawSolution": bool(d.get("saw_solution_at")),
         "updatedAt": ms(d.get("updated_at")),
     }
 
@@ -117,6 +120,7 @@ class CodeIn(CamelModel):
     notes: str | None = Field(None, max_length=5000)
     passed: bool = False
     submission: SubmissionIn | None = None
+    saw_solution: bool = False
 
 
 @me.put("/coding/{pid}")
@@ -132,6 +136,11 @@ async def save(pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, 
     if body.passed:
         patch["solved"] = True
     update: dict[str, Any] = {"$set": patch, "$setOnInsert": {"user_id": uid, "pid": pid, "started_at": t}}
+    if body.saw_solution:
+        # only before the first solve (a solved problem's points are already given); $min keeps the first time
+        before = await db[CODING_PROGRESS].find_one({"_id": f"{uid}:{pid}"}, {"solved_at": 1})
+        if not (before or {}).get("solved_at"):
+            update["$min"] = {"saw_solution_at": t}
     if body.submission:
         update["$push"] = {
             "submissions": {"$each": [{**body.submission.model_dump(), "at": t}], "$slice": -KEEP_SUBMISSIONS}
@@ -152,7 +161,8 @@ async def save(pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, 
         )
         await db[CODING_DAYS].update_one({"_id": uid}, {"$pull": {"days": {"$lt": oldest}}})
         in_set = await daily.mark_solved(db, uid, pid, t)  # counts for today's daily set when it is one of its items
-        got = await points.on_solve(db, uid, pid, t)  # practice points: once per problem, by its level (never raises)
+        saw = bool(doc.get("saw_solution_at"))  # basics: the solution was opened before this first solve -> 0 points
+        got = await points.on_solve(db, uid, pid, t, saw_solution=saw)  # points: once per problem
         # share after practice: the "Today's set done" panel, the first-practice note, firstSolve
         share = await social_practice.after_practice(db, uid, in_set=in_set, got=got, first_solve=first, at=t)
     out = view(doc, pid)

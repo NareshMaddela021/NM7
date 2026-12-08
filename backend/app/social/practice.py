@@ -134,7 +134,7 @@ async def card_record(db, uid: str, kind: str, item: str | None) -> dict[str, An
             raise NOT_SOLVED
         pkind, level = found
         action = S.solve_text(None, pkind, level, S.minutes(doc.get("started_at"), doc.get("solved_at")))
-        route = f"/me/practice/{'sql' if pkind == 'sql' else 'coding'}/{item}"
+        route = S.practice_route(pkind, item)
         return {
             "action": action,
             "problem": {"kind": pkind, "id": item},

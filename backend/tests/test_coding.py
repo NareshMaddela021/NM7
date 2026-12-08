@@ -14,6 +14,7 @@ async def test_code_saves_and_a_pass_counts(client, outbox, make_client):
         "notes": "",
         "submissions": [],
         "solved": False,
+        "sawSolution": False,
         "updatedAt": None,
     }
     r = await client.put("/api/me/coding/b001", json={"code": "def add(a, b):\n    return a + b\n"})
