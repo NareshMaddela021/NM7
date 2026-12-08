@@ -28,7 +28,7 @@ export function LearnBox({ topic, lang = 'python', open = true }) {
   const run = async () => {
     job.current?.stop();
     setOut({ status: 'running' });
-    const r = runStdio({ lang, code: learn.example, p: { kind: 'stdio' }, cases: [{ args: [topic.learn?.input || ''], expected: null }] });
+    const r = runStdio({ lang: learn.lang, code: learn.example, p: { kind: 'stdio' }, cases: [{ args: [topic.learn?.input || ''], expected: null }] });
     job.current = r;
     const res = await r.done;
     if (job.current === r) setOut(res);
@@ -43,7 +43,7 @@ export function LearnBox({ topic, lang = 'python', open = true }) {
           <span className="row g8 wrap">
             <button type="button" className="btn btn-outline pp-self" onClick={run} disabled={out?.status === 'running'} data-testid="pb-run-example"><IcPlay size={16} />Run the example</button>
           </span>
-          {out && <ExampleOut res={out} />}
+          {out && <ExampleOut res={out} lang={learn.lang} />}
         </div>
       )}
     </div>
@@ -64,14 +64,17 @@ export function LearnBox({ topic, lang = 'python', open = true }) {
   );
 }
 
-function ExampleOut({ res }) {
-  if (res.status === 'running') return <p className="px-note" role="status">Running... (Python loads the first time)</p>;
+function ExampleOut({ res, lang }) {
+  if (res.status === 'running') return <p className="px-note" role="status">{lang === 'python' ? 'Running... (Python loads the first time)' : 'Running...'}</p>;
   if (res.status === 'ok') {
     const c = res.cases[0] || {};
     return <div className="stack g4"><span className="small muted">Output</span><pre className={`px-pre ${c.error ? 'pp-wrong' : ''}`} data-testid="pb-example-out">{c.error || c.got || '(nothing printed)'}</pre></div>;
   }
   return <p className="px-note bad" role="alert">{res.error || 'The example did not run. Try again.'}</p>;
 }
+
+/** How a program reads its input, per language (the sample-input line under the description). */
+export const READS_WITH = { python: 'input()', c: 'scanf / fgets', cpp: 'cin', java: 'your Scanner', javascript: 'readFileSync(0)' };
 
 /** The left panel's Description for a basics problem. */
 export function BasicsDescription({ p, solved, lang }) {
@@ -97,7 +100,7 @@ export function BasicsDescription({ p, solved, lang }) {
         <div className="stack g8">
           {first.in !== '' && <div className="stack g4"><strong className="small">Sample input</strong><pre className="px-pre" data-testid="pb-sample-in">{first.in}</pre></div>}
           <div className="stack g4"><strong className="small">Expected output</strong><pre className="px-pre" data-testid="pb-sample-out">{first.out}</pre></div>
-          {first.in !== '' && <span className="xs muted">The sample input is already in the Testcase panel: Run feeds it to input() for you.</span>}
+          {first.in !== '' && <span className="xs muted" data-testid="pb-reads">The sample input is already in the Testcase panel: Run feeds it to {READS_WITH[lang] || 'your program'} for you.</span>}
         </div>
       )}
       <p className="xs muted">The output must match exactly, capital letters too. Spaces at the end of a line and one last empty line do not matter. {POINTS} points for your first solve.</p>

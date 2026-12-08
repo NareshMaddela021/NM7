@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcCheck, IcChevronDown, IcLock, IcX } from '../../../../components/icons';
 import { examplesOf, hintsOf, similarOf, solutionNotes, solutionOf, topicById } from '../../../../lib/coding';
-import { LANGS, langById } from '../../../../lib/coding/langs';
+import { BASICS_LANGS, LANGS, langById } from '../../../../lib/coding/langs';
 import { Level } from '../PracticeHome';
 import { BasicsDescription, BasicsSolution } from './BasicsParts';
 
@@ -102,11 +102,11 @@ function Solution({ p, lang, solved }) {
 
 /** The written solution: a tab per language that has one, then How it works, Time / Space and a Common mistake. */
 export function SolutionBody({ p, lang }) {
-  const have = LANGS.filter((l) => solutionOf(p, l.id));
+  const have = (p.kind === 'stdio' ? BASICS_LANGS : LANGS).filter((l) => solutionOf(p, l.id));
   const [pick, setPick] = useState(have.some((l) => l.id === lang) ? lang : have[0]?.id);
-  const notes = solutionNotes(p);
   if (!have.length) return <p className="muted" data-testid="pp-solution">No written solution for this problem yet. The hints point the way.</p>;
   const shown = have.some((l) => l.id === pick) ? pick : have[0].id;
+  const notes = solutionNotes(p, p.kind === 'stdio' ? shown : undefined);
   return (
     <div className="stack g12" data-testid="pp-solution">
       <div className="stack g4">
@@ -115,7 +115,7 @@ export function SolutionBody({ p, lang }) {
         </div>
         <pre className="px-pre px-code" data-testid="pp-sol-code">{solutionOf(p, shown)}</pre>
       </div>
-      {notes.how && <div className="stack g4"><strong className="small">How it works</strong><p className="px-text">{notes.how}</p></div>}
+      {notes.how && <div className="stack g4"><strong className="small">{p.kind === 'stdio' ? `Notes for ${langById(shown).label}` : 'How it works'}</strong><p className="px-text" data-testid="pp-sol-notes">{notes.how}</p></div>}
       {(notes.time || notes.space) && (
         <dl className="pp-cost">
           {notes.time && <div><dt className="small muted">Time</dt><dd><code>{notes.time}</code></dd></div>}

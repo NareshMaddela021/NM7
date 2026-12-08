@@ -198,6 +198,7 @@ const PortalPractice = named(portal, 'PortalPractice');
 const PortalOffers = named(portal, 'PortalOffers');
 const PortalAlumni = named(portal, 'PortalAlumni');
 const PortalReviewers = named(portal, 'PortalReviewers');
+const PortalStudentPractice = named(portal, 'PortalStudentPractice');
 const ReviewPage = lazy(() => import('./pages/review/Review'));
 const CollegeGroupPage = lazy(() => import('./pages/campus/CollegeGroup'));
 const meAlumni = () => import('./pages/me/MeAlumni');
@@ -657,6 +658,7 @@ export default function App() {
           <Route path="offers" element={<PortalOffers />} />
           <Route path="alumni" element={<PortalAlumni />} />
           <Route path="reviewers" element={<PortalReviewers />} />
+          <Route path="student-practice" element={<PortalStudentPractice />} />
           <Route path="activity" element={<PortalActivity />} />
         </Route>
         <Route path="/org/:orgId/checkin-screen/:driveId/:slotId" element={C(<CheckinScreen />)} />

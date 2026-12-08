@@ -83,7 +83,11 @@ def build(content: Path = CONTENT) -> str:
             continue
         d = _load(f)
         basics += [{"id": p["id"], "topic": t["id"], "level": p["level"]} for p in d["problems"]]
-        checkpoints[t["id"]] = {lang: [q["answer"] for q in qs] for lang, qs in sorted(d.get("checkpoint", {}).items())}
+        cps = dict(d.get("checkpoint", {}))
+        lf = content / "basics" / "langs" / f"{t['id']}.json"  # C, C++, Java and JavaScript (scripts/basics/build.py)
+        if lf.exists():
+            cps.update(_load(lf).get("checkpoint", {}))
+        checkpoints[t["id"]] = {lang: [q["answer"] for q in qs] for lang, qs in sorted(cps.items())}
     lines = ["{"]
     lines.append(f'"groups":{dump([g["id"] for g in apt["groups"]])},')
     lines.append(f'"topics":{dump(topics)},')

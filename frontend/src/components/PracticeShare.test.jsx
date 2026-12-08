@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Share after practice: the server's share block decides. The "Today's set done" panel (Day N streak, All 5 done,
-// points; Share my streak, Send to friends, Back to Daily practice) shows once and never comes back after Close; the
-// first practice of the day gets only the small "Day N - Share" note; the Share button shows only on a first solve.
+// points, with the Activity streak named; Share my streak, Send to friends, Back to Daily practice) shows once and never comes back after Close; the
+// first practice of the day gets only the small "Activity streak: day N - Share" note; the Share button shows only on a first solve.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -35,7 +35,7 @@ describe('PracticeShare', () => {
   it('shows the panel when the server says so, with its three actions', async () => {
     await show(<PracticeShare share={PANEL} />);
     const panel = q('[data-testid="ps-panel"]');
-    expect(panel.textContent).toContain('Day 9 streak - All 5 done today - +64 points');
+    expect(panel.textContent).toContain('All 5 done today - Activity streak: day 9 - +64 points');
     expect(panel.querySelector('svg')).not.toBeNull(); // the fire icon, never an emoji
     expect(q('[data-testid="ps-back-daily"]').getAttribute('href')).toBe('/me/practice/daily');
     await click('[data-testid="ps-send-friends"]');
@@ -63,7 +63,8 @@ describe('PracticeShare', () => {
   it('the first practice of the day: only the small note, no panel', async () => {
     await show(<PracticeShare share={NOTE} />);
     expect(q('[data-testid="ps-panel"]')).toBeNull();
-    expect(q('[data-testid="ps-note"]').textContent).toContain('Day 3 -');
+    expect(q('[data-testid="ps-note"]').textContent).toContain('Activity streak: day 3 -');
+    expect(q('[data-testid="ps-note"] [title]').getAttribute('title')).toBe('Days in a row with any practice.');
     expect(q('[data-testid="ps-note"] svg')).not.toBeNull();
     await click('[data-testid="ps-note-share"]');
     expect(JSON.parse(q('[data-testid="sheet"]').dataset.what)).toEqual({ kind: 'streak' });

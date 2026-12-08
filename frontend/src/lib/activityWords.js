@@ -32,6 +32,7 @@ const WORDS = {
   owner_transfer_start: 'Owner change started', owner_transfer_done: 'Owner changed',
   recruiter_invite: 'Recruiter invite sent', recruiter_login: 'Recruiter signed in', recruiter_download: 'Resume downloaded',
   recruiter_view: 'Resume viewed', recruiter_feedback: 'Recruiter feedback given',
+  practice_view: 'Student practice viewed', practice_export: 'Student practice CSV downloaded',
   'admin.login': 'Admin signed in', 'admin.login_failed': 'Admin sign-in failed', 'admin.created': 'Admin added',
   'admin.password_reset': 'Admin password reset', 'auto_apply.cws_reviewer_created': 'Chrome Web Store reviewer account created',
   'auto_apply.cws_reviewer_password': 'Chrome Web Store reviewer password reset', 'auto_apply.cws_reviewer_password_shown': 'Chrome Web Store reviewer password shown',
