@@ -423,3 +423,92 @@ def test_copy_flags_need_similarity_and_count_tab_switches_but_never_disqualify(
     }
     assert CC.flag_pair(0.8, 0, 3) and not CC.flag_pair(0.8, 1, 2) and CC.flag_pair(0.9, 0, 0)
     assert not CC.flag_pair(0.7, 9, 9)
+
+
+# ---------- hooks for later kinds (kind.extra) ----------
+
+
+def _kind(key, **extra):
+    return K.Kind(key=key, label=key, source="coding", scoring="solved_time", extra=extra)
+
+
+def test_entry_check_refusals_and_the_generic_routes_answer_403(monkeypatch):
+    from app.contests import service as SV
+    from app.core.errors import ApiError
+    from tests.contest_fakedb import FakeDB
+
+    assert K.refusal_of(None) is None and K.refusal_of(True) is None and K.refusal_of({"ok": True}) is None
+    assert K.refusal_of("Only for first-year students.") == "Only for first-year students."
+    assert K.refusal_of(False) == K.NOT_ELIGIBLE and K.refusal_of({"ok": False}) == K.NOT_ELIGIBLE
+    assert (
+        K.refusal_of({"ok": False, "message": "Solve 10 basics problems first."}) == "Solve 10 basics problems first."
+    )
+    assert K.refusal_of(42) == K.NOT_ELIGIBLE  # unexpected: refuse
+
+    seen = []
+
+    async def check(db, user, contest):
+        seen.append((user["_id"], user.get("name"), contest["_id"]))
+        return None if user["_id"] == "ok-user" else "Only for beginners."
+
+    monkeypatch.setitem(K.KINDS, "hooktest", _kind("hooktest", entry_check=check))
+    monkeypatch.setitem(K.KINDS, "plain", _kind("plain"))
+    db = FakeDB()
+    asyncio.run(db["users"].insert_one({"_id": "ok-user", "name": "Asha Rao"}))
+    c = {"_id": "hooktest-1", "kind": "hooktest"}
+    asyncio.run(SV.entry_check(db, c, "ok-user"))
+    with pytest.raises(ApiError) as e:
+        asyncio.run(SV.entry_check(db, c, "someone"))
+    assert e.value.status == 403 and e.value.code == "not_eligible" and "Only for beginners." in str(e.value.message)
+    assert seen == [("ok-user", "Asha Rao", "hooktest-1"), ("someone", None, "hooktest-1")]
+    asyncio.run(SV.entry_check(db, {"_id": "p", "kind": "plain"}, "someone"))  # no hook: nothing to check
+    monkeypatch.setitem(K.KINDS, "synccheck", _kind("synccheck", entry_check=lambda db, u, c: False))
+    with pytest.raises(ApiError):
+        asyncio.run(SV.entry_check(db, {"_id": "s", "kind": "synccheck"}, "ok-user"))
+
+    # register, run and submit all ask the hook first (before any timing or registration rule)
+    calls = []
+
+    async def fake_contest(db_, cid, admin=False):
+        return {"_id": cid, "kind": "hooktest"}
+
+    async def fake_check(db_, c_, uid):
+        calls.append(uid)
+        raise ApiError(403, "not_eligible", "Only for beginners.")
+
+    monkeypatch.setattr(SV, "contest_or_404", fake_contest)
+    monkeypatch.setattr(SV, "entry_check", fake_check)
+    for call in (
+        SV.register(db, "x", "u9"),
+        SV.run(db, "x", "p", "u9", "python", "print(1)"),
+        SV.submit(db, "x", "p", "u9", "python", "print(1)"),
+        SV.submit(db, "x", "p", "u9", "python", "print(1)", "practice"),
+    ):
+        with pytest.raises(ApiError) as e:
+            asyncio.run(call)
+        assert e.value.status == 403
+    assert calls == ["u9"] * 4
+
+
+def test_activity_points_hook_and_core_fallback():
+    core = _kind("corepts")
+    assert core.points_for(1, 40, 7) == S.activity_points(1, 40, 7) == 20 + 50 + 10
+    assert core.points_for(None, 40, 0) == 0
+    own = _kind("ownpts", activity_points=lambda rank, total, score: 5 if rank else 0)
+    assert own.points_for(1, 40, 7) == 5 and own.points_for(None, 40, 0) == 0
+    assert _kind("negpts", activity_points=lambda *a: -3).points_for(1, 2, 3) == 0
+    none = K.Kind(
+        key="nopts",
+        label="x",
+        source="coding",
+        scoring="solved_time",
+        activity=False,
+        extra={"activity_points": lambda *a: 9},
+    )
+    assert none.points_for(1, 40, 7) == 0
+
+
+def test_rated_defaults_to_true_and_reads_extra():
+    assert K.get("coding").rated is True
+    assert _kind("unrated", rated=False).rated is False
+    assert _kind("ratedx", rated=True).rated is True

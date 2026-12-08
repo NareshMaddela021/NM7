@@ -25,6 +25,7 @@ solves give no points and do not touch the activity streak (the streak counts da
 """
 
 import asyncio
+import inspect
 import logging
 from datetime import datetime, timedelta
 from html import escape
@@ -262,9 +263,25 @@ async def problem(db, cid: str, pid: str, uid: str, at: datetime | None = None) 
 # ---------- registering ----------
 
 
+async def entry_check(db, c: dict[str, Any], uid: str) -> None:
+    """The kind's own entry rule (kind.extra["entry_check"]), when it has one: 403 not_eligible with its message."""
+    kind = K.KINDS.get(c.get("kind") or "")
+    hook = kind.extra.get("entry_check") if kind else None
+    if not hook:
+        return
+    user = await db[USERS].find_one({"_id": uid}) or {"_id": uid}
+    out = hook(db, user, c)
+    if inspect.isawaitable(out):
+        out = await out
+    msg = K.refusal_of(out)
+    if msg:
+        raise ApiError(403, "not_eligible", msg)
+
+
 async def register(db, cid: str, uid: str, anonymous: bool = False, at: datetime | None = None) -> dict[str, Any]:
     t = at or now()
     c = await contest_or_404(db, cid)
+    await entry_check(db, c, uid)
     if not RU.can_register(c, t):
         raise ApiError(409, "registration_closed", RU.TEXT["registration_closed"])
     try:
@@ -351,6 +368,7 @@ async def run(db, cid: str, pid: str, uid: str, language: str, code: str, at: da
     """Run: the visible samples only. While live only for registered people; after the end for anyone (practice)."""
     t = at or now()
     c = await contest_or_404(db, cid)
+    await entry_check(db, c, uid)
     ph = RU.phase(c, t)
     if ph == "upcoming":
         raise ApiError(409, "not_started", RU.TEXT["not_started"])
@@ -372,6 +390,7 @@ async def submit(
     "practice" only after the end (no rank, no points). The answer says how many tests passed, never which hidden ones."""
     t = at or now()
     c = await contest_or_404(db, cid)
+    await entry_check(db, c, uid)
     if mode == "practice":
         if not RU.over(c, t):
             raise ApiError(409, "not_over", "Practice opens when the contest ends.")
@@ -455,7 +474,7 @@ async def finalise(db, c: dict[str, Any], at: datetime | None = None) -> dict[st
     given = 0
     for r in ranked:
         res: S.Result = r["result"]
-        want = S.activity_points(r["rank"], total, res.score) if K.get(c["kind"]).activity else 0
+        want = K.get(c["kind"]).points_for(r["rank"], total, res.score)
         pending = res.uid in flagged
         doc = {"_id": f"{cid}:{res.uid}", "contest_id": cid, "user_id": res.uid, "rank": r["rank"], "score": res.score, "solved": res.solved,
                "time": res.time, "problems": res.problems, "submits": res.submits, "anonymous": ppl[res.uid].anonymous, "want": want,
