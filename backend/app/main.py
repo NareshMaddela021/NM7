@@ -66,6 +66,7 @@ from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
 from app.college import joining as college_joining
 from app.college import offers as college_offers
+from app.college import practice as college_practice
 from app.college import reminders as college_reminders
 from app.college import report as college_report
 from app.college import reviews as college_reviews
@@ -662,6 +663,7 @@ def create_app() -> FastAPI:
     app.include_router(college_report.staff)  # /api/org/{org_id}/report/year.pdf, …/drives/{id}/report.pdf
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
+    app.include_router(college_practice.staff)  # /api/org/{org_id}/practice-insights (PR E, Campus)
     app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)
     app.include_router(college_autoapply.staff)  # /api/org/{org_id}/auto-apply (progress, default on / off)
     app.include_router(college_campuses.admin)  # /api/admin/college-groups

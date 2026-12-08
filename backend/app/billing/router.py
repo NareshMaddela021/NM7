@@ -89,6 +89,7 @@ def plan_out(p: dict[str, Any], *, full: bool = False) -> dict[str, Any]:
             "recruiterCompare": bool(p["features"].get("recruiter_compare")),
             "interviewScheduling": bool(p["features"].get("interview_scheduling")),
             "recruiterFeedback": bool(p["features"].get("recruiter_feedback")),
+            "practiceInsights": bool(p["features"].get("practice_insights")),
         },
         "onSale": bool(p.get("on_sale")),
         "public": bool(p.get("public")),
@@ -531,6 +532,7 @@ class FeaturesIn(CamelModel):
     recruiter_compare: bool = False
     interview_scheduling: bool = False
     recruiter_feedback: bool = False
+    practice_insights: bool = False
 
 
 class PlanIn(CamelModel):

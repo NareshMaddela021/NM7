@@ -212,6 +212,7 @@ ORG_ACTIONS = [
     "college_format_shared", "college_drive_shared", "college_invite_shared",
     "college_domains", "college_code_rotate", "college_join_group", "college_verify",
     "college_request_approve", "college_request_reject",
+    "practice_view", "practice_export",
 ]  # fmt: skip
 
 
