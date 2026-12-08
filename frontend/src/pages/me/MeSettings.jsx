@@ -28,6 +28,7 @@ import { Bar, Chip, FieldGroup, MeCard, StickyBar } from './kit';
 import '../../styles/me-account.css';
 import { IcAlert, IcArrowRight, IcBell, IcBriefcase, IcHeart, IcKey, IcLock, IcMail } from '../../components/icons';
 
+const MyShares = lazy(() => import('./MyShares')); // share cards I made, with Delete (live only)
 const GoogleCard = lazy(() => import('./GoogleCard')); // Sign in with Google: connect / remove (live only)
 const WeeklyReport = lazy(() => import('./WeeklyReport')); // P2e: the weekly report email (opt-in, en / te / hi)
 
@@ -184,7 +185,7 @@ export function MeSettings() {
     <>
       <MeHead title="Profile & settings" sub="Your account, how we reach you, and your data." />
       <nav className="acc-jump" aria-label="On this page">
-        {[['#s-profile', 'Profile'], ...(langsShown() ? [['#s-lang', 'Language']] : []), ['#s-notify', 'Notifications'], ...(LIVE ? [['#job-alerts', 'Job alerts']] : []), ['#s-password', 'Password'], ['#s-privacy', 'Privacy'], ...(trust ? [['#s-consent', 'Consent'], ['#s-work', 'Work preferences'], ['#s-criteria', 'Job requirements'], ['#s-calls', 'Calls & WhatsApp'], ['#s-docs', 'Documents'], ['#s-face', 'ID + selfie']] : [])].map(([h, l]) => <a key={h} href={h} className="acc-jump-a">{l}</a>)}
+        {[['#s-profile', 'Profile'], ...(langsShown() ? [['#s-lang', 'Language']] : []), ['#s-notify', 'Notifications'], ...(LIVE ? [['#job-alerts', 'Job alerts']] : []), ['#s-password', 'Password'], ['#s-privacy', 'Privacy'], ...(LIVE ? [['#s-shares', 'Share cards']] : []), ...(trust ? [['#s-consent', 'Consent'], ['#s-work', 'Work preferences'], ['#s-criteria', 'Job requirements'], ['#s-calls', 'Calls & WhatsApp'], ['#s-docs', 'Documents'], ['#s-face', 'ID + selfie']] : [])].map(([h, l]) => <a key={h} href={h} className="acc-jump-a">{l}</a>)}
       </nav>
       <form id="s-profile" className="mcard acc-sec" onSubmit={save} aria-label="Profile" noValidate>
         <header className="mcard-h"><span className="mavatar" aria-hidden="true">{(me.account.name || '?').trim()[0]?.toUpperCase()}</span><span className="mcard-ht"><h2 className="mcard-title">Profile</h2><span className="mcard-sub">Your name and mobile number. Career details live in your Job Profile.</span></span></header>
@@ -230,6 +231,7 @@ export function MeSettings() {
           </ul>
         </div>}
       </MeCard>
+      {LIVE && <Suspense fallback={null}><MyShares /></Suspense>}
       {trust && <Suspense fallback={null}><PrivacyConsent /></Suspense>}
       {trust && <Suspense fallback={null}><DigiLockerCard /></Suspense>}
       {trust && <Suspense fallback={null}><FaceCard /></Suspense>}

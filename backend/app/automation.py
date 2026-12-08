@@ -225,6 +225,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         done["hire_slot_reminders"] = await slot_reminders(db, mailer or get_mailer())  # 1 day and 1 hour before
         done["hire_joining_checkins"] = await offer_checkins(db, mailer or get_mailer())  # 7 days and 1 day before
         done["learn_nudges"] = await learn_nudges(db, mailer or get_mailer())  # Phase 6 S2: ≤ 1 a week a person
+        from app.social import friends as social_friends
+
+        done["friend_nudges"] = await social_friends.send_nudges(db, mailer or get_mailer())  # ≤ 1 a day, 9 AM-9 PM
         from app.setup import checklist as setup_checklist
 
         done["setup_reminders"] = await setup_checklist.remind(db, mailer or get_mailer())  # P2: ≤ 1 a week, capped

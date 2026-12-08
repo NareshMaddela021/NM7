@@ -96,14 +96,27 @@ def _clip(s: Any, n: int) -> str:
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
 
 
-def _page(*, title: str, desc: str, url: str, image: str, alt: str, status: int, body: str) -> Response:
+def _page(
+    *,
+    title: str,
+    desc: str,
+    url: str,
+    image: str,
+    alt: str,
+    status: int,
+    body: str,
+    size: tuple[int, int] = (1200, 630),
+    robots: str = "noindex, follow",
+) -> Response:
+    """Also the preview page of a shared practice card (app/social/shares.py: a 1080 x 1080 image, nofollow)."""
     t, d, u, i, a = (escape(x, quote=True) for x in (title, desc, url, image, alt))
+    w, h = size
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>{t}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{d}">
-<meta name="robots" content="noindex, follow">
+<meta name="robots" content="{escape(robots, quote=True)}">
 <link rel="canonical" href="{u}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nm7">
@@ -111,8 +124,8 @@ def _page(*, title: str, desc: str, url: str, image: str, alt: str, status: int,
 <meta property="og:description" content="{d}">
 <meta property="og:url" content="{u}">
 <meta property="og:image" content="{i}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="{w}">
+<meta property="og:image:height" content="{h}">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="{a}">
 <meta name="twitter:card" content="summary_large_image">

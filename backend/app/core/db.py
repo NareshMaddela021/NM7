@@ -252,6 +252,14 @@ DAILY_SETS = "daily_sets"  # Nm7 Practice, _id = IST day: the daily practice set
 DAILY_PROGRESS = "daily_progress"  # Nm7 Practice, _id = user:day: the daily set items I finished that day
 POINTS_LEDGER = "points_ledger"  # Nm7 Practice points, _id = user:source:item[:day]: one row per award (owner only)
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
+SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
+SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
+FRIENDSHIPS = "friendships"  # Friends, _id = "a|b" (sorted ids): requested / accepted, by whom, last activity
+FRIEND_MESSAGES = "friend_messages"  # Friends: cards, challenges, reactions and short notes (no links, files, photos)
+FRIEND_BLOCKS = "friend_blocks"  # Friends, _id = blocker:blocked: no requests, messages or suggestions either way
+FRIEND_REPORTS = "friend_reports"  # Friends: a report about a friend (Admin -> Settings -> Friend reports)
+FRIEND_CHALLENGES = "friend_challenges"  # Friends, _id = code: a challenge link to one problem, and who solved it
+SOCIAL_MARKS = "social_marks"  # Share milestones fired (user:m:key) and cards sent per IST day (user:cards:day)
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
@@ -466,6 +474,14 @@ COLLECTIONS = (
     DAILY_PROGRESS,
     POINTS_LEDGER,
     POINTS_DAYS,
+    SHARE_CARDS,
+    SHARE_CARD_IMAGES,
+    FRIENDSHIPS,
+    FRIEND_MESSAGES,
+    FRIEND_BLOCKS,
+    FRIEND_REPORTS,
+    FRIEND_CHALLENGES,
+    SOCIAL_MARKS,
     OFFER_CHECKS,
     INTERVIEW_REVIEWS,
     PROGRAMS,
@@ -707,6 +723,19 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)
         IndexModel("updated_at"),
     ],
+    SHARE_CARDS: [IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]), IndexModel("created_at")],
+    SHARE_CARD_IMAGES: [IndexModel("code"), IndexModel("user_id"), IndexModel("created_at")],
+    FRIENDSHIPS: [IndexModel([("users", ASCENDING), ("status", ASCENDING)]), IndexModel("updated_at")],
+    FRIEND_MESSAGES: [
+        IndexModel([("pair", ASCENDING), ("at", DESCENDING)]),
+        IndexModel([("to", ASCENDING), ("read_at", ASCENDING)]),
+        IndexModel("from"),
+        IndexModel("created_at"),
+    ],
+    FRIEND_BLOCKS: [IndexModel("blocker"), IndexModel("blocked")],
+    FRIEND_REPORTS: [IndexModel([("state", ASCENDING), ("at", DESCENDING)]), IndexModel("from"), IndexModel("about")],
+    FRIEND_CHALLENGES: [IndexModel("user_id"), IndexModel("solvers.user_id"), IndexModel("created_at")],
+    SOCIAL_MARKS: [IndexModel("user_id"), IndexModel("created_at"), IndexModel("expires_at", expireAfterSeconds=0)],
     OFFER_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     INTERVIEW_REVIEWS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     JOININGS: [

@@ -10,6 +10,7 @@ import { auditText } from './auditText';
 import { PaymentSettings } from './PaymentsSettings';
 import { TestUsers } from './TestUsers';
 import { SquadAdmin } from './SquadAdmin';
+import { FriendReports } from './FriendReports';
 import { IcBolt, IcBuilding, IcClock, IcFile, IcHeart, IcHome, IcLock, IcMail, IcSettings, IcShield, IcTrash, IcUser } from '../../../components/icons';
 import { actionWords } from '../../../lib/activityWords';
 
@@ -214,6 +215,7 @@ export function LiveSettings() {
           </div>
           <ReferralRewards />
           <SquadAdmin />
+          <FriendReports />
           {owner && <SampleCleanup />}
           {owner && <TestUsers />}
           </div>

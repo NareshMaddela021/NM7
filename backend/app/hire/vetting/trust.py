@@ -516,6 +516,8 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     secret keys, device hashes) are left out; they are not data about you a person can read."""
     from app.seek import points, roadmap_proofs
     from app.seek.essay import router as essays
+    from app.social import friends as social_friends
+    from app.social import shares as social_shares
 
     uid = auth.user.id
     u = await db[USERS].find_one({"_id": uid})
@@ -550,6 +552,8 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "learningPaths": await roadmap_proofs.export(db, uid),  # Learning paths 2.0: progress, task proofs and files
         "essays": await essays.export(db, uid),  # Nm7 Practice, Written English: essays and their AI feedback
         "practicePoints": await points.export(db, uid),  # Nm7 Practice: points awards, activity per day, Job Profile
+        "shareCards": await social_shares.export(db, uid),  # share cards (no image bytes) and milestones offered
+        "friends": await social_friends.export(db, uid),  # friends, messages, blocks, reports made, challenges
     }
 
 
