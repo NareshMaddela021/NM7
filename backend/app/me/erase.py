@@ -80,6 +80,7 @@ from app.core.db import (
     REVIEW_COMMENTS,
     ROADMAP_INTEREST,
     ROADMAP_PROGRESS,
+    ROADMAP_PROOFS,
     SAVED_JOBS,
     SAVED_SEARCHES,
     SESSIONS,
@@ -148,7 +149,8 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["interviews"] = await gone(VETTING_INTERVIEWS, mine)  # Vetting V3: screening interview transcripts
     out["human_checks"] = await gone(VETTING_L4, mine)  # Vetting V4: human check and references
     out["learning_paths"] = await gone(LEARN_PROGRESS, mine)  # Phase 6 S2: courses ticked, projects sent
-    out["roadmaps"] = await gone(ROADMAP_PROGRESS, mine)  # Learning paths 2.0: topics ticked, project links
+    out["roadmaps"] = await gone(ROADMAP_PROGRESS, mine)  # Learning paths 2.0: topics ticked, project links, proofs
+    out["roadmap_proofs"] = await gone(ROADMAP_PROOFS, mine)  # Learning paths 2.0: task proof files (the stored bytes)
     out["roadmap_notify"] = await gone(ROADMAP_INTEREST, mine)  # Learning paths 2.0: Notify me
     out["practice_tests"] = await gone(PRACTICE_ATTEMPTS, mine)  # Phase 6 S3
     out["coding_code"] = await gone(CODING_PROGRESS, mine)  # Nm7 Practice: code and solves

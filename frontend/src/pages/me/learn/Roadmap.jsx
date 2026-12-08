@@ -75,7 +75,7 @@ export function Project({ p, links, onSave, demoLabel }) {
   );
 }
 
-function Step({ road, step, st, prog, save, recordQuiz, open, onToggle }) {
+function Step({ road, step, st, prog, save, recordQuiz, taskAction, open, onToggle }) {
   const complete = st.done === st.total;
   const tick = (id, on) => save({ done: toggle(prog.done, id, on) });
   const topics = stepTopics(step, prog.cloud);
@@ -128,7 +128,7 @@ function Step({ road, step, st, prog, save, recordQuiz, open, onToggle }) {
               <ol className="lp-frame">{step.framework.split('->').map((x) => <li key={x}>{x.trim()}</li>)}</ol>
             </div>
           )}
-          <StepPractice slug={road.id} step={step} prog={prog} save={save} recordQuiz={recordQuiz} />
+          <StepPractice slug={road.id} step={step} prog={prog} recordQuiz={recordQuiz} taskAction={taskAction} />
           <details className="lp-tips">
             <summary>Pro tips, things to avoid, advanced edge</summary>
             <div className="lp-tip-cols">
@@ -159,7 +159,7 @@ export default function Roadmap() {
 
 function RoadmapPage({ road }) {
   const toast = useToast();
-  const { prog: loaded, save, saving, error, recordQuiz } = useRoadmap(road.id);
+  const { prog: loaded, save, saving, error, recordQuiz, taskAction } = useRoadmap(road.id);
   const prog = loaded || blankProgress(road.id);
   const level = prog.level || 'fresher';
   const state = useMemo(() => roadState(road, prog), [road, prog]);
@@ -211,7 +211,7 @@ function RoadmapPage({ road }) {
           <ol>{steps.map(({ s, st }) => <li key={s.id}><button type="button" aria-current={open === s.id || undefined} onClick={() => go(s.id)}><span>{s.n}. {s.title}</span><span className="xs muted">{st.pct}%</span></button></li>)}</ol>
         </nav>
         <ol className="lp-steps">
-          {steps.map(({ s, st }) => <Step key={s.id} road={road} step={s} st={st} prog={prog} save={save} recordQuiz={recordQuiz} open={open === s.id} onToggle={() => setOpen(open === s.id ? '' : s.id)} />)}
+          {steps.map(({ s, st }) => <Step key={s.id} road={road} step={s} st={st} prog={prog} save={save} recordQuiz={recordQuiz} taskAction={taskAction} open={open === s.id} onToggle={() => setOpen(open === s.id ? '' : s.id)} />)}
         </ol>
       </div>
 

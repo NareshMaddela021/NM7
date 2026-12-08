@@ -75,12 +75,12 @@ async def test_step_quiz_keeps_the_best_score_and_tasks_save(client, outbox):
         await client.post("/api/me/roadmaps/ai-engineer/quiz", json={"step": "x1", "score": 1, "total": 10})
     ).status_code == 422
 
+    # hands-on tasks save through their own routes with the done-lock (tests/test_roadmap_proofs.py): a `tasks` field
+    # in the autosave (an old page) is ignored, and the other fields still save
     r = await client.put(
-        "/api/me/roadmaps/ai-engineer", json={"tasks": {"py-1": {"done": True, "github": "github.com/sai/expenses"}}}
+        "/api/me/roadmaps/ai-engineer",
+        json={"tasks": {"s1-task-1": {"done": True, "github": "github.com/sai/expenses"}}, "cloud": "gcp"},
     )
     assert r.status_code == 200, r.text
-    assert r.json()["tasks"]["py-1"] == {"done": True, "github": "https://github.com/sai/expenses"}
+    assert r.json()["tasks"] == {} and r.json()["cloud"] == "gcp"
     assert r.json()["quiz"]["s1"]["score"] == 8  # the quiz is kept when other fields save
-    assert (
-        await client.put("/api/me/roadmaps/ai-engineer", json={"tasks": {"py-1": {"github": "nope"}}})
-    ).status_code == 422

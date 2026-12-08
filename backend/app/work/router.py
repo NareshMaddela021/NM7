@@ -2,7 +2,7 @@
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Response
 from pymongo import DESCENDING
 
 from app.admin.roles import can
@@ -12,6 +12,7 @@ from app.core.errors import ApiError
 from app.orders.models import Order
 from app.orders.service import get_order
 from app.profile.service import privacy_of, strip_private
+from app.seek.roadmap_proofs import file_response, shown_file, shown_items
 from app.work.service import NOT_FOUND, apply_patch, load_work, side_of, view, views
 
 router = APIRouter(prefix="/api/work", tags=["work"])
@@ -50,10 +51,7 @@ async def one(order_id: str, auth: CurrentAuth, db: DB) -> dict[str, Any]:
     return await view(db, order, work, side)
 
 
-@router.get("/{order_id}/profile")
-async def customer_profile(order_id: str, auth: CurrentAuth, db: DB) -> dict[str, Any]:
-    """The assigned expert (or an admin) sees the customer's Job Profile only if the customer allowed it.
-    Salary and personal information are left out unless the customer switched those on too."""
+async def _shared_profile(order_id: str, auth, db) -> tuple[Order, dict[str, Any], dict[str, bool]]:
     order = await get_order(db, order_id)
     if order is None or order.plan not in EXPERT_PLANS:
         raise NOT_FOUND
@@ -64,12 +62,32 @@ async def customer_profile(order_id: str, auth: CurrentAuth, db: DB) -> dict[str
     p = privacy_of(doc)
     if not doc or not p["experts"]:
         raise ApiError(404, "no_consent", "The customer hasn’t shared their Job Profile.")
+    return order, doc, p
+
+
+@router.get("/{order_id}/profile")
+async def customer_profile(order_id: str, auth: CurrentAuth, db: DB) -> dict[str, Any]:
+    """The assigned expert (or an admin) sees the customer's Job Profile only if the customer allowed it.
+    Salary and personal information are left out unless the customer switched those on too. "Projects from learning
+    paths" are the done tasks with proof the customer chose to show (app/seek/roadmap_proofs.py)."""
+    order, doc, p = await _shared_profile(order_id, auth, db)
     out = {"data": strip_private(doc["data"], salary=p["salary"], personal=p["personal"]), "privacy": p}
+    out["learnProjects"] = await shown_items(db, order.customer_id)
     if p["personal"]:  # the photo is personal information: only with that switch on too
         from app.me.photo import photo_of
 
         out["photo"] = await photo_of(db, order.customer_id)
     return out
+
+
+@router.get("/{order_id}/profile/proofs/{file_id}")
+async def customer_proof_file(order_id: str, file_id: str, auth: CurrentAuth, db: DB) -> Response:
+    """A task proof file from the shared Job Profile: only while the customer shows that task on it."""
+    order, _, _ = await _shared_profile(order_id, auth, db)
+    f = await shown_file(db, order.customer_id, file_id)
+    if not f:
+        raise ApiError(404, "not_found", "This file isn't shared.")
+    return file_response(f)
 
 
 @router.patch("/{order_id}")
