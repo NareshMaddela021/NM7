@@ -64,7 +64,7 @@ function Today({ problem, solved }) {
   );
 }
 
-/** The Today's challenge streak: days in a row with a coding or SQL problem solved (the coding store's days). */
+/** The Coding streak: days in a row with a coding or SQL problem solved (the coding store's days). */
 export function Streak({ days, today }) {
   const n = streak(days, today);
   return (

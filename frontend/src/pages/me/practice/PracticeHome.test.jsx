@@ -153,16 +153,16 @@ describe("Today's set strip", () => {
 
 describe('Streak names and the weekly goal', () => {
   it('names the three streaks apart, each with a plain hint', () => {
-    expect(Object.values(STREAKS).map((x) => x.name)).toEqual(['Daily practice streak', 'Today’s challenge streak', 'Activity streak']);
+    expect(Object.values(STREAKS).map((x) => x.name)).toEqual(['Daily practice streak', 'Coding streak', 'Activity streak']);
     expect(STREAKS.daily.hint).toBe('Days in a row with all 5 Daily practice items done.');
     expect(STREAKS.challenge.hint).toBe('Days in a row with at least one coding or SQL problem solved.');
     expect(STREAKS.activity.hint).toBe('Days in a row with any practice.');
   });
 
-  it("labels the card next to Today's challenge as the Today's challenge streak", () => {
+  it("labels the card next to Today's challenge as the Coding streak", () => {
     const host = render(<Streak days={['2026-12-07', '2026-12-08']} today="2026-12-08" />);
     const card = host.querySelector('[data-testid="px-streak"]');
-    expect(host.querySelector('[data-testid="px-streak-name"]').textContent).toBe('Today’s challenge streak');
+    expect(host.querySelector('[data-testid="px-streak-name"]').textContent).toBe('Coding streak');
     expect(host.querySelector('[data-testid="px-streak-name"] svg')).not.toBeNull();
     expect(host.querySelector('[data-testid="px-streak-hint"]').textContent).toBe(STREAKS.challenge.hint);
     expect(card.getAttribute('title')).toBe(STREAKS.challenge.hint);
@@ -170,9 +170,9 @@ describe('Streak names and the weekly goal', () => {
     expect(card.textContent).not.toMatch(/^Streak/);
   });
 
-  it('shows the Today’s challenge streak and the weekly goal on the page', () => {
+  it('shows the Coding streak and the weekly goal on the page', () => {
     const host = render(<PracticeHome />);
-    expect(host.querySelector('[data-testid="px-streak-name"]').textContent).toBe('Today’s challenge streak');
+    expect(host.querySelector('[data-testid="px-streak-name"]').textContent).toBe('Coding streak');
     expect(host.querySelector('[data-testid="px-week-text"]').textContent).toBe('This week: 0 of 10 solved');
   });
 

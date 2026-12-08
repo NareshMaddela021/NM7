@@ -26,7 +26,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
  * - activity:  the small note after a right answer (the server's activity streak: any practice that day). */
 export const STREAKS = {
   daily: { name: 'Daily practice streak', hint: 'Days in a row with all 5 Daily practice items done.' },
-  challenge: { name: 'Today’s challenge streak', hint: 'Days in a row with at least one coding or SQL problem solved.' },
+  challenge: { name: 'Coding streak', hint: 'Days in a row with at least one coding or SQL problem solved.' },
   activity: { name: 'Activity streak', hint: 'Days in a row with any practice.' },
 };
 
