@@ -302,7 +302,12 @@ def test_cases_answer_shape():
     assert out["status"] == "ok" and [r["status"] for r in out["results"]] == ["ok", "runtime_error"]
     assert out["results"][0]["stdout"] == "6\n" and out["results"][1]["stderr"] == "boom" and out["totalMs"] == 40
     ce = RC.result_of({"compile": {"code": 1, "stderr": "main.c:2: error"}, "run": {}})
-    assert S.cases_out([ce], 5) == {"status": "compile_error", "compileOutput": "main.c:2: error", "results": [], "totalMs": 5}
+    assert S.cases_out([ce], 5) == {
+        "status": "compile_error",
+        "compileOutput": "main.c:2: error",
+        "results": [],
+        "totalMs": 5,
+    }
 
 
 async def test_run_with_cases_is_one_run_per_test_and_one_for_the_limits(client, outbox, runner_env, db):

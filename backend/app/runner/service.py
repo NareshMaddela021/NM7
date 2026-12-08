@@ -171,7 +171,12 @@ def cases_out(results: list[RC.Result], ms: int) -> dict[str, Any]:
     """{status: ok | compile_error, compileOutput, results}: the answer to a run with cases."""
     if results and results[-1].status == "compile_error":
         return {"status": "compile_error", "compileOutput": results[-1].compile_output, "results": [], "totalMs": ms}
-    return {"status": "ok", "compileOutput": "", "results": [result_out(r, r.time_ms or 0) for r in results], "totalMs": ms}
+    return {
+        "status": "ok",
+        "compileOutput": "",
+        "results": [result_out(r, r.time_ms or 0) for r in results],
+        "totalMs": ms,
+    }
 
 
 async def admin_numbers(db, days: int = 30) -> dict[str, Any]:
