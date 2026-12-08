@@ -14,6 +14,10 @@ The timer is the server's only. Nothing that counts is accepted outside [start_a
 the server at or after end_at is refused with 409 contest_over, whatever the browser's clock says, and there is no
 grace (a late request must never count). Hidden tests never leave the server in any phase; Submit answers only how
 many passed.
+
+Public audience: the public contest pages (list, detail, register, problems, submit, board, share) and the "contest"
+leaderboard scope show only contests whose kind's audience is "everyone" and that carry no org_id. A college contest
+(kind "college", with org_id) or a kind that is not registered is never public: 404 there, and left out of lists.
 """
 
 from datetime import datetime, timedelta
@@ -50,6 +54,27 @@ def phase(c: dict[str, Any], at: datetime) -> str:
     if t < utc(c["end_at"]):
         return "live"
     return "ended"
+
+
+def public_kinds() -> list[str]:
+    from app.contests import kinds as K
+
+    return sorted(k for k, v in K.KINDS.items() if v.audience == "everyone")
+
+
+def is_public(c: dict[str, Any] | None) -> bool:
+    """True only for a contest everyone may see: its kind is registered for audience "everyone" and it has no org_id."""
+    from app.contests import kinds as K
+
+    if not c or c.get("org_id"):
+        return False
+    kind = K.KINDS.get(c.get("kind") or "")
+    return bool(kind) and kind.audience == "everyone"
+
+
+def public_query() -> dict[str, Any]:
+    """The Mongo filter for is_public (missing org_id and org_id None both match {"org_id": None})."""
+    return {"kind": {"$in": public_kinds()}, "org_id": None}
 
 
 def started(c: dict[str, Any], at: datetime) -> bool:

@@ -321,6 +321,71 @@ def test_copy_flags_hold_points_until_admin_keeps_or_disqualifies(env):
     run(go())
 
 
+def test_college_contests_stay_out_of_everything_public(env):
+    """A college contest (kind "college", or any contest with an org_id) is never on the public pages or the public
+    "contest" leaderboard scope: 404 on detail, register, problems, run, submit, board and share; left out of lists."""
+    from app.contests import kinds as K
+    from app.social.ranking import Scope
+
+    db, _ = env
+
+    async def go():
+        await people(db)
+        c = await published(db, START - timedelta(days=3))
+        probs = await SV.problems_of(db, CID)
+        hidden = {
+            "coding-org1": {"kind": "coding", "org_id": "org1"},
+            "college-org1": {"kind": "college", "org_id": "org1"},
+            "unknown-kind": {"kind": "not-a-kind"},
+        }
+        for cid, extra in hidden.items():
+            await db[CONTESTS].insert_one(
+                {
+                    **c,
+                    "_id": cid,
+                    **extra,
+                    "start_at": START - timedelta(days=7),
+                    "end_at": END - timedelta(days=7),
+                    "status": "final",
+                }
+            )
+            await db[CONTESTS].insert_one({**c, "_id": f"{cid}-next", **extra})
+            for p in probs:
+                await db[CONTEST_PROBLEMS].insert_one({**p, "_id": f"{cid}:{p['_id']}", "contest_id": cid})
+            await db[CONTEST_ENTRIES].insert_one(
+                {"_id": f"{cid}:u1", "contest_id": cid, "user_id": "u1", "rank": 1, "score": 3, "solved": 1, "time": 60}
+            )
+        assert not RU.is_public({"kind": "coding", "org_id": "org1"}) and not RU.is_public({"kind": "not-a-kind"})
+        assert RU.is_public(c) and "college" not in RU.public_kinds()
+        if "college" in K.KINDS:  # C4 registers it for a college audience
+            assert K.KINDS["college"].audience != "everyone"
+        live = START + timedelta(minutes=5)
+        later = END + timedelta(days=1)
+        for cid in [*hidden, *(f"{x}-next" for x in hidden)]:
+            pid = f"{cid}:{probs[0]['_id']}"
+            for call in (
+                SV.detail(db, cid, "u1", live),
+                SV.register(db, cid, "u2", at=START - timedelta(days=1)),
+                SV.problem(db, cid, pid, "u1", live),
+                SV.run(db, cid, pid, "u1", "python", COPIED, live),
+                SV.submit(db, cid, pid, "u1", "python", COPIED, "contest", live),
+                SV.submit(db, cid, pid, "u1", "python", COPIED, "practice", later),
+                SV.board(db, cid, "u1", later),
+                SV.share_line(db, cid, "u1"),
+            ):
+                with pytest.raises(ApiError) as e:
+                    await call
+                assert e.value.status == 404, cid
+            assert await B.contest_entries(db, cid) == []
+            assert await B.contest_points(db, ["u1"], B.period_of(c), Scope("contest", cid)) == {}
+        for at in (START - timedelta(days=3), live, later):
+            o = await SV.overview(db, "u1", at)
+            assert all(x not in text(o) for x in hidden), at
+        assert (await SV.overview(db, "u1", START - timedelta(days=3)))["next"]["id"] == CID
+
+    run(go())
+
+
 def test_publish_gate_and_validate(env):
     db, audits = env
 

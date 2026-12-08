@@ -69,10 +69,13 @@ def test_kinds_registry_is_ready_for_later_kinds():
     k = K.get("coding")
     assert k.source == "coding" and k.scoring == "solved_time" and k.schedule == WEEKLY_CODING
     assert k.title_for("2026-12-13") == "Weekly Coding Contest, 13 Dec 2026"
-    assert set(K.RESERVED) == {"aptitude", "sql", "college", "beginner"} and not set(K.RESERVED) & set(K.KINDS)
+    assert set(K.RESERVED) == {"aptitude", "sql", "college", "beginner"}
+    for key in K.RESERVED:  # a later PR may register a reserved kind; then only under its own key
+        if key in K.KINDS:
+            assert K.KINDS[key].key == key
     assert K.CODING in K.weekly()
     with pytest.raises(KeyError):
-        K.get("sql")
+        K.get("not-a-kind")
     with pytest.raises(ValueError):
         K.register(K.Kind(key="x", label="X", source="coding", scoring="solved_time", audience="nobody"))
     assert "x" not in K.KINDS

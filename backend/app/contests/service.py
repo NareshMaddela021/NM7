@@ -100,7 +100,7 @@ R.register(R.DataType("contest_flags", "Contest copy-check flags (which problem,
 
 async def contest_or_404(db, cid: str, admin: bool = False) -> dict[str, Any]:
     c = await db[CONTESTS].find_one({"_id": str(cid)[:80]})
-    if not c or (c.get("status") == "draft" and not admin):
+    if not c or (not admin and (c.get("status") == "draft" or not RU.is_public(c))):
         raise ApiError(404, "not_found", "This contest isn't here.")
     return c
 
@@ -151,7 +151,11 @@ async def overview(db, uid: str, at: datetime | None = None) -> dict[str, Any]:
     site notice when a registered contest is about to start."""
     t = at or now()
     upcoming = [
-        c async for c in db[CONTESTS].find({"status": "published", "end_at": {"$gt": t}}).sort("start_at", 1).limit(5)
+        c
+        async for c in db[CONTESTS]
+        .find({"status": "published", "end_at": {"$gt": t}, **RU.public_query()})
+        .sort("start_at", 1)
+        .limit(5)
     ]
     nxt = upcoming[0] if upcoming else None
     out: dict[str, Any] = {
@@ -174,7 +178,7 @@ async def overview(db, uid: str, at: datetime | None = None) -> dict[str, Any]:
     past = [
         c
         async for c in db[CONTESTS]
-        .find({"status": {"$in": ["published", "final"]}, "end_at": {"$lte": t}})
+        .find({"status": {"$in": ["published", "final"]}, "end_at": {"$lte": t}, **RU.public_query()})
         .sort("start_at", -1)
         .limit(PAST_SHOWN)
     ]

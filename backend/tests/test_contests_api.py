@@ -145,6 +145,33 @@ async def test_hidden_until_start_register_timer_and_board(make_client, outbox, 
     assert card.status_code == 200, card.text
 
 
+async def test_college_contests_are_not_public(make_client, outbox, db):
+    """A contest with an org_id, or of a kind whose audience is not everyone (C4's "college"), is never on the public
+    pages: 404 on detail, register, problems, submit and board, and left out of the Contests list."""
+    pub = await contest(db, "coding-public-1")
+    org = await contest(db, "coding-org-1")
+    col = await contest(db, "college-org-1")
+    await db[CONTESTS].update_one({"_id": org}, {"$set": {"org_id": "org-fake-1"}})
+    await db[CONTESTS].update_one({"_id": col}, {"$set": {"kind": "college", "org_id": "org-fake-1"}})
+    a, _ = await person(make_client, outbox, "asha@example.com", "Asha Rao")
+    ov = await a.get(URL)
+    assert ov.status_code == 200 and ov.json()["next"]["id"] == pub
+    assert org not in ov.text and col not in ov.text
+    for cid in (org, col):
+        pid = (await SV.problems_of(db, cid))[0]["_id"]
+        for r in (
+            await a.get(f"{URL}/{cid}"),
+            await a.post(f"{URL}/{cid}/register", json={}),
+            await a.get(f"{URL}/{cid}/board"),
+            await a.get(f"{URL}/{cid}/problems/{pid}"),
+            await a.post(
+                f"{URL}/{cid}/problems/{pid}/submit", json={"language": "python", "code": CODE, "mode": "contest"}
+            ),
+        ):
+            assert r.status_code == 404, (cid, r.text)
+        assert await B.contest_entries(db, cid) == []
+
+
 async def test_admin_publish_gate_flags_keep_disqualify_and_audit(make_client, outbox, admin_client, db):
     adm = await admin_client()
     start = int((now() + timedelta(days=3)).timestamp() * 1000)
