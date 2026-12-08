@@ -61,7 +61,7 @@ function CaseTabs({ count, active, setActive, label = 'Case', results, onAdd, on
   );
 }
 
-function Testcase({ p, cases, setCases }) {
+function Testcase({ p, cases, setCases, lang = 'python' }) {
   const [active, setActive] = useState(0);
   const { params } = signature(p);
   const k = Math.min(active, cases.length - 1);
@@ -74,7 +74,7 @@ function Testcase({ p, cases, setCases }) {
         onRemove={(i) => { setCases(cases.filter((_, n) => n !== i)); setActive(Math.max(0, i - 1)); }} />
       {c && p.kind === 'stdio' && (
         <label key={`${k}-in`} className="stack g4">
-          <span className="small muted">Input (what input() reads, one line each)</span>
+          <span className="small muted">{lang === 'python' ? 'Input (what input() reads, one line each)' : 'Input (what your program reads, one line each)'}</span>
           <textarea className="input pp-arg pb-stdin" rows={Math.min(8, Math.max(2, String(c.args[0] ?? '').split('\n').length))} value={c.args[0] ?? ''} onChange={(e) => edit(0, e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" placeholder="(no input)" data-testid="pp-stdin" />
         </label>
       )}
@@ -146,7 +146,7 @@ export function Result({ res, loadingPython, mistake = '' }) {
   );
 }
 
-export default function TestPanel({ p, tab, setTab, cases, setCases, res, loadingPython }) {
+export default function TestPanel({ p, tab, setTab, cases, setCases, res, loadingPython, lang = 'python' }) {
   return (
     <section className="pp-pane pp-tests" aria-label="Tests">
       <div className="pp-tabs" role="tablist" aria-label="Tests">
@@ -154,7 +154,7 @@ export default function TestPanel({ p, tab, setTab, cases, setCases, res, loadin
         <button type="button" role="tab" aria-selected={tab === 'result'} className="pp-tab" onClick={() => setTab('result')} data-testid="pp-tab-result">Test result</button>
       </div>
       <div className="pp-body">
-        {tab === 'cases' ? <Testcase p={p} cases={cases} setCases={setCases} /> : <Result key={res?.at || 0} res={res} loadingPython={loadingPython} mistake={p.kind === 'stdio' ? p.mistake : ''} />}
+        {tab === 'cases' ? <Testcase p={p} cases={cases} setCases={setCases} lang={lang} /> : <Result key={res?.at || 0} res={res} loadingPython={loadingPython} mistake={p.kind === 'stdio' ? p.mistake : ''} />}
       </div>
     </section>
   );

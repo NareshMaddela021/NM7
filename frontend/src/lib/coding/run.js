@@ -1,7 +1,8 @@
 // Runs one check of a coding answer and always ends it: a result, an error, Stop or the time limit.
 // Python and JavaScript run in a fresh web worker in this browser (the worker is terminated afterwards, so an endless
 // loop stops). The 10 second limit starts when the engine says it is ready, so loading it never counts (loading has its
-// own, longer limit). warmUp('javascript') starts the next JavaScript worker early, when that language is picked. Java and C++ go to Nm7's code runner (runner.js).
+// own, longer limit). warmUp('javascript') starts the next JavaScript worker early, when that language is picked. Java and C++ go to Nm7's code runner (runner.js),
+// and so do C, C++ and Java Programming basics programs (runStdio).
 //   const { done, stop } = runCases({ lang, code, p, cases }, { onReady })
 //   cases = [{ args: [argText...], expected: text | null }]   (null: a case the person typed, no known answer)
 //   await done -> { status: 'ok', printed, cases: [{ ok: true | false | null, input, expected, got, out, error }] }
@@ -10,7 +11,7 @@ import { PYODIDE_BASE } from '../playground/engines';
 import { fnName } from './langs';
 import { casesText } from './rawjson';
 import { inputText, judge } from './judge';
-import { runOnRunner } from './runner';
+import { runOnRunner, runStdioOnRunner } from './runner';
 import { judgeStdio } from './stdio';
 
 export { inputText, judge };
@@ -85,14 +86,20 @@ function inWorker(make, message, { onReady, timeLimit, loadLimit, warm = null })
 }
 
 /** A whole program (Programming basics): each case's input is fed to the program, its output compared (stdio.js).
- *  Python only for now; another language says "coming soon" (the code is still saved). */
-export function runStdio({ lang, code, p, cases }, { onReady, makeWorker, timeLimit = TIME_LIMIT_MS, loadLimit = LOAD_LIMIT_MS } = {}) {
-  if (lang !== 'python') return { done: Promise.resolve({ status: 'soon' }), stop: () => {} };
+ *  Python and JavaScript run in this browser (harnessStdio.js, harnessStdioJs.js); C, C++ and Java on Nm7's code
+ *  runner like Coding practice's Java and C++ (runner.js), with "coming soon" while it is off. */
+export function runStdio({ lang, code, p, cases }, { onReady, makeWorker, timeLimit = TIME_LIMIT_MS, loadLimit = LOAD_LIMIT_MS, runner = runStdioOnRunner } = {}) {
+  if (lang === 'c' || lang === 'cpp' || lang === 'java') return runner({ lang, code, p, cases });
+  if (lang !== 'python' && lang !== 'javascript') return { done: Promise.resolve({ status: 'soon' }), stop: () => {} };
   const list = cases.map((c) => ({ in: String(c.args[0] ?? ''), ...(p.files ? { files: p.files } : {}) }));
-  const job = inWorker(makeWorker || makePy, { mode: 'stdio', code, cases: JSON.stringify(list), base: PYODIDE_BASE }, { onReady, timeLimit, loadLimit });
+  const js = lang === 'javascript';
+  const job = js
+    ? inWorker(makeWorker || makeJs, { mode: 'stdio', code, cases: JSON.stringify(list) }, { onReady, timeLimit, loadLimit: Math.min(loadLimit, JS_LOAD_LIMIT_MS) })
+    : inWorker(makeWorker || makePy, { mode: 'stdio', code, cases: JSON.stringify(list), base: PYODIDE_BASE }, { onReady, timeLimit, loadLimit });
   return {
     stop: job.stop,
     done: job.done.then((r) => {
+      if (js && r.status === 'loadfail') return { status: 'error', error: 'JavaScript did not start. Reload the page and try again.' };
       if (r.status !== 'raw') return r;
       let j;
       try { j = JSON.parse(r.json); } catch { return { status: 'error', error: 'The checker sent something it should not.' }; }
