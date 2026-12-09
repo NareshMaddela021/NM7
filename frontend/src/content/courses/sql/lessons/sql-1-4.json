@@ -1,0 +1,230 @@
+{
+  "id": "sql-1-4",
+  "course": "sql",
+  "chapter": 1,
+  "n": 4,
+  "title": "ORDER BY and LIMIT",
+  "minutes": 5,
+  "topic": "select",
+  "goal": "Sort the result the way you need, break ties on purpose, and keep only the first few rows.",
+  "scene": "tables",
+  "ordered": true,
+  "tables": [
+    {
+      "name": "scores",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["marks", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Asha", 72],
+        [2, "Ravi", 88],
+        [3, "Divya", 95],
+        [4, "Kiran", 88],
+        [5, "Meena", 64]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "No promise of order",
+      "text": "Without ORDER BY, a database may give rows back in any order. Here they come in the order they were stored, but that can change as a table grows. If the order matters, ask for it.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "scores"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, marks\nFROM scores"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "marks"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", 72],
+            ["Ravi", 88],
+            ["Divya", 95],
+            ["Kiran", 88],
+            ["Meena", 64]
+          ],
+          "from": [
+            ["scores", 0],
+            ["scores", 1],
+            ["scores", 2],
+            ["scores", 3],
+            ["scores", 4]
+          ]
+        }
+      ],
+      "sql": "SELECT name, marks\nFROM scores",
+      "ordered": false
+    },
+    {
+      "label": "result",
+      "title": "ORDER BY sorts",
+      "text": "ORDER BY marks DESC sorts the result from the highest marks to the lowest. DESC means descending. Ravi and Kiran both have 88, so they sit next to each other.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, marks\nFROM scores\nORDER BY marks DESC"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "marks"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Divya", 95],
+            ["Ravi", 88],
+            ["Kiran", 88],
+            ["Asha", 72],
+            ["Meena", 64]
+          ],
+          "from": [
+            ["scores", 2],
+            ["scores", 1],
+            ["scores", 3],
+            ["scores", 0],
+            ["scores", 4]
+          ]
+        }
+      ],
+      "sql": "SELECT name, marks\nFROM scores\nORDER BY marks DESC",
+      "ordered": false
+    },
+    {
+      "label": "guess",
+      "title": "A tie",
+      "text": "Ravi and Kiran have the same marks, and ORDER BY sorts only by marks.",
+      "actions": [
+        {
+          "type": "mark",
+          "table": "scores",
+          "rows": [1, 3],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "Which of the two comes first?",
+        "options": ["Ravi", "Kiran", "Either: SQL does not promise"],
+        "answer": 2,
+        "right": "Either. Rows with equal sort values can come in any order. Add a second column to decide: ORDER BY marks DESC, name.",
+        "wrong": "Either can come first: rows with equal sort values have no promised order. A second sort column settles it: ORDER BY marks DESC, name."
+      },
+      "reveal": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, marks\nFROM scores\nORDER BY marks DESC, name"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "marks"],
+          "rows": [
+            ["Divya", 95],
+            ["Kiran", 88],
+            ["Ravi", 88],
+            ["Asha", 72],
+            ["Meena", 64]
+          ]
+        }
+      ],
+      "sql": "SELECT name, marks\nFROM scores\nORDER BY marks DESC, name"
+    },
+    {
+      "label": "result",
+      "title": "LIMIT keeps the first rows",
+      "text": "LIMIT 3 keeps the first three rows of the sorted result and drops the rest. It runs last, after the sort, so you get the top three.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, marks\nFROM scores\nORDER BY marks DESC, name\nLIMIT 3"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "filter",
+          "rows": [3, 4]
+        }
+      ],
+      "sql": "SELECT name, marks\nFROM scores\nORDER BY marks DESC, name\nLIMIT 3"
+    },
+    {
+      "label": "trap",
+      "title": "Forgetting DESC",
+      "text": "Leave out DESC and ORDER BY sorts from small to big (ascending is the default). The same LIMIT 3 now gives the three lowest marks: a quiet mistake in a top-three list.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, marks\nFROM scores\nORDER BY marks, name\nLIMIT 3"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "marks"],
+          "rows": [
+            ["Meena", 64],
+            ["Asha", 72],
+            ["Kiran", 88]
+          ]
+        }
+      ],
+      "sql": "SELECT name, marks\nFROM scores\nORDER BY marks, name\nLIMIT 3"
+    }
+  ],
+  "recap": ["Without ORDER BY, row order is not promised.", "ORDER BY is ascending unless you write DESC; add a second column to break ties.", "LIMIT runs last and keeps the first rows of the sorted result."],
+  "tryIt": {
+    "task": "Show the name and marks of the two top scorers, highest first. For equal marks, sort by name from A to Z.",
+    "starter": "SELECT name, marks\nFROM scores\nORDER BY marks\nLIMIT 2;",
+    "solution": "SELECT name, marks\nFROM scores\nORDER BY marks DESC, name\nLIMIT 2;",
+    "ordered": true,
+    "hints": [
+      {
+        "when": {
+          "sql": "order\\s+by\\s+marks(?!\\s+desc)"
+        },
+        "text": "ORDER BY sorts from small to big unless you add DESC, so these are the lowest marks. Write ORDER BY marks DESC."
+      }
+    ],
+    "hint": "Break the tie with a second sort column: ORDER BY marks DESC, name.",
+    "expect": {
+      "columns": ["name", "marks"],
+      "rows": [
+        ["Divya", 95],
+        ["Kiran", 88]
+      ]
+    }
+  },
+  "practice": ["sql-select-e7", "sql-select-e9", "sql-select-m3"]
+}

@@ -1,0 +1,235 @@
+{
+  "id": "sql-3-6",
+  "course": "sql",
+  "chapter": 3,
+  "n": 6,
+  "title": "Self join",
+  "minutes": 5,
+  "topic": "joins",
+  "goal": "Join a table to itself with two short names, to pair each employee with their manager.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "staff",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["manager_id", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Meera", null],
+        [2, "Arjun", 1],
+        [3, "Sana", 1],
+        [4, "Kabir", 2],
+        [5, "Leela", 2]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A key into the same table",
+      "text": "manager_id holds the id of another row in the same table. Arjun's manager_id is 1, so his manager is Meera. Meera's is NULL: she has no manager.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "staff"
+        },
+        {
+          "type": "mark",
+          "table": "staff",
+          "rows": [1],
+          "as": "lit"
+        },
+        {
+          "type": "mark",
+          "table": "staff",
+          "rows": [0],
+          "as": "match"
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Two names for one table",
+      "text": "To put a name next to the manager's name, use the table twice with two short names: e for the employee and m for the manager. ON m.id = e.manager_id finds each employee's manager row.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m\n  ON m.id = e.manager_id"
+        },
+        {
+          "type": "highlight",
+          "lines": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Each employee finds a manager",
+      "text": "For Arjun, the database looks for the row whose id is his manager_id, 1: Meera. Sana's manager_id is also 1. Each pair becomes a result row.",
+      "actions": [
+        {
+          "type": "result",
+          "columns": ["employee", "manager"]
+        },
+        {
+          "type": "scan",
+          "table": "staff",
+          "row": 1,
+          "against": "staff",
+          "matches": [0],
+          "link": false
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Arjun", "Meera"]
+          ],
+          "from": [
+            ["staff", 1]
+          ]
+        },
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "staff",
+          "row": 2,
+          "against": "staff",
+          "matches": [0],
+          "link": false
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Sana", "Meera"]
+          ],
+          "from": [
+            ["staff", 2]
+          ]
+        }
+      ],
+      "sql": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m\n  ON m.id = e.manager_id\nWHERE e.id IN (2, 3)"
+    },
+    {
+      "label": "guess",
+      "title": "What about Meera?",
+      "text": "Meera's manager_id is NULL.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "mark",
+          "table": "staff",
+          "rows": [0],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "Is Meera in the result of this JOIN?",
+        "options": ["Yes", "No"],
+        "answer": 1,
+        "verify": "SELECT CASE WHEN EXISTS (SELECT 1 FROM staff e JOIN staff m ON m.id = e.manager_id WHERE e.id = 1) THEN 'Yes' ELSE 'No' END",
+        "right": "No. m.id = NULL is never true, so she has no match, and an inner JOIN drops her. A LEFT JOIN would keep her with NULL.",
+        "wrong": "She is not. m.id = NULL is never true, so she has no match and the inner JOIN drops her. A LEFT JOIN would keep her."
+      },
+      "reveal": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "staff",
+          "row": 0,
+          "against": "staff",
+          "matches": [],
+          "link": false
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The whole team",
+      "text": "Kabir and Leela report to Arjun. Four employees have a manager, so four rows. Use the same pattern for anything that points at its own table: a category inside a category, a referral by another user.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "staff",
+          "row": 3,
+          "against": "staff",
+          "matches": [1],
+          "link": false
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Kabir", "Arjun"]
+          ],
+          "from": [
+            ["staff", 3]
+          ]
+        },
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "staff",
+          "row": 4,
+          "against": "staff",
+          "matches": [1],
+          "link": false
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Leela", "Arjun"]
+          ],
+          "from": [
+            ["staff", 4]
+          ]
+        },
+        {
+          "type": "unmark"
+        }
+      ],
+      "sql": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m\n  ON m.id = e.manager_id"
+    }
+  ],
+  "recap": ["A self join uses one table twice, with two short names (e and m).", "ON m.id = e.manager_id pairs each row with the row it points at.", "An inner self join drops rows whose pointer is NULL; LEFT JOIN keeps them."],
+  "tryIt": {
+    "task": "List every employee with their manager's name (employee, manager), including Meera, who has none.",
+    "starter": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m\n  ON m.id = e.manager_id;",
+    "solution": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nLEFT JOIN staff m\n  ON m.id = e.manager_id;",
+    "hints": [
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "Meera has no manager, so the inner JOIN drops her. Use LEFT JOIN to keep every employee."
+      }
+    ],
+    "hint": "Keep every employee with LEFT JOIN staff m.",
+    "expect": {
+      "columns": ["employee", "manager"],
+      "rows": [
+        ["Meera", null],
+        ["Arjun", "Meera"],
+        ["Sana", "Meera"],
+        ["Kabir", "Arjun"],
+        ["Leela", "Arjun"]
+      ]
+    }
+  },
+  "practice": ["sql-joins-e19", "sql-joins-m1", "sql-joins-m18"]
+}

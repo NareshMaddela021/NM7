@@ -70,11 +70,14 @@ export function progressOf(lessons, done) {
 
 /* ---------- Try it ---------- */
 
-/** Is my result the expected one? (the SQL practice judge's own rule, lib/sql/sqlcore sameResult) */
-export const tryItRight = (tryIt, got, expected) => !!got && !got.error && sameResult(got, expected, !!tryIt?.ordered);
+const sameNames = (a, b) => a.length === b.length && a.every((c, k) => String(c).toLowerCase() === String(b[k]).toLowerCase());
+/** Is my result the expected one? The SQL practice judge's own rule (lib/sql/sqlcore sameResult); with `names` (the
+ *  Aliases lesson) the column names must match too. */
+export const tryItRight = (tryIt, got, expected) => !!got && !got.error && sameResult(got, expected, !!tryIt?.ordered)
+  && (!tryIt?.names || sameNames(got.columns, expected.columns));
 
 /** The hint for a wrong Try it: the first rule that fits, else the lesson's default hint.
- *  when: { sql: 'regex' } (matches my SQL, case-insensitive) | { result: 'error' | 'empty' | 'columns' | 'rows' }. */
+ *  when: { sql: 'regex' } (matches my SQL, case-insensitive) | { result: 'error' | 'empty' | 'columns' | 'rows' | 'names' }. */
 export function hintFor(tryIt, code, got, expected) {
   const text = String(code || '');
   for (const h of tryIt?.hints || []) {
@@ -85,6 +88,7 @@ export function hintFor(tryIt, code, got, expected) {
       if (w.result === 'empty' && got.rows.length === 0 && expected.rows.length > 0) return h.text;
       if (w.result === 'columns' && got.columns.length !== expected.columns.length) return h.text;
       if (w.result === 'rows' && got.rows.length !== expected.rows.length) return h.text;
+      if (w.result === 'names' && !sameNames(got.columns, expected.columns)) return h.text;
     }
   }
   return tryIt?.hint || 'Compare your rows with the expected ones and try again.';

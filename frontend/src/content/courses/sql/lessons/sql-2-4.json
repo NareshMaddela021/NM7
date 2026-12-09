@@ -1,0 +1,247 @@
+{
+  "id": "sql-2-4",
+  "course": "sql",
+  "chapter": 2,
+  "n": 4,
+  "title": "LIKE",
+  "minutes": 5,
+  "topic": "filtering",
+  "goal": "Match text to a pattern: % for any run of characters, _ for exactly one.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "users",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["handle", "TEXT"]
+      ],
+      "rows": [
+        [1, "Asha Rao", "asha_r"],
+        [2, "Anand Iyer", "anand.i"],
+        [3, "Ravi Kumar", "ravi"],
+        [4, "Divya Nair", "divya_n"],
+        [5, "Aman Shah", "aman21"],
+        [6, "Kiran Das", "kiran.d"]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "% is any run of characters",
+      "text": "LIKE compares text with a pattern. % stands for any number of characters, even none. 'A%' means: starts with A, then anything.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "users"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM users\nWHERE name LIKE 'A%'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": ["name"]
+        },
+        {
+          "type": "mark",
+          "table": "users",
+          "rows": [0, 1, 4],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha Rao"],
+            ["Anand Iyer"],
+            ["Aman Shah"]
+          ],
+          "from": [
+            ["users", 0],
+            ["users", 1],
+            ["users", 4]
+          ]
+        }
+      ],
+      "sql": "SELECT name\nFROM users\nWHERE name LIKE 'A%'"
+    },
+    {
+      "label": "result",
+      "title": "% at the start",
+      "text": "Put % first and the pattern is about the end: '%r' means anything, then a final r. Asha Rao? No, it ends in o. Anand Iyer and Divya Nair end in r.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM users\nWHERE name LIKE '%r'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name"]
+        },
+        {
+          "type": "mark",
+          "table": "users",
+          "rows": [1, 3],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Anand Iyer"],
+            ["Ravi Kumar"],
+            ["Divya Nair"]
+          ],
+          "from": [
+            ["users", 1],
+            ["users", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT name\nFROM users\nWHERE name LIKE '%r'"
+    },
+    {
+      "label": "guess",
+      "title": "_ is exactly one character",
+      "text": "An underscore stands for exactly one character. Four underscores: exactly four characters, no more, no fewer.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '____'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ],
+      "guess": {
+        "question": "How many handles match '____'?",
+        "options": ["0", "1", "2"],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM users WHERE handle LIKE '____'",
+        "right": "1. Only ravi has exactly four characters. asha_r has six.",
+        "wrong": "It is 1. Each _ is exactly one character, so only the four-character handle ravi matches."
+      },
+      "reveal": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["handle"]
+        },
+        {
+          "type": "mark",
+          "table": "users",
+          "rows": [2],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["ravi"]
+          ],
+          "from": [
+            ["users", 2]
+          ]
+        }
+      ],
+      "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '____'"
+    },
+    {
+      "label": "trap",
+      "title": "Looking for a real underscore",
+      "text": "To find handles with an underscore in them, '%_%' looks right. But _ is a wildcard, so it means: at least one character. Every handle matches.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '%_%'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["handle"],
+          "rows": [
+            ["asha_r"],
+            ["anand.i"],
+            ["ravi"],
+            ["divya_n"],
+            ["aman21"],
+            ["kiran.d"]
+          ]
+        }
+      ],
+      "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '%_%'"
+    },
+    {
+      "label": "result",
+      "title": "Escape it",
+      "text": "ESCAPE '!' says: a ! in the pattern makes the next character plain. '%!_%' now means a real underscore anywhere. Two handles have one.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '%!_%' ESCAPE '!'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "filter",
+          "rows": [1, 2, 4, 5]
+        }
+      ],
+      "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '%!_%' ESCAPE '!'"
+    }
+  ],
+  "recap": ["LIKE matches text to a pattern.", "% is any run of characters (even none); _ is exactly one character.", "To match a real % or _, escape it: LIKE '%!_%' ESCAPE '!'."],
+  "tryIt": {
+    "task": "Show the handles that contain a real underscore.",
+    "starter": "SELECT handle\nFROM users\nWHERE handle LIKE '%_%';",
+    "solution": "SELECT handle\nFROM users\nWHERE handle LIKE '%!_%' ESCAPE '!';",
+    "hints": [
+      {
+        "when": {
+          "sql": "like\\s*'%_%'"
+        },
+        "text": "_ stands for any one character, so '%_%' matches every handle. Escape it: LIKE '%!_%' ESCAPE '!'."
+      }
+    ],
+    "hint": "Make the underscore plain with ESCAPE.",
+    "expect": {
+      "columns": ["handle"],
+      "rows": [
+        ["asha_r"],
+        ["divya_n"]
+      ]
+    }
+  },
+  "practice": ["sql-filtering-e9", "sql-filtering-e17", "sql-filtering-m17"]
+}
