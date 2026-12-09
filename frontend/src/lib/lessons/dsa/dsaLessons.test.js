@@ -45,7 +45,7 @@ function runJs(lesson, code) {
 }
 
 describe('the DSA course', () => {
-  it('plans 83 lessons in 16 chapters, quizzes and certificate left for D3', () => {
+  it('plans 83 lessons in 16 chapters, each with its quiz, and the certificate', () => {
     expect(COURSE.id).toBe('dsa');
     expect(COURSE.chapters).toHaveLength(16);
     const ids = COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
@@ -53,15 +53,16 @@ describe('the DSA course', () => {
     expect(new Set(ids).size).toBe(83);
     COURSE.chapters.forEach((ch, c) => {
       expect(ch.id).toBe(`dsa-ch${c + 1}`);
-      expect(ch.quiz).toBeNull();
+      expect(ch.quiz).toBe(`dsa-q${c + 1}`);
       ch.lessons.forEach((l, n) => expect(l.id).toBe(`dsa-${c + 1}-${n + 1}`));
     });
-    expect(COURSE.certificate).toBeNull();
+    expect(COURSE.certificate).toEqual({ title: 'DSA, visually', needs: 'every lesson and every chapter quiz' });
   });
 
-  it('has every lesson of chapters 1 to 5 (25 lessons), and only planned lessons', () => {
-    const want = COURSE.chapters.slice(0, 5).flatMap((ch) => ch.lessons.map((l) => l.id));
-    expect(want).toHaveLength(25);
+  it('has a file for every one of the 83 planned lessons (D1 chapters 1 to 5, D2 6 to 11, D3 12 to 16), and only planned lessons', () => {
+    const want = COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
+    expect(want).toHaveLength(83);
+    expect(LESSONS).toHaveLength(83);
     const have = new Set(LESSONS.map((x) => x.file));
     for (const id of want) expect(have.has(id), id).toBe(true);
     const planned = new Set(COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id)));

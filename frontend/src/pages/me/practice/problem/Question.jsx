@@ -1,4 +1,5 @@
-// The practice problem page's left panel: Description / Hints / Solution / My submissions.
+// The practice problem page's left panel: Description / Hints / Solution / My submissions. A coding problem with a
+// live DSA lesson on its idea links it: Review: <lesson> (nm7 Courses D3).
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcCheck, IcChevronDown, IcLock, IcX } from '../../../../components/icons';
@@ -6,6 +7,9 @@ import { examplesOf, hintsOf, similarOf, solutionNotes, solutionOf, topicById } 
 import { BASICS_LANGS, LANGS, langById } from '../../../../lib/coding/langs';
 import { Level } from '../PracticeHome';
 import { BasicsDescription, BasicsSolution } from './BasicsParts';
+import { TRIES_FOR_SOLUTION, wrongTries } from '../../../../lib/basics';
+import { codingReviewLesson } from '../../../../lib/lessons/links';
+import { ReviewLesson } from '../../courses/LessonLinks';
 
 export const LEFT_TABS = [['desc', 'Description'], ['hints', 'Hints'], ['solution', 'Solution'], ['subs', 'My submissions']];
 
@@ -150,6 +154,9 @@ export default function Question({ p, tab, setTab, lang, saved, onSawSolution = 
   const solved = !!saved?.solved;
   const basics = p.group === 'basics';
   const locked = basics ? !solved && !saved?.sawSolution : !solved;
+  // nm7 Courses D3: Review: <lesson> (a live DSA, visually lesson), suggested in a note after 2 wrong Submits like SQL
+  const review = basics ? null : codingReviewLesson(p);
+  const nudge = !!review && !solved && wrongTries(saved?.submissions) >= TRIES_FOR_SOLUTION;
   return (
     <section className="pp-pane pp-question" aria-label="The question">
       <div className="pp-tabs-wrap"><div className="pp-tabs" role="tablist" aria-label="Question">
@@ -160,6 +167,7 @@ export default function Question({ p, tab, setTab, lang, saved, onSawSolution = 
         ))}
       </div></div>
       <div className="pp-body" id="pp-left-body" role="tabpanel" aria-labelledby={`pp-lt-${tab}`}>
+        {tab === 'desc' && review && <ReviewLesson lesson={review} nudge={nudge} />}
         {tab === 'desc' && (basics ? <BasicsDescription p={p} solved={solved} lang={lang} /> : <Description p={p} solved={solved} />)}
         {tab === 'hints' && <Hints hints={hintsOf(p)} />}
         {tab === 'solution' && (basics

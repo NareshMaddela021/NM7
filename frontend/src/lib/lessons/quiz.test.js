@@ -1,8 +1,9 @@
-// nm7 Courses chapter quizzes (browser side): every chapter of course.json has its quiz file with 5 questions of 2 to
+// nm7 Courses chapter quizzes (browser side): every chapter of the SQL and DSA course.json has its quiz file with 5 questions of 2 to
 // 4 options, and no file holds an answer or an explanation (the server marks the answers: backend
 // app/lessons/quiz_keys.json, checked against these files by backend tests/test_course_quizzes.py).
 import { describe, expect, it } from 'vitest';
 import COURSE from '../../content/courses/sql/course.json';
+import DSA from '../../content/courses/dsa/course.json';
 import { QUIZ_PASS, QUIZ_QUESTIONS, hasQuiz, loadQuiz, quizProgress } from './quiz';
 
 const FILES = import.meta.glob('../../content/courses/*/quizzes/*.json', { eager: true, import: 'default' });
@@ -21,7 +22,14 @@ describe('chapter quizzes', () => {
         expect(item.options.length).toBeLessThanOrEqual(4);
       }
     }
-    expect(Object.keys(FILES)).toHaveLength(10);
+    for (const ch of DSA.chapters) {
+      expect(hasQuiz('dsa', ch.quiz), ch.id).toBe(true);
+      const q = await loadQuiz('dsa', ch.quiz);
+      expect(q).toMatchObject({ id: ch.quiz, course: 'dsa' });
+      expect(q.questions).toHaveLength(QUIZ_QUESTIONS);
+      for (const item of q.questions) expect(item.options.length).toBeGreaterThanOrEqual(2);
+    }
+    expect(Object.keys(FILES)).toHaveLength(10 + 16);
     expect(QUIZ_PASS).toBe(4);
   });
 
@@ -37,5 +45,6 @@ describe('chapter quizzes', () => {
     expect(quizProgress(COURSE, { 'sql-q1': { passed: true }, 'sql-q2': { passed: false } })).toEqual({ done: 1, total: 10 });
     expect(quizProgress(COURSE, undefined)).toEqual({ done: 0, total: 10 });
     expect(hasQuiz('sql', 'sql-q99')).toBe(false);
+    expect(quizProgress(DSA, { 'dsa-q16': { passed: true } })).toEqual({ done: 1, total: 16 });
   });
 });

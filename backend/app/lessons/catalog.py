@@ -258,3 +258,46 @@ def progress(done: set[str]) -> dict[str, dict[str, Any]]:
         n = sum(1 for x in ids if x in done)
         out[c] = {"done": n, "live": len(ids), "total": PLANNED[c], "finished": n == PLANNED[c] == len(ids)}
     return out
+
+
+# ---- D3: DSA, visually, chapters 12 to 16 (23 lessons: heaps, graphs, greedy, dynamic programming, bits and tries),
+# the 16 chapter quizzes (answer keys in quiz_keys.json, like SQL's) and so the certificate. D2 adds chapters 6 to 11;
+# the certificate needs all 83 planned lessons live, so it can be earned only once both are in.
+LESSONS["dsa"] = LESSONS["dsa"] + (
+    "dsa-12-1", "dsa-12-2", "dsa-12-3",
+    "dsa-13-1", "dsa-13-2", "dsa-13-3", "dsa-13-4", "dsa-13-5", "dsa-13-6", "dsa-13-7",
+    "dsa-14-1", "dsa-14-2", "dsa-14-3",
+    "dsa-15-1", "dsa-15-2", "dsa-15-3", "dsa-15-4", "dsa-15-5", "dsa-15-6", "dsa-15-7",
+    "dsa-16-1", "dsa-16-2", "dsa-16-3",
+)  # fmt: skip
+# course order (chapter, lesson) whichever of D2 and D3 adds its lessons first: Today's lesson walks it in this order
+LESSONS["dsa"] = tuple(sorted(dict.fromkeys(LESSONS["dsa"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
+PRACTICE.update(
+    {
+        "dsa-12-1": ("heaps-priority-queue-e2", "heaps-priority-queue-e8", "heaps-priority-queue-e10"),
+        "dsa-12-2": ("heaps-priority-queue-e2", "heaps-priority-queue-e4", "heaps-priority-queue-e16"),
+        "dsa-12-3": ("heaps-priority-queue-e1", "heaps-priority-queue-e6", "heaps-priority-queue-e14"),
+        "dsa-13-1": ("graphs-bfs-dfs-e3", "graphs-bfs-dfs-e4", "graphs-bfs-dfs-e10"),
+        "dsa-13-2": ("graphs-bfs-dfs-e13", "graphs-bfs-dfs-e11", "graphs-bfs-dfs-e14"),
+        "dsa-13-3": ("graphs-bfs-dfs-e12", "graphs-bfs-dfs-e1", "graphs-bfs-dfs-e20"),
+        "dsa-13-4": ("graphs-bfs-dfs-e6", "graphs-bfs-dfs-e7", "graphs-bfs-dfs-e8"),
+        "dsa-13-5": ("graphs-bfs-dfs-m4", "graphs-bfs-dfs-m5", "graphs-bfs-dfs-m6"),
+        "dsa-13-6": tuple(f"shortest-paths-advanced-graphs-{x}" for x in ("m1", "e16", "e17")),
+        "dsa-13-7": tuple(f"shortest-paths-advanced-graphs-{x}" for x in ("e12", "e9", "e3")),
+        "dsa-14-1": ("greedy-m1", "greedy-e3", "greedy-e20"),
+        "dsa-14-2": ("greedy-e1", "greedy-e9", "greedy-e2"),
+        "dsa-14-3": ("greedy-m4", "greedy-e4", "greedy-m10"),
+        "dsa-15-1": ("dynamic-programming-1d-e4", "dynamic-programming-1d-e6", "dynamic-programming-1d-e19"),
+        "dsa-15-2": ("dynamic-programming-1d-e1", "dynamic-programming-1d-e2", "dynamic-programming-1d-e3"),
+        "dsa-15-3": ("dynamic-programming-1d-e5", "dynamic-programming-1d-e7", "dynamic-programming-1d-m2"),
+        "dsa-15-4": ("dynamic-programming-1d-e10", "dynamic-programming-1d-e9", "dynamic-programming-1d-e8"),
+        "dsa-15-5": ("dynamic-programming-1d-e17", "dynamic-programming-1d-m8", "dynamic-programming-1d-m12"),
+        "dsa-15-6": ("dp-2d-bits-tries-e2", "dp-2d-bits-tries-e1", "dp-2d-bits-tries-e17"),
+        "dsa-15-7": ("dp-2d-bits-tries-e3", "dp-2d-bits-tries-m1", "dp-2d-bits-tries-m5"),
+        "dsa-16-1": ("dp-2d-bits-tries-e7", "dp-2d-bits-tries-e6", "dp-2d-bits-tries-e18"),
+        "dsa-16-2": ("dp-2d-bits-tries-m9", "dp-2d-bits-tries-m10", "dp-2d-bits-tries-e10"),
+        "dsa-16-3": ("dp-2d-bits-tries-e11", "dp-2d-bits-tries-e12", "dp-2d-bits-tries-e14"),
+    }
+)  # fmt: skip
+QUIZZES["dsa"] = {f"dsa-ch{n}": f"dsa-q{n}" for n in range(1, 17)}
+# ---- end D3 ----
