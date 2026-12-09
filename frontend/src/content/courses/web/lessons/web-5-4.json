@@ -1,0 +1,272 @@
+{
+ "id": "web-5-4",
+ "course": "web",
+ "chapter": 5,
+ "n": 4,
+ "title": "Pagination and filters",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "Get a long list a page at a time, with filters and sorting in the same query string.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "pagination",
+  "page size"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Too many to send at once",
+   "text": "A real jobs list can have 50,000 rows. Sending them all at once is slow for the server, the network and the phone. So APIs send a long list a page at a time: that is pagination.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs (all 50,000?)",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "browser": "slow and heavy"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "limit and page",
+   "text": "?limit=2 sets the page size: 2 items per page. ?page=2 asks for the second page. So ?limit=2&page=2 gives items 3 and 4.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?limit=2&page=2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "... LIMIT 2 OFFSET 2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "2 rows",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: jobs 3 and 4",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs?limit=2&page=2 HTTP/1.1\nHost: practice.nm7.si",
+      "response": "HTTP/1.1 200 OK\nContent-Type: application/json\nX-Total-Count: 6\n\n[{\"id\": 3, ...}, {\"id\": 4, ...}]"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "How many in all?",
+   "text": "The app also needs the total, to show Page 2 of 3. The practice server sends it in the header X-Total-Count: 6, so you never load every row only to count them.",
+   "frames": [
+    {
+     "notes": {
+      "browser": "Page 2 of 3"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "X-Total-Count: 6",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Filters and sorting together",
+   "text": "Filters, sorting and the page all go in one query string: ?city=Hyderabad&sort=-salaryLpa&limit=5. The server filters first, then sorts, then cuts out the page.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?city=Hyderabad&sort=-salaryLpa&limit=5",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: 2 jobs, highest salary first",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Which jobs come back?",
+   "text": "There are 6 jobs, with ids 1 to 6, in order.",
+   "frames": [],
+   "guess": {
+    "question": "What does GET /api/jobs?limit=4&page=2 return?",
+    "options": [
+     "Jobs 5 and 6",
+     "Jobs 4 to 8",
+     "Jobs 1 to 4",
+     "Nothing"
+    ],
+    "answer": 0,
+    "right": "Page 1 is jobs 1 to 4, so page 2 holds the 2 that are left: 5 and 6.",
+    "wrong": "With 4 per page, page 1 is jobs 1 to 4 and page 2 starts at job 5. Only 5 and 6 are left."
+   },
+   "revealFrames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?limit=4&page=2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: jobs 5 and 6",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: page 0 and past the end",
+   "text": "Most APIs count pages from 1, so page 1 is the first; the practice server answers page=0 with 400 Bad Request. Past the last page you get 200 with an empty list, [], not 404.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?page=0",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "400 Bad Request",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?limit=5&page=9",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: []",
+      "kind": "ok"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Pagination: a long list, a page at a time.",
+  "?limit= is the page size, ?page= the page number.",
+  "Pages start at 1; past the end is an empty list."
+ ],
+ "keyPoints": [
+  "Pagination: send a long list a page at a time.",
+  "Page size (limit) and page number go in the query string.",
+  "Filters, sorting and paging share one query string."
+ ],
+ "tryIt": {
+  "task": "Show 2 jobs per page and get the second page. The tester asks for page 1: add the page number, then press Send.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs?limit=2",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs",
+   "query": {
+    "limit": "2",
+    "page": "2"
+   },
+   "status": 200,
+   "body": {
+    "length": 2,
+    "first": {
+     "id": 3
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "query"
+    },
+    "text": "That is page 1. Keep ?limit=2 and add &page=2."
+   },
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "limit must be from 1 to 50, and page starts at 1."
+   },
+   {
+    "when": {
+     "failed": "body"
+    },
+    "text": "Keep the list plain: no filters or sorting, so page 2 starts at job 3."
+   }
+  ],
+  "hint": "The address should end in /api/jobs?limit=2&page=2.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs?limit=2&page=2",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-m23",
+  "api-m24",
+  "api-m5"
+ ]
+}

@@ -2,9 +2,9 @@
 // nm7 Courses, Aptitude visually: the reference lesson (Chapter 4, lesson 1: Time and work, two people, one wall) on
 // the same lesson page as SQL and DSA. The header with New words and Chapter 4 counted from 0; Step through's 8 steps
 // with the wall and its badges, the Work done tracker, the Guess (4.5 / 9 / 2 / 3, answer 2) that blocks Next, the
-// Shortcut vs long way panel, the Trap and Where it's used; Try it with the clock, the averaged-days and added-days
-// feedback, the shortcut working after 6, and Practise opening with 3 Placement aptitude questions linked to the topic
-// page; the lesson completes once one of them is answered right. Courses page card. Reduced motion is on, so every
+// Shortcut vs long way panel, the Common mistake step and Where it's used; Try it with the clock, the averaged-days and
+// added-days feedback, the shortcut working after 6, and Practise opening with 3 Placement aptitude questions linked to
+// the topic page; the lesson completes once one of them is answered right. Courses page card. Reduced motion is on, so every
 // step shows its end state at once.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -91,7 +91,7 @@ describe('the reference lesson', () => {
     expect(q('cx-course-done').textContent).toBe('0 of 46 lessons');
   });
 
-  it('Step through: 8 steps, badges, tracker, the Guess, the Shortcut panel, the Trap and Where it is used', async () => {
+  it('Step through: 8 steps, badges, tracker, the Guess, the Shortcut panel, the Common mistake and Where it is used', async () => {
     await show(PATH);
     expect(host.querySelectorAll('.cx-chip')).toHaveLength(8);
     expect(q('ax-badge-Ravi').textContent).toContain('Ravi: 1 strip a day');
@@ -113,7 +113,7 @@ describe('the reference lesson', () => {
     await click('cx-next');
     expect(q('ax-shortcut').textContent).toContain('1/6 + 1/3 = 1/2 of the job');
     await click('cx-next');
-    expect(q('cx-label').textContent).toBe('Trap');
+    expect(q('cx-label').textContent).toBe('Common mistake');
     expect(q('ax-trap').textContent).toContain('4.5 days');
     await click('cx-next');
     expect([...q('dx-where').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson.steps[7].where);

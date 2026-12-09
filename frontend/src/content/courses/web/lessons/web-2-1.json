@@ -1,0 +1,235 @@
+{
+ "id": "web-2-1",
+ "course": "web",
+ "chapter": 2,
+ "n": 1,
+ "title": "A request and a response",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "The rules browsers and servers talk by: HTTP, one request and one response, as plain text.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "HTTP",
+  "HTTPS",
+  "request",
+  "response",
+  "path"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Rules for talking",
+   "text": "A browser and a server need shared rules to understand each other. Those rules are HTTP. The browser sends a request; the server sends back a response. One asks, one answers, every time.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "request",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "response",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "A request is plain text",
+   "text": "A request is just lines of text, shown in the On the wire panel. The first line names an action and the page you want. The part /jobs is the path: what comes after the domain name.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs",
+      "lock": false
+     },
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si\nAccept: text/html"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "request for /jobs",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "A response is plain text too",
+   "text": "The response starts with a line like HTTP/1.1 200 OK: the server understood, and here is what you asked for. After a few more lines comes the page itself.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si\nAccept: text/html",
+      "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<h1>Jobs</h1> ..."
+     },
+     "page": {
+      "kind": "cards",
+      "items": [
+       {
+        "title": "Data analyst",
+        "meta": "Brightleaf Analytics, Hyderabad"
+       },
+       {
+        "title": "Frontend developer",
+        "meta": "Pixelnest Labs, Bengaluru"
+       },
+       {
+        "title": "Backend developer",
+        "meta": "Cloudkettle, Pune"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Find the path",
+   "text": "The tester asks for practice.nm7.si/api/jobs/2 .",
+   "frames": [],
+   "guess": {
+    "question": "What is the path of this request?",
+    "options": [
+     "/api/jobs/2",
+     "practice.nm7.si",
+     "2"
+    ],
+    "answer": 0,
+    "right": "The path is everything after the domain name: /api/jobs/2.",
+    "wrong": "practice.nm7.si is the domain name. The path is what comes after it: /api/jobs/2."
+   }
+  },
+  {
+   "label": "concept",
+   "title": "HTTPS, the locked version",
+   "text": "HTTPS is HTTP sent locked: nobody on the Wi-Fi or along the way can read or change the request or the response. The lock in the address bar means HTTPS. Never type a password on a page without it.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs",
+      "lock": true
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: one request, one response",
+   "text": "A request does not stay open waiting for news. The server answers once and the talk is over. To see anything new, the browser must send a new request.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "request",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "response",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "server": "done, waiting for the next one"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "a new request",
+      "kind": "ask"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "HTTP is the shared rules: a request, then a response.",
+  "Both are plain text; the path says what you want.",
+  "HTTPS is the same, locked."
+ ],
+ "keyPoints": [
+  "Request: the client's message. Response: the server's answer.",
+  "Path: the part of the URL after the domain name.",
+  "HTTPS: HTTP that nobody along the way can read."
+ ],
+ "tryIt": {
+  "task": "Send a request for the path /api/students/3 and find the student's name in the response.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/students",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/students/3",
+   "status": 200,
+   "body": {
+    "has": {
+     "id": 3
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "path": "/api/students$"
+    },
+    "text": "That response holds every student. Make the path end with /3 for student 3."
+   },
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "Nothing at that path. Check it reads /api/students/3."
+   }
+  ],
+  "hint": "The path should end with students/3.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/students/3",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-e4",
+  "api-e6",
+  "api-e8"
+ ],
+ "mcqs": [
+  "apt-networking-security-e22",
+  "apt-networking-security-e23"
+ ]
+}

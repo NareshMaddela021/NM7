@@ -15,6 +15,8 @@ import { Level } from './PracticeHome';
 import { Explain, Options, QuestionBody, Similar } from './aptitude/parts';
 import DailyBack from './DailyBack';
 import PracticeShare, { FirstSolveShare } from '../../../components/PracticeShare';
+import { ReviewLesson } from '../courses/LessonLinks';
+import { mcqLesson } from '../../../lib/lessons/links'; // E3: an MS Office MCQ's Excel lesson (live ones only)
 import '../../../styles/practice.css';
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
@@ -76,6 +78,7 @@ function Practice({ q, list, passages, answer, onRecord, index, count, onMove, s
           </p>
           {right && <FirstSolveShare share={share?.qid === q.id ? share : null} what={{ kind: 'answer', item: q.id }} label="Share this" testid="ap-share" />}
           <Explain q={q} chosen={chosen} />
+          <ReviewLesson lesson={mcqLesson(q.id)} testid="ap-review-link" />
           <Similar q={q} list={list} />
         </div>
       )}

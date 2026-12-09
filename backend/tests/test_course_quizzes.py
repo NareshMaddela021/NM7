@@ -161,3 +161,104 @@ def test_dpdp_retention_erase_and_export():
     assert "courseQuizzes" in (app / "hire" / "vetting" / "trust.py").read_text(encoding="utf-8")
     legal = (ROOT / "frontend" / "src" / "pages" / "legal" / "Legal.jsx").read_text(encoding="utf-8")
     assert "Courses chapter quizzes" in legal and "Show my course certificates" in legal
+
+
+async def test_excel_quizzes_and_certificate_work_like_sql():
+    """Excel for data analysts (E3): 11 chapter quizzes marked on the server from quiz_keys.json, 10 points once each,
+    every question points at a lesson of its chapter, and the certificate with its share card once all 49 lessons (E1,
+    E2 and E3) are live, done, and every quiz is passed. Off the Job Profile until the student turns it on."""
+    from app.social.practice import card_record
+
+    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
+    plan = json.loads((CONTENT / "excel" / "course.json").read_text(encoding="utf-8"))
+    for ch in plan["chapters"]:
+        quiz = json.loads((CONTENT / "excel" / "quizzes" / f"{ch['quiz']}.json").read_text(encoding="utf-8"))
+        mine = {lesson["id"] for lesson in ch["lessons"]}
+        assert all(q["lesson"] in mine for q in quiz["questions"]), ch["id"]
+    db = FakeDB()
+    r = await L.take_quiz("excel-q9", L.QuizIn(answers=right_answers("excel-q9")), AUTH, db)
+    assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("excel-q9")
+    assert db[COURSE_QUIZZES].docs[f"{UID}:excel-q9"]["course"] == "excel"
+    every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
+    assert C.LESSONS["excel"] == every and len(every) == C.PLANNED["excel"] == 49  # E1, E2 and E3 all live
+    for lesson in every:
+        doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
+        await db[LESSON_PROGRESS].insert_one(doc)
+    quizzes = list(C.QUIZZES["excel"].values())
+    for quiz in quizzes[:-1]:
+        await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
+    assert await L.finished(db, UID, "excel") is False
+    with pytest.raises(ApiError):
+        await card_record(db, UID, "course", "excel")
+    r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
+    cert = r["certificates"]["excel"]
+    assert cert["earned"] is True and cert["lessons"] == 49 and cert["quizzes"] == 11
+    assert (await L.mine(AUTH, db))["certificates"]["excel"]["showOnJobProfile"] is False
+    got = await card_record(db, UID, "course", "excel")
+    assert got["card"]["route"] == "/me/courses/excel" and "Excel for data analysts" in got["action"]
+
+
+async def test_dsa_quizzes_and_certificate_work_like_sql():
+    """DSA, visually (D3): 16 chapter quizzes marked on the server from quiz_keys.json, 10 points once each, and the
+    certificate with its share card once all 83 lessons (D1, D2 and D3) are live, done, and every quiz is passed."""
+    from app.social.practice import card_record
+
+    assert C.QUIZZES["dsa"] == {f"dsa-ch{n}": f"dsa-q{n}" for n in range(1, 17)}
+    db = FakeDB()
+    r = await L.take_quiz("dsa-q15", L.QuizIn(answers=right_answers("dsa-q15")), AUTH, db)
+    assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("dsa-q15")
+    assert db[COURSE_QUIZZES].docs[f"{UID}:dsa-q15"]["course"] == "dsa"
+    plan = json.loads((CONTENT / "dsa" / "course.json").read_text(encoding="utf-8"))
+    every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
+    assert C.LESSONS["dsa"] == every  # all 83 lessons live, in course order: no stand-in needed
+    for lesson in every:
+        doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
+        await db[LESSON_PROGRESS].insert_one(doc)
+    quizzes = list(C.QUIZZES["dsa"].values())
+    for quiz in quizzes[:-1]:
+        await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
+    assert await L.finished(db, UID, "dsa") is False
+    with pytest.raises(ApiError):
+        await card_record(db, UID, "course", "dsa")
+    r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
+    cert = r["certificates"]["dsa"]
+    assert cert["earned"] is True and cert["lessons"] == 83 and cert["quizzes"] == 16
+    got = await card_record(db, UID, "course", "dsa")
+    assert got["card"]["route"] == "/me/courses/dsa" and "DSA, visually" in got["action"]
+
+
+async def test_web_quizzes_and_certificate():
+    """How the web works and APIs (W3): 10 chapter quizzes (chapters 0 to 9) marked on the server, 10 points once each,
+    and the certificate once all 44 lessons (W1, W2 and W3, all live) are done and every quiz is passed; one quiz short
+    is not enough."""
+    from app.social.practice import card_record
+
+    assert C.QUIZZES["web"] == {f"web-ch{n}": f"web-q{n}" for n in range(0, 10)}
+    db = FakeDB()
+    r = await L.take_quiz("web-q8", L.QuizIn(answers=right_answers("web-q8")), AUTH, db)
+    assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("web-q8")
+    assert db[COURSE_QUIZZES].docs[f"{UID}:web-q8"]["course"] == "web"
+    plan = json.loads((CONTENT / "web" / "course.json").read_text(encoding="utf-8"))
+    every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
+    assert len(every) == C.PLANNED["web"] == 44
+    assert C.LESSONS["web"] == every  # the real live list: every planned lesson, in course order
+    for lesson in every:
+        doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
+        await db[LESSON_PROGRESS].insert_one(doc)
+    quizzes = list(C.QUIZZES["web"].values())
+    for quiz in quizzes[:-1]:
+        await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
+    assert await L.finished(db, UID, "web") is False  # every lesson done, one quiz missing
+    with pytest.raises(ApiError):
+        await card_record(db, UID, "course", "web")
+    r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
+    cert = r["certificates"]["web"]
+    assert cert["earned"] is True and cert["lessons"] == 44 and cert["quizzes"] == 10
+    got = await card_record(db, UID, "course", "web")
+    assert got["card"]["route"] == "/me/courses/web" and "How the web works and APIs" in got["action"]
+    # the pure rule: every lesson and every quiz, never one short
+    done = dict.fromkeys(every, AT)
+    passed = dict.fromkeys(quizzes, AT)
+    assert C.certificate("web", done, passed)["earned"] is True
+    assert C.certificate("web", done, dict(list(passed.items())[1:]))["earned"] is False
+    assert C.certificate("web", dict(list(done.items())[1:]), passed)["earned"] is False

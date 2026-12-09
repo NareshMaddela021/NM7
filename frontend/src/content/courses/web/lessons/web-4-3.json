@@ -1,0 +1,231 @@
+{
+ "id": "web-4-3",
+ "course": "web",
+ "chapter": 4,
+ "n": 3,
+ "title": "JSON",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "Read and write real JSON: objects, arrays, keys and the kinds of value, and the slips servers refuse.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "object",
+  "array",
+  "key"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "A JSON object",
+   "text": "A JSON object is one thing in curly brackets: {\"id\": 3, \"city\": \"Pune\"}. Each part has a key, the name in double quotes, then a colon, then the value. Commas go between the parts.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/3",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "{ \"id\": 3, ... }",
+      "kind": "data"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs/3 HTTP/1.1\nHost: practice.nm7.si",
+      "response": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\": 3, \"title\": \"Backend developer\", \"city\": \"Pune\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "A JSON array",
+   "text": "An array is a list in square brackets, with commas between the items: [\"Python\", \"SQL\"]. A list of jobs is an array of objects: [{...}, {...}].",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "[ {...}, {...} ]",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Kinds of value",
+   "text": "A value can be text in double quotes (\"Pune\"), a number (9), true or false, null (nothing), an array or another object. Real data mixes them: a job with a list of skills inside it.",
+   "frames": [
+    {
+     "wire": {
+      "response": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\": 3, \"title\": \"Backend developer\", \"salaryLpa\": 9, \"skills\": [\"Python\", \"SQL\"]}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "What is skills?",
+   "text": "The server sends {\"id\": 2, \"skills\": [\"JavaScript\", \"React\"]}.",
+   "frames": [],
+   "guess": {
+    "question": "What is the value of the key skills?",
+    "options": [
+     "An array of 2 texts",
+     "One text",
+     "An object"
+    ],
+    "answer": 0,
+    "right": "Square brackets mean an array, here with 2 items.",
+    "wrong": "Square brackets mean an array, here with 2 items. Curly brackets would mean an object."
+   }
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: a list written as one text",
+   "text": "\"skills\": \"Python, SQL\" is one text, not a list. The server wants an array: \"skills\": [\"Python\", \"SQL\"]. The practice server answers 422 and says skills must be a list of text.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs, skills as one text",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "422 Unprocessable Entity",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "request": "POST /api/jobs HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\"title\": \"Data engineer\", \"company\": \"Streamcraft\", \"city\": \"Pune\", \"skills\": \"Python, SQL\"}",
+      "response": "HTTP/1.1 422 Unprocessable Entity\nContent-Type: application/json\n\n{\"error\": \"The field skills must be a list of text.\", \"field\": \"skills\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Numbers stay numbers",
+   "text": "\"year\": 3 is a number; \"year\": \"3\" is text. Servers that check the kind of each value refuse the wrong one. Keep ids, years and salaries as numbers, without quotes.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "\"year\": \"3\"",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "422: year must be a whole number",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Object: curly brackets with key: value pairs.",
+  "Array: square brackets with items and commas.",
+  "Lists go in arrays; numbers go without quotes."
+ ],
+ "keyPoints": [
+  "Object: one thing in curly brackets.",
+  "Array: a list in square brackets.",
+  "Key: the name in double quotes before the colon."
+ ],
+ "tryIt": {
+  "task": "Create a job in Pune that needs Python and SQL. The tester wrote the skills as one text: make skills an array of two texts, then press Send.",
+  "start": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"title\": \"Data engineer\",\n  \"company\": \"Streamcraft\",\n  \"city\": \"Pune\",\n  \"skills\": \"Python, SQL\"\n}"
+  },
+  "check": {
+   "method": "POST",
+   "path": "/api/jobs",
+   "status": 201,
+   "body": {
+    "has": {
+     "city": "Pune",
+     "skills": [
+      "Python",
+      "SQL"
+     ]
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 422
+    },
+    "text": "skills must be an array: square brackets, each skill in its own double quotes, a comma between them: [\"Python\", \"SQL\"]."
+   },
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "The JSON is broken now. Check the brackets, the quotes and the commas."
+   },
+   {
+    "when": {
+     "failed": "body"
+    },
+    "text": "Keep the city as Pune and the skills as exactly Python and SQL."
+   }
+  ],
+  "hint": "Write \"skills\": [\"Python\", \"SQL\"].",
+  "solution": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"title\": \"Data engineer\",\n  \"company\": \"Streamcraft\",\n  \"city\": \"Pune\",\n  \"skills\": [\"Python\", \"SQL\"]\n}"
+  }
+ },
+ "practice": [
+  "api-m7",
+  "api-m8",
+  "api-m9"
+ ]
+}

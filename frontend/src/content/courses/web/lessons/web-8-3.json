@@ -1,0 +1,208 @@
+{
+ "id": "web-8-3",
+ "course": "web",
+ "chapter": 8,
+ "n": 3,
+ "title": "XSS",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "How a page can be tricked into running someone else's script, and the simple defence: show text as text.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "XSS",
+  "escape"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Text a person typed",
+   "text": "Pages show text that people typed: a job title, a name, a comment. That text is saved in the database and drawn into the HTML of other people's pages.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs (title)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "INSERT job",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "saved",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "When text turns into code",
+   "text": "If a page puts that text straight into its HTML, a title like <b>Hi</b> shows in bold: the browser read it as HTML, not as text. Someone could type a script instead, and it would run in every visitor's browser. That is XSS, cross-site scripting.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "page with the title inside its HTML",
+      "kind": "bad"
+     }
+    },
+    {
+     "page": {
+      "kind": "text",
+      "text": "The title was drawn in bold: the browser read it as HTML"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "What a script could do",
+   "text": "A script running inside nm7.si acts as the visitor: it can read what the page shows and send requests as that person. The visitor did nothing wrong except open the page.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "request sent by a stranger's script",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "The defence: escape",
+   "text": "To escape text is to turn the special characters into harmless codes before drawing it: < becomes &lt; and > becomes &gt;. The browser then shows <b>Hi</b> as those exact characters. Tools such as React escape text for you.",
+   "frames": [
+    {
+     "page": {
+      "kind": "text",
+      "text": "Title shown as plain characters, nothing in bold"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "When to escape?",
+   "text": "A job title is saved in the database and shown on three different pages.",
+   "frames": [],
+   "guess": {
+    "question": "When should it be escaped?",
+    "options": [
+     "Once, when it is saved",
+     "Every time it is drawn into a page",
+     "Never: titles are safe"
+    ],
+    "answer": 1,
+    "right": "Escape when drawing, in the right way for that spot. The saved text stays exactly what the person typed.",
+    "wrong": "Escaping belongs to drawing: every page that puts the text into HTML escapes it. The database keeps the original."
+   }
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: building HTML by joining text",
+   "text": "Code like element.innerHTML = title skips the escaping. Use textContent, or let the framework draw it. Servers also send a Content-Security-Policy header, which tells the browser to run only scripts from the website itself.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "Content-Security-Policy header",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "response": "HTTP/1.1 200 OK\nContent-Type: text/html\nContent-Security-Policy: script-src 'self'"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "XSS: someone's text gets run as a script in other people's pages.",
+  "Escape text every time you draw it into HTML.",
+  "Content-Security-Policy is a second wall."
+ ],
+ "keyPoints": [
+  "Never trust text people typed.",
+  "Escape: < and > become harmless codes.",
+  "Use textContent, not innerHTML, for text."
+ ],
+ "tryIt": {
+  "task": "The practice server saves text exactly as typed; drawing it safely is the page's job. Create a job whose title is <b>Night</b> shift lead, with a company and a city, and see the title come back exactly.",
+  "start": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"title\": \"<b>Night</b> shift lead\",\n  \"company\": \"Brightleaf Analytics\"\n}"
+  },
+  "check": {
+   "method": "POST",
+   "path": "/api/jobs",
+   "status": 201,
+   "body": {
+    "has": {
+     "title": "<b>Night</b> shift lead"
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 422
+    },
+    "text": "A field is missing. A job needs a title, a company and a city."
+   },
+   {
+    "when": {
+     "failed": "body"
+    },
+    "text": "Keep the title exactly: <b>Night</b> shift lead"
+   }
+  ],
+  "hint": "Add \"city\": \"Pune\" to the data.",
+  "solution": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"title\": \"<b>Night</b> shift lead\",\n  \"company\": \"Brightleaf Analytics\",\n  \"city\": \"Pune\"\n}"
+  }
+ },
+ "practice": [
+  "api-h17",
+  "api-h22",
+  "api-e20"
+ ],
+ "mcqs": [
+  "apt-networking-security-h12"
+ ]
+}

@@ -1,0 +1,253 @@
+{
+ "id": "web-6-1",
+ "course": "web",
+ "chapter": 6,
+ "n": 1,
+ "title": "Passwords and hashing",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "How a server checks who you are without ever keeping your password, and what a good login answer says.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "authentication",
+  "hash",
+  "salt"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Who are you?",
+   "text": "Before an app shows your applications, it must know it is really you. Checking that is authentication. The usual way: you send your email and password, over HTTPS, and the server checks them.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/login",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "POST /api/login HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\"email\": \"asha@example.test\", \"password\": \"practice-pass\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Never keep the password itself",
+   "text": "A good server never stores your password. It stores a hash: a scrambled fingerprint made from the password by a one-way recipe. The same password always gives the same hash, but nobody can turn the hash back into the password.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "save the hash, not the password",
+      "kind": "ask"
+     }
+    },
+    {
+     "notes": {
+      "db": "asha: 9f2c...e1"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Checking a password",
+   "text": "At login the server hashes what you typed and compares it with the saved hash. Same hash: you are in. Change one letter and the hash comes out completely different.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/login",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "Asha's saved hash?",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "9f2c...e1",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "hashes match: 200 OK",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "A pinch of salt",
+   "text": "Many people pick the same password, so they would get the same hash. A salt is a random extra bit added to each password before hashing, different for every user, so equal passwords get different hashes. Servers also use slow hashing recipes, like bcrypt or Argon2, so guessing millions of passwords takes far too long.",
+   "frames": [
+    {
+     "notes": {
+      "db": "salt + hash per user"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "salt 7Qk + practice-pass, hashed",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "What should a thief find?",
+   "text": "A company's database is stolen.",
+   "frames": [],
+   "guess": {
+    "question": "What should the thief find in the password column?",
+    "options": [
+     "Salted hashes",
+     "The passwords as typed",
+     "The passwords written backwards"
+    ],
+    "answer": 0,
+    "right": "With salted, slow hashes the thief can't read any password, and guessing them one by one takes far too long.",
+    "wrong": "Anything that can be turned back gives the thief the passwords. A server keeps only salted hashes."
+   }
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: a login answer that says too much",
+   "text": "A login that answers \"no such email\" tells a stranger which emails have accounts. A good server says only \"Wrong email or password\", for both, with 401 Unauthorized. And a password travels in the body over HTTPS, never in the URL.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/login (wrong password)",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "401 Unauthorized",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "response": "HTTP/1.1 401 Unauthorized\nContent-Type: application/json\n\n{\"error\": \"Wrong email or password.\"}"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Authentication: checking who you are.",
+  "The server keeps a salted hash, never the password.",
+  "A failed login says only: wrong email or password."
+ ],
+ "keyPoints": [
+  "Authentication: checking who you are.",
+  "Servers store a salted hash, never the password.",
+  "A failed login answers 401 and says only: wrong email or password."
+ ],
+ "tryIt": {
+  "task": "Log in as the practice student Asha: email asha@example.test and password practice-pass (a pretend password that works only on the practice server). The tester typed the password with capitals: fix it, then press Send.",
+  "start": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/login",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"email\": \"asha@example.test\",\n  \"password\": \"Practice-Pass\"\n}"
+  },
+  "check": {
+   "method": "POST",
+   "path": "/api/login",
+   "status": 200,
+   "body": {
+    "has": {
+     "student": 1
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 401
+    },
+    "text": "Passwords must match letter for letter, capitals too: one changed letter gives a different hash. Type practice-pass in small letters."
+   },
+   {
+    "when": {
+     "status": 405
+    },
+    "text": "Logging in sends a body, so the method is POST."
+   },
+   {
+    "when": {
+     "status": 415
+    },
+    "text": "Keep the header Content-Type: application/json."
+   }
+  ],
+  "hint": "The password is practice-pass, all in small letters.",
+  "solution": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/login",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"email\": \"asha@example.test\",\n  \"password\": \"practice-pass\"\n}"
+  }
+ },
+ "practice": [
+  "api-m31",
+  "api-m35",
+  "api-m34"
+ ],
+ "mcqs": [
+  "apt-networking-security-e32",
+  "apt-networking-security-m28",
+  "apt-networking-security-h10",
+  "apt-networking-security-e30"
+ ]
+}

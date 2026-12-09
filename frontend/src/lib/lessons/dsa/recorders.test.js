@@ -7,9 +7,12 @@
 // tree, graph, grid, DP table, call stack) record the right pictures.
 import { describe, expect, it } from 'vitest';
 import { RECORDERS, bucketOf, record } from './recorders';
+import { D3_RECORDERS } from './recordersD3';
 
 const REF = [3, 8, 12, 15, 21, 26, 30, 37, 41, 45, 52, 58, 63, 70, 77];
 const VIEW_KINDS = ['array', 'buckets', 'stack', 'queue', 'list', 'tree', 'graph', 'grid', 'dp', 'calls'];
+// Chapters 12 to 16 have their own samples and scene checks in recordersD3.test.js.
+const OWN = Object.keys(RECORDERS).filter((k) => !(k in D3_RECORDERS));
 const vars = (f) => Object.fromEntries(f.vars);
 const view = (f, kind) => f.views.find((v) => v.kind === kind);
 
@@ -124,9 +127,9 @@ describe('binary search on the reference list (the scene D2 uses)', () => {
 
 describe('every recorder', () => {
   it('has a sample here', () => {
-    expect(Object.keys(SAMPLES).sort()).toEqual(Object.keys(RECORDERS).sort());
+    expect(Object.keys(SAMPLES).sort()).toEqual([...OWN].sort());
   });
-  it.each(Object.keys(RECORDERS))('%s and its classic bugs record whole pictures', (algo) => {
+  it.each(OWN)('%s and its classic bugs record whole pictures', (algo) => {
     const R = RECORDERS[algo];
     for (const variant of [undefined, ...R.variants]) {
       const { trace, other } = record({ algo, input: SAMPLES[algo], ...(variant ? { variant } : {}) });

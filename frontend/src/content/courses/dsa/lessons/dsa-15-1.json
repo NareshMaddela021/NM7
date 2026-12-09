@@ -1,0 +1,229 @@
+{
+  "id": "dsa-15-1",
+  "course": "dsa",
+  "chapter": 15,
+  "n": 1,
+  "title": "Why DP",
+  "minutes": 5,
+  "topic": "dynamic-programming-1d",
+  "goal": "See plain recursion ask the same question again and again, then write each answer in a memo so every question is worked out once.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {"main":{"algo":"fibMemo","input":{"n":5}},"trap":{"algo":"fibMemo","input":{"n":5},"variant":"noMemo"}},
+  "race": {"mine":"With a memo","simple":"Plain recursion","unit":"calls","other":15},
+  "code": {
+    "plain": [
+      ["start","memo = an empty notebook"],
+      ["call","To work out fib(n):"],
+      ["hit","  Already in the memo? Give back the saved answer, no work"],
+      ["store","  Else work it out (n < 2: it is n; else fib(n - 1) + fib(n - 2)) and save it in memo[n]"],
+      ["ret","Answer: fib(5), and count the calls"]
+    ],
+    "python": [
+      ["start","memo = {}"],
+      ["call","def fib(n):"],
+      ["hit","    if n in memo: return memo[n]"],
+      ["store","    memo[n] = n if n < 2 else fib(n - 1) + fib(n - 2)"],
+      [null,"    return memo[n]"],
+      ["ret","print(fib(5))"]
+    ],
+    "java": [
+      ["start","Map<Integer, Long> memo = new HashMap<>();"],
+      ["call","long fib(int n) {"],
+      ["hit","    if (memo.containsKey(n)) return memo.get(n);"],
+      ["store","    memo.put(n, n < 2 ? n : fib(n - 1) + fib(n - 2));"],
+      [null,"    return memo.get(n);"],
+      [null,"}"],
+      ["ret","System.out.println(fib(5));"]
+    ],
+    "cpp": [
+      ["start","unordered_map<int, long long> memo;"],
+      ["call","long long fib(int n) {"],
+      ["hit","    if (memo.count(n)) return memo[n];"],
+      ["store","    memo[n] = n < 2 ? n : fib(n - 1) + fib(n - 2);"],
+      [null,"    return memo[n];"],
+      [null,"}"],
+      ["ret","cout << fib(5);"]
+    ],
+    "javascript": [
+      ["start","const memo = new Map();"],
+      ["call","function fib(n) {"],
+      ["hit","  if (memo.has(n)) return memo.get(n);"],
+      ["store","  memo.set(n, n < 2 ? n : fib(n - 1) + fib(n - 2));"],
+      [null,"  return memo.get(n);"],
+      [null,"}"],
+      ["ret","console.log(fib(5));"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "The same question, again and again",
+      "trace": [0,0],
+      "text": "fib(n) = fib(n - 1) + fib(n - 2), with fib(0) = 0 and fib(1) = 1. Plain recursion asks for fib(3) twice, fib(2) three times and so on. Dynamic programming (DP) means: work out each small answer once, save it, and reuse it.",
+      "frames": [
+        {"line":"start","vars":[["n",5]],"checks":0,"views":[{"kind":"calls","frames":[]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Down to the bottom",
+      "trace": [1,6],
+      "text": "fib(5) calls fib(4), which calls fib(3), then fib(2), then fib(1). fib(1) is a base case: it is 1. It goes into the memo, box 1.",
+      "frames": [
+        {"line":"call","vars":[["call","fib(5)"],["calls",1]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"fib(5)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(4)"],["calls",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(3)"],["calls",3]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(2)"],["calls",4]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(1)"],["calls",5]],"checks":5,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(1)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(1)"],["return",1],["calls",5]],"checks":5,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(1)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[null,1,null,null,null,null]],"cur":[0,1],"colLabels":["0","1","2","3","4","5"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The memo pays off",
+      "trace": [7,12],
+      "text": "fib(0) = 0 is saved, so fib(2) = 1 + 0 = 1 is saved. Then fib(3) needs fib(1) again: it is already in the memo, so the answer is read, not worked out. fib(3) = 2.",
+      "frames": [
+        {"line":"call","vars":[["call","fib(0)"],["calls",6]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(0)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,1,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(0)"],["return",0],["calls",6]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(0)","note":"= 0"}]},{"kind":"dp","name":"memo","cells":[[0,1,null,null,null,null]],"cur":[0,0],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(2)"],["return",1],["calls",6]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[0,1,1,null,null,null]],"cur":[0,2],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(1)"],["calls",7]],"checks":7,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(1)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[0,1,1,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"hit","vars":[["call","fib(1)"],["saved",1]],"checks":7,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(1)","note":"saved 1"}]},{"kind":"dp","name":"memo","cells":[[0,1,1,null,null,null]],"cur":[0,1],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(3)"],["return",2],["calls",7]],"checks":7,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)","note":"= 2"}]},{"kind":"dp","name":"memo","cells":[[0,1,1,2,null,null]],"cur":[0,3],"colLabels":["0","1","2","3","4","5"]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Count the calls",
+      "trace": [13,15],
+      "reveal": [16,19],
+      "text": "fib(4) needs fib(2) again: read from the memo. fib(4) = 3. Now fib(5) asks for fib(3).",
+      "guess": {
+        "question": "How many calls does fib(5) make in total with the memo?",
+        "options": ["5","9","15"],
+        "answer": 1,
+        "right": "Yes. Each fib(k) is worked out once and read at most once more: 9 calls.",
+        "wrong": "Each fib(k) is worked out once; the repeats are memo reads. That is 9 calls in all.",
+        "verify": {"var":"calls"}
+      },
+      "frames": [
+        {"line":"call","vars":[["call","fib(2)"],["calls",8]],"checks":8,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(2)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[0,1,1,2,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"hit","vars":[["call","fib(2)"],["saved",1]],"checks":8,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(2)","note":"saved 1"}]},{"kind":"dp","name":"memo","cells":[[0,1,1,2,null,null]],"cur":[0,2],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(4)"],["return",3],["calls",8]],"checks":8,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)","note":"= 3"}]},{"kind":"dp","name":"memo","cells":[[0,1,1,2,3,null]],"cur":[0,4],"colLabels":["0","1","2","3","4","5"]}]}
+      ],
+      "revealFrames": [
+        {"line":"call","vars":[["call","fib(3)"],["calls",9]],"checks":9,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[0,1,1,2,3,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"hit","vars":[["call","fib(3)"],["saved",2]],"checks":9,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)","note":"saved 2"}]},{"kind":"dp","name":"memo","cells":[[0,1,1,2,3,null]],"cur":[0,3],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(5)"],["return",5],["calls",9]],"checks":9,"views":[{"kind":"calls","frames":[{"call":"fib(5)","note":"= 5"}]},{"kind":"dp","name":"memo","cells":[[0,1,1,2,3,5]],"cur":[0,5],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"ret","vars":[["answer",5],["calls",9]],"checks":9,"views":[{"kind":"calls","frames":[]},{"kind":"dp","name":"memo","cells":[[0,1,1,2,3,5]],"colLabels":["0","1","2","3","4","5"]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why it matters",
+      "trace": [19,19],
+      "race": {"n":1000,"mine":1999,"other":1.4066073542284553e+209},
+      "text": "With the memo, fib(1000) takes 1,999 calls. Plain recursion doubles its work for each step up: about 10 to the power 209 calls, more than the atoms in the universe. Same answer, saved work.",
+      "where": [
+        "Route planners reusing the best way to each stop",
+        "Spell checkers and file compare tools (edit distance)",
+        "Apps caching the result of a slow calculation"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",5],["calls",9]],"checks":9,"views":[{"kind":"calls","frames":[]},{"kind":"dp","name":"memo","cells":[[0,1,1,2,3,5]],"colLabels":["0","1","2","3","4","5"]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: never reading the memo",
+      "run": "trap",
+      "trace": [0,31],
+      "text": "Without the memo check every call works its answer out again: fib(3) twice, fib(2) three times, fib(1) five times. 15 calls instead of 9 for fib(5), and the gap doubles with every step up.",
+      "bug": {
+        "key": "hit",
+        "text": {
+          "plain": "  (no memo check: always work it out again)",
+          "python": "    # (no memo check)",
+          "java": "    // (no memo check)",
+          "cpp": "    // (no memo check)",
+          "javascript": "  // (no memo check)"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["n",5]],"checks":0,"views":[{"kind":"calls","frames":[]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(5)"],["calls",1]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"fib(5)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(4)"],["calls",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(3)"],["calls",3]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(2)"],["calls",4]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(1)"],["calls",5]],"checks":5,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(1)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(1)"],["return",1],["calls",5]],"checks":5,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(1)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,1],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(0)"],["calls",6]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(0)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(0)"],["return",0],["calls",6]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(0)","note":"= 0"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,0],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(2)"],["return",1],["calls",6]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,2],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(1)"],["calls",7]],"checks":7,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(1)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(1)"],["return",1],["calls",7]],"checks":7,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(1)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,1],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(3)"],["return",2],["calls",7]],"checks":7,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)","note":"= 2"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,3],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(2)"],["calls",8]],"checks":8,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(2)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(1)"],["calls",9]],"checks":9,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(2)"},{"call":"fib(1)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(1)"],["return",1],["calls",9]],"checks":9,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(2)"},{"call":"fib(1)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,1],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(0)"],["calls",10]],"checks":10,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(2)"},{"call":"fib(0)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(0)"],["return",0],["calls",10]],"checks":10,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(2)"},{"call":"fib(0)","note":"= 0"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,0],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(2)"],["return",1],["calls",10]],"checks":10,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(2)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,2],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(4)"],["return",3],["calls",10]],"checks":10,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)","note":"= 3"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,4],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(3)"],["calls",11]],"checks":11,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(2)"],["calls",12]],"checks":12,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"},{"call":"fib(2)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(1)"],["calls",13]],"checks":13,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(1)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(1)"],["return",1],["calls",13]],"checks":13,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(1)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,1],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(0)"],["calls",14]],"checks":14,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(0)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(0)"],["return",0],["calls",14]],"checks":14,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(0)","note":"= 0"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,0],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(2)"],["return",1],["calls",14]],"checks":14,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"},{"call":"fib(2)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,2],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"call","vars":[["call","fib(1)"],["calls",15]],"checks":15,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"},{"call":"fib(1)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(1)"],["return",1],["calls",15]],"checks":15,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)"},{"call":"fib(1)","note":"= 1"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,1],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(3)"],["return",2],["calls",15]],"checks":15,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(3)","note":"= 2"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,3],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"store","vars":[["call","fib(5)"],["return",5],["calls",15]],"checks":15,"views":[{"kind":"calls","frames":[{"call":"fib(5)","note":"= 5"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,5],"colLabels":["0","1","2","3","4","5"]}]},
+        {"line":"ret","vars":[["answer",5],["calls",15]],"checks":15,"views":[{"kind":"calls","frames":[]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "DP: work out each small answer once and save it.",
+    "A memo turns repeated calls into quick reads.",
+    "fib with a memo: about 2n calls instead of about 2 to the n."
+  ],
+  "keyPoints": [
+    "Dynamic programming saves each small answer and reuses it instead of working it out again.",
+    "A memo (notebook) checked at the start of each call stops the repeats.",
+    "Plain recursion for fib grows like 2 to the n; with a memo it is about 2n calls.",
+    "Get the base cases right: fib(0) is 0 and fib(1) is 1."
+  ],
+  "tryIt": {
+    "task": "Write fib(n) for 0 <= n <= 70 with a memo: fib(0) = 0, fib(1) = 1, fib(n) = fib(n - 1) + fib(n - 2). The starter has a classic bug.",
+    "fn": "fib",
+    "params": [{"name":"n","type":"long"}],
+    "returns": "long",
+    "tests": [[[5],5],[[1],1],[[10],55]],
+    "hidden": [[[0],0],[[2],1],[[30],832040],[[50],12586269025],[[70],190392490709135]],
+    "starter": {
+      "python": "def fib(n):\n    memo = {}\n\n    def go(k):\n        if k < 2:\n            return 1\n        if k not in memo:\n            memo[k] = go(k - 1) + go(k - 2)\n        return memo[k]\n\n    return go(n)\n",
+      "javascript": "function fib(n) {\n  const memo = new Map();\n  const go = (k) => {\n    if (k < 2) return 1;\n    if (!memo.has(k)) memo.set(k, go(k - 1) + go(k - 2));\n    return memo.get(k);\n  };\n  return go(n);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    private long[] memo;\n\n    public long fib(long n) {\n        memo = new long[(int) n + 1];\n        Arrays.fill(memo, -1);\n        return go((int) n);\n    }\n\n    private long go(int k) {\n        if (k < 2) return 1;\n        if (memo[k] < 0) memo[k] = go(k - 1) + go(k - 2);\n        return memo[k];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<long long> memo;\n\n    long long go(int k) {\n        if (k < 2) return 1;\n        if (memo[k] < 0) memo[k] = go(k - 1) + go(k - 2);\n        return memo[k];\n    }\n\npublic:\n    long long fib(long long n) {\n        memo.assign(n + 1, -1);\n        return go((int) n);\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def fib(n):\n    memo = {}\n\n    def go(k):\n        if k < 2:\n            return k\n        if k not in memo:\n            memo[k] = go(k - 1) + go(k - 2)\n        return memo[k]\n\n    return go(n)\n",
+      "javascript": "function fib(n) {\n  const memo = new Map();\n  const go = (k) => {\n    if (k < 2) return k;\n    if (!memo.has(k)) memo.set(k, go(k - 1) + go(k - 2));\n    return memo.get(k);\n  };\n  return go(n);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    private long[] memo;\n\n    public long fib(long n) {\n        memo = new long[(int) n + 1];\n        Arrays.fill(memo, -1);\n        return go((int) n);\n    }\n\n    private long go(int k) {\n        if (k < 2) return k;\n        if (memo[k] < 0) memo[k] = go(k - 1) + go(k - 2);\n        return memo[k];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<long long> memo;\n\n    long long go(int k) {\n        if (k < 2) return k;\n        if (memo[k] < 0) memo[k] = go(k - 1) + go(k - 2);\n        return memo[k];\n    }\n\npublic:\n    long long fib(long long n) {\n        memo.assign(n + 1, -1);\n        return go((int) n);\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,2,3,4,5,6,7]},
+        "text": "Check the base cases: fib(0) is 0, not 1. Returning 1 for both shifts every answer up by one place. Return k when k < 2."
+      }
+    ],
+    "hint": "Work out fib(0), fib(1) and fib(2) by hand and compare with your code."
+  },
+  "practice": ["dynamic-programming-1d-e4","dynamic-programming-1d-e6","dynamic-programming-1d-e19"]
+}
