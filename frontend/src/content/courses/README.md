@@ -303,6 +303,148 @@ latest lesson done) and Learning paths (a DSA step: chapters 1 to 5, 6 to 11, 12
 page suggests Programming basics first to a student with no coding solves (a note, never a lock). Coordinator
 Practice page and Admin Courses list DSA lessons. Links only ever go to live lessons inside nm7.
 
+# Excel for data analysts (course `excel`)
+
+Same lesson page, flow and server rules as SQL (Step through, Try it, Practise, hidden Video slot, Key points, 5 points
+once, streaks, the lesson done only once a practice task is solved). 11 chapters, 49 planned lessons in
+`excel/course.json` (progress reads x of 49): E1 has chapters 1 to 4, the engine, the grid scenes, the live sheet, the
+.xlsx download and the Easy tasks; E2 adds chapters 5 to 8 and the Medium tasks; E3 adds 9 to 11 with the pivot and
+chart scenes, the Hard tasks, the chapter quizzes and the certificate (SQL format above). An Excel lesson has
+`"scene": "excel"`; `src/lib/excel/excelLessons.test.js` checks every Excel lesson (lessons.test.js only SQL ones).
+
+## The spreadsheet engine (`src/lib/excel/`, our own, no outside library)
+
+| File | What |
+|---|---|
+| `refs.js` | A1 addresses, `$` (absolute, mixed), ranges, shifting a reference, the F4 cycle |
+| `formula.js` | tokenizer (positions for colouring), parser (Excel's operator order), printer, `shiftFormula` (fill down / right), `normalize` |
+| `values.js` | values (number, text, TRUE/FALSE, empty, `XlError`, `Arr` blocks), coercion, comparison, dates as 1900 serials, number formats (`0.00`, `#,##0`, `0%`, `₹#,##0`, `dd-mm-yyyy`, `mmm`, `dddd` ...) |
+| `functions.js` | about 100 functions (maths, statistics, logic, text, dates, lookups, COUNTIF family, FILTER / SORT / UNIQUE / SEQUENCE), each tested against Excel's results in `engine.test.js` |
+| `evaluate.js`, `sheet.js` | working out a formula; a sheet with recalculation, spills (`#SPILL!`), circles (`#CYCLE!`), `fill(range)` |
+| `explain.js` | "How Excel works it out": references replaced by values, then one piece worked out at a time |
+| `recorder.js`, `steps.js`, `play.js` | the scene recorder (actions -> snapshots), filling a lesson file, the browser player |
+| `judge.js` | judging a formula on the live sheet (Try it and tasks) and the hints |
+| `xlsx.js` | Download this sheet: a minimal .xlsx writer (stored zip, CRC-32), no dependency |
+| `tasks.js`, `store.js`, `strings.js` | the task bank, my solved tasks (`/api/me/excel`), the words (merged into lib/lessons/strings.js) |
+
+A sheet (lessons and tasks): `{ "rows": [["Item", "Price"], ["Mouse", 450]], "cells": {"E1": "=B2"}, "fmt": {"B2:B5":
+"₹#,##0"}, "today": "2026-04-15", "view": {"rows": 8, "cols": 6} }`. `rows` start at A1; a formula is text starting with
+`=`; text like `"2026-04-15"` becomes a date; `"'900"` stays text; `today` makes TODAY() fixed (default 2026-04-15);
+`view` (optional) is the smallest grid the scene shows.
+
+## The generator approach (like DSA)
+
+Lesson files stay JSON with no code per lesson. Each step lists actions (`do`, and `reveal` for a Guess step's answer);
+`node scripts/excel-steps.mjs` (from `frontend/`) plays them in order on the real engine and stores a snapshot after each
+moment (`lesson.start`, `steps[k].frames`, `steps[k].revealFrames`, `lesson.view`); `--check` changes nothing and fails
+when a file is stale; `--explain '<sheet json>' '=FORMULA' [cell]` prints tracker lines. The test plays them again, so a
+value, formula, arrow or tracker line on screen can never be wrong. The browser never loads the recorder to watch.
+
+## An Excel lesson file (source fields; the script fills the rest)
+
+```json
+{ "id": "excel-2-3", "course": "excel", "chapter": 2, "n": 3, "title": "...", "minutes": 5, "topic": "references",
+  "goal": "...", "scene": "excel", "level": "beginner", "video": null,
+  "sheet": { "rows": [["Item", "Price", "Qty", "GST", "GST rate", 0.18], ["Laptop bag", 900, 2]], "fmt": {"F1": "0%"} },
+  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+               "do": [ {"type": "=B2*C2*F1", "in": "D2"}, {"explain": "D2"} ],
+               "guess": { "question": "...", "options": ["=B3*C3*F1", "=B3*C3*F2"], "answer": 1, "right": "...", "wrong": "...",
+                          "verify": { "cell": "D3", "as": "formula | value" } },
+               "reveal": [ {"fill": "D2:D3"} ], "where": ["..."] } ],
+  "recap": ["..."], "keyPoints": ["2 to 4"],
+  "tryIt": { "task": "...", "sheet": { "...": "optional, else the lesson's" }, "cell": "E2", "fill": "E6",
+             "starter": "=B2*C2*(1-H1)", "solution": "=B2*C2*(1-$H$1)", "needs": ["SUM"],
+             "hints": [ {"when": {"formula": "regex"}}, {"when": {"result": "first | error | number | norefs"}} ], "hint": "..." },
+  "practice": ["excel-e22", "excel-e23", "excel-e24"],
+  "sheets": "Google Sheets difference, when there is one (shown under Try it)" }
+```
+
+- 4 to 9 steps; every lesson has a Guess step (its right option is checked against the recording: `verify.cell` in the
+  last snapshot of the step, its formula or its shown text), a Trap step and one step with `where` (Where it's used).
+- Try it (`ExcelTryIt.jsx` on `LiveSheet.jsx`): the student's formula goes in `cell` (it must start with `=` and read
+  cells: a typed number or a formula with no reference is never right), Fill down / right to `fill` like the fill
+  handle, and every result cell is compared with the solution's (`judge.js`). The test checks: the solution is right,
+  the starter is wrong and gets a hint from `hints` (not the fallback). Right opens Practise.
+- `practice`: 3 Excel task ids; the server keeps them in `catalog.PRACTICE` (E1 block) and checks one is solved in
+  `excel_tasks`.
+
+## Actions (the recorder's vocabulary)
+
+| action | fields | what you see |
+|---|---|---|
+| `select` | range | the selection; the formula bar shows the first cell |
+| `type` | formula or text, `in`, `arrows` (default true) | the formula types into the bar piece by piece with references coloured on the sheet; Enter: the value appears, arrows from the cells it reads |
+| `fill` | `"D2:D5"` (first cell is the source) | the fill handle: a dashed box grows cell by cell, each copied formula shifted and its value appearing |
+| `f4` | cell, `ref`, `presses` (default 1) | F4 on that reference: F1, $F$1, F$1, $F1 (key chip, padlocks on locked cells) |
+| `arrows` | cell | arrows from the cells its formula reads |
+| `explain` | cell | the tracker, one line at a time, ending in the value (and what the cell shows when formatted) |
+| `set` | cell, `value` | a typed value changes; every cell that changes flashes |
+| `mark` | range, `as` (`lit`, `scan`, `dim`, `good`, `bad`, `match`, `miss`, `""`), `oneByOne` | cells marked |
+| `clear` | `true` or a list (`arrows`, `marks`, `trk`, `sel`, `bar`, `fill`, `head`, `key`, `cf`) | overlays cleared |
+| `sort` | range (data rows), `by` (column letter), `desc` | rows reorder (empty values last) |
+| `filter` / `unfilter` | range (with its header row), `col`, `rule` (a COUNTIF criterion like `"Pune"`, `">1000"`) | filter buttons, then the rows that fail hide |
+| `freeze`, `scroll` | rows | a frozen header line; rows scroll under it |
+| `format` | range, `fmt` | a number format (₹, %, dates, decimals) |
+| `style` | range, `as` (`head`, `bold`, `""`) | header or bold cells |
+| `cf` | range, `rule` (criterion) or `formula` (like `"=$C2>1000"`, relative to the top-left), `as` (`good`, `bad`, `warn`) | conditional formatting colours cells one by one |
+| `lookup` | cell (with VLOOKUP, HLOOKUP, XLOOKUP or MATCH) | the first column is scanned row by row to the match (green) or none (red), then the returned cell lights with an arrow |
+| `key` | text or null | a key chip (Ctrl+D, Ctrl+Shift+L) |
+| `wait` | seconds | a pause |
+
+E2 adds five actions in `lib/excel/actionsE2.js` (registered with `registerAction`, loaded by `steps.js`): `dropdown`
+(cell, `list` range or items, `pick` or `typed`: the Data validation list, drawn by the `list` view in
+`ExcelListView.jsx`), `dedupe` (range with header, `by` columns: Remove duplicates), `split` (one column, `by`
+delimiter, `into` column: Text to columns), `insertCol` (column, `header`, `values`: references move, a typed VLOOKUP
+column number does not) and `erase` (range).
+
+E3: pivot and chart scenes plug in with `registerAction(name, fn)` in `lib/excel/recorder.js` (they put
+`snapshot.views: [{kind, ...}]`) and one line in `pages/me/courses/excelViews.js` (`XL_VIEWS.<kind> = Component`), drawn
+under the sheet. Snapshot fields are listed at the top of `recorder.js`.
+
+E3 added them in `lib/excel/scenes.js` (loaded by `steps.js`), drawn by `pages/me/courses/ExcelViews.jsx`:
+
+| action | fields | what it shows |
+| --- | --- | --- |
+| `pivot` | `pivot` (source range), `rows`, `cols`, `values`, `agg` (`sum`, `count`, `average`), `at`, `filter`, `group` (`month`, `quarter`, `year`), `show: "pct"`, `fmt` | the field wells, then each source row drops into its bucket; the pivot table is written into the sheet at `at` (so a Guess can ask about its cells) |
+| `pivotSet` | `pivotSet: {...}` (any pivot field, `null` removes one; `slicer` adds slicer buttons) | the pivot laid out again |
+| `pivotRefresh` | `true` | the pivot reads its data again (it does not follow edits until refreshed) |
+| `chart` | `chart` (range: labels in the first column, series names in the first row), `type` (`column`, `bar`, `line`, `pie`, `combo`), `title`, `line` (series drawn as lines in a combo), `right` (those on a right axis), `id` | the chart draws from the range point by point |
+| `redraw` | `true` | charts, sparklines and KPI cards read their ranges again (they follow their data) |
+| `spark` | `spark` (range), `in` (cells), `type`, `by: "col"` | one sparkline per row (or column), high and low marked |
+| `kpi` | `kpi: [{label, cell}]` | dashboard number cards showing what each cell shows |
+| `goalSeek` | `goalSeek` (formula cell), `to`, `by` (input cell), `digits` | Goal Seek's tries, one frame each, then the answer typed into `by` |
+| `unview` | `true`, a kind or an id | removes views |
+
+E3 also adds the 11 chapter quizzes (`excel/quizzes/excel-q<n>.json`, 5 questions each; every question names the lesson
+it checks, `"lesson": "excel-9-4"`, and a wrong answer links Review: that lesson once it is live; keys in
+`backend/app/lessons/quiz_keys.json`), the certificate (all 49 lessons and 11 quizzes, on the Job Profile only with
+Show my course certificates on) and the connections (`lib/lessons/links.js`): an Excel step of a Learning path (the
+Data Analyst path's Excel & data fundamentals, and any step with Excel in its title) gets Finish Excel course chapters
+1 to 4, 5 to 8 and 9 to 11; the MS Office technical MCQs show Review: <lesson> after Check answer
+(`excel/links.json`, 54 existing questions mapped to planned lessons); Home's Continue card and Daily practice's
+Today's lesson work for Excel; the coordinator page and Admin Courses show Excel lessons.
+
+## Excel practice (`/me/practice/excel`, `/me/practice/excel/:id`)
+
+Tasks are `content/excel/tasks/<level>.json`: `{ "level": "easy", "tasks": [ { "id": "excel-e1", "level": "easy",
+"topic": "formulas", "title": "...", "text": "...", "sheet": {...}, "cell": "D2", "fill": "D6", "solution": "=B2*C2",
+"needs": [], "starter": null, "hints": [...], "hint": "...", "sheets": "Google Sheets note (optional)" } ] }`. Ids
+`excel-e<n>` (Easy, E1: `excel-e1` to `excel-e60`, three per lesson of chapters 1 to 4 in course order), `excel-m<n>` (Medium, E2: `medium.json`), `excel-h<n>` (Hard, E3: `hard.json`).
+`excelTasks.test.js` checks each task (the solution passes on every result cell with no error, a typed answer never
+passes, the sheet downloads). Every task and lesson has Download this sheet (.xlsx, made in the browser). The Practice
+page has an Excel card (New to Excel? Take the course). Saved per person in MongoDB `excel_tasks` (`_id =
+user:task`: last formula, tries, solved, solved_at; retention `excel_tasks` 3 years, erase, Download my data; API
+`GET /api/me/excel`, `PUT /api/me/excel/{task}`, `backend/app/lessons/excel.py`). No practice points for a task in E1.
+
+## Who touches what (E2, E3)
+
+- Add: lesson files (`excel/lessons/excel-<ch>-<n>.json`, then `node scripts/excel-steps.mjs`), task files
+  (`content/excel/tasks/medium.json`, `hard.json`), their ids in `backend/app/lessons/catalog.py` (an `E2` / `E3` block
+  after E1's: `LESSONS["excel"] += (...)`, `PRACTICE.update({...})`), new functions in `functions.js` with tests in
+  `engine.test.js`, new recorder actions via `registerAction` in a new file, new views in `excelViews.js`.
+- Leave as they are unless a bug: `LessonPage.jsx`, `LiveSheet.jsx`, `ExcelGrid.jsx`, `judge.js`, `sheet.js`,
+  `formula.js`, the backend `excel.py` and the DPDP lines.
+
 # How the web works and APIs (course `web`)
 
 Same lesson page, flow and server rules as SQL and DSA (Step through, Try it, Practise, hidden Video slot, Key points,

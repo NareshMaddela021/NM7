@@ -193,6 +193,191 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end D1 ----
 
+# ---- D2: DSA, visually, chapters 6 to 11 (35 more lessons: sorting, binary search, stack and queue, linked lists,
+# recursion and backtracking, trees and BST). Same rules as D1.
+LESSONS["dsa"] += (
+    "dsa-6-1", "dsa-6-2", "dsa-6-3", "dsa-6-4", "dsa-6-5", "dsa-6-6",
+    "dsa-7-1", "dsa-7-2", "dsa-7-3", "dsa-7-4", "dsa-7-5",
+    "dsa-8-1", "dsa-8-2", "dsa-8-3", "dsa-8-4", "dsa-8-5", "dsa-8-6",
+    "dsa-9-1", "dsa-9-2", "dsa-9-3", "dsa-9-4", "dsa-9-5",
+    "dsa-10-1", "dsa-10-2", "dsa-10-3", "dsa-10-4", "dsa-10-5", "dsa-10-6",
+    "dsa-11-1", "dsa-11-2", "dsa-11-3", "dsa-11-4", "dsa-11-5", "dsa-11-6", "dsa-11-7",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "dsa-6-1": ("sorting-e1", "sorting-e10", "sorting-e5"),
+        "dsa-6-2": ("sorting-e2", "sorting-e8", "sorting-e11"),
+        "dsa-6-3": ("sorting-e14", "sorting-e16", "sorting-m6"),
+        "dsa-6-4": ("sorting-h1", "sorting-m1", "sorting-e3"),
+        "dsa-6-5": ("sorting-m10", "sorting-e13", "sorting-m11"),
+        "dsa-6-6": ("sorting-m3", "sorting-m13", "sorting-e20"),
+        "dsa-7-1": ("binary-search-e1", "binary-search-e14", "binary-search-e16"),
+        "dsa-7-2": ("binary-search-e3", "binary-search-e4", "binary-search-e18"),
+        "dsa-7-3": ("binary-search-m4", "binary-search-m7", "binary-search-e13"),
+        "dsa-7-4": ("binary-search-e6", "binary-search-m2", "binary-search-m16"),
+        "dsa-7-5": ("binary-search-e5", "binary-search-e17", "binary-search-e10"),
+        "dsa-8-1": ("stack-queue-e5", "stack-queue-e4", "stack-queue-e13"),
+        "dsa-8-2": ("stack-queue-e2", "stack-queue-e9", "stack-queue-e8"),
+        "dsa-8-3": ("stack-queue-m1", "stack-queue-e15", "stack-queue-m2"),
+        "dsa-8-4": ("stack-queue-e6", "stack-queue-e7", "stack-queue-e19"),
+        "dsa-8-5": ("stack-queue-e11", "stack-queue-e18", "stack-queue-m4"),
+        "dsa-8-6": ("sliding-window-m10", "sliding-window-m14", "sliding-window-m17"),
+        "dsa-9-1": ("linked-list-e1", "linked-list-e2", "linked-list-e6"),
+        "dsa-9-2": ("linked-list-e3", "linked-list-e4", "linked-list-e5"),
+        "dsa-9-3": ("linked-list-e15", "linked-list-m1", "linked-list-e17"),
+        "dsa-9-4": ("linked-list-m10", "linked-list-e7", "linked-list-e19"),
+        "dsa-9-5": ("linked-list-h2", "linked-list-h3", "linked-list-e9"),
+        "dsa-10-1": ("recursion-backtracking-e3", "recursion-backtracking-e15", "recursion-backtracking-e7"),
+        "dsa-10-2": ("recursion-backtracking-e16", "recursion-backtracking-e20", "recursion-backtracking-e13"),
+        "dsa-10-3": ("recursion-backtracking-e6", "recursion-backtracking-e9", "recursion-backtracking-m17"),
+        "dsa-10-4": ("recursion-backtracking-m2", "recursion-backtracking-m3", "recursion-backtracking-e10"),
+        "dsa-10-5": ("recursion-backtracking-m4", "recursion-backtracking-m5", "recursion-backtracking-m19"),
+        "dsa-10-6": ("recursion-backtracking-m11", "recursion-backtracking-h1", "recursion-backtracking-m10"),
+        "dsa-11-1": ("trees-e1", "trees-e3", "trees-e4"),
+        "dsa-11-2": ("trees-e9", "trees-e10", "trees-e11"),
+        "dsa-11-3": ("trees-m1", "trees-m4", "trees-m5"),
+        "dsa-11-4": ("trees-e2", "trees-m7", "trees-e8"),
+        "dsa-11-5": ("binary-search-trees-e1", "binary-search-trees-e3", "binary-search-trees-e14"),
+        "dsa-11-6": ("binary-search-trees-m1", "binary-search-trees-m13", "binary-search-trees-e16"),
+        "dsa-11-7": ("binary-search-trees-e13", "binary-search-trees-m11", "binary-search-trees-m9"),
+    }
+)  # fmt: skip
+# ---- end D2 ----
+
+# ---- E1: Excel for data analysts, chapters 1 to 4 (of its 49 lessons; E2 adds 5 to 8, E3 9 to 11, the quizzes and
+# the certificate). Its Practise items are Excel practice tasks (frontend content/excel/tasks), and a lesson is done
+# only once one is solved (router.solved_practice reads excel_tasks for this course, app/lessons/excel.py).
+PLANNED["excel"] = 49
+LESSONS["excel"] = (
+    "excel-1-1",
+    "excel-1-2",
+    "excel-1-3",
+    "excel-1-4",
+    "excel-1-5",
+    "excel-2-1",
+    "excel-2-2",
+    "excel-2-3",
+    "excel-2-4",
+    "excel-2-5",
+    "excel-3-1",
+    "excel-3-2",
+    "excel-3-3",
+    "excel-3-4",
+    "excel-3-5",
+    "excel-3-6",
+    "excel-4-1",
+    "excel-4-2",
+    "excel-4-3",
+    "excel-4-4",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-1-1": ("excel-e1", "excel-e2", "excel-e3"),
+        "excel-1-2": ("excel-e4", "excel-e5", "excel-e6"),
+        "excel-1-3": ("excel-e7", "excel-e8", "excel-e9"),
+        "excel-1-4": ("excel-e10", "excel-e11", "excel-e12"),
+        "excel-1-5": ("excel-e13", "excel-e14", "excel-e15"),
+        "excel-2-1": ("excel-e16", "excel-e17", "excel-e18"),
+        "excel-2-2": ("excel-e19", "excel-e20", "excel-e21"),
+        "excel-2-3": ("excel-e22", "excel-e23", "excel-e24"),
+        "excel-2-4": ("excel-e25", "excel-e26", "excel-e27"),
+        "excel-2-5": ("excel-e28", "excel-e29", "excel-e30"),
+        "excel-3-1": ("excel-e31", "excel-e32", "excel-e33"),
+        "excel-3-2": ("excel-e34", "excel-e35", "excel-e36"),
+        "excel-3-3": ("excel-e37", "excel-e38", "excel-e39"),
+        "excel-3-4": ("excel-e40", "excel-e41", "excel-e42"),
+        "excel-3-5": ("excel-e43", "excel-e44", "excel-e45"),
+        "excel-3-6": ("excel-e46", "excel-e47", "excel-e48"),
+        "excel-4-1": ("excel-e49", "excel-e50", "excel-e51"),
+        "excel-4-2": ("excel-e52", "excel-e53", "excel-e54"),
+        "excel-4-3": ("excel-e55", "excel-e56", "excel-e57"),
+        "excel-4-4": ("excel-e58", "excel-e59", "excel-e60"),
+    }
+)  # fmt: skip
+# ---- end E1 ----
+# ---- E2: Excel chapters 5 to 8 (dates, lookups, conditions, cleaning); Practise items are Medium tasks.
+LESSONS["excel"] += (
+    "excel-5-1",
+    "excel-5-2",
+    "excel-5-3",
+    "excel-6-1",
+    "excel-6-2",
+    "excel-6-3",
+    "excel-6-4",
+    "excel-6-5",
+    "excel-7-1",
+    "excel-7-2",
+    "excel-7-3",
+    "excel-7-4",
+    "excel-8-1",
+    "excel-8-2",
+    "excel-8-3",
+    "excel-8-4",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-5-1": ("excel-m1", "excel-m2", "excel-m3"),
+        "excel-5-2": ("excel-m4", "excel-m5", "excel-m6"),
+        "excel-5-3": ("excel-m7", "excel-m8", "excel-m9"),
+        "excel-6-1": ("excel-m10", "excel-m11", "excel-m12"),
+        "excel-6-2": ("excel-m13", "excel-m14", "excel-m15"),
+        "excel-6-3": ("excel-m16", "excel-m17", "excel-m18"),
+        "excel-6-4": ("excel-m19", "excel-m20", "excel-m21"),
+        "excel-6-5": ("excel-m22", "excel-m23", "excel-m24"),
+        "excel-7-1": ("excel-m25", "excel-m26", "excel-m27"),
+        "excel-7-2": ("excel-m28", "excel-m29", "excel-m30"),
+        "excel-7-3": ("excel-m31", "excel-m32", "excel-m33"),
+        "excel-7-4": ("excel-m34", "excel-m35", "excel-m36"),
+        "excel-8-1": ("excel-m37", "excel-m38", "excel-m39"),
+        "excel-8-2": ("excel-m40", "excel-m41", "excel-m42"),
+        "excel-8-3": ("excel-m43", "excel-m44", "excel-m45"),
+        "excel-8-4": ("excel-m46", "excel-m47", "excel-m48"),
+    }
+)  # fmt: skip
+# ---- end E2 ----
+# ---- E3: Excel chapters 9 to 11 (pivot tables, charts and dashboards, analyst toolkit; Practise items are the Hard
+# tasks, content/excel/tasks/hard.json), the 11 chapter quizzes (answers in quiz_keys.json) and the certificate (every
+# one of the 49 lessons and every quiz). Lessons are kept in course order whatever order the blocks add them in.
+LESSONS["excel"] = tuple(
+    sorted(
+        set(LESSONS.get("excel", ())) | {
+            "excel-9-1",
+            "excel-9-2",
+            "excel-9-3",
+            "excel-9-4",
+            "excel-9-5",
+            "excel-10-1",
+            "excel-10-2",
+            "excel-10-3",
+            "excel-10-4",
+            "excel-11-1",
+            "excel-11-2",
+            "excel-11-3",
+            "excel-11-4",
+        },
+        key=lambda x: tuple(int(p) for p in x.split("-")[1:]),
+    )
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-9-1": ("excel-h1", "excel-h2", "excel-h3"),
+        "excel-9-2": ("excel-h4", "excel-h5", "excel-h6"),
+        "excel-9-3": ("excel-h7", "excel-h8", "excel-h9"),
+        "excel-9-4": ("excel-h10", "excel-h11", "excel-h12"),
+        "excel-9-5": ("excel-h13", "excel-h14", "excel-h15"),
+        "excel-10-1": ("excel-h16", "excel-h17", "excel-h18"),
+        "excel-10-2": ("excel-h19", "excel-h20", "excel-h21"),
+        "excel-10-3": ("excel-h22", "excel-h23", "excel-h24"),
+        "excel-10-4": ("excel-h25", "excel-h26", "excel-h27"),
+        "excel-11-1": ("excel-h28", "excel-h29", "excel-h30"),
+        "excel-11-2": ("excel-h31", "excel-h32", "excel-h33"),
+        "excel-11-3": ("excel-h34", "excel-h35", "excel-h36"),
+        "excel-11-4": ("excel-h37", "excel-h38", "excel-h39"),
+    }
+)  # fmt: skip
+QUIZZES["excel"] = {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
+# ---- end E3 ----
+
 # ---- W1: How the web works and APIs, chapters 0 to 3 (16 of its 44 lessons; W2 adds 4 to 6, W3 7 to 9, the quizzes
 # and the certificate). Its Practise is API practice tasks (frontend content/courses/web/practice, checks in
 # app/practice_api/tasks): a lesson is done only once one of its 3 tasks is solved on the server (router.finish reads
@@ -254,56 +439,37 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end W2 ----
 
-# ---- D2: DSA, visually, chapters 6 to 11 (35 more lessons: sorting, binary search, stack and queue, linked lists,
-# recursion and backtracking, trees and BST). Same rules as D1.
-LESSONS["dsa"] += (
-    "dsa-6-1", "dsa-6-2", "dsa-6-3", "dsa-6-4", "dsa-6-5", "dsa-6-6",
-    "dsa-7-1", "dsa-7-2", "dsa-7-3", "dsa-7-4", "dsa-7-5",
-    "dsa-8-1", "dsa-8-2", "dsa-8-3", "dsa-8-4", "dsa-8-5", "dsa-8-6",
-    "dsa-9-1", "dsa-9-2", "dsa-9-3", "dsa-9-4", "dsa-9-5",
-    "dsa-10-1", "dsa-10-2", "dsa-10-3", "dsa-10-4", "dsa-10-5", "dsa-10-6",
-    "dsa-11-1", "dsa-11-2", "dsa-11-3", "dsa-11-4", "dsa-11-5", "dsa-11-6", "dsa-11-7",
+# ---- W3: How the web works and APIs, chapters 7 to 9 (14 lessons: speed, security, real apps and interviews), its Hard
+# API practice tasks (app/practice_api/tasks/hard.json), the 10 chapter quizzes (answer keys in quiz_keys.json, like
+# SQL's and DSA's) and so the certificate. W2 adds chapters 4 to 6; the certificate needs all 44 planned lessons live,
+# so it can be earned only once W1, W2 and W3 are all in.
+LESSONS["web"] = LESSONS["web"] + (
+    "web-7-1", "web-7-2", "web-7-3", "web-7-4",
+    "web-8-1", "web-8-2", "web-8-3", "web-8-4", "web-8-5",
+    "web-9-1", "web-9-2", "web-9-3", "web-9-4", "web-9-5",
 )  # fmt: skip
+# course order (chapter, lesson) whichever of W2 and W3 adds its lessons first: Today's lesson walks it in this order
+LESSONS["web"] = tuple(sorted(dict.fromkeys(LESSONS["web"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
 PRACTICE.update(
     {
-        "dsa-6-1": ("sorting-e1", "sorting-e10", "sorting-e5"),
-        "dsa-6-2": ("sorting-e2", "sorting-e8", "sorting-e11"),
-        "dsa-6-3": ("sorting-e14", "sorting-e16", "sorting-m6"),
-        "dsa-6-4": ("sorting-h1", "sorting-m1", "sorting-e3"),
-        "dsa-6-5": ("sorting-m10", "sorting-e13", "sorting-m11"),
-        "dsa-6-6": ("sorting-m3", "sorting-m13", "sorting-e20"),
-        "dsa-7-1": ("binary-search-e1", "binary-search-e14", "binary-search-e16"),
-        "dsa-7-2": ("binary-search-e3", "binary-search-e4", "binary-search-e18"),
-        "dsa-7-3": ("binary-search-m4", "binary-search-m7", "binary-search-e13"),
-        "dsa-7-4": ("binary-search-e6", "binary-search-m2", "binary-search-m16"),
-        "dsa-7-5": ("binary-search-e5", "binary-search-e17", "binary-search-e10"),
-        "dsa-8-1": ("stack-queue-e5", "stack-queue-e4", "stack-queue-e13"),
-        "dsa-8-2": ("stack-queue-e2", "stack-queue-e9", "stack-queue-e8"),
-        "dsa-8-3": ("stack-queue-m1", "stack-queue-e15", "stack-queue-m2"),
-        "dsa-8-4": ("stack-queue-e6", "stack-queue-e7", "stack-queue-e19"),
-        "dsa-8-5": ("stack-queue-e11", "stack-queue-e18", "stack-queue-m4"),
-        "dsa-8-6": ("sliding-window-m10", "sliding-window-m14", "sliding-window-m17"),
-        "dsa-9-1": ("linked-list-e1", "linked-list-e2", "linked-list-e6"),
-        "dsa-9-2": ("linked-list-e3", "linked-list-e4", "linked-list-e5"),
-        "dsa-9-3": ("linked-list-e15", "linked-list-m1", "linked-list-e17"),
-        "dsa-9-4": ("linked-list-m10", "linked-list-e7", "linked-list-e19"),
-        "dsa-9-5": ("linked-list-h2", "linked-list-h3", "linked-list-e9"),
-        "dsa-10-1": ("recursion-backtracking-e3", "recursion-backtracking-e15", "recursion-backtracking-e7"),
-        "dsa-10-2": ("recursion-backtracking-e16", "recursion-backtracking-e20", "recursion-backtracking-e13"),
-        "dsa-10-3": ("recursion-backtracking-e6", "recursion-backtracking-e9", "recursion-backtracking-m17"),
-        "dsa-10-4": ("recursion-backtracking-m2", "recursion-backtracking-m3", "recursion-backtracking-e10"),
-        "dsa-10-5": ("recursion-backtracking-m4", "recursion-backtracking-m5", "recursion-backtracking-m19"),
-        "dsa-10-6": ("recursion-backtracking-m11", "recursion-backtracking-h1", "recursion-backtracking-m10"),
-        "dsa-11-1": ("trees-e1", "trees-e3", "trees-e4"),
-        "dsa-11-2": ("trees-e9", "trees-e10", "trees-e11"),
-        "dsa-11-3": ("trees-m1", "trees-m4", "trees-m5"),
-        "dsa-11-4": ("trees-e2", "trees-m7", "trees-e8"),
-        "dsa-11-5": ("binary-search-trees-e1", "binary-search-trees-e3", "binary-search-trees-e14"),
-        "dsa-11-6": ("binary-search-trees-m1", "binary-search-trees-m13", "binary-search-trees-e16"),
-        "dsa-11-7": ("binary-search-trees-e13", "binary-search-trees-m11", "binary-search-trees-m9"),
+        "web-7-1": ("api-h1", "api-h3", "api-h29"),
+        "web-7-2": ("api-h4", "api-h2", "api-e16"),
+        "web-7-3": ("api-h5", "api-h10", "api-h8"),
+        "web-7-4": ("api-h9", "api-h6", "api-h31"),
+        "web-8-1": ("api-h11", "api-h15", "api-h13"),
+        "web-8-2": ("api-h16", "api-h20", "api-h14"),
+        "web-8-3": ("api-h17", "api-h22", "api-e20"),
+        "web-8-4": ("api-h18", "api-h19", "api-h30"),
+        "web-8-5": ("api-h33", "api-h7", "api-h25"),
+        "web-9-1": ("api-h26", "api-h32", "api-e13"),
+        "web-9-2": ("api-h24", "api-e9", "api-e8"),
+        "web-9-3": ("api-h12", "api-h28", "api-e4"),
+        "web-9-4": ("api-h27", "api-h30", "api-h21"),
+        "web-9-5": ("api-h23", "api-h24", "api-h21"),
     }
 )  # fmt: skip
-# ---- end D2 ----
+QUIZZES["web"] = {f"web-ch{n}": f"web-q{n}" for n in range(0, 10)}
+# ---- end W3 ----
 
 
 def course_of(lesson: str) -> str | None:
@@ -362,36 +528,3 @@ PRACTICE.update(
 )  # fmt: skip
 QUIZZES["dsa"] = {f"dsa-ch{n}": f"dsa-q{n}" for n in range(1, 17)}
 # ---- end D3 ----
-
-
-# ---- W3: How the web works and APIs, chapters 7 to 9 (14 lessons: speed, security, real apps and interviews), its Hard
-# API practice tasks (app/practice_api/tasks/hard.json), the 10 chapter quizzes (answer keys in quiz_keys.json, like
-# SQL's and DSA's) and so the certificate. W2 adds chapters 4 to 6; the certificate needs all 44 planned lessons live,
-# so it can be earned only once W1, W2 and W3 are all in.
-LESSONS["web"] = LESSONS["web"] + (
-    "web-7-1", "web-7-2", "web-7-3", "web-7-4",
-    "web-8-1", "web-8-2", "web-8-3", "web-8-4", "web-8-5",
-    "web-9-1", "web-9-2", "web-9-3", "web-9-4", "web-9-5",
-)  # fmt: skip
-# course order (chapter, lesson) whichever of W2 and W3 adds its lessons first: Today's lesson walks it in this order
-LESSONS["web"] = tuple(sorted(dict.fromkeys(LESSONS["web"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
-PRACTICE.update(
-    {
-        "web-7-1": ("api-h1", "api-h3", "api-h29"),
-        "web-7-2": ("api-h4", "api-h2", "api-e16"),
-        "web-7-3": ("api-h5", "api-h10", "api-h8"),
-        "web-7-4": ("api-h9", "api-h6", "api-h31"),
-        "web-8-1": ("api-h11", "api-h15", "api-h13"),
-        "web-8-2": ("api-h16", "api-h20", "api-h14"),
-        "web-8-3": ("api-h17", "api-h22", "api-e20"),
-        "web-8-4": ("api-h18", "api-h19", "api-h30"),
-        "web-8-5": ("api-h33", "api-h7", "api-h25"),
-        "web-9-1": ("api-h26", "api-h32", "api-e13"),
-        "web-9-2": ("api-h24", "api-e9", "api-e8"),
-        "web-9-3": ("api-h12", "api-h28", "api-e4"),
-        "web-9-4": ("api-h27", "api-h30", "api-h21"),
-        "web-9-5": ("api-h23", "api-h24", "api-h21"),
-    }
-)  # fmt: skip
-QUIZZES["web"] = {f"web-ch{n}": f"web-q{n}" for n in range(0, 10)}
-# ---- end W3 ----

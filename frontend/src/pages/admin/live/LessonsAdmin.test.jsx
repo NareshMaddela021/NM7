@@ -33,7 +33,7 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessons, changedText } = await import('./LessonsAdmin');
+const { LiveLessons, changedText, tryItText } = await import('./LessonsAdmin');
 const { NAV, NAV_GROUPS } = await import('./common');
 
 let host; let root;
@@ -115,5 +115,13 @@ describe('Admin courses', () => {
     expect(changedText(fields, { goal: 'Saved.' }, {})).toEqual({});
     expect(changedText(fields, { goal: 'Saved.' }, { goal: 'File goal.' })).toEqual({ goal: '' });
     expect(changedText(fields, {}, { title: ' New ', 'recap.0': 'Line.' })).toEqual({ title: 'New' });
+  });
+});
+
+describe('Admin courses: Excel lessons (E3)', () => {
+  it('previews an Excel Try it as its cell and right formula, and SQL as the query', () => {
+    expect(tryItText({ cell: 'H2', fill: 'H4', solution: '=SUMIF($B$2:$B$10,G2,$E$2:$E$10)' })).toBe('H2 to H4: =SUMIF($B$2:$B$10,G2,$E$2:$E$10)');
+    expect(tryItText({ cell: 'B5', solution: '=-PMT(B1/12,B2*12,B3)' })).toBe('B5: =-PMT(B1/12,B2*12,B3)');
+    expect(tryItText({ solution: 'SELECT 1' })).toBe('SELECT 1');
   });
 });

@@ -21,6 +21,11 @@
 // JavaScript starting in my coding language, the tracker and the race bar; a step's "Where it's used" box sits under
 // it); Try it is one small function on the coding practice runner (CodeTryIt.jsx); Practise is 3 Coding practice
 // problems of the matching topic.
+// Excel for data analysts (lesson.scene "excel"): the same page and flow. Step through plays the lesson's recorded
+// snapshots (lib/excel/play.js; ExcelScene.jsx draws the formula bar, the sheet with coloured references, arrows, the
+// fill box and padlocks, and the "How Excel works it out" tracker; a step's "Where it's used" box sits under it); Try it
+// is one formula on the live sheet (ExcelTryIt.jsx), filled and checked cell by cell; Practise is 3 Excel practice
+// tasks (lib/excel/tasks.js), solved on the same live sheet and saved to the account (lib/excel/store.js).
 // How the web works and APIs (lesson.scene "web"): New words at the top (the words this lesson teaches, from the course
 // glossary); Step through plays the network scene (WebScene.jsx: boxes, flying messages, the address bar, On the wire,
 // the timing bar; lib/lessons/web/play.js); Try it is one request on the request tester (WebTryIt.jsx); Practise is 3
@@ -34,31 +39,35 @@ import { DSA_PLAYER } from '../../../lib/lessons/dsa/play';
 import { WEB_PLAYER } from '../../../lib/lessons/web/play';
 import { useApiPractice } from '../../../lib/lessons/web/tester';
 import { usePracticePrefs } from '../../../lib/practicePrefs';
+import { XL_PLAYER } from '../../../lib/excel/play';
 import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
 import { POINTS_PER_LESSON, chapterOf, coursePath, courseById, lessonPath, loadLesson, nextLesson, withOverrides } from '../../../lib/lessons';
 import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/store';
 import { getMarks, setMark } from '../../../lib/lessons/marks';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
+import { useExcel } from '../../../lib/excel/store';
 import Scene from './Scene';
 import DsaScene from './DsaScene';
 import WebScene from './WebScene';
 import WebTryIt from './WebTryIt';
 import NewWords from './NewWords';
 import CodeTryIt from './CodeTryIt';
+import ExcelScene from './ExcelScene';
+import ExcelTryIt from './ExcelTryIt';
 import LessonSide from './LessonSide';
 import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPanel';
 import TryIt from './TryIt';
 import Practise from './Practise';
 import '../../../styles/courses.css';
 
-/** How a lesson's steps turn into frames: the SQL engine (actions applied to a scene state) or DSA (recorded snapshots). */
+/** How a lesson's steps turn into frames: the SQL engine (actions applied to a scene state), DSA or Excel (recorded snapshots). */
 const SQL_PLAYER = {
   states: buildStates,
   frames: (from, step, withReveal) => framesOf(from, [...(step.actions || []), ...(withReveal ? step.reveal || [] : [])]),
   reveal: (from, step) => framesOf(from, step.reveal || []),
 };
-const playerOf = (lesson) => (lesson.scene === 'dsa' ? DSA_PLAYER : lesson.scene === 'web' ? WEB_PLAYER : SQL_PLAYER);
+const playerOf = (lesson) => (lesson.scene === 'dsa' ? DSA_PLAYER : lesson.scene === 'excel' ? XL_PLAYER : lesson.scene === 'web' ? WEB_PLAYER : SQL_PLAYER);
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -132,9 +141,13 @@ function Watch({ lesson, states, p, dispatch, t }) {
       </div>
       <h2 className="cx-step-title" id="cx-step-title">{step.title}</h2>
       <p className="cx-narration" aria-live="polite" data-testid="cx-text">{step.text}</p>
-      {lesson.scene === 'dsa' && <DsaScene lesson={lesson} frame={view.s} step={step} lang={codeLang} onLang={setCodeLang} t={t} />}
-      {lesson.scene === 'web' && <WebScene lesson={lesson} view={view.s} fx={view.fx} t={t} />}
-      {lesson.scene !== 'dsa' && lesson.scene !== 'web' && <Scene lesson={lesson} state={view.s} fx={view.fx} />}
+      {lesson.scene === 'dsa'
+        ? <DsaScene lesson={lesson} frame={view.s} step={step} lang={codeLang} onLang={setCodeLang} t={t} />
+        : lesson.scene === 'excel'
+          ? <ExcelScene lesson={lesson} frame={view.s} t={t} />
+          : lesson.scene === 'web'
+            ? <WebScene lesson={lesson} view={view.s} fx={view.fx} t={t} />
+            : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
       {step.where?.length > 0 && (
         <section className="dx-where" data-testid="dx-where">
           <h3 className="dx-h">{t('dx.where')}</h3>
@@ -189,7 +202,7 @@ function Watch({ lesson, states, p, dispatch, t }) {
 
 const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
 const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
-const TRY_SUB = { dsa: 'dx.subTry', web: 'wx.subTry' };
+const TRY_SUB = { dsa: 'dx.subTry', excel: 'xl.subTry', web: 'wx.subTry' };
 const partSub = (lesson, k) => (k === 'try' && TRY_SUB[lesson.scene]) || PART_SUB[k];
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
@@ -263,8 +276,9 @@ function Lesson({ lesson, course }) {
   const [save, setSave] = useState({ state: 'idle' }); // idle | saving | saved { points } | failed { msg }
   const progress = useLessons();
   const coding = useCoding();
+  const excel = useExcel(lesson.course === 'excel'); // Excel lessons: Practise is Excel tasks (lib/excel/store.js)
   const api = useApiPractice(lesson.scene === 'web'); // How the web works and APIs: its Practise is API practice tasks
-  const solvedList = (lesson.scene === 'web' ? api.solved : coding.solved) || [];
+  const solvedList = (lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : coding.solved) || [];
   const wasDone = !!progress.done[lesson.id];
   const watched = watchDone(p, lesson) || marks.watched;
   const complete = wasDone || save.state === 'saved';
@@ -357,9 +371,13 @@ function Lesson({ lesson, course }) {
               )}
             </>
           )}
-          {part === 'try' && lesson.scene === 'dsa' && <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}
-          {part === 'try' && lesson.scene === 'web' && <WebTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}
-          {part === 'try' && lesson.scene !== 'dsa' && lesson.scene !== 'web' && <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}
+          {part === 'try' && (lesson.scene === 'dsa'
+            ? <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+            : lesson.scene === 'excel'
+              ? <ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+              : lesson.scene === 'web'
+                ? <WebTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+                : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
           {part === 'practise' && (
             <>
               <Practise lesson={lesson} t={t} solved={solvedList} />

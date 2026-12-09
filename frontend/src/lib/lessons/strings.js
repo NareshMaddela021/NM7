@@ -3,6 +3,7 @@
 // they show only while Admin -> Settings -> "Show Telugu and Hindi" is on (off by default: everything is English). A
 // missing string falls back to English. Lesson text itself is lesson data (English for now).
 import { translate, useLang } from '../i18n';
+import { XL_STRINGS } from '../excel/strings';
 import { WEB_STRINGS } from './web/strings';
 
 export const COURSE_STRINGS = {
@@ -421,6 +422,8 @@ export const COURSE_STRINGS = {
   },
 };
 
+// Excel for data analysts (E1): its words live in lib/excel/strings.js and are merged in here.
+for (const [lang, words] of Object.entries(XL_STRINGS)) COURSE_STRINGS[lang] = { ...COURSE_STRINGS[lang], ...words };
 // How the web works and APIs keeps its own words in web/strings.js (so its drafts touch only that file)
 for (const lang of Object.keys(WEB_STRINGS)) Object.assign(COURSE_STRINGS[lang], WEB_STRINGS[lang]);
 
