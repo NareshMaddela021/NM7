@@ -35,7 +35,7 @@ export function useBackCloses(close) {
   }, []);
 }
 
-export default function MoreSheet({ onClose, children, overlayStyle, panelStyle }) {
+export default function MoreSheet({ id, onClose, children, overlayStyle, panelStyle }) {
   const navigate = useNavigate();
   useBackCloses(onClose);
   // a link inside the sheet replaces the sheet's history entry, so Back from the new page returns to the page below
@@ -58,7 +58,7 @@ export default function MoreSheet({ onClose, children, overlayStyle, panelStyle 
         <strong style={{ fontSize: 17 }}>More</strong>
         <button type="button" className="btn btn-icon" style={TAP} aria-label="Close the More menu" onClick={onClose}><IcX size={20} /></button>
       </div>
-      <div className="stack" style={{ gap: 4 }} onClickCapture={onClickCapture}>{children}</div>
+      <div id={id} className="stack" style={{ gap: 4 }} onClickCapture={onClickCapture}>{children}</div>
     </Dialog>
   );
 }
