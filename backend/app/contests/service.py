@@ -105,6 +105,14 @@ async def contest_or_404(db, cid: str, admin: bool = False) -> dict[str, Any]:
     return c
 
 
+def generic_only(c: dict[str, Any]) -> None:
+    """The generic problem, Run and Submit routes serve only kinds without pages of their own (rules.own_page): an
+    Aptitude Sprint or SQL Challenge answered here would skip its own rules (registration lock, finishing, hidden
+    verdicts) and scoring, so it is not found here."""
+    if RU.own_page(c):
+        raise ApiError(404, "not_found", "This contest isn't here.")
+
+
 async def problems_of(db, cid: str) -> list[dict[str, Any]]:
     return [p async for p in db[CONTEST_PROBLEMS].find({"contest_id": cid}).sort([("order", 1), ("_id", 1)])]
 
@@ -214,6 +222,8 @@ async def detail(db, cid: str, uid: str, at: datetime | None = None) -> dict[str
         else:
             m["tries"] += 1
             m["solved"] = m["solved"] or s.get("verdict") == "accepted"
+    if RU.hides_verdicts(c, t):
+        mine = {}  # nothing says whether an answer is right until the end
     if RU.started(c, t):
         plist = []
         for i, p in enumerate(probs):
@@ -236,6 +246,7 @@ async def detail(db, cid: str, uid: str, at: datetime | None = None) -> dict[str
 async def problem(db, cid: str, pid: str, uid: str, at: datetime | None = None) -> dict[str, Any]:
     t = at or now()
     c = await contest_or_404(db, cid)
+    generic_only(c)
     if not RU.started(c, t):
         raise ApiError(409, "not_started", RU.TEXT["not_started"])
     probs = await problems_of(db, cid)
@@ -367,6 +378,7 @@ async def run(db, cid: str, pid: str, uid: str, language: str, code: str, at: da
     """Run: the visible samples only. While live only for registered people; after the end for anyone (practice)."""
     t = at or now()
     c = await contest_or_404(db, cid)
+    generic_only(c)
     await entry_check(db, c, uid)
     ph = RU.phase(c, t)
     if ph == "upcoming":
@@ -389,6 +401,7 @@ async def submit(
     "practice" only after the end (no rank, no points). The answer says how many tests passed, never which hidden ones."""
     t = at or now()
     c = await contest_or_404(db, cid)
+    generic_only(c)
     await entry_check(db, c, uid)
     if mode == "practice":
         if not RU.over(c, t):
@@ -422,6 +435,9 @@ async def board(db, cid: str, uid: str, at: datetime | None = None) -> dict[str,
     c = await contest_or_404(db, cid)
     if not RU.started(c, t):
         return {"rows": [], "me": None, "total": 0, "phase": RU.phase(c, t), "refreshSeconds": 30}
+    if RU.hides_verdicts(c, t):  # a live score would say whether each answer is right: the board opens at the end
+        return {"rows": [], "me": None, "total": 0, "phase": RU.phase(c, t), "final": False, "hidden": True,
+                "refreshSeconds": 30}  # fmt: skip
     out = await B.view(db, c, uid)
     return {**out, "phase": RU.phase(c, t), "final": c.get("status") == "final", "refreshSeconds": 30}
 
@@ -465,7 +481,7 @@ async def finalise(db, c: dict[str, Any], at: datetime | None = None) -> dict[st
             pass
         flagged.update(f["users"])
     pts = await B.points_of(db, cid)
-    rs = S.results(subs, c["start_at"], pts, c.get("scoring") or "solved_time")
+    rs = S.results(subs, c["start_at"], pts, B.scoring_of(c))
     ppl = await B.people(db, cid, [r.uid for r in rs])
     rs = [r for r in rs if r.uid in ppl]
     ranked = S.rank(rs, ppl)
@@ -488,7 +504,32 @@ async def finalise(db, c: dict[str, Any], at: datetime | None = None) -> dict[st
     )
     B.forget(cid)
     log.info("contests: %s final (%d ranked, %d flags)", cid, total, len(flags))
-    return {"ranked": total, "flags": len(flags), "points": given}
+    rated = await _rate_final(db, cid, t)
+    return {"ranked": total, "flags": len(flags), "points": given, "rated": rated}
+
+
+async def _rate_waiting(db) -> int:
+    """C3: contests whose rating waited (for a review or an earlier contest), oldest first (rating.catch_up)."""
+    from app.contests import rating
+
+    try:
+        return await rating.catch_up(db)
+    except Exception:
+        log.exception("contests: rating catch-up failed; the automation pass tries again")
+        return 0
+
+
+async def _rate_final(db, cid: str, t: datetime) -> int:
+    """C3: the contest rating and badges, now that the results are final (rating.on_final: public contests of a rated
+    kind only, idempotent, waits while copy-check flags are open). A failure never undoes the results: the automation
+    pass's rating.catch_up tries again. Returns how many people were rated."""
+    from app.contests import rating
+
+    try:
+        return int((await rating.on_final(db, cid, t)).get("rated") or 0)
+    except Exception:
+        log.exception("contests: rating %s failed; the automation pass tries again", cid)
+        return 0
 
 
 async def rerank(db, cid: str) -> int:
@@ -586,7 +627,7 @@ async def pass_(db, mailer: Mailer, at: datetime | None = None) -> dict[str, int
 def admin_problem(p: dict[str, Any]) -> dict[str, Any]:
     v = p.get("validated") or {}
     return {
-        "id": p["_id"], "order": p.get("order", 0), "source": p.get("source") or "coding", "title": p.get("title"), "level": p.get("level"),
+        "id": p["_id"], "order": p.get("order", 0), "source": p.get("source") or "coding", "title": p.get("title") or str(p.get("statement") or "")[:80], "level": p.get("level"),
         "points": p.get("points"), "statement": p.get("statement"), "inputFormat": p.get("input_format") or "", "outputFormat": p.get("output_format") or "",
         "constraints": p.get("constraints") or "", "samples": p.get("samples") or [], "hidden": p.get("hidden") or [],
         "reference": p.get("reference") or {}, "explanation": p.get("explanation") or "",
@@ -609,9 +650,14 @@ def publish_issues(c: dict[str, Any], probs: list[dict[str, Any]], at: datetime)
         out.append("The start time has passed. Pick a later start.")
     if not probs:
         out.append("Add at least one problem.")
+    kind = K.KINDS.get(c.get("kind") or "")
     for i, p in enumerate(probs):
         name = f"Problem {RU.letter(i)}"
-        out += [f"{name}: {x}" for x in SR.get(p.get("source") or "coding").check(p)]
+        src = p.get("source") or "coding"
+        if kind and RU.own_page(c) and src != kind.source:
+            out.append(f"{name}: the {kind.label} takes only {kind.source} problems, not {src}.")
+            continue
+        out += [f"{name}: {x}" for x in SR.get(src).check(p)]
         if not (p.get("validated") or {}).get("ok"):
             out.append(f"{name}: every reference solution must pass its tests. Press Validate.")
     return out
@@ -619,9 +665,12 @@ def publish_issues(c: dict[str, Any], probs: list[dict[str, Any]], at: datetime)
 
 async def validate(db, c: dict[str, Any], actor: str) -> dict[str, Any]:
     """Runs every reference solution of every problem through the chosen sandbox; stores the result per problem."""
-    ctx = await judge_ctx(db, actor)
+    probs = await problems_of(db, c["_id"])
+    # the code sandbox only when a problem needs it: aptitude and SQL problems are checked on this server
+    needs = any(getattr(SR.get(p.get("source") or "coding"), "sandbox", True) for p in probs)
+    ctx = await judge_ctx(db, actor) if needs else None
     out = {}
-    for p in await problems_of(db, c["_id"]):
+    for p in probs:
         src = SR.get(p.get("source") or "coding")
         if src.check(p):
             res = {"ok": False, "languages": {}, "note": "Fix the problem's issues first."}
@@ -636,7 +685,7 @@ async def validate(db, c: dict[str, Any], actor: str) -> dict[str, Any]:
                 ) from None
         v = {
             "ok": bool(res["ok"]),
-            "by": ctx.provider.key,
+            "by": ctx.provider.key if ctx else "server",
             "at": now(),
             "languages": res.get("languages") or {},
             "note": res.get("note") or "",
@@ -703,6 +752,8 @@ async def decide_flag(db, fid: str, decision: str, reason: str, actor: str, ip: 
         await db[CONTEST_ENTRIES].update_one({"_id": e["_id"]}, {"$set": {"review": "kept", "points": n}})
     await audit(db, actor, "contest.flag_" + ("kept" if decision == "keep" else "disqualified"), target=fid,
                 data={"contest": cid, "users": f["users"], "disqualified": dq, "reason": reason[:500]}, ip=ip)  # fmt: skip
+    if not await db[CONTEST_FLAGS].find_one({"contest_id": cid, "state": "open"}, {"_id": 1}):
+        await _rate_waiting(db)  # C3: the review is done, so the rating that waited for it can go now
     return {"id": fid, "state": "kept" if decision == "keep" else "disqualified", "disqualified": dq}
 
 
@@ -714,7 +765,8 @@ async def export(db, uid: str) -> dict[str, Any]:
     submissions (with my code, or the answer I chose: the "choice" field later kinds store), results and the copy-check
     flags about me (the other person on a flag is not named)."""
     regs = [{"contest": r["contest_id"], "anonymous": bool(r.get("anonymous")), "registeredAt": ms(r.get("at")), "honesty": r.get("honesty") or {},
-             "emailReminderAt": ms(r.get("email_at")), "siteReminderAt": ms(r.get("site_at"))}
+             "emailReminderAt": ms(r.get("email_at")), "siteReminderAt": ms(r.get("site_at")),
+             **({"finishedAt": ms(r.get("finished_at"))} if r.get("finished_at") else {})}
             async for r in db[CONTEST_REGISTRATIONS].find({"user_id": uid}).sort("at", 1)]  # fmt: skip
     subs = [{"contest": s["contest_id"], "problem": s["pid"], "language": s.get("language"), "code": s.get("code"), "verdict": s.get("verdict"),
              "passed": s.get("passed"), "total": s.get("total"), "at": ms(s.get("at")), "practice": bool(s.get("practice")),
