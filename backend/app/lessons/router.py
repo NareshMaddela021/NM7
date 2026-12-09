@@ -2,8 +2,11 @@
 
   GET  /api/me/lessons                    {done: {lesson: ms}, courses: {course: {done, live, total, finished}},
                                           pointsPerLesson}
-  POST /api/me/lessons/{lesson}/done {tries}   a lesson finished: Watch to the end and Try it right (the page
-                                          decides, like any practice answer judged in the browser). The first time
+  POST /api/me/lessons/{lesson}/done {tries}   a lesson finished: Step through to the end and Try it right (the
+                                          page decides, like any practice answer judged in the browser), then at
+                                          least 1 of the lesson's 3 Practise problems solved: that is checked here
+                                          (coding_progress solved for one of catalog.PRACTICE[lesson]; 409
+                                          practice_first otherwise, the first time only). The first time
                                           gives 5 practice points (app/seek/points.py on_lesson: source "lesson",
                                           one award per lesson ever) and counts as an activity for the streak and the
                                           activity grid. Repeats save nothing new and give 0.
@@ -21,7 +24,7 @@ from fastapi import APIRouter
 from pydantic import Field
 
 from app.auth.deps import CustomerAuth
-from app.core.db import DB, LESSON_PROGRESS
+from app.core.db import CODING_PROGRESS, DB, LESSON_PROGRESS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -48,6 +51,15 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON}
 
 
+async def solved_practice(db, uid: str, lesson: str) -> bool:
+    """At least one of the lesson's Practise problems is solved (the SQL problem page's accepted submit sets
+    coding_progress.solved, app/seek/coding.py)."""
+    ids = [f"{uid}:{pid}" for pid in C.PRACTICE.get(lesson, ())]
+    if not ids:
+        return False
+    return await db[CODING_PROGRESS].find_one({"_id": {"$in": ids}, "solved": True}, {"_id": 1}) is not None
+
+
 class DoneIn(CamelModel):
     tries: int = Field(0, ge=0, le=1000)  # Try it runs before the right one
 
@@ -60,6 +72,8 @@ async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[
     uid, t = auth.user.id, now()
     _id = f"{uid}:{lesson}"
     before = await db[LESSON_PROGRESS].find_one({"_id": _id}, {"_id": 1})
+    if before is None and not await solved_practice(db, uid, lesson):
+        raise ApiError(409, "practice_first", "Solve one of this lesson's 3 practice problems first.")
     await db[LESSON_PROGRESS].update_one(
         {"_id": _id},
         {

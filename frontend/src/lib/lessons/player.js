@@ -65,17 +65,32 @@ export function afterPlay(p, lesson) {
   return canNext(p, lesson) ? 'next' : 'stop';
 }
 
-/** The top bar's four parts (1 Watch, 2 Guess, 3 Try it, 4 Practise) for where the person is:
- *  { watch, guess, try, practise } each 'now' | 'done' | 'todo'. */
-export function topBar({ p, lesson, part, tried }) {
-  const guesses = (lesson?.steps || []).map((s, k) => (s.guess ? k : -1)).filter((k) => k >= 0);
-  const guessDone = guesses.length > 0 && guesses.every((k) => answered(p, k));
-  const onGuess = part === 'watch' && isGuess(lesson, p.step);
-  const done = watchDone(p, lesson);
-  return {
-    watch: part === 'watch' && !onGuess ? 'now' : done ? 'done' : 'todo',
-    guess: onGuess ? 'now' : guessDone || (!guesses.length && done) ? 'done' : 'todo',
-    try: part === 'try' ? 'now' : tried ? 'done' : 'todo',
-    practise: part === 'practise' ? 'now' : 'todo',
-  };
+/** A lesson's video (the hidden first step): only a `video` with a `src` counts. No lesson has one yet. */
+export const hasVideo = (lesson) => typeof lesson?.video?.src === 'string' && lesson.video.src.trim() !== '';
+/** The steps a lesson always has (the "x of 3 steps"): Step through (the Watch steps, Guess steps inside it), Try it,
+ *  Practise. */
+export const CORE_PARTS = ['watch', 'try', 'practise'];
+/** The top bar's steps in order: Video first only when the lesson has one, then the three core steps. */
+export const lessonParts = (lesson) => (hasVideo(lesson) ? ['video', ...CORE_PARTS] : [...CORE_PARTS]);
+
+/** Which steps are done: Step through when its last step was reached (and answered) now or before, Try it when it
+ *  was right, Practise when the lesson is complete (a practice problem solved and saved). */
+export const partsDone = ({ p, lesson, watched, tried, complete, videoSeen }) => ({
+  video: !!videoSeen || !!complete,
+  watch: !!complete || !!watched || watchDone(p, lesson),
+  try: !!complete || !!tried,
+  practise: !!complete,
+});
+
+/** A step can be opened: Video and Step through always; Try it once Step through is done; Practise once Try it is
+ *  right. */
+export const partOpen = (k, done) => (k === 'try' ? done.watch : k === 'practise' ? done.try : true);
+
+/** The top bar for where the person is: { part: { state: 'now' | 'done' | 'todo', done, open } } for each step of
+ *  lessonParts(lesson). 'now' wins over 'done' in `state`; `done` still says it is done (green). */
+export function topBar(args) {
+  const done = partsDone(args);
+  return Object.fromEntries(lessonParts(args.lesson).map((k) => [k, {
+    state: args.part === k ? 'now' : done[k] ? 'done' : 'todo', done: done[k], open: partOpen(k, done),
+  }]));
 }
