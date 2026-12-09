@@ -2,8 +2,9 @@
 // the model answer, my submissions; the editor (autosaved per dialect), Run (the sample rows: your output next to the
 // expected one) and Submit (the sample rows and 2-3 hidden datasets). Everything runs in this browser: SQLite (sql.js,
 // the default), PostgreSQL (PGlite) or Pandas (Pyodide), picked in the dialect list and remembered per person.
-// The editor's toolbar has the coding page's tools (Format, Dark, font size, Full screen, Layouts, Focus mode; shared
-// from problem/EditorTools and remembered the same way), and Previous / Next (or Next topic) at the top.
+// The editor's toolbar is one row: the dialect and the coding page's More menu (Format, Reset, Dark, font size, Full
+// screen, Layouts, Focus mode; problem/MoreMenu, remembered the same way), and Previous / Next (or Next topic) at the
+// top. On a computer the page fits the window like the coding page (.pp-fit, lib/practiceFit).
 // Two drag handles (problem/Divider, as on the coding page): question | answer, and editor / result; arrow keys move
 // them, double-click resets them, both are remembered and both are hidden while the panels stack on a phone.
 // On a wide screen the page is the coding page's fixed height (.pp-grid): the question scrolls inside its panel and
@@ -33,7 +34,8 @@ import { SELECT_FULL, cteNames, cteQuery, normalizeSelection } from '../../../li
 import CodeEditor from '../../playground/CodeEditor';
 import { Hints, SimilarList } from './problem/Question';
 import Divider, { clampTo } from './problem/Divider';
-import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
+import { useFullscreen, usePhone } from './problem/EditorTools';
+import MoreMenu from './problem/MoreMenu';
 import { NotesPanel } from './problem/TestPanel';
 import DailyBack from './DailyBack';
 import { ReviewLesson } from '../courses/LessonLinks';
@@ -538,7 +540,7 @@ export default function SqlProblem() {
   );
   const T = topicOfId(id);
   return (
-    <div className="stack g12 sq-page">
+    <div className="stack g12 sq-page pp-fit">
       <DailyBack />
       <nav className="pp-top" aria-label="Problems">
         <Link className="px-back" to={`/me/practice/sql?topic=${topic?.id || ''}`}><IcArrowLeft size={16} />{topic ? `${topic.n}. ${topic.name}` : 'SQL practice'}</Link>
@@ -600,9 +602,15 @@ export default function SqlProblem() {
                     })}
                   </select>
                 </label>
-                <button type="button" className="pp-tool" onClick={format} disabled={!saved} data-testid="sq-format"><IcEdit size={16} />Format</button>
-                <button type="button" className="pp-tool" onClick={() => { store.setCode(D.lang, starterFor(dialect, p)); setResetKey((k) => k + 1); }} disabled={!saved} data-testid="sq-reset"><IcRefresh size={16} />Reset</button>
-                <ViewTools dark={dark} fontSize={fontSize} setPrefs={setPrefs} phone={phone} full={full} onFullscreen={fullscreen} layout={layout} setLayout={setLayout} focus={focusOn} setFocus={setFocus} layouts={SQL_LAYOUTS} />
+                <MoreMenu
+                  tools={(close) => (
+                    <>
+                      <button type="button" className="pp-tool" onClick={() => { format(); close(); }} disabled={!saved} data-testid="sq-format"><IcEdit size={16} />Format</button>
+                      <button type="button" className="pp-tool" onClick={() => { store.setCode(D.lang, starterFor(dialect, p)); setResetKey((k) => k + 1); close(); }} disabled={!saved} data-testid="sq-reset"><IcRefresh size={16} />Reset</button>
+                    </>
+                  )}
+                  dark={dark} fontSize={fontSize} setPrefs={setPrefs} phone={phone} full={full} onFullscreen={fullscreen} layout={layout} setLayout={setLayout} focus={focusOn} setFocus={setFocus} layouts={SQL_LAYOUTS}
+                />
               </div>
               {note && <p className="px-note pp-flash" role="status" data-testid="sq-note">{note}</p>}
               {D.note && <p className="xs muted sq-dialect-note" data-testid="sq-dialect-note">{D.note}</p>}

@@ -5,6 +5,10 @@
 // JavaScript, Java, C++; remembered), Format, Reset, Full screen, Layouts, the playground's editor (autosaved per
 // problem and language), and the tests panel (Testcase / Test result) with Debug, Run and Submit.
 // Layouts (remembered): Default, Side by side, Note-taking, Debug, and Focus mode (hides the question).
+// On a computer the page fits the window (lib/practiceFit, .pp-fit): no page scroll, the toolbar is one row (the
+// language and a More menu with Format, Reset, Dark, font size, Full screen, Layouts and Focus mode), the editor
+// takes most of the height with a drag handle to the Testcase panel (remembered), and Debug / Run / Submit stay at
+// the bottom with the save status. The dashboard's side menu folds to icons on this page (MeLayout).
 // Python and JavaScript run in this browser; Java and C++ on Nm7's code runner when it is set up (else "coming soon").
 // Programming basics also offers C (on the runner too); its problems show the picked language's text and notes.
 // On a phone: Question / Code / Result / Debug tabs at the top, no layouts.
@@ -23,8 +27,10 @@ import { useProblem } from '../../../lib/codingStore';
 import { DEFAULTS, clampSplit, usePracticePrefs } from '../../../lib/practicePrefs';
 import Question from './problem/Question';
 import TestPanel, { DebugPanel, NotesPanel } from './problem/TestPanel';
-import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
+import { useFullscreen, usePhone } from './problem/EditorTools';
+import MoreMenu from './problem/MoreMenu';
 import Divider from './problem/Divider';
+import { CODE_SPLIT, clampCodeSplit, codeRows, percentY } from '../../../lib/practiceFit';
 import DailyBack from './DailyBack';
 import SharePrompt from '../../../components/SharePrompt';
 import PracticeShare from '../../../components/PracticeShare';
@@ -83,6 +89,7 @@ function Workspace({ p: problem }) {
   const root = useRef(null);
   const editor = useRef(null);
   const grid = useRef(null);
+  const stack = useRef(null);
   useEffect(() => () => job.current?.stop(), []);
 
   const L0 = langById(lang);
@@ -152,12 +159,25 @@ function Workspace({ p: problem }) {
           {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
         </select>
       </label>
-      <button type="button" className="pp-tool" onClick={format} data-testid="pp-format"><IcEdit size={16} />Format</button>
-      <button type="button" className="pp-tool" onClick={() => setResetAsk(true)} disabled={!saved} data-testid="pp-reset"><IcRefresh size={16} />Reset</button>
-      <ViewTools dark={dark} fontSize={fontSize} setPrefs={setPrefs} phone={phone} full={full} onFullscreen={fullscreen} layout={layout} setLayout={setLayout} focus={focus} setFocus={setFocus} />
+      <MoreMenu
+        tools={(close) => (
+          <>
+            <button type="button" className="pp-tool" onClick={() => { format(); close(); }} data-testid="pp-format"><IcEdit size={16} />Format</button>
+            <button type="button" className="pp-tool" onClick={() => { setResetAsk(true); close(); }} disabled={!saved} data-testid="pp-reset"><IcRefresh size={16} />Reset</button>
+          </>
+        )}
+        dark={dark} fontSize={fontSize} setPrefs={setPrefs} phone={phone} full={full} onFullscreen={fullscreen} layout={layout} setLayout={setLayout} focus={focus} setFocus={setFocus}
+      />
     </div>
   );
 
+  // the save status and the cursor: under the editor on a phone, beside Debug / Run / Submit on a computer
+  const status = (
+    <div className="pp-status small muted" data-testid="pp-status">
+      <span>{store.error ? <span className="error">{store.error}</span> : store.saving ? 'Saving...' : 'Saved'}</span>
+      <span>{L.label} · Ln {cursor.ln}, Col {cursor.col}</span>
+    </div>
+  );
   const editorBox = (
     <section className="pp-pane pp-code" aria-label="Your code">
       {header}
@@ -187,15 +207,13 @@ function Workspace({ p: problem }) {
                 tabSize={lang === 'javascript' ? 2 : 4} label={`${L.label} code for ${p.title}`} loadingText="Loading the editor..." failedText="The editor did not load." onState={setEditorState}
                 onCursor={(ln, col) => setCursor({ ln, col })} />}
       </div>
-      <div className="pp-status small muted" data-testid="pp-status">
-        <span>{store.error ? <span className="error">{store.error}</span> : store.saving ? 'Saving...' : 'Saved'}</span>
-        <span>{L.label} · Ln {cursor.ln}, Col {cursor.col}</span>
-      </div>
+      {phone && status}
     </section>
   );
 
   const actions = (
     <div className="pp-actions" data-testid="pp-actions">
+      {!phone && status}
       <button type="button" className="btn btn-outline" onClick={debug} disabled={!saved} data-testid="pp-debug-btn"><IcBug size={16} />{debugOpen && !phone ? 'Close debug' : 'Debug'}</button>
       {running
         ? <button type="button" className="btn btn-ink" onClick={() => { job.current?.stop(); }}><IcStop size={16} />Stop</button>
@@ -235,18 +253,24 @@ function Workspace({ p: problem }) {
   const third = layout === 'notes' ? <NotesPanel notes={saved?.notes || ''} setNotes={store.setNotes} saving={store.saving} />
     : layout === 'debug' ? <DebugPanel res={res} loadingPython={loadingPython} /> : null;
   const three = layout !== 'default';
+  const codeSplit = clampCodeSplit(prefs.codeSplit);
   return (
     <div className={`pp-ws ${full ? 'pp-full' : ''}`} ref={root} data-testid="pp-workspace" data-layout={layout} data-focus={focus ? '1' : undefined}>
       <div className="pp-grid" ref={grid} style={focus ? undefined : { gridTemplateColumns: `${split}% 10px minmax(0, 1fr)` }}>
         {!focus && question}
         {!focus && <Divider value={split} min={25} max={70} def={DEFAULTS.split} clamp={clampSplit} set={(n) => setPrefs({ split: n })} boxRef={grid} label="Resize the question panel" testid="pp-divider" />}
         <div className={`pp-right ${three ? 'pp-three' : ''}`}>
-          {editorBox}
           {three
-            ? <div className="pp-side">{third}{tests}</div>
-            : tests}
+            ? <>{editorBox}<div className="pp-side">{third}{tests}</div></>
+            : (
+              <div className="pp-stack" ref={stack} style={{ gridTemplateRows: codeRows(codeSplit) }}>
+                {editorBox}
+                <Divider axis="y" value={codeSplit} min={CODE_SPLIT.min} max={CODE_SPLIT.max} def={CODE_SPLIT.def} step={CODE_SPLIT.step} clamp={clampCodeSplit} measure={percentY} set={(n) => setPrefs({ codeSplit: n })} boxRef={stack} label="Resize the code and Testcase panels" testid="pp-divider-y" />
+                {tests}
+              </div>
+            )}
           {actions}
-          {share}
+          <div className="pp-share">{share}</div>
         </div>
       </div>
     </div>
@@ -269,7 +293,7 @@ export default function Problem() {
   const { prev, next } = neighbours(p.id);
   const nextStart = next ? null : nextTopicStart(p.id);
   return (
-    <div className="stack g12 pp-page">
+    <div className="stack g12 pp-page pp-fit">
       <DailyBack />
       <nav className="pp-top" aria-label="Problems">
         <Link className="px-back" to={`${base}?topic=${t.id}`}><IcArrowLeft size={16} />{t.name}</Link>
