@@ -345,7 +345,8 @@ CARD_ROUTES = (
 TECH_TOPICS = ("ms-office", "networking-security", "cloud", "cs-fundamentals", "ai-literacy")
 QID_LEVEL = {"e": "easy", "m": "medium", "h": "hard"}
 PROOF_TEXT = "Finished a hands-on learning path task with proof"
-COURSE_TITLES = {"sql": "SQL, step by step"}  # nm7 Courses (frontend content/courses/<id>/course.json title)
+# nm7 Courses (frontend content/courses/<id>/course.json title)
+COURSE_TITLES = {"sql": "SQL, step by step", "excel": "Excel for data analysts"}
 
 
 def course_text(course: str) -> str:

@@ -3,6 +3,7 @@
 // they show only while Admin -> Settings -> "Show Telugu and Hindi" is on (off by default: everything is English). A
 // missing string falls back to English. Lesson text itself is lesson data (English for now).
 import { translate, useLang } from '../i18n';
+import { XL_STRINGS } from '../excel/strings';
 
 export const COURSE_STRINGS = {
   en: {
@@ -325,6 +326,9 @@ export const COURSE_STRINGS = {
     'cx.rows': '{n} पंक्तियां',
   },
 };
+
+// Excel for data analysts (E1): its words live in lib/excel/strings.js and are merged in here.
+for (const [lang, words] of Object.entries(XL_STRINGS)) COURSE_STRINGS[lang] = { ...COURSE_STRINGS[lang], ...words };
 
 export const ct = (lang = 'en') => (key, vars) => translate(lang, key, vars, COURSE_STRINGS);
 /** (key, vars) => text in the site's language (English while Telugu and Hindi are hidden). */

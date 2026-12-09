@@ -151,6 +151,20 @@ PRACTICE.update(
     }
 )  # fmt: skip
 
+# ---- E1: Excel for data analysts, chapters 1 to 4 (of its 49 lessons; E2 adds 5 to 8, E3 9 to 11, the quizzes and
+# the certificate). Its Practise items are Excel practice tasks (frontend content/excel/tasks), and a lesson is done
+# only once one is solved (router.solved_practice reads excel_tasks for this course, app/lessons/excel.py).
+PLANNED["excel"] = 49
+LESSONS["excel"] = (
+    "excel-2-3",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-2-3": ("excel-e22", "excel-e23", "excel-e24"),
+    }
+)  # fmt: skip
+# ---- end E1 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""
