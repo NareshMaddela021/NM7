@@ -1,7 +1,8 @@
 // SQL Practice (/me/practice/sql?topic=&level=&q=): 10 topics (a list on the left, a scroll row on phones),
 // Easy / Medium / Hard chips, search and the problem list. A live topic shows how many of its problems I solved
 // ("3/50 solved") and, for the open topic, solved per level (Easy 2/20, Medium 0/20, Hard 0/10); topics whose
-// problems are not in yet say Coming soon.
+// problems are not in yet say Coming soon. nm7 Courses (K3): the open topic's lessons in a See how it works card (only
+// live lessons are linked).
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -10,6 +11,7 @@ import { LEVELS, LEVEL_NAME, levelProgress } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
 import { PLAN, PER_TOPIC, SQL_TOPICS, loadTopic, solvedPerTopic, sqlTopicById } from '../../../lib/sql';
 import { LevelProgress, ProblemList } from './PracticeHome';
+import { TopicLessons } from '../courses/LessonLinks';
 import '../../../styles/practice.css';
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
@@ -57,6 +59,7 @@ export default function SqlHome() {
             <h2 className="mcard-title" id="sq-h-topic">{topic.n}. {topic.name}</h2>
             <span className="small muted">{topic.line} {PER_TOPIC} problems: {PLAN.easy} Easy, {PLAN.medium} Medium, {PLAN.hard} Hard.</span>
           </div>
+          <TopicLessons topic={topic.id} />
           {!topic.live ? (
             <div className="px-soon" data-testid="sq-soon"><strong>Coming soon</strong></div>
           ) : failed ? (

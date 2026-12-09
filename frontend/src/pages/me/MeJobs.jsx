@@ -2,8 +2,11 @@
 // with follow-up reminders and simple stats. Applications sent on Nm7 move when the company moves them; the rest you move.
 // Opened: the company's site was opened from Nm7; the card asks "Did you apply?" until the person says so. The card's
 // label follows its status (label() below): a card moved back to Saved never says "Applied (outside Nm7)".
+// PR J: "Who applied" (?by=): Me (the default: My applications in the Manual apply section), Auto Apply (Auto Apply
+// results in the Jobs automation section: also today's numbers, what needs you and what didn't go out, from the Auto
+// Apply summary and items), or All. Each choice shows its count, so nothing is out of sight without a number.
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLang } from '../../lib/i18n';
 import { Dialog, useToast } from '../../components/ui';
 import { useMe, setMe, newId, APP_STAGES, openInBuilder, reloadMe } from '../../lib/customerStore';
@@ -17,6 +20,8 @@ import { webLink } from '../../lib/links';
 import { IcArrowLeft, IcArrowRight, IcBriefcase, IcCalendar, IcClip, IcClock, IcExternal } from '../../components/icons';
 import { savedOnBoard as onBoard, stageCount, useBoardSaved } from './savedJobs';
 import { jobTitle } from '../../lib/jobTitle';
+import AutoItems from './AutoItems';
+import AutoSummaryCard from './AutoSummaryCard';
 
 const DAY = 864e5;
 const CHANNEL = { nm7: 'Applied on Nm7', link: 'Applied (outside Nm7)', email: 'Applied by email', platform: 'Applied on a job platform' };
@@ -31,6 +36,12 @@ export function label(a, t) {
   if (a.channel === 'platform' && PLATFORM[a.platform]) return `Applied on ${PLATFORM[a.platform]}`;
   return a.sentEmail ? t('aa.items.sentByEmail') : CHANNEL[a.channel] || '';
 }
+/** Who applied (?by=): 'me' (the default), 'auto' or 'all'. */
+export const WHO = ['me', 'auto', 'all'];
+export const whoOf = (by) => (WHO.includes(by) ? by : 'me');
+/** The applications the filter shows: Auto Apply's carry origin "auto"; everything else the person sent or saved. */
+export const byWho = (apps, who) => (who === 'all' ? apps : apps.filter((a) => (a.origin === 'auto') === (who === 'auto')));
+
 /** One card moved to a new status: the date applied starts again at Applied; back to Saved / Opened, no follow-up. */
 export function moved(a, status, at = Date.now()) {
   if (status === a.status) return a;
@@ -81,7 +92,10 @@ export default function MeJobs() {
   const nav = useNavigate();
   const [edit, setEdit] = useState(null);
   const [filter, setFilter] = useState(null);
-  const apps = me.apps;
+  const [sp, setSp] = useSearchParams();
+  const who = whoOf(sp.get('by'));
+  const setWho = (w) => { const n = new URLSearchParams(sp); if (w === 'me') n.delete('by'); else n.set('by', w); setSp(n, { replace: true }); };
+  const apps = byWho(me.apps, who);
   const stages = (a) => APP_STAGES.filter(([k]) => !LATER.includes(k) || a.status === k);
   const moveTo = (a, n) => setMe((s) => ({ apps: s.apps.map((x) => (x.id === a.id ? moved(x, n) : x)) }));
   const move = (a, dir) => { const st = stages(a); const i = st.findIndex(([k]) => k === a.status); moveTo(a, st[Math.min(st.length - 1, Math.max(0, i + dir))][0]); };
@@ -93,16 +107,30 @@ export default function MeJobs() {
   const resumeName = (id) => me.resumes.find((r) => r.id === id)?.name || '—';
   // item 37: jobs saved on the job board show in the Saved column too (they live in Saved jobs, not here)
   const boardSaved = useBoardSaved();
-  const savedOnBoard = onBoard(apps, boardSaved);
+  const savedOnBoard = who === 'auto' ? [] : onBoard(me.apps, boardSaved); // saved on the job board: the person's own
 
   const TONE = { saved: 'neutral', opened: 'neutral', applied: 'info', viewed: 'info', shortlisted: 'accent', interview: 'warn', offer: 'ok', rejected: 'bad', no_reply: 'neutral' };
-  const countOf = (k) => stageCount(apps, boardSaved, k); // the same number as the dashboard's card (Batch C item 19)
+  const countOf = (k) => (k === 'saved' ? apps.filter((a) => a.status === k).length + savedOnBoard.length : stageCount(apps, boardSaved, k)); // the same number as the dashboard's card (Batch C item 19)
   const shown = cols.filter(([k]) => (filter ? filter === k : countOf(k) > 0));
   const nothing = apps.length === 0 && savedOnBoard.length === 0;
 
   return (
     <>
-      <MeHead title="Applications" sub="Track every job you apply to and which resume you sent. Job matches you save land here with their score." right={<span className="row g8"><Link to="/me/auto-apply/v2" className="btn btn-outline" data-testid="jobs-auto-apply">{t('aa.link')}</Link><button type="button" className="btn btn-signal" onClick={() => setEdit({})}>Add application</button></span>} />
+      <MeHead title={who === 'auto' ? t('aa.results.title') : 'My applications'} sub={who === 'auto' ? t('aa.results.sub') : 'Track every job you apply to and which resume you sent. Job matches you save land here with their score.'} right={<span className="row g8"><Link to="/me/auto-apply/v2" className="btn btn-outline" data-testid="jobs-auto-apply">{t('aa.link')}</Link>{who !== 'auto' && <button type="button" className="btn btn-signal" onClick={() => setEdit({})}>Add application</button>}</span>} />
+      <div className="row g8 mjobs-who" role="group" aria-label={t('jobs.by.label')} data-testid="jobs-who">
+        <span className="xs muted">{t('jobs.by.label')}</span>
+        {WHO.map((w) => (
+          <button key={w} type="button" className={`btn btn-sm ${who === w ? 'btn-ink' : 'btn-outline'}`} aria-pressed={who === w} onClick={() => { setFilter(null); setWho(w); }} data-testid={`jobs-who-${w}`}>
+            {t(`jobs.by.${w}`, { n: byWho(me.apps, w).length + (w === 'auto' ? 0 : onBoard(me.apps, boardSaved).length) })}
+          </button>
+        ))}
+      </div>
+      {who === 'auto' && (
+        <div className="maa-cols" data-testid="aa-results">
+          <div className="maa-col"><AutoItems t={t} toast={toast} results /></div>
+          <div className="maa-col"><AutoSummaryCard week /></div>
+        </div>
+      )}
       <div className="mjobs-top">
         <MeCard title="Where your applications are" sub="Tap a step to see only those jobs. Tap it again to see all." icon={<IcBriefcase />} className="mjobs-pipe">
           <Pipeline label="Applications by step" steps={cols.map(([k, l]) => ({ key: k, label: l, count: countOf(k), tone: TONE[k] }))} active={filter} onPick={setFilter} />

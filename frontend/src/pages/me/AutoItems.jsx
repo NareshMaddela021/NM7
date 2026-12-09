@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { API_BASE, http } from '../../services/http';
 import { AA_CHANGED } from './AutoSummaryCard';
 import { Empty, Skel } from './kit';
-import { IcCheck, IcCheckCircle, IcExternal } from '../../components/icons';
+import { IcCheck, IcCheckCircle, IcExternal, IcInfo } from '../../components/icons';
 
 const BASE = '/api/me/auto-apply/items';
 
@@ -76,7 +76,15 @@ async function downloadPdf(id) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function AutoItems({ t, toast, refreshKey }) {
+/** Why Auto Apply didn't send a job (GET /api/me/auto-apply/items notSent[].reason), in plain words. */
+export const notSentWhy = (reason, t) => {
+  const k = `aa.why.${reason}`;
+  const s = t(k);
+  return s && s !== k ? s : t('aa.why.other');
+};
+
+/** results: the Auto Apply results page (My applications, Auto Apply filter) also lists what didn't go out, and why. */
+export default function AutoItems({ t, toast, refreshKey, results = false }) {
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
@@ -180,8 +188,26 @@ export default function AutoItems({ t, toast, refreshKey }) {
             ))}
           </ul>
         )}
-        {d.applied.length > 0 && <Link to="/me/jobs" className="small" style={{ fontWeight: 700 }}>{t('aa.seeApplications')}</Link>}
+        {d.applied.length > 0 && !results && <Link to="/me/jobs" className="small" style={{ fontWeight: 700 }}>{t('aa.seeApplications')}</Link>}
       </section>
+      {results && (
+        <section className="mcard" aria-labelledby="aa-not-h" data-testid="aa-not-sent">
+          {head('aa-not-h', <IcInfo />, t('aa.results.notSent'), (d.notSent || []).length, '', <span className="mcard-sub">{t('aa.results.notSentSub')}</span>)}
+          {(d.notSent || []).length === 0 ? <span className="small muted">{t('aa.results.notSentNone')}</span> : (
+            <ul className="maa-hist">
+              {d.notSent.map((it) => (
+                <li key={it.id} data-testid="aa-not-sent-item">
+                  <span className="maa-hist-dot" aria-hidden="true" />
+                  <span className="stack g4" style={{ minWidth: 0, flex: 1 }}>
+                    <JobLine it={it} t={t} />
+                    <span className="xs muted" data-testid="aa-not-sent-why">{notSentWhy(it.reason, t)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </>
   );
 }

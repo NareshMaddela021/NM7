@@ -4,7 +4,8 @@
 // included). Both are judged on the Nm7 server, so the browser never decides a verdict and never sees a hidden
 // dataset. The server holds the clock: before the start it sends only the outline; when the time is up it refuses
 // counted submits, and this page reloads to the ended view (reference queries, explanations and practice submits that
-// are never ranked). Leaving the tab or full screen is a warning only.
+// are never ranked). Leaving the tab or full screen is a warning only. With the explanation, the live nm7 Courses
+// lessons the reference query uses (lib/lessons/links lessonsForSql), at most 2.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IcAlert, IcArrowLeft, IcCheck, IcPlay, IcUpload, IcX } from '../../../components/icons';
@@ -14,6 +15,8 @@ import { contestsAvailable, getSqlContest, phaseLine, runSql, sendContestHonesty
 import { Level } from './PracticeHome';
 import { onCodeKey } from './Problem';
 import { DataTable, Outputs } from './SqlProblem';
+import { lessonsForSql } from '../../../lib/lessons/links';
+import { LessonChips } from '../courses/LessonLinks';
 import { TestTimer } from './aptitude/parts';
 import { SprintUnavailable } from './ContestSprint';
 import { useLeaveWarning } from './MockAttempt';
@@ -76,6 +79,7 @@ function Statement({ p }) {
             <strong className="small">Reference query</strong>
             <pre className="px-pre">{p.solutions.sql}</pre>
             {p.explanation && <p className="small">{p.explanation}</p>}
+            <LessonChips lessons={lessonsForSql(p.solutions.sql)} testid="cq-lessons" />
           </div>
         )}
       </div>

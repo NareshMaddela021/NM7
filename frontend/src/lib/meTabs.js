@@ -8,6 +8,7 @@ export const TAB_LABELS = {
   programs: 'Projects', guidance: 'Guidance', progress: 'Progress', ats: 'ATS', covers: 'Covers', certificates: 'Certificates',
   integrations: 'Connect', hire: 'Join', skills: 'Skills', share: 'Share', groups: 'Groups', launch: 'Launch',
   payments: 'Payments', upgrade: 'Upgrade', settings: 'Settings', help: 'Help',
+  matches: 'For you', savedjobs: 'Saved', autoresults: 'Results', alerts: 'Alerts', // PR J
 };
 /** A short label for the bottom bar (people may put any item there with Edit menu). */
 export const tabLabel = (k, fallback = k) => TAB_LABELS[k] || fallback;

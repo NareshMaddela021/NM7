@@ -3,6 +3,7 @@
 // (no API) keeps it in this browser, without points.
 import { useCallback, useEffect, useState } from 'react';
 import { LIVE, http } from '../../services/http';
+import { setOverrides } from './index';
 
 const KEY = 'nm7-lessons-v1';
 const local = {
@@ -10,13 +11,27 @@ const local = {
   set: (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } },
 };
 
+let overrides = null;
+/** Admin's hidden lessons and edited words (GET /api/me/lessons/overrides, the same for everyone), read once per page
+ *  load and set in lib/lessons (setOverrides). Never fails: without them the lesson files show as they are. */
+export function loadOverrides() {
+  if (!LIVE) return Promise.resolve(null);
+  if (!overrides) {
+    overrides = http('/api/me/lessons/overrides').then((o) => { setOverrides(o); return o; }, () => { overrides = null; return null; });
+  }
+  return overrides;
+}
+/** For tests: forget the overrides read. */
+export function resetOverrides() { overrides = null; setOverrides(null); }
+
 /** { loading, error, done: { lessonId: ms }, quizzes: { quizId: { passed, best, tries } }, certificates: { course:
- *  { earned, at, lessons, quizzes, showOnJobProfile } }, reload } */
+ *  { earned, at, lessons, quizzes, showOnJobProfile } }, reload }. Waits for the overrides too, so hidden lessons are
+ *  never shown. */
 export function useLessons() {
   const [state, setState] = useState({ loading: true, error: '', done: {}, quizzes: {}, certificates: {} });
   const load = useCallback(() => {
     if (!LIVE) { setState({ loading: false, error: '', done: local.get().done || {} }); return; }
-    http('/api/me/lessons').then((r) => setState({ loading: false, error: '', done: r.done || {}, quizzes: r.quizzes || {}, certificates: r.certificates || {} }),
+    Promise.all([http('/api/me/lessons'), loadOverrides()]).then(([r]) => setState({ loading: false, error: '', done: r.done || {}, quizzes: r.quizzes || {}, certificates: r.certificates || {} }),
       (e) => setState((s) => ({ ...s, loading: false, error: e.message })));
   }, []);
   useEffect(load, [load]);

@@ -54,11 +54,45 @@ function mergeGroup(defaults, saved, claimed) {
   return out;
 }
 
+/* ---------- PR J: the Jobs section split into Manual apply and Jobs automation ----------
+ * A menu saved before the split (a person's own or Admin's default) still names "Jobs". upgradeSaved lays it over the
+ * two new sections: in the old Jobs place, Manual apply keeps the saved order of everything there (also items the
+ * person moved into Jobs from another section), and Jobs automation gets the items whose new home it is, in their saved
+ * order, right after it. Items moved out of Jobs stay where they were saved, and the hidden list is kept as it is. The
+ * items new with the split follow the item they grew out of: hidden when that one is hidden (SPLIT_PARENT), so nothing
+ * a person hid comes back under a new name. A menu saved after the split never names "Jobs" and is left alone. */
+export const LEGACY_SPLIT = { Jobs: ['Manual apply', 'Jobs automation'] };
+export const SPLIT_PARENT = { matches: 'findjobs', savedjobs: 'findjobs', alerts: 'findjobs', autoresults: 'auto' };
+
+/** A saved menu from before the split, read as the new sections (see above); any other saved menu as it is. */
+export function upgradeSaved(defaults, saved) {
+  if (!isObj(saved)) return saved;
+  const names = defaults.map(([g]) => g);
+  const homeOf = (k) => defaults.find(([, keys]) => keys.includes(k))?.[0];
+  let groups = arr(saved.groups);
+  Object.entries(LEGACY_SPLIT).forEach(([old, [first, second]]) => {
+    if (names.includes(old) || !names.includes(first) || !names.includes(second)) return;
+    const named = (g) => groups.some((x) => Array.isArray(x) && x[0] === g);
+    if (!named(old)) return;
+    if (named(first) || named(second)) { groups = groups.filter((x) => !(Array.isArray(x) && x[0] === old)); return; }
+    groups = groups.flatMap((x) => {
+      if (!Array.isArray(x) || x[0] !== old) return [x];
+      const keys = arr(x[1]);
+      return [[first, keys.filter((k) => homeOf(k) !== second)], [second, keys.filter((k) => homeOf(k) === second)]];
+    });
+  });
+  const listed = new Set([...groups.flatMap((x) => (Array.isArray(x) ? arr(x[1]) : [])), ...arr(saved.hidden)]);
+  const hidden = arr(saved.hidden);
+  const inherit = Object.entries(SPLIT_PARENT).filter(([k, parent]) => !listed.has(k) && hidden.includes(parent)).map(([k]) => k);
+  if (groups === saved.groups && !inherit.length) return saved;
+  return { ...saved, groups, hidden: inherit.length ? [...hidden, ...inherit] : saved.hidden };
+}
+
 /** The menu to show: groups (in order, each with its keys), the hidden keys (for the "Hidden" list) and the phone
  * bottom bar. `defaults` is meGroups(student); `defaultTabs` is phoneTabs(flags); `off` are keys the site switched off
  * (left out everywhere); `noTab` are keys that may not sit in the bottom bar now (a site switch is off). */
 export function resolveMenu(defaults, saved, { defaultTabs = [], off = [], noTab = [] } = {}) {
-  const s = isObj(saved) ? saved : {};
+  const s = isObj(saved) ? upgradeSaved(defaults, saved) : {};
   const offSet = new Set(off);
   const names = defaults.map(([g]) => g);
   const all = new Set(defaults.flatMap(([, keys]) => keys));
@@ -254,9 +288,13 @@ export const TARGETS = [
   { to: '/jobs?jobType=internship', label: 'Find jobs: Internships' },
   { to: '/jobs?workType=remote', label: 'Find jobs: Remote' },
   { to: '/jobs?experience=fresher&workType=remote', label: 'Find jobs: Fresher, remote' },
-  { to: '/me/jobs', label: 'Applications' },
+  { to: '/jobs?sort=match', label: 'Jobs for you' },
+  { to: '/jobs?saved=1', label: 'Saved jobs' },
+  { to: '/me/jobs', label: 'My applications' },
+  { to: '/me/jobs?by=auto', label: 'Auto Apply results' },
   { to: '/me/auto-apply/v2', label: 'Auto Apply' },
   { to: '/me/integrations', label: 'Integrations' },
+  { to: '/me/settings#job-alerts', label: 'Job alerts' },
   { to: '/me/hire', label: 'Ready to join' },
   { to: '/me/skill-checks', label: 'Skill checks' },
   { to: '/me/share', label: 'Share link' },
@@ -354,6 +392,18 @@ export function withCustom(defaults, ex, order = []) {
   return out;
 }
 
+/** Admin's extras saved before the split (PR J), over defaults that no longer have that section: a name Admin gave the
+ * Jobs section names neither new section, so it is dropped (Admin's next save logs it as gone), and a shortcut Admin
+ * put in Jobs is in Manual apply now. */
+export function upgradeExtras(defaults, ex) {
+  const names = defaults.map(([g]) => g);
+  const gone = Object.keys(LEGACY_SPLIT).filter((old) => !names.includes(old) && names.includes(LEGACY_SPLIT[old][0]));
+  if (!gone.length) return ex;
+  const groupNames = Object.fromEntries(Object.entries(ex.groupNames).filter(([g]) => !gone.includes(g)));
+  const items = ex.items.map((i) => (gone.includes(i.section) ? { ...i, section: LEGACY_SPLIT[i.section][0] } : i));
+  return { ...ex, groupNames, items };
+}
+
 /**
  * The menu a person sees. `own`: their saved menu (null: none); `admin`: Admin's default for their role (null: none).
  * With a menu of their own they keep its order, hiding and bottom bar, and get Admin's names, sections and shortcuts:
@@ -362,7 +412,7 @@ export function withCustom(defaults, ex, order = []) {
  */
 export function mergeMenu(defaults, own, admin, opts = {}) {
   const a = isObj(admin) ? admin : null;
-  const ex = extrasOf(a);
+  const ex = upgradeExtras(defaults, extrasOf(a));
   const order = arr(a?.groups).map((g) => (Array.isArray(g) ? g[0] : null)).filter((g) => typeof g === 'string');
   const menu = resolveMenu(withCustom(defaults, ex, order), isObj(own) ? own : a, opts);
   return { ...menu, ...ex };

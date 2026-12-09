@@ -2,6 +2,9 @@
 
   GET  /api/me/lessons                    {done: {lesson: ms}, courses: {course: {done, live, total, finished}},
                                           pointsPerLesson}
+  GET  /api/me/lessons/overrides          what Admin -> Practice -> Courses lays over the lesson files
+                                          (app/lessons/overrides.py): {hidden: [lesson], text: {lesson: {path: words}}}
+                                          (no personal data; the same for everyone)
   POST /api/me/lessons/{lesson}/done {tries}   a lesson finished: Step through to the end and Try it right (the
                                           page decides, like any practice answer judged in the browser), then at
                                           least 1 of the lesson's 3 Practise problems solved: that is checked here
@@ -10,7 +13,8 @@
                                           gives 5 practice points (app/seek/points.py on_lesson: source "lesson",
                                           one award per lesson ever) and counts as an activity for the streak and the
                                           activity grid. Repeats save nothing new and give 0.
-                                          -> {first, points, courses}
+                                          -> {first, points, courses}. A hidden lesson is refused (404) like an
+                                          unknown one; progress on it is kept.
   POST /api/me/lessons/quizzes/{quiz} {answers: [5 option indices]}
                                           a chapter quiz, marked here against the server's answer key
                                           (catalog.quiz_key: the browser has only the questions). 4 of 5 right passes;
@@ -43,6 +47,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.lessons import catalog as C
+from app.lessons import overrides as O
 from app.me.service import ms
 from app.seek import points
 from app.seek import points_rules as P
@@ -137,6 +142,11 @@ async def take_quiz(quiz: str, body: QuizIn, auth: CustomerAuth, db: DB) -> dict
             "certificates": certificates(await done_map(db, uid), quizzes)}  # fmt: skip
 
 
+@me.get("/overrides")
+async def overrides(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    return O.public(await O.all_overrides(db))
+
+
 async def solved_practice(db, uid: str, lesson: str) -> bool:
     """At least one of the lesson's Practise problems is solved (the SQL problem page's accepted submit sets
     coding_progress.solved, app/seek/coding.py)."""
@@ -153,7 +163,7 @@ class DoneIn(CamelModel):
 @me.post("/{lesson}/done")
 async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     course = C.course_of(lesson)
-    if not course:
+    if not course or lesson in await O.hidden_ids(db):
         raise ApiError(404, "not_found", "This lesson isn't here.")
     uid, t = auth.user.id, now()
     _id = f"{uid}:{lesson}"

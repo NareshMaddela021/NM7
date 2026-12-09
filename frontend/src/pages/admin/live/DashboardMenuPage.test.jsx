@@ -58,6 +58,21 @@ describe('Admin > Setup > Dashboard menu', () => {
     expect($('dm-undo')).toBeNull(); // nothing saved yet
   });
 
+  it('PR J: “Move to section” moves an nm7 item between Manual apply and Jobs automation, and the preview follows', async () => {
+    act(() => root.render(createElement(DashboardMenuEditor, { data: DATA })));
+    expect($('mm-to-hire').textContent).toBe('Move to section');
+    await click($('mm-to-hire'));
+    await click($('mm-to-hire-Jobs-automation'));
+    const groups = [...$('dm-preview-computer').querySelectorAll('.dm-group')].map((g) => g.textContent);
+    const auto = groups.find((g) => g.startsWith('Jobs automation'));
+    expect(auto.endsWith('Ready to join')).toBe(true);
+    expect(groups.find((g) => g.startsWith('Manual apply'))).not.toContain('Ready to join');
+    await click($('menu-done'));
+    await code();
+    const put = calls.find(([, o]) => o?.method === 'PUT');
+    expect(put[1].body.saved.groups.find(([g]) => g === 'Jobs automation')[1].at(-1)).toBe('hire');
+  });
+
   it('the preview follows the editor; Save asks for the two-step code, then stores the default (null when it is Nm7’s original)', async () => {
     act(() => root.render(createElement(DashboardMenuEditor, { data: DATA })));
     await click($('mm-hide-covers'));
@@ -111,11 +126,11 @@ describe('Admin > Setup > Dashboard menu', () => {
   it('the live preview shows renames (also in the phone bar), new sections and items, outside links with the icon, and New until its end date', () => {
     const admin = {
       names: { resumes: 'CV studio', practice: 'Practice zone' },
-      groupNames: { Jobs: 'Work' },
+      groupNames: { 'Manual apply': 'Work' },
       sections: [{ id: 's_tests1', name: 'Tests &amp; more' }],
       items: [
         { key: 'x_mock01', name: 'Mock tests', icon: 'book', to: '/me/practice/mock', external: false, section: 's_tests1' },
-        { key: 'x_gov001', name: 'Govt jobs', icon: 'globe', to: 'https://example.org/jobs', external: true, section: 'Jobs' },
+        { key: 'x_gov001', name: 'Govt jobs', icon: 'globe', to: 'https://example.org/jobs', external: true, section: 'Manual apply' },
       ],
       newUntil: { x_mock01: '2026-12-31', practice: '2026-12-01' },
     };
@@ -123,7 +138,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     act(() => root.render(createElement(MenuPreview, { menu, today: '2026-12-08' })));
     const pc = $('dm-preview-computer');
     expect(pc.textContent).toContain('Work');
-    expect(pc.textContent).not.toContain('Jobs');
+    expect(pc.textContent).not.toContain('Manual apply');
     expect(pc.textContent).toContain('Tests & more'); // stored escaped, shown as text
     expect($('dm-item-practice').textContent).toBe('Practice zone'); // its New tag ended on 1 December
     expect($('dm-item-x_mock01').textContent).toBe('Mock testsNew');

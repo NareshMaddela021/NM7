@@ -26,9 +26,9 @@ describe('side menu groups (Batch C items 23, 24)', async () => {
       const g = meGroups(student);
       const keys = g.flatMap(([, k]) => k);
       expect(keys.slice().sort()).toEqual(ME_NAV.map(([k]) => k).filter((k) => !OFF_MENU.includes(k)).sort());
-      expect(g.length).toBeLessThanOrEqual(5);
+      expect(g.length).toBeLessThanOrEqual(6); // PR J: jobs are two sections (Manual apply, Jobs automation)
       expect(g.at(-1)[0]).toBe(MORE_GROUP);
-      expect(keys.length - g.at(-1)[1].length).toBeLessThanOrEqual(18); // shown before More (18: Templates, Find jobs and Courses added)
+      expect(keys.length - g.at(-1)[1].length).toBeLessThanOrEqual(22); // shown before More (22: 18 with Templates, Find jobs and Courses; PR J added Jobs for you, Saved jobs, Auto Apply results, Job alerts)
       expect(g.find(([name]) => name === 'Learning')[1]).toContain('playground'); // the code playground, in Learning
     });
   }

@@ -168,6 +168,33 @@ once, the streak) when at least 1 of the 3 practice problems is solved: `POST /d
   belongs to; `lessonInfo()`, `currentLesson()` and `nextLesson()` in `src/lib/lessons/index.js`.
 - Admin (K3): lessons are plain files; a hidden lesson or edited text can be laid over them by id.
 
+## Connections (K3)
+
+Every link to a lesson goes by id through the course plan and only to a live lesson (`lessonInfo(...).live`: its file is
+in the app and Admin has not hidden it). A lesson that isn't here yet is never linked; the place shows nothing, or the
+course page.
+
+| Where | What | Code |
+|---|---|---|
+| A lesson's practice topic | `content/courses/sql/links.json` `topic` (all 60 lessons; a live lesson's own `topic` must match) | `src/lib/lessons/links.js` |
+| SQL topic page | See how it works: the topic's live lessons | `TopicLessons` in `pages/me/courses/LessonLinks.jsx`, `SqlHome.jsx` |
+| Practice | SQL card: New to SQL? Take the course | `PracticeHome.jsx` (`course` on the track) |
+| SQL problem page | Review: lesson (the answer's idea on the problem's topic, `reviewLesson`); after 2 wrong Submits (lib/basics `wrongTries`) a suggestion under the editor | `SqlProblem.jsx` |
+| Learning paths | An SQL step's course tasks (Finish SQL course chapters 1 to 3, 4 to 6, 7 to 10), done from lesson progress, linked inside nm7 only | `CourseTasks`, `Roadmap.jsx` |
+| Daily practice | Today's lesson for a student in a course (an extra, not one of the 5) | backend `daily.today_lesson`, `TodayLesson`, `DailyHome.jsx` |
+| Mock test report | An SQL weak topic links its live lessons | `MockReport.jsx` |
+| SQL Challenge | After the end, the reference query's lessons (`lessonsForSql`) | `ContestSql.jsx` |
+| Home | Continue your course | `ContinueCourse` (its own chunk), `MeHome.jsx` |
+| Coordinator Practice | Lessons finished per student, the batch's hardest lessons (consenting members only, as the rest of the page) | backend `college/practice.py`, `practice_rules.course_summary`, `pages/org/StudentPractice.jsx` |
+| Admin, Practice, Courses | Completion and drop-off per lesson, preview, hide, edit words | backend `app/lessons/admin.py`, `overrides.py`; `pages/admin/live/LessonsAdmin.jsx` |
+
+Admin overrides live in MongoDB `lesson_overrides` (`_id` = lesson id: `hidden`, `text` as `{path: words}`), audit logged
+(`lesson.override`). Students get them from `GET /api/me/lessons/overrides` (`store.js` `loadOverrides`; `withOverrides`
+and `applyText` in `index.js`). Only the paths in `TEXT_PATH` (title, goal, recap lines, step titles and text, a Guess's
+question and replies, Try it's task and hints) can change, and only where the file already has words, so the SQL,
+tables, Guess options and expected rows the tests check never change. Not personal data (no student in it), so no
+retention, erase or export line.
+
 # DSA, visually (course `dsa`)
 
 Same lesson page, flow and server rules as SQL (Step through, Try it, Practise, hidden Video slot, Key points, 5 points
