@@ -287,6 +287,29 @@ E3: pivot and chart scenes plug in with `registerAction(name, fn)` in `lib/excel
 `snapshot.views: [{kind, ...}]`) and one line in `pages/me/courses/excelViews.js` (`XL_VIEWS.<kind> = Component`), drawn
 under the sheet. Snapshot fields are listed at the top of `recorder.js`.
 
+E3 added them in `lib/excel/scenes.js` (loaded by `steps.js`), drawn by `pages/me/courses/ExcelViews.jsx`:
+
+| action | fields | what it shows |
+| --- | --- | --- |
+| `pivot` | `pivot` (source range), `rows`, `cols`, `values`, `agg` (`sum`, `count`, `average`), `at`, `filter`, `group` (`month`, `quarter`, `year`), `show: "pct"`, `fmt` | the field wells, then each source row drops into its bucket; the pivot table is written into the sheet at `at` (so a Guess can ask about its cells) |
+| `pivotSet` | `pivotSet: {...}` (any pivot field, `null` removes one; `slicer` adds slicer buttons) | the pivot laid out again |
+| `pivotRefresh` | `true` | the pivot reads its data again (it does not follow edits until refreshed) |
+| `chart` | `chart` (range: labels in the first column, series names in the first row), `type` (`column`, `bar`, `line`, `pie`, `combo`), `title`, `line` (series drawn as lines in a combo), `right` (those on a right axis), `id` | the chart draws from the range point by point |
+| `redraw` | `true` | charts, sparklines and KPI cards read their ranges again (they follow their data) |
+| `spark` | `spark` (range), `in` (cells), `type`, `by: "col"` | one sparkline per row (or column), high and low marked |
+| `kpi` | `kpi: [{label, cell}]` | dashboard number cards showing what each cell shows |
+| `goalSeek` | `goalSeek` (formula cell), `to`, `by` (input cell), `digits` | Goal Seek's tries, one frame each, then the answer typed into `by` |
+| `unview` | `true`, a kind or an id | removes views |
+
+E3 also adds the 11 chapter quizzes (`excel/quizzes/excel-q<n>.json`, 5 questions each; every question names the lesson
+it checks, `"lesson": "excel-9-4"`, and a wrong answer links Review: that lesson once it is live; keys in
+`backend/app/lessons/quiz_keys.json`), the certificate (all 49 lessons and 11 quizzes, on the Job Profile only with
+Show my course certificates on) and the connections (`lib/lessons/links.js`): an Excel step of a Learning path (the
+Data Analyst path's Excel & data fundamentals, and any step with Excel in its title) gets Finish Excel course chapters
+1 to 4, 5 to 8 and 9 to 11; the MS Office technical MCQs show Review: <lesson> after Check answer
+(`excel/links.json`, 54 existing questions mapped to planned lessons); Home's Continue card and Daily practice's
+Today's lesson work for Excel; the coordinator page and Admin Courses show Excel lessons.
+
 ## Excel practice (`/me/practice/excel`, `/me/practice/excel/:id`)
 
 Tasks are `content/excel/tasks/<level>.json`: `{ "level": "easy", "tasks": [ { "id": "excel-e1", "level": "easy",
