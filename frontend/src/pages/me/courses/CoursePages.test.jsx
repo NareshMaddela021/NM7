@@ -14,7 +14,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const progress = { done: {}, reload: vi.fn() };
-vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })) }));
+vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: async () => null }));
 const coding = { solved: [] };
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
 vi.mock('./TryIt', () => ({ default: ({ lesson, onSolved }) => <div data-testid="tryit-mock">{lesson.tryIt.task}<button type="button" data-testid="tryit-right" onClick={() => onSolved(1)}>right</button></div> }));

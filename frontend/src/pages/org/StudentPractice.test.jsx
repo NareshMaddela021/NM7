@@ -39,10 +39,11 @@ const OVERVIEW = {
   branches: ['CSE', 'ECE'],
   groups: [{ id: 'g1', name: 'B.Tech 2026' }, { id: 'g2', name: 'B.Tech 2027' }],
   rules: { readyPct: 60, quietDays: 14 },
+  courses: { students: 12, avgLessons: 4.5, hardest: [{ lesson: 'sql-3-3', students: 5, avgTries: 3.2 }, { lesson: 'sql-9-9', students: 3, avgTries: 1 }] },
   privacy: 'from the server',
 };
 const ROWS = [
-  { id: 'm1', name: 'Asha Rao', roll: '21A01', branch: 'CSE', group: 'B.Tech 2026', points: 1240, weekPoints: 90, streak: 6, lastActive: TODAY, mockAvg: 72, mockTests: 2, strongest: { key: 'sql:joins', label: 'SQL: Joins', pct: 90 }, weakest: { key: 'coding:graphs-bfs-dfs', label: 'Coding: Graphs (BFS and DFS)', pct: 20 }, ready: true, quiet: false, active: true },
+  { id: 'm1', name: 'Asha Rao', roll: '21A01', branch: 'CSE', group: 'B.Tech 2026', points: 1240, weekPoints: 90, streak: 6, lastActive: TODAY, mockAvg: 72, mockTests: 2, strongest: { key: 'sql:joins', label: 'SQL: Joins', pct: 90 }, weakest: { key: 'coding:graphs-bfs-dfs', label: 'Coding: Graphs (BFS and DFS)', pct: 20 }, lessons: 4, ready: true, quiet: false, active: true },
   { id: 'm2', name: 'Ravi Kumar', roll: '21A02', branch: 'ECE', group: 'B.Tech 2026', points: 0, weekPoints: 0, streak: 0, lastActive: null, mockAvg: null, mockTests: 0, strongest: null, weakest: null, ready: false, quiet: true, active: false },
 ];
 function answer(path) {
@@ -91,7 +92,13 @@ describe('student practice page', () => {
     expect(PRIVACY_LINE).toMatch(/Never resumes, applications, email addresses/);
     // the table: practice columns only
     const head = [...$('sp-table').querySelectorAll('th')].map((th) => th.textContent);
-    expect(head).toEqual(['Name', 'Points', 'Streak', 'Last active', 'Mock avg', 'Strongest topic', 'Weakest topic']);
+    expect(head).toEqual(['Name', 'Points', 'Streak', 'Last active', 'Mock avg', 'Strongest topic', 'Weakest topic', 'Lessons']);
+    expect([...$('sp-table').querySelectorAll('[data-label="Lessons"]')].map((td) => td.textContent)).toEqual(['4', '—']);
+    // nm7 Courses: students in a course and the hardest lessons by name (an unknown id shows as it is)
+    expect($('sp-course-line').textContent).toBe('12 students in a course · 4.5 lessons finished on average');
+    const hard = [...$('sp-hardest').querySelectorAll('li')].map((li) => li.textContent);
+    expect(hard[0]).toBe('3.3 LEFT JOIN3.2 runs · 5 students');
+    expect(hard[1]).toContain('sql-9-9');
     expect(host.textContent).not.toMatch(/@|resume link|Applications/);
     expect($('sp-table').textContent).toContain('SQL: Joins (90%)');
     expect($('sp-table').textContent).toContain('Never');
