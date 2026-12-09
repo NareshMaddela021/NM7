@@ -1,0 +1,267 @@
+{
+  "id": "sql-3-3",
+  "course": "sql",
+  "chapter": 3,
+  "n": 3,
+  "title": "LEFT JOIN",
+  "minutes": 5,
+  "topic": "joins",
+  "goal": "Keep every row of the left table, matched or not, and see where NULL comes from.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "students",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"]
+      ],
+      "rows": [
+        [1, "Asha"],
+        [2, "Ravi"],
+        [3, "Divya"],
+        [4, "Kiran"]
+      ]
+    },
+    {
+      "name": "submissions",
+      "columns": [
+        ["id", "INTEGER"],
+        ["student_id", "INTEGER"],
+        ["problem", "TEXT"]
+      ],
+      "rows": [
+        [1, 1, "Busy days"],
+        [2, 3, "Repeat buyers"],
+        [3, 1, "Late fees"]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Two tables",
+      "text": "Four students, and the problems they submitted. In submissions, student_id points to id in students: Busy days and Late fees are Asha's, Repeat buyers is Divya's. Ravi and Kiran have not submitted anything yet.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "students"
+        },
+        {
+          "type": "show",
+          "table": "submissions"
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "ON pairs rows",
+      "text": "LEFT JOIN takes each student in turn and looks through submissions for rows where ON is true: x.student_id = s.id. Asha's id is 1. Two submissions have student_id 1, so Asha gets two rows in the result.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id"
+        },
+        {
+          "type": "highlight",
+          "lines": [2, 3]
+        },
+        {
+          "type": "result",
+          "columns": ["name", "problem"]
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 0,
+          "against": "submissions",
+          "matches": [0, 2]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", "Busy days"],
+            ["Asha", "Late fees"]
+          ],
+          "from": [
+            ["submissions", 0],
+            ["submissions", 2]
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE s.id = 1"
+    },
+    {
+      "label": "guess",
+      "title": "What about Ravi?",
+      "text": "Next is Ravi, id 2. No submission has student_id 2.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "mark",
+          "table": "students",
+          "rows": [1],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "How many rows does Ravi get in the result?",
+        "options": ["0", "1", "2"],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM students s LEFT JOIN submissions x ON x.student_id = s.id WHERE s.name = 'Ravi'",
+        "right": "It is 1. A LEFT JOIN keeps every row of the left table. With no match, Ravi still gets one row.",
+        "wrong": "It is 1. A LEFT JOIN keeps every row of the left table, matched or not. With no match, Ravi still gets one row. The next step shows what is in it."
+      }
+    },
+    {
+      "label": "result",
+      "title": "No match gives NULL",
+      "text": "The scan finds nothing for Ravi. His row still goes into the result, and the columns that would come from submissions are filled with NULL: no value. An INNER JOIN would have dropped Ravi.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 1,
+          "against": "submissions",
+          "matches": []
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi", null]
+          ],
+          "from": ["students", 1],
+          "miss": true
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE s.id IN (1, 2)"
+    },
+    {
+      "label": "result",
+      "title": "Every student, every match",
+      "text": "The same happens for everyone. Divya has one match, Kiran has none and gets NULL. Four students give five rows: one row per match, and one row for each student with no match.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 2,
+          "against": "submissions",
+          "matches": [1]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Divya", "Repeat buyers"]
+          ],
+          "from": ["submissions", 1]
+        },
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 3,
+          "against": "submissions",
+          "matches": []
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Kiran", null]
+          ],
+          "from": ["students", 3],
+          "miss": true
+        },
+        {
+          "type": "unmark"
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id"
+    },
+    {
+      "label": "trap",
+      "title": "Finding who has no submission",
+      "text": "To find the students with no submission, keep the rows where x.problem IS NULL. The matched rows slide away and Ravi and Kiran stay. Now the trap: write = NULL instead. Nothing comes back, because NULL is never equal to anything, not even to NULL.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.problem IS NULL"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        },
+        {
+          "type": "filter",
+          "rows": [0, 1, 3]
+        },
+        {
+          "type": "check",
+          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.problem IS NULL"
+        },
+        {
+          "type": "wait",
+          "ms": 900
+        },
+        {
+          "type": "type",
+          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.problem = NULL"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        },
+        {
+          "type": "filter",
+          "rows": [2, 4]
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.problem = NULL"
+    }
+  ],
+  "recap": ["LEFT JOIN keeps every row of the left table.", "Each match gives a row; a left row with no match gives one row with NULL on the right side.", "Find rows with no match with IS NULL. = NULL is never true."],
+  "keyPoints": ["LEFT JOIN keeps every row of the left table.", "A left row with no match gives one row with NULL in the right table's columns.", "Find rows with no match using IS NULL on a right-side column; = NULL is never true."],
+  "tryIt": {
+    "task": "List the names of the students who have not submitted anything. The query below has the classic mistake: run it, see what comes back, then fix it.",
+    "starter": "SELECT s.name\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.problem = NULL;",
+    "solution": "SELECT s.name\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.problem IS NULL;",
+    "hints": [
+      {
+        "when": {
+          "sql": "=\\s*null"
+        },
+        "text": "= NULL is never true, so no row passes. To test for a missing value write IS NULL: WHERE x.problem IS NULL."
+      },
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*left\\s+join)"
+        },
+        "text": "An INNER JOIN drops the students with no match, so they can never show up. Use LEFT JOIN."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return only the name column."
+      }
+    ],
+    "hint": "Keep every student with LEFT JOIN, then keep only the rows where the submission side is NULL.",
+    "expect": {
+      "columns": ["name"],
+      "rows": [
+        ["Ravi"],
+        ["Kiran"]
+      ]
+    }
+  },
+  "practice": ["sql-joins-e11", "sql-joins-e12", "sql-joins-e15"]
+}

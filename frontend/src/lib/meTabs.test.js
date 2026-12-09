@@ -28,7 +28,7 @@ describe('side menu groups (Batch C items 23, 24)', async () => {
       expect(keys.slice().sort()).toEqual(ME_NAV.map(([k]) => k).filter((k) => !OFF_MENU.includes(k)).sort());
       expect(g.length).toBeLessThanOrEqual(5);
       expect(g.at(-1)[0]).toBe(MORE_GROUP);
-      expect(keys.length - g.at(-1)[1].length).toBeLessThanOrEqual(17); // shown before More (17: Templates and Find jobs added)
+      expect(keys.length - g.at(-1)[1].length).toBeLessThanOrEqual(18); // shown before More (18: Templates, Find jobs and Courses added)
       expect(g.find(([name]) => name === 'Learning')[1]).toContain('playground'); // the code playground, in Learning
     });
   }

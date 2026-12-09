@@ -1,0 +1,183 @@
+{
+  "id": "sql-1-6",
+  "course": "sql",
+  "chapter": 1,
+  "n": 6,
+  "title": "Aliases",
+  "minutes": 5,
+  "topic": "select",
+  "goal": "Give result columns clear names with AS, and give a table a short name to use in the query.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "staff",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["monthly", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Asha", 42000],
+        [2, "Ravi", 35500],
+        [3, "Divya", 58000],
+        [4, "Kiran", 39000]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A column called monthly * 12",
+      "text": "A calculated column has no name of its own, so the result uses the formula as its heading: monthly * 12. Correct, but hard to read and awkward to use later.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "staff"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, monthly * 12\nFROM staff"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "monthly * 12"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", 504000],
+            ["Ravi", 426000],
+            ["Divya", 696000],
+            ["Kiran", 468000]
+          ],
+          "from": [
+            ["staff", 0],
+            ["staff", 1],
+            ["staff", 2],
+            ["staff", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT name, monthly * 12\nFROM staff"
+    },
+    {
+      "label": "result",
+      "title": "AS gives it a name",
+      "text": "AS yearly names the column in the result. The numbers stay the same; only the heading changes. The table is not touched.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, monthly * 12 AS yearly\nFROM staff"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "yearly"],
+          "rows": [
+            ["Asha", 504000],
+            ["Ravi", 426000],
+            ["Divya", 696000],
+            ["Kiran", 468000]
+          ]
+        }
+      ],
+      "sql": "SELECT name, monthly * 12 AS yearly\nFROM staff"
+    },
+    {
+      "label": "guess",
+      "title": "A short name for the table",
+      "text": "FROM staff s gives the table a short name, s, and s.name means the name column of s. This matters once a query uses two tables.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, s.monthly * 12 AS yearly\nFROM staff s"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        }
+      ],
+      "guess": {
+        "question": "What is the first column called in the result?",
+        "options": ["name", "s.name", "s"],
+        "answer": 0,
+        "right": "name. The s. only says which table the column comes from. The result heading is the column's own name.",
+        "wrong": "It is name. The s. only says which table the column comes from; the heading is the column's own name."
+      },
+      "reveal": [
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "check",
+          "sql": "SELECT s.name, s.monthly * 12 AS yearly\nFROM staff s"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Use the new name",
+      "text": "ORDER BY runs after SELECT, so it can use the alias: ORDER BY yearly DESC puts the biggest yearly pay first.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, s.monthly * 12 AS yearly\nFROM staff s\nORDER BY yearly DESC"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "yearly"],
+          "rows": [
+            ["Divya", 696000],
+            ["Asha", 504000],
+            ["Kiran", 468000],
+            ["Ravi", 426000]
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, s.monthly * 12 AS yearly\nFROM staff s\nORDER BY yearly DESC",
+      "ordered": true
+    }
+  ],
+  "recap": ["AS names a result column; the values do not change.", "FROM staff s gives the table a short name; s.name is its name column.", "ORDER BY can use an alias, because it runs after SELECT."],
+  "keyPoints": ["AS gives a result column a clear name; the values stay the same.", "FROM staff s gives the table a short name, so s.name means its name column.", "ORDER BY can use a column alias, because it runs after SELECT."],
+  "tryIt": {
+    "task": "Show each person's name and yearly pay (monthly times 12). Call the pay column yearly.",
+    "starter": "SELECT name, monthly * 12\nFROM staff;",
+    "solution": "SELECT name, monthly * 12 AS yearly\nFROM staff;",
+    "names": true,
+    "hints": [
+      {
+        "when": {
+          "result": "names"
+        },
+        "text": "The numbers are right, but the column is called \"monthly * 12\". Name it with AS yearly."
+      }
+    ],
+    "hint": "Add AS yearly after the calculation.",
+    "expect": {
+      "columns": ["name", "yearly"],
+      "rows": [
+        ["Asha", 504000],
+        ["Ravi", 426000],
+        ["Divya", 696000],
+        ["Kiran", 468000]
+      ]
+    }
+  },
+  "practice": ["sql-select-e10", "sql-select-e13", "sql-select-e18"]
+}

@@ -1,0 +1,289 @@
+{
+  "id": "sql-1-1",
+  "course": "sql",
+  "chapter": 1,
+  "n": 1,
+  "title": "How websites and apps talk to a database",
+  "minutes": 5,
+  "topic": "select",
+  "goal": "See the trip a page makes: the app asks a server, the server sends SQL to a database, and the rows come back as cards.",
+  "scene": "arch",
+  "arch": {
+    "app": "Jobs for you",
+    "server": "nm7 server",
+    "db": "Database",
+    "card": {
+      "title": "{1}",
+      "meta": "{2} · {3} LPA"
+    }
+  },
+  "ordered": true,
+  "tables": [
+    {
+      "name": "jobs",
+      "columns": [
+        ["id", "INTEGER"],
+        ["title", "TEXT"],
+        ["city", "TEXT"],
+        ["lpa", "INTEGER"],
+        ["role_match", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Data Analyst", "Pune", 6, 1],
+        [2, "Java Developer", "Chennai", 8, 0],
+        [3, "SQL Developer", "Hyderabad", 7, 1],
+        [4, "BI Analyst", "Bengaluru", 9, 1],
+        [5, "Support Engineer", "Kochi", 4, 0],
+        [6, "Python Developer", "Noida", 8, 1],
+        [7, "Data Engineer", "Pune", 10, 1]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A page with nothing to show",
+      "text": "You open Jobs for you in the nm7 app. The page is ready, but it has no jobs in it yet, only grey placeholder cards. The jobs are not on your phone. They live in a table called jobs, on a database.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "jobs"
+        },
+        {
+          "type": "screen",
+          "as": "skeleton"
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "The app asks the server",
+      "text": "The app cannot open the database itself. It sends a request to nm7's server: give me the jobs for me. The request is a short message, like GET /jobs?for=me.",
+      "actions": [
+        {
+          "type": "pill",
+          "text": "GET /jobs?for=me",
+          "from": "app",
+          "to": "server"
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "The server writes SQL",
+      "text": "The server turns the request into a question the database understands: an SQL query. Pick four columns from jobs, keep the rows that match your role, sort them by id and take the first 4. Then it sends the query to the database.",
+      "actions": [
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The database finds the rows",
+      "text": "The database reads the jobs table and lights up the rows that match, one by one. It sends back 4 rows. Reading does not change the table: every job is still there, exactly as it was.",
+      "actions": [
+        {
+          "type": "mark",
+          "table": "jobs",
+          "rows": [0, 2, 3, 5],
+          "as": "lit",
+          "oneByOne": true
+        },
+        {
+          "type": "result",
+          "columns": ["id", "title", "city", "lpa"],
+          "rows": [
+            [1, "Data Analyst", "Pune", 6],
+            [3, "SQL Developer", "Hyderabad", 7],
+            [4, "BI Analyst", "Bengaluru", 9],
+            [6, "Python Developer", "Noida", 8]
+          ]
+        },
+        {
+          "type": "pill",
+          "text": "4 rows",
+          "from": "db",
+          "to": "server"
+        }
+      ],
+      "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
+    },
+    {
+      "label": "result",
+      "title": "Rows become cards",
+      "text": "The server packs the 4 rows as JSON, a plain text format apps read easily, and sends them to the app. The app draws one card per row. The placeholder cards are gone: each card is one row of the table.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "jobs"
+        },
+        {
+          "type": "pill",
+          "text": "JSON: 4 jobs",
+          "from": "server",
+          "to": "app"
+        },
+        {
+          "type": "screen",
+          "as": "cards"
+        }
+      ],
+      "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
+    },
+    {
+      "label": "guess",
+      "title": "The data changes",
+      "text": "While your page is open, the company raises the pay for SQL Developer from 7 to 9 LPA. The database runs an UPDATE and the table now says 9.",
+      "actions": [
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "UPDATE jobs SET lpa = 9\nWHERE title = 'SQL Developer'"
+        },
+        {
+          "type": "set",
+          "table": "jobs",
+          "row": 2,
+          "col": "lpa",
+          "value": 9
+        }
+      ],
+      "exec": "UPDATE jobs SET lpa = 9\nWHERE title = 'SQL Developer'",
+      "guess": {
+        "question": "Your page is still open. Does the SQL Developer card change to 9 LPA by itself?",
+        "options": ["Yes, it shows 9 LPA now", "No, it still shows 7 LPA"],
+        "answer": 1,
+        "right": "The card is a copy of the row from when the page asked. Nobody sent the app anything new, so the card is stale: old data on the screen.",
+        "wrong": "The card is a copy of the row from when the page asked. The database changed, but nobody sent the app anything new, so the card still says 7 LPA. It is stale."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "result",
+          "rows": [1],
+          "as": "stale"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Refresh asks again",
+      "text": "You pull down to refresh. The whole trip runs again: request, SQL, rows, JSON, cards. This time the database sends the new value, and the SQL Developer card shows 9 LPA. A page shows fresh data only when it asks again.",
+      "actions": [
+        {
+          "type": "screen",
+          "as": "skeleton"
+        },
+        {
+          "type": "pill",
+          "text": "GET /jobs?for=me",
+          "from": "app",
+          "to": "server"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        },
+        {
+          "type": "mark",
+          "table": "jobs",
+          "rows": [0, 2, 3, 5],
+          "as": "lit",
+          "oneByOne": true
+        },
+        {
+          "type": "result",
+          "columns": ["id", "title", "city", "lpa"],
+          "rows": [
+            [1, "Data Analyst", "Pune", 6],
+            [3, "SQL Developer", "Hyderabad", 9],
+            [4, "BI Analyst", "Bengaluru", 9],
+            [6, "Python Developer", "Noida", 8]
+          ]
+        },
+        {
+          "type": "pill",
+          "text": "4 rows",
+          "from": "db",
+          "to": "server"
+        },
+        {
+          "type": "unmark",
+          "table": "jobs"
+        },
+        {
+          "type": "pill",
+          "text": "JSON: 4 jobs",
+          "from": "server",
+          "to": "app"
+        },
+        {
+          "type": "screen",
+          "as": "cards"
+        },
+        {
+          "type": "mark",
+          "table": "result",
+          "rows": [1],
+          "as": "fresh"
+        }
+      ],
+      "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
+    }
+  ],
+  "recap": ["An app never reads the database itself. It asks a server, and the server asks the database with SQL.", "A SELECT reads rows. It does not change the table.", "What you see on a page is a copy from the moment it asked. Changes show only when it asks again."],
+  "keyPoints": ["The app asks a server; only the server talks to the database, using SQL.", "A SELECT only reads rows: the table stays the same.", "The rows come back to the app as JSON and are shown as cards.", "A page shows a copy from when it asked; it sees new data only after it asks again."],
+  "tryIt": {
+    "task": "Write the server's query yourself: the id, title, city and lpa of the jobs that match your role (role_match = TRUE), sorted by id. Keep only the first 4.",
+    "starter": "SELECT id, title, city, lpa\nFROM jobs\nORDER BY id\nLIMIT 4;",
+    "solution": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4;",
+    "ordered": true,
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*\\bwhere\\b)"
+        },
+        "text": "Your query returns every job, also the ones that do not match your role. Add WHERE role_match = TRUE before ORDER BY."
+      },
+      {
+        "when": {
+          "sql": "\\blimit\\b[\\s\\S]*\\bwhere\\b"
+        },
+        "text": "WHERE comes before ORDER BY and LIMIT. The order is SELECT, FROM, WHERE, ORDER BY, LIMIT."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return exactly four columns: id, title, city and lpa."
+      }
+    ],
+    "hint": "Check each part: four columns, from jobs, only role_match = TRUE, sorted by id, first 4.",
+    "expect": {
+      "columns": ["id", "title", "city", "lpa"],
+      "rows": [
+        [1, "Data Analyst", "Pune", 6],
+        [3, "SQL Developer", "Hyderabad", 7],
+        [4, "BI Analyst", "Bengaluru", 9],
+        [6, "Python Developer", "Noida", 8]
+      ]
+    }
+  },
+  "practice": ["sql-select-e1", "sql-select-e9", "sql-select-m1"]
+}

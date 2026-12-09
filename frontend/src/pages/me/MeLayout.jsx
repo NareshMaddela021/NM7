@@ -15,7 +15,7 @@ import AppShell from '../../components/AppShell';
 import StatusPill from './StatusPill';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
-import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs } from '../../lib/meTabs';
 import { groupLabel, isNew, localToday, mergeMenu, pageHeading, sameMenu, toSaved, visibleGroups } from '../../lib/meMenu';
@@ -33,6 +33,7 @@ export const ME_NAV = [
   ['templates', '/me/templates', 'Templates', IcGrid], // the templates and the ready resumes, inside the dashboard (picking one opens the builder)
   ['profile', '/me/profile', 'Job Profile', IcUser],
   ['roles', '/me/roles', 'Find my role', IcTarget],
+  ['courses', '/me/courses', 'Courses', IcMonitor], // nm7 Courses: animated lessons (SQL first)
   ['learn', '/me/learn', 'Learning paths', IcBook],
   ['practice', '/me/practice', 'Practice', IcEdit],
   ['playground', '/me/playground', 'Code playground', IcPlay], // inside the dashboard (signed-in visitors of /playground are sent here)
@@ -69,7 +70,7 @@ export const MORE_GROUP = 'More';
 export function meGroups(student = false) {
   return student ? [
     ['Overview', ['home', 'orders', 'messages']],
-    ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground']],
+    ['Learning', ['courses', 'learn', 'programs', 'skills', 'practice', 'playground']],
     ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
     ['Jobs', ['findjobs', 'jobs', 'hire', 'auto', 'integrations']],
     [MORE_GROUP, MORE_KEYS],
@@ -77,7 +78,7 @@ export function meGroups(student = false) {
     ['Overview', ['home', 'orders', 'messages']],
     ['Jobs', ['findjobs', 'jobs', 'auto', 'integrations', 'hire']],
     ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
-    ['Learning', ['skills', 'practice', 'playground', 'learn', 'programs']],
+    ['Learning', ['courses', 'skills', 'practice', 'playground', 'learn', 'programs']],
     [MORE_GROUP, MORE_KEYS],
   ];
 }

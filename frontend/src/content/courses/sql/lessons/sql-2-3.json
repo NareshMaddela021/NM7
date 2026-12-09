@@ -1,0 +1,236 @@
+{
+  "id": "sql-2-3",
+  "course": "sql",
+  "chapter": 2,
+  "n": 3,
+  "title": "IN and BETWEEN",
+  "minutes": 5,
+  "topic": "filtering",
+  "goal": "Test against a list with IN and a range with BETWEEN, and see what NOT IN does with a missing value.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "patients",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["age", "INTEGER"],
+        ["city", "TEXT"]
+      ],
+      "rows": [
+        [1, "Asha", 29, "Pune"],
+        [2, "Ravi", 45, "Nagpur"],
+        [3, "Divya", 50, "Kochi"],
+        [4, "Kiran", 38, null],
+        [5, "Meena", 62, "Pune"],
+        [6, "Arjun", 40, "Surat"]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "IN is a list",
+      "text": "city IN ('Pune', 'Kochi') is true when the city is any value in the list. It is a short way of writing city = 'Pune' OR city = 'Kochi'.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "patients"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, city\nFROM patients\nWHERE city IN ('Pune', 'Kochi')"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": ["name", "city"]
+        },
+        {
+          "type": "mark",
+          "table": "patients",
+          "rows": [0, 2, 4],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", "Pune"],
+            ["Divya", "Kochi"],
+            ["Meena", "Pune"]
+          ],
+          "from": [
+            ["patients", 0],
+            ["patients", 2],
+            ["patients", 4]
+          ]
+        }
+      ],
+      "sql": "SELECT name, city\nFROM patients\nWHERE city IN ('Pune', 'Kochi')"
+    },
+    {
+      "label": "result",
+      "title": "BETWEEN keeps both ends",
+      "text": "age BETWEEN 40 AND 50 means age >= 40 AND age <= 50. Both ends are included: Arjun at 40 and Divya at 50 are in.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, age\nFROM patients\nWHERE age BETWEEN 40 AND 50"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "age"]
+        },
+        {
+          "type": "mark",
+          "table": "patients",
+          "rows": [1, 2, 5],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi", 45],
+            ["Divya", 50],
+            ["Arjun", 40]
+          ],
+          "from": [
+            ["patients", 1],
+            ["patients", 2],
+            ["patients", 5]
+          ]
+        }
+      ],
+      "sql": "SELECT name, age\nFROM patients\nWHERE age BETWEEN 40 AND 50"
+    },
+    {
+      "label": "guess",
+      "title": "NOT IN and a missing city",
+      "text": "Now the patients outside Pune and Kochi. Kiran's city is NULL.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, city\nFROM patients\nWHERE city NOT IN ('Pune', 'Kochi')"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "mark",
+          "table": "patients",
+          "rows": [3],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "Does Kiran come back from WHERE city NOT IN ('Pune', 'Kochi')?",
+        "options": ["Yes", "No"],
+        "answer": 1,
+        "verify": "SELECT CASE WHEN EXISTS (SELECT 1 FROM patients WHERE id = 4 AND city NOT IN ('Pune', 'Kochi')) THEN 'Yes' ELSE 'No' END",
+        "right": "No. Nobody knows whether a missing city is Pune, so the test is unknown, and WHERE drops the row.",
+        "wrong": "Kiran does not come back. A missing city might be Pune for all the database knows, so the test is unknown and WHERE drops the row."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "patients",
+          "rows": [3],
+          "as": "dim"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "city"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi", "Nagpur"],
+            ["Arjun", "Surat"]
+          ],
+          "from": [
+            ["patients", 1],
+            ["patients", 5]
+          ]
+        }
+      ],
+      "sql": "SELECT name, city\nFROM patients\nWHERE city NOT IN ('Pune', 'Kochi')"
+    },
+    {
+      "label": "result",
+      "title": "Ask for NULL by name",
+      "text": "If a missing city should count as not Pune or Kochi, say so: OR city IS NULL. Kiran's row comes back, with NULL in the city column.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, city\nFROM patients\nWHERE city NOT IN ('Pune', 'Kochi')\n   OR city IS NULL"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "mark",
+          "table": "patients",
+          "rows": [3],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Kiran", null]
+          ],
+          "from": [
+            ["patients", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT name, city\nFROM patients\nWHERE city NOT IN ('Pune', 'Kochi')\n   OR city IS NULL"
+    }
+  ],
+  "recap": ["IN ('a', 'b') is a list of ORs.", "BETWEEN low AND high includes both ends.", "NOT IN never keeps a NULL; add OR ... IS NULL if you want it."],
+  "keyPoints": ["IN ('a', 'b') is a short way to write a list of ORs.", "BETWEEN low AND high includes both ends.", "NOT IN never keeps a NULL row; add OR column IS NULL when you want it."],
+  "tryIt": {
+    "task": "Show the names of the patients aged 30 to 45, both ends included.",
+    "starter": "SELECT name\nFROM patients\nWHERE age > 30 AND age < 45;",
+    "solution": "SELECT name\nFROM patients\nWHERE age BETWEEN 30 AND 45;",
+    "hints": [
+      {
+        "when": {
+          "sql": "<\\s*45"
+        },
+        "text": "< 45 leaves out a patient who is exactly 45. BETWEEN 30 AND 45 keeps both ends."
+      }
+    ],
+    "hint": "Use BETWEEN 30 AND 45: both ends are included.",
+    "expect": {
+      "columns": ["name"],
+      "rows": [
+        ["Ravi"],
+        ["Kiran"],
+        ["Arjun"]
+      ]
+    }
+  },
+  "practice": ["sql-filtering-e8", "sql-filtering-e12", "sql-filtering-m3"]
+}

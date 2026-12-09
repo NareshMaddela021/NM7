@@ -6,7 +6,8 @@ are in app/seek/points_rules.py; this module keeps the ledger and gives everyone
                         source, and whether "Show my activity" is on for my Job Profile
 
 Kept on the server only, never sent by the browser: the practice endpoints call one `on_*` hook after they save
-(coding.py, aptitude.py, daily.py, mock/router.py, roadmap_proofs.py, essay/router.py, basics.py), like
+(coding.py, aptitude.py, daily.py, mock/router.py, roadmap_proofs.py, essay/router.py, basics.py,
+app/lessons/router.py), like
 `daily.mark_solved`.
 A hook never raises: practice saving must not fail because of points. After an award the hooks also tell PR B's share
 cards and friend challenges (`_after`: milestones for the Share prompt, "You vs friend" results; app/social).
@@ -195,6 +196,18 @@ async def on_checkpoint(db, uid: str, topic: str, at: datetime | None = None) ->
         return got
     except Exception:  # noqa: BLE001
         log.exception("points: checkpoint")
+        return 0
+
+
+async def on_lesson(db, uid: str, lesson: str, at: datetime | None = None) -> int:
+    """An nm7 Courses lesson finished (app/lessons/router.py): 5, once per lesson ever (the ledger key makes a repeat
+    a no-op). It counts for the activity streak and the grid like any award."""
+    try:
+        got = await award(db, uid, "lesson", lesson, P.LESSON, at)
+        await _after(db, uid, "lesson")
+        return got
+    except Exception:  # noqa: BLE001
+        log.exception("points: lesson")
         return 0
 
 
