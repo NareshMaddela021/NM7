@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-// nm7 Courses, Try it's code editor must be visible and tall. The editor (playground/CodeEditor) puts Monaco in an
-// absolutely placed box; those box rules must reach every lesson page by the lesson's own CSS imports, never by luck of
-// which chunk the editor lands in (the bug: the box was 5 px tall on every live lesson, so the starter query was hidden).
-// The test follows LessonPage.jsx's static imports, loads exactly the CSS they import, renders the SQL and DSA Try it
-// with the real editor (Monaco itself never loads here) and checks the editor box's computed styles.
+// nm7 Courses, Try it's code editor must be visible and tall. The editor's box rules must reach every lesson page by
+// the lesson's own CSS imports, never by luck of which chunk the editor lands in (the bug: the box was 5 px tall on
+// every live lesson, so the starter query was hidden). The test follows LessonPage.jsx's static imports, loads exactly
+// the CSS they import (the shared practice editor brings practice.css), renders the SQL and DSA Try it with the real
+// editor (Monaco itself never loads here) and checks the editor box's computed styles.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,29 +54,36 @@ beforeEach(() => { host = document.createElement('div'); document.body.appendChi
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 const px = (v) => Number.parseFloat(v) || 0;
-/** The editor's frame: tall enough, and the editor box fills it (absolutely placed, all four edges at 0). */
+/** The editor box is visible and over 150 px: either it fills a sized frame (absolutely placed, inset 0, in a frame
+ *  over 150 px) or it grows in the practice editor's column with a min-height over 150 px. */
 function expectTallEditor() {
-  const frame = host.querySelector('.cx-editor');
+  const frame = host.querySelector('[data-testid="pp-editor-box"]');
+  expect(frame).not.toBeNull();
   const editor = frame.querySelector('.pg-editor');
   const box = frame.querySelector('.pg-editor-box');
   expect(editor).not.toBeNull();
   expect(box).not.toBeNull();
-  expect(px(getComputedStyle(frame).height)).toBeGreaterThan(150);
-  expect(getComputedStyle(editor).position).toBe('relative');
   const b = getComputedStyle(box);
-  expect(b.position).toBe('absolute');
-  const sides = ['top', 'right', 'bottom', 'left'].map((k) => b[k] || b.inset); // inset: 0 (some DOMs keep the shorthand)
-  for (const v of sides) expect(px(v)).toBe(0);
-  expect(sides.every((v) => /^0(px)?$/.test(String(v).trim()))).toBe(true);
+  if (b.position === 'absolute') {
+    expect(Math.max(px(getComputedStyle(frame).height), px(getComputedStyle(frame).minHeight))).toBeGreaterThan(150);
+    const sides = ['top', 'right', 'bottom', 'left'].map((k) => b[k] || b.inset);
+    expect(sides.every((v) => /^0(px)?$/.test(String(v).trim()))).toBe(true);
+  } else {
+    expect(getComputedStyle(editor).display).toBe('flex');
+    expect(px(b.minHeight)).toBeGreaterThan(150);
+    expect(px(getComputedStyle(editor).minHeight)).toBeGreaterThan(150);
+    expect(px(getComputedStyle(frame).minHeight)).toBeGreaterThan(150);
+  }
 }
 
 describe('Try it editor size', () => {
-  it('the lesson page itself imports the editor box rules (not only the playground pages)', () => {
+  it('the lesson page itself imports the editor box rules (never only by luck of chunks)', () => {
     const files = cssOf(resolve(here, 'LessonPage.jsx'));
     expect(files.some((f) => f.endsWith('courses.css'))).toBe(true);
-    expect(files.some((f) => f.endsWith('playground.css'))).toBe(false); // so the rules must come from the lesson's CSS
+    expect(files.some((f) => f.endsWith('playground.css'))).toBe(false); // so the rules must come from the lesson's own CSS
+    expect(files.some((f) => f.endsWith('practice.css'))).toBe(true); // the shared practice editor brings its own
     const all = files.map((f) => readFileSync(f, 'utf8')).join('\n');
-    expect(all).toMatch(/\.pg-editor-box\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/);
+    expect(all).toMatch(/\.pp-editor \.pg-editor-box\s*\{[^}]*min-height:\s*2\d\dpx/);
   });
   it('SQL Try it: the editor is visible and over 150 px tall', async () => {
     await act(async () => { root.render(<TryIt lesson={sqlLesson} t={t} onSolved={() => {}} solved={false} />); });

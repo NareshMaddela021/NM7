@@ -138,16 +138,8 @@ a.cx-lesson:hover { background: var(--sunken); }
 
 /* ---------- Try it and Practise ---------- */
 .cx-try, .cx-practise { gap: 12px; }
-.cx-editor { height: 210px; border: 1px solid var(--border2); border-radius: 14px; overflow: hidden; background: #fff; }
-.cx-editor > * { height: 100%; }
-/* The editor's own box rules live in playground.css, which lesson pages never import (they used to arrive only when
-   the editor shared a chunk with the playground pages). Lessons carry them here so Try it never collapses. */
-.cx-editor .pg-editor { position: relative; min-height: 0; }
-.cx-editor .pg-editor-box { position: absolute; inset: 0; }
-.cx-editor .pg-editor-note { position: absolute; top: 12px; left: 12px; margin: 0; z-index: 1; }
-.cx-plain-code { width: 100%; height: 100%; border: 0; padding: 12px; font-family: var(--font-mono); font-size: 14px; resize: none; }
 .cx-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
-.cx-error { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--dangerbg); color: var(--danger); font-family: var(--font-mono); font-size: 13px; white-space: pre-wrap; }
+.cx-error { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--dangerbg); color: var(--danger); font-family: var(--font-mono); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .cx-pair { grid-template-columns: 1fr; } }
 .cx-problems { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .cx-problem { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; }
@@ -156,10 +148,29 @@ a.cx-lesson:hover { background: var(--sunken); }
 .cx-problem[data-solved] > svg { color: var(--success); }
 .cx-problem-t { flex: 1; min-width: 0; }
 .cx-problem .btn { min-height: 44px; }
-.cx-try-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.cx-try-right .cx-table { width: 100%; }
+/* Try it: the practice editor (PracticeEditor) on the left, the lesson's tables (or tests) and the results on the
+   right; Side by side: tables | editor | results; Focus mode: no tables. Phones stack. Results: Your result and
+   Expected result sit side by side and wrap under each other only when there is no room. */
+.cx-try-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "ed tab" "ed res"; gap: 16px; align-items: start; }
+.cx-try-grid > .cx-try-left { grid-area: ed; }
+.cx-try-grid > .cx-try-tables { grid-area: tab; }
+.cx-try-grid > .cx-results { grid-area: res; }
+.dx-try .cx-try-grid { grid-template-areas: "ed res"; }
+.cx-try[data-layout="side"] .cx-try-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "tab ed res"; }
+.dx-try[data-layout="side"] .cx-try-grid, .cx-try[data-focus] .cx-try-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "ed res"; }
+.cx-try-tables .cx-table { width: 100%; }
+.cx-results { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; min-width: 0; }
+.cx-results > * { flex: 1 1 240px; min-width: 0; }
+.cx-try-editor .pp-editor { min-height: 260px; }
+.cx-try-editor .pp-bar .pp-lang select.input { width: auto; max-width: 100%; }
+.cx-try-editor .pp-editor .pg-editor, .cx-try-editor .pp-editor .pg-editor-box { min-height: 260px; }
+.cx-try.cx-full { overflow: auto; border-radius: 0; }
+.cx-try.cx-full .cx-try-editor .pp-editor, .cx-try.cx-full .cx-try-editor .pg-editor, .cx-try.cx-full .cx-try-editor .pg-editor-box { min-height: 60vh; }
 .cx-empty { margin: 0; padding: 14px 12px; }
-@media (max-width: 760px) { .cx-try-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .cx-try-grid, .cx-try[data-layout] .cx-try-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "ed" "tab" "res"; }
+  .dx-try .cx-try-grid { grid-template-areas: "ed" "res"; }
+}
 .cx-complete { flex-direction: row; gap: 14px; align-items: flex-start; }
 .cx-complete-ic { color: var(--success); flex: none; }
 @media (max-width: 560px) { .cx-complete { flex-direction: column; } }
@@ -446,7 +457,6 @@ button.cx-lesson:hover { background: var(--sunken); }
 .dx-where ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
 
 /* Try it on the code runner */
-.dx-try-lang { min-height: 36px; width: auto; }
 .dx-cases { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .dx-case { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 12px; background: var(--sunken); border: 1.5px solid transparent; }
 .dx-case[data-ok="true"] { border-color: var(--success); }
