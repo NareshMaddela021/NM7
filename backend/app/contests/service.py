@@ -504,7 +504,32 @@ async def finalise(db, c: dict[str, Any], at: datetime | None = None) -> dict[st
     )
     B.forget(cid)
     log.info("contests: %s final (%d ranked, %d flags)", cid, total, len(flags))
-    return {"ranked": total, "flags": len(flags), "points": given}
+    rated = await _rate_final(db, cid, t)
+    return {"ranked": total, "flags": len(flags), "points": given, "rated": rated}
+
+
+async def _rate_waiting(db) -> int:
+    """C3: contests whose rating waited (for a review or an earlier contest), oldest first (rating.catch_up)."""
+    from app.contests import rating
+
+    try:
+        return await rating.catch_up(db)
+    except Exception:
+        log.exception("contests: rating catch-up failed; the automation pass tries again")
+        return 0
+
+
+async def _rate_final(db, cid: str, t: datetime) -> int:
+    """C3: the contest rating and badges, now that the results are final (rating.on_final: public contests of a rated
+    kind only, idempotent, waits while copy-check flags are open). A failure never undoes the results: the automation
+    pass's rating.catch_up tries again. Returns how many people were rated."""
+    from app.contests import rating
+
+    try:
+        return int((await rating.on_final(db, cid, t)).get("rated") or 0)
+    except Exception:
+        log.exception("contests: rating %s failed; the automation pass tries again", cid)
+        return 0
 
 
 async def rerank(db, cid: str) -> int:
@@ -727,6 +752,8 @@ async def decide_flag(db, fid: str, decision: str, reason: str, actor: str, ip: 
         await db[CONTEST_ENTRIES].update_one({"_id": e["_id"]}, {"$set": {"review": "kept", "points": n}})
     await audit(db, actor, "contest.flag_" + ("kept" if decision == "keep" else "disqualified"), target=fid,
                 data={"contest": cid, "users": f["users"], "disqualified": dq, "reason": reason[:500]}, ip=ip)  # fmt: skip
+    if not await db[CONTEST_FLAGS].find_one({"contest_id": cid, "state": "open"}, {"_id": 1}):
+        await _rate_waiting(db)  # C3: the review is done, so the rating that waited for it can go now
     return {"id": fid, "state": "kept" if decision == "keep" else "disqualified", "disqualified": dq}
 
 

@@ -147,6 +147,7 @@ const MeEssayWrite = lazy(() => import('./pages/me/practice/EssayWrite'));
 const MeEssayView = lazy(() => import('./pages/me/practice/EssayView'));
 const MePracticeHome = lazy(() => import('./pages/me/practice/PracticeHome'));
 const MeLeaderboard = lazy(() => import('./pages/me/practice/Leaderboard'));
+const MeContestRecord = lazy(() => import('./pages/me/practice/ContestRecord')); // Contests C3: past contests, rating, badges
 const MeContests = lazy(() => import('./pages/me/practice/ContestsHome')); // Weekly Coding Contest (Sundays 8:00 to 9:30 pm IST)
 const MeContest = lazy(() => import('./pages/me/practice/ContestPage'));
 const MeContestProblem = lazy(() => import('./pages/me/practice/ContestProblem'));
@@ -604,6 +605,7 @@ export default function App() {
           <Route path="practice/aptitude/:topic" element={<MeAptitudeTopic />} />
           <Route path="practice/daily" element={<MeDaily />} />
           <Route path="practice/leaderboard" element={<MeLeaderboard />} />
+          <Route path="practice/contests/past" element={<MeContestRecord />} />
           <Route path="practice/contests" element={<MeContests />} />
           <Route path="practice/contests/:cid" element={<MeContest />} />
           <Route path="practice/contests/:cid/:pid" element={<MeContestProblem />} />

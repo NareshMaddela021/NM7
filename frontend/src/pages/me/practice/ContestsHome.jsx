@@ -10,6 +10,8 @@ import { LIVE } from '../../../services/http';
 import { useToast } from '../../../components/ui';
 import { IcArrowRight, IcBell, IcCalendar, IcClock, IcFlag, IcTrophy } from '../../../components/icons';
 import { LEVEL_NAME, PHASE_NAME, contestPath, countdown, getContests, kindPage, register, setAnonymous, unregister } from '../../../lib/contests';
+import { PATH as RECORD_PATH, useContestRecord } from '../../../lib/contestRecord';
+import { RatingSummary } from './ContestRecord';
 import '../../../lib/contestsC2'; // the Aptitude Sprint and SQL Challenge open on their own pages (registerKindPage)
 import '../../../styles/contests.css';
 
@@ -132,6 +134,17 @@ export function ContestNotice() {
   return <ContestAlert alert={alert} />;
 }
 
+/** Contests C3: my own rating and badges (only me: the Job Profile shows it only with "Show my contest rating" on). */
+export function MyRating() {
+  const [st] = useContestRecord();
+  return (
+    <div className="stack g8" data-testid="ct-my-rating">
+      {st.data && <RatingSummary record={st.data} compact />}
+      <Link to={RECORD_PATH} className="small" data-testid="ct-record-link">Past contests: your rank, rating changes and badges<IcArrowRight size={14} /></Link>
+    </div>
+  );
+}
+
 export default function ContestsHome() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
@@ -152,6 +165,7 @@ export default function ContestsHome() {
           {d.next ? <NextContest c={d.next} problems={d.thisWeek} onChange={reload} /> : (
             <MeCard title="Next contest" icon={<IcCalendar />} testid="ct-none"><span className="small muted">The next contest will be announced here soon. {d.schedule}.</span></MeCard>
           )}
+          <MyRating />
           <Rules rules={d.rules} />
           <MeCard title="Past contests" icon={<IcCalendar />} testid="ct-past">
             {d.past.length ? (

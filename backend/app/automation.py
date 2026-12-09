@@ -243,6 +243,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
             db, mailer or get_mailer()
         )  # weekly contest, reminders, results 15 min after the end
         done.update({f"contests_{k}": v for k, v in cont.items()})
+        from app.contests import rating as contest_rating
+
+        done["contest_ratings"] = await contest_rating.catch_up(db)  # C3 fallback: final contests not rated yet
         from app.setup import checklist as setup_checklist
 
         done["setup_reminders"] = await setup_checklist.remind(db, mailer or get_mailer())  # P2: ≤ 1 a week, capped

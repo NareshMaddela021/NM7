@@ -78,6 +78,7 @@ from app.companies import posting as company_posting
 from app.companies import security as company_security
 from app.companies import signup as company_signup
 from app.contests import c2_router as contests_c2
+from app.contests import record as contest_record
 from app.contests import router as contests
 from app.core import errors
 from app.core.body_limit import BodyLimit
@@ -527,6 +528,7 @@ def create_app() -> FastAPI:
     app.include_router(social_friends.public)  # /api/public/friends/stop-nudges
     app.include_router(social_friends.admin)  # /api/admin/friend-reports
     app.include_router(social_leaderboards.me)  # /api/me/leaderboard (college board, all colleges, Hide me setting)
+    app.include_router(contest_record.me)  # /api/me/contest-record (Contests C3: rating, badges, past contests)
     app.include_router(contests.me)  # /api/me/contests (the Weekly Coding Contest: register, problems, board)
     app.include_router(contests.admin)  # /api/admin/contests (Admin -> Practice -> Contests)
     app.include_router(seek_mock.me)  # /api/me/mock (Nm7 Practice: mock company tests)
