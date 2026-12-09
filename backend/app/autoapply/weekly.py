@@ -305,8 +305,7 @@ TEXT: dict[str, dict[str, str]] = {
 
 
 def per_app(site: dict[str, Any]) -> int:
-    """Minutes one application takes by hand: Admin → Auto Apply's setting (the same number as the dashboard pill's
-    "min saved"), kept within 1-60; the default when unset."""
+    """Minutes one application takes by hand: Admin → Auto Apply's setting, kept within 1-60; the default when unset."""
     try:
         n = int((site.get("auto_apply") or {}).get("minutes_per_app") or MINUTES_PER_APPLICATION)
     except (TypeError, ValueError):
