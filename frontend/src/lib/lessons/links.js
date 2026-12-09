@@ -93,6 +93,16 @@ export function continueCourse(done) {
   return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(next), done: p.done, total: p.total };
 }
 
+/** "Start the SQL course": { course, lesson, minutes } for a student who hasn't finished any lesson yet: the first live
+ *  lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then "Continue your course") or with none live. */
+export function startCourse(done) {
+  const c = sqlCourse();
+  if (!c || c.lessons.some((l) => done?.[l.id])) return null;
+  const first = c.lessons.find((l) => l.live);
+  if (!first) return null;
+  return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(first), minutes: first.minutes || c.minutesPerLesson || 5 };
+}
+
 /* ---------- Learning paths ---------- */
 
 // A roadmap step about SQL gets course tasks: one per block of chapters, shown once a lesson of the block is live.

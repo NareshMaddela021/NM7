@@ -105,8 +105,8 @@ function StudentsMenu({ L }) {
   );
 }
 
-/** variant: public | flow | expert | admin | builder | me */
-export default function Header({ variant = 'public', right, labels, lang }) {
+/** variant: public | flow | expert | admin | builder | me. `left`: a control before the logo (the dashboard's menu button). */
+export default function Header({ variant = 'public', left, right, labels, lang }) {
   const L = { ...LABELS, ...labels };
   const { pathname } = useLocation();
   const { user } = useAuth();
@@ -118,6 +118,7 @@ export default function Header({ variant = 'public', right, labels, lang }) {
   return (
     <header className="site-header" data-variant={variant} data-menu={menu} lang="en">
       <div className="bar">
+        {left}
         <Logo />
 
         {variant === 'public' && (
