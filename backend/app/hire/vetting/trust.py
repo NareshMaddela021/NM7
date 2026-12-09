@@ -531,6 +531,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     """Everything Nm7 holds about you, as one JSON file (DPDP). Internal security fields (password hash, session and
     secret keys, device hashes) are left out; they are not data about you a person can read."""
     from app.contests import record as contest_record
+    from app.contests import service as contests
     from app.seek import points, roadmap_proofs
     from app.seek.essay import router as essays
     from app.social import friends as social_friends
@@ -585,6 +586,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "friends": await social_friends.export(db, uid),  # friends, messages, blocks, reports made, challenges
         "leaderboards": await social_leaderboards.export(db, uid),  # Hide me setting (consent) and my snapshot rows
         "contestRecord": await contest_record.export(db, uid),  # Contests C3: rating, its history, badges, the switch
+        "contests": await contests.export(db, uid),  # registrations, submissions (my code), results, flags about me
     }
 
 

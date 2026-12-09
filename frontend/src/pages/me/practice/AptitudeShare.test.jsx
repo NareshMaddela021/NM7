@@ -54,7 +54,7 @@ describe('share after an aptitude answer', () => {
     await answerRight();
     expect(q('[data-testid="ap-verdict"]').textContent).toContain('Right.');
     expect(q('[data-testid="ap-share-btn"]')).not.toBeNull();
-    expect(q('[data-testid="ps-note"]').textContent).toContain('Day 2 -');
+    expect(q('[data-testid="ps-note"]').textContent).toContain('Activity streak: day 2 -');
     expect(q('[data-testid="ps-panel"]')).toBeNull();
     await click('[data-testid="ap-again"]');
     await answerRight();
@@ -65,7 +65,7 @@ describe('share after an aptitude answer', () => {
     replies.push({ panel: true, note: false, firstSolve: true, streak: 5, points: 40 });
     await show();
     await answerRight();
-    expect(q('[data-testid="ps-panel"]').textContent).toContain('Day 5 streak - All 5 done today - +40 points');
+    expect(q('[data-testid="ps-panel"]').textContent).toContain('All 5 done today - Activity streak: day 5 - +40 points');
     expect(q('[data-testid="ps-note"]')).toBeNull();
   });
 

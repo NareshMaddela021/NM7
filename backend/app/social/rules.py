@@ -329,6 +329,7 @@ SEND_KINDS = {
     "proof": "solved",
     "mock": "score",
     "essay": "score",
+    "contest": "score",
 }
 # the only pages a card can open (all inside nm7; never another site)
 CARD_ROUTES = (
@@ -336,6 +337,7 @@ CARD_ROUTES = (
     re.compile(r"^/me/practice/(?:coding|sql)/[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"),
     re.compile(r"^/me/practice/aptitude/[a-z0-9][a-z0-9-]{1,39}(?:\?q=apt-[a-z0-9-]+-[emh][1-9][0-9]{0,2})?$"),
     re.compile(r"^/me/practice/mock$"),
+    re.compile(r"^/me/practice/contests/[a-z][a-z0-9-]{2,79}$"),
     re.compile(r"^/me/learn/[a-z0-9][a-z0-9-]{1,59}$"),
 )
 TECH_TOPICS = ("ms-office", "networking-security", "cloud", "cs-fundamentals", "ai-literacy")

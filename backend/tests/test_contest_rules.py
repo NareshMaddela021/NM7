@@ -69,10 +69,13 @@ def test_kinds_registry_is_ready_for_later_kinds():
     k = K.get("coding")
     assert k.source == "coding" and k.scoring == "solved_time" and k.schedule == WEEKLY_CODING
     assert k.title_for("2026-12-13") == "Weekly Coding Contest, 13 Dec 2026"
-    assert set(K.RESERVED) == {"aptitude", "sql", "college", "beginner"} and not set(K.RESERVED) & set(K.KINDS)
+    assert set(K.RESERVED) == {"aptitude", "sql", "college", "beginner"}
+    for key in K.RESERVED:  # a later PR may register a reserved kind; then only under its own key
+        if key in K.KINDS:
+            assert K.KINDS[key].key == key
     assert K.CODING in K.weekly()
     with pytest.raises(KeyError):
-        K.get("sql")
+        K.get("not-a-kind")
     with pytest.raises(ValueError):
         K.register(K.Kind(key="x", label="X", source="coding", scoring="solved_time", audience="nobody"))
     assert "x" not in K.KINDS
@@ -337,3 +340,175 @@ def test_contest_scope_and_source_in_the_leaderboard_registry():
     assert LB.SOURCES["practice"] is LB.practice_points  # #515's own stays as it was
     per = B.period_of(contest())
     assert (per.kind, per.start, per.end) == ("custom", "2026-12-13", "2026-12-13")
+
+
+# ---------- the copy check ----------
+
+ORIG = """import sys
+
+def main():
+    data = sys.stdin.read().split()
+    n, bal = int(data[0]), int(data[1])
+    rides = 0
+    for i in range(n):
+        fare = int(data[2 + i])
+        if fare <= bal:
+            bal -= fare
+            rides += 1
+    print(rides, bal)
+
+main()
+"""
+RENAMED = """import sys
+# my own work, honest
+def main():
+    tokens = sys.stdin.read().split()   # read all
+    count, money = int(tokens[0]), int(tokens[1])
+    taken = 0
+    for j in range(count):
+        cost = int(tokens[2 + j])
+        if cost <= money:
+            money -= cost
+            taken += 1
+    print(taken, money)
+main()
+"""
+OTHER = """import sys
+data = list(map(int, sys.stdin.read().split()))
+n, b = data[0], data[1]
+fares = data[2:2 + n]
+done = [f for f in fares if False]
+left = b
+count = 0
+while fares:
+    f = fares.pop(0)
+    if f > left:
+        continue
+    left = left - f
+    count = count + 1
+print(count, left)
+"""
+
+
+def test_normalise_strips_comments_whitespace_and_renames_identifiers():
+    from app.contests import copycheck as CC
+
+    assert CC.normalise("x = 1  # note\ny = x + 2") == CC.normalise("total=5\nother =   total+9")
+    assert CC.normalise('s = "hello # not a comment"') == ["v1", "=", "STR"]
+    assert CC.normalise("/* a */ int a = b; // c") == ["int", "v1", "=", "v2", ";"]
+    assert CC.normalise("#include <bits/stdc++.h>")[0] == "#"
+    assert CC.similarity(ORIG, RENAMED) == 1.0
+    assert CC.similarity(ORIG, OTHER) < 0.5
+
+
+def test_copy_flags_need_similarity_and_count_tab_switches_but_never_disqualify():
+    from app.contests import copycheck as CC
+
+    def acc(uid, code, minute, lang="python", pid="a"):
+        return {"user_id": uid, "pid": pid, "language": lang, "code": code, "verdict": "accepted",
+                "at": START + timedelta(minutes=minute)}  # fmt: skip
+
+    subs = [acc("u1", ORIG, 10), acc("u2", RENAMED, 12), acc("u3", OTHER, 14),
+            acc("u4", ORIG, 15, lang="javascript"),  # another language: not compared
+            {**acc("u5", ORIG, 16), "verdict": "wrong"},  # not accepted: not compared
+            acc("u6", "print(1)", 3)]  # too short to compare  # fmt: skip
+    flags = CC.check(subs, {"u1": 0, "u2": 4})
+    assert [(f["users"], f["similarity"]) for f in flags] == [(["u1", "u2"], 1.0)]
+    assert flags[0]["tabs"] == {"u1": 0, "u2": 4} and set(flags[0]) == {
+        "pid",
+        "language",
+        "users",
+        "similarity",
+        "tabs",
+    }
+    assert CC.flag_pair(0.8, 0, 3) and not CC.flag_pair(0.8, 1, 2) and CC.flag_pair(0.9, 0, 0)
+    assert not CC.flag_pair(0.7, 9, 9)
+
+
+# ---------- hooks for later kinds (kind.extra) ----------
+
+
+def _kind(key, **extra):
+    return K.Kind(key=key, label=key, source="coding", scoring="solved_time", extra=extra)
+
+
+def test_entry_check_refusals_and_the_generic_routes_answer_403(monkeypatch):
+    from app.contests import service as SV
+    from app.core.errors import ApiError
+    from tests.contest_fakedb import FakeDB
+
+    assert K.refusal_of(None) is None and K.refusal_of(True) is None and K.refusal_of({"ok": True}) is None
+    assert K.refusal_of("Only for first-year students.") == "Only for first-year students."
+    assert K.refusal_of(False) == K.NOT_ELIGIBLE and K.refusal_of({"ok": False}) == K.NOT_ELIGIBLE
+    assert (
+        K.refusal_of({"ok": False, "message": "Solve 10 basics problems first."}) == "Solve 10 basics problems first."
+    )
+    assert K.refusal_of(42) == K.NOT_ELIGIBLE  # unexpected: refuse
+
+    seen = []
+
+    async def check(db, user, contest):
+        seen.append((user["_id"], user.get("name"), contest["_id"]))
+        return None if user["_id"] == "ok-user" else "Only for beginners."
+
+    monkeypatch.setitem(K.KINDS, "hooktest", _kind("hooktest", entry_check=check))
+    monkeypatch.setitem(K.KINDS, "plain", _kind("plain"))
+    db = FakeDB()
+    asyncio.run(db["users"].insert_one({"_id": "ok-user", "name": "Asha Rao"}))
+    c = {"_id": "hooktest-1", "kind": "hooktest"}
+    asyncio.run(SV.entry_check(db, c, "ok-user"))
+    with pytest.raises(ApiError) as e:
+        asyncio.run(SV.entry_check(db, c, "someone"))
+    assert e.value.status == 403 and e.value.code == "not_eligible" and "Only for beginners." in str(e.value.message)
+    assert seen == [("ok-user", "Asha Rao", "hooktest-1"), ("someone", None, "hooktest-1")]
+    asyncio.run(SV.entry_check(db, {"_id": "p", "kind": "plain"}, "someone"))  # no hook: nothing to check
+    monkeypatch.setitem(K.KINDS, "synccheck", _kind("synccheck", entry_check=lambda db, u, c: False))
+    with pytest.raises(ApiError):
+        asyncio.run(SV.entry_check(db, {"_id": "s", "kind": "synccheck"}, "ok-user"))
+
+    # register, run and submit all ask the hook first (before any timing or registration rule)
+    calls = []
+
+    async def fake_contest(db_, cid, admin=False):
+        return {"_id": cid, "kind": "hooktest"}
+
+    async def fake_check(db_, c_, uid):
+        calls.append(uid)
+        raise ApiError(403, "not_eligible", "Only for beginners.")
+
+    monkeypatch.setattr(SV, "contest_or_404", fake_contest)
+    monkeypatch.setattr(SV, "entry_check", fake_check)
+    for call in (
+        SV.register(db, "x", "u9"),
+        SV.run(db, "x", "p", "u9", "python", "print(1)"),
+        SV.submit(db, "x", "p", "u9", "python", "print(1)"),
+        SV.submit(db, "x", "p", "u9", "python", "print(1)", "practice"),
+    ):
+        with pytest.raises(ApiError) as e:
+            asyncio.run(call)
+        assert e.value.status == 403
+    assert calls == ["u9"] * 4
+
+
+def test_activity_points_hook_and_core_fallback():
+    core = _kind("corepts")
+    assert core.points_for(1, 40, 7) == S.activity_points(1, 40, 7) == 20 + 50 + 10
+    assert core.points_for(None, 40, 0) == 0
+    own = _kind("ownpts", activity_points=lambda rank, total, score: 5 if rank else 0)
+    assert own.points_for(1, 40, 7) == 5 and own.points_for(None, 40, 0) == 0
+    assert _kind("negpts", activity_points=lambda *a: -3).points_for(1, 2, 3) == 0
+    none = K.Kind(
+        key="nopts",
+        label="x",
+        source="coding",
+        scoring="solved_time",
+        activity=False,
+        extra={"activity_points": lambda *a: 9},
+    )
+    assert none.points_for(1, 40, 7) == 0
+
+
+def test_rated_defaults_to_true_and_reads_extra():
+    assert K.get("coding").rated is True
+    assert _kind("unrated", rated=False).rated is False
+    assert _kind("ratedx", rated=True).rated is True
