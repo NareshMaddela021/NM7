@@ -30,6 +30,11 @@
 // glossary); Step through plays the network scene (WebScene.jsx: boxes, flying messages, the address bar, On the wire,
 // the timing bar; lib/lessons/web/play.js); Try it is one request on the request tester (WebTryIt.jsx); Practise is 3
 // API practice tasks (WebPractise.jsx), solved on the server.
+// Aptitude, visually (lesson.scene "apt"): the same page and flow. A New words list sits under the title (the course is
+// from zero). Step through plays scene views worked out from the lesson data (lib/lessons/apt; apt/AptScene.jsx draws
+// the stage with the Work done / values tracker and the Shortcut vs long way panel); Try it is one timed question
+// (apt/AptTryIt.jsx); Practise is 3 Placement aptitude questions, solved when answered right there (apt/useAptSolved).
+// Its trap steps are named Common mistake (APT_PLAYER.labels).
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
@@ -38,6 +43,7 @@ import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
 import { DSA_PLAYER } from '../../../lib/lessons/dsa/play';
 import { WEB_PLAYER } from '../../../lib/lessons/web/play';
 import { useApiPractice } from '../../../lib/lessons/web/tester';
+import { APT_PLAYER } from '../../../lib/lessons/apt';
 import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { XL_PLAYER } from '../../../lib/excel/play';
 import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
@@ -52,6 +58,10 @@ import DsaScene from './DsaScene';
 import WebScene from './WebScene';
 import WebTryIt from './WebTryIt';
 import NewWords from './NewWords';
+import AptScene from './apt/AptScene';
+import AptTryIt from './apt/AptTryIt';
+import AptNewWords from './apt/NewWords';
+import useAptSolved from './apt/useAptSolved';
 import CodeTryIt from './CodeTryIt';
 import ExcelScene from './ExcelScene';
 import ExcelTryIt from './ExcelTryIt';
@@ -67,7 +77,10 @@ const SQL_PLAYER = {
   frames: (from, step, withReveal) => framesOf(from, [...(step.actions || []), ...(withReveal ? step.reveal || [] : [])]),
   reveal: (from, step) => framesOf(from, step.reveal || []),
 };
-const playerOf = (lesson) => (lesson.scene === 'dsa' ? DSA_PLAYER : lesson.scene === 'excel' ? XL_PLAYER : lesson.scene === 'web' ? WEB_PLAYER : SQL_PLAYER);
+const PLAYERS = { dsa: DSA_PLAYER, excel: XL_PLAYER, web: WEB_PLAYER, apt: APT_PLAYER };
+const playerOf = (lesson) => PLAYERS[lesson.scene] || SQL_PLAYER;
+/** A step's name: the course's own (Aptitude, visually says Common mistake for a trap step), else the engine's. */
+const labelOf = (lesson, k) => playerOf(lesson).labels?.[k] || LABELS[k];
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -136,7 +149,7 @@ function Watch({ lesson, states, p, dispatch, t }) {
   return (
     <section className="mcard cx-watch" aria-labelledby="cx-step-title">
       <div className="cx-step-head">
-        <span className={`cx-label cx-label-${step.label}`} data-testid="cx-label">{LABELS[step.label]}</span>
+        <span className={`cx-label cx-label-${step.label}`} data-testid="cx-label">{labelOf(lesson, step.label)}</span>
         <span className="small muted">{t('cx.step', { n: p.step + 1, m: n })}</span>
       </div>
       <h2 className="cx-step-title" id="cx-step-title">{step.title}</h2>
@@ -147,7 +160,9 @@ function Watch({ lesson, states, p, dispatch, t }) {
           ? <ExcelScene lesson={lesson} frame={view.s} t={t} />
           : lesson.scene === 'web'
             ? <WebScene lesson={lesson} view={view.s} fx={view.fx} t={t} />
-            : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
+            : lesson.scene === 'apt'
+              ? <AptScene frame={view.s} step={step} t={t} />
+              : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
       {step.where?.length > 0 && (
         <section className="dx-where" data-testid="dx-where">
           <h3 className="dx-h">{t('dx.where')}</h3>
@@ -191,7 +206,7 @@ function Watch({ lesson, states, p, dispatch, t }) {
           <li key={c.n}>
             <button type="button" className="cx-chip" data-state={c.state} aria-current={c.state === 'now' ? 'step' : undefined} disabled={!c.clickable} onClick={() => dispatch({ type: 'go', to: c.n - 1 })} data-testid={`cx-chip-${c.n}`}>
               <span className="cx-chip-n">{c.state === 'locked' ? <IcLock size={12} label={t('cx.notReached')} /> : c.n}</span>
-              <span className="cx-chip-l">{LABELS[c.label]}</span>
+              <span className="cx-chip-l">{labelOf(lesson, c.label)}</span>
             </button>
           </li>
         ))}
@@ -202,7 +217,7 @@ function Watch({ lesson, states, p, dispatch, t }) {
 
 const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
 const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
-const TRY_SUB = { dsa: 'dx.subTry', excel: 'xl.subTry', web: 'wx.subTry' };
+const TRY_SUB = { dsa: 'dx.subTry', excel: 'xl.subTry', web: 'wx.subTry', apt: 'ax.subTry' };
 const partSub = (lesson, k) => (k === 'try' && TRY_SUB[lesson.scene]) || PART_SUB[k];
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
@@ -278,7 +293,8 @@ function Lesson({ lesson, course }) {
   const coding = useCoding();
   const excel = useExcel(lesson.course === 'excel'); // Excel lessons: Practise is Excel tasks (lib/excel/store.js)
   const api = useApiPractice(lesson.scene === 'web'); // How the web works and APIs: its Practise is API practice tasks
-  const solvedList = (lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : coding.solved) || [];
+  const aptSolved = useAptSolved(lesson.scene === 'apt' ? lesson.practice : null); // Aptitude: Placement aptitude answers
+  const solvedList = (lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : lesson.scene === 'apt' ? aptSolved : coding.solved) || [];
   const wasDone = !!progress.done[lesson.id];
   const watched = watchDone(p, lesson) || marks.watched;
   const complete = wasDone || save.state === 'saved';
@@ -335,6 +351,7 @@ function Lesson({ lesson, course }) {
         </nav>
         <h1 className="display me-h1 cx-h1">{lesson.title}</h1>
         <p className="small muted cx-goal">{lesson.goal}</p>
+        {lesson.scene === 'apt' && <AptNewWords words={lesson.newWords} t={t} />}
         <div className="cx-head-meta">
           <div className="cx-head-chips" data-testid="cx-head-chips">
             <span className="mchip mchip-accent">{t(`cx.lvl.${level}`)}</span>
@@ -344,7 +361,7 @@ function Lesson({ lesson, course }) {
           <LessonInfoButton info={info} t={t} />
         </div>
       </header>
-      <NewWords words={lesson.newWords} t={t} />
+      {lesson.scene !== 'apt' && <NewWords words={lesson.newWords} t={t} />}
       <nav className="cx-topbar" aria-label={t('cx.lessonSteps')}>
         <ol style={{ '--parts': parts.length }}>
           {parts.map((k, n) => (
@@ -377,7 +394,9 @@ function Lesson({ lesson, course }) {
               ? <ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
               : lesson.scene === 'web'
                 ? <WebTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-                : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
+                : lesson.scene === 'apt'
+                  ? <AptTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+                  : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
           {part === 'practise' && (
             <>
               <Practise lesson={lesson} t={t} solved={solvedList} />

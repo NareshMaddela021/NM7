@@ -6,11 +6,12 @@ import SQL_COURSE from '../../content/courses/sql/course.json';
 import DSA_COURSE from '../../content/courses/dsa/course.json';
 import EXCEL_COURSE from '../../content/courses/excel/course.json';
 import WEB_COURSE from '../../content/courses/web/course.json';
+import APTITUDE_COURSE from '../../content/courses/aptitude/course.json';
 import { sameResult } from '../sql/sqlcore';
 
 const LESSON_FILES = import.meta.glob('../../content/courses/*/lessons/*.json', { import: 'default' });
 const pathOf = (course, id) => `../../content/courses/${course}/lessons/${id}.json`;
-const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, excel: EXCEL_COURSE, web: WEB_COURSE };
+const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, excel: EXCEL_COURSE, web: WEB_COURSE, aptitude: APTITUDE_COURSE };
 
 export const POINTS_PER_LESSON = 5; // backend app/seek/points_rules.py LESSON
 export const BASE = '/me/courses';
@@ -74,8 +75,8 @@ function entry(l, file) {
   });
 }
 
-/** A course's chapters are numbered from `chapterBase` (1, or 0 for How the web works and APIs, whose first chapter is
- *  Starting from zero); chapterOf finds a chapter by that number. */
+/** A course's chapters are numbered from `chapterBase` (1, or 0 for How the web works and APIs and Aptitude, visually,
+ *  whose first chapters are Starting from zero and Number basics); chapterOf finds a chapter by that number. */
 export const chapterOf = (course, n) => course?.chapters.find((c) => c.n === n) || null;
 
 function buildCourse(file) {
