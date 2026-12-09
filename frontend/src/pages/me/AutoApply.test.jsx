@@ -2,8 +2,8 @@
 // One Auto Apply page (/me/auto-apply/v2): old URLs (/me/auto-apply, ?tab=, sub paths, #needs / #ready) land on the
 // matching tab; 2.0 has the "Resume score" tab (the fix list with the ATS score) and "See what to fix" stays inside
 // 2.0; "Earlier" shows the first Auto Apply's lists for people who set it up; people the launch switch doesn't let in
-// see the first Auto Apply as tabs on the same URL (never a dead end); the menu, the phone bar and the dashboard links
-// open the merged page.
+// see the first Auto Apply as tabs on the same URL (never a dead end); the menu, the phone bar and the Home Auto Apply
+// card open the merged page.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -177,10 +177,19 @@ describe('links to Auto Apply open the merged page', () => {
     expect(phoneTabs(true)).toContain('auto');
     expect(ME_NAV.filter(([, to]) => to === '/me/auto-apply')).toEqual([]);
   });
-  it('the dashboard status pill without 2.0 goes to the lists tab', async () => {
-    const { pillLinks } = await import('./StatusPill');
-    const l = pillLinks({ v2: false, ready: 1, needYou: 1, needsAnswer: 1 });
-    expect(l.ready).toBe('/me/auto-apply/v2?tab=applied#ready');
-    expect(l.needYou).toBe('/me/auto-apply/v2?tab=applied#needs');
+  it('the Home Auto Apply card without 2.0 goes to the lists tab', async () => {
+    // a fresh copy of the card with the server on (this file's http mock is offline), fake numbers
+    vi.resetModules();
+    const SUM = { setUp: true, on: true, today: { applied: 4, needsAnswer: 2, ready: 3, waiting: 0 }, week: { applied: 0, viewed: 0, shortlisted: 0, interviews: 0, tips: [] } };
+    vi.doMock('../../services/http', async (real) => ({ ...(await real()), LIVE: true, http: vi.fn(async (url) => (url === '/api/me/auto-apply/summary' ? SUM : {})) }));
+    const { default: AutoSummaryCard } = await import('./AutoSummaryCard');
+    const el = document.createElement('div'); document.body.appendChild(el);
+    const r = createRoot(el);
+    await act(async () => { r.render(<MemoryRouter><AutoSummaryCard /></MemoryRouter>); });
+    for (let i = 0; i < 5 && !el.querySelector('[data-testid="aa-summary"]'); i += 1) await act(async () => { await new Promise((res) => setTimeout(res, 0)); });
+    const hrefs = [...el.querySelectorAll('.maa-today a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual(['/me/jobs', '/me/auto-apply/v2?tab=applied#needs', '/me/auto-apply/v2?tab=applied#ready']);
+    act(() => r.unmount()); el.remove();
+    vi.doUnmock('../../services/http'); vi.resetModules();
   });
 });

@@ -12,7 +12,6 @@ import { LIVE, useAuth } from '../../lib/auth';
 import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell from '../../components/AppShell';
-import StatusPill from './StatusPill';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
 import { IcArrowUp, IcBell, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
@@ -283,7 +282,6 @@ export default function MeLayout() {
             <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} onClick={reloadMe}>Try again</button>
           </div>
         )}
-        {!me.loading && <StatusPill routeKey={pathname} />}
         {!me.loading && <HeadingContext.Provider value={(p) => pageHeading(menu, ME_NAV, p)}><MenuContext.Provider value={menu}><Outlet /></MenuContext.Provider></HeadingContext.Provider>}
       </AppShell>
       {/* phones: bottom tabs */}
