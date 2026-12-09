@@ -78,6 +78,7 @@ from app.companies import demo as company_demo
 from app.companies import posting as company_posting
 from app.companies import security as company_security
 from app.companies import signup as company_signup
+from app.contests import beginner_api as contests_beginner
 from app.contests import c2_router as contests_c2
 from app.contests import record as contest_record
 from app.contests import router as contests
@@ -523,6 +524,7 @@ def create_app() -> FastAPI:
     app.include_router(seek_aptitude.me)  # /api/me/aptitude (Nm7 Practice: aptitude answers and tests)
     app.include_router(seek_daily.me)  # /api/me/daily (Nm7 Practice: daily set, streak)
     app.include_router(seek_basics.me)  # /api/me/basics (Nm7 Practice: Programming basics checkpoints, certificate)
+    app.include_router(contests_beginner.router)  # /api/contests/beginner (the Beginner Contest, new to coding only)
     app.include_router(lessons_router.me)  # /api/me/lessons (nm7 Courses: lessons done, 5 points once per lesson)
     app.include_router(lessons_admin.admin)  # /api/admin/lessons (Admin -> Practice -> Courses: hide, edit words)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)

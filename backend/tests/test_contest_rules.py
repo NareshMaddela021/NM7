@@ -74,6 +74,7 @@ def test_kinds_registry_is_ready_for_later_kinds():
         if key in K.KINDS:
             assert K.KINDS[key].key == key
     assert K.CODING in K.weekly()
+    assert all(K.KINDS[k].key == k for k in set(K.RESERVED) & set(K.KINDS))  # later PRs register their own kinds
     with pytest.raises(KeyError):
         K.get("not-a-kind")
     with pytest.raises(ValueError):
