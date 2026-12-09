@@ -10,6 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const calls = [];
 let overview;
+let beginner = () => ({ contest: null });
 let record = () => ({});
 
 const NEXT = {
@@ -32,6 +33,7 @@ vi.mock('../../../services/http', async (real) => ({
   http: vi.fn(async (url, opts = {}) => {
     calls.push({ url, method: opts.method || 'GET', body: opts.body });
     if (url === '/api/me/contests') return overview();
+    if (url === '/api/contests/beginner') return beginner();
     if (url.startsWith('/api/me/contest-record')) return record();
     return {};
   }),
@@ -95,6 +97,17 @@ describe('Contests home', () => {
     expect(q('[data-testid="ct-alert"] a').getAttribute('href')).toBe('/me/practice/contests/coding-2026-12-13');
   });
 
+  it('shows the Beginner Contest card, which links to its own page', async () => {
+    beginner = () => ({ contest: { id: 'beginner-2026-12-12', title: 'Beginner Contest, 12 Dec 2026', startAt: Date.UTC(2026, 11, 12, 12, 30), endAt: Date.UTC(2026, 11, 12, 13, 30),
+      minutes: 60, phase: 'upcoming', secondsToStart: 3 * 86400, secondsLeft: 0, eligible: true, registered: false, canRegister: true, outline: [], problems: [] } });
+    await show();
+    expect(calls.some((c) => c.url === '/api/contests/beginner')).toBe(true);
+    expect(q('[data-testid="bc-title"]').textContent).toBe('Beginner Contest, 12 Dec 2026');
+    expect(q('[data-testid="bc-open"]').getAttribute('href')).toBe('/me/practice/contests/beginner');
+    expect(q('[data-testid="bc-register"]')).not.toBeNull();
+    beginner = () => ({ contest: null });
+  });
+
   it('shows my own contest rating and badges with a link to my past contests (C3)', async () => {
     record = () => ({ rating: { rating: 1243, contests: 3, best: 1250, rated: true }, counts: { top10: 2, top100: 0, streak4: 1 }, past: [], more: false });
     await show();
@@ -110,6 +123,7 @@ describe('Contests home', () => {
     expect(q('[data-testid="ct-none"]').textContent).toContain('Every Sunday, 8:00 to 9:30 pm IST');
     expect(q('[data-testid="ct-past"]').textContent).toContain('No past contests yet');
   });
+
   it('opens an Aptitude Sprint and an SQL Challenge on their own pages (C2 registers them on load)', async () => {
     overview = () => base({
       next: { ...NEXT, id: 'aptitude-2026-12-16', kind: 'aptitude', title: 'Aptitude Sprint', phase: 'live', secondsLeft: 600, registered: true },

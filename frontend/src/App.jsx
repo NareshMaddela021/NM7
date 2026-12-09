@@ -161,6 +161,8 @@ const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
 const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
 const MeBasics = lazy(() => import('./pages/me/practice/BasicsHome')); // Programming basics: 25 topics, same problem page
 const MeBasicsCheckpoint = lazy(() => import('./pages/me/practice/BasicsCheckpoint'));
+const MeBeginnerContest = lazy(() => import('./pages/me/practice/contests/BeginnerContest')); // the Beginner Contest (new to coding)
+const MeBeginnerProblem = lazy(() => import('./pages/me/practice/contests/BeginnerProblem'));
 const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
 const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
 const MeDaily = lazy(() => import('./pages/me/practice/DailyHome')); // Daily practice: today's 5 items, streak
@@ -626,6 +628,8 @@ export default function App() {
           <Route path="practice/basics" element={<MeBasics />} />
           <Route path="practice/basics/checkpoint/:topic" element={<MeBasicsCheckpoint />} />
           <Route path="practice/basics/:id" element={<MeCodingProblem />} />
+          <Route path="practice/contests/beginner" element={<MeBeginnerContest />} />
+          <Route path="practice/contests/beginner/:pid" element={<MeBeginnerProblem />} />
           <Route path="practice/sql" element={<MeSql />} />
           <Route path="practice/sql/:id" element={<MeSqlProblem />} />
           <Route path="practice/mock" element={<MeMock />} />
