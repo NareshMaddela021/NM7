@@ -1,10 +1,11 @@
 // nm7 Courses K3: the small pieces other pages use to link to lessons (lib/lessons/links.js decides which lessons;
 // a lesson that isn't live is never linked). SQL topic page: See how it works. SQL problem page: Review: <lesson>
-// (suggested after 2 wrong Submits). Daily practice: Today's lesson. Home: Continue your course. Learning paths: the
+// (suggested after 2 wrong Submits). Daily practice: Today's lesson. Home: Start the SQL course, then Continue your course. Learning paths: the
 // course tasks of an SQL step. Mock test report and SQL Challenge: lesson links. English only, like the practice pages.
 import { Link } from 'react-router-dom';
 import { IcArrowRight, IcBook, IcCheck, IcPlay } from '../../../components/icons';
-import { continueCourse, courseTasks, isSqlStep, liveLessons, topicLessons } from '../../../lib/lessons/links';
+import { continueCourse, courseTasks, isSqlStep, liveLessons, startCourse, topicLessons } from '../../../lib/lessons/links';
+import { useCourseT } from '../../../lib/lessons/strings';
 import { useLessons } from '../../../lib/lessons/store';
 import '../../../styles/courses.css';
 
@@ -81,9 +82,31 @@ export function ContinueCourseView({ done }) {
   );
 }
 
+/** Home before the first lesson: "Start the SQL course" with the first live lesson and a Start button (PR H). */
+export function StartCourseView({ done }) {
+  const t = useCourseT();
+  const s = startCourse(done);
+  if (!s) return null;
+  return (
+    <section className="card stack g8" aria-label={t('cx.homeStart')} data-testid="home-course-start">
+      <strong>{t('cx.homeStart')}</strong>
+      <span className="small">{t('cx.homeLesson', { n: s.lesson.n, title: s.lesson.title })}, {t('cx.minutes', { n: s.minutes })}</span>
+      <span className="row g8 wrap">
+        <Link className="btn btn-signal btn-sm" style={{ minHeight: 44 }} to={s.lesson.to} data-testid="home-course-start-go">{t('cx.start')}<IcArrowRight size={16} /></Link>
+        <Link className="btn btn-outline btn-sm" style={{ minHeight: 44 }} to={s.course.to}>{t('cx.homeAll')}</Link>
+      </span>
+    </section>
+  );
+}
+
+/** Home's course card: Start before any lesson is done, Continue after, nothing once every live lesson is done. */
+export function HomeCourseView({ done }) {
+  return startCourse(done) ? <StartCourseView done={done} /> : <ContinueCourseView done={done} />;
+}
+
 export default function ContinueCourse() {
   const { done, loading } = useLessons();
-  return loading ? null : <ContinueCourseView done={done} />;
+  return loading ? null : <HomeCourseView done={done} />;
 }
 
 /** Learning paths: an SQL step's course tasks, done from lesson progress (no proof needed: the lessons are on nm7). */

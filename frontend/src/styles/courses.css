@@ -48,7 +48,7 @@ a.cx-lesson:hover { background: var(--sunken); }
 .cx-part-s { font-size: 12px; font-weight: 600; opacity: .8; }
 @media (max-width: 560px) { .cx-topbar button { flex-direction: column; gap: 4px; font-size: 12.5px; padding: 6px 4px; text-align: center; } .cx-part-s { font-size: 11px; } }
 
-/* header: breadcrumb, chips; the two columns (the right one stacks below on phones) */
+/* header: breadcrumb, chips; the lesson and the Lesson info panel */
 .cx-crumbs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13.5px; color: var(--text2); }
 .cx-crumbs li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .cx-crumbs a { color: var(--text2); text-decoration: none; font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
@@ -57,9 +57,9 @@ a.cx-lesson:hover { background: var(--sunken); }
 .cx-sep { color: var(--text3); flex: none; }
 .cx-head-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cx-head-chips .mchip { display: inline-flex; align-items: center; gap: 4px; }
-.cx-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.cx-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .cx-main { min-width: 0; }
-.cx-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; }
+.cx-side { display: flex; flex-direction: column; gap: 16px; }
 .cx-side-card { gap: 12px; }
 .cx-side-steps { margin: 0; font-weight: 700; }
 .cx-side-h { margin: 4px 0 0; font-size: 13px; font-weight: 800; color: var(--text2); }
@@ -68,7 +68,25 @@ a.cx-lesson:hover { background: var(--sunken); }
 .cx-side-lessons .cx-l-t { font-size: 13.5px; }
 .cx-keys ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.5; }
 .cx-stepnav { padding-top: 4px; }
-@media (max-width: 960px) { .cx-layout { grid-template-columns: 1fr; } .cx-side { position: static; } }
+
+/* the Lesson info panel (LessonInfoPanel.jsx): a column from 1200 px (open by default), a slide-over from the right
+   below; closed, the lesson uses the full width */
+.cx-page[data-info="closed"] { max-width: none; }
+@media (min-width: 1200px) { .cx-page[data-info="open"] .cx-layout { grid-template-columns: minmax(0, 1fr) 300px; } }
+.cx-head-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cx-info-btn { min-height: 38px; padding: 0 14px; gap: 6px; font-size: 13.5px; }
+.cx-info { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cx-info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cx-info-title { margin: 0; font-size: 15px; font-weight: 800; }
+.cx-info-close { flex: none; width: 40px; min-height: 40px; padding: 0; justify-content: center; border-radius: 10px; }
+.cx-info-btn:focus-visible, .cx-info-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cx-info[data-mode="dock"] { position: sticky; top: calc(var(--app-top, 0px) + 12px); max-height: calc(100dvh - var(--app-top, 0px) - 24px); overflow-y: auto; scrollbar-width: thin; }
+.cx-info[data-mode="dock"][data-open="false"] { display: none; }
+.cx-info[data-mode="over"] { position: fixed; z-index: 41; top: var(--app-top, 64px); right: 0; bottom: 0; width: min(300px, 90vw); overflow-y: auto;
+  overscroll-behavior: contain; padding: 14px 14px 24px; background: var(--bg); border-left: 1px solid var(--border); box-shadow: var(--shadow);
+  transform: translateX(105%); visibility: hidden; transition: transform 220ms var(--ease), visibility 0s linear 220ms; }
+.cx-info[data-mode="over"][data-open="true"] { transform: none; visibility: visible; transition: transform 220ms var(--ease); }
+.cx-info-scrim { position: fixed; z-index: 40; top: var(--app-top, 64px); right: 0; bottom: 0; left: 0; margin: 0; padding: 0; border: 0; background: rgba(27, 23, 48, .28); }
 
 .cx-watch { gap: 12px; }
 .cx-step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -250,6 +268,7 @@ a.cx-lesson:hover { background: var(--sunken); }
 
 @media (prefers-reduced-motion: reduce) {
   .cx-scene *, .cx-topbar *, .cx-chip, .cx-option, .cx-side *, .cx-complete * { animation: none !important; transition: none !important; }
+  .cx-info, .cx-info-scrim { animation: none !important; transition: none !important; } /* the slide-over just appears */
   .cx-row.cx-leave { display: none; }
   .cx-links path.cx-draw { stroke-dashoffset: 0; }
 }
