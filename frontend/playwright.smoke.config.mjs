@@ -17,5 +17,8 @@ export default defineConfig({
     ...Object.entries(SIZES).map(([name, use]) => ({ name, use, testMatch: /(^|\/)pages\.smoke\.mjs/, dependencies: ['setup'] })),
     // the deep journeys (journeys-*.smoke.mjs): each role's main tasks, read-only, with sideways-scroll and emoji checks
     ...Object.entries(SIZES).map(([name, use]) => ({ name: `j-${name}`, use, testMatch: /journeys-.*\.smoke\.mjs/, dependencies: ['setup'] })),
+    // the practice API (Courses): signed out refused, sandbox data only, other hosts refused, rate limited; runs alone with
+    // --project=practice-api. Writes only inside the demo student's practice sandbox (a made-up job, then Reset).
+    { name: 'practice-api', testMatch: /practice-api\.smoke\.mjs/, dependencies: ['setup'] },
   ],
 });

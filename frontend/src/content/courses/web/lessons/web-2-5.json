@@ -1,0 +1,235 @@
+{
+ "id": "web-2-5",
+ "course": "web",
+ "chapter": 2,
+ "n": 5,
+ "title": "The body",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "The data part of a request or a response, and JSON, the way most servers write data.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "body",
+  "JSON"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "The data part",
+   "text": "Some requests carry data: the new job, the changed student. That data is the body. It comes after the headers and one empty line. Responses have a body too: the page or the data you asked for.",
+   "frames": [
+    {
+     "wire": {
+      "request": "POST /api/jobs HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\"title\": \"QA intern\", \"company\": \"Testwise\", \"city\": \"Chennai\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "JSON",
+   "text": "Most servers write data as JSON: names in double quotes, a colon, then the value, all inside curly brackets. Text values go in quotes; numbers do not, like {\"id\": 3, \"city\": \"Pune\"}.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs + JSON body",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "add a row",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201 Created",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "POST /api/jobs HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\"title\": \"QA intern\", \"company\": \"Testwise\", \"city\": \"Chennai\"}",
+      "response": "HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\": 7, \"title\": \"QA intern\", \"city\": \"Chennai\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Which methods carry a body",
+   "text": "POST and PUT send a body. GET and DELETE usually don't: everything they need is in the path.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/7 (no body)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK + body",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Spot the good JSON",
+   "text": "Three students wrote the body for a city filter.",
+   "frames": [],
+   "guess": {
+    "question": "Which one is valid JSON?",
+    "options": [
+     "{\"city\": \"Pune\"}",
+     "{city: Pune}",
+     "{'city': 'Pune'}"
+    ],
+    "answer": 0,
+    "right": "JSON needs double quotes around the name and around text values.",
+    "wrong": "JSON wants double quotes, around the name and the text: {\"city\": \"Pune\"}. No quotes, or single quotes, are not JSON."
+   }
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: one missing comma",
+   "text": "One missing quote, comma or bracket breaks the whole body, and the server answers 400 Bad Request. Also keep numbers like ids without quotes: 3, not \"3\".",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST with a broken body",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "400 Bad Request",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "request": "POST /api/jobs HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\"title\": \"QA intern\" \"city\": \"Chennai\"}",
+      "response": "HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\"error\": \"The body is not valid JSON.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The response body",
+   "text": "The response body is what you came for. A list comes as many items inside square brackets; one item comes as a single pair of curly brackets.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "[ {...}, {...} ]",
+      "kind": "data"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "The body is the data, after the headers.",
+  "JSON: double quotes, colons, commas, brackets.",
+  "A broken body gets 400 Bad Request."
+ ],
+ "keyPoints": [
+  "Body: the data part of a request or response.",
+  "POST and PUT carry a body; GET and DELETE usually do not.",
+  "JSON text needs double quotes; numbers do not."
+ ],
+ "tryIt": {
+  "task": "Create a job in Hyderabad. The body in the tester is broken: fix it so the job has a title, a company and a city, then press Send.",
+  "start": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"title\": \"Support intern\",\n  \"company\": \"Helpdeskly\"\n  \"city\": \"Hyderabad\"\n}"
+  },
+  "check": {
+   "method": "POST",
+   "path": "/api/jobs",
+   "status": 201,
+   "body": {
+    "has": {
+     "city": "Hyderabad"
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "The JSON is broken. Look at the end of each line: every field except the last needs a comma."
+   },
+   {
+    "when": {
+     "status": 422
+    },
+    "text": "A field is missing. A job needs a title, a company and a city."
+   },
+   {
+    "when": {
+     "status": 415
+    },
+    "text": "Keep the header Content-Type: application/json."
+   }
+  ],
+  "hint": "One comma is missing after \"Helpdeskly\".",
+  "solution": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"title\": \"Support intern\",\n  \"company\": \"Helpdeskly\",\n  \"city\": \"Hyderabad\"\n}"
+  }
+ },
+ "practice": [
+  "api-e20",
+  "api-e22",
+  "api-e24"
+ ]
+}

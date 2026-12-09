@@ -1,0 +1,197 @@
+{
+ "id": "web-2-4",
+ "course": "web",
+ "chapter": 2,
+ "n": 4,
+ "title": "Headers",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "The extra lines in every request and response, and the one you must not forget: Content-Type.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "header",
+  "Content-Type"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Extra lines after the first one",
+   "text": "After the first line, a request has headers: extra information, one per line, written as Name: value. The response has headers too. In the On the wire panel the header names are marked.",
+   "frames": [
+    {
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si\nAccept: text/html\nUser-Agent: Chrome"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Headers the browser adds",
+   "text": "Host: nm7.si says which website you want, since one server can hold many. Accept says which kinds of answer the browser can read. User-Agent says which browser it is.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobs + headers",
+      "kind": "ask"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si\nAccept: text/html\nUser-Agent: Chrome"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Headers the server adds",
+   "text": "Content-Type says what kind of data comes back, like text/html for a page or application/json for plain data. Content-Length says how big it is.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK + headers",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si\nAccept: text/html\nUser-Agent: Chrome",
+      "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nContent-Length: 5120"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Which header?",
+   "text": "You send the details of a new job to the server with POST.",
+   "frames": [],
+   "guess": {
+    "question": "Which header tells the server what kind of data you are sending?",
+    "options": [
+     "Host",
+     "Content-Type",
+     "Content-Length"
+    ],
+    "answer": 1,
+    "right": "Content-Type, for example Content-Type: application/json. Host is the website, and Content-Length is only the size.",
+    "wrong": "Host names the website and Content-Length gives the size. The kind of data is Content-Type."
+   }
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: forgetting Content-Type",
+   "text": "Send data without Content-Type and many servers refuse it with 415 Unsupported Media Type, because they can't tell what the data is. The practice server does exactly that.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/students (no Content-Type)",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "415 Unsupported Media Type",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "request": "POST /api/students HTTP/1.1\nHost: practice.nm7.si\n\n{\"name\": \"Nisha Verma\"}",
+      "response": "HTTP/1.1 415 Unsupported Media Type"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Names in any case, values exactly",
+   "text": "content-type and Content-Type are the same header name. The value is different: copy it exactly, like application/json.",
+   "frames": [
+    {
+     "wire": {
+      "request": "POST /api/students HTTP/1.1\nHost: practice.nm7.si\ncontent-type: application/json"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Headers are Name: value lines after the first line.",
+  "Content-Type says what kind of data is sent.",
+  "Sending data without Content-Type often gets 415."
+ ],
+ "keyPoints": [
+  "Header: one line of extra information.",
+  "Host, Accept and User-Agent come from the browser.",
+  "Always send Content-Type with data."
+ ],
+ "tryIt": {
+  "task": "Create a student with POST. The tester has the data ready but is missing one header. Add a header named Content-Type with the value application/json, then press Send.",
+  "start": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/students",
+   "headers": [],
+   "body": "{\n  \"name\": \"Nisha Verma\",\n  \"email\": \"nisha@example.test\"\n}"
+  },
+  "check": {
+   "method": "POST",
+   "path": "/api/students",
+   "requestHeaders": {
+    "Content-Type": "^application/json"
+   },
+   "status": 201
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 415
+    },
+    "text": "The server can't tell what kind of data you sent. Add a header row: name Content-Type, value application/json."
+   },
+   {
+    "when": {
+     "failed": "requestHeaders"
+    },
+    "text": "Check the header name and value: Content-Type and application/json."
+   },
+   {
+    "when": {
+     "status": 422
+    },
+    "text": "A field is empty. Keep the name and the email in the data."
+   }
+  ],
+  "hint": "Press Add header, then type Content-Type and application/json.",
+  "solution": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/students",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"name\": \"Nisha Verma\",\n  \"email\": \"nisha@example.test\"\n}"
+  }
+ },
+ "practice": [
+  "api-e23",
+  "api-e31",
+  "api-e32"
+ ]
+}
