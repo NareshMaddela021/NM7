@@ -283,8 +283,8 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end A1 ----
 
-# ---- A2: Aptitude, visually, chapters 4 to 7 (15 lessons; aptitude-4-1 is in A1). Appended after A1's ids so
-# LESSONS["aptitude"] stays in course order once A1 adds chapters 0 to 3 before 4-1. ----
+# ---- A2: Aptitude, visually, chapters 4 to 7 (15 lessons; aptitude-4-1 is in A1). Appended after A1's ids
+# (chapters 0 to 3, then 4-1), so LESSONS["aptitude"] stays in course order. ----
 LESSONS["aptitude"] = LESSONS["aptitude"] + (
     "aptitude-4-2",
     "aptitude-4-3",
