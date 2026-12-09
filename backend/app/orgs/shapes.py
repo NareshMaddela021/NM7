@@ -211,6 +211,7 @@ class FeaturesIn(CamelModel):
     interview_scheduling: bool | None = None
     recruiter_feedback: bool | None = None
     practice_insights: bool | None = None
+    college_contests: bool | None = None
 
 
 # ---------- helpers ----------
@@ -256,6 +257,7 @@ def _features_out(o: dict[str, Any]) -> dict[str, bool]:
         "interviewScheduling": f["interview_scheduling"],
         "recruiterFeedback": f["recruiter_feedback"],
         "practiceInsights": f["practice_insights"],
+        "collegeContests": f["college_contests"],
     }
 
 
@@ -294,6 +296,7 @@ def overrides_out(o: dict[str, Any]) -> dict[str, bool | None]:
         "interviewScheduling": f.get("interview_scheduling"),
         "recruiterFeedback": f.get("recruiter_feedback"),
         "practiceInsights": f.get("practice_insights"),
+        "collegeContests": f.get("college_contests"),
     }
 
 

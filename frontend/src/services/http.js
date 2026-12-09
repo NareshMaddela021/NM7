@@ -119,6 +119,7 @@ export async function http(path, { method = 'GET', body, signal, timeout = TIMEO
       const msg = e?.code === 'invalid_input' && whole.length ? whole.join(' ') : e?.code === 'invalid_input' && fields?.length ? `Please check ${fields.map(label).join(', ')}.` : e?.message;
       const err = new ApiError(res.status, e?.code || 'error', msg || 'Something went wrong. Please try again.', e?.fields);
       if (Array.isArray(e?.photos)) err.photos = e.photos; // photo import: which photos look like ID cards
+      if (e?.failed || e?.checks) err.details = { failed: e.failed, checks: e.checks }; // college contests: the publish gate
       throw err;
     }
     return data;
