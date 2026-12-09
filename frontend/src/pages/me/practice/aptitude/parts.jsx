@@ -2,10 +2,13 @@
 // breaks), a pseudocode snippet or a technical question's SQL / code (monospace, spaces kept, as plain text), the reading passage (sticky beside the questions on a wide screen, folded on a phone), DI data, the four
 // options, and the explanation shown after an answer (solution, shortcut, the common mistake, why my option is wrong).
 // The timed test's countdown and question map are here too: the aptitude test and the mock company tests share them.
+// A Networking and security question that a live How the web works and APIs lesson covers links it under the
+// explanation (Review: <lesson>, nm7 Courses W3).
 import { Link } from 'react-router-dom';
 import { parseBold } from '../../../../lib/bold';
 import { LETTERS, PSEUDOCODE_TOPIC, clock } from '../../../../lib/aptitude';
-import { IcCheck, IcClock, IcX } from '../../../../components/icons';
+import { IcBook, IcCheck, IcClock, IcX } from '../../../../components/icons';
+import { mcqReviewLesson } from '../../../../lib/lessons/links';
 import DataView from './DataView';
 
 export function RichText({ text, className = 'ap-text' }) {
@@ -88,6 +91,7 @@ export function Options({ q, chosen, onChoose, locked = false, result = false, n
 export function Explain({ q, chosen }) {
   const wrong = chosen !== null && chosen !== undefined && chosen !== q.answer;
   const why = wrong ? q.distractors?.[String(chosen)] : '';
+  const review = q.topic === 'networking-security' ? mcqReviewLesson(q.id) : null; // lib/lessons/web/bank.js MCQ_TOPIC
   return (
     <div className="stack g12" data-testid="ap-explain">
       {why && (
@@ -110,6 +114,7 @@ export function Explain({ q, chosen }) {
           <p>{q.mistake.text}</p>
         </div>
       )}
+      {review && <Link className="small row g4 cx-review" to={review.to} data-testid="ap-review-lesson"><IcBook size={14} />Review: {review.title}</Link>}
     </div>
   );
 }

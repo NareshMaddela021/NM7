@@ -1,0 +1,227 @@
+{
+ "id": "web-2-3",
+ "course": "web",
+ "chapter": 2,
+ "n": 3,
+ "title": "Status codes: 200, 404, 500",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "Three digits at the top of every response say how it went, and whose fault it was.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "status code"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Three digits say how it went",
+   "text": "Every response starts with a status code: three digits. The first digit tells you the kind of answer: 2 means it worked, 3 means look somewhere else, 4 means the request was wrong, and 5 means the server failed.",
+   "frames": [
+    {
+     "wire": {
+      "response": "HTTP/1.1 200 OK\nContent-Type: application/json"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "200, 201 and 204",
+   "text": "200 OK: here is what you asked for. 201 Created: your POST made something new. 204 No Content: done, and nothing to send back, which is common after a DELETE.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201 Created",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "404 Not Found",
+   "text": "404 means there is nothing at this path. A typo in the path, or an id that does not exist, gives 404.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/9",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "404 Not Found",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs/9 HTTP/1.1\nHost: practice.nm7.si",
+      "response": "HTTP/1.1 404 Not Found\nContent-Type: application/json\n\n{\"error\": \"Job 9 not found.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Guess the code",
+   "text": "The path /api/broken always crashes inside the practice server.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/broken",
+      "kind": "ask"
+     }
+    }
+   ],
+   "guess": {
+    "question": "Which kind of status code comes back?",
+    "options": [
+     "200",
+     "404",
+     "500"
+    ],
+    "answer": 2,
+    "right": "A 5xx code means the server failed. Your request was fine; the fault is on the server.",
+    "wrong": "The path exists, so it is not 404, and nothing worked, so it is not 200. The server crashed: 500."
+   },
+   "revealFrames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "500 Internal Server Error",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "response": "HTTP/1.1 500 Internal Server Error\nContent-Type: application/json\n\n{\"error\": \"Something broke on the server.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: 404 and 500 are not the same",
+   "text": "Students often read every error as the server is down. Look at the first digit. 4xx means fix your request: the path, the method or the data. 5xx means the server broke, and the same request may work later, once it is fixed.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "404: your request",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "500: the server",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Codes you will meet often",
+   "text": "400 Bad Request: the server can't read what you sent. 401 Unauthorized: you need to sign in. 405 Method Not Allowed: wrong method for this path. 422: a field is missing or wrong.",
+   "frames": [
+    {
+     "wire": {
+      "response": "HTTP/1.1 405 Method Not Allowed\nAllow: GET, POST"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Every response starts with a status code.",
+  "2xx worked, 4xx your request was wrong, 5xx the server failed.",
+  "404 is a missing path or id."
+ ],
+ "keyPoints": [
+  "Status code: three digits at the top of a response.",
+  "200 OK, 201 Created, 204 No Content.",
+  "4xx: fix your request. 5xx: the server's fault."
+ ],
+ "tryIt": {
+  "task": "Get a 404 on purpose: ask for job 9, which does not exist, and read the status code.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/2",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs/9",
+   "status": 404
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 200
+    },
+    "text": "That job exists, so you got 200. Change the id at the end to 9."
+   },
+   {
+    "when": {
+     "status": 500
+    },
+    "text": "That is the server failing, a 5xx. Ask for /api/jobs/9 to see a 404."
+   }
+  ],
+  "hint": "Change the last number in the address to 9.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/9",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-e6",
+  "api-e8",
+  "api-e33"
+ ]
+}

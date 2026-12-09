@@ -7,11 +7,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import COURSE from '../../content/courses/sql/course.json';
 import TOPICS from '../../content/sql/topics.json';
 import LINKS from '../../content/courses/sql/links.json';
+import EXCEL from '../../content/courses/excel/course.json';
+import OFFICE from '../../content/aptitude/questions/ms-office.json';
 import { TEXT_PATH, applyText, courseById, lessonInfo, setOverrides, textFields, withOverrides } from './index';
 import DSA_COURSE from '../../content/courses/dsa/course.json';
 import CODING_TOPICS from '../../content/coding/topics.json';
 import DSA_LINKS from '../../content/courses/dsa/links.json';
-import { COURSE_BLOCKS, DSA_BLOCKS, DSA_TOPIC, LESSON_TOPIC, codingReviewLesson, codingTopicLessons, continueCourse, courseTasks, dsaLessonIdsForText, dsaLessonsForText, lessonIdsForSql, lessonsForSql, liveLessons, reviewLesson, topicLessons } from './links';
+import { COURSE_BLOCKS, DSA_BLOCKS, DSA_TOPIC, EXCEL_BLOCKS, LESSON_TOPIC, MCQ_LESSON, codingReviewLesson, codingTopicLessons, continueCourse, courseTasks, dsaLessonIdsForText, dsaLessonsForText, lessonIdsForSql, lessonsForSql, liveLessons, mcqLesson, reviewLesson, topicLessons } from './links';
 
 const FILES = import.meta.glob('../../content/courses/sql/lessons/*.json', { eager: true, import: 'default' });
 const LESSONS = Object.values(FILES);
@@ -80,7 +82,7 @@ describe('course progress connections', () => {
     expect(continueCourse(Object.fromEntries(live.map((id) => [id, 1])))).toBeNull();
   });
   it('Learning paths: an SQL step gets course tasks that link inside nm7 only', () => {
-    expect(courseTasks({ id: 's1', title: 'Excel & data fundamentals' }, {})).toEqual([]);
+    expect(courseTasks({ id: 's3', title: 'Statistics for analytics' }, {})).toEqual([]);
     const tasks = courseTasks({ id: 's2', title: 'SQL for analytics' }, { 'sql-1-1': 1 });
     expect(tasks[0]).toMatchObject({ id: 'sql-ch1-3', text: 'Finish SQL course chapters 1 to 3', done: 1, total: 21, finished: false });
     for (const t of tasks) {
@@ -92,6 +94,33 @@ describe('course progress connections', () => {
     expect(tasks.length).toBeLessThanOrEqual(COURSE_BLOCKS.length);
     setOverrides({ hidden: PLANNED });
     expect(courseTasks({ id: 's2', title: 'SQL for analytics' }, {})).toEqual([]);
+  });
+});
+
+describe('Excel connections (E3)', () => {
+  const excel = () => courseById('excel');
+  it('the MS Office MCQ links point at planned Excel lessons, for questions that exist', () => {
+    const planned = new Set(EXCEL.chapters.flatMap((c) => c.lessons.map((l) => l.id)));
+    const ids = new Set(OFFICE.map((q) => q.id));
+    expect(Object.keys(MCQ_LESSON).length).toBeGreaterThan(40);
+    for (const [qid, lid] of Object.entries(MCQ_LESSON)) {
+      expect(ids.has(qid), qid).toBe(true);
+      expect(planned.has(lid), lid).toBe(true);
+    }
+    expect(mcqLesson('apt-ms-office-m15')).toMatchObject({ id: 'excel-9-3', course: 'excel', to: '/me/courses/excel/excel-9-3' });
+  });
+  it('an Excel step gets three blocks of course tasks; a lesson link is always live', () => {
+    const tasks = courseTasks({ id: 's1', title: 'Excel & data fundamentals' }, { 'excel-9-1': 1 });
+    expect(tasks.map((t) => t.id)).toEqual(EXCEL_BLOCKS.filter(([a, b]) => excel().lessons.some((l) => l.live && l.chapter >= a && l.chapter <= b)).map(([a, b]) => `excel-ch${a}-${b}`));
+    const last = tasks.find((t) => t.id === 'excel-ch9-11');
+    expect(last).toMatchObject({ text: 'Finish Excel course chapters 9 to 11', done: 1, total: 13, finished: false, to: '/me/courses/excel/excel-9-2' });
+    for (const t of tasks) { const id = t.to.split('/')[4]; if (id) expect(lessonInfo('excel', id).live).toBe(true); }
+    expect(courseTasks({ id: 'x', title: 'SQL and Excel reporting' }, {}).map((t) => t.id)).toContain('sql-ch1-3');
+  });
+  it('Continue your course: the course of the latest lesson done; liveLessons reads any course', () => {
+    expect(continueCourse({ 'excel-9-1': 5, 'sql-1-1': 2 })).toMatchObject({ course: { id: 'excel', to: '/me/courses/excel' }, total: 49 });
+    expect(continueCourse({ 'excel-9-1': 1, 'sql-1-1': 2 }).course.id).toBe('sql');
+    expect(liveLessons(['excel-9-1', 'sql-3-3']).map((l) => l.course)).toEqual(['excel', 'sql']);
   });
 });
 
@@ -214,6 +243,6 @@ describe('DSA, visually: connections to Coding practice', () => {
     expect(tasks.length).toBeLessThanOrEqual(DSA_BLOCKS.length);
     expect(courseTasks({ id: 's4', title: 'DSA practice' }, {}).length).toBeGreaterThan(0);
     expect(courseTasks({ id: 's5', title: 'Coding (data structures)' }, {}).length).toBeGreaterThan(0);
-    for (const title of ['Excel & data fundamentals', 'How feed algorithms work', 'Python data structures']) expect(courseTasks({ id: 's6', title }, {})).toEqual([]);
+    for (const title of ['Excel & data fundamentals', 'How feed algorithms work', 'Python data structures']) expect(courseTasks({ id: 's6', title }, {}).filter((t) => t.id.startsWith('dsa'))).toEqual([]);
   });
 });

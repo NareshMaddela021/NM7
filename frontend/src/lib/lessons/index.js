@@ -4,12 +4,14 @@
 import COURSES_FILE from '../../content/courses/courses.json';
 import SQL_COURSE from '../../content/courses/sql/course.json';
 import DSA_COURSE from '../../content/courses/dsa/course.json';
+import EXCEL_COURSE from '../../content/courses/excel/course.json';
+import WEB_COURSE from '../../content/courses/web/course.json';
 import APTITUDE_COURSE from '../../content/courses/aptitude/course.json';
 import { sameResult } from '../sql/sqlcore';
 
 const LESSON_FILES = import.meta.glob('../../content/courses/*/lessons/*.json', { import: 'default' });
 const pathOf = (course, id) => `../../content/courses/${course}/lessons/${id}.json`;
-const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, aptitude: APTITUDE_COURSE };
+const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, excel: EXCEL_COURSE, web: WEB_COURSE, aptitude: APTITUDE_COURSE };
 
 export const POINTS_PER_LESSON = 5; // backend app/seek/points_rules.py LESSON
 export const BASE = '/me/courses';
@@ -73,14 +75,17 @@ function entry(l, file) {
   });
 }
 
-/** A course's chapters count from 1, or from course.json `firstChapter` (Aptitude, visually starts at Chapter 0). */
+/** A course's chapters are numbered from `chapterBase` (1, or 0 for How the web works and APIs and Aptitude, visually,
+ *  whose first chapters are Starting from zero and Number basics); chapterOf finds a chapter by that number. */
+export const chapterOf = (course, n) => course?.chapters.find((c) => c.n === n) || null;
+
 function buildCourse(file) {
   let n = 0;
-  const first = Number.isInteger(file.firstChapter) ? file.firstChapter : 1;
+  const base = Number.isInteger(file.chapterBase) ? file.chapterBase : 1;
   const chapters = file.chapters.map((ch, ci) => ({
     ...ch,
-    n: ci + first,
-    lessons: ch.lessons.map((l, li) => entry({ ...l, n: li + 1, chapter: ci + first, index: n++ }, !!LESSON_FILES[pathOf(file.id, l.id)])),
+    n: ci + base,
+    lessons: ch.lessons.map((l, li) => entry({ ...l, n: li + 1, chapter: ci + base, index: n++ }, !!LESSON_FILES[pathOf(file.id, l.id)])),
   }));
   const lessons = chapters.flatMap((c) => c.lessons);
   const course = { ...file, chapters, lessons, total: lessons.length, minutes: lessons.length * (file.minutesPerLesson || 5) };
@@ -89,8 +94,6 @@ function buildCourse(file) {
 
 const BUILT = Object.fromEntries(Object.entries(COURSE_FILES).map(([id, f]) => [id, buildCourse(f)]));
 export const courseById = (id) => BUILT[id] || null;
-/** The chapter a lesson sits in (by its number, so a course counting from Chapter 0 works too). */
-export const chapterOf = (course, n) => course?.chapters.find((c) => c.n === n) || null;
 
 /** The Courses page's cards, in order: [{ id, title, line, status: 'live' | 'next' | 'later', course }]. Only a live
  *  course opens; 'next' says Coming next and 'later' says Later. */

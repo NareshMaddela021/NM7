@@ -1,7 +1,8 @@
 // nm7 Courses, Aptitude visually, A3 (chapters 8 to 10): the new scenes work out their own numbers (series, code,
 // venn, options, plan), the new methods give the same answer both ways (series, codes, blood relations, directions,
 // seating, syllogisms, pie charts, back-solving, last digits, guess value, time budget), and the course-only
-// test-strategy question set is in the bank's format (content/aptitude/extra).
+// test-strategy question set is in the bank's format (content/aptitude/extra), and the certificate reads the real full
+// course: all 46 lessons live and the 11 chapter quizzes.
 import { describe, expect, it } from 'vitest';
 import { METHODS, SCENES, methodOf, sceneOf } from './index';
 import { same } from './num';
@@ -13,6 +14,8 @@ import { encode, letterAt, placeOf, seriesRule } from './scenes/patterns';
 import { checkTopicFile } from '../../aptitude/validate';
 import EXTRA from '../../../content/aptitude/extra/topics.json';
 import STRATEGY from '../../../content/aptitude/extra/questions/test-strategy.json';
+import { courseById, progressOf } from '../index';
+import { hasQuiz, quizProgress } from '../quiz';
 
 const vals = (view) => sceneOf(view).values;
 const agree = (m) => (typeof m.answer === 'number' ? same(m.answer, m.check) : m.answer === m.check);
@@ -120,5 +123,23 @@ describe('course-only test-strategy questions', () => {
     const meta = EXTRA.topics.find((t) => t.id === 'test-strategy');
     expect(meta).toBeTruthy();
     expect(checkTopicFile(STRATEGY, 'test-strategy', { meta })).toEqual([]);
+  });
+});
+
+describe('A3 certificate', () => {
+  it('needs every lesson of the real course (all 46 live) and every one of the 11 chapter quizzes', () => {
+    const c = courseById('aptitude');
+    expect(c.certificate?.title).toBe('Aptitude, visually');
+    expect(c.lessons).toHaveLength(46);
+    expect(c.lessons.every((l) => l.live)).toBe(true);
+    const quizzes = c.chapters.map((ch) => ch.quiz);
+    expect(quizzes).toHaveLength(11);
+    for (const q of quizzes) expect(hasQuiz('aptitude', q), q).toBe(true);
+    const done = Object.fromEntries(c.lessons.map((l) => [l.id, 1]));
+    expect(progressOf(c.lessons, done)).toMatchObject({ done: 46, total: 46 });
+    const passed = Object.fromEntries(quizzes.map((q) => [q, { passed: true }]));
+    expect(quizProgress(c, passed)).toEqual({ done: 11, total: 11 });
+    const oneShort = Object.fromEntries(quizzes.slice(0, -1).map((q) => [q, { passed: true }]));
+    expect(quizProgress(c, oneShort)).toEqual({ done: 10, total: 11 });
   });
 });

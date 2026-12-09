@@ -22,9 +22,9 @@ const q = (id) => host.querySelector(`[data-testid="${id}"]`);
 const flush = async () => { for (let i = 0; i < 8; i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 0)); }); };
 const click = async (el) => { await act(async () => { el.click(); }); await flush(); };
 const until = async (sel) => { for (let i = 0; i < 100 && !document.querySelector(sel); i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 20)); }); return document.querySelector(sel); };
-const show = async () => {
+const show = async (course = 'sql') => {
   await act(async () => {
-    root.render(<MemoryRouter initialEntries={['/me/courses/sql']}><Routes><Route path="/me/courses/:course" element={<CoursePage />} /></Routes></MemoryRouter>);
+    root.render(<MemoryRouter initialEntries={[`/me/courses/${course}`]}><Routes><Route path="/me/courses/:course" element={<CoursePage />} /></Routes></MemoryRouter>);
   });
   await flush();
 };
@@ -57,6 +57,20 @@ describe('chapter quiz', () => {
     expect(document.querySelector('[data-testid="cx-quiz-q4"]').dataset.right).toBe('false');
     expect(dlg().textContent).toContain('a1 note here');
     expect(q('cx-quiz-1').textContent).toContain('Passed, best 4 of 5');
+  });
+});
+
+describe('Excel chapter quiz (E3)', () => {
+  it('a wrong answer links Review: its lesson, when that lesson is live', async () => {
+    submit.mockResolvedValue({ results: [true, false, true, true, true], right: 4, total: 5, passed: true, first: true, points: 10, key: [0, 0, 0, 0, 0], why: ['n1', 'n2', 'n3', 'n4', 'n5'], quizzes: { 'excel-q9': { passed: true, best: 4, tries: 1 } }, certificates: {} });
+    await show('excel');
+    await click(q('cx-quiz-9'));
+    expect(await until('[data-testid="cx-quiz-q5"]')).toBeTruthy();
+    for (let k = 1; k <= 5; k += 1) await click(document.querySelector(`[data-testid="cx-quiz-q${k}"] input`));
+    await click(document.querySelector('[data-testid="cx-quiz-check"]'));
+    expect(submit).toHaveBeenCalledWith('excel-q9', [0, 0, 0, 0, 0]);
+    expect(document.querySelector('[data-testid="cx-quiz-review2"]').getAttribute('href')).toBe('/me/courses/excel/excel-9-1');
+    expect(document.querySelector('[data-testid="cx-quiz-review1"]')).toBeNull();
   });
 });
 

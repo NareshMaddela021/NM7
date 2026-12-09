@@ -54,7 +54,7 @@ def test_every_quiz_question_names_a_lesson_of_its_chapter():
             assert q["lesson"] in mine, (ch["quiz"], q["q"])
 
 
-async def test_quizzes_and_certificate_need_all_46_lessons_and_11_quizzes(monkeypatch):
+async def test_quizzes_and_certificate_need_all_46_lessons_and_11_quizzes():
     from app.social.practice import card_record
 
     db = FakeDB()
@@ -66,7 +66,7 @@ async def test_quizzes_and_certificate_need_all_46_lessons_and_11_quizzes(monkey
     plan = json.loads((CONTENT / "course.json").read_text(encoding="utf-8"))
     every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
     assert len(every) == 46
-    monkeypatch.setitem(C.LESSONS, "aptitude", every)  # as it will be once A1's and A2's chapters are live too
+    assert C.LESSONS["aptitude"] == every  # the real course: A1, A2 and A3 all live, in course order
     for lesson in every:
         row = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
         await db[LESSON_PROGRESS].insert_one(row)
@@ -85,9 +85,11 @@ async def test_quizzes_and_certificate_need_all_46_lessons_and_11_quizzes(monkey
     assert S.course_text("aptitude").startswith("Finished the Aptitude, visually course")
 
 
-def test_certificate_rule_while_lessons_are_still_to_come():
+def test_certificate_needs_every_live_lesson_and_every_quiz():
     done = dict.fromkeys(C.LESSONS["aptitude"], AT)
     passed = dict.fromkeys(C.QUIZZES["aptitude"].values(), AT)
-    live = len(C.LESSONS["aptitude"])
-    assert C.certificate("aptitude", done, passed)["earned"] is (live == 46)
+    assert len(C.LESSONS["aptitude"]) == C.PLANNED["aptitude"] == 46 and len(passed) == 11
+    assert C.certificate("aptitude", done, passed)["earned"] is True
     assert C.certificate("aptitude", done, {})["earned"] is False
+    last = C.LESSONS["aptitude"][-1]
+    assert C.certificate("aptitude", {k: v for k, v in done.items() if k != last}, passed)["earned"] is False

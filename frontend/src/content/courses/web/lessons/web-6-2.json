@@ -1,0 +1,226 @@
+{
+ "id": "web-6-2",
+ "course": "web",
+ "chapter": 6,
+ "n": 2,
+ "title": "Cookies",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "Why HTTP forgets you between requests, and how a cookie lets a site remember small things about you.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "cookie",
+  "Set-Cookie"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "HTTP forgets you",
+   "text": "Every request is new to the server. Log in, then open your applications: on its own, the server can't tell the second request came from the person who just logged in.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /login",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /my-applications",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "who are you?",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "A small note the browser keeps",
+   "text": "A cookie is a small name=value note a server asks the browser to keep. The server sends it in a response header, Set-Cookie, like Set-Cookie: lang=te to remember that you chose Telugu.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "Set-Cookie: lang=te",
+      "kind": "data"
+     }
+    },
+    {
+     "wire": {
+      "response": "HTTP/1.1 200 OK\nContent-Type: text/html\nSet-Cookie: lang=te; Path=/; Max-Age=31536000"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The browser sends it back by itself",
+   "text": "From then on, the browser adds the cookie to every request to that site, in the Cookie header. Nobody writes code for this: the browser does it.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobs + Cookie: lang=te",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "the page in Telugu",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si\nCookie: lang=te"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Who remembered?",
+   "text": "You chose Telugu on nm7.si yesterday. Today the page opens in Telugu.",
+   "frames": [],
+   "guess": {
+    "question": "Who remembered your choice?",
+    "options": [
+     "The browser, with a cookie it sent back",
+     "DNS",
+     "The IP address of your phone"
+    ],
+    "answer": 0,
+    "right": "The browser kept lang=te and sent it in the Cookie header, so the server knew.",
+    "wrong": "DNS only finds the server, and IP addresses change. The browser kept a cookie, lang=te, and sent it back."
+   }
+  },
+  {
+   "label": "concept",
+   "title": "Settings for a login cookie",
+   "text": "Cookies that prove a login get extra settings: HttpOnly (JavaScript on the page can't read it), Secure (sent over HTTPS only), SameSite (not sent when another site starts the request) and Max-Age (when it ends).",
+   "frames": [
+    {
+     "wire": {
+      "response": "HTTP/1.1 200 OK\nSet-Cookie: sid=8f3a...; HttpOnly; Secure; SameSite=Lax; Max-Age=86400"
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: trusting a cookie",
+   "text": "A cookie sits on the person's own computer as plain text, and they can read and change it. Never put a password in a cookie, and never trust a cookie like admin=true: anyone can write that.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "Cookie: admin=true",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "ignored: not proof of anything",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "HTTP forgets you between requests.",
+  "Set-Cookie saves a note; the Cookie header sends it back.",
+  "Never trust a cookie value on its own."
+ ],
+ "keyPoints": [
+  "Cookie: a small name=value note the browser keeps for one site.",
+  "Set-Cookie (response) saves it; Cookie (request) sends it back.",
+  "The person can read and change cookies: no passwords, no trust."
+ ],
+ "tryIt": {
+  "task": "A real site often answers a login with Set-Cookie. The practice server sends its proof of login in the body instead, so you can see it. Log in as Ravi (ravi@example.test, password practice-pass). The tester uses the wrong method: fix it, then press Send.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/login",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"email\": \"ravi@example.test\",\n  \"password\": \"practice-pass\"\n}"
+  },
+  "check": {
+   "method": "POST",
+   "path": "/api/login",
+   "status": 200,
+   "body": {
+    "has": {
+     "student": 2
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 405
+    },
+    "text": "Logging in sends your email and password in the body, so it is a POST. A GET would put them in the URL, where they stay in the history."
+   },
+   {
+    "when": {
+     "status": 401
+    },
+    "text": "Check the email and the password: ravi@example.test and practice-pass."
+   }
+  ],
+  "hint": "Change the method to POST.",
+  "solution": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/login",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"email\": \"ravi@example.test\",\n  \"password\": \"practice-pass\"\n}"
+  }
+ },
+ "practice": [
+  "api-m34",
+  "api-m31",
+  "api-m32"
+ ]
+}

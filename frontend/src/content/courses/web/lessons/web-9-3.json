@@ -1,0 +1,260 @@
+{
+ "id": "web-9-3",
+ "course": "web",
+ "chapter": 9,
+ "n": 3,
+ "title": "Interview: what happens when you type a URL",
+ "minutes": 5,
+ "level": "advanced",
+ "goal": "Answer the classic interview question in order, in about two minutes, with the details interviewers listen for.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "TCP"
+ ],
+ "nodes": [
+  "browser",
+  "dns",
+  "cdn",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "The question",
+   "text": "Interviewers love this one: what happens when you type nm7.si/jobs and press Enter? A strong answer goes in order: cache, DNS, connection, TLS, request, server, response, drawing. Say each step in one line.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs",
+      "lock": true
+     },
+     "typing": true
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "1. Cache and DNS",
+   "text": "First the browser checks its own cache. With no fresh copy, it needs the IP address: a DNS lookup turns nm7.si into 76.76.21.21, unless that answer is cached too.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "dns",
+      "label": "nm7.si ?",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "dns",
+      "to": "browser",
+      "label": "76.76.21.21",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "dns": "76.76.21.21"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "2. Connect: TCP and TLS",
+   "text": "The browser opens a connection to port 443 with TCP, which makes sure every piece arrives, in order. Then the TLS handshake checks the certificate and agrees on a key.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "TCP: connect to port 443",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "connected",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "certificate: nm7.si",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "3. Request, server, database",
+   "text": "The browser sends GET /jobs with its headers. A CDN may answer the files from an edge server. The server runs a query on the database and makes the response.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "cdn",
+      "label": "GET /style.css",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "cdn",
+      "to": "browser",
+      "label": "style.css",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "SELECT * FROM jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "4 rows",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "4. Response and drawing",
+   "text": "The response comes back as 200 OK with HTML. The browser builds the DOM, gets the CSS, JavaScript and images, often many requests side by side, and draws the page.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    },
+    {
+     "page": {
+      "kind": "cards",
+      "items": [
+       {
+        "title": "Data analyst",
+        "meta": "Brightleaf Analytics, Hyderabad"
+       },
+       {
+        "title": "Backend developer",
+        "meta": "Cloudkettle, Pune"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "What do they ask next?",
+   "text": "You finish your answer with the page being drawn.",
+   "frames": [],
+   "guess": {
+    "question": "Which follow-up shows you understand it best?",
+    "options": [
+     "Naming every header by heart",
+     "Saying how it could be faster: cache, CDN, compression, fewer requests",
+     "Saying the internet is very fast"
+    ],
+    "answer": 1,
+    "right": "Interviewers often ask how to make it faster. Cache, CDN, compression and fewer requests each cut a part of the trip.",
+    "wrong": "The usual follow-up is: how would you make it faster? Cache, CDN, compression and fewer requests each cut a part of the trip."
+   }
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: jumping straight to the server",
+   "text": "Many answers jump from Enter to the server and forget DNS, the connection and TLS. Those steps are often half the time. Mention them, and say which ones a cache can skip on a second visit.",
+   "frames": [
+    {
+     "timing": {
+      "dns": 20,
+      "connect": 30,
+      "request": 10,
+      "server": 80,
+      "download": 40
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Cache, DNS, TCP, TLS, request, server and database, response, drawing.",
+  "One line per step, in order.",
+  "Close with how to make it faster."
+ ],
+ "keyPoints": [
+  "TCP: every piece arrives, in order.",
+  "Port 443 for HTTPS, then the TLS handshake.",
+  "A second visit can skip steps thanks to caches."
+ ],
+ "tryIt": {
+  "task": "Do the request part of the trip yourself: get job 3 from the practice server.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/30",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs/3",
+   "status": 200,
+   "body": {
+    "has": {
+     "id": 3
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "404: there is no job 30. The id you want is 3."
+   }
+  ],
+  "hint": "End the address with /api/jobs/3",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/3",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-h12",
+  "api-h28",
+  "api-e4"
+ ],
+ "mcqs": [
+  "apt-networking-security-e4",
+  "apt-networking-security-m3"
+ ]
+}

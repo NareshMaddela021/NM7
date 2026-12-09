@@ -303,9 +303,249 @@ latest lesson done) and Learning paths (a DSA step: chapters 1 to 5, 6 to 11, 12
 page suggests Programming basics first to a student with no coding solves (a note, never a lock). Coordinator
 Practice page and Admin Courses list DSA lessons. Links only ever go to live lessons inside nm7.
 
+# Excel for data analysts (course `excel`)
+
+Same lesson page, flow and server rules as SQL (Step through, Try it, Practise, hidden Video slot, Key points, 5 points
+once, streaks, the lesson done only once a practice task is solved). 11 chapters, 49 planned lessons in
+`excel/course.json` (progress reads x of 49): E1 has chapters 1 to 4, the engine, the grid scenes, the live sheet, the
+.xlsx download and the Easy tasks; E2 adds chapters 5 to 8 and the Medium tasks; E3 adds 9 to 11 with the pivot and
+chart scenes, the Hard tasks, the chapter quizzes and the certificate (SQL format above). An Excel lesson has
+`"scene": "excel"`; `src/lib/excel/excelLessons.test.js` checks every Excel lesson (lessons.test.js only SQL ones).
+
+## The spreadsheet engine (`src/lib/excel/`, our own, no outside library)
+
+| File | What |
+|---|---|
+| `refs.js` | A1 addresses, `$` (absolute, mixed), ranges, shifting a reference, the F4 cycle |
+| `formula.js` | tokenizer (positions for colouring), parser (Excel's operator order), printer, `shiftFormula` (fill down / right), `normalize` |
+| `values.js` | values (number, text, TRUE/FALSE, empty, `XlError`, `Arr` blocks), coercion, comparison, dates as 1900 serials, number formats (`0.00`, `#,##0`, `0%`, `₹#,##0`, `dd-mm-yyyy`, `mmm`, `dddd` ...) |
+| `functions.js` | about 100 functions (maths, statistics, logic, text, dates, lookups, COUNTIF family, FILTER / SORT / UNIQUE / SEQUENCE), each tested against Excel's results in `engine.test.js` |
+| `evaluate.js`, `sheet.js` | working out a formula; a sheet with recalculation, spills (`#SPILL!`), circles (`#CYCLE!`), `fill(range)` |
+| `explain.js` | "How Excel works it out": references replaced by values, then one piece worked out at a time |
+| `recorder.js`, `steps.js`, `play.js` | the scene recorder (actions -> snapshots), filling a lesson file, the browser player |
+| `judge.js` | judging a formula on the live sheet (Try it and tasks) and the hints |
+| `xlsx.js` | Download this sheet: a minimal .xlsx writer (stored zip, CRC-32), no dependency |
+| `tasks.js`, `store.js`, `strings.js` | the task bank, my solved tasks (`/api/me/excel`), the words (merged into lib/lessons/strings.js) |
+
+A sheet (lessons and tasks): `{ "rows": [["Item", "Price"], ["Mouse", 450]], "cells": {"E1": "=B2"}, "fmt": {"B2:B5":
+"₹#,##0"}, "today": "2026-04-15", "view": {"rows": 8, "cols": 6} }`. `rows` start at A1; a formula is text starting with
+`=`; text like `"2026-04-15"` becomes a date; `"'900"` stays text; `today` makes TODAY() fixed (default 2026-04-15);
+`view` (optional) is the smallest grid the scene shows.
+
+## The generator approach (like DSA)
+
+Lesson files stay JSON with no code per lesson. Each step lists actions (`do`, and `reveal` for a Guess step's answer);
+`node scripts/excel-steps.mjs` (from `frontend/`) plays them in order on the real engine and stores a snapshot after each
+moment (`lesson.start`, `steps[k].frames`, `steps[k].revealFrames`, `lesson.view`); `--check` changes nothing and fails
+when a file is stale; `--explain '<sheet json>' '=FORMULA' [cell]` prints tracker lines. The test plays them again, so a
+value, formula, arrow or tracker line on screen can never be wrong. The browser never loads the recorder to watch.
+
+## An Excel lesson file (source fields; the script fills the rest)
+
+```json
+{ "id": "excel-2-3", "course": "excel", "chapter": 2, "n": 3, "title": "...", "minutes": 5, "topic": "references",
+  "goal": "...", "scene": "excel", "level": "beginner", "video": null,
+  "sheet": { "rows": [["Item", "Price", "Qty", "GST", "GST rate", 0.18], ["Laptop bag", 900, 2]], "fmt": {"F1": "0%"} },
+  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+               "do": [ {"type": "=B2*C2*F1", "in": "D2"}, {"explain": "D2"} ],
+               "guess": { "question": "...", "options": ["=B3*C3*F1", "=B3*C3*F2"], "answer": 1, "right": "...", "wrong": "...",
+                          "verify": { "cell": "D3", "as": "formula | value" } },
+               "reveal": [ {"fill": "D2:D3"} ], "where": ["..."] } ],
+  "recap": ["..."], "keyPoints": ["2 to 4"],
+  "tryIt": { "task": "...", "sheet": { "...": "optional, else the lesson's" }, "cell": "E2", "fill": "E6",
+             "starter": "=B2*C2*(1-H1)", "solution": "=B2*C2*(1-$H$1)", "needs": ["SUM"],
+             "hints": [ {"when": {"formula": "regex"}}, {"when": {"result": "first | error | number | norefs"}} ], "hint": "..." },
+  "practice": ["excel-e22", "excel-e23", "excel-e24"],
+  "sheets": "Google Sheets difference, when there is one (shown under Try it)" }
+```
+
+- 4 to 9 steps; every lesson has a Guess step (its right option is checked against the recording: `verify.cell` in the
+  last snapshot of the step, its formula or its shown text), a Trap step and one step with `where` (Where it's used).
+- Try it (`ExcelTryIt.jsx` on `LiveSheet.jsx`): the student's formula goes in `cell` (it must start with `=` and read
+  cells: a typed number or a formula with no reference is never right), Fill down / right to `fill` like the fill
+  handle, and every result cell is compared with the solution's (`judge.js`). The test checks: the solution is right,
+  the starter is wrong and gets a hint from `hints` (not the fallback). Right opens Practise.
+- `practice`: 3 Excel task ids; the server keeps them in `catalog.PRACTICE` (E1 block) and checks one is solved in
+  `excel_tasks`.
+
+## Actions (the recorder's vocabulary)
+
+| action | fields | what you see |
+|---|---|---|
+| `select` | range | the selection; the formula bar shows the first cell |
+| `type` | formula or text, `in`, `arrows` (default true) | the formula types into the bar piece by piece with references coloured on the sheet; Enter: the value appears, arrows from the cells it reads |
+| `fill` | `"D2:D5"` (first cell is the source) | the fill handle: a dashed box grows cell by cell, each copied formula shifted and its value appearing |
+| `f4` | cell, `ref`, `presses` (default 1) | F4 on that reference: F1, $F$1, F$1, $F1 (key chip, padlocks on locked cells) |
+| `arrows` | cell | arrows from the cells its formula reads |
+| `explain` | cell | the tracker, one line at a time, ending in the value (and what the cell shows when formatted) |
+| `set` | cell, `value` | a typed value changes; every cell that changes flashes |
+| `mark` | range, `as` (`lit`, `scan`, `dim`, `good`, `bad`, `match`, `miss`, `""`), `oneByOne` | cells marked |
+| `clear` | `true` or a list (`arrows`, `marks`, `trk`, `sel`, `bar`, `fill`, `head`, `key`, `cf`) | overlays cleared |
+| `sort` | range (data rows), `by` (column letter), `desc` | rows reorder (empty values last) |
+| `filter` / `unfilter` | range (with its header row), `col`, `rule` (a COUNTIF criterion like `"Pune"`, `">1000"`) | filter buttons, then the rows that fail hide |
+| `freeze`, `scroll` | rows | a frozen header line; rows scroll under it |
+| `format` | range, `fmt` | a number format (₹, %, dates, decimals) |
+| `style` | range, `as` (`head`, `bold`, `""`) | header or bold cells |
+| `cf` | range, `rule` (criterion) or `formula` (like `"=$C2>1000"`, relative to the top-left), `as` (`good`, `bad`, `warn`) | conditional formatting colours cells one by one |
+| `lookup` | cell (with VLOOKUP, HLOOKUP, XLOOKUP or MATCH) | the first column is scanned row by row to the match (green) or none (red), then the returned cell lights with an arrow |
+| `key` | text or null | a key chip (Ctrl+D, Ctrl+Shift+L) |
+| `wait` | seconds | a pause |
+
+E2 adds five actions in `lib/excel/actionsE2.js` (registered with `registerAction`, loaded by `steps.js`): `dropdown`
+(cell, `list` range or items, `pick` or `typed`: the Data validation list, drawn by the `list` view in
+`ExcelListView.jsx`), `dedupe` (range with header, `by` columns: Remove duplicates), `split` (one column, `by`
+delimiter, `into` column: Text to columns), `insertCol` (column, `header`, `values`: references move, a typed VLOOKUP
+column number does not) and `erase` (range).
+
+E3: pivot and chart scenes plug in with `registerAction(name, fn)` in `lib/excel/recorder.js` (they put
+`snapshot.views: [{kind, ...}]`) and one line in `pages/me/courses/excelViews.js` (`XL_VIEWS.<kind> = Component`), drawn
+under the sheet. Snapshot fields are listed at the top of `recorder.js`.
+
+E3 added them in `lib/excel/scenes.js` (loaded by `steps.js`), drawn by `pages/me/courses/ExcelViews.jsx`:
+
+| action | fields | what it shows |
+| --- | --- | --- |
+| `pivot` | `pivot` (source range), `rows`, `cols`, `values`, `agg` (`sum`, `count`, `average`), `at`, `filter`, `group` (`month`, `quarter`, `year`), `show: "pct"`, `fmt` | the field wells, then each source row drops into its bucket; the pivot table is written into the sheet at `at` (so a Guess can ask about its cells) |
+| `pivotSet` | `pivotSet: {...}` (any pivot field, `null` removes one; `slicer` adds slicer buttons) | the pivot laid out again |
+| `pivotRefresh` | `true` | the pivot reads its data again (it does not follow edits until refreshed) |
+| `chart` | `chart` (range: labels in the first column, series names in the first row), `type` (`column`, `bar`, `line`, `pie`, `combo`), `title`, `line` (series drawn as lines in a combo), `right` (those on a right axis), `id` | the chart draws from the range point by point |
+| `redraw` | `true` | charts, sparklines and KPI cards read their ranges again (they follow their data) |
+| `spark` | `spark` (range), `in` (cells), `type`, `by: "col"` | one sparkline per row (or column), high and low marked |
+| `kpi` | `kpi: [{label, cell}]` | dashboard number cards showing what each cell shows |
+| `goalSeek` | `goalSeek` (formula cell), `to`, `by` (input cell), `digits` | Goal Seek's tries, one frame each, then the answer typed into `by` |
+| `unview` | `true`, a kind or an id | removes views |
+
+E3 also adds the 11 chapter quizzes (`excel/quizzes/excel-q<n>.json`, 5 questions each; every question names the lesson
+it checks, `"lesson": "excel-9-4"`, and a wrong answer links Review: that lesson once it is live; keys in
+`backend/app/lessons/quiz_keys.json`), the certificate (all 49 lessons and 11 quizzes, on the Job Profile only with
+Show my course certificates on) and the connections (`lib/lessons/links.js`): an Excel step of a Learning path (the
+Data Analyst path's Excel & data fundamentals, and any step with Excel in its title) gets Finish Excel course chapters
+1 to 4, 5 to 8 and 9 to 11; the MS Office technical MCQs show Review: <lesson> after Check answer
+(`excel/links.json`, 54 existing questions mapped to planned lessons); Home's Continue card and Daily practice's
+Today's lesson work for Excel; the coordinator page and Admin Courses show Excel lessons.
+
+## Excel practice (`/me/practice/excel`, `/me/practice/excel/:id`)
+
+Tasks are `content/excel/tasks/<level>.json`: `{ "level": "easy", "tasks": [ { "id": "excel-e1", "level": "easy",
+"topic": "formulas", "title": "...", "text": "...", "sheet": {...}, "cell": "D2", "fill": "D6", "solution": "=B2*C2",
+"needs": [], "starter": null, "hints": [...], "hint": "...", "sheets": "Google Sheets note (optional)" } ] }`. Ids
+`excel-e<n>` (Easy, E1: `excel-e1` to `excel-e60`, three per lesson of chapters 1 to 4 in course order), `excel-m<n>` (Medium, E2: `medium.json`), `excel-h<n>` (Hard, E3: `hard.json`).
+`excelTasks.test.js` checks each task (the solution passes on every result cell with no error, a typed answer never
+passes, the sheet downloads). Every task and lesson has Download this sheet (.xlsx, made in the browser). The Practice
+page has an Excel card (New to Excel? Take the course). Saved per person in MongoDB `excel_tasks` (`_id =
+user:task`: last formula, tries, solved, solved_at; retention `excel_tasks` 3 years, erase, Download my data; API
+`GET /api/me/excel`, `PUT /api/me/excel/{task}`, `backend/app/lessons/excel.py`). No practice points for a task in E1.
+
+## Who touches what (E2, E3)
+
+- Add: lesson files (`excel/lessons/excel-<ch>-<n>.json`, then `node scripts/excel-steps.mjs`), task files
+  (`content/excel/tasks/medium.json`, `hard.json`), their ids in `backend/app/lessons/catalog.py` (an `E2` / `E3` block
+  after E1's: `LESSONS["excel"] += (...)`, `PRACTICE.update({...})`), new functions in `functions.js` with tests in
+  `engine.test.js`, new recorder actions via `registerAction` in a new file, new views in `excelViews.js`.
+- Leave as they are unless a bug: `LessonPage.jsx`, `LiveSheet.jsx`, `ExcelGrid.jsx`, `judge.js`, `sheet.js`,
+  `formula.js`, the backend `excel.py` and the DPDP lines.
+
+# How the web works and APIs (course `web`)
+
+Same lesson page, flow and server rules as SQL and DSA (Step through, Try it, Practise, hidden Video slot, Key points,
+5 points once, the lesson done only once a practice task is solved on the server). 10 chapters numbered 0 to 9
+(`"chapterBase": 0` in `web/course.json`; use `chapterOf(course, n)` from `lib/lessons`, never `chapters[n - 1]`), 44
+planned lessons. W1 has chapters 0 to 3 (16 lessons) and the Easy API tasks; W2 adds chapters 4 to 6 and the Medium
+tasks, W3 chapters 7 to 9, the Hard tasks, the chapter quizzes, the certificate and the connections.
+`src/lib/lessons/web/webLessons.test.js` checks every web lesson.
+
+## A web lesson file
+
+```json
+{ "id": "web-3-1", "course": "web", "chapter": 3, "n": 1, "title": "...", "minutes": 5, "level": "beginner",
+  "goal": "...", "scene": "web", "video": null,
+  "newWords": ["millisecond", "connection", "round trip"],
+  "nodes": ["browser", "dns", "server", "db"],
+  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+               "frames": [{ "address": { "text": "nm7.si/jobs", "lock": true }, "typing": true }],
+               "guess": { "question": "...", "options": ["..."], "answer": 0, "right": "...", "wrong": "..." },
+               "revealFrames": [{ "msg": { "from": "browser", "to": "dns", "label": "where is nm7.si?", "kind": "ask" } }] } ],
+  "recap": ["..."], "keyPoints": ["2 to 4"],
+  "tryIt": { "task": "...", "start": { "method": "GET", "url": "https://practice.nm7.si/api/jobs", "headers": [], "body": "" },
+             "check": { "method": "GET", "path": "/api/jobs/2", "status": 200, "body": { "has": { "id": 2 } } },
+             "hints": [{ "when": { "path": "^/api/jobs$" }, "text": "..." }, { "when": { "status": 404 }, "text": "..." }],
+             "hint": "...", "solution": { "method": "GET", "url": "https://practice.nm7.si/api/jobs/2", "headers": [], "body": "" } },
+  "practice": ["api-e4", "api-e6", "api-e7"],
+  "mcqs": ["apt-networking-security-e9"] }
+```
+
+- Frames: the fields are listed at the top of `src/lib/lessons/web/play.js` (nodes, address with the https lock, notes,
+  wire = the On the wire panel as real HTTP text, timing = DNS, connect, request, server, download in ms, page, and a
+  one-frame `msg` that flies between two boxes and makes the box it reaches glow). Drawn by
+  `src/pages/me/courses/WebScene.jsx`; reduced motion shows each frame's end at once, and on a phone the stage, the
+  wire panel and the timing bar stack.
+- Every lesson has a Guess step and a Trap step, 2 to 4 key points, a Try it on the request tester and 3 practice tasks.
+- `mcqs`: optional links to existing Aptitude questions (Networking and security) only; never new questions here.
+
+## New words and the "from zero" glossary
+
+`web/glossary/ch<N>.json` lists each term, the lesson that teaches it and its plain meaning (aliases allowed). A
+lesson's `newWords` is exactly its glossary terms and shows at the top of the lesson. The test fails when any step,
+recap, key point, Try it text or hint uses a term (whole word or phrase, any letter case, plural s/es) before the
+lesson that teaches it. Words with a `/` (paths such as /api/jobs) are not read as words. `web/glossary/allow.json`
+is the small allowlist of everyday words that are also terms (get, post, put, delete): those count only when written
+in capitals as the method. Keep it small and say why for each. A term is taught once: HTTPS, URL, path and JSON are
+already taught in chapters 1 and 2.
+
+## The request tester and the practice API
+
+The tester (`src/pages/me/courses/RequestTester.jsx`: method GET, POST, PUT, DELETE, URL, headers, JSON body, Send,
+Reset, the answer with status, headers and body) sends every request to nm7's own API, `POST /api/practice-api/send`
+(backend `app/practice_api`). The lessons show the address `https://practice.nm7.si/api/...`; no such domain is needed
+or called: the tester puts the method, address, headers and body in one envelope, and the backend answers that address
+from the signed-in student's own sandbox (`sandbox.py`, pure functions, fake jobs, students and applications only,
+never a real collection). The envelope also keeps the student's own headers (Authorization) apart from nm7's sign-in.
+Any other host answers `unknown_host`. Limits: a body of at most 4 KB (413), at most 50 items per list (409), 20
+headers, 30 requests a minute and 1000 a day. Reset puts the sandbox back to the starting data.
+
+Try it is judged in the browser (`src/lib/lessons/web/judge.js`); practice tasks are judged on the server
+(`app/practice_api/judge.py`). Both read the same `check` (method, path or pathRe, query or noQuery, requestHeaders,
+status, headers, body, after) and both run `web/judge-cases.json`, so they always agree.
+
+## The API practice bank
+
+Split in two so the server never sends a right answer to the browser: the words (`title`, `task`, `start`, `hint`) in
+`web/practice/<level>.json`, and the check with one right and one wrong request (and an optional `setup`) in backend
+`app/practice_api/tasks/<level>.json`. Ids are `api-e<n>`, `api-m<n>`, `api-h<n>`; a test checks both files list the
+same ids, that every right request passes on a fresh sandbox and every wrong one fails. Practice at
+`/me/practice/api`; a solve is saved in `api_practice` and counts for lesson done (`catalog.API_PRACTICE_COURSES`).
+
+## Chapters 7 to 9, quizzes, certificate and connections (W3)
+
+- Chapters 7 to 9 (Speed, Security, Real apps and interviews; 14 lessons, ids in the `catalog.py` W3 block) and 33 Hard
+  tasks (`api-h1` to `api-h33`: caching with ETag and If-None-Match, filters, pages and versions, signing in with a
+  token, Origin, text kept as typed, PUT that replaces everything, and "fix it" requests). Their words are in
+  `glossary/ch7.json` to `ch9.json`. The security lessons teach the idea and the defence only, with examples on the
+  sandbox and made-up names; no working attack aimed at a real website.
+- Quizzes: `quizzes/web-q0.json` to `web-q9.json` (chapter 0 to 9; `chapter.quiz` in `course.json`), keys in
+  `quiz_keys.json`, `QUIZZES["web"]` in `catalog.py`. The glossary test checks that a quiz uses only words taught by the
+  end of its chapter (chapters 4 to 6 use W2's words).
+- Certificate: `certificate` in `course.json`, earned like SQL's and DSA's once all 44 lessons and all 10 quizzes are
+  done (so only once W1, W2 and W3 are all in); on the Job Profile only with "Show my course certificates" on.
+- Connections (`src/lib/lessons/links.js`, data in `web/links.json`): a Networking and security question's explanation
+  shows Review: <the first live lesson that lists it in `mcqs`> (`review`, kept equal to the lessons by a test); SQL
+  lesson 1's side column links What happens when you type a URL (`related`); Home's Start and Continue cards count web
+  lessons; the Full Stack Developer path's web steps get course tasks (`WEB_STEPS`: chapters 0 to 3, 4 to 6, 7 to 9).
+  Daily practice's Today's lesson, the coordinator Practice page and Admin, Practice, Courses read the live web lessons
+  like the others (Admin's preview shows a web lesson's Try it request). No new stored data: quiz results use
+  `course_quizzes` like SQL's and DSA's.
+
+## Stored data (DPDP)
+
+- `practice_api_sandbox`: one student's changed fake data. Deleted 7 days after the last change (owner can set 1 to 30;
+  a TTL index at 30 days), erased with the account, in Download my data.
+- `api_practice`: which API tasks a student solved, when and how many tries. Kept 3 years after the last change (90
+  days to 5 years), erased with the account, in Download my data.
+
+
 # Aptitude, visually (course `aptitude`)
 
-Chapters count from 0 (`"firstChapter": 0` in course.json), so ids are `aptitude-<chapter>-<n>` and Chapter 0 is
+Chapters count from 0 (`"chapterBase": 0` in course.json, as for Web), so ids are `aptitude-<chapter>-<n>` and Chapter 0 is
 Number basics. A lesson is plain JSON in `aptitude/lessons/` with `"scene": "apt"`; there is no code per lesson.
 
 - **newWords**: 1 to 5 `{ word, means }`, shown as the New words list at the top of the lesson.
@@ -318,6 +558,8 @@ Number basics. A lesson is plain JSON in `aptitude/lessons/` with `"scene": "apt
   `play: { "<path>": [from, to, by?] }` animates one value, a Guess has `verify` (the scene value its answer must
   equal, checked in tests) and `reveal: { view?, play? }`, `shortcut: { name, args, short, long }` opens the Shortcut
   vs long way panel (both ways are worked out by the method and must agree), `where: [...]` is Where it's used.
+  A step with `"label": "trap"` is shown to the student as Common mistake (`APT_PLAYER.labels`); the key stays `trap`
+  so the lessons run on the shared lesson page.
 - **Scenes** (`lib/lessons/apt/scenes/*.js`, drawn by `pages/me/courses/apt/scenes/*Views.jsx`): bars, ratio,
   change, numbers (multiples, factors, groups, cycle, digits, area, grid), levels, ages, alligation, wall, tank, move,
   money, count, family, compass, seats, chart. Every number shown is computed from the view's data.
@@ -327,6 +569,11 @@ Number basics. A lesson is plain JSON in `aptitude/lessons/` with `"scene": "apt
 - **Practise**: 3 Placement aptitude question ids. A lesson is done once one of them is answered right on the topic
   page (checked on the server from aptitude_answers). Topics the 26-topic bank lacks have small course-only sets in
   `content/aptitude/extra/` in the same format (not part of the 2,700, no points).
+- **Quizzes, certificate, connections (A3)**: `quizzes/aptitude-q0.json` to `aptitude-q10.json` (5 questions each, every
+  question names a lesson of its own chapter; keys in `backend/app/lessons/quiz_keys.json`, `QUIZZES["aptitude"]` in
+  `catalog.py`), the certificate once all 46 lessons and all 11 quizzes are done, and the connections in
+  `lib/lessons/links.js` (`aptitude/links.json`: a Placement aptitude topic's See how it works, a question's Review:
+  <lesson>, a mock report's weak topic, Home, Daily practice, the coordinator page and Admin Courses).
 
 New scenes and methods are new files: both folders are loaded with `import.meta.glob`, so the shared engine is not
 edited.

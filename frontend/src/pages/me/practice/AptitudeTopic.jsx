@@ -17,7 +17,7 @@ import { Level } from './PracticeHome';
 import { Explain, Options, QuestionBody, Similar } from './aptitude/parts';
 import DailyBack from './DailyBack';
 import PracticeShare, { FirstSolveShare } from '../../../components/PracticeShare';
-import { aptReviewLesson } from '../../../lib/lessons/links';
+import { aptReviewLesson, mcqLesson } from '../../../lib/lessons/links'; // E3: an MS Office MCQ's Excel lesson (live ones only)
 import { ReviewLesson, TopicLessons } from '../courses/LessonLinks';
 import '../../../styles/practice.css';
 
@@ -83,6 +83,7 @@ function Practice({ q, list, passages, answer, onRecord, index, count, onMove, s
           {review && !right && <ReviewLesson lesson={review} nudge />}
           {right && <FirstSolveShare share={share?.qid === q.id ? share : null} what={{ kind: 'answer', item: q.id }} label="Share this" testid="ap-share" />}
           <Explain q={q} chosen={chosen} />
+          <ReviewLesson lesson={mcqLesson(q.id)} testid="ap-review-link" />
           <Similar q={q} list={list} />
         </div>
       )}

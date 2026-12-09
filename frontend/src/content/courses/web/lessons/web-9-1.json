@@ -1,0 +1,245 @@
+{
+ "id": "web-9-1",
+ "course": "web",
+ "chapter": 9,
+ "n": 1,
+ "title": "Real-time updates (WebSockets)",
+ "minutes": 5,
+ "level": "advanced",
+ "goal": "How a page shows new things the moment they happen: polling, and a WebSocket that stays open.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "polling",
+  "WebSocket"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "HTTP waits to be asked",
+   "text": "In HTTP the browser always asks first and the server answers. The server cannot start a message on its own. So how does a chat or a live score change by itself?",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/messages",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "3 messages",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Asking again and again: polling",
+   "text": "Polling means asking every few seconds: anything new? It is simple and works everywhere, but most answers say nothing changed, and news waits until the next ask.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "anything new? (0 s)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "no",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "anything new? (5 s)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "no",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "anything new? (10 s)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "1 new message",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Counting the asks",
+   "text": "A page polls every 5 seconds and stays open for 1 hour.",
+   "frames": [],
+   "guess": {
+    "question": "How many requests is that?",
+    "options": [
+     "12",
+     "60",
+     "720"
+    ],
+    "answer": 2,
+    "right": "An hour is 3,600 seconds, and 3,600 divided by 5 is 720 requests, most of them answered no.",
+    "wrong": "3,600 seconds divided by 5 is 720 requests, for one open page."
+   }
+  },
+  {
+   "label": "concept",
+   "title": "A line that stays open: WebSocket",
+   "text": "A WebSocket starts as one HTTP request that asks to upgrade. The server answers 101 Switching Protocols, and the connection stays open. Now either side can send a message at any time.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /live + Upgrade",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "101 Switching Protocols",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /live HTTP/1.1\nHost: nm7.si\nUpgrade: websocket\nConnection: Upgrade",
+      "response": "HTTP/1.1 101 Switching Protocols\nUpgrade: websocket\nConnection: Upgrade"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The server speaks first",
+   "text": "When a recruiter shortlists you, the server sends a small message down the open WebSocket at once. No asking, and nothing is sent when nothing happens.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "you were shortlisted",
+      "kind": "data"
+     }
+    },
+    {
+     "page": {
+      "kind": "text",
+      "text": "New: you were shortlisted for Data analyst"
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: WebSockets for everything",
+   "text": "An open line costs the server memory for every visitor, and it drops when a phone changes network, so the page must connect again. For data that changes every few minutes, polling or a normal request is simpler.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "connection dropped",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "browser": "connecting again"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "HTTP: the browser always asks first.",
+  "Polling asks again and again.",
+  "A WebSocket stays open, so the server can send at once."
+ ],
+ "keyPoints": [
+  "Polling: simple, but many empty answers.",
+  "WebSocket: one upgrade, then both sides talk.",
+  "Use it for chat, live scores and alerts, not for everything."
+ ],
+ "tryIt": {
+  "task": "A page that polls asks the same question again and again. Ask the question it would ask: only the applications whose status is applied. End the address with applications?status=applied",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/applications",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/applications",
+   "query": {
+    "status": "applied"
+   },
+   "status": 200,
+   "body": {
+    "each": {
+     "status": "applied"
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "query"
+    },
+    "text": "That is every application. Add ?status=applied after applications."
+   },
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "The filter name is status, and the value is applied."
+   }
+  ],
+  "hint": "The end of the address should read applications?status=applied",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/applications?status=applied",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-h26",
+  "api-h32",
+  "api-e13"
+ ]
+}
