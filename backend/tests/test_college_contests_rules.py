@@ -52,6 +52,8 @@ def test_college_kind_has_no_schedule_no_points_and_a_college_audience():
     assert k is CC.COLLEGE
     assert k.audience == "college" and k.schedule is None and k.activity is False
     assert k not in K.weekly()  # the automation pass never makes one
+    assert k.rated is False  # never rated (a rating PR skips unrated kinds)
+    assert k.points_for(1, 10, 9) == 0 and k.points_for(None, 0, 0) == 0  # C1's finalise gives 0 activity points
     assert S.activity_points(1, 10, 9) > 0  # the core rule is unchanged for the weekly contest
 
 
@@ -147,6 +149,12 @@ def test_pool_only_final_nm7_contests():
     assert CC.pool_contest_ok(nm7(kind="college", org_id="o2"), AT) is False
     assert CC.pool_contest_ok(nm7(org_id="o2"), AT) is False
     assert CC.pool_contest_ok(nm7(kind="nope"), AT) is False
+    # only public kinds (C1's rules.is_public): never a kind whose audience is not "everyone"
+    K.register(K.Kind(key="test-private", label="P", source="coding", scoring="solved_time", audience="beginner"))
+    try:
+        assert CC.pool_contest_ok(nm7(kind="test-private"), AT) is False
+    finally:
+        K.KINDS.pop("test-private", None)
     assert CC.pool_contest_ok(None, AT) is False
 
 
@@ -211,7 +219,7 @@ def test_results_rows_only_consenting_students_and_practice_fields():
         "u1": {"name": "Asha Rao", "roll": "21A01", "branch": "CSE", "group": "B.Tech 2026", "phone": "9000000000"},
         "u2": {"name": "=HYPERLINK(1)", "roll": "21A02", "branch": "ECE", "group": "B.Tech 2026"},
     }  # u3 stopped sharing with the college: not in the table
-    regs = {"u1": {"tab_switches": 2, "fullscreen_exits": 5000}}
+    regs = {"u1": {"honesty": {"tab": 2, "fullscreen": 5000}}}  # C1's registration shape
     rows = CC.result_rows(ranked, students, regs)
     assert [r["name"] for r in rows] == ["Asha Rao", "=HYPERLINK(1)"]
     assert rows[0]["rank"] == 1 and rows[1]["rank"] == 2
@@ -233,7 +241,7 @@ def test_summary_counts():
     assert s["formatLabel"] == "Coding"
 
 
-@pytest.mark.parametrize("reg", [None, {}, {"tab_switches": 3}])
+@pytest.mark.parametrize("reg", [None, {}, {"honesty": {"tab": 3}}, {"honesty": None}])
 def test_honesty_counters(reg):
     h = CC.honesty(reg)
     assert set(h) == {"tabSwitches", "fullscreenExits"} and h["fullscreenExits"] == 0

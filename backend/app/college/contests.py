@@ -31,12 +31,17 @@ Students:
   POST /api/me/college-contests/{id}/honesty        {event: tab | fullscreen}: the mock-test counters, while live
 
 Who may take part: app/contests/college.eligible, checked on EVERY request (a student who leaves the college, stops
-sharing with it or is not verified gets 404 from then on), and only while the college still has the feature. C1's
+sharing with it or is not verified gets 404 from then on), and only while the college still has the feature. Register,
+Run and Submit also call C1's service.entry_check (the kind's extra["entry_check"], none for this kind today). C1's
 rules apply unchanged: nothing of a problem leaves the server before the start (rules.problem_view / outline), the
 timer is the server's (rules.require_live: no grace), hidden tests never leave the server (Submit answers how many
 passed), the scoring and ties are the core's (board.standings), the student board respects blocks and Show as
 Anonymous (board.view). Coordinators see their students' names in the results even when a student chose Anonymous
 for the board (the student is told so when registering): the college already sees its consenting students' practice.
+
+Results: C1's automation pass (service.pass_) finalises a college contest like any published contest, about 15
+minutes after the end: the copy check (flags for Admin), the final rows (contest_entries) and activity points through
+Kind.points_for, which is 0 for this kind. Until then the results are worked out live (board.standings).
 
 Data: no new collection. College contests live in C1's contest collections (contests with org_id and kind
 "college"), so C1's retention, export and erase lines cover them. Practice data only: never resumes, applications,
@@ -55,6 +60,7 @@ from app.college.common import at_ist, log, members_of, org_with, scoped_groups
 from app.contests import board as BD
 from app.contests import college as CC
 from app.contests import rules as RU
+from app.contests import service as SV
 from app.contests import sources as SR
 from app.contests.schedule import utc
 from app.core import rate_limit
@@ -214,7 +220,7 @@ async def pool(db: DB, scope: OrgScope, format: str = Query("coding", max_length
         raise _bad(["format"])
     at = now()
     # final nm7 contests only (never a college's, never one that hasn't finished): checked again per contest
-    q = {"status": "final", "end_at": {"$lte": at}, "org_id": None, "kind": {"$ne": CC.KEY}}
+    q = {"status": "final", "end_at": {"$lte": at}, **RU.public_query()}
     cs = await db[CONTESTS].find(q).sort("end_at", -1).to_list(POOL_MAX)
     by = {c["_id"]: c for c in cs if CC.pool_contest_ok(c, at)}
     items = []
@@ -419,7 +425,7 @@ async def _results(db, scope: Scope, c: dict[str, Any]) -> list[dict[str, Any]]:
     for m in await members_of(db, groups):  # active, consenting members only (one row per person)
         students.setdefault(m["user_id"], m)
     regs = {r["user_id"]: r async for r in db[CONTEST_REGISTRATIONS].find(
-        {"contest_id": c["_id"]}, {"user_id": 1, "tab_switches": 1, "fullscreen_exits": 1})}  # fmt: skip
+        {"contest_id": c["_id"]}, {"user_id": 1, "honesty": 1})}  # fmt: skip
     return CC.result_rows(ranked, students, regs)
 
 
@@ -542,13 +548,15 @@ class RegisterIn(CamelModel):
 async def register(db: DB, auth: CustomerAuth, cid: str, body: RegisterIn) -> dict[str, Any]:
     uid, at = auth.user.id, now()
     c, _ = await _my_contest(db, uid, cid)
+    await SV.entry_check(db, c, uid)  # the kind's own entry rule, as C1's generic register does
     if not RU.can_register(c, at):
         raise ApiError(409, "registration_closed", RU.TEXT["registration_closed"])
     await db[CONTEST_REGISTRATIONS].update_one(
         {"_id": f"{cid}:{uid}"},
-        {"$set": {"anonymous": body.anonymous}, "$setOnInsert": {"contest_id": cid, "user_id": uid, "at": at}},
+        {"$set": {"anonymous": body.anonymous},
+         "$setOnInsert": {"contest_id": cid, "user_id": uid, "at": at, "honesty": {"tab": 0, "fullscreen": 0}}},
         upsert=True,
-    )
+    )  # fmt: skip
     return {"registered": True, "anonymous": body.anonymous}
 
 
@@ -580,6 +588,7 @@ async def _judged(db, uid: str, p: dict[str, Any], body: AnswerIn, samples_only:
 async def run(db: DB, auth: CustomerAuth, cid: str, body: AnswerIn) -> dict[str, Any]:
     uid, at = auth.user.id, now()
     c, _ = await _my_contest(db, uid, cid)
+    await SV.entry_check(db, c, uid)
     if not RU.started(c, at):
         RU.require_live(c, at)  # 409 not_started
     if not RU.over(c, at) and not await _reg(db, cid, uid):
@@ -595,6 +604,7 @@ async def run(db: DB, auth: CustomerAuth, cid: str, body: AnswerIn) -> dict[str,
 async def submit(db: DB, auth: CustomerAuth, cid: str, body: AnswerIn) -> dict[str, Any]:
     uid, at = auth.user.id, now()
     c, _ = await _my_contest(db, uid, cid)
+    await SV.entry_check(db, c, uid)
     practice = RU.over(c, at)  # after the end: practise-after mode, never counted
     if not practice:
         RU.require_live(c, at)  # the server's timer: 409 not_started / contest_over, no grace
@@ -623,7 +633,8 @@ async def honesty(db: DB, auth: CustomerAuth, cid: str, body: HonestyIn) -> dict
     reg = await _reg(db, cid, uid)
     if RU.phase(c, at) != "live" or not reg:
         return CC.honesty(reg)  # only counted while the contest runs, for people taking part
-    field = "tab_switches" if body.event == "tab" else "fullscreen_exits"
-    if int(reg.get(field) or 0) < CC.HONESTY_MAX:
-        await db[CONTEST_REGISTRATIONS].update_one({"_id": reg["_id"]}, {"$inc": {field: 1}})
+    field = f"honesty.{body.event}"  # C1's shape, so C1's copy check counts it when it finalises the results
+    await db[CONTEST_REGISTRATIONS].update_one(
+        {"_id": reg["_id"], field: {"$lt": CC.HONESTY_MAX}}, {"$inc": {field: 1}}
+    )
     return CC.honesty(await _reg(db, cid, uid))

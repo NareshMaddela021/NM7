@@ -8,10 +8,11 @@ one). Its format is picked per contest from the kinds the core has registered wh
 The contest stores the format's kind key, its source and its scoring rule, so the core rules (phases, the server's
 timer, hidden-until-start, scoring and ties) work on it unchanged.
 
-Activity points: none (Kind.activity False). The core allows "the core rules, or fewer"; the safest is fewer, here
-zero, because a coordinator writes the problems and picks the field (one college, often small), and may reuse past
-nm7 problems whose solutions are public, so a college contest is easy to farm. Taking part still counts for the
-college's own results page.
+Activity points: none (Kind.activity False, so C1's Kind.points_for gives 0 when C1's finalise makes the results
+final). Never rated (extra["rated"] False, so Kind.rated is False). The core allows "the core rules, or fewer"; the
+safest is fewer, here zero, because a coordinator writes the problems and picks the field (one college, often
+small), and may reuse past nm7 problems whose solutions are public, so a college contest is easy to farm. Taking part
+still counts for the college's own results page.
 
 Who may take part (`eligible`): an active member of THAT college who agreed to share with it (consent given, not
 left, not rejected) and whose college membership is verified (college email or the college's current code, or
@@ -92,6 +93,8 @@ COLLEGE = K.register(
         activity=False,  # no activity points (see the module notes)
         audience="college",
         title=_college_title,
+        # never rated (a rating PR skips it: Kind.rated); the student pages and reminder emails link here
+        extra={"rated": False, "path": "/me/practice/college-contests"},
     )
 )
 
@@ -162,10 +165,7 @@ def is_college(c: dict[str, Any] | None) -> bool:
 
 def pool_contest_ok(c: dict[str, Any] | None, at: datetime) -> bool:
     """A contest whose problems may be reused: an nm7 contest (not a college's) with FINAL results that has ended."""
-    if not c or is_college(c):
-        return False
-    k = K.KINDS.get(c.get("kind") or "")
-    if not k or k.audience == "college":
+    if not c or is_college(c) or not RU.is_public(c):  # a public nm7 kind, no org_id (C1's rules.is_public)
         return False
     return RU.phase(c, at) == "final" and utc(c["end_at"]) <= utc(at)
 
@@ -194,6 +194,10 @@ def visible_to_staff(c: dict[str, Any], group_ids: list[str] | None) -> bool:
     return cg is not None and set(cg) <= set(group_ids)
 
 
+def _case(t: dict[str, Any]) -> dict[str, str]:
+    return {"stdin": t.get("stdin") or "", "expected": t.get("expected") or ""}
+
+
 def staff_problem(p: dict[str, Any], i: int) -> dict[str, Any]:
     """A problem as the coordinator sees it in the editor. Written problems: everything they wrote. Copies of past
     nm7 problems: the statement, samples and solutions, and only the NUMBER of hidden tests."""
@@ -205,7 +209,7 @@ def staff_problem(p: dict[str, Any], i: int) -> dict[str, Any]:
     if copied:
         return base | src.solution(p)
     return base | {
-        "hidden": [{"stdin": t.get("stdin") or "", "expected": t.get("expected") or ""} for t in p.get("hidden") or []],
+        "hidden": [_case(t) for t in p.get("hidden") or []],
         "reference": dict(p.get("reference") or {}),
         "explanation": p.get("explanation") or "",
         "inputFormat": p.get("input_format") or "",
@@ -237,9 +241,11 @@ def copy_of(p: dict[str, Any], contest_id: str, order: int, source_contest: dict
 
 
 def honesty(reg: dict[str, Any] | None) -> dict[str, int]:
-    r = reg or {}
-    return {"tabSwitches": min(HONESTY_MAX, int(r.get("tab_switches") or 0)),
-            "fullscreenExits": min(HONESTY_MAX, int(r.get("fullscreen_exits") or 0))}  # fmt: skip
+    """The counters as C1 stores them on the registration (honesty.tab / honesty.fullscreen), which C1's copy check
+    reads when it finalises the results."""
+    h = (reg or {}).get("honesty") or {}
+    return {"tabSwitches": min(HONESTY_MAX, int(h.get("tab") or 0)),
+            "fullscreenExits": min(HONESTY_MAX, int(h.get("fullscreen") or 0))}  # fmt: skip
 
 
 def result_rows(ranked: list[dict[str, Any]], students: dict[str, dict[str, Any]],
