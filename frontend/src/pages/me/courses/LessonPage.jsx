@@ -25,12 +25,15 @@
 // snapshots (lib/excel/play.js; ExcelScene.jsx draws the formula bar, the sheet with coloured references, arrows, the
 // fill box and padlocks, and the "How Excel works it out" tracker; a step's "Where it's used" box sits under it); Try it
 // is one formula on the live sheet (ExcelTryIt.jsx), filled and checked cell by cell; Practise is 3 Excel practice
-// tasks (lib/excel/tasks.js), solved on the same live sheet and saved to the account (lib/excel/store.js).
+// tasks (lib/excel/tasks.js), solved on the same live sheet and saved to the account (lib/excel/store.js). The sheet
+// drawing (ExcelScene.jsx) and the live sheet with its formula engine (ExcelTryIt.jsx) are files of their own, loaded
+// only for an Excel lesson (the scene starts loading with the lesson file): the header, the step's words and Lesson
+// info show at once, with a placeholder of the sheet's size until the drawing is there. Other lessons never load them.
 // How the web works and APIs (lesson.scene "web"): New words at the top (the words this lesson teaches, from the course
 // glossary); Step through plays the network scene (WebScene.jsx: boxes, flying messages, the address bar, On the wire,
 // the timing bar; lib/lessons/web/play.js); Try it is one request on the request tester (WebTryIt.jsx); Practise is 3
 // API practice tasks (WebPractise.jsx), solved on the server.
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
@@ -46,6 +49,7 @@ import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/st
 import { getMarks, setMark } from '../../../lib/lessons/marks';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
+import { lazyRetry } from '../../../lib/chunks';
 import { useExcel } from '../../../lib/excel/store';
 import Scene from './Scene';
 import DsaScene from './DsaScene';
@@ -53,13 +57,30 @@ import WebScene from './WebScene';
 import WebTryIt from './WebTryIt';
 import NewWords from './NewWords';
 import CodeTryIt from './CodeTryIt';
-import ExcelScene from './ExcelScene';
-import ExcelTryIt from './ExcelTryIt';
 import LessonSide from './LessonSide';
 import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPanel';
 import TryIt from './TryIt';
 import Practise from './Practise';
 import '../../../styles/courses.css';
+
+// Excel lessons only: the sheet drawing and the live sheet (the formula engine) load when an Excel lesson opens.
+const loadExcelScene = () => import('./ExcelScene');
+const ExcelScene = lazy(lazyRetry(loadExcelScene));
+const ExcelTryIt = lazy(lazyRetry(() => import('./ExcelTryIt')));
+
+/** Where the sheet goes while its drawing loads: the formula bar and the grid's own height (ExcelGrid.jsx: a 28 px
+ *  header row and 32 px rows, the bar 44 px and a 12 px gap), so nothing moves when the sheet appears. */
+export const sheetHeight = (rows) => 44 + 12 + 28 + Math.max(1, rows) * 32;
+function SheetPlaceholder({ rows, t }) {
+  return (
+    <div className="cx-sheet-skel" style={{ height: sheetHeight(rows) }} role="status" aria-busy="true" data-testid="xl-sheet-loading">
+      <span className="cx-sheet-skel-bar" aria-hidden="true" />
+      <span className="cx-sheet-skel-grid" aria-hidden="true" />
+      <span className="sr-only">{t('cx.loadingSheet')}</span>
+    </div>
+  );
+}
+const rowsOf = (snap) => (Array.isArray(snap?.g) ? snap.g.length : 6);
 
 /** How a lesson's steps turn into frames: the SQL engine (actions applied to a scene state), DSA or Excel (recorded snapshots). */
 const SQL_PLAYER = {
@@ -144,7 +165,7 @@ function Watch({ lesson, states, p, dispatch, t }) {
       {lesson.scene === 'dsa'
         ? <DsaScene lesson={lesson} frame={view.s} step={step} lang={codeLang} onLang={setCodeLang} t={t} />
         : lesson.scene === 'excel'
-          ? <ExcelScene lesson={lesson} frame={view.s} t={t} />
+          ? <Suspense fallback={<SheetPlaceholder rows={rowsOf(view.s || lesson.start)} t={t} />}><ExcelScene lesson={lesson} frame={view.s} t={t} /></Suspense>
           : lesson.scene === 'web'
             ? <WebScene lesson={lesson} view={view.s} fx={view.fx} t={t} />
             : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
@@ -214,6 +235,7 @@ export default function LessonPage() {
   useEffect(() => {
     let on = true;
     setLesson(undefined);
+    if (courseId === 'excel') loadExcelScene().catch(() => {}); // the sheet drawing loads alongside the lesson file
     Promise.all([loadLesson(courseId, lessonId), loadOverrides()]).then(([l]) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
     return () => { on = false; };
   }, [courseId, lessonId]);
@@ -374,7 +396,7 @@ function Lesson({ lesson, course }) {
           {part === 'try' && (lesson.scene === 'dsa'
             ? <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
             : lesson.scene === 'excel'
-              ? <ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+              ? <Suspense fallback={<SheetPlaceholder rows={rowsOf({ g: (lesson.tryIt?.sheet || lesson.sheet)?.rows })} t={t} />}><ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} /></Suspense>
               : lesson.scene === 'web'
                 ? <WebTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
                 : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}

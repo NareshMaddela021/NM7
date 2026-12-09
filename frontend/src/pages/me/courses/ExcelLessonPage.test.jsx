@@ -78,9 +78,18 @@ describe('the Excel course page', () => {
   });
 });
 
+describe('the sheet placeholder (while the sheet drawing loads)', () => {
+  it('is as tall as the formula bar and the grid of the first snapshot, so nothing moves when the sheet appears', async () => {
+    const { sheetHeight } = await import('./LessonPage');
+    const { HEAD_H, ROW_H } = await import('./ExcelGrid');
+    expect(sheetHeight(lesson.start.g.length)).toBe(44 + 12 + HEAD_H + lesson.start.g.length * ROW_H);
+    expect(sheetHeight(0)).toBe(44 + 12 + HEAD_H + ROW_H);
+  });
+});
+
 describe('the reference lesson: Absolute references', () => {
   it('the same layout: crumbs, step bar with 1 live sheet, x of 49 lessons, key points', async () => {
-    await show('/me/courses/excel/excel-2-3');
+    await show('/me/courses/excel/excel-2-3', '[data-testid="cx-scene"]'); // the sheet drawing is a file of its own
     expect(host.querySelector('h1').textContent).toBe('Absolute references: lock a cell with $');
     expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'Excel for data analysts', 'Chapter 2', 'Lesson 3 of 5']);
     expect(q('cx-part-try').textContent).toBe('2Try it1 live sheet');
@@ -91,7 +100,7 @@ describe('the reference lesson: Absolute references', () => {
   });
 
   it('steps through: formula, guess, zeros, padlock, the right answers and where it is used', async () => {
-    await show('/me/courses/excel/excel-2-3');
+    await show('/me/courses/excel/excel-2-3', '[data-testid="cx-scene"]');
     // 1: the rate in F1
     expect(cell('F1').textContent).toBe('18%');
     expect(cell('F1').dataset.mark).toBe('lit');

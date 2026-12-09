@@ -8,7 +8,7 @@ import { BASICS_TOPICS, basicsProblemById, basicsTopicById } from './basics';
 const FILES = import.meta.glob('../content/coding/problems/*.json', { eager: true, import: 'default' });
 
 export const LEVELS = ['easy', 'medium', 'hard'];
-export const LEVEL_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+export { LEVEL_NAME, istToday } from './codingLite';
 export const PLAN = TOPICS_FILE.plan; // { easy: 20, medium: 20, hard: 10 }
 export const PLAN_PER_TOPIC = PLAN.easy + PLAN.medium + PLAN.hard;
 
@@ -129,6 +129,3 @@ export function lastWeek(days, today) {
   const t = dayNumber(today);
   return Array.from({ length: 7 }, (_, i) => { const d = dayOf(t - 6 + i); return { day: d, done: set.has(d), today: i === 6 }; });
 }
-
-/** The IST calendar day (YYYY-MM-DD) in this browser, for the preview build (the server sends its own). */
-export const istToday = (at = Date.now()) => new Date(at + 330 * 60000).toISOString().slice(0, 10);

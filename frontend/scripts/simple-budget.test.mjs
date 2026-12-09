@@ -1,0 +1,73 @@
+// The courses part of the size budget (simple-budget.mjs, run in CI after the build): the lesson page must not carry
+// the Excel files, the .xlsx writer or the coding problems; the Excel sheet drawing must not carry the .xlsx writer.
+// The budgets themselves are checked on the real build (npm run build && npm run budget).
+import { readFileSync, statSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { EXCEL_BUDGET, LESSON_BUDGET, MARKERS, leaks } from './simple-budget.mjs';
+
+// The source files a file imports statically (import ... from './x'), followed through the src tree; dynamic import()
+// and import.meta.glob are what load later, so they are not followed.
+const src = resolve(import.meta.dirname, '../src');
+const fileOf = (from, spec) => {
+  const base = resolve(dirname(from), spec);
+  return ['', '.js', '.jsx', '/index.js', '/index.jsx'].map((x) => base + x).find((f) => statSync(f, { throwIfNoEntry: false })?.isFile()) || null;
+};
+function staticGraph(start) {
+  const seen = new Set();
+  const todo = [start];
+  while (todo.length) {
+    const f = todo.pop();
+    if (seen.has(f) || !/\.(js|jsx)$/.test(f)) continue;
+    seen.add(f);
+    const text = readFileSync(f, 'utf8');
+    for (const m of text.matchAll(/^\s*(?:import|export)\s[^;]*?from\s*['"](\.[^'"]+)['"]/gm)) { const g = fileOf(f, m[1]); if (g) todo.push(g); }
+    for (const m of text.matchAll(/^\s*import\s*['"](\.[^'"]+\.(?:js|jsx))['"]/gm)) { const g = fileOf(f, m[1]); if (g) todo.push(g); }
+  }
+  return [...seen].map((f) => f.slice(src.length + 1));
+}
+
+describe('the lesson page source', () => {
+  const graph = staticGraph(resolve(src, 'pages/me/courses/LessonPage.jsx'));
+  it('follows its imports (sanity)', () => {
+    expect(graph).toContain('lib/excel/play.js'); // the tiny Excel player stays: it only reads the recorded snapshots
+    expect(graph).toContain('pages/me/courses/DsaScene.jsx');
+  });
+  it('loads the Excel sheet, live sheet, engine and .xlsx writer only for Excel lessons (import(), not import)', () => {
+    const heavy = ['pages/me/courses/ExcelScene.jsx', 'pages/me/courses/ExcelTryIt.jsx', 'pages/me/courses/LiveSheet.jsx', 'pages/me/courses/ExcelGrid.jsx', 'pages/me/courses/excelViews.js',
+      'lib/excel/formula.js', 'lib/excel/functions.js', 'lib/excel/sheet.js', 'lib/excel/recorder.js', 'lib/excel/xlsx.js', 'lib/excel/evaluate.js', 'lib/excel/judge.js'];
+    expect(graph.filter((f) => heavy.includes(f))).toEqual([]);
+  });
+  it('never imports the coding problems (lib/coding.js, several MB)', () => {
+    expect(graph).not.toContain('lib/coding.js');
+  });
+});
+
+const fake = (files) => [Object.keys(files), (f) => files[f]];
+
+describe('the lesson page leak check', () => {
+  it('passes a lesson page without Excel or coding files', () => {
+    const [files, read] = fake({ 'LessonPage-AbCd1234.js': 'const a="cx-h1";', 'strings-Zz9_x-12.js': 'VLOOKUP finds a value' });
+    expect(leaks(files, read, ['excel', 'coding'])).toEqual([]);
+  });
+
+  it('names an Excel or coding file pulled in by name', () => {
+    const [files, read] = fake({ 'LiveSheet-CtfmprZT.js': '', 'coding-DOTDtRNu.js': '', 'coding-decoding-BQA9vYSR.js': '' });
+    expect(leaks(files, read, ['excel', 'coding'])).toEqual(['LiveSheet-CtfmprZT.js (an Excel file)', 'coding-DOTDtRNu.js (the coding problems)']);
+  });
+
+  it('finds the engine, the writer, the drawing or the problems merged into another file', () => {
+    const [files, read] = fake({ 'index-N8kjNPET.js': Object.values(MARKERS).join(' ') });
+    expect(leaks(files, read, ['excel', 'coding'])).toEqual(Object.keys(MARKERS).map((w) => `index-N8kjNPET.js holds ${w}`));
+  });
+
+  it('lets the sheet drawing hold the formula parser (it colours references) but not the .xlsx writer', () => {
+    const [files, read] = fake({ 'ExcelScene-CUUaYXWM.js': `${MARKERS['the Excel formula engine']} ${MARKERS['the Excel sheet drawing']}`, 'sheet-CwAQuDOz.js': MARKERS['the .xlsx writer'] });
+    expect(leaks(files, read, ['xlsx', 'coding'])).toEqual(['sheet-CwAQuDOz.js holds the .xlsx writer']);
+  });
+
+  it('keeps budgets a little above what was measured', () => {
+    expect(LESSON_BUDGET).toBe(82 * 1024);
+    expect(EXCEL_BUDGET).toBe(22 * 1024);
+  });
+});
