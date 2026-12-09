@@ -13,12 +13,9 @@ import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell, { readFolded, saveFolded } from '../../components/AppShell';
 import { useMedia } from '../../lib/useMedia';
-import StatusPill from './StatusPill';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
-import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcPanelLeft, IcLink, IcMail, IcMonitor, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
-import AppShell from '../../components/AppShell';
-import { IcArrowUp, IcBell, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowUp, IcBell, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPanelLeft, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs } from '../../lib/meTabs';
 import { groupLabel, isNew, localToday, mergeMenu, pageHeading, sameMenu, toSaved, visibleGroups } from '../../lib/meMenu';
@@ -160,6 +157,9 @@ function MenuButton({ phone, folded, onFold, more, onMore }) {
     <button type="button" className="btn btn-ghost me-menu-btn" aria-label={label} title={label} aria-expanded={!folded} aria-controls={SIDE_ID} onClick={() => onFold(!folded)} data-testid="me-menu-btn">
       <IcPanelLeft size={20} />
     </button>
+  );
+}
+
 /** The Jobs automation section's status line (PR J): "Auto Apply on, N sent today, N needs you" (to Auto Apply
  * results), or "Off" with a Turn on link (to Auto Apply). "Needs you": questions to answer, jobs waiting for Approve
  * and jobs ready for one tap. Nothing until the numbers load (and nothing offline). */
@@ -183,7 +183,6 @@ export default function MeLayout() {
   const [folded, setFolded] = useState(() => readFolded(SIDE_KEY));
   const fold = (v) => { setFolded(v); saveFolded(SIDE_KEY, v); };
   const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
-  const { pathname } = useLocation();
   const { pathname, search, hash } = useLocation();
   const autoOn = useSiteFlags().autoApply;
   const student = useAuth().user?.activeRole === 'student';
