@@ -30,6 +30,7 @@ export const PLAN_FEATURES = [
   ['interviewScheduling', 'Interview scheduling with calendar invites'],
   ['recruiterFeedback', 'Recruiter feedback after drives'],
   ['practiceInsights', 'Student practice: points, streaks, weak topics, mock scores'],
+  ['collegeContests', 'College contests for your students'],
 ];
 
 /** ₹4,999 · ₹4,499.10 (paise shown only when there are any). */

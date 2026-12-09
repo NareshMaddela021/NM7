@@ -213,6 +213,7 @@ ORG_ACTIONS = [
     "college_domains", "college_code_rotate", "college_join_group", "college_verify",
     "college_request_approve", "college_request_reject",
     "practice_view", "practice_export",
+    "college_contest_create", "college_contest_publish", "college_contest_export",
 ]  # fmt: skip
 
 
