@@ -71,8 +71,9 @@ describe('contest record helpers', () => {
     expect(CR.earned({ top10: 2, top100: 0, streak4: 1 })).toEqual([['top10', 'Top 10%', 2], ['streak4', '4-week contest streak', 1]]);
   });
   it('builds the links to the final leaderboard and solutions', () => {
-    expect(CR.boardLink('coding-2026-12-13')).toBe('/me/practice/contests/coding-2026-12-13?view=leaderboard');
-    expect(CR.solutionsLink('coding-2026-12-13')).toBe('/me/practice/contests/coding-2026-12-13?view=solutions');
+    expect(CR.boardLink('coding-2026-12-13', 'coding')).toBe('/me/practice/contests/coding-2026-12-13#leaderboard');
+    expect(CR.boardLink('x 1')).toBe('/me/practice/contests/x%201#leaderboard'); // unknown kind: the core contest page
+    expect(CR.solutionsLink('coding-2026-12-13', 'coding')).toBe('/me/practice/contests/coding-2026-12-13#problems');
     expect(CR.PATH).toBe('/me/practice/contests/past');
   });
 });
@@ -92,8 +93,8 @@ describe('past contests page', () => {
     expect(rows[0].querySelector('[data-testid="cr-rank"]').textContent).toBe('Rank 3 of 120');
     expect(rows[0].querySelector('[data-testid="cr-delta"]').textContent).toBe('Rating +14 (now 1234)');
     expect(rows[0].querySelector('[data-testid="cr-badge-top10"]')).toBeTruthy();
-    expect(rows[0].querySelector('[data-testid="cr-board-link"]').getAttribute('href')).toBe('/me/practice/contests/coding-2026-12-13?view=leaderboard');
-    expect(rows[0].querySelector('[data-testid="cr-solutions-link"]').getAttribute('href')).toBe('/me/practice/contests/coding-2026-12-13?view=solutions');
+    expect(rows[0].querySelector('[data-testid="cr-board-link"]').getAttribute('href')).toBe('/me/practice/contests/coding-2026-12-13#leaderboard');
+    expect(rows[0].querySelector('[data-testid="cr-solutions-link"]').getAttribute('href')).toBe('/me/practice/contests/coding-2026-12-13#problems');
     expect(rows[1].textContent).toContain('You didn’t take part.');
     expect(rows[1].querySelector('[data-testid="cr-board-link"]')).toBeTruthy(); // the archive links stay for everyone
   });

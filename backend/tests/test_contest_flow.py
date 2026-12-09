@@ -511,3 +511,127 @@ def test_retention_schedule_lists_every_new_collection():
                       ("contest_entries", CONTEST_ENTRIES), ("contest_flags", CONTEST_FLAGS)):  # fmt: skip
         assert R.TYPES[key].collection == coll and R.TYPES[key].note
     assert R.TYPES["contest_flags"].user_field == "users"
+
+
+# ---------- C3: the contest rating and badges from finalise ----------
+
+
+async def _three_solve(db, cid=CID):
+    """u1, u2 and u3 register and solve problem A at different times (short code: no copy-check flag)."""
+    pa = (await SV.problems_of(db, cid))[0]["_id"]
+    for i, uid in enumerate(("u1", "u2", "u3")):
+        await SV.register(db, cid, uid, at=START - timedelta(hours=1))
+        await SV.submit(db, cid, pa, uid, "python", f"print({i}) # RIGHT", at=START + timedelta(minutes=5 + i))
+
+
+def test_finalise_rates_the_contest_once(env):
+    from app.contests import rating as RT
+    from app.core.db import CONTEST_RATING_HISTORY, CONTEST_RATINGS
+
+    db, _ = env
+
+    async def go():
+        await people(db)
+        c = await published(db, START - timedelta(days=2))
+        await _three_solve(db)
+        out = await SV.finalise(db, c, END + RU.FINAL_AFTER)
+        assert out["ranked"] == 3 and out["flags"] == 0 and out["rated"] == 3
+        c = await db[CONTESTS].find_one({"_id": CID})
+        assert c["rating"]["at"] and c["rating"]["rated"] is True and c["rating"]["people"] == 3
+        ratings = {d["_id"]: d async for d in db[CONTEST_RATINGS].find({})}
+        assert set(ratings) == {"u1", "u2", "u3"} and all(d["contests"] == 1 for d in ratings.values())
+        assert ratings["u1"]["rating"] > 1200 > ratings["u3"]["rating"]  # u1 solved first
+        assert await db[CONTEST_RATING_HISTORY].count_documents({"contest_id": CID}) == 3
+        before = {u: d["rating"] for u, d in ratings.items()}
+        # idempotent: finalise never runs twice, and on_final / catch_up again change nothing
+        assert await SV.finalise(db, c, END + timedelta(hours=1)) == {}
+        assert (await RT.on_final(db, CID))["skipped"] == "done"
+        assert await RT.catch_up(db) == 0
+        assert {d["_id"]: d["rating"] async for d in db[CONTEST_RATINGS].find({})} == before
+
+    run(go())
+
+
+def test_finalise_rating_waits_for_the_copy_check_then_goes_after_the_review(env):
+    from app.core.db import CONTEST_RATINGS
+
+    db, _ = env
+
+    async def go():
+        await people(db)
+        c = await published(db, START - timedelta(days=2))
+        pa = (await SV.problems_of(db, CID))[0]["_id"]
+        for uid in ("u1", "u2", "u3"):
+            await SV.register(db, CID, uid, at=START - timedelta(hours=1))
+        renamed = COPIED.replace("rides", "count").replace("bal", "money").replace("fare", "cost")
+        await SV.submit(db, CID, pa, "u1", "python", COPIED, at=START + timedelta(minutes=5))
+        await SV.submit(db, CID, pa, "u2", "python", renamed, at=START + timedelta(minutes=6))
+        await SV.submit(db, CID, pa, "u3", "python", "print(1) # RIGHT", at=START + timedelta(minutes=7))
+        out = await SV.finalise(db, c, END + RU.FINAL_AFTER)
+        assert out["flags"] == 1 and out["rated"] == 0
+        assert not await db[CONTEST_RATINGS].find_one({}) and "rating" not in await db[CONTESTS].find_one({"_id": CID})
+        f = await db[CONTEST_FLAGS].find_one({"contest_id": CID, "state": "open"})
+        await SV.decide_flag(db, f["_id"], "disqualify:u2", "Same code as u1, copied during the contest", "admin1")
+        ratings = {d["_id"]: d async for d in db[CONTEST_RATINGS].find({})}
+        assert set(ratings) == {"u1", "u3"}  # rated right after the review, without the disqualified entry
+        assert (await db[CONTESTS].find_one({"_id": CID}))["rating"]["people"] == 2
+
+    run(go())
+
+
+def test_finalise_skips_unrated_kinds(env, monkeypatch):
+    from dataclasses import replace
+
+    from app.contests import kinds as K
+    from app.core.db import CONTEST_RATINGS
+
+    db, _ = env
+    monkeypatch.setitem(
+        K.KINDS, "coding", replace(K.KINDS["coding"], extra={**K.KINDS["coding"].extra, "rated": False})
+    )
+    assert K.KINDS["coding"].rated is False
+
+    async def go():
+        await people(db)
+        c = await published(db, START - timedelta(days=2))
+        await _three_solve(db)
+        out = await SV.finalise(db, c, END + RU.FINAL_AFTER)
+        assert out["ranked"] == 3 and out["rated"] == 0
+        assert not await db[CONTEST_RATINGS].find_one({})
+        assert (await db[CONTESTS].find_one({"_id": CID}))["rating"]["rated"] is False  # marked: catch_up leaves it
+
+    run(go())
+
+
+def test_non_public_contests_are_never_rated_badged_or_archived(env):
+    """A college / org contest (org_id set) that becomes final: no rating, no badges, no marker, not in the archive."""
+    from app.contests import rating as RT
+    from app.contests import record as REC
+    from app.core.db import CONTEST_BADGES, CONTEST_RATING_HISTORY, CONTEST_RATINGS
+
+    db, _ = env
+
+    async def go():
+        await people(db)
+        c = await published(db, START - timedelta(days=2))
+        await db[CONTESTS].update_one({"_id": CID}, {"$set": {"org_id": "org1"}})
+        c = await db[CONTESTS].find_one({"_id": CID})
+        assert not RU.is_public(c)
+        # the generic routes refuse it, so nobody can take part; write the final rows straight in instead
+        for i, uid in enumerate(("u1", "u2", "u3")):
+            await db[CONTEST_ENTRIES].insert_one({"_id": f"{CID}:{uid}", "contest_id": CID, "user_id": uid,
+                                                  "rank": i + 1, "score": 9 - i, "solved": 1, "time": 60 + i})  # fmt: skip
+        await db[CONTESTS].update_one({"_id": CID}, {"$set": {"status": "final"}})
+        assert (await RT.on_final(db, CID))["skipped"] == "not_public"
+        assert await RT.catch_up(db) == 0
+        for coll in (CONTEST_RATINGS, CONTEST_RATING_HISTORY, CONTEST_BADGES):
+            assert not await db[coll].find_one({})
+        assert "rating" not in await db[CONTESTS].find_one({"_id": CID})
+        rows, more = await REC.past(db, "u1")
+        assert rows == [] and not more
+        # a draft is never final, so never rated or archived either
+        await db[CONTESTS].insert_one({**c, "_id": "draft-1", "org_id": None, "status": "draft"})
+        assert (await RT.on_final(db, "draft-1"))["skipped"] == "not_final"
+        assert (await REC.past(db, "u1"))[0] == []
+
+    run(go())

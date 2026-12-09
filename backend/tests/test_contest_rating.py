@@ -141,13 +141,18 @@ def test_plan_is_deterministic_and_has_a_floor():
 
 
 def test_rated_kinds():
-    assert RT.is_rated(K.get("coding")) is True and K.get("coding").extra.get("rated") is True
+    """Kind.rated (C1: extra["rated"], default True), and only public contests: never college / org ones."""
+    assert RT.is_rated(K.get("coding")) is True and K.get("coding").rated is True
     assert RT.is_rated(K.Kind("sql", "SQL Challenge", "sql", "solved_time")) is True  # rated unless it says not
-    assert RT.is_rated(K.Kind("aptitude", "Aptitude Sprint", "aptitude", "plus_minus")) is True
-    assert RT.is_rated(K.Kind("beginner", "Beginner Contest", "basics", "solved_time", audience="beginner")) is False
-    assert RT.is_rated(K.Kind("college", "College contest", "coding", "solved_time", audience="college")) is False
-    assert RT.is_rated(K.Kind("college", "C", "coding", "solved_time", audience="college", extra={"rated": True}))
-    assert RT.is_rated(K.get("coding"), {"rated": False}) is False  # made unrated by hand
+    assert RT.is_rated(K.Kind("beginner", "Beginner", "basics", "solved_time", extra={"rated": False})) is False
+    assert RT.is_rated(K.get("coding"), {"kind": "coding"}) is True
+    assert RT.is_rated(K.get("coding"), {"kind": "coding", "rated": False}) is False  # made unrated by hand
+    assert RT.is_rated(K.get("coding"), {"kind": "coding", "org_id": "org1"}) is False  # an org contest
+    K.register(K.Kind("college", "College contest", "coding", "solved_time", audience="college"))
+    try:
+        assert RT.is_rated(K.get("college"), {"kind": "college"}) is False  # not public, whatever Kind.rated says
+    finally:
+        K.KINDS.pop("college", None)
     assert RT.is_rated(None) is False
 
 
@@ -214,22 +219,57 @@ def test_disqualified_and_deleted_accounts_left_out():
 
 def test_unrated_kinds_and_unfinished_contests_skipped():
     db = DB()
-    K.register(K.Kind("beginner", "Beginner Contest", "coding", "solved_time", audience="beginner"))
+    K.register(K.Kind("practice-x", "Fake unrated contest", "coding", "solved_time", extra={"rated": False}))
     try:
-        c = contest("b1", SUNDAYS[4], kind="beginner")
+        c = contest("b1", SUNDAYS[4], kind="practice-x")
         seed(db, c, [entry("b1", "a", 9), entry("b1", "b", 5)])
         out = run(RT.on_final(db, c))
         assert out["skipped"] == "unrated" and not db[CONTEST_RATINGS].docs
         assert db[CONTESTS].docs["b1"]["rating"]["rated"] is False  # marked, so catch_up leaves it
         assert run(RT.catch_up(db)) == 0
     finally:
-        K.KINDS.pop("beginner", None)
+        K.KINDS.pop("practice-x", None)
     live = contest("c9", SUNDAYS[4], status="published")
     seed(db, live, [entry("c9", "a", 9), entry("c9", "b", 5)])
     assert run(RT.on_final(db, live))["skipped"] == "not_final" and not db[CONTEST_RATINGS].docs
     hand = contest("c8", SUNDAYS[4], rated=False)
     seed(db, hand, [entry("c8", "a", 9), entry("c8", "b", 5)])
     assert run(RT.on_final(db, hand))["skipped"] == "unrated"
+
+
+def test_non_public_contests_ignored_everywhere():
+    """College / org contests and audiences other than "everyone": no rating, no badges, no streak week, no archive."""
+    db = DB()
+    K.register(K.Kind("beginner-x", "Fake beginner contest", "coding", "solved_time", audience="beginner"))
+    try:
+        org = contest("org1", SUNDAYS[4], org_id="college-1")
+        beg = contest("beg1", SUNDAYS[4] + timedelta(hours=1), kind="beginner-x")
+        rows = [entry(cid, u, s) for cid in ("org1", "beg1") for u, s in (("a", 9), ("b", 5), ("c", 1))]
+        seed(db, org, [r for r in rows if r["contest_id"] == "org1"])
+        seed(db, beg, [r for r in rows if r["contest_id"] == "beg1"])
+        assert run(RT.on_final(db, org))["skipped"] == "not_public"
+        assert run(RT.on_final(db, beg))["skipped"] == "not_public"
+        assert run(RT.catch_up(db)) == 0
+        assert not db[CONTEST_RATINGS].docs and not db[CONTEST_RATING_HISTORY].docs and not db[CONTEST_BADGES].docs
+        assert "rating" not in db[CONTESTS].docs["org1"]  # not even marked
+        assert run(REC.past(db, "a")) == ([], False)
+        # an earlier org contest never makes a public one wait
+        pub = contest("pub1", SUNDAYS[4] + timedelta(days=1))
+        seed(db, pub, [entry("pub1", "a", 9), entry("pub1", "b", 5)])
+        assert run(RT.on_final(db, pub))["skipped"] is None
+        assert [r["id"] for r in run(REC.past(db, "a"))[0]] == ["pub1"]
+    finally:
+        K.KINDS.pop("beginner-x", None)
+
+
+def test_a_later_contest_waits_for_an_earlier_one():
+    db = DB()
+    c1, c2 = contest("c1", SUNDAYS[3]), contest("c2", SUNDAYS[4])
+    seed(db, c1, [entry("c1", "a", 9), entry("c1", "b", 5)])
+    seed(db, c2, [entry("c2", "a", 9), entry("c2", "b", 5)])
+    assert run(RT.on_final(db, c2))["skipped"] == "waiting" and not db[CONTEST_RATINGS].docs
+    assert run(RT.catch_up(db)) == 2
+    assert db[CONTEST_RATING_HISTORY].docs["c2:a"]["contests_before"] == 1
 
 
 # ---------- badges ----------

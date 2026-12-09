@@ -14,9 +14,14 @@ sum over j is taken over the distinct ratings present (people with the same rati
 contest stays cheap: O(N * distinct ratings), not O(N^2). Ratings are whole numbers and every sum runs in a fixed
 order, so the same contest always gives the same result.
 
-Rated kinds: a Kind is rated when its extra says {"rated": True}; with nothing said, "coding", "sql" and "aptitude"
-are rated and every other kind ("beginner", "college", ...) is not. A contest doc may also carry "rated": False (made
-unrated by hand).
+Rated contests: only public ones (rules.is_public: a kind for audience "everyone" and no org_id, so never a college
+or org contest, and never a draft, which is never final) whose Kind.rated is True (kinds.py: extra["rated"], default
+True; a kind turns it off with {"rated": False}). A contest doc may also carry "rated": False (made unrated by hand).
+A contest that is not public is left alone entirely: no rating, no badges, no marker.
+
+When: service.finalise calls on_final right after the results are stored and the contest is marked final. The
+automation pass's catch_up is the fallback (a crash, a contest that waited for the copy-check review, or one that
+waited for an earlier contest).
 
 Idempotent and crash-safe (`on_final` may run again for the same contest, from the finalisation and from the catch-up
 in the automation pass):
@@ -28,9 +33,10 @@ in the automation pass):
      The values are absolute, never increments, so nothing is applied twice.
   3. once the badges are given too, the contest is marked rating.at; later calls return at once (an unrated
      contest is marked as well, with rating.rated False).
-Contests are rated in the order they end (catch_up sorts by end_at). While a contest still has open copy-check flags
-(entries waiting for Admin's Keep / Disqualify) its rating and badges wait, and so do later contests, so a later
-Disqualify can never leave a rating computed with that entry in it.
+Contests are rated in the order they end (catch_up sorts by end_at; on_final waits while an earlier public final
+contest is not handled yet). While a contest still has open copy-check flags (contest_flags state "open") or entries
+waiting for Admin's Keep / Disqualify (contest_entries review "pending") its rating and badges wait, and so do later
+contests, so a later Disqualify can never leave a rating computed with that entry in it.
 
 DPDP: contest_ratings and contest_rating_history are in the retention schedule (3 years after the last rated
 contest), in "Download my data" and erased with the account (app/contests/record.py export / erase). The rating shows
@@ -46,6 +52,7 @@ from typing import Any
 from pymongo.errors import DuplicateKeyError
 
 from app.contests import kinds as K
+from app.contests import rules as RU
 from app.core.db import CONTEST_ENTRIES, CONTEST_FLAGS, CONTEST_RATING_HISTORY, CONTEST_RATINGS, CONTESTS
 from app.core.time import now
 from app.trust import retention as R
@@ -57,7 +64,6 @@ SCALE = 400
 FLOOR = 100  # never below this, so a long bad run can't go to 0 or negative
 K_STEPS = ((5, 40), (15, 32), (30, 24))  # (rated contests before this one <, K)
 K_MIN = 16
-RATED_BY_DEFAULT = ("coding", "sql", "aptitude")
 
 R.register(R.DataType("contest_ratings", "Contest rating (your current rating and how many rated contests you took)",
                       1095, 365, 1825, CONTEST_RATINGS, field="updated_at", user_field="_id",
@@ -152,13 +158,10 @@ def plan(seats: list[Seat]) -> dict[str, Change]:
 
 
 def is_rated(kind: K.Kind | None, contest: dict[str, Any] | None = None) -> bool:
-    if contest is not None and contest.get("rated") is False:
+    """Kind.rated, and (given the contest) only a public one not made unrated by hand."""
+    if contest is not None and (contest.get("rated") is False or not RU.is_public(contest)):
         return False
-    if kind is None:
-        return False
-    if "rated" in kind.extra:
-        return bool(kind.extra["rated"])
-    return kind.key in RATED_BY_DEFAULT
+    return bool(kind and kind.rated)
 
 
 def kind_of(c: dict[str, Any]) -> K.Kind | None:
@@ -254,6 +257,15 @@ async def under_review(db, cid: str) -> bool:
     return bool(await db[CONTEST_ENTRIES].find_one({"contest_id": cid, "review": "pending"}, {"_id": 1}))
 
 
+async def earlier_waiting(db, c: dict[str, Any]) -> bool:
+    """An earlier public final contest is not handled yet (it waits for its review): this one waits for it, so ratings
+    always build in the order contests end. catch_up handles them oldest first."""
+    if not c.get("end_at"):
+        return False
+    q = {"status": "final", "rating.at": {"$exists": False}, "end_at": {"$lt": c["end_at"]}, **RU.public_query()}
+    return bool(await db[CONTESTS].find_one(q, {"_id": 1}))
+
+
 async def on_final(db, contest: dict[str, Any] | str, at: datetime | None = None) -> dict[str, Any]:
     """Call once a contest's final rows (contest_entries) are stored and it is marked final. Safe to call again.
     Rates it (rated kinds only) and gives the per-contest badges and the 4-week streak badge."""
@@ -262,10 +274,14 @@ async def on_final(db, contest: dict[str, Any] | str, at: datetime | None = None
     c = await db[CONTESTS].find_one({"_id": contest}) if isinstance(contest, str) else contest
     if not c or c.get("status") != "final":
         return {"rated": 0, "changed": 0, "skipped": "not_final", "badges": 0}
+    if not RU.is_public(c):  # college / org contests: never rated, no badges, not even marked
+        return {"rated": 0, "changed": 0, "skipped": "not_public", "badges": 0}
     if (c.get("rating") or {}).get("at"):
         return {"rated": 0, "changed": 0, "skipped": "done", "badges": 0}
     if await under_review(db, c["_id"]):
         return {"rated": 0, "changed": 0, "skipped": "under_review", "badges": 0}
+    if await earlier_waiting(db, c):
+        return {"rated": 0, "changed": 0, "skipped": "waiting", "badges": 0}
     out = await rate(db, c, at)
     out["badges"] = await badges.award(db, c, at)
     mark = {"rating.at": at or now(), "rating.people": out["rated"], "rating.rated": out["skipped"] is None}
@@ -276,11 +292,11 @@ async def on_final(db, contest: dict[str, Any] | str, at: datetime | None = None
 async def catch_up(db, at: datetime | None = None, limit: int = 20) -> int:
     """The automation pass: final contests not handled yet (no rating.at), oldest end first. Returns how many."""
     n = 0
-    q = {"status": "final", "rating.at": {"$exists": False}}
+    q = {"status": "final", "rating.at": {"$exists": False}, **RU.public_query()}
     for c in [x async for x in db[CONTESTS].find(q).sort("end_at", 1).limit(limit)]:
         try:
             out = await on_final(db, c, at)
-            if out["skipped"] == "under_review":
+            if out["skipped"] in ("under_review", "waiting"):
                 break  # keep the order: a later contest waits until this one's review is done
             n += 1
         except Exception:  # one bad contest must not stop the pass; the next pass tries again

@@ -2,7 +2,8 @@
 
   GET /api/me/contest-record?limit=&before=   {rating {rating, contests, best, rated}, history [...], badges [...],
                                               counts {top10, top100, streak4}, past [...], more, showOnJobProfile}
-      past: the final contests, newest first (`before`: a start time in ms, for the next page), each with
+      past: the final public contests (rules.is_public: never college or org contests, never drafts), newest
+            first (`before`: a start time in ms, for the next page), each with
             {id, title, kind, label, startAt, rated, mine}; mine (only when I took part) is
             {rank, total, score, solved, time, disqualified, delta, after, badges [keys]}. The final leaderboard and
             the solutions are on the contest's own page (frontend lib/contestRecord.js builds the links).
@@ -25,6 +26,7 @@ from app.auth.deps import CustomerAuth
 from app.contests import badges as BG
 from app.contests import kinds as K
 from app.contests import rating as RT
+from app.contests import rules as RU
 from app.core.db import (
     CONTEST_BADGES,
     CONTEST_ENTRIES,
@@ -65,10 +67,10 @@ def _label(key: str | None) -> str:
 
 async def past(db, uid: str, limit: int = PAGE, before: datetime | None = None) -> tuple[list[dict[str, Any]], bool]:
     """The final contests, newest first, each with my own row when I took part."""
-    q: dict[str, Any] = {"status": "final"}
+    q: dict[str, Any] = {"status": "final", **RU.public_query()}  # public contests only: never college / org
     if before:
         q["start_at"] = {"$lt": before}
-    fields = {"kind": 1, "title": 1, "start_at": 1, "end_at": 1, "rating": 1, "ranked": 1, "rated": 1}
+    fields = {"kind": 1, "title": 1, "start_at": 1, "end_at": 1, "rating": 1, "ranked": 1, "rated": 1, "org_id": 1}
     cs = [c async for c in db[CONTESTS].find(q, fields).sort("start_at", -1).limit(limit + 1)]
     more = len(cs) > limit
     cs = cs[:limit]

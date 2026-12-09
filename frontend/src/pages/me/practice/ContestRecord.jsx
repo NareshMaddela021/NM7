@@ -58,8 +58,8 @@ export function PastRow({ row }) {
         </span>
       ) : <span className="small muted">You didn’t take part.</span>}
       <span className="row g8" style={{ flexWrap: 'wrap' }}>
-        <Link className="btn btn-outline" to={boardLink(row.id)} data-testid="cr-board-link">Final leaderboard</Link>
-        <Link className="btn btn-outline" to={solutionsLink(row.id)} data-testid="cr-solutions-link">Solutions</Link>
+        <Link className="btn btn-outline" to={boardLink(row.id, row.kind)} data-testid="cr-board-link">Final leaderboard</Link>
+        <Link className="btn btn-outline" to={solutionsLink(row.id, row.kind)} data-testid="cr-solutions-link">Problems and solutions</Link>
       </span>
     </li>
   );

@@ -1,15 +1,17 @@
 // My contest record (backend app/contests/record.py, rating.py, badges.py). Live only: the preview build has no API.
-// - Contest rating: Elo-style from 1200, updated once per rated contest (the Weekly Coding Contest; Beginner and
-//   college contests are unrated) when its results are final, about 15 minutes after the end.
+// - Contest rating: Elo-style from 1200, updated once per rated contest when its results are final, about 15 minutes
+//   after the end. Only public contests of a rated kind count (never college or org contests, never drafts).
 // - Badges: Top 10% and Top 100 (per contest), 4-week contest streak (the Weekly Coding Contest 4 weeks in a row,
 //   India time weeks from Monday).
-// - Past contests: every final contest, newest first, with my own rank, rating change and badges, and links to its
-//   final leaderboard and solutions on the contest's page.
+// - Past contests: every final public contest, newest first, with my own rank, rating change and badges, and links
+//   to its final leaderboard and its problems with solutions on the contest's own page (lib/contests.js kindPage:
+//   #leaderboard and #problems on that page).
 // - "Show my contest rating" on the Job Profile: privacy.contestRating, off unless I turn it on.
 import { useEffect, useState } from 'react';
 import { LIVE, http } from '../services/http';
+import { PATH as CONTESTS_HOME, kindPage } from './contests';
 
-export const CONTESTS_PATH = '/me/practice/contests';
+export const CONTESTS_PATH = CONTESTS_HOME;
 export const PATH = `${CONTESTS_PATH}/past`;
 export const START = 1200;
 export const BADGES = { top10: 'Top 10%', top100: 'Top 100', streak4: '4-week contest streak' };
@@ -64,8 +66,9 @@ export function ratingLine(r) {
   return `After ${r.contests} rated ${r.contests === 1 ? 'contest' : 'contests'}${r.best ? `, best ${en(r.best)}` : ''}`;
 }
 
-export const boardLink = (id) => `${CONTESTS_PATH}/${encodeURIComponent(id)}?view=leaderboard`;
-export const solutionsLink = (id) => `${CONTESTS_PATH}/${encodeURIComponent(id)}?view=solutions`;
+/** The contest's own page (its kind's page, else C1's contest page) at its final leaderboard / problems and solutions. */
+export const boardLink = (id, kind) => `${kindPage(kind, id)}#leaderboard`;
+export const solutionsLink = (id, kind) => `${kindPage(kind, id)}#problems`;
 
 /** "13 Dec 2026" for a time in ms (or ''). */
 export function day(ms) {

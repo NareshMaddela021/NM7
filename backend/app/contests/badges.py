@@ -75,7 +75,7 @@ def streak_reached(weeks: set[str], this_week: str) -> bool:
 async def _weeks_taken(db, uids: list[str], this_week: str, this_id: str) -> dict[str, set[str]]:
     """{uid: IST Mondays with a final, not disqualified coding entry} over this week and the STREAK weeks before."""
     lo, hi = week_start_utc(weeks_back(this_week, STREAK)), week_start_utc(weeks_back(this_week, -1))
-    q = {"kind": STREAK_KIND, "status": "final", "start_at": {"$gte": lo, "$lt": hi}}
+    q = {"kind": STREAK_KIND, "status": "final", "org_id": None, "start_at": {"$gte": lo, "$lt": hi}}  # public only
     weeks = {c["_id"]: week_of(c["start_at"]) async for c in db[CONTESTS].find(q, {"start_at": 1})}
     weeks.pop(this_id, None)
     out: dict[str, set[str]] = {u: {this_week} for u in uids}

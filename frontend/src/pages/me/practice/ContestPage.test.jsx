@@ -46,9 +46,9 @@ const q = (sel) => document.querySelector(sel);
 const qa = (sel) => [...document.querySelectorAll(sel)];
 const flush = async () => { await act(async () => { await new Promise((r) => setTimeout(r, 0)); }); };
 const click = async (sel) => { await act(async () => { q(sel).click(); }); await flush(); await flush(); };
-const show = async () => {
+const show = async (hash = '') => {
   await act(async () => {
-    root.render(<MemoryRouter initialEntries={[`/me/practice/contests/${CID}`]}><Routes><Route path="/me/practice/contests/:cid" element={<ContestPage />} /></Routes></MemoryRouter>);
+    root.render(<MemoryRouter initialEntries={[`/me/practice/contests/${CID}${hash}`]}><Routes><Route path="/me/practice/contests/:cid" element={<ContestPage />} /></Routes></MemoryRouter>);
   });
   await flush(); await flush(); await flush();
 };
@@ -66,6 +66,17 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); act(() => root.unmount()); host.remove(); });
 
 describe('Contest page', () => {
+  it('opens at the leaderboard or the problems from a Past contests link (#leaderboard, #problems)', async () => {
+    const seen = [];
+    const spy = vi.spyOn(globalThis.Element.prototype, 'scrollIntoView').mockImplementation(function scroll() { seen.push(this.id); });
+    try {
+      await show('#leaderboard');
+      expect(q('#leaderboard').getAttribute('data-testid')).toBe('ct-board');
+      expect(q('#problems').getAttribute('data-testid')).toBe('ct-problems');
+      expect(seen).toContain('leaderboard');
+    } finally { spy.mockRestore(); }
+  });
+
   it('pins my own row on top of the live board and shows only rank, name, college, score, solved and time', async () => {
     await show();
     expect(q('[data-testid="ct-timeleft"]').textContent).toBe('Time left 50:00');
