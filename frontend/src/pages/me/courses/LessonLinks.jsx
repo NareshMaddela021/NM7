@@ -4,7 +4,7 @@
 // course tasks of an SQL step. Mock test report and SQL Challenge: lesson links. English only, like the practice pages.
 import { Link } from 'react-router-dom';
 import { IcArrowRight, IcBook, IcCheck, IcPlay } from '../../../components/icons';
-import { continueCourse, courseTasks, isSqlStep, liveLessons, startCourse, topicLessons } from '../../../lib/lessons/links';
+import { continueCourse, courseTasks, isCourseStep, liveLessons, startCourse, topicLessons } from '../../../lib/lessons/links';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useLessons } from '../../../lib/lessons/store';
 import '../../../styles/courses.css';
@@ -95,6 +95,7 @@ export function StartCourseView({ done }) {
         <Link className="btn btn-signal btn-sm" style={{ minHeight: 44 }} to={s.lesson.to} data-testid="home-course-start-go">{t('cx.start')}<IcArrowRight size={16} /></Link>
         <Link className="btn btn-outline btn-sm" style={{ minHeight: 44 }} to={s.course.to}>{t('cx.homeAll')}</Link>
       </span>
+      {s.ai && <Link className="small px-course-link" to={s.ai.to} data-testid="home-course-start-ai">{t('ai.homeStart')}<IcArrowRight size={14} /></Link>}
     </section>
   );
 }
@@ -109,9 +110,9 @@ export default function ContinueCourse() {
   return loading ? null : <HomeCourseView done={done} />;
 }
 
-/** Learning paths: an SQL step's course tasks, done from lesson progress (no proof needed: the lessons are on nm7). */
+/** Learning paths: an SQL or AI step's course tasks, done from lesson progress (no proof needed: the lessons are on nm7). */
 export function CourseTasks({ step }) {
-  return isSqlStep(step) ? <CourseTaskList step={step} /> : null; // other steps never ask for lesson progress
+  return isCourseStep(step) ? <CourseTaskList step={step} /> : null; // SQL and AI steps; others never ask for lesson progress
 }
 
 function CourseTaskList({ step }) {

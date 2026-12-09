@@ -5,7 +5,7 @@
 // questions are in the app opens here even before it is live (for review); one without questions says Coming soon.
 // Live: after a right answer the server's share block may show the once-a-day "Today's set done" panel or the
 // first-practice note (PracticeShare), and a Share button only on the first right answer to that question.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcClock, IcHelp, IcRefresh, IcX } from '../../../components/icons';
@@ -16,6 +16,9 @@ import { Explain, Options, QuestionBody, Similar } from './aptitude/parts';
 import DailyBack from './DailyBack';
 import PracticeShare, { FirstSolveShare } from '../../../components/PracticeShare';
 import '../../../styles/practice.css';
+
+// nm7 Courses I2: an AI literacy question links the AI basics lessons that teach it (loaded only on that topic)
+const AiQuestionLessons = lazy(() => import('../courses/AiLinks').then((m) => ({ default: m.AiQuestionLessons })));
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
 
@@ -77,6 +80,7 @@ function Practice({ q, list, passages, answer, onRecord, index, count, onMove, s
           {right && <FirstSolveShare share={share?.qid === q.id ? share : null} what={{ kind: 'answer', item: q.id }} label="Share this" testid="ap-share" />}
           <Explain q={q} chosen={chosen} />
           <Similar q={q} list={list} />
+          {q.topic === 'ai-literacy' && <Suspense fallback={null}><AiQuestionLessons qid={q.id} /></Suspense>}
         </div>
       )}
       <div className="px-nav">

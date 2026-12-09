@@ -182,6 +182,7 @@ from app.seek import paths as seek_paths
 from app.seek import points as seek_points
 from app.seek import practice as seek_practice
 from app.seek import programs as seek_programs
+from app.seek import prompts as seek_prompts
 from app.seek import roadmap_proofs as seek_roadmap_proofs
 from app.seek import roadmaps as seek_roadmaps
 from app.seek import roles as seek_roles
@@ -520,6 +521,7 @@ def create_app() -> FastAPI:
     app.include_router(seek_practice.me)  # /api/me/practice (practice tests, Phase 6 S3)
     app.include_router(seek_coding.me)  # /api/me/coding (Nm7 Practice: coding problems, code and solves)
     app.include_router(seek_aptitude.me)  # /api/me/aptitude (Nm7 Practice: aptitude answers and tests)
+    app.include_router(seek_prompts.me)  # /api/me/prompts (Nm7 Practice: Prompt practice, marked on the server)
     app.include_router(seek_daily.me)  # /api/me/daily (Nm7 Practice: daily set, streak)
     app.include_router(seek_basics.me)  # /api/me/basics (Nm7 Practice: Programming basics checkpoints, certificate)
     app.include_router(contests_beginner.router)  # /api/contests/beginner (the Beginner Contest, new to coding only)

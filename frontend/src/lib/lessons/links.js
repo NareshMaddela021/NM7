@@ -2,24 +2,29 @@
 // the SQL Challenge, Learning paths, Home, the coordinator page). Every link goes to a lesson by id through the course
 // plan (content/courses/sql/course.json lists all 60) and only when that lesson is live (its file is in the app and
 // Admin has not hidden it, lib/lessons): a lesson that isn't here yet is never linked; the caller shows nothing, or
-// the course page, instead.
+// the course page, instead. I2 adds AI basics for everyone (Home, Daily practice, Learning paths; its own links, AI
+// literacy questions and Prompt practice, are in lib/lessons/ai/links.js).
 import LINKS from '../../content/courses/sql/links.json';
 import { courseById, coursePath, currentLesson, lessonPath, progressOf } from './index';
 
 export const SQL = 'sql';
+export const AI = 'ai';
+/** The courses Home's Start and Continue card and the lesson links know (lesson ids start with the course id). */
+export const LINKED_COURSES = [SQL, AI];
 /** lesson id -> its SQL practice topic (content/sql/topics.json), for all 60 planned lessons. */
 export const LESSON_TOPIC = LINKS.topic;
 
 const sqlCourse = () => courseById(SQL);
-const plain = (l) => (l ? { id: l.id, title: l.title, chapter: l.chapter, n: l.n, live: l.live, to: lessonPath(SQL, l.id) } : null);
+/** The course of a lesson id (sql-1-1: sql, ai-5-4: ai). */
+const courseOfId = (id) => String(id || '').split('-')[0];
+const plain = (l) => (l ? { id: l.id, title: l.title, chapter: l.chapter, n: l.n, live: l.live, course: courseOfId(l.id), to: lessonPath(courseOfId(l.id), l.id) } : null);
 
 /** Every planned lesson on an SQL practice topic, in course order (live or not: { id, title, chapter, n, live, to }). */
 export const topicLessons = (topic) => (sqlCourse()?.lessons || []).filter((l) => LESSON_TOPIC[l.id] === topic).map(plain);
 
-/** The live lessons of a list of ids, in the order given (missing and hidden ones left out). */
+/** The live lessons of a list of ids (any course), in the order given (missing and hidden ones left out). */
 export function liveLessons(ids) {
-  const c = sqlCourse();
-  return (ids || []).map((id) => c?.lessons.find((l) => l.id === id)).filter((l) => l?.live).map(plain);
+  return (ids || []).map((id) => courseById(courseOfId(id))?.lessons.find((l) => l.id === id)).filter((l) => l?.live).map(plain);
 }
 
 /* ---------- which lessons a query uses ---------- */
@@ -83,12 +88,14 @@ export function reviewLesson(problem, topic = problem?.topic) {
 /* ---------- course progress ---------- */
 
 /** "Continue your course": { course, lesson, done, total, to } for a student who has finished a lesson and has a
- *  live lesson left; null otherwise. */
+ *  live lesson left; null otherwise. With lessons done in more than one course, the course of the latest one. */
 export function continueCourse(done) {
-  const c = sqlCourse();
-  if (!c || !c.lessons.some((l) => done?.[l.id])) return null;
+  const last = (c) => Math.max(0, ...c.lessons.map((l) => Number(done?.[l.id]) || 0));
+  const c = LINKED_COURSES.map(courseById)
+    .filter((x) => x && x.lessons.some((l) => done?.[l.id]) && currentLesson(x, done))
+    .sort((a, b) => last(b) - last(a))[0];
+  if (!c) return null;
   const next = currentLesson(c, done);
-  if (!next) return null;
   const p = progressOf(c.lessons, done);
   return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(next), done: p.done, total: p.total };
 }
@@ -97,10 +104,11 @@ export function continueCourse(done) {
  *  lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then "Continue your course") or with none live. */
 export function startCourse(done) {
   const c = sqlCourse();
-  if (!c || c.lessons.some((l) => done?.[l.id])) return null;
+  if (!c || LINKED_COURSES.some((id) => courseById(id)?.lessons.some((l) => done?.[l.id]))) return null;
   const first = c.lessons.find((l) => l.live);
   if (!first) return null;
-  return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(first), minutes: first.minutes || c.minutesPerLesson || 5 };
+  const ai = courseById(AI)?.lessons.find((l) => l.live); // I2: also offered, as a second way in, when it is live
+  return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(first), minutes: first.minutes || c.minutesPerLesson || 5, ai: plain(ai) };
 }
 
 /* ---------- Learning paths ---------- */
@@ -109,10 +117,32 @@ export function startCourse(done) {
 export const COURSE_BLOCKS = [[1, 3], [4, 6], [7, 10]];
 const SQL_STEP = /\bSQL\b/;
 export const isSqlStep = (step) => SQL_STEP.test(step?.title || '');
+// I2: an AI step (AI Engineer, Prompt Engineer and the other AI paths) gets the AI basics course tasks: chapters 1 to
+// 4 (what AI is, LLMs, prompting, checking answers) on an LLM or prompting step, 5 to 8 (at work, safety, RAG and
+// agents, interviews) on a RAG, agents, safety or guardrails step.
+export const AI_BLOCKS = [[1, 4], [5, 8]];
+const AI_STEP = /\bLLMs?\b|\bLLMOps\b|\bRAG\b|\bagents?\b|\bprompt(s|ing)?\b|\bguardrails?\b/i;
+const AI_LATER = /\bRAG\b|\bagents?\b|\bsafety\b|\bguardrails?\b/i;
+export const isAiStep = (step) => AI_STEP.test(step?.title || '');
+export const isCourseStep = (step) => isSqlStep(step) || isAiStep(step);
+
+/** The AI basics course task of an AI roadmap step (one block), or null. */
+function aiTask(step, done) {
+  const c = courseById(AI);
+  if (!c || !isAiStep(step)) return null;
+  const [a, b] = AI_BLOCKS[AI_LATER.test(step.title) ? 1 : 0];
+  const lessons = c.lessons.filter((l) => l.chapter >= a && l.chapter <= b);
+  if (!lessons.some((l) => l.live)) return null;
+  const p = progressOf(lessons, done);
+  const next = lessons.find((l) => l.live && !done?.[l.id]);
+  return { id: `ai-ch${a}-${b}`, text: `Finish AI basics course chapters ${a} to ${b}`, done: p.done, total: p.total, finished: p.done === p.total, to: next ? lessonPath(AI, next.id) : coursePath(AI) };
+}
 
 /** The course tasks of a roadmap step: [{ id, text, done, total, finished, to }] (none for a step not about SQL).
  *  to: the first live lesson of the block not done, else the course page (never a missing lesson). */
 export function courseTasks(step, done) {
+  const ai = aiTask(step, done);
+  if (ai) return [ai];
   const c = sqlCourse();
   if (!c || !isSqlStep(step)) return [];
   return COURSE_BLOCKS.map(([a, b]) => {

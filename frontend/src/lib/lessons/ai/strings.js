@@ -55,6 +55,7 @@ export const AI_STRINGS = {
     'ai.sort.right': 'All sorted right.',
     'ai.sort.wrong': '{n} in the wrong group. Read why, then try again.',
     'ai.sort.put': 'Put "{c}" in {b}',
+    'ai.homeStart': 'New to AI? Start AI basics for everyone',
   },
   te: {
     'ai.subTry.nextWord': '3 చిన్న రౌండ్లు',
@@ -109,6 +110,7 @@ export const AI_STRINGS = {
     'ai.sort.right': 'అన్నీ సరిగ్గా విభజించారు.',
     'ai.sort.wrong': '{n} తప్పు గుంపులో ఉన్నాయి. కారణం చదివి మళ్లీ ప్రయత్నించండి.',
     'ai.sort.put': '"{c}" ను {b} లో ఉంచండి',
+    'ai.homeStart': 'AI కొత్తా? అందరికీ AI ప్రాథమికాలు మొదలుపెట్టండి',
   },
   hi: {
     'ai.subTry.nextWord': '3 छोटे राउंड',
@@ -163,5 +165,6 @@ export const AI_STRINGS = {
     'ai.sort.right': 'सब सही छांटे।',
     'ai.sort.wrong': '{n} गलत समूह में हैं। कारण पढ़ें, फिर कोशिश करें।',
     'ai.sort.put': '"{c}" को {b} में रखें',
+    'ai.homeStart': 'AI में नए हैं? सबके लिए AI की बुनियाद शुरू करें',
   },
 };

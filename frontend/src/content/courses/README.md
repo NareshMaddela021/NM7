@@ -288,7 +288,10 @@ Same lesson page, flow and server rules as SQL and DSA (Step through, Try it, Pr
 5 points once, streaks, the lesson done only once a practice item is solved). 8 chapters, 34 planned lessons in
 `ai/course.json`: the plan's Chapter 0 to 7 show as chapters 1 to 8 (ids `ai-1-1` to `ai-8-3`), so the reference
 lesson, Predicting the next word (the plan's Ch1 lesson 1), is `ai-2-1`. I1 has chapters 1 to 4 (the plan's 0 to 3,
-18 lessons); I2 adds chapters 5 to 8, the chapter quizzes (`chapter.quiz`) and the certificate in the SQL format above.
+18 lessons); I2 adds chapters 5 to 8 (16 lessons: AI at work, safety and ethics, beyond chat, interview questions), the
+8 chapter quizzes (`ai/quizzes/ai-q1` to `ai-q8`, keys only in `backend/app/lessons/quiz_keys.json`) and the
+certificate (every lesson and every chapter quiz; on the Job Profile only if the student turns it on), in the SQL
+format above. The course is now complete (34 of 34).
 
 **No AI calls per student.** Every scene, next-word chance, chat reply, workbench answer and check is pre-written
 lesson data. Nothing in the course calls a model or any outside service, so it costs nothing to run
@@ -302,7 +305,10 @@ lesson data. Nothing in the course calls a model or any outside service, so it c
 | New words, the order check | `src/lib/lessons/ai/glossary.js`, `aiLessons.test.js` |
 | Page words (English, Telugu and Hindi drafts) | `src/lib/lessons/ai/strings.js` (merged into `strings.js`) |
 | Pages | `AiScene.jsx` (scenes and New words), `AiTryIt.jsx`, `styles/aicourse.css` |
-| Server | `catalog.py` I1 block (`LESSONS["ai"]`, `PRACTICE`, `APTITUDE_PRACTICE`); `router.finish` checks `aptitude_answers` |
+| Server | `catalog.py` I1 and I2 blocks (`LESSONS["ai"]`, `PRACTICE`, `APTITUDE_PRACTICE`, `QUIZZES["ai"]`); `router.finish` checks `aptitude_answers` |
+| Connections (I2) | `ai/links.json` + `src/lib/lessons/ai/links.js`: AI literacy questions show Learn it (`AiLinks.jsx`, Aptitude page), the resume and interview prep pages suggest `ai-5-4` and `ai-5-5`, prompt tasks link their lessons |
+| Elsewhere (I2) | `lib/lessons/links.js` (Home Continue follows the latest lesson in SQL or AI, Start card offers AI too, AI Engineer path tasks), Daily practice and the coordinator Practice page name the course, Admin Courses previews AI Try it answers (`ai/admin.js`) |
+| Prompt practice (I2) | 60 tasks in `src/content/prompts/tasks.json` (no answers), keys in `backend/app/seek/prompt_keys.json`, marked by `app/seek/prompts.py`; page `pages/me/practice/PromptPractice.jsx` at `/me/practice/prompts`. 2 points once per task. New stored data `prompt_answers`: retention 3 years, erased with the account, in Download my data |
 
 ## An AI lesson file
 

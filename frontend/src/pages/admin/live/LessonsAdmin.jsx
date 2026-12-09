@@ -13,6 +13,7 @@ import { PageHead } from '../AdminUI';
 import { Loading, http, useAction, useApi } from './common';
 import { LABELS } from '../../../lib/lessons/engine';
 import { applyText, courseById, loadLesson, textFields } from '../../../lib/lessons';
+import { tryItText } from '../../../lib/lessons/ai/admin'; // SQL, DSA and AI basics (I2) Try it answers
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -50,7 +51,7 @@ function Preview({ lesson }) {
       </ol>
       <div className="stack g4"><strong className="small">Recap</strong><ul style={{ margin: 0, paddingLeft: 18 }}>{lesson.recap.map((r) => <li key={r} className="small">{r}</li>)}</ul></div>
       {lesson.keyPoints?.length > 0 && <div className="stack g4" data-testid="ad-ls-keypoints"><strong className="small">Key points</strong><ul style={{ margin: 0, paddingLeft: 18 }}>{lesson.keyPoints.map((k) => <li key={k} className="small">{k}</li>)}</ul></div>}
-      {lesson.tryIt && <div className="stack g4"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.task}</span><pre className="px-pre xs" style={{ margin: 0 }}>{lesson.tryIt.solution}</pre></div>}
+      {lesson.tryIt && <div className="stack g4"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.task}</span><pre className="px-pre xs" style={{ margin: 0 }} data-testid="ad-ls-answer">{tryItText(lesson)}</pre></div>}
     </div>
   );
 }

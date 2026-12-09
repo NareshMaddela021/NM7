@@ -21,7 +21,7 @@ describe('chapter quizzes', () => {
         expect(item.options.length).toBeLessThanOrEqual(4);
       }
     }
-    expect(Object.keys(FILES)).toHaveLength(10);
+    expect(Object.keys(FILES).filter((p) => p.includes('/sql/'))).toHaveLength(10); // other courses: their own tests (AI: lib/lessons/ai)
     expect(QUIZ_PASS).toBe(4);
   });
 

@@ -31,22 +31,25 @@ describe('Practice home cards', () => {
   it('keeps the unbuilt tracks in code, drops Daily practice from the cards and puts basics first', () => {
     expect(SHOW_UNBUILT).toBe(false);
     expect(ALL_TRACKS.filter((t) => t.unbuilt).map((t) => t.id)).toEqual([]);
-    expect(TRACKS.map((t) => t.id)).toEqual(['basics', 'coding', 'sql', 'aptitude', 'contests', 'mock']);
+    expect(TRACKS.map((t) => t.id)).toEqual(['basics', 'coding', 'sql', 'aptitude', 'contests', 'mock', 'prompts']);
     expect(TRACKS.find((t) => t.id === 'contests').to).toBe('/me/practice/contests');
     expect(TRACKS.find((t) => t.id === 'basics').to).toBe(BASICS_TO);
     expect(TRACKS.find((t) => t.id === 'mock').to).toBe('/me/practice/mock');
     expect(TRACKS.some((t) => 'n' in t)).toBe(false);
   });
 
-  it('renders the six cards in order with no numbers and no Live badges', () => {
+  it('renders the seven cards in order with no numbers and no Live badges', () => {
     const host = render(<PracticeHome />);
     const cards = cardsOf(host);
-    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-basics', 'px-track-coding', 'px-track-sql', 'px-track-aptitude', 'px-track-contests', 'px-track-mock']);
+    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-basics', 'px-track-coding', 'px-track-sql', 'px-track-aptitude', 'px-track-contests', 'px-track-mock', 'px-track-prompts']);
     // nm7 Courses: the SQL card has a second way in, next to the card (links never nest)
     const course = host.querySelector('[data-testid="px-course-sql"]');
     expect(course.textContent).toBe('New to SQL? Take the course');
     expect(course.getAttribute('href')).toBe('/me/courses/sql');
     expect(course.closest('[data-testid="px-track-sql"]')).toBeNull();
+    // Courses I2: Prompt practice, with AI basics for everyone as its second way in
+    expect(host.querySelector('[data-testid="px-track-prompts"]').getAttribute('href')).toBe('/me/practice/prompts');
+    expect(host.querySelector('[data-testid="px-course-prompts"]').getAttribute('href')).toBe('/me/courses/ai');
     expect(host.querySelector('.px-num')).toBeNull();
     expect(host.querySelector('.px-tag-live')).toBeNull();
     for (const c of cards) expect(c.textContent).not.toMatch(/\bLive\b/);
@@ -85,8 +88,8 @@ describe('Practice home cards', () => {
   it('moves basics to the end as Revise basics after 20 coding problems', () => {
     expect(practiceCards({ solved: fakeSolved(19) })[0].id).toBe('basics');
     const cards = practiceCards({ solved: fakeSolved(20), today: '2026-12-08' });
-    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'basics']);
-    expect(cards[5]).toMatchObject({ name: 'Revise basics', tag: '', isNew: false });
+    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'prompts', 'basics']);
+    expect(cards[6]).toMatchObject({ name: 'Revise basics', tag: '', isNew: false });
   });
 
   it('shows Programming basics progress from the basics topics, solves and checkpoints, and links to its page', () => {
@@ -107,8 +110,8 @@ describe('Practice home cards', () => {
     delete almost[BASICS_TOPICS[24].id];
     expect(practiceCards({ checkpoints: almost })[0].id).toBe('basics');
     const cards = practiceCards({ checkpoints: all, today: '2026-12-08' });
-    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'basics']);
-    expect(cards[5]).toMatchObject({ name: 'Revise basics', progress: '25 of 25 topics done · 0 of 471 problems solved' });
+    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'prompts', 'basics']);
+    expect(cards[6]).toMatchObject({ name: 'Revise basics', progress: '25 of 25 topics done · 0 of 471 problems solved' });
   });
 
   it('names the cards after the Dashboard menu editor, so renames show', () => {

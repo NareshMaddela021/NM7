@@ -80,6 +80,7 @@ from app.core.db import (
     PRACTICE_ATTEMPTS,
     PROFILE_PHOTOS,
     PROGRAM_APPS,
+    PROMPT_ANSWERS,
     RECRUITER_INVITES,
     RECRUITER_LINKS,
     REFERRAL_REWARDS,
@@ -171,6 +172,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["basics_checkpoints"] = await gone(BASICS_CHECKPOINTS, mine)  # Nm7 Practice: Programming basics checkpoints
     out["course_lessons"] = await gone(LESSON_PROGRESS, mine)  # nm7 Courses: lessons finished
     out["course_quizzes"] = await gone(COURSE_QUIZZES, mine)  # nm7 Courses: chapter quiz results
+    out["prompt_answers"] = await gone(PROMPT_ANSWERS, mine)  # Nm7 Practice: Prompt practice tasks tried and solved
     out["practice_points"] = await gone(POINTS_LEDGER, mine)  # Nm7 Practice: one row per points award
     out["practice_activity"] = await gone(POINTS_DAYS, mine)  # Nm7 Practice: points and activities per day (grid)
     from app.social import friends as social_friends

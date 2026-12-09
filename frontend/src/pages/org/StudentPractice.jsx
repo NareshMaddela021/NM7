@@ -97,17 +97,18 @@ export function WeakTopics({ topics }) {
 export function CourseProgress({ c }) {
   if (!c) return null;
   return (
-    <MeCard title="Course progress" icon={<IcCap />} sub="nm7 Courses: SQL, step by step. The hardest lessons took the most Try it runs before the right answer; a lesson shows once 3 students finished it." testid="sp-courses">
+    <MeCard title="Course progress" icon={<IcCap />} sub="nm7 Courses: SQL, step by step and AI basics for everyone. The hardest lessons took the most Try it runs before the right answer; a lesson shows once 3 students finished it." testid="sp-courses">
       {!c.students ? <Empty compact shape="college" tint="college" title="No lessons finished yet.">Course progress shows here once students finish lessons.</Empty> : (
         <div className="stack g12">
           <span className="small" data-testid="sp-course-line">{num(c.students)} student{c.students === 1 ? '' : 's'} in a course · {c.avgLessons} lessons finished on average</span>
           {c.hardest?.length > 0 && (
             <ol className="sp-bars" data-testid="sp-hardest">
               {c.hardest.map((h) => {
-                const l = lessonInfo('sql', h.lesson);
+                const course = String(h.lesson).split('-')[0]; // sql-3-3 or dsa-13-2
+                const l = lessonInfo(course, h.lesson);
                 return (
                   <li key={h.lesson} className="sp-bar">
-                    <span className="small sp-bar-l">{l ? `${l.chapter}.${l.n} ${l.title}` : h.lesson}</span>
+                    <span className="small sp-bar-l">{l ? `${course.toUpperCase()} ${l.chapter}.${l.n} ${l.title}` : h.lesson}</span>
                     <span className="small sp-bar-v">{h.avgTries} runs <span className="xs muted">· {h.students} students</span></span>
                   </li>
                 );

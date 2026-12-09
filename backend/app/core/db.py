@@ -258,6 +258,7 @@ BASICS_CHECKPOINTS = "basics_checkpoints"  # Nm7 Practice, _id = user:topic: a P
 LESSON_PROGRESS = "lesson_progress"  # nm7 Courses, _id = user:lesson: a lesson finished (when, Try it runs)
 LESSON_OVERRIDES = "lesson_overrides"  # nm7 Courses, _id = lesson id: Admin's hide flag and edited words (no person)
 COURSE_QUIZZES = "course_quizzes"  # nm7 Courses, _id = user:quiz: a chapter quiz (best score, tries, when passed)
+PROMPT_ANSWERS = "prompt_answers"  # Nm7 Practice, _id = user:task: a Prompt practice task (solved, tries)
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
 SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
@@ -507,6 +508,7 @@ COLLECTIONS = (
     LESSON_PROGRESS,
     LESSON_OVERRIDES,
     COURSE_QUIZZES,
+    PROMPT_ANSWERS,
     SHARE_CARDS,
     SHARE_CARD_IMAGES,
     FRIENDSHIPS,
@@ -773,6 +775,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     BASICS_CHECKPOINTS: [IndexModel("user_id"), IndexModel("updated_at")],
     LESSON_PROGRESS: [IndexModel("user_id"), IndexModel("updated_at"), IndexModel("lesson")],
     COURSE_QUIZZES: [IndexModel("user_id"), IndexModel("updated_at")],
+    PROMPT_ANSWERS: [IndexModel("user_id"), IndexModel("updated_at")],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)

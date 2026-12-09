@@ -97,7 +97,7 @@ describe('student practice page', () => {
     // nm7 Courses: students in a course and the hardest lessons by name (an unknown id shows as it is)
     expect($('sp-course-line').textContent).toBe('12 students in a course · 4.5 lessons finished on average');
     const hard = [...$('sp-hardest').querySelectorAll('li')].map((li) => li.textContent);
-    expect(hard[0]).toBe('3.3 LEFT JOIN3.2 runs · 5 students');
+    expect(hard[0]).toBe('SQL 3.3 LEFT JOIN3.2 runs · 5 students');
     expect(hard[1]).toContain('sql-9-9');
     expect(host.textContent).not.toMatch(/@|resume link|Applications/);
     expect($('sp-table').textContent).toContain('SQL: Joins (90%)');
