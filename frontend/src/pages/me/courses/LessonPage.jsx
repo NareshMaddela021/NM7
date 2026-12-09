@@ -22,8 +22,8 @@ import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcCl
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
 import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
-import { POINTS_PER_LESSON, coursePath, courseById, lessonPath, loadLesson, nextLesson } from '../../../lib/lessons';
-import { finishLesson, useLessons } from '../../../lib/lessons/store';
+import { POINTS_PER_LESSON, coursePath, courseById, lessonPath, loadLesson, nextLesson, withOverrides } from '../../../lib/lessons';
+import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/store';
 import { getMarks, setMark } from '../../../lib/lessons/marks';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
@@ -162,7 +162,7 @@ export default function LessonPage() {
   useEffect(() => {
     let on = true;
     setLesson(undefined);
-    loadLesson(courseId, lessonId).then((l) => on && setLesson(l), () => on && setLesson(null));
+    Promise.all([loadLesson(courseId, lessonId), loadOverrides()]).then(([l]) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
     return () => { on = false; };
   }, [courseId, lessonId]);
   if (lesson === undefined) return <p className="muted" role="status">{t('cx.loading')}</p>;

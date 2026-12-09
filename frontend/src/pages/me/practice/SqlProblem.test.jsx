@@ -27,6 +27,7 @@ const runSql = vi.fn((job) => ({
 let codes = { sql: "SELECT name FROM customers WHERE city = 'Pune';" };
 const passed = vi.fn(); const submitted = vi.fn(); const setCode = vi.fn();
 let solvedIds = [];
+let subs = [];
 vi.mock('../../../lib/sql/run', () => ({ runSql: (...a) => runSql(...a) }));
 let editorProps = null; let editorSel = '';
 vi.mock('../../playground/CodeEditor', async () => {
@@ -40,7 +41,7 @@ vi.mock('../../playground/CodeEditor', async () => {
   };
 });
 vi.mock('../../../lib/codingStore', () => ({
-  useProblem: () => ({ saved: { codes, notes: '', submissions: [], solved: false }, setCode: (...a) => setCode(...a), setNotes: () => {}, passed, submitted, saving: false, error: '' }),
+  useProblem: () => ({ saved: { codes, notes: '', submissions: subs, solved: false }, setCode: (...a) => setCode(...a), setNotes: () => {}, passed, submitted, saving: false, error: '' }),
   useCoding: () => ({ solved: solvedIds, days: [], week: 0, goal: 10 }),
 }));
 vi.mock('../../../lib/sql', async (orig) => ({ ...(await orig()), loadProblem: async () => P, loadDataset: async () => DS }));
@@ -63,7 +64,7 @@ async function mount(id = 'sql-select-e1') {
   await flush(); await flush();
 }
 const $ = (t) => host.querySelector(`[data-testid="${t}"]`);
-afterEach(() => { act(() => root?.unmount()); host?.remove(); root = null; passed.mockClear(); submitted.mockClear(); setCode.mockClear(); runSql.mockClear(); solvedIds = []; localStorage.clear(); });
+afterEach(() => { act(() => root?.unmount()); host?.remove(); root = null; passed.mockClear(); submitted.mockClear(); setCode.mockClear(); runSql.mockClear(); solvedIds = []; subs = []; localStorage.clear(); });
 const pickDialect = async (id) => {
   await act(async () => { const sel = $('sq-dialect'); sel.value = id; sel.dispatchEvent(new Event('change', { bubbles: true })); });
   await flush();
@@ -107,6 +108,26 @@ describe('SQL problem page', () => {
     expect($('sq-answer')).toBeNull();
     act(() => $('sq-show-answer').click());
     expect($('sq-answer').textContent).toContain("WHERE city = 'Pune'");
+  });
+});
+
+describe('nm7 Courses: Review a lesson', () => {
+  it('links the lesson that teaches the idea, and suggests it after 2 wrong Submits', async () => {
+    const { reviewLesson } = await import('../../../lib/lessons/links');
+    const want = reviewLesson({ topic: 'select', answer: P.answer });
+    expect(want?.live).toBe(true); // lesson 1.1 is on select: there is always a live one
+    await mount();
+    expect($('sq-review-link').textContent).toBe(`Review: ${want.title}`);
+    expect($('sq-review-link').getAttribute('href')).toBe(want.to);
+    expect($('sq-review-nudge')).toBeNull();
+    act(() => root.unmount()); host.remove();
+    subs = [{ verdict: 'wrong' }];
+    await mount();
+    expect($('sq-review-nudge')).toBeNull(); // 1 wrong Submit: not yet
+    act(() => root.unmount()); host.remove();
+    subs = [{ verdict: 'wrong' }, { verdict: 'error' }];
+    await mount();
+    expect($('sq-review-nudge').textContent).toContain(`Review: ${want.title}`);
   });
 });
 

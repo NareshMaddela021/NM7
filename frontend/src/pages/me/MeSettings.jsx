@@ -8,7 +8,7 @@ import DeleteAccount from './DeleteAccount';
 import Nm7Id from '../../components/Nm7Id';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useTrustOn } from '../../lib/trustAccess';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Dialog, Spinner, useToast } from '../../components/ui';
 import ShareButton from '../../components/ShareButton';
 import { useMe, setMe, getMe, resetMe, saveProfile, raiseIssue } from '../../lib/customerStore';
@@ -80,6 +80,10 @@ function JobAlerts() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (LIVE) http('/api/me/job-alerts').then((d) => { setA(d); setF({ ...d, roles: d.roles.join(', '), cities: d.cities.join(', ') }); }, () => {}); }, []);
+  // the Job alerts link in the dashboard menu (/me/settings#job-alerts, PR J): scroll here once the form is in
+  const shown = !!f;
+  const { hash } = useLocation();
+  useEffect(() => { if (shown && hash === '#job-alerts') document.getElementById('job-alerts')?.scrollIntoView?.(); }, [shown, hash]);
   if (!f) return null;
   const save = async (e) => {
     e.preventDefault();

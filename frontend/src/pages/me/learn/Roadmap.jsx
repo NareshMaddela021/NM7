@@ -12,6 +12,7 @@ import { blankProgress, useRoadmap, useRoadmaps } from '../../../lib/roadmapStor
 import { MeHead } from '../MeLayout';
 import Ring from './Ring';
 import StepPractice from './StepQuiz';
+import { CourseTasks } from '../courses/LessonLinks'; // nm7 Courses K3: an SQL step's course tasks (on nm7, done from lesson progress)
 import { quizState } from '../../../lib/stepQuiz';
 import '../../../styles/learn2.css';
 
@@ -129,6 +130,7 @@ function Step({ road, step, st, prog, save, recordQuiz, taskAction, open, onTogg
             </div>
           )}
           <StepPractice slug={road.id} step={step} prog={prog} recordQuiz={recordQuiz} taskAction={taskAction} />
+          <CourseTasks step={step} />
           <details className="lp-tips">
             <summary>Pro tips, things to avoid, advanced edge</summary>
             <div className="lp-tip-cols">

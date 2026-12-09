@@ -1,0 +1,91 @@
+// @vitest-environment happy-dom
+// nm7 Courses K3: the lesson links other pages show. SQL topic page: See how it works. SQL problem page: Review.
+// Daily practice: Today's lesson. Home: Continue your course. Learning paths: course tasks. Mock report and SQL
+// Challenge: Watch links. A lesson that isn't live is never linked. Fake data only.
+import { afterEach, describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
+import { ContinueCourseView, CourseTasks, LessonChips, ReviewLesson, TodayLesson, TopicLessons } from './LessonLinks';
+import { DailyView } from '../practice/DailyHome';
+import { lessonInfo, setOverrides } from '../../../lib/lessons';
+import { lessonsForSql, liveLessons, topicLessons } from '../../../lib/lessons/links';
+
+afterEach(() => setOverrides(null));
+const draw = (el) => { const host = document.createElement('div'); host.innerHTML = renderToStaticMarkup(<MemoryRouter>{el}</MemoryRouter>); return host; };
+const $ = (host, id) => host.querySelector(`[data-testid="${id}"]`);
+const L33 = () => liveLessons(['sql-3-3'])[0];
+
+describe('See how it works (SQL topic page)', () => {
+  it('links the live lessons of the topic and counts the ones still to come', () => {
+    const host = draw(<TopicLessons topic="joins" />);
+    expect($(host, 'cx-topic-lessons').textContent).toContain('See how it works');
+    const a = $(host, 'cx-topic-lesson-sql-3-3');
+    expect(a.getAttribute('href')).toBe('/me/courses/sql/sql-3-3');
+    expect(a.textContent).toBe('3.3 LEFT JOIN');
+    const all = topicLessons('joins');
+    const links = host.querySelectorAll('a');
+    expect(links.length).toBe(all.filter((l) => l.live).length);
+    const soon = all.length - links.length;
+    if (soon) expect($(host, 'cx-topic-soon').textContent).toContain(`${soon} more`);
+  });
+  it('shows nothing for a topic with no live lesson', () => {
+    setOverrides({ hidden: topicLessons('joins').map((l) => l.id) });
+    expect(draw(<TopicLessons topic="joins" />).innerHTML).toBe('');
+  });
+});
+
+describe('Review a lesson (SQL problem page)', () => {
+  it('a plain link, or a suggestion after 2 wrong Submits', () => {
+    expect(draw(<ReviewLesson lesson={L33()} />).textContent).toBe('Review: LEFT JOIN');
+    const host = draw(<ReviewLesson lesson={L33()} nudge />);
+    expect($(host, 'sq-review-nudge').textContent).toContain('Stuck?');
+    expect($(host, 'sq-review-link').getAttribute('href')).toBe('/me/courses/sql/sql-3-3');
+    expect(draw(<ReviewLesson lesson={null} nudge />).innerHTML).toBe('');
+  });
+});
+
+describe("Today's lesson (Daily practice)", () => {
+  const DAY = { day: '2026-12-09', items: [], done: 0, total: 5, streak: { current: 0, best: 0, freezeUsedThisWeek: false }, calendar: [] };
+  it('shows the lesson the server picked when it is live, under the set', () => {
+    const host = draw(<DailyView d={{ ...DAY, lesson: { course: 'sql', id: 'sql-3-3', done: false } }} />);
+    expect($(host, 'dp-lesson').textContent).toContain('LEFT JOIN');
+    expect($(host, 'dp-lesson-go').getAttribute('href')).toBe('/me/courses/sql/sql-3-3');
+    const done = draw(<TodayLesson lesson={{ course: 'sql', id: 'sql-3-3', done: true }} />);
+    expect($(done, 'dp-lesson-done').textContent).toBe('Done today');
+    expect($(done, 'dp-lesson-go')).toBeNull();
+  });
+  it('shows nothing when not in a course or the lesson is not live here', () => {
+    expect($(draw(<DailyView d={{ ...DAY, lesson: null }} />), 'dp-lesson')).toBeNull();
+    expect(draw(<TodayLesson lesson={{ course: 'sql', id: 'sql-99-1', done: false }} />).innerHTML).toBe('');
+    setOverrides({ hidden: ['sql-3-3'] });
+    expect(draw(<TodayLesson lesson={{ course: 'sql', id: 'sql-3-3', done: false }} />).innerHTML).toBe('');
+  });
+});
+
+describe('Continue your course (Home)', () => {
+  it('only once a lesson is done, with the next live lesson', () => {
+    expect(draw(<ContinueCourseView done={{}} />).innerHTML).toBe('');
+    const host = draw(<ContinueCourseView done={{ 'sql-1-1': 1 }} />);
+    expect($(host, 'home-course').textContent).toContain('SQL, step by step: 1 of 60 lessons done.');
+    const to = $(host, 'home-course-go').getAttribute('href');
+    expect(lessonInfo('sql', to.split('/').pop()).live).toBe(true);
+  });
+});
+
+describe('Course tasks (Learning paths)', () => {
+  it('an SQL step gets Finish SQL course chapters 1 to 3; other steps get nothing', () => {
+    const host = draw(<CourseTasks step={{ id: 's2', title: 'SQL for analytics' }} />);
+    expect($(host, 'lp-course-task-sql-ch1-3').textContent).toContain('Finish SQL course chapters 1 to 3');
+    for (const a of host.querySelectorAll('a')) expect(a.getAttribute('href').startsWith('/me/courses/sql')).toBe(true);
+    expect(draw(<CourseTasks step={{ id: 's1', title: 'Excel & data fundamentals' }} />).innerHTML).toBe('');
+  });
+});
+
+describe('Watch links (mock report, SQL Challenge)', () => {
+  it('links the live lessons a reference query uses', () => {
+    const lessons = lessonsForSql('SELECT c.name FROM customers c LEFT JOIN orders o ON o.cid = c.id WHERE o.id IS NULL');
+    const host = draw(<LessonChips lessons={lessons} testid="cq-lessons" />);
+    expect($(host, 'cq-lessons-sql-3-3').textContent).toBe('Watch: LEFT JOIN');
+    expect(draw(<LessonChips lessons={[]} testid="x" />).innerHTML).toBe('');
+  });
+});

@@ -9,14 +9,16 @@
 //     questions and the consent box, or the email draft) — loaded only when it is needed
 //   - applied: "Applied" with a tick (disabled), here and on the job page, also after a reload (GET /api/me/applied-jobs)
 //   - a job on the company's own site also gets "Make an apply kit for this job" (ApplyKit.jsx), below the row
+//   - signed in: "Add to Auto Apply" hands the job to the person's Auto Apply queue (AutoAddButton below)
 // The words are here (English, Telugu, Hindi) so the strings bundle on every page stays small.
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Dialog } from './ui';
 import ApplyKit from './ApplyKit';
-import { IcCheck, IcExternal, IcStar } from './icons';
+import { IcCheck, IcExternal, IcRefresh, IcStar } from './icons';
 import { useAuth } from '../lib/auth';
 import { useLang } from '../lib/i18n';
+import { useSiteFlags } from '../lib/siteFlags';
 import { applyToJob, loadApplied, loadSaved, markApplied, toggleSaved, useApplied, useSaved } from '../lib/jobBoard';
 import { http } from '../services/http';
 import { jobTitle } from '../lib/jobTitle';
@@ -237,19 +239,75 @@ export function ApplyAction({ job, desc }) {
   );
 }
 
+/* ---------- PR J: Add to Auto Apply ---------- */
+
+/** The Auto Apply lists changed (pages/me/AutoSummaryCard.jsx AA_CHANGED, written out here so the job board doesn't
+ * load the dashboard's styles): the dashboard's Auto Apply numbers reload. */
+export const AA_CHANGED_EVENT = 'nm7-auto-apply-changed';
+/** What the toast-like line says after "Add to Auto Apply", by where the job went in the queue. */
+export const ADDED_SAY = { waiting_approval: 'aa.add.waiting', applied: 'aa.add.sent', sent: 'aa.add.sent', needs_answer: 'aa.add.needs', ready: 'aa.add.ready', queued: 'aa.add.queued', form_queued: 'aa.add.queued' };
+
+/** "Add to Auto Apply" on a job card (signed-in job seekers and students): hands this one job to the existing Auto
+ * Apply queue (POST /api/me/auto-apply/v2/add/<id>). Where it goes is the person's own approval mode: Approve (the
+ * default) puts it in their Approve list, nothing is sent until they approve; weekly digest likewise; full auto sends
+ * it. A job on a company's own site only waits in Jobs ready for their own tap. Auto Apply off or paused: it says so,
+ * with a link to turn it on. Nothing here signs in anywhere, fills a form or ticks a box. */
+export function AutoAddButton({ job }) {
+  const [t] = useLang();
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(''); // the state the job went to
+  const [err, setErr] = useState(null); // { text, turnOn }
+  const add = async () => {
+    setBusy(true); setErr(null);
+    try {
+      const r = await http(`/api/me/auto-apply/v2/add/${encodeURIComponent(job.id)}`, { method: 'POST' });
+      setDone(r.state || 'waiting_approval');
+      try { window.dispatchEvent(new Event(AA_CHANGED_EVENT)); } catch { /* no window */ }
+    } catch (e) {
+      if (e?.code === 'already') setDone('already');
+      else if (e?.status === 404 && e?.code === 'not_found' && /^not found\.?$/i.test(e?.message || '')) setErr({ text: t('aa.add.notOpen') });
+      else setErr({ text: e?.message || t('aa.why.other'), turnOn: ['not_set_up', 'paused', 'gate'].includes(e?.code) });
+    } finally { setBusy(false); }
+  };
+  if (done) {
+    return (
+      <>
+        <button type="button" className="btn btn-outline" disabled data-testid="card-auto-in"><IcCheck size={16} />{t('aa.add.in')}</button>
+        {done !== 'already' && <span role="status" className="xs" style={{ flexBasis: '100%' }} data-testid="card-auto-said">{t(ADDED_SAY[done] || 'aa.add.queued')}</span>}
+      </>
+    );
+  }
+  return (
+    <>
+      <button type="button" className="btn btn-outline" disabled={busy} onClick={add} aria-label={`${t('aa.add.button')}: ${jobTitle(job)}`} data-testid="card-auto-add"><IcRefresh size={16} />{t('aa.add.button')}</button>
+      {err && (
+        <span role="alert" className="xs" style={{ flexBasis: '100%', color: 'var(--danger)' }} data-testid="card-auto-err">
+          {err.text}{err.turnOn && <> <Link to="/me/auto-apply/v2" data-testid="card-auto-turn-on">{t('aa.add.turnOn')}</Link></>}
+        </span>
+      )}
+    </>
+  );
+}
+
 /** View · Apply · Save. Closed jobs: View only. */
 /** titleId: the card's title element, which describes View and Apply to screen readers ("View, QA Trainee"). */
-export default function JobActions({ job, save = true, titleId }) {
+/** auto: "Add to Auto Apply" for signed-in job seekers and students (not after they applied, not on demo jobs, not
+ * while Admin's Auto Apply switch is off). */
+export default function JobActions({ job, save = true, titleId, auto = true }) {
   const w = useWords();
   const { user } = useAuth();
+  const applied = useApplied();
+  const autoOn = useSiteFlags().autoApply;
   const desc = titleId;
   useEffect(() => { if (isCustomer(user)) { loadApplied(user.id); loadSaved(); } }, [user]);
   const open = job.status == null || job.status === 'active';
+  const sent = applied.has(job.id) && applied.status(job.id) !== 'opened';
   return (
     <div className="job-actions" data-testid="job-actions">
       <Link className="btn btn-outline" to={`/jobs/${job.slug}`} aria-describedby={desc} data-testid="card-view">{w.view}</Link>
       {open && <ApplyAction job={job} desc={desc} />}
       {open && save && <SaveButton job={job} testid="card-save" />}
+      {open && auto && autoOn && isCustomer(user) && !job.demo && !sent && <AutoAddButton job={job} />}
       {open && <ApplyKit job={job} />}
     </div>
   );

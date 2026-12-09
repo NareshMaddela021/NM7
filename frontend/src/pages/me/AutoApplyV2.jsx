@@ -487,7 +487,7 @@ export default function AutoApplyV2({ fallback = null }) {
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => http(BASE).then(setD).catch(() => setMissing(true)), []);
   useEffect(() => { load(); http(V1).then(setV1, () => {}); }, [load]);
-  // an action on a list: the page and the dashboard's status pill count again
+  // an action on a list: the page, the Home card and the side menu count again
   const changed = useCallback(() => { load(); try { window.dispatchEvent(new Event(AA_CHANGED)); } catch { /* no window */ } }, [load]);
   if (missing) return fallback || <Empty title="Not available" testid="aa2-missing">This page isn’t open for your account yet.</Empty>;
   if (!d) return <Skel cards={3} />;

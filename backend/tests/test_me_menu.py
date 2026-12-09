@@ -55,13 +55,13 @@ async def test_menu_only_known_items_and_capped(client, outbox):
     bad = [
         {"groups": [["Overview", ["home", "nope"]]]},  # unknown item
         {"groups": [["Secret", ["home"]]]},  # unknown group
-        {"groups": [["Jobs", ["jobs"]], ["Jobs", ["auto"]]]},  # group twice
-        {"groups": [["Jobs", ["jobs", "jobs"]]]},  # item twice
-        {"groups": [["Jobs", ["jobs"]], ["More", ["jobs"]]]},  # item in two groups
+        {"groups": [["Manual apply", ["jobs"]], ["Manual apply", ["auto"]]]},  # group twice
+        {"groups": [["Manual apply", ["jobs", "jobs"]]]},  # item twice
+        {"groups": [["Manual apply", ["jobs"]], ["More", ["jobs"]]]},  # item in two groups
         {"hidden": ["x" * 500]},
         {"tabs": ["home", "jobs", "resumes", "orders", "auto"]},  # Home + 3 at most
         {"hidden": ["covers"] * 61},
-        {"groups": [["Jobs", ["home", "jobs"]]]},  # Home stays in Overview
+        {"groups": [["Manual apply", ["home", "jobs"]]]},  # Home stays in Overview
         {"hidden": ["settings"]},  # Profile & settings can't be hidden
         {"hidden": ["home"]},
     ]
@@ -86,7 +86,7 @@ async def test_menu_items_may_move_to_another_group(client, outbox):
 
 MENU_ADMIN = "/api/admin/me-menu"
 ADMIN_DEFAULT = {
-    "groups": [["Overview", ["home", "messages", "orders"]], ["Jobs", ["jobs", "findjobs", "practice"]]],
+    "groups": [["Overview", ["home", "messages", "orders"]], ["Manual apply", ["jobs", "findjobs", "practice"]]],
     "hidden": ["upgrade"],
     "tabs": ["home", "jobs"],
 }
@@ -156,18 +156,18 @@ UPGRADE = {
     "groups": [
         ["Overview", ["home", "orders", "messages"]],
         ["s_tests1", ["x_mock01"]],
-        ["Jobs", ["jobs", "findjobs", "x_gov001"]],
+        ["Manual apply", ["jobs", "findjobs", "x_gov001"]],
         ["More", ["covers", "settings", "help"]],
     ],
     "hidden": [],
     "tabs": ["home", "jobs"],
     "names": {"practice": "Practice zone"},
-    "groupNames": {"Jobs": "Work & offers"},
+    "groupNames": {"Manual apply": "Work & offers"},
     "sections": [{"id": "s_tests1", "name": "Tests"}],
     "items": [
         {"key": "x_mock01", "name": "Mock tests", "icon": "book", "to": "/me/practice/mock", "section": "s_tests1"},
         {"key": "x_gov001", "name": "Govt jobs", "icon": "globe", "to": "https://example.org/jobs", "external": True,
-         "section": "Jobs"},
+         "section": "Manual apply"},
     ],
     "heading": ["practice"],
     "newUntil": {"x_mock01": "2099-12-31", "practice": "2020-01-01"},
@@ -202,7 +202,7 @@ async def test_menu_editor_saves_escaped_names_and_people_get_them(client, outbo
     r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": UPGRADE, "code": await fresh_code(db)})
     assert r.status_code == 200, r.text
     stored = r.json()["default"]["seeker"]
-    assert stored["groupNames"] == {"Jobs": "Work &amp; offers"}  # stored escaped, rendered as text
+    assert stored["groupNames"] == {"Manual apply": "Work &amp; offers"}  # stored escaped, rendered as text
     assert stored["items"][1]["to"] == "https://example.org/jobs" and stored["items"][1]["external"] is True
     assert r.json()["undo"]["seeker"] and r.json()["today"]
     home = (await client.get(URL)).json()
@@ -226,7 +226,7 @@ async def test_menu_editor_audit_old_new_and_undo(client, outbox, db, admin_clie
         "names": {"practice": "Practice hub"},
         "sections": [{"id": "s_tests1", "name": "Tests and more"}],
         "items": [UPGRADE["items"][0]],
-        "groups": [g if g[0] != "Jobs" else ["Jobs", ["jobs", "findjobs"]] for g in UPGRADE["groups"]],
+        "groups": [g if g[0] != "Manual apply" else ["Manual apply", ["jobs", "findjobs"]] for g in UPGRADE["groups"]],
     }
     r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": changed, "code": await fresh_code(db)})
     assert r.status_code == 200, r.text
@@ -235,7 +235,7 @@ async def test_menu_editor_audit_old_new_and_undo(client, outbox, db, admin_clie
     assert ("rename_item", "practice", None, "Practice zone") in got  # the first save
     assert ("add_section", "s_tests1", None, "Tests") in got
     assert ("add_item", "x_gov001", None, "Govt jobs (https://example.org/jobs)") in got
-    assert ("rename_section", "Jobs", None, "Work & offers") in got  # plain text in the log
+    assert ("rename_section", "Manual apply", None, "Work & offers") in got  # plain text in the log
     assert ("rename_item", "practice", "Practice zone", "Practice hub") in got  # the second save: old -> new
     assert ("rename_section", "s_tests1", "Tests", "Tests and more") in got
     assert ("remove_item", "x_gov001", "Govt jobs (https://example.org/jobs)", None) in got
@@ -269,7 +269,8 @@ async def test_menu_editor_rejects_bad_targets_and_names(db, admin_client):
     item = UPGRADE["items"][0]
 
     def with_item(**kw):
-        return {**UPGRADE, "items": [{**item, **kw}], "groups": [g for g in UPGRADE["groups"] if g[0] != "Jobs"]}
+        groups = [g for g in UPGRADE["groups"] if g[0] != "Manual apply"]
+        return {**UPGRADE, "items": [{**item, **kw}], "groups": groups}
 
     bad = [
         with_item(to="javascript:alert(1)", external=True),
@@ -285,9 +286,9 @@ async def test_menu_editor_rejects_bad_targets_and_names(db, admin_client):
         with_item(name="Go to nm7.si"),
         with_item(icon="rocket"),
         {**UPGRADE, "names": {"practice": "https://evil.example"}},
-        {**UPGRADE, "groupNames": {"Jobs": "x" * 25}},
-        {**UPGRADE, "groupNames": {"Jobs": "tests"}},  # the same as the new section, ignoring case
-        {**UPGRADE, "groupNames": {"Jobs": "Overview"}},
+        {**UPGRADE, "groupNames": {"Manual apply": "x" * 25}},
+        {**UPGRADE, "groupNames": {"Manual apply": "tests"}},  # the same as the new section, ignoring case
+        {**UPGRADE, "groupNames": {"Manual apply": "Overview"}},
         {**UPGRADE, "groups": [UPGRADE["groups"][1], UPGRADE["groups"][0], *UPGRADE["groups"][2:]]},  # Overview first
         {**UPGRADE, "groups": [*UPGRADE["groups"][:1], UPGRADE["groups"][-1], *UPGRADE["groups"][1:-1]]},  # More last
         {**UPGRADE, "sections": []},  # a group id with no section
@@ -297,3 +298,25 @@ async def test_menu_editor_rejects_bad_targets_and_names(db, admin_client):
         r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": saved, "code": "123456"})
         assert r.status_code == 422, saved
     assert (await owner.get(MENU_ADMIN)).json()["default"]["seeker"] is None
+
+
+async def test_menu_editor_move_to_section_is_audited(client, outbox, db, admin_client):
+    """PR J: Admin's "Move to section" (an nm7 item into another section) is saved and logged with old -> new."""
+    owner = await admin_client("owner")
+    moved = {
+        "groups": [
+            ["Overview", ["home", "orders", "messages"]],
+            ["Manual apply", ["findjobs", "matches", "savedjobs", "jobs"]],
+            ["Jobs automation", ["auto", "autoresults", "integrations", "alerts", "hire"]],
+            ["More", ["settings", "help"]],
+        ],
+        "hidden": [],
+        "tabs": ["home", "jobs"],
+    }
+    r = await owner.put(MENU_ADMIN, json={"role": "seeker", "saved": moved, "code": await fresh_code(db)})
+    assert r.status_code == 200, r.text
+    assert r.json()["default"]["seeker"]["groups"][2][1][-1] == "hire"
+    logs = [a async for a in db[AUDIT_LOG].find({"action": "me_menu.change", "data.kind": "move_item"})]
+    got = {(a["data"]["key"], a["data"]["from"], a["data"]["to"]) for a in logs}
+    assert got == {("hire", "Manual apply", "Jobs automation")}
+    assert all(a["target"] == "me_menu.seeker" and a["data"]["via"] == "me_menu.default" for a in logs)

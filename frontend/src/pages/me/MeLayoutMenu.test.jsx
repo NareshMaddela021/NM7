@@ -19,20 +19,21 @@ vi.mock('../../services/http', async (real) => ({
 }));
 vi.mock('../../lib/auth', async (orig) => ({ ...(await orig()), useAuth: () => ({ ready: true, user: { id: 'c1', role: 'customer', name: 'Asha' } }) }));
 
-const { default: MeLayout, MeHead } = await import('./MeLayout');
+const { default: MeLayout, MeHead, AutoStatusLine, artFor, SECTION_ART } = await import('./MeLayout');
+const { activeKeys } = await import('./menuNav');
 
 const ADMIN = {
   groups: [],
   hidden: [],
   tabs: ['home', 'practice', 'resumes'],
   names: { practice: 'Practice zone', resumes: 'CV studio' },
-  groupNames: { Jobs: 'Work' },
+  groupNames: { 'Manual apply': 'Work' },
   heading: ['practice'],
   sections: [{ id: 's_tests1', name: 'Tests &amp; more' }],
   items: [
     { key: 'x_mock01', name: 'Mock tests', icon: 'book', to: '/me/practice/mock', external: false, section: 's_tests1' },
-    { key: 'x_gov001', name: 'Govt jobs', icon: 'globe', to: 'https://example.org/jobs', external: true, section: 'Jobs' },
-    { key: 'x_bad001', name: 'Bad link', icon: 'link', to: 'javascript:alert(1)', external: true, section: 'Jobs' },
+    { key: 'x_gov001', name: 'Govt jobs', icon: 'globe', to: 'https://example.org/jobs', external: true, section: 'Manual apply' },
+    { key: 'x_bad001', name: 'Bad link', icon: 'link', to: 'javascript:alert(1)', external: true, section: 'Manual apply' },
   ],
   newUntil: { x_mock01: '2026-12-31', resumes: '2026-12-01' },
 };
@@ -52,6 +53,7 @@ async function mount(url, own = null) {
           <Route path="practice" element={<MeHead title="Practice" />} />
           <Route path="practice/mock" element={<MeHead title="Mock company tests" />} />
           <Route path="resumes" element={<MeHead title="My resumes" />} />
+          <Route path="jobs" element={<MeHead title="My applications" />} />
         </Route></Routes>
       </MemoryRouter>,
     );
@@ -121,5 +123,66 @@ describe('the /me menu with Admin’s names, sections and items', () => {
     expect(labels).not.toContain('Code playground'); // still hidden by them
     expect(side().textContent).toContain('Mock tests'); // Admin's new item, in its own section
     expect([...host.querySelectorAll('.me-tabs [data-tab]')].map((t) => t.textContent)).toEqual(['Home', 'Jobs']);
+  });
+});
+
+describe('PR J: Manual apply and Jobs automation in the /me menu', () => {
+  const linkFor = (label) => [...side().querySelectorAll('a')].find((a) => a.textContent === label);
+  it('shows both sections with Admin’s rename, and lights Auto Apply results (not My applications) on ?by=auto', async () => {
+    await mount('/me/jobs?by=auto');
+    expect(host.querySelector('[role="group"][aria-label="Work"]')).not.toBeNull(); // Manual apply, renamed by Admin
+    const auto = host.querySelector('[role="group"][aria-label="Jobs automation"]');
+    expect([...auto.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Auto Apply', 'Auto Apply results', 'Integrations', 'Job alerts']);
+    expect(linkFor('Auto Apply results').getAttribute('aria-current')).toBe('page');
+    expect(linkFor('Auto Apply results').className).toContain('active');
+    expect(linkFor('My applications').getAttribute('aria-current')).toBeNull();
+    expect(linkFor('Job alerts').getAttribute('href')).toBe('/me/settings#job-alerts');
+    expect(linkFor('Saved jobs').getAttribute('href')).toBe('/jobs?saved=1');
+    expect(linkFor('Jobs for you').getAttribute('href')).toBe('/jobs?sort=match');
+  });
+  it('lights My applications on /me/jobs', async () => {
+    await mount('/me/jobs');
+    expect(linkFor('My applications').getAttribute('aria-current')).toBe('page');
+    expect(linkFor('Auto Apply results').getAttribute('aria-current')).toBeNull();
+  });
+  it('a menu saved before the split keeps its order and hiding', async () => {
+    await mount('/me/resumes', { groups: [['Jobs', ['hire', 'jobs', 'findjobs', 'integrations', 'auto']]], hidden: ['auto'], tabs: ['home', 'jobs'] });
+    const manual = host.querySelector('[role="group"][aria-label="Work"]');
+    expect([...manual.querySelectorAll('a')].map((a) => a.textContent).slice(0, 3)).toEqual(['Ready to join', 'My applications', 'Find jobs']);
+    const auto = host.querySelector('[role="group"][aria-label="Jobs automation"]');
+    const labels = [...auto.querySelectorAll('a')].map((a) => a.textContent);
+    expect(labels).toEqual(['Integrations', 'Job alerts']); // Auto Apply hidden by them, and its results with it
+    expect(host.querySelector('[data-testid="me-hidden"]').textContent).toContain('Auto Apply results');
+  });
+  it('the section art: Jobs automation has its own shape', () => {
+    expect(artFor('/me/jobs', '?by=auto')).toEqual(SECTION_ART['Jobs automation']);
+    expect(artFor('/me/jobs', '')).toEqual(SECTION_ART['Manual apply']);
+    expect(artFor('/me/integrations')).toEqual(SECTION_ART['Jobs automation']);
+    expect(artFor('/me/settings')).toEqual(SECTION_ART.More); // Job alerts (#job-alerts) doesn't take Settings' art
+    expect(artFor('/me/jobs', '?by=all')).toEqual(SECTION_ART['Manual apply']);
+    expect(SECTION_ART['Jobs automation'][0]).not.toBe(SECTION_ART['Manual apply'][0]);
+  });
+  it('activeKeys: a ?query or #part counts; a plain link gives way to it on the same page', () => {
+    const e = [{ key: 'jobs', to: '/me/jobs' }, { key: 'autoresults', to: '/me/jobs?by=auto' }, { key: 'settings', to: '/me/settings' }, { key: 'alerts', to: '/me/settings#job-alerts' }, { key: 'x', to: 'https://example.org', external: true }];
+    expect([...activeKeys(e, '/me/jobs', '?by=auto')]).toEqual(['autoresults']);
+    expect([...activeKeys(e, '/me/jobs', '?by=all')]).toEqual(['jobs']);
+    expect([...activeKeys(e, '/me/settings', '', '#job-alerts')]).toEqual(['alerts']);
+    expect([...activeKeys(e, '/me/settings', '', '')]).toEqual(['settings']);
+    expect([...activeKeys([{ key: 'home', to: '/me' }], '/me/jobs')]).toEqual([]); // Home only on /me itself
+  });
+  it('the status line: on with today’s numbers, or Off with a Turn on link', () => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    const t = (k, v) => ({ 'aa.menu.on': `Auto Apply on, ${v?.sent} sent today, ${v?.needs} needs you`, 'aa.menu.off': 'Off', 'aa.menu.turnOn': 'Turn on' }[k]);
+    act(() => root.render(<MemoryRouter><AutoStatusLine t={t} d={{ on: true, today: { applied: 3, needsAnswer: 1, waiting: 2, ready: 1 } }} /></MemoryRouter>));
+    const on = host.querySelector('[data-testid="aa-menu-status"]');
+    expect(on.textContent).toBe('Auto Apply on, 3 sent today, 4 needs you');
+    expect(on.getAttribute('href')).toBe('/me/jobs?by=auto');
+    act(() => root.render(<MemoryRouter><AutoStatusLine t={t} d={{ on: false, today: { applied: 0 } }} /></MemoryRouter>));
+    expect(host.querySelector('[data-testid="aa-menu-status"]').textContent).toBe('Off Turn on');
+    expect(host.querySelector('[data-testid="aa-menu-turn-on"]').getAttribute('href')).toBe('/me/auto-apply/v2');
+    act(() => root.render(<MemoryRouter><AutoStatusLine t={t} d={null} /></MemoryRouter>));
+    expect(host.querySelector('[data-testid="aa-menu-status"]')).toBeNull();
   });
 });

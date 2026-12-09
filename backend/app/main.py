@@ -41,7 +41,6 @@ from app.autoapply import inbound as auto_inbound
 from app.autoapply import items as auto_items
 from app.autoapply import jobkit as auto_jobkit
 from app.autoapply import onetap as auto_onetap
-from app.autoapply import pill as auto_pill
 from app.autoapply import prep as auto_prep
 from app.autoapply import replies as auto_replies
 from app.autoapply import (
@@ -132,6 +131,7 @@ from app.jobsearch.cover_router import router as jobs_cover_router
 from app.jobsearch.interview_router import router as jobs_interview_router
 from app.jobsearch.router import router as jobs_router
 from app.jobsearch.tailor_router import router as jobs_tailor_router
+from app.lessons import admin as lessons_admin
 from app.lessons import router as lessons_router
 from app.linkedin.pack_router import router as linkedin_pack_router
 from app.linkedin.router import router as linkedin_router
@@ -490,7 +490,6 @@ def create_app() -> FastAPI:
     app.include_router(auto_inbound.public)  # /api/public/auto-apply/opt-out (A3: the employer's opt-out)
     app.include_router(auto_summary.router)  # /api/me/auto-apply/summary, /emails (A6)
     app.include_router(auto_summary.public)  # /api/public/auto-apply/stop-emails
-    app.include_router(auto_pill.router)  # /api/me/auto-apply/pill: the dashboard's status pill
     app.include_router(auto_approvelink.public)  # /api/public/auto-apply/link (one-tap Approve / Skip links)
     app.include_router(auto_admin.router)  # /api/admin/auto-apply (A7)
     app.include_router(auto_admin.company)  # /api/company/{id}/applicants/{app}/irrelevant
@@ -525,6 +524,7 @@ def create_app() -> FastAPI:
     app.include_router(seek_basics.me)  # /api/me/basics (Nm7 Practice: Programming basics checkpoints, certificate)
     app.include_router(contests_beginner.router)  # /api/contests/beginner (the Beginner Contest, new to coding only)
     app.include_router(lessons_router.me)  # /api/me/lessons (nm7 Courses: lessons done, 5 points once per lesson)
+    app.include_router(lessons_admin.admin)  # /api/admin/lessons (Admin -> Practice -> Courses: hide, edit words)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)
     app.include_router(social_shares.me)  # /api/me/shares (share cards: make, list, delete, the milestone prompt)
     app.include_router(social_shares.public)  # /api/public/s/{code} (the public card page, its image and link preview)

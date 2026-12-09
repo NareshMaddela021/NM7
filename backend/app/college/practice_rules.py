@@ -11,7 +11,11 @@ What a coordinator sees, for the consenting members of their college (or of thei
              answers from at least 3 students and 10 answers in all), lowest first, at most 5
   mocks      per company mock test: the average of each student's latest finished score, and how many students
   students   one row per student: points (all time and this week), activity streak, last active day, mock average,
-             strongest and weakest topic. Filters, sorting and paging run on the server; CSV export too.
+             strongest and weakest topic, course lessons finished. Filters, sorting and paging run on the server; CSV
+             export too (its columns are unchanged).
+  courses    nm7 Courses: students with a lesson finished, the average lessons finished among them, and the hardest
+             lessons (the most Try it runs before the right one, on average; a lesson needs BATCH_LESSON_STUDENTS
+             students who finished it; lessons an admin hid are left out)
 
 A student's mock average is the average of their latest finished score on each company test they took. A topic is
 a student's strongest or weakest only after 3 answers in it (aptitude / technical MCQs: right the first time; coding,
@@ -35,6 +39,8 @@ TOPIC_MIN = 3  # a student's topic counts for strongest / weakest after this man
 BATCH_TOPIC_STUDENTS = 3  # a batch topic needs answers from this many students
 BATCH_TOPIC_ANSWERS = 10  # and this many answers in all
 WEAK_MAX = 5
+BATCH_LESSON_STUDENTS = 3  # a lesson shows among the hardest once this many students finished it
+HARDEST_MAX = 5
 STREAK_DAYS = 400  # the days read for the activity streak (a longer streak shows as this many)
 GRID_SHARES = (0.10, 0.25, 0.50)  # the least share of joined students active for shade 2, 3, 4 (any activity: 1)
 PAGE_MAX = 100
@@ -167,9 +173,11 @@ def _end(r: dict[str, Any] | None) -> dict[str, Any] | None:
 
 
 def student_row(member: dict[str, Any], days: dict[str, dict[str, Any]], latest_mocks: dict[str, float],
-                topics: dict[str, dict[str, int]], today: str, total: int | None = None) -> dict[str, Any]:  # fmt: skip
+                topics: dict[str, dict[str, int]], today: str, total: int | None = None,
+                lessons: int = 0) -> dict[str, Any]:  # fmt: skip
     """One table row. member = {id, name, roll, branch, group}; days = the person's recent {day: {points, count}}
-    rows (the last STREAK_DAYS days); total = all their points (default: the points in `days`)."""
+    rows (the last STREAK_DAYS days); total = all their points (default: the points in `days`); lessons = course
+    lessons finished."""
     active = {d for d, r in days.items() if int(r.get("count") or 0) > 0 and d <= today}
     week_start = P.monday(today)
     last = max(active) if active else None
@@ -189,6 +197,7 @@ def student_row(member: dict[str, Any], days: dict[str, dict[str, Any]], latest_
         "mockTests": len(latest_mocks),
         "strongest": strong,
         "weakest": weak,
+        "lessons": int(lessons),
         "ready": is_ready(avg),
         "quiet": is_quiet(last, today),
         "active": is_active(last, today),
@@ -231,6 +240,29 @@ def weakest_topics(per_student: dict[str, dict[str, dict[str, int]]], limit: int
                     "pct": round(100 * a["right"] / a["answered"]), **a})  # fmt: skip
     out.sort(key=lambda r: (r["pct"], -r["students"], r["key"]))
     return out[:limit]
+
+
+def course_summary(per_student: dict[str, dict[str, int]], hidden: set[str] | frozenset[str] = frozenset(),
+                   limit: int = HARDEST_MAX) -> dict[str, Any]:  # fmt: skip
+    """nm7 Courses for the batch, from {uid: {lesson: Try it runs before the right one}}: students with a lesson
+    finished, the average lessons finished among them, and the hardest lessons (most runs on average first; a lesson
+    needs BATCH_LESSON_STUDENTS students; hidden lessons left out)."""
+    acc: dict[str, list[int]] = {}
+    started = 0
+    finished = 0
+    for lessons in per_student.values():
+        shown = {k: v for k, v in lessons.items() if k not in hidden}
+        if not shown:
+            continue
+        started += 1
+        finished += len(shown)
+        for k, tries in shown.items():
+            acc.setdefault(k, []).append(max(0, int(tries or 0)))
+    hardest = [{"lesson": k, "students": len(v), "avgTries": round(sum(v) / len(v), 1)}
+               for k, v in acc.items() if len(v) >= BATCH_LESSON_STUDENTS]  # fmt: skip
+    hardest.sort(key=lambda r: (-r["avgTries"], r["students"], r["lesson"]))
+    return {"students": started, "avgLessons": round(finished / started, 1) if started else 0,
+            "hardest": hardest[:limit]}  # fmt: skip
 
 
 def mock_averages(latest: dict[str, dict[str, float]], names: dict[str, str]) -> list[dict[str, Any]]:
@@ -311,7 +343,7 @@ def page_of(rows: list[dict[str, Any]], page: int, size: int) -> list[dict[str, 
 
 def public_row(r: dict[str, Any]) -> dict[str, Any]:
     keep = ("id", "name", "roll", "branch", "group", "points", "weekPoints", "streak", "lastActive", "mockAvg",
-            "mockTests", "strongest", "weakest", "ready", "quiet", "active")  # fmt: skip
+            "mockTests", "strongest", "weakest", "lessons", "ready", "quiet", "active")  # fmt: skip
     return {k: r[k] for k in keep}
 
 
