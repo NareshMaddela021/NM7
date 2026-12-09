@@ -5,9 +5,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { ContinueCourseView, CourseTasks, LessonChips, ReviewLesson, TodayLesson, TopicLessons } from './LessonLinks';
+import { ContinueCourseView, CourseTasks, HomeCourseView, LessonChips, ReviewLesson, TodayLesson, TopicLessons } from './LessonLinks';
 import { DailyView } from '../practice/DailyHome';
-import { lessonInfo, setOverrides } from '../../../lib/lessons';
+import { courseById, lessonInfo, setOverrides } from '../../../lib/lessons';
 import { lessonsForSql, liveLessons, topicLessons } from '../../../lib/lessons/links';
 
 afterEach(() => setOverrides(null));
@@ -69,6 +69,35 @@ describe('Continue your course (Home)', () => {
     expect($(host, 'home-course').textContent).toContain('SQL, step by step: 1 of 60 lessons done.');
     const to = $(host, 'home-course-go').getAttribute('href');
     expect(lessonInfo('sql', to.split('/').pop()).live).toBe(true);
+  });
+});
+
+describe('Home course card: Start, then Continue, then nothing (PR H)', () => {
+  const live = () => courseById('sql').lessons.filter((l) => l.live);
+  it('0 lessons done: Start the SQL course with Lesson 1, its minutes and a Start button to it', () => {
+    const host = draw(<HomeCourseView done={{}} />);
+    const card = $(host, 'home-course-start');
+    expect(card.textContent).toContain('Start the SQL course');
+    expect(card.textContent).toContain('Lesson 1: How websites and apps talk to a database, 5 min');
+    expect($(host, 'home-course-start-go').getAttribute('href')).toBe(`/me/courses/sql/${live()[0].id}`);
+    expect($(host, 'home-course-start-go').textContent).toBe('Start');
+    expect($(host, 'home-course')).toBeNull();
+  });
+  it('some done: the Continue your course card, unchanged, and no Start card', () => {
+    const host = draw(<HomeCourseView done={{ 'sql-1-1': 1 }} />);
+    expect($(host, 'home-course').textContent).toContain('Continue your course');
+    expect($(host, 'home-course-start')).toBeNull();
+  });
+  it('every live lesson done: no card at all', () => {
+    const done = Object.fromEntries(live().map((l) => [l.id, 1]));
+    expect(draw(<HomeCourseView done={done} />).innerHTML).toBe('');
+  });
+  it('a hidden first lesson: Start points at the first lesson still live', () => {
+    setOverrides({ hidden: [live()[0].id] });
+    const first = live()[0];
+    const host = draw(<HomeCourseView done={{}} />);
+    expect($(host, 'home-course-start-go').getAttribute('href')).toBe(`/me/courses/sql/${first.id}`);
+    expect($(host, 'home-course-start').textContent).toContain(first.title);
   });
 });
 
