@@ -100,9 +100,9 @@ describe('DSA Try it', () => {
   it('the coding practice toolbar: language picker (only languages with a starter), Format, Reset and the view tools', async () => {
     show();
     expect([...q('dx-try-lang').options].map((o) => o.value)).toEqual(['python', 'javascript', 'java', 'cpp']);
-    for (const id of ['cx-format', 'cx-reset', 'pp-dark', 'pp-font', 'pp-full', 'pp-layouts', 'pp-focus']) expect(q(id), id).toBeTruthy();
-    await act(async () => { q('editor-stub').value = 'x'; q('editor-stub').dispatchEvent(new Event('input', { bubbles: true })); });
-    await click('cx-reset');
+    await click('pp-more');
+    for (const id of ['cx-format', 'cx-reset', 'pp-dark', 'pp-font', 'pp-full', 'pp-layout-default', 'pp-focus']) expect(document.querySelector(`[data-testid="${id}"]`), id).toBeTruthy();
+    await act(async () => { document.querySelector('[data-testid="cx-reset"]').click(); });
     expect(q('editor-stub').value).toBe(lesson.tryIt.starter.python);
   });
 

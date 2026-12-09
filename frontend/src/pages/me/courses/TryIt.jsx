@@ -88,7 +88,7 @@ export default function TryIt({ lesson, t, onSolved, solved, Editor = CodeEditor
         <div className="stack g12 cx-try-left">
           <div className="pp-pane cx-try-editor" data-testid="cx-editor">
             <PracticeEditor toolsLabel={t('cx.tools')} picker={{ label: t('cx.database'), value: 'sqlite', options: TRY_DATABASES, onChange: () => {}, testid: 'cx-db' }}
-              onFormat={format} formatTestid="cx-format" formatLabel={t('cx.format')} onReset={reset} resetTestid="cx-reset" resetLabel={t('cx.reset')} view={v.view}
+              onFormat={format} formatTestid="cx-format" formatLabel={t('cx.format')} onReset={reset} resetTestid="cx-reset" resetLabel={t('cx.reset')} view={v.view} more
               editorRef={editor} file="query.sql" text={code} docKey={`${lesson.id}:${version}`} onChange={setCode} tabSize={2} label={t('cx.yourSql')}
               loadingText={t('cx.editorLoading')} failedText={t('cx.editorFailed')} plain={{ testid: 'cx-code' }} Editor={Editor}>
               {v.note && <p className="px-note pp-flash" role="status" data-testid="cx-note">{v.note}</p>}

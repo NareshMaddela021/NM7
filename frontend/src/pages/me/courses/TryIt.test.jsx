@@ -40,7 +40,9 @@ describe('Try it', () => {
     expect(q('cx-submit').textContent).toBe('Submit');
     expect(q('cx-db').value).toBe('sqlite'); // the practice editor's database picker; lessons run on SQLite
     expect([...q('cx-db').options].filter((o) => !o.disabled).map((o) => o.value)).toEqual(['sqlite']);
-    for (const id of ['cx-format', 'cx-reset', 'pp-dark', 'pp-font', 'pp-full', 'pp-layouts', 'pp-focus']) expect(q(id), id).toBeTruthy();
+    await click('pp-more'); // the practice editor's one-row toolbar: the rest is in More
+    for (const id of ['cx-format', 'cx-reset', 'pp-dark', 'pp-font', 'pp-full', 'pp-layout-default', 'pp-layout-side', 'pp-focus']) expect(document.querySelector(`[data-testid="${id}"]`), id).toBeTruthy();
+    await click('pp-more');
     expect(q('cx-hint-text')).toBeNull();
     await click('cx-hint');
     expect(q('cx-hint-text').textContent).toBe(lesson.tryIt.hint);
@@ -80,13 +82,14 @@ describe('Try it', () => {
   it('Focus mode hides the lesson tables; Side by side is remembered with practice', async () => {
     await act(async () => { root.render(<TryIt lesson={lesson} t={t} onSolved={() => {}} solved={false} Editor={Editor} />); });
     expect(q('cx-try-tables')).toBeTruthy();
-    await click('pp-focus');
+    const menu = async (id) => { await click('pp-more'); await act(async () => { document.querySelector(`[data-testid="${id}"]`).click(); }); };
+    await menu('pp-focus');
     expect(q('cx-try-tables')).toBeNull();
     expect(q('cx-try').dataset.focus).toBe('1');
-    await click('pp-focus');
-    await click('pp-layouts');
-    await act(async () => { document.querySelector('[data-testid="pp-layout-side"]').click(); });
+    await menu('pp-focus');
+    await menu('pp-layout-side');
     expect(q('cx-try').dataset.layout).toBe('side');
+    await click('pp-more');
     expect(document.querySelector('[data-testid="pp-layout-notes"]')).toBeNull();
   });
 });

@@ -79,7 +79,7 @@ export default function CodeTryIt({ lesson, t, onSolved, solved, Editor = CodeEd
         <div className="stack g12 cx-try-left">
           <div className="pp-pane cx-try-editor" data-testid="cx-editor">
             <PracticeEditor toolsLabel={t('cx.tools')} picker={{ label: t('dx.language'), value: lang, options: langs.map((l) => ({ id: l, label: langById(l).label })), onChange: pick, testid: 'dx-try-lang' }}
-              onFormat={format} formatTestid="cx-format" formatLabel={t('cx.format')} onReset={reset} resetTestid="cx-reset" resetLabel={t('cx.reset')} view={v.view}
+              onFormat={format} formatTestid="cx-format" formatLabel={t('cx.format')} onReset={reset} resetTestid="cx-reset" resetLabel={t('cx.reset')} view={v.view} more
               editorRef={editor} file={L.file} text={code} docKey={`${lesson.id}:${lang}:${version}`} onChange={setCode} tabSize={lang === 'javascript' ? 2 : 4}
               label={t('dx.yourCode', { l: L.label })} loadingText={t('cx.editorLoading')} failedText={t('cx.editorFailed')} plain={{ testid: 'cx-code' }} Editor={Editor}>
               {v.note && <p className="px-note pp-flash" role="status" data-testid="cx-note">{v.note}</p>}
