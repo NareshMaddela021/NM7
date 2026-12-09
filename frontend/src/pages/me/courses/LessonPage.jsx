@@ -2,8 +2,9 @@
 // course > Chapter N > Lesson n of m, n of m inside the chapter), the title and chips (level, minutes, +5 points).
 // The top step bar: Step through (at your own pace), Try it (1 small query), Practise (3 nm7 problems); each turns
 // green when done, and Back / Next: <step> sit under each step. A hidden first step, Video, is there only when the
-// lesson's data has a video (none yet: nothing is rendered). The right column (LessonSide.jsx, below on phones):
-// Your progress, the chapter's lessons and quiz row, Key points.
+// lesson's data has a video (none yet: nothing is rendered). The right column (LessonSide.jsx): Your progress, the
+// chapter's lessons and quiz row, Key points, inside the Lesson info panel (LessonInfoPanel.jsx: opens and closes; a
+// column from 1200 px, a slide-over below). With it closed the lesson uses the full width.
 // Step through: 4 to 7 animated steps (lib/lessons/engine.js plays them, lib/lessons/player.js decides what may happen):
 // Back, Next, step chips (only reached steps are clickable), Play all, Replay step, Start again. Each step plays only
 // its new part; earlier parts are shown at their end state. Each step has a label: Concept, Result, Your guess or
@@ -28,6 +29,7 @@ import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
 import Scene from './Scene';
 import LessonSide from './LessonSide';
+import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPanel';
 import TryIt from './TryIt';
 import Practise from './Practise';
 import '../../../styles/courses.css';
@@ -232,6 +234,7 @@ function Lesson({ lesson, course }) {
   const level = LEVELS.includes(lesson.level) ? lesson.level : 'beginner';
   const solvedHere = lesson.practice.filter((id) => (coding.solved || []).includes(id));
   const head = useRef(null);
+  const info = useLessonInfo(); // the Lesson info panel (LessonInfoPanel.jsx)
   useEffect(() => { if (watchDone(p, lesson)) setMark(lesson.id, { watched: true }); }, [p, lesson]);
   const go = (k) => {
     if (!bar[k]?.open) return;
@@ -265,7 +268,7 @@ function Lesson({ lesson, course }) {
   // points shown in the completion box: given now, or earned before (a lesson's points are given once)
   const shownPoints = save.state === 'saved' ? save.points : wasDone ? POINTS_PER_LESSON : 0;
   return (
-    <div className="stack g16 cx-page" ref={head}>
+    <div className="stack g16 cx-page" ref={head} data-info={info.open ? 'open' : 'closed'}>
       <header className="cx-lesson-head">
         <nav aria-label={t('cx.crumbs')}>
           <ol className="cx-crumbs" data-testid="cx-crumbs">
@@ -277,10 +280,13 @@ function Lesson({ lesson, course }) {
         </nav>
         <h1 className="display me-h1 cx-h1">{lesson.title}</h1>
         <p className="small muted cx-goal">{lesson.goal}</p>
-        <div className="cx-head-chips" data-testid="cx-head-chips">
-          <span className="mchip mchip-accent">{t(`cx.lvl.${level}`)}</span>
-          <span className="mchip mchip-neutral"><IcClock size={14} />{t('cx.minutes', { n: lesson.minutes })}</span>
-          <span className="mchip mchip-ok"><IcStar size={14} />{t('cx.points', { n: POINTS_PER_LESSON })}</span>
+        <div className="cx-head-meta">
+          <div className="cx-head-chips" data-testid="cx-head-chips">
+            <span className="mchip mchip-accent">{t(`cx.lvl.${level}`)}</span>
+            <span className="mchip mchip-neutral"><IcClock size={14} />{t('cx.minutes', { n: lesson.minutes })}</span>
+            <span className="mchip mchip-ok"><IcStar size={14} />{t('cx.points', { n: POINTS_PER_LESSON })}</span>
+          </div>
+          <LessonInfoButton info={info} t={t} />
         </div>
       </header>
       <nav className="cx-topbar" aria-label={t('cx.lessonSteps')}>
@@ -335,7 +341,9 @@ function Lesson({ lesson, course }) {
           </div>
           {after === 'practise' && !bar.practise.open && <p className="xs muted cx-wait" data-testid="cx-practise-locked">{t('cx.practiseLocked')}</p>}
         </div>
-        <LessonSide course={course} lesson={lesson} done={progress.done} stepsDone={stepsDone} stepsTotal={CORE_PARTS.length} quizzes={progress.quizzes} t={t} />
+        <LessonInfoPanel info={info} t={t}>
+          <LessonSide course={course} lesson={lesson} done={progress.done} stepsDone={stepsDone} stepsTotal={CORE_PARTS.length} quizzes={progress.quizzes} t={t} />
+        </LessonInfoPanel>
       </div>
     </div>
   );
