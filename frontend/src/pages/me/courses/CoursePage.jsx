@@ -1,20 +1,31 @@
 // nm7 Courses, one course (/me/courses/:course): its chapters (collapsible; the one I am in is open), each lesson with
 // a done tick, the current lesson marked "Up next", x of y per chapter, the chapter quiz row and the certificate row
-// (K2 fills them: course.json chapter.quiz and course.certificate). Lessons not in the app yet say Coming soon.
+// (course.json chapter.quiz opens the quiz dialog, Quiz.jsx; the certificate row shows what is left, or the earned
+// certificate with Share: a course share card through ShareCardSheet, kind "course"). Lessons not in the app yet say
+// Coming soon.
+import { Suspense, lazy, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcArrowLeft, IcArrowRight, IcCap, IcCheckCircle, IcLock, IcPlay, IcStar } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCap, IcCheckCircle, IcLock, IcPlay, IcShare, IcStar } from '../../../components/icons';
 import { courseById, currentLesson, lessonPath, progressOf } from '../../../lib/lessons';
 import { useLessons } from '../../../lib/lessons/store';
 import { useCourseT } from '../../../lib/lessons/strings';
+import { POINTS_PER_QUIZ, certDate, hasQuiz, quizProgress } from '../../../lib/lessons/quiz';
 import { CourseProgress } from './CoursesHome';
 import '../../../styles/courses.css';
+
+const Quiz = lazy(() => import('./Quiz'));
+const ShareCardSheet = lazy(() => import('../../../components/ShareCardSheet'));
 
 export default function CoursePage() {
   const { course: id } = useParams();
   const t = useCourseT();
   const course = courseById(id);
-  const { done } = useLessons();
+  const { done, quizzes: quizzesIn, certificates, reload } = useLessons();
+  const [quizOpen, setQuizOpen] = useState(null); // the chapter whose quiz is open
+  const [share, setShare] = useState(false);
+  const [taken, setTaken] = useState(null); // { quizzes, certificates } from a quiz just taken
+  const myQuizzes = taken?.quizzes || quizzesIn || {};
   if (!course) {
     return (
       <div className="stack g12">
@@ -23,6 +34,7 @@ export default function CoursePage() {
       </div>
     );
   }
+  const cert = (taken?.certificates?.[course.id] ? { ...certificates?.[course.id], ...taken.certificates[course.id] } : certificates?.[course.id]) || null;
   const cur = currentLesson(course, done);
   const prog = progressOf(course.lessons, done);
   return (
@@ -63,18 +75,49 @@ export default function CoursePage() {
                     </li>
                   );
                 })}
-                <li>
-                  <span className="cx-lesson cx-off" data-testid={`cx-quiz-${ch.n}`}><span className="cx-tick"><IcStar size={16} /></span><span className="cx-l-t">{t('cx.quiz')}</span><span className="xs muted">{t('cx.quizSoon')}</span></span>
+                <li data-passed={myQuizzes[ch.quiz]?.passed || undefined}>
+                  {hasQuiz(course.id, ch.quiz)
+                    ? (
+                      <button type="button" className="cx-lesson" onClick={() => setQuizOpen(ch)} data-testid={`cx-quiz-${ch.n}`}>
+                        <span className="cx-tick">{myQuizzes[ch.quiz]?.passed ? <IcCheckCircle size={20} label="Passed" /> : <IcStar size={16} />}</span>
+                        <span className="cx-l-t">{t('cx.quiz')}</span>
+                        <span className="xs muted">{myQuizzes[ch.quiz]?.passed ? t('cx.quizPassed', { b: myQuizzes[ch.quiz].best }) : myQuizzes[ch.quiz]?.tries ? t('cx.quizTried', { b: myQuizzes[ch.quiz].best }) : t('cx.quizOpen', { n: POINTS_PER_QUIZ })}</span>
+                      </button>
+                    )
+                    : <span className="cx-lesson cx-off" data-testid={`cx-quiz-${ch.n}`}><span className="cx-tick"><IcStar size={16} /></span><span className="cx-l-t">{t('cx.quiz')}</span><span className="xs muted">{t('cx.quizSoon')}</span></span>}
                 </li>
               </ol>
             </details>
           );
         })}
-        <section className="mcard mcard-flat cx-cert" data-testid="cx-cert">
-          <span className="row g8"><IcCap size={18} /><strong>{t('cx.cert')}</strong></span>
-          <span className="small muted">{t('cx.certSoon')}</span>
-        </section>
+        <CertRow course={course} t={t} prog={prog} quiz={quizProgress(course, myQuizzes)} cert={cert} onShare={() => setShare(true)} />
       </div>
+      {quizOpen && (
+        <Suspense fallback={null}>
+          <Quiz course={course.id} quizId={quizOpen.quiz} title={`${t('cx.quiz')} ${quizOpen.n}: ${quizOpen.title}`} t={t} onClose={() => { setQuizOpen(null); reload?.(); }} onDone={(r) => r?.quizzes && setTaken({ quizzes: r.quizzes, certificates: r.certificates })} />
+        </Suspense>
+      )}
+      {share && <Suspense fallback={null}><ShareCardSheet what={{ kind: 'course', item: course.id }} onClose={() => setShare(false)} /></Suspense>}
     </div>
+  );
+}
+
+/** The certificate row: what is left to do, or the earned certificate with Share and the Job Profile note. */
+function CertRow({ course, t, prog, quiz, cert, onShare }) {
+  const earned = !!cert?.earned;
+  return (
+    <section className="mcard mcard-flat cx-cert" data-testid="cx-cert" data-earned={earned || undefined}>
+      <span className="row g8"><IcCap size={18} /><strong>{t('cx.cert')}</strong></span>
+      {earned
+        ? (
+          <div className="cx-cert-earned" data-testid="cx-cert-earned">
+            <strong>{course.title}{cert.at ? `, ${certDate(cert.at)}` : ''}</strong>
+            <span className="small">{t('cx.certEarned', { c: course.title })}</span>
+            <span className="xs muted">{cert.showOnJobProfile ? t('cx.certOn') : t('cx.certProfile')}</span>
+            <button type="button" className="btn btn-signal cx-self" onClick={onShare} data-testid="cx-cert-share"><IcShare size={16} />{t('cx.certShare')}</button>
+          </div>
+        )
+        : <span className="small muted" data-testid="cx-cert-needs">{t('cx.certNeeds', { l: prog.total, q: quiz.total, ld: prog.done, qd: quiz.done })}</span>}
+    </section>
   );
 }

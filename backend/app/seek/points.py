@@ -211,6 +211,18 @@ async def on_lesson(db, uid: str, lesson: str, at: datetime | None = None) -> in
         return 0
 
 
+async def on_quiz(db, uid: str, quiz: str, at: datetime | None = None) -> int:
+    """An nm7 Courses chapter quiz passed (app/lessons/router.py): 10, once per quiz ever (source "lesson", item
+    "quiz:<id>", so a second pass is a no-op). It counts for the activity streak and the grid like any award."""
+    try:
+        got = await award(db, uid, "lesson", f"quiz:{quiz}", P.COURSE_QUIZ, at)
+        await _after(db, uid, "lesson")
+        return got
+    except Exception:  # noqa: BLE001
+        log.exception("points: quiz")
+        return 0
+
+
 async def on_answer(db, uid: str, qid: str, at: datetime | None = None) -> int:
     """An aptitude or technical multiple-choice practice answer marked right."""
     try:

@@ -26,7 +26,7 @@ describe('the course plan links every lesson to a practice topic', () => {
   });
   it('a topic lists its planned lessons in order; only live ones are live', () => {
     const joins = topicLessons('joins');
-    expect(joins.map((l) => l.id)).toEqual(['sql-3-1', 'sql-3-2', 'sql-3-3', 'sql-3-4', 'sql-3-5', 'sql-3-6']);
+    expect(joins.map((l) => l.id)).toEqual(['sql-3-1', 'sql-3-2', 'sql-3-3', 'sql-3-4', 'sql-3-5', 'sql-3-6', 'sql-8-3', 'sql-10-2']); // Foreign keys, N+1 queries
     expect(joins.find((l) => l.id === 'sql-3-3')).toMatchObject({ live: true, to: '/me/courses/sql/sql-3-3', chapter: 3, n: 3, title: 'LEFT JOIN' });
     for (const l of joins) expect(l.live).toBe(!!lessonInfo('sql', l.id).live);
   });

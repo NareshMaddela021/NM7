@@ -102,6 +102,7 @@ def plan_features(o: dict[str, Any] | None, today: date | None = None) -> dict[s
         "interview_scheduling": later("interview_scheduling"),
         "recruiter_feedback": later("recruiter_feedback"),
         "practice_insights": later("practice_insights"),
+        "college_contests": later("college_contests"),
     }
 
 

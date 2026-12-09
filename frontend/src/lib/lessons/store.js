@@ -24,12 +24,14 @@ export function loadOverrides() {
 /** For tests: forget the overrides read. */
 export function resetOverrides() { overrides = null; setOverrides(null); }
 
-/** { loading, error, done: { lessonId: ms }, reload }. Waits for the overrides too, so hidden lessons are never shown. */
+/** { loading, error, done: { lessonId: ms }, quizzes: { quizId: { passed, best, tries } }, certificates: { course:
+ *  { earned, at, lessons, quizzes, showOnJobProfile } }, reload }. Waits for the overrides too, so hidden lessons are
+ *  never shown. */
 export function useLessons() {
-  const [state, setState] = useState({ loading: true, error: '', done: {} });
+  const [state, setState] = useState({ loading: true, error: '', done: {}, quizzes: {}, certificates: {} });
   const load = useCallback(() => {
     if (!LIVE) { setState({ loading: false, error: '', done: local.get().done || {} }); return; }
-    Promise.all([http('/api/me/lessons'), loadOverrides()]).then(([r]) => setState({ loading: false, error: '', done: r.done || {} }),
+    Promise.all([http('/api/me/lessons'), loadOverrides()]).then(([r]) => setState({ loading: false, error: '', done: r.done || {}, quizzes: r.quizzes || {}, certificates: r.certificates || {} }),
       (e) => setState((s) => ({ ...s, loading: false, error: e.message })));
   }, []);
   useEffect(load, [load]);

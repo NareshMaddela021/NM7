@@ -57,6 +57,7 @@ const show = async (path, sel = '[data-testid="cx-label"], [role="alert"], [data
 
 beforeEach(() => {
   progress.done = {};
+  progress.quizzes = {};
   coding.solved = [];
   store.finishLesson.mockClear();
   try { localStorage.clear(); } catch { /* none */ }
@@ -221,5 +222,15 @@ describe('Lesson page: the approved layout', () => {
     expect(q('cx-back-course').textContent).toBe('Back to course');
     expect(q('cx-part-practise').getAttribute('data-done')).toBe('true');
     expect(q('cx-steps-done').textContent).toBe('3 of 3 steps in this lesson');
+  });
+
+  it('chapter 4 and later: the right column lists the chapter with its quiz row, opened on the course page', async () => {
+    progress.quizzes = { 'sql-q4': { passed: true, best: 5, tries: 1 } };
+    await show('/me/courses/sql/sql-4-2');
+    expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent).slice(2)).toEqual(['Chapter 4', 'Lesson 2 of 8']);
+    expect(q('cx-side-lessons').querySelectorAll('li')).toHaveLength(9); // 8 lessons and the quiz row
+    expect(q('cx-side-quiz').getAttribute('href')).toBe('/me/courses/sql');
+    expect(q('cx-side-quiz').closest('li').hasAttribute('data-done')).toBe(true);
+    expect(q('cx-keypoints').querySelectorAll('li').length).toBeGreaterThanOrEqual(2);
   });
 });
