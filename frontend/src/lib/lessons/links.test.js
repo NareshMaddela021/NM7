@@ -1,13 +1,19 @@
 // nm7 Courses K3: the connections and Admin's overrides. Every lesson link goes by id through the course plan and
 // only to a live lesson; a hidden lesson disappears (and its progress stays); edited words change the words only,
 // never the SQL, tables, Guess options or Try it's expected rows (so what lessons.test.js checked stays true).
-// Written to hold whichever lessons are live: lessons 1.1 and 3.3 always are.
+// Written to hold whichever lessons are live: lessons 1.1 and 3.3 always are. DSA (D3): Coding practice topics and
+// problems, contest explanations, Continue your course and learning paths link DSA lessons the same way.
 import { afterEach, describe, expect, it } from 'vitest';
 import COURSE from '../../content/courses/sql/course.json';
 import TOPICS from '../../content/sql/topics.json';
 import LINKS from '../../content/courses/sql/links.json';
+import EXCEL from '../../content/courses/excel/course.json';
+import OFFICE from '../../content/aptitude/questions/ms-office.json';
 import { TEXT_PATH, applyText, courseById, lessonInfo, setOverrides, textFields, withOverrides } from './index';
-import { COURSE_BLOCKS, LESSON_TOPIC, continueCourse, courseTasks, lessonIdsForSql, lessonsForSql, liveLessons, reviewLesson, topicLessons } from './links';
+import DSA_COURSE from '../../content/courses/dsa/course.json';
+import CODING_TOPICS from '../../content/coding/topics.json';
+import DSA_LINKS from '../../content/courses/dsa/links.json';
+import { COURSE_BLOCKS, DSA_BLOCKS, DSA_TOPIC, EXCEL_BLOCKS, LESSON_TOPIC, MCQ_LESSON, codingReviewLesson, codingTopicLessons, continueCourse, courseTasks, dsaLessonIdsForText, dsaLessonsForText, lessonIdsForSql, lessonsForSql, liveLessons, mcqLesson, reviewLesson, topicLessons } from './links';
 
 const FILES = import.meta.glob('../../content/courses/sql/lessons/*.json', { eager: true, import: 'default' });
 const LESSONS = Object.values(FILES);
@@ -76,7 +82,7 @@ describe('course progress connections', () => {
     expect(continueCourse(Object.fromEntries(live.map((id) => [id, 1])))).toBeNull();
   });
   it('Learning paths: an SQL step gets course tasks that link inside nm7 only', () => {
-    expect(courseTasks({ id: 's1', title: 'Excel & data fundamentals' }, {})).toEqual([]);
+    expect(courseTasks({ id: 's3', title: 'Statistics for analytics' }, {})).toEqual([]);
     const tasks = courseTasks({ id: 's2', title: 'SQL for analytics' }, { 'sql-1-1': 1 });
     expect(tasks[0]).toMatchObject({ id: 'sql-ch1-3', text: 'Finish SQL course chapters 1 to 3', done: 1, total: 21, finished: false });
     for (const t of tasks) {
@@ -88,6 +94,33 @@ describe('course progress connections', () => {
     expect(tasks.length).toBeLessThanOrEqual(COURSE_BLOCKS.length);
     setOverrides({ hidden: PLANNED });
     expect(courseTasks({ id: 's2', title: 'SQL for analytics' }, {})).toEqual([]);
+  });
+});
+
+describe('Excel connections (E3)', () => {
+  const excel = () => courseById('excel');
+  it('the MS Office MCQ links point at planned Excel lessons, for questions that exist', () => {
+    const planned = new Set(EXCEL.chapters.flatMap((c) => c.lessons.map((l) => l.id)));
+    const ids = new Set(OFFICE.map((q) => q.id));
+    expect(Object.keys(MCQ_LESSON).length).toBeGreaterThan(40);
+    for (const [qid, lid] of Object.entries(MCQ_LESSON)) {
+      expect(ids.has(qid), qid).toBe(true);
+      expect(planned.has(lid), lid).toBe(true);
+    }
+    expect(mcqLesson('apt-ms-office-m15')).toMatchObject({ id: 'excel-9-3', course: 'excel', to: '/me/courses/excel/excel-9-3' });
+  });
+  it('an Excel step gets three blocks of course tasks; a lesson link is always live', () => {
+    const tasks = courseTasks({ id: 's1', title: 'Excel & data fundamentals' }, { 'excel-9-1': 1 });
+    expect(tasks.map((t) => t.id)).toEqual(EXCEL_BLOCKS.filter(([a, b]) => excel().lessons.some((l) => l.live && l.chapter >= a && l.chapter <= b)).map(([a, b]) => `excel-ch${a}-${b}`));
+    const last = tasks.find((t) => t.id === 'excel-ch9-11');
+    expect(last).toMatchObject({ text: 'Finish Excel course chapters 9 to 11', done: 1, total: 13, finished: false, to: '/me/courses/excel/excel-9-2' });
+    for (const t of tasks) { const id = t.to.split('/')[4]; if (id) expect(lessonInfo('excel', id).live).toBe(true); }
+    expect(courseTasks({ id: 'x', title: 'SQL and Excel reporting' }, {}).map((t) => t.id)).toContain('sql-ch1-3');
+  });
+  it('Continue your course: the course of the latest lesson done; liveLessons reads any course', () => {
+    expect(continueCourse({ 'excel-9-1': 5, 'sql-1-1': 2 })).toMatchObject({ course: { id: 'excel', to: '/me/courses/excel' }, total: 49 });
+    expect(continueCourse({ 'excel-9-1': 1, 'sql-1-1': 2 }).course.id).toBe('sql');
+    expect(liveLessons(['excel-9-1', 'sql-3-3']).map((l) => l.course)).toEqual(['excel', 'sql']);
   });
 });
 
@@ -152,5 +185,64 @@ describe('Admin overrides', () => {
       const strip = (x) => JSON.stringify(x, (k, v) => (typeof v === 'string' && v.endsWith(' (edited)') ? v.slice(0, -9) : v));
       expect(strip(out)).toBe(JSON.stringify(l));
     }
+  });
+});
+
+const DSA_FILES = import.meta.glob('../../content/courses/dsa/lessons/*.json', { eager: true, import: 'default' });
+const DSA_LESSONS = Object.values(DSA_FILES);
+const DSA_PLANNED = DSA_COURSE.chapters.flatMap((c) => c.lessons.map((l) => l.id));
+
+describe('DSA, visually: connections to Coding practice', () => {
+  it('links.json gives all 83 planned lessons a real Coding practice topic, and live lessons agree with it', () => {
+    expect(Object.keys(DSA_TOPIC).sort()).toEqual([...DSA_PLANNED].sort());
+    const topics = new Set(CODING_TOPICS.topics.map((t) => t.id));
+    for (const [id, t] of Object.entries(DSA_TOPIC)) expect(topics.has(t), id).toBe(true);
+    for (const l of DSA_LESSONS) expect(DSA_TOPIC[l.id], l.id).toBe(l.topic);
+  });
+  it('every Practise problem of every lesson (all 16 chapters) reviews a lesson that lists it', () => {
+    const byId = Object.fromEntries(DSA_LESSONS.map((l) => [l.id, l]));
+    for (const [problem, id] of Object.entries(DSA_LINKS.review)) expect(byId[id]?.practice, problem).toContain(problem);
+    expect(DSA_LESSONS).toHaveLength(83);
+    for (const l of DSA_LESSONS) for (const p of l.practice) expect(DSA_LINKS.review[p], p).toBeTruthy();
+  });
+  it('a Coding practice topic lists its DSA lessons in order (See how it works), live ones linked inside nm7', () => {
+    const graphs = codingTopicLessons('graphs-bfs-dfs');
+    expect(graphs.map((l) => l.id)).toEqual(['dsa-13-1', 'dsa-13-2', 'dsa-13-3', 'dsa-13-4', 'dsa-13-5']);
+    expect(graphs[1]).toMatchObject({ live: true, course: 'dsa', to: '/me/courses/dsa/dsa-13-2', title: 'BFS' });
+    expect(codingTopicLessons('nope')).toEqual([]);
+    expect(topicLessons('joins').every((l) => l.course === 'sql')).toBe(true);
+  });
+  it('a coding problem reviews the lesson that practises it, else the first live lesson of its topic; never a basics problem', () => {
+    expect(codingReviewLesson({ id: 'heaps-priority-queue-e8', topic: 'heaps-priority-queue' }).id).toBe('dsa-12-1');
+    expect(codingReviewLesson({ id: 'greedy-h1', topic: 'greedy' }).id).toBe('dsa-14-1');
+    expect(codingReviewLesson({ id: 'basics-e1', topic: 'basics', group: 'basics' })).toBeNull();
+    setOverrides({ hidden: DSA_PLANNED });
+    expect(codingReviewLesson({ id: 'heaps-priority-queue-e8', topic: 'heaps-priority-queue' })).toBeNull();
+  });
+  it('contest explanations: the words point to the lesson for the idea, live ones only', () => {
+    expect(dsaLessonIdsForText('Run Dijkstra from the start with a priority queue')).toEqual(['dsa-13-6', 'dsa-12-1']);
+    expect(dsaLessonIdsForText('Classic 0/1 knapsack DP')[0]).toBe('dsa-15-7');
+    expect(dsaLessonIdsForText('BFS over the grid')).toEqual(['dsa-13-2']);
+    expect(dsaLessonIdsForText('')).toEqual([]);
+    const got = dsaLessonsForText('Use a trie, then XOR the values');
+    expect(got.map((l) => l.id)).toEqual(['dsa-16-3', 'dsa-16-2']);
+    for (const l of dsaLessonsForText('binary search then a stack and sorting', 5)) expect(l.live).toBe(true);
+  });
+  it('Continue your course works for DSA, and picks the course of the latest lesson done', () => {
+    const c = continueCourse({ 'dsa-1-1': 5 });
+    expect(c).toMatchObject({ course: { id: 'dsa', to: '/me/courses/dsa' }, done: 1, total: 83 });
+    expect(c.lesson).toMatchObject({ id: 'dsa-1-2', course: 'dsa', to: '/me/courses/dsa/dsa-1-2' });
+    expect(continueCourse({ 'dsa-1-1': 5, 'sql-1-1': 9 }).course.id).toBe('sql');
+    expect(continueCourse({ 'dsa-1-1': 9, 'sql-1-1': 5 }).course.id).toBe('dsa');
+  });
+  it('Learning paths: a DSA step gets DSA course tasks for live blocks only, linking inside nm7', () => {
+    const tasks = courseTasks({ id: 's3', title: 'Data structures and algorithms' }, { 'dsa-12-1': 1 });
+    expect(tasks.map((t) => t.id)).toEqual(expect.arrayContaining(['dsa-ch1-5', 'dsa-ch12-16']));
+    expect(tasks.find((t) => t.id === 'dsa-ch12-16')).toMatchObject({ text: 'Finish DSA course chapters 12 to 16', done: 1, total: 23, to: '/me/courses/dsa/dsa-12-2' });
+    for (const t of tasks) expect(t.to.startsWith('/me/courses/dsa')).toBe(true);
+    expect(tasks.length).toBeLessThanOrEqual(DSA_BLOCKS.length);
+    expect(courseTasks({ id: 's4', title: 'DSA practice' }, {}).length).toBeGreaterThan(0);
+    expect(courseTasks({ id: 's5', title: 'Coding (data structures)' }, {}).length).toBeGreaterThan(0);
+    for (const title of ['Excel & data fundamentals', 'How feed algorithms work', 'Python data structures']) expect(courseTasks({ id: 's6', title }, {}).filter((t) => t.id.startsWith('dsa'))).toEqual([]);
   });
 });

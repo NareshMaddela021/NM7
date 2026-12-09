@@ -1,0 +1,127 @@
+/* nm7 Courses, How the web works and APIs: the network scene (WebScene.jsx), the request tester (RequestTester.jsx),
+   New words and API practice. nm7's own design: the lesson page's cards and chips, the DSA scene's panel headings. */
+
+/* ---------- scene ---------- */
+.wx-scene { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 360px); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .wx-scene { grid-template-columns: 1fr; } }
+.wx-stage, .wx-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.wx-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--border2); font-family: var(--font-mono); font-size: 14px; min-width: 0; overflow: hidden; }
+.wx-lock { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--sunken); color: var(--text3); flex: none; }
+.wx-lock[data-lock] { background: var(--successbg); color: var(--success); }
+.wx-scheme { color: var(--text3); }
+.wx-url { white-space: nowrap; overflow: hidden; color: var(--text); font-weight: 600; }
+.wx-url[data-typing] { display: inline-block; width: calc(var(--len) * 1ch); animation: wx-type calc(var(--len) * 70ms) steps(var(--len)) both; border-right: 2px solid var(--accent); }
+@keyframes wx-type { from { width: 0; } to { width: calc(var(--len) * 1ch); } }
+
+.wx-net { position: relative; padding-top: 38px; }
+.wx-nodes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; }
+.wx-node { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 16px; background: var(--surface); border: 2px solid var(--border2); text-align: center; min-width: 0; transition: border-color .3s var(--ease), box-shadow .3s var(--ease); }
+.wx-node-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ink); color: #fff; }
+.wx-node[data-kind="dns"] .wx-node-ic { background: var(--viz-2); }
+.wx-node[data-kind="db"] .wx-node-ic { background: var(--viz-3); }
+.wx-node[data-kind="cdn"] .wx-node-ic, .wx-node[data-kind="auth"] .wx-node-ic { background: var(--accent); }
+.wx-node-l { font-weight: 800; font-size: 13.5px; overflow-wrap: anywhere; }
+.wx-note { font-size: 12px; color: var(--accent); font-family: var(--font-mono); overflow-wrap: anywhere; animation: dx-in .35s var(--ease); }
+.wx-node[data-got] { border-color: var(--accent); }
+.wx-node[data-glow] { animation: wx-glow 1.1s var(--ease) .75s both; }
+.wx-node[data-glow="bad"] { animation-name: wx-glow-bad; }
+@keyframes wx-glow { 0% { box-shadow: none; } 35% { border-color: var(--success); box-shadow: 0 0 0 6px var(--successbg); } 100% { border-color: var(--accent); box-shadow: none; } }
+@keyframes wx-glow-bad { 0% { box-shadow: none; } 35% { border-color: var(--danger); box-shadow: 0 0 0 6px var(--dangerbg); } 100% { border-color: var(--danger); box-shadow: none; } }
+
+.wx-msg { position: absolute; top: 4px; left: calc((var(--to) + .5) * 100% / var(--n)); transform: translateX(-50%); max-width: min(260px, 70%); padding: 3px 11px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 700; font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; animation: wx-fly .9s var(--ease) both; box-shadow: 0 4px 14px rgba(40, 30, 120, .18); }
+.wx-msg[data-kind="ok"] { background: var(--success); }
+.wx-msg[data-kind="bad"] { background: var(--danger); }
+.wx-msg[data-kind="data"] { background: var(--viz-3); }
+@keyframes wx-fly { from { left: calc((var(--from) + .5) * 100% / var(--n)); } to { left: calc((var(--to) + .5) * 100% / var(--n)); } }
+
+.wx-log { list-style: none; margin: 0; padding: 0; counter-reset: wxlog; display: flex; flex-direction: column; gap: 4px; }
+.wx-log li { counter-increment: wxlog; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 13px; padding: 4px 10px; border-radius: 10px; background: var(--sunken); }
+.wx-log li::before { content: counter(wxlog); font-weight: 800; color: var(--text3); font-size: 12px; }
+.wx-log-who { color: var(--text3); }
+.wx-log-l { font-family: var(--font-mono); font-weight: 700; }
+.wx-log li[data-kind="bad"] .wx-log-l { color: var(--danger); }
+.wx-log li[data-kind="ok"] .wx-log-l { color: var(--success); }
+.wx-log-none { margin: 0; }
+
+.wx-page { display: flex; flex-wrap: wrap; gap: 8px; min-height: 60px; padding: 12px; border-radius: 14px; border: 1.5px dashed var(--border2); background: var(--surface); align-items: center; }
+.wx-card { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 12px; background: var(--sunken); min-width: 140px; flex: 1 1 140px; animation: dx-in .35s var(--ease); }
+.wx-skel { flex: 1 1 140px; height: 38px; border-radius: 12px; background: linear-gradient(90deg, var(--sunken), var(--surface), var(--sunken)); background-size: 200% 100%; animation: wx-shine 1.2s linear infinite; }
+@keyframes wx-shine { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.wx-perr { display: inline-flex; gap: 6px; align-items: center; color: var(--danger); font-weight: 700; }
+.wx-ptext { font-family: Georgia, serif; }
+
+/* On the wire */
+.wx-wire, .wx-timing { padding: 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--border2); min-width: 0; }
+.wx-wire-part { margin: 0 0 10px; }
+.wx-pre { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--ink); color: #e8e6f5; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+.wx-method { color: #fff; background: var(--accent); border-radius: 6px; padding: 0 6px; }
+.wx-method[data-m="POST"] { background: var(--viz-3); } .wx-method[data-m="PUT"] { background: var(--viz-2); } .wx-method[data-m="DELETE"] { background: var(--danger); }
+.wx-status { border-radius: 6px; padding: 0 6px; color: #fff; background: var(--success); }
+.wx-status[data-c="3"] { background: var(--viz-2); } .wx-status[data-c="4"] { background: var(--warning); color: #2b1b00; } .wx-status[data-c="5"] { background: var(--danger); }
+.wx-hname { color: #b9b2ff; }
+.wx-ver { color: #a9a6c4; }
+
+/* timing */
+.wx-tbar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--sunken); margin: 4px 0 8px; }
+.wx-tseg { display: block; height: 100%; transition: opacity .35s var(--ease); }
+.wx-tseg[data-off] { opacity: .15; }
+[data-part="dns"] { background: var(--viz-2); } [data-part="connect"] { background: var(--viz-3); } [data-part="request"] { background: var(--accent); }
+[data-part="server"] { background: var(--warning); } [data-part="download"] { background: var(--success); }
+.wx-tlist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; }
+.wx-tlist li[data-off] { opacity: .45; }
+.wx-tdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.wx-tms { color: var(--text3); font-variant-numeric: tabular-nums; }
+.wx-ttotal { margin: 8px 0 0; font-weight: 700; }
+
+/* phones: the boxes stack and the message flies down instead of across */
+@media (max-width: 560px) {
+  .wx-net { padding-top: 0; padding-right: 0; }
+  .wx-nodes { grid-template-columns: 1fr; gap: 8px; }
+  .wx-node { flex-direction: row; justify-content: flex-start; text-align: left; padding: 8px 10px; flex-wrap: wrap; }
+  .wx-node-ic { width: 32px; height: 32px; }
+  .wx-msg { left: auto; right: 8px; transform: translateY(-50%); top: calc((var(--to) + .5) * 100% / var(--n)); animation-name: wx-fly-down; max-width: 55%; }
+  @keyframes wx-fly-down { from { top: calc((var(--from) + .5) * 100% / var(--n)); } to { top: calc((var(--to) + .5) * 100% / var(--n)); } }
+}
+
+/* ---------- New words ---------- */
+.wx-words { display: flex; flex-direction: column; gap: 6px; }
+.wx-words-h { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; }
+.wx-words-list { margin: 4px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.wx-word { padding: 8px 10px; border-radius: 12px; background: var(--sunken); }
+.wx-word dt { font-weight: 800; color: var(--accent); }
+.wx-word dd { margin: 2px 0 0; font-size: 13.5px; }
+
+/* ---------- request tester ---------- */
+.wx-tester { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; min-width: 0; }
+.wx-reqline { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+.wx-method-pick { flex: none; padding: 8px 10px; border-radius: 12px; border: 1.5px solid var(--border2); background: var(--surface); font-weight: 800; font-family: var(--font-mono); }
+.wx-url-in { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--border2); font-family: var(--font-mono); font-size: 14px; }
+.wx-send { flex: none; }
+@media (max-width: 560px) { .wx-reqline { flex-wrap: wrap; } .wx-url-in { flex-basis: 100%; order: 3; } .wx-send { margin-left: auto; } }
+.wx-headers { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.wx-hrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 6px; width: 100%; }
+.wx-hrow input, .wx-bodyin textarea { padding: 7px 10px; border-radius: 10px; border: 1.5px solid var(--border2); font-family: var(--font-mono); font-size: 13px; min-width: 0; }
+.wx-bodyin { display: flex; flex-direction: column; gap: 4px; }
+.wx-bodyin textarea { resize: vertical; width: 100%; box-sizing: border-box; }
+.wx-sandbox { align-items: center; }
+.wx-ok { color: var(--success); margin: 0; }
+.wx-answer { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--border2); background: var(--surface); min-width: 0; }
+.wx-code { font-weight: 800; padding: 3px 10px; border-radius: 999px; color: #fff; background: var(--success); font-family: var(--font-mono); }
+.wx-code[data-c="3"] { background: var(--viz-2); } .wx-code[data-c="4"] { background: var(--warning); color: #2b1b00; } .wx-code[data-c="5"] { background: var(--danger); }
+.wx-hlist { margin: 0; display: flex; flex-direction: column; gap: 2px; font-family: var(--font-mono); font-size: 12.5px; }
+.wx-hlist div { display: flex; gap: 6px; flex-wrap: wrap; }
+.wx-hlist dt { font-weight: 800; } .wx-hlist dt::after { content: ":"; }
+.wx-hlist dd { margin: 0; overflow-wrap: anywhere; }
+.wx-raw summary { cursor: pointer; font-weight: 700; margin: 4px 0; }
+
+/* ---------- API practice ---------- */
+.wx-tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wx-mcqs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.wx-mcqs a { display: flex; gap: 8px; align-items: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-msg { display: none; }
+  .wx-url[data-typing], .wx-node[data-glow], .wx-note, .wx-card, .wx-skel { animation: none; }
+  .wx-url[data-typing] { width: auto; }
+}

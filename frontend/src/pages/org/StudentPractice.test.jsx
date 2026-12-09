@@ -39,7 +39,7 @@ const OVERVIEW = {
   branches: ['CSE', 'ECE'],
   groups: [{ id: 'g1', name: 'B.Tech 2026' }, { id: 'g2', name: 'B.Tech 2027' }],
   rules: { readyPct: 60, quietDays: 14 },
-  courses: { students: 12, avgLessons: 4.5, hardest: [{ lesson: 'sql-3-3', students: 5, avgTries: 3.2 }, { lesson: 'sql-9-9', students: 3, avgTries: 1 }] },
+  courses: { students: 12, avgLessons: 4.5, hardest: [{ lesson: 'sql-3-3', students: 5, avgTries: 3.2 }, { lesson: 'sql-9-9', students: 3, avgTries: 1 }, { lesson: 'excel-9-1', students: 4, avgTries: 2.5 }, { lesson: 'dsa-13-6', students: 4, avgTries: 2.4 }, { lesson: 'web-8-3', students: 3, avgTries: 2 }] },
   privacy: 'from the server',
 };
 const ROWS = [
@@ -97,8 +97,11 @@ describe('student practice page', () => {
     // nm7 Courses: students in a course and the hardest lessons by name (an unknown id shows as it is)
     expect($('sp-course-line').textContent).toBe('12 students in a course · 4.5 lessons finished on average');
     const hard = [...$('sp-hardest').querySelectorAll('li')].map((li) => li.textContent);
-    expect(hard[0]).toBe('3.3 LEFT JOIN3.2 runs · 5 students');
+    expect(hard[0]).toBe('SQL 3.3 LEFT JOIN3.2 runs · 5 students');
     expect(hard[1]).toContain('sql-9-9');
+    expect(hard[2]).toBe('Excel 9.1 What a pivot does2.5 runs · 4 students'); // E3: Excel lessons too
+    expect(hard[3]).toBe('DSA 13.6 Dijkstra2.4 runs · 4 students'); // DSA, visually lessons too
+    expect(hard[4]).toBe('Web 8.3 XSS2 runs · 3 students'); // How the web works and APIs lessons too (W3)
     expect(host.textContent).not.toMatch(/@|resume link|Applications/);
     expect($('sp-table').textContent).toContain('SQL: Joins (90%)');
     expect($('sp-table').textContent).toContain('Never');

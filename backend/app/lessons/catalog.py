@@ -244,6 +244,233 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end D2 ----
 
+# ---- E1: Excel for data analysts, chapters 1 to 4 (of its 49 lessons; E2 adds 5 to 8, E3 9 to 11, the quizzes and
+# the certificate). Its Practise items are Excel practice tasks (frontend content/excel/tasks), and a lesson is done
+# only once one is solved (router.solved_practice reads excel_tasks for this course, app/lessons/excel.py).
+PLANNED["excel"] = 49
+LESSONS["excel"] = (
+    "excel-1-1",
+    "excel-1-2",
+    "excel-1-3",
+    "excel-1-4",
+    "excel-1-5",
+    "excel-2-1",
+    "excel-2-2",
+    "excel-2-3",
+    "excel-2-4",
+    "excel-2-5",
+    "excel-3-1",
+    "excel-3-2",
+    "excel-3-3",
+    "excel-3-4",
+    "excel-3-5",
+    "excel-3-6",
+    "excel-4-1",
+    "excel-4-2",
+    "excel-4-3",
+    "excel-4-4",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-1-1": ("excel-e1", "excel-e2", "excel-e3"),
+        "excel-1-2": ("excel-e4", "excel-e5", "excel-e6"),
+        "excel-1-3": ("excel-e7", "excel-e8", "excel-e9"),
+        "excel-1-4": ("excel-e10", "excel-e11", "excel-e12"),
+        "excel-1-5": ("excel-e13", "excel-e14", "excel-e15"),
+        "excel-2-1": ("excel-e16", "excel-e17", "excel-e18"),
+        "excel-2-2": ("excel-e19", "excel-e20", "excel-e21"),
+        "excel-2-3": ("excel-e22", "excel-e23", "excel-e24"),
+        "excel-2-4": ("excel-e25", "excel-e26", "excel-e27"),
+        "excel-2-5": ("excel-e28", "excel-e29", "excel-e30"),
+        "excel-3-1": ("excel-e31", "excel-e32", "excel-e33"),
+        "excel-3-2": ("excel-e34", "excel-e35", "excel-e36"),
+        "excel-3-3": ("excel-e37", "excel-e38", "excel-e39"),
+        "excel-3-4": ("excel-e40", "excel-e41", "excel-e42"),
+        "excel-3-5": ("excel-e43", "excel-e44", "excel-e45"),
+        "excel-3-6": ("excel-e46", "excel-e47", "excel-e48"),
+        "excel-4-1": ("excel-e49", "excel-e50", "excel-e51"),
+        "excel-4-2": ("excel-e52", "excel-e53", "excel-e54"),
+        "excel-4-3": ("excel-e55", "excel-e56", "excel-e57"),
+        "excel-4-4": ("excel-e58", "excel-e59", "excel-e60"),
+    }
+)  # fmt: skip
+# ---- end E1 ----
+# ---- E2: Excel chapters 5 to 8 (dates, lookups, conditions, cleaning); Practise items are Medium tasks.
+LESSONS["excel"] += (
+    "excel-5-1",
+    "excel-5-2",
+    "excel-5-3",
+    "excel-6-1",
+    "excel-6-2",
+    "excel-6-3",
+    "excel-6-4",
+    "excel-6-5",
+    "excel-7-1",
+    "excel-7-2",
+    "excel-7-3",
+    "excel-7-4",
+    "excel-8-1",
+    "excel-8-2",
+    "excel-8-3",
+    "excel-8-4",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-5-1": ("excel-m1", "excel-m2", "excel-m3"),
+        "excel-5-2": ("excel-m4", "excel-m5", "excel-m6"),
+        "excel-5-3": ("excel-m7", "excel-m8", "excel-m9"),
+        "excel-6-1": ("excel-m10", "excel-m11", "excel-m12"),
+        "excel-6-2": ("excel-m13", "excel-m14", "excel-m15"),
+        "excel-6-3": ("excel-m16", "excel-m17", "excel-m18"),
+        "excel-6-4": ("excel-m19", "excel-m20", "excel-m21"),
+        "excel-6-5": ("excel-m22", "excel-m23", "excel-m24"),
+        "excel-7-1": ("excel-m25", "excel-m26", "excel-m27"),
+        "excel-7-2": ("excel-m28", "excel-m29", "excel-m30"),
+        "excel-7-3": ("excel-m31", "excel-m32", "excel-m33"),
+        "excel-7-4": ("excel-m34", "excel-m35", "excel-m36"),
+        "excel-8-1": ("excel-m37", "excel-m38", "excel-m39"),
+        "excel-8-2": ("excel-m40", "excel-m41", "excel-m42"),
+        "excel-8-3": ("excel-m43", "excel-m44", "excel-m45"),
+        "excel-8-4": ("excel-m46", "excel-m47", "excel-m48"),
+    }
+)  # fmt: skip
+# ---- end E2 ----
+# ---- E3: Excel chapters 9 to 11 (pivot tables, charts and dashboards, analyst toolkit; Practise items are the Hard
+# tasks, content/excel/tasks/hard.json), the 11 chapter quizzes (answers in quiz_keys.json) and the certificate (every
+# one of the 49 lessons and every quiz). Lessons are kept in course order whatever order the blocks add them in.
+LESSONS["excel"] = tuple(
+    sorted(
+        set(LESSONS.get("excel", ())) | {
+            "excel-9-1",
+            "excel-9-2",
+            "excel-9-3",
+            "excel-9-4",
+            "excel-9-5",
+            "excel-10-1",
+            "excel-10-2",
+            "excel-10-3",
+            "excel-10-4",
+            "excel-11-1",
+            "excel-11-2",
+            "excel-11-3",
+            "excel-11-4",
+        },
+        key=lambda x: tuple(int(p) for p in x.split("-")[1:]),
+    )
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-9-1": ("excel-h1", "excel-h2", "excel-h3"),
+        "excel-9-2": ("excel-h4", "excel-h5", "excel-h6"),
+        "excel-9-3": ("excel-h7", "excel-h8", "excel-h9"),
+        "excel-9-4": ("excel-h10", "excel-h11", "excel-h12"),
+        "excel-9-5": ("excel-h13", "excel-h14", "excel-h15"),
+        "excel-10-1": ("excel-h16", "excel-h17", "excel-h18"),
+        "excel-10-2": ("excel-h19", "excel-h20", "excel-h21"),
+        "excel-10-3": ("excel-h22", "excel-h23", "excel-h24"),
+        "excel-10-4": ("excel-h25", "excel-h26", "excel-h27"),
+        "excel-11-1": ("excel-h28", "excel-h29", "excel-h30"),
+        "excel-11-2": ("excel-h31", "excel-h32", "excel-h33"),
+        "excel-11-3": ("excel-h34", "excel-h35", "excel-h36"),
+        "excel-11-4": ("excel-h37", "excel-h38", "excel-h39"),
+    }
+)  # fmt: skip
+QUIZZES["excel"] = {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
+# ---- end E3 ----
+
+# ---- W1: How the web works and APIs, chapters 0 to 3 (16 of its 44 lessons; W2 adds 4 to 6, W3 7 to 9, the quizzes
+# and the certificate). Its Practise is API practice tasks (frontend content/courses/web/practice, checks in
+# app/practice_api/tasks): a lesson is done only once one of its 3 tasks is solved on the server (router.finish reads
+# api_practice for the courses in API_PRACTICE_COURSES instead of coding_progress).
+API_PRACTICE_COURSES = {"web"}
+PLANNED["web"] = 44
+LESSONS["web"] = (
+    "web-0-1", "web-0-2", "web-0-3", "web-0-4",
+    "web-1-1", "web-1-2", "web-1-3", "web-1-4",
+    "web-2-1", "web-2-2", "web-2-3", "web-2-4", "web-2-5",
+    "web-3-1", "web-3-2", "web-3-3",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "web-0-1": ("api-e1", "api-e2", "api-e3"),
+        "web-0-2": ("api-e9", "api-e4", "api-e5"),
+        "web-0-3": ("api-e1", "api-e4", "api-e10"),
+        "web-0-4": ("api-e10", "api-e12", "api-e18"),
+        "web-1-1": ("api-e4", "api-e5", "api-e9"),
+        "web-1-2": ("api-e7", "api-e6", "api-e1"),
+        "web-1-3": ("api-e1", "api-e7", "api-e9"),
+        "web-1-4": ("api-e2", "api-e3", "api-e9"),
+        "web-2-1": ("api-e4", "api-e6", "api-e8"),
+        "web-2-2": ("api-e19", "api-e25", "api-e28"),
+        "web-2-3": ("api-e6", "api-e8", "api-e33"),
+        "web-2-4": ("api-e23", "api-e31", "api-e32"),
+        "web-2-5": ("api-e20", "api-e22", "api-e24"),
+        "web-3-1": ("api-e4", "api-e6", "api-e7"),
+        "web-3-2": ("api-e2", "api-e11", "api-e14"),
+        "web-3-3": ("api-e16", "api-e15", "api-e18"),
+    }
+)  # fmt: skip
+# ---- end W1 ----
+
+# ---- W2: How the web works and APIs, chapters 4 to 6 (URLs and data, APIs, Logging in: 14 more lessons) and the
+# Medium API practice tasks (api-m<n>, checks in app/practice_api/tasks/medium.json).
+LESSONS["web"] += (
+    "web-4-1", "web-4-2", "web-4-3", "web-4-4",
+    "web-5-1", "web-5-2", "web-5-3", "web-5-4", "web-5-5",
+    "web-6-1", "web-6-2", "web-6-3", "web-6-4", "web-6-5",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "web-4-1": ("api-e7", "api-m3", "api-m30"),
+        "web-4-2": ("api-m1", "api-m2", "api-m4"),
+        "web-4-3": ("api-m7", "api-m8", "api-m9"),
+        "web-4-4": ("api-m10", "api-m11", "api-m20"),
+        "web-5-1": ("api-e9", "api-m13", "api-m14"),
+        "web-5-2": ("api-m12", "api-m6", "api-m15"),
+        "web-5-3": ("api-m16", "api-m17", "api-m18"),
+        "web-5-4": ("api-m23", "api-m24", "api-m5"),
+        "web-5-5": ("api-m28", "api-m29", "api-m27"),
+        "web-6-1": ("api-m31", "api-m35", "api-m34"),
+        "web-6-2": ("api-m34", "api-m31", "api-m32"),
+        "web-6-3": ("api-m33", "api-m35", "api-m32"),
+        "web-6-4": ("api-m32", "api-m33", "api-m31"),
+        "web-6-5": ("api-m33", "api-m32", "api-m34"),
+    }
+)  # fmt: skip
+# ---- end W2 ----
+
+# ---- W3: How the web works and APIs, chapters 7 to 9 (14 lessons: speed, security, real apps and interviews), its Hard
+# API practice tasks (app/practice_api/tasks/hard.json), the 10 chapter quizzes (answer keys in quiz_keys.json, like
+# SQL's and DSA's) and so the certificate. W2 adds chapters 4 to 6; the certificate needs all 44 planned lessons live,
+# so it can be earned only once W1, W2 and W3 are all in.
+LESSONS["web"] = LESSONS["web"] + (
+    "web-7-1", "web-7-2", "web-7-3", "web-7-4",
+    "web-8-1", "web-8-2", "web-8-3", "web-8-4", "web-8-5",
+    "web-9-1", "web-9-2", "web-9-3", "web-9-4", "web-9-5",
+)  # fmt: skip
+# course order (chapter, lesson) whichever of W2 and W3 adds its lessons first: Today's lesson walks it in this order
+LESSONS["web"] = tuple(sorted(dict.fromkeys(LESSONS["web"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
+PRACTICE.update(
+    {
+        "web-7-1": ("api-h1", "api-h3", "api-h29"),
+        "web-7-2": ("api-h4", "api-h2", "api-e16"),
+        "web-7-3": ("api-h5", "api-h10", "api-h8"),
+        "web-7-4": ("api-h9", "api-h6", "api-h31"),
+        "web-8-1": ("api-h11", "api-h15", "api-h13"),
+        "web-8-2": ("api-h16", "api-h20", "api-h14"),
+        "web-8-3": ("api-h17", "api-h22", "api-e20"),
+        "web-8-4": ("api-h18", "api-h19", "api-h30"),
+        "web-8-5": ("api-h33", "api-h7", "api-h25"),
+        "web-9-1": ("api-h26", "api-h32", "api-e13"),
+        "web-9-2": ("api-h24", "api-e9", "api-e8"),
+        "web-9-3": ("api-h12", "api-h28", "api-e4"),
+        "web-9-4": ("api-h27", "api-h30", "api-h21"),
+        "web-9-5": ("api-h23", "api-h24", "api-h21"),
+    }
+)  # fmt: skip
+QUIZZES["web"] = {f"web-ch{n}": f"web-q{n}" for n in range(0, 10)}
+# ---- end W3 ----
+
 # ---- A1: Aptitude, visually (46 planned lessons, chapters count from 0: ids aptitude-<chapter>-<n>). A1 has chapters
 # 0 to 3 (19 lessons) and the reference lesson aptitude-4-1; A2 adds chapters 4 to 7 (not 4-1), A3 8 to 10, the
 # quizzes and the certificate, each in its own block below in course order. Practise questions are Placement aptitude
@@ -297,3 +524,46 @@ def progress(done: set[str]) -> dict[str, dict[str, Any]]:
         n = sum(1 for x in ids if x in done)
         out[c] = {"done": n, "live": len(ids), "total": PLANNED[c], "finished": n == PLANNED[c] == len(ids)}
     return out
+
+
+# ---- D3: DSA, visually, chapters 12 to 16 (23 lessons: heaps, graphs, greedy, dynamic programming, bits and tries),
+# the 16 chapter quizzes (answer keys in quiz_keys.json, like SQL's) and so the certificate. D2 adds chapters 6 to 11;
+# the certificate needs all 83 planned lessons live, so it can be earned only once both are in.
+LESSONS["dsa"] = LESSONS["dsa"] + (
+    "dsa-12-1", "dsa-12-2", "dsa-12-3",
+    "dsa-13-1", "dsa-13-2", "dsa-13-3", "dsa-13-4", "dsa-13-5", "dsa-13-6", "dsa-13-7",
+    "dsa-14-1", "dsa-14-2", "dsa-14-3",
+    "dsa-15-1", "dsa-15-2", "dsa-15-3", "dsa-15-4", "dsa-15-5", "dsa-15-6", "dsa-15-7",
+    "dsa-16-1", "dsa-16-2", "dsa-16-3",
+)  # fmt: skip
+# course order (chapter, lesson) whichever of D2 and D3 adds its lessons first: Today's lesson walks it in this order
+LESSONS["dsa"] = tuple(sorted(dict.fromkeys(LESSONS["dsa"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
+PRACTICE.update(
+    {
+        "dsa-12-1": ("heaps-priority-queue-e2", "heaps-priority-queue-e8", "heaps-priority-queue-e10"),
+        "dsa-12-2": ("heaps-priority-queue-e2", "heaps-priority-queue-e4", "heaps-priority-queue-e16"),
+        "dsa-12-3": ("heaps-priority-queue-e1", "heaps-priority-queue-e6", "heaps-priority-queue-e14"),
+        "dsa-13-1": ("graphs-bfs-dfs-e3", "graphs-bfs-dfs-e4", "graphs-bfs-dfs-e10"),
+        "dsa-13-2": ("graphs-bfs-dfs-e13", "graphs-bfs-dfs-e11", "graphs-bfs-dfs-e14"),
+        "dsa-13-3": ("graphs-bfs-dfs-e12", "graphs-bfs-dfs-e1", "graphs-bfs-dfs-e20"),
+        "dsa-13-4": ("graphs-bfs-dfs-e6", "graphs-bfs-dfs-e7", "graphs-bfs-dfs-e8"),
+        "dsa-13-5": ("graphs-bfs-dfs-m4", "graphs-bfs-dfs-m5", "graphs-bfs-dfs-m6"),
+        "dsa-13-6": tuple(f"shortest-paths-advanced-graphs-{x}" for x in ("m1", "e16", "e17")),
+        "dsa-13-7": tuple(f"shortest-paths-advanced-graphs-{x}" for x in ("e12", "e9", "e3")),
+        "dsa-14-1": ("greedy-m1", "greedy-e3", "greedy-e20"),
+        "dsa-14-2": ("greedy-e1", "greedy-e9", "greedy-e2"),
+        "dsa-14-3": ("greedy-m4", "greedy-e4", "greedy-m10"),
+        "dsa-15-1": ("dynamic-programming-1d-e4", "dynamic-programming-1d-e6", "dynamic-programming-1d-e19"),
+        "dsa-15-2": ("dynamic-programming-1d-e1", "dynamic-programming-1d-e2", "dynamic-programming-1d-e3"),
+        "dsa-15-3": ("dynamic-programming-1d-e5", "dynamic-programming-1d-e7", "dynamic-programming-1d-m2"),
+        "dsa-15-4": ("dynamic-programming-1d-e10", "dynamic-programming-1d-e9", "dynamic-programming-1d-e8"),
+        "dsa-15-5": ("dynamic-programming-1d-e17", "dynamic-programming-1d-m8", "dynamic-programming-1d-m12"),
+        "dsa-15-6": ("dp-2d-bits-tries-e2", "dp-2d-bits-tries-e1", "dp-2d-bits-tries-e17"),
+        "dsa-15-7": ("dp-2d-bits-tries-e3", "dp-2d-bits-tries-m1", "dp-2d-bits-tries-m5"),
+        "dsa-16-1": ("dp-2d-bits-tries-e7", "dp-2d-bits-tries-e6", "dp-2d-bits-tries-e18"),
+        "dsa-16-2": ("dp-2d-bits-tries-m9", "dp-2d-bits-tries-m10", "dp-2d-bits-tries-e10"),
+        "dsa-16-3": ("dp-2d-bits-tries-e11", "dp-2d-bits-tries-e12", "dp-2d-bits-tries-e14"),
+    }
+)  # fmt: skip
+QUIZZES["dsa"] = {f"dsa-ch{n}": f"dsa-q{n}" for n in range(1, 17)}
+# ---- end D3 ----

@@ -1,0 +1,256 @@
+{
+  "id": "dsa-13-1",
+  "course": "dsa",
+  "chapter": 13,
+  "n": 1,
+  "title": "Adjacency list",
+  "minutes": 5,
+  "topic": "graphs-bfs-dfs",
+  "goal": "Store a graph as one list of neighbours per node, so the roads out of a node are read straight away.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {
+      "algo": "adjList",
+      "input": {
+        "nodes": [
+          {"id":0,"x":12,"y":50},
+          {"id":1,"x":35,"y":18},
+          {"id":2,"x":35,"y":82},
+          {"id":3,"x":62,"y":50},
+          {"id":4,"x":88,"y":50}
+        ],
+        "edges": [[0,1],[0,2],[1,3],[2,3],[3,4]],
+        "query": 3
+      }
+    },
+    "trap": {
+      "algo": "adjList",
+      "input": {
+        "nodes": [
+          {"id":0,"x":12,"y":50},
+          {"id":1,"x":35,"y":18},
+          {"id":2,"x":35,"y":82},
+          {"id":3,"x":62,"y":50},
+          {"id":4,"x":88,"y":50}
+        ],
+        "edges": [[0,1],[0,2],[1,3],[2,3],[3,4]],
+        "query": 3
+      },
+      "variant": "oneWay"
+    }
+  },
+  "race": {"mine":"Adjacency list","simple":"Table of n by n","unit":"reads","other":5},
+  "code": {
+    "plain": [
+      ["start","One empty neighbour list per node"],
+      [null,"For each road a - b:"],
+      ["add","    Add b to a's list"],
+      ["addBack","    Add a to b's list (a road goes both ways)"],
+      ["query","To list q's neighbours:"],
+      ["read","    Read q's list, one neighbour at a time"],
+      ["ret","Give back the neighbours"]
+    ],
+    "python": [
+      [null,"def build(n, edges):"],
+      ["start","    adj = [[] for _ in range(n)]"],
+      [null,"    for a, b in edges:"],
+      ["add","        adj[a].append(b)"],
+      ["addBack","        adj[b].append(a)"],
+      [null,"    return adj"],
+      ["query","def neighbours(adj, q):"],
+      ["read","    got = [w for w in adj[q]]"],
+      ["ret","    return got"]
+    ],
+    "java": [
+      [null,"List<List<Integer>> build(int n, int[][] edges) {"],
+      [
+        "start",
+        "    List<List<Integer>> adj = new ArrayList<>(); for (int i = 0; i < n; i++) adj.add(new ArrayList<>());"
+      ],
+      [null,"    for (int[] e : edges) {"],
+      ["add","        adj.get(e[0]).add(e[1]);"],
+      ["addBack","        adj.get(e[1]).add(e[0]);"],
+      [null,"    }"],
+      [null,"    return adj;"],
+      [null,"}"],
+      ["query","List<Integer> neighbours(List<List<Integer>> adj, int q) {"],
+      ["read","    List<Integer> got = new ArrayList<>(adj.get(q));"],
+      ["ret","    return got;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<vector<int>> build(int n, vector<vector<int>> edges) {"],
+      ["start","    vector<vector<int>> adj(n);"],
+      [null,"    for (auto& e : edges) {"],
+      ["add","        adj[e[0]].push_back(e[1]);"],
+      ["addBack","        adj[e[1]].push_back(e[0]);"],
+      [null,"    }"],
+      [null,"    return adj;"],
+      [null,"}"],
+      ["query","vector<int> neighbours(vector<vector<int>>& adj, int q) {"],
+      ["read","    vector<int> got(adj[q].begin(), adj[q].end());"],
+      ["ret","    return got;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function build(n, edges) {"],
+      ["start","  const adj = Array.from({ length: n }, () => []);"],
+      [null,"  for (const [a, b] of edges) {"],
+      ["add","    adj[a].push(b);"],
+      ["addBack","    adj[b].push(a);"],
+      [null,"  }"],
+      [null,"  return adj;"],
+      [null,"}"],
+      ["query","function neighbours(adj, q) {"],
+      ["read","  const got = [...adj[q]];"],
+      ["ret","  return got;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A list per node",
+      "trace": [0,0],
+      "text": "A graph is nodes joined by roads (edges). Here 5 nodes, numbered 0 to 4, and 5 roads. The adjacency list gives every node its own list of neighbours: one bucket per node on the right.",
+      "frames": [
+        {"line":"start","vars":[["nodes",5],["roads",5]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]]},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[],[],[],[],[]]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A road goes in two lists",
+      "trace": [1,4],
+      "text": "Road 0 - 1: 1 goes into list 0, and 0 goes into list 1, because you can travel it both ways. Road 0 - 2 does the same: list 0 is now 1, 2.",
+      "frames": [
+        {"line":"add","vars":[["road","0 - 1"],["list 0",[1]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":0},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1]],[],[],[],[]],"probe":0,"hit":[0,0]}]},
+        {"line":"addBack","vars":[["road","0 - 1"],["list 1",[0]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":1},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1]],[[0]],[],[],[]],"probe":1,"hit":[1,0]}]},
+        {"line":"add","vars":[["road","0 - 2"],["list 0",[1,2]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":0},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0]],[],[],[]],"probe":0,"hit":[0,1]}]},
+        {"line":"addBack","vars":[["road","0 - 2"],["list 2",[0]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":2},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0]],[[0]],[],[]],"probe":2,"hit":[2,0]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "All the roads",
+      "trace": [5,10],
+      "text": "The other roads fill the lists the same way. Each road is written down twice, once at each end, so the lists hold 2 times 5 = 10 entries in all.",
+      "frames": [
+        {"line":"add","vars":[["road","1 - 3"],["list 1",[0,3]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":1},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0]],[],[]],"probe":1,"hit":[1,1]}]},
+        {"line":"addBack","vars":[["road","1 - 3"],["list 3",[1]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0]],[[1]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"add","vars":[["road","2 - 3"],["list 2",[0,3]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":2},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1]],[]],"probe":2,"hit":[2,1]}]},
+        {"line":"addBack","vars":[["road","2 - 3"],["list 3",[1,2]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1],[2]],[]],"probe":3,"hit":[3,1]}]},
+        {"line":"add","vars":[["road","3 - 4"],["list 3",[1,2,4]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1],[2],[4]],[]],"probe":3,"hit":[3,2]}]},
+        {"line":"addBack","vars":[["road","3 - 4"],["list 4",[3]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":4},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1],[2],[4]],[[3]]],"probe":4,"hit":[4,0]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Who are 3's neighbours?",
+      "trace": [11,11],
+      "reveal": [12,15],
+      "text": "Now ask: which nodes can you reach from node 3 in one road? Read list 3.",
+      "guess": {
+        "question": "What are the neighbours of node 3?",
+        "options": ["[1, 2, 4]","[4]","[0, 1, 2, 4]"],
+        "answer": 0,
+        "right": "Yes. Roads 1 - 3, 2 - 3 and 3 - 4 each put a node in list 3.",
+        "wrong": "List 3 got 1 (road 1 - 3), 2 (road 2 - 3) and 4 (road 3 - 4). There is no road 0 - 3.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"query","vars":[["query",3]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1],[2],[4]],[[3]]],"probe":3}]}
+      ],
+      "revealFrames": [
+        {"line":"read","vars":[["query",3],["neighbour",1],["so far",[1]]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3,"frontier":[1]},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1],[2],[4]],[[3]]],"probe":3,"hit":[3,0]}]},
+        {"line":"read","vars":[["query",3],["neighbour",2],["so far",[1,2]]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3,"frontier":[1,2]},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1],[2],[4]],[[3]]],"probe":3,"hit":[3,1]}]},
+        {"line":"read","vars":[["query",3],["neighbour",4],["so far",[1,2,4]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3,"frontier":[1,2,4]},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1],[2],[4]],[[3]]],"probe":3,"hit":[3,2]}]},
+        {"line":"ret","vars":[["answer",[1,2,4]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3,"frontier":[1,2,4]},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1],[2],[4]],[[3]]]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Read only what is there",
+      "trace": [15,15],
+      "race": {"n":1000000,"e":5000000,"mine":10,"other":1000000},
+      "text": "Listing q's neighbours reads only its own list: about 10 entries when 1,000,000 nodes have 5,000,000 roads. A table of n by n reads a whole row of 1,000,000 cells, and needs n squared memory too. Most real graphs have few roads per node, so lists win.",
+      "where": [
+        "Friends lists in social apps",
+        "Road and metro maps for route finders",
+        "Links between web pages for search engines"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",[1,2,4]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3,"frontier":[1,2,4]},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[0],[3]],[[0],[3]],[[1],[2],[4]],[[3]]]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: one end only",
+      "run": "trap",
+      "trace": [0,8],
+      "text": "If each road is added to its first end only, list 3 holds just 4: roads 1 - 3 and 2 - 3 went into lists 1 and 2 but never into 3. For roads that go both ways, add both ends.",
+      "bug": {
+        "key": "addBack",
+        "text": {
+          "plain": "    (nothing added to b's list)",
+          "python": "        pass",
+          "java": "        // nothing for e[1]",
+          "cpp": "        // nothing for e[1]",
+          "javascript": "    // nothing for b"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["nodes",5],["roads",5]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]]},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[],[],[],[],[]]}]},
+        {"line":"add","vars":[["road","0 - 1"],["list 0",[1]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":0},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1]],[],[],[],[]],"probe":0,"hit":[0,0]}]},
+        {"line":"add","vars":[["road","0 - 2"],["list 0",[1,2]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":0},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[],[],[],[]],"probe":0,"hit":[0,1]}]},
+        {"line":"add","vars":[["road","1 - 3"],["list 1",[3]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":1},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[3]],[],[],[]],"probe":1,"hit":[1,0]}]},
+        {"line":"add","vars":[["road","2 - 3"],["list 2",[3]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":2},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[3]],[[3]],[],[]],"probe":2,"hit":[2,0]}]},
+        {"line":"add","vars":[["road","3 - 4"],["list 3",[4]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[3]],[[3]],[[4]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"query","vars":[["query",3]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[3]],[[3]],[[4]],[]],"probe":3}]},
+        {"line":"read","vars":[["query",3],["neighbour",4],["so far",[4]]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3,"frontier":[4]},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[3]],[[3]],[[4]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"ret","vars":[["answer",[4]]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":0,"x":12,"y":50},{"id":1,"x":35,"y":18},{"id":2,"x":35,"y":82},{"id":3,"x":62,"y":50},{"id":4,"x":88,"y":50}],"edges":[[0,1],[0,2],[1,3],[2,3],[3,4]],"cur":3,"frontier":[4]},{"kind":"buckets","name":"neighbours of each node","n":5,"buckets":[[[1],[2]],[[3]],[[3]],[[4]],[]]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "One list of neighbours per node.",
+    "A two-way road goes into both ends' lists.",
+    "Neighbours of q: read q's list only."
+  ],
+  "keyPoints": [
+    "An adjacency list keeps one neighbour list per node.",
+    "A two-way road is added at both ends: 2 entries per road.",
+    "Listing a node's neighbours reads only its list, not all n nodes.",
+    "Memory is n + 2e, against n squared for a table."
+  ],
+  "tryIt": {
+    "task": "Write neighbours(n, edges, q): nodes are 0 to n - 1, each edge [a, b] is a road both ways. Return the neighbours of q, smallest first. Build an adjacency list. The starter has a classic bug.",
+    "fn": "neighbours",
+    "params": [{"name":"n","type":"long"},{"name":"edges","type":"long[][]"},{"name":"q","type":"long"}],
+    "returns": "long[]",
+    "tests": [[[5,[[0,1],[0,2],[1,3],[2,3],[3,4]],3],[1,2,4]],[[3,[[0,1],[0,2]],0],[1,2]],[[3,[[0,1],[0,2]],2],[0]]],
+    "hidden": [
+      [[1,[],0],[]],
+      [[4,[[1,2]],3],[]],
+      [[4,[[3,0],[2,0],[1,0]],0],[1,2,3]],
+      [[5,[[0,1],[0,2],[1,3],[2,3],[3,4]],0],[1,2]],
+      [[5,[[0,1],[0,2],[1,3],[2,3],[3,4]],4],[3]]
+    ],
+    "starter": {
+      "python": "def neighbours(n, edges, q):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b)\n    return sorted(adj[q])\n",
+      "javascript": "function neighbours(n, edges, q) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b] of edges) {\n    adj[a].push(b);\n  }\n  return adj[q].sort((x, y) => x - y);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] neighbours(long n, long[][] edges, long q) {\n        List<List<Long>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(e[1]);\n        }\n        List<Long> got = adj.get((int) q);\n        Collections.sort(got);\n        long[] out = new long[got.size()];\n        for (int i = 0; i < out.length; i++) out[i] = got.get(i);\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> neighbours(long long n, vector<vector<long long>> edges, long long q) {\n        vector<vector<long long>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n        }\n        vector<long long> got = adj[q];\n        sort(got.begin(), got.end());\n        return got;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def neighbours(n, edges, q):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b)\n        adj[b].append(a)\n    return sorted(adj[q])\n",
+      "javascript": "function neighbours(n, edges, q) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b] of edges) {\n    adj[a].push(b);\n    adj[b].push(a);\n  }\n  return adj[q].sort((x, y) => x - y);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] neighbours(long n, long[][] edges, long q) {\n        List<List<Long>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(e[1]);\n            adj.get((int) e[1]).add(e[0]);\n        }\n        List<Long> got = adj.get((int) q);\n        Collections.sort(got);\n        long[] out = new long[got.size()];\n        for (int i = 0; i < out.length; i++) out[i] = got.get(i);\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> neighbours(long long n, vector<vector<long long>> edges, long long q) {\n        vector<vector<long long>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        vector<long long> got = adj[q];\n        sort(got.begin(), got.end());\n        return got;\n    }\n};\n"
+    },
+    "hints": [{"when":{"fails":[0,2,5,7]},"text":"A road a - b goes both ways: add b to a's list AND a to b's list."}],
+    "hint": "Write out the lists for the shown test by hand, one road at a time."
+  },
+  "practice": ["graphs-bfs-dfs-e3","graphs-bfs-dfs-e4","graphs-bfs-dfs-e10"]
+}

@@ -1,18 +1,21 @@
-// nm7 Courses K3: the small pieces other pages use to link to lessons (lib/lessons/links.js decides which lessons;
-// a lesson that isn't live is never linked). SQL topic page: See how it works. SQL problem page: Review: <lesson>
-// (suggested after 2 wrong Submits). Daily practice: Today's lesson. Home: Start the SQL course, then Continue your course. Learning paths: the
-// course tasks of an SQL step. Mock test report and SQL Challenge: lesson links. English only, like the practice pages.
+// nm7 Courses K3, D3 and E3: the small pieces other pages use to link to lessons (lib/lessons/links.js decides which
+// lessons; a lesson that isn't live is never linked). SQL and Coding practice topic pages: See how it works. SQL and
+// coding problem pages: Review: <lesson> (suggested after 2 wrong Submits). MS Office MCQs (E3): Review: <Excel lesson>
+// after Check answer. Daily practice: Today's lesson. Home: Start the SQL course, then Continue your course (SQL, DSA or
+// Excel). Learning paths: the course tasks of an SQL, DSA or Excel step. Mock test report, the SQL Challenge and
+// contests: lesson links. English only, like the practice pages.
 import { Link } from 'react-router-dom';
 import { IcArrowRight, IcBook, IcCheck, IcPlay } from '../../../components/icons';
-import { continueCourse, courseTasks, isSqlStep, liveLessons, startCourse, topicLessons } from '../../../lib/lessons/links';
+import { SQL, continueCourse, courseTasks, isCourseStep, liveLessons, startCourse, topicLessons } from '../../../lib/lessons/links';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useLessons } from '../../../lib/lessons/store';
 import '../../../styles/courses.css';
 
-/** SQL topic page: "See how it works", the topic's lessons (live ones linked, a count of those still to come). */
-export function TopicLessons({ topic }) {
+/** SQL or Coding practice topic page: "See how it works", the topic's lessons of the course (SQL, or DSA for Coding
+ *  practice): live ones linked, a count of those still to come. */
+export function TopicLessons({ topic, course = SQL }) {
   const { done } = useLessons();
-  const all = topicLessons(topic);
+  const all = topicLessons(topic, course);
   const live = all.filter((l) => l.live);
   if (!live.length) return null;
   const soon = all.length - live.length;
@@ -33,8 +36,9 @@ export function TopicLessons({ topic }) {
   );
 }
 
-/** SQL problem page: "Review: <lesson>"; after 2 wrong Submits (not solved) it is suggested in a note. */
-export function ReviewLesson({ lesson, nudge }) {
+/** SQL or coding problem page: "Review: <lesson>"; after 2 wrong Submits (not solved) it is suggested in a note. Also an
+ *  MS Office MCQ's Excel lesson after Check answer (E3, testid ap-review-link). */
+export function ReviewLesson({ lesson, nudge, testid = 'sq-review-link' }) {
   if (!lesson) return null;
   if (nudge) {
     return (
@@ -44,7 +48,7 @@ export function ReviewLesson({ lesson, nudge }) {
       </p>
     );
   }
-  return <Link className="small row g4 cx-review" to={lesson.to} data-testid="sq-review-link"><IcBook size={14} />Review: {lesson.title}</Link>;
+  return <Link className="small row g4 cx-review" to={lesson.to} data-testid={testid}><IcBook size={14} />Review: {lesson.title}</Link>;
 }
 
 /** Daily practice: Today's lesson for a student in a course (the server picks it: GET /api/me/daily lesson). Shown only
@@ -109,9 +113,10 @@ export default function ContinueCourse() {
   return loading ? null : <HomeCourseView done={done} />;
 }
 
-/** Learning paths: an SQL step's course tasks, done from lesson progress (no proof needed: the lessons are on nm7). */
+/** Learning paths: an SQL, DSA or Excel step's course tasks, done from lesson progress (no proof needed: the lessons are on
+ *  nm7). */
 export function CourseTasks({ step }) {
-  return isSqlStep(step) ? <CourseTaskList step={step} /> : null; // other steps never ask for lesson progress
+  return isCourseStep(step) ? <CourseTaskList step={step} /> : null; // other steps never ask for lesson progress
 }
 
 function CourseTaskList({ step }) {
@@ -134,7 +139,7 @@ function CourseTaskList({ step }) {
   );
 }
 
-/** A lesson link list for the mock report and the SQL Challenge: "Watch: <lesson>" for each live lesson. */
+/** A lesson link list for the mock report, the SQL Challenge and contests: "Watch: <lesson>" for each live lesson. */
 export function LessonChips({ lessons, testid }) {
   if (!lessons?.length) return null;
   return (

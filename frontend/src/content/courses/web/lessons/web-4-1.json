@@ -1,0 +1,217 @@
+{
+ "id": "web-4-1",
+ "course": "web",
+ "chapter": 4,
+ "n": 1,
+ "title": "Parts of a URL",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "Name every part of a URL: the scheme, the domain name and its subdomain, the port, the path, and the parts after ? and #.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "scheme",
+  "subdomain",
+  "fragment"
+ ],
+ "nodes": [
+  "browser",
+  "dns",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "One address, many parts",
+   "text": "Take practice.nm7.si/api/jobs?city=Pune#top. It looks long, but it is a few simple parts in a fixed order. This lesson names each one, from left to right.",
+   "frames": [
+    {
+     "address": {
+      "text": "practice.nm7.si/api/jobs?city=Pune#top",
+      "lock": true
+     },
+     "typing": true
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "The scheme and the domain name",
+   "text": "First comes the scheme, https, which says how to talk: HTTPS, locked. Then the domain name, practice.nm7.si. Its first part, practice, is a subdomain: a name inside nm7.si that can point to its own server.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "dns",
+      "label": "practice.nm7.si ?",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "dns",
+      "to": "browser",
+      "label": "IP address found",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "dns": "practice = subdomain of nm7.si"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The port and the path",
+   "text": "After the domain name there can be a port, like :443. Browsers leave it out, because HTTPS always uses 443. Then comes the path, /api/jobs: what you want on that server.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?city=Pune",
+      "kind": "ask"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs?city=Pune HTTP/1.1\nHost: practice.nm7.si"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "After the ? and after the #",
+   "text": "Everything after ? is extra detail for the server, like city=Pune; the next lesson is all about it. Everything after # is the fragment: a spot on the page, like #top. The browser keeps the fragment to itself and never sends it.",
+   "frames": [
+    {
+     "notes": {
+      "browser": "#top stays here"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "What reaches the server?",
+   "text": "You open practice.nm7.si/api/jobs?city=Pune#top.",
+   "frames": [],
+   "guess": {
+    "question": "Which part does the browser not send to the server?",
+    "options": [
+     "#top",
+     "?city=Pune",
+     "/api/jobs"
+    ],
+    "answer": 0,
+    "right": "The fragment, #top, stays in the browser. The path and everything after ? go in the request.",
+    "wrong": "The path and the part after ? both travel in the first line of the request. Only the fragment, #top, stays in the browser."
+   },
+   "revealFrames": [
+    {
+     "wire": {
+      "request": "GET /api/jobs?city=Pune HTTP/1.1\nHost: practice.nm7.si"
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: one wrong letter in the name",
+   "text": "practise.nm7.si, with an s, is a different name. DNS finds no such subdomain, so there is no server to talk to and no status code at all, not even 404. A 404 needs a server that answers.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "dns",
+      "label": "practise.nm7.si ?",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "dns",
+      "to": "browser",
+      "label": "no such name",
+      "kind": "bad"
+     }
+    },
+    {
+     "page": {
+      "kind": "error",
+      "text": "This site can't be reached"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "A URL: scheme, domain name, port, path, then ? and #.",
+  "The fragment stays in the browser.",
+  "A wrong letter in the name means no server at all, not a 404."
+ ],
+ "keyPoints": [
+  "Scheme: https, how to talk.",
+  "Subdomain: a name inside a domain name, like practice in practice.nm7.si.",
+  "Fragment (after #): never sent to the server."
+ ],
+ "tryIt": {
+  "task": "Get job 4. The address in the tester has a spelling slip in the subdomain: fix it, then press Send.",
+  "start": {
+   "method": "GET",
+   "url": "https://practise.nm7.si/api/jobs/4",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs/4",
+   "status": 200,
+   "body": {
+    "has": {
+     "id": 4
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "error": "unknown_host"
+    },
+    "text": "No computer answered that name. Read the subdomain letter by letter: practice is spelt with a c."
+   },
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "The name is right now, but the path is not. It should end in /api/jobs/4."
+   }
+  ],
+  "hint": "practice with a c, not practise.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/4",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-e7",
+  "api-m3",
+  "api-m30"
+ ],
+ "mcqs": [
+  "apt-networking-security-e6"
+ ]
+}

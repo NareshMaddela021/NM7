@@ -86,6 +86,14 @@ describe('Courses page', () => {
     expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/sql/sql-1-3');
     expect(q('cx-card-sql').textContent).toContain('2 of 60');
   });
+  it('shows Excel with Start on its first lesson and progress out of 49', async () => {
+    await show('/me/courses');
+    const card = q('cx-card-excel');
+    expect(card.textContent).toContain('Excel for data analysts');
+    expect(card.textContent).toContain('0 of 49');
+    expect(card.querySelector('[data-testid="cx-continue"]').getAttribute('href')).toBe('/me/courses/excel/excel-1-1');
+    expect(card.querySelector('[data-testid="cx-open-course"]').getAttribute('href')).toBe('/me/courses/excel');
+  });
 });
 
 describe('Course page', () => {
@@ -96,6 +104,20 @@ describe('Course page', () => {
     expect(q('cx-lesson-sql-3-3')).toBeTruthy();
     expect(q('cx-quiz-1')).toBeTruthy();
     expect(q('cx-cert')).toBeTruthy();
+    expect(q('cx-basics-first')).toBeNull(); // the Programming basics note is for DSA only
+  });
+  it('DSA: every chapter has its quiz, the certificate row, and Programming basics suggested (never forced) with no coding solves', async () => {
+    await show('/me/courses/dsa');
+    expect(q('cx-quiz-16')).toBeTruthy();
+    expect(q('cx-quiz-16').tagName).toBe('BUTTON');
+    expect(q('cx-cert')).toBeTruthy();
+    expect(q('cx-basics-go').getAttribute('href')).toBe('/me/practice/basics');
+    expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-1'); // the course still opens
+  });
+  it('DSA: no Programming basics note once the student has solved a coding problem', async () => {
+    coding.solved = ['arrays-e1'];
+    await show('/me/courses/dsa');
+    expect(q('cx-basics-first')).toBeNull();
   });
 });
 

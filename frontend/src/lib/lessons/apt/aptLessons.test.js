@@ -1,6 +1,6 @@
 // nm7 Courses, Aptitude visually: every lesson file (content/courses/aptitude/lessons/*.json). For each lesson:
 //   - its place in course.json (id, chapter counted from 0, number, title), 5 to 9 steps with known labels, at least
-//     one Guess and one Trap step, exactly one "Where it's used" box, New words, 2 to 4 key points and recap lines;
+//     one Guess and one Common mistake step (key "trap"), exactly one "Where it's used" box, New words, 2 to 4 key points and recap lines;
 //   - every step's view is a known scene with good data, and its tracker shows; the numbers come from compute(), so
 //     a Guess's right option must be the value its `verify` names on the step's last view;
 //   - at least one Shortcut vs long way panel, and every panel's method gives the same answer both ways;
@@ -23,7 +23,7 @@ const dir = (p) => fileURLToPath(new URL(p, import.meta.url));
 const bankIn = (p) => { try { return readdirSync(dir(p)).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(readFileSync(dir(`${p}/${f}`), 'utf8'))); } catch { return []; } };
 const BANK = new Map([...bankIn('../../../content/aptitude/questions'), ...bankIn('../../../content/aptitude/extra/questions')].map((q) => [q.id, q]));
 const BANNED = /[\u2190-\u21FF\u2300-\u23FF\u2460-\u24FF\u25A0-\u25FF\u2600-\u27BF\u2900-\u297F\u2B00-\u2BFF\u{1F000}-\u{1FAFF}]|\uFE0F|\u20E3/u;
-const first = COURSE.firstChapter ?? 1;
+const first = COURSE.chapterBase ?? 1;
 const planned = new Map(COURSE.chapters.flatMap((ch, ci) => ch.lessons.map((l, li) => [l.id, { chapter: ci + first, n: li + 1, title: l.title }])));
 
 /** A Guess option equals a value: as numbers when both read as numbers, else the same words. */
@@ -35,7 +35,7 @@ const matches = (option, value) => {
 
 describe('the course plan', () => {
   it('has 46 lessons in 11 chapters counted from 0, with ids aptitude-<chapter>-<n>', () => {
-    expect(COURSE.firstChapter).toBe(0);
+    expect(COURSE.chapterBase).toBe(0);
     expect(COURSE.chapters).toHaveLength(11);
     expect(planned.size).toBe(46);
     for (const [id, p] of planned) expect(id).toBe(`aptitude-${p.chapter}-${p.n}`);
@@ -47,7 +47,7 @@ describe('the course plan', () => {
 });
 
 describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
-  it('sits where course.json says, with 5 to 9 steps, a Guess, a Trap and one Where it is used', () => {
+  it('sits where course.json says, with 5 to 9 steps, a Guess, a Common mistake and one Where it is used', () => {
     expect(lesson.id).toBe(file);
     const p = planned.get(file);
     expect([lesson.course, lesson.chapter, lesson.n, lesson.title]).toEqual(['aptitude', p.chapter, p.n, p.title]);

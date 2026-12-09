@@ -17,7 +17,7 @@ const GLOSSARY = {
 };
 const IDS = COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
 const ORDER = Object.fromEntries(IDS.map((id, k) => [id, k]));
-const CHAPTER_END = Object.fromEntries(COURSE.chapters.map((ch, ci) => [ci + COURSE.firstChapter, ORDER[ch.lessons[ch.lessons.length - 1].id]]));
+const CHAPTER_END = Object.fromEntries(COURSE.chapters.map((ch, ci) => [ci + COURSE.chapterBase, ORDER[ch.lessons[ch.lessons.length - 1].id]]));
 const QUIZZES = Object.values(QUIZ_FILES);
 
 describe('the glossary', () => {
