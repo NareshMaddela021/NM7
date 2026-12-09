@@ -86,6 +86,14 @@ describe('Courses page', () => {
     expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/sql/sql-1-3');
     expect(q('cx-card-sql').textContent).toContain('2 of 60');
   });
+  it('shows Excel with Start on its first lesson and progress out of 49', async () => {
+    await show('/me/courses');
+    const card = q('cx-card-excel');
+    expect(card.textContent).toContain('Excel for data analysts');
+    expect(card.textContent).toContain('0 of 49');
+    expect(card.querySelector('[data-testid="cx-continue"]').getAttribute('href')).toBe('/me/courses/excel/excel-1-1');
+    expect(card.querySelector('[data-testid="cx-open-course"]').getAttribute('href')).toBe('/me/courses/excel');
+  });
 });
 
 describe('Course page', () => {
