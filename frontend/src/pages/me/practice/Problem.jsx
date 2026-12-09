@@ -15,8 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcArrowLeft, IcArrowRight, IcBug, IcEdit, IcPlay, IcRefresh, IcStop, IcUpload } from '../../../components/icons';
-import CodeEditor from '../../playground/CodeEditor';
+import { IcArrowLeft, IcArrowRight, IcBug, IcPlay, IcStop, IcUpload } from '../../../components/icons';
 import { neighbours, nextTopicStart, problemById, topicOf } from '../../../lib/coding';
 import { BASICS_BASE, basicsFor, isBasics, useBasicsLangs } from '../../../lib/basics';
 import { allCases, startCases, withAnswers } from '../../../lib/coding/cases';
@@ -28,7 +27,7 @@ import { DEFAULTS, clampSplit, usePracticePrefs } from '../../../lib/practicePre
 import Question from './problem/Question';
 import TestPanel, { DebugPanel, NotesPanel } from './problem/TestPanel';
 import { useFullscreen, usePhone } from './problem/EditorTools';
-import MoreMenu from './problem/MoreMenu';
+import PracticeEditor from './problem/PracticeEditor';
 import Divider from './problem/Divider';
 import { CODE_SPLIT, clampCodeSplit, codeRows, percentY } from '../../../lib/practiceFit';
 import DailyBack from './DailyBack';
@@ -84,7 +83,6 @@ function Workspace({ p: problem }) {
   const [resetAsk, setResetAsk] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [note, setNote] = useState('');
-  const [editorState, setEditorState] = useState('loading');
   const job = useRef(null);
   const root = useRef(null);
   const editor = useRef(null);
@@ -151,26 +149,6 @@ function Workspace({ p: problem }) {
   /** Keeps the code and moves it to the other language (the person typed Python with JavaScript picked, or back). */
   const switchTo = (to) => { store.setCode(to, code); setPrefs({ lang: to }); setRes(null); };
   const loadingPython = running && lang === 'python' && !pythonReady && !res?.ready;
-  const header = (
-    <div className="pp-bar" role="toolbar" aria-label="Code tools">
-      <label className="pp-lang">
-        <span className="sr-only">Language</span>
-        <select className="input" value={lang} onChange={(e) => { setPrefs({ lang: e.target.value }); setRes(null); }} data-testid="pp-lang">
-          {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-        </select>
-      </label>
-      <MoreMenu
-        tools={(close) => (
-          <>
-            <button type="button" className="pp-tool" onClick={() => { format(); close(); }} data-testid="pp-format"><IcEdit size={16} />Format</button>
-            <button type="button" className="pp-tool" onClick={() => { setResetAsk(true); close(); }} disabled={!saved} data-testid="pp-reset"><IcRefresh size={16} />Reset</button>
-          </>
-        )}
-        dark={dark} fontSize={fontSize} setPrefs={setPrefs} phone={phone} full={full} onFullscreen={fullscreen} layout={layout} setLayout={setLayout} focus={focus} setFocus={setFocus}
-      />
-    </div>
-  );
-
   // the save status and the cursor: under the editor on a phone, beside Debug / Run / Submit on a computer
   const status = (
     <div className="pp-status small muted" data-testid="pp-status">
@@ -180,7 +158,12 @@ function Workspace({ p: problem }) {
   );
   const editorBox = (
     <section className="pp-pane pp-code" aria-label="Your code">
-      {header}
+      <PracticeEditor picker={{ label: 'Language', value: lang, options: LANGS, onChange: (to) => { setPrefs({ lang: to }); setRes(null); }, testid: 'pp-lang' }}
+        onFormat={format} onReset={() => setResetAsk(true)} resetDisabled={!saved} more
+        view={{ dark, fontSize, setPrefs, phone, full, onFullscreen: fullscreen, layout, setLayout, focus, setFocus }}
+        ready={!!saved} waiting="Loading your code..." editorRef={editor} file={L.file} text={code} docKey={`${p.id}:${lang}:${resetKey}`} onChange={setCode}
+        tabSize={lang === 'javascript' ? 2 : 4} label={`${L.label} code for ${p.title}`} onCursor={(ln, col) => setCursor({ ln, col })}
+        plain={{ testid: 'px-code', onKeyDown: onCodeKey, onFocus: (e) => { delete e.currentTarget.dataset.escaped; } }}>
       {resetAsk && (
         <div className="pp-confirm" role="group" aria-label="Reset your code?">
           <p>Replace your {L.label} code for this problem with the empty starter?</p>
@@ -199,14 +182,7 @@ function Workspace({ p: problem }) {
           </div>
         </div>
       )}
-      <div className={`pp-editor ${dark ? 'dark' : ''}`}>
-        {!saved ? <p className="muted pg-editor-note" role="status">Loading your code...</p>
-          : editorState === 'failed'
-            ? <textarea className="px-code pp-plain" value={code} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => onCodeKey(e, setCode)} onFocus={(e) => { delete e.currentTarget.dataset.escaped; }} aria-label={`${L.label} code for ${p.title}`} data-testid="px-code" />
-            : <CodeEditor ref={editor} files={[{ name: L.file, text: code }]} active={L.file} docKey={`${p.id}:${lang}:${resetKey}`} onChange={(_, text) => setCode(text)} dark={dark} fontSize={fontSize}
-                tabSize={lang === 'javascript' ? 2 : 4} label={`${L.label} code for ${p.title}`} loadingText="Loading the editor..." failedText="The editor did not load." onState={setEditorState}
-                onCursor={(ln, col) => setCursor({ ln, col })} />}
-      </div>
+      </PracticeEditor>
       {phone && status}
     </section>
   );
