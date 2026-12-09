@@ -12,7 +12,7 @@ import { navMeta } from '../../../lib/navTitle';
 import { http } from '../../../services/http';
 import { ROLES, adminCan } from '../roles';
 import '../../../styles/admin.css';
-import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMenu, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcStar, IcSun, IcSwap, IcTarget, IcThumb, IcTrend, IcUsers, IcWallet } from '../../../components/icons';
+import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMenu, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcStar, IcSun, IcSwap, IcTarget, IcThumb, IcTrend, IcTrophy, IcUsers, IcWallet } from '../../../components/icons';
 
 export { http };
 export const NAV = [
@@ -43,6 +43,7 @@ export const NAV = [
   ['settings', '/admin/dashboard-menu', 'Dashboard menu', <IcMenu key="i" />],
   ['automation', '/admin/automation', 'Automation', <IcBolt key="i" />],
   ['jobs', '/admin/code-runner', 'Code runner', <IcPlay key="i" />],
+  ['jobs', '/admin/contests', 'Contests', <IcTrophy key="i" />], // Practice -> Contests: the Weekly Coding Contest
   ['team', '/admin/team', 'Team and access', <IcLock key="i" />], // PR U2: was Team & audit log
   ['organizations', '/admin/orgs', 'Organizations', <IcCap key="i" />],
   ['organizations', '/admin/college-groups', 'College groups', <IcGlobe key="i" />],
@@ -116,6 +117,7 @@ export const NAV_GROUPS = [
   ['Orders & money', ['/admin/orders', '/admin/refunds', '/admin/payments', '/admin/org-invoices', '/admin/partners', '/admin/billing-settings']],
   ['People', ['/admin/users', '/admin/experts', '/admin/stories', '/admin/team']],
   ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/coding-tests', '/admin/integrations', '/admin/programs', '/admin/joining-reports', '/admin/hiring-reports']],
+  ['Practice', ['/admin/contests']],
   ['Colleges', ['/admin/orgs', '/admin/college-groups', '/admin/shared-resumes', '/admin/plans']],
   ['Setup', ['/admin/settings', '/admin/dashboard-menu', '/admin/codes', '/admin/courses', '/admin/learn-paths', '/admin/automation', '/admin/code-runner']],
 ];

@@ -34,6 +34,7 @@ FEATURE_KEYS = (
     "recruiter_compare",
     "interview_scheduling",
     "recruiter_feedback",
+    "practice_insights",
 )
 PLAN_IDS = ("free", "drive", "campus", "custom")
 
@@ -63,6 +64,7 @@ DEFAULT_PLANS: dict[str, dict[str, Any]] = {
             "recruiter_compare": False,
             "interview_scheduling": False,
             "recruiter_feedback": False,
+            "practice_insights": False,  # student practice for coordinators (Campus)
         },
         "on_sale": True,
         "public": True,
@@ -93,6 +95,7 @@ DEFAULT_PLANS: dict[str, dict[str, Any]] = {
             "recruiter_compare": False,
             "interview_scheduling": False,
             "recruiter_feedback": True,
+            "practice_insights": False,
         },
         "on_sale": True,
         "public": True,
@@ -123,6 +126,7 @@ DEFAULT_PLANS: dict[str, dict[str, Any]] = {
             "recruiter_compare": True,
             "interview_scheduling": True,
             "recruiter_feedback": True,
+            "practice_insights": True,
         },
         "on_sale": True,
         "public": True,
@@ -153,6 +157,7 @@ DEFAULT_PLANS: dict[str, dict[str, Any]] = {
             "recruiter_compare": True,
             "interview_scheduling": True,
             "recruiter_feedback": True,
+            "practice_insights": True,
         },
         "on_sale": False,  # never bought at checkout: the admin assigns it
         "public": True,

@@ -27,7 +27,7 @@ LANGS = ("python", "javascript", "java", "cpp")  # the T14 sandbox languages (SQ
 MIN_HIDDEN = 3
 MAX_HIDDEN = 40
 MAX_SAMPLES = 5
-MAX_IO = 20_000
+MAX_IO = 60_000  # characters per test: the runner takes at most 64 KB of input
 MAX_CODE = 20_000
 SHOW_OUT = 2000  # characters of a visible sample's output shown back after Run
 # A verdict that is not accepted counts as a wrong submit (scoring.PENALTY each, on problems solved later), except a
@@ -112,7 +112,7 @@ class Coding:
         if not MIN_HIDDEN <= len(h) <= MAX_HIDDEN:
             out.append(f"Add {MIN_HIDDEN} to {MAX_HIDDEN} hidden tests.")
         if not all(_io(t) for t in [*s, *h]):
-            out.append("Every test needs an expected output, and input / output of at most 20,000 characters.")
+            out.append("Every test needs an expected output, and input / output of at most 60,000 characters.")
         ref = p.get("reference") or {}
         if not str(ref.get("python") or "").strip():
             out.append("A Python reference solution is needed (it is run to check the tests).")
