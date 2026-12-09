@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Admin -> Practice -> Contests: the list with counts and open flags, the menu entry in its own Practice group, one
 // contest with the publish gate (Publish stays off while anything is missing, the list says what), Validate, the
-// problem form's body, Preview, and copy-check flags: Keep or Disqualify only with a reason, sent as the decision.
+// problem form's body, Import from file (drafts only), Preview, and copy-check flags: Keep or Disqualify only with a reason, sent as the decision.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -77,6 +77,29 @@ describe('Admin contests', () => {
     expect(calls.some((c) => c.method === 'POST' && c.url === '/api/admin/contests/coding-2026-12-13/publish')).toBe(true);
     await click('[data-testid="ad-cn-preview-btn"]');
     expect(q('[data-testid="ad-cn-preview"]').textContent).toContain('1 hidden tests');
+  });
+
+  it('imports problems from a JSON file the admin picks, only on a draft', async () => {
+    await show();
+    await click(qa('[data-testid="ad-cn-open"]')[0]);
+    const input = q('[data-testid="ad-cn-import"]');
+    const data = { problems: [{ key: 'a', title: 'Fake import' }] };
+    const pick = async (text) => {
+      const file = new File([text], 'problems.json', { type: 'application/json' });
+      Object.defineProperty(input, 'files', { value: [file], configurable: true });
+      await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+      await flush(); await flush();
+    };
+    await pick(JSON.stringify(data));
+    expect(calls.find((c) => c.url.endsWith('/import'))).toEqual({ url: '/api/admin/contests/coding-2026-12-13/import', method: 'POST', body: { data } });
+    calls.length = 0;
+    await pick('{not json');
+    expect(calls.some((c) => c.url.endsWith('/import'))).toBe(false);
+    one = () => ({ contest: { ...CARD, status: 'published' }, problems: [PROB], flags: [], issues: [] });
+    await click(qa('button').find((b) => b.textContent === 'All contests'));
+    await click(qa('[data-testid="ad-cn-open"]')[0]);
+    expect(q('[data-testid="ad-cn-one"]')).not.toBe(null);
+    expect(q('[data-testid="ad-cn-import"]')).toBe(null);
   });
 
   it('decides a copy-check flag only with a reason, and sends who is disqualified', async () => {

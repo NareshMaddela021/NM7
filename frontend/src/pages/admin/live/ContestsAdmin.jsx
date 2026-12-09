@@ -2,7 +2,8 @@
 //  - The list: every contest with its phase, status, registered and taking-part counts and open copy-check flags.
 //    New contest: kind, title, start (IST on this computer's clock) and minutes. The Weekly Coding Contest makes its
 //    own draft each week (the automation pass); a draft is never shown to students until it is published.
-//  - One contest: its problems (write one, or pick one from a past contest by its id), Validate (every reference
+//  - One contest: its problems (write one, pick one from a past contest by its id, or Import from file: a JSON file the
+//    admin keeps outside the repo, since contest problems never live in it), Validate (every reference
 //    solution through the code sandbox), the publish gate (every problem checked and validated, else the list of
 //    what is missing), Unpublish before the start, Preview (what students see at the start: never hidden tests).
 //  - Copy-check flags (after the end): similarity and tab-switch counts are warnings only. Keep or Disqualify, always
@@ -169,6 +170,15 @@ function One({ cid, onBack }) {
   const [pickId, setPickId] = useState('');
   const [preview, setPreview] = useState(false);
   const act = (path, method, body, ok) => run(async () => { await http(`/api/admin/contests/${enc(cid)}${path}`, { method, body }); st.reload(); }, ok);
+  // Import from file: {"problems": [...]} in the importer's format (backend app/contests/importer.py), kept outside the
+  // repo. The server checks every problem and stores them not validated, so Validate comes next.
+  const importFile = (file) => file && run(async () => {
+    let data;
+    try { data = JSON.parse(await file.text()); } catch { throw new Error('That file is not valid JSON.'); }
+    const r = await http(`/api/admin/contests/${enc(cid)}/import`, { method: 'POST', body: { data } });
+    st.reload();
+    return r;
+  }, 'Problems imported. Press Validate next.');
   return (
     <Loading st={st}>{(d) => {
       const c = d.contest;
@@ -215,6 +225,7 @@ function One({ cid, onBack }) {
                 <button type="button" className="btn btn-outline" onClick={() => setForm('new')} data-testid="ad-cn-addp">Write a problem</button>
                 <label className="small stack g4">Or pick one from a past contest (its id)<input className="input" value={pickId} onChange={(e) => setPickId(e.target.value)} placeholder="coding-2026-12-13:p1" /></label>
                 <button type="button" className="btn btn-ghost" disabled={busy || !pickId.trim()} onClick={() => act('/problems', 'POST', { fromProblem: pickId.trim() }, 'Problem added')}>Pick</button>
+                {draft && <label className="btn btn-outline" title="A JSON file you keep outside the repository (it is public)">Import from file<input type="file" accept=".json,application/json" hidden disabled={busy} onChange={(e) => { importFile(e.target.files[0]); e.target.value = ''; }} data-testid="ad-cn-import" /></label>}
               </div>
             )}
             {form && (

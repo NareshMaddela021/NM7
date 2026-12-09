@@ -39,7 +39,6 @@ from app.contests import copycheck as CC
 from app.contests import kinds as K
 from app.contests import rules as RU
 from app.contests import scoring as S
-from app.contests import seed as SEED
 from app.contests import sources as SR
 from app.contests.schedule import ist_day, ist_text, utc
 from app.core import rate_limit
@@ -550,40 +549,21 @@ async def reminders(db, mailer: Mailer, at: datetime | None = None) -> dict[str,
     return {"emails": sent, "site": site}
 
 
-async def add_seed(db, cid: str, at: datetime | None = None) -> int:
-    """The first contest's 4 problems (marked validated by "seed": tests/test_contest_seed.py checks every reference)."""
-    t = at or now()
-    n = 0
-    for i, p in enumerate(SEED.problems()):
-        key = p.pop("key")
-        doc = {**p, "_id": f"{cid}:{key}", "contest_id": cid, "order": i, "source": "coding", "seed": True, "created_at": t, "updated_at": t,
-               "validated": {"ok": True, "by": "seed", "at": t, "note": "Checked in the tests; press Validate to run it through the chosen sandbox"}}  # fmt: skip
-        try:
-            await db[CONTEST_PROBLEMS].insert_one(doc)
-            n += 1
-        except DuplicateKeyError:
-            pass
-    return n
-
-
 async def ensure_weekly(db, at: datetime | None = None) -> int:
-    """Each weekly kind's next contest exists (as a draft Admin fills and publishes; the very first one gets the seed
-    problems). Returns how many were made."""
+    """Each weekly kind's next contest exists, as an empty draft Admin fills (Admin -> Contests, or the importer with a
+    file kept outside the repository) and publishes. Returns how many were made."""
     t = at or now()
     made = 0
     for kind in K.weekly():
         start, end = kind.schedule.next_start(t)
         day = ist_day(start)
         cid = f"{kind.key}-{day}"
-        first = not await db[CONTESTS].find_one({"kind": kind.key}, {"_id": 1})
         try:
             await db[CONTESTS].insert_one({"_id": cid, "kind": kind.key, "title": kind.title_for(day), "start_at": start, "end_at": end,
                                            "status": "draft", "scoring": kind.scoring, "auto": True, "created_at": t, "created_by": None})  # fmt: skip
         except DuplicateKeyError:
             continue
         made += 1
-        if first and kind.key == "coding":
-            await add_seed(db, cid, t)
     return made
 
 

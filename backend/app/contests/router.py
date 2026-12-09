@@ -24,6 +24,9 @@ Admin -> Practice -> Contests ("jobs" to read and to change; every change is aud
   POST   /api/admin/contests/{cid}/problems {problem | fromProblem}   write a problem, or pick one from a past contest
   PUT    /api/admin/contests/{cid}/problems/{pid} {problem}           an edit clears its validation
   DELETE /api/admin/contests/{cid}/problems/{pid}
+  POST   /api/admin/contests/{cid}/import {data, replace?}   a draft only: the parsed contents of a problems file
+                                                   the admin keeps outside the repo (importer.py's format and
+                                                   checks); stored not validated
   POST   /api/admin/contests/{cid}/validate        every reference solution through the code sandbox
   POST   /api/admin/contests/{cid}/publish         the gate: every problem checked and validated
   POST   /api/admin/contests/{cid}/unpublish       before the start only
@@ -41,6 +44,7 @@ from app.admin.deps import AdminAuth
 from app.audit import audit
 from app.auth.deps import CustomerAuth
 from app.auth.sessions import client_ip
+from app.contests import importer as IM
 from app.contests import kinds as K
 from app.contests import rules as RU
 from app.contests import service as SV
@@ -56,6 +60,7 @@ me = APIRouter(prefix="/api/me/contests", tags=["contests"])
 admin = APIRouter(prefix="/api/admin/contests", tags=["contests"])
 
 Lang = Literal["python", "javascript", "java", "cpp"]
+MAX_PROBLEMS = 10
 
 
 class RegisterIn(CamelModel):
@@ -173,6 +178,11 @@ class AddProblemIn(CamelModel):
     from_problem: str | None = Field(None, max_length=120)  # pick: copy a problem from another contest
 
 
+class ImportIn(CamelModel):
+    data: Any  # the uploaded file's JSON: {"problems": [...]}
+    replace: bool = False
+
+
 class DecisionIn(CamelModel):
     decision: str = Field(max_length=80)  # keep | disqualify:<user id> | both
     reason: str = Field(max_length=500)
@@ -188,6 +198,35 @@ def _problem_doc(p: ProblemIn) -> dict[str, Any]:
     d = p.model_dump()
     d["reference"] = {k: v for k, v in d["reference"].items() if k in SR.LANGS and v.strip()}
     return d
+
+
+def read_upload(data: Any) -> list[dict[str, Any]]:
+    """An uploaded problems file, checked in memory like importer.read_file. Raises ImportRefused with every issue."""
+    problems = data.get("problems") if isinstance(data, dict) else None
+    if not isinstance(problems, list) or not problems:
+        raise IM.ImportRefused('The file needs {"problems": [...]} with at least one problem.')
+    if len(problems) > MAX_PROBLEMS:
+        raise IM.ImportRefused(f"A contest has at most {MAX_PROBLEMS} problems.")
+    issues: list[str] = []
+    keys: set[str] = set()
+    for i, q in enumerate(problems):
+        if not isinstance(q, dict):
+            issues.append(f"Problem {i + 1}: not an object")
+            continue
+        key = str(q.get("key") or "").strip()
+        if not key or key in keys:
+            issues.append(f"Problem {i + 1}: needs a unique key")
+        keys.add(key)
+        src = q.get("source") or "coding"
+        try:
+            source = SR.get(src)
+        except KeyError:
+            issues.append(f"Problem {i + 1}: unknown source {src!r}")
+            continue
+        issues += [f"Problem {i + 1} ({key}): {m}" for m in source.check(q)]
+    if issues:
+        raise IM.ImportRefused("; ".join(issues))
+    return problems
 
 
 async def _editable(db, cid: str) -> dict[str, Any]:
@@ -286,7 +325,7 @@ async def add_problem(
 ) -> dict[str, Any]:
     await _editable(db, cid)
     order = await db[CONTEST_PROBLEMS].count_documents({"contest_id": cid})
-    if order >= 10:
+    if order >= MAX_PROBLEMS:
         raise ApiError(400, "too_many", "A contest has at most 10 problems.")
     if body.from_problem:
         src = await db[CONTEST_PROBLEMS].find_one({"_id": body.from_problem})
@@ -339,6 +378,21 @@ async def delete_problem(cid: str, pid: str, request: Request, db: DB, auth: Adm
         await db[CONTEST_PROBLEMS].update_one({"_id": p["_id"]}, {"$set": {"order": i}})
     await audit(db, auth.user.id, "contest.problem_deleted", target=cid, data={"problem": pid}, ip=client_ip(request))
     return await one(cid, db, auth)
+
+
+@admin.post("/{cid}/import")
+async def import_file(cid: str, body: ImportIn, request: Request, db: DB, auth: AdminAuth("jobs")) -> dict[str, Any]:
+    await SV.contest_or_404(db, cid, admin=True)
+    try:
+        problems = read_upload(body.data)
+        have = {p["_id"] for p in await SV.problems_of(db, cid)}
+        if len(have | {f"{cid}:{str(q['key']).strip()}" for q in problems}) > MAX_PROBLEMS:
+            raise IM.ImportRefused(f"A contest has at most {MAX_PROBLEMS} problems; remove some first.")
+        out = await IM.import_problems(db, cid, problems, replace=body.replace)
+    except IM.ImportRefused as e:
+        raise ApiError(400, "import", str(e)[:2000]) from e
+    await audit(db, auth.user.id, "contest.imported", target=cid, data=out, ip=client_ip(request))
+    return {"imported": out, **(await one(cid, db, auth))}
 
 
 @admin.post("/{cid}/validate")

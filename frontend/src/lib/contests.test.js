@@ -1,9 +1,7 @@
 // Contests helpers (lib/contests.js): countdown and clock text, total time with penalties, "Rank N of M", the line
-// under Run / Submit, drafts that survive a browser that refuses storage, and no problem content in the frontend.
+// under Run / Submit, and drafts that survive a browser that refuses storage. Contest problems never live in the repo
+// (backend/tests/test_contest_importer.py guards that); they come from the server once a contest starts.
 import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as C from './contests';
 
 describe('contest helpers', () => {
@@ -58,24 +56,5 @@ describe('contest helpers', () => {
     C.registerKindPage('sprintfake', (id) => `/me/practice/contests/${id}/sprint`);
     expect(C.kindPage('sprintfake', 'a-1')).toBe('/me/practice/contests/a-1/sprint');
     delete C.KIND_PAGES.sprintfake;
-  });
-});
-
-describe('hidden until the start', () => {
-  it('no contest problem text is in frontend/src (it lives only on the server)', () => {
-    const titles = ['Metro card rides', 'Club fee pairs', 'Longest calm stretch', 'Fewest buses'];
-    const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-    const hits = [];
-    const walk = (dir) => {
-      for (const name of readdirSync(dir)) {
-        const p = join(dir, name);
-        if (statSync(p).isDirectory()) { walk(p); continue; }
-        if (!/\.(js|jsx|json|css|md)$/.test(name) || name === 'contests.test.js') continue;
-        const text = readFileSync(p, 'utf8');
-        for (const t of titles) if (text.includes(t)) hits.push(`${p}: ${t}`);
-      }
-    };
-    walk(root);
-    expect(hits).toEqual([]);
   });
 });

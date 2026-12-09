@@ -17,6 +17,7 @@ from app.core.time import now
 from app.me.erase import erase_user_data
 from app.trust import retention as R
 from tests.conftest import signup
+from tests.contest_problems import add_fake_problems, fake_problems
 
 URL = "/api/me/contests"
 CODE = "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    n, bal = int(data[0]), int(data[1])\n    rides = 0\n    for i in range(n):\n        fare = int(data[2 + i])\n        if fare <= bal:\n            bal -= fare\n            rides += 1\n    print(rides, bal)\n\nmain()\n"
@@ -34,7 +35,7 @@ async def contest(db, cid="coding-test-1", start_in=timedelta(hours=2), minutes=
     await db[CONTESTS].insert_one({"_id": cid, "kind": "coding", "title": "Weekly Coding Contest, test", "start_at": t + start_in,
                                    "end_at": t + start_in + timedelta(minutes=minutes), "status": "published", "scoring": "solved_time",
                                    "created_at": t})  # fmt: skip
-    await SV.add_seed(db, cid)
+    await add_fake_problems(db, cid)
     return cid
 
 
@@ -264,3 +265,26 @@ async def test_download_my_data_erase_and_retention(make_client, outbox, db, mon
     out = await erase_user_data(db, ua)
     assert out["contest_registrations"] == 1 and out["contest_submissions"] == 1
     assert await db[CONTEST_SUBMISSIONS].count_documents({"user_id": ua}) == 0
+
+
+async def test_admin_imports_a_problems_file_into_a_draft_only(admin_client, db):
+    adm = await admin_client()
+    start = int((now() + timedelta(days=3)).timestamp() * 1000)
+    r = await adm.post(
+        "/api/admin/contests",
+        json={"kind": "coding", "title": "Weekly Coding Contest, import test", "startAt": start, "minutes": 90},
+    )
+    cid = r.json()["contest"]["id"]
+    bad = {"problems": [{**fake_problems(1)[0], "hidden": []}]}
+    r = await adm.post(f"/api/admin/contests/{cid}/import", json={"data": bad})
+    assert r.status_code == 400 and "Problem 1 (a): Add 3 to" in r.text
+    r = await adm.post(f"/api/admin/contests/{cid}/import", json={"data": {"problems": fake_problems(4)}})
+    assert r.status_code == 200, r.text
+    assert r.json()["imported"] == {"added": 4, "replaced": 0, "kept": 0}
+    assert [p["points"] for p in r.json()["problems"]] == [3, 4, 5, 7]
+    assert not any(p["validated"]["ok"] for p in r.json()["problems"])  # Validate still comes first
+    r = await adm.post(f"/api/admin/contests/{cid}/import", json={"data": {"problems": fake_problems(4)}})
+    assert r.json()["imported"]["kept"] == 4
+    await db[CONTESTS].update_one({"_id": cid}, {"$set": {"status": "published"}})
+    r = await adm.post(f"/api/admin/contests/{cid}/import", json={"data": {"problems": fake_problems(1)}})
+    assert r.status_code == 400 and "draft" in r.text

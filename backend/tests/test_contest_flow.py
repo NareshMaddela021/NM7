@@ -1,6 +1,7 @@
 # ruff: noqa: E501  (long assertion lines)
 """Contests end to end on an in-memory stand-in for MongoDB (runs with `pytest --noconftest`; test_contests_api.py runs
-the HTTP flow against a real MongoDB in CI): the weekly contest with the seed problems, hidden until start in every
+the HTTP flow against a real MongoDB in CI): the weekly draft made empty, then filled with fake problems made in
+the test (tests/contest_problems.py), hidden until start in every
 student response, register until start, the server-held timer refusing late submits, scoring and ties on the live
 board, privacy of rows, Show as Anonymous, blocks, final results with activity points through the ledger (once, within
 the cap), copy flags holding points until Admin decides Keep or Disqualify with a logged reason, the publish gate,
@@ -34,6 +35,7 @@ from app.core.errors import ApiError
 from app.core.time import IST
 from app.trust.code.providers import CaseResult
 from tests.contest_fakedb import FakeDB
+from tests.contest_problems import add_fake_problems
 
 START = datetime(2026, 12, 13, 20, 0, tzinfo=IST).astimezone(UTC)  # the first Sunday contest
 END = START + timedelta(minutes=90)
@@ -113,6 +115,7 @@ async def people(db):
 
 async def published(db, at):
     assert await SV.ensure_weekly(db, at) == 1
+    await add_fake_problems(db, CID, at)
     await db[CONTESTS].update_one({"_id": CID}, {"$set": {"status": "published"}})
     return await db[CONTESTS].find_one({"_id": CID})
 
@@ -121,7 +124,7 @@ def text(x) -> str:
     return json.dumps(x, default=str)
 
 
-def test_weekly_contest_is_made_with_the_seed_and_hidden_until_start(env):
+def test_weekly_contest_is_made_empty_and_problems_are_hidden_until_start(env):
     db, _ = env
 
     async def go():
@@ -130,6 +133,8 @@ def test_weekly_contest_is_made_with_the_seed_and_hidden_until_start(env):
         assert await SV.ensure_weekly(db, before) == 1 and await SV.ensure_weekly(db, before) == 0
         c = await db[CONTESTS].find_one({"_id": CID})
         assert c["status"] == "draft" and c["title"] == "Weekly Coding Contest, 13 Dec 2026" and c["kind"] == "coding"
+        assert await SV.problems_of(db, CID) == []  # an empty draft: Admin enters or imports the problems
+        await add_fake_problems(db, CID, before)
         probs = await SV.problems_of(db, CID)
         assert [p["points"] for p in probs] == [3, 4, 5, 7] and all(p["validated"]["ok"] for p in probs)
         # a draft is invisible to students
