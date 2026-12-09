@@ -381,7 +381,7 @@ export function PortalStudentPractice() {
   const { ctx, home } = useOutletContext();
   usePageMeta(portalMeta(`Student practice · ${home.name}`));
   if (!showsPractice(home)) return <Navigate to={`/org/${ctx.orgId}`} replace />;
-  return <StudentPractice orgId={ctx.orgId} />;
+  return <StudentPractice orgId={ctx.orgId} features={home.features} />;
 }
 
 /** /org/:orgId/offers — offers and the placement report (Drive and Campus plans) */
