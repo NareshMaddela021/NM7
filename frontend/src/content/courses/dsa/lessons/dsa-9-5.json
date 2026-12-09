@@ -1,0 +1,220 @@
+{
+  "id": "dsa-9-5",
+  "course": "dsa",
+  "chapter": 9,
+  "n": 5,
+  "title": "Merge two lists",
+  "minutes": 5,
+  "topic": "linked-list",
+  "goal": "Join two sorted linked lists into one sorted list by always taking the smaller front node, then attaching what is left.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"listMerge","input":{"a":[1,4,6],"b":[2,3,8,9]}},
+    "trap": {"algo":"listMerge","input":{"a":[1,4,6],"b":[2,3,8,9]},"variant":"noRest"}
+  },
+  "race": {"mine":"Merge","simple":"Join and sort again","unit":"compares","other":21},
+  "code": {
+    "plain": [
+      ["start","A dummy node; tail = dummy; p and q at the two heads"],
+      [null,"While both lists still have nodes:"],
+      ["compare","    Compare p.val and q.val"],
+      ["takeA","    p is smaller (or equal): attach p, move p on"],
+      ["takeB","    q is smaller: attach q, move q on"],
+      ["rest","One list is empty: attach the rest of the other in one go"],
+      ["done","The merged list starts at dummy.next"]
+    ],
+    "python": [
+      [null,"def merge(p, q):"],
+      ["start","    dummy = tail = Node(0)"],
+      [null,"    while p and q:"],
+      ["compare","        if p.val <= q.val:"],
+      ["takeA","            tail.next, p = p, p.next"],
+      [null,"        else:"],
+      ["takeB","            tail.next, q = q, q.next"],
+      [null,"        tail = tail.next"],
+      ["rest","    tail.next = p if p else q"],
+      ["done","    return dummy.next"]
+    ],
+    "java": [
+      [null,"Node merge(Node p, Node q) {"],
+      ["start","    Node dummy = new Node(0, null), tail = dummy;"],
+      [null,"    while (p != null && q != null) {"],
+      ["compare","        if (p.val <= q.val) {"],
+      ["takeA","            tail.next = p; p = p.next;"],
+      [null,"        } else {"],
+      ["takeB","            tail.next = q; q = q.next;"],
+      [null,"        }"],
+      [null,"        tail = tail.next;"],
+      [null,"    }"],
+      ["rest","    tail.next = (p != null) ? p : q;"],
+      ["done","    return dummy.next;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"Node* merge(Node* p, Node* q) {"],
+      ["start","    Node* dummy = new Node(0); Node* tail = dummy;"],
+      [null,"    while (p && q) {"],
+      ["compare","        if (p->val <= q->val) {"],
+      ["takeA","            tail->next = p; p = p->next;"],
+      [null,"        } else {"],
+      ["takeB","            tail->next = q; q = q->next;"],
+      [null,"        }"],
+      [null,"        tail = tail->next;"],
+      [null,"    }"],
+      ["rest","    tail->next = p ? p : q;"],
+      ["done","    return dummy->next;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function merge(p, q) {"],
+      ["start","  const dummy = new Node(0); let tail = dummy;"],
+      [null,"  while (p && q) {"],
+      ["compare","    if (p.val <= q.val) {"],
+      ["takeA","      tail.next = p; p = p.next;"],
+      [null,"    } else {"],
+      ["takeB","      tail.next = q; q = q.next;"],
+      [null,"    }"],
+      [null,"    tail = tail.next;"],
+      [null,"  }"],
+      ["rest","  tail.next = p ? p : q;"],
+      ["done","  return dummy.next;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Two sorted lists",
+      "trace": [0,0],
+      "text": "Both lists are already sorted. The smallest of all is at the front of one of them. So we keep comparing the two fronts and attach the smaller one to a new chain, starting from a dummy node.",
+      "frames": [
+        {"line":"start","vars":[["a",[1,4,6]],["b",[2,3,8,9]]],"checks":0,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a0","ptrs":{"p":"a0"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b0","ptrs":{"q":"b0"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":null}],"head":"d","ptrs":{"tail":"d"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Take the smaller front",
+      "trace": [1,4],
+      "text": "1 < 2, so 1 is attached and p moves to 4. Then 2 < 4, so 2 is attached and q moves to 3.",
+      "frames": [
+        {"line":"compare","vars":[["p.val",1],["q.val",2],["take",1]],"checks":1,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a0","ptrs":{"p":"a0"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b0","ptrs":{"q":"b0"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":null}],"head":"d","ptrs":{"tail":"d"}}]},
+        {"line":"takeA","vars":[["attached",1]],"checks":1,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a1","ptrs":{"p":"a1"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b0","ptrs":{"q":"b0"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":null}],"head":"d","ptrs":{"tail":"a0"}}]},
+        {"line":"compare","vars":[["p.val",4],["q.val",2],["take",2]],"checks":2,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a1","ptrs":{"p":"a1"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b0","ptrs":{"q":"b0"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":null}],"head":"d","ptrs":{"tail":"a0"}}]},
+        {"line":"takeB","vars":[["attached",2]],"checks":2,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a1","ptrs":{"p":"a1"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b1","ptrs":{"q":"b1"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":null}],"head":"d","ptrs":{"tail":"b0"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "What comes next?",
+      "trace": [4,4],
+      "reveal": [5,6],
+      "text": "The fronts are now 4 (in p) and 3 (in q).",
+      "guess": {
+        "question": "Which node is attached next?",
+        "options": ["3","4","8"],
+        "answer": 0,
+        "right": "Yes. 3 < 4, so 3 from the second list is attached.",
+        "wrong": "Compare the two fronts: 4 and 3. The smaller one, 3, is attached.",
+        "verify": {"var":"attached"}
+      },
+      "frames": [
+        {"line":"takeB","vars":[["attached",2]],"checks":2,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a1","ptrs":{"p":"a1"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b1","ptrs":{"q":"b1"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":null}],"head":"d","ptrs":{"tail":"b0"}}]}
+      ],
+      "revealFrames": [
+        {"line":"compare","vars":[["p.val",4],["q.val",3],["take",3]],"checks":3,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a1","ptrs":{"p":"a1"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b1","ptrs":{"q":"b1"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":null}],"head":"d","ptrs":{"tail":"b0"}}]},
+        {"line":"takeB","vars":[["attached",3]],"checks":3,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a1","ptrs":{"p":"a1"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b2","ptrs":{"q":"b2"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":null}],"head":"d","ptrs":{"tail":"b1"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Attach the rest",
+      "trace": [7,12],
+      "text": "4 and 6 are taken. Now the first list is empty. The rest of the second list, 8 -> 9, is already sorted, so it is attached in one go. Merged: 1 2 3 4 6 8 9.",
+      "frames": [
+        {"line":"compare","vars":[["p.val",4],["q.val",8],["take",4]],"checks":4,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a1","ptrs":{"p":"a1"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b2","ptrs":{"q":"b2"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":null}],"head":"d","ptrs":{"tail":"b1"}}]},
+        {"line":"takeA","vars":[["attached",4]],"checks":4,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a2","ptrs":{"p":"a2"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b2","ptrs":{"q":"b2"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"a1"},{"id":"a1","v":4,"next":null}],"head":"d","ptrs":{"tail":"a1"}}]},
+        {"line":"compare","vars":[["p.val",6],["q.val",8],["take",6]],"checks":5,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a2","ptrs":{"p":"a2"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b2","ptrs":{"q":"b2"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"a1"},{"id":"a1","v":4,"next":null}],"head":"d","ptrs":{"tail":"a1"}}]},
+        {"line":"takeA","vars":[["attached",6]],"checks":5,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":null},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b2","ptrs":{"q":"b2"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"d","ptrs":{"tail":"a2"}}]},
+        {"line":"rest","vars":[["attached the rest",7]],"checks":5,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":null},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":null},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"d","ptrs":{"tail":"b3"}}]},
+        {"line":"done","vars":[["merged",[1,2,3,4,6,8,9]]],"checks":5,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":null},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":null},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"d","ptrs":{"tail":"b3"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "One compare per node",
+      "trace": [12,12],
+      "race": {"n":1000000,"mine":999999,"other":20000000},
+      "text": "Each compare attaches one node, so merging n nodes takes fewer than n compares: O(n), and no new nodes are made, only arrows change. Joining the lists and sorting again takes about n log n compares. This merge is the heart of merge sort.",
+      "where": [
+        "Merge sort on linked lists",
+        "Combining sorted logs from two servers",
+        "Merging k sorted lists with a heap"
+      ],
+      "frames": [
+        {"line":"done","vars":[["merged",[1,2,3,4,6,8,9]]],"checks":5,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":null},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":null},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"d","ptrs":{"tail":"b3"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: forgetting the rest",
+      "run": "trap",
+      "trace": [9,11],
+      "bug": {
+        "key": "rest",
+        "text": {
+          "plain": "(the rest is not attached)",
+          "python": "    # tail.next = p if p else q is missing",
+          "java": "    // tail.next = (p != null) ? p : q; is missing",
+          "cpp": "    // tail->next = p ? p : q; is missing",
+          "javascript": "  // tail.next = p ? p : q; is missing"
+        }
+      },
+      "text": "The loop stops as soon as one list is empty. If we stop there, 8 and 9 are never attached and the answer is 1 2 3 4 6. After the loop, attach whatever is left of the other list.",
+      "frames": [
+        {"line":"compare","vars":[["p.val",6],["q.val",8],["take",6]],"checks":5,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"a2","ptrs":{"p":"a2"}},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b2","ptrs":{"q":"b2"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"a1"},{"id":"a1","v":4,"next":null}],"head":"d","ptrs":{"tail":"a1"}}]},
+        {"line":"takeA","vars":[["attached",6]],"checks":5,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":null},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b2","ptrs":{"q":"b2"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"d","ptrs":{"tail":"a2"}}]},
+        {"line":"done","vars":[["merged",[1,2,3,4,6]]],"checks":5,"views":[{"kind":"list","name":"list a","nodes":[{"id":"a0","v":1,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":null},{"kind":"list","name":"list b","nodes":[{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"b2"},{"id":"b2","v":8,"next":"b3"},{"id":"b3","v":9,"next":null}],"head":"b2","ptrs":{"q":"b2"}},{"kind":"list","name":"merged","nodes":[{"id":"d","v":"dummy","next":"a0"},{"id":"a0","v":1,"next":"b0"},{"id":"b0","v":2,"next":"b1"},{"id":"b1","v":3,"next":"a1"},{"id":"a1","v":4,"next":"a2"},{"id":"a2","v":6,"next":null}],"head":"d","ptrs":{"tail":"a2"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Compare the two fronts, attach the smaller.",
+    "Equal values: take from the first list.",
+    "After the loop, attach what is left."
+  ],
+  "keyPoints": [
+    "Compare the two front nodes and attach the smaller one to the tail.",
+    "A dummy node in front means the first attach needs no special case.",
+    "When one list runs out, attach the rest of the other. O(n) time."
+  ],
+  "tryIt": {
+    "task": "Write merge_lists(a, b): both are sorted and are built into linked lists for you. Merge them into one sorted list by changing arrows, and give back the list. The starter has a classic bug.",
+    "fn": "merge_lists",
+    "params": [{"name":"a","type":"long[]"},{"name":"b","type":"long[]"}],
+    "returns": "long[]",
+    "tests": [[[[1,4,6],[2,3,8,9]],[1,2,3,4,6,8,9]],[[[],[1,2]],[1,2]],[[[5],[1]],[1,5]]],
+    "hidden": [[[[],[]],[]],[[[1,1],[1]],[1,1,1]],[[[2,4,6],[1,3,5]],[1,2,3,4,5,6]],[[[1,2,3],[7,8]],[1,2,3,7,8]]],
+    "starter": {
+      "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = Node(v, head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head and len(out) < 10000:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge_lists(a, b):\n    p, q = build(a), build(b)\n    dummy = tail = Node(0)\n    while p and q:\n        if p.val <= q.val:\n            tail.next, p = p, p.next\n        else:\n            tail.next, q = q, q.next\n        tail = tail.next\n    return to_list(dummy.next)\n",
+      "javascript": "class Node {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head && out.length < 10000) { out.push(head.val); head = head.next; }\n  return out;\n}\n\nfunction mergeLists(a, b) {\n  let p = build(a), q = build(b);\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val <= q.val) { tail.next = p; p = p.next; }\n    else { tail.next = q; q = q.next; }\n    tail = tail.next;\n  }\n  tail.next = null;\n  return toList(dummy.next);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node next;\n        Node(long val, Node next) { this.val = val; this.next = next; }\n    }\n\n    static Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    static long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        while (head != null && out.size() < 10000) { out.add(head.val); head = head.next; }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] mergeLists(long[] a, long[] b) {\n        Node p = build(a), q = build(b);\n        Node dummy = new Node(0, null), tail = dummy;\n        while (p != null && q != null) {\n            if (p.val <= q.val) { tail.next = p; p = p.next; }\n            else { tail.next = q; q = q.next; }\n            tail = tail.next;\n        }\n        tail.next = null;\n        return toList(dummy.next);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nNode* build(const vector<long long>& values) {\n    Node* head = nullptr;\n    for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n    return head;\n}\n\nvector<long long> toList(Node* head) {\n    vector<long long> out;\n    while (head && out.size() < 10000) { out.push_back(head->val); head = head->next; }\n    return out;\n}\n\nclass Solution {\npublic:\n    vector<long long> mergeLists(vector<long long> a, vector<long long> b) {\n        Node* p = build(a);\n        Node* q = build(b);\n        Node* dummy = new Node(0);\n        Node* tail = dummy;\n        while (p && q) {\n            if (p->val <= q->val) { tail->next = p; p = p->next; }\n            else { tail->next = q; q = q->next; }\n            tail = tail->next;\n        }\n        tail->next = nullptr;\n        return toList(dummy->next);\n    }\n};\n"
+    },
+    "solution": {
+      "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = Node(v, head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head and len(out) < 10000:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge_lists(a, b):\n    p, q = build(a), build(b)\n    dummy = tail = Node(0)\n    while p and q:\n        if p.val <= q.val:\n            tail.next, p = p, p.next\n        else:\n            tail.next, q = q, q.next\n        tail = tail.next\n    tail.next = p if p else q\n    return to_list(dummy.next)\n",
+      "javascript": "class Node {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head && out.length < 10000) { out.push(head.val); head = head.next; }\n  return out;\n}\n\nfunction mergeLists(a, b) {\n  let p = build(a), q = build(b);\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val <= q.val) { tail.next = p; p = p.next; }\n    else { tail.next = q; q = q.next; }\n    tail = tail.next;\n  }\n  tail.next = p ? p : q;\n  return toList(dummy.next);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node next;\n        Node(long val, Node next) { this.val = val; this.next = next; }\n    }\n\n    static Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    static long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        while (head != null && out.size() < 10000) { out.add(head.val); head = head.next; }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] mergeLists(long[] a, long[] b) {\n        Node p = build(a), q = build(b);\n        Node dummy = new Node(0, null), tail = dummy;\n        while (p != null && q != null) {\n            if (p.val <= q.val) { tail.next = p; p = p.next; }\n            else { tail.next = q; q = q.next; }\n            tail = tail.next;\n        }\n        tail.next = p != null ? p : q;\n        return toList(dummy.next);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nNode* build(const vector<long long>& values) {\n    Node* head = nullptr;\n    for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n    return head;\n}\n\nvector<long long> toList(Node* head) {\n    vector<long long> out;\n    while (head && out.size() < 10000) { out.push_back(head->val); head = head->next; }\n    return out;\n}\n\nclass Solution {\npublic:\n    vector<long long> mergeLists(vector<long long> a, vector<long long> b) {\n        Node* p = build(a);\n        Node* q = build(b);\n        Node* dummy = new Node(0);\n        Node* tail = dummy;\n        while (p && q) {\n            if (p->val <= q->val) { tail->next = p; p = p->next; }\n            else { tail->next = q; q = q->next; }\n            tail = tail->next;\n        }\n        tail->next = p ? p : q;\n        return toList(dummy->next);\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,2]},
+        "text": "The loop stops when one list is empty, but the other may still have nodes. After the loop, attach what is left: tail.next = p if p is not null, else q."
+      }
+    ],
+    "hint": "Merge [5] and [1] by hand. What happens to 5 after 1 is taken?"
+  },
+  "practice": ["linked-list-h2","linked-list-h3","linked-list-e9"]
+}

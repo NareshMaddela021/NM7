@@ -270,3 +270,14 @@ reduced motion turns that off. Recorders for chapters 6 to 16 to build on: `bina
 halves, found; variants `ltBug`, `highMid`; tested on the Plan D reference list), `stackOps`, `queueOps`, `listWalk`,
 `treeBfs`, `graphBfs`, `gridFlood`, `dpStairs`, `fibCalls`. A new algorithm adds a recorder (run, cost, keys, variants)
 to `RECORDERS` and a sample in `recorders.test.js`.
+
+D2 (chapters 6 to 11, 35 lessons, ids in the `catalog.py` D2 block) adds these recorders, each with its classic-bug
+variants: sorting `bubbleSort`, `selectionSort`, `insertionSort`, `mergeSort`, `quickSort`, `sortTable` (the five
+sorts' compares and moves in a `grid`); binary search `firstLast`, `answerSearch`, `rotatedSearch`, `lowerBound`;
+stack and queue `brackets`, `nextGreater`, `roundRobin`, `dequeRotate`, `windowMax`; linked lists `listEdit`,
+`listReverse`, `floydCycle`, `listMerge`; recursion `factCalls`, `fibTree` (the call tree; repeated calls marked
+`bad`), `pathsMemo`, `subsets`, `permutations`, `nQueens`; trees `treeWords`, `treeDfs`, `treeLevels`, `treeHeight`,
+`bstInsert`, `bstValidate`, `bstLca`. A `list` view may carry a `name` and a tail whose arrow goes back to an earlier
+node (drawn as "back to x"). The exponential recorders (`fibTree`, `pathsMemo`, `permutations`, `nQueens`) take a small
+`race.n` on the cost step (chapter 10 allows n from 8). Try it trees use the `long?[]` type (level order, null for no
+node) with the same small build helper in every language.

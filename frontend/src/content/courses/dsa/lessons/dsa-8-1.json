@@ -1,0 +1,211 @@
+{
+  "id": "dsa-8-1",
+  "course": "dsa",
+  "chapter": 8,
+  "n": 1,
+  "title": "Push and pop",
+  "minutes": 5,
+  "topic": "stack-queue",
+  "goal": "Use a stack: push puts a plate on top, pop takes the top plate off, so the last one in is the first one out.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"stackOps","input":{"ops":["push 3","push 8","push 5","pop","push 2","pop"]}},
+    "trap": {
+      "algo": "stackOps",
+      "input": {"ops":["push 3","push 8","push 5","pop","push 2","pop"]},
+      "variant": "fromBottom"
+    }
+  },
+  "race": {"mine":"Stack (top at the end)","simple":"Top at the front","unit":"steps","other":9},
+  "code": {
+    "plain": [
+      ["start","Start with an empty stack"],
+      [null,"For each operation:"],
+      ["push","    push x: put x on top"],
+      ["pop","    pop: take the top one off (the newest)"]
+    ],
+    "python": [
+      [null,"def run(ops):"],
+      ["start","    stack = []"],
+      [null,"    for op in ops:"],
+      [null,"        if op.startswith('push'):"],
+      ["push","            stack.append(int(op.split()[1]))   # on top"],
+      [null,"        else:"],
+      ["pop","            x = stack.pop()                    # off the top"]
+    ],
+    "java": [
+      [null,"void run(String[] ops) {"],
+      ["start","    ArrayDeque<Long> stack = new ArrayDeque<>();"],
+      [null,"    for (String op : ops) {"],
+      [null,"        if (op.startsWith(\"push\")) {"],
+      ["push","            stack.push(Long.parseLong(op.split(\" \")[1])); // on top"],
+      [null,"        } else {"],
+      ["pop","            long x = stack.pop();                         // off the top"],
+      [null,"        }"],
+      [null,"    }"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"void run(vector<string> ops) {"],
+      ["start","    vector<long long> st;"],
+      [null,"    for (auto& op : ops) {"],
+      [null,"        if (op.rfind(\"push\", 0) == 0) {"],
+      ["push","            st.push_back(stoll(op.substr(5)));     // on top"],
+      [null,"        } else {"],
+      ["pop","            long long x = st.back(); st.pop_back();  // off the top"],
+      [null,"        }"],
+      [null,"    }"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function run(ops) {"],
+      ["start","  const stack = [];"],
+      [null,"  for (const op of ops) {"],
+      [null,"    if (op.startsWith('push')) {"],
+      ["push","      stack.push(Number(op.split(' ')[1])); // on top"],
+      [null,"    } else {"],
+      ["pop","      const x = stack.pop();                // off the top"],
+      [null,"    }"],
+      [null,"  }"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A stack of plates",
+      "trace": [0,0],
+      "text": "A stack is like a pile of plates in the canteen. You can only touch the top plate: put one on (push) or take one off (pop).",
+      "frames": [
+        {"line":"start","vars":[["size",0]],"checks":0,"views":[{"kind":"stack","items":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Push puts it on top",
+      "trace": [1,2],
+      "text": "push 3, then push 8. 8 sits on top of 3. In code the top is the end of the list, so a push is one step.",
+      "frames": [
+        {"line":"push","vars":[["push",3],["top",3],["size",1]],"checks":1,"views":[{"kind":"stack","items":[3],"pushed":true}]},
+        {"line":"push","vars":[["push",8],["top",8],["size",2]],"checks":2,"views":[{"kind":"stack","items":[3,8],"pushed":true}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "What does pop give?",
+      "trace": [3,3],
+      "reveal": [4,4],
+      "text": "push 5. Now the pile is 3, 8, 5 from the bottom.",
+      "guess": {
+        "question": "Now pop. Which number comes off?",
+        "options": ["3","8","5"],
+        "answer": 2,
+        "right": "Yes. 5 went on last, so it is on top and comes off first.",
+        "wrong": "Pop takes the top plate. 5 was pushed last, so 5 comes off.",
+        "verify": {"var":"pop"}
+      },
+      "frames": [
+        {"line":"push","vars":[["push",5],["top",5],["size",3]],"checks":3,"views":[{"kind":"stack","items":[3,8,5],"pushed":true}]}
+      ],
+      "revealFrames": [
+        {"line":"pop","vars":[["pop",5],["top",8],["size",2]],"checks":4,"views":[{"kind":"stack","items":[3,8],"popped":5}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Last in, first out",
+      "trace": [5,6],
+      "text": "push 2, then pop: 2 comes off straight away, and 8 is the top again. The newest item always leaves first. That is called LIFO: last in, first out.",
+      "frames": [
+        {"line":"push","vars":[["push",2],["top",2],["size",3]],"checks":5,"views":[{"kind":"stack","items":[3,8,2],"pushed":true}]},
+        {"line":"pop","vars":[["pop",2],["top",8],["size",2]],"checks":6,"views":[{"kind":"stack","items":[3,8],"popped":2}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "One step each",
+      "trace": [6,6],
+      "race": {"n":1000000,"mine":1000000,"other":499999500000},
+      "text": "Push and pop at the end of a list take one step each, O(1), however big the stack is. If you kept the top at the front instead, every push and pop would shift all the other items: about 500 billion steps for 1,000,000 pushes.",
+      "where": [
+        "Undo in an editor: the last change is undone first",
+        "The back button in a browser",
+        "Function calls waiting in a program (the call stack)"
+      ],
+      "frames": [
+        {"line":"pop","vars":[["pop",2],["top",8],["size",2]],"checks":6,"views":[{"kind":"stack","items":[3,8],"popped":2}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: popping the bottom",
+      "run": "trap",
+      "trace": [0,6],
+      "bug": {
+        "key": "pop",
+        "text": {
+          "plain": "    pop: take the bottom one (the oldest)",
+          "python": "            x = stack.pop(0)",
+          "java": "            long x = stack.removeLast();",
+          "cpp": "            long long x = st.front(); st.erase(st.begin());",
+          "javascript": "      const x = stack.shift();"
+        }
+      },
+      "text": "pop(0) or shift() takes the item at the front of the list: the oldest, the bottom plate. Here the first pop gives 3 instead of 5. That is a queue, not a stack, and it is slow too, because every other item shifts. Pop from the end.",
+      "frames": [
+        {"line":"start","vars":[["size",0]],"checks":0,"views":[{"kind":"stack","items":[]}]},
+        {"line":"push","vars":[["push",3],["top",3],["size",1]],"checks":1,"views":[{"kind":"stack","items":[3],"pushed":true}]},
+        {"line":"push","vars":[["push",8],["top",8],["size",2]],"checks":2,"views":[{"kind":"stack","items":[3,8],"pushed":true}]},
+        {"line":"push","vars":[["push",5],["top",5],["size",3]],"checks":3,"views":[{"kind":"stack","items":[3,8,5],"pushed":true}]},
+        {"line":"pop","vars":[["pop",3],["top",5],["size",2]],"checks":4,"views":[{"kind":"stack","items":[8,5],"popped":3}]},
+        {"line":"push","vars":[["push",2],["top",2],["size",3]],"checks":5,"views":[{"kind":"stack","items":[8,5,2],"pushed":true}]},
+        {"line":"pop","vars":[["pop",8],["top",2],["size",2]],"checks":6,"views":[{"kind":"stack","items":[5,2],"popped":8}]}
+      ]
+    }
+  ],
+  "recap": ["push: put on top. pop: take the top.","Last in, first out.","Keep the top at the end of the list."],
+  "keyPoints": [
+    "A stack only uses its top: push puts an item on, pop takes the newest off.",
+    "Last in, first out (LIFO).",
+    "Keep the top at the end of a list: push and pop are O(1)."
+  ],
+  "tryIt": {
+    "task": "Write stack_ops(ops): each op is \"push x\" or \"pop\". Give back the list of popped numbers in order, with -1 for a pop on an empty stack. The starter has a classic bug.",
+    "fn": "stack_ops",
+    "params": [{"name":"ops","type":"string[]"}],
+    "returns": "long[]",
+    "tests": [
+      [[["push 3","push 8","push 5","pop","push 2","pop"]],[5,2]],
+      [[["pop"]],[-1]],
+      [[["push 1","push 2","pop","pop","pop"]],[2,1,-1]]
+    ],
+    "hidden": [
+      [[[]],[]],
+      [[["push 7","pop"]],[7]],
+      [[["push 1","push 2","push 3","pop","pop"]],[3,2]],
+      [[["push -4","push 9","pop","push 6","pop","pop"]],[9,6,-4]]
+    ],
+    "starter": {
+      "python": "def stack_ops(ops):\n    stack, out = [], []\n    for op in ops:\n        parts = op.split()\n        if parts[0] == 'push':\n            stack.append(int(parts[1]))\n        elif stack:\n            out.append(stack.pop(0))\n        else:\n            out.append(-1)\n    return out\n",
+      "javascript": "function stackOps(ops) {\n  const stack = [], out = [];\n  for (const op of ops) {\n    const parts = op.split(' ');\n    if (parts[0] === 'push') stack.push(Number(parts[1]));\n    else if (stack.length) out.push(stack.shift());\n    else out.push(-1);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] stackOps(String[] ops) {\n        List<Long> stack = new ArrayList<>();\n        List<Long> out = new ArrayList<>();\n        for (String op : ops) {\n            String[] parts = op.split(\" \");\n            if (parts[0].equals(\"push\")) stack.add(Long.parseLong(parts[1]));\n            else if (!stack.isEmpty()) out.add(stack.remove(0));\n            else out.add(-1L);\n        }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> stackOps(vector<string> ops) {\n        vector<long long> st, out;\n        for (const string& op : ops) {\n            if (op.rfind(\"push\", 0) == 0) st.push_back(stoll(op.substr(5)));\n            else if (!st.empty()) {\n                out.push_back(st.front());\n                st.erase(st.begin());\n            } else out.push_back(-1);\n        }\n        return out;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def stack_ops(ops):\n    stack, out = [], []\n    for op in ops:\n        parts = op.split()\n        if parts[0] == 'push':\n            stack.append(int(parts[1]))\n        elif stack:\n            out.append(stack.pop())\n        else:\n            out.append(-1)\n    return out\n",
+      "javascript": "function stackOps(ops) {\n  const stack = [], out = [];\n  for (const op of ops) {\n    const parts = op.split(' ');\n    if (parts[0] === 'push') stack.push(Number(parts[1]));\n    else if (stack.length) out.push(stack.pop());\n    else out.push(-1);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] stackOps(String[] ops) {\n        List<Long> stack = new ArrayList<>();\n        List<Long> out = new ArrayList<>();\n        for (String op : ops) {\n            String[] parts = op.split(\" \");\n            if (parts[0].equals(\"push\")) stack.add(Long.parseLong(parts[1]));\n            else if (!stack.isEmpty()) out.add(stack.remove(stack.size() - 1));\n            else out.add(-1L);\n        }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> stackOps(vector<string> ops) {\n        vector<long long> st, out;\n        for (const string& op : ops) {\n            if (op.rfind(\"push\", 0) == 0) st.push_back(stoll(op.substr(5)));\n            else if (!st.empty()) {\n                out.push_back(st.back());\n                st.pop_back();\n            } else out.push_back(-1);\n        }\n        return out;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"pop\\(0\\)|shift\\(\\)|remove\\(0\\)|erase\\(\\s*st\\.begin\\(\\)\\s*\\)"},
+        "text": "That takes the oldest item, from the front of the list: a queue, not a stack. Pop the newest item, from the end."
+      }
+    ],
+    "hint": "Run push 1, push 2, pop by hand. Which number should come out?"
+  },
+  "practice": ["stack-queue-e5","stack-queue-e4","stack-queue-e13"]
+}

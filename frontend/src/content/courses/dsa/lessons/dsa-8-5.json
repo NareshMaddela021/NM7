@@ -1,0 +1,217 @@
+{
+  "id": "dsa-8-5",
+  "course": "dsa",
+  "chapter": 8,
+  "n": 5,
+  "title": "Deque",
+  "minutes": 5,
+  "topic": "stack-queue",
+  "goal": "Use a deque, a line open at both ends: add or remove at the front or the back in one step each.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "ops": {
+      "algo": "queueOps",
+      "input": {"ops":["push_back 1","push_back 2","push_front 0","pop_back","pop_front"],"deque":true}
+    },
+    "main": {"algo":"dequeRotate","input":{"a":[1,2,3,4,5],"k":2}},
+    "trap": {"algo":"dequeRotate","input":{"a":[1,2,3,4,5],"k":2},"variant":"wrongEnd"}
+  },
+  "race": {"mine":"Deque","simple":"Shift a plain list","unit":"moves","other":10},
+  "code": {
+    "plain": [
+      ["start","Make a deque (open at both ends)"],
+      ["push","Add at the back or at the front: one step each"],
+      ["pop","Remove from the back or from the front: one step each"],
+      [null,"To rotate right by k: repeat k % n times:"],
+      ["move","    Take the number at the back, put it at the front"],
+      ["done","Give back the deque as a list"]
+    ],
+    "python": [
+      [null,"from collections import deque"],
+      [null,""],
+      [null,"def rotate_right(a, k):"],
+      ["start","    dq = deque(a)"],
+      ["push","    # dq.append(x): back    dq.appendleft(x): front"],
+      ["pop","    # dq.pop(): back        dq.popleft(): front"],
+      [null,"    for _ in range(k % len(a)):"],
+      ["move","        dq.appendleft(dq.pop())     # back to front"],
+      ["done","    return list(dq)"]
+    ],
+    "java": [
+      [null,"List<Long> rotateRight(long[] a, long k) {"],
+      ["start","    ArrayDeque<Long> dq = new ArrayDeque<>(); for (long x : a) dq.addLast(x);"],
+      ["push","    // dq.addLast(x): back    dq.addFirst(x): front"],
+      ["pop","    // dq.pollLast(): back    dq.pollFirst(): front"],
+      [null,"    for (long s = 0; s < k % a.length; s++) {"],
+      ["move","        dq.addFirst(dq.pollLast());   // back to front"],
+      [null,"    }"],
+      ["done","    return new ArrayList<>(dq);"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<long long> rotateRight(vector<long long> a, long long k) {"],
+      ["start","    deque<long long> dq(a.begin(), a.end());"],
+      ["push","    // dq.push_back(x): back    dq.push_front(x): front"],
+      ["pop","    // dq.pop_back(): back      dq.pop_front(): front"],
+      [null,"    for (long long s = 0; s < k % (long long) a.size(); s++) {"],
+      ["move","        dq.push_front(dq.back()); dq.pop_back();   // back to front"],
+      [null,"    }"],
+      ["done","    return vector<long long>(dq.begin(), dq.end());"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function rotateRight(a, k) {"],
+      ["start","  const dq = [...a]; // (JavaScript has no built-in deque; this list works for small sizes)"],
+      ["push","  // dq.push(x): back    dq.unshift(x): front"],
+      ["pop","  // dq.pop(): back      dq.shift(): front"],
+      [null,"  for (let s = 0; s < k % a.length; s++) {"],
+      ["move","    dq.unshift(dq.pop());   // back to front"],
+      [null,"  }"],
+      ["done","  return dq;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Open at both ends",
+      "run": "ops",
+      "trace": [0,3],
+      "text": "A deque (say \"deck\") is a double-ended queue. Here 1 and 2 join at the back, then 0 joins at the front. A queue could not do that last step.",
+      "frames": [
+        {"line":"start","vars":[["size",0]],"checks":0,"views":[{"kind":"queue","items":[],"deque":true}]},
+        {"line":"push","vars":[["size",1]],"checks":1,"views":[{"kind":"queue","items":[1],"deque":true,"in":"back"}]},
+        {"line":"push","vars":[["size",2]],"checks":2,"views":[{"kind":"queue","items":[1,2],"deque":true,"in":"back"}]},
+        {"line":"push","vars":[["size",3]],"checks":3,"views":[{"kind":"queue","items":[0,1,2],"deque":true,"in":"front"}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Take from either end",
+      "run": "ops",
+      "trace": [4,5],
+      "text": "pop_back takes 2 from the back, pop_front takes 0 from the front. All four moves take one step each.",
+      "frames": [
+        {"line":"pop","vars":[["popped",2],["size",2]],"checks":4,"views":[{"kind":"queue","items":[0,1],"deque":true,"out":"back","popped":2}]},
+        {"line":"pop","vars":[["popped",0],["size",1]],"checks":5,"views":[{"kind":"queue","items":[1],"deque":true,"out":"front","popped":0}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Rotate right by 2",
+      "trace": [0,0],
+      "text": "Now a job for a deque: turn 1 2 3 4 5 right by 2 places. Each step takes the number at the back and puts it at the front.",
+      "frames": [
+        {"line":"start","vars":[["k",2],["k % n",2]],"checks":0,"views":[{"kind":"queue","items":[1,2,3,4,5],"deque":true}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "After two moves",
+      "trace": [1,1],
+      "reveal": [2,3],
+      "text": "Move 1: 5 goes from the back to the front: 5 1 2 3 4.",
+      "guess": {
+        "question": "What does the deque hold after move 2?",
+        "options": ["[4, 5, 1, 2, 3]","[3, 4, 5, 1, 2]","[5, 1, 2, 3, 4]"],
+        "answer": 0,
+        "right": "Yes. 4 is now at the back, and it moves to the front: 4 5 1 2 3.",
+        "wrong": "Move 2 takes the back number, 4, and puts it at the front: 4 5 1 2 3.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"move","vars":[["step",1],["moved",5]],"checks":1,"views":[{"kind":"queue","items":[5,1,2,3,4],"deque":true,"in":"front"}]}
+      ],
+      "revealFrames": [
+        {"line":"move","vars":[["step",2],["moved",4]],"checks":2,"views":[{"kind":"queue","items":[4,5,1,2,3],"deque":true,"in":"front"}]},
+        {"line":"done","vars":[["answer",[4,5,1,2,3]]],"checks":2,"views":[{"kind":"queue","items":[4,5,1,2,3],"deque":true}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why a deque",
+      "trace": [3,3],
+      "race": {"n":1000000,"k":1000,"mine":1000,"other":1000000000},
+      "text": "Putting a number at the front of a plain list shifts every other number. Rotating 1,000,000 numbers by 1,000 that way is about a billion moves; with a deque it is 1,000. Also, rotating by k is the same as by k % n: rotating 5 numbers by 7 is rotating by 2.",
+      "where": [
+        "The sliding window maximum (next lesson)",
+        "Undo history that also forgets the oldest steps",
+        "Breadth-first search where some moves cost 0"
+      ],
+      "frames": [
+        {"line":"done","vars":[["answer",[4,5,1,2,3]]],"checks":2,"views":[{"kind":"queue","items":[4,5,1,2,3],"deque":true}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: the wrong end",
+      "run": "trap",
+      "trace": [0,3],
+      "bug": {
+        "key": "move",
+        "text": {
+          "plain": "    Take the number at the front, put it at the back",
+          "python": "        dq.append(dq.popleft())",
+          "java": "        dq.addLast(dq.pollFirst());",
+          "cpp": "        dq.push_back(dq.front()); dq.pop_front();",
+          "javascript": "    dq.push(dq.shift());"
+        }
+      },
+      "text": "Taking from the front and putting at the back turns the list left, not right: 3 4 5 1 2 instead of 4 5 1 2 3. With a deque, decide which end each number leaves from and which end it joins.",
+      "frames": [
+        {"line":"start","vars":[["k",2],["k % n",2]],"checks":0,"views":[{"kind":"queue","items":[1,2,3,4,5],"deque":true}]},
+        {"line":"move","vars":[["step",1],["moved",1]],"checks":1,"views":[{"kind":"queue","items":[2,3,4,5,1],"deque":true,"in":"back"}]},
+        {"line":"move","vars":[["step",2],["moved",2]],"checks":2,"views":[{"kind":"queue","items":[3,4,5,1,2],"deque":true,"in":"back"}]},
+        {"line":"done","vars":[["answer",[3,4,5,1,2]]],"checks":2,"views":[{"kind":"queue","items":[3,4,5,1,2],"deque":true}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A deque adds and removes at both ends in O(1).",
+    "Rotate right: back to front, k % n times.",
+    "Check which end you take from."
+  ],
+  "keyPoints": [
+    "A deque adds and removes at both the front and the back, one step each.",
+    "Rotating right moves the back number to the front, k % n times.",
+    "A plain list shifts every item when you add at its front; a deque does not."
+  ],
+  "tryIt": {
+    "task": "Write rotate_right(nums, k): turn the list right by k places with a deque (the last number comes to the front each step) and give back the list. The starter has a classic bug.",
+    "fn": "rotate_right",
+    "params": [{"name":"nums","type":"long[]"},{"name":"k","type":"long"}],
+    "returns": "long[]",
+    "tests": [[[[1,2,3,4,5],2],[4,5,1,2,3]],[[[1,2,3],4],[3,1,2]],[[[],3],[]]],
+    "hidden": [
+      [[[7],5],[7]],
+      [[[1,2],0],[1,2]],
+      [[[1,2,3,4],1],[4,1,2,3]],
+      [[[5,6,7],3],[5,6,7]],
+      [[[9,8,7,6],6],[7,6,9,8]]
+    ],
+    "starter": {
+      "python": "from collections import deque\n\n\ndef rotate_right(nums, k):\n    if not nums:\n        return []\n    dq = deque(nums)\n    for _ in range(k % len(nums)):\n        dq.append(dq.popleft())\n    return list(dq)\n",
+      "javascript": "function rotateRight(nums, k) {\n  if (!nums.length) return [];\n  const dq = [...nums];\n  for (let s = 0; s < k % nums.length; s++) {\n    dq.push(dq.shift());\n  }\n  return dq;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] rotateRight(long[] nums, long k) {\n        if (nums.length == 0) return nums;\n        ArrayDeque<Long> dq = new ArrayDeque<>();\n        for (long x : nums) dq.addLast(x);\n        for (long s = 0; s < k % nums.length; s++) {\n            dq.addLast(dq.pollFirst());\n        }\n        long[] out = new long[nums.length];\n        int i = 0;\n        for (long x : dq) out[i++] = x;\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> rotateRight(vector<long long> nums, long long k) {\n        if (nums.empty()) return nums;\n        deque<long long> dq(nums.begin(), nums.end());\n        for (long long s = 0; s < k % (long long) nums.size(); s++) {\n            dq.push_back(dq.front());\n            dq.pop_front();\n        }\n        return vector<long long>(dq.begin(), dq.end());\n    }\n};\n"
+    },
+    "solution": {
+      "python": "from collections import deque\n\n\ndef rotate_right(nums, k):\n    if not nums:\n        return []\n    dq = deque(nums)\n    for _ in range(k % len(nums)):\n        dq.appendleft(dq.pop())\n    return list(dq)\n",
+      "javascript": "function rotateRight(nums, k) {\n  if (!nums.length) return [];\n  const dq = [...nums];\n  for (let s = 0; s < k % nums.length; s++) {\n    dq.unshift(dq.pop());\n  }\n  return dq;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] rotateRight(long[] nums, long k) {\n        if (nums.length == 0) return nums;\n        ArrayDeque<Long> dq = new ArrayDeque<>();\n        for (long x : nums) dq.addLast(x);\n        for (long s = 0; s < k % nums.length; s++) {\n            dq.addFirst(dq.pollLast());\n        }\n        long[] out = new long[nums.length];\n        int i = 0;\n        for (long x : dq) out[i++] = x;\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> rotateRight(vector<long long> nums, long long k) {\n        if (nums.empty()) return nums;\n        deque<long long> dq(nums.begin(), nums.end());\n        for (long long s = 0; s < k % (long long) nums.size(); s++) {\n            dq.push_front(dq.back());\n            dq.pop_back();\n        }\n        return vector<long long>(dq.begin(), dq.end());\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {
+          "code": "append\\(dq\\.popleft\\(\\)\\)|push\\(dq\\.shift\\(\\)\\)|addLast\\(dq\\.pollFirst\\(\\)\\)|push_back\\(dq\\.front\\(\\)\\)"
+        },
+        "text": "Front to back turns the list left. To turn it right, take the last number (the back) and put it at the front."
+      }
+    ],
+    "hint": "Do [1, 2, 3] with k = 1 by hand. Which number should end up first?"
+  },
+  "practice": ["stack-queue-e11","stack-queue-e18","stack-queue-m4"]
+}
