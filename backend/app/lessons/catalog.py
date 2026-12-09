@@ -227,6 +227,33 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end W1 ----
 
+# ---- W2: How the web works and APIs, chapters 4 to 6 (URLs and data, APIs, Logging in: 14 more lessons) and the
+# Medium API practice tasks (api-m<n>, checks in app/practice_api/tasks/medium.json).
+LESSONS["web"] += (
+    "web-4-1", "web-4-2", "web-4-3", "web-4-4",
+    "web-5-1", "web-5-2", "web-5-3", "web-5-4", "web-5-5",
+    "web-6-1", "web-6-2", "web-6-3", "web-6-4", "web-6-5",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "web-4-1": ("api-e7", "api-m3", "api-m30"),
+        "web-4-2": ("api-m1", "api-m2", "api-m4"),
+        "web-4-3": ("api-m7", "api-m8", "api-m9"),
+        "web-4-4": ("api-m10", "api-m11", "api-m20"),
+        "web-5-1": ("api-e9", "api-m13", "api-m14"),
+        "web-5-2": ("api-m12", "api-m6", "api-m15"),
+        "web-5-3": ("api-m16", "api-m17", "api-m18"),
+        "web-5-4": ("api-m23", "api-m24", "api-m5"),
+        "web-5-5": ("api-m28", "api-m29", "api-m27"),
+        "web-6-1": ("api-m31", "api-m35", "api-m34"),
+        "web-6-2": ("api-m34", "api-m31", "api-m32"),
+        "web-6-3": ("api-m33", "api-m35", "api-m32"),
+        "web-6-4": ("api-m32", "api-m33", "api-m31"),
+        "web-6-5": ("api-m33", "api-m32", "api-m34"),
+    }
+)  # fmt: skip
+# ---- end W2 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""
