@@ -20,8 +20,9 @@ const courseOfId = (id) => String(id || '').split('-')[0];
 const plain = (l, course = courseOfId(l?.id)) => (l ? { id: l.id, title: l.title, chapter: l.chapter, n: l.n, live: l.live, course, to: lessonPath(course, l.id) } : null);
 
 /** Every planned lesson on a practice topic, in course order (live or not: { id, title, chapter, n, live, course, to }):
- *  an SQL practice topic, or with course DSA a Coding practice topic. */
-export const topicLessons = (topic, course = SQL) => (courseById(course)?.lessons || []).filter((l) => TOPIC_OF[course][l.id] === topic).map((l) => plain(l, course));
+ *  an SQL practice topic, or with course DSA a Coding practice topic. A course with no topic links (Excel, Web) or
+ *  no course (Aptitude, AI) gives none. */
+export const topicLessons = (topic, course = SQL) => (courseById(course)?.lessons || []).filter((l) => (TOPIC_OF[course] || {})[l.id] === topic).map((l) => plain(l, course));
 /** The DSA lessons on a Coding practice topic (its See how it works card). */
 export const codingTopicLessons = (topic) => topicLessons(topic, DSA);
 

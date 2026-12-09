@@ -3,33 +3,79 @@
 // coding problem pages: Review: <lesson> (suggested after 2 wrong Submits). Daily practice: Today's lesson. Home: Start
 // the SQL course, then Continue your course (SQL or DSA). Learning paths: the course tasks of an SQL or DSA step. Mock
 // test report, the SQL Challenge and contests: lesson links. English only, like the practice pages.
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcArrowRight, IcBook, IcCheck, IcPlay } from '../../../components/icons';
 import { SQL, continueCourse, courseTasks, isCourseStep, liveLessons, startCourse, topicLessons } from '../../../lib/lessons/links';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useLessons } from '../../../lib/lessons/store';
+import { courseById } from '../../../lib/lessons';
 import '../../../styles/courses.css';
+
+/** The most lessons "See how it works" lists before "Show all". */
+export const HOW_MAX = 5;
+
+/** Lessons grouped by chapter, in the order given: [{ n, title, lessons }] (the chapter's title from the course plan). */
+export function byChapter(lessons, course) {
+  const c = courseById(course);
+  const out = [];
+  for (const l of lessons || []) {
+    let g = out[out.length - 1];
+    if (!g || g.n !== l.chapter) {
+      g = { n: l.chapter, title: c?.chapters.find((ch) => ch.n === l.chapter)?.title || '', lessons: [] };
+      out.push(g);
+    }
+    g.lessons.push(l);
+  }
+  return out;
+}
 
 /** SQL or Coding practice topic page: "See how it works", the topic's lessons of the course (SQL, or DSA for Coding
  *  practice): live ones linked, a count of those still to come. */
 export function TopicLessons({ topic, course = SQL }) {
+  return <HowItWorks lessons={topicLessons(topic, course)} course={course} />;
+}
+
+/** The "See how it works" card for any course's lessons (SQL, DSA, Excel, Web; a course with no lessons shows
+ *  nothing): one row per live lesson (chapter.number, title, minutes, a Done tick), grouped by chapter, at most
+ *  HOW_MAX until "Show all". The heading keeps clear of the fixed top bar when the page scrolls to it. */
+export function HowItWorks({ lessons, course, testid = 'cx-topic-lessons' }) {
   const { done } = useLessons();
-  const all = topicLessons(topic, course);
-  const live = all.filter((l) => l.live);
+  const [all, setAll] = useState(false);
+  const hid = useId();
+  const live = (lessons || []).filter((l) => l.live);
   if (!live.length) return null;
-  const soon = all.length - live.length;
+  const soon = (lessons || []).length - live.length;
+  const minutes = courseById(course)?.minutesPerLesson || 5;
+  const groups = byChapter(all ? live : live.slice(0, HOW_MAX), course);
   return (
-    <section className="px-card cx-links" aria-labelledby="cx-h-how" data-testid="cx-topic-lessons">
-      <span className="row g8 small muted"><IcPlay size={16} />5-minute animated lessons</span>
-      <h3 className="px-card-title" id="cx-h-how">See how it works</h3>
-      <ul className="cx-link-list">
-        {live.map((l) => (
-          <li key={l.id}>
-            <Link to={l.to} data-testid={`cx-topic-lesson-${l.id}`}>{l.chapter}.{l.n} {l.title}</Link>
-            {done?.[l.id] && <span className="px-solved"><IcCheck size={14} />Done</span>}
-          </li>
-        ))}
-      </ul>
+    <section className="px-card cx-how" aria-labelledby={hid} data-testid={testid}>
+      <div className="cx-how-head">
+        <h3 className="px-card-title" id={hid}>See how it works</h3>
+        <span className="row g8 small muted"><IcPlay size={16} />{minutes}-minute animated lessons</span>
+      </div>
+      {groups.map((g) => (
+        <div key={g.n} className="cx-how-group" role="group" aria-label={g.title ? `Chapter ${g.n}: ${g.title}` : `Chapter ${g.n}`}>
+          <span className="xs muted cx-how-ch" aria-hidden="true">Chapter {g.n}{g.title ? `: ${g.title}` : ''}</span>
+          <ul className="cx-how-list">
+            {g.lessons.map((l) => (
+              <li key={l.id}>
+                <Link className="cx-how-row" to={l.to} data-testid={`cx-topic-lesson-${l.id}`} data-done={done?.[l.id] ? '1' : undefined}>
+                  <span className="cx-how-num">{l.chapter}.{l.n}</span>{' '}
+                  <span className="cx-how-title">{l.title}</span>{' '}
+                  <span className="xs muted cx-how-min">{minutes} min</span>
+                  {done?.[l.id] && <>{' '}<span className="px-solved cx-how-done"><IcCheck size={14} />Done</span></>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {live.length > HOW_MAX && (
+        <button type="button" className="btn btn-ghost btn-sm cx-how-more" aria-expanded={all} onClick={() => setAll(!all)} data-testid="cx-topic-all">
+          {all ? 'Show fewer' : `Show all ${live.length} lessons`}
+        </button>
+      )}
       {soon > 0 && <span className="xs muted" data-testid="cx-topic-soon">{soon} more {soon === 1 ? 'lesson' : 'lessons'} on this topic coming soon.</span>}
     </section>
   );

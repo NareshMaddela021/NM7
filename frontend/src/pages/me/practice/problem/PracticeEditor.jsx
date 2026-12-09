@@ -3,11 +3,14 @@
 // from EditorTools), any notes under it (children), and the editor itself (playground/CodeEditor: Monaco with line
 // numbers; a plain text box when Monaco can't load). The page keeps the code, runs it and lays out the panels; this
 // only draws the editor part, so every page that writes code looks and works the same.
+// more: the toolbar is one row, the picker and a More menu (problem/MoreMenu) holding Format, Reset and the view
+// tools; the practice problem pages use it so the toolbar never wraps (off by default: the old toolbar).
 // Backward compatible by design: every prop has the old page's default, and the test ids are passed in by the page.
 import { useState } from 'react';
 import { IcEdit, IcRefresh } from '../../../../components/icons';
 import CodeEditor from '../../../playground/CodeEditor';
 import { ViewTools } from './EditorTools';
+import MoreMenu from './MoreMenu';
 import '../../../../styles/practice.css';
 
 /**
@@ -18,7 +21,7 @@ import '../../../../styles/practice.css';
  */
 export default function PracticeEditor({
   toolsLabel = 'Code tools', picker, onFormat, formatDisabled = false, formatTestid = 'pp-format', formatLabel = 'Format',
-  onReset, resetDisabled = false, resetTestid = 'pp-reset', resetLabel = 'Reset', view, children,
+  onReset, resetDisabled = false, resetTestid = 'pp-reset', resetLabel = 'Reset', view, more = false, children,
   boxRef, boxClass = '', boxStyle, ready = true, waiting = 'Loading your code...',
   editorRef, file, text, docKey, onChange, tabSize = 2, label, loadingText = 'Loading the editor...', failedText = 'The editor did not load.',
   onSelection, onCursor, onState, plain = {}, Editor = CodeEditor,
@@ -26,6 +29,13 @@ export default function PracticeEditor({
   const [state, setState] = useState('loading');
   const tell = (s) => { setState(s); onState?.(s); };
   const dark = !!view?.dark;
+  // Format and Reset: in the toolbar, or in the More menu (close shuts it after one is used)
+  const tools = (close) => (
+    <>
+      {onFormat && <button type="button" className="pp-tool" onClick={() => { onFormat(); close?.(); }} disabled={formatDisabled} data-testid={formatTestid}><IcEdit size={16} />{formatLabel}</button>}
+      {onReset && <button type="button" className="pp-tool" onClick={() => { onReset(); close?.(); }} disabled={resetDisabled} data-testid={resetTestid}><IcRefresh size={16} />{resetLabel}</button>}
+    </>
+  );
   return (
     <>
       <div className="pp-bar" role="toolbar" aria-label={toolsLabel}>
@@ -37,9 +47,18 @@ export default function PracticeEditor({
             </select>
           </label>
         )}
-        {onFormat && <button type="button" className="pp-tool" onClick={onFormat} disabled={formatDisabled} data-testid={formatTestid}><IcEdit size={16} />{formatLabel}</button>}
-        {onReset && <button type="button" className="pp-tool" onClick={onReset} disabled={resetDisabled} data-testid={resetTestid}><IcRefresh size={16} />{resetLabel}</button>}
-        {view && <ViewTools {...view} />}
+        {more ? (
+          <MoreMenu
+            {...(view || {})}
+            setPrefs={view?.setPrefs || (() => {})}
+            tools={(close) => tools(close)}
+          />
+        ) : (
+          <>
+            {tools()}
+            {view && <ViewTools {...view} />}
+          </>
+        )}
       </div>
       {children}
       <div ref={boxRef} className={`pp-editor ${boxClass} ${dark ? 'dark' : ''}`.replace(/\s+/g, ' ').trim()} style={boxStyle} data-testid="pp-editor-box">
