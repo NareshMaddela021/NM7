@@ -19,12 +19,21 @@ vi.mock('../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{title}<
 const { default: CoursesHome } = await import('./CoursesHome');
 const { default: CoursePage } = await import('./CoursePage');
 const { default: LessonPage } = await import('./LessonPage');
+const { default: lesson11 } = await import('../../../content/courses/sql/lessons/sql-1-1.json');
 
 let host; let root;
 const q = (id) => host.querySelector(`[data-testid="${id}"]`);
 const click = async (id) => { await act(async () => { q(id).click(); }); };
-const flush = async () => { for (let i = 0; i < 5; i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 0)); }); };
-const show = async (path) => {
+// Wait for the page to be ready by its own state (a lesson loads through a dynamic import), never for a fixed number of
+// ticks: under a loaded full run a fixed count can end before the import resolves.
+// Each round is its own act(), so React renders what the import resolved before the next look.
+const ready = async (sel) => {
+  for (let i = 0; i < 2000 && !host.querySelector(sel); i += 1) {
+    await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+  }
+  if (!host.querySelector(sel)) throw new Error(`the page never showed ${sel}`);
+};
+const show = async (path, sel = '[data-testid="cx-label"], [role="alert"], [data-testid^="cx-card-"], [data-testid="cx-cert"]') => {
   await act(async () => {
     root.render(
       <MemoryRouter initialEntries={[path]}>
@@ -36,8 +45,7 @@ const show = async (path) => {
       </MemoryRouter>,
     );
   });
-  await flush();
-  for (let i = 0; i < 50 && /Loading the lesson/.test(host.textContent); i += 1) await flush(); // a lesson file is a lazy chunk
+  await ready(sel);
 };
 
 beforeEach(() => {
@@ -123,13 +131,11 @@ describe('Lesson page: Watch', () => {
 
   it('lesson 1: the right answer says so', async () => {
     await show('/me/courses/sql/sql-1-1');
-    let guard = 0;
-    while (!q('cx-guess') && guard < 10) { await click('cx-next'); guard += 1; }
-    const right = host.querySelector('[data-testid="cx-guess"]') && [...host.querySelectorAll('.cx-option')];
-    expect(right.length).toBeGreaterThan(1);
-    const { default: lesson } = await import('../../../content/courses/sql/lessons/sql-1-1.json');
-    const g = lesson.steps.find((s) => s.guess).guess;
-    await click(`cx-opt-${g.answer}`);
+    const at = lesson11.steps.findIndex((s) => s.guess);
+    for (let i = 0; i < at; i += 1) await click('cx-next');
+    expect(q('cx-label').textContent).toBe('Your guess');
+    expect(host.querySelectorAll('.cx-option').length).toBeGreaterThan(1);
+    await click(`cx-opt-${lesson11.steps[at].guess.answer}`);
     expect(q('cx-feedback').textContent).toMatch(/^Right/);
   });
 
