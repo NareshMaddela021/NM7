@@ -39,7 +39,7 @@ const OVERVIEW = {
   branches: ['CSE', 'ECE'],
   groups: [{ id: 'g1', name: 'B.Tech 2026' }, { id: 'g2', name: 'B.Tech 2027' }],
   rules: { readyPct: 60, quietDays: 14 },
-  courses: { students: 12, avgLessons: 4.5, hardest: [{ lesson: 'sql-3-3', students: 5, avgTries: 3.2 }, { lesson: 'sql-9-9', students: 3, avgTries: 1 }, { lesson: 'dsa-13-6', students: 4, avgTries: 2.5 }] },
+  courses: { students: 12, avgLessons: 4.5, hardest: [{ lesson: 'sql-3-3', students: 5, avgTries: 3.2 }, { lesson: 'sql-9-9', students: 3, avgTries: 1 }, { lesson: 'dsa-13-6', students: 4, avgTries: 2.5 }, { lesson: 'web-8-3', students: 3, avgTries: 2 }] },
   privacy: 'from the server',
 };
 const ROWS = [
@@ -100,6 +100,7 @@ describe('student practice page', () => {
     expect(hard[0]).toBe('SQL 3.3 LEFT JOIN3.2 runs · 5 students');
     expect(hard[1]).toContain('sql-9-9');
     expect(hard[2]).toBe('DSA 13.6 Dijkstra2.5 runs · 4 students'); // DSA, visually lessons too
+    expect(hard[3]).toBe('WEB 8.3 XSS2 runs · 3 students'); // How the web works and APIs lessons too (W3)
     expect(host.textContent).not.toMatch(/@|resume link|Applications/);
     expect($('sp-table').textContent).toContain('SQL: Joins (90%)');
     expect($('sp-table').textContent).toContain('Never');

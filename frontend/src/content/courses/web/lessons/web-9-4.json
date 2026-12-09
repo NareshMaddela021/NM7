@@ -1,0 +1,219 @@
+{
+ "id": "web-9-4",
+ "course": "web",
+ "chapter": 9,
+ "n": 4,
+ "title": "Interview: design a simple API",
+ "minutes": 5,
+ "level": "advanced",
+ "goal": "Design a small API out loud the way interviewers expect: the things it keeps, the paths, the methods and the answers.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "trade-off"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "The question",
+   "text": "Design the API for a job board where students apply to jobs. Start by naming the things it keeps: jobs, students and applications. Each gets a plural path: /api/jobs, /api/students, /api/applications.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "jobs, students, applications",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Methods for each",
+   "text": "GET /api/jobs lists jobs, GET /api/jobs/2 reads one, POST /api/jobs creates one, PUT /api/jobs/2 replaces it and DELETE /api/jobs/2 removes it. The same five lines work for every kind of thing.",
+   "frames": [
+    {
+     "wire": {
+      "request": "POST /api/applications HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\"studentId\": 2, \"jobId\": 4}",
+      "response": "HTTP/1.1 201 Created\nLocation: /api/applications/6\nContent-Type: application/json"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Answers and status codes",
+   "text": "Say what comes back: 200 with the item, 201 Created with a Location header for a new one, 204 after a delete, 404 for a missing id, 422 when a field is wrong.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/applications",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "INSERT application",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201 Created",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Safe to repeat?",
+   "text": "A request is idempotent when sending it twice leaves things the same as sending it once.",
+   "frames": [],
+   "guess": {
+    "question": "Which of these is NOT idempotent?",
+    "options": [
+     "GET /api/jobs/2",
+     "PUT /api/jobs/2 with the same data",
+     "DELETE /api/jobs/2",
+     "POST /api/applications"
+    ],
+    "answer": 3,
+    "right": "Every POST creates a new item, so two POSTs make two applications. GET, PUT and DELETE end in the same state.",
+    "wrong": "POST creates a new item each time: send it twice and you get two applications. The others end in the same state."
+   }
+  },
+  {
+   "label": "concept",
+   "title": "Lists that grow: limit and page",
+   "text": "A list of 100,000 jobs can't come back at once. Offer ?limit=20&page=3 and filters such as ?city=Pune, and say so before the interviewer asks.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?city=Pune&limit=20",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "20 jobs + X-Total-Count",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: verbs in the path",
+   "text": "Paths like /getJobs or /deleteJob/2 repeat what the method already says. Use nouns in the path and let the method be the verb. Then say the trade-offs: what you chose, what it costs, and what you would change for many more people.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /getJobs",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs",
+      "kind": "ask"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Name the things and give each a plural path.",
+  "Methods are the verbs; status codes tell the result.",
+  "Mention limits, pages, filters and trade-offs."
+ ],
+ "keyPoints": [
+  "Nouns in paths, verbs in methods.",
+  "Idempotent: twice is the same as once (GET, PUT, DELETE).",
+  "201 Created comes with a Location header."
+ ],
+ "tryIt": {
+  "task": "Use the design: create an application for student 2 to job 4 with POST /api/applications. The starter forgot the jobId.",
+  "start": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/applications",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"studentId\": 2\n}"
+  },
+  "check": {
+   "method": "POST",
+   "path": "/api/applications",
+   "status": 201,
+   "body": {
+    "has": {
+     "studentId": 2,
+     "jobId": 4
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 422
+    },
+    "text": "A field is missing. An application needs both studentId and jobId: add \"jobId\": 4."
+   },
+   {
+    "when": {
+     "failed": "body"
+    },
+    "text": "Student 2 and job 4: check both numbers."
+   }
+  ],
+  "hint": "The data should be {\"studentId\": 2, \"jobId\": 4}",
+  "solution": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/applications",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"studentId\": 2,\n  \"jobId\": 4\n}"
+  }
+ },
+ "practice": [
+  "api-h27",
+  "api-h30",
+  "api-h21"
+ ]
+}

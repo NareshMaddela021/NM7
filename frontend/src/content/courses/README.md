@@ -373,6 +373,27 @@ Split in two so the server never sends a right answer to the browser: the words 
 same ids, that every right request passes on a fresh sandbox and every wrong one fails. Practice at
 `/me/practice/api`; a solve is saved in `api_practice` and counts for lesson done (`catalog.API_PRACTICE_COURSES`).
 
+## Chapters 7 to 9, quizzes, certificate and connections (W3)
+
+- Chapters 7 to 9 (Speed, Security, Real apps and interviews; 14 lessons, ids in the `catalog.py` W3 block) and 33 Hard
+  tasks (`api-h1` to `api-h33`: caching with ETag and If-None-Match, filters, pages and versions, signing in with a
+  token, Origin, text kept as typed, PUT that replaces everything, and "fix it" requests). Their words are in
+  `glossary/ch7.json` to `ch9.json`. The security lessons teach the idea and the defence only, with examples on the
+  sandbox and made-up names; no working attack aimed at a real website.
+- Quizzes: `quizzes/web-q0.json` to `web-q9.json` (chapter 0 to 9; `chapter.quiz` in `course.json`), keys in
+  `quiz_keys.json`, `QUIZZES["web"]` in `catalog.py`. The glossary test checks that a quiz uses only words taught by the
+  end of its chapter. The quizzes for chapters 4 to 6 were written from the plan's lesson titles before W2 was in
+  (their files say so in `_note`); check them against W2's glossary.
+- Certificate: `certificate` in `course.json`, earned like SQL's and DSA's once all 44 lessons and all 10 quizzes are
+  done (so only once W1, W2 and W3 are all in); on the Job Profile only with "Show my course certificates" on.
+- Connections (`src/lib/lessons/links.js`, data in `web/links.json`): a Networking and security question's explanation
+  shows Review: <the first live lesson that lists it in `mcqs`> (`review`, kept equal to the lessons by a test); SQL
+  lesson 1's side column links What happens when you type a URL (`related`); Home's Start and Continue cards count web
+  lessons; the Full Stack Developer path's web steps get course tasks (`WEB_STEPS`: chapters 0 to 3, 4 to 6, 7 to 9).
+  Daily practice's Today's lesson, the coordinator Practice page and Admin, Practice, Courses read the live web lessons
+  like the others (Admin's preview shows a web lesson's Try it request). No new stored data: quiz results use
+  `course_quizzes` like SQL's and DSA's.
+
 ## Stored data (DPDP)
 
 - `practice_api_sandbox`: one student's changed fake data. Deleted 7 days after the last change (owner can set 1 to 30;

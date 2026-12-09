@@ -5,7 +5,7 @@
 // and a CSV download. The server (app/college/practice.py) decides everything: who may look (coordinators of this
 // college, only with the feature on), who is shown (consenting members only) and what (practice data only: never
 // resumes, applications or email addresses). Opening the page and every CSV download go to the Activity log.
-// nm7 Courses (K3, DSA in D3): course progress per student (lessons finished, in the table) and the batch's hardest lessons (the
+// nm7 Courses (K3, DSA in D3, web in W3): course progress per student (lessons finished, in the table) and the batch's hardest lessons (the
 // most Try it runs before the right one; a lesson needs 3 students), from the same consenting members only.
 // Layout follows the other college pages (Placement dashboard tiles, cards and tables); the approved mock-ups were
 // not available as files.
@@ -97,14 +97,14 @@ export function WeakTopics({ topics }) {
 export function CourseProgress({ c }) {
   if (!c) return null;
   return (
-    <MeCard title="Course progress" icon={<IcCap />} sub="nm7 Courses: SQL, step by step and DSA, visually. The hardest lessons took the most Try it runs before the right answer; a lesson shows once 3 students finished it." testid="sp-courses">
+    <MeCard title="Course progress" icon={<IcCap />} sub="nm7 Courses: SQL, step by step, DSA, visually and How the web works and APIs. The hardest lessons took the most Try it runs before the right answer; a lesson shows once 3 students finished it." testid="sp-courses">
       {!c.students ? <Empty compact shape="college" tint="college" title="No lessons finished yet.">Course progress shows here once students finish lessons.</Empty> : (
         <div className="stack g12">
           <span className="small" data-testid="sp-course-line">{num(c.students)} student{c.students === 1 ? '' : 's'} in a course · {c.avgLessons} lessons finished on average</span>
           {c.hardest?.length > 0 && (
             <ol className="sp-bars" data-testid="sp-hardest">
               {c.hardest.map((h) => {
-                const course = String(h.lesson).split('-')[0]; // sql-3-3 or dsa-13-2
+                const course = String(h.lesson).split('-')[0]; // sql-3-3, dsa-13-2 or web-8-2
                 const l = lessonInfo(course, h.lesson);
                 return (
                   <li key={h.lesson} className="sp-bar">

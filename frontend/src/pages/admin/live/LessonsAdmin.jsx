@@ -1,6 +1,6 @@
 // Admin -> Practice -> Courses (nm7 Courses K3; backend app/lessons/admin.py, "jobs" access, every change audit
 // logged). Every course with its live lessons in order: students who finished each one, the average Try it runs, the
-// drop-off from the lesson before, Hidden, and the fields with edited words (SQL and DSA, visually). Open a lesson to
+// drop-off from the lesson before, Hidden, and the fields with edited words (SQL, DSA, visually and How the web works and APIs). Open a lesson to
 // preview it (its steps, SQL and Try it (a DSA lesson's in Python), with the edited words laid over the file) and to:
 //  - Hide it: it disappears for students (course page, links, Daily practice) and everyone's progress is kept.
 //  - Edit its words: title, goal, step titles and narration, Guess questions and replies, recap lines, key points, Try it's task
@@ -16,8 +16,13 @@ import { applyText, courseById, loadLesson, textFields } from '../../../lib/less
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
-/** Try it's solution to preview: SQL's is one query; a DSA lesson's is code per language (Python shown). */
-export const solutionText = (s) => (typeof s === 'string' ? s : s?.python || '');
+/** Try it's solution to preview: SQL's is one query; a DSA lesson's is code per language (Python shown); a web lesson's
+ *  is a request (method and address, headers, body: How the web works and APIs, W3). */
+export const solutionText = (s) => {
+  if (typeof s === 'string') return s;
+  if (s?.url) return [`${s.method} ${s.url}`, ...(s.headers || []).map((h) => `${h.name}: ${h.value}`), ...(s.body ? ['', s.body] : [])].join('\n');
+  return s?.python || '';
+};
 
 /** "40%" or a dash. */
 const share = (v) => (v === null || v === undefined ? '—' : `${v}%`);

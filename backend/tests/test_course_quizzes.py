@@ -190,3 +190,41 @@ async def test_dsa_quizzes_and_certificate_work_like_sql():
     assert cert["earned"] is True and cert["lessons"] == 83 and cert["quizzes"] == 16
     got = await card_record(db, UID, "course", "dsa")
     assert got["card"]["route"] == "/me/courses/dsa" and "DSA, visually" in got["action"]
+
+
+async def test_web_quizzes_and_certificate(monkeypatch):
+    """How the web works and APIs (W3): 10 chapter quizzes (chapters 0 to 9) marked on the server, 10 points once each,
+    and the certificate once all 44 lessons are done and every quiz is passed; one quiz short is not enough. W2 adds
+    chapters 4 to 6, so until it is in, the plan's ids stand in for the live list."""
+    from app.social.practice import card_record
+
+    assert C.QUIZZES["web"] == {f"web-ch{n}": f"web-q{n}" for n in range(0, 10)}
+    db = FakeDB()
+    r = await L.take_quiz("web-q8", L.QuizIn(answers=right_answers("web-q8")), AUTH, db)
+    assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("web-q8")
+    assert db[COURSE_QUIZZES].docs[f"{UID}:web-q8"]["course"] == "web"
+    plan = json.loads((CONTENT / "web" / "course.json").read_text(encoding="utf-8"))
+    every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
+    assert len(every) == C.PLANNED["web"] == 44
+    assert set(C.LESSONS["web"]) <= set(every)
+    monkeypatch.setitem(C.LESSONS, "web", every)
+    for lesson in every:
+        doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
+        await db[LESSON_PROGRESS].insert_one(doc)
+    quizzes = list(C.QUIZZES["web"].values())
+    for quiz in quizzes[:-1]:
+        await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
+    assert await L.finished(db, UID, "web") is False  # every lesson done, one quiz missing
+    with pytest.raises(ApiError):
+        await card_record(db, UID, "course", "web")
+    r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
+    cert = r["certificates"]["web"]
+    assert cert["earned"] is True and cert["lessons"] == 44 and cert["quizzes"] == 10
+    got = await card_record(db, UID, "course", "web")
+    assert got["card"]["route"] == "/me/courses/web" and "How the web works and APIs" in got["action"]
+    # the pure rule: every lesson and every quiz, never one short
+    done = dict.fromkeys(every, AT)
+    passed = dict.fromkeys(quizzes, AT)
+    assert C.certificate("web", done, passed)["earned"] is True
+    assert C.certificate("web", done, dict(list(passed.items())[1:]))["earned"] is False
+    assert C.certificate("web", dict(list(done.items())[1:]), passed)["earned"] is False
