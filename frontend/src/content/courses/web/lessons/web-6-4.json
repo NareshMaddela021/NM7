@@ -1,0 +1,248 @@
+{
+ "id": "web-6-4",
+ "course": "web",
+ "chapter": 6,
+ "n": 4,
+ "title": "Tokens (JWT)",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "Log in once and carry a pass: what a token is, how to send it, what is inside a JWT, and who may do what.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "token",
+  "JWT",
+  "authorization"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "A pass you carry",
+   "text": "A token is a long string the server gives you after you log in. You send it with every request, and the server checks it to know who you are, often without looking anything up.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/login",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "{\"token\": \"practice-token-1\"}",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The Authorization header",
+   "text": "Apps send the token in a header: Authorization: Bearer, a space, then the token. Bearer means whoever holds this pass. Phone apps and APIs use this far more than cookies.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/me + Authorization",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: Asha Rao",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/me HTTP/1.1\nHost: practice.nm7.si\nAuthorization: Bearer practice-token-1",
+      "response": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\": 1, \"name\": \"Asha Rao\", \"email\": \"asha@example.test\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Inside a JWT",
+   "text": "A JWT, a JSON Web Token, is three parts joined by dots: a header, a payload of JSON like {\"sub\": 1, \"exp\": 1767225600}, and a signature. Anyone can read the payload. Only the server can make the signature, so changing one letter makes the check fail.",
+   "frames": [
+    {
+     "notes": {
+      "browser": "header . payload . signature"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "eyJhbGci... . eyJzdWIi... . SflKxw...",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Who you are, then what you may do",
+   "text": "Authentication answers who you are. Authorization answers what you may do: a student may read her own applications, but not change another student's. Servers check both on every request.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "PUT /api/students/2 (as Asha)",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "403 Forbidden",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "A changed payload",
+   "text": "Ravi opens his JWT, changes \"sub\": 2 to \"sub\": 1 to look like Asha, and sends it.",
+   "frames": [],
+   "guess": {
+    "question": "What happens?",
+    "options": [
+     "The server refuses it: the signature no longer matches",
+     "He is treated as Asha",
+     "Nothing changes: he stays Ravi"
+    ],
+    "answer": 0,
+    "right": "The signature was made for the old payload. Change anything and the check fails: 401.",
+    "wrong": "Anyone can edit the payload, but nobody can make a new signature without the server's secret. The check fails: 401."
+   },
+   "revealFrames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "token with sub changed",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "401 Unauthorized",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: Bearer and where the token goes",
+   "text": "Write Authorization: Bearer, one space, then the token. Leave out Bearer and the practice server answers 401. Never put a token in the URL, where it stays in the history, and never put a password in a JWT: anyone can read it.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "Authorization: practice-token-1",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "401: That token is not valid.",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "A token is a pass you send with every request.",
+  "Send it as Authorization: Bearer and the token.",
+  "A JWT can be read by anyone but changed by nobody unnoticed."
+ ],
+ "keyPoints": [
+  "Token: a pass sent with each request.",
+  "Send it as Authorization: Bearer <token>.",
+  "JWT: header, payload, signature; readable, but not changeable unnoticed.",
+  "Authentication is who you are; authorization is what you may do."
+ ],
+ "tryIt": {
+  "task": "The practice server gave Asha the token practice-token-1 (a pretend one; a real JWT is much longer). Use it to ask GET /api/me who you are. The tester left out a word in the header value: fix it, then press Send.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/me",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "practice-token-1"
+    }
+   ],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/me",
+   "requestHeaders": {
+    "Authorization": "^Bearer "
+   },
+   "status": 200,
+   "body": {
+    "has": {
+     "id": 1
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "requestHeaders"
+    },
+    "text": "Write the value as Bearer, a space, then the token: Bearer practice-token-1."
+   },
+   {
+    "when": {
+     "status": 401
+    },
+    "text": "Check the token after Bearer and one space: practice-token-1."
+   }
+  ],
+  "hint": "The header is Authorization: Bearer practice-token-1.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/me",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer practice-token-1"
+    }
+   ],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-m32",
+  "api-m33",
+  "api-m31"
+ ],
+ "mcqs": [
+  "apt-networking-security-m30"
+ ]
+}
