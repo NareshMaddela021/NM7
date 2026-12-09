@@ -9,10 +9,10 @@ import { useEffect, useRef, useState } from 'react';
 import '../styles/app-shell.css';
 import { IcMenu } from './icons';
 
-function readFolded(key) {
+export function readFolded(key) {
   try { return localStorage.getItem(key) === '1'; } catch { return false; }
 }
-function saveFolded(key, v) {
+export function saveFolded(key, v) {
   try { localStorage.setItem(key, v ? '1' : '0'); } catch { /* private window: not remembered */ }
 }
 
@@ -31,11 +31,15 @@ function useHeaderHeight(ref) {
   }, [ref]);
 }
 
-export default function AppShell({ label, nav, foot, storageKey, phone = 'drawer', routeKey, className = '', sideClassName = '', mainClassName = '', mainId = 'main', children }) {
+/** `folded` + `onFold(v)` make the fold controlled, for a frame that also folds it from elsewhere (the customer
+ * dashboard's top-bar menu button): the parent holds the one state and saves it; without them AppShell keeps its own. */
+export default function AppShell({ label, nav, foot, storageKey, phone = 'drawer', routeKey, className = '', sideClassName = '', mainClassName = '', mainId = 'main', folded: foldedProp, onFold, children }) {
   const ref = useRef(null);
   const sideRef = useRef(null);
   const menuBtn = useRef(null);
-  const [folded, setFolded] = useState(() => (storageKey ? readFolded(storageKey) : false));
+  const [ownFolded, setFolded] = useState(() => (storageKey ? readFolded(storageKey) : false));
+  const controlled = foldedProp !== undefined;
+  const folded = controlled ? foldedProp : ownFolded;
   const [open, setOpen] = useState(false);
   useHeaderHeight(ref);
   useEffect(() => { setOpen(false); }, [routeKey]); // a link was followed: close the drawer
@@ -46,7 +50,12 @@ export default function AppShell({ label, nav, foot, storageKey, phone = 'drawer
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
-  const fold = () => { const v = !folded; setFolded(v); if (storageKey) saveFolded(storageKey, v); };
+  const fold = () => {
+    const v = !folded;
+    if (controlled) { onFold?.(v); return; }
+    setFolded(v);
+    if (storageKey) saveFolded(storageKey, v);
+  };
   const sideId = `${mainId}-side`;
   return (
     <div ref={ref} className={`app-shell ${className}`} data-collapsed={folded || undefined} data-phone={phone} data-open={open || undefined}>

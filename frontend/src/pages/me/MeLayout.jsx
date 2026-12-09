@@ -11,11 +11,12 @@ import { useLang } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
-import AppShell from '../../components/AppShell';
+import AppShell, { readFolded, saveFolded } from '../../components/AppShell';
+import { useMedia } from '../../lib/useMedia';
 import StatusPill from './StatusPill';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
-import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcPanelLeft, IcLink, IcMail, IcMonitor, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs } from '../../lib/meTabs';
 import { groupLabel, isNew, localToday, mergeMenu, pageHeading, sameMenu, toSaved, visibleGroups } from '../../lib/meMenu';
@@ -116,12 +117,37 @@ export function MeHead({ title, sub, right }) {
   );
 }
 
+const SIDE_KEY = 'nm7-me-side'; // the side menu's "Collapse menu" (folded to icons), remembered in this browser
+const SIDE_ID = 'main-side'; // AppShell's side menu id (`${mainId}-side`)
+const MORE_ID = 'me-more-sheet';
+
+/** The top bar's menu button (before the logo). Computers: folds the menu to icons or opens it again (the same fold as
+ * the menu's own "Collapse menu" button, one state), so the page gets the width. Phones: opens the More menu. */
+function MenuButton({ phone, folded, onFold, more, onMore }) {
+  if (phone) {
+    return (
+      <button type="button" className="btn btn-ghost me-menu-btn" aria-label="Open the menu" title="Menu" aria-haspopup="dialog" aria-expanded={more} aria-controls={MORE_ID} onClick={onMore} data-testid="me-menu-btn">
+        <IcMenu size={20} />
+      </button>
+    );
+  }
+  const label = folded ? 'Expand menu' : 'Collapse menu'; // the same words as the menu's own button
+  return (
+    <button type="button" className="btn btn-ghost me-menu-btn" aria-label={label} title={label} aria-expanded={!folded} aria-controls={SIDE_ID} onClick={() => onFold(!folded)} data-testid="me-menu-btn">
+      <IcPanelLeft size={20} />
+    </button>
+  );
+}
+
 export default function MeLayout() {
   const me = useMe();
   useExpertOrders(); // re-render when the expert sends something
   const friendsUnread = useFriendsUnread(); // Messages -> Friends (live only)
   const unread = unreadCount(me) + friendsUnread;
   const [more, setMore] = useState(false);
+  const [folded, setFolded] = useState(() => readFolded(SIDE_KEY));
+  const fold = (v) => { setFolded(v); saveFolded(SIDE_KEY, v); };
+  const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
   const { pathname } = useLocation();
   const autoOn = useSiteFlags().autoApply;
   const student = useAuth().user?.activeRole === 'student';
@@ -205,9 +231,9 @@ export default function MeLayout() {
   const moreName = groupLabel(menu, MORE_GROUP);
   return (
     <>
-      <Header variant="me" right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to="/builder" state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }}>Open builder</Link></span>} />
+      <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to="/builder" state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }}>Open builder</Link></span>} />
       <AppShell
-        label="My dashboard" phone="none" storageKey="nm7-me-side" routeKey={pathname} className="me-shell has-tabs" sideClassName="me-side" mainClassName="stack g20"
+        label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className="me-shell has-tabs" sideClassName="me-side" mainClassName="stack g20"
         foot={<span className="xs muted">Signed in as <strong>{me.account.name}</strong></span>}
         nav={navGroups.map(([g, keys]) => (g === MORE_GROUP ? (
           <details key={g} className="me-group me-more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} data-testid="me-more">
@@ -244,7 +270,7 @@ export default function MeLayout() {
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)}><IcMenu size={20} />More{unread > 0 && <span className="dot" aria-label={`${unread} unread messages`} />}</button>
       </nav>
       {more && (
-        <MoreSheet onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
+        <MoreSheet id={MORE_ID} onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
           <button type="button" className="admin-link me-edit-menu" onClick={() => openEdit(true)} data-testid="edit-menu-phone"><IcEdit style={{ flex: 'none' }} /><span>Edit menu</span></button>
           {groups.map(([g, keys]) => keys.filter((k) => !TABS.includes(k)).length > 0 && (
             <div key={g} className="me-group" role="group" aria-label={groupLabel(menu, g)}>
