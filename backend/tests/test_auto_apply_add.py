@@ -26,7 +26,13 @@ async def test_switch_off_and_not_set_up(client, outbox, db):
     assert await db[AUTO_ITEMS].count_documents({}) == 0
 
 
-async def test_approve_mode_waits_for_approval_and_never_twice(client, outbox, db):
+async def test_approve_mode_waits_for_approval_and_never_twice(client, outbox, db, monkeypatch):
+    from app.hire.vetting import access
+
+    async def public(db):
+        return {"public": True, "testers": []}
+
+    monkeypatch.setattr(access, "settings", public)  # Download my data sits behind the vetting switch
     session, cid = await verified(client, outbox, db)
     job = await company_job(client, session, cid, "Junior Data Analyst")
     uid = await tester(client, outbox, db)  # approve each: the default
