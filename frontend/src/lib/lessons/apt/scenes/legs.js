@@ -1,6 +1,6 @@
 // Aptitude scene for average speed: legs. A trip in stretches [{ label, km, speed }], each drawn as a bar as long as the
 // time it takes. Total distance, total time, the true average (total distance / total time) and the plain middle of
-// the speeds (the trap) are worked out here; `upto` shows only the first stretches.
+// the speeds (the common mistake) are worked out here; `upto` shows only the first stretches.
 import { show } from '../num.js';
 
 const legs = {
