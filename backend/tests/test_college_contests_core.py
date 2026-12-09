@@ -136,3 +136,48 @@ def test_reminder_email_links_to_the_college_contest_pages(env, monkeypatch):  #
         assert f"/me/practice/contests/{CID}" in SV.reminder_email(u, weekly).text
 
     run(go())
+
+
+def test_a_counted_submit_shows_on_the_live_board_at_once(env, monkeypatch):  # noqa: F811
+    """The live board is kept in memory (board.LIVE_TTL): a student who opened the contest page while live, then
+    submitted, must find their own row at once, and so must the coordinator's results (CI's 'board is None' and
+    'rows == []' after the merge with C1's cached board)."""
+    from types import SimpleNamespace
+
+    from app.college import contests as CCR
+    from app.core.db import ORGANIZATIONS
+    from tests.test_contest_flow import Sandbox
+
+    db, _ = env
+    clock = {"at": START - timedelta(days=1)}
+    monkeypatch.setattr(CCR, "now", lambda: clock["at"])
+
+    async def judge(db_, uid):
+        return CCR.SR.Judge(Sandbox())
+
+    monkeypatch.setattr(CCR, "_judge", judge)
+
+    def auth(uid):
+        return SimpleNamespace(user=SimpleNamespace(id=uid))
+
+    async def go():
+        await people(db)
+        await db[ORGANIZATIONS].update_one({"_id": "org1"}, {"$set": {"features": {CCR.FEATURE: True}}})
+        c, pid = await college_contest(db)
+        assert (await CCR.register(db, auth("u3"), COL, CCR.RegisterIn(anonymous=True)))["registered"] is True
+        clock["at"] = START + timedelta(minutes=20)
+        d = await CCR.my_contest(db, auth("u3"), COL)  # opens the page while live: the board is cached
+        assert d["phase"] == "live" and d["board"]["me"] is None and d["board"]["total"] == 2
+        r = await CCR.submit(db, auth("u3"), COL, CCR.AnswerIn(pid=pid, language="python", code=COPIED))
+        assert r["counted"] is True and r["verdict"] == "accepted"
+        board = (await CCR.my_contest(db, auth("u3"), COL))["board"]
+        assert board["me"] is not None and board["total"] == 3
+        ranked, _ = await B.standings(db, c)
+        assert sorted(x["result"].uid for x in ranked) == ["u1", "u2", "u3"]
+        # after the end: practise-after, never counted, the board stays the same
+        clock["at"] = END + timedelta(minutes=1)
+        r = await CCR.submit(db, auth("u2"), COL, CCR.AnswerIn(pid=pid, language="python", code=COPIED))
+        assert r["counted"] is False
+        assert [x["result"].uid for x in (await B.standings(db, c))[0]][-1] == "u2"
+
+    run(go())

@@ -557,6 +557,7 @@ async def register(db: DB, auth: CustomerAuth, cid: str, body: RegisterIn) -> di
          "$setOnInsert": {"contest_id": cid, "user_id": uid, "at": at, "honesty": {"tab": 0, "fullscreen": 0}}},
         upsert=True,
     )  # fmt: skip
+    BD.forget(cid)  # the Anonymous choice shows on the board at once, as C1's set_anonymous does
     return {"registered": True, "anonymous": body.anonymous}
 
 
@@ -619,6 +620,7 @@ async def submit(db: DB, auth: CustomerAuth, cid: str, body: AnswerIn) -> dict[s
                                               "language": body.language, "code": body.code, "verdict": v.verdict,
                                               "passed": v.passed, "total": v.total, "at": at,
                                               "practice": practice})  # fmt: skip
+    BD.forget(cid)  # the live board is kept LIVE_TTL in memory: a counted submit shows at once, as in C1's submit
     return v.out() | {"counted": not practice}
 
 
