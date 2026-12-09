@@ -11,7 +11,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const progress = { done: {}, reload: vi.fn() };
-vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })) }));
+vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: async () => null }));
 vi.mock('./TryIt', () => ({ default: ({ lesson }) => <div data-testid="tryit-mock">{lesson.tryIt.task}</div> }));
 vi.mock('./Practise', () => ({ default: ({ lesson }) => <div data-testid="practise-mock">{lesson.practice.join(',')}</div> }));
 vi.mock('../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{title}</h1><p>{sub}</p></header> }));
@@ -37,6 +37,7 @@ const show = async (path) => {
     );
   });
   await flush();
+  for (let i = 0; i < 50 && /Loading the lesson/.test(host.textContent); i += 1) await flush(); // a lesson file is a lazy chunk
 };
 
 beforeEach(() => {
