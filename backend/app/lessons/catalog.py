@@ -295,6 +295,46 @@ PRACTICE.update(
     }
 )  # fmt: skip
 # ---- end E1 ----
+# ---- E2: Excel chapters 5 to 8 (dates, lookups, conditions, cleaning); Practise items are Medium tasks.
+LESSONS["excel"] += (
+    "excel-5-1",
+    "excel-5-2",
+    "excel-5-3",
+    "excel-6-1",
+    "excel-6-2",
+    "excel-6-3",
+    "excel-6-4",
+    "excel-6-5",
+    "excel-7-1",
+    "excel-7-2",
+    "excel-7-3",
+    "excel-7-4",
+    "excel-8-1",
+    "excel-8-2",
+    "excel-8-3",
+    "excel-8-4",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-5-1": ("excel-m1", "excel-m2", "excel-m3"),
+        "excel-5-2": ("excel-m4", "excel-m5", "excel-m6"),
+        "excel-5-3": ("excel-m7", "excel-m8", "excel-m9"),
+        "excel-6-1": ("excel-m10", "excel-m11", "excel-m12"),
+        "excel-6-2": ("excel-m13", "excel-m14", "excel-m15"),
+        "excel-6-3": ("excel-m16", "excel-m17", "excel-m18"),
+        "excel-6-4": ("excel-m19", "excel-m20", "excel-m21"),
+        "excel-6-5": ("excel-m22", "excel-m23", "excel-m24"),
+        "excel-7-1": ("excel-m25", "excel-m26", "excel-m27"),
+        "excel-7-2": ("excel-m28", "excel-m29", "excel-m30"),
+        "excel-7-3": ("excel-m31", "excel-m32", "excel-m33"),
+        "excel-7-4": ("excel-m34", "excel-m35", "excel-m36"),
+        "excel-8-1": ("excel-m37", "excel-m38", "excel-m39"),
+        "excel-8-2": ("excel-m40", "excel-m41", "excel-m42"),
+        "excel-8-3": ("excel-m43", "excel-m44", "excel-m45"),
+        "excel-8-4": ("excel-m46", "excel-m47", "excel-m48"),
+    }
+)  # fmt: skip
+# ---- end E2 ----
 
 
 def course_of(lesson: str) -> str | None:

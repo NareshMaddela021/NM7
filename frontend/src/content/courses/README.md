@@ -391,6 +391,12 @@ value, formula, arrow or tracker line on screen can never be wrong. The browser 
 | `key` | text or null | a key chip (Ctrl+D, Ctrl+Shift+L) |
 | `wait` | seconds | a pause |
 
+E2 adds five actions in `lib/excel/actionsE2.js` (registered with `registerAction`, loaded by `steps.js`): `dropdown`
+(cell, `list` range or items, `pick` or `typed`: the Data validation list, drawn by the `list` view in
+`ExcelListView.jsx`), `dedupe` (range with header, `by` columns: Remove duplicates), `split` (one column, `by`
+delimiter, `into` column: Text to columns), `insertCol` (column, `header`, `values`: references move, a typed VLOOKUP
+column number does not) and `erase` (range).
+
 E3: pivot and chart scenes plug in with `registerAction(name, fn)` in `lib/excel/recorder.js` (they put
 `snapshot.views: [{kind, ...}]`) and one line in `pages/me/courses/excelViews.js` (`XL_VIEWS.<kind> = Component`), drawn
 under the sheet. Snapshot fields are listed at the top of `recorder.js`.
