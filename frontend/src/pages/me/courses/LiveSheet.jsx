@@ -85,7 +85,7 @@ export default function LiveSheet({ task, t, onRight, solved, file, rightKey = '
         <button type="button" className="btn btn-outline" onClick={() => { setSel(task.cell); commit(); }} data-testid="xl-enter">{t('xl.enter')}</button>
         {task.fill && (
           <button type="button" className="btn btn-outline" onClick={fill} data-testid="xl-fill">
-            {way === 'right' ? <IcArrowRight size={16} /> : <IcArrowDown size={16} />}{t(way === 'right' ? 'xl.fillRight' : 'xl.fillDown', { c: task.fill })}
+            {way === 'right' ? <IcArrowRight size={16} /> : <IcArrowDown size={16} />}{t(way === 'right' ? 'xl.fillRight' : way === 'both' ? 'xl.fillBoth' : 'xl.fillDown', { c: task.fill })}
           </button>
         )}
         <button type="button" className="btn btn-ink" onClick={check} data-testid="xl-check"><IcPlay size={16} />{t('xl.check')}</button>
