@@ -298,3 +298,29 @@ describe('Lesson page: Step through keeps a steady height', () => {
     }
   });
 });
+
+describe('Course pages: no wrong numbers while progress loads', () => {
+  it('the course page and the Courses list show skeletons, never "0 of 60" and Start, until progress arrives', async () => {
+    progress.loading = true;
+    progress.done = { 'sql-1-1': { at: 'x' } }; // whatever is there while loading must not show
+    try {
+      await show('/me/courses/sql', '[data-testid="cx-progress-loading"]');
+      expect(q('cx-continue')).toBeNull();
+      expect(q('cx-continue-loading')).toBeTruthy();
+      expect(host.textContent).not.toMatch(/\d+ of 60 done/);
+      expect(q('cx-ch-1-count').textContent).toMatch(/lessons$/);
+      expect(q('cx-cert-needs')).toBeNull();
+      expect(host.querySelector('[data-current]')).toBeNull();
+      await show('/me/courses', '[data-testid="cx-progress-loading"]');
+      expect(q('cx-continue')).toBeNull();
+      expect(host.textContent).not.toMatch(/Start:|Continue:/);
+      progress.loading = false;
+      await show('/me/courses/sql', '[data-testid="cx-continue"]');
+      expect(q('cx-progress-loading')).toBeNull();
+      expect(q('cx-continue').textContent).toMatch(/^Continue/);
+      expect(host.textContent).toMatch(/1 of 60 done/);
+    } finally {
+      progress.loading = false;
+    }
+  });
+});

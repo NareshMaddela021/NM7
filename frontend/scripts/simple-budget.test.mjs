@@ -4,7 +4,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EXCEL_BUDGET, LESSON_BUDGET, MARKERS, leaks } from './simple-budget.mjs';
+import { COURSE_PAGE_BUDGET, EXCEL_BUDGET, LESSON_BUDGET, MARKERS, leaks } from './simple-budget.mjs';
 
 // The source files a file imports statically (import ... from './x'), followed through the src tree; dynamic import()
 // and import.meta.glob are what load later, so they are not followed.
@@ -43,6 +43,19 @@ describe('the lesson page source', () => {
   });
 });
 
+// The course pages: a course's page, the Courses list (its cards show each course's progress) and what they share must
+// never import the coding problems or the Excel files; the SQL course page once waited about 16 s for them.
+describe('the course pages source', () => {
+  for (const page of ['pages/me/courses/CoursePage.jsx', 'pages/me/courses/CoursesHome.jsx']) {
+    const graph = staticGraph(resolve(src, page));
+    it(`${page} follows its imports (sanity)`, () => { expect(graph).toContain('lib/lessons/index.js'); });
+    it(`${page} never imports the coding problems or the Excel engine`, () => {
+      expect(graph).not.toContain('lib/coding.js');
+      expect(graph.filter((f) => /^lib\/excel\/(formula|functions|sheet|xlsx|evaluate)\.js$/.test(f))).toEqual([]);
+    });
+  }
+});
+
 const fake = (files) => [Object.keys(files), (f) => files[f]];
 
 describe('the lesson page leak check', () => {
@@ -69,5 +82,6 @@ describe('the lesson page leak check', () => {
   it('keeps budgets a little above what was measured', () => {
     expect(LESSON_BUDGET).toBe(82 * 1024);
     expect(EXCEL_BUDGET).toBe(22 * 1024);
+    expect(COURSE_PAGE_BUDGET).toBe(98 * 1024);
   });
 });

@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IcCheckCircle, IcEye, IcHelp, IcInfo, IcPlay, IcStop, IcUpload } from '../../../components/icons';
 import { runSql } from '../../../lib/sql/run';
 import { formatSql } from '../../../lib/sql/formatSql';
-import { DIALECTS } from '../../../lib/sql/dialects';
+import { DIALECTS } from '../../../lib/sql/dialectList';
 import { setupSql } from '../../../lib/lessons/engine';
 import { hintFor, tryItRight } from '../../../lib/lessons';
 import CodeEditor from '../../playground/CodeEditor';
