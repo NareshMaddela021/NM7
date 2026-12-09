@@ -4,7 +4,7 @@
 // quiz of a course). Kept small: no content imports.
 import { IcCap } from '../../components/icons';
 
-const TITLES = { sql: 'SQL, step by step', dsa: 'DSA, visually', excel: 'Excel for data analysts' }; // content/courses/<id>/course.json title
+const TITLES = { sql: 'SQL, step by step', dsa: 'DSA, visually', excel: 'Excel for data analysts', web: 'How the web works and APIs' }; // content/courses/<id>/course.json title
 const when = (ms) => { try { return ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch { return ''; } };
 
 /** The certificate cards: { course: { earned, at, lessons, quizzes } }. Nothing for a course not earned. */

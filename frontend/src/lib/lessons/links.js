@@ -1,17 +1,21 @@
-// nm7 Courses K3 (SQL), D3 (DSA, visually) and E3 (Excel for data analysts): the connections between the courses and
-// the rest of nm7 (Practice, Coding practice, the MS Office technical MCQs, Daily practice, mock tests, the SQL
-// Challenge, contests, Learning paths, Home, the coordinator page). Every link goes to a lesson by id through the course
-// plan (content/courses/<course>/course.json lists every planned lesson) and only when that lesson is live (its file is
-// in the app and Admin has not hidden it, lib/lessons): a lesson that isn't here yet is never linked; the caller shows
-// nothing, or the course page, instead.
+// nm7 Courses K3 (SQL), D3 (DSA, visually), E3 (Excel for data analysts) and W3 (How the web works and APIs): the
+// connections between the courses and the rest of nm7 (Practice, Coding practice, the MS Office technical MCQs, the
+// Networking and security MCQs, Daily practice, mock tests, the SQL Challenge, contests, Learning paths, Home, the
+// coordinator page). Every link goes to a lesson by id through the course plan (content/courses/<course>/course.json
+// lists every planned lesson) and only when that lesson is live (its file is in the app and Admin has not hidden it,
+// lib/lessons): a lesson that isn't here yet is never linked; the caller shows nothing, or the course page, instead.
 import LINKS from '../../content/courses/sql/links.json';
 import DSA_LINKS from '../../content/courses/dsa/links.json';
 import EXCEL_LINKS from '../../content/courses/excel/links.json';
+import WEB_LINKS from '../../content/courses/web/links.json';
 import { courseById, coursePath, currentLesson, lessonPath, progressOf } from './index';
 
 export const SQL = 'sql';
 export const DSA = 'dsa';
 export const EXCEL = 'excel';
+export const WEB = 'web';
+/** The courses Home's Start and Continue cards look at (a lesson done in any of them counts). */
+const HOME_COURSES = [SQL, DSA, EXCEL, WEB];
 /** lesson id -> its SQL practice topic (content/sql/topics.json), for all 60 planned lessons. */
 export const LESSON_TOPIC = LINKS.topic;
 /** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for all 83 planned lessons. */
@@ -140,13 +144,23 @@ export function dsaLessonIdsForText(text) {
 /** The live DSA lessons an explanation points to, at most `max`. */
 export const dsaLessonsForText = (text, max = 2) => liveLessons(dsaLessonIdsForText(text)).slice(0, max);
 
+/* ---------- How the web works and APIs (W3) ---------- */
+
+/** The web lesson to review for a Networking and security question (by id): the first live lesson that lists it in its
+ *  mcqs (content/courses/web/links.json review), else null. Shown under the question's explanation. */
+export const mcqReviewLesson = (id) => liveLessons([WEB_LINKS.review[id]])[0] || null;
+
+/** Lessons of another course that a lesson links to on its lesson page (SQL lesson 1 links to What happens when you
+ *  type a URL): the live ones only. */
+export const relatedLessons = (id) => liveLessons(WEB_LINKS.related[id] || []);
+
 /* ---------- course progress ---------- */
 
 /** "Continue your course": { course, lesson, done, total } for a student who has finished a lesson and has a live
- *  lesson left; null otherwise. With lessons done in both SQL and DSA, the course of the latest one. */
+ *  lesson left; null otherwise. With lessons done in more than one course (SQL, DSA, Excel, web), the course of the latest one. */
 export function continueCourse(done) {
   const last = (c) => Math.max(0, ...c.lessons.map((l) => Number(done?.[l.id]) || 0));
-  const options = [SQL, DSA, EXCEL].map(courseById)
+  const options = HOME_COURSES.map(courseById)
     .filter((c) => c && c.lessons.some((l) => done?.[l.id]) && currentLesson(c, done))
     .sort((a, b) => last(b) - last(a));
   const c = options[0];
@@ -156,11 +170,11 @@ export function continueCourse(done) {
 }
 
 /** "Start the SQL course": { course, lesson, minutes } for a student who hasn't finished any lesson yet, in any course
- *  (SQL, DSA or Excel): the first live lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then "Continue your
- *  course", for the course of the latest one) or with none live. */
+ *  (SQL, DSA, Excel or web): the first live lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then
+ *  "Continue your course", for the course of the latest one) or with none live. */
 export function startCourse(done) {
   const c = courseById(SQL);
-  if (!c || [SQL, DSA, EXCEL].some((id) => courseById(id)?.lessons.some((l) => done?.[l.id]))) return null;
+  if (!c || HOME_COURSES.some((id) => courseById(id)?.lessons.some((l) => done?.[l.id]))) return null;
   const first = c.lessons.find((l) => l.live);
   if (!first) return null;
   return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(first, SQL), minutes: first.minutes || c.minutesPerLesson || 5 };
@@ -174,14 +188,23 @@ export function startCourse(done) {
 export const COURSE_BLOCKS = [[1, 3], [4, 6], [7, 10]];
 export const DSA_BLOCKS = [[1, 5], [6, 11], [12, 16]];
 export const EXCEL_BLOCKS = [[1, 4], [5, 8], [9, 11]];
+/** How the web works and APIs on the Full Stack Developer path: the step titles (content/roadmaps/full-stack-developer.json)
+ *  and the chapter blocks each one asks for. */
+export const WEB_STEPS = {
+  'How the web works, HTML and CSS': [[0, 3]],
+  'Backend with Node.js and Express': [[4, 6]],
+  'APIs, authentication and security': [[4, 6], [7, 9]],
+  'Testing, deployment and DevOps basics': [[7, 9]],
+};
 const SQL_STEP = /\bSQL\b/;
 const DSA_STEP = /\bDSA\b|\bdata structures and (algorithms|complexity)\b|\(data structures\)/i; // not "Python data structures"
 const EXCEL_STEP = /\bExcel\b/;
 export const isSqlStep = (step) => SQL_STEP.test(step?.title || '');
 export const isDsaStep = (step) => DSA_STEP.test(step?.title || '');
 export const isExcelStep = (step) => EXCEL_STEP.test(step?.title || '');
-export const isCourseStep = (step) => isSqlStep(step) || isDsaStep(step) || isExcelStep(step);
-const NAMES = { [SQL]: 'SQL', [DSA]: 'DSA', [EXCEL]: 'Excel' };
+export const isWebStep = (step) => Object.prototype.hasOwnProperty.call(WEB_STEPS, step?.title || '');
+export const isCourseStep = (step) => isSqlStep(step) || isDsaStep(step) || isExcelStep(step) || isWebStep(step);
+const NAMES = { [SQL]: 'SQL', [DSA]: 'DSA', [EXCEL]: 'Excel', [WEB]: 'How the web works' };
 
 function blockTasks(course, blocks, done) {
   const c = courseById(course);
@@ -195,12 +218,14 @@ function blockTasks(course, blocks, done) {
   }).filter(Boolean);
 }
 
-/** The course tasks of a roadmap step: [{ id, text, done, total, finished, to }] (none for a step not about SQL, DSA
- *  or Excel). to: the first live lesson of the block not done, else the course page (never a missing lesson). */
+/** The course tasks of a roadmap step: [{ id, text, done, total, finished, to }] (none for a step not about SQL, DSA,
+ *  Excel or the web course). to: the first live lesson of the block not done, else the course page (never a missing
+ *  lesson). */
 export function courseTasks(step, done) {
   return [
     ...(isSqlStep(step) ? blockTasks(SQL, COURSE_BLOCKS, done) : []),
     ...(isDsaStep(step) ? blockTasks(DSA, DSA_BLOCKS, done) : []),
     ...(isExcelStep(step) ? blockTasks(EXCEL, EXCEL_BLOCKS, done) : []),
+    ...(isWebStep(step) ? blockTasks(WEB, WEB_STEPS[step.title], done) : []),
   ];
 }

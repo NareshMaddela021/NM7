@@ -439,6 +439,38 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end W2 ----
 
+# ---- W3: How the web works and APIs, chapters 7 to 9 (14 lessons: speed, security, real apps and interviews), its Hard
+# API practice tasks (app/practice_api/tasks/hard.json), the 10 chapter quizzes (answer keys in quiz_keys.json, like
+# SQL's and DSA's) and so the certificate. W2 adds chapters 4 to 6; the certificate needs all 44 planned lessons live,
+# so it can be earned only once W1, W2 and W3 are all in.
+LESSONS["web"] = LESSONS["web"] + (
+    "web-7-1", "web-7-2", "web-7-3", "web-7-4",
+    "web-8-1", "web-8-2", "web-8-3", "web-8-4", "web-8-5",
+    "web-9-1", "web-9-2", "web-9-3", "web-9-4", "web-9-5",
+)  # fmt: skip
+# course order (chapter, lesson) whichever of W2 and W3 adds its lessons first: Today's lesson walks it in this order
+LESSONS["web"] = tuple(sorted(dict.fromkeys(LESSONS["web"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
+PRACTICE.update(
+    {
+        "web-7-1": ("api-h1", "api-h3", "api-h29"),
+        "web-7-2": ("api-h4", "api-h2", "api-e16"),
+        "web-7-3": ("api-h5", "api-h10", "api-h8"),
+        "web-7-4": ("api-h9", "api-h6", "api-h31"),
+        "web-8-1": ("api-h11", "api-h15", "api-h13"),
+        "web-8-2": ("api-h16", "api-h20", "api-h14"),
+        "web-8-3": ("api-h17", "api-h22", "api-e20"),
+        "web-8-4": ("api-h18", "api-h19", "api-h30"),
+        "web-8-5": ("api-h33", "api-h7", "api-h25"),
+        "web-9-1": ("api-h26", "api-h32", "api-e13"),
+        "web-9-2": ("api-h24", "api-e9", "api-e8"),
+        "web-9-3": ("api-h12", "api-h28", "api-e4"),
+        "web-9-4": ("api-h27", "api-h30", "api-h21"),
+        "web-9-5": ("api-h23", "api-h24", "api-h21"),
+    }
+)  # fmt: skip
+QUIZZES["web"] = {f"web-ch{n}": f"web-q{n}" for n in range(0, 10)}
+# ---- end W3 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""

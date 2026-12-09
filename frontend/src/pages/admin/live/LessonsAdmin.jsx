@@ -1,8 +1,8 @@
 // Admin -> Practice -> Courses (nm7 Courses K3; backend app/lessons/admin.py, "jobs" access, every change audit
 // logged). Every course with its live lessons in order: students who finished each one, the average Try it runs, the
-// drop-off from the lesson before, Hidden, and the fields with edited words (SQL, DSA, visually, and Excel). Open a
-// lesson to preview it (its steps, SQL and Try it (a DSA lesson's in Python; an Excel lesson's: the cell and the right
-// formula, E3), with the edited words laid over the file) and to:
+// drop-off from the lesson before, Hidden, and the fields with edited words (SQL, DSA, visually, Excel and How the web
+// works and APIs). Open a lesson to preview it (its steps, SQL and Try it (a DSA lesson's in Python; an Excel lesson's:
+// the cell and the right formula, E3; a web lesson's: the request, W3), with the edited words laid over the file) and to:
 //  - Hide it: it disappears for students (course page, links, Daily practice) and everyone's progress is kept.
 //  - Edit its words: title, goal, step titles and narration, Guess questions and replies, recap lines, key points, Try it's task
 //    and hints. Never the SQL, tables or expected rows (the server refuses those paths), so the checked results stay
@@ -17,8 +17,13 @@ import { applyText, courseById, loadLesson, textFields } from '../../../lib/less
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
-/** Try it's solution to preview: SQL's is one query; a DSA lesson's is code per language (Python shown). */
-export const solutionText = (s) => (typeof s === 'string' ? s : s?.python || '');
+/** Try it's solution to preview: SQL's is one query; a DSA lesson's is code per language (Python shown); a web lesson's
+ *  is a request (method and address, headers, body: How the web works and APIs, W3). */
+export const solutionText = (s) => {
+  if (typeof s === 'string') return s;
+  if (s?.url) return [`${s.method} ${s.url}`, ...(s.headers || []).map((h) => `${h.name}: ${h.value}`), ...(s.body ? ['', s.body] : [])].join('\n');
+  return s?.python || '';
+};
 /** Try it's right answer to preview: the solution, or an Excel lesson's formula with its cell ("G2 to G4: =SUMIF(...)", E3). */
 export const tryItText = (t) => (t?.cell ? `${t.cell}${t.fill ? ` to ${t.fill}` : ''}: ${t.solution}` : solutionText(t?.solution));
 
