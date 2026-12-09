@@ -27,6 +27,7 @@ import { LIVE, useAuth } from '../../lib/auth';
 import ResumeCard from '../start/ResumeCard';
 import { stageCount, useBoardSaved } from './savedJobs'; // profile setup P1: "Pick up where you left off"
 import DailyChip from './practice/DailyChip'; // Daily practice: "Today's set: N/5"
+import HomeCourseSkeleton from './courses/HomeCourseSkeleton'; // the course card's skeleton while its chunk and progress load
 
 const Understood = lazy(() => import('../start/Understood')); // Batch P1b: "What Nm7 understood", until closed
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup P2: the checklist, its own chunk
@@ -165,7 +166,7 @@ export default function MeHome() {
       <MyNumbers apps={apps.length} interviews={me.apps.filter((a) => a.status === 'interview').length} tracked={me.apps.length} sk={sk} />
       <ScoresExplained score={score} profilePct={jp.data ? profileCompleteness(jp.data).pct : null} />
       {LIVE && user && <Suspense fallback={null}><ActivityCard /></Suspense>}
-      {LIVE && user && <Suspense fallback={null}><ContinueCourse /></Suspense>}
+      {LIVE && user && <Suspense fallback={<HomeCourseSkeleton />}><ContinueCourse /></Suspense>}
       <PassActive />
       {typeof window !== 'undefined' && /[?&]pass=1/.test(window.location.search) && <PassOffer />}
 

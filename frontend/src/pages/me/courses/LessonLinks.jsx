@@ -10,6 +10,7 @@ import { SQL, continueCourse, courseTasks, isCourseStep, liveLessons, startCours
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useLessons } from '../../../lib/lessons/store';
 import { courseById } from '../../../lib/lessons';
+import HomeCourseSkeleton from './HomeCourseSkeleton';
 import '../../../styles/courses.css';
 
 /** The most lessons "See how it works" lists before "Show all". */
@@ -152,9 +153,17 @@ export function HomeCourseView({ done }) {
   return startCourse(done) ? <StartCourseView done={done} /> : <ContinueCourseView done={done} />;
 }
 
+/** Home's course card from the progress state: a skeleton until progress arrives (never Start / 0 done before the
+ *  real Continue); nothing if it fails to load, since the numbers would be wrong. */
+export function HomeCourse({ loading, error, done }) {
+  if (loading) return <HomeCourseSkeleton />;
+  if (error) return null;
+  return <HomeCourseView done={done} />;
+}
+
 export default function ContinueCourse() {
-  const { done, loading } = useLessons();
-  return loading ? null : <HomeCourseView done={done} />;
+  const { done, loading, error } = useLessons();
+  return <HomeCourse loading={loading} error={error} done={done} />;
 }
 
 /** Learning paths: an SQL or DSA step's course tasks, done from lesson progress (no proof needed: the lessons are on

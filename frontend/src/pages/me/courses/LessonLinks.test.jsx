@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { ContinueCourseView, CourseTasks, HOW_MAX, HomeCourseView, HowItWorks, LessonChips, ReviewLesson, TodayLesson, TopicLessons, byChapter } from './LessonLinks';
+import { ContinueCourseView, CourseTasks, HOW_MAX, HomeCourse, HomeCourseView, HowItWorks, LessonChips, ReviewLesson, TodayLesson, TopicLessons, byChapter } from './LessonLinks';
 import { DailyView } from '../practice/DailyHome';
 import { courseById, lessonInfo, setOverrides } from '../../../lib/lessons';
 import { lessonsForSql, liveLessons, topicLessons } from '../../../lib/lessons/links';
@@ -241,5 +241,39 @@ describe('See how it works: a proper card (PR F item 10)', () => {
     const css = readFileSync(`${process.cwd()}/src/styles/practice.css`, 'utf8'); // vitest runs in frontend/
     expect(css).toMatch(/\.cx-how \{[^}]*scroll-margin-top: calc\(var\(--app-top/);
     expect(css).toMatch(/\.cx-how-head h3 \{[^}]*scroll-margin-top/);
+  });
+});
+
+describe('Home course card: a skeleton until progress arrives', () => {
+  const live = () => courseById('sql').lessons.filter((l) => l.live);
+  const noCard = (host) => { expect($(host, 'home-course')).toBeNull(); expect($(host, 'home-course-start')).toBeNull(); };
+  it('while loading: the skeleton only, with no numbers and no Start or Continue (whatever done holds)', () => {
+    const host = draw(<HomeCourse loading done={{ 'sql-1-1': 1 }} />);
+    const sk = $(host, 'home-course-loading');
+    expect(sk).toBeTruthy();
+    expect(sk.getAttribute('aria-busy')).toBe('true');
+    noCard(host);
+    expect(host.querySelector('a')).toBeNull();
+    expect(host.textContent).not.toMatch(/\d/);
+    expect(host.textContent).not.toMatch(/Start|Continue/);
+  });
+  it('then 0 done: Start the SQL course, no skeleton', () => {
+    const host = draw(<HomeCourse loading={false} done={{}} />);
+    expect($(host, 'home-course-loading')).toBeNull();
+    expect($(host, 'home-course-start').textContent).toContain('Start the SQL course');
+    expect($(host, 'home-course')).toBeNull();
+  });
+  it('then some done: Continue your course with the real count, no skeleton', () => {
+    const host = draw(<HomeCourse loading={false} done={{ 'sql-1-1': 1, 'sql-1-2': 1 }} />);
+    expect($(host, 'home-course-loading')).toBeNull();
+    expect($(host, 'home-course').textContent).toContain('2 of 60 lessons done');
+    expect($(host, 'home-course-start')).toBeNull();
+  });
+  it('then all live lessons done: nothing at all', () => {
+    const done = Object.fromEntries(live().map((l) => [l.id, 1]));
+    expect(draw(<HomeCourse loading={false} done={done} />).innerHTML).toBe('');
+  });
+  it('progress failed to load: nothing, never Start / 0 done', () => {
+    expect(draw(<HomeCourse loading={false} error="Network error" done={{}} />).innerHTML).toBe('');
   });
 });
