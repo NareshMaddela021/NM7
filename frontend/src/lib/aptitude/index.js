@@ -10,11 +10,16 @@
 // Practice home shows the Placement aptitude card only while at least one topic is live; a topic page and
 // /me/practice/aptitude/test?topic=<id> still open an available topic that is not live (for review and tests).
 import TOPICS_FILE from '../../content/aptitude/topics.json';
+import EXTRA_FILE from '../../content/aptitude/extra/topics.json';
 
 const fileId = (path) => path.split('/').pop().replace(/\.json$/, '');
 const byId = (files) => Object.fromEntries(Object.entries(files).map(([p, load]) => [fileId(p), load]));
 let QUESTION_FILES = byId(import.meta.glob('../../content/aptitude/questions/*.json', { import: 'default' }));
 let PASSAGE_FILES = byId(import.meta.glob('../../content/aptitude/passages/*.json', { import: 'default' }));
+// Course-only sets (content/aptitude/extra): topics the 26 do not cover, for Aptitude, visually's Practise. Same question
+// format; they open on the topic page and save answers like the rest, but are not counted in the 2,700, the topic list,
+// tests or mocks.
+let EXTRA_QUESTION_FILES = byId(import.meta.glob('../../content/aptitude/extra/questions/*.json', { import: 'default' }));
 
 /** Topic ids switched on for everyone (empty until the first content PR sets "live": true in topics.json). */
 export let LIVE_TOPICS = new Set(TOPICS_FILE.topics.filter((t) => t.live).map((t) => t.id));
@@ -46,7 +51,11 @@ export const isAvailable = (id) => !!QUESTION_FILES[id];
 export const isLive = (id) => LIVE_TOPICS.has(id) && isAvailable(id);
 /** [{ id, group, name, line, intro, n, plan, total, available, live }] */
 export const aptTopics = () => BASE_TOPICS.map((t) => ({ ...t, available: isAvailable(t.id), live: isLive(t.id) }));
-export const aptTopicById = (id) => aptTopics().find((t) => t.id === id) || null;
+const EXTRA_TOPICS = EXTRA_FILE.topics.map((t) => ({ id: t.id, group: t.group, name: t.name, line: t.line, intro: '', n: 0, plan: t.plan, total: sum(t.plan), extra: true }));
+/** The course-only topics: [{ id, name, line, plan, total, available, live: false, extra: true }]. */
+export const extraTopics = () => EXTRA_TOPICS.map((t) => ({ ...t, available: !!EXTRA_QUESTION_FILES[t.id], live: false }));
+/** One of the 26 topics, or a course-only one (its page opens for Aptitude, visually's Practise links). */
+export const aptTopicById = (id) => aptTopics().find((t) => t.id === id) || extraTopics().find((t) => t.id === id) || null;
 /** True when at least one topic is live (Practice home then opens the aptitude pages). */
 export const aptLive = () => BASE_TOPICS.some((t) => isLive(t.id));
 export const groupName = (g) => GROUPS.find((x) => x.id === g)?.name || g;
@@ -73,13 +82,14 @@ const load = (files, kind, id) => {
   return cache.get(key);
 };
 /** The topic's questions in id order ([] when its file is not in yet). */
-export const loadTopic = (id) => load(QUESTION_FILES, 'q', id).then((x) => [...(x || [])].sort(idOrder));
+export const loadTopic = (id) => (QUESTION_FILES[id] ? load(QUESTION_FILES, 'q', id) : load(EXTRA_QUESTION_FILES, 'x', id)).then((x) => [...(x || [])].sort(idOrder));
 /** { passageId: { title, text } } for reading comprehension ({} otherwise). */
 export const loadPassages = (id) => load(PASSAGE_FILES, 'p', id).then((x) => x || {});
 
 /** Tests only: other question / passage files and live topics in place of the real ones. */
-export function _setSourcesForTests({ questions = {}, passages = {}, live = [] } = {}) {
+export function _setSourcesForTests({ questions = {}, passages = {}, live = [], extra = {} } = {}) {
   QUESTION_FILES = Object.fromEntries(Object.entries(questions).map(([k, v]) => [k, () => Promise.resolve(v)]));
+  EXTRA_QUESTION_FILES = Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, () => Promise.resolve(v)]));
   PASSAGE_FILES = Object.fromEntries(Object.entries(passages).map(([k, v]) => [k, () => Promise.resolve(v)]));
   LIVE_TOPICS = new Set(live);
   cache.clear();

@@ -21,21 +21,30 @@
 // JavaScript starting in my coding language, the tracker and the race bar; a step's "Where it's used" box sits under
 // it); Try it is one small function on the coding practice runner (CodeTryIt.jsx); Practise is 3 Coding practice
 // problems of the matching topic.
+// Aptitude, visually (lesson.scene "apt"): the same page and flow. A New words list sits under the title (the course is
+// from zero). Step through plays scene views worked out from the lesson data (lib/lessons/apt; apt/AptScene.jsx draws
+// the stage with the Work done / values tracker and the Shortcut vs long way panel); Try it is one timed question
+// (apt/AptTryIt.jsx); Practise is 3 Placement aptitude questions, solved when answered right there (apt/useAptSolved).
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
 import { DSA_PLAYER } from '../../../lib/lessons/dsa/play';
+import { APT_PLAYER } from '../../../lib/lessons/apt';
 import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
-import { POINTS_PER_LESSON, coursePath, courseById, lessonPath, loadLesson, nextLesson, withOverrides } from '../../../lib/lessons';
+import { POINTS_PER_LESSON, chapterOf, coursePath, courseById, lessonPath, loadLesson, nextLesson, withOverrides } from '../../../lib/lessons';
 import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/store';
 import { getMarks, setMark } from '../../../lib/lessons/marks';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
 import Scene from './Scene';
 import DsaScene from './DsaScene';
+import AptScene from './apt/AptScene';
+import AptTryIt from './apt/AptTryIt';
+import NewWords from './apt/NewWords';
+import useAptSolved from './apt/useAptSolved';
 import CodeTryIt from './CodeTryIt';
 import LessonSide from './LessonSide';
 import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPanel';
@@ -49,7 +58,8 @@ const SQL_PLAYER = {
   frames: (from, step, withReveal) => framesOf(from, [...(step.actions || []), ...(withReveal ? step.reveal || [] : [])]),
   reveal: (from, step) => framesOf(from, step.reveal || []),
 };
-const playerOf = (lesson) => (lesson.scene === 'dsa' ? DSA_PLAYER : SQL_PLAYER);
+const PLAYERS = { dsa: DSA_PLAYER, apt: APT_PLAYER };
+const playerOf = (lesson) => PLAYERS[lesson.scene] || SQL_PLAYER;
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -123,9 +133,9 @@ function Watch({ lesson, states, p, dispatch, t }) {
       </div>
       <h2 className="cx-step-title" id="cx-step-title">{step.title}</h2>
       <p className="cx-narration" aria-live="polite" data-testid="cx-text">{step.text}</p>
-      {lesson.scene === 'dsa'
-        ? <DsaScene lesson={lesson} frame={view.s} step={step} lang={codeLang} onLang={setCodeLang} t={t} />
-        : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
+      {lesson.scene === 'dsa' && <DsaScene lesson={lesson} frame={view.s} step={step} lang={codeLang} onLang={setCodeLang} t={t} />}
+      {lesson.scene === 'apt' && <AptScene frame={view.s} step={step} t={t} />}
+      {lesson.scene !== 'dsa' && lesson.scene !== 'apt' && <Scene lesson={lesson} state={view.s} fx={view.fx} />}
       {step.where?.length > 0 && (
         <section className="dx-where" data-testid="dx-where">
           <h3 className="dx-h">{t('dx.where')}</h3>
@@ -180,7 +190,8 @@ function Watch({ lesson, states, p, dispatch, t }) {
 
 const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
 const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
-const partSub = (lesson, k) => (lesson.scene === 'dsa' && k === 'try' ? 'dx.subTry' : PART_SUB[k]);
+const SUB_TRY = { dsa: 'dx.subTry', apt: 'ax.subTry' };
+const partSub = (lesson, k) => (k === 'try' && SUB_TRY[lesson.scene] ? SUB_TRY[lesson.scene] : PART_SUB[k]);
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
 export default function LessonPage() {
@@ -253,15 +264,17 @@ function Lesson({ lesson, course }) {
   const [save, setSave] = useState({ state: 'idle' }); // idle | saving | saved { points } | failed { msg }
   const progress = useLessons();
   const coding = useCoding();
+  const aptSolved = useAptSolved(lesson.scene === 'apt' ? lesson.practice : null);
+  const solvedList = lesson.scene === 'apt' ? aptSolved : coding.solved || [];
   const wasDone = !!progress.done[lesson.id];
   const watched = watchDone(p, lesson) || marks.watched;
   const complete = wasDone || save.state === 'saved';
   const bar = topBar({ p, lesson, part, watched, tried, complete, videoSeen });
   const stepsDone = CORE_PARTS.filter((k) => bar[k].done).length;
   const next = nextLesson(course.id, lesson.id);
-  const ch = course.chapters[lesson.chapter - 1];
+  const ch = chapterOf(course, lesson.chapter);
   const level = LEVELS.includes(lesson.level) ? lesson.level : 'beginner';
-  const solvedHere = lesson.practice.filter((id) => (coding.solved || []).includes(id));
+  const solvedHere = lesson.practice.filter((id) => solvedList.includes(id));
   const head = useRef(null);
   const info = useLessonInfo(); // the Lesson info panel (LessonInfoPanel.jsx)
   useEffect(() => { if (watchDone(p, lesson)) setMark(lesson.id, { watched: true }); }, [p, lesson]);
@@ -309,6 +322,7 @@ function Lesson({ lesson, course }) {
         </nav>
         <h1 className="display me-h1 cx-h1">{lesson.title}</h1>
         <p className="small muted cx-goal">{lesson.goal}</p>
+        {lesson.scene === 'apt' && <NewWords words={lesson.newWords} t={t} />}
         <div className="cx-head-meta">
           <div className="cx-head-chips" data-testid="cx-head-chips">
             <span className="mchip mchip-accent">{t(`cx.lvl.${level}`)}</span>
@@ -344,12 +358,12 @@ function Lesson({ lesson, course }) {
               )}
             </>
           )}
-          {part === 'try' && (lesson.scene === 'dsa'
-            ? <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-            : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
+          {part === 'try' && lesson.scene === 'dsa' && <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}
+          {part === 'try' && lesson.scene === 'apt' && <AptTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}
+          {part === 'try' && lesson.scene !== 'dsa' && lesson.scene !== 'apt' && <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}
           {part === 'practise' && (
             <>
-              <Practise lesson={lesson} t={t} solved={coding.solved || []} />
+              <Practise lesson={lesson} t={t} solved={solvedList} />
               {save.state === 'saving' && <p className="small muted" role="status">{t('cx.saving')}</p>}
               {save.state === 'failed' && (
                 <p className="cx-feedback cx-feedback-wrong" role="alert" data-testid="cx-save-failed">

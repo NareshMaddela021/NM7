@@ -244,6 +244,21 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end D2 ----
 
+# ---- A1: Aptitude, visually (46 planned lessons, chapters count from 0: ids aptitude-<chapter>-<n>). A1 has chapters
+# 0 to 3 (19 lessons) and the reference lesson aptitude-4-1; A2 adds chapters 4 to 7 (not 4-1), A3 8 to 10, the
+# quizzes and the certificate, each in its own block below in course order. Practise questions are Placement aptitude
+# questions (frontend content/aptitude/questions, or the course-only sets in content/aptitude/extra), and a lesson is
+# done only once one is answered right (router.finish reads aptitude_answers for this course).
+PLANNED["aptitude"] = 46
+PRACTICE_STORE = {"aptitude": "aptitude"}  # course -> where its practice solves are kept (default: coding_progress)
+LESSONS["aptitude"] = ("aptitude-4-1",)  # fmt: skip
+PRACTICE.update(
+    {
+        "aptitude-4-1": ("apt-time-work-e1", "apt-time-work-e11", "apt-time-work-e7"),
+    }
+)  # fmt: skip
+# ---- end A1 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""

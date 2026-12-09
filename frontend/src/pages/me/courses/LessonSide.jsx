@@ -3,7 +3,7 @@
 // highlighted, done ticks, the chapter quiz row) and Key points (the lesson file's 2 to 4 keyPoints).
 import { Link } from 'react-router-dom';
 import { IcCheckCircle, IcLock, IcPlay, IcStar } from '../../../components/icons';
-import { coursePath, lessonPath, progressOf } from '../../../lib/lessons';
+import { chapterOf, coursePath, lessonPath, progressOf } from '../../../lib/lessons';
 
 /** The chapter quiz row: opens on the course page when the chapter has a quiz (K2), else Coming soon. */
 function QuizRow({ course, ch, t, quiz }) {
@@ -25,7 +25,7 @@ function QuizRow({ course, ch, t, quiz }) {
 }
 
 export default function LessonSide({ course, lesson, done, stepsDone, stepsTotal, quizzes, t }) {
-  const ch = course.chapters[lesson.chapter - 1];
+  const ch = chapterOf(course, lesson.chapter);
   const prog = progressOf(course.lessons, done);
   const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
   return (

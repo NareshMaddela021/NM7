@@ -42,7 +42,7 @@ from fastapi import APIRouter
 from pydantic import Field
 
 from app.auth.deps import CustomerAuth
-from app.core.db import CODING_PROGRESS, COURSE_QUIZZES, DB, JOB_PROFILES, LESSON_PROGRESS
+from app.core.db import APTITUDE_ANSWERS, CODING_PROGRESS, COURSE_QUIZZES, DB, JOB_PROFILES, LESSON_PROGRESS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -149,11 +149,13 @@ async def overrides(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
 async def solved_practice(db, uid: str, lesson: str) -> bool:
     """At least one of the lesson's Practise problems is solved (the SQL problem page's accepted submit sets
-    coding_progress.solved, app/seek/coding.py)."""
+    coding_progress.solved, app/seek/coding.py). Aptitude, visually's Practise questions are Placement aptitude
+    questions: solved once answered right there (aptitude_answers.solved, app/seek/aptitude.py)."""
     ids = [f"{uid}:{pid}" for pid in C.PRACTICE.get(lesson, ())]
     if not ids:
         return False
-    return await db[CODING_PROGRESS].find_one({"_id": {"$in": ids}, "solved": True}, {"_id": 1}) is not None
+    store = APTITUDE_ANSWERS if C.PRACTICE_STORE.get(C.course_of(lesson) or "") == "aptitude" else CODING_PROGRESS
+    return await db[store].find_one({"_id": {"$in": ids}, "solved": True}, {"_id": 1}) is not None
 
 
 class DoneIn(CamelModel):
