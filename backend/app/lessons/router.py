@@ -8,7 +8,8 @@
   POST /api/me/lessons/{lesson}/done {tries}   a lesson finished: Step through to the end and Try it right (the
                                           page decides, like any practice answer judged in the browser), then at
                                           least 1 of the lesson's 3 Practise problems solved: that is checked here
-                                          (coding_progress solved for one of catalog.PRACTICE[lesson]; 409
+                                          (coding_progress solved for one of catalog.PRACTICE[lesson], aptitude_answers
+                                          for AI basics; 409
                                           practice_first otherwise, the first time only). The first time
                                           gives 5 practice points (app/seek/points.py on_lesson: source "lesson",
                                           one award per lesson ever) and counts as an activity for the streak and the
@@ -42,7 +43,7 @@ from fastapi import APIRouter
 from pydantic import Field
 
 from app.auth.deps import CustomerAuth
-from app.core.db import CODING_PROGRESS, COURSE_QUIZZES, DB, JOB_PROFILES, LESSON_PROGRESS
+from app.core.db import APTITUDE_ANSWERS, CODING_PROGRESS, COURSE_QUIZZES, DB, JOB_PROFILES, LESSON_PROGRESS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -149,11 +150,13 @@ async def overrides(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
 async def solved_practice(db, uid: str, lesson: str) -> bool:
     """At least one of the lesson's Practise problems is solved (the SQL problem page's accepted submit sets
-    coding_progress.solved, app/seek/coding.py)."""
+    coding_progress.solved, app/seek/coding.py; an AI basics lesson's items are aptitude questions, solved once
+    answered right in aptitude_answers, app/seek/aptitude.py)."""
     ids = [f"{uid}:{pid}" for pid in C.PRACTICE.get(lesson, ())]
     if not ids:
         return False
-    return await db[CODING_PROGRESS].find_one({"_id": {"$in": ids}, "solved": True}, {"_id": 1}) is not None
+    coll = APTITUDE_ANSWERS if C.course_of(lesson) in C.APTITUDE_PRACTICE else CODING_PROGRESS
+    return await db[coll].find_one({"_id": {"$in": ids}, "solved": True}, {"_id": 1}) is not None
 
 
 class DoneIn(CamelModel):

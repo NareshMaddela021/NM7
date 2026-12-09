@@ -245,6 +245,22 @@ PRACTICE.update(
 # ---- end D2 ----
 
 
+# ---- I1: AI basics for everyone, chapters 1 to 4 (the plan's Chapter 0 to 3; I2 adds 5 to 8, the quizzes and the
+# certificate). Its Practise items are Placement aptitude AI literacy questions (frontend
+# content/aptitude/questions/ai-literacy.json), and a lesson is done only once one is answered right (router.finish
+# reads aptitude_answers for the courses in APTITUDE_PRACTICE). Every scene and Try it answer is lesson data: no model
+# is ever called for a student.
+APTITUDE_PRACTICE: set[str] = {"ai"}
+PLANNED["ai"] = 34
+LESSONS["ai"] = ("ai-2-1",)
+PRACTICE.update(
+    {
+        "ai-2-1": ("apt-ai-literacy-e1", "apt-ai-literacy-m15", "apt-ai-literacy-e10"),
+    }
+)  # fmt: skip
+# ---- end I1 ----
+
+
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""
     return next((c for c, ids in LESSONS.items() if lesson in ids), None)

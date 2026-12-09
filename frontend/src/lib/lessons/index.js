@@ -4,11 +4,12 @@
 import COURSES_FILE from '../../content/courses/courses.json';
 import SQL_COURSE from '../../content/courses/sql/course.json';
 import DSA_COURSE from '../../content/courses/dsa/course.json';
+import AI_COURSE from '../../content/courses/ai/course.json';
 import { sameResult } from '../sql/sqlcore';
 
 const LESSON_FILES = import.meta.glob('../../content/courses/*/lessons/*.json', { import: 'default' });
 const pathOf = (course, id) => `../../content/courses/${course}/lessons/${id}.json`;
-const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE };
+const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, ai: AI_COURSE };
 
 export const POINTS_PER_LESSON = 5; // backend app/seek/points_rules.py LESSON
 export const BASE = '/me/courses';

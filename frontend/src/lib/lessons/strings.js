@@ -3,6 +3,7 @@
 // they show only while Admin -> Settings -> "Show Telugu and Hindi" is on (off by default: everything is English). A
 // missing string falls back to English. Lesson text itself is lesson data (English for now).
 import { translate, useLang } from '../i18n';
+import { AI_STRINGS } from './ai/strings';
 
 export const COURSE_STRINGS = {
   en: {
@@ -413,6 +414,9 @@ export const COURSE_STRINGS = {
     'dx.loadfail': 'कोड इंजन लोड नहीं हुआ। अपना कनेक्शन देखकर फिर कोशिश करें।',
   },
 };
+
+// AI basics for everyone keeps its words in lib/lessons/ai/strings.js
+for (const l of Object.keys(AI_STRINGS)) Object.assign(COURSE_STRINGS[l], AI_STRINGS[l]);
 
 export const ct = (lang = 'en') => (key, vars) => translate(lang, key, vars, COURSE_STRINGS);
 /** (key, vars) => text in the site's language (English while Telugu and Hindi are hidden). */
