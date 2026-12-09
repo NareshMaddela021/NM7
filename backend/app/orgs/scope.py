@@ -89,6 +89,7 @@ FEATURES = (
     "interview_scheduling",
     "recruiter_feedback",
     "practice_insights",
+    "college_contests",
 )
 
 

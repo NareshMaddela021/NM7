@@ -17,6 +17,7 @@ import { longDay } from '../../lib/points';
 import { savePdf } from '../builder/resumePdf';
 import '../../styles/me-kit.css';
 import '../../styles/org-practice.css';
+import CollegeContests from './CollegeContests';
 import { IcChart, IcDownload, IcLock, IcSearch, IcTarget, IcTrend, IcUsers } from '../../components/icons';
 
 export const PRIVACY_LINE = 'Practice data only: points, streaks, topics and mock test scores of students who agreed to share with your college. Never resumes, applications, email addresses, code or answers. Views and downloads are written to the Activity log.';
@@ -25,9 +26,11 @@ export const STATUS_OPTIONS = [['all', 'All students'], ['active', 'Active this 
 export const SORT_OPTIONS = [['points', 'Points'], ['week', 'Points this week'], ['streak', 'Streak'], ['lastActive', 'Last active'], ['mockAvg', 'Mock average'], ['name', 'Name']];
 export const PAGE_SIZE = 25;
 
-/** Whether this organization's coordinators get the page (the server checks it again on every request). */
+/** Whether this organization's coordinators get the page (the server checks it again on every request): Student
+ *  practice (practiceInsights) and / or its College contests section (collegeContests, C4). */
 export function showsPractice(home) {
-  return !!home?.features?.practiceInsights && ['college', 'institute'].includes(home?.type) && home?.role !== 'viewer';
+  const f = home?.features || {};
+  return !!(f.practiceInsights || f.collegeContests) && ['college', 'institute'].includes(home?.type) && home?.role !== 'viewer';
 }
 
 /** The query string for the table and the CSV (empty values left out). */
@@ -180,18 +183,23 @@ export function Students({ base, groups, branches, toast, group, setGroup }) {
   );
 }
 
-export default function StudentPractice({ orgId }) {
+/** features: the organization's switches (missing: Student practice only, as before C4). */
+export default function StudentPractice({ orgId, features }) {
   const toast = useToast();
+  const insights = features ? !!features.practiceInsights : true;
+  const contests = !!features?.collegeContests;
   const base = `/api/org/${encodeURIComponent(orgId)}/practice-insights`;
   const [group, setGroup] = useState('');
-  const st = useApi(`${base}${group ? `?${practiceQuery({ group })}` : ''}`);
+  const st = useApi(insights ? `${base}${group ? `?${practiceQuery({ group })}` : ''}` : null);
   return (
     <div className="stack g16 sp-page">
-      <div className="mcard mcard-accent sp-intro">
-        <span className="mcard-ic" aria-hidden="true"><IcChart /></span>
-        <span className="stack g4"><strong>How your students practise on Nm7</strong><PrivacyLine /></span>
-      </div>
-      <Loading st={st}>{(d) => (
+      {insights && (
+        <div className="mcard mcard-accent sp-intro">
+          <span className="mcard-ic" aria-hidden="true"><IcChart /></span>
+          <span className="stack g4"><strong>How your students practise on Nm7</strong><PrivacyLine /></span>
+        </div>
+      )}
+      {insights && <Loading st={st}>{(d) => (
         <>
           <Overview o={d.overview} rules={d.rules} />
           <MeCard title="College activity" icon={<IcChart />} sub="Every day of the last year. Darker means a bigger share of your students practised that day." testid="sp-grid">
@@ -203,7 +211,8 @@ export default function StudentPractice({ orgId }) {
           </div>
           <Students base={base} groups={d.groups} branches={d.branches} toast={toast} group={group} setGroup={setGroup} />
         </>
-      )}</Loading>
+      )}</Loading>}
+      {contests && <CollegeContests orgId={orgId} toast={toast} />}
     </div>
   );
 }

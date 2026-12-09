@@ -35,6 +35,7 @@ FEATURE_KEYS = (
     "interview_scheduling",
     "recruiter_feedback",
     "practice_insights",
+    "college_contests",
 )
 PLAN_IDS = ("free", "drive", "campus", "custom")
 
@@ -65,6 +66,7 @@ DEFAULT_PLANS: dict[str, dict[str, Any]] = {
             "interview_scheduling": False,
             "recruiter_feedback": False,
             "practice_insights": False,  # student practice for coordinators (Campus)
+            "college_contests": False,  # college contests for coordinators (Campus)
         },
         "on_sale": True,
         "public": True,
@@ -96,6 +98,7 @@ DEFAULT_PLANS: dict[str, dict[str, Any]] = {
             "interview_scheduling": False,
             "recruiter_feedback": True,
             "practice_insights": False,
+            "college_contests": False,
         },
         "on_sale": True,
         "public": True,
@@ -127,6 +130,7 @@ DEFAULT_PLANS: dict[str, dict[str, Any]] = {
             "interview_scheduling": True,
             "recruiter_feedback": True,
             "practice_insights": True,
+            "college_contests": True,
         },
         "on_sale": True,
         "public": True,
@@ -158,6 +162,7 @@ DEFAULT_PLANS: dict[str, dict[str, Any]] = {
             "interview_scheduling": True,
             "recruiter_feedback": True,
             "practice_insights": True,
+            "college_contests": True,
         },
         "on_sale": False,  # never bought at checkout: the admin assigns it
         "public": True,
