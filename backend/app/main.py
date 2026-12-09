@@ -66,6 +66,7 @@ from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
 from app.college import joining as college_joining
 from app.college import offers as college_offers
+from app.college import practice as college_practice
 from app.college import reminders as college_reminders
 from app.college import report as college_report
 from app.college import reviews as college_reviews
@@ -76,6 +77,7 @@ from app.companies import demo as company_demo
 from app.companies import posting as company_posting
 from app.companies import security as company_security
 from app.companies import signup as company_signup
+from app.contests import router as contests
 from app.contests import c2_router as contests_c2
 from app.core import errors
 from app.core.body_limit import BodyLimit
@@ -525,6 +527,8 @@ def create_app() -> FastAPI:
     app.include_router(social_friends.public)  # /api/public/friends/stop-nudges
     app.include_router(social_friends.admin)  # /api/admin/friend-reports
     app.include_router(social_leaderboards.me)  # /api/me/leaderboard (college board, all colleges, Hide me setting)
+    app.include_router(contests.me)  # /api/me/contests (the Weekly Coding Contest: register, problems, board)
+    app.include_router(contests.admin)  # /api/admin/contests (Admin -> Practice -> Contests)
     app.include_router(seek_mock.me)  # /api/me/mock (Nm7 Practice: mock company tests)
     app.include_router(contests_c2.me)  # /api/me/contests/{id}/sprint | sql (Aptitude Sprint, SQL Challenge: C2)
     app.include_router(seek_essay.me)  # /api/me/essays (Nm7 Practice: Written English essays with AI feedback)
@@ -664,6 +668,7 @@ def create_app() -> FastAPI:
     app.include_router(college_report.staff)  # /api/org/{org_id}/report/year.pdf, …/drives/{id}/report.pdf
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
+    app.include_router(college_practice.staff)  # /api/org/{org_id}/practice-insights (PR E, Campus)
     app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)
     app.include_router(college_autoapply.staff)  # /api/org/{org_id}/auto-apply (progress, default on / off)
     app.include_router(college_campuses.admin)  # /api/admin/college-groups

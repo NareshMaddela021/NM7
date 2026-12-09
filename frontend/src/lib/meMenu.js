@@ -238,6 +238,7 @@ export const TARGETS = [
   { to: '/me/practice/basics', label: 'Practice: Programming basics' },
   { to: '/me/practice/sql', label: 'Practice: SQL & data' },
   { to: '/me/practice/leaderboard', label: 'Practice: Leaderboard' },
+  { to: '/me/practice/contests', label: 'Practice: Contests' },
   { to: '/me/playground', label: 'Code playground' },
   { to: '/me/offer-check', label: 'Offer checker' },
   { to: '/me/feedback', label: 'Interview feedback' },
