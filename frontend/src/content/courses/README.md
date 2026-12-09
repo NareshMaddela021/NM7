@@ -24,7 +24,7 @@ against the lesson's own tables, so everything a step shows is checked.
 | Points | source `lesson` in `backend/app/seek/points_rules.py` (5 per lesson, once), `points.on_lesson` |
 
 To add a lesson: write its JSON file, add its id to `catalog.py` `LESSONS` (chapters 4 to 10 are the `K2_LESSONS`
-block), run the tests.
+block) and its 3 practice ids to `PRACTICE`, run the tests.
 
 ## course.json
 
@@ -47,7 +47,10 @@ Lesson ids are `<course>-<chapter>-<n>`. `quiz` (per chapter) and `certificate` 
   "ordered": false,
   "tables": [ { "name": "students", "columns": [["id", "INTEGER"], ["name", "TEXT"]], "rows": [[1, "Asha"]] } ],
   "steps": [ ... ],
-  "recap": ["Two or three lines shown when Watch is done."],
+  "recap": ["Two or three lines shown when Step through is done."],
+  "keyPoints": ["2 to 4 short bullets: the lesson page's Key points box."],
+  "level": "beginner",
+  "video": null,
   "tryIt": { ... },
   "practice": ["sql-joins-e11", "sql-joins-e12", "sql-joins-e15"]
 }
@@ -61,7 +64,14 @@ Lesson ids are `<course>-<chapter>-<n>`. `quiz` (per chapter) and `certificate` 
 - `tables`: the sample tables. `setupSql()` turns them into `CREATE TABLE` and `INSERT`; Try it and the tests use exactly
   that. Values are numbers, text or `null`. Keep them small (3 to 8 rows) and original.
 - `ordered`: compare results in row order (default false; set true when the query has ORDER BY that matters).
-- `practice`: exactly 3 existing SQL practice problem ids (`content/sql/problems/<topic>.json`).
+- `practice`: exactly 3 existing SQL practice problem ids (`content/sql/problems/<topic>.json`). The server keeps
+  the same ids in `backend/app/lessons/catalog.py` `PRACTICE` (a test compares them): a lesson is done only once one of
+  them is solved.
+- `keyPoints`: 2 to 4 short bullets, true to the lesson (the right column's Key points; a test checks the count).
+- `level` (optional): `beginner` (the default), `intermediate` or `advanced`; the chip in the lesson header.
+- `video` (optional, none yet): `{"src": "/videos/<id>.mp4", "minutes": 2, "poster": "...", "captions": "..."}`
+  (files served by nm7, never a link out). The lesson page has a hidden first step, Video, that shows only when a
+  lesson has one; with no `video` nothing is rendered.
 - No links: all learning stays inside nm7 (the test refuses `http`, `www.` and `.com`).
 
 ## Steps (Watch)
@@ -130,7 +140,16 @@ It runs in the SQL practice editor and runner (sql.js in a worker) on the lesson
 practice (same rows; order only when `ordered`). The test checks: the solution gives `expect`, the starter runs and is
 wrong, and the starter gets a hint from `hints` (not the fallback). `when` is `{sql: regex}` (case-insensitive, on the
 person's SQL) or `{result: error | empty | columns | rows | names}`. `names: true` also requires the column
-names to match (the Aliases lesson). Right finishes the lesson: 5 points once.
+names to match (the Aliases lesson). Right opens Practise.
+
+## The lesson page
+
+Top step bar: (Video, hidden unless the lesson has one) Step through (the Watch steps, Guess steps included; at your
+own pace), Try it (1 small query), Practise (3 nm7 problems); each turns green when done, with Back and Next: <step>
+under it. The right column (below on phones): Your progress (steps of this lesson, lessons of the course with a bar),
+the chapter's lessons with the quiz row, and Key points. Try it right opens Practise; the lesson is done (5 points
+once, the streak) when at least 1 of the 3 practice problems is solved: `POST /done` checks that on the server
+(`coding_progress` solved for one of `catalog.PRACTICE[lesson]`) and answers 409 `practice_first` otherwise.
 
 ## Extension points
 

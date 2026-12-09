@@ -2,8 +2,11 @@
 // nm7 Courses pages, rendered: the Courses page (SQL card with Continue, the later courses locked), the course page
 // (chapters, the lesson ticks, the quiz and certificate rows waiting for K2) and the lesson page's Watch rules on a
 // real lesson (step label, only reached chips clickable, Guess blocks Next until answered and says right or wrong,
-// Back, Start again, the recap and the Try it part once Watch is done). Reduced motion is on, so every step shows its
-// end state at once (the same steps, no movement) and no timers run.
+// Back, Start again, the recap and the Try it part once Watch is done), and the approved layout: breadcrumb and chips,
+// the step bar (Step through, Try it, Practise, no Video slot without a video), the right column (progress, the
+// chapter's lessons, Key points), Practise opening only after Try it is right, and the lesson completing only once a
+// practice problem is solved. Reduced motion is on, so every step shows its end state at once (the same steps, no
+// movement) and no timers run.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -12,7 +15,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const progress = { done: {}, reload: vi.fn() };
 vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })) }));
-vi.mock('./TryIt', () => ({ default: ({ lesson }) => <div data-testid="tryit-mock">{lesson.tryIt.task}</div> }));
+const coding = { solved: [] };
+vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
+vi.mock('./TryIt', () => ({ default: ({ lesson, onSolved }) => <div data-testid="tryit-mock">{lesson.tryIt.task}<button type="button" data-testid="tryit-right" onClick={() => onSolved(1)}>right</button></div> }));
 vi.mock('./Practise', () => ({ default: ({ lesson }) => <div data-testid="practise-mock">{lesson.practice.join(',')}</div> }));
 vi.mock('../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{title}</h1><p>{sub}</p></header> }));
 
@@ -20,6 +25,8 @@ const { default: CoursesHome } = await import('./CoursesHome');
 const { default: CoursePage } = await import('./CoursePage');
 const { default: LessonPage } = await import('./LessonPage');
 const { default: lesson11 } = await import('../../../content/courses/sql/lessons/sql-1-1.json');
+const { default: lesson33 } = await import('../../../content/courses/sql/lessons/sql-3-3.json');
+const store = await import('../../../lib/lessons/store');
 
 let host; let root;
 const q = (id) => host.querySelector(`[data-testid="${id}"]`);
@@ -50,6 +57,10 @@ const show = async (path, sel = '[data-testid="cx-label"], [role="alert"], [data
 
 beforeEach(() => {
   progress.done = {};
+  progress.quizzes = {};
+  coding.solved = [];
+  store.finishLesson.mockClear();
+  try { localStorage.clear(); } catch { /* none */ }
   window.matchMedia = (m) => ({ matches: m.includes('reduce'), media: m, addEventListener() {}, removeEventListener() {} });
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -120,7 +131,8 @@ describe('Lesson page: Watch', () => {
     expect(q('cx-count').textContent).toBe('0 rows'); // = NULL: nothing comes back
     expect(q('cx-part-try').disabled).toBe(false);
 
-    await click('cx-to-try');
+    expect(q('cx-nav-next').textContent).toBe('Next: Try it');
+    await click('cx-nav-next');
     expect(q('tryit-mock').textContent).toContain('have not submitted');
 
     await click('cx-part-watch');
@@ -142,5 +154,83 @@ describe('Lesson page: Watch', () => {
   it('an unknown lesson says it is not here yet', async () => {
     await show('/me/courses/sql/sql-9-9');
     expect(host.textContent).toContain("isn't here yet");
+  });
+});
+
+const marks = (id, m) => localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ [id]: m }));
+
+describe('Lesson page: the approved layout', () => {
+  it('header, step bar and the right column', async () => {
+    progress.done = { 'sql-3-1': { at: 'x' }, 'sql-1-1': { at: 'x' } };
+    await show('/me/courses/sql/sql-3-3');
+    const crumbs = [...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent);
+    expect(crumbs).toEqual(['Courses', 'SQL, step by step', 'Chapter 3', 'Lesson 3 of 7']);
+    expect(q('cx-crumbs').querySelector('[aria-current="page"]').textContent).toBe('Lesson 3 of 7');
+    expect([...q('cx-head-chips').children].map((c) => c.textContent)).toEqual(['Beginner', '5 min', '+5 points']);
+    expect(q('cx-part-watch').textContent).toBe('1Step throughat your own pace');
+    expect(q('cx-part-try').textContent).toBe('2Try it1 small query');
+    expect(q('cx-part-practise').textContent).toBe('3Practise3 nm7 problems');
+    expect(q('cx-part-video')).toBeNull(); // no video in the lesson: nothing rendered
+    expect(q('cx-part-guess')).toBeNull(); // Guess steps live inside Step through
+    expect(q('cx-steps-done').textContent).toBe('0 of 3 steps in this lesson');
+    expect(q('cx-course-done').textContent).toBe('2 of 60 lessons');
+    expect(q('cx-side-lessons').querySelectorAll('li')).toHaveLength(8); // 7 lessons and the quiz row
+    expect(q('cx-side-sql-3-3').closest('li').hasAttribute('data-current')).toBe(true);
+    expect(q('cx-side-sql-3-3').getAttribute('aria-current')).toBe('page');
+    expect(q('cx-side-sql-3-1').closest('li').hasAttribute('data-done')).toBe(true);
+    expect(q('cx-side-sql-3-4').getAttribute('href')).toBe('/me/courses/sql/sql-3-4');
+    expect(q('cx-side-quiz')).toBeTruthy();
+    expect([...q('cx-keypoints').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson33.keyPoints);
+    expect(q('cx-nav-back').getAttribute('href')).toBe('/me/courses/sql');
+    expect(q('cx-nav-next').disabled).toBe(true); // Step through not done yet
+  });
+
+  it('Practise opens only after Try it is right, and the lesson waits for a solved practice problem', async () => {
+    marks('sql-3-3', { watched: true });
+    await show('/me/courses/sql/sql-3-3');
+    expect(q('cx-part-watch').hasAttribute('data-done')).toBe(true);
+    expect(q('cx-part-practise').disabled).toBe(true);
+    await click('cx-nav-next');
+    expect(q('tryit-mock')).toBeTruthy();
+    expect(q('cx-nav-next').textContent).toBe('Next: Practise');
+    expect(q('cx-nav-next').disabled).toBe(true);
+    expect(q('cx-practise-locked')).toBeTruthy();
+    await click('tryit-right');
+    expect(q('cx-part-try').hasAttribute('data-done')).toBe(true);
+    expect(q('cx-nav-next').disabled).toBe(false);
+    expect(q('cx-steps-done').textContent).toBe('2 of 3 steps in this lesson');
+    await click('cx-nav-next');
+    expect(q('practise-mock').textContent).toBe(lesson33.practice.join(','));
+    expect(q('cx-complete')).toBeNull();
+    expect(store.finishLesson).not.toHaveBeenCalled();
+    expect(q('cx-nav-next')).toBeNull(); // the last step
+    await click('cx-nav-back');
+    expect(q('tryit-mock')).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem('nm7-lesson-steps-v1'))['sql-3-3']).toMatchObject({ watched: true, tried: true, tries: 1 });
+  });
+
+  it('back from a solved practice problem: the lesson completes once, with +5 points and the streak', async () => {
+    marks('sql-3-3', { watched: true, tried: true, tries: 2 });
+    coding.solved = [lesson33.practice[1]];
+    await show('/me/courses/sql/sql-3-3', '[data-testid="cx-complete"]');
+    expect(store.finishLesson).toHaveBeenCalledTimes(1);
+    expect(store.finishLesson).toHaveBeenCalledWith('sql-3-3', 2);
+    expect(q('cx-complete').textContent).toContain('Lesson complete');
+    expect(q('cx-complete-points').textContent).toBe('+5 points');
+    expect(q('cx-complete').textContent).toContain('streak kept');
+    expect(q('cx-next-lesson').getAttribute('href')).toBe('/me/courses/sql/sql-3-4');
+    expect(q('cx-back-course').textContent).toBe('Back to course');
+    expect(q('cx-part-practise').getAttribute('data-done')).toBe('true');
+    expect(q('cx-steps-done').textContent).toBe('3 of 3 steps in this lesson');
+  });
+
+  it('chapter 4 and later: the right column lists the chapter with its quiz row, opened on the course page', async () => {
+    progress.quizzes = { 'sql-q4': { passed: true, best: 5, tries: 1 } };
+    await show('/me/courses/sql/sql-4-2');
+    expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent).slice(2)).toEqual(['Chapter 4', 'Lesson 2 of 8']);
+    expect(q('cx-side-lessons').querySelectorAll('li')).toHaveLength(9); // 8 lessons and the quiz row
+    expect(q('cx-side-quiz').getAttribute('href')).toBe('/me/courses/sql');
+    expect(q('cx-side-quiz').closest('li').hasAttribute('data-done')).toBe(true);
+    expect(q('cx-keypoints').querySelectorAll('li').length).toBeGreaterThanOrEqual(2);
   });
 });

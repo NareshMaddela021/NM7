@@ -1,8 +1,9 @@
 """nm7 Courses: which lessons exist, with no database. The lessons themselves are frontend data
 (frontend/src/content/courses/<course>/lessons/<id>.json, format in frontend/src/content/courses/README.md); the server
 keeps only the ids of the live ones, to accept a "lesson done" only for a real lesson and to work out a course's
-progress. tests/test_lessons.py checks this list against the lesson files, so adding a lesson file means adding its id
-here (K2: chapters 4 to 10).
+progress, and each lesson's 3 Practise problems (PRACTICE), to accept a "lesson done" only after one is solved.
+tests/test_lessons.py checks both against the lesson files, so adding a lesson file means adding its id and its
+practice ids here (K2: chapters 4 to 10).
 
 Extension points (K2): chapter quizzes (QUIZZES: course -> {chapter id: quiz id}, 10 points each through the same
 ledger, source "lesson", item "quiz:<id>") and the course certificate (certificate(): every planned lesson and quiz
@@ -78,6 +79,77 @@ def certificate(course: str, done: dict[str, Any], passed: dict[str, Any]) -> di
     times = [v for v in [*(done.get(x) for x in ids), *(passed.get(q) for q in quizzes)] if isinstance(v, datetime)]
     return {"earned": bool(earned), "at": max(times) if earned and times else None, "lessons": PLANNED.get(course, 0),
             "quizzes": len(quizzes)}  # fmt: skip
+
+
+# lesson -> its 3 Practise problems (the lesson file's "practice"; tests/test_lessons.py compares them). A lesson is
+# done only once one of them is solved (router.finish checks coding_progress).
+PRACTICE: dict[str, tuple[str, str, str]] = {
+    "sql-1-1": ("sql-select-e1", "sql-select-e9", "sql-select-m1"),
+    "sql-1-2": ("sql-select-e1", "sql-select-e2", "sql-select-e16"),
+    "sql-1-3": ("sql-select-e3", "sql-select-e15", "sql-select-e12"),
+    "sql-1-4": ("sql-select-e7", "sql-select-e9", "sql-select-m3"),
+    "sql-1-5": ("sql-select-e5", "sql-select-e6", "sql-select-m4"),
+    "sql-1-6": ("sql-select-e10", "sql-select-e13", "sql-select-e18"),
+    "sql-1-7": ("sql-strings-e8", "sql-strings-e9", "sql-strings-e14"),
+    "sql-1-8": ("sql-select-m1", "sql-select-m2", "sql-select-h1"),
+    "sql-2-1": ("sql-filtering-e1", "sql-filtering-e2", "sql-filtering-e13"),
+    "sql-2-2": ("sql-filtering-e3", "sql-filtering-e4", "sql-filtering-m1"),
+    "sql-2-3": ("sql-filtering-e8", "sql-filtering-e12", "sql-filtering-m3"),
+    "sql-2-4": ("sql-filtering-e9", "sql-filtering-e17", "sql-filtering-m17"),
+    "sql-2-5": ("sql-filtering-e5", "sql-filtering-e6", "sql-filtering-e20"),
+    "sql-2-6": ("sql-filtering-e11", "sql-filtering-m8", "sql-filtering-m18"),
+    "sql-3-1": ("sql-joins-e1", "sql-joins-e2", "sql-joins-e10"),
+    "sql-3-2": ("sql-joins-e3", "sql-joins-e5", "sql-joins-e8"),
+    "sql-3-3": ("sql-joins-e11", "sql-joins-e12", "sql-joins-e15"),
+    "sql-3-4": ("sql-joins-m5", "sql-joins-m8", "sql-joins-m9"),
+    "sql-3-5": ("sql-joins-e11", "sql-joins-e13", "sql-joins-e16"),
+    "sql-3-6": ("sql-joins-e19", "sql-joins-m1", "sql-joins-m18"),
+    "sql-3-7": ("sql-subqueries-e5", "sql-subqueries-e6", "sql-subqueries-m5"),
+}  # fmt: skip
+# K2: chapters 4 to 10, the practice problems of each lesson
+PRACTICE.update(
+    {
+        "sql-4-1": ("sql-aggregates-e2", "sql-aggregates-e3", "sql-aggregates-e5"),
+        "sql-4-2": ("sql-aggregates-e6", "sql-aggregates-e8", "sql-aggregates-e15"),
+        "sql-4-3": ("sql-aggregates-e20", "sql-aggregates-m1", "sql-aggregates-m5"),
+        "sql-4-4": ("sql-aggregates-m7", "sql-aggregates-m16", "sql-aggregates-h3"),
+        "sql-4-5": ("sql-aggregates-e1", "sql-joins-m5", "sql-joins-m6"),
+        "sql-4-6": ("sql-joins-m15", "sql-aggregates-h1", "sql-joins-h4"),
+        "sql-4-7": ("sql-strings-m5", "sql-aggregates-m3", "sql-interview-e18"),
+        "sql-4-8": ("sql-dates-e8", "sql-aggregates-m12", "sql-dates-e20"),
+        "sql-5-1": ("sql-subqueries-e1", "sql-subqueries-e2", "sql-subqueries-e3"),
+        "sql-5-2": ("sql-subqueries-m1", "sql-subqueries-m7", "sql-subqueries-m13"),
+        "sql-5-3": ("sql-ctes-e1", "sql-ctes-m1", "sql-ctes-e20"),
+        "sql-5-4": ("sql-ctes-e17", "sql-ctes-m3", "sql-ctes-m4"),
+        "sql-5-5": ("sql-strings-m12", "sql-strings-h9", "sql-ctes-h9"),
+        "sql-5-6": ("sql-subqueries-e7", "sql-subqueries-e10", "sql-joins-h3"),
+        "sql-6-1": ("sql-windows-e7", "sql-windows-e17", "sql-windows-m15"),
+        "sql-6-2": ("sql-windows-e8", "sql-windows-e9", "sql-windows-m13"),
+        "sql-6-3": ("sql-windows-e1", "sql-windows-e3", "sql-windows-e12"),
+        "sql-6-4": ("sql-windows-m1", "sql-windows-m18", "sql-interview-m6"),
+        "sql-6-5": ("sql-windows-e5", "sql-windows-m6", "sql-windows-m11"),
+        "sql-6-6": ("sql-windows-e6", "sql-windows-m4", "sql-windows-e20"),
+        "sql-7-1": ("sql-dates-e1", "sql-dates-e3", "sql-dates-e7"),
+        "sql-7-2": ("sql-windows-m5", "sql-dates-h4", "sql-ctes-h6"),
+        "sql-7-3": ("sql-strings-e1", "sql-strings-e17", "sql-strings-m2"),
+        "sql-7-4": ("sql-strings-e8", "sql-strings-e18", "sql-strings-m13"),
+        "sql-7-5": ("sql-filtering-e20", "sql-strings-e7", "sql-aggregates-m6"),
+        "sql-8-1": ("sql-interview-m2", "sql-interview-m3", "sql-interview-m15"),
+        "sql-8-2": ("sql-interview-m15", "sql-interview-h6", "sql-interview-e4"),
+        "sql-8-3": ("sql-joins-e12", "sql-joins-e13", "sql-joins-e16"),
+        "sql-8-4": ("sql-interview-m15", "sql-interview-m3", "sql-interview-m2"),
+        "sql-8-5": ("sql-interview-m2", "sql-interview-m15", "sql-aggregates-h1"),
+        "sql-9-1": ("sql-filtering-e2", "sql-filtering-e9", "sql-filtering-h1"),
+        "sql-9-2": ("sql-filtering-m1", "sql-filtering-m11", "sql-windows-m3"),
+        "sql-9-3": ("sql-interview-m15", "sql-filtering-m1", "sql-joins-e1"),
+        "sql-9-4": ("sql-joins-e2", "sql-joins-e3", "sql-select-m3"),
+        "sql-10-1": ("sql-filtering-e9", "sql-filtering-h4", "sql-interview-e2"),
+        "sql-10-2": ("sql-joins-e2", "sql-joins-e3", "sql-joins-e6"),
+        "sql-10-3": ("sql-select-m3", "sql-select-h1", "sql-select-m12"),
+        "sql-10-4": ("sql-interview-e1", "sql-interview-m1", "sql-interview-e12"),
+        "sql-10-5": ("sql-interview-m4", "sql-joins-m5", "sql-interview-m13"),
+    }
+)  # fmt: skip
 
 
 def course_of(lesson: str) -> str | None:
