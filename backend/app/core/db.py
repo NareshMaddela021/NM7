@@ -791,6 +791,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     CONTESTS: [
         IndexModel([("kind", ASCENDING), ("start_at", DESCENDING)]),
         IndexModel([("status", ASCENDING), ("end_at", ASCENDING)]),
+        IndexModel([("org_id", ASCENDING), ("start_at", DESCENDING)], sparse=True),  # C4: college contests
     ],
     CONTEST_PROBLEMS: [IndexModel([("contest_id", ASCENDING), ("order", ASCENDING)])],
     CONTEST_REGISTRATIONS: [IndexModel([("contest_id", ASCENDING), ("at", ASCENDING)]), IndexModel("user_id")],

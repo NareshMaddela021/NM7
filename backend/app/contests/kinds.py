@@ -12,12 +12,14 @@ here, so a new kind is one register() call in its own module and no change to th
   activity     whether taking part earns practice activity points (scoring.activity_points)
   audience     who may register: "everyone"; later "college" (one college's verified members) or "beginner"
   title        the automatic contest's title for its IST start day
-  extra        anything a later kind needs (rating, badges, ...). The core reads three optional hooks from it:
+  extra        anything a later kind needs (rating, badges, ...). The core reads four optional hooks from it:
                  "entry_check"     (db, user, contest) -> None | refusal, sync or async: called by the generic
                                    register, run and submit; a refusal (a message string, False, or a dict with
                                    ok False and a message) answers 403 not_eligible with that message
                  "activity_points" (rank, total, score) -> int: the points pass uses it instead of the core rule
                  "rated"           bool, default True: Kind.rated; a rating PR skips unrated kinds
+                 "path"            the student pages' path ("/me/practice/college-contests"), default
+                                   "/me/practice/contests": the reminder email links to {path}/{contest id}
                and two flags:
                  "page"            the kind runs on its own pages: a page under the contest (C2: "sprint", "sql" ->
                                    /me/practice/contests/{id}/sql) or a whole path starting with "/" (the Beginner
