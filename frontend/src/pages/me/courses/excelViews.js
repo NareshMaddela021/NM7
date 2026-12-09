@@ -2,3 +2,11 @@
 // [{ kind, ... }]), drawn under the sheet by ExcelScene.jsx. E1 has none; E3 adds its pivot table and chart views here,
 // one line each (XL_VIEWS.pivot = PivotView), with their recorder actions in lib/excel (registerAction).
 export const XL_VIEWS = {};
+// E3: chapters 9 to 11 (lib/excel/scenes.js records them)
+import { ChartView, GoalView, KpiView, PivotView, SparkView } from './ExcelViews';
+
+XL_VIEWS.pivot = PivotView;
+XL_VIEWS.chart = ChartView;
+XL_VIEWS.spark = SparkView;
+XL_VIEWS.kpi = KpiView;
+XL_VIEWS.goal = GoalView;

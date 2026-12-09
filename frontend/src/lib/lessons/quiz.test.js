@@ -3,6 +3,7 @@
 // app/lessons/quiz_keys.json, checked against these files by backend tests/test_course_quizzes.py).
 import { describe, expect, it } from 'vitest';
 import COURSE from '../../content/courses/sql/course.json';
+import EXCEL from '../../content/courses/excel/course.json';
 import { QUIZ_PASS, QUIZ_QUESTIONS, hasQuiz, loadQuiz, quizProgress } from './quiz';
 
 const FILES = import.meta.glob('../../content/courses/*/quizzes/*.json', { eager: true, import: 'default' });
@@ -21,8 +22,26 @@ describe('chapter quizzes', () => {
         expect(item.options.length).toBeLessThanOrEqual(4);
       }
     }
-    expect(Object.keys(FILES)).toHaveLength(10);
+    expect(Object.keys(FILES).filter((p) => p.includes('/sql/'))).toHaveLength(10);
     expect(QUIZ_PASS).toBe(4);
+  });
+
+  it('Excel: every chapter has a quiz whose questions point at lessons of that chapter (E3)', async () => {
+    expect(EXCEL.chapters).toHaveLength(11);
+    expect(EXCEL.certificate?.title).toBe('Excel for data analysts');
+    for (const ch of EXCEL.chapters) {
+      expect(hasQuiz('excel', ch.quiz), ch.id).toBe(true);
+      const q = await loadQuiz('excel', ch.quiz);
+      expect(q.id).toBe(ch.quiz);
+      expect(q.questions).toHaveLength(QUIZ_QUESTIONS);
+      const mine = new Set(ch.lessons.map((l) => l.id));
+      for (const item of q.questions) {
+        expect(mine.has(item.lesson), `${ch.quiz} ${item.lesson}`).toBe(true);
+        expect(item.options.length).toBeGreaterThanOrEqual(2);
+        expect(item.options.length).toBeLessThanOrEqual(4);
+      }
+    }
+    expect(Object.keys(FILES).filter((p) => p.includes('/excel/'))).toHaveLength(11);
   });
 
   it('never ships the answers to the browser', () => {

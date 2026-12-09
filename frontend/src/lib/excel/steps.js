@@ -5,6 +5,7 @@
 // saves the result into the files; excelLessons.test.js runs fillLesson() again and the stored lesson must be exactly
 // the same, so a value on screen can never be wrong. Plain module (explicit .js imports) for the node script.
 import { play, snap, startState } from './recorder.js';
+import './scenes.js'; // E3: the pivot table, chart, sparkline, dashboard card and Goal Seek actions (registerAction)
 
 /** The lesson with its recorded parts filled in (a new object; the input is not changed). */
 export function fillLesson(lesson) {

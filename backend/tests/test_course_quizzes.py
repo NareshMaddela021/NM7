@@ -161,3 +161,38 @@ def test_dpdp_retention_erase_and_export():
     assert "courseQuizzes" in (app / "hire" / "vetting" / "trust.py").read_text(encoding="utf-8")
     legal = (ROOT / "frontend" / "src" / "pages" / "legal" / "Legal.jsx").read_text(encoding="utf-8")
     assert "Courses chapter quizzes" in legal and "Show my course certificates" in legal
+
+
+async def test_excel_quizzes_and_certificate_work_like_sql(monkeypatch):
+    """Excel for data analysts (E3): 11 chapter quizzes marked on the server from quiz_keys.json, 10 points once each,
+    every question points at a lesson of its chapter, and the certificate with its share card once all 49 lessons (E1,
+    E2 and E3) are live, done, and every quiz is passed. Off the Job Profile until the student turns it on."""
+    from app.social.practice import card_record
+
+    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
+    plan = json.loads((CONTENT / "excel" / "course.json").read_text(encoding="utf-8"))
+    for ch in plan["chapters"]:
+        quiz = json.loads((CONTENT / "excel" / "quizzes" / f"{ch['quiz']}.json").read_text(encoding="utf-8"))
+        mine = {lesson["id"] for lesson in ch["lessons"]}
+        assert all(q["lesson"] in mine for q in quiz["questions"]), ch["id"]
+    db = FakeDB()
+    r = await L.take_quiz("excel-q9", L.QuizIn(answers=right_answers("excel-q9")), AUTH, db)
+    assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("excel-q9")
+    assert db[COURSE_QUIZZES].docs[f"{UID}:excel-q9"]["course"] == "excel"
+    every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
+    monkeypatch.setitem(C.LESSONS, "excel", every)  # as it will be once E1 and E2 have every chapter live
+    for lesson in every:
+        doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
+        await db[LESSON_PROGRESS].insert_one(doc)
+    quizzes = list(C.QUIZZES["excel"].values())
+    for quiz in quizzes[:-1]:
+        await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
+    assert await L.finished(db, UID, "excel") is False
+    with pytest.raises(ApiError):
+        await card_record(db, UID, "course", "excel")
+    r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
+    cert = r["certificates"]["excel"]
+    assert cert["earned"] is True and cert["lessons"] == 49 and cert["quizzes"] == 11
+    assert (await L.mine(AUTH, db))["certificates"]["excel"]["showOnJobProfile"] is False
+    got = await card_record(db, UID, "course", "excel")
+    assert got["card"]["route"] == "/me/courses/excel" and "Excel for data analysts" in got["action"]
