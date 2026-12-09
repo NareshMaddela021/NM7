@@ -340,6 +340,8 @@ async def add_problem(
         doc = {k: v for k, v in src.items() if k not in ("_id", "contest_id", "order", "created_at", "updated_at")}
         doc["picked_from"] = src["_id"]
     elif body.problem:
+        kind = K.KINDS.get(c.get("kind") or "")
+        doc = {**_problem_doc(body.problem), "source": kind.source if kind else "coding", "validated": {"ok": False}}
         if RU.own_page(c):  # the form writes coding problems; other sources come in through Import from file
             raise ApiError(400, "source", "Add this contest's problems with Import from file.")
         doc = {**_problem_doc(body.problem), "source": "coding", "validated": {"ok": False}}

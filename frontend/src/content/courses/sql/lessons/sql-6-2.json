@@ -1,0 +1,362 @@
+{
+  "id": "sql-6-2",
+  "course": "sql",
+  "chapter": 6,
+  "n": 2,
+  "title": "PARTITION BY",
+  "minutes": 5,
+  "topic": "windows",
+  "goal": "PARTITION BY splits the window into one part per group, so each row is compared with its own group.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "staff",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "dept",
+          "TEXT"
+        ],
+        [
+          "salary",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Sales",
+          40000
+        ],
+        [
+          2,
+          "Ravi",
+          "Tech",
+          70000
+        ],
+        [
+          3,
+          "Meena",
+          "Tech",
+          60000
+        ],
+        [
+          4,
+          "Kiran",
+          "Support",
+          30000
+        ],
+        [
+          5,
+          "Divya",
+          "Sales",
+          50000
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Averages per department",
+      "text": "GROUP BY dept gives the average of each department, one row per department. The names are gone again. We want every person with their own department's average next to them.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "staff"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT dept, AVG(salary) AS dept_avg\nFROM staff\nGROUP BY dept"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept",
+            "dept_avg"
+          ],
+          "rows": [
+            [
+              "Sales",
+              45000
+            ],
+            [
+              "Support",
+              30000
+            ],
+            [
+              "Tech",
+              65000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT dept, AVG(salary) AS dept_avg\nFROM staff\nGROUP BY dept"
+    },
+    {
+      "label": "result",
+      "title": "One window per department",
+      "text": "PARTITION BY dept inside OVER splits the rows into one window per department, like GROUP BY's buckets, but nothing is squashed. Each row gets the average of its own window: Asha and Divya get the Sales average, 45000.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER (PARTITION BY dept)\n    AS dept_avg\nFROM staff"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "group",
+          "table": "staff",
+          "by": "dept"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "dept",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "Sales",
+              40000
+            ],
+            [
+              "Ravi",
+              "Tech",
+              70000
+            ],
+            [
+              "Meena",
+              "Tech",
+              60000
+            ],
+            [
+              "Kiran",
+              "Support",
+              30000
+            ],
+            [
+              "Divya",
+              "Sales",
+              50000
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "SELECT name, dept, salary\nFROM staff"
+        },
+        {
+          "type": "rank",
+          "column": "dept_avg",
+          "values": [
+            45000,
+            65000,
+            65000,
+            30000,
+            45000
+          ]
+        }
+      ],
+      "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER (PARTITION BY dept)\n    AS dept_avg\nFROM staff"
+    },
+    {
+      "label": "guess",
+      "title": "The department total",
+      "text": "SUM(salary) OVER (PARTITION BY dept) adds the salaries of each row's department.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER (PARTITION BY dept)\n    AS dept_avg,\n  SUM(salary) OVER (PARTITION BY dept)\n    AS dept_total\nFROM staff"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        }
+      ],
+      "guess": {
+        "question": "What dept_total does Ravi get?",
+        "options": [
+          "70000",
+          "130000",
+          "250000"
+        ],
+        "answer": 1,
+        "verify": "SELECT SUM(salary) FROM staff WHERE dept = 'Tech'",
+        "right": "Ravi and Meena are Tech: 70000 + 60000 = 130000.",
+        "wrong": "It is 130000: the Tech window holds Ravi (70000) and Meena (60000). 250000 is the whole table."
+      },
+      "reveal": [
+        {
+          "type": "rank",
+          "column": "dept_total",
+          "values": [
+            90000,
+            130000,
+            130000,
+            30000,
+            90000
+          ]
+        }
+      ],
+      "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER (PARTITION BY dept)\n    AS dept_avg,\n  SUM(salary) OVER (PARTITION BY dept)\n    AS dept_total\nFROM staff"
+    },
+    {
+      "label": "trap",
+      "title": "WHERE runs first",
+      "text": "The window only sees the rows that WHERE kept. Drop Support with WHERE and the \"overall\" average is over four people: 55000, not 50000. When numbers look off, check which rows reached the window.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "staff"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER () AS avg_all\nFROM staff\nWHERE dept <> 'Support'"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "mark",
+          "table": "staff",
+          "rows": [
+            3
+          ],
+          "as": "out"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "dept",
+            "salary",
+            "avg_all"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "Sales",
+              40000,
+              55000
+            ],
+            [
+              "Ravi",
+              "Tech",
+              70000,
+              55000
+            ],
+            [
+              "Meena",
+              "Tech",
+              60000,
+              55000
+            ],
+            [
+              "Divya",
+              "Sales",
+              50000,
+              55000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER () AS avg_all\nFROM staff\nWHERE dept <> 'Support'"
+    }
+  ],
+  "recap": [
+    "PARTITION BY col splits the window into one part per value.",
+    "Each row gets the value of its own part, and keeps its place.",
+    "The window sees only the rows that passed WHERE."
+  ],
+  "keyPoints": [
+    "PARTITION BY splits the window into one part for each value.",
+    "Each row gets the value worked out over its own part and keeps its place.",
+    "The window sees only the rows that passed WHERE."
+  ],
+  "tryIt": {
+    "task": "Show name, dept and dept_total: the total salary of that person's department. The query below adds up everyone: run it, then split the window by department.",
+    "starter": "SELECT name, dept,\n  SUM(salary) OVER () AS dept_total\nFROM staff;",
+    "solution": "SELECT name, dept,\n  SUM(salary) OVER (PARTITION BY dept) AS dept_total\nFROM staff;",
+    "hints": [
+      {
+        "when": {
+          "sql": "over\\s*\\(\\s*\\)"
+        },
+        "text": "OVER () is one window over the whole table. Write OVER (PARTITION BY dept) to add up each department on its own."
+      },
+      {
+        "when": {
+          "sql": "group\\s+by"
+        },
+        "text": "GROUP BY squashes the people into one row per department. Use a window with PARTITION BY instead."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return name, dept and dept_total."
+      }
+    ],
+    "hint": "SUM(salary) OVER (PARTITION BY dept).",
+    "expect": {
+      "columns": [
+        "name",
+        "dept",
+        "dept_total"
+      ],
+      "rows": [
+        [
+          "Asha",
+          "Sales",
+          90000
+        ],
+        [
+          "Divya",
+          "Sales",
+          90000
+        ],
+        [
+          "Kiran",
+          "Support",
+          30000
+        ],
+        [
+          "Ravi",
+          "Tech",
+          130000
+        ],
+        [
+          "Meena",
+          "Tech",
+          130000
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-windows-e8",
+    "sql-windows-e9",
+    "sql-windows-m13"
+  ]
+}

@@ -28,6 +28,7 @@ import LearnProjects from '../../components/LearnProjects';
 import { useShownTasks } from '../../lib/roadmapStore';
 import { ProfileActivity, ShowActivity } from './ActivityCard'; // practice points: "Show my activity" (off by default)
 import { ShowBasicsCert } from './BasicsCertCard'; // Programming basics certificate (off by default)
+import { ShowCourseCert } from './CourseCertCard'; // nm7 Courses certificates (off by default)
 import { MyContestRecord, ShowContestRating } from './ContestRatingCard'; // Contests C3: rating and badges (off by default)
 import { IcBook, IcBriefcase, IcBuilding, IcCap, IcCheck, IcCheckCircle, IcEdit, IcFile, IcFlag, IcGlobe, IcGrid, IcHeart, IcLock, IcMessage, IcShield, IcStar, IcSun, IcUpload, IcUser } from '../../components/icons';
 
@@ -292,6 +293,7 @@ export default function MeProfile() {
         <label className="sh-check" style={{ paddingLeft: 28, opacity: pr.privacy.experts ? 1 : 0.5 }}><input type="checkbox" role="switch" disabled={!pr.privacy.experts} checked={pr.privacy.personal} onChange={(e) => setPrivacy({ personal: e.target.checked })} />…including my personal information</label>
         <ShowActivity on={!!pr.privacy.activity} onChange={(v) => setPrivacy({ activity: v })}><ProfileActivity /></ShowActivity>
         <ShowBasicsCert on={!!pr.privacy.basicsCert} onChange={(v) => setPrivacy({ basicsCert: v })} />
+        <ShowCourseCert on={!!pr.privacy.courseCert} onChange={(v) => setPrivacy({ courseCert: v })} />
         <ShowContestRating on={!!pr.privacy.contestRating} onChange={(v) => setPrivacy({ contestRating: v })}><MyContestRecord /></ShowContestRating>
       </Section>
       </div>

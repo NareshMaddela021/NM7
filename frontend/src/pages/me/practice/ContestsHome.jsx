@@ -10,6 +10,7 @@ import { LIVE } from '../../../services/http';
 import { useToast } from '../../../components/ui';
 import { IcArrowRight, IcBell, IcCalendar, IcClock, IcFlag, IcTrophy } from '../../../components/icons';
 import { LEVEL_NAME, PHASE_NAME, contestPath, countdown, getContests, kindPage, register, setAnonymous, unregister } from '../../../lib/contests';
+import { BeginnerCard } from './contests/BeginnerCard';
 import { PATH as RECORD_PATH, useContestRecord } from '../../../lib/contestRecord';
 import { RatingSummary } from './ContestRecord';
 import '../../../lib/contestsC2'; // the Aptitude Sprint and SQL Challenge open on their own pages (registerKindPage)
@@ -165,6 +166,7 @@ export default function ContestsHome() {
           {d.next ? <NextContest c={d.next} problems={d.thisWeek} onChange={reload} /> : (
             <MeCard title="Next contest" icon={<IcCalendar />} testid="ct-none"><span className="small muted">The next contest will be announced here soon. {d.schedule}.</span></MeCard>
           )}
+          <BeginnerCard />
           <MyRating />
           <Rules rules={d.rules} />
           <MeCard title="Past contests" icon={<IcCalendar />} testid="ct-past">

@@ -255,6 +255,7 @@ export const TARGETS = [
   { to: '/me/templates', label: 'Templates' },
   { to: '/me/profile', label: 'Job Profile' },
   { to: '/me/roles', label: 'Find my role' },
+  { to: '/me/courses', label: 'Courses' },
   { to: '/me/learn', label: 'Learning paths' },
   { to: '/me/learn/data-analyst', label: 'Learning path: Data Analyst' },
   { to: '/me/learn/full-stack-developer', label: 'Learning path: Full Stack Developer' },

@@ -33,7 +33,8 @@ from app.core.time import IST, now
 # frontend/src/pages/me/MeLayout.jsx ME_NAV keys and meGroups names (keep in step when the menu gains an item)
 KEYS = frozenset(
     {
-        "home", "orders", "messages", "resumes", "templates", "profile", "roles", "learn", "practice", "playground",
+        "home", "orders", "messages", "resumes", "templates", "profile", "roles", "courses", "learn", "practice",
+        "playground",
         "offercheck", "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "findjobs",
         "jobs", "auto", "integrations", "hire", "skills", "share", "groups", "launch", "payments", "upgrade",
         "settings", "help", "matches", "savedjobs", "autoresults", "alerts",
@@ -91,7 +92,8 @@ MENU_ICONS = frozenset(
 # Where a shortcut may open inside nm7: real routes only (lib/meMenu.js TARGETS; tests compare the two lists)
 TARGETS = frozenset(
     {
-        "/me", "/me/orders", "/me/messages", "/me/resumes", "/me/templates", "/me/profile", "/me/roles", "/me/learn",
+        "/me", "/me/orders", "/me/messages", "/me/resumes", "/me/templates", "/me/profile", "/me/roles", "/me/courses",
+        "/me/learn",
         "/me/learn/data-analyst", "/me/learn/full-stack-developer", "/me/learn/software-tester",
         "/me/learn/ai-engineer", "/me/learn/cloud-engineer", "/me/learn/accountant", "/me/practice",
         "/me/practice/mock", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude",

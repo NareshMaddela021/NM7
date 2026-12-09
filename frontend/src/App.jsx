@@ -138,6 +138,9 @@ const MeVerification = lazy(() => import('./pages/me/MeVerification')); // Vetti
 const MeRoles = lazy(() => import('./pages/me/MeRoles'));
 const MeLearn = lazy(() => import('./pages/me/MeLearn'));
 const MeRoadmap = lazy(() => import('./pages/me/learn/Roadmap')); // Learning paths 2.0: one role's roadmap
+const MeCourses = lazy(() => import('./pages/me/courses/CoursesHome')); // nm7 Courses: animated lessons
+const MeCourse = lazy(() => import('./pages/me/courses/CoursePage'));
+const MeLesson = lazy(() => import('./pages/me/courses/LessonPage'));
 const MePractice = lazy(() => import('./pages/me/MePractice'));
 const MeAptitude = lazy(() => import('./pages/me/practice/AptitudeHome')); // Placement aptitude: topics
 const MeAptitudeTopic = lazy(() => import('./pages/me/practice/AptitudeTopic'));
@@ -158,6 +161,8 @@ const MeCoding = lazy(() => import('./pages/me/practice/CodingHome'));
 const MeCodingProblem = lazy(() => import('./pages/me/practice/Problem'));
 const MeBasics = lazy(() => import('./pages/me/practice/BasicsHome')); // Programming basics: 25 topics, same problem page
 const MeBasicsCheckpoint = lazy(() => import('./pages/me/practice/BasicsCheckpoint'));
+const MeBeginnerContest = lazy(() => import('./pages/me/practice/contests/BeginnerContest')); // the Beginner Contest (new to coding)
+const MeBeginnerProblem = lazy(() => import('./pages/me/practice/contests/BeginnerProblem'));
 const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
 const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
 const MeDaily = lazy(() => import('./pages/me/practice/DailyHome')); // Daily practice: today's 5 items, streak
@@ -597,6 +602,9 @@ export default function App() {
           <Route path="interviews/:id" element={<MeInterviews />} />
           <Route path="verification" element={<MeVerification />} />
           <Route path="roles" element={<MeRoles />} />
+          <Route path="courses" element={<MeCourses />} />
+          <Route path="courses/:course" element={<MeCourse />} />
+          <Route path="courses/:course/:lesson" element={<MeLesson />} />
           <Route path="learn" element={<MeLearn />} />
           <Route path="learn/:slug" element={<MeRoadmap />} />
           <Route path="practice" element={<MePracticeHome />} />
@@ -620,6 +628,8 @@ export default function App() {
           <Route path="practice/basics" element={<MeBasics />} />
           <Route path="practice/basics/checkpoint/:topic" element={<MeBasicsCheckpoint />} />
           <Route path="practice/basics/:id" element={<MeCodingProblem />} />
+          <Route path="practice/contests/beginner" element={<MeBeginnerContest />} />
+          <Route path="practice/contests/beginner/:pid" element={<MeBeginnerProblem />} />
           <Route path="practice/sql" element={<MeSql />} />
           <Route path="practice/sql/:id" element={<MeSqlProblem />} />
           <Route path="practice/mock" element={<MeMock />} />

@@ -1,0 +1,208 @@
+{
+  "id": "sql-2-5",
+  "course": "sql",
+  "chapter": 2,
+  "n": 5,
+  "title": "What NULL means",
+  "minutes": 5,
+  "topic": "filtering",
+  "goal": "NULL means no value: not zero, not empty text. See how it behaves in sums and tests, and fill it in with COALESCE.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "accounts",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["city", "TEXT"],
+        ["balance", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Asha", "Pune", 1200],
+        [2, "Ravi", null, 800],
+        [3, "Divya", "Kochi", null],
+        [4, "Kiran", null, 300]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "NULL is no value",
+      "text": "Ravi and Kiran have no city on record, and Divya has no balance. Those cells hold NULL: not 0, not empty text, just no value. The database does not know what belongs there.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "accounts"
+        },
+        {
+          "type": "mark",
+          "table": "accounts",
+          "rows": [1, 2, 3],
+          "as": "lit",
+          "oneByOne": true
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "NULL in a sum",
+      "text": "Add 100 to every balance.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, balance + 100\nFROM accounts"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "mark",
+          "table": "accounts",
+          "rows": [2],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "What is balance + 100 for Divya?",
+        "options": ["100", "0", "NULL"],
+        "answer": 2,
+        "verify": "SELECT COALESCE(CAST(balance + 100 AS TEXT), 'NULL') FROM accounts WHERE id = 3",
+        "right": "NULL. An unknown number plus 100 is still unknown. Almost anything done with NULL gives NULL.",
+        "wrong": "It is NULL. An unknown number plus 100 is still unknown, so the answer is NULL too."
+      },
+      "reveal": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "balance + 100"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", 1300],
+            ["Ravi", 900]
+          ],
+          "from": [
+            ["accounts", 0],
+            ["accounts", 1]
+          ]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Divya", null]
+          ],
+          "from": [
+            ["accounts", 2]
+          ],
+          "miss": true
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Kiran", 400]
+          ],
+          "from": [
+            ["accounts", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT name, balance + 100\nFROM accounts"
+    },
+    {
+      "label": "result",
+      "title": "COALESCE fills a gap",
+      "text": "COALESCE(city, 'Unknown') gives the city when there is one, and 'Unknown' when it is NULL. It takes the first value in its list that is not NULL.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, COALESCE(city, 'Unknown') AS city\nFROM accounts"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "city"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", "Pune"],
+            ["Ravi", "Unknown"],
+            ["Divya", "Kochi"],
+            ["Kiran", "Unknown"]
+          ],
+          "from": [
+            ["accounts", 0],
+            ["accounts", 1],
+            ["accounts", 2],
+            ["accounts", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT name, COALESCE(city, 'Unknown') AS city\nFROM accounts"
+    },
+    {
+      "label": "trap",
+      "title": "NULL is not empty text",
+      "text": "Looking for the accounts with no city, WHERE city = '' finds nothing. Empty text is a value, and Ravi's and Kiran's cities are not empty: they are missing. The next lesson shows the test that works.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM accounts\nWHERE city = ''"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name"]
+        }
+      ],
+      "sql": "SELECT name\nFROM accounts\nWHERE city = ''"
+    }
+  ],
+  "recap": ["NULL means no value: not 0 and not ''.", "Arithmetic with NULL gives NULL.", "COALESCE(x, fallback) gives the first value that is not NULL."],
+  "keyPoints": ["NULL means no value: it is not 0 and not empty text.", "Arithmetic with NULL gives NULL.", "COALESCE(x, fallback) gives the first value that is not NULL."],
+  "tryIt": {
+    "task": "Show each account's name and balance, with 0 where the balance is missing. Call the column balance.",
+    "starter": "SELECT name, balance\nFROM accounts;",
+    "solution": "SELECT name, COALESCE(balance, 0) AS balance\nFROM accounts;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*coalesce)"
+        },
+        "text": "Divya's balance is NULL. COALESCE(balance, 0) gives 0 when the value is missing."
+      }
+    ],
+    "hint": "Use COALESCE(balance, 0) AS balance.",
+    "expect": {
+      "columns": ["name", "balance"],
+      "rows": [
+        ["Asha", 1200],
+        ["Ravi", 800],
+        ["Divya", 0],
+        ["Kiran", 300]
+      ]
+    }
+  },
+  "practice": ["sql-filtering-e5", "sql-filtering-e6", "sql-filtering-e20"]
+}

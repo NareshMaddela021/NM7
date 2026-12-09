@@ -1,0 +1,429 @@
+{
+  "id": "sql-10-2",
+  "course": "sql",
+  "chapter": 10,
+  "n": 2,
+  "title": "N+1 queries",
+  "minutes": 5,
+  "topic": "joins",
+  "goal": "One query for a list, then one more per row: N+1 trips. A join gets it all in one.",
+  "scene": "arch",
+  "arch": {
+    "app": "My orders",
+    "server": "nm7 server",
+    "db": "Database",
+    "card": {
+      "title": "{1}",
+      "meta": "Order {0} · {2}"
+    }
+  },
+  "ordered": false,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          101,
+          2,
+          450
+        ],
+        [
+          102,
+          1,
+          900
+        ],
+        [
+          103,
+          3,
+          300
+        ],
+        [
+          104,
+          2,
+          700
+        ]
+      ]
+    },
+    {
+      "name": "customers",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha"
+        ],
+        [
+          2,
+          "Ravi"
+        ],
+        [
+          3,
+          "Meena"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "result",
+      "title": "First, the list",
+      "text": "An orders page needs each order with its customer's name. The server first asks for the orders: one query, four rows. Names are in another table, so it has only customer ids so far.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "orders"
+        },
+        {
+          "type": "screen",
+          "as": "skeleton"
+        },
+        {
+          "type": "pill",
+          "text": "GET /orders",
+          "from": "app",
+          "to": "server"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT id, customer_id, amount\nFROM orders"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "customer_id",
+            "amount"
+          ],
+          "rows": [
+            [
+              101,
+              2,
+              450
+            ],
+            [
+              102,
+              1,
+              900
+            ],
+            [
+              103,
+              3,
+              300
+            ],
+            [
+              104,
+              2,
+              700
+            ]
+          ]
+        },
+        {
+          "type": "pill",
+          "text": "4 rows",
+          "from": "db",
+          "to": "server"
+        }
+      ],
+      "sql": "SELECT id, customer_id, amount\nFROM orders"
+    },
+    {
+      "label": "concept",
+      "title": "Then one query per row",
+      "text": "Then the code loops over the orders and asks for each customer's name, one query per order. Four orders, four more trips to the database, each waiting for the one before. That is 1 + N queries.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "customers"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT name FROM customers\nWHERE id = 2"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        },
+        {
+          "type": "mark",
+          "table": "customers",
+          "rows": [
+            1
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT name FROM customers\nWHERE id = 1"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        },
+        {
+          "type": "mark",
+          "table": "customers",
+          "rows": [
+            0
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT name FROM customers\nWHERE id = 3"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        },
+        {
+          "type": "mark",
+          "table": "customers",
+          "rows": [
+            2
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT name FROM customers\nWHERE id = 2"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "A real page",
+      "text": "Each trip costs a few milliseconds of waiting, even when the query itself is instant. The same code on a page of 50 orders:",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "customers"
+        }
+      ],
+      "guess": {
+        "question": "How many queries does the page of 50 orders send?",
+        "options": [
+          "2",
+          "50",
+          "51"
+        ],
+        "answer": 2,
+        "right": "1 for the list and 50 for the names: 51. It looked fine with 4 test rows and is slow in real use. ORM code that loads a related object inside a loop does this quietly.",
+        "wrong": "It is 51: 1 for the list and 1 per order for the names. Fine with 4 test rows, slow in real use. ORM code that loads a related object inside a loop does this quietly."
+      }
+    },
+    {
+      "label": "result",
+      "title": "One join instead",
+      "text": "Ask for everything at once: join orders to customers. One query, one trip, four rows that already carry the names. The page draws its cards.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT o.id, c.name, o.amount\nFROM orders o\nJOIN customers c ON c.id = o.customer_id"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "mark",
+          "table": "customers",
+          "rows": [
+            0,
+            1,
+            2
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "name",
+            "amount"
+          ],
+          "rows": [
+            [
+              101,
+              "Ravi",
+              450
+            ],
+            [
+              102,
+              "Asha",
+              900
+            ],
+            [
+              103,
+              "Meena",
+              300
+            ],
+            [
+              104,
+              "Ravi",
+              700
+            ]
+          ]
+        },
+        {
+          "type": "pill",
+          "text": "4 rows",
+          "from": "db",
+          "to": "server"
+        },
+        {
+          "type": "pill",
+          "text": "JSON: 4 orders",
+          "from": "server",
+          "to": "app"
+        },
+        {
+          "type": "screen",
+          "as": "cards"
+        }
+      ],
+      "sql": "SELECT o.id, c.name, o.amount\nFROM orders o\nJOIN customers c ON c.id = o.customer_id"
+    },
+    {
+      "label": "concept",
+      "title": "Or two queries",
+      "text": "When a join is awkward, two queries also work: the orders, then all their customers at once with WHERE id IN (2, 1, 3). Two trips, whatever the page size. ORMs call this eager loading or prefetching.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT id, name FROM customers\nWHERE id IN (2, 1, 3)"
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "N+1: one query for a list, then one query per row of it.",
+    "Every trip to the database adds waiting, so N+1 grows with the page.",
+    "Use one JOIN, or one IN (...) query for all the related rows."
+  ],
+  "keyPoints": [
+    "N+1 is one query for a list, then one more query for each of its rows.",
+    "Every trip to the database adds waiting, so N+1 gets slower as the page grows.",
+    "Use one JOIN, or one IN (...) query for all the related rows."
+  ],
+  "tryIt": {
+    "task": "Write the one query the page needs: each order's id, the customer's name and the amount (columns id, name, amount). The starter is only the first of the N+1 queries: run it, then fix it.",
+    "starter": "SELECT id, customer_id, amount\nFROM orders;",
+    "solution": "SELECT o.id, c.name, o.amount\nFROM orders o\nJOIN customers c ON c.id = o.customer_id;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*join)"
+        },
+        "text": "This gives customer ids, not names, so the code would need one more query per order. Join customers: JOIN customers c ON c.id = o.customer_id."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return id, name and amount."
+      }
+    ],
+    "hint": "One JOIN of orders and customers.",
+    "expect": {
+      "columns": [
+        "id",
+        "name",
+        "amount"
+      ],
+      "rows": [
+        [
+          101,
+          "Ravi",
+          450
+        ],
+        [
+          102,
+          "Asha",
+          900
+        ],
+        [
+          103,
+          "Meena",
+          300
+        ],
+        [
+          104,
+          "Ravi",
+          700
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-joins-e2",
+    "sql-joins-e3",
+    "sql-joins-e6"
+  ]
+}

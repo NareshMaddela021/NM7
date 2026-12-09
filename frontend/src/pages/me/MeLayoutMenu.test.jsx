@@ -119,7 +119,7 @@ describe('the /me menu with Admin’s names, sections and items', () => {
     await mount('/me/resumes', { groups: [['Learning', ['learn', 'practice', 'skills']]], hidden: ['playground'], tabs: ['home', 'jobs'] });
     const learning = host.querySelector('[role="group"][aria-label="Learning"]');
     const labels = [...learning.querySelectorAll('a')].map((a) => a.textContent);
-    expect(labels.slice(0, 3)).toEqual(['Learning paths', 'Practice zone', 'Skill checks']);
+    expect(labels.slice(0, 4)).toEqual(['Courses', 'Learning paths', 'Practice zone', 'Skill checks']); // Courses is new: first in its group
     expect(labels).not.toContain('Code playground'); // still hidden by them
     expect(side().textContent).toContain('Mock tests'); // Admin's new item, in its own section
     expect([...host.querySelectorAll('.me-tabs [data-tab]')].map((t) => t.textContent)).toEqual(['Home', 'Jobs']);

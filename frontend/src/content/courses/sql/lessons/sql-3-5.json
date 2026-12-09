@@ -1,0 +1,269 @@
+{
+  "id": "sql-3-5",
+  "course": "sql",
+  "chapter": 3,
+  "n": 5,
+  "title": "RIGHT and FULL joins",
+  "minutes": 5,
+  "topic": "joins",
+  "goal": "LEFT keeps the left table, RIGHT keeps the right one, FULL keeps both, with NULL wherever there is no match.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "teams",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"]
+      ],
+      "rows": [
+        [1, "Falcons"],
+        [2, "Tigers"],
+        [3, "Owls"]
+      ]
+    },
+    {
+      "name": "players",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["team_id", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Asha", 1],
+        [2, "Ravi", 2],
+        [3, "Divya", 1],
+        [4, "Kiran", null]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "LEFT keeps the left",
+      "text": "Teams on the left, players on the right. A LEFT JOIN keeps every team: the Owls have no players yet, so they come back with NULL. Kiran has no team and is not in the result.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "teams"
+        },
+        {
+          "type": "show",
+          "table": "players"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nLEFT JOIN players p\n  ON p.team_id = t.id"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": ["team", "player"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Falcons", "Asha"],
+            ["Falcons", "Divya"],
+            ["Tigers", "Ravi"]
+          ],
+          "from": [
+            ["players", 0],
+            ["players", 2],
+            ["players", 1]
+          ]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Owls", null]
+          ],
+          "from": [
+            ["teams", 2]
+          ],
+          "miss": true
+        }
+      ],
+      "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nLEFT JOIN players p\n  ON p.team_id = t.id"
+    },
+    {
+      "label": "result",
+      "title": "RIGHT keeps the right",
+      "text": "RIGHT JOIN turns it round: every player is kept. Kiran comes back with NULL for the team, and the Owls, with no players, are gone.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nRIGHT JOIN players p\n  ON p.team_id = t.id"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["team", "player"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Falcons", "Asha"],
+            ["Tigers", "Ravi"],
+            ["Falcons", "Divya"]
+          ],
+          "from": [
+            ["players", 0],
+            ["players", 1],
+            ["players", 2]
+          ]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [null, "Kiran"]
+          ],
+          "from": [
+            ["players", 3]
+          ],
+          "miss": true
+        }
+      ],
+      "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nRIGHT JOIN players p\n  ON p.team_id = t.id"
+    },
+    {
+      "label": "guess",
+      "title": "FULL keeps both",
+      "text": "A FULL JOIN keeps the rows with no match from both sides.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nFULL JOIN players p\n  ON p.team_id = t.id"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ],
+      "guess": {
+        "question": "How many rows does the FULL JOIN give?",
+        "options": ["4", "5", "6"],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM teams t FULL JOIN players p ON p.team_id = t.id",
+        "right": "5. Three matched pairs, the Owls with no player, and Kiran with no team.",
+        "wrong": "It is 5: three matched pairs, plus the Owls with no player and Kiran with no team."
+      },
+      "reveal": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["team", "player"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Falcons", "Asha"],
+            ["Falcons", "Divya"],
+            ["Tigers", "Ravi"]
+          ],
+          "from": [
+            ["players", 0],
+            ["players", 2],
+            ["players", 1]
+          ]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Owls", null]
+          ],
+          "from": [
+            ["teams", 2]
+          ],
+          "miss": true
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [null, "Kiran"]
+          ],
+          "from": [
+            ["players", 3]
+          ],
+          "miss": true
+        }
+      ],
+      "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nFULL JOIN players p\n  ON p.team_id = t.id"
+    },
+    {
+      "label": "concept",
+      "title": "RIGHT is LEFT turned round",
+      "text": "Start from players and LEFT JOIN teams: the same rows as the RIGHT JOIN. Many people only ever write LEFT JOIN and put the table they want to keep first. Both are correct.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT t.name AS team, p.name AS player\nFROM players p\nLEFT JOIN teams t\n  ON p.team_id = t.id"
+        },
+        {
+          "type": "highlight",
+          "lines": [1, 2]
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["team", "player"],
+          "rows": [
+            ["Falcons", "Asha"],
+            ["Tigers", "Ravi"],
+            ["Falcons", "Divya"],
+            [null, "Kiran"]
+          ]
+        }
+      ],
+      "sql": "SELECT t.name AS team, p.name AS player\nFROM players p\nLEFT JOIN teams t\n  ON p.team_id = t.id"
+    }
+  ],
+  "recap": ["LEFT JOIN keeps every row of the left table, RIGHT JOIN every row of the right.", "FULL JOIN keeps unmatched rows from both sides, with NULL on the other.", "A RIGHT JOIN is a LEFT JOIN with the tables swapped."],
+  "keyPoints": ["LEFT JOIN keeps every row of the left table; RIGHT JOIN keeps every row of the right table.", "FULL JOIN keeps unmatched rows from both sides, with NULL on the other side.", "A RIGHT JOIN is the same as a LEFT JOIN with the tables swapped."],
+  "tryIt": {
+    "task": "List every player with their team name (team, player), including players with no team. Keep teams as the first table.",
+    "starter": "SELECT t.name AS team, p.name AS player\nFROM teams t\nJOIN players p\n  ON p.team_id = t.id;",
+    "solution": "SELECT t.name AS team, p.name AS player\nFROM teams t\nRIGHT JOIN players p\n  ON p.team_id = t.id;",
+    "hints": [
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "Kiran has no team, so an inner JOIN drops him. Keep every player with RIGHT JOIN players."
+      }
+    ],
+    "hint": "Use RIGHT JOIN so every row of players stays.",
+    "expect": {
+      "columns": ["team", "player"],
+      "rows": [
+        ["Falcons", "Asha"],
+        ["Falcons", "Divya"],
+        ["Tigers", "Ravi"],
+        [null, "Kiran"]
+      ]
+    }
+  },
+  "practice": ["sql-joins-e11", "sql-joins-e13", "sql-joins-e16"]
+}

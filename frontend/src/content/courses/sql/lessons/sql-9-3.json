@@ -1,0 +1,261 @@
+{
+  "id": "sql-9-3",
+  "course": "sql",
+  "chapter": 9,
+  "n": 3,
+  "title": "The cost of indexes",
+  "minutes": 5,
+  "topic": "interview",
+  "goal": "Every index is extra work on every write and extra space. Keep the ones queries use; drop the ones another index already covers.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "users",
+      "columns": [
+        [
+          "id",
+          "INTEGER PRIMARY KEY"
+        ],
+        [
+          "email",
+          "TEXT UNIQUE"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "asha@mail.test",
+          "Asha",
+          "Pune"
+        ],
+        [
+          2,
+          "ravi@mail.test",
+          "Ravi",
+          "Goa"
+        ],
+        [
+          3,
+          "meena@mail.test",
+          "Meena",
+          "Delhi"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "You already have one",
+      "text": "sqlite_master is SQLite's list of everything in the database. Ask it for the indexes on users: there is one already, sqlite_autoindex_users_1. The UNIQUE rule on email made it, because checking \"never twice\" needs a fast lookup.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "users"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM sqlite_master\nWHERE type = 'index'\n  AND tbl_name = 'users'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "sqlite_autoindex_users_1"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name\nFROM sqlite_master\nWHERE type = 'index'\n  AND tbl_name = 'users'"
+    },
+    {
+      "label": "result",
+      "title": "Add two more",
+      "text": "Someone adds an index on city, and later one on (city, name). Now three indexes hang off this small table.",
+      "exec": "CREATE INDEX idx_city ON users (city);\nCREATE INDEX idx_city_name ON users (city, name)",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "CREATE INDEX idx_city ON users (city);\nCREATE INDEX idx_city_name ON users (city, name);"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM sqlite_master\nWHERE type = 'index'\n  AND tbl_name = 'users'"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "sqlite_autoindex_users_1"
+            ],
+            [
+              "idx_city"
+            ],
+            [
+              "idx_city_name"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name\nFROM sqlite_master\nWHERE type = 'index'\n  AND tbl_name = 'users'"
+    },
+    {
+      "label": "guess",
+      "title": "The cost of one INSERT",
+      "text": "Each index is a sorted copy that must stay in step with the table. Adding a user means writing the row and adding an entry to every index, in the right sorted place.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "INSERT INTO users\nVALUES (4, 'kiran@mail.test', 'Kiran', 'Kochi')"
+        }
+      ],
+      "guess": {
+        "question": "How many structures does that one INSERT have to write?",
+        "options": [
+          "1",
+          "3",
+          "4"
+        ],
+        "answer": 2,
+        "verify": "SELECT 1 + COUNT(*) FROM sqlite_master WHERE type = 'index' AND tbl_name = 'users'",
+        "right": "The table plus 3 indexes: 4 writes for one row. UPDATE and DELETE pay the same way, and every index takes disk space.",
+        "wrong": "It is 4: the table itself plus its 3 indexes. UPDATE and DELETE pay the same way, and every index takes disk space."
+      }
+    },
+    {
+      "label": "result",
+      "title": "One index covers the other",
+      "text": "idx_city_name is sorted by city first, so any search by city can use it. idx_city adds nothing but cost. Drop it, and the Goa query still searches an index: idx_city_name.",
+      "exec": "DROP INDEX idx_city",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "DROP INDEX idx_city;\nEXPLAIN QUERY PLAN\nSELECT * FROM users\nWHERE city = 'Goa'"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              3,
+              0,
+              62,
+              "SEARCH users USING INDEX idx_city_name (city=?)"
+            ]
+          ]
+        }
+      ],
+      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM users\nWHERE city = 'Goa'"
+    },
+    {
+      "label": "trap",
+      "title": "An index on everything",
+      "text": "Indexing every column feels safe but makes every write slower and the database bigger, and an index on a column with only two values (paid: 0 or 1) rarely helps, because half the table matches anyway. Index the columns your slow queries filter, join or sort on, and check with the plan.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM sqlite_master\nWHERE type = 'index'\n  AND tbl_name = 'users'"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "sqlite_autoindex_users_1"
+            ],
+            [
+              "idx_city_name"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name\nFROM sqlite_master\nWHERE type = 'index'\n  AND tbl_name = 'users'"
+    }
+  ],
+  "recap": [
+    "Every INSERT, UPDATE and DELETE also updates every index on the table.",
+    "An index on (a, b) already serves searches on a alone, so a separate index on a is waste.",
+    "Index what slow queries filter, join or sort on; check with EXPLAIN QUERY PLAN."
+  ],
+  "keyPoints": [
+    "Every INSERT, UPDATE and DELETE also has to update every index on the table.",
+    "An index on (a, b) already serves searches on a alone, so a separate index on a is waste.",
+    "Index what slow queries filter, join or sort on, and check with EXPLAIN QUERY PLAN."
+  ],
+  "tryIt": {
+    "task": "The starter creates two indexes and then lists the indexes on users. One of them is redundant. Remove the line that creates it (keep idx_city_name) and run it again.",
+    "starter": "CREATE INDEX idx_city ON users (city);\nCREATE INDEX idx_city_name ON users (city, name);\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'users';",
+    "solution": "CREATE INDEX idx_city_name ON users (city, name);\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'users';",
+    "hints": [
+      {
+        "when": {
+          "sql": "index\\s+idx_city\\s+on"
+        },
+        "text": "idx_city is the redundant one: idx_city_name starts with city, so it already serves every search by city. Delete the idx_city line."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "Two indexes should be left: the one made by UNIQUE and idx_city_name."
+      }
+    ],
+    "hint": "Keep idx_city_name; the one-column index on city is covered by it.",
+    "expect": {
+      "columns": [
+        "name"
+      ],
+      "rows": [
+        [
+          "sqlite_autoindex_users_1"
+        ],
+        [
+          "idx_city_name"
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-interview-m15",
+    "sql-filtering-m1",
+    "sql-joins-e1"
+  ]
+}

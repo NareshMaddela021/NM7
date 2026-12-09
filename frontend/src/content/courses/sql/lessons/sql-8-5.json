@@ -1,0 +1,270 @@
+{
+  "id": "sql-8-5",
+  "course": "sql",
+  "chapter": 8,
+  "n": 5,
+  "title": "Transactions",
+  "minutes": 5,
+  "topic": "interview",
+  "goal": "A transaction makes several changes count as one: all of them happen, or none do.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "accounts",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "balance",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          2000
+        ],
+        [
+          2,
+          "Ravi",
+          500
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A transfer is two changes",
+      "text": "Asha sends Ravi 500. That is two UPDATEs: take 500 from Asha, give 500 to Ravi. Between them, money has left one account and not reached the other. Together the two hold 2500, and that should never change.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "accounts"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT SUM(balance) AS total\nFROM accounts"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "total"
+          ],
+          "rows": [
+            [
+              2500
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT SUM(balance) AS total\nFROM accounts"
+    },
+    {
+      "label": "result",
+      "title": "BEGIN, then the first change",
+      "text": "BEGIN starts a transaction. The first UPDATE runs: Asha shows 1500. This change is not final yet: until COMMIT, other connections still see 2000, and the total inside is 2000 for now.",
+      "exec": "BEGIN;\nUPDATE accounts SET balance = balance - 500 WHERE id = 1",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 500\nWHERE id = 1;"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "set",
+          "table": "accounts",
+          "row": 0,
+          "col": "balance",
+          "value": 1500
+        },
+        {
+          "type": "result",
+          "columns": [
+            "total"
+          ],
+          "rows": [
+            [
+              2000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT SUM(balance) AS total\nFROM accounts"
+    },
+    {
+      "label": "guess",
+      "title": "The app crashes here",
+      "text": "Before the second UPDATE, the app crashes. The transaction never reached COMMIT, so the database rolls it back.",
+      "exec": "ROLLBACK",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "ROLLBACK;"
+        }
+      ],
+      "guess": {
+        "question": "What is Asha's balance after the rollback?",
+        "options": [
+          "1500",
+          "2000",
+          "2500"
+        ],
+        "answer": 1,
+        "verify": "SELECT balance FROM accounts WHERE id = 1",
+        "right": "ROLLBACK undoes everything since BEGIN, so Asha is back to 2000. No money is lost.",
+        "wrong": "It is 2000. ROLLBACK undoes everything since BEGIN, so the half-done transfer disappears and no money is lost."
+      },
+      "reveal": [
+        {
+          "type": "set",
+          "table": "accounts",
+          "row": 0,
+          "col": "balance",
+          "value": 2000
+        },
+        {
+          "type": "result",
+          "columns": [
+            "total"
+          ],
+          "rows": [
+            [
+              2500
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT SUM(balance) AS total\nFROM accounts"
+    },
+    {
+      "label": "result",
+      "title": "Both changes, then COMMIT",
+      "text": "This time both UPDATEs run and COMMIT makes them final together. Asha 1500, Ravi 1000, and the total is still 2500: money moved, none made or lost.",
+      "exec": "BEGIN;\nUPDATE accounts SET balance = balance - 500 WHERE id = 1;\nUPDATE accounts SET balance = balance + 500 WHERE id = 2;\nCOMMIT",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 500\nWHERE id = 1;\nUPDATE accounts SET balance = balance + 500\nWHERE id = 2;\nCOMMIT;"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "set",
+          "table": "accounts",
+          "row": 0,
+          "col": "balance",
+          "value": 1500
+        },
+        {
+          "type": "set",
+          "table": "accounts",
+          "row": 1,
+          "col": "balance",
+          "value": 1000
+        },
+        {
+          "type": "highlight",
+          "line": 5
+        },
+        {
+          "type": "result",
+          "columns": [
+            "total"
+          ],
+          "rows": [
+            [
+              2500
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT SUM(balance) AS total\nFROM accounts"
+    },
+    {
+      "label": "trap",
+      "title": "No BEGIN, no safety net",
+      "text": "Without BEGIN, every statement is its own transaction and is final the moment it runs (autocommit). A crash between the two UPDATEs would leave Asha 500 short and Ravi with nothing. Group changes that belong together inside BEGIN and COMMIT.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "UPDATE accounts SET balance = balance - 500\nWHERE id = 1;\n-- a crash here keeps the first change\nUPDATE accounts SET balance = balance + 500\nWHERE id = 2;"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "BEGIN ... COMMIT makes several changes one unit: all or nothing.",
+    "ROLLBACK, or a crash before COMMIT, undoes everything since BEGIN.",
+    "Without BEGIN each statement is final on its own."
+  ],
+  "keyPoints": [
+    "BEGIN ... COMMIT makes several changes one unit: all of them happen or none do.",
+    "ROLLBACK, or a crash before COMMIT, undoes everything since BEGIN.",
+    "Without BEGIN, each statement is final on its own."
+  ],
+  "tryIt": {
+    "task": "Move 300 from Ravi (id 2) to Asha (id 1) in one transaction, then show all accounts with SELECT * FROM accounts. The starter does only half the transfer: run it, then fix it.",
+    "starter": "BEGIN;\nUPDATE accounts SET balance = balance - 300\nWHERE id = 2;\nCOMMIT;\nSELECT * FROM accounts;",
+    "solution": "BEGIN;\nUPDATE accounts SET balance = balance - 300\nWHERE id = 2;\nUPDATE accounts SET balance = balance + 300\nWHERE id = 1;\nCOMMIT;\nSELECT * FROM accounts;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*update[\\s\\S]*update)"
+        },
+        "text": "Only Ravi's side is there: 300 leaves and arrives nowhere. Add the second UPDATE, + 300 for id 1, before COMMIT."
+      },
+      {
+        "when": {
+          "result": "error"
+        },
+        "text": "Each statement ends with a semicolon: BEGIN; UPDATE ...; UPDATE ...; COMMIT; SELECT ...;"
+      }
+    ],
+    "hint": "Two UPDATEs between BEGIN and COMMIT: minus 300 for Ravi, plus 300 for Asha.",
+    "expect": {
+      "columns": [
+        "id",
+        "name",
+        "balance"
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          2300
+        ],
+        [
+          2,
+          "Ravi",
+          200
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-interview-m2",
+    "sql-interview-m15",
+    "sql-aggregates-h1"
+  ]
+}

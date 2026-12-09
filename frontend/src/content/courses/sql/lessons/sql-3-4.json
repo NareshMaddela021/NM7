@@ -1,0 +1,294 @@
+{
+  "id": "sql-3-4",
+  "course": "sql",
+  "chapter": 3,
+  "n": 4,
+  "title": "The WHERE that undoes a LEFT JOIN",
+  "minutes": 5,
+  "topic": "joins",
+  "goal": "A WHERE on the right table quietly turns a LEFT JOIN into an inner one. Put the test in ON instead.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "students",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"]
+      ],
+      "rows": [
+        [1, "Asha"],
+        [2, "Ravi"],
+        [3, "Divya"],
+        [4, "Kiran"]
+      ]
+    },
+    {
+      "name": "submissions",
+      "columns": [
+        ["id", "INTEGER"],
+        ["student_id", "INTEGER"],
+        ["problem", "TEXT"],
+        ["verdict", "TEXT"]
+      ],
+      "rows": [
+        [1, 1, "Busy days", "pass"],
+        [2, 3, "Repeat buyers", "fail"],
+        [3, 1, "Late fees", "fail"]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Every student, every submission",
+      "text": "Now submissions have a verdict. The LEFT JOIN gives every student: Asha twice, Divya once, and Ravi and Kiran with NULL because they sent nothing. The goal: every student, with only the problems that passed.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "students"
+        },
+        {
+          "type": "show",
+          "table": "submissions"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "problem"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", "Busy days"],
+            ["Asha", "Late fees"]
+          ],
+          "from": [
+            ["submissions", 0],
+            ["submissions", 2]
+          ]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi", null]
+          ],
+          "from": [
+            ["students", 1]
+          ],
+          "miss": true
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Divya", "Repeat buyers"]
+          ],
+          "from": [
+            ["submissions", 1]
+          ]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Kiran", null]
+          ],
+          "from": [
+            ["students", 3]
+          ],
+          "miss": true
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id"
+    },
+    {
+      "label": "guess",
+      "title": "Add a WHERE",
+      "text": "Add WHERE x.verdict = 'pass' to keep only the passed problems.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.verdict = 'pass'"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        }
+      ],
+      "guess": {
+        "question": "Is Ravi still in the result?",
+        "options": ["Yes: a LEFT JOIN keeps every student", "No"],
+        "answer": 1,
+        "right": "No. WHERE runs after the join. On Ravi's row verdict is NULL, NULL = 'pass' is not true, so WHERE drops him, and Kiran, and Divya.",
+        "wrong": "He is gone. WHERE runs after the join, and on Ravi's row verdict is NULL; NULL = 'pass' is not true, so WHERE drops the row."
+      },
+      "reveal": [
+        {
+          "type": "filter",
+          "rows": [1, 2, 3, 4]
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.verdict = 'pass'"
+    },
+    {
+      "label": "result",
+      "title": "Move the test into ON",
+      "text": "Put the test in ON: AND x.verdict = 'pass'. ON decides which submissions match; the LEFT JOIN still keeps every student. Asha matches only Busy days. Ravi matches nothing and keeps his row with NULL.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\n AND x.verdict = 'pass'"
+        },
+        {
+          "type": "highlight",
+          "lines": [3, 4]
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "problem"]
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 0,
+          "against": "submissions",
+          "matches": [0]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", "Busy days"]
+          ],
+          "from": [
+            ["submissions", 0]
+          ]
+        },
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 1,
+          "against": "submissions",
+          "matches": []
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi", null]
+          ],
+          "from": [
+            ["students", 1]
+          ],
+          "miss": true
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\n AND x.verdict = 'pass'\nWHERE s.id IN (1, 2)"
+    },
+    {
+      "label": "guess",
+      "title": "Divya's failed problem",
+      "text": "Divya sent one submission, and it failed.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "mark",
+          "table": "students",
+          "rows": [2],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "With the test in ON, what does Divya's row show as the problem?",
+        "options": ["Repeat buyers", "NULL", "She has no row"],
+        "answer": 1,
+        "verify": "SELECT COALESCE(x.problem, 'NULL') FROM students s LEFT JOIN submissions x ON x.student_id = s.id AND x.verdict = 'pass' WHERE s.id = 3",
+        "right": "NULL. Her submission fails ON, so she has no match, and the LEFT JOIN keeps her with NULL. Exactly what we wanted.",
+        "wrong": "It is NULL. Her failed submission does not pass ON, so she has no match, and the LEFT JOIN keeps her row with NULL."
+      },
+      "reveal": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 2,
+          "against": "submissions",
+          "matches": []
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Divya", null]
+          ],
+          "from": [
+            ["students", 2]
+          ],
+          "miss": true
+        },
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 3,
+          "against": "submissions",
+          "matches": []
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Kiran", null]
+          ],
+          "from": [
+            ["students", 3]
+          ],
+          "miss": true
+        },
+        {
+          "type": "unmark"
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\n AND x.verdict = 'pass'"
+    }
+  ],
+  "recap": ["WHERE runs after the join, so a test on the right table drops the NULL rows a LEFT JOIN kept.", "Put tests on the right table in ON to keep every left row.", "Tests on the left table can stay in WHERE."],
+  "keyPoints": ["WHERE runs after the join, so a test on the right table drops the NULL rows a LEFT JOIN kept.", "Put tests on the right table in ON to keep every left row.", "Tests on the left table can stay in WHERE."],
+  "tryIt": {
+    "task": "List every student with the problem of each submission that passed. Students with none should show NULL.",
+    "starter": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.verdict = 'pass';",
+    "solution": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\n AND x.verdict = 'pass';",
+    "hints": [
+      {
+        "when": {
+          "sql": "where[\\s\\S]*verdict"
+        },
+        "text": "WHERE runs after the join and drops the rows where verdict is NULL, so most students vanish. Move the test into ON: ON x.student_id = s.id AND x.verdict = 'pass'."
+      }
+    ],
+    "hint": "Keep every student with LEFT JOIN, and test the verdict inside ON.",
+    "expect": {
+      "columns": ["name", "problem"],
+      "rows": [
+        ["Asha", "Busy days"],
+        ["Ravi", null],
+        ["Divya", null],
+        ["Kiran", null]
+      ]
+    }
+  },
+  "practice": ["sql-joins-m5", "sql-joins-m8", "sql-joins-m9"]
+}

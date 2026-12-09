@@ -29,6 +29,7 @@ describe('side menu groups (Batch C items 23, 24)', async () => {
       expect(g.length).toBeLessThanOrEqual(6); // PR J: jobs are two sections (Manual apply, Jobs automation)
       expect(g.at(-1)[0]).toBe(MORE_GROUP);
       expect(keys.length - g.at(-1)[1].length).toBeLessThanOrEqual(21); // shown before More (21: PR J added Jobs for you, Saved jobs, Auto Apply results, Job alerts)
+      expect(keys.length - g.at(-1)[1].length).toBeLessThanOrEqual(18); // shown before More (18: Templates, Find jobs and Courses added)
       expect(g.find(([name]) => name === 'Learning')[1]).toContain('playground'); // the code playground, in Learning
     });
   }
