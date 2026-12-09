@@ -2,8 +2,10 @@
 IST boundaries, the kind (basics source, not rated, smaller activity points, beginner audience), no Hard problems, the
 beginner-only check (decided from records before the contest's IST day), the basics source's judging and output
 compare (the Programming basics rules and messages, scripts/basics/compare_cases.json), hidden-until-start views, the
-draft and the publish gate, the importer, and the guard that no contest problem lives in the repository (it is
-public). Every problem here is a small fake built in this file. Fake people and data only."""
+core's weekly draft and publish gate (with the kind's publish_check), the core's routes refusing a beginner
+contest, the Beginner Contest's own routes on an in-memory database, the importer, and the guard that no contest
+problem lives in the repository (it is public). Every problem here is a small fake built in this file. Fake people
+and data only."""
 
 import asyncio
 import json
@@ -11,19 +13,26 @@ import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from app.contests import basics_source as BS
 from app.contests import beginner as BG
+from app.contests import beginner_api as API
+from app.contests import board as BD
 from app.contests import importer as IM
 from app.contests import kinds as K
+from app.contests import router as CR
 from app.contests import rules as RU
 from app.contests import scoring as S
+from app.contests import service as SV
 from app.contests import sources as SR
 from app.contests.schedule import ist_day, ist_text
+from app.core.errors import ApiError
 from app.core.time import IST
 from app.trust.code.providers import CaseResult
+from tests.contest_fakedb import FakeDB
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -255,7 +264,8 @@ SECRET_KEYS = RU.LIVE_KEYS | RU.ENDED_KEYS | RU.NEVER_KEYS
 
 def published():
     """A published fake contest for the 12 Dec slot (as an admin would publish it after importing its problems)."""
-    c = {**BG.draft_doc(ist(2026, 12, 8, 10)), "status": "published"}
+    c = {"_id": "beginner-2026-12-12", "kind": "beginner", "title": "Beginner Contest, 12 Dec 2026",
+         "start_at": START, "end_at": END, "status": "published", "scoring": "solved_time"}  # fmt: skip
     probs = [
         {**p, "_id": f"{c['_id']}:{'abcd'[i]}", "contest_id": c["_id"], "order": i} for i, p in enumerate(PROBLEMS)
     ]
@@ -266,10 +276,17 @@ def keys_of(view):
     return {k for p in view["problems"] for k in p} | {k for p in view["outline"] for k in p}
 
 
-def test_the_draft_is_the_next_saturday_slot_with_no_problems():
-    c = BG.draft_doc(ist(2026, 12, 8, 10))
-    assert c["_id"] == "beginner-2026-12-12" and (c["start_at"], c["end_at"]) == (START, END)
-    assert c["status"] == "draft" and c["kind"] == "beginner" and c["problems"] == []
+def test_the_cores_weekly_draft_is_the_next_saturday_slot_with_no_problems():
+    """C1's automation pass (service.ensure_weekly) makes the beginner draft: one per Saturday, same id scheme."""
+    db = FakeDB()
+    at = ist(2026, 12, 8, 10)
+    run(SV.ensure_weekly(db, at))
+    assert run(SV.ensure_weekly(db, at)) == 0  # never two contests for one Saturday
+    c = db["contests"].docs["beginner-2026-12-12"]
+    assert (c["start_at"], c["end_at"]) == (START, END) and c["title"] == "Beginner Contest, 12 Dec 2026"
+    assert c["status"] == "draft" and c["kind"] == "beginner" and c["scoring"] == "solved_time"
+    assert db["contest_problems"].docs == {}
+    assert not hasattr(BG, "create_draft") and not hasattr(BG, "publish")  # no second way to make or publish one
     assert BG.check_contest([]) and BG.check_contest(PROBLEMS) == []
 
 
@@ -314,76 +331,201 @@ def test_a_published_contest_with_no_problems_shows_an_empty_outline():
     assert v["outline"] == [] and v["problems"] == []
 
 
-class Coll:
-    def __init__(self, docs=()):
-        self.docs = {d["_id"]: dict(d) for d in docs}
-
-    async def find_one(self, q, proj=None):
-        return next((d for d in self.docs.values() if all(d.get(k) == v for k, v in q.items())), None)
-
-    async def insert_one(self, d):
-        from pymongo.errors import DuplicateKeyError
-
-        if d["_id"] in self.docs:
-            raise DuplicateKeyError("dup")
-        self.docs[d["_id"]] = dict(d)
-
-    async def update_one(self, q, u):
-        d = await self.find_one(q)
-        if d:
-            d.update(u["$set"])
-
-    async def replace_one(self, q, d):
-        self.docs[q["_id"]] = dict(d)
-
-    async def count_documents(self, q):
-        return sum(all(d.get(k) == v for k, v in q.items()) for d in self.docs.values())
-
-    def find(self, q):
-        rows = sorted((d for d in self.docs.values() if all(d.get(k) == v for k, v in q.items())),
-                      key=lambda d: d.get("order", 0))  # fmt: skip
-
-        class Cur:
-            def sort(self, *a):
-                return self
-
-            async def to_list(self, n):
-                return [dict(r) for r in rows]
-
-        return Cur()
+def run(coro):
+    return asyncio.run(coro)
 
 
-def fake_db():
-    return {"contests": Coll(), "contest_problems": Coll()}
+@pytest.fixture
+def core(monkeypatch):
+    """C1's service on the in-memory database, with a fake sandbox and no audit log or rate limits."""
+    db = FakeDB()
+    seen = {"limits": []}
+
+    async def noop(*a, **k):
+        return None
+
+    async def limit(db_, key, *a, **k):
+        seen["limits"].append(key)
+
+    async def ctx(db_, uid):
+        return SR.Judge(FakeSandbox())
+
+    monkeypatch.setattr(SV, "audit", noop)
+    monkeypatch.setattr(SV, "judge_ctx", ctx)
+    monkeypatch.setattr(SV.rate_limit, "check", limit)
+    monkeypatch.setattr(SV.rate_limit, "record", noop)
+    monkeypatch.setattr(API, "_judge_ctx", ctx)
+    BD.forget()
+    return db, seen
 
 
-def test_draft_is_made_once_and_never_published_on_its_own():
-    db = fake_db()
+def upload(n=4, **kw):
+    return {"problems": [{**p, "key": "abcd"[i], **kw} for i, p in enumerate(PROBLEMS[:n])]}
+
+
+def test_admin_imports_validates_and_publishes_through_the_cores_gate(core, monkeypatch):
+    """Admin -> Practice -> Contests: open the weekly draft, import a file (each problem checked by the basics source),
+    Validate, publish. The core's gate also applies beginner.check_contest (kind.extra["publish_check"])."""
+    db, _ = core
     at = ist(2026, 12, 8, 10)
-    assert asyncio.run(BG.create_draft(db, at)) == asyncio.run(BG.create_draft(db, at)) == "beginner-2026-12-12"
-    assert [c["status"] for c in db["contests"].docs.values()] == ["draft"]
-    assert db["contest_problems"].docs == {}
-
-
-def test_import_then_publish_only_through_the_gate():
-    db = fake_db()
-    at = ist(2026, 12, 8, 10)
-    cid = asyncio.run(BG.create_draft(db, at))
-    probs = [{**p, "key": "abcd"[i]} for i, p in enumerate(PROBLEMS)]
-    assert asyncio.run(IM.import_problems(db, cid, probs[:3], at=at)) == {"added": 3, "replaced": 0, "kept": 0}
-    issues = asyncio.run(BG.publish(db, cid, SR.Judge(FakeSandbox()), at))
-    assert any("exactly 4" in m for m in issues) and db["contests"].docs[cid]["status"] == "draft"
-    asyncio.run(IM.import_problems(db, cid, probs, at=at))
-    assert asyncio.run(BG.publish(db, cid, SR.Judge(FailingSandbox()), at))  # a reference fails: not published
-    assert db["contests"].docs[cid]["status"] == "draft"
-    assert asyncio.run(BG.publish(db, cid, SR.Judge(FakeSandbox()), at)) == []
+    run(SV.ensure_weekly(db, at))
+    cid = "beginner-2026-12-12"
+    assert K.get("beginner").extra["publish_check"] is BG.check_contest
+    with pytest.raises(IM.ImportRefused, match="no Hard"):  # the upload route knows the "basics" source
+        CR.read_upload(upload(level="hard"))
+    run(IM.import_problems(db, cid, CR.read_upload(upload(3)), at=at))
     c = db["contests"].docs[cid]
-    assert c["status"] == "published" and len(c["problems"]) == 4
-    assert all(p["validated"]["ok"] for p in db["contest_problems"].docs.values())
-    with pytest.raises(IM.ImportRefused):  # no importing into a published contest
-        asyncio.run(IM.import_problems(db, cid, probs, replace=True, at=at))
-    with pytest.raises(BG.Refused):
-        asyncio.run(BG.publish(db, cid, SR.Judge(FakeSandbox()), at))
+    issues = SV.publish_issues(c, run(SV.problems_of(db, cid)), at)
+    assert "A Beginner Contest has exactly 4 problems." in issues
+    assert any("Press Validate" in m for m in issues)
+    run(IM.import_problems(db, cid, CR.read_upload(upload()), at=at))
+    monkeypatch.setattr(SV, "judge_ctx", lambda db_, uid: _ctx(FailingSandbox()))
+    run(SV.validate(db, c, "admin1"))
+    assert any("Press Validate" in m for m in SV.publish_issues(c, run(SV.problems_of(db, cid)), at))
+    monkeypatch.setattr(SV, "judge_ctx", lambda db_, uid: _ctx(FakeSandbox()))
+    assert all(r["ok"] for r in run(SV.validate(db, c, "admin1")).values())
+    assert SV.publish_issues(c, run(SV.problems_of(db, cid)), at) == []
+    # a Hard problem (written in Admin, so not checked by the upload) or a coding problem stops the publish
+    pid = next(iter(db["contest_problems"].docs))
+    db["contest_problems"].docs[pid]["level"] = "hard"
+    assert "A Beginner Contest has no Hard problems." in SV.publish_issues(c, run(SV.problems_of(db, cid)), at)
+    db["contest_problems"].docs[pid].update(level="easy", source="coding")
+    issues = SV.publish_issues(c, run(SV.problems_of(db, cid)), at)
+    assert "Every problem of a Beginner Contest is a Programming basics problem." in issues
+    assert len(issues) == len(set(issues))  # the kind's per-problem checks are not listed twice
+    # the Weekly Coding Contest has no publish_check: its gate is unchanged
+    assert "publish_check" not in K.get("coding").extra
+
+
+async def _ctx(box):
+    return SR.Judge(box)
+
+
+def test_not_rated_and_smaller_points_through_the_core():
+    k = K.get("beginner")
+    assert k.rated is False and K.get("coding").rated is True
+    for rank, total, score in ((1, 10, 10), (2, 10, 10), (1, 10, 0), (11, 101, 2), (None, 5, 0)):
+        assert k.points_for(rank, total, score) == BG.activity_points(rank, total, score)
+    assert k.points_for(1, 50, 10) == 30 < K.get("coding").points_for(1, 50, 10)
+
+
+def test_not_public_so_the_core_routes_404_a_beginner_contest(core):
+    """Audience "beginner": C1's public page, register, problem, Run / Submit, board and share never serve it, so they
+    cannot skip the beginner check or the basics judge. Only /api/contests/beginner does."""
+    db, _ = core
+    c, probs = published()
+    assert not RU.is_public(c) and "beginner" not in RU.public_kinds()
+    run(db["contests"].insert_one(c))
+    for p in probs:
+        run(db["contest_problems"].insert_one(p))
+    live = START + timedelta(minutes=5)
+    pid = probs[0]["_id"]
+    calls = [
+        SV.detail(db, c["_id"], "u1", live), SV.problem(db, c["_id"], pid, "u1", live),
+        SV.register(db, c["_id"], "u1", at=START - timedelta(hours=1)),
+        SV.run(db, c["_id"], pid, "u1", "python", "x", live),
+        SV.submit(db, c["_id"], pid, "u1", "python", "x", "contest", live),
+        SV.submit(db, c["_id"], pid, "u1", "python", "x", "practice", END + timedelta(hours=1)),
+        SV.board(db, c["_id"], "u1", live), SV.share_line(db, c["_id"], "u1"),
+        SV.honesty(db, c["_id"], "u1", "tab", live),
+    ]  # fmt: skip
+    for call in calls:
+        with pytest.raises(ApiError) as e:
+            run(call)
+        assert e.value.status == 404
+    over = run(SV.overview(db, "u1", START - timedelta(hours=1)))
+    assert over["next"] is None and over["past"] == []
+    assert run(SV.contest_or_404(db, c["_id"], admin=True))["_id"] == c["_id"]  # Admin still sees it
+
+
+def test_the_reminder_links_to_the_beginner_page(monkeypatch):
+    monkeypatch.setattr(SV, "get_settings", lambda: SimpleNamespace(site_url="https://nm7.test/"))
+    c, _ = published()
+    asha = {"email": "asha@example.test", "name": "Asha Rao"}
+    mail = SV.reminder_email(asha, c)
+    assert "/me/practice/contests/beginner\n" in mail.text and c["_id"] not in mail.text.split("Open the contest:")[1]
+    coding = SV.reminder_email(asha, {**c, "_id": "coding-x", "kind": "coding"})
+    assert "/me/practice/contests/coding-x" in coding.text
+
+
+# ---------- the Beginner Contest's own routes (beginner_api) on the in-memory database ----------
+
+
+def who(uid):
+    return SimpleNamespace(user=SimpleNamespace(id=uid))
+
+
+CODE = API.CodeIn(language="python", code="right")
+
+
+def test_beginner_routes_drafts_entry_check_registration_timer_and_practice(core, monkeypatch):
+    db, seen = core
+    calls = []
+
+    async def refusal(db_, uid, c):
+        calls.append(uid)
+        return BG.REFUSED if uid == "coder" else None
+
+    monkeypatch.setattr(BG, "refusal", refusal)
+    for uid in ("u1", "u3", "coder"):
+        run(db["users"].insert_one({"_id": uid, "name": f"Fake {uid}", "role": "customer"}))
+    c, probs = published()
+    run(db["contests"].insert_one({**c, "status": "draft"}))
+    for p in probs:
+        run(db["contest_problems"].insert_one(p))
+    cid, pid = c["_id"], probs[0]["_id"]
+    before = START - timedelta(hours=1)
+    clock = {"t": before}
+    monkeypatch.setattr(API, "now", lambda: clock["t"])
+
+    def status(coro):
+        with pytest.raises(ApiError) as e:
+            run(coro)
+        return e.value.status, e.value.code
+
+    # a draft: nothing at all
+    assert run(API.current(who("u1"), db)) == {"contest": None}
+    assert status(API.register(cid, API.RegisterIn(), who("u1"), db)) == (404, "not_found")
+    assert status(API.board(cid, who("u1"), db)) == (404, "not_found")
+    db["contests"].docs[cid]["status"] = "published"
+    # an org's contest of this kind is never served here either
+    db["contests"].docs[cid]["org_id"] = "org1"
+    assert status(API.register(cid, API.RegisterIn(), who("u1"), db))[0] == 404
+    del db["contests"].docs[cid]["org_id"]
+
+    # before the start: the outline only, no Run; register through the core's entry_check
+    v = run(API.current(who("u1"), db))["contest"]
+    assert v["problems"] == [] and v["canRegister"] and "Fake sum" not in json.dumps(v)
+    assert status(API.run(cid, pid, CODE, who("u1"), db)) == (409, "not_started")
+    assert run(API.register(cid, API.RegisterIn(), who("u1"), db))["registered"]
+    assert db["contest_registrations"].docs[f"{cid}:u1"]["honesty"] == {"tab": 0, "fullscreen": 0}
+    code, _ = status(API.register(cid, API.RegisterIn(), who("coder"), db))
+    assert code == 403 and f"{cid}:coder" not in db["contest_registrations"].docs
+    run(db["contest_registrations"].insert_one({"_id": f"{cid}:coder", "contest_id": cid, "user_id": "coder"}))
+
+    # live: registered beginners only, checked again on every Submit
+    clock["t"] = START + timedelta(minutes=5)
+    assert status(API.submit(cid, pid, CODE, who("coder"), db)) == (403, "not_eligible")
+    assert status(API.submit(cid, pid, CODE, who("u3"), db)) == (403, "not_registered")
+    assert status(API.register(cid, API.RegisterIn(), who("u3"), db)) == (409, "registration_closed")
+    out = run(API.submit(cid, pid, CODE, who("u1"), db))
+    assert out["verdict"] == "accepted" and out["practice"] is False and "hidden" not in out
+    assert status(API.submit(cid, pid, CODE, who("u1"), db)) == (409, "already_solved")
+    assert "contest-submit:u1" in seen["limits"]  # the core's rate limits
+    assert run(API.board(cid, who("u1"), db))["me"]["score"] == 2  # the board is fresh at once
+    assert "coder" in calls and "u1" in calls
+
+    # the timer: nothing counts at or after the end (the server's clock, no grace)
+    clock["t"] = END - timedelta(seconds=1)
+    run(API.run(cid, probs[1]["_id"], CODE, who("u1"), db))
+    clock["t"] = END
+    v = run(API.current(who("u1"), db))["contest"]
+    assert v["practice"] and v["problems"][0]["solutions"]  # practise-after: everyone, with solutions
+    out = run(API.submit(cid, probs[1]["_id"], CODE, who("coder"), db))
+    assert out["practice"] is True
+    subs = list(db["contest_submissions"].docs.values())
+    assert [s["practice"] for s in subs] == [False, True]
+    assert run(API.board(cid, who("u1"), db))["total"] == 1  # practice never ranks
 
 
 class FailingSandbox(FakeSandbox):

@@ -1,13 +1,17 @@
 """The Beginner Contest's student API (C5). Everything is decided on the server: the phase by the server's clock,
-the timer lock (rules.require_live, no grace), who may enter (beginner.refusal: new to coding, from records before the
-contest's IST day) and what of a problem may leave the server (rules.problem_view: nothing before the start).
+the timer lock (rules.require_live with the time the request arrived, no grace, as the core), who may enter
+(service.entry_check, the kind's extra["entry_check"]: new to coding, from records before the contest's IST day) and
+what of a problem may leave the server (rules.problem_view: nothing before the start).
+
+These are the ONLY student routes for a beginner contest: its audience is "beginner", so the core's /api/me/contests
+routes (rules.is_public) answer 404 for it, and nothing there can skip the beginner check or the basics judge.
 
   GET  /api/contests/beginner                       the current or next Beginner Contest as I may see it
                                                     (beginner.view), or the last one (practise-after) when none is
                                                     coming; {contest: null} when none is published yet (drafts are
                                                     never shown; their problems come from the admin's importer)
   POST /api/contests/beginner/{id}/register         {anonymous}: free, open until the start, new to coding only (403
-                                                    beginner_only with the friendly note for everyone else)
+                                                    not_eligible with the friendly note for everyone else)
   POST /api/contests/beginner/{id}/problems/{pid}/run     {language, code}: the visible samples only
   POST /api/contests/beginner/{id}/problems/{pid}/submit  {language, code}: samples + hidden tests; counted while live
                                                     for registered, eligible people; after the end anyone may submit
@@ -16,7 +20,7 @@ contest's IST day) and what of a problem may leave the server (rules.problem_vie
                                                     row pinned, blocks and Show as Anonymous respected): from the start
 
 Code runs in the T14 sandbox chosen in Admin (app/trust/code/service.py provider_for / limits_of), never on the API
-server. When the sandbox is down nothing is counted (503).
+server. When the sandbox is down nothing is counted (503). Run and Submit share the core's rate limits.
 """
 
 from typing import Any
@@ -29,6 +33,7 @@ from app.auth.deps import CustomerAuth
 from app.contests import beginner as BG
 from app.contests import board as BD
 from app.contests import rules as RU
+from app.contests import service as SV
 from app.contests import sources as SR
 from app.core.db import CONTEST_PROBLEMS, CONTEST_REGISTRATIONS, CONTEST_SUBMISSIONS, CONTESTS, DB
 from app.core.errors import ApiError
@@ -51,8 +56,8 @@ class CodeIn(CamelModel):
 
 
 async def _contest(db, cid: str) -> dict[str, Any]:
-    c = await db[CONTESTS].find_one({"_id": cid, "kind": BG.KEY})
-    if not c or c.get("status") == "draft":
+    c = await db[CONTESTS].find_one({"_id": str(cid)[:80], "kind": BG.KEY})
+    if not c or c.get("status") == "draft" or c.get("org_id"):
         raise ApiError(404, "not_found", "This contest isn't here.")
     return c
 
@@ -67,7 +72,7 @@ async def _registration(db, cid: str, uid: str) -> dict[str, Any] | None:
 
 async def _current(db, at) -> dict[str, Any] | None:
     """The running or next published Beginner Contest, else the most recent one."""
-    q = {"kind": BG.KEY, "status": {"$ne": "draft"}}
+    q = {"kind": BG.KEY, "status": {"$ne": "draft"}, "org_id": None}
     nxt = await db[CONTESTS].find({**q, "end_at": {"$gt": at}}).sort("start_at", 1).limit(1).to_list(1)
     if nxt:
         return nxt[0]
@@ -96,10 +101,15 @@ async def register(cid: str, body: RegisterIn, auth: CustomerAuth, db: DB) -> di
     if not RU.can_register(c, at):
         raise ApiError(409, "registration_closed", RU.TEXT["registration_closed"])
     uid = auth.user.id
-    why = await BG.refusal(db, uid, c)
-    if why:
-        raise ApiError(403, "beginner_only", why)
-    doc = {"_id": f"{cid}:{uid}", "contest_id": cid, "user_id": uid, "anonymous": body.anonymous, "at": at}
+    await SV.entry_check(db, c, uid)  # 403 not_eligible with the friendly note
+    doc = {
+        "_id": f"{cid}:{uid}",
+        "contest_id": cid,
+        "user_id": uid,
+        "anonymous": body.anonymous,
+        "at": at,
+        "honesty": {"tab": 0, "fullscreen": 0},
+    }  # the core's registration shape
     try:
         await db[CONTEST_REGISTRATIONS].insert_one(doc)
     except DuplicateKeyError:
@@ -130,16 +140,22 @@ async def _open(db, cid: str, pid: str, uid: str, at) -> tuple[dict[str, Any], d
     RU.require_live(c, at)  # 409 not_started before the start
     if not await _registration(db, cid, uid):
         raise ApiError(403, "not_registered", RU.TEXT["not_registered"])
-    why = await BG.refusal(db, uid, c)
-    if why:
-        raise ApiError(403, "beginner_only", why)
+    await SV.entry_check(db, c, uid)  # checked again on every live Run / Submit
     return c, p, False
+
+
+async def _limit(db, what: str, uid: str) -> None:
+    rules, text = (SV.RUN_RULES, "ran code") if what == "run" else (SV.SUBMIT_RULES, "submitted")
+    key = f"contest-{what}:{uid}"  # the same counters as the core's contest routes
+    await SV.rate_limit.check(db, key, rules, f"You {text} many times in a short while. Please wait a little.")
+    await SV.rate_limit.record(db, key)
 
 
 @router.post("/{cid}/problems/{pid}/run")
 async def run(cid: str, pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid = auth.user.id
     _, p, practice = await _open(db, cid, pid, uid, now())
+    await _limit(db, "run", uid)
     try:
         v = await SR.get("basics").judge(p, body.model_dump(), await _judge_ctx(db, uid), samples_only=True)
     except PV.ProviderDown as e:
@@ -150,28 +166,33 @@ async def run(cid: str, pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> d
 @router.post("/{cid}/problems/{pid}/submit")
 async def submit(cid: str, pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid = auth.user.id
-    c, p, practice = await _open(db, cid, pid, uid, now())
+    at = now()  # the core's timer lock: the time the request reached the server decides, before judging
+    _, p, practice = await _open(db, cid, pid, uid, at)
+    if not practice and await db[CONTEST_SUBMISSIONS].find_one(
+        {"contest_id": cid, "user_id": uid, "pid": pid, "verdict": "accepted", "practice": {"$ne": True}}, {"_id": 1}
+    ):
+        raise ApiError(409, "already_solved", "You already solved this problem. Try another one.")
+    await _limit(db, "submit", uid)
     try:
         v = await SR.get("basics").judge(p, body.model_dump(), await _judge_ctx(db, uid))
     except PV.ProviderDown as e:
         raise ApiError(503, "runner_down", DOWN) from e
-    at = now()
-    if not practice and RU.lock(c, at):  # the timer ran out while judging: the server's clock decides, no grace
-        raise ApiError(409, "contest_over", RU.TEXT["contest_over"])
     await db[CONTEST_SUBMISSIONS].insert_one(
         {
             "contest_id": cid,
             "user_id": uid,
             "pid": pid,
             "language": body.language,
-            "code": body.code,
+            "code": body.code[: SV.KEEP_CODE],
             "verdict": v.verdict,
             "passed": v.passed,
             "total": v.total,
             "at": at,
+            "judged_at": now(),
             "practice": practice,
         }  # fmt: skip
     )
+    BD.forget(cid)  # the live board shows it at once
     return {**v.out(), "practice": practice}
 
 

@@ -323,7 +323,7 @@ async def edit(cid: str, body: ContestEdit, request: Request, db: DB, auth: Admi
 async def add_problem(
     cid: str, body: AddProblemIn, request: Request, db: DB, auth: AdminAuth("jobs")
 ) -> dict[str, Any]:
-    await _editable(db, cid)
+    c = await _editable(db, cid)
     order = await db[CONTEST_PROBLEMS].count_documents({"contest_id": cid})
     if order >= MAX_PROBLEMS:
         raise ApiError(400, "too_many", "A contest has at most 10 problems.")
@@ -334,7 +334,8 @@ async def add_problem(
         doc = {k: v for k, v in src.items() if k not in ("_id", "contest_id", "order", "created_at", "updated_at")}
         doc["picked_from"] = src["_id"]
     elif body.problem:
-        doc = {**_problem_doc(body.problem), "source": "coding", "validated": {"ok": False}}
+        kind = K.KINDS.get(c.get("kind") or "")
+        doc = {**_problem_doc(body.problem), "source": kind.source if kind else "coding", "validated": {"ok": False}}
     else:
         raise ApiError(400, "problem", "Write a problem or pick one.")
     pid = f"{cid}:p{order + 1}"

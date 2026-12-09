@@ -56,6 +56,12 @@ describe('helpers', () => {
 });
 
 describe('the card', () => {
+  it('is where C1 links a beginner contest (registerKindPage)', async () => {
+    const { kindPage } = await import('../../../../lib/contests');
+    expect(kindPage('beginner', 'beginner-2026-12-12')).toBe(BEGINNER_BASE);
+    expect(kindPage('coding', 'coding-2026-12-13')).toBe('/me/practice/contests/coding-2026-12-13');
+  });
+
   it('shows the Saturday slot, a countdown and Register for a student new to coding', () => {
     const el = draw(<BeginnerCardView c={contest()} onRegister={() => {}} />);
     expect(q(el, 'bc-title').textContent).toBe('Beginner Contest, 12 Dec 2026');

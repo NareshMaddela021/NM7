@@ -114,7 +114,7 @@ async def test_hidden_until_start_and_beginner_only_registration(client, outbox,
     d = (await other.get(URL)).json()["contest"]
     assert not d["eligible"] and not d["canRegister"] and d["note"] == BG.NOTE
     r = await other.post(f"{URL}/{CID}/register", json={})
-    assert r.status_code == 403 and r.json()["error"]["code"] == "beginner_only"
+    assert r.status_code == 403 and r.json()["error"]["code"] == "not_eligible"
     assert await db[CONTEST_REGISTRATIONS].count_documents({"contest_id": CID}) == 1
 
 
@@ -144,7 +144,7 @@ async def test_live_submit_counts_for_registered_beginners_only(client, outbox, 
     assert board["total"] == 1 and board["me"]["score"] == 2
 
     r = await other.post(f"{URL}/{CID}/problems/{CID}-a/submit", json={"language": "python", "code": "print(6)"})
-    assert r.status_code == 403 and r.json()["error"]["code"] == "beginner_only"
+    assert r.status_code == 403 and r.json()["error"]["code"] == "not_eligible"
     third = make_client()
     await signup(third, outbox, email="anu@example.com", name="Anu R")
     r = await third.post(f"{URL}/{CID}/problems/{CID}-a/submit", json={"language": "python", "code": "print(6)"})

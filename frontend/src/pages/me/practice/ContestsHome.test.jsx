@@ -10,6 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const calls = [];
 let overview;
+let beginner = () => ({ contest: null });
 
 const NEXT = {
   id: 'coding-2026-12-13', kind: 'coding', title: 'Weekly Coding Contest', when: 'Sun 13 Dec, 8:00 pm IST', minutes: 90,
@@ -31,6 +32,7 @@ vi.mock('../../../services/http', async (real) => ({
   http: vi.fn(async (url, opts = {}) => {
     calls.push({ url, method: opts.method || 'GET', body: opts.body });
     if (url === '/api/me/contests') return overview();
+    if (url === '/api/contests/beginner') return beginner();
     return {};
   }),
 }));
@@ -90,6 +92,17 @@ describe('Contests home', () => {
     expect(q('[data-testid="ct-countdown"]').textContent).toBe('Ends in 1 h 00 min');
     expect(q('[data-testid="ct-alert"]').textContent).toContain('starts in 10 minutes');
     expect(q('[data-testid="ct-alert"] a').getAttribute('href')).toBe('/me/practice/contests/coding-2026-12-13');
+  });
+
+  it('shows the Beginner Contest card, which links to its own page', async () => {
+    beginner = () => ({ contest: { id: 'beginner-2026-12-12', title: 'Beginner Contest, 12 Dec 2026', startAt: Date.UTC(2026, 11, 12, 12, 30), endAt: Date.UTC(2026, 11, 12, 13, 30),
+      minutes: 60, phase: 'upcoming', secondsToStart: 3 * 86400, secondsLeft: 0, eligible: true, registered: false, canRegister: true, outline: [], problems: [] } });
+    await show();
+    expect(calls.some((c) => c.url === '/api/contests/beginner')).toBe(true);
+    expect(q('[data-testid="bc-title"]').textContent).toBe('Beginner Contest, 12 Dec 2026');
+    expect(q('[data-testid="bc-open"]').getAttribute('href')).toBe('/me/practice/contests/beginner');
+    expect(q('[data-testid="bc-register"]')).not.toBeNull();
+    beginner = () => ({ contest: null });
   });
 
   it('says when no contest is planned', async () => {

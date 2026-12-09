@@ -6,8 +6,11 @@
 // The card sits on the Contests page; the problems open on the basics-style contest problem page.
 import { useCallback, useEffect, useState } from 'react';
 import { LIVE, http } from '../../services/http';
+import { registerKindPage } from '../contests';
 
 export const BEGINNER_BASE = '/me/practice/contests/beginner';
+// C1's links to a beginner contest (Contests page, past contests, the site notice) open this page: one current contest.
+registerKindPage('beginner', () => BEGINNER_BASE);
 export const API = '/api/contests/beginner';
 export const SLOT = 'Saturdays, 6:00 to 7:00 pm IST';
 export const LEVEL_POINTS = [['Easy', 2], ['Easy', 2], ['Medium', 3], ['Medium', 3]];

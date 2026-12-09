@@ -510,7 +510,9 @@ async def rerank(db, cid: str) -> int:
 def reminder_email(u: dict[str, Any], c: dict[str, Any]) -> Email:
     site = get_settings().site_url.rstrip("/")
     first = (u.get("name") or "").split(" ")[0] or "there"
-    link = f"{site}/me/practice/contests/{c['_id']}"
+    kind = K.KINDS.get(c.get("kind") or "")
+    page = kind.extra.get("page") if kind else None  # a kind with its own page (the Beginner Contest)
+    link = f"{site}{page}" if page else f"{site}/me/practice/contests/{c['_id']}"
     when = ist_text(c["start_at"])
     title = c.get("title") or "the contest"
     text = "\n".join([f"Hi {first},", "", f"{title} starts at {when}, in about an hour.", "", f"Open the contest: {link}", "",
@@ -603,7 +605,8 @@ async def admin_card(db, c: dict[str, Any], t: datetime) -> dict[str, Any]:
 
 
 def publish_issues(c: dict[str, Any], probs: list[dict[str, Any]], at: datetime) -> list[str]:
-    """The publish gate: problems present and each one checked and VALIDATED (every reference passed every test)."""
+    """The publish gate: problems present and each one checked and VALIDATED (every reference passed every test), then
+    the kind's own kind.extra["publish_check"](problems) -> [issue], when it has one."""
     out = []
     if utc(c["start_at"]) <= at:
         out.append("The start time has passed. Pick a later start.")
@@ -614,6 +617,10 @@ def publish_issues(c: dict[str, Any], probs: list[dict[str, Any]], at: datetime)
         out += [f"{name}: {x}" for x in SR.get(p.get("source") or "coding").check(p)]
         if not (p.get("validated") or {}).get("ok"):
             out.append(f"{name}: every reference solution must pass its tests. Press Validate.")
+    kind = K.KINDS.get(c.get("kind") or "")
+    hook = kind.extra.get("publish_check") if kind else None
+    if hook:  # the kind's own rules for a whole contest (the Beginner Contest: exactly 4 basics problems, none Hard)
+        out += [m for m in (str(x) for x in hook(probs) or []) if m not in out]
     return out
 
 

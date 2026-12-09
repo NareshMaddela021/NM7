@@ -30,6 +30,7 @@ The stored shapes (collections in app/core/db.py):
   contest_flags          copy-check flags for admin review {contest_id, users, pid, similarity, tabs, state, reason}
 """
 
-# Every problem source is registered as soon as app.contests is imported, so the importer (importer.py, which reads
-# sources.get(p["source"])) and any route see "basics" without importing the Beginner Contest first.
-from app.contests import basics_source  # noqa: E402, F401
+# Every problem source and kind is registered as soon as app.contests is imported, so the importer and Admin's upload
+# (which read sources.get(p["source"])), the automation pass (ensure_weekly over kinds.weekly(), finalise through
+# Kind.points_for) and the publish gate (kind.extra["publish_check"]) see "basics" and "beginner" wherever they run.
+from app.contests import basics_source, beginner  # noqa: E402, F401
