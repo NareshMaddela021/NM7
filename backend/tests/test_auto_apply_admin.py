@@ -127,3 +127,16 @@ async def test_demo_student(client, outbox, db, admin_client, make_client):
     # reset is repeatable
     again = (await owner.post(f"{ADMIN}/demo")).json()
     assert again["items"] == 16 and await db[AUTO_ITEMS].count_documents({"user_id": demo.STUDENT_ID}) == 16
+
+
+async def test_admin_sets_minutes_per_application(client, outbox, db, admin_client):
+    # minutes one application takes by hand (the weekly report's time saved), kept within 1-60, in the activity log
+    owner = await admin_client("owner")
+    assert (await owner.get(ADMIN)).json()["settings"]["minutesPerApp"] == 6
+    r = await owner.put(f"{ADMIN}/settings", json={**DEFAULTS, "minutesPerApp": 61})
+    assert r.status_code in (400, 422)
+    r = await owner.put(f"{ADMIN}/settings", json={**DEFAULTS, "minutesPerApp": 10})
+    assert r.status_code == 200 and r.json()["minutesPerApp"] == 10
+    log = await db[AUDIT_LOG].find_one({"action": "auto_apply.admin_settings"})
+    assert log["data"]["minutes_per_app"] == [6, 10]
+    assert (await get_site(db))["auto_apply"]["minutes_per_app"] == 10
