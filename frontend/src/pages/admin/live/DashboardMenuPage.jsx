@@ -5,8 +5,9 @@
 // other role's menu. Which menu a person sees: their own saved menu (its order and hiding) with Admin's names, sections
 // and items > this default > Nm7's built-in order (lib/meMenu.js mergeMenu). "Apply to everyone" clears every saved
 // menu of the role (inline "Are you sure?"). Owner only: every save, "Undo last save" (7 days) and "Apply to everyone"
-// asks for the Owner's two-step code; the server checks it and logs every rename, add and remove with old -> new
-// (/api/admin/me-menu). Menu content only: no personal data. The admin console's own menu is not part of this.
+// asks for the Owner's two-step code; the server checks it and logs every rename, add, remove and "Move to section"
+// with old -> new (/api/admin/me-menu). PR J: "Move to section" moves any item, nm7's own too, e.g. between Manual
+// apply and Jobs automation (lib/meMenu.js moveTo). Menu content only: no personal data. The admin console's own menu is not part of this.
 import { useEffect, useState } from 'react';
 import { Dialog, useToast } from '../../../components/ui';
 import { IcExternal, IcLock, IcMenu, IcMobile, IcMonitor, IcUndo } from '../../../components/icons';
@@ -26,7 +27,8 @@ const OTHER = { seeker: 'student', student: 'seeker' };
 
 export const ADMIN_COPY = {
   heading: 'Editing the default menu',
-  line: 'Drag an item or use “Move to” to change its section. Use the pencil to rename. Press Save to make it the default.',
+  line: 'Drag an item or use “Move to section” to put it in another section (nm7’s items too). Use the pencil to rename. Press Save to make it the default.',
+  moveTo: 'Move to section',
   done: 'Save',
   reset: 'Reset to Nm7 original',
   resetAsk: 'Are you sure? This puts back Nm7’s original menu (names, sections and items too). Press Save to keep it.',

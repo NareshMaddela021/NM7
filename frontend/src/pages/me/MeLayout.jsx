@@ -2,24 +2,26 @@
 // the new design; the links and their order inside each group are unchanged). Round W: the frame is components/AppShell
 // (full width, a full-height side menu that folds to icons); phones keep the bottom tabs (phone="none").
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import { useMe, unreadCount, syncFromBuilder, reloadMe } from '../../lib/customerStore';
 import { Dialog, Spinner, useToast } from '../../components/ui';
 import { useExpertOrders } from '../../lib/expertStore';
 import { useLang } from '../../lib/i18n';
-import { useAuth } from '../../lib/auth';
+import { LIVE, useAuth } from '../../lib/auth';
 import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell from '../../components/AppShell';
 import StatusPill from './StatusPill';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
-import { IcArrowUp, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcScale, IcSearch, IcSettings, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowUp, IcBell, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMessage, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs } from '../../lib/meTabs';
 import { groupLabel, isNew, localToday, mergeMenu, pageHeading, sameMenu, toSaved, visibleGroups } from '../../lib/meMenu';
-import { namedNav, navEntry } from './menuNav';
+import { activeKeys, namedNav, navEntry } from './menuNav';
+import { AA_CHANGED } from './AutoSummaryCard';
+import { http } from '../../services/http';
 import { usePageMeta } from '../../lib/meta';
 import { navMeta } from '../../lib/navTitle';
 import { useFriendsUnread } from '../../lib/shareCards';
@@ -45,9 +47,13 @@ export const ME_NAV = [
   ['covers', '/me/covers', 'Cover letters', IcMail],
   ['certificates', '/me/certificates', 'Certificates', IcCap],
   ['findjobs', '/jobs', 'Find jobs', IcSearch], // the job board: browse and apply
-  ['jobs', '/me/jobs', 'Applications', IcBriefcase],
+  ['matches', '/jobs?sort=match', 'Jobs for you', IcSpark], // the job board, best match first (the matches page)
+  ['savedjobs', '/jobs?saved=1', 'Saved jobs', IcStar], // the jobs saved with Save on a job card
+  ['jobs', '/me/jobs', 'My applications', IcBriefcase], // the applications the person sent (the Me filter)
   ['auto', '/me/auto-apply/v2', 'Auto Apply', IcRefresh],
+  ['autoresults', '/me/jobs?by=auto', 'Auto Apply results', IcRobot], // sent by Auto Apply, what needs you, what didn't go out
   ['integrations', '/me/integrations', 'Integrations', IcSwap],
+  ['alerts', '/me/settings#job-alerts', 'Job alerts', IcBell], // the Job alerts part of Profile & settings
   ['hire', '/me/hire', 'Ready to join', IcBolt],
   ['skills', '/me/skill-checks', 'Skill checks', IcCheckCircle],
   ['share', '/me/share', 'Share link', IcLink],
@@ -59,23 +65,32 @@ export const ME_NAV = [
   ['help', '/me/help', 'Help & referral', IcHelp],
 ];
 /** The side menu in a few groups and a folded "More" (Batch C items 23, 24; round P before). Every link of ME_NAV is
- * in exactly one group; the last group is "More". Students get their own order: learning, internships and skill checks
- * first, then the resume, then jobs. */
+ * in exactly one group; the last group is "More". PR J: jobs are two sections, "Manual apply" (the person applies) and
+ * "Jobs automation" (nm7 applies). Job seekers: Overview, Manual apply, Jobs automation, Resume tools, Learning, More.
+ * Students keep learning and the resume first, then Manual apply, then Jobs automation. Both names can be changed in
+ * Admin > Setup > Dashboard menu; a menu saved before the split is read as the two sections (lib/meMenu.js
+ * upgradeSaved). backend/app/simple/me_menu.py DEFAULT_GROUPS keeps the same lists (meMenu.test.js compares them). */
 /** Pages that keep their ME_NAV entry (the tab title) but have no menu link: Find my role (/me/roles) still opens from
  * old links and the dashboard cards. */
 export const OFF_MENU = ['roles'];
 const MORE_KEYS = ['covers', 'share', 'certificates', 'launch', 'guidance', 'offercheck', 'feedback', 'progress', 'payments', 'upgrade', 'settings', 'help', 'groups'];
 export const MORE_GROUP = 'More';
+export const MANUAL_GROUP = 'Manual apply';
+export const AUTO_GROUP = 'Jobs automation';
+const MANUAL_KEYS = ['findjobs', 'matches', 'savedjobs', 'jobs', 'hire'];
+const AUTO_KEYS = ['auto', 'autoresults', 'integrations', 'alerts'];
 export function meGroups(student = false) {
   return student ? [
     ['Overview', ['home', 'orders', 'messages']],
     ['Learning', ['learn', 'programs', 'skills', 'practice', 'playground']],
     ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
-    ['Jobs', ['findjobs', 'jobs', 'hire', 'auto', 'integrations']],
+    [MANUAL_GROUP, MANUAL_KEYS],
+    [AUTO_GROUP, AUTO_KEYS],
     [MORE_GROUP, MORE_KEYS],
   ] : [
     ['Overview', ['home', 'orders', 'messages']],
-    ['Jobs', ['findjobs', 'jobs', 'auto', 'integrations', 'hire']],
+    [MANUAL_GROUP, MANUAL_KEYS],
+    [AUTO_GROUP, AUTO_KEYS],
     ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
     ['Learning', ['skills', 'practice', 'playground', 'learn', 'programs']],
     [MORE_GROUP, MORE_KEYS],
@@ -83,12 +98,19 @@ export function meGroups(student = false) {
 }
 export const ME_GROUPS = meGroups(false);
 /** Each section's small dotted shape and tint for the page header: job seekers orange, learning (students) magenta. */
-const SECTION_ART = {
-  'Overview': ['sphere', 'seeker'], 'Resume tools': ['resume', 'seeker'], 'Jobs': ['briefcase', 'seeker'],
-  'Learning': ['cap', 'student'], [MORE_GROUP]: ['handshake', 'seeker'],
+export const SECTION_ART = {
+  'Overview': ['sphere', 'seeker'], 'Resume tools': ['resume', 'seeker'], [MANUAL_GROUP]: ['briefcase', 'seeker'],
+  [AUTO_GROUP]: ['stopwatch', 'seeker'], 'Learning': ['cap', 'student'], [MORE_GROUP]: ['handshake', 'seeker'],
 };
-const artFor = (pathname) => {
-  const hit = ME_NAV.filter(([, to]) => pathname === to || (to !== '/me' && pathname.startsWith(`${to}/`))).sort((x, y) => y[1].length - x[1].length)[0];
+/** The page's section art: the menu item with the longest path that holds this page (the address's ?by= counts, so
+ * Auto Apply results shows the Jobs automation art; a link to a part of a page, like Job alerts, never decides it). */
+export const artFor = (pathname, search = '') => {
+  const here = (to) => {
+    if (to.includes('#')) return false;
+    const [p, q] = to.split('?');
+    return (pathname === p || (p !== '/me' && pathname.startsWith(`${p}/`))) && (!q || new URLSearchParams(search).toString().split('&').includes(q));
+  };
+  const hit = ME_NAV.filter(([, to]) => here(to)).sort((x, y) => y[1].length - x[1].length)[0];
   const group = hit && ME_GROUPS.find(([, keys]) => keys.includes(hit[0]));
   return SECTION_ART[group?.[0]] || SECTION_ART.Overview;
 };
@@ -103,8 +125,8 @@ export const useMeMenu = () => useContext(MenuContext);
 /** A dashboard page's header: title, line under it, buttons, and the section's small dotted shape (desktop only).
  * When Admin renamed this page's menu item and ticked "Also use as the page heading", the h1 is the new name. */
 export function MeHead({ title, sub, right }) {
-  const { pathname } = useLocation();
-  const [shape, tint] = artFor(pathname);
+  const { pathname, search } = useLocation();
+  const [shape, tint] = artFor(pathname, search);
   const heading = useContext(HeadingContext)?.(pathname);
   return (
     <div className="me-head">
@@ -115,13 +137,27 @@ export function MeHead({ title, sub, right }) {
   );
 }
 
+/** The Jobs automation section's status line (PR J): "Auto Apply on, N sent today, N needs you" (to Auto Apply
+ * results), or "Off" with a Turn on link (to Auto Apply). "Needs you": questions to answer, jobs waiting for Approve
+ * and jobs ready for one tap. Nothing until the numbers load (and nothing offline). */
+export function AutoStatusLine({ d, t }) {
+  if (!d?.today) return null;
+  const c = d.today;
+  const needs = (c.needsAnswer || 0) + (c.waiting || 0) + (c.ready || 0);
+  return d.on ? (
+    <Link to="/me/jobs?by=auto" className="me-group-status xs" data-testid="aa-menu-status">{t('aa.menu.on', { sent: c.applied || 0, needs })}</Link>
+  ) : (
+    <span className="me-group-status xs" data-testid="aa-menu-status">{t('aa.menu.off')} <Link to="/me/auto-apply/v2" data-testid="aa-menu-turn-on">{t('aa.menu.turnOn')}</Link></span>
+  );
+}
+
 export default function MeLayout() {
   const me = useMe();
   useExpertOrders(); // re-render when the expert sends something
   const friendsUnread = useFriendsUnread(); // Messages -> Friends (live only)
   const unread = unreadCount(me) + friendsUnread;
   const [more, setMore] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const autoOn = useSiteFlags().autoApply;
   const student = useAuth().user?.activeRole === 'student';
   const role = student ? 'student' : 'seeker';
@@ -147,7 +183,8 @@ export default function MeLayout() {
   const [saving, setSaving] = useState(false);
   const TABS = menu.tabs;
   const groups = visibleGroups(menu);
-  const here = (k) => { const e = navEntry(menu, ME_NAV, k); if (!e || e.external) return false; const to = e.to.split('?')[0]; return pathname === to || pathname.startsWith(`${to}/`); };
+  const lit = activeKeys(menu.groups.flatMap(([, keys]) => keys).map((k) => navEntry(menu, ME_NAV, k)), pathname, search, hash);
+  const here = (k) => lit.has(k);
   const moreKeys = groups.find(([g]) => g === MORE_GROUP)?.[1] || [];
   // an empty section is left out of the menu; More stays while it holds the Hidden list
   const navGroups = groups.some(([g]) => g === MORE_GROUP) || !menu.hidden.length ? groups : [...groups, [MORE_GROUP, []]];
@@ -160,6 +197,16 @@ export default function MeLayout() {
   const go = useNavigate();
   usePageMeta(navMeta(pathname, namedNav(menu, ME_NAV), { home: '/me', generic: 'My dashboard', renamed: Object.keys(menu.names || {}) })); // the tab title: this page's name (Batch E item 46), Admin's name when renamed
   useEffect(() => { loadSimple().then(setSimple, () => {}); }, []);
+  // Auto Apply's numbers for the Jobs automation status line (GET /api/me/auto-apply/summary, the person's own
+  // records), again after an answer, an approval or "Add to Auto Apply"
+  const [aa, setAa] = useState(null);
+  useEffect(() => {
+    if (!LIVE) return undefined;
+    const load = () => http('/api/me/auto-apply/summary').then(setAa, () => {});
+    load();
+    window.addEventListener(AA_CHANGED, load);
+    return () => window.removeEventListener(AA_CHANGED, load);
+  }, []);
   if (simple?.on && simple.mode === 'simple' && pathname === '/me') return <Navigate to="/me/simple" replace />;
   const openEdit = (phone) => { setMore(false); setEdit({ menu, phone }); };
   const defaultMenu = () => mergeMenu(defaults, null, adminDefault, menuOpts); // "Reset to default": Admin's default if set
@@ -199,8 +246,12 @@ export default function MeLayout() {
     if (e.external) {
       return <a key={k} href={e.to} target="_blank" rel="noopener noreferrer" className={cls} title={`${e.label} (opens another website)`} data-external="true">{inner}<span className="sr-only"> (opens another website)</span></a>;
     }
-    return <NavLink key={k} to={e.to} end={e.to === '/me'} className={cls} title={e.label}>{inner}</NavLink>;
+    // the page's own link is lit (class "active", aria-current) by activeKeys: ?by= and #parts count
+    const on = here(k);
+    return <Link key={k} to={e.to} className={`${cls}${on ? ' active' : ''}`} aria-current={on ? 'page' : undefined} title={e.label}>{inner}</Link>;
   };
+  // the Jobs automation section's status line: Auto Apply on with today's numbers, or Off with a Turn on link
+  const statusLine = (g) => g === AUTO_GROUP && <AutoStatusLine d={aa} t={t} />;
   const moreName = groupLabel(menu, MORE_GROUP);
   return (
     <>
@@ -217,6 +268,7 @@ export default function MeLayout() {
         ) : (
           <div key={g} className="me-group" role="group" aria-label={groupLabel(menu, g)}>
             <span className="me-group-h app-side-h" aria-hidden="true">{groupLabel(menu, g)}</span>
+            {statusLine(g)}
             {keys.map((k) => link(k))}
           </div>
         ))).concat(
@@ -238,7 +290,7 @@ export default function MeLayout() {
         {TABS.map((k) => navEntry(menu, ME_NAV, k)).filter(Boolean).map(({ key: k, to, tab, Icon, external }) => (external ? (
           <a key={k} href={to} target="_blank" rel="noopener noreferrer" data-tab={k} title={`${tab} (opens another website)`}><Icon size={20} />{tab}<span className="sr-only"> (opens another website)</span></a>
         ) : (
-          <NavLink key={k} to={to} end={to === '/me'} data-tab={k}><Icon size={20} />{tab}</NavLink>
+          <Link key={k} to={to} className={here(k) ? 'active' : undefined} aria-current={here(k) ? 'page' : undefined} data-tab={k}><Icon size={20} />{tab}</Link>
         )))}
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)}><IcMenu size={20} />More{unread > 0 && <span className="dot" aria-label={`${unread} unread messages`} />}</button>
       </nav>
@@ -248,6 +300,7 @@ export default function MeLayout() {
           {groups.map(([g, keys]) => keys.filter((k) => !TABS.includes(k)).length > 0 && (
             <div key={g} className="me-group" role="group" aria-label={groupLabel(menu, g)}>
               <span className="me-group-h" aria-hidden="true">{groupLabel(menu, g)}</span>
+              {statusLine(g)}
               {keys.filter((k) => !TABS.includes(k)).map((k) => link(k))}
             </div>
           ))}

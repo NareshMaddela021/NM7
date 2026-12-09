@@ -35,6 +35,7 @@ from app.core.config import get_settings
 from app.core.db import (
     APTITUDE_ANSWERS,
     APTITUDE_TESTS,
+    AUTO_ITEMS,
     BASICS_CHECKPOINTS,
     COLLEGE_REQUESTS,
     DAILY_PROGRESS,
@@ -43,6 +44,7 @@ from app.core.db import (
     MEMBERSHIPS,
     MOCK_ATTEMPTS,
     RESUMES,
+    SAVED_JOBS,
     SKILL_ATTEMPTS,
     TRUST_CONSENTS,
     USERS,
@@ -585,6 +587,10 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "friends": await social_friends.export(db, uid),  # friends, messages, blocks, reports made, challenges
         "leaderboards": await social_leaderboards.export(db, uid),  # Hide me setting (consent) and my snapshot rows
         "contests": await contests.export(db, uid),  # registrations, submissions (my code), results, flags about me
+        # PR J (Manual apply and Jobs automation): the jobs saved with Save, and every job in Auto Apply (also the ones
+        # added with "Add to Auto Apply", source "candidate"), with why one didn't go out
+        "savedJobs": [_clean(x, ("_id", "user_id")) async for x in db[SAVED_JOBS].find({"user_id": uid})],
+        "autoApplyItems": [_clean(x, ("user_id",)) async for x in db[AUTO_ITEMS].find({"user_id": uid})],
     }
 
 

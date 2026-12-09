@@ -13,6 +13,8 @@ Candidate (signed in):
   POST /api/me/auto-apply/v2/tracker/seen       the updates were read
   GET  /api/me/auto-apply/v2/suggested          "Suggested for you" (55–69)
   POST /api/me/auto-apply/v2/suggested/{id}/apply | /dismiss
+  POST /api/me/auto-apply/v2/add/{job_id}       PR J "Add to Auto Apply": one job the candidate picked, into the queue
+                                                (by their approval mode; a company-site job goes to Jobs ready)
   GET  /api/me/auto-apply/v2/waiting            questions Nm7 can't answer
   POST /api/me/auto-apply/v2/waiting/{id}/answer {answers}   saved to the profile, then sent at once
   GET  /api/me/auto-apply/v2/approvals          the morning list (approve) / the weekly list (digest)
@@ -48,7 +50,7 @@ from app.admin.deps import AdminAuth
 from app.audit import audit
 from app.auth.deps import CustomerAuth
 from app.auth.sessions import client_ip
-from app.autoapply import access, engine, learning, onetap, rules, tailoring, v2engine
+from app.autoapply import access, engine, instant, learning, onetap, rules, tailoring, v2engine
 from app.autoapply import replies as inbox_mod
 from app.autoapply.settings import gate
 from app.core.db import APPLICATIONS, AUTO_COPIES, AUTO_ITEMS, DB, JOBS, USERS
@@ -365,6 +367,107 @@ async def dismiss(iid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     if not r.modified_count:
         raise ApiError(404, "not_found", "This job isn’t waiting for you any more.")
     return {"state": "skipped"}
+
+
+ALREADY = "This job is already in Auto Apply or in My applications."
+
+
+@router.post("/add/{job_id}")
+async def add_job(job_id: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    """PR J "Add to Auto Apply" on a job card: hands one job the candidate picked to the queue, routed exactly as the
+    morning run routes a job (v2engine.run_user), so the candidate's approval mode decides what happens: approve (the
+    default) puts it in the Approve list, digest in the weekly list, full auto sends it. Their consent, pause, daily
+    limit, blocked and hidden-from companies, the hard rules (engine.skip_reason) and the company's own controls all
+    count. Picking the job by hand stands in for the match score and the role / city rules. A job on a company's own
+    website is never filled in by Nm7 from here: it goes to "Jobs ready" for the candidate's own one tap. Nothing new
+    is stored outside the candidate's own Auto Apply items (no new data, nothing shared beyond what Auto Apply shares
+    once the candidate approves)."""
+    from app.seek.support import hidden_from
+
+    uid = auth.user.id
+    site = await _allowed(db, uid)
+    if not site["auto_apply"]["on"]:
+        raise ApiError(409, "site_off", "Auto Apply is paused for everyone right now. Nothing is being sent.")
+    u = await _user(db, uid)
+    a = u.get("auto_apply") or {}
+    if a.get("admin_paused"):
+        raise ApiError(409, "admin_paused", "Auto Apply is paused on your account. Write to us from Help.")
+    if not a.get("v2_consent_at"):
+        raise ApiError(409, "not_set_up", "Turn on Auto Apply first. Then you can add jobs to it.")
+    if not a.get("on"):
+        raise ApiError(409, "paused", "Auto Apply is paused. Turn it back on to add jobs to it.")
+    j = await db[JOBS].find_one({"_id": job_id})
+    if not j or j.get("status") != "active" or not j.get("apply"):
+        raise ApiError(404, "not_found", "This job has closed.")
+    old = await db[AUTO_ITEMS].find_one({"user_id": uid, "job_id": job_id}, {"state": 1})
+    if old or await db[APPLICATIONS].find_one({"user_id": uid, "job_id": job_id}, {"_id": 1}):
+        raise ApiError(409, "already", ALREADY, extra={"state": (old or {}).get("state")})
+    from app.autoapply import score
+    from app.autoapply.settings import resume_for
+    from app.core.db import COMPANIES, HIRE_PROFILES
+    from app.jobs import fit as fitmod
+
+    c = await db[COMPANIES].find_one({"_id": j["company_id"]}, instant.COMPANY_FIELDS) if j.get("company_id") else None
+    companies = {c["_id"]: c} if c else {}
+    why = engine.skip_reason(j, a, companies, site)
+    if not why and j["_id"] in await engine._reported(db, [j["_id"]]):
+        why = "reported"
+    if not why and j.get("company_id") in set(a.get("blocked_companies") or []):
+        why = "company_marks"
+    if not why and c and hidden_from(await db[HIRE_PROFILES].find_one({"_id": uid}, {"hide_from": 1}), c):
+        why = "hidden"
+    if why:
+        raise ApiError(409, "not_allowed", "Auto Apply can’t apply to this job.", extra={"reason": why})
+    if not (await gate(db, uid, site))["ok"]:
+        raise ApiError(409, "gate", "Your resume needs a higher score before Auto Apply can use it.")
+    r = await resume_for(db, uid)
+    p = fitmod.Person(r) if r else None
+    if not p or not p.usable():
+        raise ApiError(409, "gate", "Your resume needs a higher score before Auto Apply can use it.")
+    t = now()
+    if await engine.company_count(db, uid, j, t) >= int(site["auto_apply"]["company_cap"]):
+        raise ApiError(409, "company_cap", "Auto Apply has already applied to this company as often as it may.")
+    level = int(((await db[USERS].find_one({"_id": uid}, {"vetting": 1}) or {}).get("vetting") or {}).get("level") or 0)
+    if wont := await instant.company_check(db, j, {**u, "vetting": {"level": level}}):
+        raise ApiError(409, "not_allowed", "This company isn’t taking Auto Apply applications for this job.",
+                       extra={"reason": wont})  # fmt: skip
+    f = (await fitmod.fits(db, uid, p, [j]))[j["_id"]]
+    parts = score.parts(j, f, a, level, await learning.penalties(db, uid), t)
+    extra = {**v2engine._item_extra(parts, j), "source": "candidate"}
+    day = engine.today(t)
+    method = j["apply"]["method"]
+    no_mail = None
+    if method == "email":  # A3: no email channel for this job or person: Ready for one tap
+        from app.autoapply import emailing
+
+        no_mail = await emailing.ready_reason(db, u, j, site)
+    if method == "link" or no_mail:  # the company's own site: never filled in from here, the candidate taps
+        more = {"reason": no_mail, "apply_to": j["apply"].get("email", "")} if no_mail else {"channel_v2": "one_tap"}
+        it = await engine._item(db, u, j, "ready", ready_day=day, **{**extra, **more})
+        if it:
+            copy = await tailoring.build(db, uid, r, j, a)
+            await db[AUTO_ITEMS].update_one({"_id": it["_id"]}, {"$set": {"copy_id": copy["_id"]}})
+        state = "ready" if it else "already"
+    else:
+        answers, missing = await engine.saved_answers(u, j)
+        from app.companies import questions as qmod
+
+        if missing:
+            it = await engine._item(
+                db, u, j, "needs_answer", kind="questions", missing=[q["id"] for q in missing], **extra
+            )
+            state = "needs_answer" if it else "already"
+        elif qmod.knockout(j.get("questions") or [], answers):
+            raise ApiError(409, "not_a_fit", "Your saved answers don’t meet this job’s must-haves.")
+        elif await v2engine.left_today(db, u, site, day) <= 0:
+            raise ApiError(409, "limit", "You have used today’s Auto Apply limit. Add it again tomorrow.")
+        else:
+            it = await engine._item(db, u, j, "applying", answers=answers, found=f.get("found") or [], **extra)
+            state = await v2engine.prepare(db, u, it, j, site, day) if it else "already"
+    if state == "already":
+        raise ApiError(409, "already", ALREADY)
+    await audit(db, uid, "auto_apply.v2_added", target=j["_id"], data={"state": state})
+    return {"state": state, "mode": rules.mode_of(a)}
 
 
 @router.get("/waiting")

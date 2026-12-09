@@ -33,6 +33,7 @@ export const EDITOR_COPY = {
   resetAsk: 'Are you sure? This puts the menu back to the default.',
   resetYes: 'Yes, reset',
   cancel: 'Cancel',
+  moveTo: 'Move to', // Admin: "Move to section" (PR J)
 };
 
 /** Six dots: the drag handle. */
@@ -337,7 +338,7 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
                         {!fixed && <>
                           <button type="button" id={`mm-${k}-up`} className="btn btn-icon entry-btn" aria-label={`Move ${label(k)} up`} disabled={first} onClick={() => move(k, -1)}><Icon name="up" size={16} /></button>
                           <button type="button" id={`mm-${k}-down`} className="btn btn-icon entry-btn" aria-label={`Move ${label(k)} down`} disabled={i === list.length - 1} onClick={() => move(k, 1)}><Icon name="down" size={16} /></button>
-                          <button type="button" id={`mm-${k}-to`} className="btn btn-outline mm-to" aria-expanded={open} aria-controls={`mm-${k}-to-list`} aria-label={`Move ${label(k)} to another section`} onClick={() => setMoving(open ? null : k)} data-testid={`mm-to-${k}`}>Move to</button>
+                          <button type="button" id={`mm-${k}-to`} className="btn btn-outline mm-to" aria-expanded={open} aria-controls={`mm-${k}-to-list`} aria-label={`Move ${label(k)} to another section`} onClick={() => setMoving(open ? null : k)} data-testid={`mm-to-${k}`}>{t.moveTo}</button>
                         </>}
                         {phone && (
                           <button type="button" role="switch" aria-checked={menu.tabs.includes(k)} aria-label={`Show ${label(k)} in the bottom bar`} className="btn btn-outline entry-switch" disabled={fixed} onClick={() => tab(k, !menu.tabs.includes(k))} data-testid={`mm-tab-${k}`}>

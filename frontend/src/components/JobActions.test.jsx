@@ -74,4 +74,19 @@ describe('JobActions', () => {
     expect(out).not.toContain('card-apply');
     expect(out).not.toContain('card-save');
   });
+
+  it('PR J: signed in, an open job has "Add to Auto Apply"; not signed out, not after applying, not on a demo job', () => {
+    expect(html(<JobActions job={nm7} />)).not.toContain('card-auto-add');
+    who = { id: 'u1', role: 'customer' };
+    const out = html(<JobActions job={nm7} />);
+    expect(out).toMatch(/data-testid="card-auto-add"[^>]*>.*Add to Auto Apply</);
+    expect(out.indexOf('card-save')).toBeLessThan(out.indexOf('card-auto-add'));
+    expect(html(<JobActions job={{ ...nm7, demo: true }} />)).not.toContain('card-auto-add');
+    expect(html(<JobActions job={{ ...nm7, status: 'closed' }} />)).not.toContain('card-auto-add');
+    expect(html(<JobActions job={nm7} auto={false} />)).not.toContain('card-auto-add');
+    markApplied(nm7.id, 'applied');
+    expect(html(<JobActions job={nm7} />)).not.toContain('card-auto-add');
+    markApplied(nm7.id, 'opened'); // only opened the company site: it may still go to Auto Apply
+    expect(html(<JobActions job={nm7} />)).toContain('card-auto-add');
+  });
 });
