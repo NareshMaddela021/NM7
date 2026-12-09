@@ -44,7 +44,9 @@ async def test_approve_mode_waits_for_approval_and_never_twice(client, outbox, d
     lst = (await client.get(f"{V2}/approvals")).json()
     assert [x["job"]["id"] for x in lst["items"]] == [job["id"]]
     # the person's own data export holds it (DPDP), and their saved jobs
-    exp = (await client.get("/api/me/data-export")).json()
+    r = await client.get("/api/me/data-export")
+    assert r.status_code == 200, r.text
+    exp = r.json()
     assert [x["source"] for x in exp["autoApplyItems"]] == ["candidate"] and exp["savedJobs"] == []
 
 

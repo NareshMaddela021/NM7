@@ -491,6 +491,32 @@ async def fairness(db: DB, _: AdminAuth("jobs"), days: int = 30) -> dict[str, An
 # --- DPDP: export and retention cleanup ---------------------------------------------------------------------------
 
 
+def _plain(v: Any) -> Any:
+    """Any stored value as plain JSON, however deep: ids and times as text, tuples and sets as lists, bytes left out,
+    and numbers JSON can't hold (NaN, infinity) as null. The export must never fail over one odd value."""
+    import math
+    from datetime import date
+    from decimal import Decimal
+
+    if isinstance(v, dict):
+        return {str(k): _plain(x) for k, x in v.items()}
+    if isinstance(v, list | tuple | set | frozenset):
+        return [_plain(x) for x in v]
+    if isinstance(v, ObjectId):
+        return str(v)
+    if isinstance(v, datetime | date):
+        return v.isoformat()
+    if isinstance(v, bytes | bytearray):
+        return None
+    if isinstance(v, Decimal):
+        v = float(v)
+    if isinstance(v, float) and not math.isfinite(v):
+        return None
+    if v is None or isinstance(v, str | int | float | bool):
+        return v
+    return str(v)
+
+
 def _clean(doc: dict[str, Any] | None, drop: tuple[str, ...] = ()) -> Any:
     if doc is None:
         return None
@@ -543,7 +569,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid = auth.user.id
     u = await db[USERS].find_one({"_id": uid})
     secret = ("password_hash", "totp_secret", "tokens", "sessions", "recovery_codes", "admin_notes")
-    return {
+    out = {
         "exportedAt": now().isoformat(),
         "nm7Id": (u or {}).get("nm7_id"),  # the permanent nm7 ID (PR U1)
         "account": _clean(u, secret),
@@ -594,6 +620,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "savedJobs": [_clean(x, ("_id", "user_id")) async for x in db[SAVED_JOBS].find({"user_id": uid})],
         "autoApplyItems": [_clean(x, ("user_id",)) async for x in db[AUTO_ITEMS].find({"user_id": uid})],
     }
+    return _plain(out)
 
 
 async def retention(db, t: datetime | None = None) -> dict[str, int]:
