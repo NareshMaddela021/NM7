@@ -34,3 +34,8 @@ The stored shapes (collections in app/core/db.py):
 # (which read sources.get(p["source"])), the automation pass (ensure_weekly over kinds.weekly(), finalise through
 # Kind.points_for) and the publish gate (kind.extra["publish_check"]) see "basics" and "beginner" wherever they run.
 from app.contests import basics_source, beginner  # noqa: E402, F401
+
+# C2's kinds and sources ("aptitude", "sql") register on import of the package, so anything that looks a source up
+# (the importer CLI, the Admin publish gate) finds them without importing their modules itself.
+from app.contests import sprint as _sprint  # noqa: E402, F401
+from app.contests import sqlchallenge as _sqlchallenge  # noqa: E402, F401

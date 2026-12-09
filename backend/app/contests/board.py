@@ -30,6 +30,7 @@ from app.core.db import (
     ORGANIZATIONS,
     USERS,
 )
+from app.core.time import now
 from app.social import leaderboards as LB
 from app.social import ranking as RK
 from app.social.ranking import Entry, Period, Scope
@@ -83,9 +84,16 @@ async def points_of(db, contest_id: str) -> dict[str, int]:
         {"contest_id": contest_id}, {"points": 1})}  # fmt: skip
 
 
+def scoring_of(c: dict[str, Any]) -> str:
+    """The contest's scoring rule: stored on it, else its kind's (the Aptitude Sprint's "sprint"), else C1's."""
+    from app.contests import kinds as K
+
+    kind = K.KINDS.get(c.get("kind") or "")
+    return c.get("scoring") or (kind.scoring if kind else "solved_time")
+
+
 async def live_results(db, c: dict[str, Any]) -> list[S.Result]:
-    return S.results(await counted_subs(db, c["_id"]), c["start_at"], await points_of(db, c["_id"]),
-                     c.get("scoring") or "solved_time")  # fmt: skip
+    return S.results(await counted_subs(db, c["_id"]), c["start_at"], await points_of(db, c["_id"]), scoring_of(c))
 
 
 async def stored_results(db, contest_id: str) -> tuple[list[S.Result], set[str]]:
@@ -127,8 +135,8 @@ async def view(db, c: dict[str, Any], me: str | None, top: int = S.TOP) -> dict[
 
 async def contest_entries(db, contest_id: str | None) -> list[Entry]:
     c = contest_id and await db[CONTESTS].find_one({"_id": contest_id})
-    if not c or not RU.is_public(c):  # college contests (org_id) and non-public kinds stay out of the public scope
-        return []
+    if not c or not RU.is_public(c) or RU.hides_verdicts(c, now()):  # college / non-public kinds stay out; a Sprint
+        return []  # shows no scores until it has ended
     ranked, ppl = await standings(db, c)
     out = []
     for r in ranked:
@@ -139,7 +147,7 @@ async def contest_entries(db, contest_id: str | None) -> list[Entry]:
 
 async def contest_points(db, uids: list[str], per: Period, scope: Scope | None = None) -> dict[str, int]:
     c = scope and scope.id and await db[CONTESTS].find_one({"_id": scope.id})
-    if not c or not RU.is_public(c):
+    if not c or not RU.is_public(c) or RU.hides_verdicts(c, now()):
         return {}
     want = set(uids)
     ranked, _ = await standings(db, c)

@@ -75,7 +75,8 @@ async def customer_profile(order_id: str, auth: CurrentAuth, db: DB) -> dict[str
     Salary and personal information are left out unless the customer switched those on too. "Projects from learning
     paths" are the done tasks with proof the customer chose to show (app/seek/roadmap_proofs.py). The practice
     activity grid (app/seek/points.py) is added only when the customer turned on "Show my activity", and the
-    Programming basics certificate (app/seek/basics.py) only when earned and "Show my ... certificate" is on."""
+    Programming basics certificate (app/seek/basics.py) only when earned and "Show my ... certificate" is on, and the
+    contest rating with badge counts (app/contests/record.py) only when "Show my contest rating" is on."""
     order, doc, p = await _shared_profile(order_id, auth, db)
     out = {"data": strip_private(doc["data"], salary=p["salary"], personal=p["personal"]), "privacy": p}
     out["learnProjects"] = await shown_items(db, order.customer_id)
@@ -89,6 +90,12 @@ async def customer_profile(order_id: str, auth: CurrentAuth, db: DB) -> dict[str
         cert = await basics.certificate_of(db, order.customer_id)
         if cert["earned"]:
             out["basicsCertificate"] = cert
+    if p.get("contest_rating"):  # "Show my contest rating": only with that switch on, after a first rated contest
+        from app.contests import record as contest_record
+
+        rating = await contest_record.job_profile(db, order.customer_id)
+        if rating:
+            out["contestRating"] = rating
     if p["personal"]:  # the photo is personal information: only with that switch on too
         from app.me.photo import photo_of
 

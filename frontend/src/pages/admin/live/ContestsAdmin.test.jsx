@@ -10,6 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const calls = [];
 let one;
+let preview = null;
 
 const CARD = { id: 'coding-2026-12-13', title: 'Weekly Coding Contest, 13 Dec 2026', when: 'Sun 13 Dec, 8:00 pm IST', minutes: 90, phase: 'upcoming', status: 'draft', startAt: Date.UTC(2026, 11, 13, 14, 30), registeredCount: 0, participants: 0, problemCount: 1, openFlags: 0 };
 const PROB = { id: 'coding-2026-12-13:p1', title: 'Fake sum', level: 'easy', points: 3, statement: 'Add.', inputFormat: '', outputFormat: '', constraints: '', samples: [{ stdin: '1 2', expected: '3' }], hidden: [{ stdin: '2 2', expected: '4' }], reference: { python: 'print(3)' }, explanation: '', validated: { ok: false, languages: {}, note: '' }, issues: [] };
@@ -23,6 +24,7 @@ vi.mock('../../../services/http', async (real) => {
     http: vi.fn(async (url, opts = {}) => {
       calls.push({ url, method: opts.method || 'GET', body: opts.body });
       if (url === '/api/admin/contests') return { contests: [CARD, { ...CARD, id: 'coding-2026-12-06', title: 'Weekly Coding Contest, 6 Dec 2026', status: 'final', phase: 'final', openFlags: 1 }], kinds: [{ key: 'coding', label: 'Weekly Coding Contest' }] };
+      if (url.endsWith('/preview') && preview) return preview;
       if (url.endsWith('/preview')) return { problems: [{ id: PROB.id, letter: 'A', title: 'Fake sum', statement: 'Add.', samples: PROB.samples, hiddenCount: 1 }] };
       if (url.startsWith('/api/admin/contests/') && (opts.method || 'GET') === 'GET') return one(url);
       return {};
@@ -48,6 +50,7 @@ const show = async () => { await act(async () => { root.render(<MemoryRouter><Li
 
 beforeEach(() => {
   calls.length = 0;
+  preview = null;
   one = () => ({ contest: CARD, problems: [PROB], flags: [], issues: ['Problem A: every reference solution must pass its tests. Press Validate.'] });
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -124,5 +127,20 @@ describe('Admin contests', () => {
     expect(b.reference).toEqual({ python: 'x' });
     expect(Object.keys(b)).toEqual(['title', 'level', 'points', 'statement', 'inputFormat', 'outputFormat', 'constraints', 'samples', 'hidden', 'reference', 'explanation']);
     expect(Number.isNaN(localToMs(''))).toBe(true);
+  });
+
+  it('runs an Aptitude Sprint from imported questions: no coding form, and its Preview shows the options', async () => {
+    const APT = { ...CARD, id: 'aptitude-2026-12-16', kind: 'aptitude', title: 'Aptitude Sprint, 16 Dec 2026' };
+    const Q = { id: 'aptitude-2026-12-16:q1', source: 'aptitude', title: 'Fake question?', statement: 'Fake question?', level: 'easy', points: 4, samples: [], hidden: [], reference: {}, explanation: 'x', validated: { ok: true, by: 'server', languages: {} }, issues: [] };
+    one = () => ({ contest: APT, problems: [Q], flags: [], issues: [] });
+    preview = { problems: [{ id: Q.id, letter: 'A', level: 'easy', points: 4, statement: 'Fake question?', options: ['1', '2', '3', '4'], topic: 'series' }] };
+    await show();
+    await click(qa('[data-testid="ad-cn-open"]')[0]);
+    expect(q('[data-testid="ad-cn-addp"]')).toBe(null);
+    expect(q('[data-testid="ad-cn-import"]')).not.toBe(null);
+    expect(q('[data-testid="ad-cn-prob"]').textContent).toContain('aptitude');
+    expect(qa('[data-testid="ad-cn-prob"] button').map((b) => b.textContent)).toEqual(['Remove']);
+    await click('[data-testid="ad-cn-preview-btn"]');
+    expect(q('[data-testid="ad-cn-preview"]').textContent).toContain('4 options');
   });
 });
