@@ -1,10 +1,10 @@
 // nm7 Courses, DSA visually: every DSA lesson file, checked against the algorithm recorders and the coding bank.
 // For each lesson:
-//   - its place in course.json (id, chapter, number, title), its steps (4 to 8, labels, a Guess step and a Trap step);
+//   - its place in course.json (id, chapter, number, title), its steps (4 to 8, labels, a Guess step and a Common mistake step);
 //   - the generator approach: running the recorders again (fillLesson) gives exactly the stored file, so every box,
 //     pointer, tracker value and check count on screen is what the algorithm really did;
 //   - the code panel: all 5 views (Plain steps, Python, Java, C++, JavaScript) have every line a step lights up, and a
-//     Trap step's buggy line exists in all 5;
+//     Common mistake step's buggy line exists in all 5;
 //   - a Guess with `verify`: its right option is the recorded value (or the check count) when the answer is shown;
 //   - the race bar labels and one cost step with a big input and a Where it's used box;
 //   - Try it: the JavaScript solution passes every test and the JavaScript starter (the classic bug) fails at least one
@@ -16,7 +16,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { LABELS } from '../engine';
+import { LABELS, labelOf } from '../engine';
 import { camel } from '../../coding/langs';
 import COURSE from '../../../content/courses/dsa/course.json';
 import { CODE_LANGS, showValue } from './play';
@@ -80,7 +80,7 @@ describe('D2: chapters 6 to 11', () => {
 });
 
 describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
-  it('sits in the course where course.json says, with 4 to 8 steps, a Guess and a Trap', () => {
+  it('sits in the course where course.json says, with 4 to 8 steps, a Guess and a Common mistake', () => {
     expect(lesson.id).toBe(file);
     expect(lesson.course).toBe('dsa');
     expect(lesson.scene).toBe('dsa');
@@ -92,14 +92,14 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     expect(lesson.steps.length).toBeGreaterThanOrEqual(4);
     expect(lesson.steps.length).toBeLessThanOrEqual(8);
     for (const st of lesson.steps) {
-      expect(Object.keys(LABELS)).toContain(st.label);
+      expect(Object.keys(LABELS)).toContain(labelOf(st.label));
       expect(st.title.length).toBeGreaterThan(3);
       expect(st.text.length).toBeGreaterThan(20);
       expect(st.frames?.length, st.title).toBeGreaterThan(0);
       if (st.guess) expect(st.label).toBe('guess');
     }
     expect(lesson.steps.some((s) => s.label === 'guess' && s.guess)).toBe(true);
-    expect(lesson.steps.some((s) => s.label === 'trap')).toBe(true);
+    expect(lesson.steps.some((s) => labelOf(s.label) === 'mistake')).toBe(true);
     expect(lesson.steps[0].label).toBe('concept');
   });
 
@@ -136,7 +136,7 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
       for (const [, text] of lesson.code[lang]) expect(typeof text).toBe('string');
     }
     for (const st of lesson.steps.filter((s) => s.bug)) {
-      expect(st.label).toBe('trap');
+      expect(labelOf(st.label)).toBe('mistake');
       for (const lang of CODE_LANGS) expect(typeof st.bug.text[lang], `${st.title} ${lang}`).toBe('string');
     }
   });

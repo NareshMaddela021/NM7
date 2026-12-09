@@ -121,8 +121,8 @@ describe('the reference lesson: Absolute references', () => {
     expect(q('xl-bartext').textContent).toBe('=B3*C3*F2');
     expect(cell('D3').textContent).toBe('0');
     await next();
-    // 4: the trap: zeros all the way down
-    expect(q('cx-label').textContent).toBe('Trap');
+    // 4: the common mistake: zeros all the way down
+    expect(q('cx-label').textContent).toBe('Common mistake');
     expect(['D3', 'D4', 'D5'].map((a) => cell(a).textContent)).toEqual(['0', '0', '0']);
     expect(cell('F3').dataset.mark).toBe('bad');
     await next();
@@ -140,7 +140,7 @@ describe('the reference lesson: Absolute references', () => {
     expect(q('dx-where').textContent).toContain('Exchange rate');
     await next();
     // 8: where students slip
-    expect(q('cx-label').textContent).toBe('Trap');
+    expect(q('cx-label').textContent).toBe('Common mistake');
     expect(q('cx-recap')).not.toBeNull();
     expect(cell('D4').dataset.mark).toBe('bad');
   });

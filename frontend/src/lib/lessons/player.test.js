@@ -5,7 +5,7 @@ import { afterPlay, canNext, chips, hasVideo, initPlayer, lessonParts, playerRed
 
 const step = (label, guess) => ({ label, title: label, text: 'x', actions: [], ...(guess ? { guess } : {}) });
 const G = { question: 'q?', options: ['0', '1', '2'], answer: 1, right: 'r', wrong: 'w' };
-const LESSON = { steps: [step('concept'), step('result'), step('guess', G), step('trap')] };
+const LESSON = { steps: [step('concept'), step('result'), step('guess', G), step('mistake')] };
 const reduce = playerReducer(LESSON);
 const run = (...acts) => acts.reduce(reduce, initPlayer());
 

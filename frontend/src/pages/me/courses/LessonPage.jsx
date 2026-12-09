@@ -8,7 +8,7 @@
 // Step through: 4 to 7 animated steps (lib/lessons/engine.js plays them, lib/lessons/player.js decides what may happen):
 // Back, Next, step chips (only reached steps are clickable), Play all, Replay step, Start again. Each step plays only
 // its new part; earlier parts are shown at their end state. Each step has a label: Concept, Result, Your guess or
-// Trap. A Guess step blocks Next until it is answered and says right or wrong. prefers-reduced-motion shows the same
+// Common mistake. A Guess step blocks Next until it is answered and says right or wrong. prefers-reduced-motion shows the same
 // steps without movement.
 // Try it (once Step through is done): a tiny query in the SQL practice editor and runner (TryIt.jsx), checked against
 // the expected rows, with a hint for the common mistake. Right opens Practise.

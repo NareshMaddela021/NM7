@@ -4,7 +4,7 @@
 // discarded ranges with a dashed outline, a window, a found box that pops green and the scan highlight; hash buckets;
 // a stack of plates; a queue or deque; linked list nodes with arrows; tree nodes; graph nodes and edges with the visit
 // order; a grid; a DP table filling cell by cell; the recursion call stack. Right (below on phones): the code panel
-// (Plain steps, Python, Java, C++, JavaScript; the running line lit, a trap step's buggy line marked), the tracker box
+// (Plain steps, Python, Java, C++, JavaScript; the running line lit, a common mistake step's buggy line marked), the tracker box
 // with the live variables and the race bar (this way against the simple way). Moving things move with CSS between
 // snapshots; prefers-reduced-motion turns that off (the same steps, no movement).
 import { CODE_LANGS, codeLines, raceOf, showValue } from '../../../lib/lessons/dsa/play';

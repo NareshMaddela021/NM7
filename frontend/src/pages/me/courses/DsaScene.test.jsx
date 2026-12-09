@@ -3,7 +3,7 @@
 // recorded by the real algorithm) shows the index labels, the named pointers low, mid and high, the thrown-away half
 // greyed with a dashed outline and the found box popping green; every other scene type draws its picture (buckets,
 // stack, queue, linked list, tree, graph, grid, DP table, call stack). The code panel lights the running line in the
-// language picked (Plain steps, Python, Java, C++, JavaScript) and shows a trap step's buggy line; the tracker shows
+// language picked (Plain steps, Python, Java, C++, JavaScript) and shows a common mistake step's buggy line; the tracker shows
 // the live variables and the race bar this way against the simple way.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -94,12 +94,12 @@ describe('code panel, tracker and race bar', () => {
     expect(q('dx-race').textContent).toContain('Stop at the match');
     expect(q('dx-race').textContent).toContain('Check every box');
   });
-  it('the cost step races a big input; a trap step marks its buggy line', () => {
+  it('the cost step races a big input; a common mistake step marks its buggy line', () => {
     const cost = lesson.steps.find((s) => s.race);
     draw(<DsaScene lesson={lesson} frame={cost.frames.at(-1)} step={cost} lang="python" onLang={() => {}} t={t} />);
     expect(q('dx-race-mine').textContent).toBe('10,00,000');
-    const trap = lesson.steps.find((s) => s.bug);
-    draw(<DsaScene lesson={lesson} frame={trap.frames.at(-1)} step={trap} lang="python" onLang={() => {}} t={t} />);
+    const mistake = lesson.steps.find((s) => s.bug);
+    draw(<DsaScene lesson={lesson} frame={mistake.frames.at(-1)} step={mistake} lang="python" onLang={() => {}} t={t} />);
     expect(host.querySelector('[data-bug]').textContent.trim()).toBe('answer = i');
     expect(q('dx-bugnote')).toBeTruthy();
   });

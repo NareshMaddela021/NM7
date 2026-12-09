@@ -152,7 +152,7 @@ describe('Lesson page: Watch', () => {
     await click('cx-next');
     await click('cx-next');
     await click('cx-next');
-    expect(q('cx-label').textContent).toBe('Trap');
+    expect(q('cx-label').textContent).toBe('Common mistake');
     expect(q('cx-next').disabled).toBe(true);
     expect(q('cx-recap')).toBeTruthy();
     expect(q('cx-count').textContent).toBe('0 rows'); // = NULL: nothing comes back

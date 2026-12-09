@@ -36,7 +36,7 @@ export const DSA_PLAYER = {
   reveal: (from, step) => dsaFrames(step.revealFrames, step.speed === 'fast' ? FAST_MS : FRAME_MS),
 };
 
-/** The code panel's lines for one language: [{ key, text, hl, bug }] with the running line lit and, on a trap step,
+/** The code panel's lines for one language: [{ key, text, hl, bug }] with the running line lit and, on a common mistake step,
  *  the buggy line in place of the right one (bug.nth, counted from 0, picks one of several lines with that key). */
 export function codeLines(lesson, lang, frame, step) {
   const lines = lesson.code?.[lang] || lesson.code?.plain || [];

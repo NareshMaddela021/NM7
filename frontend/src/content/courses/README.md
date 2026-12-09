@@ -85,7 +85,7 @@ Lesson ids are `<course>-<chapter>-<n>`. `quiz` (per chapter) and `certificate` 
   "guess": { ... }, "reveal": [ ... ] }
 ```
 
-- `label`: `concept`, `result`, `guess` or `trap` (shown as Concept, Result, Your guess, Trap). `guess` goes with a
+- `label`: `concept`, `result`, `guess` or `mistake` (shown as Concept, Result, Your guess, Common mistake; the old key `trap` still loads as `mistake`). `guess` goes with a
   `guess` object, and every lesson has at least one Guess step.
 - `actions`: the step's new part, played in order. Arriving at a step shows the end of the step before it at once,
   then plays only these actions.
@@ -227,7 +227,7 @@ bar's "this way" count, and the stage.
             "trap": { "algo": "linearSearch", "input": { "...": "..." }, "variant": "noStop" } },
   "race": { "mine": "Stop at the match", "simple": "Check every box", "unit": "checks" },
   "code": { "plain": [["start", "Start at box 0"], [null, "..."]], "python": [], "java": [], "cpp": [], "javascript": [] },
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...", "run": "main",
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...", "run": "main",
                "trace": [0, 3], "reveal": [4, 5], "speed": "fast",
                "guess": { "question": "...", "options": ["4", "5"], "answer": 0, "right": "...", "wrong": "...",
                           "verify": { "var": "answer" } },
@@ -246,7 +246,7 @@ bar's "this way" count, and the stage.
 - Step `trace` / `reveal`: inclusive ranges of the run's snapshots (`frames` / `revealFrames` after the build). A Guess
   plays `trace`, waits for the answer, then plays `reveal`. `verify` says which tracker value (or `checks`) in the last
   revealed snapshot is the right option; the test checks it. `speed: "fast"` plays a long step quicker.
-- Every lesson has a Guess step and a Trap step. A Trap step plays a classic-bug variant of the recorder (its `run`)
+- Every lesson has a Guess step and a Common mistake step. A Common mistake step plays a classic-bug variant of the recorder (its `run`)
   and may swap one code line for the buggy one in every view (`bug.key`, `nth` picks one of several lines with that key).
 - The cost step: `race` (big-input arguments for the recorder's `cost()`, filled with `mine` and `other`) and `where`
   (the "Where it's used" box), on exactly one step.
@@ -346,7 +346,7 @@ value, formula, arrow or tracker line on screen can never be wrong. The browser 
 { "id": "excel-2-3", "course": "excel", "chapter": 2, "n": 3, "title": "...", "minutes": 5, "topic": "references",
   "goal": "...", "scene": "excel", "level": "beginner", "video": null,
   "sheet": { "rows": [["Item", "Price", "Qty", "GST", "GST rate", 0.18], ["Laptop bag", 900, 2]], "fmt": {"F1": "0%"} },
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...",
                "do": [ {"type": "=B2*C2*F1", "in": "D2"}, {"explain": "D2"} ],
                "guess": { "question": "...", "options": ["=B3*C3*F1", "=B3*C3*F2"], "answer": 1, "right": "...", "wrong": "...",
                           "verify": { "cell": "D3", "as": "formula | value" } },
@@ -360,7 +360,7 @@ value, formula, arrow or tracker line on screen can never be wrong. The browser 
 ```
 
 - 4 to 9 steps; every lesson has a Guess step (its right option is checked against the recording: `verify.cell` in the
-  last snapshot of the step, its formula or its shown text), a Trap step and one step with `where` (Where it's used).
+  last snapshot of the step, its formula or its shown text), a Common mistake step and one step with `where` (Where it's used).
 - Try it (`ExcelTryIt.jsx` on `LiveSheet.jsx`): the student's formula goes in `cell` (it must start with `=` and read
   cells: a typed number or a formula with no reference is never right), Fill down / right to `fill` like the fill
   handle, and every result cell is compared with the solution's (`judge.js`). The test checks: the solution is right,
@@ -438,7 +438,7 @@ tasks, W3 chapters 7 to 9, the Hard tasks, the chapter quizzes, the certificate 
   "goal": "...", "scene": "web", "video": null,
   "newWords": ["millisecond", "connection", "round trip"],
   "nodes": ["browser", "dns", "server", "db"],
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...",
                "frames": [{ "address": { "text": "nm7.si/jobs", "lock": true }, "typing": true }],
                "guess": { "question": "...", "options": ["..."], "answer": 0, "right": "...", "wrong": "..." },
                "revealFrames": [{ "msg": { "from": "browser", "to": "dns", "label": "where is nm7.si?", "kind": "ask" } }] } ],
@@ -456,7 +456,7 @@ tasks, W3 chapters 7 to 9, the Hard tasks, the chapter quizzes, the certificate 
   one-frame `msg` that flies between two boxes and makes the box it reaches glow). Drawn by
   `src/pages/me/courses/WebScene.jsx`; reduced motion shows each frame's end at once, and on a phone the stage, the
   wire panel and the timing bar stack.
-- Every lesson has a Guess step and a Trap step, 2 to 4 key points, a Try it on the request tester and 3 practice tasks.
+- Every lesson has a Guess step and a Common mistake step, 2 to 4 key points, a Try it on the request tester and 3 practice tasks.
 - `mcqs`: optional links to existing Aptitude questions (Networking and security) only; never new questions here.
 
 ## New words and the "from zero" glossary
