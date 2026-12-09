@@ -1,0 +1,339 @@
+{
+  "id": "sql-6-1",
+  "course": "sql",
+  "chapter": 6,
+  "n": 1,
+  "title": "Windows vs GROUP BY",
+  "minutes": 5,
+  "topic": "windows",
+  "goal": "A window function works out a value across many rows but keeps every row, unlike GROUP BY.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "staff",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "dept",
+          "TEXT"
+        ],
+        [
+          "salary",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Sales",
+          40000
+        ],
+        [
+          2,
+          "Ravi",
+          "Tech",
+          70000
+        ],
+        [
+          3,
+          "Meena",
+          "Tech",
+          60000
+        ],
+        [
+          4,
+          "Kiran",
+          "Support",
+          30000
+        ],
+        [
+          5,
+          "Divya",
+          "Sales",
+          50000
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "An aggregate squashes rows",
+      "text": "Five people. AVG(salary) gives the average, 50000, but the five rows are squashed into one. You can no longer see who earns what next to it.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "staff"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT AVG(salary) AS avg_salary\nFROM staff"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "avg_salary"
+          ],
+          "rows": [
+            [
+              50000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT AVG(salary) AS avg_salary\nFROM staff"
+    },
+    {
+      "label": "result",
+      "title": "OVER keeps the rows",
+      "text": "Add OVER () after the aggregate and it becomes a window function. It still reads all the rows (the empty brackets mean the window is the whole table), but it does not squash them: every row keeps its place and gets the average next to it.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary\nFROM staff"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Asha",
+              40000
+            ],
+            [
+              "Ravi",
+              70000
+            ],
+            [
+              "Meena",
+              60000
+            ],
+            [
+              "Kiran",
+              30000
+            ],
+            [
+              "Divya",
+              50000
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "SELECT name, salary\nFROM staff"
+        },
+        {
+          "type": "rank",
+          "column": "avg_salary",
+          "values": [
+            50000,
+            50000,
+            50000,
+            50000,
+            50000
+          ]
+        }
+      ],
+      "sql": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary\nFROM staff"
+    },
+    {
+      "label": "guess",
+      "title": "Any aggregate works",
+      "text": "COUNT(*) OVER () counts the rows of the window and writes the count on each row.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary,\n  COUNT(*) OVER () AS staff_count\nFROM staff"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ],
+      "guess": {
+        "question": "What does each row get in staff_count?",
+        "options": [
+          "1",
+          "3",
+          "5"
+        ],
+        "answer": 2,
+        "verify": "SELECT COUNT(*) OVER () FROM staff LIMIT 1",
+        "right": "The window is the whole table, 5 rows, and every row shows that 5.",
+        "wrong": "Every row gets 5. The window is the whole table, and the count is written on each row instead of squashing them."
+      },
+      "reveal": [
+        {
+          "type": "rank",
+          "column": "staff_count",
+          "values": [
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "sql": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary,\n  COUNT(*) OVER () AS staff_count\nFROM staff"
+    },
+    {
+      "label": "result",
+      "title": "Use it in a sum",
+      "text": "Because the row and the average sit side by side, you can do maths with both: salary minus the average. Ravi is 20000 above, Kiran 20000 below. With GROUP BY alone this needs two queries.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, salary,\n  salary - AVG(salary) OVER () AS vs_avg\nFROM staff"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "salary",
+            "vs_avg"
+          ],
+          "rows": [
+            [
+              "Asha",
+              40000,
+              -10000
+            ],
+            [
+              "Ravi",
+              70000,
+              20000
+            ],
+            [
+              "Meena",
+              60000,
+              10000
+            ],
+            [
+              "Kiran",
+              30000,
+              -20000
+            ],
+            [
+              "Divya",
+              50000,
+              0
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, salary,\n  salary - AVG(salary) OVER () AS vs_avg\nFROM staff"
+    },
+    {
+      "label": "trap",
+      "title": "Not in WHERE",
+      "text": "Windows are worked out after WHERE has picked the rows, so WHERE salary > AVG(salary) OVER () is refused: misuse of window function. To filter on a window value, work it out first in a WITH step, then filter that, as the next lessons do.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, salary\nFROM staff\nWHERE salary > AVG(salary) OVER ()"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "GROUP BY and plain aggregates squash rows into one per group.",
+    "aggregate OVER () works over a window of rows and keeps every row.",
+    "Window values are worked out after WHERE, so filter them in a later step."
+  ],
+  "tryIt": {
+    "task": "Show each person's name and salary with the overall average salary next to it (columns name, salary, avg_salary). The query below groups instead: run it, then use a window.",
+    "starter": "SELECT name, salary, AVG(salary) AS avg_salary\nFROM staff\nGROUP BY name;",
+    "solution": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary\nFROM staff;",
+    "hints": [
+      {
+        "when": {
+          "sql": "group\\s+by"
+        },
+        "text": "Grouping by name makes a group of one row per person, so the average is just their own salary. Drop GROUP BY and write AVG(salary) OVER ()."
+      },
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*over)"
+        },
+        "text": "Add OVER () after AVG(salary) so every row keeps its place."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return name, salary and avg_salary."
+      }
+    ],
+    "hint": "AVG(salary) OVER () puts the overall average on every row.",
+    "expect": {
+      "columns": [
+        "name",
+        "salary",
+        "avg_salary"
+      ],
+      "rows": [
+        [
+          "Asha",
+          40000,
+          50000
+        ],
+        [
+          "Ravi",
+          70000,
+          50000
+        ],
+        [
+          "Meena",
+          60000,
+          50000
+        ],
+        [
+          "Kiran",
+          30000,
+          50000
+        ],
+        [
+          "Divya",
+          50000,
+          50000
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-windows-e7",
+    "sql-windows-e17",
+    "sql-windows-m15"
+  ]
+}

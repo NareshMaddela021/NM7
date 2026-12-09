@@ -1,0 +1,342 @@
+{
+  "id": "sql-5-1",
+  "course": "sql",
+  "chapter": 5,
+  "n": 1,
+  "title": "The inner query runs first",
+  "minutes": 5,
+  "topic": "subqueries",
+  "goal": "A query inside brackets runs first, and the outer query uses its answer like a value or a list.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "staff",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "dept",
+          "TEXT"
+        ],
+        [
+          "salary",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Sales",
+          42000
+        ],
+        [
+          2,
+          "Ravi",
+          "Tech",
+          65000
+        ],
+        [
+          3,
+          "Meena",
+          "Tech",
+          58000
+        ],
+        [
+          4,
+          "Kiran",
+          "Support",
+          30000
+        ],
+        [
+          5,
+          "Divya",
+          "Sales",
+          47000
+        ],
+        [
+          6,
+          "Imran",
+          "Support",
+          38000
+        ]
+      ]
+    },
+    {
+      "name": "depts",
+      "columns": [
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          "Sales",
+          "Pune"
+        ],
+        [
+          "Tech",
+          "Hyderabad"
+        ],
+        [
+          "Support",
+          "Pune"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Who earns above average?",
+      "text": "Six people and their salaries. To find who earns more than the average you need the average first, and then a filter that uses it. A subquery does both in one statement.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "staff"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The inner query, alone",
+      "text": "The part in brackets is a whole query on its own: SELECT AVG(salary) FROM staff. It runs first and gives one value, about 46667.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT AVG(salary) AS avg_salary\nFROM staff"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "avg_salary"
+          ],
+          "rows": [
+            [
+              46666.666666666664
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT AVG(salary) AS avg_salary\nFROM staff"
+    },
+    {
+      "label": "result",
+      "title": "The outer query uses it",
+      "text": "The outer query reads salary > (that value). For every row the bracket is simply the number 46667: rows at or below it are crossed out. Ravi, Meena and Divya stay.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, salary\nFROM staff\nWHERE salary > (SELECT AVG(salary)\n                FROM staff)"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Asha",
+              42000
+            ],
+            [
+              "Ravi",
+              65000
+            ],
+            [
+              "Meena",
+              58000
+            ],
+            [
+              "Kiran",
+              30000
+            ],
+            [
+              "Divya",
+              47000
+            ],
+            [
+              "Imran",
+              38000
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "SELECT name, salary\nFROM staff"
+        },
+        {
+          "type": "filter",
+          "rows": [
+            0,
+            3,
+            5
+          ]
+        }
+      ],
+      "sql": "SELECT name, salary\nFROM staff\nWHERE salary > (SELECT AVG(salary)\n                FROM staff)"
+    },
+    {
+      "label": "guess",
+      "title": "A subquery that gives a list",
+      "text": "Which people work in a department based in Pune? The inner query reads depts and gives the Pune department names; IN checks each person's dept against that list.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM staff\nWHERE dept IN (SELECT name FROM depts\n               WHERE city = 'Pune')"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        }
+      ],
+      "guess": {
+        "question": "How many department names does the inner query give?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM depts WHERE city = 'Pune'",
+        "right": "Sales and Support are in Pune: a list of 2, and IN keeps anyone in either.",
+        "wrong": "It gives 2: Sales and Support are both in Pune. IN keeps anyone whose dept is in that list."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Asha"
+            ],
+            [
+              "Kiran"
+            ],
+            [
+              "Divya"
+            ],
+            [
+              "Imran"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name\nFROM staff\nWHERE dept IN (SELECT name FROM depts\n               WHERE city = 'Pune')"
+    },
+    {
+      "label": "trap",
+      "title": "= wants one value",
+      "text": "Write = instead of IN and the inner query still gives two names. Many databases stop with an error: more than one row. SQLite does not: it quietly uses the first name, Sales, and the Support people vanish without a warning. When the inner query can give several rows, use IN.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM staff\nWHERE dept = (SELECT name FROM depts\n              WHERE city = 'Pune')"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Asha"
+            ],
+            [
+              "Divya"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name\nFROM staff\nWHERE dept = (SELECT name FROM depts\n              WHERE city = 'Pune')"
+    }
+  ],
+  "recap": [
+    "The inner query runs first; the outer query uses its answer.",
+    "One value: compare with =, >, <. A list: use IN.",
+    "SQLite quietly takes the first row when = gets several; other databases give an error."
+  ],
+  "tryIt": {
+    "task": "List the name and salary of everyone who earns more than the average salary. The query below puts the aggregate straight into WHERE: run it, then fix it with a subquery.",
+    "starter": "SELECT name, salary\nFROM staff\nWHERE salary > AVG(salary);",
+    "solution": "SELECT name, salary\nFROM staff\nWHERE salary > (SELECT AVG(salary) FROM staff);",
+    "hints": [
+      {
+        "when": {
+          "sql": ">\\s*avg\\s*\\("
+        },
+        "text": "WHERE works on one row at a time, so it cannot use AVG directly. Work the average out in a subquery: salary > (SELECT AVG(salary) FROM staff)."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return name and salary."
+      }
+    ],
+    "hint": "Put SELECT AVG(salary) FROM staff in brackets and compare with it.",
+    "expect": {
+      "columns": [
+        "name",
+        "salary"
+      ],
+      "rows": [
+        [
+          "Ravi",
+          65000
+        ],
+        [
+          "Meena",
+          58000
+        ],
+        [
+          "Divya",
+          47000
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-subqueries-e1",
+    "sql-subqueries-e2",
+    "sql-subqueries-e3"
+  ]
+}

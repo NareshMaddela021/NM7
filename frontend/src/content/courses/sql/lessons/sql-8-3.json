@@ -1,0 +1,278 @@
+{
+  "id": "sql-8-3",
+  "course": "sql",
+  "chapter": 8,
+  "n": 3,
+  "title": "Foreign keys",
+  "minutes": 5,
+  "topic": "joins",
+  "goal": "A foreign key says this column must point to a real row in another table. See an orphan row, find it, and why SQLite needs a switch.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "customers",
+      "columns": [
+        [
+          "id",
+          "INTEGER PRIMARY KEY"
+        ],
+        [
+          "name",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha"
+        ],
+        [
+          2,
+          "Ravi"
+        ],
+        [
+          3,
+          "Meena"
+        ]
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER PRIMARY KEY"
+        ],
+        [
+          "customer_id",
+          "INTEGER REFERENCES customers(id)"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          450
+        ],
+        [
+          2,
+          3,
+          900
+        ],
+        [
+          3,
+          1,
+          300
+        ],
+        [
+          4,
+          9,
+          250
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "An arrow between tables",
+      "text": "orders.customer_id was declared REFERENCES customers(id): a foreign key. It promises that every order points to a customer that exists. These orders were copied in from an old system.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "customers"
+        },
+        {
+          "type": "show",
+          "table": "orders"
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Follow each arrow",
+      "text": "Follow each order to its customer. Orders 1 and 3 belong to Asha, order 2 to Meena. Order 4 points to customer 9, and there is no customer 9: it shakes. An order with no customer is an orphan.",
+      "actions": [
+        {
+          "type": "scan",
+          "table": "orders",
+          "row": 0,
+          "against": "customers",
+          "matches": [
+            0
+          ]
+        },
+        {
+          "type": "scan",
+          "table": "orders",
+          "row": 1,
+          "against": "customers",
+          "matches": [
+            2
+          ]
+        },
+        {
+          "type": "scan",
+          "table": "orders",
+          "row": 2,
+          "against": "customers",
+          "matches": [
+            0
+          ]
+        },
+        {
+          "type": "scan",
+          "table": "orders",
+          "row": 3,
+          "against": "customers",
+          "matches": []
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Why was it let in?",
+      "text": "The column has a foreign key, yet order 4 is there.",
+      "actions": [
+        {
+          "type": "unmark"
+        }
+      ],
+      "guess": {
+        "question": "Why did SQLite accept order 4?",
+        "options": [
+          "Foreign keys are not checked unless switched on",
+          "Foreign keys only check UPDATE, not INSERT",
+          "Customer 9 was deleted later, which is always allowed"
+        ],
+        "answer": 0,
+        "right": "SQLite checks foreign keys only after PRAGMA foreign_keys = ON, once per connection. With it on, this INSERT would fail: FOREIGN KEY constraint failed. PostgreSQL and MySQL check them always.",
+        "wrong": "SQLite checks foreign keys only after PRAGMA foreign_keys = ON, once per connection, and the old system never switched it on. PostgreSQL and MySQL check them always."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            3
+          ],
+          "as": "miss"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Find the orphans",
+      "text": "Find orphans in any database with a LEFT JOIN: keep every order, and the ones whose customer side is NULL have no match. Order 4 is the only one.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT o.id, o.customer_id, o.amount\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "customer_id",
+            "amount"
+          ],
+          "rows": [
+            [
+              4,
+              9,
+              250
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT o.id, o.customer_id, o.amount\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL"
+    },
+    {
+      "label": "result",
+      "title": "SQLite's own check",
+      "text": "SQLite can also list rows that break their foreign keys: PRAGMA foreign_key_check. It names the table, the row, and the table it should point to. Fix the data (add customer 9 or delete the order), then switch checking on so it cannot happen again.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "PRAGMA foreign_key_check"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "table",
+            "rowid",
+            "parent",
+            "fkid"
+          ],
+          "rows": [
+            [
+              "orders",
+              4,
+              "customers",
+              0
+            ]
+          ]
+        }
+      ],
+      "sql": "PRAGMA foreign_key_check"
+    }
+  ],
+  "recap": [
+    "A foreign key (REFERENCES) says a column must match a row of another table.",
+    "Find orphans with LEFT JOIN ... WHERE parent.id IS NULL.",
+    "SQLite enforces foreign keys only after PRAGMA foreign_keys = ON; PostgreSQL and MySQL always do."
+  ],
+  "tryIt": {
+    "task": "List the id of every order whose customer does not exist. The query below uses the wrong join: run it, then fix it.",
+    "starter": "SELECT o.id\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL;",
+    "solution": "SELECT o.id\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*left\\s+join)"
+        },
+        "text": "An inner JOIN keeps only orders that found a customer, so an orphan can never be in it. Use LEFT JOIN."
+      },
+      {
+        "when": {
+          "result": "empty"
+        },
+        "text": "Nothing came back: the orphan was dropped by the join. Keep every order with LEFT JOIN."
+      }
+    ],
+    "hint": "LEFT JOIN customers, then keep the rows where c.id IS NULL.",
+    "expect": {
+      "columns": [
+        "id"
+      ],
+      "rows": [
+        [
+          4
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-joins-e12",
+    "sql-joins-e13",
+    "sql-joins-e16"
+  ]
+}

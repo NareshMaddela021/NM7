@@ -1,0 +1,257 @@
+{
+  "id": "sql-5-3",
+  "course": "sql",
+  "chapter": 5,
+  "n": 3,
+  "title": "Naming steps with WITH",
+  "minutes": 5,
+  "topic": "ctes",
+  "goal": "WITH gives a step of the work a name, so the next step can read it like a table.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "customer",
+          "TEXT"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          400
+        ],
+        [
+          2,
+          "Ravi",
+          900
+        ],
+        [
+          3,
+          "Asha",
+          700
+        ],
+        [
+          4,
+          "Meena",
+          800
+        ],
+        [
+          5,
+          "Ravi",
+          200
+        ],
+        [
+          6,
+          "Kiran",
+          1500
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A question in two steps",
+      "text": "Six orders from four customers. The question: which customers spent more than the average customer? Step 1, a total per customer. Step 2, compare each total with the average of those totals.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "orders"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Step 1 gets a name",
+      "text": "WITH totals AS ( ... ) runs the inner query and calls its result totals. The main query below it reads totals as if it were a table: four customers, four totals.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            5,
+            6
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer",
+            "total"
+          ],
+          "rows": [
+            [
+              "Asha",
+              1100
+            ],
+            [
+              "Kiran",
+              1500
+            ],
+            [
+              "Meena",
+              800
+            ],
+            [
+              "Ravi",
+              1100
+            ]
+          ]
+        }
+      ],
+      "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals"
+    },
+    {
+      "label": "guess",
+      "title": "Step 2 reads step 1",
+      "text": "Now keep the customers above the average total. The name totals can be used twice: once for the rows and once inside the subquery for the average.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(total) FROM totals)"
+        },
+        {
+          "type": "highlight",
+          "line": 7
+        }
+      ],
+      "guess": {
+        "question": "What is the average of the four totals?",
+        "options": [
+          "750",
+          "1125",
+          "1500"
+        ],
+        "answer": 1,
+        "verify": "SELECT AVG(total) FROM (SELECT SUM(amount) AS total FROM orders GROUP BY customer)",
+        "right": "1100 + 1100 + 800 + 1500 = 4500, over 4 customers: 1125. Only Kiran is above it.",
+        "wrong": "It is 1125: 4500 over 4 customers. 750 is the average order (4500 over 6 orders), a different question. Only Kiran is above 1125."
+      },
+      "reveal": [
+        {
+          "type": "filter",
+          "rows": [
+            0,
+            2,
+            3
+          ]
+        }
+      ],
+      "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(total) FROM totals)"
+    },
+    {
+      "label": "result",
+      "title": "More steps, one comma",
+      "text": "Steps are separated by commas, and each can read the ones before it. avg_total reads totals; the main query reads both. Every step has a name that says what it holds, so the query reads top to bottom like a recipe.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n),\navg_total AS (\n  SELECT AVG(total) AS a FROM totals\n)\nSELECT t.customer, t.total, v.a AS avg_total\nFROM totals t, avg_total v\nWHERE t.total > v.a"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer",
+            "total",
+            "avg_total"
+          ],
+          "rows": [
+            [
+              "Kiran",
+              1500,
+              1125
+            ]
+          ]
+        }
+      ],
+      "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n),\navg_total AS (\n  SELECT AVG(total) AS a FROM totals\n)\nSELECT t.customer, t.total, v.a AS avg_total\nFROM totals t, avg_total v\nWHERE t.total > v.a"
+    },
+    {
+      "label": "trap",
+      "title": "A name lives for one query",
+      "text": "Run SELECT * FROM totals on its own afterwards and SQLite says: no such table: totals. A WITH name is not saved anywhere; it exists only inside the one query it starts. To keep a step for later you would make a view or a table.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT *\nFROM totals"
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "WITH name AS (query) names one step; the main query reads it like a table.",
+    "Several steps are separated by commas, each can use the earlier ones.",
+    "The names exist only inside that one query."
+  ],
+  "tryIt": {
+    "task": "Using the totals step, list the customers whose total is above the average customer total (columns customer and total). The query below compares with the average order instead: run it, then fix it.",
+    "starter": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(amount) FROM orders);",
+    "solution": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(total) FROM totals);",
+    "hints": [
+      {
+        "when": {
+          "sql": "avg\\s*\\(\\s*amount"
+        },
+        "text": "AVG(amount) FROM orders is the average order, 750. Compare with the average customer total: (SELECT AVG(total) FROM totals)."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return customer and total."
+      }
+    ],
+    "hint": "Read the average from totals, not from orders.",
+    "expect": {
+      "columns": [
+        "customer",
+        "total"
+      ],
+      "rows": [
+        [
+          "Kiran",
+          1500
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-ctes-e1",
+    "sql-ctes-m1",
+    "sql-ctes-e20"
+  ]
+}

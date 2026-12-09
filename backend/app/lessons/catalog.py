@@ -19,6 +19,22 @@ LESSONS: dict[str, tuple[str, ...]] = {
         "sql-3-1", "sql-3-2", "sql-3-3", "sql-3-4", "sql-3-5", "sql-3-6", "sql-3-7",
     ),
 }  # fmt: skip
+
+# ---- K2: SQL chapters 4 to 10 (39 lessons), added after K1's chapters 1 to 3 ----
+K2_LESSONS: dict[str, tuple[str, ...]] = {
+    "sql": (
+        "sql-4-1", "sql-4-2", "sql-4-3", "sql-4-4", "sql-4-5", "sql-4-6", "sql-4-7", "sql-4-8",
+        "sql-5-1", "sql-5-2", "sql-5-3", "sql-5-4", "sql-5-5", "sql-5-6",
+        "sql-6-1", "sql-6-2", "sql-6-3", "sql-6-4", "sql-6-5", "sql-6-6",
+        "sql-7-1", "sql-7-2", "sql-7-3", "sql-7-4", "sql-7-5",
+        "sql-8-1", "sql-8-2", "sql-8-3", "sql-8-4", "sql-8-5",
+        "sql-9-1", "sql-9-2", "sql-9-3", "sql-9-4",
+        "sql-10-1", "sql-10-2", "sql-10-3", "sql-10-4", "sql-10-5",
+    ),
+}  # fmt: skip
+for _course, _ids in K2_LESSONS.items():
+    LESSONS[_course] = LESSONS.get(_course, ()) + _ids
+# ---- end K2 ----
 QUIZZES: dict[str, dict[str, str]] = {"sql": {}}  # K2: chapter quizzes
 
 

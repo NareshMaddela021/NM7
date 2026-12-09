@@ -1,0 +1,416 @@
+{
+  "id": "sql-9-1",
+  "course": "sql",
+  "chapter": 9,
+  "n": 1,
+  "title": "How an index works",
+  "minutes": 5,
+  "topic": "interview",
+  "goal": "Without an index the database reads every row. An index is a sorted copy of a column that jumps straight to the matches.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "users",
+      "columns": [
+        [
+          "id",
+          "INTEGER PRIMARY KEY"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Pune"
+        ],
+        [
+          2,
+          "Ravi",
+          "Goa"
+        ],
+        [
+          3,
+          "Meena",
+          "Delhi"
+        ],
+        [
+          4,
+          "Kiran",
+          "Pune"
+        ],
+        [
+          5,
+          "Divya",
+          "Goa"
+        ],
+        [
+          6,
+          "Imran",
+          "Kochi"
+        ],
+        [
+          7,
+          "Neha",
+          "Delhi"
+        ],
+        [
+          8,
+          "Arjun",
+          "Pune"
+        ]
+      ]
+    },
+    {
+      "name": "city_index",
+      "columns": [
+        [
+          "city",
+          "TEXT"
+        ],
+        [
+          "user_id",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          "Delhi",
+          3
+        ],
+        [
+          "Delhi",
+          7
+        ],
+        [
+          "Goa",
+          2
+        ],
+        [
+          "Goa",
+          5
+        ],
+        [
+          "Kochi",
+          6
+        ],
+        [
+          "Pune",
+          1
+        ],
+        [
+          "Pune",
+          4
+        ],
+        [
+          "Pune",
+          8
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Reading every row",
+      "text": "Find the users in Goa. With no index the database has no idea where the Goa rows are, so it reads the table from the first row to the last and tests each one. Eight rows here; on a real table, millions.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "users"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT *\nFROM users\nWHERE city = 'Goa'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "mark",
+          "table": "users",
+          "rows": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "as": "scan",
+          "oneByOne": true
+        },
+        {
+          "type": "mark",
+          "table": "users",
+          "rows": [
+            0,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "as": "dim"
+        },
+        {
+          "type": "mark",
+          "table": "users",
+          "rows": [
+            1,
+            4
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              2,
+              "Ravi",
+              "Goa"
+            ],
+            [
+              5,
+              "Divya",
+              "Goa"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT *\nFROM users\nWHERE city = 'Goa'"
+    },
+    {
+      "label": "result",
+      "title": "The plan says SCAN",
+      "text": "EXPLAIN QUERY PLAN in front of a query shows how SQLite will run it, without running it. Read the detail column: SCAN users means every row is read. (The number columns are SQLite's own bookkeeping.)",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "users"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE city = 'Goa'"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              2,
+              0,
+              216,
+              "SCAN users"
+            ]
+          ]
+        }
+      ],
+      "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE city = 'Goa'"
+    },
+    {
+      "label": "concept",
+      "title": "A sorted copy with pointers",
+      "text": "An index on city is like the index at the back of a book: every city in sorted order, each with a pointer to its row. Here it is drawn as a table, city_index. A real index is a tree the database keeps for itself, and you never query it by name. Because it is sorted, the Goa entries sit together and are found in a few jumps.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "show",
+          "table": "city_index"
+        },
+        {
+          "type": "mark",
+          "table": "city_index",
+          "rows": [
+            2,
+            3
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "link",
+          "from": [
+            "city_index",
+            2
+          ],
+          "to": [
+            "users",
+            1
+          ]
+        },
+        {
+          "type": "link",
+          "from": [
+            "city_index",
+            3
+          ],
+          "to": [
+            "users",
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Create the index",
+      "text": "CREATE INDEX idx_users_city ON users (city) builds that sorted copy. It changes no rows: the same query gives the same users, only faster.",
+      "exec": "CREATE INDEX idx_users_city\nON users (city)",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "CREATE INDEX idx_users_city\nON users (city)"
+        }
+      ],
+      "guess": {
+        "question": "What will the plan for the Goa query say now?",
+        "options": [
+          "SCAN users",
+          "SEARCH users USING INDEX idx_users_city (city=?)"
+        ],
+        "answer": 1,
+        "right": "SEARCH means it jumps into the index for city = ? and follows the pointers, instead of reading every row.",
+        "wrong": "It now says SEARCH ... USING INDEX: the database jumps into the index for city = ? and follows the pointers, instead of reading every row."
+      },
+      "reveal": [
+        {
+          "type": "type",
+          "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE city = 'Goa'"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              3,
+              0,
+              62,
+              "SEARCH users USING INDEX idx_users_city (city=?)"
+            ]
+          ]
+        }
+      ],
+      "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE city = 'Goa'"
+    },
+    {
+      "label": "trap",
+      "title": "A function hides the column",
+      "text": "Wrap the column in a function, UPPER(city) = 'GOA', and the plan is back to SCAN. The index is sorted by city, not by UPPER(city), so it cannot help. The same happens with LIKE '%oa'. Compare the column itself.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE UPPER(city) = 'GOA'"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              2,
+              0,
+              216,
+              "SCAN users"
+            ]
+          ]
+        }
+      ],
+      "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE UPPER(city) = 'GOA'"
+    }
+  ],
+  "recap": [
+    "With no index, a filter reads every row (SCAN).",
+    "An index is a sorted copy of a column with pointers to the rows; the plan says SEARCH ... USING INDEX.",
+    "A function around the column, or LIKE with a leading %, cannot use it."
+  ],
+  "tryIt": {
+    "task": "Create an index named idx_users_city on users (city), then show the plan for SELECT * FROM users WHERE city = 'Goa' with EXPLAIN QUERY PLAN. The starter forgets the index: run it, read the plan, then fix it.",
+    "starter": "EXPLAIN QUERY PLAN\nSELECT * FROM users WHERE city = 'Goa';",
+    "solution": "CREATE INDEX idx_users_city ON users (city);\nEXPLAIN QUERY PLAN\nSELECT * FROM users WHERE city = 'Goa';",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*create\\s+index)"
+        },
+        "text": "The plan says SCAN users: there is no index yet. Put CREATE INDEX idx_users_city ON users (city); before the EXPLAIN."
+      },
+      {
+        "when": {
+          "sql": "upper\\s*\\("
+        },
+        "text": "A function around city stops the index being used. Compare city itself."
+      }
+    ],
+    "hint": "CREATE INDEX first, then EXPLAIN QUERY PLAN of the Goa query.",
+    "expect": {
+      "columns": [
+        "id",
+        "parent",
+        "notused",
+        "detail"
+      ],
+      "rows": [
+        [
+          3,
+          0,
+          62,
+          "SEARCH users USING INDEX idx_users_city (city=?)"
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-filtering-e2",
+    "sql-filtering-e9",
+    "sql-filtering-h1"
+  ]
+}

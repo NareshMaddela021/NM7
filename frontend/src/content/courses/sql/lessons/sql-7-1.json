@@ -1,0 +1,378 @@
+{
+  "id": "sql-7-1",
+  "course": "sql",
+  "chapter": 7,
+  "n": 1,
+  "title": "Date parts",
+  "minutes": 5,
+  "topic": "dates",
+  "goal": "Pull the year, month, day and weekday out of a date, add days to it, and compare dates safely.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "placed",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "2026-03-06 09:15"
+        ],
+        [
+          2,
+          "2026-03-07 21:40"
+        ],
+        [
+          3,
+          "2026-03-08 13:05"
+        ],
+        [
+          4,
+          "2026-03-09 18:30"
+        ],
+        [
+          5,
+          "2026-04-02 11:00"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Dates as text",
+      "text": "Five orders with the time they were placed. SQLite has no separate date type: a date is text like 2026-03-06 09:15, year first. Because the biggest part comes first, these texts sort in time order.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "orders"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Year, month, day",
+      "text": "strftime(format, date) cuts out the part you ask for: %Y the year, %m the month, %d the day. The answers are text, like 03. Other databases write this EXTRACT(MONTH FROM placed) or MONTH(placed); the idea is the same.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT id,\n  strftime('%Y', placed) AS yr,\n  strftime('%m', placed) AS mon,\n  strftime('%d', placed) AS dy\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "yr",
+            "mon",
+            "dy"
+          ],
+          "rows": [
+            [
+              1,
+              "2026",
+              "03",
+              "06"
+            ],
+            [
+              2,
+              "2026",
+              "03",
+              "07"
+            ],
+            [
+              3,
+              "2026",
+              "03",
+              "08"
+            ],
+            [
+              4,
+              "2026",
+              "03",
+              "09"
+            ],
+            [
+              5,
+              "2026",
+              "04",
+              "02"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id,\n  strftime('%Y', placed) AS yr,\n  strftime('%m', placed) AS mon,\n  strftime('%d', placed) AS dy\nFROM orders"
+    },
+    {
+      "label": "guess",
+      "title": "The weekday",
+      "text": "%w gives the day of the week as a number, counting from Sunday. Order 3 was placed on Sunday 8 March.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT id,\n  strftime('%Y', placed) AS yr,\n  strftime('%m', placed) AS mon,\n  strftime('%d', placed) AS dy,\n  strftime('%w', placed) AS weekday\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        }
+      ],
+      "guess": {
+        "question": "What does strftime('%w', ...) give for a Sunday?",
+        "options": [
+          "0",
+          "1",
+          "7"
+        ],
+        "answer": 0,
+        "verify": "SELECT strftime('%w', placed) FROM orders WHERE id = 3",
+        "right": "Sunday is 0 and Saturday is 6. Monday is 1.",
+        "wrong": "Sunday is 0. The week runs 0 (Sunday) to 6 (Saturday), so Monday is 1."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            2
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "yr",
+            "mon",
+            "dy",
+            "weekday"
+          ],
+          "rows": [
+            [
+              1,
+              "2026",
+              "03",
+              "06",
+              "5"
+            ],
+            [
+              2,
+              "2026",
+              "03",
+              "07",
+              "6"
+            ],
+            [
+              3,
+              "2026",
+              "03",
+              "08",
+              "0"
+            ],
+            [
+              4,
+              "2026",
+              "03",
+              "09",
+              "1"
+            ],
+            [
+              5,
+              "2026",
+              "04",
+              "02",
+              "4"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id,\n  strftime('%Y', placed) AS yr,\n  strftime('%m', placed) AS mon,\n  strftime('%d', placed) AS dy,\n  strftime('%w', placed) AS weekday\nFROM orders"
+    },
+    {
+      "label": "result",
+      "title": "Add days",
+      "text": "date(placed, '+7 days') moves a date: a week later, and it knows month ends, so 2026-03-30 plus 7 days would be 2026-04-06. date() also drops the time of day.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "orders"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, placed,\n  date(placed, '+7 days') AS deliver_by\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "placed",
+            "deliver_by"
+          ],
+          "rows": [
+            [
+              1,
+              "2026-03-06 09:15",
+              "2026-03-13"
+            ],
+            [
+              2,
+              "2026-03-07 21:40",
+              "2026-03-14"
+            ],
+            [
+              3,
+              "2026-03-08 13:05",
+              "2026-03-15"
+            ],
+            [
+              4,
+              "2026-03-09 18:30",
+              "2026-03-16"
+            ],
+            [
+              5,
+              "2026-04-02 11:00",
+              "2026-04-09"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id, placed,\n  date(placed, '+7 days') AS deliver_by\nFROM orders"
+    },
+    {
+      "label": "trap",
+      "title": "A date with a time",
+      "text": "Orders up to 8 March: WHERE placed <= '2026-03-08' misses order 3, placed that day at 13:05. As text, 2026-03-08 13:05 is longer, so it comes after 2026-03-08. Compare the date part only: date(placed) <= '2026-03-08'.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, placed\nFROM orders\nWHERE placed <= '2026-03-08'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "placed"
+          ],
+          "rows": [
+            [
+              1,
+              "2026-03-06 09:15"
+            ],
+            [
+              2,
+              "2026-03-07 21:40"
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "SELECT id, placed\nFROM orders\nWHERE placed <= '2026-03-08'"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, placed\nFROM orders\nWHERE date(placed) <= '2026-03-08'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "placed"
+          ],
+          "rows": [
+            [
+              1,
+              "2026-03-06 09:15"
+            ],
+            [
+              2,
+              "2026-03-07 21:40"
+            ],
+            [
+              3,
+              "2026-03-08 13:05"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id, placed\nFROM orders\nWHERE date(placed) <= '2026-03-08'"
+    }
+  ],
+  "recap": [
+    "strftime('%Y' | '%m' | '%d' | '%w', d) cuts out a part of a date (as text).",
+    "date(d, '+7 days') moves a date; date(d) drops the time.",
+    "Compare dates with a time through date(d), or the last day goes missing."
+  ],
+  "tryIt": {
+    "task": "List the ids of the orders placed on a weekend (Saturday or Sunday). The query below has two small mistakes: run it, then fix it.",
+    "starter": "SELECT id\nFROM orders\nWHERE strftime('%w', placed) IN (6, 7);",
+    "solution": "SELECT id\nFROM orders\nWHERE strftime('%w', placed) IN ('0', '6');",
+    "hints": [
+      {
+        "when": {
+          "sql": "in\\s*\\(\\s*6\\s*,\\s*7"
+        },
+        "text": "The week runs 0 (Sunday) to 6 (Saturday), so 7 never comes up. And strftime gives text, so compare with text: IN ('0', '6')."
+      },
+      {
+        "when": {
+          "result": "empty"
+        },
+        "text": "strftime gives text like '6', and text is never equal to the number 6. Put the values in quotes."
+      }
+    ],
+    "hint": "Saturday is '6' and Sunday is '0'.",
+    "expect": {
+      "columns": [
+        "id"
+      ],
+      "rows": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-dates-e1",
+    "sql-dates-e3",
+    "sql-dates-e7"
+  ]
+}

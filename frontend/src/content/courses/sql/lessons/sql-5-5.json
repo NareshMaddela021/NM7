@@ -1,0 +1,341 @@
+{
+  "id": "sql-5-5",
+  "course": "sql",
+  "chapter": 5,
+  "n": 5,
+  "title": "UNION and UNION ALL",
+  "minutes": 5,
+  "topic": "ctes",
+  "goal": "UNION ALL stacks the rows of two queries; UNION also removes the repeats.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "online",
+      "columns": [
+        [
+          "customer",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          "Asha",
+          "Pune"
+        ],
+        [
+          "Ravi",
+          "Chennai"
+        ],
+        [
+          "Meena",
+          "Delhi"
+        ]
+      ]
+    },
+    {
+      "name": "store",
+      "columns": [
+        [
+          "customer",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          "Ravi",
+          "Chennai"
+        ],
+        [
+          "Kiran",
+          "Kochi"
+        ],
+        [
+          "Asha",
+          "Pune"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Two lists of customers",
+      "text": "A shop keeps online buyers and in-store buyers in two tables with the same columns. Asha and Ravi bought both ways. The owner wants one list.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "online"
+        },
+        {
+          "type": "show",
+          "table": "store"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "UNION ALL stacks",
+      "text": "UNION ALL runs both queries and puts the second result under the first. Every row is kept: 3 + 3 = 6 rows, with Asha and Ravi twice.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT customer FROM online\nUNION ALL\nSELECT customer FROM store"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer"
+          ]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [
+              "Asha"
+            ],
+            [
+              "Ravi"
+            ],
+            [
+              "Meena"
+            ]
+          ],
+          "from": [
+            [
+              "online",
+              0
+            ],
+            [
+              "online",
+              1
+            ],
+            [
+              "online",
+              2
+            ]
+          ]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [
+              "Ravi"
+            ],
+            [
+              "Kiran"
+            ],
+            [
+              "Asha"
+            ]
+          ],
+          "from": [
+            [
+              "store",
+              0
+            ],
+            [
+              "store",
+              1
+            ],
+            [
+              "store",
+              2
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT customer FROM online\nUNION ALL\nSELECT customer FROM store"
+    },
+    {
+      "label": "guess",
+      "title": "UNION removes repeats",
+      "text": "Drop the word ALL. UNION stacks the rows and then removes rows that appear more than once.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT customer FROM online\nUNION\nSELECT customer FROM store"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        }
+      ],
+      "guess": {
+        "question": "How many rows does UNION give?",
+        "options": [
+          "3",
+          "4",
+          "6"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM (SELECT customer FROM online\nUNION\nSELECT customer FROM store)",
+        "right": "Asha, Ravi, Meena and Kiran: the second Asha and Ravi are removed.",
+        "wrong": "It is 4: Asha, Ravi, Meena and Kiran. The repeated Asha and Ravi are removed."
+      },
+      "reveal": [
+        {
+          "type": "filter",
+          "rows": [
+            3,
+            5
+          ]
+        }
+      ],
+      "sql": "SELECT customer FROM online\nUNION\nSELECT customer FROM store"
+    },
+    {
+      "label": "trap",
+      "title": "Columns match by position",
+      "text": "UNION lines columns up by their place, not their names. Swap the order in the second query and the cities land in the customer column. The database does not warn you: both are text. Keep the columns in the same order on both sides.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT customer, city FROM online\nUNION ALL\nSELECT city, customer FROM store"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer",
+            "city"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "Pune"
+            ],
+            [
+              "Ravi",
+              "Chennai"
+            ],
+            [
+              "Meena",
+              "Delhi"
+            ],
+            [
+              "Chennai",
+              "Ravi"
+            ],
+            [
+              "Kochi",
+              "Kiran"
+            ],
+            [
+              "Pune",
+              "Asha"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT customer, city FROM online\nUNION ALL\nSELECT city, customer FROM store"
+    },
+    {
+      "label": "concept",
+      "title": "Label where each row came from",
+      "text": "A fixed value per side tells you which list each row came from. Here UNION ALL is the right choice: Asha online and Asha in store are different facts, and UNION ALL is also faster, because it does not have to look for repeats.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT customer, 'online' AS channel FROM online\nUNION ALL\nSELECT customer, 'store' FROM store"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer",
+            "channel"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "online"
+            ],
+            [
+              "Ravi",
+              "online"
+            ],
+            [
+              "Meena",
+              "online"
+            ],
+            [
+              "Ravi",
+              "store"
+            ],
+            [
+              "Kiran",
+              "store"
+            ],
+            [
+              "Asha",
+              "store"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT customer, 'online' AS channel FROM online\nUNION ALL\nSELECT customer, 'store' FROM store"
+    }
+  ],
+  "recap": [
+    "UNION ALL keeps every row of both queries.",
+    "UNION removes rows that repeat.",
+    "Both sides need the same number of columns, matched by position."
+  ],
+  "tryIt": {
+    "task": "List every different customer who bought online or in store, each name once (one column customer). The query below keeps the repeats: run it, then fix it.",
+    "starter": "SELECT customer FROM online\nUNION ALL\nSELECT customer FROM store;",
+    "solution": "SELECT customer FROM online\nUNION\nSELECT customer FROM store;",
+    "hints": [
+      {
+        "when": {
+          "sql": "union\\s+all"
+        },
+        "text": "UNION ALL keeps Asha and Ravi twice. UNION, without ALL, removes the repeats."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return only the customer column."
+      }
+    ],
+    "hint": "Use UNION to stack the two lists without repeats.",
+    "expect": {
+      "columns": [
+        "customer"
+      ],
+      "rows": [
+        [
+          "Asha"
+        ],
+        [
+          "Kiran"
+        ],
+        [
+          "Meena"
+        ],
+        [
+          "Ravi"
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-strings-m12",
+    "sql-strings-h9",
+    "sql-ctes-h9"
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "id": "sql-4-8",
+  "course": "sql",
+  "chapter": 4,
+  "n": 8,
+  "title": "Grouping by date",
+  "minutes": 5,
+  "topic": "dates",
+  "goal": "Group dates by month: cut each date down to its month first, then group on that.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "signups",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "joined",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "2026-01-05"
+        ],
+        [
+          2,
+          "Ravi",
+          "2026-01-20"
+        ],
+        [
+          3,
+          "Meena",
+          "2026-02-03"
+        ],
+        [
+          4,
+          "Kiran",
+          "2026-02-14"
+        ],
+        [
+          5,
+          "Divya",
+          "2026-02-28"
+        ],
+        [
+          6,
+          "Imran",
+          "2026-03-09"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "trap",
+      "title": "Every day is its own group",
+      "text": "Six people signed up in three months. Group by the date itself and you get six groups of 1: every day is different. The question was per month.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "signups"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT joined, COUNT(*) AS signups\nFROM signups\nGROUP BY joined"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "joined",
+            "signups"
+          ],
+          "rows": [
+            [
+              "2026-01-05",
+              1
+            ],
+            [
+              "2026-01-20",
+              1
+            ],
+            [
+              "2026-02-03",
+              1
+            ],
+            [
+              "2026-02-14",
+              1
+            ],
+            [
+              "2026-02-28",
+              1
+            ],
+            [
+              "2026-03-09",
+              1
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT joined, COUNT(*) AS signups\nFROM signups\nGROUP BY joined"
+    },
+    {
+      "label": "concept",
+      "title": "Cut the date to its month",
+      "text": "In SQLite a date is text like 2026-02-14. strftime('%Y-%m', joined) keeps the year and the month: 2026-02. Now dates in the same month give the same value.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, joined,\n  strftime('%Y-%m', joined) AS month\nFROM signups"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "joined",
+            "month"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "2026-01-05",
+              "2026-01"
+            ],
+            [
+              "Ravi",
+              "2026-01-20",
+              "2026-01"
+            ],
+            [
+              "Meena",
+              "2026-02-03",
+              "2026-02"
+            ],
+            [
+              "Kiran",
+              "2026-02-14",
+              "2026-02"
+            ],
+            [
+              "Divya",
+              "2026-02-28",
+              "2026-02"
+            ],
+            [
+              "Imran",
+              "2026-03-09",
+              "2026-03"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, joined,\n  strftime('%Y-%m', joined) AS month\nFROM signups"
+    },
+    {
+      "label": "guess",
+      "title": "Group on the month",
+      "text": "Group by that month value and count.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "mark",
+          "table": "signups",
+          "rows": [
+            2,
+            3,
+            4
+          ],
+          "as": "lit",
+          "oneByOne": true
+        }
+      ],
+      "guess": {
+        "question": "How many sign-ups does 2026-02 get?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "answer": 2,
+        "verify": "SELECT COUNT(*) FROM signups WHERE joined LIKE '2026-02%'",
+        "right": "Meena, Kiran and Divya all joined in February: 3.",
+        "wrong": "It is 3: Meena, Kiran and Divya all joined in February 2026."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "month",
+            "signups"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              2
+            ],
+            [
+              "2026-02",
+              3
+            ],
+            [
+              "2026-03",
+              1
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month"
+    },
+    {
+      "label": "concept",
+      "title": "The same idea everywhere",
+      "text": "Because the date text starts with year and month, substr(joined, 1, 7) gives the same month. Other databases have their own words for it: PostgreSQL has DATE_TRUNC('month', joined), MySQL has DATE_FORMAT. A month with no sign-ups would not show up at all: no rows, no group.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "signups"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT substr(joined, 1, 7) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month\nORDER BY month"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            4
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "month",
+            "signups"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              2
+            ],
+            [
+              "2026-02",
+              3
+            ],
+            [
+              "2026-03",
+              1
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT substr(joined, 1, 7) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month\nORDER BY month",
+      "ordered": true
+    }
+  ],
+  "recap": [
+    "Grouping by a full date gives one group per day.",
+    "Cut the date to the part you want (strftime('%Y-%m', d) in SQLite), then group on it.",
+    "A period with no rows does not appear in the result."
+  ],
+  "tryIt": {
+    "task": "Count the sign-ups per month (columns month and signups, month as 2026-01). The query below groups by the day: run it, then fix it.",
+    "starter": "SELECT joined AS month, COUNT(*) AS signups\nFROM signups\nGROUP BY joined;",
+    "solution": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month;",
+    "hints": [
+      {
+        "when": {
+          "sql": "group\\s+by\\s+joined"
+        },
+        "text": "Each day is its own group. Group by the month instead: strftime('%Y-%m', joined)."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "There should be one row per month: three rows."
+      }
+    ],
+    "hint": "Cut the date to its month with strftime('%Y-%m', joined) and group on that.",
+    "expect": {
+      "columns": [
+        "month",
+        "signups"
+      ],
+      "rows": [
+        [
+          "2026-01",
+          2
+        ],
+        [
+          "2026-02",
+          3
+        ],
+        [
+          "2026-03",
+          1
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-dates-e8",
+    "sql-aggregates-m12",
+    "sql-dates-e20"
+  ]
+}

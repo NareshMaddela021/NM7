@@ -1,0 +1,292 @@
+{
+  "id": "sql-4-1",
+  "course": "sql",
+  "chapter": 4,
+  "n": 1,
+  "title": "COUNT, SUM, AVG",
+  "minutes": 5,
+  "topic": "aggregates",
+  "goal": "Squash many rows into one answer: how many, how much in all, and how much on average.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "customer",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Pune",
+          450
+        ],
+        [
+          2,
+          "Ravi",
+          "Chennai",
+          1200
+        ],
+        [
+          3,
+          "Asha",
+          "Pune",
+          300
+        ],
+        [
+          4,
+          "Meena",
+          "Pune",
+          800
+        ],
+        [
+          5,
+          "Kiran",
+          "Chennai",
+          250
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Five orders",
+      "text": "A small shop has five orders. So far every query you wrote gave back rows of the table. An aggregate function does something new: it reads many rows and gives back one value.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "orders"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "COUNT(*) counts rows",
+      "text": "COUNT(*) counts the rows that reach it. Each order lights up as it is counted. Five rows go in, and one row comes out with the number 5.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(*) AS orders\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "as": "lit",
+          "oneByOne": true
+        },
+        {
+          "type": "result",
+          "columns": [
+            "orders"
+          ],
+          "rows": [
+            [
+              5
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT COUNT(*) AS orders\nFROM orders"
+    },
+    {
+      "label": "result",
+      "title": "SUM adds up a column",
+      "text": "SUM(amount) adds the amount of every row: 450 + 1200 + 300 + 800 + 250 = 3000. You can put several aggregates in one SELECT; they all read the same rows, and the answer is still one row.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "orders"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "orders",
+            "total"
+          ],
+          "rows": [
+            [
+              5,
+              3000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total\nFROM orders"
+    },
+    {
+      "label": "guess",
+      "title": "And the average?",
+      "text": "AVG(amount) is the sum divided by the number of values.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total,\n  AVG(amount) AS average\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ],
+      "guess": {
+        "question": "What does AVG(amount) give for these five orders?",
+        "options": [
+          "500",
+          "600",
+          "3000"
+        ],
+        "answer": 1,
+        "verify": "SELECT AVG(amount) FROM orders",
+        "right": "3000 divided by 5 orders is 600.",
+        "wrong": "It is 600: the total 3000 divided by the 5 values."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "orders",
+            "total",
+            "average"
+          ],
+          "rows": [
+            [
+              5,
+              3000,
+              600
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total,\n  AVG(amount) AS average\nFROM orders"
+    },
+    {
+      "label": "result",
+      "title": "MIN and MAX",
+      "text": "MIN and MAX give the smallest and the biggest value. Like every aggregate they read all the rows and return one row. Next lesson: one answer per customer, with GROUP BY.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT MIN(amount) AS smallest,\n  MAX(amount) AS biggest\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            1
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            4
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            1
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "smallest",
+            "biggest"
+          ],
+          "rows": [
+            [
+              250,
+              1200
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT MIN(amount) AS smallest,\n  MAX(amount) AS biggest\nFROM orders"
+    }
+  ],
+  "recap": [
+    "COUNT(*), SUM, AVG, MIN and MAX read many rows and give back one value each.",
+    "COUNT counts rows; SUM adds the values up.",
+    "Several aggregates in one SELECT still give one row."
+  ],
+  "tryIt": {
+    "task": "How much money did the Pune orders bring in? Return one number named total. The query below counts instead of adding: run it, then fix it.",
+    "starter": "SELECT COUNT(amount) AS total\nFROM orders\nWHERE city = 'Pune';",
+    "solution": "SELECT SUM(amount) AS total\nFROM orders\nWHERE city = 'Pune';",
+    "hints": [
+      {
+        "when": {
+          "sql": "count\\s*\\("
+        },
+        "text": "COUNT counts the rows (3 Pune orders). To add up the amounts use SUM(amount)."
+      },
+      {
+        "when": {
+          "sql": "avg\\s*\\("
+        },
+        "text": "AVG gives the average. The question asks for the total: SUM(amount)."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "An aggregate with no GROUP BY gives exactly one row."
+      }
+    ],
+    "hint": "Keep the Pune rows with WHERE, then add their amounts with SUM.",
+    "expect": {
+      "columns": [
+        "total"
+      ],
+      "rows": [
+        [
+          1550
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-aggregates-e2",
+    "sql-aggregates-e3",
+    "sql-aggregates-e5"
+  ]
+}

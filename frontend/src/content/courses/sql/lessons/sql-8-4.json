@@ -1,0 +1,274 @@
+{
+  "id": "sql-8-4",
+  "course": "sql",
+  "chapter": 8,
+  "n": 4,
+  "title": "Upserts",
+  "minutes": 5,
+  "topic": "interview",
+  "goal": "Insert a row, or update it if the key is already there, in one statement: an upsert.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "stock",
+      "columns": [
+        [
+          "sku",
+          "TEXT PRIMARY KEY"
+        ],
+        [
+          "qty",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          "PEN",
+          10
+        ],
+        [
+          "INK",
+          4
+        ],
+        [
+          "PAD",
+          7
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Deliveries arrive",
+      "text": "A stationery shop keeps one row per item, keyed by sku. When a delivery comes, an item already there should get more qty, and a new item should get a new row. A plain INSERT of PEN would stop: UNIQUE constraint failed: stock.sku.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "stock"
+        },
+        {
+          "type": "type",
+          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 5)"
+        },
+        {
+          "type": "mark",
+          "table": "stock",
+          "rows": [
+            0
+          ],
+          "as": "miss"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "ON CONFLICT DO UPDATE",
+      "text": "Add ON CONFLICT (sku) DO UPDATE. When the sku is already there, the INSERT turns into an UPDATE of that row. excluded.qty is the value you tried to insert, 5, so PEN goes from 10 to 15.",
+      "exec": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 5)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "stock"
+        },
+        {
+          "type": "type",
+          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 5)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "set",
+          "table": "stock",
+          "row": 0,
+          "col": "qty",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "A new item",
+      "text": "Now the same statement for TAPE, 6 rolls. There is no TAPE row yet.",
+      "exec": "INSERT INTO stock (sku, qty)\nVALUES ('TAPE', 6)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('TAPE', 6)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "hide",
+          "table": "stock"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "sku",
+            "qty"
+          ],
+          "rows": [
+            [
+              "PEN",
+              15
+            ],
+            [
+              "INK",
+              4
+            ],
+            [
+              "PAD",
+              7
+            ]
+          ]
+        }
+      ],
+      "guess": {
+        "question": "What happens?",
+        "options": [
+          "A new TAPE row with qty 6",
+          "An error: TAPE is not there",
+          "Nothing changes"
+        ],
+        "answer": 0,
+        "right": "No conflict, so it is a plain INSERT. One statement covers both cases.",
+        "wrong": "With no conflict it is a plain INSERT: a new TAPE row with 6. One statement covers both cases."
+      },
+      "reveal": [
+        {
+          "type": "emit",
+          "rows": [
+            [
+              "TAPE",
+              6
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT * FROM stock"
+    },
+    {
+      "label": "trap",
+      "title": "REPLACE is not UPDATE",
+      "text": "SQLite also has INSERT OR REPLACE. It looks similar but it deletes the old row and inserts a new one: INK becomes 3, not 4 + 3, and the row moves to the end. Any column you did not give would be lost too. To add to what is there, use ON CONFLICT DO UPDATE.",
+      "exec": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('INK', 3)",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('INK', 3)"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "sku",
+            "qty"
+          ],
+          "rows": [
+            [
+              "PEN",
+              15
+            ],
+            [
+              "PAD",
+              7
+            ],
+            [
+              "TAPE",
+              6
+            ],
+            [
+              "INK",
+              3
+            ]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "result",
+          "rows": [
+            3
+          ],
+          "as": "stale"
+        }
+      ],
+      "sql": "SELECT * FROM stock"
+    },
+    {
+      "label": "concept",
+      "title": "Other databases",
+      "text": "PostgreSQL uses exactly this ON CONFLICT ... DO UPDATE form, with EXCLUDED. MySQL writes it INSERT ... ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty). The idea is the same everywhere: the key decides insert or update.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "result"
+        },
+        {
+          "type": "type",
+          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('PAD', 2)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty"
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "An upsert inserts a row, or updates it when the key already exists.",
+    "SQLite and PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = ... excluded.col.",
+    "INSERT OR REPLACE deletes and re-inserts: old values are lost."
+  ],
+  "tryIt": {
+    "task": "A delivery of 5 INK arrives. In one statement add it to the stock (INK should go from 4 to 9), then show the table with SELECT * FROM stock. The starter replaces instead of adding: run it, then fix it.",
+    "starter": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('INK', 5);\nSELECT * FROM stock;",
+    "solution": "INSERT INTO stock (sku, qty)\nVALUES ('INK', 5)\nON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty;\nSELECT * FROM stock;",
+    "hints": [
+      {
+        "when": {
+          "sql": "or\\s+replace"
+        },
+        "text": "REPLACE deletes the old INK row and puts in a new one with 5, so the 4 already there is lost. Use ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty."
+      },
+      {
+        "when": {
+          "result": "error"
+        },
+        "text": "A plain INSERT is refused because INK is already there. Add ON CONFLICT (sku) DO UPDATE ..."
+      }
+    ],
+    "hint": "INSERT ... ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty.",
+    "expect": {
+      "columns": [
+        "sku",
+        "qty"
+      ],
+      "rows": [
+        [
+          "PEN",
+          10
+        ],
+        [
+          "INK",
+          9
+        ],
+        [
+          "PAD",
+          7
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-interview-m15",
+    "sql-interview-m3",
+    "sql-interview-m2"
+  ]
+}

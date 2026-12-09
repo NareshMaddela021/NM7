@@ -1,0 +1,438 @@
+{
+  "id": "sql-10-1",
+  "course": "sql",
+  "chapter": 10,
+  "n": 1,
+  "title": "SQL injection",
+  "minutes": 5,
+  "topic": "interview",
+  "goal": "Gluing what a user typed into SQL lets them rewrite your query. Parameters keep their text as data.",
+  "scene": "arch",
+  "arch": {
+    "app": "Find a student",
+    "server": "nm7 server",
+    "db": "Database",
+    "card": {
+      "title": "{0}",
+      "meta": "{1}"
+    }
+  },
+  "ordered": false,
+  "tables": [
+    {
+      "name": "students",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ],
+        [
+          "phone",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Pune",
+          "98480-11111"
+        ],
+        [
+          2,
+          "Ravi",
+          "Chennai",
+          "99000-22222"
+        ],
+        [
+          3,
+          "Meena",
+          "Delhi",
+          "90100-33333"
+        ],
+        [
+          4,
+          "Kiran",
+          "Kochi",
+          "98765-44444"
+        ],
+        [
+          5,
+          "Divya",
+          "Goa",
+          "97000-55555"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A search box",
+      "text": "A page lets you look up a student by name. The server builds its SQL by gluing the typed name between quotes: \"... WHERE name = '\" + name + \"'\". The table also holds phone numbers, which this page must never show.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "students"
+        },
+        {
+          "type": "screen",
+          "as": "empty"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "sql = \"SELECT name, city FROM students\n  WHERE name = '\" + name + \"'\""
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A normal search",
+      "text": "You type Asha. The glued SQL is exactly what the programmer meant: one row comes back, and the page shows one card.",
+      "actions": [
+        {
+          "type": "pill",
+          "text": "GET /search?name=Asha",
+          "from": "app",
+          "to": "server"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT name, city FROM students\nWHERE name = 'Asha'"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        },
+        {
+          "type": "mark",
+          "table": "students",
+          "rows": [
+            0
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "Pune"
+            ]
+          ]
+        },
+        {
+          "type": "pill",
+          "text": "1 row",
+          "from": "db",
+          "to": "server"
+        },
+        {
+          "type": "pill",
+          "text": "JSON: 1 student",
+          "from": "server",
+          "to": "app"
+        },
+        {
+          "type": "screen",
+          "as": "cards"
+        }
+      ],
+      "sql": "SELECT name, city FROM students\nWHERE name = 'Asha'"
+    },
+    {
+      "label": "guess",
+      "title": "Someone types a quote",
+      "text": "Now someone types this into the box: x' OR '1'='1. Glued in, the quote they typed closes the server's quote, and the rest becomes SQL: WHERE name = 'x' OR '1'='1'.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "students"
+        },
+        {
+          "type": "screen",
+          "as": "skeleton"
+        },
+        {
+          "type": "pill",
+          "text": "GET /search?name=x' OR '1'='1",
+          "from": "app",
+          "to": "server"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT name, city FROM students\nWHERE name = 'x' OR '1'='1'"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        }
+      ],
+      "guess": {
+        "question": "How many students come back?",
+        "options": [
+          "0",
+          "1",
+          "5"
+        ],
+        "answer": 2,
+        "verify": "SELECT COUNT(*) FROM students WHERE name = 'x' OR '1'='1'",
+        "right": "'1'='1' is true for every row, so OR makes the whole WHERE true: every student comes back.",
+        "wrong": "All 5. '1'='1' is true for every row, and OR makes the whole WHERE true, so the filter is gone."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "students",
+          "rows": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "as": "lit",
+          "oneByOne": true
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "Pune"
+            ],
+            [
+              "Ravi",
+              "Chennai"
+            ],
+            [
+              "Meena",
+              "Delhi"
+            ],
+            [
+              "Kiran",
+              "Kochi"
+            ],
+            [
+              "Divya",
+              "Goa"
+            ]
+          ]
+        },
+        {
+          "type": "pill",
+          "text": "5 rows",
+          "from": "db",
+          "to": "server"
+        },
+        {
+          "type": "pill",
+          "text": "JSON: 5 students",
+          "from": "server",
+          "to": "app"
+        },
+        {
+          "type": "screen",
+          "as": "cards"
+        }
+      ],
+      "sql": "SELECT name, city FROM students\nWHERE name = 'x' OR '1'='1'"
+    },
+    {
+      "label": "trap",
+      "title": "It gets worse",
+      "text": "With UNION the attacker can read other columns too: x' UNION SELECT name, phone FROM students -- puts every phone number on the cards, where the city should be. The same trick can reach other tables, or change data. Escaping quotes by hand is easy to get wrong.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "students"
+        },
+        {
+          "type": "screen",
+          "as": "skeleton"
+        },
+        {
+          "type": "pill",
+          "text": "GET /search?name=x' UNION ...",
+          "from": "app",
+          "to": "server"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT name, city FROM students\nWHERE name = 'x'\nUNION SELECT name, phone FROM students"
+        },
+        {
+          "type": "pill",
+          "text": "SQL query",
+          "from": "server",
+          "to": "db"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "98480-11111"
+            ],
+            [
+              "Divya",
+              "97000-55555"
+            ],
+            [
+              "Kiran",
+              "98765-44444"
+            ],
+            [
+              "Meena",
+              "90100-33333"
+            ],
+            [
+              "Ravi",
+              "99000-22222"
+            ]
+          ]
+        },
+        {
+          "type": "pill",
+          "text": "5 rows",
+          "from": "db",
+          "to": "server"
+        },
+        {
+          "type": "pill",
+          "text": "JSON: 5 students",
+          "from": "server",
+          "to": "app"
+        },
+        {
+          "type": "screen",
+          "as": "cards"
+        }
+      ],
+      "sql": "SELECT name, city FROM students\nWHERE name = 'x'\nUNION SELECT name, phone FROM students"
+    },
+    {
+      "label": "result",
+      "title": "Parameters",
+      "text": "The fix: never glue. Write WHERE name = ? and send the typed text separately as a parameter, for example db.execute(sql, [name]). The database treats it only as a value: it looks for a student literally called x' OR '1'='1, finds none, and the page shows no cards. The SQL on the server is what the database effectively runs.",
+      "actions": [
+        {
+          "type": "screen",
+          "as": "skeleton"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "sql = \"SELECT name, city FROM students\n  WHERE name = ?\"   -- name goes in as data"
+        },
+        {
+          "type": "pill",
+          "text": "GET /search?name=x' OR '1'='1",
+          "from": "app",
+          "to": "server"
+        },
+        {
+          "type": "pill",
+          "text": "SQL + value",
+          "from": "server",
+          "to": "db"
+        },
+        {
+          "type": "type",
+          "target": "server",
+          "sql": "SELECT name, city FROM students\nWHERE name = 'x'' OR ''1''=''1'"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "city"
+          ],
+          "rows": []
+        },
+        {
+          "type": "pill",
+          "text": "0 rows",
+          "from": "db",
+          "to": "server"
+        },
+        {
+          "type": "pill",
+          "text": "JSON: 0 students",
+          "from": "server",
+          "to": "app"
+        },
+        {
+          "type": "screen",
+          "as": "cards"
+        }
+      ],
+      "sql": "SELECT name, city FROM students\nWHERE name = 'x'' OR ''1''=''1'"
+    }
+  ],
+  "recap": [
+    "Gluing typed text into SQL lets a quote end your string and add SQL of their own.",
+    "OR '1'='1' removes a filter; UNION reads other columns and tables.",
+    "Use parameters (?): the database treats the text only as a value."
+  ],
+  "tryIt": {
+    "task": "Someone typed the name x' OR '1'='1. In real code you would pass it as a parameter. Here, write by hand what a parameter does: put the whole typed text inside one quoted value (a quote inside a text is written twice), so the query looks for that exact name and finds nobody. Return name and city.",
+    "starter": "SELECT name, city FROM students\nWHERE name = 'x' OR '1'='1';",
+    "solution": "SELECT name, city FROM students\nWHERE name = 'x'' OR ''1''=''1';",
+    "hints": [
+      {
+        "when": {
+          "sql": "'x'\\s*or"
+        },
+        "text": "Your quote closes the text after x, so OR '1'='1' runs as SQL and every row comes back. Keep it all one value: 'x'' OR ''1''=''1'."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "No student has that exact name, so nothing should come back."
+      }
+    ],
+    "hint": "Inside a quoted text, each ' is written as ''.",
+    "expect": {
+      "columns": [
+        "name",
+        "city"
+      ],
+      "rows": []
+    }
+  },
+  "practice": [
+    "sql-filtering-e9",
+    "sql-filtering-h4",
+    "sql-interview-e2"
+  ]
+}

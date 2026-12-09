@@ -1,0 +1,322 @@
+{
+  "id": "sql-4-7",
+  "course": "sql",
+  "chapter": 4,
+  "n": 7,
+  "title": "Pivoting",
+  "minutes": 5,
+  "topic": "aggregates",
+  "goal": "Turn values into columns: one row per doctor, with a count for each status side by side.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "appointments",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "doctor",
+          "TEXT"
+        ],
+        [
+          "status",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Dr Rao",
+          "done"
+        ],
+        [
+          2,
+          "Dr Rao",
+          "missed"
+        ],
+        [
+          3,
+          "Dr Iyer",
+          "done"
+        ],
+        [
+          4,
+          "Dr Rao",
+          "done"
+        ],
+        [
+          5,
+          "Dr Iyer",
+          "missed"
+        ],
+        [
+          6,
+          "Dr Iyer",
+          "missed"
+        ],
+        [
+          7,
+          "Dr Rao",
+          "done"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A tall list",
+      "text": "Seven appointments for two doctors, each done or missed. Grouping by doctor and status gives one row per pair. Correct, but hard to compare: the numbers for one doctor are on different rows.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "appointments"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT doctor, status, COUNT(*) AS n\nFROM appointments\nGROUP BY doctor, status"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "doctor",
+            "status",
+            "n"
+          ],
+          "rows": [
+            [
+              "Dr Iyer",
+              "done",
+              1
+            ],
+            [
+              "Dr Iyer",
+              "missed",
+              2
+            ],
+            [
+              "Dr Rao",
+              "done",
+              3
+            ],
+            [
+              "Dr Rao",
+              "missed",
+              1
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT doctor, status, COUNT(*) AS n\nFROM appointments\nGROUP BY doctor, status"
+    },
+    {
+      "label": "concept",
+      "title": "A CASE that gives 1 or 0",
+      "text": "For each row, CASE WHEN status = 'done' THEN 1 ELSE 0 END gives 1 for a done appointment and 0 otherwise. SUM of those 1s and 0s counts the done ones. Group by doctor only, and the count becomes a column.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT doctor,\n  SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done\nFROM appointments\nGROUP BY doctor"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "mark",
+          "table": "appointments",
+          "rows": [
+            0,
+            2,
+            3,
+            6
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "doctor",
+            "done"
+          ],
+          "rows": [
+            [
+              "Dr Iyer",
+              1
+            ],
+            [
+              "Dr Rao",
+              3
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT doctor,\n  SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done\nFROM appointments\nGROUP BY doctor"
+    },
+    {
+      "label": "guess",
+      "title": "One column per status",
+      "text": "Add the same CASE for missed, as a second column.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "appointments"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT doctor,\n  SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  SUM(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments\nGROUP BY doctor"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ],
+      "guess": {
+        "question": "What is in the missed column for Dr Iyer?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM appointments WHERE doctor = 'Dr Iyer' AND status = 'missed'",
+        "right": "Dr Iyer missed appointments 5 and 6: 2.",
+        "wrong": "It is 2: appointments 5 and 6. Each missed row adds 1 to the missed column of its doctor."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "appointments",
+          "rows": [
+            4,
+            5
+          ],
+          "as": "miss"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "doctor",
+            "done",
+            "missed"
+          ],
+          "rows": [
+            [
+              "Dr Iyer",
+              1,
+              2
+            ],
+            [
+              "Dr Rao",
+              3,
+              1
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT doctor,\n  SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  SUM(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments\nGROUP BY doctor"
+    },
+    {
+      "label": "trap",
+      "title": "COUNT counts the zeros",
+      "text": "Swap SUM for COUNT and every column shows the doctor's total. COUNT counts every value that is not NULL, and 0 is a value. With COUNT, leave out ELSE 0 so the other rows give NULL, or keep SUM.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "appointments"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT doctor,\n  COUNT(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  COUNT(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments\nGROUP BY doctor"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "doctor",
+            "done",
+            "missed"
+          ],
+          "rows": [
+            [
+              "Dr Iyer",
+              3,
+              3
+            ],
+            [
+              "Dr Rao",
+              4,
+              4
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT doctor,\n  COUNT(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  COUNT(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments\nGROUP BY doctor"
+    }
+  ],
+  "recap": [
+    "A pivot turns the values of a column into columns of their own.",
+    "SUM(CASE WHEN ... THEN 1 ELSE 0 END) counts the rows that match, per group.",
+    "COUNT counts zeros too: with COUNT, leave out ELSE."
+  ],
+  "tryIt": {
+    "task": "Show one row per doctor with columns doctor, done and missed: how many appointments of each status. The query below counts the zeros: run it, then fix it.",
+    "starter": "SELECT doctor,\n  COUNT(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  COUNT(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments\nGROUP BY doctor;",
+    "solution": "SELECT doctor,\n  SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  SUM(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments\nGROUP BY doctor;",
+    "hints": [
+      {
+        "when": {
+          "sql": "count\\s*\\(\\s*case[\\s\\S]*else\\s+0"
+        },
+        "text": "COUNT counts the 0s as well, so every column is the total. Use SUM(CASE ... THEN 1 ELSE 0 END), or COUNT without ELSE 0."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return three columns: doctor, done and missed."
+      }
+    ],
+    "hint": "One SUM(CASE ...) per status, grouped by doctor.",
+    "expect": {
+      "columns": [
+        "doctor",
+        "done",
+        "missed"
+      ],
+      "rows": [
+        [
+          "Dr Iyer",
+          1,
+          2
+        ],
+        [
+          "Dr Rao",
+          3,
+          1
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-strings-m5",
+    "sql-aggregates-m3",
+    "sql-interview-e18"
+  ]
+}

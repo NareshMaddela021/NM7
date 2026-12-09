@@ -1,0 +1,380 @@
+{
+  "id": "sql-7-4",
+  "course": "sql",
+  "chapter": 7,
+  "n": 4,
+  "title": "CASE labels each row",
+  "minutes": 5,
+  "topic": "strings",
+  "goal": "CASE gives every row a label from rules checked top to bottom, and the first rule that is true wins.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "payments",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "customer",
+          "TEXT"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          250
+        ],
+        [
+          2,
+          "Ravi",
+          2500
+        ],
+        [
+          3,
+          "Meena",
+          800
+        ],
+        [
+          4,
+          "Kiran",
+          1999
+        ],
+        [
+          5,
+          "Divya",
+          4000
+        ],
+        [
+          6,
+          "Imran",
+          499
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Six payments",
+      "text": "Six payments from 250 to 4000. The finance team wants each one labelled: large from 2000, medium from 500, small below that.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "payments"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, amount\nFROM payments"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "amount"
+          ],
+          "rows": [
+            [
+              1,
+              250
+            ],
+            [
+              2,
+              2500
+            ],
+            [
+              3,
+              800
+            ],
+            [
+              4,
+              1999
+            ],
+            [
+              5,
+              4000
+            ],
+            [
+              6,
+              499
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id, amount\nFROM payments"
+    },
+    {
+      "label": "result",
+      "title": "One label per row",
+      "text": "CASE reads its WHEN lines top to bottom for each row and gives the THEN of the first one that is true. If none is true, it gives the ELSE. Watch the labels go on one by one.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band\nFROM payments"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "rank",
+          "column": "band",
+          "values": [
+            "small",
+            "large",
+            "medium",
+            "medium",
+            "large",
+            "small"
+          ]
+        }
+      ],
+      "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band\nFROM payments"
+    },
+    {
+      "label": "guess",
+      "title": "Swap the rules",
+      "text": "Someone writes the medium rule first: WHEN amount >= 500 THEN 'medium', then WHEN amount >= 2000 THEN 'large'.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 500 THEN 'medium'\n    WHEN amount >= 2000 THEN 'large'\n    ELSE 'small'\n  END AS band\nFROM payments"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        }
+      ],
+      "guess": {
+        "question": "What label does the 4000 payment get now?",
+        "options": [
+          "large",
+          "medium",
+          "small"
+        ],
+        "answer": 1,
+        "verify": "SELECT CASE WHEN 4000 >= 500 THEN 'medium' WHEN 4000 >= 2000 THEN 'large' ELSE 'small' END",
+        "right": "4000 >= 500 is true, so CASE stops at the first line. The large rule is never reached, for any row.",
+        "wrong": "It gets medium. 4000 >= 500 is already true, and CASE stops at the first true line, so the large rule is never reached."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "amount",
+            "band"
+          ],
+          "rows": [
+            [
+              1,
+              250,
+              "small"
+            ],
+            [
+              2,
+              2500,
+              "medium"
+            ],
+            [
+              3,
+              800,
+              "medium"
+            ],
+            [
+              4,
+              1999,
+              "medium"
+            ],
+            [
+              5,
+              4000,
+              "medium"
+            ],
+            [
+              6,
+              499,
+              "small"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 500 THEN 'medium'\n    WHEN amount >= 2000 THEN 'large'\n    ELSE 'small'\n  END AS band\nFROM payments"
+    },
+    {
+      "label": "trap",
+      "title": "No ELSE gives NULL",
+      "text": "Put the rules back in order but leave out ELSE. A payment that matches no WHEN gets NULL: the two small payments have no label at all. Always say what the rest should be.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n  END AS band\nFROM payments"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "amount",
+            "band"
+          ],
+          "rows": [
+            [
+              1,
+              250,
+              null
+            ],
+            [
+              2,
+              2500,
+              "large"
+            ],
+            [
+              3,
+              800,
+              "medium"
+            ],
+            [
+              4,
+              1999,
+              "medium"
+            ],
+            [
+              5,
+              4000,
+              "large"
+            ],
+            [
+              6,
+              499,
+              null
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n  END AS band\nFROM payments"
+    },
+    {
+      "label": "result",
+      "title": "Count by label",
+      "text": "A CASE can be grouped like any column: one row per band with its count. This is how reports turn numbers into ranges.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band,\n  COUNT(*) AS payments\nFROM payments\nGROUP BY band"
+        },
+        {
+          "type": "highlight",
+          "line": 6
+        },
+        {
+          "type": "result",
+          "columns": [
+            "band",
+            "payments"
+          ],
+          "rows": [
+            [
+              "large",
+              2
+            ],
+            [
+              "medium",
+              2
+            ],
+            [
+              "small",
+              2
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band,\n  COUNT(*) AS payments\nFROM payments\nGROUP BY band"
+    }
+  ],
+  "recap": [
+    "CASE WHEN ... THEN ... ELSE ... END gives each row one value.",
+    "The WHEN lines are checked in order; the first true one wins, so put the strictest first.",
+    "Without ELSE, a row that matches nothing gets NULL."
+  ],
+  "tryIt": {
+    "task": "Label each payment: large from 2000, medium from 500, small below 500 (columns id and band). The query below has the rules in the wrong order: run it, then fix it.",
+    "starter": "SELECT id,\n  CASE\n    WHEN amount >= 500 THEN 'medium'\n    WHEN amount >= 2000 THEN 'large'\n    ELSE 'small'\n  END AS band\nFROM payments;",
+    "solution": "SELECT id,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band\nFROM payments;",
+    "hints": [
+      {
+        "when": {
+          "sql": "when\\s+amount\\s*>=\\s*500[\\s\\S]*when\\s+amount\\s*>=\\s*2000"
+        },
+        "text": "CASE stops at the first true WHEN, and every large payment is also >= 500. Check >= 2000 first."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return id and band."
+      }
+    ],
+    "hint": "Put the >= 2000 rule above the >= 500 rule.",
+    "expect": {
+      "columns": [
+        "id",
+        "band"
+      ],
+      "rows": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "large"
+        ],
+        [
+          3,
+          "medium"
+        ],
+        [
+          4,
+          "medium"
+        ],
+        [
+          5,
+          "large"
+        ],
+        [
+          6,
+          "small"
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-strings-e8",
+    "sql-strings-e18",
+    "sql-strings-m13"
+  ]
+}

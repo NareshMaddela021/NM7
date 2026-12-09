@@ -1,0 +1,302 @@
+{
+  "id": "sql-5-6",
+  "course": "sql",
+  "chapter": 5,
+  "n": 6,
+  "title": "INTERSECT and EXCEPT",
+  "minutes": 5,
+  "topic": "subqueries",
+  "goal": "INTERSECT keeps rows found in both results; EXCEPT keeps rows of the first that are not in the second.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "sql_class",
+      "columns": [
+        [
+          "name",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          "Asha"
+        ],
+        [
+          "Ravi"
+        ],
+        [
+          "Meena"
+        ],
+        [
+          "Kiran"
+        ]
+      ]
+    },
+    {
+      "name": "python_class",
+      "columns": [
+        [
+          "name",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          "Ravi"
+        ],
+        [
+          "Kiran"
+        ],
+        [
+          "Divya"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Two classes",
+      "text": "Four students take the SQL class and three take Python. Some take both. UNION joined two lists; INTERSECT and EXCEPT compare them.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "sql_class"
+        },
+        {
+          "type": "show",
+          "table": "python_class"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "INTERSECT: in both",
+      "text": "INTERSECT keeps the rows that are in the first result and also in the second. Ravi and Kiran are in both classes.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name FROM sql_class\nINTERSECT\nSELECT name FROM python_class"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "mark",
+          "table": "sql_class",
+          "rows": [
+            1,
+            3
+          ],
+          "as": "match"
+        },
+        {
+          "type": "mark",
+          "table": "python_class",
+          "rows": [
+            0,
+            1
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Kiran"
+            ],
+            [
+              "Ravi"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name FROM sql_class\nINTERSECT\nSELECT name FROM python_class"
+    },
+    {
+      "label": "guess",
+      "title": "EXCEPT: in the first, not the second",
+      "text": "EXCEPT keeps the rows of the first result that are not in the second: SQL students who do not take Python.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name FROM sql_class\nEXCEPT\nSELECT name FROM python_class"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        }
+      ],
+      "guess": {
+        "question": "How many names does sql_class EXCEPT python_class give?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM (SELECT name FROM sql_class\nEXCEPT\nSELECT name FROM python_class)",
+        "right": "Asha and Meena. Ravi and Kiran are removed because they are in Python too.",
+        "wrong": "It is 2: Asha and Meena. Ravi and Kiran are in the Python list, so they are removed."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "sql_class",
+          "rows": [
+            0,
+            2
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "mark",
+          "table": "sql_class",
+          "rows": [
+            1,
+            3
+          ],
+          "as": "out"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Asha"
+            ],
+            [
+              "Meena"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name FROM sql_class\nEXCEPT\nSELECT name FROM python_class"
+    },
+    {
+      "label": "trap",
+      "title": "The order matters",
+      "text": "Swap the two sides and the question changes: Python students who do not take SQL. Only Divya. INTERSECT gives the same either way; EXCEPT does not.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name FROM python_class\nEXCEPT\nSELECT name FROM sql_class"
+        },
+        {
+          "type": "mark",
+          "table": "python_class",
+          "rows": [
+            2
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Divya"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name FROM python_class\nEXCEPT\nSELECT name FROM sql_class"
+    },
+    {
+      "label": "concept",
+      "title": "The same with NOT IN",
+      "text": "EXCEPT can also be written with NOT IN and a subquery, and older databases without EXCEPT need it that way. Two differences: EXCEPT and INTERSECT remove repeated rows, and they treat two NULLs as the same, while NOT IN returns nothing at all if the inner list holds a NULL.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name FROM sql_class\nWHERE name NOT IN (SELECT name\n                   FROM python_class)"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Asha"
+            ],
+            [
+              "Meena"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name FROM sql_class\nWHERE name NOT IN (SELECT name\n                   FROM python_class)"
+    }
+  ],
+  "recap": [
+    "INTERSECT: rows in both results.",
+    "EXCEPT: rows in the first result and not in the second; the order matters.",
+    "Both remove repeated rows, like UNION."
+  ],
+  "tryIt": {
+    "task": "List the students who take both SQL and Python (one column name). The query below joins the lists instead of comparing them: run it, then fix it.",
+    "starter": "SELECT name FROM sql_class\nUNION\nSELECT name FROM python_class;",
+    "solution": "SELECT name FROM sql_class\nINTERSECT\nSELECT name FROM python_class;",
+    "hints": [
+      {
+        "when": {
+          "sql": "\\bunion\\b"
+        },
+        "text": "UNION gives everyone in either class. To keep only the names in both, use INTERSECT."
+      },
+      {
+        "when": {
+          "sql": "\\bexcept\\b"
+        },
+        "text": "EXCEPT removes the names that are in both. You want the ones in both: INTERSECT."
+      }
+    ],
+    "hint": "INTERSECT keeps the names found in both lists.",
+    "expect": {
+      "columns": [
+        "name"
+      ],
+      "rows": [
+        [
+          "Kiran"
+        ],
+        [
+          "Ravi"
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-subqueries-e7",
+    "sql-subqueries-e10",
+    "sql-joins-h3"
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "id": "sql-4-6",
+  "course": "sql",
+  "chapter": 4,
+  "n": 6,
+  "title": "Row explosion",
+  "minutes": 5,
+  "topic": "aggregates",
+  "goal": "Join two lists to the same parent and every row is copied. Sum after that and the totals grow.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "customers",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha"
+        ],
+        [
+          2,
+          "Ravi"
+        ]
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          500
+        ],
+        [
+          2,
+          1,
+          300
+        ],
+        [
+          3,
+          2,
+          700
+        ]
+      ]
+    },
+    {
+      "name": "tickets",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "issue",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          "Late"
+        ],
+        [
+          2,
+          1,
+          "Refund"
+        ],
+        [
+          3,
+          2,
+          "Late"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Orders and tickets",
+      "text": "Two customers, their orders and their support tickets. Asha has 2 orders (500 and 300) and 2 tickets. Ravi has 1 order of 700 and 1 ticket.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "customers"
+        },
+        {
+          "type": "show",
+          "table": "orders"
+        },
+        {
+          "type": "show",
+          "table": "tickets"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Totals with one join",
+      "text": "Join customers to orders and add up: Asha 800, Ravi 700. One join to one list is safe: each order appears once.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "total"
+          ],
+          "rows": [
+            [
+              "Asha",
+              800
+            ],
+            [
+              "Ravi",
+              700
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name"
+    },
+    {
+      "label": "concept",
+      "title": "Add a second list",
+      "text": "Now join tickets as well, to show tickets in the same report. Look at Asha's rows before any sum: each of her 2 orders pairs with each of her 2 tickets, so 2 x 2 = 4 rows. Every order is there twice.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT c.name, o.amount, t.issue\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nWHERE c.id = 1"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            0,
+            1
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "mark",
+          "table": "tickets",
+          "rows": [
+            0,
+            1
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "amount",
+            "issue"
+          ],
+          "rows": [
+            [
+              "Asha",
+              500,
+              "Late"
+            ],
+            [
+              "Asha",
+              500,
+              "Refund"
+            ],
+            [
+              "Asha",
+              300,
+              "Late"
+            ],
+            [
+              "Asha",
+              300,
+              "Refund"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT c.name, o.amount, t.issue\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nWHERE c.id = 1"
+    },
+    {
+      "label": "guess",
+      "title": "Sum the copies",
+      "text": "Group these rows by name and add up o.amount, and count the tickets with COUNT(t.id).",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT c.name, SUM(o.amount) AS total,\n  COUNT(t.id) AS tickets\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nGROUP BY c.name"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            1
+          ]
+        }
+      ],
+      "guess": {
+        "question": "What total does Asha get now?",
+        "options": [
+          "800",
+          "1600",
+          "400"
+        ],
+        "answer": 1,
+        "verify": "SELECT SUM(o.amount) FROM customers c JOIN orders o ON o.customer_id = c.id JOIN tickets t ON t.customer_id = c.id WHERE c.name = 'Asha'",
+        "right": "Each order was copied once per ticket, so the sum doubles to 1600, and she shows 4 tickets instead of 2.",
+        "wrong": "It is 1600. Each order was copied once per ticket, so 500 and 300 are each added twice. Her ticket count also shows 4 instead of 2."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "total",
+            "tickets"
+          ],
+          "rows": [
+            [
+              "Asha",
+              1600,
+              4
+            ],
+            [
+              "Ravi",
+              700,
+              1
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT c.name, SUM(o.amount) AS total,\n  COUNT(t.id) AS tickets\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nGROUP BY c.name"
+    },
+    {
+      "label": "result",
+      "title": "Sum each list first",
+      "text": "The fix: add up each list on its own, one row per customer, and join those small results. Now each customer has exactly one row on every side, nothing is copied, and the numbers are right: Asha 800 and 2 tickets. WITH, used here to name the two steps, is chapter 5.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "WITH o AS (SELECT customer_id, SUM(amount) AS total\n  FROM orders GROUP BY customer_id),\nt AS (SELECT customer_id, COUNT(*) AS tickets\n  FROM tickets GROUP BY customer_id)\nSELECT c.name, o.total, t.tickets\nFROM customers c\nJOIN o ON o.customer_id = c.id\nJOIN t ON t.customer_id = c.id"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            2
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "total",
+            "tickets"
+          ],
+          "rows": [
+            [
+              "Asha",
+              800,
+              2
+            ],
+            [
+              "Ravi",
+              700,
+              1
+            ]
+          ]
+        }
+      ],
+      "sql": "WITH o AS (SELECT customer_id, SUM(amount) AS total\n  FROM orders GROUP BY customer_id),\nt AS (SELECT customer_id, COUNT(*) AS tickets\n  FROM tickets GROUP BY customer_id)\nSELECT c.name, o.total, t.tickets\nFROM customers c\nJOIN o ON o.customer_id = c.id\nJOIN t ON t.customer_id = c.id"
+    }
+  ],
+  "recap": [
+    "Joining two lists to the same parent pairs every row of one with every row of the other.",
+    "Sums and counts taken after that are too big.",
+    "Aggregate each list first, then join one row per key."
+  ],
+  "tryIt": {
+    "task": "Show each customer's total order amount (columns name and total). The query below joins tickets too and doubles Asha: run it, then fix it.",
+    "starter": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nGROUP BY c.name;",
+    "solution": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name;",
+    "hints": [
+      {
+        "when": {
+          "sql": "join\\s+tickets"
+        },
+        "text": "Joining tickets copies each order once per ticket, so Asha's total doubles. The question needs only orders: drop the tickets join."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return name and total."
+      }
+    ],
+    "hint": "Join only the table you are adding up.",
+    "expect": {
+      "columns": [
+        "name",
+        "total"
+      ],
+      "rows": [
+        [
+          "Asha",
+          800
+        ],
+        [
+          "Ravi",
+          700
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-joins-m15",
+    "sql-aggregates-h1",
+    "sql-joins-h4"
+  ]
+}

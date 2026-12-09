@@ -1,0 +1,438 @@
+{
+  "id": "sql-6-5",
+  "course": "sql",
+  "chapter": 6,
+  "n": 5,
+  "title": "Running totals",
+  "minutes": 5,
+  "topic": "windows",
+  "goal": "SUM with ORDER BY in the window adds up as it goes: a running total, per group if you partition.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "sales",
+      "columns": [
+        [
+          "day",
+          "TEXT"
+        ],
+        [
+          "store",
+          "TEXT"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          "2026-03-01",
+          "Pune",
+          500
+        ],
+        [
+          "2026-03-01",
+          "Goa",
+          200
+        ],
+        [
+          "2026-03-02",
+          "Pune",
+          300
+        ],
+        [
+          "2026-03-02",
+          "Goa",
+          400
+        ],
+        [
+          "2026-03-03",
+          "Pune",
+          700
+        ],
+        [
+          "2026-03-03",
+          "Goa",
+          100
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Daily sales, two stores",
+      "text": "Three days of sales for two stores, Pune and Goa. The owner wants the money so far after each day: a running total.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "sales"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT day, amount\nFROM sales\nWHERE store = 'Pune'\nORDER BY day"
+        },
+        {
+          "type": "mark",
+          "table": "sales",
+          "rows": [
+            0,
+            2,
+            4
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "amount"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              500
+            ],
+            [
+              "2026-03-02",
+              300
+            ],
+            [
+              "2026-03-03",
+              700
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT day, amount\nFROM sales\nWHERE store = 'Pune'\nORDER BY day",
+      "ordered": true
+    },
+    {
+      "label": "guess",
+      "title": "ORDER BY inside OVER",
+      "text": "SUM(amount) OVER (ORDER BY day) adds up every row from the first day up to the current one. The window grows by one row as it goes down.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT day, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nWHERE store = 'Pune'\nORDER BY day"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        }
+      ],
+      "guess": {
+        "question": "What is Pune's running total on 2026-03-03?",
+        "options": [
+          "700",
+          "1000",
+          "1500"
+        ],
+        "answer": 2,
+        "verify": "SELECT SUM(amount) FROM sales WHERE store = 'Pune'",
+        "right": "500 + 300 + 700 = 1500: the day's 700 plus everything before it.",
+        "wrong": "It is 1500: 500 + 300 + 700. The running total adds the day's amount to everything before it."
+      },
+      "reveal": [
+        {
+          "type": "rank",
+          "column": "running",
+          "values": [
+            500,
+            800,
+            1500
+          ]
+        }
+      ],
+      "sql": "SELECT day, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nWHERE store = 'Pune'\nORDER BY day",
+      "ordered": true
+    },
+    {
+      "label": "result",
+      "title": "One running total per store",
+      "text": "For both stores, add PARTITION BY store. The total starts again from 0 for each store: Goa runs 200, 600, 700 while Pune runs 500, 800, 1500.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "sales"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (\n    PARTITION BY store ORDER BY day) AS running\nFROM sales\nORDER BY store, day"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "store",
+            "amount",
+            "running"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "Goa",
+              200,
+              200
+            ],
+            [
+              "2026-03-02",
+              "Goa",
+              400,
+              600
+            ],
+            [
+              "2026-03-03",
+              "Goa",
+              100,
+              700
+            ],
+            [
+              "2026-03-01",
+              "Pune",
+              500,
+              500
+            ],
+            [
+              "2026-03-02",
+              "Pune",
+              300,
+              800
+            ],
+            [
+              "2026-03-03",
+              "Pune",
+              700,
+              1500
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (\n    PARTITION BY store ORDER BY day) AS running\nFROM sales\nORDER BY store, day",
+      "ordered": true
+    },
+    {
+      "label": "trap",
+      "title": "Ties share a total",
+      "text": "Leave out the partition and order only by day. Two rows share each day, and by default the window takes in every row with the same day at once, so both rows of a day show the same total: 700, 700, 1400, 1400. That is the default frame, RANGE: rows that tie are added together.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nORDER BY day, store"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "store",
+            "amount",
+            "running"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "Goa",
+              200,
+              700
+            ],
+            [
+              "2026-03-01",
+              "Pune",
+              500,
+              700
+            ],
+            [
+              "2026-03-02",
+              "Goa",
+              400,
+              1400
+            ],
+            [
+              "2026-03-02",
+              "Pune",
+              300,
+              1400
+            ],
+            [
+              "2026-03-03",
+              "Goa",
+              100,
+              2200
+            ],
+            [
+              "2026-03-03",
+              "Pune",
+              700,
+              2200
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nORDER BY day, store",
+      "ordered": true
+    },
+    {
+      "label": "result",
+      "title": "ROWS: one row at a time",
+      "text": "To add one row at a time, give a full order with no ties (day, then store) and say ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: from the first row up to this row. Now every row has its own total and the last one is the grand total, 2200.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (\n    ORDER BY day, store\n    ROWS BETWEEN UNBOUNDED PRECEDING\n      AND CURRENT ROW) AS running\nFROM sales\nORDER BY day, store"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "store",
+            "amount",
+            "running"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "Goa",
+              200,
+              200
+            ],
+            [
+              "2026-03-01",
+              "Pune",
+              500,
+              700
+            ],
+            [
+              "2026-03-02",
+              "Goa",
+              400,
+              1100
+            ],
+            [
+              "2026-03-02",
+              "Pune",
+              300,
+              1400
+            ],
+            [
+              "2026-03-03",
+              "Goa",
+              100,
+              1500
+            ],
+            [
+              "2026-03-03",
+              "Pune",
+              700,
+              2200
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (\n    ORDER BY day, store\n    ROWS BETWEEN UNBOUNDED PRECEDING\n      AND CURRENT ROW) AS running\nFROM sales\nORDER BY day, store",
+      "ordered": true
+    }
+  ],
+  "recap": [
+    "SUM(x) OVER (ORDER BY ...) is a running total.",
+    "PARTITION BY restarts it for each group.",
+    "Rows that tie on the ORDER BY share a total; add a tie-breaker and ROWS to go row by row."
+  ],
+  "tryIt": {
+    "task": "Show day, store, amount and running: each store's running total by day. The query below runs one total across both stores: run it, then fix it.",
+    "starter": "SELECT day, store, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales;",
+    "solution": "SELECT day, store, amount,\n  SUM(amount) OVER (PARTITION BY store ORDER BY day) AS running\nFROM sales;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*partition)"
+        },
+        "text": "Without PARTITION BY one total runs across both stores, and rows on the same day share it. Add PARTITION BY store before ORDER BY day."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return day, store, amount and running."
+      }
+    ],
+    "hint": "SUM(amount) OVER (PARTITION BY store ORDER BY day).",
+    "expect": {
+      "columns": [
+        "day",
+        "store",
+        "amount",
+        "running"
+      ],
+      "rows": [
+        [
+          "2026-03-01",
+          "Goa",
+          200,
+          200
+        ],
+        [
+          "2026-03-02",
+          "Goa",
+          400,
+          600
+        ],
+        [
+          "2026-03-03",
+          "Goa",
+          100,
+          700
+        ],
+        [
+          "2026-03-01",
+          "Pune",
+          500,
+          500
+        ],
+        [
+          "2026-03-02",
+          "Pune",
+          300,
+          800
+        ],
+        [
+          "2026-03-03",
+          "Pune",
+          700,
+          1500
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-windows-e5",
+    "sql-windows-m6",
+    "sql-windows-m11"
+  ]
+}

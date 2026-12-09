@@ -1,0 +1,358 @@
+{
+  "id": "sql-10-3",
+  "course": "sql",
+  "chapter": 10,
+  "n": 3,
+  "title": "Pagination that holds up",
+  "minutes": 5,
+  "topic": "select",
+  "goal": "LIMIT with OFFSET skips rows and slips when new rows arrive. Keyset pagination continues from the last row you saw.",
+  "scene": "tables",
+  "ordered": true,
+  "tables": [
+    {
+      "name": "posts",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "title",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Hello nm7"
+        ],
+        [
+          2,
+          "My first SQL win"
+        ],
+        [
+          3,
+          "Joins finally clicked"
+        ],
+        [
+          4,
+          "Week 2 streak"
+        ],
+        [
+          5,
+          "Mock test done"
+        ],
+        [
+          6,
+          "Got an interview"
+        ],
+        [
+          7,
+          "Window functions"
+        ],
+        [
+          8,
+          "Offer letter"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "result",
+      "title": "Page 1",
+      "text": "A feed shows posts newest first, 3 per page. Page 1 is ORDER BY id DESC LIMIT 3: posts 8, 7 and 6.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "posts"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "posts",
+          "rows": [
+            7,
+            6,
+            5
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "title"
+          ],
+          "rows": [
+            [
+              8,
+              "Offer letter"
+            ],
+            [
+              7,
+              "Window functions"
+            ],
+            [
+              6,
+              "Got an interview"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3"
+    },
+    {
+      "label": "result",
+      "title": "Page 2 with OFFSET",
+      "text": "Page 2 adds OFFSET 3: skip 3 rows, then take 3. Posts 5, 4 and 3. To skip, the database still finds and throws away the first 3 rows; for page 1000 it throws away 2997.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "posts"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3 OFFSET 3"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "mark",
+          "table": "posts",
+          "rows": [
+            7,
+            6,
+            5
+          ],
+          "as": "dim"
+        },
+        {
+          "type": "mark",
+          "table": "posts",
+          "rows": [
+            4,
+            3,
+            2
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "title"
+          ],
+          "rows": [
+            [
+              5,
+              "Mock test done"
+            ],
+            [
+              4,
+              "Week 2 streak"
+            ],
+            [
+              3,
+              "Joins finally clicked"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3 OFFSET 3"
+    },
+    {
+      "label": "guess",
+      "title": "A new post arrives",
+      "text": "You are reading page 1 when someone writes post 9. Then you tap Next, and the app asks for OFFSET 3 again.",
+      "exec": "INSERT INTO posts VALUES (9, 'Placed!')",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "posts"
+        },
+        {
+          "type": "type",
+          "sql": "INSERT INTO posts VALUES (9, 'Placed!')"
+        },
+        {
+          "type": "hide",
+          "table": "posts"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3 OFFSET 3"
+        }
+      ],
+      "guess": {
+        "question": "Which post do you see a second time?",
+        "options": [
+          "6",
+          "5",
+          "None"
+        ],
+        "answer": 0,
+        "verify": "SELECT id FROM posts ORDER BY id DESC LIMIT 1 OFFSET 3",
+        "right": "Post 9 pushed every post down one place, so OFFSET 3 now starts at 6, which you already saw. Deleting a post would make you skip one instead.",
+        "wrong": "Post 6 appears again. Post 9 pushed everything down one place, so OFFSET 3 now starts at 6. A deleted post would make you skip one instead."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "title"
+          ],
+          "rows": [
+            [
+              6,
+              "Got an interview"
+            ],
+            [
+              5,
+              "Mock test done"
+            ],
+            [
+              4,
+              "Week 2 streak"
+            ]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "result",
+          "rows": [
+            0
+          ],
+          "as": "stale"
+        }
+      ],
+      "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3 OFFSET 3"
+    },
+    {
+      "label": "result",
+      "title": "Continue from the last row",
+      "text": "Keyset pagination remembers the last id you saw (6) and asks for what comes after it: WHERE id < 6 ORDER BY id DESC LIMIT 3. New posts do not shift it, and with an index on id the database jumps straight to 6 instead of counting from the top.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, title FROM posts\nWHERE id < 6\nORDER BY id DESC\nLIMIT 3"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "title"
+          ],
+          "rows": [
+            [
+              5,
+              "Mock test done"
+            ],
+            [
+              4,
+              "Week 2 streak"
+            ],
+            [
+              3,
+              "Joins finally clicked"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id, title FROM posts\nWHERE id < 6\nORDER BY id DESC\nLIMIT 3"
+    },
+    {
+      "label": "trap",
+      "title": "The key must be unique",
+      "text": "Keyset needs an order with no ties. Sorting by created time alone, two posts made in the same second could be skipped. Add the id as a tie-breaker and compare both: WHERE (created, id) < (last_created, last_id) ORDER BY created DESC, id DESC.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT id, title FROM posts\nWHERE (created, id) < (?, ?)\nORDER BY created DESC, id DESC\nLIMIT 3"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "LIMIT n OFFSET m skips m rows; deep pages are slow and new rows shift the pages.",
+    "Keyset: WHERE key < last key seen, ORDER BY key DESC, LIMIT n.",
+    "The key needs a fixed, unique order; add the id as a tie-breaker."
+  ],
+  "tryIt": {
+    "task": "Page 1 showed posts 8, 7 and 6. Get the next 3 posts, newest first, with keyset pagination (columns id and title). The starter forgot something: run it, then fix it.",
+    "starter": "SELECT id, title FROM posts\nWHERE id < 6\nLIMIT 3;",
+    "solution": "SELECT id, title FROM posts\nWHERE id < 6\nORDER BY id DESC\nLIMIT 3;",
+    "ordered": true,
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*order\\s+by)"
+        },
+        "text": "Without ORDER BY there is no \"next\": LIMIT takes whichever 3 rows come first, here the oldest. Add ORDER BY id DESC before LIMIT."
+      },
+      {
+        "when": {
+          "sql": "offset"
+        },
+        "text": "Use the last id seen instead of OFFSET: WHERE id < 6."
+      }
+    ],
+    "hint": "WHERE id < 6 ORDER BY id DESC LIMIT 3.",
+    "expect": {
+      "columns": [
+        "id",
+        "title"
+      ],
+      "rows": [
+        [
+          5,
+          "Mock test done"
+        ],
+        [
+          4,
+          "Week 2 streak"
+        ],
+        [
+          3,
+          "Joins finally clicked"
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-select-m3",
+    "sql-select-h1",
+    "sql-select-m12"
+  ]
+}

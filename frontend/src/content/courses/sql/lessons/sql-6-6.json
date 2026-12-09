@@ -1,0 +1,324 @@
+{
+  "id": "sql-6-6",
+  "course": "sql",
+  "chapter": 6,
+  "n": 6,
+  "title": "LAG and LEAD",
+  "minutes": 5,
+  "topic": "windows",
+  "goal": "LAG reads a value from the row before, LEAD from the row after: compare each day with the one next to it.",
+  "scene": "tables",
+  "ordered": true,
+  "tables": [
+    {
+      "name": "daily",
+      "columns": [
+        [
+          "day",
+          "TEXT"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          "2026-03-01",
+          500
+        ],
+        [
+          "2026-03-02",
+          650
+        ],
+        [
+          "2026-03-03",
+          600
+        ],
+        [
+          "2026-03-04",
+          900
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Up or down?",
+      "text": "A shop's sales for four days. Did each day do better or worse than the day before? For that each row needs the previous row's amount next to it.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "daily"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT day, amount\nFROM daily\nORDER BY day"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "amount"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              500
+            ],
+            [
+              "2026-03-02",
+              650
+            ],
+            [
+              "2026-03-03",
+              600
+            ],
+            [
+              "2026-03-04",
+              900
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT day, amount\nFROM daily\nORDER BY day"
+    },
+    {
+      "label": "result",
+      "title": "LAG looks back",
+      "text": "LAG(amount) OVER (ORDER BY day) takes amount from the row before, in day order. The first day has no row before it, so it gets NULL.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT day, amount,\n  LAG(amount) OVER (ORDER BY day) AS prev\nFROM daily\nORDER BY day"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "rank",
+          "column": "prev",
+          "values": [
+            null,
+            500,
+            650,
+            600
+          ]
+        }
+      ],
+      "sql": "SELECT day, amount,\n  LAG(amount) OVER (ORDER BY day) AS prev\nFROM daily\nORDER BY day"
+    },
+    {
+      "label": "guess",
+      "title": "The change",
+      "text": "Subtract the two: amount - LAG(amount) is the change from the day before.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT day, amount,\n  LAG(amount) OVER (ORDER BY day) AS prev,\n  amount - LAG(amount) OVER (ORDER BY day)\n    AS change\nFROM daily\nORDER BY day"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        }
+      ],
+      "guess": {
+        "question": "What is the change on 2026-03-03?",
+        "options": [
+          "50",
+          "-50",
+          "600"
+        ],
+        "answer": 1,
+        "verify": "SELECT c FROM (SELECT day, amount - LAG(amount) OVER (ORDER BY day) AS c FROM daily) WHERE day = '2026-03-03'",
+        "right": "600 - 650 = -50: a slightly worse day.",
+        "wrong": "It is -50: 600 that day minus 650 the day before."
+      },
+      "reveal": [
+        {
+          "type": "rank",
+          "column": "change",
+          "values": [
+            null,
+            150,
+            -50,
+            300
+          ]
+        }
+      ],
+      "sql": "SELECT day, amount,\n  LAG(amount) OVER (ORDER BY day) AS prev,\n  amount - LAG(amount) OVER (ORDER BY day)\n    AS change\nFROM daily\nORDER BY day"
+    },
+    {
+      "label": "result",
+      "title": "LEAD looks ahead",
+      "text": "LEAD does the same in the other direction: the value from the next row. Now the last day has nothing after it and gets NULL.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT day, amount,\n  LEAD(amount) OVER (ORDER BY day) AS next\nFROM daily\nORDER BY day"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "amount"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              500
+            ],
+            [
+              "2026-03-02",
+              650
+            ],
+            [
+              "2026-03-03",
+              600
+            ],
+            [
+              "2026-03-04",
+              900
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "SELECT day, amount\nFROM daily\nORDER BY day"
+        },
+        {
+          "type": "rank",
+          "column": "next",
+          "values": [
+            650,
+            600,
+            900,
+            null
+          ]
+        }
+      ],
+      "sql": "SELECT day, amount,\n  LEAD(amount) OVER (ORDER BY day) AS next\nFROM daily\nORDER BY day"
+    },
+    {
+      "label": "trap",
+      "title": "A default that lies",
+      "text": "LAG(amount, 1, 0) means one row back, and 0 when there is none. It removes the NULL, but now the first day shows a change of +500, as if sales jumped from nothing. There was no day before; NULL says that honestly.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT day, amount,\n  amount - LAG(amount, 1, 0) OVER (ORDER BY day)\n    AS change\nFROM daily\nORDER BY day"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "amount",
+            "change"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              500,
+              500
+            ],
+            [
+              "2026-03-02",
+              650,
+              150
+            ],
+            [
+              "2026-03-03",
+              600,
+              -50
+            ],
+            [
+              "2026-03-04",
+              900,
+              300
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT day, amount,\n  amount - LAG(amount, 1, 0) OVER (ORDER BY day)\n    AS change\nFROM daily\nORDER BY day"
+    }
+  ],
+  "recap": [
+    "LAG(col) reads col from the row before; LEAD(col) from the row after.",
+    "The order comes from OVER (ORDER BY ...); PARTITION BY keeps it inside each group.",
+    "The first (LAG) or last (LEAD) row gets NULL unless you give a default."
+  ],
+  "tryIt": {
+    "task": "Show each day, its amount and the previous day's amount (columns day, amount, prev). The query below looks the wrong way: run it, then fix it.",
+    "starter": "SELECT day, amount,\n  LEAD(amount) OVER (ORDER BY day) AS prev\nFROM daily\nORDER BY day;",
+    "solution": "SELECT day, amount,\n  LAG(amount) OVER (ORDER BY day) AS prev\nFROM daily\nORDER BY day;",
+    "ordered": true,
+    "hints": [
+      {
+        "when": {
+          "sql": "lead\\s*\\("
+        },
+        "text": "LEAD reads the next row. The previous day is LAG(amount) OVER (ORDER BY day)."
+      },
+      {
+        "when": {
+          "sql": "desc"
+        },
+        "text": "Keep the window in day order: OVER (ORDER BY day)."
+      }
+    ],
+    "hint": "LAG(amount) OVER (ORDER BY day) gives the row before.",
+    "expect": {
+      "columns": [
+        "day",
+        "amount",
+        "prev"
+      ],
+      "rows": [
+        [
+          "2026-03-01",
+          500,
+          null
+        ],
+        [
+          "2026-03-02",
+          650,
+          500
+        ],
+        [
+          "2026-03-03",
+          600,
+          650
+        ],
+        [
+          "2026-03-04",
+          900,
+          600
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-windows-e6",
+    "sql-windows-m4",
+    "sql-windows-e20"
+  ]
+}

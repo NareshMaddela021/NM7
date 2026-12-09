@@ -1,0 +1,320 @@
+{
+  "id": "sql-4-4",
+  "course": "sql",
+  "chapter": 4,
+  "n": 4,
+  "title": "WHERE vs HAVING",
+  "minutes": 5,
+  "topic": "aggregates",
+  "goal": "WHERE drops rows before grouping, HAVING drops groups after. Same table, different answers.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "customer",
+          "TEXT"
+        ],
+        [
+          "status",
+          "TEXT"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "delivered",
+          450
+        ],
+        [
+          2,
+          "Ravi",
+          "cancelled",
+          1200
+        ],
+        [
+          3,
+          "Asha",
+          "delivered",
+          300
+        ],
+        [
+          4,
+          "Ravi",
+          "delivered",
+          250
+        ],
+        [
+          5,
+          "Meena",
+          "delivered",
+          800
+        ],
+        [
+          6,
+          "Asha",
+          "cancelled",
+          900
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Delivered money only",
+      "text": "The shop wants each customer's delivered total. Two orders were cancelled: Ravi's 1200 and Asha's 900. Money from cancelled orders must not count.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "orders"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "WHERE works first, on rows",
+      "text": "WHERE status = 'delivered' runs on each row before any group is made. The two cancelled rows are crossed out, and only delivered rows go into the buckets: Asha 750, Meena 800, Ravi 250.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            1,
+            5
+          ],
+          "as": "out"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer",
+            "total"
+          ],
+          "rows": [
+            [
+              "Asha",
+              750
+            ],
+            [
+              "Meena",
+              800
+            ],
+            [
+              "Ravi",
+              250
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer"
+    },
+    {
+      "label": "guess",
+      "title": "Then HAVING, on groups",
+      "text": "Now keep only the customers whose delivered total is 700 or more. That is a test on each group's SUM, so it goes in HAVING, after GROUP BY.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        }
+      ],
+      "guess": {
+        "question": "Which customers are left?",
+        "options": [
+          "Asha and Meena",
+          "Meena only",
+          "Asha, Meena and Ravi"
+        ],
+        "answer": 0,
+        "right": "Asha has 750 and Meena 800. Ravi's delivered total is only 250, so his group is dropped.",
+        "wrong": "Asha (750) and Meena (800) stay. Ravi's delivered total is 250, so his group is dropped."
+      },
+      "reveal": [
+        {
+          "type": "filter",
+          "rows": [
+            2
+          ]
+        }
+      ],
+      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700"
+    },
+    {
+      "label": "trap",
+      "title": "Forget the WHERE",
+      "text": "Drop the WHERE and keep only HAVING. Now the cancelled orders are added in: Ravi's cancelled 1200 lifts him to 1450 and he passes, and Asha shows 1650. HAVING cannot fix that, because by then the rows are already summed. WHERE decides which rows count; HAVING decides which groups stay.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "orders"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) >= 700"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer",
+            "total"
+          ],
+          "rows": [
+            [
+              "Asha",
+              1650
+            ],
+            [
+              "Meena",
+              800
+            ],
+            [
+              "Ravi",
+              1450
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) >= 700"
+    },
+    {
+      "label": "concept",
+      "title": "The order they run in",
+      "text": "Put both back and sort. The database runs the clauses in this order: FROM, WHERE, GROUP BY, HAVING, then SELECT and ORDER BY. That is why WHERE never sees a sum and ORDER BY can use the name total.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700\nORDER BY total DESC"
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            1,
+            5
+          ],
+          "as": "out"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2,
+            3,
+            4,
+            0,
+            5
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer",
+            "total"
+          ],
+          "rows": [
+            [
+              "Meena",
+              800
+            ],
+            [
+              "Asha",
+              750
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700\nORDER BY total DESC",
+      "ordered": true
+    }
+  ],
+  "recap": [
+    "WHERE filters rows before they are grouped.",
+    "HAVING filters groups after the aggregates are worked out.",
+    "Order of work: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY."
+  ],
+  "tryIt": {
+    "task": "Show each customer whose delivered orders add up to 700 or more, with that total (columns customer and total). The query below counts cancelled orders too: run it, then fix it.",
+    "starter": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) >= 700;",
+    "solution": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*\\bwhere\\b)"
+        },
+        "text": "Cancelled orders are added in. Drop them first with WHERE status = 'delivered', before GROUP BY."
+      },
+      {
+        "when": {
+          "sql": "having[\\s\\S]*status"
+        },
+        "text": "status is a row value: test it in WHERE, before grouping. HAVING is for the group's SUM."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return customer and total."
+      }
+    ],
+    "hint": "WHERE for the rows that count, HAVING for the groups that stay.",
+    "expect": {
+      "columns": [
+        "customer",
+        "total"
+      ],
+      "rows": [
+        [
+          "Asha",
+          750
+        ],
+        [
+          "Meena",
+          800
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-aggregates-m7",
+    "sql-aggregates-m16",
+    "sql-aggregates-h3"
+  ]
+}

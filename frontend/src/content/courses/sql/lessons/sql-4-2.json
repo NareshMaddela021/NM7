@@ -1,0 +1,294 @@
+{
+  "id": "sql-4-2",
+  "course": "sql",
+  "chapter": 4,
+  "n": 2,
+  "title": "GROUP BY makes buckets",
+  "minutes": 5,
+  "topic": "aggregates",
+  "goal": "GROUP BY drops rows into buckets by a column, and each bucket becomes one row of the result.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "customer",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Pune",
+          450
+        ],
+        [
+          2,
+          "Ravi",
+          "Chennai",
+          1200
+        ],
+        [
+          3,
+          "Asha",
+          "Pune",
+          300
+        ],
+        [
+          4,
+          "Meena",
+          "Pune",
+          800
+        ],
+        [
+          5,
+          "Ravi",
+          "Chennai",
+          250
+        ],
+        [
+          6,
+          "Asha",
+          "Pune",
+          150
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "One total is not enough",
+      "text": "Last lesson SUM(amount) gave one total for the whole table. Now the shop wants a total per customer. Three customers placed six orders: Asha three, Ravi two, Meena one.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "orders"
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Rows drop into buckets",
+      "text": "GROUP BY customer makes one bucket per different customer and drops every row into the bucket of its customer, one by one. Nothing is added up yet: the rows are only sorted into buckets.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "group",
+          "table": "orders",
+          "by": "customer"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Each bucket becomes one row",
+      "text": "Now the aggregate runs once per bucket. COUNT(*) counts the rows in each bucket, and each bucket gives exactly one row of the result: three buckets, three rows.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer",
+            "orders"
+          ],
+          "rows": [
+            [
+              "Asha",
+              3
+            ],
+            [
+              "Meena",
+              1
+            ],
+            [
+              "Ravi",
+              2
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer"
+    },
+    {
+      "label": "guess",
+      "title": "What is Asha's total?",
+      "text": "Add SUM(amount): it adds the amounts inside each bucket separately.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT customer, COUNT(*) AS orders,\n  SUM(amount) AS total\nFROM orders\nGROUP BY customer"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        }
+      ],
+      "guess": {
+        "question": "What is the total in Asha's row?",
+        "options": [
+          "900",
+          "1100",
+          "3150"
+        ],
+        "answer": 0,
+        "verify": "SELECT SUM(amount) FROM orders WHERE customer = 'Asha'",
+        "right": "Her bucket holds 450, 300 and 150: 900. 3150 is the whole table.",
+        "wrong": "It is 900. SUM adds only the rows in Asha's bucket: 450 + 300 + 150. 3150 would be the whole table."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "customer",
+            "orders",
+            "total"
+          ],
+          "rows": [
+            [
+              "Asha",
+              3,
+              900
+            ],
+            [
+              "Meena",
+              1,
+              800
+            ],
+            [
+              "Ravi",
+              2,
+              1450
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT customer, COUNT(*) AS orders,\n  SUM(amount) AS total\nFROM orders\nGROUP BY customer"
+    },
+    {
+      "label": "result",
+      "title": "Group by another column",
+      "text": "Change the bucket column and the answer changes shape. GROUP BY city gives one row per city: Pune has four orders and Chennai two. The column you group by is the one you can show next to the aggregates.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "orders"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT city, COUNT(*) AS orders,\n  SUM(amount) AS total\nFROM orders\nGROUP BY city"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            3
+          ]
+        },
+        {
+          "type": "group",
+          "table": "orders",
+          "by": "city"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "city",
+            "orders",
+            "total"
+          ],
+          "rows": [
+            [
+              "Chennai",
+              2,
+              1450
+            ],
+            [
+              "Pune",
+              4,
+              1700
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT city, COUNT(*) AS orders,\n  SUM(amount) AS total\nFROM orders\nGROUP BY city"
+    }
+  ],
+  "recap": [
+    "GROUP BY puts the rows into one bucket per different value.",
+    "The aggregates run once per bucket; each bucket gives one result row.",
+    "Show the grouped column next to the aggregates."
+  ],
+  "tryIt": {
+    "task": "Show each city with the number of orders from it (columns city and orders). The query below forgot something: run it, then fix it.",
+    "starter": "SELECT city, COUNT(*) AS orders\nFROM orders;",
+    "solution": "SELECT city, COUNT(*) AS orders\nFROM orders\nGROUP BY city;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*group\\s+by)"
+        },
+        "text": "Without GROUP BY all six rows are one bucket, so you get one row. Add GROUP BY city."
+      },
+      {
+        "when": {
+          "sql": "group\\s+by\\s+customer"
+        },
+        "text": "Group by the column you want one row for: city."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return two columns: city and orders."
+      }
+    ],
+    "hint": "One row per city: GROUP BY city, and COUNT(*) per bucket.",
+    "expect": {
+      "columns": [
+        "city",
+        "orders"
+      ],
+      "rows": [
+        [
+          "Chennai",
+          2
+        ],
+        [
+          "Pune",
+          4
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-aggregates-e6",
+    "sql-aggregates-e8",
+    "sql-aggregates-e15"
+  ]
+}
