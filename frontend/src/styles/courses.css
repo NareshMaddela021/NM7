@@ -337,8 +337,11 @@ button.cx-lesson:hover { background: var(--sunken); }
 
 /* ---------- DSA, visually (DsaScene.jsx, CodeTryIt.jsx): the stage on the left, the code panel, tracker and race bar
    on the right (stacked on phones). Boxes, pointers, windows and bars move with CSS between recorded snapshots. ---------- */
-.dx-scene { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); gap: 18px; align-items: start; }
-@media (max-width: 900px) { .dx-scene { grid-template-columns: 1fr; } }
+/* DSA: the stage | a drag handle | the code panel (its width remembered, --dx-side); phones stack, no handle. */
+.dx-scene { display: grid; grid-template-columns: minmax(0, 1fr) 10px minmax(250px, var(--dx-side, 340px)); gap: 18px 8px; align-items: stretch; }
+.dx-scene > .dx-stage, .dx-scene > .dx-side { align-self: start; }
+.dx-scene > .pp-divider { align-self: stretch; min-height: 120px; }
+@media (max-width: 900px) { .dx-scene { grid-template-columns: 1fr; } .dx-scene > .pp-divider { display: none; } }
 .dx-stage { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .dx-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .dx-view { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -450,9 +453,15 @@ button.cx-lesson:hover { background: var(--sunken); }
 
 /* code panel, tracker, race bar, where it's used */
 .dx-code { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.dx-langs { display: flex; flex-wrap: wrap; gap: 4px; }
-.dx-lang { min-height: 32px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border2); background: var(--surface); color: var(--text2); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-.dx-lang[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.dx-code-bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dx-lang-pick select { min-height: 36px; width: auto; padding-top: 0; padding-bottom: 0; font-size: 13px; font-weight: 700; }
+.dx-code-tool { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border2); background: var(--surface); color: var(--text2); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.dx-code-tool[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.dx-lines.dx-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dx-code-big { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(27, 23, 48, .55); }
+.dx-code-big-in { display: flex; flex-direction: column; gap: 10px; width: min(1000px, 100%); max-height: calc(100dvh - 32px); padding: 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.dx-code-big-t { margin-right: auto; font-size: 15px; }
+.dx-code-big .dx-lines { flex: 1; overflow: auto; font-size: 16px; line-height: 1.6; }
 .dx-lines { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--ink); color: #e8e6f5; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; white-space: pre; overflow-x: auto; }
 .dx-lines.dx-plain { font-family: var(--font-body); white-space: pre-wrap; font-size: 13px; }
 .dx-line { display: block; padding: 0 6px; margin: 0 -6px; border-radius: 5px; transition: background .25s var(--ease); }

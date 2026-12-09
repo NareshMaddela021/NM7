@@ -3,11 +3,16 @@
 // of boxes with index labels and named pointers that slide (low, mid, high, i, j, left, right ...), swaps, greyed
 // discarded ranges with a dashed outline, a window, a found box that pops green and the scan highlight; hash buckets;
 // a stack of plates; a queue or deque; linked list nodes with arrows; tree nodes; graph nodes and edges with the visit
-// order; a grid; a DP table filling cell by cell; the recursion call stack. Right (below on phones): the code panel
-// (Plain steps, Python, Java, C++, JavaScript; the running line lit, a common mistake step's buggy line marked), the tracker box
-// with the live variables and the race bar (this way against the simple way). Moving things move with CSS between
+// order; a grid; a DP table filling cell by cell; the recursion call stack. Right (below on phones), past a drag handle
+// (its width remembered in this browser): the code panel (one compact list: Plain steps, Python, Java, C++, JavaScript;
+// Wrap long lines; Expand code, a larger view that still lights the running line; the running line lit, a common
+// mistake step's buggy line marked), the tracker box with the live variables and the race bar (this way against the simple way). Moving things move with CSS between
 // snapshots; prefers-reduced-motion turns that off (the same steps, no movement).
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { IcMaximize, IcMenu, IcX } from '../../../components/icons';
 import { CODE_LANGS, codeLines, raceOf, showValue } from '../../../lib/lessons/dsa/play';
+import Divider, { clampTo } from '../practice/problem/Divider';
 
 export const LANG_LABEL = { plain: 'Plain steps', python: 'Python', java: 'Java', cpp: 'C++', javascript: 'JavaScript' };
 
@@ -270,22 +275,69 @@ export function Stage({ frame }) {
   );
 }
 
-/** The code panel: Plain steps / Python / Java / C++ / JavaScript, the running line lit. */
+/** The code lines, the running line lit (also in the larger Expand code view). */
+function Lines({ lines, lang, wrap, testids = true }) {
+  return (
+    <pre className={`dx-lines${lang === 'plain' ? ' dx-plain' : ''}${wrap ? ' dx-wrap' : ''}`} data-lang={lang}>
+      {lines.map((l, k) => (
+        <span key={k} className="dx-line" data-hl={l.hl || undefined} data-bug={l.bug || undefined} data-testid={testids && l.hl ? 'dx-hl' : undefined}>{l.text || ' '}{'\n'}</span>
+      ))}
+    </pre>
+  );
+}
+
+/** One remembered choice of this browser (the code panel's width, wrap), blocked storage just means the default. */
+const remembered = (key, def) => { try { const v = localStorage.getItem(key); return v === null ? def : JSON.parse(v); } catch { return def; } };
+const remember = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage blocked: not remembered */ } };
+export const CODE_WIDTH = { key: 'nm7-dx-code-width', min: 250, max: 640, def: 340, step: 20 };
+const WRAP_KEY = 'nm7-dx-code-wrap';
+
+/** The code panel: the language in one compact list (Plain steps, Python, Java, C++, JavaScript), Wrap long lines,
+ *  Expand code (a larger view that still lights the running line, Esc or Close shuts it), the running line lit. */
 export function CodePanel({ lesson, frame, step, lang, onLang, t }) {
   const lines = codeLines(lesson, lang, frame, step);
+  const [wrap, setWrap] = useState(() => remembered(WRAP_KEY, false) === true);
+  const [big, setBig] = useState(false);
+  const closeBtn = useRef(null);
+  const opener = useRef(null);
+  useEffect(() => {
+    if (!big) return undefined;
+    closeBtn.current?.focus();
+    const esc = (e) => { if (e.key === 'Escape') setBig(false); };
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('keydown', esc); opener.current?.focus?.(); };
+  }, [big]);
+  const toggleWrap = () => { setWrap((w) => { remember(WRAP_KEY, !w); return !w; }); };
+  const langs = CODE_LANGS.filter((l) => lesson.code?.[l]);
+  const name = (l) => (l === 'plain' ? t('dx.plain') : LANG_LABEL[l]);
   return (
     <section className="dx-code" aria-label={t('dx.code')} data-testid="dx-code">
-      <div className="dx-langs" role="group" aria-label={t('dx.codeIn')}>
-        {CODE_LANGS.filter((l) => lesson.code?.[l]).map((l) => (
-          <button key={l} type="button" className="dx-lang" aria-pressed={lang === l} onClick={() => onLang(l)} data-testid={`dx-lang-${l}`}>{l === 'plain' ? t('dx.plain') : LANG_LABEL[l]}</button>
-        ))}
+      <div className="dx-code-bar">
+        <label className="dx-lang-pick">
+          <span className="sr-only">{t('dx.codeIn')}</span>
+          <select className="input" value={lang} onChange={(e) => onLang(e.target.value)} aria-label={t('dx.codeIn')} data-testid="dx-lang">
+            {langs.map((l) => <option key={l} value={l}>{name(l)}</option>)}
+          </select>
+        </label>
+        <button type="button" className="dx-code-tool" aria-pressed={wrap} onClick={toggleWrap} data-testid="dx-wrap"><IcMenu size={14} />{t('dx.wrap')}</button>
+        <button type="button" ref={opener} className="dx-code-tool" onClick={() => setBig(true)} data-testid="dx-expand"><IcMaximize size={14} />{t('dx.expand')}</button>
       </div>
-      <pre className={`dx-lines${lang === 'plain' ? ' dx-plain' : ''}`} data-lang={lang}>
-        {lines.map((l, k) => (
-          <span key={k} className="dx-line" data-hl={l.hl || undefined} data-bug={l.bug || undefined} data-testid={l.hl ? 'dx-hl' : undefined}>{l.text || ' '}{'\n'}</span>
-        ))}
-      </pre>
+      <Lines lines={lines} lang={lang} wrap={wrap} />
       {step?.bug && <p className="xs dx-bugnote" data-testid="dx-bugnote">{t('dx.bugLine')}</p>}
+      {big && createPortal(
+        <div className="dx-code-big" role="dialog" aria-modal="true" aria-label={`${t('dx.code')}: ${name(lang)}`} data-testid="dx-code-big">
+          <div className="dx-code-big-in">
+            <div className="dx-code-bar">
+              <strong className="dx-code-big-t">{t('dx.code')}: {name(lang)}</strong>
+              <button type="button" className="dx-code-tool" aria-pressed={wrap} onClick={toggleWrap}><IcMenu size={14} />{t('dx.wrap')}</button>
+              <button type="button" ref={closeBtn} className="dx-code-tool" onClick={() => setBig(false)} data-testid="dx-expand-close"><IcX size={14} />{t('dx.close')}</button>
+            </div>
+            <Lines lines={lines} lang={lang} wrap={wrap} testids={false} />
+            {step?.bug && <p className="xs dx-bugnote">{t('dx.bugLine')}</p>}
+          </div>
+        </div>,
+        document.body,
+      )}
     </section>
   );
 }
@@ -329,10 +381,24 @@ export function RaceBar({ lesson, frame, step, t }) {
 }
 
 /** One DSA snapshot with its code panel, tracker and race bar. */
+/** The code panel's width in this browser (wide screens; a drag handle between the stage and the panel). */
+function useCodeWidth() {
+  const fit = clampTo(CODE_WIDTH.min, CODE_WIDTH.max, CODE_WIDTH.def);
+  const [w, setW] = useState(() => fit(remembered(CODE_WIDTH.key, CODE_WIDTH.def)));
+  const set = useCallback((n) => { setW(n); remember(CODE_WIDTH.key, n); }, []);
+  return [w, set, fit];
+}
+/** The drag handle measures the panel's width from the scene's right edge. */
+const fromRight = (ev, box) => box.right - ev.clientX;
+
 export default function DsaScene({ lesson, frame, step, lang, onLang, t }) {
+  const box = useRef(null);
+  const [width, setWidth, fit] = useCodeWidth();
   return (
-    <div className="cx-scene dx-scene" data-scene="dsa" data-testid="cx-scene">
+    <div ref={box} className="cx-scene dx-scene" data-scene="dsa" data-testid="cx-scene" style={{ '--dx-side': `${width}px` }}>
       <Stage frame={frame} />
+      <Divider value={width} min={CODE_WIDTH.min} max={CODE_WIDTH.max} def={CODE_WIDTH.def} step={CODE_WIDTH.step} clamp={fit} set={setWidth} boxRef={box} measure={fromRight}
+        label={t('dx.resizeCode')} testid="dx-divider" />
       <div className="dx-side">
         <CodePanel lesson={lesson} frame={frame} step={step} lang={lang} onLang={onLang} t={t} />
         <Tracker frame={frame} t={t} />

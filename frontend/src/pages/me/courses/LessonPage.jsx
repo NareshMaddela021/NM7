@@ -208,11 +208,11 @@ function SteadyMeasure({ width, onMax, children }) {
     return () => ro.disconnect();
   }, [width, onMax, children]);
   if (!host) return null;
-  // the same wrappers as the page, so the lesson's CSS applies to the copies as it does on screen
+  // the copies sit at the body's width; their own class (not the page's) so page selectors find only the real step
   return createPortal(
-    <div className="cx-page"><div className="mcard cx-watch" style={{ width, padding: 0, border: 0 }}>
+    <div className="cx-measure-in" style={{ width }}>
       <div ref={box}>{Children.map(children, (c) => <div className="cx-step-body">{c}</div>)}</div>
-    </div></div>,
+    </div>,
     host,
   );
 }

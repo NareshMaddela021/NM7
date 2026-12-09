@@ -94,10 +94,10 @@ describe('a DSA lesson on the lesson page', () => {
   it('Step through: my coding language, the tracker, the Guess, Where it is used and the Common mistake', async () => {
     writePrefs({ ...DEFAULTS, lang: 'java' });
     await show('/me/courses/dsa/dsa-1-1');
-    expect(q('dx-lang-java').getAttribute('aria-pressed')).toBe('true');
+    expect(q('dx-lang').value).toBe('java');
     expect(q('dx-hl').textContent.trim()).toBe('long findFirst(long[] a, long target) {');
-    await click('dx-lang-plain');
-    expect(q('dx-lang-plain').getAttribute('aria-pressed')).toBe('true');
+    await act(async () => { const sel = q('dx-lang'); sel.value = 'plain'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(q('dx-lang').value).toBe('plain');
     expect(q('dx-hl').textContent.trim()).toBe('Start at the first box (index 0)');
     await click('cx-next');
     expect(tracker()).toEqual({ i: '3', 'a[i]': '23', target: '61' });

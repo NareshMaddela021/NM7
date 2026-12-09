@@ -77,13 +77,46 @@ describe('code panel, tracker and race bar', () => {
   it('lights the running line in the picked language, and switches', () => {
     const onLang = vi.fn();
     draw(<DsaScene lesson={lesson} frame={frame} step={step} lang="python" onLang={onLang} t={t} />);
-    expect(q('dx-lang-python').getAttribute('aria-pressed')).toBe('true');
-    expect([...host.querySelectorAll('.dx-lang')].map((b) => b.textContent)).toEqual(['Plain steps', 'Python', 'Java', 'C++', 'JavaScript']);
+    expect(q('dx-lang').value).toBe('python'); // one compact list, not 5 buttons
+    expect([...q('dx-lang').options].map((o) => o.textContent)).toEqual(['Plain steps', 'Python', 'Java', 'C++', 'JavaScript']);
     expect(q('dx-hl').textContent.trim()).toBe('if a[i] == target:');
-    act(() => { q('dx-lang-java').click(); });
+    act(() => { const sel = q('dx-lang'); sel.value = 'java'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(onLang).toHaveBeenCalledWith('java');
     draw(<DsaScene lesson={lesson} frame={frame} step={step} lang="plain" onLang={onLang} t={t} />);
     expect(q('dx-hl').textContent.trim()).toBe('Is the number in box i the target?');
+  });
+  it('Wrap long lines (remembered), and Expand code: a larger view that still lights the running line', () => {
+    try { localStorage.clear(); } catch { /* none */ }
+    draw(<DsaScene lesson={lesson} frame={frame} step={step} lang="python" onLang={() => {}} t={t} />);
+    expect(host.querySelector('.dx-lines').classList.contains('dx-wrap')).toBe(false);
+    act(() => { q('dx-wrap').click(); });
+    expect(host.querySelector('.dx-lines').classList.contains('dx-wrap')).toBe(true);
+    expect(q('dx-wrap').getAttribute('aria-pressed')).toBe('true');
+    expect(localStorage.getItem('nm7-dx-code-wrap')).toBe('true');
+    act(() => { q('dx-expand').click(); });
+    const big = document.querySelector('[data-testid="dx-code-big"]');
+    expect(big.getAttribute('role')).toBe('dialog');
+    expect(big.querySelector('.dx-line[data-hl]').textContent.trim()).toBe('if a[i] == target:');
+    const next = lesson.steps[2];
+    draw(<DsaScene lesson={lesson} frame={next.frames.at(-1)} step={next} lang="python" onLang={() => {}} t={t} />);
+    act(() => { q('dx-expand').click(); });
+    expect(document.querySelector('[data-testid="dx-code-big"] .dx-line[data-hl]').textContent).toBe(q('dx-hl').textContent); // follows the step
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(document.querySelector('[data-testid="dx-code-big"]')).toBeNull();
+  });
+  it('a drag handle between the stage and the code panel: arrow keys resize it, the width is remembered', () => {
+    try { localStorage.clear(); } catch { /* none */ }
+    draw(<DsaScene lesson={lesson} frame={frame} step={step} lang="python" onLang={() => {}} t={t} />);
+    const handle = q('dx-divider');
+    expect(handle.getAttribute('role')).toBe('separator');
+    expect(q('cx-scene').style.getPropertyValue('--dx-side')).toBe('340px');
+    act(() => { handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); });
+    expect(q('cx-scene').style.getPropertyValue('--dx-side')).toBe('360px');
+    expect(localStorage.getItem('nm7-dx-code-width')).toBe('360');
+    draw(<DsaScene lesson={lesson} frame={frame} step={step} lang="python" onLang={() => {}} t={t} />);
+    expect(q('cx-scene').style.getPropertyValue('--dx-side')).toBe('360px');
+    act(() => { handle.ownerDocument.querySelector('[data-testid="dx-divider"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); });
+    expect(q('cx-scene').style.getPropertyValue('--dx-side')).toBe('340px');
   });
   it('the tracker shows the live variables and the race bar both ways', () => {
     draw(<DsaScene lesson={lesson} frame={frame} step={step} lang="python" onLang={() => {}} t={t} />);
