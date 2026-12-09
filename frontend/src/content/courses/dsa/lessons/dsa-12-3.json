@@ -1,0 +1,228 @@
+{
+  "id": "dsa-12-3",
+  "course": "dsa",
+  "chapter": 12,
+  "n": 3,
+  "title": "Top K",
+  "minutes": 5,
+  "topic": "heaps-priority-queue",
+  "goal": "Find the k biggest numbers in one pass with a small min-heap of size k: its top is the number to beat.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"topK","input":{"a":[4,9,1,7,3,8,2,6],"k":3}},
+    "trap": {"algo":"topK","input":{"a":[4,9,1,7,3,8,2,6],"k":3},"variant":"alwaysReplace"}
+  },
+  "race": {"mine":"Heap of k","simple":"Sort everything","unit":"compares","other":24},
+  "code": {
+    "plain": [
+      ["start","keep = an empty min-heap (it will hold the best k so far)"],
+      [null,"For each number x:"],
+      ["add","    Fewer than k kept? Push x"],
+      ["compare","    Else compare x with the smallest kept (box 0)"],
+      ["replace","    x bigger? Replace box 0 with x and swap it down"],
+      ["skip","    Else x can't be in the top k: skip it"],
+      ["ret","Give back the kept numbers, biggest first"]
+    ],
+    "python": [
+      [null,"import heapq"],
+      [null,"def top_k(nums, k):"],
+      ["start","    keep = []"],
+      [null,"    for x in nums:"],
+      [null,"        if len(keep) < k:"],
+      ["add","            heapq.heappush(keep, x)"],
+      ["compare","        elif x > keep[0]:"],
+      ["replace","            heapq.heapreplace(keep, x)"],
+      ["skip","        # else: skip x"],
+      ["ret","    return sorted(keep, reverse=True)"]
+    ],
+    "java": [
+      [null,"long[] topK(long[] nums, int k) {"],
+      ["start","    PriorityQueue<Long> keep = new PriorityQueue<>();"],
+      [null,"    for (long x : nums) {"],
+      [null,"        if (keep.size() < k)"],
+      ["add","            keep.add(x);"],
+      ["compare","        else if (x > keep.peek()) {"],
+      ["replace","            keep.poll(); keep.add(x);"],
+      ["skip","        } // else: skip x"],
+      [null,"    }"],
+      ["ret","    return biggestFirst(keep);"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<long long> topK(vector<long long> nums, int k) {"],
+      ["start","    priority_queue<long long, vector<long long>, greater<long long>> keep;"],
+      [null,"    for (long long x : nums) {"],
+      [null,"        if ((int) keep.size() < k)"],
+      ["add","            keep.push(x);"],
+      ["compare","        else if (x > keep.top()) {"],
+      ["replace","            keep.pop(); keep.push(x);"],
+      ["skip","        } // else: skip x"],
+      [null,"    }"],
+      ["ret","    return biggestFirst(keep);"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function topK(nums, k) {"],
+      ["start","  const keep = new MinHeap();"],
+      [null,"  for (const x of nums) {"],
+      [null,"    if (keep.size() < k)"],
+      ["add","      keep.push(x);"],
+      ["compare","    else if (x > keep.peek()) {"],
+      ["replace","      keep.pop(); keep.push(x);"],
+      ["skip","    } // else: skip x"],
+      [null,"  }"],
+      ["ret","  return keep.toArray().sort((a, b) => b - a);"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "The number to beat",
+      "trace": [0,0],
+      "text": "Find the 3 biggest of 8 numbers. Keep a min-heap of at most 3: the best 3 so far. Its top (box 0) is the smallest of them, the one a new number must beat to get in.",
+      "frames": [
+        {"line":"start","vars":[["k",3],["heap",[]]],"checks":0,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6]},{"kind":"tree","nodes":[],"root":null}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Fill the heap to k",
+      "trace": [1,3],
+      "text": "The first 3 numbers go straight in: 4, 9 and 1. The heap puts the smallest, 1, on top.",
+      "frames": [
+        {"line":"add","vars":[["x",4],["heap",[4]],["smallest kept",4]],"checks":0,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"scan":0},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"add","vars":[["x",9],["heap",[4,9]],["smallest kept",4]],"checks":1,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,0]],"scan":1},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":null},{"id":"h1","v":9,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"add","vars":[["x",1],["heap",[1,9,4]],["smallest kept",1]],"checks":2,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,1]],"scan":2},{"kind":"tree","nodes":[{"id":"h0","v":1,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":4,"l":null,"r":null}],"root":"h0","cur":"h0"}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Beat the top to get in",
+      "trace": [4,7],
+      "text": "7 beats the top (1), so 1 is thrown out and 7 swaps down to its place: now 4 is on top. 3 does not beat 4, so it is skipped with one compare.",
+      "frames": [
+        {"line":"compare","vars":[["x",7],["smallest kept",1]],"checks":3,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,2]],"scan":3},{"kind":"tree","nodes":[{"id":"h0","v":1,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":4,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"replace","vars":[["x",7],["heap",[4,9,7]],["smallest kept",4]],"checks":4,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,2]],"scan":3},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"compare","vars":[["x",3],["smallest kept",4]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,3]],"scan":4},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"skip","vars":[["x",3],["smallest kept",4]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,3]],"scan":4},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0"}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Who is left?",
+      "trace": [8,11],
+      "reveal": [12,14],
+      "text": "8 beats 4 and gets in; 7 is on top now. 2 cannot beat 7. The last number is 6.",
+      "guess": {
+        "question": "What does top_k give back?",
+        "options": ["[9, 8, 7]","[9, 8, 6]","[9, 7, 6]"],
+        "answer": 0,
+        "right": "Yes. 6 does not beat the top, 7, so it is skipped. The top 3 are 9, 8 and 7.",
+        "wrong": "6 has to beat the smallest kept number, 7, to get in. It cannot, so the answer stays 9, 8, 7.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"compare","vars":[["x",8],["smallest kept",4]],"checks":6,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,4]],"scan":5},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"replace","vars":[["x",8],["heap",[7,9,8]],["smallest kept",7]],"checks":7,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,4]],"scan":5},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"compare","vars":[["x",2],["smallest kept",7]],"checks":8,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,5]],"scan":6},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"skip","vars":[["x",2],["smallest kept",7]],"checks":8,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,5]],"scan":6},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"}]}
+      ],
+      "revealFrames": [
+        {"line":"compare","vars":[["x",6],["smallest kept",7]],"checks":9,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,6]],"scan":7},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"skip","vars":[["x",6],["smallest kept",7]],"checks":9,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,6]],"scan":7},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"}]},
+        {"line":"ret","vars":[["answer",[9,8,7]]],"checks":9,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6]},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "n log k, not n log n",
+      "trace": [14,14],
+      "race": {"n":1000000,"k":10,"mine":5000000,"other":20000000},
+      "text": "Each number costs one compare with the top, plus about log2(k) swaps when it gets in. For the top 10 of 1,000,000 that is about 5 million steps; sorting everything is about 20 million. The heap also needs only k boxes of memory.",
+      "where": [
+        "Trending lists: the 10 most played songs from millions of plays",
+        "Leaderboards: the top scores in a contest",
+        "Search engines: the k best results without sorting them all"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",[9,8,7]]],"checks":9,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6]},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: not comparing first",
+      "run": "trap",
+      "trace": [6,14],
+      "text": "If every new number replaces the top without a compare, small numbers push out big ones: 3 throws out 4, then 2 throws out 7. The answer becomes 9, 8, 6. A number gets in only when it beats the top.",
+      "bug": {
+        "key": "compare",
+        "text": {
+          "plain": "    Else (no compare):",
+          "python": "        else:",
+          "java": "        else {",
+          "cpp": "        else {",
+          "javascript": "    else {"
+        }
+      },
+      "frames": [
+        {"line":"compare","vars":[["x",3],["smallest kept",4]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,3]],"scan":4},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"replace","vars":[["x",3],["heap",[3,9,7]],["smallest kept",3]],"checks":6,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,3]],"scan":4},{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"compare","vars":[["x",8],["smallest kept",3]],"checks":7,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,4]],"scan":5},{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"replace","vars":[["x",8],["heap",[7,9,8]],["smallest kept",7]],"checks":8,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,4]],"scan":5},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"compare","vars":[["x",2],["smallest kept",7]],"checks":9,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,5]],"scan":6},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"replace","vars":[["x",2],["heap",[2,9,8]],["smallest kept",2]],"checks":10,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,5]],"scan":6},{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"compare","vars":[["x",6],["smallest kept",2]],"checks":11,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,6]],"scan":7},{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"replace","vars":[["x",6],["heap",[6,9,8]],["smallest kept",6]],"checks":12,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,6]],"scan":7},{"kind":"tree","nodes":[{"id":"h0","v":6,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"ret","vars":[["answer",[9,8,6]]],"checks":12,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6]},{"kind":"tree","nodes":[{"id":"h0","v":6,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Keep a min-heap of the best k so far.",
+    "A new number gets in only when it beats the top, box 0.",
+    "About n log k steps and k boxes of memory."
+  ],
+  "keyPoints": [
+    "For the k biggest, keep a MIN-heap of size k.",
+    "Its top is the smallest of the best k: the number to beat.",
+    "Compare before replacing, or small numbers push big ones out.",
+    "Time about n log k; memory only k numbers."
+  ],
+  "tryIt": {
+    "task": "Write top_k(nums, k): the k biggest numbers, biggest first (1 <= k <= len(nums)). Repeats count separately. Keep only k numbers as you go. The starter has a classic bug.",
+    "fn": "top_k",
+    "params": [{"name":"nums","type":"long[]"},{"name":"k","type":"long"}],
+    "returns": "long[]",
+    "tests": [[[[4,9,1,7,3,8,2,6],3],[9,8,7]],[[[5],1],[5]],[[[2,1],1],[2]]],
+    "hidden": [
+      [[[1,2,3],3],[3,2,1]],
+      [[[3,3,1],2],[3,3]],
+      [[[-1,-5,-2],2],[-1,-2]],
+      [[[10,1,1,1],1],[10]],
+      [[[5,4,3,2,1,9],2],[9,5]]
+    ],
+    "starter": {
+      "python": "import heapq\n\ndef top_k(nums, k):\n    keep = []\n    for x in nums:\n        if len(keep) < k:\n            heapq.heappush(keep, x)\n        else:\n            heapq.heapreplace(keep, x)\n    return sorted(keep, reverse=True)\n",
+      "javascript": "function topK(nums, k) {\n  const keep = []; // kept smallest first: keep[0] is the number to beat\n  for (const x of nums) {\n    if (keep.length < k) keep.push(x);\n    else keep[0] = x;\n    keep.sort((a, b) => a - b);\n  }\n  return keep.reverse();\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] topK(long[] nums, long k) {\n        PriorityQueue<Long> keep = new PriorityQueue<>();\n        for (long x : nums) {\n            if (keep.size() < k) keep.add(x);\n            else { keep.poll(); keep.add(x); }\n        }\n        long[] out = new long[keep.size()];\n        for (int i = out.length - 1; i >= 0; i--) out[i] = keep.poll();\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> topK(vector<long long> nums, long long k) {\n        priority_queue<long long, vector<long long>, greater<long long>> keep;\n        for (long long x : nums) {\n            if ((long long) keep.size() < k) keep.push(x);\n            else { keep.pop(); keep.push(x); }\n        }\n        vector<long long> out;\n        while (!keep.empty()) { out.push_back(keep.top()); keep.pop(); }\n        reverse(out.begin(), out.end());\n        return out;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "import heapq\n\ndef top_k(nums, k):\n    keep = []\n    for x in nums:\n        if len(keep) < k:\n            heapq.heappush(keep, x)\n        elif x > keep[0]:\n            heapq.heapreplace(keep, x)\n    return sorted(keep, reverse=True)\n",
+      "javascript": "function topK(nums, k) {\n  const keep = []; // kept smallest first: keep[0] is the number to beat\n  for (const x of nums) {\n    if (keep.length < k) keep.push(x);\n    else if (x > keep[0]) keep[0] = x;\n    keep.sort((a, b) => a - b);\n  }\n  return keep.reverse();\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] topK(long[] nums, long k) {\n        PriorityQueue<Long> keep = new PriorityQueue<>();\n        for (long x : nums) {\n            if (keep.size() < k) keep.add(x);\n            else if (x > keep.peek()) { keep.poll(); keep.add(x); }\n        }\n        long[] out = new long[keep.size()];\n        for (int i = out.length - 1; i >= 0; i--) out[i] = keep.poll();\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> topK(vector<long long> nums, long long k) {\n        priority_queue<long long, vector<long long>, greater<long long>> keep;\n        for (long long x : nums) {\n            if ((long long) keep.size() < k) keep.push(x);\n            else if (x > keep.top()) { keep.pop(); keep.push(x); }\n        }\n        vector<long long> out;\n        while (!keep.empty()) { out.push_back(keep.top()); keep.pop(); }\n        reverse(out.begin(), out.end());\n        return out;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,2,4,6]},
+        "text": "Once k numbers are kept, a new one may come in only if it is BIGGER than the smallest kept one (the top). Compare first; otherwise skip it."
+      }
+    ],
+    "hint": "Trace [2, 1] with k = 1 by hand: which number should stay?"
+  },
+  "practice": ["heaps-priority-queue-e1","heaps-priority-queue-e6","heaps-priority-queue-e14"]
+}

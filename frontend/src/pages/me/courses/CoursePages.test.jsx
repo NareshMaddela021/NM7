@@ -96,6 +96,20 @@ describe('Course page', () => {
     expect(q('cx-lesson-sql-3-3')).toBeTruthy();
     expect(q('cx-quiz-1')).toBeTruthy();
     expect(q('cx-cert')).toBeTruthy();
+    expect(q('cx-basics-first')).toBeNull(); // the Programming basics note is for DSA only
+  });
+  it('DSA: every chapter has its quiz, the certificate row, and Programming basics suggested (never forced) with no coding solves', async () => {
+    await show('/me/courses/dsa');
+    expect(q('cx-quiz-16')).toBeTruthy();
+    expect(q('cx-quiz-16').tagName).toBe('BUTTON');
+    expect(q('cx-cert')).toBeTruthy();
+    expect(q('cx-basics-go').getAttribute('href')).toBe('/me/practice/basics');
+    expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-1'); // the course still opens
+  });
+  it('DSA: no Programming basics note once the student has solved a coding problem', async () => {
+    coding.solved = ['arrays-e1'];
+    await show('/me/courses/dsa');
+    expect(q('cx-basics-first')).toBeNull();
   });
 });
 
