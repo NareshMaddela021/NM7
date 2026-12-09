@@ -1,0 +1,236 @@
+{
+  "id": "dsa-3-5",
+  "course": "dsa",
+  "chapter": 3,
+  "n": 5,
+  "title": "Collisions",
+  "minutes": 5,
+  "topic": "hashing",
+  "goal": "See what happens when many keys land in the same bucket, why a good hash spreads keys out, and how negative keys trip up the bucket rule.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"hashBuckets","input":{"keys":[3,18,8,21,13,40],"m":5,"find":13,"compare":"spread"}},
+    "trap": {"algo":"hashBuckets","input":{"keys":[4,9,-1],"m":5,"find":-1},"variant":"absMod"}
+  },
+  "race": {"mine":"Crowded buckets","simple":"Spread out","unit":"checks","other":1},
+  "code": {
+    "plain": [
+      ["start","Make m empty buckets"],
+      ["hash","bucket of a key = key mod m, always 0 to m - 1"],
+      ["put","To put a key: add it to its bucket"],
+      ["look","To find a key: go to its bucket"],
+      ["compare","    Compare with each key there, one by one"],
+      ["found","        Same: found it"],
+      ["missing","Not in its bucket: not there"]
+    ],
+    "python": [
+      ["start","table = [[] for _ in range(m)]"],
+      [null,""],
+      [null,"def bucket_of(key):"],
+      ["hash","    return key % m"],
+      [null,""],
+      [null,"def put(key):"],
+      ["put","    table[bucket_of(key)].append(key)"],
+      [null,""],
+      [null,"def contains(key):"],
+      ["look","    bucket = table[bucket_of(key)]"],
+      [null,"    for k in bucket:"],
+      ["compare","        if k == key:"],
+      ["found","            return True"],
+      ["missing","    return False"]
+    ],
+    "java": [
+      ["start","List<List<Long>> table = new ArrayList<>();"],
+      [null,""],
+      [null,"int bucketOf(long key) {"],
+      ["hash","    return (int) (((key % m) + m) % m);"],
+      [null,"}"],
+      [null,""],
+      [null,"void put(long key) {"],
+      ["put","    table.get(bucketOf(key)).add(key);"],
+      [null,"}"],
+      [null,""],
+      [null,"boolean contains(long key) {"],
+      ["look","    List<Long> bucket = table.get(bucketOf(key));"],
+      [null,"    for (long k : bucket) {"],
+      ["compare","        if (k == key) {"],
+      ["found","            return true;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["missing","    return false;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      ["start","vector<vector<long long>> table(m);"],
+      [null,""],
+      [null,"int bucketOf(long long key) {"],
+      ["hash","    return ((key % m) + m) % m;"],
+      [null,"}"],
+      [null,""],
+      [null,"void put(long long key) {"],
+      ["put","    table[bucketOf(key)].push_back(key);"],
+      [null,"}"],
+      [null,""],
+      [null,"bool contains(long long key) {"],
+      ["look","    vector<long long>& bucket = table[bucketOf(key)];"],
+      [null,"    for (long long k : bucket) {"],
+      ["compare","        if (k == key) {"],
+      ["found","            return true;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["missing","    return false;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      ["start","const table = Array.from({ length: m }, () => []);"],
+      [null,""],
+      [null,"function bucketOf(key) {"],
+      ["hash","  return ((key % m) + m) % m;"],
+      [null,"}"],
+      [null,""],
+      [null,"function put(key) {"],
+      ["put","  table[bucketOf(key)].push(key);"],
+      [null,"}"],
+      [null,""],
+      [null,"function contains(key) {"],
+      ["look","  const bucket = table[bucketOf(key)];"],
+      [null,"  for (const k of bucket) {"],
+      ["compare","    if (k === key) {"],
+      ["found","      return true;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["missing","  return false;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Two keys, one bucket",
+      "trace": [0,0],
+      "text": "When two keys land in the same bucket, it is called a collision. With key mod 5, every key that ends in 3 or 8 lands in bucket 3. Watch what happens when many keys collide.",
+      "frames": [
+        {"line":"start","vars":[["m",5]],"checks":0,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40]},{"kind":"buckets","n":5,"buckets":[[],[],[],[],[]]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A crowded bucket",
+      "trace": [1,5],
+      "text": "3, 18 and 8 all go to bucket 3. 21 goes to bucket 1. Then 13 joins bucket 3 as well. Bucket 3 now holds 4 keys while buckets 2 and 4 are empty.",
+      "frames": [
+        {"line":"put","vars":[["key",3],["bucket",3]],"checks":0,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40],"scan":0},{"kind":"buckets","n":5,"buckets":[[],[],[],[[3]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"put","vars":[["key",18],["bucket",3]],"checks":0,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40],"scan":1},{"kind":"buckets","n":5,"buckets":[[],[],[],[[3],[18]],[]],"probe":3,"hit":[3,1]}]},
+        {"line":"put","vars":[["key",8],["bucket",3]],"checks":0,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40],"scan":2},{"kind":"buckets","n":5,"buckets":[[],[],[],[[3],[18],[8]],[]],"probe":3,"hit":[3,2]}]},
+        {"line":"put","vars":[["key",21],["bucket",1]],"checks":0,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40],"scan":3},{"kind":"buckets","n":5,"buckets":[[],[[21]],[],[[3],[18],[8]],[]],"probe":1,"hit":[1,0]}]},
+        {"line":"put","vars":[["key",13],["bucket",3]],"checks":0,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40],"scan":4},{"kind":"buckets","n":5,"buckets":[[],[[21]],[],[[3],[18],[8],[13]],[]],"probe":3,"hit":[3,3]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How many checks now?",
+      "trace": [6,7],
+      "reveal": [8,11],
+      "text": "40 goes to bucket 0. Now we look for 13: 13 mod 5 is 3, so we go to bucket 3 and compare its keys one by one.",
+      "guess": {
+        "question": "How many checks to find 13?",
+        "options": ["1","2","4"],
+        "answer": 2,
+        "right": "Yes. 3, 18 and 8 come first in bucket 3, so 13 is found on check 4.",
+        "wrong": "Bucket 3 holds 3, 18, 8 and then 13. We compare them in order, so it takes 4 checks.",
+        "verify": {"checks":true}
+      },
+      "frames": [
+        {"line":"put","vars":[["key",40],["bucket",0]],"checks":0,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40],"scan":5},{"kind":"buckets","n":5,"buckets":[[[40]],[[21]],[],[[3],[18],[8],[13]],[]],"probe":0,"hit":[0,0]}]},
+        {"line":"look","vars":[["find",13],["bucket",3]],"checks":0,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40]},{"kind":"buckets","n":5,"buckets":[[[40]],[[21]],[],[[3],[18],[8],[13]],[]],"probe":3}]}
+      ],
+      "revealFrames": [
+        {"line":"compare","vars":[["find",13],["bucket",3],["checks",1]],"checks":1,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40]},{"kind":"buckets","n":5,"buckets":[[[40]],[[21]],[],[[3],[18],[8],[13]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"compare","vars":[["find",13],["bucket",3],["checks",2]],"checks":2,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40]},{"kind":"buckets","n":5,"buckets":[[[40]],[[21]],[],[[3],[18],[8],[13]],[]],"probe":3,"hit":[3,1]}]},
+        {"line":"compare","vars":[["find",13],["bucket",3],["checks",3]],"checks":3,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40]},{"kind":"buckets","n":5,"buckets":[[[40]],[[21]],[],[[3],[18],[8],[13]],[]],"probe":3,"hit":[3,2]}]},
+        {"line":"found","vars":[["find",13],["bucket",3],["checks",4]],"checks":4,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40]},{"kind":"buckets","n":5,"buckets":[[[40]],[[21]],[],[[3],[18],[8],[13]],[]],"probe":3,"found":[3,3]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Spread the keys out",
+      "trace": [11,11],
+      "race": {"n":1000000,"m":1000,"compare":"spread","mine":1000,"other":1},
+      "text": "A look-up checks every key in its bucket. With n keys in m buckets, spread evenly, a bucket holds about n / m keys. 10,00,000 keys in only 1,000 buckets means about 1,000 checks per look-up, against 1 when there are enough buckets. Real hash maps add buckets as they fill up, to stay near O(1).",
+      "where": [
+        "Why hash maps grow when they fill up",
+        "Choosing a good hash for your keys",
+        "The worst case: every key in one bucket, O(n) look-ups"
+      ],
+      "frames": [
+        {"line":"found","vars":[["find",13],["bucket",3],["checks",4]],"checks":4,"views":[{"kind":"array","name":"keys","items":[3,18,8,21,13,40]},{"kind":"buckets","n":5,"buckets":[[[40]],[[21]],[],[[3],[18],[8],[13]],[]],"probe":3,"found":[3,3]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: negative keys",
+      "run": "trap",
+      "trace": [0,5],
+      "bug": {
+        "key": "hash",
+        "text": {
+          "plain": "bucket of a key = abs(key) mod m",
+          "python": "    return abs(key) % m",
+          "java": "    return (int) (Math.abs(key) % m);",
+          "cpp": "    return abs(key) % m;",
+          "javascript": "  return Math.abs(key) % m;"
+        }
+      },
+      "text": "In Java, C++ and JavaScript, -1 % 5 gives -1, and bucket -1 does not exist. Using abs(-1) % 5 puts -1 in bucket 1, but by the rule key mod 5 it belongs in bucket 4 (-1 = -5 + 4). Use ((key % m) + m) % m. Python already gives 4.",
+      "frames": [
+        {"line":"start","vars":[["m",5]],"checks":0,"views":[{"kind":"array","name":"keys","items":[4,9,-1]},{"kind":"buckets","n":5,"buckets":[[],[],[],[],[]]}]},
+        {"line":"put","vars":[["key",4],["bucket",4]],"checks":0,"views":[{"kind":"array","name":"keys","items":[4,9,-1],"scan":0},{"kind":"buckets","n":5,"buckets":[[],[],[],[],[[4]]],"probe":4,"hit":[4,0]}]},
+        {"line":"put","vars":[["key",9],["bucket",4]],"checks":0,"views":[{"kind":"array","name":"keys","items":[4,9,-1],"scan":1},{"kind":"buckets","n":5,"buckets":[[],[],[],[],[[4],[9]]],"probe":4,"hit":[4,1]}]},
+        {"line":"put","vars":[["key",-1],["bucket",1]],"checks":0,"views":[{"kind":"array","name":"keys","items":[4,9,-1],"scan":2},{"kind":"buckets","n":5,"buckets":[[],[[-1]],[],[],[[4],[9]]],"probe":1,"hit":[1,0]}]},
+        {"line":"look","vars":[["find",-1],["bucket",1]],"checks":0,"views":[{"kind":"array","name":"keys","items":[4,9,-1]},{"kind":"buckets","n":5,"buckets":[[],[[-1]],[],[],[[4],[9]]],"probe":1}]},
+        {"line":"found","vars":[["find",-1],["bucket",1],["checks",1]],"checks":1,"views":[{"kind":"array","name":"keys","items":[4,9,-1]},{"kind":"buckets","n":5,"buckets":[[],[[-1]],[],[],[[4],[9]]],"probe":1,"found":[1,0]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A collision is two keys in the same bucket.",
+    "A look-up checks every key in its bucket, so crowding makes it slow.",
+    "For negative keys use ((key % m) + m) % m."
+  ],
+  "keyPoints": [
+    "A collision is two keys landing in the same bucket; the bucket keeps both.",
+    "A look-up checks each key in its bucket, so crowded buckets make a map slow.",
+    "Good hashes spread keys out, and maps add buckets as they fill up to stay near O(1).",
+    "For negative keys, ((key % m) + m) % m gives a bucket from 0 to m - 1."
+  ],
+  "tryIt": {
+    "task": "Write biggest_bucket(keys, m): put each key in bucket ((key mod m) + m) mod m (always 0 to m - 1) and give back how many keys the fullest bucket holds. Keys can be negative. The starter has a classic bug.",
+    "fn": "biggest_bucket",
+    "params": [{"name":"keys","type":"long[]"},{"name":"m","type":"long"}],
+    "returns": "long",
+    "tests": [[[[3,18,8,21,13,40],5],4],[[[-1,4,9],5],3],[[[1,2,3],5],1]],
+    "hidden": [[[[],5],0],[[[10,20,30],10],3],[[[-6,-1,4],5],3],[[[7],3],1],[[[-3,3,0],3],3]],
+    "starter": {
+      "python": "def biggest_bucket(keys, m):\n    sizes = [0] * m\n    for k in keys:\n        sizes[abs(k) % m] += 1\n    return max(sizes)\n",
+      "javascript": "function biggestBucket(keys, m) {\n  const sizes = new Array(m).fill(0);\n  for (const k of keys) sizes[Math.abs(k) % m]++;\n  return Math.max(...sizes);\n}\n",
+      "java": "class Solution {\n    public long biggestBucket(long[] keys, long m) {\n        long[] sizes = new long[(int) m];\n        for (long k : keys) sizes[(int) (Math.abs(k) % m)]++;\n        long best = 0;\n        for (long s : sizes) best = Math.max(best, s);\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long biggestBucket(vector<long long> keys, long long m) {\n        vector<long long> sizes(m, 0);\n        for (long long k : keys) sizes[llabs(k) % m]++;\n        return *max_element(sizes.begin(), sizes.end());\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def biggest_bucket(keys, m):\n    sizes = [0] * m\n    for k in keys:\n        sizes[((k % m) + m) % m] += 1\n    return max(sizes)\n",
+      "javascript": "function biggestBucket(keys, m) {\n  const sizes = new Array(m).fill(0);\n  for (const k of keys) sizes[((k % m) + m) % m]++;\n  return Math.max(...sizes);\n}\n",
+      "java": "class Solution {\n    public long biggestBucket(long[] keys, long m) {\n        long[] sizes = new long[(int) m];\n        for (long k : keys) sizes[(int) (((k % m) + m) % m)]++;\n        long best = 0;\n        for (long s : sizes) best = Math.max(best, s);\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long biggestBucket(vector<long long> keys, long long m) {\n        vector<long long> sizes(m, 0);\n        for (long long k : keys) sizes[((k % m) + m) % m]++;\n        return *max_element(sizes.begin(), sizes.end());\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"abs\\("},
+        "text": "abs(k) % m puts -1 in bucket 1, but by the rule it belongs in bucket 4 when m is 5. Use ((k % m) + m) % m."
+      }
+    ],
+    "hint": "Work out the bucket of -1 when m is 5 by hand: -1 = -5 + 4."
+  },
+  "practice": ["hashing-e12","hashing-e15","hashing-m10"]
+}

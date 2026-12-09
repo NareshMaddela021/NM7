@@ -1,0 +1,196 @@
+{
+  "id": "dsa-2-5",
+  "course": "dsa",
+  "chapter": 2,
+  "n": 5,
+  "title": "Strings",
+  "minutes": 5,
+  "topic": "strings",
+  "goal": "Treat a string as a list of letters and check a palindrome with two pointers moving inwards.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"palindrome","input":{"s":"racecar"}},
+    "trap": {"algo":"palindrome","input":{"s":"level"},"variant":"offByOne"}
+  },
+  "race": {"mine":"Two ends inwards","simple":"Reverse and compare","unit":"checks","other":7},
+  "code": {
+    "plain": [
+      ["start","left = first letter, right = last letter"],
+      [null,"While left is before right:"],
+      ["compare","    Are the letters at left and right different?"],
+      ["no","        Yes: not a palindrome"],
+      [null,"    Move both one step inwards"],
+      ["yes","Every pair matched: it is a palindrome"]
+    ],
+    "python": [
+      [null,"def is_palindrome(s):"],
+      ["start","    left, right = 0, len(s) - 1"],
+      [null,"    while left < right:"],
+      ["compare","        if s[left] != s[right]:"],
+      ["no","            return False"],
+      [null,"        left += 1"],
+      [null,"        right -= 1"],
+      ["yes","    return True"]
+    ],
+    "java": [
+      [null,"boolean isPalindrome(String s) {"],
+      ["start","    int left = 0, right = s.length() - 1;"],
+      [null,"    while (left < right) {"],
+      ["compare","        if (s.charAt(left) != s.charAt(right)) {"],
+      ["no","            return false;"],
+      [null,"        }"],
+      [null,"        left++;"],
+      [null,"        right--;"],
+      [null,"    }"],
+      ["yes","    return true;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"bool isPalindrome(string s) {"],
+      ["start","    int left = 0, right = (int) s.size() - 1;"],
+      [null,"    while (left < right) {"],
+      ["compare","        if (s[left] != s[right]) {"],
+      ["no","            return false;"],
+      [null,"        }"],
+      [null,"        left++;"],
+      [null,"        right--;"],
+      [null,"    }"],
+      ["yes","    return true;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function isPalindrome(s) {"],
+      ["start","  let left = 0, right = s.length - 1;"],
+      [null,"  while (left < right) {"],
+      ["compare","    if (s[left] !== s[right]) {"],
+      ["no","      return false;"],
+      [null,"    }"],
+      [null,"    left++;"],
+      [null,"    right--;"],
+      [null,"  }"],
+      ["yes","  return true;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A string is a list of letters",
+      "trace": [0,0],
+      "text": "A string is a list of letters, so everything you know about lists works: each letter has an index from 0. A palindrome reads the same both ways, like racecar or malayalam. left starts at the first letter, right at the last.",
+      "frames": [
+        {"line":"start","vars":[["left",0],["right",6]],"checks":0,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":0,"right":6}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Compare the two ends",
+      "trace": [1,2],
+      "text": "r and r match, so move both inwards. a and a match too. Each pair we compare is one check.",
+      "frames": [
+        {"line":"compare","vars":[["left",0],["right",6],["s[left]","r"],["s[right]","r"]],"checks":1,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":0,"right":6},"marks":{"0":"ok","6":"ok"}}]},
+        {"line":"compare","vars":[["left",1],["right",5],["s[left]","a"],["s[right]","a"]],"checks":2,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":1,"right":5},"marks":{"1":"ok","5":"ok"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Palindrome or not?",
+      "trace": [3,3],
+      "reveal": [4,4],
+      "text": "c and c match. After moving inwards, left and right both point at e in the middle.",
+      "guess": {
+        "question": "What does the check give back for racecar?",
+        "options": ["true","false"],
+        "answer": 0,
+        "right": "Yes. Once left meets right, every pair has matched, so it is a palindrome.",
+        "wrong": "Every pair matched: r-r, a-a, c-c. The middle letter has no partner to check, so the answer is true.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"compare","vars":[["left",2],["right",4],["s[left]","c"],["s[right]","c"]],"checks":3,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":2,"right":4},"marks":{"2":"ok","4":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"yes","vars":[["left",3],["right",3],["answer",true]],"checks":3,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":3,"right":3}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "No copy needed",
+      "trace": [4,4],
+      "race": {"n":1000000,"mine":500000,"other":1000000},
+      "text": "Two pointers need at most n / 2 checks and no copy of the string. Making a reversed copy and comparing letter by letter takes n extra boxes and n checks.",
+      "where": [
+        "Palindrome questions in coding tests",
+        "Checking mirrored words and numbers",
+        "DNA strings in biology software"
+      ],
+      "frames": [
+        {"line":"yes","vars":[["left",3],["right",3],["answer",true]],"checks":3,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":3,"right":3}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: right = len(s)",
+      "run": "trap",
+      "trace": [0,2],
+      "bug": {
+        "key": "start",
+        "text": {
+          "plain": "left = first letter, right = length of s",
+          "python": "    left, right = 0, len(s)",
+          "java": "    int left = 0, right = s.length();",
+          "cpp": "    int left = 0, right = (int) s.size();",
+          "javascript": "  let left = 0, right = s.length;"
+        }
+      },
+      "text": "If right starts at len(s), it points one place past the last letter. Python and Java stop with an error there; here it shows as nothing, which never matches, so even level is called not a palindrome. The last index is len(s) - 1.",
+      "frames": [
+        {"line":"start","vars":[["left",0],["right",5]],"checks":0,"views":[{"kind":"array","items":["l","e","v","e","l"],"ptrs":{"left":0,"right":5}}]},
+        {"line":"compare","vars":[["left",0],["right",5],["s[left]","l"],["s[right]","nothing"]],"checks":1,"views":[{"kind":"array","items":["l","e","v","e","l"],"ptrs":{"left":0,"right":5},"marks":{"0":"bad"}}]},
+        {"line":"no","vars":[["left",0],["right",5],["answer",false]],"checks":1,"views":[{"kind":"array","items":["l","e","v","e","l"],"ptrs":{"left":0,"right":5},"marks":{"0":"bad"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A string is a list of letters with indexes from 0.",
+    "Check a palindrome with two pointers moving inwards: at most n / 2 checks.",
+    "The last letter is at len(s) - 1."
+  ],
+  "keyPoints": [
+    "A string is a list of letters, so list ideas like indexes and two pointers work on it.",
+    "A palindrome check compares the two ends and moves inwards: at most n / 2 checks, no copy.",
+    "The last letter is at index len(s) - 1, not len(s)."
+  ],
+  "tryIt": {
+    "task": "Write is_palindrome(s): true if s reads the same both ways. Use two pointers. The starter has a classic bug.",
+    "fn": "is_palindrome",
+    "params": [{"name":"s","type":"string"}],
+    "returns": "bool",
+    "tests": [[["racecar"],true],[["level"],true],[["ab"],false]],
+    "hidden": [[[""],true],[["a"],true],[["abca"],false],[["noon"],true],[["abcba"],true]],
+    "starter": {
+      "python": "def is_palindrome(s):\n    left, right = 0, len(s)\n    while left < right:\n        if s[left] != s[right]:\n            return False\n        left += 1\n        right -= 1\n    return True\n",
+      "javascript": "function isPalindrome(s) {\n  let left = 0, right = s.length;\n  while (left < right) {\n    if (s[left] !== s[right]) return false;\n    left++;\n    right--;\n  }\n  return true;\n}\n",
+      "java": "class Solution {\n    public boolean isPalindrome(String s) {\n        int left = 0, right = s.length();\n        while (left < right) {\n            if (s.charAt(left) != s.charAt(right)) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPalindrome(string s) {\n        int left = 0, right = (int) s.size();\n        while (left < right) {\n            if (s[left] != s[right]) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def is_palindrome(s):\n    left, right = 0, len(s) - 1\n    while left < right:\n        if s[left] != s[right]:\n            return False\n        left += 1\n        right -= 1\n    return True\n",
+      "javascript": "function isPalindrome(s) {\n  let left = 0, right = s.length - 1;\n  while (left < right) {\n    if (s[left] !== s[right]) return false;\n    left++;\n    right--;\n  }\n  return true;\n}\n",
+      "java": "class Solution {\n    public boolean isPalindrome(String s) {\n        int left = 0, right = s.length() - 1;\n        while (left < right) {\n            if (s.charAt(left) != s.charAt(right)) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPalindrome(string s) {\n        int left = 0, right = (int) s.size() - 1;\n        while (left < right) {\n            if (s[left] != s[right]) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {
+          "code": "right\\s*=\\s*(len\\(s\\)|s\\.length\\(\\)|s\\.length|\\(int\\)\\s*s\\.size\\(\\)|s\\.size\\(\\))\\s*;?\\s*$|0,\\s*len\\(s\\)\\s*$"
+        },
+        "text": "right starts one place past the last letter. The last index is the length minus 1."
+      }
+    ],
+    "hint": "Trace \"a\" by hand. Which indexes do left and right start at?"
+  },
+  "practice": ["strings-e1","strings-e3","strings-e8"]
+}

@@ -1,0 +1,204 @@
+{
+  "id": "dsa-2-6",
+  "course": "dsa",
+  "chapter": 2,
+  "n": 6,
+  "title": "Counting",
+  "minutes": 5,
+  "topic": "arrays",
+  "goal": "Count how often each value appears in one pass with a list of counters, then pick the winner correctly on a tie.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"countValues","input":{"a":[2,0,3,2,1,2,3],"k":4}},
+    "tie": {"algo":"countValues","input":{"a":[1,3,3,1],"k":4},"variant":"tieLast"}
+  },
+  "race": {"mine":"Count once","simple":"Count each option separately","unit":"steps","other":28},
+  "code": {
+    "plain": [
+      ["start","count = k counters, all 0"],
+      ["count","For each vote v: add 1 to count[v]"],
+      [null,"best = 0"],
+      [null,"For each option v from 1 to k - 1:"],
+      ["tie","    Is count[v] bigger than count[best]? Then best = v"],
+      ["best","Give back best"]
+    ],
+    "python": [
+      [null,"def most_common(votes, k):"],
+      ["start","    count = [0] * k"],
+      [null,"    for v in votes:"],
+      ["count","        count[v] += 1"],
+      [null,"    best = 0"],
+      [null,"    for v in range(1, k):"],
+      ["tie","        if count[v] > count[best]:"],
+      [null,"            best = v"],
+      ["best","    return best"]
+    ],
+    "java": [
+      [null,"int mostCommon(int[] votes, int k) {"],
+      ["start","    int[] count = new int[k];"],
+      [null,"    for (int v : votes) {"],
+      ["count","        count[v]++;"],
+      [null,"    }"],
+      [null,"    int best = 0;"],
+      [null,"    for (int v = 1; v < k; v++) {"],
+      ["tie","        if (count[v] > count[best]) {"],
+      [null,"            best = v;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["best","    return best;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int mostCommon(vector<int> votes, int k) {"],
+      ["start","    vector<int> count(k, 0);"],
+      [null,"    for (int v : votes) {"],
+      ["count","        count[v]++;"],
+      [null,"    }"],
+      [null,"    int best = 0;"],
+      [null,"    for (int v = 1; v < k; v++) {"],
+      ["tie","        if (count[v] > count[best]) {"],
+      [null,"            best = v;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["best","    return best;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function mostCommon(votes, k) {"],
+      ["start","  const count = new Array(k).fill(0);"],
+      [null,"  for (const v of votes) {"],
+      ["count","    count[v]++;"],
+      [null,"  }"],
+      [null,"  let best = 0;"],
+      [null,"  for (let v = 1; v < k; v++) {"],
+      ["tie","    if (count[v] > count[best]) {"],
+      [null,"      best = v;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["best","  return best;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A list of counters",
+      "trace": [0,0],
+      "text": "7 students voted for one of 4 options, numbered 0 to 3. We keep a second list, count, with one counter per option. count[v] is the number of votes for v.",
+      "frames": [
+        {"line":"start","vars":[["k",4]],"checks":0,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3]},{"kind":"array","name":"count","items":[0,0,0,0]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "One jump per vote",
+      "trace": [1,3],
+      "text": "Vote 2: count[2] becomes 1. Vote 0: count[0] becomes 1. Vote 3: count[3] becomes 1. Because the vote is also the index, each vote jumps straight to its counter.",
+      "frames": [
+        {"line":"count","vars":[["i",0],["a[i]",2],["count[2]",1]],"checks":1,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3],"ptrs":{"i":0},"scan":0},{"kind":"array","name":"count","items":[0,0,1,0],"scan":2}]},
+        {"line":"count","vars":[["i",1],["a[i]",0],["count[0]",1]],"checks":2,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3],"ptrs":{"i":1},"scan":1},{"kind":"array","name":"count","items":[1,0,1,0],"scan":0}]},
+        {"line":"count","vars":[["i",2],["a[i]",3],["count[3]",1]],"checks":3,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3],"ptrs":{"i":2},"scan":2},{"kind":"array","name":"count","items":[1,0,1,1],"scan":3}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Who wins?",
+      "trace": [4,6],
+      "reveal": [7,8],
+      "text": "Option 2 now has 3 votes. One vote, a 3, is left.",
+      "guess": {
+        "question": "Which option wins the vote?",
+        "options": ["1","2","3"],
+        "answer": 1,
+        "right": "Yes. Option 2 has 3 votes and option 3 ends with 2.",
+        "wrong": "After the last vote, option 3 has 2 votes but option 2 has 3, so option 2 wins.",
+        "verify": {"var":"winner"}
+      },
+      "frames": [
+        {"line":"count","vars":[["i",3],["a[i]",2],["count[2]",2]],"checks":4,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3],"ptrs":{"i":3},"scan":3},{"kind":"array","name":"count","items":[1,0,2,1],"scan":2}]},
+        {"line":"count","vars":[["i",4],["a[i]",1],["count[1]",1]],"checks":5,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3],"ptrs":{"i":4},"scan":4},{"kind":"array","name":"count","items":[1,1,2,1],"scan":1}]},
+        {"line":"count","vars":[["i",5],["a[i]",2],["count[2]",3]],"checks":6,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3],"ptrs":{"i":5},"scan":5},{"kind":"array","name":"count","items":[1,1,3,1],"scan":2}]}
+      ],
+      "revealFrames": [
+        {"line":"count","vars":[["i",6],["a[i]",3],["count[3]",2]],"checks":7,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3],"ptrs":{"i":6},"scan":6},{"kind":"array","name":"count","items":[1,1,3,2],"scan":3}]},
+        {"line":"best","vars":[["winner",2],["votes",3]],"checks":7,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3]},{"kind":"array","name":"count","items":[1,1,3,2],"found":2}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Count once, not once per option",
+      "trace": [8,8],
+      "race": {"n":1000000,"k":100,"mine":1000100,"other":100000000},
+      "text": "One pass over the votes and one look at each counter: n + k steps. Counting each option separately reads all n votes once per option: n times k. With 10,00,000 votes and 100 options that is 10,00,100 steps against 10,00,00,000.",
+      "where": ["Counting votes in a class election","The most common marks in an exam","Letter counts in word games"],
+      "frames": [
+        {"line":"best","vars":[["winner",2],["votes",3]],"checks":7,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3]},{"kind":"array","name":"count","items":[1,1,3,2],"found":2}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: who wins a tie?",
+      "run": "tie",
+      "trace": [0,5],
+      "bug": {
+        "key": "tie",
+        "text": {
+          "plain": "    Is count[v] at least count[best]? Then best = v",
+          "python": "        if count[v] >= count[best]:",
+          "java": "        if (count[v] >= count[best]) {",
+          "cpp": "        if (count[v] >= count[best]) {",
+          "javascript": "    if (count[v] >= count[best]) {"
+        }
+      },
+      "text": "Here options 1 and 3 both get 2 votes. With > the first one, 1, keeps the win. With >= a later option with the same count takes over, and the answer becomes 3. Always read which one the problem wants on a tie.",
+      "frames": [
+        {"line":"start","vars":[["k",4]],"checks":0,"views":[{"kind":"array","name":"votes","items":[1,3,3,1]},{"kind":"array","name":"count","items":[0,0,0,0]}]},
+        {"line":"count","vars":[["i",0],["a[i]",1],["count[1]",1]],"checks":1,"views":[{"kind":"array","name":"votes","items":[1,3,3,1],"ptrs":{"i":0},"scan":0},{"kind":"array","name":"count","items":[0,1,0,0],"scan":1}]},
+        {"line":"count","vars":[["i",1],["a[i]",3],["count[3]",1]],"checks":2,"views":[{"kind":"array","name":"votes","items":[1,3,3,1],"ptrs":{"i":1},"scan":1},{"kind":"array","name":"count","items":[0,1,0,1],"scan":3}]},
+        {"line":"count","vars":[["i",2],["a[i]",3],["count[3]",2]],"checks":3,"views":[{"kind":"array","name":"votes","items":[1,3,3,1],"ptrs":{"i":2},"scan":2},{"kind":"array","name":"count","items":[0,1,0,2],"scan":3}]},
+        {"line":"count","vars":[["i",3],["a[i]",1],["count[1]",2]],"checks":4,"views":[{"kind":"array","name":"votes","items":[1,3,3,1],"ptrs":{"i":3},"scan":3},{"kind":"array","name":"count","items":[0,2,0,2],"scan":1}]},
+        {"line":"best","vars":[["winner",3],["votes",2]],"checks":4,"views":[{"kind":"array","name":"votes","items":[1,3,3,1]},{"kind":"array","name":"count","items":[0,2,0,2],"found":3}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A list of counters counts every value in one pass.",
+    "Counting is n + k steps instead of n times k.",
+    "Decide what happens on a tie: > keeps the first, >= picks the last."
+  ],
+  "keyPoints": [
+    "When values are small numbers, use them as indexes into a list of counters.",
+    "Counting in one pass takes n + k steps, not n times k.",
+    "On a tie, > keeps the first winner and >= switches to the last one."
+  ],
+  "tryIt": {
+    "task": "Write most_common_digit(digits): the digit (0 to 9) that appears most often in digits; on a tie give the smallest such digit. digits is not empty. The starter has a classic bug.",
+    "fn": "most_common_digit",
+    "params": [{"name":"digits","type":"long[]"}],
+    "returns": "long",
+    "tests": [[[[1,3,3,1,2]],1],[[[7,7,2]],7],[[[5]],5]],
+    "hidden": [[[[0,9,9,0]],0],[[[4,4,4,2,2]],4],[[[3,2,1]],1],[[[9,8,9,8,1]],8],[[[2,2,5,5,5]],5]],
+    "starter": {
+      "python": "def most_common_digit(digits):\n    count = [0] * 10\n    for d in digits:\n        count[d] += 1\n    best = 0\n    for d in range(1, 10):\n        if count[d] >= count[best]:\n            best = d\n    return best\n",
+      "javascript": "function mostCommonDigit(digits) {\n  const count = new Array(10).fill(0);\n  for (const d of digits) count[d]++;\n  let best = 0;\n  for (let d = 1; d < 10; d++) {\n    if (count[d] >= count[best]) best = d;\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long mostCommonDigit(long[] digits) {\n        int[] count = new int[10];\n        for (long d : digits) count[(int) d]++;\n        int best = 0;\n        for (int d = 1; d < 10; d++) {\n            if (count[d] >= count[best]) best = d;\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long mostCommonDigit(vector<long long> digits) {\n        vector<int> count(10, 0);\n        for (long long d : digits) count[d]++;\n        int best = 0;\n        for (int d = 1; d < 10; d++) {\n            if (count[d] >= count[best]) best = d;\n        }\n        return best;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def most_common_digit(digits):\n    count = [0] * 10\n    for d in digits:\n        count[d] += 1\n    best = 0\n    for d in range(1, 10):\n        if count[d] > count[best]:\n            best = d\n    return best\n",
+      "javascript": "function mostCommonDigit(digits) {\n  const count = new Array(10).fill(0);\n  for (const d of digits) count[d]++;\n  let best = 0;\n  for (let d = 1; d < 10; d++) {\n    if (count[d] > count[best]) best = d;\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long mostCommonDigit(long[] digits) {\n        int[] count = new int[10];\n        for (long d : digits) count[(int) d]++;\n        int best = 0;\n        for (int d = 1; d < 10; d++) {\n            if (count[d] > count[best]) best = d;\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long mostCommonDigit(vector<long long> digits) {\n        vector<int> count(10, 0);\n        for (long long d : digits) count[d]++;\n        int best = 0;\n        for (int d = 1; d < 10; d++) {\n            if (count[d] > count[best]) best = d;\n        }\n        return best;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":">=\\s*count"},
+        "text": "With >= a bigger digit with the same count takes the win. Use > so the smallest digit keeps it."
+      }
+    ],
+    "hint": "For [1, 3, 3, 1, 2] both 1 and 3 appear twice. Which one should win?"
+  },
+  "practice": ["arrays-m5","arrays-e2","arrays-e14"]
+}

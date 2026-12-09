@@ -125,6 +125,36 @@ def test_progress_finishes_only_when_every_planned_lesson_is_done():
     assert C.progress(set(C.LESSONS["sql"]))["sql"]["finished"] is (len(C.LESSONS["sql"]) == 60)
 
 
+def test_dsa_practice_problems_are_coding_practice_problems_of_the_lesson_topic():
+    bank = ROOT / "frontend" / "src" / "content" / "coding" / "problems"
+    for lid in C.LESSONS["dsa"]:
+        lesson = json.loads((CONTENT / "dsa" / "lessons" / f"{lid}.json").read_text(encoding="utf-8"))
+        ids = {p["id"] for p in json.loads((bank / f"{lesson['topic']}.json").read_text(encoding="utf-8"))}
+        assert set(C.PRACTICE[lid]) <= ids, lid
+
+
+async def test_dsa_lesson_needs_a_coding_practice_solve_and_counts_x_of_83():
+    db = FakeDB()
+    assert C.course_of("dsa-1-1") == "dsa"
+    with pytest.raises(ApiError) as e:
+        await L.finish("dsa-1-1", L.DoneIn(), AUTH, db)
+    assert e.value.status == 409 and e.value.code == "practice_first"
+    solve(db, C.PRACTICE["dsa-2-1"][0])  # arrays-e15: another lesson's problem
+    solve(db, C.PRACTICE["dsa-1-1"][1], solved=False)  # tried, not solved
+    with pytest.raises(ApiError):
+        await L.finish("dsa-1-1", L.DoneIn(), AUTH, db)
+    solve(db, C.PRACTICE["dsa-1-1"][0])  # arrays-e7, solved on Coding practice
+    r = await L.finish("dsa-1-1", L.DoneIn(tries=1), AUTH, db)
+    assert r["first"] is True and r["points"] == 5
+    assert r["courses"]["dsa"] == {"done": 1, "live": 25, "total": 83, "finished": False}
+    assert r["courses"]["sql"]["done"] == 0
+    assert db[LESSON_PROGRESS].docs[f"{UID}:dsa-1-1"]["course"] == "dsa"
+    with pytest.raises(ApiError) as e:
+        await L.finish("dsa-7-1", L.DoneIn(), AUTH, db)  # chapter 7 comes in D2
+    assert e.value.status == 404
+    assert C.certificate("dsa", {x: ist(DAY) for x in C.LESSONS["dsa"]}, {})["earned"] is False  # 25 of 83
+
+
 def test_dpdp_retention_erase_and_export():
     dt = R.TYPES["course_lessons"]
     assert dt.collection == LESSON_PROGRESS and dt.days == 1095 and dt.field == "updated_at"
