@@ -9,7 +9,7 @@ import LINKS from '../../content/courses/sql/links.json';
 import { TEXT_PATH, applyText, courseById, lessonInfo, setOverrides, textFields, withOverrides } from './index';
 import { COURSE_BLOCKS, LESSON_TOPIC, continueCourse, courseTasks, lessonIdsForSql, lessonsForSql, liveLessons, reviewLesson, topicLessons } from './links';
 
-const FILES = import.meta.glob('../../content/courses/*/lessons/*.json', { eager: true, import: 'default' });
+const FILES = import.meta.glob('../../content/courses/sql/lessons/*.json', { eager: true, import: 'default' });
 const LESSONS = Object.values(FILES);
 const PLANNED = COURSE.chapters.flatMap((c) => c.lessons.map((l) => l.id));
 const L33 = FILES['../../content/courses/sql/lessons/sql-3-3.json'];

@@ -14,7 +14,7 @@ import { DEFAULTS, writePrefs } from '../../../lib/practicePrefs';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const progress = { done: {}, quizzes: {}, reload: vi.fn() };
-vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })) }));
+vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: async () => null }));
 const coding = { solved: [] };
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
 vi.mock('./CodeTryIt', () => ({ default: ({ lesson, onSolved }) => <div data-testid="codetry-mock">{lesson.tryIt.fn}<button type="button" data-testid="codetry-right" onClick={() => onSolved(0)}>right</button></div> }));
