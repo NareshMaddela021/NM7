@@ -5,6 +5,8 @@
 // and a CSV download. The server (app/college/practice.py) decides everything: who may look (coordinators of this
 // college, only with the feature on), who is shown (consenting members only) and what (practice data only: never
 // resumes, applications or email addresses). Opening the page and every CSV download go to the Activity log.
+// nm7 Courses (K3): course progress per student (lessons finished, in the table) and the batch's hardest lessons (the
+// most Try it runs before the right one; a lesson needs 3 students), from the same consenting members only.
 // Layout follows the other college pages (Placement dashboard tiles, cards and tables); the approved mock-ups were
 // not available as files.
 import { useEffect, useState } from 'react';
@@ -14,12 +16,13 @@ import { API_BASE } from '../../services/http';
 import { Loading, useAction, useApi } from '../admin/live/common';
 import { Empty, MeCard } from '../me/kit';
 import { longDay } from '../../lib/points';
+import { lessonInfo } from '../../lib/lessons';
 import { savePdf } from '../builder/resumePdf';
 import '../../styles/me-kit.css';
 import '../../styles/org-practice.css';
-import { IcChart, IcDownload, IcLock, IcSearch, IcTarget, IcTrend, IcUsers } from '../../components/icons';
+import { IcCap, IcChart, IcDownload, IcLock, IcSearch, IcTarget, IcTrend, IcUsers } from '../../components/icons';
 
-export const PRIVACY_LINE = 'Practice data only: points, streaks, topics and mock test scores of students who agreed to share with your college. Never resumes, applications, email addresses, code or answers. Views and downloads are written to the Activity log.';
+export const PRIVACY_LINE = 'Practice data only: points, streaks, topics, course lessons and mock test scores of students who agreed to share with your college. Never resumes, applications, email addresses, code or answers. Views and downloads are written to the Activity log.';
 
 export const STATUS_OPTIONS = [['all', 'All students'], ['active', 'Active this week'], ['ready', 'Placement-ready'], ['quiet', 'Quiet for 14+ days']];
 export const SORT_OPTIONS = [['points', 'Points'], ['week', 'Points this week'], ['streak', 'Streak'], ['lastActive', 'Last active'], ['mockAvg', 'Mock average'], ['name', 'Name']];
@@ -87,6 +90,33 @@ export function WeakTopics({ topics }) {
   );
 }
 
+/** nm7 Courses: students in a course, average lessons finished, and the hardest lessons by name. */
+export function CourseProgress({ c }) {
+  if (!c) return null;
+  return (
+    <MeCard title="Course progress" icon={<IcCap />} sub="nm7 Courses: SQL, step by step. The hardest lessons took the most Try it runs before the right answer; a lesson shows once 3 students finished it." testid="sp-courses">
+      {!c.students ? <Empty compact shape="college" tint="college" title="No lessons finished yet.">Course progress shows here once students finish lessons.</Empty> : (
+        <div className="stack g12">
+          <span className="small" data-testid="sp-course-line">{num(c.students)} student{c.students === 1 ? '' : 's'} in a course · {c.avgLessons} lessons finished on average</span>
+          {c.hardest?.length > 0 && (
+            <ol className="sp-bars" data-testid="sp-hardest">
+              {c.hardest.map((h) => {
+                const l = lessonInfo('sql', h.lesson);
+                return (
+                  <li key={h.lesson} className="sp-bar">
+                    <span className="small sp-bar-l">{l ? `${l.chapter}.${l.n} ${l.title}` : h.lesson}</span>
+                    <span className="small sp-bar-v">{h.avgTries} runs <span className="xs muted">· {h.students} students</span></span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </div>
+      )}
+    </MeCard>
+  );
+}
+
 export function MockAverages({ mocks, readyPct = 60 }) {
   return (
     <MeCard title="Mock averages" icon={<IcTrend />} sub={`Each student’s latest score on each company test. Placement-ready is ${readyPct}% or more.`} testid="sp-mocks">
@@ -119,7 +149,7 @@ export function StudentsTable({ rows }) {
   if (!rows.length) return <div data-testid="sp-empty"><Empty compact shape="college" tint="college" title="No students match.">Try another filter.</Empty></div>;
   return (
     <div className="table-wrap mtable-wrap" tabIndex={0} role="region" aria-label="Students table: scroll sideways to see all columns"><table className="table mtable sp-table" data-testid="sp-table">
-      <thead><tr><th>Name</th><th>Points</th><th>Streak</th><th>Last active</th><th>Mock avg</th><th>Strongest topic</th><th>Weakest topic</th></tr></thead>
+      <thead><tr><th>Name</th><th>Points</th><th>Streak</th><th>Last active</th><th>Mock avg</th><th>Strongest topic</th><th>Weakest topic</th><th>Lessons</th></tr></thead>
       <tbody>{rows.map((r) => (
         <tr key={r.id} data-testid="sp-row">
           <td className="small" data-label="Name"><span className="stack">{r.name || '—'}<span className="xs faint">{[r.roll, r.branch, r.group].filter(Boolean).join(' · ')}</span></span></td>
@@ -129,6 +159,7 @@ export function StudentsTable({ rows }) {
           <td className="small" data-label="Mock avg">{pct(r.mockAvg)}{r.ready && <span className="mchip mchip-ok sp-chip">Ready</span>}</td>
           <td className="small" data-label="Strongest topic">{topicText(r.strongest)}</td>
           <td className="small" data-label="Weakest topic">{topicText(r.weakest)}</td>
+          <td className="small" data-label="Lessons">{r.lessons ? num(r.lessons) : '—'}</td>
         </tr>
       ))}</tbody>
     </table></div>
@@ -201,6 +232,7 @@ export default function StudentPractice({ orgId }) {
             <WeakTopics topics={d.weakTopics} />
             <MockAverages mocks={d.mocks} readyPct={d.rules?.readyPct} />
           </div>
+          <CourseProgress c={d.courses} />
           <Students base={base} groups={d.groups} branches={d.branches} toast={toast} group={group} setGroup={setGroup} />
         </>
       )}</Loading>

@@ -15,8 +15,8 @@ import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcLock, IcPause, IcP
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
 import { PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
-import { coursePath, courseById, lessonPath, loadLesson, nextLesson } from '../../../lib/lessons';
-import { finishLesson, useLessons } from '../../../lib/lessons/store';
+import { coursePath, courseById, lessonPath, loadLesson, nextLesson, withOverrides } from '../../../lib/lessons';
+import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/store';
 import { useCourseT } from '../../../lib/lessons/strings';
 import Scene from './Scene';
 import TryIt from './TryIt';
@@ -148,7 +148,7 @@ export default function LessonPage() {
   useEffect(() => {
     let on = true;
     setLesson(undefined);
-    loadLesson(courseId, lessonId).then((l) => on && setLesson(l), () => on && setLesson(null));
+    Promise.all([loadLesson(courseId, lessonId), loadOverrides()]).then(([l]) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
     return () => { on = false; };
   }, [courseId, lessonId]);
   if (lesson === undefined) return <p className="muted" role="status">Loading the lesson...</p>;

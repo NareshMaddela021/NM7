@@ -130,6 +130,7 @@ from app.jobsearch.cover_router import router as jobs_cover_router
 from app.jobsearch.interview_router import router as jobs_interview_router
 from app.jobsearch.router import router as jobs_router
 from app.jobsearch.tailor_router import router as jobs_tailor_router
+from app.lessons import admin as lessons_admin
 from app.lessons import router as lessons_router
 from app.linkedin.pack_router import router as linkedin_pack_router
 from app.linkedin.router import router as linkedin_router
@@ -522,6 +523,7 @@ def create_app() -> FastAPI:
     app.include_router(seek_daily.me)  # /api/me/daily (Nm7 Practice: daily set, streak)
     app.include_router(seek_basics.me)  # /api/me/basics (Nm7 Practice: Programming basics checkpoints, certificate)
     app.include_router(lessons_router.me)  # /api/me/lessons (nm7 Courses: lessons done, 5 points once per lesson)
+    app.include_router(lessons_admin.admin)  # /api/admin/lessons (Admin -> Practice -> Courses: hide, edit words)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)
     app.include_router(social_shares.me)  # /api/me/shares (share cards: make, list, delete, the milestone prompt)
     app.include_router(social_shares.public)  # /api/public/s/{code} (the public card page, its image and link preview)

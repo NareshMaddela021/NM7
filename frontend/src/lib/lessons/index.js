@@ -14,15 +14,73 @@ export const BASE = '/me/courses';
 export const lessonPath = (course, id) => `${BASE}/${course}/${id}`;
 export const coursePath = (course) => `${BASE}/${course}`;
 
+/* ---------- Admin overrides (K3) ----------
+ * Admin -> Practice -> Courses lays a hidden flag and edited words over the lesson files by id (backend
+ * app/lessons/overrides.py, GET /api/me/lessons/overrides; store.js loadOverrides sets them here). A hidden lesson is
+ * not live anywhere (course page, links, Daily practice) and progress on it is kept. Edited words replace only the
+ * words at TEXT_PATH, and only where the lesson already has words: never the SQL, tables, Guess options or Try it's
+ * expected rows, so what lessons.test.js checked stays true. */
+const OVERRIDES = { hidden: new Set(), text: {} };
+export function setOverrides(o) {
+  OVERRIDES.hidden = new Set(Array.isArray(o?.hidden) ? o.hidden : []);
+  OVERRIDES.text = o?.text && typeof o.text === 'object' ? o.text : {};
+}
+export const isHidden = (id) => OVERRIDES.hidden.has(id);
+export const TEXT_PATH = /^(title|goal|recap\.\d{1,2}|steps\.\d{1,2}\.(title|text)|steps\.\d{1,2}\.guess\.(question|right|wrong)|tryIt\.(task|hint)|tryIt\.hints\.\d{1,2}\.text)$/;
+
+/** The lesson with edited words laid over it (a copy; the file's object is never changed). A path counts only when
+ *  it is a TEXT_PATH and the lesson already has words (a string) there. */
+export function applyText(lesson, text) {
+  if (!lesson || !text || typeof text !== 'object') return lesson;
+  const out = JSON.parse(JSON.stringify(lesson));
+  for (const [path, words] of Object.entries(text)) {
+    if (!TEXT_PATH.test(path) || typeof words !== 'string' || !words.trim()) continue;
+    const parts = path.split('.');
+    const last = parts.pop();
+    let cur = out;
+    for (const k of parts) cur = cur && typeof cur === 'object' ? cur[k] : undefined;
+    if (cur && typeof cur === 'object' && typeof cur[last] === 'string') cur[last] = words.trim();
+  }
+  return out;
+}
+
+/** Every word field of a lesson an admin may edit, in lesson order: [{ path, value }] (Admin -> Practice -> Courses). */
+export function textFields(lesson) {
+  const out = [];
+  const walk = (x, path) => {
+    if (typeof x === 'string') { if (TEXT_PATH.test(path)) out.push({ path, value: x }); return; }
+    if (Array.isArray(x)) x.forEach((v, i) => walk(v, `${path}.${i}`));
+    else if (x && typeof x === 'object') Object.entries(x).forEach(([k, v]) => walk(v, path ? `${path}.${k}` : k));
+  };
+  walk(lesson, '');
+  return out;
+}
+
+/** A loaded lesson as students see it: null when hidden, else with its edited words. */
+export const withOverrides = (lesson) => (!lesson || isHidden(lesson.id) ? null : applyText(lesson, OVERRIDES.text[lesson.id]));
+
+/** A course.json lesson entry: live (its file is in the app and it is not hidden) and title (edited or planned) are
+ *  read when asked, so they follow the overrides. */
+function entry(l, file) {
+  const planned = l.title;
+  return Object.defineProperties(l, {
+    file: { value: file, enumerable: true },
+    live: { get: () => file && !OVERRIDES.hidden.has(l.id), enumerable: true },
+    hidden: { get: () => OVERRIDES.hidden.has(l.id), enumerable: true },
+    title: { get: () => OVERRIDES.text[l.id]?.title || planned, enumerable: true },
+  });
+}
+
 function buildCourse(file) {
   let n = 0;
   const chapters = file.chapters.map((ch, ci) => ({
     ...ch,
     n: ci + 1,
-    lessons: ch.lessons.map((l, li) => ({ ...l, n: li + 1, chapter: ci + 1, index: n++, live: !!LESSON_FILES[pathOf(file.id, l.id)] })),
+    lessons: ch.lessons.map((l, li) => entry({ ...l, n: li + 1, chapter: ci + 1, index: n++ }, !!LESSON_FILES[pathOf(file.id, l.id)])),
   }));
   const lessons = chapters.flatMap((c) => c.lessons);
-  return { ...file, chapters, lessons, total: lessons.length, live: lessons.filter((l) => l.live).length, minutes: lessons.length * (file.minutesPerLesson || 5) };
+  const course = { ...file, chapters, lessons, total: lessons.length, minutes: lessons.length * (file.minutesPerLesson || 5) };
+  return Object.defineProperty(course, 'live', { get: () => lessons.filter((l) => l.live).length, enumerable: true });
 }
 
 const BUILT = Object.fromEntries(Object.entries(COURSE_FILES).map(([id, f]) => [id, buildCourse(f)]));
@@ -38,7 +96,7 @@ export function lessonInfo(courseId, id) {
 }
 
 const cache = new Map();
-/** The lesson's JSON (null when it is not in the app). */
+/** The lesson's JSON as it is in the file (null when it is not in the app); students get it through withOverrides. */
 export function loadLesson(courseId, id) {
   const p = pathOf(courseId, id);
   if (!LESSON_FILES[p]) return Promise.resolve(null);

@@ -3,7 +3,9 @@
 are in app/seek/daily_rules.py.
 
   GET /api/me/daily     today's set with what I have done today ("N of 5"), my current and best streak, whether this
-                        week's freeze is used, and the last 30 days (done / frozen / today / missed)
+                        week's freeze is used, and the last 30 days (done / frozen / today / missed); for a student in
+                        a course, "Today's lesson" (lesson: {course, id, done}, see today_lesson). The lesson is an
+                        extra: it is not one of the 5 items and does not count for the set or the streak.
 
 The set is picked the first time a day is asked for and stored (daily_sets, _id = the IST day, no personal data), so
 it never changes during the day and the 30-day no-repeat rule holds even when content changes. Stored sets expire
@@ -25,7 +27,7 @@ from fastapi import APIRouter
 from pymongo.errors import DuplicateKeyError
 
 from app.auth.deps import CustomerAuth
-from app.core.db import APTITUDE_ANSWERS, CODING_PROGRESS, DAILY_PROGRESS, DAILY_SETS, DB
+from app.core.db import APTITUDE_ANSWERS, CODING_PROGRESS, DAILY_PROGRESS, DAILY_SETS, DB, LESSON_PROGRESS
 from app.core.time import now
 from app.seek import daily_rules as D
 from app.seek import points
@@ -103,6 +105,29 @@ async def items_for(db, uid: str, day: str, items: list[dict[str, str]], t: date
     return D.personal(items, await _new_coder(db, uid, day), basics_item)
 
 
+async def today_lesson(db, uid: str, day: str) -> dict[str, Any] | None:
+    """Today's lesson, for a student in a course (at least one lesson finished, nm7 Courses): the first live lesson of
+    their course, in course order and not hidden by an admin, that was not finished before this IST day began, so it
+    stays the same all day (like the personal basics item); done once it is finished. None when they are not in a
+    course or every live lesson was finished before today. Reads only the person's own lesson records."""
+    from app.lessons import catalog as C
+    from app.lessons import overrides as O
+
+    mine = [d async for d in db[LESSON_PROGRESS].find({"user_id": uid}, {"lesson": 1, "course": 1})]
+    if not mine:
+        return None
+    start, _ = D.day_range(day)
+    before = {d["lesson"] async for d in db[LESSON_PROGRESS].find({"user_id": uid, "done_at": {"$lt": start}},
+                                                                  {"lesson": 1})}  # fmt: skip
+    done = {d["lesson"] for d in mine}
+    hidden = await O.hidden_ids(db)
+    for course in dict.fromkeys(d.get("course") or C.course_of(d["lesson"]) for d in mine):
+        for lid in C.LESSONS.get(course or "", ()):
+            if lid not in before and lid not in hidden:
+                return {"course": course, "id": lid, "done": lid in done}
+    return None
+
+
 async def _add_done(db, uid: str, day: str, ids: list[str], items: list[dict[str, str]], t: datetime) -> list[str]:
     doc = await db[DAILY_PROGRESS].find_one_and_update(
         {"_id": f"{uid}:{day}"},
@@ -174,4 +199,5 @@ async def today(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "streak": {"current": st["current"], "best": st["best"], "freezeUsedThisWeek": st["freeze_used_this_week"]},
         "calendar": D.calendar(complete, st["frozen"], day),
         "newToCoding": any(x["kind"] == "basics" for x in items),
+        "lesson": await today_lesson(db, uid, day),
     }

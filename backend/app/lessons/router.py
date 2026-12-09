@@ -2,12 +2,16 @@
 
   GET  /api/me/lessons                    {done: {lesson: ms}, courses: {course: {done, live, total, finished}},
                                           pointsPerLesson}
+  GET  /api/me/lessons/overrides          what Admin -> Practice -> Courses lays over the lesson files
+                                          (app/lessons/overrides.py): {hidden: [lesson], text: {lesson: {path: words}}}
+                                          (no personal data; the same for everyone)
   POST /api/me/lessons/{lesson}/done {tries}   a lesson finished: Watch to the end and Try it right (the page
                                           decides, like any practice answer judged in the browser). The first time
                                           gives 5 practice points (app/seek/points.py on_lesson: source "lesson",
                                           one award per lesson ever) and counts as an activity for the streak and the
                                           activity grid. Repeats save nothing new and give 0.
-                                          -> {first, points, courses}
+                                          -> {first, points, courses}. A hidden lesson is refused (404) like an
+                                          unknown one; progress on it is kept.
 
 Owner only: every read and write is the signed-in person's own. Free for every student.
 DPDP: lesson_progress is in the retention schedule (3 years after the last change, the owner can choose 90 days to
@@ -26,6 +30,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.lessons import catalog as C
+from app.lessons import overrides as O
 from app.me.service import ms
 from app.seek import points
 from app.seek import points_rules as P
@@ -48,6 +53,11 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON}
 
 
+@me.get("/overrides")
+async def overrides(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    return O.public(await O.all_overrides(db))
+
+
 class DoneIn(CamelModel):
     tries: int = Field(0, ge=0, le=1000)  # Try it runs before the right one
 
@@ -55,7 +65,7 @@ class DoneIn(CamelModel):
 @me.post("/{lesson}/done")
 async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     course = C.course_of(lesson)
-    if not course:
+    if not course or lesson in await O.hidden_ids(db):
         raise ApiError(404, "not_found", "This lesson isn't here.")
     uid, t = auth.user.id, now()
     _id = f"{uid}:{lesson}"

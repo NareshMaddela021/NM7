@@ -2,7 +2,8 @@
 // everyone and picked by the server at 00:00 IST, with "N of 5 done". Each item opens its normal practice page with a
 // "Back to today's set" link. An item is done when it is solved today: an aptitude or pseudocode answer right (after any
 // number of tries), an SQL or coding problem accepted. Below: my current and best streak (days in a row with all 5
-// done; one freeze a week covers a missed day by itself) and the last 30 days. Data: lib/daily.js.
+// done; one freeze a week covers a missed day by itself) and the last 30 days. Data: lib/daily.js. For a student in a
+// course (nm7 Courses K3), Today's lesson under the set: the server picks it (lesson), an extra outside the 5.
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcCalendar, IcCheck, IcClock } from '../../../components/icons';
@@ -14,6 +15,7 @@ import { countOf } from '../../../lib/format';
 import { STREAKS } from '../../../lib/practiceCards';
 import { Level } from './PracticeHome';
 import SharePrompt from '../../../components/SharePrompt';
+import { TodayLesson } from '../courses/LessonLinks';
 import '../../../styles/practice.css';
 
 const STATE_NAME = { done: 'all 5 done', frozen: 'covered by a freeze', today: 'today', missed: 'not done' };
@@ -80,6 +82,7 @@ export function DailyView({ d }) {
           : <span className="xs muted">The same set for everyone today. Solve each one on its practice page; it counts when you get it right today.</span>}
         {d.items.length ? <Items items={d.items} /> : <span className="small muted">No set today. Check again tomorrow.</span>}
       </section>
+      <TodayLesson lesson={d.lesson} />
       <section className="px-card" data-testid="dp-streak" title={STREAKS.daily.hint}>
         <div className="dp-streaks">
           <span className="stack g4"><span className="small muted">{STREAKS.daily.name}</span><span className="px-big" data-testid="dp-current">{countOf(d.streak.current, 'day')}</span></span>

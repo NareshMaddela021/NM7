@@ -33,6 +33,7 @@ const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup 
 const CollegeAutoApplyCard = lazy(() => import('./CollegeAutoApplyCard')); // a college's default: Auto Apply (approve each) + skill checks
 const FirstPick = lazy(() => import('../../components/FirstPick')); // Auto Apply 2.0: the best job and its kit, own chunk
 const ActivityCard = lazy(() => import('./ActivityCard')); // practice points: stats and the activity grid, own chunk
+const ContinueCourse = lazy(() => import('./courses/LessonLinks')); // nm7 Courses K3: "Continue your course", own chunk
 
 /** Skill checks taken, the best score and the "Skill verified" badges, from the person's own results (Vetting V2);
  * nothing until it has loaded. */
@@ -164,6 +165,7 @@ export default function MeHome() {
       <MyNumbers apps={apps.length} interviews={me.apps.filter((a) => a.status === 'interview').length} tracked={me.apps.length} sk={sk} />
       <ScoresExplained score={score} profilePct={jp.data ? profileCompleteness(jp.data).pct : null} />
       {LIVE && user && <Suspense fallback={null}><ActivityCard /></Suspense>}
+      {LIVE && user && <Suspense fallback={null}><ContinueCourse /></Suspense>}
       <PassActive />
       {typeof window !== 'undefined' && /[?&]pass=1/.test(window.location.search) && <PassOffer />}
 

@@ -256,6 +256,7 @@ DAILY_PROGRESS = "daily_progress"  # Nm7 Practice, _id = user:day: the daily set
 POINTS_LEDGER = "points_ledger"  # Nm7 Practice points, _id = user:source:item[:day]: one row per award (owner only)
 BASICS_CHECKPOINTS = "basics_checkpoints"  # Nm7 Practice, _id = user:topic: a Programming basics checkpoint (badge)
 LESSON_PROGRESS = "lesson_progress"  # nm7 Courses, _id = user:lesson: a lesson finished (when, Try it runs)
+LESSON_OVERRIDES = "lesson_overrides"  # nm7 Courses, _id = lesson id: Admin's hide flag and edited words (no person)
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
 SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
@@ -503,6 +504,7 @@ COLLECTIONS = (
     POINTS_DAYS,
     BASICS_CHECKPOINTS,
     LESSON_PROGRESS,
+    LESSON_OVERRIDES,
     SHARE_CARDS,
     SHARE_CARD_IMAGES,
     FRIENDSHIPS,
@@ -767,7 +769,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     DAILY_PROGRESS: [IndexModel([("user_id", ASCENDING), ("complete", ASCENDING)]), IndexModel("updated_at")],
     POINTS_LEDGER: [IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]), IndexModel("created_at")],
     BASICS_CHECKPOINTS: [IndexModel("user_id"), IndexModel("updated_at")],
-    LESSON_PROGRESS: [IndexModel("user_id"), IndexModel("updated_at")],
+    LESSON_PROGRESS: [IndexModel("user_id"), IndexModel("updated_at"), IndexModel("lesson")],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)
