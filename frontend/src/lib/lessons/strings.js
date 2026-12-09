@@ -3,6 +3,7 @@
 // they show only while Admin -> Settings -> "Show Telugu and Hindi" is on (off by default: everything is English). A
 // missing string falls back to English. Lesson text itself is lesson data (English for now).
 import { translate, useLang } from '../i18n';
+import { XL_STRINGS } from '../excel/strings';
 import { WEB_STRINGS } from './web/strings';
 
 export const COURSE_STRINGS = {
@@ -14,6 +15,8 @@ export const COURSE_STRINGS = {
     'cx.hours': 'about {n} hours',
     'cx.continue': 'Continue',
     'cx.start': 'Start',
+    'cx.basicsFirst': 'New to coding? Programming basics comes first: short problems on input, loops, lists and functions. Only a suggestion: you can start this course right away.',
+    'cx.basicsGo': 'Open Programming basics',
     'cx.review': 'Review',
     'cx.next': 'Coming next',
     'cx.later': 'Later',
@@ -161,6 +164,8 @@ export const COURSE_STRINGS = {
     'cx.hours': 'సుమారు {n} గంటలు',
     'cx.continue': 'కొనసాగించండి',
     'cx.start': 'ప్రారంభించండి',
+    'cx.basicsFirst': 'కోడింగ్ కొత్తా? ముందు Programming basics: ఇన్‌పుట్, లూప్‌లు, లిస్ట్‌లు, ఫంక్షన్లపై చిన్న ప్రశ్నలు. ఇది సూచన మాత్రమే: ఈ కోర్సును ఇప్పుడే మొదలుపెట్టవచ్చు.',
+    'cx.basicsGo': 'Programming basics తెరవండి',
     'cx.review': 'మళ్లీ చూడండి',
     'cx.next': 'త్వరలో తదుపరి',
     'cx.later': 'తర్వాత',
@@ -291,6 +296,8 @@ export const COURSE_STRINGS = {
     'cx.hours': 'लगभग {n} घंटे',
     'cx.continue': 'जारी रखें',
     'cx.start': 'शुरू करें',
+    'cx.basicsFirst': 'कोडिंग में नए हैं? पहले Programming basics: इनपुट, लूप, लिस्ट और फ़ंक्शन पर छोटे सवाल। यह सिर्फ़ सुझाव है: आप यह कोर्स अभी शुरू कर सकते हैं।',
+    'cx.basicsGo': 'Programming basics खोलें',
     'cx.review': 'फिर से देखें',
     'cx.next': 'जल्द आ रहा है',
     'cx.later': 'बाद में',
@@ -415,6 +422,8 @@ export const COURSE_STRINGS = {
   },
 };
 
+// Excel for data analysts (E1): its words live in lib/excel/strings.js and are merged in here.
+for (const [lang, words] of Object.entries(XL_STRINGS)) COURSE_STRINGS[lang] = { ...COURSE_STRINGS[lang], ...words };
 // How the web works and APIs keeps its own words in web/strings.js (so its drafts touch only that file)
 for (const lang of Object.keys(WEB_STRINGS)) Object.assign(COURSE_STRINGS[lang], WEB_STRINGS[lang]);
 

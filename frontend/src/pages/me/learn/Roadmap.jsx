@@ -12,7 +12,7 @@ import { blankProgress, useRoadmap, useRoadmaps } from '../../../lib/roadmapStor
 import { MeHead } from '../MeLayout';
 import Ring from './Ring';
 import StepPractice from './StepQuiz';
-import { CourseTasks } from '../courses/LessonLinks'; // nm7 Courses K3: an SQL step's course tasks (on nm7, done from lesson progress)
+import { CourseTasks } from '../courses/LessonLinks'; // nm7 Courses K3 and D3: an SQL or DSA step's course tasks (on nm7, done from lesson progress)
 import { quizState } from '../../../lib/stepQuiz';
 import '../../../styles/learn2.css';
 

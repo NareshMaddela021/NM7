@@ -47,6 +47,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.lessons import catalog as C
+from app.lessons import excel as X
 from app.lessons import overrides as O
 from app.me.service import ms
 from app.seek import points
@@ -149,8 +150,11 @@ async def overrides(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
 async def solved_practice(db, uid: str, lesson: str) -> bool:
     """At least one of the lesson's Practise problems is solved (the SQL problem page's accepted submit sets
-    coding_progress.solved, app/seek/coding.py; for How the web works and APIs, an API practice task checked on the
-    server sets api_practice.solved, app/practice_api/router.py)."""
+    coding_progress.solved, app/seek/coding.py; an Excel lesson's tasks are in excel_tasks, app/lessons/excel.py; for
+    How the web works and APIs, an API practice task checked on the server sets api_practice.solved,
+    app/practice_api/router.py)."""
+    if C.course_of(lesson) == "excel":
+        return bool(await X.solved_ids(db, uid, C.PRACTICE.get(lesson, ())))
     ids = [f"{uid}:{pid}" for pid in C.PRACTICE.get(lesson, ())]
     if not ids:
         return False

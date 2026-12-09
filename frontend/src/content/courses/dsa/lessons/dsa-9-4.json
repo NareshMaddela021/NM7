@@ -1,0 +1,208 @@
+{
+  "id": "dsa-9-4",
+  "course": "dsa",
+  "chapter": 9,
+  "n": 4,
+  "title": "Cycle detection",
+  "minutes": 5,
+  "topic": "linked-list",
+  "goal": "Find out if a linked list loops back on itself with two pointers, one slow and one fast, and no extra memory.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"floydCycle","input":{"values":[3,1,4,7,5,9],"pos":2}},
+    "none": {"algo":"floydCycle","input":{"values":[3,1,4,7],"pos":-1}},
+    "trap": {"algo":"floydCycle","input":{"values":[3,1,4,7],"pos":-1},"variant":"checkFirst"}
+  },
+  "race": {"mine":"Slow and fast pointers","simple":"Remember every node seen","unit":"extra boxes","other":6},
+  "code": {
+    "plain": [
+      ["start","slow = head, fast = head"],
+      [null,"While fast and fast.next are not null:"],
+      ["step","    slow moves 1 node, fast moves 2 nodes"],
+      ["meet","    If slow and fast are on the same node: there is a loop"],
+      ["end","fast reached null: no loop"]
+    ],
+    "python": [
+      [null,"def has_cycle(head):"],
+      ["start","    slow = fast = head"],
+      [null,"    while fast and fast.next:"],
+      ["step","        slow, fast = slow.next, fast.next.next"],
+      [null,"        if slow is fast:"],
+      ["meet","            return True"],
+      ["end","    return False"]
+    ],
+    "java": [
+      [null,"boolean hasCycle(Node head) {"],
+      ["start","    Node slow = head, fast = head;"],
+      [null,"    while (fast != null && fast.next != null) {"],
+      ["step","        slow = slow.next; fast = fast.next.next;"],
+      [null,"        if (slow == fast) {"],
+      ["meet","            return true;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["end","    return false;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"bool hasCycle(Node* head) {"],
+      ["start","    Node* slow = head; Node* fast = head;"],
+      [null,"    while (fast && fast->next) {"],
+      ["step","        slow = slow->next; fast = fast->next->next;"],
+      [null,"        if (slow == fast) {"],
+      ["meet","            return true;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["end","    return false;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function hasCycle(head) {"],
+      ["start","  let slow = head, fast = head;"],
+      [null,"  while (fast && fast.next) {"],
+      ["step","    slow = slow.next; fast = fast.next.next;"],
+      [null,"    if (slow === fast) {"],
+      ["meet","      return true;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["end","  return false;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A list that loops",
+      "trace": [0,0],
+      "text": "Here the last node, 9, points back to 4. Walking this list never reaches null: it goes round and round. How can a program notice that? Picture two runners on a track, one twice as fast as the other.",
+      "frames": [
+        {"line":"start","vars":[["slow",3],["fast",3]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Slow 1, fast 2",
+      "trace": [1,2],
+      "text": "Each step slow moves one node and fast moves two. Fast goes ahead into the loop and starts going round.",
+      "frames": [
+        {"line":"step","vars":[["step",1],["slow",1],["fast",4]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n1","fast":"n2"}}]},
+        {"line":"step","vars":[["step",2],["slow",4],["fast",5]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n2","fast":"n4"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Where is fast?",
+      "trace": [2,2],
+      "reveal": [3,3],
+      "text": "slow is on 4, fast is on 5. Fast moves two nodes: from 5 to 9, then along 9's arrow.",
+      "guess": {
+        "question": "Where is fast after this step?",
+        "options": ["4","9","7"],
+        "answer": 0,
+        "right": "Yes. 9 points back to 4, so fast lands on 4. It is now behind slow on the loop, and catching up.",
+        "wrong": "From 5 fast goes to 9, and 9 points back to 4. So fast is on 4.",
+        "verify": {"var":"fast"}
+      },
+      "frames": [
+        {"line":"step","vars":[["step",2],["slow",4],["fast",5]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n2","fast":"n4"}}]}
+      ],
+      "revealFrames": [
+        {"line":"step","vars":[["step",3],["slow",7],["fast",4]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n3","fast":"n2"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "They meet",
+      "trace": [4,5],
+      "text": "On the loop, fast gains one node on slow every step, so it must land on slow. They meet at 5: there is a loop.",
+      "frames": [
+        {"line":"step","vars":[["step",4],["slow",5],["fast",5]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n4","fast":"n4"}}]},
+        {"line":"meet","vars":[["step",4],["slow",5],["fast",5],["answer",true]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n4","fast":"n4"},"marks":{"n4":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "No loop: fast hits null",
+      "run": "none",
+      "trace": [0,3],
+      "text": "In 3 -> 1 -> 4 -> 7 there is no loop. Fast runs off the end first, so the answer is false.",
+      "frames": [
+        {"line":"start","vars":[["slow",3],["fast",3]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"}}]},
+        {"line":"step","vars":[["step",1],["slow",1],["fast",4]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n1","fast":"n2"}}]},
+        {"line":"step","vars":[["step",2],["slow",4],["fast","null"]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n2"}}]},
+        {"line":"end","vars":[["fast","reached null"],["answer",false]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n2"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "No extra memory",
+      "trace": [5,5],
+      "race": {"n":1000000,"mine":0,"other":1000000},
+      "text": "Slow and fast take O(n) steps and need just two pointers. The simple way puts every node it visits into a set and stops when it sees one again: that also works, but needs n extra boxes, 1,000,000 here.",
+      "where": [
+        "Spotting endless loops in a chain of web page redirects",
+        "Finding a repeated number in some array puzzles",
+        "Checking that a chain of links in memory ends"
+      ],
+      "frames": [
+        {"line":"meet","vars":[["step",4],["slow",5],["fast",5],["answer",true]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n4","fast":"n4"},"marks":{"n4":"ok"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: checking before moving",
+      "run": "trap",
+      "trace": [0,1],
+      "bug": {
+        "key": "step",
+        "text": {
+          "plain": "    If slow and fast are on the same node: loop. Then slow moves 1, fast moves 2",
+          "python": "        if slow is fast: return True   # before moving",
+          "java": "        if (slow == fast) return true;   // before moving",
+          "cpp": "        if (slow == fast) return true;   // before moving",
+          "javascript": "    if (slow === fast) return true;   // before moving"
+        }
+      },
+      "text": "Both pointers start on the head. If the code compares them before moving, they are equal at once and every list \"has a loop\", even this one with none. Move first, then compare.",
+      "frames": [
+        {"line":"start","vars":[["slow",3],["fast",3]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"}}]},
+        {"line":"meet","vars":[["slow",3],["fast",3],["answer",true]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"},"marks":{"n0":"bad"}}]}
+      ]
+    }
+  ],
+  "recap": ["slow moves 1, fast moves 2.","They meet: loop. fast hits null: no loop.","Move first, then compare."],
+  "keyPoints": [
+    "Slow moves one node and fast moves two; on a loop fast must catch slow.",
+    "If fast reaches null there is no loop.",
+    "Both start at the head, so move them before comparing. O(n) time, O(1) memory."
+  ],
+  "tryIt": {
+    "task": "Write has_cycle(values, pos): the values are built into a linked list for you, and the last node points back to node pos (pos is -1 for no loop). Give back true if the list has a loop, using slow and fast pointers. The starter has a classic bug.",
+    "fn": "has_cycle",
+    "params": [{"name":"values","type":"long[]"},{"name":"pos","type":"long"}],
+    "returns": "bool",
+    "tests": [[[[3,1,4,7,5,9],2],true],[[[1,2,3],-1],false],[[[],-1],false]],
+    "hidden": [[[[1],0],true],[[[1],-1],false],[[[1,2],0],true],[[[1,2,3,4],-1],false],[[[5,6,7],2],true]],
+    "starter": {
+      "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.next = None\n\n\ndef has_cycle(values, pos):\n    nodes = [Node(v) for v in values]\n    for a, b in zip(nodes, nodes[1:]):\n        a.next = b\n    if nodes and pos >= 0:\n        nodes[-1].next = nodes[pos]\n    head = nodes[0] if nodes else None\n    slow = fast = head\n    while fast and fast.next:\n        if slow is fast:\n            return True\n        slow = slow.next\n        fast = fast.next.next\n    return False\n",
+      "javascript": "class Node {\n  constructor(val) { this.val = val; this.next = null; }\n}\n\nfunction hasCycle(values, pos) {\n  const nodes = values.map((v) => new Node(v));\n  for (let k = 0; k + 1 < nodes.length; k++) nodes[k].next = nodes[k + 1];\n  if (nodes.length && pos >= 0) nodes[nodes.length - 1].next = nodes[pos];\n  const head = nodes.length ? nodes[0] : null;\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    if (slow === fast) return true;\n    slow = slow.next;\n    fast = fast.next.next;\n  }\n  return false;\n}\n",
+      "java": "class Solution {\n    static class Node {\n        long val;\n        Node next;\n        Node(long val) { this.val = val; }\n    }\n\n    public boolean hasCycle(long[] values, long pos) {\n        Node[] nodes = new Node[values.length];\n        for (int k = 0; k < values.length; k++) nodes[k] = new Node(values[k]);\n        for (int k = 0; k + 1 < nodes.length; k++) nodes[k].next = nodes[k + 1];\n        if (nodes.length > 0 && pos >= 0) nodes[nodes.length - 1].next = nodes[(int) pos];\n        Node head = nodes.length > 0 ? nodes[0] : null;\n        Node slow = head, fast = head;\n        while (fast != null && fast.next != null) {\n            if (slow == fast) return true;\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        return false;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    bool hasCycle(vector<long long> values, long long pos) {\n        vector<Node*> nodes;\n        for (long long v : values) nodes.push_back(new Node(v));\n        for (size_t k = 0; k + 1 < nodes.size(); k++) nodes[k]->next = nodes[k + 1];\n        if (!nodes.empty() && pos >= 0) nodes.back()->next = nodes[pos];\n        Node* head = nodes.empty() ? nullptr : nodes[0];\n        Node* slow = head;\n        Node* fast = head;\n        while (fast != nullptr && fast->next != nullptr) {\n            if (slow == fast) return true;\n            slow = slow->next;\n            fast = fast->next->next;\n        }\n        return false;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.next = None\n\n\ndef has_cycle(values, pos):\n    nodes = [Node(v) for v in values]\n    for a, b in zip(nodes, nodes[1:]):\n        a.next = b\n    if nodes and pos >= 0:\n        nodes[-1].next = nodes[pos]\n    head = nodes[0] if nodes else None\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n",
+      "javascript": "class Node {\n  constructor(val) { this.val = val; this.next = null; }\n}\n\nfunction hasCycle(values, pos) {\n  const nodes = values.map((v) => new Node(v));\n  for (let k = 0; k + 1 < nodes.length; k++) nodes[k].next = nodes[k + 1];\n  if (nodes.length && pos >= 0) nodes[nodes.length - 1].next = nodes[pos];\n  const head = nodes.length ? nodes[0] : null;\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}\n",
+      "java": "class Solution {\n    static class Node {\n        long val;\n        Node next;\n        Node(long val) { this.val = val; }\n    }\n\n    public boolean hasCycle(long[] values, long pos) {\n        Node[] nodes = new Node[values.length];\n        for (int k = 0; k < values.length; k++) nodes[k] = new Node(values[k]);\n        for (int k = 0; k + 1 < nodes.length; k++) nodes[k].next = nodes[k + 1];\n        if (nodes.length > 0 && pos >= 0) nodes[nodes.length - 1].next = nodes[(int) pos];\n        Node head = nodes.length > 0 ? nodes[0] : null;\n        Node slow = head, fast = head;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n            if (slow == fast) return true;\n        }\n        return false;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    bool hasCycle(vector<long long> values, long long pos) {\n        vector<Node*> nodes;\n        for (long long v : values) nodes.push_back(new Node(v));\n        for (size_t k = 0; k + 1 < nodes.size(); k++) nodes[k]->next = nodes[k + 1];\n        if (!nodes.empty() && pos >= 0) nodes.back()->next = nodes[pos];\n        Node* head = nodes.empty() ? nullptr : nodes[0];\n        Node* slow = head;\n        Node* fast = head;\n        while (fast != nullptr && fast->next != nullptr) {\n            slow = slow->next;\n            fast = fast->next->next;\n            if (slow == fast) return true;\n        }\n        return false;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[1]},
+        "text": "slow and fast both start at the head, so comparing them before they move always says \"loop\". Move both first, then compare."
+      }
+    ],
+    "hint": "Run [1, 2, 3] with no loop by hand. Are slow and fast equal before the first move?"
+  },
+  "practice": ["linked-list-m10","linked-list-e7","linked-list-e19"]
+}

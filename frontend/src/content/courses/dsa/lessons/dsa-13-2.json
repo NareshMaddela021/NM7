@@ -1,0 +1,269 @@
+{
+  "id": "dsa-13-2",
+  "course": "dsa",
+  "chapter": 13,
+  "n": 2,
+  "title": "BFS",
+  "minutes": 5,
+  "topic": "graphs-bfs-dfs",
+  "goal": "Breadth-first search visits nodes ring by ring from the start with a queue, so the first time it reaches a node is by the fewest roads.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {
+      "algo": "bfsPath",
+      "input": {
+        "nodes": [
+          {"id":"A","x":10,"y":50},
+          {"id":"B","x":35,"y":18},
+          {"id":"C","x":35,"y":82},
+          {"id":"D","x":62,"y":50},
+          {"id":"E","x":88,"y":30},
+          {"id":"F","x":62,"y":88}
+        ],
+        "edges": [["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],
+        "start": "A",
+        "goal": "E"
+      }
+    },
+    "trap": {
+      "algo": "bfsPath",
+      "input": {
+        "nodes": [
+          {"id":"A","x":10,"y":50},
+          {"id":"B","x":35,"y":18},
+          {"id":"C","x":35,"y":82},
+          {"id":"D","x":62,"y":50},
+          {"id":"E","x":88,"y":30},
+          {"id":"F","x":62,"y":88}
+        ],
+        "edges": [["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],
+        "start": "A",
+        "goal": "E"
+      },
+      "variant": "markOnPop"
+    }
+  },
+  "race": {"mine":"BFS with a queue","simple":"Relax every road n times","unit":"steps","other":36},
+  "code": {
+    "plain": [
+      ["start","Queue = [start]; mark start seen; hops[start] = 0"],
+      [null,"While the queue is not empty:"],
+      ["visit","    Take u from the FRONT"],
+      ["found","    u is the goal? Give back hops[u]"],
+      [null,"    For each neighbour w of u not seen yet:"],
+      ["push","        Mark w seen, hops[w] = hops[u] + 1, add w at the BACK"],
+      ["skip","    (a node taken twice is skipped)"],
+      ["done","No way to the goal: give back -1"]
+    ],
+    "python": [
+      [null,"def bfs(adj, start, goal):"],
+      ["start","    seen = {start}; hops = {start: 0}; q = deque([start])"],
+      [null,"    while q:"],
+      ["visit","        u = q.popleft()"],
+      ["found","        if u == goal: return hops[u]"],
+      [null,"        for w in adj[u]:"],
+      [null,"            if w not in seen:"],
+      ["push","                seen.add(w); hops[w] = hops[u] + 1; q.append(w)"],
+      ["skip","    # each node joins the queue once"],
+      ["done","    return -1"]
+    ],
+    "java": [
+      [null,"int bfs(List<List<Integer>> adj, int start, int goal) {"],
+      [
+        "start",
+        "    Set<Integer> seen = new HashSet<>(List.of(start)); Map<Integer, Integer> hops = new HashMap<>(Map.of(start, 0)); Deque<Integer> q = new ArrayDeque<>(List.of(start));"
+      ],
+      [null,"    while (!q.isEmpty()) {"],
+      ["visit","        int u = q.poll();"],
+      ["found","        if (u == goal) return hops.get(u);"],
+      [null,"        for (int w : adj.get(u))"],
+      [null,"            if (!seen.contains(w)) {"],
+      ["push","                seen.add(w); hops.put(w, hops.get(u) + 1); q.add(w);"],
+      [null,"            }"],
+      [null,"    }"],
+      ["skip","    // each node joins the queue once"],
+      ["done","    return -1;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int bfs(vector<vector<int>>& adj, int start, int goal) {"],
+      ["start","    set<int> seen{start}; map<int, int> hops{{start, 0}}; queue<int> q; q.push(start);"],
+      [null,"    while (!q.empty()) {"],
+      ["visit","        int u = q.front(); q.pop();"],
+      ["found","        if (u == goal) return hops[u];"],
+      [null,"        for (int w : adj[u])"],
+      [null,"            if (!seen.count(w)) {"],
+      ["push","                seen.insert(w); hops[w] = hops[u] + 1; q.push(w);"],
+      [null,"            }"],
+      [null,"    }"],
+      ["skip","    // each node joins the queue once"],
+      ["done","    return -1;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function bfs(adj, start, goal) {"],
+      ["start","  const seen = new Set([start]); const hops = new Map([[start, 0]]); const q = [start];"],
+      [null,"  while (q.length) {"],
+      ["visit","    const u = q.shift();"],
+      ["found","    if (u === goal) return hops.get(u);"],
+      [null,"    for (const w of adj[u])"],
+      [null,"      if (!seen.has(w)) {"],
+      ["push","        seen.add(w); hops.set(w, hops.get(u) + 1); q.push(w);"],
+      [null,"      }"],
+      [null,"  }"],
+      ["skip","  // each node joins the queue once"],
+      ["done","  return -1;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Ring by ring",
+      "trace": [0,0],
+      "text": "Find the fewest roads from A to E. BFS uses a queue: nodes join at the back and leave from the front, so all nodes 1 road away are visited before any node 2 roads away.",
+      "frames": [
+        {"line":"start","vars":[["queue",["A"]],["goal","E"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"frontier":["A"]},{"kind":"queue","name":"queue","items":["A"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "One road away",
+      "trace": [1,3],
+      "text": "Take A (0 roads). Its neighbours B and C have not been seen: mark them and add them at the back, each 1 road from A.",
+      "frames": [
+        {"line":"visit","vars":[["take","A"],["hops",0],["queue",[]]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"A","order":["A"]},{"kind":"queue","name":"queue","items":[],"out":"front","popped":"A"}]},
+        {"line":"push","vars":[["from","A"],["add","B"],["hops",1],["queue",["B"]]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"A","order":["A"],"frontier":["B"]},{"kind":"queue","name":"queue","items":["B"],"in":"back"}]},
+        {"line":"push","vars":[["from","A"],["add","C"],["hops",1],["queue",["B","C"]]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"A","order":["A"],"frontier":["B","C"]},{"kind":"queue","name":"queue","items":["B","C"],"in":"back"}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Two roads away",
+      "trace": [4,7],
+      "text": "Take B: D joins (2 roads). Take C: D is already seen, so only F joins (2 roads). Marking a node when it joins means it joins only once.",
+      "frames": [
+        {"line":"visit","vars":[["take","B"],["hops",1],["queue",["C"]]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"B","order":["A","B"],"frontier":["C"]},{"kind":"queue","name":"queue","items":["C"],"out":"front","popped":"B"}]},
+        {"line":"push","vars":[["from","B"],["add","D"],["hops",2],["queue",["C","D"]]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"B","order":["A","B"],"frontier":["C","D"]},{"kind":"queue","name":"queue","items":["C","D"],"in":"back"}]},
+        {"line":"visit","vars":[["take","C"],["hops",1],["queue",["D"]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"C","order":["A","B","C"],"frontier":["D"]},{"kind":"queue","name":"queue","items":["D"],"out":"front","popped":"C"}]},
+        {"line":"push","vars":[["from","C"],["add","F"],["hops",2],["queue",["D","F"]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"C","order":["A","B","C"],"frontier":["D","F"]},{"kind":"queue","name":"queue","items":["D","F"],"in":"back"}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How many roads to E?",
+      "trace": [8,9],
+      "reveal": [10,12],
+      "text": "Take D: E joins the queue behind F.",
+      "guess": {
+        "question": "What does BFS give back for A to E?",
+        "options": ["2","3","4"],
+        "answer": 1,
+        "right": "Yes. E joined from D, which was 2 roads away, so E is 3: A, B, D, E.",
+        "wrong": "hops[E] = hops[D] + 1 = 2 + 1 = 3. BFS reaches E first by 3 roads, the fewest.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"visit","vars":[["take","D"],["hops",2],["queue",["F"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"D","order":["A","B","C","D"],"frontier":["F"]},{"kind":"queue","name":"queue","items":["F"],"out":"front","popped":"D"}]},
+        {"line":"push","vars":[["from","D"],["add","E"],["hops",3],["queue",["F","E"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"D","order":["A","B","C","D"],"frontier":["F","E"]},{"kind":"queue","name":"queue","items":["F","E"],"in":"back"}]}
+      ],
+      "revealFrames": [
+        {"line":"visit","vars":[["take","F"],["hops",2],["queue",["E"]]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"F","order":["A","B","C","D","F"],"frontier":["E"]},{"kind":"queue","name":"queue","items":["E"],"out":"front","popped":"F"}]},
+        {"line":"visit","vars":[["take","E"],["hops",3],["queue",[]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"E","order":["A","B","C","D","F","E"]},{"kind":"queue","name":"queue","items":[],"out":"front","popped":"E"}]},
+        {"line":"found","vars":[["goal","E"],["answer",3]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"E","order":["A","B","C","D","F","E"]},{"kind":"queue","name":"queue","items":[]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Each road looked at once",
+      "trace": [12,12],
+      "race": {"n":1000,"e":5000,"mine":6000,"other":5000000},
+      "text": "Every node joins the queue once and every road is looked at from each end once: O(n + e). The simple shortest-path way (Bellman-Ford) goes over every road n times: 5,000,000 steps for 1,000 nodes and 5,000 roads. BFS gives fewest roads, when every road counts the same.",
+      "where": [
+        "Fewest stops on a metro or bus map",
+        "Degrees of connection in a friends network",
+        "Fewest moves in a puzzle or a game board"
+      ],
+      "frames": [
+        {"line":"found","vars":[["goal","E"],["answer",3]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"E","order":["A","B","C","D","F","E"]},{"kind":"queue","name":"queue","items":[]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: marking too late",
+      "run": "trap",
+      "trace": [6,11],
+      "text": "If a node is marked seen only when it LEAVES the queue, D joins twice: once from B and once from C. The second D is taken later and skipped, but it wasted a place, and on big graphs the queue can fill with copies. Mark a node when it joins.",
+      "bug": {
+        "key": "visit",
+        "text": {
+          "plain": "    Take u from the FRONT; mark u seen now",
+          "python": "        u = q.popleft(); seen.add(u)",
+          "java": "        int u = q.poll(); seen.add(u);",
+          "cpp": "        int u = q.front(); q.pop(); seen.insert(u);",
+          "javascript": "    const u = q.shift(); seen.add(u);"
+        }
+      },
+      "frames": [
+        {"line":"visit","vars":[["take","C"],["hops",1],["queue",["D"]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"C","order":["A","B","C"],"frontier":["D"]},{"kind":"queue","name":"queue","items":["D"],"out":"front","popped":"C"}]},
+        {"line":"push","vars":[["from","C"],["add","D"],["hops",2],["queue",["D","D"]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"C","order":["A","B","C"],"frontier":["D","D"]},{"kind":"queue","name":"queue","items":["D","D"],"in":"back"}]},
+        {"line":"push","vars":[["from","C"],["add","F"],["hops",2],["queue",["D","D","F"]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"C","order":["A","B","C"],"frontier":["D","D","F"]},{"kind":"queue","name":"queue","items":["D","D","F"],"in":"back"}]},
+        {"line":"visit","vars":[["take","D"],["hops",2],["queue",["D","F"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"D","order":["A","B","C","D"],"frontier":["D","F"]},{"kind":"queue","name":"queue","items":["D","F"],"out":"front","popped":"D"}]},
+        {"line":"push","vars":[["from","D"],["add","E"],["hops",3],["queue",["D","F","E"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"cur":"D","order":["A","B","C","D"],"frontier":["D","F","E"]},{"kind":"queue","name":"queue","items":["D","F","E"],"in":"back"}]},
+        {"line":"skip","vars":[["take","D"],["seen","already"]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":62,"y":50},{"id":"E","x":88,"y":30},{"id":"F","x":62,"y":88}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["C","F"]],"order":["A","B","C","D"],"frontier":["F","E"]},{"kind":"queue","name":"queue","items":["F","E"],"out":"front","popped":"D"}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A queue: first in, first out, so BFS goes ring by ring.",
+    "Mark a node seen when it joins the queue.",
+    "The first time BFS reaches a node is by the fewest roads."
+  ],
+  "keyPoints": [
+    "BFS takes nodes from the front of a queue and adds new ones at the back.",
+    "Nodes are visited in order of roads from the start: ring by ring.",
+    "Mark a node seen when it joins the queue, so it joins only once.",
+    "It finds the fewest roads in O(n + e) when all roads count the same."
+  ],
+  "tryIt": {
+    "task": "Write fewest_hops(n, edges, s, t): the fewest roads from s to t (nodes 0 to n - 1, roads both ways), or -1 if t cannot be reached. 0 when s is t. Use BFS. The starter has a classic bug.",
+    "fn": "fewest_hops",
+    "params": [
+      {"name":"n","type":"long"},
+      {"name":"edges","type":"long[][]"},
+      {"name":"s","type":"long"},
+      {"name":"t","type":"long"}
+    ],
+    "returns": "long",
+    "tests": [[[6,[[0,1],[0,2],[1,3],[2,3],[3,4],[2,5]],0,4],3],[[4,[[0,1]],3,3],0],[[3,[[0,1]],0,2],-1]],
+    "hidden": [
+      [[1,[],0,0],0],
+      [[2,[[0,1]],1,0],1],
+      [[5,[[0,1],[1,2],[2,3],[3,4],[0,4]],0,3],2],
+      [[6,[[0,1],[0,2],[1,3],[2,3],[3,4],[2,5]],5,1],3],
+      [[6,[[0,1],[0,2],[1,3],[2,3],[3,4],[2,5]],2,2],0]
+    ],
+    "starter": {
+      "python": "from collections import deque\n\ndef fewest_hops(n, edges, s, t):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b)\n        adj[b].append(a)\n    dist = [-1] * n\n    dist[s] = 0\n    q = deque([s])\n    while q:\n        u = q.popleft()\n        for w in adj[u]:\n            if dist[w] == -1:\n                dist[w] = dist[u] + 1\n                if w == t:\n                    return dist[w]\n                q.append(w)\n    return -1\n",
+      "javascript": "function fewestHops(n, edges, s, t) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b] of edges) { adj[a].push(b); adj[b].push(a); }\n  const dist = Array(n).fill(-1);\n  dist[s] = 0;\n  const q = [s];\n  for (let h = 0; h < q.length; h++) {\n    const u = q[h];\n    for (const w of adj[u]) {\n      if (dist[w] === -1) {\n        dist[w] = dist[u] + 1;\n        if (w === t) return dist[w];\n        q.push(w);\n      }\n    }\n  }\n  return -1;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long fewestHops(long n, long[][] edges, long s, long t) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) { adj.get((int) e[0]).add((int) e[1]); adj.get((int) e[1]).add((int) e[0]); }\n        long[] dist = new long[(int) n];\n        Arrays.fill(dist, -1);\n        dist[(int) s] = 0;\n        ArrayDeque<Integer> q = new ArrayDeque<>();\n        q.add((int) s);\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            for (int w : adj.get(u)) {\n                if (dist[w] == -1) {\n                    dist[w] = dist[u] + 1;\n                    if (w == t) return dist[w];\n                    q.add(w);\n                }\n            }\n        }\n        return -1;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fewestHops(long long n, vector<vector<long long>> edges, long long s, long long t) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) { adj[e[0]].push_back(e[1]); adj[e[1]].push_back(e[0]); }\n        vector<long long> dist(n, -1);\n        dist[s] = 0;\n        queue<int> q;\n        q.push(s);\n        while (!q.empty()) {\n            int u = q.front(); q.pop();\n            for (int w : adj[u]) {\n                if (dist[w] == -1) {\n                    dist[w] = dist[u] + 1;\n                    if (w == t) return dist[w];\n                    q.push(w);\n                }\n            }\n        }\n        return -1;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "from collections import deque\n\ndef fewest_hops(n, edges, s, t):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b)\n        adj[b].append(a)\n    dist = [-1] * n\n    dist[s] = 0\n    q = deque([s])\n    while q:\n        u = q.popleft()\n        if u == t:\n            return dist[u]\n        for w in adj[u]:\n            if dist[w] == -1:\n                dist[w] = dist[u] + 1\n                q.append(w)\n    return -1\n",
+      "javascript": "function fewestHops(n, edges, s, t) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b] of edges) { adj[a].push(b); adj[b].push(a); }\n  const dist = Array(n).fill(-1);\n  dist[s] = 0;\n  const q = [s];\n  for (let h = 0; h < q.length; h++) {\n    const u = q[h];\n    if (u === t) return dist[u];\n    for (const w of adj[u]) {\n      if (dist[w] === -1) {\n        dist[w] = dist[u] + 1;\n        q.push(w);\n      }\n    }\n  }\n  return -1;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long fewestHops(long n, long[][] edges, long s, long t) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) { adj.get((int) e[0]).add((int) e[1]); adj.get((int) e[1]).add((int) e[0]); }\n        long[] dist = new long[(int) n];\n        Arrays.fill(dist, -1);\n        dist[(int) s] = 0;\n        ArrayDeque<Integer> q = new ArrayDeque<>();\n        q.add((int) s);\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            if (u == t) return dist[u];\n            for (int w : adj.get(u)) {\n                if (dist[w] == -1) {\n                    dist[w] = dist[u] + 1;\n                    q.add(w);\n                }\n            }\n        }\n        return -1;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fewestHops(long long n, vector<vector<long long>> edges, long long s, long long t) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) { adj[e[0]].push_back(e[1]); adj[e[1]].push_back(e[0]); }\n        vector<long long> dist(n, -1);\n        dist[s] = 0;\n        queue<int> q;\n        q.push(s);\n        while (!q.empty()) {\n            int u = q.front(); q.pop();\n            if (u == t) return dist[u];\n            for (int w : adj[u]) {\n                if (dist[w] == -1) {\n                    dist[w] = dist[u] + 1;\n                    q.push(w);\n                }\n            }\n        }\n        return -1;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[1,3,7]},
+        "text": "The goal is checked only when a node is ADDED, so when s is already t it is never found. Check u == t when you take u from the queue."
+      }
+    ],
+    "hint": "Trace s = t by hand: when does your code look at the goal?"
+  },
+  "practice": ["graphs-bfs-dfs-e13","graphs-bfs-dfs-e11","graphs-bfs-dfs-e14"]
+}

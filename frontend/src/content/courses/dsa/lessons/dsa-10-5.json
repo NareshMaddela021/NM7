@@ -1,0 +1,264 @@
+{
+  "id": "dsa-10-5",
+  "course": "dsa",
+  "chapter": 10,
+  "n": 5,
+  "title": "Permutations",
+  "minutes": 5,
+  "topic": "recursion-backtracking",
+  "goal": "List every order of some numbers with backtracking, marking a number as used while it is on the path.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"permutations","input":{"a":[1,2,3]}},
+    "trap": {"algo":"permutations","input":{"a":[1,2,3]},"variant":"noUnmark"}
+  },
+  "race": {"mine":"Backtracking","simple":"Try every pick, even repeats","unit":"calls","other":27},
+  "code": {
+    "plain": [
+      ["start","path = empty, nothing used; go()"],
+      ["call","go():"],
+      ["record","    If path holds every number: record a copy, go back"],
+      [null,"    For each number that is not used:"],
+      ["choose","        Choose it: mark it used, add it to path, go()"],
+      ["undo","        Undo: take it off path and mark it unused again"],
+      ["done","All n! orders are recorded"]
+    ],
+    "python": [
+      [null,"def all_orders(a):"],
+      ["start","    out, path, used = [], [], [False] * len(a)"],
+      ["call","    def go():"],
+      [null,"        if len(path) == len(a):"],
+      ["record","            out.append(list(path)); return"],
+      [null,"        for i in range(len(a)):"],
+      [null,"            if not used[i]:"],
+      ["choose","                used[i] = True; path.append(a[i]); go()"],
+      ["undo","                path.pop(); used[i] = False"],
+      [null,"    go()"],
+      ["done","    return out"]
+    ],
+    "java": [
+      ["call","void go(long[] a, boolean[] used, List<Long> path, List<List<Long>> out) {"],
+      [null,"    if (path.size() == a.length) {"],
+      ["record","        out.add(new ArrayList<>(path)); return;"],
+      [null,"    }"],
+      [null,"    for (int i = 0; i < a.length; i++) {"],
+      [null,"        if (!used[i]) {"],
+      ["choose","            used[i] = true; path.add(a[i]); go(a, used, path, out);"],
+      ["undo","            path.remove(path.size() - 1); used[i] = false;"],
+      [null,"        }"],
+      [null,"    }"],
+      [null,"}"],
+      ["start","// call go(a, new boolean[a.length], new ArrayList<>(), out)"],
+      ["done","// out holds all the orders"]
+    ],
+    "cpp": [
+      [
+        "call",
+        "void go(vector<long long>& a, vector<bool>& used, vector<long long>& path, vector<vector<long long>>& out) {"
+      ],
+      [null,"    if (path.size() == a.size()) {"],
+      ["record","        out.push_back(path); return;"],
+      [null,"    }"],
+      [null,"    for (int i = 0; i < (int) a.size(); i++) {"],
+      [null,"        if (!used[i]) {"],
+      ["choose","            used[i] = true; path.push_back(a[i]); go(a, used, path, out);"],
+      ["undo","            path.pop_back(); used[i] = false;"],
+      [null,"        }"],
+      [null,"    }"],
+      [null,"}"],
+      ["start","// call go(a, used, path, out) with nothing used"],
+      ["done","// out holds all the orders"]
+    ],
+    "javascript": [
+      [null,"function allOrders(a) {"],
+      ["start","  const out = [], path = [], used = a.map(() => false);"],
+      ["call","  const go = () => {"],
+      [null,"    if (path.length === a.length) {"],
+      ["record","      out.push([...path]); return;"],
+      [null,"    }"],
+      [null,"    for (let i = 0; i < a.length; i++) {"],
+      [null,"      if (!used[i]) {"],
+      ["choose","        used[i] = true; path.push(a[i]); go();"],
+      ["undo","        path.pop(); used[i] = false;"],
+      [null,"      }"],
+      [null,"    }"],
+      [null,"  };"],
+      [null,"  go();"],
+      ["done","  return out;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Every order",
+      "trace": [0,0],
+      "text": "In how many orders can 3 friends stand in a queue? 1 2 3, 1 3 2, 2 1 3, ... Backtracking picks the first person, then the second from those left, and so on. A used list remembers who is already in the queue.",
+      "frames": [
+        {"line":"start","vars":[["n",3]],"checks":0,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The first order",
+      "trace": [1,7],
+      "text": "Choose 1, then 2 (1 is used), then 3. The path holds all three: record 1 2 3.",
+      "frames": [
+        {"line":"call","vars":[["path",[]],["calls",1]],"checks":1,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",0],["path",[1]]],"checks":1,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
+        {"line":"call","vars":[["path",[1]],["calls",2]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",1],["path",[1,2]]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"dim","1":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"}]}]},
+        {"line":"call","vars":[["path",[1,2]],["calls",3]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",2],["path",[1,2,3]]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"}]}]},
+        {"line":"record","vars":[["path",[1,2,3]],["found",1]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"],"scan":0},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"},{"call":"dfs([1, 2, 3])"}],"pushed":true}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Back up one level",
+      "trace": [8,9],
+      "reveal": [10,13],
+      "text": "Undo 3, then undo 2: both are marked unused again. Path is [1]. Now the loop tries 3 in the second place.",
+      "guess": {
+        "question": "Which order is recorded next?",
+        "options": ["[1, 3, 2]","[1, 2, 3]","[3, 2, 1]"],
+        "answer": 0,
+        "right": "Yes. After 1 and 3, the only unused number is 2: 1 3 2.",
+        "wrong": "Path is [1, 3]. The only number not used is 2, so the order is 1 3 2.",
+        "verify": {"var":"path"}
+      },
+      "frames": [
+        {"line":"undo","vars":[["i",2],["path",[1,2]],["used",[1,2]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim","1":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"}]}]},
+        {"line":"undo","vars":[["i",1],["path",[1]],["used",[1]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"}]}]}
+      ],
+      "revealFrames": [
+        {"line":"choose","vars":[["i",2],["path",[1,3]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"}]}]},
+        {"line":"call","vars":[["path",[1,3]],["calls",5]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 3])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",1],["path",[1,3,2]]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 3])"}]}]},
+        {"line":"record","vars":[["path",[1,3,2]],["found",2]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"],"scan":1},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 3])"},{"call":"dfs([1, 3, 2])"}],"pushed":true}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Six orders",
+      "trace": [14,47],
+      "speed": "fast",
+      "text": "The same pattern starts with 2 and then with 3. 3 numbers give 3 * 2 * 1 = 6 orders. This is n! (n factorial).",
+      "frames": [
+        {"line":"undo","vars":[["i",1],["path",[1,3]],["used",[1,3]]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 3])"}]}]},
+        {"line":"undo","vars":[["i",2],["path",[1]],["used",[1]]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"}]}]},
+        {"line":"undo","vars":[["i",0],["path",[]],["used",[]]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
+        {"line":"choose","vars":[["i",1],["path",[2]]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"1":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
+        {"line":"call","vars":[["path",[2]],["calls",7]],"checks":7,"views":[{"kind":"array","items":[1,2,3],"marks":{"1":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",0],["path",[2,1]]],"checks":7,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"dim","1":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"}]}]},
+        {"line":"call","vars":[["path",[2,1]],["calls",8]],"checks":8,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"},{"call":"dfs([2, 1])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",2],["path",[2,1,3]]],"checks":8,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"},{"call":"dfs([2, 1])"}]}]},
+        {"line":"record","vars":[["path",[2,1,3]],["found",3]],"checks":9,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3"],"scan":2},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"},{"call":"dfs([2, 1])"},{"call":"dfs([2, 1, 3])"}],"pushed":true}]},
+        {"line":"undo","vars":[["i",2],["path",[2,1]],["used",[1,2]]],"checks":9,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim","1":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"},{"call":"dfs([2, 1])"}]}]},
+        {"line":"undo","vars":[["i",0],["path",[2]],["used",[2]]],"checks":9,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"1":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"}]}]},
+        {"line":"choose","vars":[["i",2],["path",[2,3]]],"checks":9,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"}]}]},
+        {"line":"call","vars":[["path",[2,3]],["calls",10]],"checks":10,"views":[{"kind":"array","items":[1,2,3],"marks":{"1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"},{"call":"dfs([2, 3])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",0],["path",[2,3,1]]],"checks":10,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"},{"call":"dfs([2, 3])"}]}]},
+        {"line":"record","vars":[["path",[2,3,1]],["found",4]],"checks":11,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1"],"scan":3},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"},{"call":"dfs([2, 3])"},{"call":"dfs([2, 3, 1])"}],"pushed":true}]},
+        {"line":"undo","vars":[["i",0],["path",[2,3]],["used",[2,3]]],"checks":11,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"},{"call":"dfs([2, 3])"}]}]},
+        {"line":"undo","vars":[["i",2],["path",[2]],["used",[2]]],"checks":11,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"1":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([2])"}]}]},
+        {"line":"undo","vars":[["i",1],["path",[]],["used",[]]],"checks":11,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1"]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
+        {"line":"choose","vars":[["i",2],["path",[3]]],"checks":11,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1"]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
+        {"line":"call","vars":[["path",[3]],["calls",12]],"checks":12,"views":[{"kind":"array","items":[1,2,3],"marks":{"2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",0],["path",[3,1]]],"checks":12,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"}]}]},
+        {"line":"call","vars":[["path",[3,1]],["calls",13]],"checks":13,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"},{"call":"dfs([3, 1])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",1],["path",[3,1,2]]],"checks":13,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"},{"call":"dfs([3, 1])"}]}]},
+        {"line":"record","vars":[["path",[3,1,2]],["found",5]],"checks":14,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2"],"scan":4},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"},{"call":"dfs([3, 1])"},{"call":"dfs([3, 1, 2])"}],"pushed":true}]},
+        {"line":"undo","vars":[["i",1],["path",[3,1]],["used",[1,3]]],"checks":14,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"},{"call":"dfs([3, 1])"}]}]},
+        {"line":"undo","vars":[["i",0],["path",[3]],["used",[3]]],"checks":14,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"}]}]},
+        {"line":"choose","vars":[["i",1],["path",[3,2]]],"checks":14,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"}]}]},
+        {"line":"call","vars":[["path",[3,2]],["calls",15]],"checks":15,"views":[{"kind":"array","items":[1,2,3],"marks":{"1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"},{"call":"dfs([3, 2])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",0],["path",[3,2,1]]],"checks":15,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"},{"call":"dfs([3, 2])"}]}]},
+        {"line":"record","vars":[["path",[3,2,1]],["found",6]],"checks":16,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2","3,2,1"],"scan":5},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"},{"call":"dfs([3, 2])"},{"call":"dfs([3, 2, 1])"}],"pushed":true}]},
+        {"line":"undo","vars":[["i",0],["path",[3,2]],["used",[2,3]]],"checks":16,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2","3,2,1"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"},{"call":"dfs([3, 2])"}]}]},
+        {"line":"undo","vars":[["i",1],["path",[3]],["used",[3]]],"checks":16,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2","3,2,1"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([3])"}]}]},
+        {"line":"undo","vars":[["i",2],["path",[]],["used",[]]],"checks":16,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2","3,2,1"]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
+        {"line":"done","vars":[["orders",6]],"checks":16,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2","3,2,1"]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "n! grows very fast",
+      "trace": [47,47],
+      "race": {"n":10,"mine":9864101,"other":10000000000},
+      "text": "There are n! orders: 3,628,800 for 10 numbers, and backtracking makes about 9.9 million calls to build them all. Trying every pick, even ones already used, and throwing away bad orders would be 10^10, ten billion. The used list cuts those branches early.",
+      "where": [
+        "Trying seating plans",
+        "Making words from letter tiles",
+        "Checking every route for a few delivery stops"
+      ],
+      "frames": [
+        {"line":"done","vars":[["orders",6]],"checks":16,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2","3,2,1"]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: not unmarking",
+      "run": "trap",
+      "trace": [7,11],
+      "bug": {
+        "key": "undo",
+        "text": {
+          "plain": "        Undo: take it off path (but it stays marked used)",
+          "python": "                path.pop()          # used[i] = False is missing",
+          "java": "            path.remove(path.size() - 1);   // used[i] = false; is missing",
+          "cpp": "            path.pop_back();   // used[i] = false; is missing",
+          "javascript": "        path.pop();         // used[i] = false; is missing"
+        }
+      },
+      "text": "If a number is taken off the path but stays marked used, it can never be chosen again. After 1 2 3, everything is still \"used\", so no other order is ever built: only 1 out of 6. Undo both the path and the mark.",
+      "frames": [
+        {"line":"record","vars":[["path",[1,2,3]],["found",1]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"],"scan":0},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"},{"call":"dfs([1, 2, 3])"}],"pushed":true}]},
+        {"line":"undo","vars":[["i",2],["path",[1,2]],["used",[1,2,3]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"}]}]},
+        {"line":"undo","vars":[["i",1],["path",[1]],["used",[1,2,3]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"}]}]},
+        {"line":"undo","vars":[["i",0],["path",[]],["used",[1,2,3]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
+        {"line":"done","vars":[["orders",1]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[]}]}
+      ]
+    }
+  ],
+  "recap": ["Choose an unused number, go deeper.","Undo: off the path and unmark it.","n numbers have n! orders."],
+  "keyPoints": [
+    "Permutations: at each place, try every number not used yet.",
+    "Undo both steps: take it off the path and mark it unused.",
+    "There are n! orders, so it only works for small n."
+  ],
+  "tryIt": {
+    "task": "Write all_orders(nums): the numbers are all different. Give back every order with backtracking, trying the unused numbers from left to right at each place. For [1, 2] that is [1, 2], [2, 1]. The starter has a classic bug.",
+    "fn": "all_orders",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long[][]",
+    "tests": [[[[1,2,3]],[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]],[[[7]],[[7]]],[[[]],[[]]]],
+    "hidden": [
+      [[[1,2]],[[1,2],[2,1]]],
+      [[[3,1,2]],[[3,1,2],[3,2,1],[1,3,2],[1,2,3],[2,3,1],[2,1,3]]],
+      [[[5,9]],[[5,9],[9,5]]]
+    ],
+    "starter": {
+      "python": "def all_orders(nums):\n    out, path, used = [], [], [False] * len(nums)\n\n    def go():\n        if len(path) == len(nums):\n            out.append(list(path))\n            return\n        for i in range(len(nums)):\n            if used[i]:\n                continue\n            used[i] = True\n            path.append(nums[i])\n            go()\n            path.pop()\n\n    go()\n    return out\n",
+      "javascript": "function allOrders(nums) {\n  const out = [], path = [], used = nums.map(() => false);\n  const go = () => {\n    if (path.length === nums.length) { out.push([...path]); return; }\n    for (let i = 0; i < nums.length; i++) {\n      if (used[i]) continue;\n      used[i] = true;\n      path.push(nums[i]);\n      go();\n      path.pop();\n    }\n  };\n  go();\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    private List<long[]> out;\n    private List<Long> path;\n    private boolean[] used;\n    private long[] nums;\n\n    private void go() {\n        if (path.size() == nums.length) {\n            long[] copy = new long[path.size()];\n            for (int k = 0; k < copy.length; k++) copy[k] = path.get(k);\n            out.add(copy);\n            return;\n        }\n        for (int i = 0; i < nums.length; i++) {\n            if (used[i]) continue;\n            used[i] = true;\n            path.add(nums[i]);\n            go();\n            path.remove(path.size() - 1);\n        }\n    }\n\n    public long[][] allOrders(long[] nums) {\n        this.nums = nums;\n        out = new ArrayList<>();\n        path = new ArrayList<>();\n        used = new boolean[nums.length];\n        go();\n        return out.toArray(new long[0][]);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<vector<long long>> out;\n    vector<long long> path, nums;\n    vector<bool> used;\n\n    void go() {\n        if (path.size() == nums.size()) {\n            out.push_back(path);\n            return;\n        }\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (used[i]) continue;\n            used[i] = true;\n            path.push_back(nums[i]);\n            go();\n            path.pop_back();\n        }\n    }\n\npublic:\n    vector<vector<long long>> allOrders(vector<long long> nums) {\n        this->nums = nums;\n        out.clear();\n        path.clear();\n        used.assign(nums.size(), false);\n        go();\n        return out;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def all_orders(nums):\n    out, path, used = [], [], [False] * len(nums)\n\n    def go():\n        if len(path) == len(nums):\n            out.append(list(path))\n            return\n        for i in range(len(nums)):\n            if used[i]:\n                continue\n            used[i] = True\n            path.append(nums[i])\n            go()\n            path.pop()\n            used[i] = False\n\n    go()\n    return out\n",
+      "javascript": "function allOrders(nums) {\n  const out = [], path = [], used = nums.map(() => false);\n  const go = () => {\n    if (path.length === nums.length) { out.push([...path]); return; }\n    for (let i = 0; i < nums.length; i++) {\n      if (used[i]) continue;\n      used[i] = true;\n      path.push(nums[i]);\n      go();\n      path.pop();\n      used[i] = false;\n    }\n  };\n  go();\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    private List<long[]> out;\n    private List<Long> path;\n    private boolean[] used;\n    private long[] nums;\n\n    private void go() {\n        if (path.size() == nums.length) {\n            long[] copy = new long[path.size()];\n            for (int k = 0; k < copy.length; k++) copy[k] = path.get(k);\n            out.add(copy);\n            return;\n        }\n        for (int i = 0; i < nums.length; i++) {\n            if (used[i]) continue;\n            used[i] = true;\n            path.add(nums[i]);\n            go();\n            path.remove(path.size() - 1);\n            used[i] = false;\n        }\n    }\n\n    public long[][] allOrders(long[] nums) {\n        this.nums = nums;\n        out = new ArrayList<>();\n        path = new ArrayList<>();\n        used = new boolean[nums.length];\n        go();\n        return out.toArray(new long[0][]);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<vector<long long>> out;\n    vector<long long> path, nums;\n    vector<bool> used;\n\n    void go() {\n        if (path.size() == nums.size()) {\n            out.push_back(path);\n            return;\n        }\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (used[i]) continue;\n            used[i] = true;\n            path.push_back(nums[i]);\n            go();\n            path.pop_back();\n            used[i] = false;\n        }\n    }\n\npublic:\n    vector<vector<long long>> allOrders(vector<long long> nums) {\n        this->nums = nums;\n        out.clear();\n        path.clear();\n        used.assign(nums.size(), false);\n        go();\n        return out;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0]},
+        "text": "A number taken off the path is still marked used, so it is never chosen again. After path.pop(), also set used[i] back to false."
+      }
+    ],
+    "hint": "Run [1, 2] by hand and write path and used after every step."
+  },
+  "practice": ["recursion-backtracking-m4","recursion-backtracking-m5","recursion-backtracking-m19"]
+}
