@@ -4,7 +4,9 @@
                          a new card. kind: solve (item = a problem I solved), daily (today's set, finished), mock (item
                          = a finished mock test attempt), streak (my activity streak), milestone (item = a milestone I
                          reached), answer (item = an aptitude / pseudocode / technical MCQ question I solved), essay
-                         (item = my AI-checked essay), proof (item = slug:task, a learning-path task done with proof).
+                         (item = my AI-checked essay), proof (item = slug:task, a learning-path task done with proof),
+                         contest (item = a contest id: "Rank N of M in the Weekly Coding Contest", from my final, not
+                         disqualified result).
                          Only this makes a public link (/s/<code>): a card sent to friends inside nm7 doesn't
                          (POST /api/me/friends/cards).
                          What the card says is worked out here from my own records, never taken from the
@@ -244,7 +246,7 @@ async def prompt(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 class ShareIn(CamelModel):
     model_config = ConfigDict(extra="forbid")  # a card never takes code, answers or anything else
 
-    kind: Literal["solve", "daily", "mock", "streak", "milestone", "answer", "essay", "proof"]
+    kind: Literal["solve", "daily", "mock", "streak", "milestone", "answer", "essay", "proof", "contest"]
     item: str | None = Field(None, max_length=60)
     title: str | None = Field(None, max_length=120)
     theme: Literal["violet", "night", "sunrise"] = "violet"
@@ -312,7 +314,7 @@ async def _action(db, uid: str, body: ShareIn, college: str | None) -> dict[str,
         if not await db[SOCIAL_MARKS].find_one({"_id": f"{uid}:m:{key}"}, {"_id": 1}):
             raise ApiError(404, "not_found", "Reach this milestone first, then share it.")
         return {"action": S.milestone_text(key, college)}
-    if body.kind in ("answer", "essay", "proof"):  # share after practice (app/social/practice.py)
+    if body.kind in ("answer", "essay", "proof", "contest"):  # share after practice (app/social/practice.py)
         from app.social.practice import card_record
 
         return {"action": (await card_record(db, uid, body.kind, body.item))["action"]}

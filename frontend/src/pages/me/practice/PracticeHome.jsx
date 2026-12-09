@@ -1,11 +1,13 @@
 // Nm7 Practice home (/me/practice): the Today's set strip at the top (Daily practice: "Today's set - N of 5 done -
-// Day N - Continue", or "All done today - Share"), Today's challenge, streak, this week, search, the practice cards
+// Daily practice streak: day N - Continue", or "All done today - Share"), Today's challenge, the Today's challenge
+// streak, the weekly goal ("This week: N of 10 solved" / "Goal reached: N solved this week"), search, the practice cards
 // (Programming basics, Coding practice, SQL & data, Placement aptitude and Mock company tests, each with my own
 // progress; a card whose content is not in yet says Coming soon) and the practice tests that were here before
 // (/me/practice/tests). Programming basics carries "New to coding? Start here" and a New tag for its first 14 days,
 // and moves to the end as "Revise basics" once I have 20+ coding problems solved or all basics topics done
 // (lib/practiceCards.js). Card names follow the Dashboard menu editor (Admin's shortcut names, else its defaults).
-// Tracks with no page yet (Contests) stay in ALL_TRACKS but are hidden until they are built (SHOW_UNBUILT).
+// Contests: the Weekly Coding Contest (ContestsHome.jsx), with the 10-minute site notice above the cards when a
+// contest I registered for is about to start. Tracks with no page yet (unbuilt: true) stay hidden (SHOW_UNBUILT).
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MeHead, useMeMenu } from '../MeLayout';
@@ -24,10 +26,11 @@ import { useAptitude } from '../../../lib/aptitude/store';
 import { DAILY_PATH, useDaily } from '../../../lib/daily';
 import { historyByTest } from '../../../lib/mock';
 import { listTests, mockAvailable } from '../../../lib/mock/api';
-import { BASICS_SINCE, BASICS_TO, basicsProgress, cardName, codingSolvedCount, dailyStrip, isNewCard, orderCards } from '../../../lib/practiceCards';
+import { BASICS_SINCE, BASICS_TO, basicsProgress, cardName, codingSolvedCount, dailyStrip, isNewCard, orderCards, STREAKS, weekGoalText } from '../../../lib/practiceCards';
 import { PATH as LEADERBOARD_PATH } from '../../../lib/leaderboard';
 import { IcTrophy } from '../../../components/icons';
 import CollegeContestsCard from './CollegeContestsCard';
+import { ContestNotice } from './ContestsHome';
 import '../../../styles/practice.css';
 
 const ShareCardSheet = lazy(() => import('../../../components/ShareCardSheet'));
@@ -43,7 +46,7 @@ export const ALL_TRACKS = [
   { id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python, JavaScript, Java or C++ and run the tests right here.', to: '/me/practice/coding' },
   { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined },
   { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal, pseudocode and technical questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined },
-  { id: 'contests', name: 'Contests', line: 'Timed contests with a leaderboard.', unbuilt: true },
+  { id: 'contests', name: 'Contests', line: 'A free coding contest every Sunday, 8:00 to 9:30 pm IST, with a live leaderboard.', to: '/me/practice/contests' },
   { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock' },
 ];
 
@@ -66,28 +69,30 @@ function Today({ problem, solved }) {
   );
 }
 
-function Streak({ days, today }) {
+/** The Coding streak: days in a row with a coding or SQL problem solved (the coding store's days). */
+export function Streak({ days, today }) {
   const n = streak(days, today);
   return (
-    <section className="px-card" data-testid="px-streak">
-      <span className="small muted">Streak</span>
+    <section className="px-card" data-testid="px-streak" title={STREAKS.challenge.hint}>
+      <span className="row g8 small muted" data-testid="px-streak-name"><IcFlame size={16} />{STREAKS.challenge.name}</span>
       <span className="px-big">{countOf(n, 'day')}</span>
       <span className="px-days" aria-label="Last 7 days">
         {lastWeek(days, today).map((d) => <span key={d.day} className="px-day" data-on={d.done || undefined} data-today={d.today || undefined} title={`${d.day}${d.done ? ': solved' : ''}`} />)}
       </span>
-      <span className="xs muted">Solve one problem a day to keep it going.</span>
+      <span className="xs muted" data-testid="px-streak-hint">{STREAKS.challenge.hint}</span>
     </section>
   );
 }
 
-function Week({ week, goal }) {
+/** The weekly goal: "This week: N of 10 solved", or "Goal reached: N solved this week" once N reaches the goal. */
+export function Week({ week, goal }) {
   const pct = Math.min(100, Math.round((week / Math.max(1, goal)) * 100));
   return (
     <section className="px-card" data-testid="px-week">
-      <span className="small muted">This week</span>
-      <span className="px-big">{week}<span className="small muted"> / {goal} solved</span></span>
+      <span className="small muted">Weekly goal</span>
+      <strong className="px-card-title" data-testid="px-week-text">{weekGoalText(week, goal)}</strong>
       <span className="px-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="This week's goal"><span style={{ width: `${pct}%` }} /></span>
-      <span className="xs muted">{week >= goal ? 'Goal reached. Well done.' : `${goal - week} more to reach this week’s goal.`}</span>
+      <span className="xs muted">{week >= goal ? 'Well done.' : `${goal - week} more to reach this week’s goal.`}</span>
     </section>
   );
 }
@@ -172,7 +177,7 @@ export function FromPath({ progress }) {
   );
 }
 
-/** The Today's set strip: "Today's set - N of 5 done - Day N - Continue", or "All done today - Share" (the Share card
+/** The Today's set strip: "Today's set - N of 5 done - Daily practice streak: day N - Continue", or "All done today - Share" (the Share card
  * sheet from the share prompts). d: GET /api/me/daily, or null while loading or signed out. */
 export function DailyStrip({ d }) {
   const [share, setShare] = useState(false);
@@ -195,7 +200,7 @@ export function DailyStrip({ d }) {
         <>
           <span data-testid="px-strip-done">{s.done} of {s.total} done</span>
           <span className="px-strip-sep" aria-hidden="true">-</span>
-          <span className="px-strip-day" data-testid="px-strip-day"><IcFlame size={16} />Day {s.day}</span>
+          <span className="px-strip-day" data-testid="px-strip-day" title={STREAKS.daily.hint}><IcFlame size={16} />{STREAKS.daily.name}: day {s.day}</span>
         </>
       ) : <span className="muted">5 short questions, about 15 min</span>}
       <span className="px-strip-sep" aria-hidden="true">-</span>
@@ -259,6 +264,7 @@ export function practiceCards({ menu, solved = [], aptSolved = 0, bestMock = nul
     coding: { pct: codingTotal ? Math.round((codingSolved / codingTotal) * 100) : 0, progress: `${en(codingSolved)} of ${en(codingTotal)} solved · ${en(PLANNED)} problems` },
     sql: { progress: `${en(sqlSolved)} of ${en(SQL_TOTAL)} solved` },
     aptitude: { progress: `${en(aptSolved)} of ${en(APT_TOTAL)} solved` },
+    contests: { progress: 'Weekly Coding Contest: 4 problems, 90 minutes' },
     mock: { progress: bestMock === null ? 'No test taken yet' : `Best score ${bestMock}%` },
   };
   const cards = TRACKS.map((t) => ({ ...t, ...(t.to ? extra[t.id] : {}), name: cardName(menu, t.to || '', t.name) }));
@@ -281,6 +287,7 @@ export default function PracticeHome() {
     <div className="stack g20">
       <MeHead title="Practice" sub="Practice for interviews, tests and contests, all in one place, free." />
       {c.error && <p className="error" role="alert">{c.error}</p>}
+      <ContestNotice />
       <DailyStrip d={daily.data} />
       <div className="px-top">
         <Today problem={challenge} solved={challenge ? solved.has(challenge.id) : false} />

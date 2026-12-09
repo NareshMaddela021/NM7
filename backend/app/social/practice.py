@@ -194,4 +194,11 @@ async def card_record(db, uid: str, kind: str, item: str | None) -> dict[str, An
             raise ApiError(404, "not_done", "Mark this task as done with proof first, then share it.")
         card = S.card_payload("solved", action=S.PROOF_TEXT, route=f"/me/learn/{slug}")
         return {"action": S.PROOF_TEXT, "card": card}
+    if kind == "contest":  # "Rank N of M" from my final contest result (app/contests)
+        from app.contests import service as contests
+
+        line = await contests.share_line(db, item, uid)
+        route = f"/me/practice/contests/{item}"
+        card = S.card_payload("score", action=line["text"], route=route, score=line["score"])
+        return {"action": line["text"], "card": card}
     raise ApiError(404, "not_found", "This can’t be shared.")

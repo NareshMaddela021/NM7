@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
+from pydantic import ValidationError
 
 from app.core.db import BASICS_CHECKPOINTS, CODING_PROGRESS, DAILY_PROGRESS, JOB_PROFILES, POINTS_DAYS, POINTS_LEDGER
 from app.core.errors import ApiError
@@ -50,7 +51,10 @@ def test_the_bank_has_25_topics_471_problems_and_a_key_per_topic():
     for t in b["basicsTopics"]:
         k = key(t)
         assert len(k) == 5 and all(0 <= a <= 3 for a in k), t
-    assert basics.answer_key("variables", "java") is None  # P3 adds the other languages
+    for lang in ("c", "cpp", "java", "javascript"):  # C, C++, Java and JavaScript have their own checkpoint questions
+        k = basics.answer_key("variables", lang)
+        assert len(k) == 5 and all(0 <= a <= 3 for a in k), lang
+    assert basics.answer_key("variables", "ruby") is None
     assert points.problem_of("pb-variables-1") == ("basics", "easy")
     assert points.problem_of("basics-e1")[0] == "coding"  # the old Coding practice "Basics & math" stays coding
 
@@ -158,9 +162,12 @@ async def test_an_unknown_topic_or_language_is_not_found():
     with pytest.raises(ApiError) as e:
         await basics.check("nope", basics.CheckpointIn(answers=[0] * 5), AUTH, db)
     assert e.value.status == 404
-    with pytest.raises(ApiError) as e:
-        await basics.check("variables", basics.CheckpointIn(lang="java", answers=[0] * 5), AUTH, db)
-    assert e.value.status == 404
+    r = await basics.check(
+        "variables", basics.CheckpointIn(lang="java", answers=basics.answer_key("variables", "java")), AUTH, db
+    )
+    assert r["right"] == 5  # a language with its own questions is marked against its own key
+    with pytest.raises(ValidationError):
+        basics.CheckpointIn(lang="ruby", answers=[0] * 5)
 
 
 async def test_the_certificate_switch_is_off_by_default():

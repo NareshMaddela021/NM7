@@ -18,6 +18,7 @@ import time
 from typing import Any
 
 from app.college import joinrules as J
+from app.contests import rules as RU
 from app.contests import scoring as S
 from app.core.db import (
     CONTEST_ENTRIES,
@@ -126,7 +127,7 @@ async def view(db, c: dict[str, Any], me: str | None, top: int = S.TOP) -> dict[
 
 async def contest_entries(db, contest_id: str | None) -> list[Entry]:
     c = contest_id and await db[CONTESTS].find_one({"_id": contest_id})
-    if not c:
+    if not c or not RU.is_public(c):  # college contests (org_id) and non-public kinds stay out of the public scope
         return []
     ranked, ppl = await standings(db, c)
     out = []
@@ -138,7 +139,7 @@ async def contest_entries(db, contest_id: str | None) -> list[Entry]:
 
 async def contest_points(db, uids: list[str], per: Period, scope: Scope | None = None) -> dict[str, int]:
     c = scope and scope.id and await db[CONTESTS].find_one({"_id": scope.id})
-    if not c:
+    if not c or not RU.is_public(c):
         return {}
     want = set(uids)
     ranked, _ = await standings(db, c)

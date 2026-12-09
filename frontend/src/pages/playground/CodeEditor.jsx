@@ -7,7 +7,9 @@ import { pythonEnter } from '../../lib/coding/pyEnter';
 let loading;
 const loadMonaco = () => (loading ||= import('./monaco').then((m) => m.default, (e) => { loading = undefined; throw e; }));
 
-const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dark, fontSize, readOnly, docKey, label, loadingText, failedText, onState, onCursor, onSelection, tabSize = 2 }, ref) {
+// blockPaste (contests only): paste, drop and the context menu are turned off in this editor, and onPasteBlocked is
+// told each time someone tries (the page shows a short message). Practice and the playground keep paste.
+const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dark, fontSize, readOnly, docKey, label, loadingText, failedText, onState, onCursor, onSelection, tabSize = 2, blockPaste = false, onPasteBlocked }, ref) {
   const box = useRef(null);
   const ed = useRef(null);
   const models = useRef({});
@@ -21,6 +23,8 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
   cursor.current = onCursor;
   const selection = useRef(onSelection); // optional: the selected text ('' for none) as it changes (the SQL page's Run selected)
   selection.current = onSelection;
+  const blocked = useRef(onPasteBlocked);
+  blocked.current = onPasteBlocked;
   useEffect(() => { tell.current?.(state); }, [state]); // 'loading' | 'ready' | 'failed' (the skill check's plain box fallback)
 
   useImperativeHandle(ref, () => ({
@@ -61,7 +65,17 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
       ed.current = monaco.editor.create(box.current, {
         automaticLayout: true, minimap: { enabled: false }, fontSize, theme: dark ? 'vs-dark' : 'vs', readOnly,
         scrollBeyondLastLine: false, tabSize: 2, wordWrap: 'on', ariaLabel: label, fixedOverflowWidgets: true,
+        ...(blockPaste ? { contextmenu: false, dragAndDrop: false, dropIntoEditor: { enabled: false }, pasteAs: { enabled: false } } : {}),
       });
+      if (blockPaste) {
+        const no = () => blocked.current?.();
+        ed.current.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyV, no);
+        ed.current.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Insert, no);
+        const stop = (e) => { e.preventDefault(); e.stopPropagation(); no(); };
+        box.current.addEventListener('paste', stop, true);
+        box.current.addEventListener('drop', stop, true);
+        ed.current.onDidPaste(() => { ed.current?.trigger('nopaste', 'undo', null); no(); }); // any way that got past the above
+      }
       ed.current.onDidChangeCursorPosition((e) => cursor.current?.(e.position.lineNumber, e.position.column));
       ed.current.onDidChangeCursorSelection((e) => {
         const m = ed.current?.getModel();
