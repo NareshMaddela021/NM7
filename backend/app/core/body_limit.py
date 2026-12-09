@@ -15,6 +15,7 @@ LIMITS: list[tuple[str, int]] = [
     ("/api/me/roadmap-proofs", 5 * MB),  # Learning paths: a task proof file (raw body, JPG/PNG/PDF up to 5 MB)
     ("/api/me/skill-checks", 4 * MB),  # Vetting V2: an optional photo of past work with the practical task
     ("/api/me/trust/face", 6 * MB),  # Vetting Trust T3: 2–3 selfie frames and a photo of the ID card (memory only)
+    ("/api/practice-api", 16 * 1024),  # Courses, web: one practice request (its body at most 4 KB)
 ]  # longest prefix first when they overlap
 TOO_LARGE = "This request is too large."
 

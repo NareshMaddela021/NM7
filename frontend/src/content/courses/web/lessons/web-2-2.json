@@ -1,0 +1,295 @@
+{
+ "id": "web-2-2",
+ "course": "web",
+ "chapter": 2,
+ "n": 2,
+ "title": "Methods: GET, POST, PUT, DELETE",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "The first word of a request: read with GET, create with POST, replace with PUT, remove with DELETE.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "method",
+  "GET",
+  "POST",
+  "PUT",
+  "DELETE"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "The first word says what to do",
+   "text": "Every request starts with a method: one word that says what to do with the path. Four of them do most of the work: GET, POST, PUT and DELETE.",
+   "frames": [
+    {
+     "wire": {
+      "request": "GET /api/jobs HTTP/1.1\nHost: practice.nm7.si"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "GET reads",
+   "text": "GET reads. GET /api/jobs gives the whole list; GET /api/jobs/2 gives job 2. GET never changes anything, so you can send it as often as you like.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "read job 2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "1 row",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs/2 HTTP/1.1\nHost: practice.nm7.si",
+      "response": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  \"id\": 2,\n  \"title\": \"Frontend developer\",\n  \"city\": \"Bengaluru\"\n}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "POST creates",
+   "text": "POST creates something new. POST /api/jobs with the new job's details adds a job, and the response tells you the id it got.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "add a row",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201 Created",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "POST /api/jobs HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\"title\": \"QA intern\", \"company\": \"Testwise\", \"city\": \"Chennai\"}",
+      "response": "HTTP/1.1 201 Created\nLocation: /api/jobs/7\n\n{\"id\": 7, \"title\": \"QA intern\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Pick the method",
+   "text": "Asha changes her mind and wants to withdraw her application, number 2.",
+   "frames": [],
+   "guess": {
+    "question": "Which method removes application 2?",
+    "options": [
+     "GET",
+     "POST",
+     "DELETE"
+    ],
+    "answer": 2,
+    "right": "DELETE /api/applications/2 removes it. GET would only read it, and POST would make a new one.",
+    "wrong": "GET only reads and POST creates. Removing is DELETE: DELETE /api/applications/2."
+   },
+   "revealFrames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "DELETE /api/applications/2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "204 No Content",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "PUT replaces",
+   "text": "PUT replaces something already there with a new version, like PUT /api/jobs/4 with the whole job. You send every detail, not only the one you changed.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "PUT /api/jobs/4 (the whole job)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: changing data with GET",
+   "text": "Never make a GET change data, like GET /delete-job?id=4. Browsers, link previews and search robots send GET requests freely, and one of them could delete your data by accident. Reading is GET; changing is POST, PUT or DELETE.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /delete-job?id=4",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "server": "a preview robot just deleted job 4"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Same path, different methods",
+   "text": "The same path does different things with different methods: GET /api/jobs/4 reads job 4, PUT /api/jobs/4 replaces it, and DELETE /api/jobs/4 removes it.",
+   "frames": [
+    {
+     "notes": {
+      "server": null
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/4",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "PUT /api/jobs/4",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "DELETE /api/jobs/4",
+      "kind": "ask"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "GET reads, POST creates, PUT replaces, DELETE removes.",
+  "The method and the path together say what happens.",
+  "Never change data with GET."
+ ],
+ "keyPoints": [
+  "Method: the first word of a request.",
+  "GET only reads; it is safe to repeat.",
+  "POST creates, PUT replaces, DELETE removes."
+ ],
+ "tryIt": {
+  "task": "Delete application 5 from your practice data. The tester starts with GET, which only reads it.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/applications/5",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "DELETE",
+   "path": "/api/applications/5",
+   "status": 204,
+   "after": {
+    "method": "GET",
+    "path": "/api/applications/5",
+    "status": 404
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "method": "GET"
+    },
+    "text": "GET only reads. Pick DELETE in the method list and send again."
+   },
+   {
+    "when": {
+     "status": 405
+    },
+    "text": "Keep the id in the path: /api/applications/5."
+   },
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "Application 5 is already gone. Press Reset to bring the data back, then try again."
+   }
+  ],
+  "hint": "Change the method to DELETE and keep the path.",
+  "solution": {
+   "method": "DELETE",
+   "url": "https://practice.nm7.si/api/applications/5",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-e19",
+  "api-e25",
+  "api-e28"
+ ]
+}

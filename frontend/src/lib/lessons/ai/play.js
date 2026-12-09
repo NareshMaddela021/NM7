@@ -169,6 +169,7 @@ export function aiStates(lesson) {
 const asFrames = (list) => list.map((s) => ({ s, ms: AI_FRAME_MS, fx: {} }));
 /** The engine the lesson page's player uses for an AI lesson (engine.js is SQL's, dsa/play.js is DSA's). */
 export const AI_PLAYER = {
+  labels: { trap: 'Common mistake' }, // the student sees Common mistake on a trap step (the data key stays trap)
   states: aiStates,
   frames: (from, step, withReveal) => {
     const { frames, gate } = compile(step.scene);

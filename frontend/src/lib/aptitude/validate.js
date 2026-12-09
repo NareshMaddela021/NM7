@@ -51,9 +51,9 @@ function checkCode(code, say) {
 
 /** Problems in one topic file. full: also the planned counts (40 / 40 / 20, or the topic's own "plan") and the answer
  *  spread (off for the test fixture). */
-export function checkTopicFile(list, topic, { full = true, passages = {} } = {}) {
+export function checkTopicFile(list, topic, { full = true, passages = {}, meta: given = null } = {}) {
   const out = [];
-  const meta = TOPICS_FILE.topics.find((t) => t.id === topic);
+  const meta = given || TOPICS_FILE.topics.find((t) => t.id === topic); // given: a course-only topic (content/aptitude/extra)
   if (!meta) return [`${topic}: not a planned topic`];
   if (!Array.isArray(list)) return [`${topic}: the file must be a list`];
   const ids = new Set(list.map((q) => q.id));

@@ -86,6 +86,7 @@ describe('the reference lesson: Predicting the next word', () => {
       'Every chatbot works like this',
     ]);
     expect(REF.steps.map((s) => s.label)).toEqual(['concept', 'concept', 'guess', 'result', 'result', 'concept', 'trap', 'concept']);
+    expect(AI_PLAYER.labels.trap).toBe('Common mistake'); // what the student sees on the trap step
   });
   it('uses the plan\'s chances', () => {
     expect(REF.steps[1].scene.rounds[0].bars).toEqual([['New', 92], ['Delhi', 5], ['Mumbai', 2], ['a', 1]]);

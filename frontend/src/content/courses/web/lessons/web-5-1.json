@@ -1,0 +1,242 @@
+{
+ "id": "web-5-1",
+ "course": "web",
+ "chapter": 5,
+ "n": 1,
+ "title": "What an API is",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "What an API is: a server that answers programs with data, the guide that says what you can ask, and the practice API you will use.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "API",
+  "API docs"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Pages for people, data for programs",
+   "text": "nm7.si/jobs sends a page for people to read. Apps also need the same jobs as plain data, in JSON, so their own code can use it. A set of requests a server answers with data for programs is an API.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "an HTML page",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "JSON data",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "A menu for programs",
+   "text": "An API is like a menu: a fixed list of what you can ask, how to ask it and what you get back. You don't see the kitchen, the back end and the database; you only order from the menu.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "find job 2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "1 row",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "{\"id\": 2, ...}",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Who uses APIs",
+   "text": "The nm7 front end reads jobs from nm7's own API, and a phone app could use the same one. Payments, maps and weather in many apps come from other companies' APIs.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK + JSON",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Which one is an API answer?",
+   "text": "Three things come back from three requests.",
+   "frames": [],
+   "guess": {
+    "question": "Which is an API answer?",
+    "options": [
+     "{\"id\": 2, \"title\": \"Frontend developer\"}",
+     "A page with a Jobs heading and pictures",
+     "The address bar"
+    ],
+    "answer": 0,
+    "right": "An API answers with data, often JSON, for code to use.",
+    "wrong": "A page is for people to read. An API sends plain data, like JSON, for code to use."
+   }
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: guessing instead of reading",
+   "text": "Every good API has API docs: the paths, methods, fields and status codes it understands. Guessing /api/getJobs or /api/job gets 404. Read the docs first, or ask the API itself: the practice API lists what it has at /api.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/getJobs",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "404 Not Found",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "The practice API",
+   "text": "From here on you use the nm7 practice API: fake jobs, students and applications in your own copy, safe to change. Reset puts it back.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "{\"resources\": [...]}",
+      "kind": "data"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api HTTP/1.1\nHost: practice.nm7.si",
+      "response": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"resources\": [\"/api/jobs\", \"/api/students\", \"/api/applications\"]}"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "An API answers with data for programs, not pages for people.",
+  "API docs say what you can ask.",
+  "GET /api lists what the practice API has."
+ ],
+ "keyPoints": [
+  "API: a server's menu of requests for programs.",
+  "Most web APIs speak HTTP and JSON.",
+  "Read the API docs before you guess a path."
+ ],
+ "tryIt": {
+  "task": "Ask the practice API what it has. The tester's address has no path yet: add /api after the domain name, then press Send.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api",
+   "status": 200,
+   "body": {
+    "keys": [
+     "resources"
+    ]
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "Every path on the practice API starts with /api. Add it after the domain name."
+   }
+  ],
+  "hint": "The address is https://practice.nm7.si/api.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-e9",
+  "api-m13",
+  "api-m14"
+ ]
+}

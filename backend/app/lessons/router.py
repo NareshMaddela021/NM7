@@ -43,11 +43,20 @@ from fastapi import APIRouter
 from pydantic import Field
 
 from app.auth.deps import CustomerAuth
-from app.core.db import APTITUDE_ANSWERS, CODING_PROGRESS, COURSE_QUIZZES, DB, JOB_PROFILES, LESSON_PROGRESS
+from app.core.db import (
+    API_PRACTICE,
+    APTITUDE_ANSWERS,
+    CODING_PROGRESS,
+    COURSE_QUIZZES,
+    DB,
+    JOB_PROFILES,
+    LESSON_PROGRESS,
+)
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.lessons import catalog as C
+from app.lessons import excel as X
 from app.lessons import overrides as O
 from app.me.service import ms
 from app.seek import points
@@ -150,12 +159,22 @@ async def overrides(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
 async def solved_practice(db, uid: str, lesson: str) -> bool:
     """At least one of the lesson's Practise problems is solved (the SQL problem page's accepted submit sets
-    coding_progress.solved, app/seek/coding.py; an AI basics lesson's items are aptitude questions, solved once
-    answered right in aptitude_answers, app/seek/aptitude.py)."""
+    coding_progress.solved, app/seek/coding.py; an Excel lesson's tasks are in excel_tasks, app/lessons/excel.py; for
+    How the web works and APIs, an API practice task checked on the server sets api_practice.solved,
+    app/practice_api/router.py). Aptitude, visually's and AI basics' Practise questions are Placement aptitude
+    questions: solved once answered right there (aptitude_answers.solved, app/seek/aptitude.py)."""
+    course = C.course_of(lesson) or ""
+    if course == "excel":
+        return bool(await X.solved_ids(db, uid, C.PRACTICE.get(lesson, ())))
     ids = [f"{uid}:{pid}" for pid in C.PRACTICE.get(lesson, ())]
     if not ids:
         return False
-    coll = APTITUDE_ANSWERS if C.course_of(lesson) in C.APTITUDE_PRACTICE else CODING_PROGRESS
+    if C.PRACTICE_STORE.get(course) == "aptitude":
+        coll = APTITUDE_ANSWERS
+    elif course in C.API_PRACTICE_COURSES:
+        coll = API_PRACTICE
+    else:
+        coll = CODING_PROGRESS
     return await db[coll].find_one({"_id": {"$in": ids}, "solved": True}, {"_id": 1}) is not None
 
 

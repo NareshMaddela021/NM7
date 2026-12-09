@@ -1,0 +1,272 @@
+{
+  "id": "dsa-16-3",
+  "course": "dsa",
+  "chapter": 16,
+  "n": 3,
+  "title": "Trie insert and search",
+  "minutes": 5,
+  "topic": "dp-2d-bits-tries",
+  "goal": "Store words in a tree of letters where shared starts share a path, mark where each word ends, and search in as many steps as the word has letters.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"trie","input":{"words":["car","card","cat","do"],"find":"ca"}},
+    "trap": {"algo":"trie","input":{"words":["car","card","cat","do"],"find":"ca"},"variant":"noEnd"}
+  },
+  "race": {"mine":"Walk the trie","simple":"Check every word","unit":"letters","other":8},
+  "code": {
+    "plain": [
+      ["start","root = an empty node"],
+      [null,"For each word, from the root, letter by letter:"],
+      ["walk","  The letter's child is there? Walk to it"],
+      ["add","  Else make a new child for the letter and walk to it"],
+      ["end","  At the last letter: put an end mark"],
+      [null,"To search, walk the query's letters from the root:"],
+      ["look","  Follow the letter's child; stop if it is missing"],
+      ["yes","  Found every letter AND an end mark? It is a word"],
+      ["no","  Else it is not a word"]
+    ],
+    "python": [
+      ["start","root = Node()"],
+      [null,"def insert(word):"],
+      [null,"    node = root"],
+      [null,"    for ch in word:"],
+      ["walk","        if ch in node.kids: node = node.kids[ch]"],
+      ["add","        else: node.kids[ch] = Node(); node = node.kids[ch]"],
+      ["end","    node.end = True"],
+      [null,"def search(word):"],
+      [null,"    node = root"],
+      [null,"    for ch in word:"],
+      ["look","        node = node.kids.get(ch)"],
+      [null,"        if node is None: break"],
+      ["yes","    if node is not None and node.end: return True"],
+      ["no","    return False"]
+    ],
+    "java": [
+      ["start","Node root = new Node();"],
+      [null,"void insert(String word) {"],
+      [null,"    Node node = root;"],
+      [null,"    for (char ch : word.toCharArray()) {"],
+      ["walk","        if (node.kids.containsKey(ch)) node = node.kids.get(ch);"],
+      ["add","        else { node.kids.put(ch, new Node()); node = node.kids.get(ch); }"],
+      [null,"    }"],
+      ["end","    node.end = true;"],
+      [null,"}"],
+      [null,"boolean search(String word) {"],
+      [null,"    Node node = root;"],
+      [null,"    for (char ch : word.toCharArray()) {"],
+      ["look","        node = node.kids.get(ch); if (node == null) break;"],
+      [null,"    }"],
+      ["yes","    if (node != null && node.end) return true;"],
+      ["no","    return false;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      ["start","Node* root = new Node();"],
+      [null,"void insert(string word) {"],
+      [null,"    Node* node = root;"],
+      [null,"    for (char ch : word) {"],
+      ["walk","        if (node->kids.count(ch)) node = node->kids[ch];"],
+      ["add","        else { node->kids[ch] = new Node(); node = node->kids[ch]; }"],
+      [null,"    }"],
+      ["end","    node->end = true;"],
+      [null,"}"],
+      [null,"bool search(string word) {"],
+      [null,"    Node* node = root;"],
+      [null,"    for (char ch : word) {"],
+      ["look","        node = node->kids.count(ch) ? node->kids[ch] : nullptr; if (!node) break;"],
+      [null,"    }"],
+      ["yes","    if (node && node->end) return true;"],
+      ["no","    return false;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      ["start","const root = { kids: new Map(), end: false };"],
+      [null,"function insert(word) {"],
+      [null,"  let node = root;"],
+      [null,"  for (const ch of word) {"],
+      ["walk","    if (node.kids.has(ch)) node = node.kids.get(ch);"],
+      ["add","    else { node.kids.set(ch, { kids: new Map(), end: false }); node = node.kids.get(ch); }"],
+      [null,"  }"],
+      ["end","  node.end = true;"],
+      [null,"}"],
+      [null,"function search(word) {"],
+      [null,"  let node = root;"],
+      [null,"  for (const ch of word) {"],
+      ["look","    node = node.kids.get(ch); if (!node) break;"],
+      [null,"  }"],
+      ["yes","  if (node && node.end) return true;"],
+      ["no","  return false;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A tree of letters",
+      "trace": [0,0],
+      "text": "A trie (said \"try\") stores words letter by letter. Each node has a child per next letter and an end mark if a word stops there. Words that start the same share the same path: car, card and cat all start c, a.",
+      "frames": [
+        {"line":"start","vars":[["words",["car","card","cat","do"]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10}],"edges":[],"directed":true}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Insert car",
+      "trace": [1,4],
+      "text": "From the root: no child c, so make one; then a, then r, each new. At r the word ends, so r gets an end mark (green).",
+      "frames": [
+        {"line":"add","vars":[["word","car"],["letter","c"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":90}],"edges":[["root","c"]],"directed":true,"cur":"c"}]},
+        {"line":"add","vars":[["word","car"],["letter","a"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":50},{"id":"ca","label":"a","x":50,"y":90}],"edges":[["root","c"],["c","ca"]],"directed":true,"cur":"ca"}]},
+        {"line":"add","vars":[["word","car"],["letter","r"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"car"}]},
+        {"line":"end","vars":[["word","car"],["end mark","yes"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"car","marks":{"car":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Shared starts",
+      "trace": [5,16],
+      "text": "card walks c, a, r (already there) and only adds d. cat walks c, a and adds t. do starts a new branch from the root. 4 words, 8 letter nodes, because shared starts are stored once.",
+      "frames": [
+        {"line":"walk","vars":[["word","card"],["letter","c"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"c","marks":{"car":"ok"}}]},
+        {"line":"walk","vars":[["word","card"],["letter","a"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"ca","marks":{"car":"ok"}}]},
+        {"line":"walk","vars":[["word","card"],["letter","r"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"car","marks":{"car":"ok"}}]},
+        {"line":"add","vars":[["word","card"],["letter","d"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":50,"y":70},{"id":"card","label":"d","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"],["car","card"]],"directed":true,"cur":"card","marks":{"car":"ok"}}]},
+        {"line":"end","vars":[["word","card"],["end mark","yes"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":50,"y":70},{"id":"card","label":"d","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"],["car","card"]],"directed":true,"cur":"card","marks":{"car":"ok","card":"ok"}}]},
+        {"line":"walk","vars":[["word","cat"],["letter","c"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":50,"y":70},{"id":"card","label":"d","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"],["car","card"]],"directed":true,"cur":"c","marks":{"car":"ok","card":"ok"}}]},
+        {"line":"walk","vars":[["word","cat"],["letter","a"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":50,"y":70},{"id":"card","label":"d","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"],["car","card"]],"directed":true,"cur":"ca","marks":{"car":"ok","card":"ok"}}]},
+        {"line":"add","vars":[["word","cat"],["letter","t"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":90,"y":70}],"edges":[["root","c"],["c","ca"],["ca","car"],["ca","cat"],["car","card"]],"directed":true,"cur":"cat","marks":{"car":"ok","card":"ok"}}]},
+        {"line":"end","vars":[["word","cat"],["end mark","yes"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":90,"y":70}],"edges":[["root","c"],["c","ca"],["ca","car"],["ca","cat"],["car","card"]],"directed":true,"cur":"cat","marks":{"car":"ok","card":"ok","cat":"ok"}}]},
+        {"line":"add","vars":[["word","do"],["letter","d"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"]],"directed":true,"cur":"d","marks":{"car":"ok","card":"ok","cat":"ok"}}]},
+        {"line":"add","vars":[["word","do"],["letter","o"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"do","marks":{"car":"ok","card":"ok","cat":"ok"}}]},
+        {"line":"end","vars":[["word","do"],["end mark","yes"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"do","marks":{"car":"ok","card":"ok","cat":"ok","do":"ok"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Search \"ca\"",
+      "trace": [17,18],
+      "reveal": [19,19],
+      "text": "Searching ca: c is there, a is there. Every letter was found.",
+      "guess": {
+        "question": "Is \"ca\" a word in this trie?",
+        "options": ["true","false"],
+        "answer": 1,
+        "right": "Right. The path exists, but a has no end mark: ca is only the start of car, card and cat.",
+        "wrong": "The letters are there but node a has no end mark, so ca is only a prefix: false.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"look","vars":[["find","ca"],["letter","c"],["word ends here","no"]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"c","frontier":["c"],"marks":{"car":"ok","card":"ok","cat":"ok","do":"ok"}}]},
+        {"line":"look","vars":[["find","ca"],["letter","a"],["word ends here","no"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"ca","frontier":["c","ca"],"marks":{"car":"ok","card":"ok","cat":"ok","do":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"no","vars":[["find","ca"],["answer",false]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"ca","frontier":["c","ca"],"marks":{"car":"ok","card":"ok","cat":"ok","do":"ok","ca":"bad"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Steps = letters, not words",
+      "trace": [19,19],
+      "race": {"n":100000,"k":8,"mine":8,"other":800000},
+      "text": "A search walks one node per letter: 8 steps for an 8-letter word, whether the trie holds 10 words or 1,00,000. Checking every word costs about 8,00,000 letter checks. And every word under a node shares its prefix, which is how suggestions as you type work.",
+      "where": [
+        "Search boxes that suggest words as you type",
+        "Spell checkers and word games",
+        "Routers matching address prefixes"
+      ],
+      "frames": [
+        {"line":"no","vars":[["find","ca"],["answer",false]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"ca","frontier":["c","ca"],"marks":{"car":"ok","card":"ok","cat":"ok","do":"ok","ca":"bad"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: no end mark check",
+      "run": "trap",
+      "trace": [0,19],
+      "text": "If search says yes as soon as every letter is found, any prefix counts as a word: ca comes back true. The path only proves some word STARTS with ca. Check the end mark on the last node.",
+      "bug": {
+        "key": "yes",
+        "text": {
+          "plain": "  Found every letter? It is a word",
+          "python": "    if node is not None: return True",
+          "java": "    if (node != null) return true;",
+          "cpp": "    if (node) return true;",
+          "javascript": "  if (node) return true;"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["words",["car","card","cat","do"]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10}],"edges":[],"directed":true}]},
+        {"line":"add","vars":[["word","car"],["letter","c"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":90}],"edges":[["root","c"]],"directed":true,"cur":"c"}]},
+        {"line":"add","vars":[["word","car"],["letter","a"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":50},{"id":"ca","label":"a","x":50,"y":90}],"edges":[["root","c"],["c","ca"]],"directed":true,"cur":"ca"}]},
+        {"line":"add","vars":[["word","car"],["letter","r"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"car"}]},
+        {"line":"end","vars":[["word","car"],["end mark","yes"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"car","marks":{"car":"ok"}}]},
+        {"line":"walk","vars":[["word","card"],["letter","c"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"c","marks":{"car":"ok"}}]},
+        {"line":"walk","vars":[["word","card"],["letter","a"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"ca","marks":{"car":"ok"}}]},
+        {"line":"walk","vars":[["word","card"],["letter","r"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":37},{"id":"ca","label":"a","x":50,"y":63},{"id":"car","label":"r","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"]],"directed":true,"cur":"car","marks":{"car":"ok"}}]},
+        {"line":"add","vars":[["word","card"],["letter","d"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":50,"y":70},{"id":"card","label":"d","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"],["car","card"]],"directed":true,"cur":"card","marks":{"car":"ok"}}]},
+        {"line":"end","vars":[["word","card"],["end mark","yes"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":50,"y":70},{"id":"card","label":"d","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"],["car","card"]],"directed":true,"cur":"card","marks":{"car":"ok","card":"ok"}}]},
+        {"line":"walk","vars":[["word","cat"],["letter","c"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":50,"y":70},{"id":"card","label":"d","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"],["car","card"]],"directed":true,"cur":"c","marks":{"car":"ok","card":"ok"}}]},
+        {"line":"walk","vars":[["word","cat"],["letter","a"],["node","already there"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":50,"y":70},{"id":"card","label":"d","x":50,"y":90}],"edges":[["root","c"],["c","ca"],["ca","car"],["car","card"]],"directed":true,"cur":"ca","marks":{"car":"ok","card":"ok"}}]},
+        {"line":"add","vars":[["word","cat"],["letter","t"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":90,"y":70}],"edges":[["root","c"],["c","ca"],["ca","car"],["ca","cat"],["car","card"]],"directed":true,"cur":"cat","marks":{"car":"ok","card":"ok"}}]},
+        {"line":"end","vars":[["word","cat"],["end mark","yes"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":50,"y":10},{"id":"c","label":"c","x":50,"y":30},{"id":"ca","label":"a","x":50,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":90,"y":70}],"edges":[["root","c"],["c","ca"],["ca","car"],["ca","cat"],["car","card"]],"directed":true,"cur":"cat","marks":{"car":"ok","card":"ok","cat":"ok"}}]},
+        {"line":"add","vars":[["word","do"],["letter","d"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"]],"directed":true,"cur":"d","marks":{"car":"ok","card":"ok","cat":"ok"}}]},
+        {"line":"add","vars":[["word","do"],["letter","o"],["node","new"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"do","marks":{"car":"ok","card":"ok","cat":"ok"}}]},
+        {"line":"end","vars":[["word","do"],["end mark","yes"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"do","marks":{"car":"ok","card":"ok","cat":"ok","do":"ok"}}]},
+        {"line":"look","vars":[["find","ca"],["letter","c"],["word ends here","no"]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"c","frontier":["c"],"marks":{"car":"ok","card":"ok","cat":"ok","do":"ok"}}]},
+        {"line":"look","vars":[["find","ca"],["letter","a"],["word ends here","no"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"ca","frontier":["c","ca"],"marks":{"car":"ok","card":"ok","cat":"ok","do":"ok"}}]},
+        {"line":"yes","vars":[["find","ca"],["answer",true]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"root","label":"*","x":60,"y":10},{"id":"c","label":"c","x":30,"y":30},{"id":"ca","label":"a","x":30,"y":50},{"id":"car","label":"r","x":10,"y":70},{"id":"card","label":"d","x":10,"y":90},{"id":"cat","label":"t","x":50,"y":70},{"id":"d","label":"d","x":90,"y":30},{"id":"do","label":"o","x":90,"y":50}],"edges":[["root","c"],["root","d"],["c","ca"],["ca","car"],["ca","cat"],["car","card"],["d","do"]],"directed":true,"cur":"ca","frontier":["c","ca"],"marks":{"car":"ok","card":"ok","cat":"ok","do":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A trie: one node per letter, shared starts share a path.",
+    "An end mark says a word stops here.",
+    "Insert and search take as many steps as the word has letters."
+  ],
+  "keyPoints": [
+    "A trie stores words letter by letter; words with the same start share nodes.",
+    "Each node needs an end mark to tell a whole word from a prefix.",
+    "Search and insert cost one step per letter, however many words are stored.",
+    "All words under a node share its prefix, which powers autocomplete."
+  ],
+  "tryIt": {
+    "task": "Write trie_search(words, queries): build a trie from words, then for each query say whether it is one of the words (true) or not (false). The starter has a classic bug.",
+    "fn": "trie_search",
+    "params": [{"name":"words","type":"string[]"},{"name":"queries","type":"string[]"}],
+    "returns": "bool[]",
+    "tests": [
+      [[["car","card","cat","do"],["car","ca","dog"]],[true,false,false]],
+      [[["apple"],["apple","app"]],[true,false]],
+      [[["a","ab"],["a","ab","b"]],[true,true,false]]
+    ],
+    "hidden": [
+      [[[],["x"]],[false]],
+      [[["tea","ten","to"],["t","te","tea","ten","to","tex"]],[false,false,true,true,true,false]],
+      [[["abc"],["abcd"]],[false]],
+      [[["code","coder"],["code","coder","cod"]],[true,true,false]],
+      [[["x","xy","xyz"],["xyz","xy","x"]],[true,true,true]]
+    ],
+    "starter": {
+      "python": "def trie_search(words, queries):\n    root = {}\n    for w in words:\n        node = root\n        for ch in w:\n            node = node.setdefault(ch, {})\n        node['$'] = True\n    out = []\n    for q in queries:\n        node = root\n        for ch in q:\n            node = node.get(ch)\n            if node is None:\n                break\n        out.append(node is not None)\n    return out\n",
+      "javascript": "function trieSearch(words, queries) {\n  const root = new Map();\n  for (const w of words) {\n    let node = root;\n    for (const ch of w) {\n      if (!node.has(ch)) node.set(ch, new Map());\n      node = node.get(ch);\n    }\n    node.set('$', true);\n  }\n  return queries.map((q) => {\n    let node = root;\n    for (const ch of q) {\n      node = node.get(ch);\n      if (!node) return false;\n    }\n    return true;\n  });\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end;\n    }\n\n    public boolean[] trieSearch(String[] words, String[] queries) {\n        Node root = new Node();\n        for (String w : words) {\n            Node node = root;\n            for (char ch : w.toCharArray()) node = node.kids.computeIfAbsent(ch, k -> new Node());\n            node.end = true;\n        }\n        boolean[] out = new boolean[queries.length];\n        for (int i = 0; i < queries.length; i++) {\n            Node node = root;\n            for (char ch : queries[i].toCharArray()) {\n                node = node.kids.get(ch);\n                if (node == null) break;\n            }\n            out[i] = node != null;\n        }\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n    };\n\npublic:\n    vector<bool> trieSearch(vector<string> words, vector<string> queries) {\n        vector<unique_ptr<Node>> pool;\n        pool.push_back(make_unique<Node>());\n        Node* root = pool[0].get();\n        for (auto& w : words) {\n            Node* node = root;\n            for (char ch : w) {\n                if (!node->kids.count(ch)) {\n                    pool.push_back(make_unique<Node>());\n                    node->kids[ch] = pool.back().get();\n                }\n                node = node->kids[ch];\n            }\n            node->end = true;\n        }\n        vector<bool> out;\n        for (auto& q : queries) {\n            Node* node = root;\n            for (char ch : q) {\n                auto it = node->kids.find(ch);\n                node = it == node->kids.end() ? nullptr : it->second;\n                if (!node) break;\n            }\n            out.push_back(node != nullptr);\n        }\n        return out;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def trie_search(words, queries):\n    root = {}\n    for w in words:\n        node = root\n        for ch in w:\n            node = node.setdefault(ch, {})\n        node['$'] = True\n    out = []\n    for q in queries:\n        node = root\n        for ch in q:\n            node = node.get(ch)\n            if node is None:\n                break\n        out.append(node is not None and '$' in node)\n    return out\n",
+      "javascript": "function trieSearch(words, queries) {\n  const root = new Map();\n  for (const w of words) {\n    let node = root;\n    for (const ch of w) {\n      if (!node.has(ch)) node.set(ch, new Map());\n      node = node.get(ch);\n    }\n    node.set('$', true);\n  }\n  return queries.map((q) => {\n    let node = root;\n    for (const ch of q) {\n      node = node.get(ch);\n      if (!node) return false;\n    }\n    return node.has('$');\n  });\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end;\n    }\n\n    public boolean[] trieSearch(String[] words, String[] queries) {\n        Node root = new Node();\n        for (String w : words) {\n            Node node = root;\n            for (char ch : w.toCharArray()) node = node.kids.computeIfAbsent(ch, k -> new Node());\n            node.end = true;\n        }\n        boolean[] out = new boolean[queries.length];\n        for (int i = 0; i < queries.length; i++) {\n            Node node = root;\n            for (char ch : queries[i].toCharArray()) {\n                node = node.kids.get(ch);\n                if (node == null) break;\n            }\n            out[i] = node != null && node.end;\n        }\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n    };\n\npublic:\n    vector<bool> trieSearch(vector<string> words, vector<string> queries) {\n        vector<unique_ptr<Node>> pool;\n        pool.push_back(make_unique<Node>());\n        Node* root = pool[0].get();\n        for (auto& w : words) {\n            Node* node = root;\n            for (char ch : w) {\n                if (!node->kids.count(ch)) {\n                    pool.push_back(make_unique<Node>());\n                    node->kids[ch] = pool.back().get();\n                }\n                node = node->kids[ch];\n            }\n            node->end = true;\n        }\n        vector<bool> out;\n        for (auto& q : queries) {\n            Node* node = root;\n            for (char ch : q) {\n                auto it = node->kids.find(ch);\n                node = it == node->kids.end() ? nullptr : it->second;\n                if (!node) break;\n            }\n            out.push_back(node != nullptr && node->end);\n        }\n        return out;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,4,6]},
+        "text": "Finding every letter only proves some word starts with the query. Also check that the last node has the end mark."
+      }
+    ],
+    "hint": "With the word apple, should app be true?"
+  },
+  "practice": ["dp-2d-bits-tries-e11","dp-2d-bits-tries-e12","dp-2d-bits-tries-e14"]
+}

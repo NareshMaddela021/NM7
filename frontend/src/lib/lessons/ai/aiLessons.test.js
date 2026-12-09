@@ -1,6 +1,6 @@
 // nm7 Courses, AI basics for everyone: every AI lesson file, and the course glossary in order from zero.
 // For each lesson:
-//   - its place in course.json (id, chapter, number, title), 4 to 8 steps with labels, a Guess step, a Trap step and one
+//   - its place in course.json (id, chapter, number, title), 4 to 8 steps with labels, a Guess step, a Common mistake step (key trap) and one
 //     "Where it's used" box; every step's scene builds (lib/lessons/ai/play.js) and a Guess's right option is what its
 //     scene adds (predict scenes);
 //   - next-word chances: every bar set (scenes and Try it rounds) sums to 100, highest first, and a Try it round's
@@ -119,7 +119,7 @@ describe('the AI course plan and glossary', () => {
 describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
   const idx = at(lesson.id);
 
-  it('sits where course.json says, with 4 to 8 steps, a Guess, a Trap and one Where it\'s used box', () => {
+  it('sits where course.json says, with 4 to 8 steps, a Guess, a Common mistake and one Where it\'s used box', () => {
     expect(lesson.id).toBe(file);
     expect(lesson.course).toBe('ai');
     expect(lesson.scene).toBe('ai');

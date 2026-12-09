@@ -1,0 +1,207 @@
+{
+ "id": "web-9-2",
+ "course": "web",
+ "chapter": 9,
+ "n": 2,
+ "title": "Putting an app online (deploying)",
+ "minutes": 5,
+ "level": "advanced",
+ "goal": "What happens when an app goes live: deploying, settings kept outside the code, and checking that it really works.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "deploy",
+  "environment variable",
+  "health check"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "From a laptop to the internet",
+   "text": "On your laptop the app answers only you, at localhost. To deploy is to put the code on a server that is always on, with a domain name and HTTPS, so anyone can reach it.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si",
+      "lock": true
+     }
+    },
+    {
+     "notes": {
+      "server": "new code: version 12"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "The steps of a deploy",
+   "text": "A deploy usually goes: run the tests, make the bundle, copy the code to the server, start the new version, then send visitors to it. A tool repeats these steps the same way each time, so nobody forgets one.",
+   "frames": [
+    {
+     "notes": {
+      "server": "tests, bundle, copy, start, switch"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Settings outside the code: environment variables",
+   "text": "The database address and secret keys differ between your laptop and the live server, and secrets must never sit in the code. They go in environment variables: named settings the server gives the app when it starts, like DATABASE_URL.",
+   "frames": [
+    {
+     "notes": {
+      "server": "DATABASE_URL is set"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "connect with DATABASE_URL",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "connected",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Is it alive? A health check",
+   "text": "After a deploy, a health check asks the new version a simple question, like GET /health, every few seconds. 200 means ready for visitors. Anything else, and the old version keeps serving.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /health",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "server": "healthy: version 12"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "A 500 after the deploy",
+   "text": "You deploy. The health check passes, but the jobs page now gives 500 for everyone.",
+   "frames": [],
+   "guess": {
+    "question": "What is the safest first step?",
+    "options": [
+     "Go back to the last version that worked, then look for the cause",
+     "Delete the database",
+     "Tell everyone to clear their cache"
+    ],
+    "answer": 0,
+    "right": "Go back first, so people can use the website, then find the cause calmly.",
+    "wrong": "Get the website working first: go back to the version that worked, then look for the cause."
+   }
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: a secret in the code",
+   "text": "A database password pushed to a public code store can be found by bots within minutes. Keep secrets in environment variables, and change any secret that was ever pushed.",
+   "frames": [
+    {
+     "notes": {
+      "server": "password found in the code: change it"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "strange sign-in tries",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "To deploy is to put a new version where everyone can reach it.",
+  "Settings and secrets go in environment variables, not in the code.",
+  "A health check confirms the new version works; go back if it does not."
+ ],
+ "keyPoints": [
+  "Deploy: tests, bundle, copy, start, switch.",
+  "Environment variable: a named setting given at start.",
+  "Health check: a simple request that must answer 200."
+ ],
+ "tryIt": {
+  "task": "After a deploy you check that the server answers. The starter asks /api/broken, which always fails. Check the front door instead: GET /api",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/broken",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api",
+   "status": 200
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 500
+    },
+    "text": "500 is a server fault: that path is broken on purpose. Ask /api instead."
+   }
+  ],
+  "hint": "The address is https://practice.nm7.si/api",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-h24",
+  "api-e9",
+  "api-e8"
+ ]
+}
