@@ -33,6 +33,7 @@ from app.audit import audit
 from app.auth.deps import CustomerAuth
 from app.core.config import get_settings
 from app.core.db import (
+    API_PRACTICE,
     APTITUDE_ANSWERS,
     APTITUDE_TESTS,
     AUTO_ITEMS,
@@ -45,6 +46,7 @@ from app.core.db import (
     LESSON_PROGRESS,
     MEMBERSHIPS,
     MOCK_ATTEMPTS,
+    PRACTICE_API_SANDBOX,
     RESUMES,
     SAVED_JOBS,
     SKILL_ATTEMPTS,
@@ -574,6 +576,12 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "courseQuizzes": [
             _clean(x, ("_id", "user_id")) async for x in db[COURSE_QUIZZES].find({"user_id": uid})
         ],  # nm7 Courses: chapter quiz results (best score, tries, when passed)
+        "practiceApiSandbox": [
+            _clean(x, ("_id", "user_id")) async for x in db[PRACTICE_API_SANDBOX].find({"user_id": uid})
+        ],  # nm7 Courses (web): my practice API sandbox (the made-up data I changed)
+        "apiPractice": [
+            _clean(x, ("_id", "user_id")) async for x in db[API_PRACTICE].find({"user_id": uid})
+        ],  # nm7 Courses (web): API practice tasks solved
         "aptitudeAnswers": [
             _clean(x, ("_id", "user_id")) async for x in db[APTITUDE_ANSWERS].find({"user_id": uid})
         ],  # Nm7 Practice: placement aptitude answers

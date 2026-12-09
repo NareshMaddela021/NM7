@@ -42,7 +42,7 @@ from fastapi import APIRouter
 from pydantic import Field
 
 from app.auth.deps import CustomerAuth
-from app.core.db import CODING_PROGRESS, COURSE_QUIZZES, DB, JOB_PROFILES, LESSON_PROGRESS
+from app.core.db import API_PRACTICE, CODING_PROGRESS, COURSE_QUIZZES, DB, JOB_PROFILES, LESSON_PROGRESS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -149,11 +149,13 @@ async def overrides(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
 async def solved_practice(db, uid: str, lesson: str) -> bool:
     """At least one of the lesson's Practise problems is solved (the SQL problem page's accepted submit sets
-    coding_progress.solved, app/seek/coding.py)."""
+    coding_progress.solved, app/seek/coding.py; for How the web works and APIs, an API practice task checked on the
+    server sets api_practice.solved, app/practice_api/router.py)."""
     ids = [f"{uid}:{pid}" for pid in C.PRACTICE.get(lesson, ())]
     if not ids:
         return False
-    return await db[CODING_PROGRESS].find_one({"_id": {"$in": ids}, "solved": True}, {"_id": 1}) is not None
+    coll = API_PRACTICE if C.course_of(lesson) in C.API_PRACTICE_COURSES else CODING_PROGRESS
+    return await db[coll].find_one({"_id": {"$in": ids}, "solved": True}, {"_id": 1}) is not None
 
 
 class DoneIn(CamelModel):

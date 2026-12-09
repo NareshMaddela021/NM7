@@ -1,0 +1,241 @@
+{
+ "id": "web-0-4",
+ "course": "web",
+ "chapter": 0,
+ "n": 4,
+ "title": "What a database is for",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "Where the server keeps its data: a database with tables and rows, asked with queries.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "database",
+  "table",
+  "row",
+  "query",
+  "SQL"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "The server needs a memory",
+   "text": "A server can answer, but where does it keep every job, every student and who applied where? In a database: a program that keeps data neatly so it can be found fast.",
+   "frames": [
+    {
+     "notes": {
+      "db": "jobs, students, applications"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Tables and rows",
+   "text": "A database keeps data in tables, a bit like sheets. The jobs table has one row per job, with an id, a title, a company and a city. The students table has one row per student.",
+   "frames": [
+    {
+     "notes": {
+      "db": "jobs: 6 rows, students: 4 rows"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Asking with a query",
+   "text": "To get data, the back end asks the database a question called a query. Queries are written in a language called SQL, for example: SELECT * FROM jobs WHERE city = 'Pune'.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "SELECT * FROM jobs WHERE city = 'Pune'",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "1 row",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "How many rows?",
+   "text": "The jobs table has 6 jobs: 2 in Hyderabad, 1 in Pune, 1 in Bengaluru, 1 in Chennai and 1 remote.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "SELECT * FROM jobs WHERE city = 'Hyderabad'",
+      "kind": "ask"
+     }
+    }
+   ],
+   "guess": {
+    "question": "How many rows come back for city = 'Hyderabad'?",
+    "options": [
+     "1",
+     "2",
+     "6"
+    ],
+    "answer": 1,
+    "right": "2 rows: only the jobs whose city is Hyderabad. The other 4 are left out.",
+    "wrong": "The query keeps only the rows that match, and 2 jobs are in Hyderabad."
+   },
+   "revealFrames": [
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "2 rows",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The whole chain",
+   "text": "The browser asks the server, the server asks the database, the database answers the server, and the server answers the browser. Four messages for one list of jobs.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "jobs in Hyderabad?",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "SELECT ... 'Hyderabad'",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "2 rows",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "2 jobs",
+      "kind": "ok"
+     }
+    },
+    {
+     "page": {
+      "kind": "cards",
+      "items": [
+       {
+        "title": "Data analyst",
+        "meta": "Brightleaf Analytics, Hyderabad"
+       },
+       {
+        "title": "Support engineer",
+        "meta": "Helpdeskly, Hyderabad"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: the browser never talks to the database",
+   "text": "The browser never sends SQL to the database itself. If it could, anyone could read or delete every row. Only the back end talks to the database, and it decides what each person may see.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "db",
+      "label": "SELECT * FROM students",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "db": "no way in from a browser"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "A database keeps the data in tables of rows.",
+  "The back end asks it with SQL queries.",
+  "Only the back end talks to the database."
+ ],
+ "keyPoints": [
+  "Database: where the server keeps data.",
+  "Table: a grid of rows, one row per item.",
+  "Query: a question in SQL; only the back end sends it."
+ ],
+ "tryIt": {
+  "task": "The practice server keeps its data in a database too. Ask it for the students in year 4: end the address with students?year=4. Behind the scenes it runs a query for you.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/students",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/students",
+   "query": {
+    "year": "4"
+   },
+   "status": 200,
+   "body": {
+    "each": {
+     "year": 4
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "query"
+    },
+    "text": "That is every student. Add ?year=4 right after students."
+   },
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "Check the spelling of the filter: year=4."
+   }
+  ],
+  "hint": "The end of the address should read students?year=4",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/students?year=4",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-e10",
+  "api-e12",
+  "api-e18"
+ ]
+}

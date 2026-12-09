@@ -22,6 +22,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.core.db import (
     ALUMNI,
     ALUMNI_REQUESTS,
+    API_PRACTICE,
     APPLICATIONS,
     APTITUDE_ANSWERS,
     APTITUDE_TESTS,
@@ -77,6 +78,7 @@ from app.core.db import (
     ORG_STAFF,
     POINTS_DAYS,
     POINTS_LEDGER,
+    PRACTICE_API_SANDBOX,
     PRACTICE_ATTEMPTS,
     PROFILE_PHOTOS,
     PROGRAM_APPS,
@@ -171,6 +173,8 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["basics_checkpoints"] = await gone(BASICS_CHECKPOINTS, mine)  # Nm7 Practice: Programming basics checkpoints
     out["course_lessons"] = await gone(LESSON_PROGRESS, mine)  # nm7 Courses: lessons finished
     out["course_quizzes"] = await gone(COURSE_QUIZZES, mine)  # nm7 Courses: chapter quiz results
+    out["practice_api_sandbox"] = await gone(PRACTICE_API_SANDBOX, mine)  # nm7 Courses (web): my practice API sandbox
+    out["api_practice"] = await gone(API_PRACTICE, mine)  # nm7 Courses (web): API practice tasks solved
     out["practice_points"] = await gone(POINTS_LEDGER, mine)  # Nm7 Practice: one row per points award
     out["practice_activity"] = await gone(POINTS_DAYS, mine)  # Nm7 Practice: points and activities per day (grid)
     from app.social import friends as social_friends

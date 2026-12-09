@@ -141,6 +141,8 @@ const MeRoadmap = lazy(() => import('./pages/me/learn/Roadmap')); // Learning pa
 const MeCourses = lazy(() => import('./pages/me/courses/CoursesHome')); // nm7 Courses: animated lessons
 const MeCourse = lazy(() => import('./pages/me/courses/CoursePage'));
 const MeLesson = lazy(() => import('./pages/me/courses/LessonPage'));
+const MeApiPractice = lazy(() => import('./pages/me/practice/ApiPractice')); // How the web works and APIs: API practice
+const MeApiTask = lazy(() => import('./pages/me/practice/ApiPractice').then((m) => ({ default: m.ApiTask })));
 const MePractice = lazy(() => import('./pages/me/MePractice'));
 const MeAptitude = lazy(() => import('./pages/me/practice/AptitudeHome')); // Placement aptitude: topics
 const MeAptitudeTopic = lazy(() => import('./pages/me/practice/AptitudeTopic'));
@@ -633,6 +635,8 @@ export default function App() {
           <Route path="practice/contests/beginner/:pid" element={<MeBeginnerProblem />} />
           <Route path="practice/sql" element={<MeSql />} />
           <Route path="practice/sql/:id" element={<MeSqlProblem />} />
+          <Route path="practice/api" element={<MeApiPractice />} />
+          <Route path="practice/api/:id" element={<MeApiTask />} />
           <Route path="practice/mock" element={<MeMock />} />
           <Route path="practice/mock/report/:id" element={<MeMockReport />} />
           <Route path="practice/contests/:id/sql" element={<MeContestSql />} />

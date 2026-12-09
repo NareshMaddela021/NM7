@@ -1,0 +1,383 @@
+{
+ "id": "web-3-1",
+ "course": "web",
+ "chapter": 3,
+ "n": 1,
+ "title": "What happens when you type a URL",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "The whole trip in order, from typing nm7.si/jobs to seeing the jobs: the classic interview question.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "millisecond",
+  "connection",
+  "round trip"
+ ],
+ "nodes": [
+  "browser",
+  "dns",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "You type nm7.si/jobs",
+   "text": "You type nm7.si/jobs in the address bar and press Enter. Watch everything that happens before the jobs appear.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs",
+      "lock": true
+     },
+     "typing": true,
+     "page": {
+      "kind": "loading"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "DNS finds the address",
+   "text": "First a lookup: the browser asks DNS for the IP address of nm7.si, and DNS answers 76.76.21.21. Then the browser opens a connection to that address on port 443.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "dns",
+      "label": "nm7.si ?",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "dns",
+      "to": "browser",
+      "label": "76.76.21.21",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "dns": "nm7.si = 76.76.21.21"
+     },
+     "timing": {
+      "dns": 20,
+      "connect": 40,
+      "request": 10,
+      "server": 80,
+      "download": 30,
+      "upto": "dns"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "connect to 76.76.21.21:443",
+      "kind": "ask"
+     }
+    },
+    {
+     "timing": {
+      "dns": 20,
+      "connect": 40,
+      "request": 10,
+      "server": 80,
+      "download": 30,
+      "upto": "connect"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Guess what the browser sends now",
+   "text": "The browser knows where the server is and has a connection open.",
+   "frames": [],
+   "guess": {
+    "question": "What does the browser send now?",
+    "options": [
+     "An HTTP request: GET /jobs",
+     "The whole jobs page",
+     "A SQL query to the database"
+    ],
+    "answer": 0,
+    "right": "It sends an HTTP request: the method GET and the path /jobs. Only the server talks to the database.",
+    "wrong": "The browser doesn't have the page yet, and it never talks to the database. It sends an HTTP request: GET /jobs."
+   },
+   "revealFrames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobs",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "The request travels",
+   "text": "The request has the method GET, the path /jobs and headers like Host: nm7.si. It travels locked, because the address uses HTTPS: see the lock. The On the wire panel shows its real text.",
+   "frames": [
+    {
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si\nAccept: text/html\nUser-Agent: Chrome"
+     },
+     "timing": {
+      "dns": 20,
+      "connect": 40,
+      "request": 10,
+      "server": 80,
+      "download": 30,
+      "upto": "request"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobs (locked)",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The server gets the data",
+   "text": "The back end reads the path, then sends a SQL query to the database. The database answers with 4 rows: the 4 open jobs.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "SELECT * FROM jobs WHERE open = 1",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "4 rows",
+      "kind": "data"
+     }
+    },
+    {
+     "timing": {
+      "dns": 20,
+      "connect": 40,
+      "request": 10,
+      "server": 80,
+      "download": 30,
+      "upto": "server"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The response comes back",
+   "text": "The server sends the response: 200 OK, a Content-Type header, and a body with the 4 jobs. The browser draws a card for each one.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si\nAccept: text/html\nUser-Agent: Chrome",
+      "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nContent-Length: 4820\n\n<h1>Jobs</h1>\n<div class=\"card\">Data analyst</div> ..."
+     },
+     "timing": {
+      "dns": 20,
+      "connect": 40,
+      "request": 10,
+      "server": 80,
+      "download": 30,
+      "upto": "download"
+     },
+     "page": {
+      "kind": "cards",
+      "items": [
+       {
+        "title": "Data analyst",
+        "meta": "Brightleaf Analytics, Hyderabad"
+       },
+       {
+        "title": "Frontend developer",
+        "meta": "Pixelnest Labs, Bengaluru"
+       },
+       {
+        "title": "Backend developer",
+        "meta": "Cloudkettle, Pune"
+       },
+       {
+        "title": "Support engineer",
+        "meta": "Helpdeskly, Hyderabad"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: 404 vs 500",
+   "text": "Type nm7.si/jobz by mistake and the server answers 404 Not Found: there is no such path. A 4xx code means the request was wrong, so you fix it. A 5xx code means the server failed, so the server needs fixing.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobz",
+      "lock": true
+     },
+     "typing": true,
+     "page": {
+      "kind": "loading"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobz",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "404 Not Found",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /jobz HTTP/1.1\nHost: nm7.si\nAccept: text/html",
+      "response": "HTTP/1.1 404 Not Found\nContent-Type: text/html; charset=utf-8\n\n<h1>Page not found</h1>"
+     },
+     "page": {
+      "kind": "error",
+      "text": "404 Not Found"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Every app works like this",
+   "text": "The whole round trip took about 180 milliseconds: 20 for DNS, 40 to connect, 10 to send, 80 on the server and 30 to download. Every app and website works this way. In an interview, tell it in order: lookup, connection, request, server and database, response, drawing the page.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs",
+      "lock": true
+     },
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si\nAccept: text/html\nUser-Agent: Chrome",
+      "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nContent-Length: 4820\n\n<h1>Jobs</h1>\n<div class=\"card\">Data analyst</div> ..."
+     },
+     "timing": {
+      "dns": 20,
+      "connect": 40,
+      "request": 10,
+      "server": 80,
+      "download": 30
+     },
+     "page": {
+      "kind": "cards",
+      "items": [
+       {
+        "title": "Data analyst",
+        "meta": "Brightleaf Analytics, Hyderabad"
+       },
+       {
+        "title": "Frontend developer",
+        "meta": "Pixelnest Labs, Bengaluru"
+       },
+       {
+        "title": "Backend developer",
+        "meta": "Cloudkettle, Pune"
+       },
+       {
+        "title": "Support engineer",
+        "meta": "Helpdeskly, Hyderabad"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Lookup, connection, request, server and database, response, drawing.",
+  "4xx: the request was wrong. 5xx: the server failed.",
+  "The whole round trip takes about 180 milliseconds."
+ ],
+ "keyPoints": [
+  "DNS first, then a connection on port 443.",
+  "The browser sends GET /jobs; only the server queries the database.",
+  "The response 200 OK carries the body the browser draws.",
+  "404 is your request's fault; 500 is the server's."
+ ],
+ "tryIt": {
+  "task": "Get job 2 from the practice server at https://practice.nm7.si/api/jobs .",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs/2",
+   "status": 200,
+   "body": {
+    "has": {
+     "id": 2
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "path": "^/api/jobs$"
+    },
+    "text": "That gives you every job. You only need job 2: add its id to the path, /api/jobs/2."
+   },
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "404: there is no job with that id. Job 9 does not exist here; the task asks for job 2."
+   }
+  ],
+  "hint": "Ask for one job by putting its id at the end of the path.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/2",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-e4",
+  "api-e6",
+  "api-e7"
+ ],
+ "mcqs": [
+  "apt-networking-security-e9",
+  "apt-networking-security-e37",
+  "apt-networking-security-e23"
+ ]
+}

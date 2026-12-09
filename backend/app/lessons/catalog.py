@@ -193,6 +193,40 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end D1 ----
 
+# ---- W1: How the web works and APIs, chapters 0 to 3 (16 of its 44 lessons; W2 adds 4 to 6, W3 7 to 9, the quizzes
+# and the certificate). Its Practise is API practice tasks (frontend content/courses/web/practice, checks in
+# app/practice_api/tasks): a lesson is done only once one of its 3 tasks is solved on the server (router.finish reads
+# api_practice for the courses in API_PRACTICE_COURSES instead of coding_progress).
+API_PRACTICE_COURSES = {"web"}
+PLANNED["web"] = 44
+LESSONS["web"] = (
+    "web-0-1", "web-0-2", "web-0-3", "web-0-4",
+    "web-1-1", "web-1-2", "web-1-3", "web-1-4",
+    "web-2-1", "web-2-2", "web-2-3", "web-2-4", "web-2-5",
+    "web-3-1", "web-3-2", "web-3-3",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "web-0-1": ("api-e1", "api-e2", "api-e3"),
+        "web-0-2": ("api-e9", "api-e4", "api-e5"),
+        "web-0-3": ("api-e1", "api-e4", "api-e10"),
+        "web-0-4": ("api-e10", "api-e12", "api-e18"),
+        "web-1-1": ("api-e4", "api-e5", "api-e9"),
+        "web-1-2": ("api-e7", "api-e6", "api-e1"),
+        "web-1-3": ("api-e1", "api-e7", "api-e9"),
+        "web-1-4": ("api-e2", "api-e3", "api-e9"),
+        "web-2-1": ("api-e4", "api-e6", "api-e8"),
+        "web-2-2": ("api-e19", "api-e25", "api-e28"),
+        "web-2-3": ("api-e6", "api-e8", "api-e33"),
+        "web-2-4": ("api-e23", "api-e31", "api-e32"),
+        "web-2-5": ("api-e20", "api-e22", "api-e24"),
+        "web-3-1": ("api-e4", "api-e6", "api-e7"),
+        "web-3-2": ("api-e2", "api-e11", "api-e14"),
+        "web-3-3": ("api-e16", "api-e15", "api-e18"),
+    }
+)  # fmt: skip
+# ---- end W1 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""

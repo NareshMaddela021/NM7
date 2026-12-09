@@ -3,6 +3,7 @@
 // they show only while Admin -> Settings -> "Show Telugu and Hindi" is on (off by default: everything is English). A
 // missing string falls back to English. Lesson text itself is lesson data (English for now).
 import { translate, useLang } from '../i18n';
+import { WEB_STRINGS } from './web/strings';
 
 export const COURSE_STRINGS = {
   en: {
@@ -413,6 +414,9 @@ export const COURSE_STRINGS = {
     'dx.loadfail': 'कोड इंजन लोड नहीं हुआ। अपना कनेक्शन देखकर फिर कोशिश करें।',
   },
 };
+
+// How the web works and APIs keeps its own words in web/strings.js (so its drafts touch only that file)
+for (const lang of Object.keys(WEB_STRINGS)) Object.assign(COURSE_STRINGS[lang], WEB_STRINGS[lang]);
 
 export const ct = (lang = 'en') => (key, vars) => translate(lang, key, vars, COURSE_STRINGS);
 /** (key, vars) => text in the site's language (English while Telugu and Hindi are hidden). */
