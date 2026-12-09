@@ -140,7 +140,9 @@ async def test_all_colleges_needs_20_active(make_client, outbox, db):
     today = ist_day()
     for i in range(20):
         uid = f"fake-a{i}"
-        await db[USERS].insert_one({"_id": uid, "name": f"Student {i}", "role": "customer", "leaderboard_show": True})
+        mail = f"{uid}@example.com"
+        doc = {"_id": uid, "name": f"Student {i}", "email": mail, "email_lc": mail}
+        await db[USERS].insert_one({**doc, "role": "customer", "leaderboard_show": True})
         await join(db, uid)
         await points(db, uid, today, 10 * (i + 1))
     a, ua = await person(make_client, outbox, db, "asha@example.com", "Asha Rao", org="org-fake-2")
