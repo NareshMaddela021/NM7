@@ -29,3 +29,7 @@ The stored shapes (collections in app/core/db.py):
   contest_entries        the final row per person {_id = contest:user, rank, score, solved, time, disqualified, ...}
   contest_flags          copy-check flags for admin review {contest_id, users, pid, similarity, tabs, state, reason}
 """
+
+# Every problem source is registered as soon as app.contests is imported, so the importer (importer.py, which reads
+# sources.get(p["source"])) and any route see "basics" without importing the Beginner Contest first.
+from app.contests import basics_source  # noqa: E402, F401

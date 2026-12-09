@@ -4,7 +4,8 @@ contest's IST day) and what of a problem may leave the server (rules.problem_vie
 
   GET  /api/contests/beginner                       the current or next Beginner Contest as I may see it
                                                     (beginner.view), or the last one (practise-after) when none is
-                                                    coming; {contest: null} when there is none
+                                                    coming; {contest: null} when none is published yet (drafts are
+                                                    never shown; their problems come from the admin's importer)
   POST /api/contests/beginner/{id}/register         {anonymous}: free, open until the start, new to coding only (403
                                                     beginner_only with the friendly note for everyone else)
   POST /api/contests/beginner/{id}/problems/{pid}/run     {language, code}: the visible samples only
@@ -77,7 +78,6 @@ async def _current(db, at) -> dict[str, Any] | None:
 @router.get("")
 async def current(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     at = now()
-    await BG.ensure_seed(db, at)
     c = await _current(db, at)
     if not c:
         return {"contest": None}

@@ -20,8 +20,11 @@ students who are new to coding. Plugs into the contest core with register() call
              Everyone else sees the contest with a friendly "for students new to coding" note (NOTE) and can use
              practise-after (no rank) once it has ended, like anyone. kind.extra["entry_check"] is that check, for any
              generic contest route.
-  seed       the first Beginner Contest's 4 problems (beginner_seed.py, original, never in frontend/src), stored hidden
-             in contest_problems for the next Saturday slot by ensure_seed, once.
+  problems   contest problems never live in the repository (it is public): an admin imports them from a file kept
+             outside it (python -m app.contests.importer --contest ID --file PATH) into a DRAFT contest made by
+             create_draft (python -m app.contests.beginner draft), or enters them in Admin -> Contests. Nothing is
+             ever published on its own: publish() runs the publish gate first (validate_contest: check_contest, then
+             every reference solution against every sample and hidden test through the T14 sandbox).
 
 No new collection: the contest uses the core's contests, contest_problems, contest_registrations, contest_submissions
 and contest_entries (their DPDP lines come with the core).
@@ -177,51 +180,119 @@ def view(
     }
 
 
-# ---------- the seeded first contest ----------
+# ---------- drafts and the publish gate (an admin's tools; nothing here runs on a student request) ----------
 
 
-def seed_docs(at: datetime) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """The first Beginner Contest (the next Saturday slot at or after `at`) and its 4 seeded problems."""
-    from app.contests.beginner_seed import PROBLEMS, SEED
+class Refused(ValueError):
+    pass
 
+
+def draft_doc(at: datetime) -> dict[str, Any]:
+    """A DRAFT Beginner Contest for the next Saturday slot at or after `at`, with no problems."""
     start, end = WEEKLY_BEGINNER.next_start(at)
     day = ist_day(start)
-    cid = f"{KEY}-{day}"
-    probs = []
-    for i, p in enumerate(PROBLEMS):
-        probs.append({**p, "_id": f"{cid}-{RU.letter(i).lower()}", "contest_id": cid, "order": i, "source": "basics",
-                      "validated": {"by": "seed", "at": at}})  # fmt: skip
-    c = {"_id": cid, "kind": KEY, "title": _title(day), "start_at": start, "end_at": end, "status": "published",
-         "problems": [p["_id"] for p in probs], "scoring": BEGINNER.scoring, "created_by": "seed", "seed": SEED,
-         "created_at": at}  # fmt: skip
-    return c, probs
+    return {"_id": f"{KEY}-{day}", "kind": KEY, "title": _title(day), "start_at": start, "end_at": end,
+            "status": "draft", "problems": [], "scoring": BEGINNER.scoring, "created_by": "admin",
+            "created_at": at}  # fmt: skip
 
 
-_seeded = False
-
-
-async def ensure_seed(db, at: datetime) -> None:
-    """Stores the first Beginner Contest once (idempotent; safe when two requests race). Problems first, so the
-    contest never shows without them. Skipped when that slot already has a beginner contest made another way."""
-    global _seeded
-    if _seeded:
-        return
-    from app.contests.beginner_seed import SEED
-
-    if await db[CONTESTS].find_one({"kind": KEY, "seed": SEED}, {"_id": 1}):
-        _seeded = True
-        return
-    c, probs = seed_docs(at)
-    if await db[CONTESTS].find_one({"_id": c["_id"]}, {"_id": 1}):
-        _seeded = True
-        return
-    for p in probs:
-        try:
-            await db[CONTEST_PROBLEMS].insert_one(p)
-        except DuplicateKeyError:
-            pass
+async def create_draft(db, at: datetime) -> str:
+    """Makes the next Saturday's draft (no problems) unless that slot already has one. Returns its id."""
+    c = draft_doc(at)
     try:
         await db[CONTESTS].insert_one(c)
     except DuplicateKeyError:
         pass
-    _seeded = True
+    return c["_id"]
+
+
+async def validate_contest(problems: list[dict[str, Any]], ctx) -> list[str]:
+    """The publish gate: check_contest, then every reference solution must pass every test in the sandbox (ctx is a
+    sources.Judge). An empty list means the contest may be published."""
+    from app.contests import sources as SR
+
+    out = check_contest(problems)
+    if out:
+        return out
+    for i, p in enumerate(sorted(problems, key=lambda x: x.get("order", 0))):
+        r = await SR.get("basics").validate(p, ctx)
+        p["validated"] = r
+        if not r["ok"]:
+            bad = ", ".join(k for k, v in r["languages"].items() if v["verdict"] != "accepted") or "python"
+            out.append(f"Problem {RU.letter(i)}: a reference solution does not pass every test ({bad}).")
+    return out
+
+
+async def publish(db, cid: str, ctx, at: datetime) -> list[str]:
+    """Publishes a draft Beginner Contest only when the publish gate passes. Returns the issues (empty: published)."""
+    c = await db[CONTESTS].find_one({"_id": cid, "kind": KEY})
+    if not c:
+        raise Refused(f"No Beginner Contest {cid!r}.")
+    if c.get("status") != "draft":
+        raise Refused("Only a draft contest can be published.")
+    if utc(at) >= utc(c["start_at"]):
+        raise Refused("This contest's start time has passed: pick a later slot.")
+    probs = await db[CONTEST_PROBLEMS].find({"contest_id": cid}).sort("order", 1).to_list(None)
+    issues = await validate_contest(probs, ctx)
+    if issues:
+        return issues
+    for p in probs:
+        await db[CONTEST_PROBLEMS].update_one({"_id": p["_id"]}, {"$set": {"validated": {**p["validated"], "at": at}}})
+    await db[CONTESTS].update_one({"_id": cid, "status": "draft"},
+                                  {"$set": {"status": "published", "problems": [p["_id"] for p in probs],
+                                            "published_at": at}})  # fmt: skip
+    return []
+
+
+async def _judge(db):
+    """The sandbox chosen in Admin, for the publish gate. The test sandbox runs nothing, so it never passes the gate
+    on production."""
+    from app.contests import sources as SR
+    from app.core.config import get_settings
+    from app.site import get_site
+    from app.trust.code import providers as PV
+    from app.trust.code import service as CS
+
+    st = CS.settings_of(await get_site(db))
+    p = PV.get(st["provider"])
+    if not p or not p.ready() or (p.test and get_settings().is_prod):
+        raise Refused("No real code sandbox is set up (Admin -> Trust -> Code), so the tests cannot be checked.")
+    return SR.Judge(p, CS.limits_of(st))
+
+
+async def _main(args) -> int:
+    from app.core.db import close_client, get_database
+    from app.core.time import now
+
+    db = get_database()
+    try:
+        if args.cmd == "draft":
+            print(f"Draft: {await create_draft(db, now())}. Import its problems with python -m app.contests.importer.")
+            return 0
+        issues = await publish(db, args.contest, await _judge(db), now())
+    except Refused as e:
+        print(f"Refused: {e}")
+        return 1
+    finally:
+        await close_client()
+    for m in issues:
+        print(f"Not published: {m}")
+    if not issues:
+        print(f"Published {args.contest}.")
+    return 1 if issues else 0
+
+
+def main() -> None:
+    import argparse
+    import asyncio
+
+    ap = argparse.ArgumentParser(description="The Beginner Contest: make a draft, or publish one through the gate.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("draft", help="make the next Saturday's draft contest (no problems)")
+    pub = sub.add_parser("publish", help="publish a draft once every reference solution passes every test")
+    pub.add_argument("--contest", required=True, help="the draft contest's id")
+    raise SystemExit(asyncio.run(_main(ap.parse_args())))
+
+
+if __name__ == "__main__":
+    main()

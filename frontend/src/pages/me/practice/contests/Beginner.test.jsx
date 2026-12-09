@@ -92,6 +92,16 @@ describe('problems and board', () => {
     expect(q(el, 'bc-problems')).toBeNull();
   });
 
+  it('copes with no contest and with a contest that has no problems yet', () => {
+    const none = draw(<BeginnerCardView c={null} />);
+    expect(q(none, 'bc-standing').textContent).toBe('No Beginner Contest is scheduled yet.');
+    expect(q(none, 'bc-register')).toBeNull();
+    expect(q(draw(<ProblemList c={null} />), 'bc-outline')).toBeNull();
+    const empty = draw(<ProblemList c={contest({ outline: [] })} />);
+    expect(q(empty, 'bc-no-problems').textContent).toContain('not been added yet');
+    expect(q(empty, 'bc-outline')).toBeNull();
+  });
+
   it('links each problem once the server sends them', () => {
     const el = draw(<ProblemList c={contest({ phase: 'live', problems: [PROBLEM] })} />);
     expect(q(el, 'bc-problem-A').getAttribute('href')).toBe(`${BEGINNER_BASE}/b-a`);

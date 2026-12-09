@@ -47,6 +47,9 @@ export function BeginnerCardView({ c, onRegister, busy = false, error = '', left
 /** The problem list: the outline before the start (letter, level, points), the problems once they can be seen. */
 export function ProblemList({ c }) {
   if (!c) return null;
+  if (!c.problems?.length && !c.outline?.length) {
+    return <span className="small muted" data-testid="bc-no-problems">The problems for this contest have not been added yet.</span>;
+  }
   if (!c.problems?.length) {
     return (
       <ol className="dp-items" data-testid="bc-outline">
