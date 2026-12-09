@@ -19,7 +19,10 @@ here, so a new kind is one register() call in its own module and no change to th
                  "activity_points" (rank, total, score) -> int: the points pass uses it instead of the core rule
                  "rated"           bool, default True: Kind.rated; a rating PR skips unrated kinds
                and two flags:
-                 "page"            the kind runs on its own pages (C2: "sprint", "sql"): the generic problem, Run and
+                 "page"            the kind runs on its own pages: a page under the contest (C2: "sprint", "sql" ->
+                                   /me/practice/contests/{id}/sql) or a whole path starting with "/" (the Beginner
+                                   Contest: "/me/practice/contests/beginner"); rules.contest_path builds the link.
+                                   The generic problem, Run and
                                    Submit routes answer 404 for it (rules.own_page), and its contest takes only
                                    problems of the kind's own source (the publish gate)
                  "hidden_verdicts" bool: while the contest is not over, no "solved", score or board row is shown

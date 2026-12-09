@@ -223,6 +223,21 @@ def test_generic_problem_run_and_submit_refuse_sprint_and_sql(env):
     assert RU.own_page({"kind": "aptitude"}) and RU.own_page({"kind": "sql"}) and not RU.own_page({"kind": "coding"})
 
 
+def test_kinds_with_own_pages_never_use_the_generic_routes_and_reminders_link_to_their_page():
+    for kind in ("aptitude", "sql", "beginner"):  # a page under the contest (C2) or a whole page (the Beginner Contest)
+        assert RU.own_page({"kind": kind})
+        with pytest.raises(ApiError) as e:
+            SV.generic_only({"_id": f"{kind}-2026-12-19", "kind": kind})
+        assert e.value.status == 404
+    SV.generic_only({"_id": "coding-2026-12-13", "kind": "coding"})  # the Weekly Coding Contest uses them
+    paths = {k: RU.contest_path({"_id": f"{k}-x", "kind": k}) for k in K.KINDS}
+    assert paths["coding"] == "/me/practice/contests/coding-x"
+    assert paths["aptitude"] == "/me/practice/contests/aptitude-x/sprint"
+    assert paths["sql"] == "/me/practice/contests/sql-x/sql"
+    assert paths["beginner"] == "/me/practice/contests/beginner"
+    assert all(p.startswith("/me/practice/contests/") and "//" not in p for p in paths.values())
+
+
 def test_no_sprint_verdict_leaks_while_live_through_detail_board_or_leaderboard(env):
     db, clock = env
     live = S_START + timedelta(minutes=5)
@@ -316,8 +331,10 @@ def test_ensure_weekly_makes_only_drafts_with_distinct_ids():
     at = ist(2026, 12, 10, 12)  # a Thursday
     made = run(SV.ensure_weekly(db, at))
     docs = run(db[CONTESTS].find({}).to_list())
-    assert made == len(K.weekly()) == len(docs) == 3
-    assert {d["_id"] for d in docs} == {"coding-2026-12-13", "aptitude-2026-12-16", "sql-2026-12-19"}
+    assert made == len(K.weekly()) == len(docs)  # exactly one draft per weekly kind (later PRs add kinds)
+    want = {f"{k.key}-{ist_day(k.schedule.next_start(at)[0])}" for k in K.weekly()}
+    assert {d["_id"] for d in docs} == want and len(want) == len(K.weekly())
+    assert {"coding-2026-12-13", "aptitude-2026-12-16", "sql-2026-12-19"} <= want
     assert all(d["status"] == "draft" and d["auto"] for d in docs)
     by = {d["kind"]: d for d in docs}
     assert by["aptitude"]["scoring"] == "sprint" and by["sql"]["scoring"] == "solved_time"

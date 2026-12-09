@@ -78,12 +78,30 @@ def public_query() -> dict[str, Any]:
 
 
 def own_page(c: dict[str, Any] | None) -> bool:
-    """True when the contest's kind runs on its own pages (kind.extra["page"]: C2's Aptitude Sprint and SQL Challenge).
+    """True when the contest's kind runs on its own pages (kind.extra["page"]: C2's Aptitude Sprint and SQL Challenge,
+    and the Beginner Contest).
     The generic problem, Run and Submit routes refuse such a contest (404), so they can't skip its rules or scoring."""
     from app.contests import kinds as K
 
     kind = K.KINDS.get((c or {}).get("kind") or "")
     return bool(kind and kind.extra.get("page"))
+
+
+CONTESTS_PATH = "/me/practice/contests"
+
+
+def contest_path(c: dict[str, Any]) -> str:
+    """The site path that opens this contest for a student (the reminder email's link). kind.extra["page"] is either
+    a page under the contest ("sprint", "sql": /me/practice/contests/{id}/sprint, C2) or a whole path starting with "/"
+    for a kind with one page of its own (the Beginner Contest: /me/practice/contests/beginner); no page is the generic
+    contest page /me/practice/contests/{id}."""
+    from app.contests import kinds as K
+
+    kind = K.KINDS.get(c.get("kind") or "")
+    page = str((kind.extra.get("page") if kind else None) or "")
+    if page.startswith("/"):
+        return page
+    return f"{CONTESTS_PATH}/{c['_id']}/{page}" if page else f"{CONTESTS_PATH}/{c['_id']}"
 
 
 def hides_verdicts(c: dict[str, Any], at: datetime) -> bool:
