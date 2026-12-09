@@ -161,3 +161,32 @@ def test_dpdp_retention_erase_and_export():
     assert "courseQuizzes" in (app / "hire" / "vetting" / "trust.py").read_text(encoding="utf-8")
     legal = (ROOT / "frontend" / "src" / "pages" / "legal" / "Legal.jsx").read_text(encoding="utf-8")
     assert "Courses chapter quizzes" in legal and "Show my course certificates" in legal
+
+
+async def test_dsa_quizzes_and_certificate_work_like_sql(monkeypatch):
+    """DSA, visually (D3): 16 chapter quizzes marked on the server from quiz_keys.json, 10 points once each, and the
+    certificate with its share card once all 83 lessons (D1, D2 and D3) are live, done, and every quiz is passed."""
+    from app.social.practice import card_record
+
+    assert C.QUIZZES["dsa"] == {f"dsa-ch{n}": f"dsa-q{n}" for n in range(1, 17)}
+    db = FakeDB()
+    r = await L.take_quiz("dsa-q15", L.QuizIn(answers=right_answers("dsa-q15")), AUTH, db)
+    assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("dsa-q15")
+    assert db[COURSE_QUIZZES].docs[f"{UID}:dsa-q15"]["course"] == "dsa"
+    plan = json.loads((CONTENT / "dsa" / "course.json").read_text(encoding="utf-8"))
+    every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
+    monkeypatch.setitem(C.LESSONS, "dsa", every)  # as it will be once D2's chapters 6 to 11 are live too
+    for lesson in every:
+        doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
+        await db[LESSON_PROGRESS].insert_one(doc)
+    quizzes = list(C.QUIZZES["dsa"].values())
+    for quiz in quizzes[:-1]:
+        await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
+    assert await L.finished(db, UID, "dsa") is False
+    with pytest.raises(ApiError):
+        await card_record(db, UID, "course", "dsa")
+    r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
+    cert = r["certificates"]["dsa"]
+    assert cert["earned"] is True and cert["lessons"] == 83 and cert["quizzes"] == 16
+    got = await card_record(db, UID, "course", "dsa")
+    assert got["card"]["route"] == "/me/courses/dsa" and "DSA, visually" in got["action"]

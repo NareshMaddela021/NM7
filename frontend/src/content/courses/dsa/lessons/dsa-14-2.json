@@ -1,0 +1,176 @@
+{
+  "id": "dsa-14-2",
+  "course": "dsa",
+  "chapter": 14,
+  "n": 2,
+  "title": "When greedy fails: coins",
+  "minutes": 5,
+  "topic": "greedy",
+  "goal": "Largest coin first works for rupee coins, but not for every set of coins: see it win, then see it lose, and why.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"greedyCoins","input":{"coins":[1,2,5,10],"amount":18}},
+    "trap": {"algo":"greedyCoins","input":{"coins":[1,3,4],"amount":6}}
+  },
+  "race": {"mine":"Largest coin first","simple":"Try every amount (DP)","unit":"steps","other":72},
+  "code": {
+    "plain": [
+      ["start","Sort the coins, biggest first"],
+      [null,"For each coin c:"],
+      ["take","    Take as many c as fit: amount / c of them; amount = what is left"],
+      ["skip","    (none fit: move to the next coin)"],
+      ["ret","Give back how many coins were taken"]
+    ],
+    "python": [
+      [null,"def greedy_coins(coins, amount):"],
+      ["start","    coins = sorted(coins, reverse=True); count = 0"],
+      [null,"    for c in coins:"],
+      ["take","        count += amount // c; amount %= c"],
+      ["skip","        # amount // c may be 0: none fit"],
+      ["ret","    return count"]
+    ],
+    "java": [
+      [null,"long greedyCoins(long[] coins, long amount) {"],
+      ["start","    Arrays.sort(coins); long count = 0;"],
+      [null,"    for (int i = coins.length - 1; i >= 0; i--) {"],
+      ["take","        count += amount / coins[i]; amount %= coins[i];"],
+      ["skip","        // amount / coins[i] may be 0: none fit"],
+      [null,"    }"],
+      ["ret","    return count;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long greedyCoins(vector<long long> coins, long long amount) {"],
+      ["start","    sort(coins.rbegin(), coins.rend()); long long count = 0;"],
+      [null,"    for (long long c : coins) {"],
+      ["take","        count += amount / c; amount %= c;"],
+      ["skip","        // amount / c may be 0: none fit"],
+      [null,"    }"],
+      ["ret","    return count;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function greedyCoins(coins, amount) {"],
+      ["start","  coins = [...coins].sort((a, b) => b - a); let count = 0;"],
+      [null,"  for (const c of coins) {"],
+      ["take","    count += Math.floor(amount / c); amount %= c;"],
+      ["skip","    // Math.floor(amount / c) may be 0: none fit"],
+      [null,"  }"],
+      ["ret","  return count;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Pay 18 with few coins",
+      "trace": [0,0],
+      "text": "Coins of 1, 2, 5 and 10. Pay 18 with as few coins as possible. The greedy way: biggest coin first, as many as fit, then the next one down.",
+      "frames": [
+        {"line":"start","vars":[["amount",18]],"checks":0,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Biggest first",
+      "trace": [1,2],
+      "text": "One 10 fits (8 left), then one 5 (3 left). Each choice takes the biggest bite it can.",
+      "frames": [
+        {"line":"take","vars":[["coin",10],["take",1],["left",8],["coins",1]],"checks":1,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"scan":0,"marks":{"0":"ok"}}]},
+        {"line":"take","vars":[["coin",5],["take",1],["left",3],["coins",2]],"checks":2,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"scan":1,"marks":{"0":"ok","1":"ok"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How many coins?",
+      "trace": [3,3],
+      "reveal": [4,5],
+      "text": "One 2 fits: 1 is left.",
+      "guess": {
+        "question": "How many coins does largest-first use for 18?",
+        "options": ["3","4","5"],
+        "answer": 1,
+        "right": "Yes. One 1 finishes it: 10 + 5 + 2 + 1, 4 coins, and that is the fewest possible.",
+        "wrong": "It took 10, 5 and 2, and the last 1 makes 4 coins. Here that is also the best possible.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"take","vars":[["coin",2],["take",1],["left",1],["coins",3]],"checks":3,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"scan":2,"marks":{"0":"ok","1":"ok","2":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"take","vars":[["coin",1],["take",1],["left",0],["coins",4]],"checks":4,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"scan":3,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]},
+        {"line":"ret","vars":[["answer",4],["used",[10,5,2,1]],["best possible",4]],"checks":4,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Fast when it works",
+      "trace": [5,5],
+      "race": {"n":1000000,"k":4,"mine":4,"other":4000000},
+      "text": "Largest first looks at each coin once: 4 steps, whatever the amount. Rupee coins (1, 2, 5, 10, 20 ...) are built so that it always gives the fewest. The always-right way (lesson 15.4) checks every coin for every amount: 4,000,000 steps for 1,000,000.",
+      "where": [
+        "Change from a cash counter or a vending machine",
+        "ATMs choosing which notes to give",
+        "Splitting a load into the biggest standard boxes"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",4],["used",[10,5,2,1]],["best possible",4]],"checks":4,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: greedy is not always right",
+      "run": "trap",
+      "trace": [0,4],
+      "text": "With coins 1, 3 and 4, pay 6. Greedy takes 4, then 3 does not fit, then 1 and 1: 3 coins. But 3 + 3 is only 2 coins. Taking the biggest coin first threw away a better plan. A greedy rule needs a reason it is safe; when there is none, use DP.",
+      "frames": [
+        {"line":"start","vars":[["amount",6]],"checks":0,"views":[{"kind":"array","name":"coins, biggest first","items":[4,3,1]}]},
+        {"line":"take","vars":[["coin",4],["take",1],["left",2],["coins",1]],"checks":1,"views":[{"kind":"array","name":"coins, biggest first","items":[4,3,1],"scan":0,"marks":{"0":"ok"}}]},
+        {"line":"skip","vars":[["coin",3],["take",0],["left",2],["coins",1]],"checks":2,"views":[{"kind":"array","name":"coins, biggest first","items":[4,3,1],"scan":1,"marks":{"0":"ok"}}]},
+        {"line":"take","vars":[["coin",1],["take",2],["left",0],["coins",3]],"checks":3,"views":[{"kind":"array","name":"coins, biggest first","items":[4,3,1],"scan":2,"marks":{"0":"ok","2":"ok"}}]},
+        {"line":"ret","vars":[["answer",3],["used",[4,1,1]],["best possible",2]],"checks":3,"views":[{"kind":"array","name":"coins, biggest first","items":[4,3,1],"marks":{"0":"ok","2":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Largest coin first is greedy: biggest bite now.",
+    "It is right for rupee coins but wrong for 1, 3, 4.",
+    "When greedy has no proof, use DP (lesson 15.4)."
+  ],
+  "keyPoints": [
+    "Largest coin first takes as many of the biggest coin as fit, then the next.",
+    "It gives the fewest coins for rupee-like sets, not for every set.",
+    "With coins 1, 3, 4 and amount 6, greedy uses 3 coins; the best is 2.",
+    "A greedy choice must be proved safe; otherwise try every option with DP."
+  ],
+  "tryIt": {
+    "task": "Write greedy_coins(coins, amount): the number of coins the largest-first rule uses (take as many of the biggest coin as fit, then the next biggest...). The coins always include 1. The coins may come in any order. The starter has a classic bug.",
+    "fn": "greedy_coins",
+    "params": [{"name":"coins","type":"long[]"},{"name":"amount","type":"long"}],
+    "returns": "long",
+    "tests": [[[[1,2,5,10],18],4],[[[1,3,4],6],3],[[[10,5,1],27],5]],
+    "hidden": [[[[1],0],0],[[[1],7],7],[[[5,1,2],9],3],[[[1,7,3],20],4],[[[2,1,50,20,10,5],99],6]],
+    "starter": {
+      "python": "def greedy_coins(coins, amount):\n    count = 0\n    for c in coins:\n        count += amount // c\n        amount %= c\n    return count\n",
+      "javascript": "function greedyCoins(coins, amount) {\n  let count = 0;\n  for (const c of coins) {\n    count += Math.floor(amount / c);\n    amount %= c;\n  }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long greedyCoins(long[] coins, long amount) {\n        long[] order = coins.clone();\n        long count = 0;\n        for (int i = 0; i < order.length; i++) {\n            count += amount / order[i];\n            amount %= order[i];\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long greedyCoins(vector<long long> coins, long long amount) {\n        long long count = 0;\n        for (long long c : coins) {\n            count += amount / c;\n            amount %= c;\n        }\n        return count;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def greedy_coins(coins, amount):\n    count = 0\n    for c in sorted(coins, reverse=True):\n        count += amount // c\n        amount %= c\n    return count\n",
+      "javascript": "function greedyCoins(coins, amount) {\n  let count = 0;\n  for (const c of [...coins].sort((a, b) => b - a)) {\n    count += Math.floor(amount / c);\n    amount %= c;\n  }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long greedyCoins(long[] coins, long amount) {\n        long[] order = coins.clone();\n        Arrays.sort(order);\n        long count = 0;\n        for (int i = order.length - 1; i >= 0; i--) {\n            count += amount / order[i];\n            amount %= order[i];\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long greedyCoins(vector<long long> coins, long long amount) {\n        sort(coins.rbegin(), coins.rend());\n        long long count = 0;\n        for (long long c : coins) {\n            count += amount / c;\n            amount %= c;\n        }\n        return count;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,5,6,7]},
+        "text": "The coins can come smallest first, so the 1s eat up the whole amount. Sort the coins biggest first before the loop."
+      }
+    ],
+    "hint": "Trace [1, 2, 5, 10] and 18 by hand: which coin does your loop try first?"
+  },
+  "practice": ["greedy-e1","greedy-e9","greedy-e2"]
+}

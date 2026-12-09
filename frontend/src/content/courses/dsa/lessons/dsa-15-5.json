@@ -1,0 +1,225 @@
+{
+  "id": "dsa-15-5",
+  "course": "dsa",
+  "chapter": 15,
+  "n": 5,
+  "title": "Longest increasing subsequence",
+  "minutes": 5,
+  "topic": "dynamic-programming-1d",
+  "goal": "Find the longest run of numbers that keeps going up (not necessarily side by side): each box holds the longest such run that ends at that number.",
+  "scene": "dsa",
+  "level": "advanced",
+  "video": null,
+  "runs": {
+    "main": {"algo":"lis","input":{"a":[3,1,8,2,5,9,4]}},
+    "trap": {"algo":"lis","input":{"a":[3,1,8,2,5,9,4]},"variant":"lastOnly"}
+  },
+  "race": {"mine":"Box per number","simple":"Try every subset","unit":"checks","other":128},
+  "code": {
+    "plain": [
+      ["start","len[i] = longest rising run that ENDS at number i"],
+      [null,"For each number i:"],
+      ["init","  len[i] = 1 (the number alone)"],
+      ["grow","  For each earlier j with a[j] < a[i]: len[i] = the larger of len[i] and len[j] + 1"],
+      ["ret","Give back the largest box"]
+    ],
+    "python": [
+      [null,"def lis(a):"],
+      ["start","    length = [0] * len(a)"],
+      [null,"    for i in range(len(a)):"],
+      ["init","        length[i] = 1"],
+      [null,"        for j in range(i):"],
+      ["grow","            if a[j] < a[i]: length[i] = max(length[i], length[j] + 1)"],
+      ["ret","    return max(length)"]
+    ],
+    "java": [
+      [null,"int lis(int[] a) {"],
+      ["start","    int[] len = new int[a.length]; int best = 0;"],
+      [null,"    for (int i = 0; i < a.length; i++) {"],
+      ["init","        len[i] = 1;"],
+      [null,"        for (int j = 0; j < i; j++)"],
+      ["grow","            if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);"],
+      [null,"        best = Math.max(best, len[i]);"],
+      [null,"    }"],
+      ["ret","    return best;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int lis(vector<int> a) {"],
+      ["start","    vector<int> len(a.size()); int best = 0;"],
+      [null,"    for (size_t i = 0; i < a.size(); i++) {"],
+      ["init","        len[i] = 1;"],
+      [null,"        for (size_t j = 0; j < i; j++)"],
+      ["grow","            if (a[j] < a[i]) len[i] = max(len[i], len[j] + 1);"],
+      [null,"        best = max(best, len[i]);"],
+      [null,"    }"],
+      ["ret","    return best;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function lis(a) {"],
+      ["start","  const len = new Array(a.length).fill(0);"],
+      [null,"  for (let i = 0; i < a.length; i++) {"],
+      ["init","    len[i] = 1;"],
+      [null,"    for (let j = 0; j < i; j++)"],
+      ["grow","      if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);"],
+      [null,"  }"],
+      ["ret","  return Math.max(...len);"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Rising, with gaps allowed",
+      "trace": [0,0],
+      "text": "In 3, 1, 8, 2, 5, 9, 4 a rising subsequence keeps the order but may skip numbers, like 3, 8, 9. The box len[i] is the longest rising run that ENDS at number i. Then each number only has to look back.",
+      "frames": [
+        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"array","items":[3,1,8,2,5,9,4]},{"kind":"dp","name":"longest ending here","cells":[[null,null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Look back at smaller numbers",
+      "trace": [1,6],
+      "text": "Every number alone is a run of 1. 8 can follow 3: len = 2. 2 can follow 1: len = 2. A number can extend any earlier, smaller number's run.",
+      "frames": [
+        {"line":"init","vars":[["i",0],["len[0]",1]],"checks":0,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":0},"scan":0},{"kind":"dp","name":"longest ending here","cells":[[1,null,null,null,null,null,null]],"cur":[0,0],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",1],["len[1]",1]],"checks":0,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":1},"scan":1},{"kind":"dp","name":"longest ending here","cells":[[1,1,null,null,null,null,null]],"cur":[0,1],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",2],["len[2]",1]],"checks":1,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":2},"scan":2},{"kind":"dp","name":"longest ending here","cells":[[1,1,1,null,null,null,null]],"cur":[0,2],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",2],["j",0],["a[j]",3],["a[i]",8],["len[2]",2]],"checks":2,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":0,"i":2},"scan":2},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,null,null,null,null]],"cur":[0,2],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",3],["len[3]",1]],"checks":3,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":3},"scan":3},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,1,null,null,null]],"cur":[0,3],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",3],["j",1],["a[j]",1],["a[i]",2],["len[3]",2]],"checks":5,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":1,"i":3},"scan":3},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,null,null,null]],"cur":[0,3],"from":[[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Keep the best extension",
+      "trace": [7,9],
+      "text": "5 can follow 3 (run 2), then 2 (whose run is 1, 2): run 3. The box keeps the larger, so len for 5 is 3: 1, 2, 5.",
+      "frames": [
+        {"line":"init","vars":[["i",4],["len[4]",1]],"checks":6,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":4},"scan":4},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,1,null,null]],"cur":[0,4],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",4],["j",0],["a[j]",3],["a[i]",5],["len[4]",2]],"checks":7,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":0,"i":4},"scan":4},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,2,null,null]],"cur":[0,4],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",4],["j",3],["a[j]",2],["a[i]",5],["len[4]",3]],"checks":10,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":3,"i":4},"scan":4},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,null,null]],"cur":[0,4],"from":[[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "The longest run",
+      "trace": [10,16],
+      "reveal": [17,17],
+      "text": "9 can follow 5 (run 3): len 4, for 1, 2, 5, 9. The last number, 4, follows 2: len 3.",
+      "guess": {
+        "question": "How long is the longest rising subsequence?",
+        "options": ["3","4","7"],
+        "answer": 1,
+        "right": "Yes. The largest box is 4: 1, 2, 5, 9 (or 3, 5, 9 is only 3).",
+        "wrong": "Take the largest box, not the last one: 4, for 1, 2, 5, 9.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"init","vars":[["i",5],["len[5]",1]],"checks":10,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":5},"scan":5},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,1,null]],"cur":[0,5],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",5],["j",0],["a[j]",3],["a[i]",9],["len[5]",2]],"checks":11,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":0,"i":5},"scan":5},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,2,null]],"cur":[0,5],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",5],["j",2],["a[j]",8],["a[i]",9],["len[5]",3]],"checks":13,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":2,"i":5},"scan":5},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,3,null]],"cur":[0,5],"from":[[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",5],["j",4],["a[j]",5],["a[i]",9],["len[5]",4]],"checks":15,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":4,"i":5},"scan":5},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,null]],"cur":[0,5],"from":[[0,4]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",6],["len[6]",1]],"checks":15,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":6},"scan":6},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,1]],"cur":[0,6],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",6],["j",0],["a[j]",3],["a[i]",4],["len[6]",2]],"checks":16,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":0,"i":6},"scan":6},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,2]],"cur":[0,6],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",6],["j",3],["a[j]",2],["a[i]",4],["len[6]",3]],"checks":19,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":3,"i":6},"scan":6},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,3]],"cur":[0,6],"from":[[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ],
+      "revealFrames": [
+        {"line":"ret","vars":[["answer",4]],"checks":21,"views":[{"kind":"array","items":[3,1,8,2,5,9,4]},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,3]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "n squared, not 2 to the n",
+      "trace": [17,17],
+      "race": {"n":1000,"mine":499500,"other":1.0715086071862673e+301},
+      "text": "Each number looks back at every earlier one: about 500,000 checks for 1,000 numbers. Trying every subset is 2 to the power 1000, about 10 to the power 301. (A cleverer O(n log n) way exists, built on binary search.)",
+      "where": [
+        "Stock and sales charts: the longest growth streak",
+        "Comparing versions and ordering tasks by two values",
+        "Stacking boxes or nesting envelopes by size"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",4]],"checks":21,"views":[{"kind":"array","items":[3,1,8,2,5,9,4]},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,3]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: giving back the last box",
+      "run": "trap",
+      "trace": [0,17],
+      "text": "Each box is the longest run ending AT that number. The best run may end anywhere, here at 9, not at the last number 4. Giving back the last box says 3. Take the largest box.",
+      "bug": {
+        "key": "ret",
+        "text": {
+          "plain": "Give back the last box",
+          "python": "    return length[-1]",
+          "java": "    return len[a.length - 1];",
+          "cpp": "    return len.back();",
+          "javascript": "  return len[len.length - 1];"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"array","items":[3,1,8,2,5,9,4]},{"kind":"dp","name":"longest ending here","cells":[[null,null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",0],["len[0]",1]],"checks":0,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":0},"scan":0},{"kind":"dp","name":"longest ending here","cells":[[1,null,null,null,null,null,null]],"cur":[0,0],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",1],["len[1]",1]],"checks":0,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":1},"scan":1},{"kind":"dp","name":"longest ending here","cells":[[1,1,null,null,null,null,null]],"cur":[0,1],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",2],["len[2]",1]],"checks":1,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":2},"scan":2},{"kind":"dp","name":"longest ending here","cells":[[1,1,1,null,null,null,null]],"cur":[0,2],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",2],["j",0],["a[j]",3],["a[i]",8],["len[2]",2]],"checks":2,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":0,"i":2},"scan":2},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,null,null,null,null]],"cur":[0,2],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",3],["len[3]",1]],"checks":3,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":3},"scan":3},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,1,null,null,null]],"cur":[0,3],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",3],["j",1],["a[j]",1],["a[i]",2],["len[3]",2]],"checks":5,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":1,"i":3},"scan":3},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,null,null,null]],"cur":[0,3],"from":[[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",4],["len[4]",1]],"checks":6,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":4},"scan":4},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,1,null,null]],"cur":[0,4],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",4],["j",0],["a[j]",3],["a[i]",5],["len[4]",2]],"checks":7,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":0,"i":4},"scan":4},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,2,null,null]],"cur":[0,4],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",4],["j",3],["a[j]",2],["a[i]",5],["len[4]",3]],"checks":10,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":3,"i":4},"scan":4},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,null,null]],"cur":[0,4],"from":[[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",5],["len[5]",1]],"checks":10,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":5},"scan":5},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,1,null]],"cur":[0,5],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",5],["j",0],["a[j]",3],["a[i]",9],["len[5]",2]],"checks":11,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":0,"i":5},"scan":5},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,2,null]],"cur":[0,5],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",5],["j",2],["a[j]",8],["a[i]",9],["len[5]",3]],"checks":13,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":2,"i":5},"scan":5},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,3,null]],"cur":[0,5],"from":[[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",5],["j",4],["a[j]",5],["a[i]",9],["len[5]",4]],"checks":15,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":4,"i":5},"scan":5},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,null]],"cur":[0,5],"from":[[0,4]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"init","vars":[["i",6],["len[6]",1]],"checks":15,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"i":6},"scan":6},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,1]],"cur":[0,6],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",6],["j",0],["a[j]",3],["a[i]",4],["len[6]",2]],"checks":16,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":0,"i":6},"scan":6},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,2]],"cur":[0,6],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"grow","vars":[["i",6],["j",3],["a[j]",2],["a[i]",4],["len[6]",3]],"checks":19,"views":[{"kind":"array","items":[3,1,8,2,5,9,4],"ptrs":{"j":3,"i":6},"scan":6},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,3]],"cur":[0,6],"from":[[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"ret","vars":[["answer",3]],"checks":21,"views":[{"kind":"array","items":[3,1,8,2,5,9,4]},{"kind":"dp","name":"longest ending here","cells":[[1,1,2,2,3,4,3]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "len[i] = longest rising run ending at number i.",
+    "Each number extends the best earlier, smaller number.",
+    "The answer is the largest box: O(n squared)."
+  ],
+  "keyPoints": [
+    "Pick the box meaning with care: the longest rising run that ENDS at number i.",
+    "len[i] = 1 + the largest len[j] over earlier j with a smaller number.",
+    "The answer is the largest box, not the last one.",
+    "This way is O(n squared); trying every subset is 2 to the n."
+  ],
+  "tryIt": {
+    "task": "Write lis_length(nums): the length of the longest strictly rising subsequence (order kept, gaps allowed). An empty list gives 0. The starter has a classic bug.",
+    "fn": "lis_length",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long",
+    "tests": [[[[3,1,8,2,5,9,4]],4],[[[1,2,3]],3],[[[5,2,6,3,4,1]],3]],
+    "hidden": [[[[]],0],[[[7]],1],[[[4,4,4]],1],[[[9,8,7,6]],1],[[[2,9,3,10,4,1]],3]],
+    "starter": {
+      "python": "def lis_length(nums):\n    if not nums:\n        return 0\n    length = [1] * len(nums)\n    for i in range(len(nums)):\n        for j in range(i):\n            if nums[j] < nums[i]:\n                length[i] = max(length[i], length[j] + 1)\n    return length[-1]\n",
+      "javascript": "function lisLength(nums) {\n  if (!nums.length) return 0;\n  const length = new Array(nums.length).fill(1);\n  for (let i = 0; i < nums.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (nums[j] < nums[i]) length[i] = Math.max(length[i], length[j] + 1);\n    }\n  }\n  return length[length.length - 1];\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long lisLength(long[] nums) {\n        if (nums.length == 0) return 0;\n        long[] length = new long[nums.length];\n        Arrays.fill(length, 1);\n        for (int i = 0; i < nums.length; i++) {\n            for (int j = 0; j < i; j++) {\n                if (nums[j] < nums[i]) length[i] = Math.max(length[i], length[j] + 1);\n            }\n        }\n        return length[nums.length - 1];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lisLength(vector<long long> nums) {\n        if (nums.empty()) return 0;\n        vector<long long> length(nums.size(), 1);\n        for (size_t i = 0; i < nums.size(); i++) {\n            for (size_t j = 0; j < i; j++) {\n                if (nums[j] < nums[i]) length[i] = max(length[i], length[j] + 1);\n            }\n        }\n        return length.back();\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def lis_length(nums):\n    if not nums:\n        return 0\n    length = [1] * len(nums)\n    for i in range(len(nums)):\n        for j in range(i):\n            if nums[j] < nums[i]:\n                length[i] = max(length[i], length[j] + 1)\n    return max(length)\n",
+      "javascript": "function lisLength(nums) {\n  if (!nums.length) return 0;\n  const length = new Array(nums.length).fill(1);\n  for (let i = 0; i < nums.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (nums[j] < nums[i]) length[i] = Math.max(length[i], length[j] + 1);\n    }\n  }\n  return Math.max(...length);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long lisLength(long[] nums) {\n        if (nums.length == 0) return 0;\n        long[] length = new long[nums.length];\n        Arrays.fill(length, 1);\n        for (int i = 0; i < nums.length; i++) {\n            for (int j = 0; j < i; j++) {\n                if (nums[j] < nums[i]) length[i] = Math.max(length[i], length[j] + 1);\n            }\n        }\n        return Arrays.stream(length).max().getAsLong();\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lisLength(vector<long long> nums) {\n        if (nums.empty()) return 0;\n        vector<long long> length(nums.size(), 1);\n        for (size_t i = 0; i < nums.size(); i++) {\n            for (size_t j = 0; j < i; j++) {\n                if (nums[j] < nums[i]) length[i] = max(length[i], length[j] + 1);\n            }\n        }\n        return *max_element(length.begin(), length.end());\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,2,7]},
+        "text": "Each box is the best run ending at that number, and the best run can end anywhere. Give back the largest box, not the last one."
+      }
+    ],
+    "hint": "For [5, 2, 6, 3, 4, 1], which box holds the answer?"
+  },
+  "practice": ["dynamic-programming-1d-e17","dynamic-programming-1d-m8","dynamic-programming-1d-m12"]
+}

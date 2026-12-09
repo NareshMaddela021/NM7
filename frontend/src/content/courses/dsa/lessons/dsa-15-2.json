@@ -1,0 +1,175 @@
+{
+  "id": "dsa-15-2",
+  "course": "dsa",
+  "chapter": 15,
+  "n": 2,
+  "title": "Climbing stairs",
+  "minutes": 5,
+  "topic": "dynamic-programming-1d",
+  "goal": "Count the ways up a staircase taking 1 or 2 steps at a time by filling a table from the bottom: each box is the sum of the two before it.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"climbStairs","input":{"n":6}},
+    "trap": {"algo":"climbStairs","input":{"n":6},"variant":"stopEarly"}
+  },
+  "race": {"mine":"Fill the table","simple":"Plain recursion","unit":"steps","other":25},
+  "code": {
+    "plain": [
+      ["base","ways[0] = 1, ways[1] = 1"],
+      ["fill","For i = 2 up to n: ways[i] = ways[i - 1] + ways[i - 2]"],
+      ["ret","Give back ways[n], the last box"]
+    ],
+    "python": [
+      [null,"def climb_stairs(n):"],
+      ["base","    ways = [1, 1]"],
+      ["fill","    for i in range(2, n + 1): ways.append(ways[i - 1] + ways[i - 2])"],
+      ["ret","    return ways[-1]"]
+    ],
+    "java": [
+      [null,"long climbStairs(int n) {"],
+      ["base","    List<Long> ways = new ArrayList<>(List.of(1L, 1L));"],
+      ["fill","    for (int i = 2; i <= n; i++) ways.add(ways.get(i - 1) + ways.get(i - 2));"],
+      ["ret","    return ways.get(ways.size() - 1);"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long climbStairs(int n) {"],
+      ["base","    vector<long long> ways = {1, 1};"],
+      ["fill","    for (int i = 2; i <= n; i++) ways.push_back(ways[i - 1] + ways[i - 2]);"],
+      ["ret","    return ways.back();"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function climbStairs(n) {"],
+      ["base","  const ways = [1, 1];"],
+      ["fill","  for (let i = 2; i <= n; i++) ways.push(ways[i - 1] + ways[i - 2]);"],
+      ["ret","  return ways[ways.length - 1];"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "One or two at a time",
+      "trace": [0,0],
+      "text": "6 stairs, and each move climbs 1 or 2. Your last move came from stair 5 (one step) or stair 4 (two steps), so ways(6) = ways(5) + ways(4). Start the table with ways[0] = 1 (stand still) and ways[1] = 1.",
+      "frames": [
+        {"line":"base","vars":[["ways[0]",1],["ways[1]",1]],"checks":0,"views":[{"kind":"dp","name":"ways","cells":[[1,1,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Fill from the bottom",
+      "trace": [1,2],
+      "text": "ways[2] = 1 + 1 = 2 (1+1 or 2). ways[3] = 2 + 1 = 3 (1+1+1, 1+2, 2+1). Each box only needs the two boxes before it, so we fill left to right and never recurse.",
+      "frames": [
+        {"line":"fill","vars":[["i",2],["ways[1]",1],["ways[0]",1],["ways[2]",2]],"checks":1,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,null,null,null,null]],"cur":[0,2],"from":[[0,1],[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["i",3],["ways[2]",2],["ways[1]",1],["ways[3]",3]],"checks":2,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,null,null,null]],"cur":[0,3],"from":[[0,2],[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "All 6 stairs",
+      "trace": [3,4],
+      "reveal": [5,6],
+      "text": "ways[4] = 5 and ways[5] = 8. One box to go.",
+      "guess": {
+        "question": "How many ways are there to climb 6 stairs?",
+        "options": ["8","12","13"],
+        "answer": 2,
+        "right": "Yes. ways[6] = ways[5] + ways[4] = 8 + 5 = 13.",
+        "wrong": "Add the two boxes before it: ways[5] + ways[4] = 8 + 5 = 13.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"fill","vars":[["i",4],["ways[3]",3],["ways[2]",2],["ways[4]",5]],"checks":3,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,5,null,null]],"cur":[0,4],"from":[[0,3],[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["i",5],["ways[4]",5],["ways[3]",3],["ways[5]",8]],"checks":4,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,5,8,null]],"cur":[0,5],"from":[[0,4],[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ],
+      "revealFrames": [
+        {"line":"fill","vars":[["i",6],["ways[5]",8],["ways[4]",5],["ways[6]",13]],"checks":5,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,5,8,13]],"cur":[0,6],"from":[[0,5],[0,4]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"ret","vars":[["answer",13]],"checks":5,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,5,8,13]],"cur":[0,6],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Table beats recursion",
+      "trace": [6,6],
+      "race": {"n":1000,"mine":999,"other":1.4066073542284553e+209},
+      "text": "The table needs 999 additions for 1,000 stairs. Plain recursion, ways(n - 1) + ways(n - 2) with no memo, makes about 10 to the power 209 calls. This bottom-up table is the other way to do DP: no recursion, no memo, just boxes filled in order.",
+      "where": [
+        "Counting ways to tile a path with small and large slabs",
+        "Counting how a digit message can be decoded",
+        "Planning moves in board and puzzle games"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",13]],"checks":5,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,5,8,13]],"cur":[0,6],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: stopping one box early",
+      "run": "trap",
+      "trace": [0,5],
+      "text": "The loop stops before n, so the table ends at stair 5 and the answer given is 8, the ways for 5 stairs. Check the loop end: the table must reach box n.",
+      "bug": {
+        "key": "fill",
+        "text": {
+          "plain": "For i = 2 up to n - 1: ways[i] = ways[i - 1] + ways[i - 2]",
+          "python": "    for i in range(2, n): ways.append(ways[i - 1] + ways[i - 2])",
+          "java": "    for (int i = 2; i < n; i++) ways.add(ways.get(i - 1) + ways.get(i - 2));",
+          "cpp": "    for (int i = 2; i < n; i++) ways.push_back(ways[i - 1] + ways[i - 2]);",
+          "javascript": "  for (let i = 2; i < n; i++) ways.push(ways[i - 1] + ways[i - 2]);"
+        }
+      },
+      "frames": [
+        {"line":"base","vars":[["ways[0]",1],["ways[1]",1]],"checks":0,"views":[{"kind":"dp","name":"ways","cells":[[1,1,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["i",2],["ways[1]",1],["ways[0]",1],["ways[2]",2]],"checks":1,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,null,null,null,null]],"cur":[0,2],"from":[[0,1],[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["i",3],["ways[2]",2],["ways[1]",1],["ways[3]",3]],"checks":2,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,null,null,null]],"cur":[0,3],"from":[[0,2],[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["i",4],["ways[3]",3],["ways[2]",2],["ways[4]",5]],"checks":3,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,5,null,null]],"cur":[0,4],"from":[[0,3],[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["i",5],["ways[4]",5],["ways[3]",3],["ways[5]",8]],"checks":4,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,5,8,null]],"cur":[0,5],"from":[[0,4],[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"ret","vars":[["answer",8]],"checks":4,"views":[{"kind":"dp","name":"ways","cells":[[1,1,2,3,5,8,null]],"cur":[0,5],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "ways(n) = ways(n - 1) + ways(n - 2).",
+    "Fill a table from the bottom: each box needs the two before.",
+    "n - 1 additions instead of exponential calls."
+  ],
+  "keyPoints": [
+    "Ask where the last move came from: that gives the rule ways(n) = ways(n - 1) + ways(n - 2).",
+    "Bottom-up DP fills a table in order, so every box it needs is already there.",
+    "Set the first boxes (the base cases) before the loop.",
+    "Make sure the loop reaches box n, not n - 1."
+  ],
+  "tryIt": {
+    "task": "Write climb_stairs(n) for 1 <= n <= 70: the number of ways to climb n stairs taking 1 or 2 steps at a time. The starter has a classic bug.",
+    "fn": "climb_stairs",
+    "params": [{"name":"n","type":"long"}],
+    "returns": "long",
+    "tests": [[[6],13],[[2],2],[[3],3]],
+    "hidden": [[[1],1],[[4],5],[[10],89],[[45],1836311903],[[70],308061521170129]],
+    "starter": {
+      "python": "def climb_stairs(n):\n    ways = [1, 1]\n    for i in range(2, n):\n        ways.append(ways[i - 1] + ways[i - 2])\n    return ways[-1]\n",
+      "javascript": "function climbStairs(n) {\n  const ways = [1, 1];\n  for (let i = 2; i < n; i++) ways.push(ways[i - 1] + ways[i - 2]);\n  return ways[ways.length - 1];\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long climbStairs(long n) {\n        List<Long> ways = new ArrayList<>(List.of(1L, 1L));\n        for (int i = 2; i < n; i++) ways.add(ways.get(i - 1) + ways.get(i - 2));\n        return ways.get(ways.size() - 1);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbStairs(long long n) {\n        vector<long long> ways = {1, 1};\n        for (int i = 2; i < n; i++) ways.push_back(ways[i - 1] + ways[i - 2]);\n        return ways.back();\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def climb_stairs(n):\n    ways = [1, 1]\n    for i in range(2, n + 1):\n        ways.append(ways[i - 1] + ways[i - 2])\n    return ways[-1]\n",
+      "javascript": "function climbStairs(n) {\n  const ways = [1, 1];\n  for (let i = 2; i <= n; i++) ways.push(ways[i - 1] + ways[i - 2]);\n  return ways[ways.length - 1];\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long climbStairs(long n) {\n        List<Long> ways = new ArrayList<>(List.of(1L, 1L));\n        for (int i = 2; i <= n; i++) ways.add(ways.get(i - 1) + ways.get(i - 2));\n        return ways.get(ways.size() - 1);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbStairs(long long n) {\n        vector<long long> ways = {1, 1};\n        for (int i = 2; i <= n; i++) ways.push_back(ways[i - 1] + ways[i - 2]);\n        return ways.back();\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,2,4,5,6,7]},
+        "text": "The loop stops one stair early, so you give back the ways for n - 1 stairs. Let the loop include n."
+      }
+    ],
+    "hint": "For n = 2 the answer is 2 (1+1 or 2). What does your loop do for n = 2?"
+  },
+  "practice": ["dynamic-programming-1d-e1","dynamic-programming-1d-e2","dynamic-programming-1d-e3"]
+}

@@ -25,6 +25,8 @@
 // bar's second bar), cost(args) -> { mine, other } for a big input (the cost step's race: "about 20 checks for
 // 1,000,000"), keys: every code line key it uses, variants: the classic bugs it can play (trap steps).
 
+import { D3_RECORDERS } from './recordersD3.js';
+
 const LIMIT = 400; // no run records more than this (a buggy variant that loops forever is cut off: see binarySearch)
 
 const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
@@ -884,6 +886,7 @@ const pairsN = ({ n }) => (n * (n - 1)) / 2;
 /** name -> { run, cost, keys, variants }. keys: every code line key the recorder can give (a lesson's code must have
  *  each key it shows). */
 export const RECORDERS = {
+  ...D3_RECORDERS, // chapters 12 to 16 (recordersD3.js)
   linearSearch: { run: linearSearch, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'check', 'found', 'notfound'], variants: ['noStop'] },
   binarySearch: { run: binarySearch, cost: ({ n }) => ({ mine: log2floor(n) + 1, other: n }), keys: ['start', 'mid', 'found', 'right', 'left', 'notfound', 'stuck'], variants: ['ltBug', 'highMid'] },
   halving: { run: halving, cost: ({ n }) => ({ mine: log2ceil(n), other: n }), keys: ['start', 'mid', 'right', 'left', 'done'], variants: ['toZero'] },

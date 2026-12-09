@@ -146,13 +146,17 @@ async def test_dsa_lesson_needs_a_coding_practice_solve_and_counts_x_of_83():
     solve(db, C.PRACTICE["dsa-1-1"][0])  # arrays-e7, solved on Coding practice
     r = await L.finish("dsa-1-1", L.DoneIn(tries=1), AUTH, db)
     assert r["first"] is True and r["points"] == 5
-    assert r["courses"]["dsa"] == {"done": 1, "live": 25, "total": 83, "finished": False}
+    live = len(C.LESSONS["dsa"])  # D1 25, D3 23 more, D2 the rest of the 83
+    assert r["courses"]["dsa"] == {"done": 1, "live": live, "total": 83, "finished": False}
     assert r["courses"]["sql"]["done"] == 0
     assert db[LESSON_PROGRESS].docs[f"{UID}:dsa-1-1"]["course"] == "dsa"
     with pytest.raises(ApiError) as e:
-        await L.finish("dsa-7-1", L.DoneIn(), AUTH, db)  # chapter 7 comes in D2
+        await L.finish("dsa-17-1", L.DoneIn(), AUTH, db)  # no such lesson
     assert e.value.status == 404
-    assert C.certificate("dsa", {x: ist(DAY) for x in C.LESSONS["dsa"]}, {})["earned"] is False  # 25 of 83
+    # every live lesson done but no quiz passed: never earned (and never while lessons are still to come)
+    assert C.certificate("dsa", {x: ist(DAY) for x in C.LESSONS["dsa"]}, {})["earned"] is False
+    every = {q: ist(DAY) for q in C.QUIZZES["dsa"].values()}
+    assert C.certificate("dsa", {x: ist(DAY) for x in C.LESSONS["dsa"]}, every)["earned"] is (live == 83)
 
 
 def test_dpdp_retention_erase_and_export():

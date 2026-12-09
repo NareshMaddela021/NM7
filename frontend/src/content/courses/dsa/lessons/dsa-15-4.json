@@ -1,0 +1,229 @@
+{
+  "id": "dsa-15-4",
+  "course": "dsa",
+  "chapter": 15,
+  "n": 4,
+  "title": "Coin change",
+  "minutes": 5,
+  "topic": "dynamic-programming-1d",
+  "goal": "Find the fewest coins for every amount from 1 up: each amount tries every coin as the last one and keeps the smallest count.",
+  "scene": "dsa",
+  "level": "advanced",
+  "video": null,
+  "runs": {
+    "main": {"algo":"coinChange","input":{"coins":[1,3,4],"amount":6}},
+    "trap": {"algo":"coinChange","input":{"coins":[1,3,4],"amount":6},"variant":"zeroInit"}
+  },
+  "race": {"mine":"Table of amounts","simple":"Try every coin order","unit":"steps","other":24},
+  "code": {
+    "plain": [
+      ["start","best[0] = 0, every other amount = infinity (not made yet)"],
+      [null,"For each amount x from 1 up:"],
+      ["try","  For each coin c <= x: best[x] = the smaller of best[x] and best[x - c] + 1"],
+      ["fill","  best[x] is final now"],
+      ["ret","Give back best[amount], or -1 if it is still infinity"]
+    ],
+    "python": [
+      [null,"def fewest_coins(coins, amount):"],
+      ["start","    best = [0] + [float('inf')] * amount"],
+      [null,"    for x in range(1, amount + 1):"],
+      [null,"        for c in coins:"],
+      ["try","            if c <= x: best[x] = min(best[x], best[x - c] + 1)"],
+      ["fill","        # best[x] is final now"],
+      ["ret","    return best[amount] if best[amount] != float('inf') else -1"]
+    ],
+    "java": [
+      [null,"int fewestCoins(int[] coins, int amount) {"],
+      ["start","    int[] best = new int[amount + 1]; Arrays.fill(best, INF); best[0] = 0;"],
+      [null,"    for (int x = 1; x <= amount; x++) {"],
+      [null,"        for (int c : coins)"],
+      ["try","            if (c <= x) best[x] = Math.min(best[x], best[x - c] + 1);"],
+      ["fill","        // best[x] is final now"],
+      [null,"    }"],
+      ["ret","    return best[amount] == INF ? -1 : best[amount];"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int fewestCoins(vector<int> coins, int amount) {"],
+      ["start","    vector<int> best(amount + 1, INF); best[0] = 0;"],
+      [null,"    for (int x = 1; x <= amount; x++) {"],
+      [null,"        for (int c : coins)"],
+      ["try","            if (c <= x) best[x] = min(best[x], best[x - c] + 1);"],
+      ["fill","        // best[x] is final now"],
+      [null,"    }"],
+      ["ret","    return best[amount] == INF ? -1 : best[amount];"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function fewestCoins(coins, amount) {"],
+      ["start","  const best = new Array(amount + 1).fill(Infinity); best[0] = 0;"],
+      [null,"  for (let x = 1; x <= amount; x++) {"],
+      [null,"    for (const c of coins)"],
+      ["try","      if (c <= x) best[x] = Math.min(best[x], best[x - c] + 1);"],
+      ["fill","    // best[x] is final now"],
+      [null,"  }"],
+      ["ret","  return best[amount] === Infinity ? -1 : best[amount];"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Where greedy failed",
+      "trace": [0,0],
+      "text": "Coins 1, 3, 4 and amount 6: largest first gave 4 + 1 + 1, three coins (lesson 14.2). DP tries every coin as the LAST coin: best[x] = best[x - c] + 1 for the coin c that makes it smallest. best[0] = 0; the rest start at infinity, meaning \"not made yet\".",
+      "frames": [
+        {"line":"start","vars":[["coins",[1,3,4]],["amount",6]],"checks":0,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,"∞","∞","∞","∞","∞","∞"]],"cur":[0,0],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Small amounts first",
+      "trace": [1,7],
+      "text": "Amounts 1 and 2 can only use the 1 coin: 1 and 2 coins. Amount 3: the 1 coin gives best[2] + 1 = 3, but the 3 coin gives best[0] + 1 = 1. best[3] = 1.",
+      "frames": [
+        {"line":"try","vars":[["amount",1],["coin",1],["best[0] + 1",1],["best[1]",1]],"checks":1,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,"∞","∞","∞","∞","∞"]],"cur":[0,1],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",1],["best[1]",1]],"checks":1,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,"∞","∞","∞","∞","∞"]],"cur":[0,1],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",2],["coin",1],["best[1] + 1",2],["best[2]",2]],"checks":2,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,"∞","∞","∞","∞"]],"cur":[0,2],"from":[[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",2],["best[2]",2]],"checks":2,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,"∞","∞","∞","∞"]],"cur":[0,2],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",3],["coin",1],["best[2] + 1",3],["best[3]",3]],"checks":3,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,3,"∞","∞","∞"]],"cur":[0,3],"from":[[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",3],["coin",3],["best[0] + 1",1],["best[3]",1]],"checks":4,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,"∞","∞","∞"]],"cur":[0,3],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",3],["best[3]",1]],"checks":4,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,"∞","∞","∞"]],"cur":[0,3],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Every coin as the last one",
+      "trace": [8,15],
+      "text": "Amount 4: the 4 coin alone, best[4] = 1. Amount 5: 1 coin after best[4], or 4 coin after best[1]: both 2. best[5] = 2.",
+      "frames": [
+        {"line":"try","vars":[["amount",4],["coin",1],["best[3] + 1",2],["best[4]",2]],"checks":5,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,2,"∞","∞"]],"cur":[0,4],"from":[[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",4],["coin",3],["best[1] + 1",2],["best[4]",2]],"checks":6,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,2,"∞","∞"]],"cur":[0,4],"from":[[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",4],["coin",4],["best[0] + 1",1],["best[4]",1]],"checks":7,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,"∞","∞"]],"cur":[0,4],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",4],["best[4]",1]],"checks":7,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,"∞","∞"]],"cur":[0,4],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",5],["coin",1],["best[4] + 1",2],["best[5]",2]],"checks":8,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,"∞"]],"cur":[0,5],"from":[[0,4]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",5],["coin",3],["best[2] + 1",3],["best[5]",2]],"checks":9,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,"∞"]],"cur":[0,5],"from":[[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",5],["coin",4],["best[1] + 1",2],["best[5]",2]],"checks":10,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,"∞"]],"cur":[0,5],"from":[[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",5],["best[5]",2]],"checks":10,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,"∞"]],"cur":[0,5],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Amount 6",
+      "trace": [16,16],
+      "reveal": [17,20],
+      "text": "Amount 6 with the 1 coin last: best[5] + 1 = 3. Two coins are still to try: 3 (after best[3]) and 4 (after best[2]).",
+      "guess": {
+        "question": "What is the fewest number of coins for 6?",
+        "options": ["2","3","4"],
+        "answer": 0,
+        "right": "Yes. The 3 coin after best[3] = 1 gives 2 coins: 3 + 3. Greedy gave 3.",
+        "wrong": "The 3 coin last: best[3] + 1 = 1 + 1 = 2. So 3 + 3, two coins.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"try","vars":[["amount",6],["coin",1],["best[5] + 1",3],["best[6]",3]],"checks":11,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,3]],"cur":[0,6],"from":[[0,5]],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ],
+      "revealFrames": [
+        {"line":"try","vars":[["amount",6],["coin",3],["best[3] + 1",2],["best[6]",2]],"checks":12,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,2]],"cur":[0,6],"from":[[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",6],["coin",4],["best[2] + 1",3],["best[6]",2]],"checks":13,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,2]],"cur":[0,6],"from":[[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",6],["best[6]",2]],"checks":13,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,2]],"cur":[0,6],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"ret","vars":[["answer",2]],"checks":13,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,2]],"cur":[0,6],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Amounts times coins",
+      "trace": [20,20],
+      "race": {"n":1000,"coins":[1,3,4],"mine":3000,"other":1.3323576094554186e+209},
+      "text": "The table checks each coin for each amount: 3 coins and amount 1,000 is 3,000 steps. Trying every order of coins with plain recursion is about 10 to the power 209 calls.",
+      "where": [
+        "Cash counters and ATMs with odd note sets",
+        "Fewest steps to reach a target (packets, moves, jumps)",
+        "Making a total from fixed pack sizes in shops and stores"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",2]],"checks":13,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,1,2,1,1,2,2]],"cur":[0,6],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: starting the table at 0",
+      "run": "trap",
+      "trace": [0,20],
+      "text": "If every box starts at 0 instead of infinity, \"the smaller of best[x] and best[x - c] + 1\" always keeps 0. Every amount looks free and the answer is 0 coins. Unknown boxes must start as infinity (or any value bigger than the answer).",
+      "bug": {
+        "key": "start",
+        "text": {
+          "plain": "best[x] = 0 for every amount",
+          "python": "    best = [0] * (amount + 1)",
+          "java": "    int[] best = new int[amount + 1];",
+          "cpp": "    vector<int> best(amount + 1, 0);",
+          "javascript": "  const best = new Array(amount + 1).fill(0);"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["coins",[1,3,4]],["amount",6]],"checks":0,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,0],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",1],["coin",1],["best[0] + 1",1],["best[1]",0]],"checks":1,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,1],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",1],["best[1]",0]],"checks":1,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,1],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",2],["coin",1],["best[1] + 1",1],["best[2]",0]],"checks":2,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,2],"from":[[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",2],["best[2]",0]],"checks":2,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,2],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",3],["coin",1],["best[2] + 1",1],["best[3]",0]],"checks":3,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,3],"from":[[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",3],["coin",3],["best[0] + 1",1],["best[3]",0]],"checks":4,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,3],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",3],["best[3]",0]],"checks":4,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,3],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",4],["coin",1],["best[3] + 1",1],["best[4]",0]],"checks":5,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,4],"from":[[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",4],["coin",3],["best[1] + 1",1],["best[4]",0]],"checks":6,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,4],"from":[[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",4],["coin",4],["best[0] + 1",1],["best[4]",0]],"checks":7,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,4],"from":[[0,0]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",4],["best[4]",0]],"checks":7,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,4],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",5],["coin",1],["best[4] + 1",1],["best[5]",0]],"checks":8,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,5],"from":[[0,4]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",5],["coin",3],["best[2] + 1",1],["best[5]",0]],"checks":9,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,5],"from":[[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",5],["coin",4],["best[1] + 1",1],["best[5]",0]],"checks":10,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,5],"from":[[0,1]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",5],["best[5]",0]],"checks":10,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,5],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",6],["coin",1],["best[5] + 1",1],["best[6]",0]],"checks":11,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,6],"from":[[0,5]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",6],["coin",3],["best[3] + 1",1],["best[6]",0]],"checks":12,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,6],"from":[[0,3]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"try","vars":[["amount",6],["coin",4],["best[2] + 1",1],["best[6]",0]],"checks":13,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,6],"from":[[0,2]],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"fill","vars":[["amount",6],["best[6]",0]],"checks":13,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,6],"colLabels":["0","1","2","3","4","5","6"]}]},
+        {"line":"ret","vars":[["answer",0]],"checks":13,"views":[{"kind":"dp","name":"fewest coins","cells":[[0,0,0,0,0,0,0]],"cur":[0,6],"colLabels":["0","1","2","3","4","5","6"]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "best[x] = smallest of best[x - c] + 1 over the coins c.",
+    "Start the unknown boxes at infinity, best[0] at 0.",
+    "amount times coins steps; -1 when an amount cannot be made."
+  ],
+  "keyPoints": [
+    "Try every coin as the last coin: best[x] = min(best[x - c] + 1).",
+    "Start best[0] at 0 and every other box at infinity, never 0.",
+    "An amount still at infinity cannot be made: give back -1.",
+    "The table needs amount times coins steps, and it is always right where greedy can fail."
+  ],
+  "tryIt": {
+    "task": "Write fewest_coins(coins, amount): the fewest coins that add up to amount (each coin can be used many times), or -1 if it cannot be made. The starter has a classic bug.",
+    "fn": "fewest_coins",
+    "params": [{"name":"coins","type":"long[]"},{"name":"amount","type":"long"}],
+    "returns": "long",
+    "tests": [[[[1,3,4],6],2],[[[1,2,5],11],3],[[[2],3],-1]],
+    "hidden": [[[[1],0],0],[[[5,10],3],-1],[[[1,5,6,9],11],2],[[[2,5,10,1],27],4],[[[3,7],20],4]],
+    "starter": {
+      "python": "def fewest_coins(coins, amount):\n    best = [0] + [0] * amount\n    for x in range(1, amount + 1):\n        for c in coins:\n            if c <= x and best[x - c] + 1 < best[x]:\n                best[x] = best[x - c] + 1\n    return best[amount] if best[amount] != float('inf') else -1\n",
+      "javascript": "function fewestCoins(coins, amount) {\n  const best = new Array(amount + 1).fill(0);\n  best[0] = 0;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of coins) {\n      if (c <= x && best[x - c] + 1 < best[x]) best[x] = best[x - c] + 1;\n    }\n  }\n  return best[amount] === Infinity ? -1 : best[amount];\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long fewestCoins(long[] coins, long amount) {\n        int n = (int) amount;\n        long none = n + 1;\n        long[] best = new long[n + 1];\n        Arrays.fill(best, 0);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (long c : coins) {\n                if (c <= x && best[x - (int) c] + 1 < best[x]) best[x] = best[x - (int) c] + 1;\n            }\n        }\n        return best[n] == none ? -1 : best[n];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fewestCoins(vector<long long> coins, long long amount) {\n        long long none = amount + 1;\n        vector<long long> best(amount + 1, 0);\n        best[0] = 0;\n        for (long long x = 1; x <= amount; x++) {\n            for (long long c : coins) {\n                if (c <= x && best[x - c] + 1 < best[x]) best[x] = best[x - c] + 1;\n            }\n        }\n        return best[amount] == none ? -1 : best[amount];\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def fewest_coins(coins, amount):\n    best = [0] + [float('inf')] * amount\n    for x in range(1, amount + 1):\n        for c in coins:\n            if c <= x and best[x - c] + 1 < best[x]:\n                best[x] = best[x - c] + 1\n    return best[amount] if best[amount] != float('inf') else -1\n",
+      "javascript": "function fewestCoins(coins, amount) {\n  const best = new Array(amount + 1).fill(Infinity);\n  best[0] = 0;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of coins) {\n      if (c <= x && best[x - c] + 1 < best[x]) best[x] = best[x - c] + 1;\n    }\n  }\n  return best[amount] === Infinity ? -1 : best[amount];\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long fewestCoins(long[] coins, long amount) {\n        int n = (int) amount;\n        long none = n + 1;\n        long[] best = new long[n + 1];\n        Arrays.fill(best, none);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (long c : coins) {\n                if (c <= x && best[x - (int) c] + 1 < best[x]) best[x] = best[x - (int) c] + 1;\n            }\n        }\n        return best[n] == none ? -1 : best[n];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fewestCoins(vector<long long> coins, long long amount) {\n        long long none = amount + 1;\n        vector<long long> best(amount + 1, none);\n        best[0] = 0;\n        for (long long x = 1; x <= amount; x++) {\n            for (long long c : coins) {\n                if (c <= x && best[x - c] + 1 < best[x]) best[x] = best[x - c] + 1;\n            }\n        }\n        return best[amount] == none ? -1 : best[amount];\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,2,4,5,6,7]},
+        "text": "Boxes that start at 0 can never get smaller, so every amount looks free. Start every box except best[0] at infinity (in Java and C++, amount + 1 works as \"too many\")."
+      }
+    ],
+    "hint": "What is best[1] before any coin is tried? It must be bigger than any real answer."
+  },
+  "practice": ["dynamic-programming-1d-e10","dynamic-programming-1d-e9","dynamic-programming-1d-e8"]
+}
