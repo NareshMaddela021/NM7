@@ -252,10 +252,32 @@ PRACTICE.update(
 # is ever called for a student.
 APTITUDE_PRACTICE: set[str] = {"ai"}
 PLANNED["ai"] = 34
-LESSONS["ai"] = ("ai-2-1",)
+LESSONS["ai"] = (
+    "ai-1-1", "ai-1-2", "ai-1-3", "ai-1-4",
+    "ai-2-1", "ai-2-2", "ai-2-3", "ai-2-4", "ai-2-5",
+    "ai-3-1", "ai-3-2", "ai-3-3", "ai-3-4", "ai-3-5",
+    "ai-4-1", "ai-4-2", "ai-4-3", "ai-4-4",
+)  # fmt: skip
 PRACTICE.update(
     {
+        "ai-1-1": ("apt-ai-literacy-e10", "apt-ai-literacy-h6", "apt-ai-literacy-e9"),
+        "ai-1-2": ("apt-ai-literacy-e11", "apt-ai-literacy-e14", "apt-ai-literacy-e13"),
+        "ai-1-3": ("apt-ai-literacy-m15", "apt-ai-literacy-e15", "apt-ai-literacy-e4"),
+        "ai-1-4": ("apt-ai-literacy-e10", "apt-ai-literacy-e11", "apt-ai-literacy-e1"),
         "ai-2-1": ("apt-ai-literacy-e1", "apt-ai-literacy-m15", "apt-ai-literacy-e10"),
+        "ai-2-2": ("apt-ai-literacy-e2", "apt-ai-literacy-m1", "apt-ai-literacy-e1"),
+        "ai-2-3": ("apt-ai-literacy-h6", "apt-ai-literacy-e10", "apt-ai-literacy-m7"),
+        "ai-2-4": ("apt-ai-literacy-m14", "apt-ai-literacy-m3", "apt-ai-literacy-e1"),
+        "ai-2-5": ("apt-ai-literacy-m1", "apt-ai-literacy-m2", "apt-ai-literacy-m8"),
+        "ai-3-1": ("apt-ai-literacy-e6", "apt-ai-literacy-e16", "apt-ai-literacy-m8"),
+        "ai-3-2": ("apt-ai-literacy-e7", "apt-ai-literacy-e6", "apt-ai-literacy-m7"),
+        "ai-3-3": ("apt-ai-literacy-m8", "apt-ai-literacy-e6", "apt-ai-literacy-e16"),
+        "ai-3-4": ("apt-ai-literacy-m13", "apt-ai-literacy-e16", "apt-ai-literacy-e6"),
+        "ai-3-5": ("apt-ai-literacy-e16", "apt-ai-literacy-m2", "apt-ai-literacy-m13"),
+        "ai-4-1": ("apt-ai-literacy-e3", "apt-ai-literacy-h3", "apt-ai-literacy-e4"),
+        "ai-4-2": ("apt-ai-literacy-e4", "apt-ai-literacy-m15", "apt-ai-literacy-m16"),
+        "ai-4-3": ("apt-ai-literacy-e5", "apt-ai-literacy-m5", "apt-ai-literacy-m4"),
+        "ai-4-4": ("apt-ai-literacy-h4", "apt-ai-literacy-e15", "apt-ai-literacy-m12"),
     }
 )  # fmt: skip
 # ---- end I1 ----

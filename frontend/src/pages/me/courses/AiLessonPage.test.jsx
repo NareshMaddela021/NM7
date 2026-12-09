@@ -64,7 +64,8 @@ describe('the AI basics course', () => {
     expect(card.textContent).toContain('0 of 34');
     const start = card.querySelector('[data-testid="cx-continue"]');
     expect(start.textContent).toContain('Start');
-    expect(start.getAttribute('href')).toMatch(/^\/me\/courses\/ai\/ai-\d-\d$/);
+    expect(start.getAttribute('href')).toBe('/me/courses/ai/ai-1-1');
+    expect(start.textContent).toContain('Rules vs learning from examples');
   });
 
   it('plays the reference lesson: New words, the scene, the Guess, Try it and Practise', async () => {

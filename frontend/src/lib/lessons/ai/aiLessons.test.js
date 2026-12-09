@@ -58,6 +58,13 @@ describe('the AI course plan and glossary', () => {
     expect(COURSE.chapters[1].lessons[0].title).toBe('Predicting the next word');
   });
 
+  it('has all of chapters 1 to 4, the plan\'s Chapter 0 to 3 (18 lessons)', () => {
+    const want = COURSE.chapters.slice(0, 4).flatMap((ch) => ch.lessons.map((l) => l.id));
+    expect(want).toHaveLength(18);
+    const have = new Set(LESSONS.map((x) => x.file));
+    for (const id of want) expect(have.has(id), id).toBe(true);
+  });
+
   it('every glossary term belongs to a planned lesson, in course order, with no duplicates', () => {
     const terms = GLOSSARY.terms.map((t) => t.term.toLowerCase());
     expect(new Set(terms).size).toBe(terms.length);
