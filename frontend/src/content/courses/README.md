@@ -1,0 +1,142 @@
+# nm7 Courses: the lesson format
+
+Lessons are data. A lesson is one JSON file; there is no code per lesson. The animation engine
+(`src/lib/lessons/engine.js`) plays it, and `src/lib/lessons/lessons.test.js` runs every lesson's SQL in sql.js
+against the lesson's own tables, so everything a step shows is checked.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Course cards (Courses page) | `content/courses/courses.json`: `{courses: [{id, status: live \| next \| later, title, line}]}` |
+| A course's chapters and every planned lesson | `content/courses/<course>/course.json` (SQL: 10 chapters, 60 lessons) |
+| Lessons | `content/courses/<course>/lessons/<id>.json` (a lesson is live when its file exists) |
+| Engine (pure: states, frames, checks) | `src/lib/lessons/engine.js` (+ `engine.test.js`) |
+| Watch player rules (Next, chips, Guess, Play all) | `src/lib/lessons/player.js` (+ `player.test.js`) |
+| Course list, lesson loading, Try it hints | `src/lib/lessons/index.js` |
+| My progress (browser side) | `src/lib/lessons/store.js` |
+| Page words (English, Telugu and Hindi drafts) | `src/lib/lessons/strings.js` |
+| Pages | `src/pages/me/courses/` (`CoursesHome`, `CoursePage`, `LessonPage`, `Scene`, `TryIt`, `Practise`), `src/styles/courses.css` |
+| Routes | `/me/courses`, `/me/courses/:course`, `/me/courses/:course/:lesson` (`src/App.jsx`) |
+| API | `GET /api/me/lessons`, `POST /api/me/lessons/{lesson}/done` (`backend/app/lessons/router.py`) |
+| Server's list of live lessons | `backend/app/lessons/catalog.py` `LESSONS` (a test compares it with the files) |
+| Progress data | MongoDB `lesson_progress`, `_id = user:lesson` (retention `course_lessons`, erase, Download my data) |
+| Points | source `lesson` in `backend/app/seek/points_rules.py` (5 per lesson, once), `points.on_lesson` |
+
+To add a lesson: write its JSON file, add its id to `catalog.py` `LESSONS`, run the tests.
+
+## course.json
+
+```json
+{ "id": "sql", "title": "SQL, step by step", "line": "...", "minutesPerLesson": 5, "certificate": null,
+  "chapters": [ { "id": "sql-ch1", "title": "Tables and queries", "quiz": null,
+                  "lessons": [ { "id": "sql-1-1", "title": "How websites and apps talk to a database" } ] } ] }
+```
+
+Lesson ids are `<course>-<chapter>-<n>`. `quiz` (per chapter) and `certificate` are the hooks for K2.
+
+## A lesson file
+
+```json
+{
+  "id": "sql-3-3", "course": "sql", "chapter": 3, "n": 3, "title": "LEFT JOIN", "minutes": 5,
+  "topic": "joins",
+  "goal": "One line under the title: what the lesson shows.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [ { "name": "students", "columns": [["id", "INTEGER"], ["name", "TEXT"]], "rows": [[1, "Asha"]] } ],
+  "steps": [ ... ],
+  "recap": ["Two or three lines shown when Watch is done."],
+  "tryIt": { ... },
+  "practice": ["sql-joins-e11", "sql-joins-e12", "sql-joins-e15"]
+}
+```
+
+- `id`, `chapter`, `n` and `title` must match `course.json`.
+- `topic`: an SQL practice topic id (`content/sql/topics.json`).
+- `scene`: `tables` (query, sample tables, result) or `arch` (app, server, database). An `arch` lesson also has
+  `"arch": {"app": "Jobs for you", "server": "nm7 server", "db": "Database", "card": {"title": "{1}", "meta": "{2} · {3} LPA"}}`:
+  the app draws one card per result row; `{k}` is the row's cell k. The database box shows the first table shown.
+- `tables`: the sample tables. `setupSql()` turns them into `CREATE TABLE` and `INSERT`; Try it and the tests use exactly
+  that. Values are numbers, text or `null`. Keep them small (3 to 8 rows) and original.
+- `ordered`: compare results in row order (default false; set true when the query has ORDER BY that matters).
+- `practice`: exactly 3 existing SQL practice problem ids (`content/sql/problems/<topic>.json`).
+- No links: all learning stays inside nm7 (the test refuses `http`, `www.` and `.com`).
+
+## Steps (Watch)
+
+4 to 7 steps. Each step:
+
+```json
+{ "label": "concept", "title": "ON pairs rows", "text": "The narration.",
+  "actions": [ ... ], "sql": "SELECT ... (what the result shows at the end of this step)",
+  "exec": "UPDATE ... (optional: a data change this step makes)",
+  "guess": { ... }, "reveal": [ ... ] }
+```
+
+- `label`: `concept`, `result`, `guess` or `trap` (shown as Concept, Result, Your guess, Trap). `guess` goes with a
+  `guess` object, and every lesson has at least one Guess step.
+- `actions`: the step's new part, played in order. Arriving at a step shows the end of the step before it at once,
+  then plays only these actions.
+- `sql`: needed whenever the step changes the result table. The test runs it and the result on screen must be exactly
+  its rows and columns. It may be narrower than the query on screen (for example `... WHERE s.id = 1` while only Asha's
+  rows are in).
+- `exec`: an UPDATE / INSERT / DELETE the step shows (with a `set` action); later checks run after it.
+- `guess`: `{question, options: [2 to 4], answer: index, right, wrong, verify?}`. Next is blocked until it is answered;
+  the first answer counts and shows `right` or `wrong` (do not start them with "Right" or "Not quite": the page adds
+  that). `verify` is an SQL query whose first value must equal the right option.
+- `reveal`: actions played after the answer (only on Guess steps).
+
+## Actions (the engine's vocabulary)
+
+Rows are referred to as `[table, index]` (0-based); `"result"` is the result table.
+
+| type | fields | what you see |
+|---|---|---|
+| `show` | `table` | the table appears, rows load in one by one |
+| `hide` | `table` | the table goes away |
+| `type` | `sql`, `target`: `query` (default) or `server` | the query types out; only the part that differs from what is there is erased and typed |
+| `highlight` | `line` or `lines: [..]` (`-1` clears) | query clauses (lines) light up one by one |
+| `mark` | `table`, `rows: [..]`, `as`, `oneByOne` | rows get a mark: `lit`, `scan`, `match`, `miss`, `dim`, `out`, `stale`, `fresh`, or `""` to clear |
+| `unmark` | `table?` | clears marks (all tables and lines when no table is given) |
+| `scan` | `table`, `row`, `against`, `matches: [..]`, `link` (default true) | a left row scans the right rows with a moving highlight; matches turn green with a line drawn to each; no match shakes |
+| `link` | `from: [t, i]`, `to: [t, i]` | draws a line between two rows |
+| `result` | `columns`, `rows?` | the result table appears (empty, or with rows at once) |
+| `clearResult` | | the result table goes away |
+| `emit` | `rows`, `from?: [t, i]` or one per row, `miss?` | each row flies into the result from its source and lands with a flash; the row count bumps. `miss`: the source shakes and the row lands with NULL in grey |
+| `filter` | `rows: [..]`, `table?` (default `result`) | WHERE: rows are crossed out, then slide away |
+| `group` | `table`, `by` (column) | GROUP BY: rows drop into buckets one by one |
+| `rank` | `column`, `values` | window functions: rank numbers appear one by one in a new result column |
+| `set` | `table`, `row`, `col`, `value` | a cell changes with a flash (pair it with the step's `exec`) |
+| `check` | `sql`, `ordered?` | nothing visible: the test checks the result on screen at this moment |
+| `wait` | `ms` | a pause |
+| `pill` | `text`, `from`, `to` (`app`, `server`, `db`) | arch: a labelled pill flies between boxes |
+| `screen` | `as`: `empty`, `skeleton`, `cards` | arch: the app shows nothing, placeholder cards, or one card per result row (they pop in) |
+
+An unknown action, table, row or column fails the lesson's test. With prefers-reduced-motion the page shows each
+step's end state: the same steps, no movement. Tables sit side by side on wide screens and stack on phones.
+
+## Try it
+
+```json
+{ "task": "What to write.", "starter": "the query with the common mistake", "solution": "the right query",
+  "ordered": false, "expect": {"columns": [..], "rows": [[..]]},
+  "hints": [ {"when": {"sql": "=\\s*null"}, "text": "..."}, {"when": {"result": "columns"}, "text": "..."} ],
+  "hint": "the hint when no rule fits" }
+```
+
+It runs in the SQL practice editor and runner (sql.js in a worker) on the lesson's tables and is judged like SQL
+practice (same rows; order only when `ordered`). The test checks: the solution gives `expect`, the starter runs and is
+wrong, and the starter gets a hint from `hints` (not the fallback). `when` is `{sql: regex}` (case-insensitive, on the
+person's SQL) or `{result: error | empty | columns | rows}`. Right finishes the lesson: 5 points once.
+
+## Extension points
+
+- Chapter quizzes (K2): `course.json` chapter `quiz`; the course page already has the quiz row. Points: source
+  `lesson`, item `quiz:<id>`, `points_rules.COURSE_QUIZ` (10); `catalog.QUIZZES`.
+- Certificate (K2): `course.json` `certificate`; the course page has the certificate row; `catalog.progress()` says
+  when a course is finished. On the Job Profile only if the student turns it on (as the basics certificate).
+- Share card on course completion (K2): `POST /done` returns `courses.<id>.finished`.
+- Practise links and connections (K3): `lesson.practice` and `lesson.topic` say which SQL problems and topic a lesson
+  belongs to; `lessonInfo()`, `currentLesson()` and `nextLesson()` in `src/lib/lessons/index.js`.
+- Admin (K3): lessons are plain files; a hidden lesson or edited text can be laid over them by id.
