@@ -55,11 +55,11 @@ DEFAULT_GROUPS: dict[str, dict[str, str]] = {
             ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
             ("Resume tools", ("resumes", "templates", "profile", "ats")),
-            ("Learning", ("skills", "practice", "playground", "learn", "programs")),
+            ("Learning", ("courses", "skills", "practice", "playground", "learn", "programs")),
         ],
         "student": [
             ("Overview", ("home", "orders", "messages")),
-            ("Learning", ("learn", "programs", "skills", "practice", "playground")),
+            ("Learning", ("courses", "learn", "programs", "skills", "practice", "playground")),
             ("Resume tools", ("resumes", "templates", "profile", "ats")),
             ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
