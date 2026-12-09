@@ -533,6 +533,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     from app.seek import points, roadmap_proofs
     from app.seek.essay import router as essays
     from app.social import friends as social_friends
+    from app.social import leaderboards as social_leaderboards
     from app.social import shares as social_shares
 
     uid = auth.user.id
@@ -581,6 +582,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "practicePoints": await points.export(db, uid),  # Nm7 Practice: points awards, activity per day, Job Profile
         "shareCards": await social_shares.export(db, uid),  # share cards (no image bytes) and milestones offered
         "friends": await social_friends.export(db, uid),  # friends, messages, blocks, reports made, challenges
+        "leaderboards": await social_leaderboards.export(db, uid),  # Hide me setting (consent) and my snapshot rows
     }
 
 

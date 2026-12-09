@@ -170,10 +170,12 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["practice_points"] = await gone(POINTS_LEDGER, mine)  # Nm7 Practice: one row per points award
     out["practice_activity"] = await gone(POINTS_DAYS, mine)  # Nm7 Practice: points and activities per day (grid)
     from app.social import friends as social_friends
+    from app.social import leaderboards as social_leaderboards
     from app.social import shares as social_shares
 
     out.update(await social_shares.erase(db, user_id))  # share cards (their photos and images) and milestones offered
     out.update(await social_friends.erase(db, user_id))  # friends, messages, blocks, reports, challenges: both sides
+    out.update(await social_leaderboards.erase(db, user_id))  # my rows in the weekly leaderboard snapshots
     out["offer_checks"] = await gone(OFFER_CHECKS, mine)  # Phase 6 S5
     out["interview_reviews"] = await gone(INTERVIEW_REVIEWS, mine)  # Phase 6 S6
     out["joinings"] = await gone(
@@ -306,6 +308,8 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
                 "verified_skills": "",
                 "learn_nudges_off": "",
                 "learn_nudged_at": "",
+                "leaderboard_show": "",  # Leaderboards: "Hide me from leaderboards" and the consent words
+                "leaderboard_consent": "",
                 "progress_snap": "",
                 "progress_emails_off": "",
                 "progress_mailed_at": "",

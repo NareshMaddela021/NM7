@@ -30,6 +30,7 @@ import '../../styles/me-account.css';
 import { IcAlert, IcArrowRight, IcBell, IcBriefcase, IcHeart, IcKey, IcLock, IcMail } from '../../components/icons';
 
 const MyShares = lazy(() => import('./MyShares')); // share cards I made, with Delete (live only)
+const LeaderboardSetting = lazy(() => import('./practice/Leaderboard').then((m) => ({ default: m.HideMeCard }))); // Hide me from leaderboards (live only)
 const GoogleCard = lazy(() => import('./GoogleCard')); // Sign in with Google: connect / remove (live only)
 const WeeklyReport = lazy(() => import('./WeeklyReport')); // P2e: the weekly report email (opt-in, en / te / hi)
 
@@ -234,6 +235,7 @@ export function MeSettings() {
         </div>}
       </MeCard>
       {LIVE && <Suspense fallback={null}><MyShares /></Suspense>}
+      {LIVE && <Suspense fallback={null}><LeaderboardSetting /></Suspense>}
       {trust && <Suspense fallback={null}><PrivacyConsent /></Suspense>}
       {trust && <Suspense fallback={null}><DigiLockerCard /></Suspense>}
       {trust && <Suspense fallback={null}><FaceCard /></Suspense>}

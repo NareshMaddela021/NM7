@@ -26,6 +26,8 @@ import { DAILY_PATH, useDaily } from '../../../lib/daily';
 import { historyByTest } from '../../../lib/mock';
 import { listTests, mockAvailable } from '../../../lib/mock/api';
 import { BASICS_SINCE, BASICS_TO, basicsProgress, cardName, codingSolvedCount, dailyStrip, isNewCard, orderCards, STREAKS, weekGoalText } from '../../../lib/practiceCards';
+import { PATH as LEADERBOARD_PATH } from '../../../lib/leaderboard';
+import { IcTrophy } from '../../../components/icons';
 import '../../../styles/practice.css';
 
 const ShareCardSheet = lazy(() => import('../../../components/ShareCardSheet'));
@@ -294,6 +296,12 @@ export default function PracticeHome() {
         <ul className="px-grid">
           {cards.map((t) => <li key={t.id}><Track t={t} /></li>)}
         </ul>
+      </section>
+      <section className="px-card" data-testid="px-leaderboard">
+        <span className="row g8 small muted"><IcTrophy size={16} />Leaderboard</span>
+        <strong className="px-card-title">How do you rank in your college?</strong>
+        <span className="small muted">This week, this month and all time, by branch and year, and how your college does against others. Only if you choose to be shown.</span>
+        <Link className="btn btn-outline px-go" to={LEADERBOARD_PATH} style={{ alignSelf: 'flex-start' }}>Open the leaderboard<IcArrowRight size={16} /></Link>
       </section>
       <section className="px-card" data-testid="px-tests">
         <strong className="px-card-title">Quick practice tests</strong>
