@@ -235,7 +235,9 @@ def test_kinds_with_own_pages_never_use_the_generic_routes_and_reminders_link_to
     assert paths["aptitude"] == "/me/practice/contests/aptitude-x/sprint"
     assert paths["sql"] == "/me/practice/contests/sql-x/sql"
     assert paths["beginner"] == "/me/practice/contests/beginner"
-    assert all(p.startswith("/me/practice/contests/") and "//" not in p for p in paths.values())
+    assert paths["college"] == "/me/practice/college-contests/college-x"  # its own section of pages (C4)
+    assert all(p.startswith(("/me/practice/contests/", "/me/practice/college-contests/")) and "//" not in p
+               for p in paths.values())  # fmt: skip
 
 
 def test_no_sprint_verdict_leaks_while_live_through_detail_board_or_leaderboard(env):

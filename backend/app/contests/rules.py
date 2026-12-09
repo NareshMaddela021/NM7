@@ -94,13 +94,16 @@ def contest_path(c: dict[str, Any]) -> str:
     """The site path that opens this contest for a student (the reminder email's link). kind.extra["page"] is either
     a page under the contest ("sprint", "sql": /me/practice/contests/{id}/sprint, C2) or a whole path starting with "/"
     for a kind with one page of its own (the Beginner Contest: /me/practice/contests/beginner); no page is the generic
-    contest page /me/practice/contests/{id}."""
+    contest page /me/practice/contests/{id}. A kind with its own section of pages (kind.extra["path"], the College
+    Contest: /me/practice/college-contests) opens the contest under that section: {path}/{id}."""
     from app.contests import kinds as K
 
     kind = K.KINDS.get(c.get("kind") or "")
     page = str((kind.extra.get("page") if kind else None) or "")
     if page.startswith("/"):
         return page
+    if section := str((kind.extra.get("path") if kind else None) or "").rstrip("/"):
+        return f"{section}/{c['_id']}"
     return f"{CONTESTS_PATH}/{c['_id']}/{page}" if page else f"{CONTESTS_PATH}/{c['_id']}"
 
 

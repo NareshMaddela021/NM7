@@ -551,10 +551,7 @@ async def rerank(db, cid: str) -> int:
 def reminder_email(u: dict[str, Any], c: dict[str, Any]) -> Email:
     site = get_settings().site_url.rstrip("/")
     first = (u.get("name") or "").split(" ")[0] or "there"
-    link = f"{site}{RU.contest_path(c)}"  # the kind's own page (Sprint, SQL, Beginner) or the generic contest page
-    kind = K.KINDS.get(c.get("kind") or "")
-    path = (kind.extra.get("path") if kind else None) or "/me/practice/contests"  # a college contest has its own pages
-    link = f"{site}{path}/{c['_id']}"
+    link = f"{site}{RU.contest_path(c)}"  # the kind's own page (Sprint, SQL, Beginner, College) or the generic page
     when = ist_text(c["start_at"])
     title = c.get("title") or "the contest"
     text = "\n".join([f"Hi {first},", "", f"{title} starts at {when}, in about an hour.", "", f"Open the contest: {link}", "",
