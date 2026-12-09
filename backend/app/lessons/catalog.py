@@ -156,11 +156,49 @@ PRACTICE.update(
 # only once one is solved (router.solved_practice reads excel_tasks for this course, app/lessons/excel.py).
 PLANNED["excel"] = 49
 LESSONS["excel"] = (
+    "excel-1-1",
+    "excel-1-2",
+    "excel-1-3",
+    "excel-1-4",
+    "excel-1-5",
+    "excel-2-1",
+    "excel-2-2",
     "excel-2-3",
+    "excel-2-4",
+    "excel-2-5",
+    "excel-3-1",
+    "excel-3-2",
+    "excel-3-3",
+    "excel-3-4",
+    "excel-3-5",
+    "excel-3-6",
+    "excel-4-1",
+    "excel-4-2",
+    "excel-4-3",
+    "excel-4-4",
 )  # fmt: skip
 PRACTICE.update(
     {
+        "excel-1-1": ("excel-e1", "excel-e2", "excel-e3"),
+        "excel-1-2": ("excel-e4", "excel-e5", "excel-e6"),
+        "excel-1-3": ("excel-e7", "excel-e8", "excel-e9"),
+        "excel-1-4": ("excel-e10", "excel-e11", "excel-e12"),
+        "excel-1-5": ("excel-e13", "excel-e14", "excel-e15"),
+        "excel-2-1": ("excel-e16", "excel-e17", "excel-e18"),
+        "excel-2-2": ("excel-e19", "excel-e20", "excel-e21"),
         "excel-2-3": ("excel-e22", "excel-e23", "excel-e24"),
+        "excel-2-4": ("excel-e25", "excel-e26", "excel-e27"),
+        "excel-2-5": ("excel-e28", "excel-e29", "excel-e30"),
+        "excel-3-1": ("excel-e31", "excel-e32", "excel-e33"),
+        "excel-3-2": ("excel-e34", "excel-e35", "excel-e36"),
+        "excel-3-3": ("excel-e37", "excel-e38", "excel-e39"),
+        "excel-3-4": ("excel-e40", "excel-e41", "excel-e42"),
+        "excel-3-5": ("excel-e43", "excel-e44", "excel-e45"),
+        "excel-3-6": ("excel-e46", "excel-e47", "excel-e48"),
+        "excel-4-1": ("excel-e49", "excel-e50", "excel-e51"),
+        "excel-4-2": ("excel-e52", "excel-e53", "excel-e54"),
+        "excel-4-3": ("excel-e55", "excel-e56", "excel-e57"),
+        "excel-4-4": ("excel-e58", "excel-e59", "excel-e60"),
     }
 )  # fmt: skip
 # ---- end E1 ----

@@ -298,7 +298,7 @@ under the sheet. Snapshot fields are listed at the top of `recorder.js`.
 Tasks are `content/excel/tasks/<level>.json`: `{ "level": "easy", "tasks": [ { "id": "excel-e1", "level": "easy",
 "topic": "formulas", "title": "...", "text": "...", "sheet": {...}, "cell": "D2", "fill": "D6", "solution": "=B2*C2",
 "needs": [], "starter": null, "hints": [...], "hint": "...", "sheets": "Google Sheets note (optional)" } ] }`. Ids
-`excel-e<n>` (Easy, E1), `excel-m<n>` (Medium, E2: `medium.json`), `excel-h<n>` (Hard, E3: `hard.json`).
+`excel-e<n>` (Easy, E1: `excel-e1` to `excel-e60`, three per lesson of chapters 1 to 4 in course order), `excel-m<n>` (Medium, E2: `medium.json`), `excel-h<n>` (Hard, E3: `hard.json`).
 `excelTasks.test.js` checks each task (the solution passes on every result cell with no error, a typed answer never
 passes, the sheet downloads). Every task and lesson has Download this sheet (.xlsx, made in the browser). The Practice
 page has an Excel card (New to Excel? Take the course). Saved per person in MongoDB `excel_tasks` (`_id =
