@@ -125,17 +125,20 @@ function ListView({ v }) {
   const order = [];
   for (let id = v.head, guard = 0; id && guard < v.nodes.length; id = byId[id]?.next, guard += 1) order.push(byId[id]);
   const ptrsAt = (id) => Object.entries(v.ptrs || {}).filter(([, at]) => at === id).map(([k]) => k);
+  const tail = order[order.length - 1];
+  const loopTo = tail?.next && order.includes(byId[tail.next]) ? byId[tail.next] : null; // a loop: the tail points back
   return (
     <figure className="dx-view dx-list" data-testid="dx-list">
-      <figcaption className="dx-name">linked list</figcaption>
-      <ol className="dx-nodes" aria-label={`list: ${order.map((nd) => nd.v).join(' then ') || 'empty'}`}>
-        {order.map((nd) => (
+      <figcaption className="dx-name">{v.name || 'linked list'}</figcaption>
+      <ol className="dx-nodes" aria-label={`${v.name || 'list'}: ${order.map((nd) => nd.v).join(' then ') || 'empty'}${loopTo ? `, then back to ${loopTo.v}` : ''}`}>
+        {order.map((nd, k) => (
           <li key={nd.id} className="dx-node" data-st={v.marks?.[nd.id]}>
             <span className="dx-nv">{cellText(nd.v)}</span>
-            <span className="dx-arrow" aria-hidden="true">{nd.next ? '' : 'null'}</span>
+            <span className="dx-arrow" aria-hidden="true">{!nd.next ? 'null' : k === order.length - 1 && loopTo ? `back to ${cellText(loopTo.v)}` : ''}</span>
             {ptrsAt(nd.id).length > 0 && <span className="dx-nptr">{ptrsAt(nd.id).join(', ')}</span>}
           </li>
         ))}
+        {!order.length && <li className="dx-hollow">null</li>}
       </ol>
     </figure>
   );

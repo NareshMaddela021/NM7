@@ -1,0 +1,217 @@
+{
+  "id": "dsa-9-2",
+  "course": "dsa",
+  "chapter": 9,
+  "n": 2,
+  "title": "Insert and delete",
+  "minutes": 5,
+  "topic": "linked-list",
+  "goal": "Add or remove a node by changing one or two arrows, with a dummy node in front so the head needs no special case.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"listEdit","input":{"values":[3,5,8],"op":"insert","pos":1,"x":4}},
+    "del": {"algo":"listEdit","input":{"values":[3,5,8],"op":"delete","pos":2}},
+    "trap": {"algo":"listEdit","input":{"values":[3,5,8],"op":"delete","pos":0},"variant":"noHeadCase"}
+  },
+  "race": {"mine":"Linked list","simple":"Array (shift the rest)","unit":"moves","other":2},
+  "code": {
+    "plain": [
+      ["start","Put a dummy node in front of the head; prev = dummy"],
+      ["walk","Walk prev forward pos times: prev is now just before the spot"],
+      [null,"Insert x:"],
+      ["link1","    The new node's arrow points to prev.next"],
+      ["link2","    prev's arrow points to the new node"],
+      [null,"Delete:"],
+      ["unlink","    prev's arrow skips the next node: prev.next = prev.next.next"],
+      ["done","The list starts at dummy.next"]
+    ],
+    "python": [
+      [null,"def edit(head, pos, x=None):"],
+      ["start","    dummy = Node(0, head); prev = dummy"],
+      [null,"    for _ in range(pos):"],
+      ["walk","        prev = prev.next"],
+      [null,"    if x is not None:              # insert"],
+      ["link1","        node = Node(x, prev.next)"],
+      ["link2","        prev.next = node"],
+      [null,"    else:                          # delete"],
+      ["unlink","        prev.next = prev.next.next"],
+      ["done","    return dummy.next"]
+    ],
+    "java": [
+      [null,"Node edit(Node head, int pos, Long x) {"],
+      ["start","    Node dummy = new Node(0, head), prev = dummy;"],
+      [null,"    for (int s = 0; s < pos; s++) {"],
+      ["walk","        prev = prev.next;"],
+      [null,"    }"],
+      [null,"    if (x != null) {               // insert"],
+      ["link1","        Node node = new Node(x, prev.next);"],
+      ["link2","        prev.next = node;"],
+      [null,"    } else {                       // delete"],
+      ["unlink","        prev.next = prev.next.next;"],
+      [null,"    }"],
+      ["done","    return dummy.next;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"Node* edit(Node* head, int pos, optional<long long> x) {"],
+      ["start","    Node* dummy = new Node(0, head); Node* prev = dummy;"],
+      [null,"    for (int s = 0; s < pos; s++) {"],
+      ["walk","        prev = prev->next;"],
+      [null,"    }"],
+      [null,"    if (x) {                       // insert"],
+      ["link1","        Node* node = new Node(*x, prev->next);"],
+      ["link2","        prev->next = node;"],
+      [null,"    } else {                       // delete"],
+      ["unlink","        prev->next = prev->next->next;"],
+      [null,"    }"],
+      ["done","    return dummy->next;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function edit(head, pos, x = null) {"],
+      ["start","  const dummy = new Node(0, head); let prev = dummy;"],
+      [null,"  for (let s = 0; s < pos; s++) {"],
+      ["walk","    prev = prev.next;"],
+      [null,"  }"],
+      [null,"  if (x !== null) {                // insert"],
+      ["link1","    const node = new Node(x, prev.next);"],
+      ["link2","    prev.next = node;"],
+      [null,"  } else {                         // delete"],
+      ["unlink","    prev.next = prev.next.next;"],
+      [null,"  }"],
+      ["done","  return dummy.next;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A dummy in front",
+      "trace": [0,0],
+      "text": "We want to put 4 at position 1, between 3 and 5. First we put an extra node, a dummy, in front of the head. Then every position, even 0, has a node just before it.",
+      "frames": [
+        {"line":"start","vars":[["op","insert"],["pos",1],["x",4]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"d","ptrs":{"prev":"d"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Stop just before the spot",
+      "trace": [1,1],
+      "text": "prev walks 1 step from the dummy and stops on 3: the node just before position 1.",
+      "frames": [
+        {"line":"walk","vars":[["step",1],["prev",3]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"d","ptrs":{"prev":"n0"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Two arrows",
+      "trace": [2,2],
+      "reveal": [3,3],
+      "text": "The new node 4 now points to 5, the node that was after 3. Nothing is broken yet.",
+      "guess": {
+        "question": "Now prev.next = node. Where does the arrow from 3 point?",
+        "options": ["4","5","8"],
+        "answer": 0,
+        "right": "Yes. 3 now points to 4, and 4 points to 5: 4 is in the list.",
+        "wrong": "prev is 3 and node is 4, so the arrow from 3 now points to 4. The list is 3, 4, 5, 8.",
+        "verify": {"var":"prev.next"}
+      },
+      "frames": [
+        {"line":"link1","vars":[["node",4],["node.next",5]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null},{"id":"new","v":4,"next":"n1"}],"head":"d","ptrs":{"prev":"n0"}},{"kind":"list","name":"new node","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null},{"id":"new","v":4,"next":"n1"}],"head":"new","ptrs":{"node":"new"}}]}
+      ],
+      "revealFrames": [
+        {"line":"link2","vars":[["prev",3],["prev.next",4]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"new"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null},{"id":"new","v":4,"next":"n1"}],"head":"d","ptrs":{"prev":"n0","node":"new"},"marks":{"new":"lit"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Delete: skip one node",
+      "run": "del",
+      "trace": [1,4],
+      "text": "To delete position 2 (the 8), prev walks to 5, the node before it. Then prev.next = prev.next.next: 5 points past 8, to null. 8 is out of the list.",
+      "frames": [
+        {"line":"walk","vars":[["step",1],["prev",3]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"d","ptrs":{"prev":"n0"}}]},
+        {"line":"walk","vars":[["step",2],["prev",5]],"checks":2,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"d","ptrs":{"prev":"n1"}}]},
+        {"line":"unlink","vars":[["prev",5],["removed",8]],"checks":2,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":null},{"id":"n2","v":8,"next":null}],"head":"d","ptrs":{"prev":"n1"}}]},
+        {"line":"done","vars":[["list",[3,5]]],"checks":2,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":null},{"id":"n2","v":8,"next":null}],"head":"n0","ptrs":{"head":"n0"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "No shifting",
+      "trace": [4,4],
+      "race": {"n":1000000,"mine":0,"other":1000000},
+      "text": "Once prev is in place, inserting or deleting changes one or two arrows: O(1). An array must shift every number after the spot. At the front of 1,000,000 items, that is 1,000,000 moves for an array and none for a list.",
+      "where": [
+        "Music playlists: add or drop a song anywhere",
+        "Recently used lists (move an item to the front)",
+        "Memory managers keeping lists of free blocks"
+      ],
+      "frames": [
+        {"line":"done","vars":[["list",[3,4,5,8]]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"new"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null},{"id":"new","v":4,"next":"n1"}],"head":"n0","ptrs":{"head":"n0"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: the head",
+      "run": "trap",
+      "trace": [0,2],
+      "bug": {
+        "key": "start",
+        "text": {
+          "plain": "prev = head (no dummy); walk pos - 1 times",
+          "python": "    prev = head   # no dummy, walk pos - 1 times",
+          "java": "    Node prev = head;   // no dummy, walk pos - 1 times",
+          "cpp": "    Node* prev = head;   // no dummy, walk pos - 1 times",
+          "javascript": "  let prev = head;   // no dummy, walk pos - 1 times"
+        }
+      },
+      "text": "Without the dummy, prev starts at the head and walks pos - 1 steps. For pos 0 there is no node before the head, so the code removes 5 (position 1) instead of 3. Use a dummy node, or handle the head on its own.",
+      "frames": [
+        {"line":"start","vars":[["op","delete"],["pos",0]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"n0","ptrs":{"prev":"n0"}}]},
+        {"line":"unlink","vars":[["prev",3],["removed",5]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n2"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"n0","ptrs":{"prev":"n0"}}]},
+        {"line":"done","vars":[["list",[3,8]]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n2"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"n0","ptrs":{"head":"n0"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Walk prev to the node before the spot.",
+    "Insert: new.next = prev.next, then prev.next = new.",
+    "A dummy node makes the head work like any other spot."
+  ],
+  "keyPoints": [
+    "Walk prev to the node just before the spot, then change one or two arrows.",
+    "Insert: node.next = prev.next first, then prev.next = node.",
+    "A dummy node in front of the head means position 0 needs no special case."
+  ],
+  "tryIt": {
+    "task": "Write delete_at(values, pos): the values are built into a linked list for you. Remove the node at position pos (0 is the head; pos is always valid) and give back the list. The starter has a classic bug.",
+    "fn": "delete_at",
+    "params": [{"name":"values","type":"long[]"},{"name":"pos","type":"long"}],
+    "returns": "long[]",
+    "tests": [[[[3,5,8],2],[3,5]],[[[3,5,8],0],[5,8]],[[[3,5,8],1],[3,8]]],
+    "hidden": [[[[7],0],[]],[[[1,2,3,4],3],[1,2,3]],[[[1,2],0],[2]],[[[9,8,7,6,5],2],[9,8,6,5]]],
+    "starter": {
+      "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = Node(v, head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head and len(out) < 10000:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef delete_at(values, pos):\n    head = build(values)\n    prev = head\n    for _ in range(pos - 1):\n        prev = prev.next\n    if prev.next:\n        prev.next = prev.next.next\n    return to_list(head)\n",
+      "javascript": "class Node {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head && out.length < 10000) { out.push(head.val); head = head.next; }\n  return out;\n}\n\nfunction deleteAt(values, pos) {\n  const head = build(values);\n  let prev = head;\n  for (let s = 0; s < pos - 1; s++) prev = prev.next;\n  if (prev.next) prev.next = prev.next.next;\n  return toList(head);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node next;\n        Node(long val, Node next) { this.val = val; this.next = next; }\n    }\n\n    static Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    static long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        while (head != null && out.size() < 10000) { out.add(head.val); head = head.next; }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] deleteAt(long[] values, long pos) {\n        Node head = build(values);\n        Node prev = head;\n        for (long s = 0; s < pos - 1; s++) prev = prev.next;\n        if (prev.next != null) prev.next = prev.next.next;\n        return toList(head);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nNode* build(const vector<long long>& values) {\n    Node* head = nullptr;\n    for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n    return head;\n}\n\nvector<long long> toList(Node* head) {\n    vector<long long> out;\n    while (head && out.size() < 10000) { out.push_back(head->val); head = head->next; }\n    return out;\n}\n\nclass Solution {\npublic:\n    vector<long long> deleteAt(vector<long long> values, long long pos) {\n        Node* head = build(values);\n        Node* prev = head;\n        for (long long s = 0; s < pos - 1; s++) prev = prev->next;\n        if (prev->next) prev->next = prev->next->next;\n        return toList(head);\n    }\n};\n"
+    },
+    "solution": {
+      "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = Node(v, head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head and len(out) < 10000:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef delete_at(values, pos):\n    dummy = Node(0, build(values))\n    prev = dummy\n    for _ in range(pos):\n        prev = prev.next\n    prev.next = prev.next.next\n    return to_list(dummy.next)\n",
+      "javascript": "class Node {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head && out.length < 10000) { out.push(head.val); head = head.next; }\n  return out;\n}\n\nfunction deleteAt(values, pos) {\n  const dummy = new Node(0, build(values));\n  let prev = dummy;\n  for (let s = 0; s < pos; s++) prev = prev.next;\n  prev.next = prev.next.next;\n  return toList(dummy.next);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node next;\n        Node(long val, Node next) { this.val = val; this.next = next; }\n    }\n\n    static Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    static long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        while (head != null && out.size() < 10000) { out.add(head.val); head = head.next; }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] deleteAt(long[] values, long pos) {\n        Node dummy = new Node(0, build(values));\n        Node prev = dummy;\n        for (long s = 0; s < pos; s++) prev = prev.next;\n        prev.next = prev.next.next;\n        return toList(dummy.next);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nNode* build(const vector<long long>& values) {\n    Node* head = nullptr;\n    for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n    return head;\n}\n\nvector<long long> toList(Node* head) {\n    vector<long long> out;\n    while (head && out.size() < 10000) { out.push_back(head->val); head = head->next; }\n    return out;\n}\n\nclass Solution {\npublic:\n    vector<long long> deleteAt(vector<long long> values, long long pos) {\n        Node* dummy = new Node(0, build(values));\n        Node* prev = dummy;\n        for (long long s = 0; s < pos; s++) prev = prev->next;\n        prev->next = prev->next->next;\n        return toList(dummy->next);\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[1]},
+        "text": "For position 0 there is no node before the head, so the starter removes the wrong node. Put a dummy node in front of the head and start prev there."
+      }
+    ],
+    "hint": "Delete position 0 of [3, 5, 8] by hand. Which node is before the head?"
+  },
+  "practice": ["linked-list-e3","linked-list-e4","linked-list-e5"]
+}

@@ -63,14 +63,15 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('the DSA course page', () => {
-  it('lists the 16 chapters: chapters 1 to 5 open, later lessons and the quizzes coming soon', async () => {
+  it('lists the 16 chapters: chapters 1 to 11 open, later lessons and the quizzes coming soon', async () => {
     progress.done = { 'dsa-2-3': { at: 'x' } };
     await show('/me/courses/dsa', '[data-testid="cx-ch-1"]');
     expect(host.querySelectorAll('.cx-chapter')).toHaveLength(16);
     expect(q('cx-ch-2-count').textContent).toBe('1 of 6');
     expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-1');
     expect(q('cx-lesson-dsa-5-3').getAttribute('href')).toBe('/me/courses/dsa/dsa-5-3');
-    expect(q('cx-lesson-dsa-6-1')).toBeNull(); // chapter 6 comes in D2
+    expect(q('cx-lesson-dsa-11-7').getAttribute('href')).toBe('/me/courses/dsa/dsa-11-7'); // D2: chapters 6 to 11
+    expect(q('cx-lesson-dsa-12-1')).toBeNull(); // chapter 12 comes in D3
     expect(q('cx-quiz-1').tagName).toBe('SPAN'); // quizzes come in D3
   });
 });

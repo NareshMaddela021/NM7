@@ -29,7 +29,7 @@ const LESSONS = Object.entries(FILES).map(([path, lesson]) => ({ path, file: pat
 const raw = (file) => readFileSync(fileURLToPath(new URL(`../../../content/courses/dsa/lessons/${file}.json`, import.meta.url)), 'utf8');
 const bank = (topic) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/coding/problems/${topic}.json`, import.meta.url)), 'utf8'));
 const VIEW_KINDS = ['array', 'buckets', 'stack', 'queue', 'list', 'tree', 'graph', 'grid', 'dp', 'calls'];
-const TYPES = /^(int|long|double|string|bool)(\[\])*$/;
+const TYPES = /^(int|long|double|string|bool)(\?\[\]|\[\])*$/; // long?[]: a tree in level order (null: no node)
 const last = (a) => a[a.length - 1];
 
 /** Runs the JavaScript code of a Try it on every test: [{ ok, got, error }]. */
@@ -66,6 +66,15 @@ describe('the DSA course', () => {
     for (const id of want) expect(have.has(id), id).toBe(true);
     const planned = new Set(COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id)));
     for (const x of LESSONS) expect(planned.has(x.file), x.file).toBe(true);
+  });
+});
+
+describe('D2: chapters 6 to 11', () => {
+  it('has every lesson of chapters 6 to 11 (35 lessons)', () => {
+    const want = COURSE.chapters.slice(5, 11).flatMap((ch) => ch.lessons.map((l) => l.id));
+    expect(want).toHaveLength(35);
+    const have = new Set(LESSONS.map((x) => x.file));
+    for (const id of want) expect(have.has(id), id).toBe(true);
   });
 });
 
@@ -155,7 +164,9 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     expect(Number.isFinite(lesson.race.other)).toBe(true);
     const cost = lesson.steps.filter((s) => s.race);
     expect(cost).toHaveLength(1);
-    expect(cost[0].race.n).toBeGreaterThanOrEqual(1000);
+    // a big input: 1,000 or more, except for the recursion and backtracking lessons, whose cost grows so fast (2^n,
+    // n!) that n = 8 to 30 is already big (D2, chapter 10)
+    expect(cost[0].race.n).toBeGreaterThanOrEqual(lesson.chapter === 10 ? 8 : 1000);
     expect(Number.isFinite(cost[0].race.mine) && Number.isFinite(cost[0].race.other)).toBe(true);
     const where = lesson.steps.filter((s) => s.where);
     expect(where).toEqual(cost);

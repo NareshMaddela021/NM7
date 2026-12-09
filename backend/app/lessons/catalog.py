@@ -193,6 +193,57 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end D1 ----
 
+# ---- D2: DSA, visually, chapters 6 to 11 (35 more lessons: sorting, binary search, stack and queue, linked lists,
+# recursion and backtracking, trees and BST). Same rules as D1.
+LESSONS["dsa"] += (
+    "dsa-6-1", "dsa-6-2", "dsa-6-3", "dsa-6-4", "dsa-6-5", "dsa-6-6",
+    "dsa-7-1", "dsa-7-2", "dsa-7-3", "dsa-7-4", "dsa-7-5",
+    "dsa-8-1", "dsa-8-2", "dsa-8-3", "dsa-8-4", "dsa-8-5", "dsa-8-6",
+    "dsa-9-1", "dsa-9-2", "dsa-9-3", "dsa-9-4", "dsa-9-5",
+    "dsa-10-1", "dsa-10-2", "dsa-10-3", "dsa-10-4", "dsa-10-5", "dsa-10-6",
+    "dsa-11-1", "dsa-11-2", "dsa-11-3", "dsa-11-4", "dsa-11-5", "dsa-11-6", "dsa-11-7",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "dsa-6-1": ("sorting-e1", "sorting-e10", "sorting-e5"),
+        "dsa-6-2": ("sorting-e2", "sorting-e8", "sorting-e11"),
+        "dsa-6-3": ("sorting-e14", "sorting-e16", "sorting-m6"),
+        "dsa-6-4": ("sorting-h1", "sorting-m1", "sorting-e3"),
+        "dsa-6-5": ("sorting-m10", "sorting-e13", "sorting-m11"),
+        "dsa-6-6": ("sorting-m3", "sorting-m13", "sorting-e20"),
+        "dsa-7-1": ("binary-search-e1", "binary-search-e14", "binary-search-e16"),
+        "dsa-7-2": ("binary-search-e3", "binary-search-e4", "binary-search-e18"),
+        "dsa-7-3": ("binary-search-m4", "binary-search-m7", "binary-search-e13"),
+        "dsa-7-4": ("binary-search-e6", "binary-search-m2", "binary-search-m16"),
+        "dsa-7-5": ("binary-search-e5", "binary-search-e17", "binary-search-e10"),
+        "dsa-8-1": ("stack-queue-e5", "stack-queue-e4", "stack-queue-e13"),
+        "dsa-8-2": ("stack-queue-e2", "stack-queue-e9", "stack-queue-e8"),
+        "dsa-8-3": ("stack-queue-m1", "stack-queue-e15", "stack-queue-m2"),
+        "dsa-8-4": ("stack-queue-e6", "stack-queue-e7", "stack-queue-e19"),
+        "dsa-8-5": ("stack-queue-e11", "stack-queue-e18", "stack-queue-m4"),
+        "dsa-8-6": ("sliding-window-m10", "sliding-window-m14", "sliding-window-m17"),
+        "dsa-9-1": ("linked-list-e1", "linked-list-e2", "linked-list-e6"),
+        "dsa-9-2": ("linked-list-e3", "linked-list-e4", "linked-list-e5"),
+        "dsa-9-3": ("linked-list-e15", "linked-list-m1", "linked-list-e17"),
+        "dsa-9-4": ("linked-list-m10", "linked-list-e7", "linked-list-e19"),
+        "dsa-9-5": ("linked-list-h2", "linked-list-h3", "linked-list-e9"),
+        "dsa-10-1": ("recursion-backtracking-e3", "recursion-backtracking-e15", "recursion-backtracking-e7"),
+        "dsa-10-2": ("recursion-backtracking-e16", "recursion-backtracking-e20", "recursion-backtracking-e13"),
+        "dsa-10-3": ("recursion-backtracking-e6", "recursion-backtracking-e9", "recursion-backtracking-m17"),
+        "dsa-10-4": ("recursion-backtracking-m2", "recursion-backtracking-m3", "recursion-backtracking-e10"),
+        "dsa-10-5": ("recursion-backtracking-m4", "recursion-backtracking-m5", "recursion-backtracking-m19"),
+        "dsa-10-6": ("recursion-backtracking-m11", "recursion-backtracking-h1", "recursion-backtracking-m10"),
+        "dsa-11-1": ("trees-e1", "trees-e3", "trees-e4"),
+        "dsa-11-2": ("trees-e9", "trees-e10", "trees-e11"),
+        "dsa-11-3": ("trees-m1", "trees-m4", "trees-m5"),
+        "dsa-11-4": ("trees-e2", "trees-m7", "trees-e8"),
+        "dsa-11-5": ("binary-search-trees-e1", "binary-search-trees-e3", "binary-search-trees-e14"),
+        "dsa-11-6": ("binary-search-trees-m1", "binary-search-trees-m13", "binary-search-trees-e16"),
+        "dsa-11-7": ("binary-search-trees-e13", "binary-search-trees-m11", "binary-search-trees-m9"),
+    }
+)  # fmt: skip
+# ---- end D2 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""
