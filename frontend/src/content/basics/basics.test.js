@@ -2,7 +2,8 @@
 // problem and checkpoint well formed, the output comparison and its messages (the same fixture build.py is tested
 // against), the input fed to a program, the solution lock, checkpoints and badges. With python3 (always on CI) the
 // builder re-runs every reference solution against its own tests (--verify) and checks the stdin harness (--self-test),
-// and a stand-in worker runs the real harness so the Testcase input really reaches input().
+// and a stand-in worker runs the real harness so the Testcase input really reaches input(). --seeds re-runs every
+// program that uses a set or a dict with 20 more hash seeds, so no starter passes and no expected output exists by luck.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -250,17 +251,27 @@ describe('the topic list', () => {
   });
 });
 
+// A fixed hash seed for the builder itself; the builder also gives every program it runs a fixed seed.
+const BUILD_ENV = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONHASHSEED: '0' };
+
 describe.skipIf(!python)('the builder (python3)', () => {
   it('passes its self-test (stdin harness, files, errors, the comparison fixture)', () => {
-    const r = spawnSync('python3', [BUILDER, '--self-test'], { encoding: 'utf8', timeout: 120000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+    const r = spawnSync('python3', [BUILDER, '--self-test'], { encoding: 'utf8', timeout: 120000, env: BUILD_ENV });
     expect(r.stdout + r.stderr).toMatch(/self-test passed/);
     expect(r.status).toBe(0);
   }, 130000);
   // Python here; C, C++, Java and JavaScript need gcc, g++, a JDK and node, so CI checks them in their own job
   // (basics-langs in .github/workflows/ci.yml runs build.py --verify for all five).
   it('every Python reference solution passes its own tests and the app files are up to date (--verify --python-only)', () => {
-    const r = spawnSync('python3', [BUILDER, '--verify', '--python-only'], { encoding: 'utf8', timeout: 300000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+    const r = spawnSync('python3', [BUILDER, '--verify', '--python-only'], { encoding: 'utf8', timeout: 300000, env: BUILD_ENV });
     expect(r.stdout + r.stderr).toMatch(/every reference solution passes its tests/);
+    expect(r.status).toBe(0);
+  }, 310000);
+  // A set of strings comes out in a new order with every hash seed, so a starter that prints a set could pass by
+  // luck (a Fix it starter once did) and a solution that prints one could store an output that depends on luck.
+  it('set and dict programs never pass or fail by luck: the same result with hash seeds 0 to 20 (--seeds)', () => {
+    const r = spawnSync('python3', [BUILDER, '--seeds'], { encoding: 'utf8', timeout: 300000, env: BUILD_ENV });
+    expect(r.stdout + r.stderr).toMatch(/give the same result with every hash seed/);
     expect(r.status).toBe(0);
   }, 310000);
 });
