@@ -1,0 +1,207 @@
+{
+  "id": "dsa-1-5",
+  "course": "dsa",
+  "chapter": 1,
+  "n": 5,
+  "title": "Memory",
+  "minutes": 5,
+  "topic": "arrays",
+  "goal": "Count the extra boxes an algorithm needs, and compare making a new list with changing the list in place.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"newList","input":{"a":[3,8,5,1]}},
+    "inplace": {"algo":"newList","input":{"a":[3,8,5,1]},"variant":"inPlace"}
+  },
+  "race": {"mine":"New list","simple":"In place","unit":"extra boxes","other":0},
+  "code": {
+    "plain": [
+      ["start","Make an empty new list b"],
+      ["copy","For each number x in a: put 2 times x at the end of b"],
+      ["ret","Give back b"],
+      ["ipStart","In place: for each box i of a"],
+      ["double","    Write 2 times a[i] back into box i"],
+      ["ipRet","a itself now holds the answer"]
+    ],
+    "python": [
+      [null,"def doubled(a):"],
+      ["start","    b = []"],
+      [null,"    for x in a:"],
+      ["copy","        b.append(2 * x)"],
+      ["ret","    return b"],
+      [null,""],
+      ["ipStart","def double_in_place(a):"],
+      [null,"    for i in range(len(a)):"],
+      ["double","        a[i] = 2 * a[i]"],
+      ["ipRet","    return a"]
+    ],
+    "java": [
+      [null,"List<Long> doubled(long[] a) {"],
+      ["start","    List<Long> b = new ArrayList<>();"],
+      [null,"    for (long x : a) {"],
+      ["copy","        b.add(2 * x);"],
+      [null,"    }"],
+      ["ret","    return b;"],
+      [null,"}"],
+      [null,""],
+      ["ipStart","void doubleInPlace(long[] a) {"],
+      [null,"    for (int i = 0; i < a.length; i++) {"],
+      ["double","        a[i] = 2 * a[i];"],
+      [null,"    }"],
+      ["ipRet","}"]
+    ],
+    "cpp": [
+      [null,"vector<long long> doubled(vector<long long>& a) {"],
+      ["start","    vector<long long> b;"],
+      [null,"    for (long long x : a) {"],
+      ["copy","        b.push_back(2 * x);"],
+      [null,"    }"],
+      ["ret","    return b;"],
+      [null,"}"],
+      [null,""],
+      ["ipStart","void doubleInPlace(vector<long long>& a) {"],
+      [null,"    for (int i = 0; i < (int) a.size(); i++) {"],
+      ["double","        a[i] = 2 * a[i];"],
+      [null,"    }"],
+      ["ipRet","}"]
+    ],
+    "javascript": [
+      [null,"function doubled(a) {"],
+      ["start","  const b = [];"],
+      [null,"  for (const x of a) {"],
+      ["copy","    b.push(2 * x);"],
+      [null,"  }"],
+      ["ret","  return b;"],
+      [null,"}"],
+      [null,""],
+      ["ipStart","function doubleInPlace(a) {"],
+      [null,"  for (let i = 0; i < a.length; i++) {"],
+      ["double","    a[i] = 2 * a[i];"],
+      [null,"  }"],
+      ["ipRet","}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Memory is a cost too",
+      "trace": [0,0],
+      "text": "Steps are not the only cost. Memory is how many extra boxes an algorithm needs while it works. Task: double every number in [3, 8, 5, 1].",
+      "frames": [
+        {"line":"start","vars":[["extra boxes",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[3,8,5,1]},{"kind":"array","name":"b","items":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Make a new list",
+      "trace": [1,2],
+      "text": "This way builds a new list b. Doubling 3 gives 6, which needs a new box in b. Doubling 8 gives 16: another new box.",
+      "frames": [
+        {"line":"copy","vars":[["i",0],["b[i]",6],["extra boxes",1]],"checks":1,"views":[{"kind":"array","name":"a","items":[3,8,5,1],"ptrs":{"i":0}},{"kind":"array","name":"b","items":[6],"scan":0}]},
+        {"line":"copy","vars":[["i",1],["b[i]",16],["extra boxes",2]],"checks":2,"views":[{"kind":"array","name":"a","items":[3,8,5,1],"ptrs":{"i":1}},{"kind":"array","name":"b","items":[6,16],"scan":1}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How many extra boxes?",
+      "trace": [3,3],
+      "reveal": [4,5],
+      "text": "b already has 3 boxes, and one number, 1, is left.",
+      "guess": {
+        "question": "How many extra boxes does b use at the end?",
+        "options": ["1","4","8"],
+        "answer": 1,
+        "right": "Yes. One extra box for each of the 4 numbers.",
+        "wrong": "b gets one box per number, and there are 4 numbers, so 4 extra boxes.",
+        "verify": {"var":"extra boxes"}
+      },
+      "frames": [
+        {"line":"copy","vars":[["i",2],["b[i]",10],["extra boxes",3]],"checks":3,"views":[{"kind":"array","name":"a","items":[3,8,5,1],"ptrs":{"i":2}},{"kind":"array","name":"b","items":[6,16,10],"scan":2}]}
+      ],
+      "revealFrames": [
+        {"line":"copy","vars":[["i",3],["b[i]",2],["extra boxes",4]],"checks":4,"views":[{"kind":"array","name":"a","items":[3,8,5,1],"ptrs":{"i":3}},{"kind":"array","name":"b","items":[6,16,10,2],"scan":3}]},
+        {"line":"ret","vars":[["extra boxes",4]],"checks":4,"views":[{"kind":"array","name":"a","items":[3,8,5,1]},{"kind":"array","name":"b","items":[6,16,10,2]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Change it in place",
+      "run": "inplace",
+      "trace": [0,5],
+      "text": "In place, each doubled number is written back into its own box. No new list at all: 0 extra boxes, however long the list is. Extra memory that stays the same for any n is O(1).",
+      "frames": [
+        {"line":"ipStart","vars":[["extra boxes",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[3,8,5,1]}]},
+        {"line":"double","vars":[["i",0],["a[i]",6],["extra boxes",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[6,8,5,1],"ptrs":{"i":0},"scan":0}]},
+        {"line":"double","vars":[["i",1],["a[i]",16],["extra boxes",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[6,16,5,1],"ptrs":{"i":1},"scan":1}]},
+        {"line":"double","vars":[["i",2],["a[i]",10],["extra boxes",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[6,16,10,1],"ptrs":{"i":2},"scan":2}]},
+        {"line":"double","vars":[["i",3],["a[i]",2],["extra boxes",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[6,16,10,2],"ptrs":{"i":3},"scan":3}]},
+        {"line":"ipRet","vars":[["extra boxes",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[6,16,10,2]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Memory grows too",
+      "trace": [5,5],
+      "race": {"n":1000000,"mine":1000000,"other":0},
+      "text": "For 10,00,000 numbers the new list needs 10,00,000 extra boxes: O(n) extra memory. In place still needs none. We describe memory with the same O words as steps.",
+      "where": [
+        "Apps on phones with little memory",
+        "Photo editors changing pixels in place",
+        "Big data files that do not fit twice in memory"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["extra boxes",4]],"checks":4,"views":[{"kind":"array","name":"a","items":[3,8,5,1]},{"kind":"array","name":"b","items":[6,16,10,2]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: losing the original",
+      "run": "inplace",
+      "trace": [5,5],
+      "text": "In place has a price: the old numbers are gone. If another part of the program still needs [3, 8, 5, 1], changing it in place breaks that part. Before you save memory, ask: does anyone need the original?",
+      "frames": [
+        {"line":"ipRet","vars":[["extra boxes",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[6,16,10,2]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Memory is how many extra boxes an algorithm needs.",
+    "A new list of n items is O(n) extra memory; in place is O(1).",
+    "In place loses the original values."
+  ],
+  "keyPoints": [
+    "Memory cost means the extra boxes an algorithm needs, not the input itself.",
+    "A new list with one box per item needs O(n) extra memory.",
+    "Changing a list in place needs O(1) extra memory but loses the original.",
+    "A few variables like count and best are O(1) memory, whatever the input size."
+  ],
+  "tryIt": {
+    "task": "Write count_records(nums): how many numbers are bigger than every number before them. The first number always counts. Use just a couple of variables (O(1) memory). The starter has a classic bug.",
+    "fn": "count_records",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long",
+    "tests": [[[[3,5,2,8]],3],[[[4,4,4]],1],[[[1,2,3]],3]],
+    "hidden": [[[[]],0],[[[7]],1],[[[5,4,3]],1],[[[2,2,3,3,4]],3],[[[-5,-2,-2,-9]],2]],
+    "starter": {
+      "python": "def count_records(nums):\n    count = 0\n    best = 0\n    for i in range(len(nums)):\n        if i == 0 or nums[i] >= best:\n            count += 1\n            best = nums[i]\n    return count\n",
+      "javascript": "function countRecords(nums) {\n  let count = 0;\n  let best = 0;\n  for (let i = 0; i < nums.length; i++) {\n    if (i === 0 || nums[i] >= best) {\n      count++;\n      best = nums[i];\n    }\n  }\n  return count;\n}\n",
+      "java": "class Solution {\n    public long countRecords(long[] nums) {\n        long count = 0;\n        long best = 0;\n        for (int i = 0; i < nums.length; i++) {\n            if (i == 0 || nums[i] >= best) {\n                count++;\n                best = nums[i];\n            }\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countRecords(vector<long long> nums) {\n        long long count = 0;\n        long long best = 0;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (i == 0 || nums[i] >= best) {\n                count++;\n                best = nums[i];\n            }\n        }\n        return count;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def count_records(nums):\n    count = 0\n    best = 0\n    for i in range(len(nums)):\n        if i == 0 or nums[i] > best:\n            count += 1\n            best = nums[i]\n    return count\n",
+      "javascript": "function countRecords(nums) {\n  let count = 0;\n  let best = 0;\n  for (let i = 0; i < nums.length; i++) {\n    if (i === 0 || nums[i] > best) {\n      count++;\n      best = nums[i];\n    }\n  }\n  return count;\n}\n",
+      "java": "class Solution {\n    public long countRecords(long[] nums) {\n        long count = 0;\n        long best = 0;\n        for (int i = 0; i < nums.length; i++) {\n            if (i == 0 || nums[i] > best) {\n                count++;\n                best = nums[i];\n            }\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countRecords(vector<long long> nums) {\n        long long count = 0;\n        long long best = 0;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (i == 0 || nums[i] > best) {\n                count++;\n                best = nums[i];\n            }\n        }\n        return count;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":">=\\s*best"},
+        "text": "A number equal to the best so far is not bigger than every number before it. Use > instead of >=."
+      }
+    ],
+    "hint": "For [4, 4, 4] only the first 4 is a record. What does your code count?"
+  },
+  "practice": ["arrays-e5","arrays-e16","arrays-e18"]
+}

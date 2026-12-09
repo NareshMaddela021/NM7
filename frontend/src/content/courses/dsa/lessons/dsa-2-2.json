@@ -1,0 +1,188 @@
+{
+  "id": "dsa-2-2",
+  "course": "dsa",
+  "chapter": 2,
+  "n": 2,
+  "title": "Find the max",
+  "minutes": 5,
+  "topic": "arrays",
+  "goal": "Find the biggest number in one pass by keeping the best so far, and see why it must start at the first number.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"findMax","input":{"a":[34,71,18,90,52,66]}},
+    "trap": {"algo":"findMax","input":{"a":[-8,-3,-12,-5]},"variant":"zeroStart"}
+  },
+  "race": {"mine":"One pass","simple":"Compare with every other","unit":"checks","other":30},
+  "code": {
+    "plain": [
+      ["init","best = the first number"],
+      [null,"For each next number:"],
+      ["compare","    Is it bigger than best?"],
+      ["update","        Yes: best = this number"],
+      ["ret","Give back best"]
+    ],
+    "python": [
+      [null,"def biggest(a):"],
+      ["init","    best = a[0]"],
+      [null,"    for i in range(1, len(a)):"],
+      ["compare","        if a[i] > best:"],
+      ["update","            best = a[i]"],
+      ["ret","    return best"]
+    ],
+    "java": [
+      [null,"long biggest(long[] a) {"],
+      ["init","    long best = a[0];"],
+      [null,"    for (int i = 1; i < a.length; i++) {"],
+      ["compare","        if (a[i] > best) {"],
+      ["update","            best = a[i];"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return best;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long biggest(vector<long long> a) {"],
+      ["init","    long long best = a[0];"],
+      [null,"    for (int i = 1; i < (int) a.size(); i++) {"],
+      ["compare","        if (a[i] > best) {"],
+      ["update","            best = a[i];"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return best;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function biggest(a) {"],
+      ["init","  let best = a[0];"],
+      [null,"  for (let i = 1; i < a.length; i++) {"],
+      ["compare","    if (a[i] > best) {"],
+      ["update","      best = a[i];"],
+      [null,"    }"],
+      [null,"  }"],
+      ["ret","  return best;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Keep the best so far",
+      "trace": [0,0],
+      "text": "Task: find the biggest of these 6 numbers. We keep one variable, best, for the biggest number seen so far. It starts as the first number, 34.",
+      "frames": [
+        {"line":"init","vars":[["best",34]],"checks":0,"views":[{"kind":"array","items":[34,71,18,90,52,66],"ptrs":{"i":0},"marks":{"0":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Compare and update",
+      "trace": [1,3],
+      "text": "71 is bigger than 34, so best becomes 71. Then 18 is smaller than 71, so nothing changes. Each number is compared once.",
+      "frames": [
+        {"line":"compare","vars":[["i",1],["a[i]",71],["best",34]],"checks":1,"views":[{"kind":"array","items":[34,71,18,90,52,66],"ptrs":{"i":1},"marks":{"0":"ok"}}]},
+        {"line":"update","vars":[["i",1],["a[i]",71],["best",71]],"checks":1,"views":[{"kind":"array","items":[34,71,18,90,52,66],"ptrs":{"i":1},"marks":{"1":"ok"}}]},
+        {"line":"compare","vars":[["i",2],["a[i]",18],["best",71]],"checks":2,"views":[{"kind":"array","items":[34,71,18,90,52,66],"ptrs":{"i":2},"marks":{"1":"ok"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "What is best at the end?",
+      "trace": [4,4],
+      "reveal": [5,8],
+      "text": "i now points at 90. Two numbers come after it: 52 and 66.",
+      "guess": {
+        "question": "What will best be at the end?",
+        "options": ["66","71","90"],
+        "answer": 2,
+        "right": "Yes. 90 beats 71, and neither 52 nor 66 beats 90.",
+        "wrong": "90 is bigger than 71, so best becomes 90, and 52 and 66 are both smaller than 90.",
+        "verify": {"var":"best"}
+      },
+      "frames": [
+        {"line":"compare","vars":[["i",3],["a[i]",90],["best",71]],"checks":3,"views":[{"kind":"array","items":[34,71,18,90,52,66],"ptrs":{"i":3},"marks":{"1":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"update","vars":[["i",3],["a[i]",90],["best",90]],"checks":3,"views":[{"kind":"array","items":[34,71,18,90,52,66],"ptrs":{"i":3},"marks":{"3":"ok"}}]},
+        {"line":"compare","vars":[["i",4],["a[i]",52],["best",90]],"checks":4,"views":[{"kind":"array","items":[34,71,18,90,52,66],"ptrs":{"i":4},"marks":{"3":"ok"}}]},
+        {"line":"compare","vars":[["i",5],["a[i]",66],["best",90]],"checks":5,"views":[{"kind":"array","items":[34,71,18,90,52,66],"ptrs":{"i":5},"marks":{"3":"ok"}}]},
+        {"line":"ret","vars":[["best",90]],"checks":5,"views":[{"kind":"array","items":[34,71,18,90,52,66],"found":3,"marks":{"3":"ok"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "One pass is enough",
+      "trace": [8,8],
+      "race": {"n":1000000,"mine":999999,"other":999999000000},
+      "text": "6 numbers needed 5 comparisons: n - 1. That is O(n) time and O(1) memory, just one variable. Comparing every number with every other one would take about n times n checks.",
+      "where": ["Top score in a class","Highest price of a share in a month","Hottest day of the year"],
+      "frames": [
+        {"line":"ret","vars":[["best",90]],"checks":5,"views":[{"kind":"array","items":[34,71,18,90,52,66],"found":3,"marks":{"3":"ok"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: best = 0",
+      "run": "trap",
+      "trace": [0,5],
+      "bug": {
+        "key": "init",
+        "text": {
+          "plain": "best = 0",
+          "python": "    best = 0",
+          "java": "    long best = 0;",
+          "cpp": "    long long best = 0;",
+          "javascript": "  let best = 0;"
+        }
+      },
+      "text": "Starting best at 0 looks safe, but when every number is negative, nothing beats 0. Here the answer comes out as 0, which is not even in the list. Start best with the first number.",
+      "frames": [
+        {"line":"init","vars":[["best",0]],"checks":0,"views":[{"kind":"array","items":[-8,-3,-12,-5]}]},
+        {"line":"compare","vars":[["i",0],["a[i]",-8],["best",0]],"checks":1,"views":[{"kind":"array","items":[-8,-3,-12,-5],"ptrs":{"i":0}}]},
+        {"line":"compare","vars":[["i",1],["a[i]",-3],["best",0]],"checks":2,"views":[{"kind":"array","items":[-8,-3,-12,-5],"ptrs":{"i":1}}]},
+        {"line":"compare","vars":[["i",2],["a[i]",-12],["best",0]],"checks":3,"views":[{"kind":"array","items":[-8,-3,-12,-5],"ptrs":{"i":2}}]},
+        {"line":"compare","vars":[["i",3],["a[i]",-5],["best",0]],"checks":4,"views":[{"kind":"array","items":[-8,-3,-12,-5],"ptrs":{"i":3}}]},
+        {"line":"ret","vars":[["best",0]],"checks":4,"views":[{"kind":"array","items":[-8,-3,-12,-5]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Keep the best so far in one variable and compare each number once.",
+    "Finding the max is O(n) time and O(1) memory.",
+    "Start best with the first number, not 0."
+  ],
+  "keyPoints": [
+    "Keep the best so far in one variable and compare each number with it once.",
+    "Finding the max takes n - 1 comparisons: O(n) time and O(1) memory.",
+    "Start best with the first number. Starting at 0 fails when all numbers are negative."
+  ],
+  "tryIt": {
+    "task": "Write biggest(nums): the biggest number in nums (nums has at least one number, and they can be negative). The starter has a classic bug.",
+    "fn": "biggest",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long",
+    "tests": [[[[34,71,18,90]],90],[[[-8,-3,-12]],-3],[[[5]],5]],
+    "hidden": [[[[-1]],-1],[[[2,2,2]],2],[[[-5,-9,-2,-7]],-2],[[[1,9,3,9]],9],[[[0,-1]],0]],
+    "starter": {
+      "python": "def biggest(nums):\n    best = 0\n    for x in nums:\n        if x > best:\n            best = x\n    return best\n",
+      "javascript": "function biggest(nums) {\n  let best = 0;\n  for (const x of nums) {\n    if (x > best) best = x;\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long biggest(long[] nums) {\n        long best = 0;\n        for (long x : nums) {\n            if (x > best) best = x;\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long biggest(vector<long long> nums) {\n        long long best = 0;\n        for (long long x : nums) {\n            if (x > best) best = x;\n        }\n        return best;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def biggest(nums):\n    best = nums[0]\n    for x in nums:\n        if x > best:\n            best = x\n    return best\n",
+      "javascript": "function biggest(nums) {\n  let best = nums[0];\n  for (const x of nums) {\n    if (x > best) best = x;\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long biggest(long[] nums) {\n        long best = nums[0];\n        for (long x : nums) {\n            if (x > best) best = x;\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long biggest(vector<long long> nums) {\n        long long best = nums[0];\n        for (long long x : nums) {\n            if (x > best) best = x;\n        }\n        return best;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"best\\s*=\\s*0\\s*;?\\s*$"},
+        "text": "With best = 0, a list of only negative numbers gives 0. Start best with the first number, nums[0]."
+      }
+    ],
+    "hint": "Try [-8, -3, -12] by hand. What is best after the loop?"
+  },
+  "practice": ["arrays-e1","arrays-e12","arrays-e3"]
+}

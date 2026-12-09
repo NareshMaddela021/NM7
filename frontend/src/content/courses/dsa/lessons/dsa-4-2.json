@@ -1,0 +1,184 @@
+{
+  "id": "dsa-4-2",
+  "course": "dsa",
+  "chapter": 4,
+  "n": 2,
+  "title": "Fast and slow",
+  "minutes": 5,
+  "topic": "two-pointers",
+  "goal": "Find the middle of a list in one walk: slow moves one step while fast moves two.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"middle","input":{"a":[4,8,15,16,23,42,50]}},
+    "trap": {"algo":"middle","input":{"a":[4,8,15,16,23,42,50]},"variant":"ltN"}
+  },
+  "race": {"mine":"Fast and slow","simple":"Count, then walk","unit":"moves","other":10},
+  "code": {
+    "plain": [
+      ["start","slow = 0, fast = 0"],
+      ["loop","While fast can take two more steps:"],
+      ["step","    slow moves 1 step, fast moves 2 steps"],
+      ["ret","slow is at the middle"]
+    ],
+    "python": [
+      [null,"def middle(a):"],
+      ["start","    slow = fast = 0"],
+      ["loop","    while fast + 1 < len(a):"],
+      ["step","        slow += 1"],
+      [null,"        fast += 2"],
+      ["ret","    return a[slow]"]
+    ],
+    "java": [
+      [null,"long middle(long[] a) {"],
+      ["start","    int slow = 0, fast = 0;"],
+      ["loop","    while (fast + 1 < a.length) {"],
+      ["step","        slow += 1;"],
+      [null,"        fast += 2;"],
+      [null,"    }"],
+      ["ret","    return a[slow];"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long middle(vector<long long> a) {"],
+      ["start","    int slow = 0, fast = 0;"],
+      ["loop","    while (fast + 1 < (int) a.size()) {"],
+      ["step","        slow += 1;"],
+      [null,"        fast += 2;"],
+      [null,"    }"],
+      ["ret","    return a[slow];"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function middle(a) {"],
+      ["start","  let slow = 0, fast = 0;"],
+      ["loop","  while (fast + 1 < a.length) {"],
+      ["step","    slow += 1;"],
+      [null,"    fast += 2;"],
+      [null,"  }"],
+      ["ret","  return a[slow];"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Two speeds",
+      "trace": [0,0],
+      "text": "Find the middle of a list in one walk, without counting it first. Two pointers start at index 0: slow moves 1 step at a time and fast moves 2.",
+      "frames": [
+        {"line":"start","vars":[["slow",0],["fast",0],["n",7]],"checks":0,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":0,"fast":0}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Fast covers twice the distance",
+      "trace": [1,2],
+      "text": "slow goes to 1 and fast to 2. Then slow to 2 and fast to 4. fast always covers twice the distance, so when fast reaches the end, slow is halfway.",
+      "frames": [
+        {"line":"step","vars":[["slow",1],["fast",2]],"checks":1,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":1,"fast":2}}]},
+        {"line":"step","vars":[["slow",2],["fast",4]],"checks":2,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":2,"fast":4}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Where does slow stop?",
+      "trace": [3,3],
+      "reveal": [4,4],
+      "text": "fast is now at index 6, the last box, so it cannot take two more steps.",
+      "guess": {
+        "question": "Which number does middle give back?",
+        "options": ["15","16","23"],
+        "answer": 1,
+        "right": "Yes. slow is at index 3, the middle of 7 boxes, which holds 16.",
+        "wrong": "slow stopped at index 3, halfway to fast at 6. Box 3 holds 16.",
+        "verify": {"var":"a[slow]"}
+      },
+      "frames": [
+        {"line":"step","vars":[["slow",3],["fast",6]],"checks":3,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":3,"fast":6}}]}
+      ],
+      "revealFrames": [
+        {"line":"ret","vars":[["slow",3],["a[slow]",16]],"checks":3,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":3},"found":3}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "One walk",
+      "trace": [4,4],
+      "race": {"n":1000000,"mine":500000,"other":1500000},
+      "text": "One walk of about n / 2 moves finds the middle. Counting the list first and then walking to the middle takes about n + n / 2. This matters most for linked lists (chapter 9), where you cannot jump to index n / 2.",
+      "where": [
+        "Middle of a linked list",
+        "Spotting a loop in a linked list (chapter 9)",
+        "Splitting a list in half for merge sort"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["slow",3],["a[slow]",16]],"checks":3,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":3},"found":3}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: one step too far",
+      "run": "trap",
+      "trace": [0,5],
+      "bug": {
+        "key": "loop",
+        "text": {
+          "plain": "While fast is still inside the list:",
+          "python": "    while fast < len(a):",
+          "java": "    while (fast < a.length) {",
+          "cpp": "    while (fast < (int) a.size()) {",
+          "javascript": "  while (fast < a.length) {"
+        }
+      },
+      "text": "With while fast < len(a), the loop runs once more when fast is on the last box. fast jumps to 8, past the end, and slow stops at 23, one place too far. For a list with 1 box, slow even goes past the end.",
+      "frames": [
+        {"line":"start","vars":[["slow",0],["fast",0],["n",7]],"checks":0,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":0,"fast":0}}]},
+        {"line":"step","vars":[["slow",1],["fast",2]],"checks":1,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":1,"fast":2}}]},
+        {"line":"step","vars":[["slow",2],["fast",4]],"checks":2,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":2,"fast":4}}]},
+        {"line":"step","vars":[["slow",3],["fast",6]],"checks":3,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":3,"fast":6}}]},
+        {"line":"step","vars":[["slow",4],["fast",8]],"checks":4,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":4,"fast":8}}]},
+        {"line":"ret","vars":[["slow",4],["a[slow]",23]],"checks":4,"views":[{"kind":"array","items":[4,8,15,16,23,42,50],"ptrs":{"slow":4},"found":4}]}
+      ]
+    }
+  ],
+  "recap": [
+    "slow moves 1 step, fast moves 2.",
+    "When fast reaches the end, slow is at the middle.",
+    "Stop when fast cannot take two more steps."
+  ],
+  "keyPoints": [
+    "Fast and slow pointers start together; fast moves twice as far each turn.",
+    "When fast reaches the end, slow is at the middle: about n / 2 moves.",
+    "Loop while fast + 1 < n; one turn more sends slow past the middle."
+  ],
+  "tryIt": {
+    "task": "Write middle(nums): with a slow and a fast pointer, give back the middle number (for an even length, the second of the two middle numbers). nums is not empty. The starter has a classic bug.",
+    "fn": "middle",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long",
+    "tests": [[[[4,8,15,16,23,42,50]],16],[[[1,2,3,4]],3],[[[9]],9]],
+    "hidden": [[[[1,2]],2],[[[1,2,3]],2],[[[5,6,7,8,9,10]],8],[[[0,0,7,0,0]],7]],
+    "starter": {
+      "python": "def middle(nums):\n    slow = fast = 0\n    while fast < len(nums):\n        slow += 1\n        fast += 2\n    return nums[slow]\n",
+      "javascript": "function middle(nums) {\n  let slow = 0, fast = 0;\n  while (fast < nums.length) {\n    slow += 1;\n    fast += 2;\n  }\n  return nums[slow];\n}\n",
+      "java": "class Solution {\n    public long middle(long[] nums) {\n        int slow = 0, fast = 0;\n        while (fast < nums.length) {\n            slow += 1;\n            fast += 2;\n        }\n        return nums[slow];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long middle(vector<long long> nums) {\n        int slow = 0, fast = 0;\n        while (fast < (int) nums.size()) {\n            slow += 1;\n            fast += 2;\n        }\n        return nums.at(slow);\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def middle(nums):\n    slow = fast = 0\n    while fast + 1 < len(nums):\n        slow += 1\n        fast += 2\n    return nums[slow]\n",
+      "javascript": "function middle(nums) {\n  let slow = 0, fast = 0;\n  while (fast + 1 < nums.length) {\n    slow += 1;\n    fast += 2;\n  }\n  return nums[slow];\n}\n",
+      "java": "class Solution {\n    public long middle(long[] nums) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < nums.length) {\n            slow += 1;\n            fast += 2;\n        }\n        return nums[slow];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long middle(vector<long long> nums) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < (int) nums.size()) {\n            slow += 1;\n            fast += 2;\n        }\n        return nums.at(slow);\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"while\\s*\\(?\\s*fast\\s*<\\s*(len|nums|\\(int\\))"},
+        "text": "When fast is on the last box, your loop still runs once more and slow goes one step too far. Loop while fast + 1 < the length."
+      }
+    ],
+    "hint": "Trace [9] by hand: slow should stay at index 0."
+  },
+  "practice": ["two-pointers-e12","two-pointers-e2","two-pointers-m19"]
+}

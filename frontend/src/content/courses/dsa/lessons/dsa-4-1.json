@@ -1,0 +1,227 @@
+{
+  "id": "dsa-4-1",
+  "course": "dsa",
+  "chapter": 4,
+  "n": 1,
+  "title": "Pair sum",
+  "minutes": 5,
+  "topic": "two-pointers",
+  "goal": "On a sorted list, find two numbers that add up to a target with two pointers that walk towards each other.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"pairSum","input":{"a":[1,3,4,6,8,11],"target":10}},
+    "trap": {"algo":"pairSum","input":{"a":[1,5,7],"target":10},"variant":"lte"}
+  },
+  "race": {"mine":"Two pointers","simple":"Every pair","unit":"checks","other":10},
+  "code": {
+    "plain": [
+      ["start","left = first box, right = last box"],
+      ["loop","While left is before right:"],
+      ["sum","    sum = a[left] + a[right]"],
+      ["found","    sum is the target: give back [left, right]"],
+      ["moveLeft","    sum too small: move left one step right"],
+      ["moveRight","    sum too big: move right one step left"],
+      ["ret","No pair: give back [-1, -1]"]
+    ],
+    "python": [
+      [null,"def pair_sum(a, target):"],
+      ["start","    left, right = 0, len(a) - 1"],
+      ["loop","    while left < right:"],
+      ["sum","        s = a[left] + a[right]"],
+      [null,"        if s == target:"],
+      ["found","            return [left, right]"],
+      [null,"        if s < target:"],
+      ["moveLeft","            left += 1"],
+      [null,"        else:"],
+      ["moveRight","            right -= 1"],
+      ["ret","    return [-1, -1]"]
+    ],
+    "java": [
+      [null,"long[] pairSum(long[] a, long target) {"],
+      ["start","    int left = 0, right = a.length - 1;"],
+      ["loop","    while (left < right) {"],
+      ["sum","        long s = a[left] + a[right];"],
+      [null,"        if (s == target) {"],
+      ["found","            return new long[]{left, right};"],
+      [null,"        }"],
+      [null,"        if (s < target) {"],
+      ["moveLeft","            left++;"],
+      [null,"        } else {"],
+      ["moveRight","            right--;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return new long[]{-1, -1};"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<long long> pairSum(vector<long long> a, long long target) {"],
+      ["start","    int left = 0, right = (int) a.size() - 1;"],
+      ["loop","    while (left < right) {"],
+      ["sum","        long long s = a[left] + a[right];"],
+      [null,"        if (s == target) {"],
+      ["found","            return {left, right};"],
+      [null,"        }"],
+      [null,"        if (s < target) {"],
+      ["moveLeft","            left++;"],
+      [null,"        } else {"],
+      ["moveRight","            right--;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return {-1, -1};"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function pairSum(a, target) {"],
+      ["start","  let left = 0, right = a.length - 1;"],
+      ["loop","  while (left < right) {"],
+      ["sum","    const s = a[left] + a[right];"],
+      [null,"    if (s === target) {"],
+      ["found","      return [left, right];"],
+      [null,"    }"],
+      [null,"    if (s < target) {"],
+      ["moveLeft","      left++;"],
+      [null,"    } else {"],
+      ["moveRight","      right--;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["ret","  return [-1, -1];"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Sorted helps",
+      "trace": [0,0],
+      "text": "This list is sorted, smallest first. Find two numbers that add up to 10. left starts at the smallest number and right at the biggest.",
+      "frames": [
+        {"line":"start","vars":[["left",0],["right",5],["target",10]],"checks":0,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":0,"right":5}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Too big: move right",
+      "trace": [1,2],
+      "text": "1 + 11 = 12 is too big. To make the sum smaller we need a smaller number, so right moves one step left. 11 can never be in the answer: even with the smallest number it is too big.",
+      "frames": [
+        {"line":"sum","vars":[["left",0],["right",5],["sum",12],["target",10]],"checks":1,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":0,"right":5},"marks":{"0":"lit","5":"lit"}}]},
+        {"line":"moveRight","vars":[["left",0],["right",4],["sum",12]],"checks":1,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":0,"right":4},"out":[[5,5]]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Too small: move left",
+      "trace": [3,4],
+      "text": "1 + 8 = 9 is too small. To make the sum bigger we need a bigger number, so left moves one step right. 1 is out for good.",
+      "frames": [
+        {"line":"sum","vars":[["left",0],["right",4],["sum",9],["target",10]],"checks":2,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":0,"right":4},"out":[[5,5]],"marks":{"0":"lit","4":"lit"}}]},
+        {"line":"moveLeft","vars":[["left",1],["right",4],["sum",9]],"checks":2,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":1,"right":4},"out":[[5,5],[0,0]]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "What is the sum now?",
+      "trace": [5,8],
+      "reveal": [9,9],
+      "text": "3 + 8 = 11 is too big, so right moves to 6. Then 3 + 6 = 9 is too small, so left moves to 4.",
+      "guess": {
+        "question": "What is a[left] + a[right] now?",
+        "options": ["9","10","11"],
+        "answer": 1,
+        "right": "Yes. 4 + 6 = 10, the target, found on check 5.",
+        "wrong": "left points at 4 and right at 6, and 4 + 6 = 10: the target.",
+        "verify": {"var":"sum"}
+      },
+      "frames": [
+        {"line":"sum","vars":[["left",1],["right",4],["sum",11],["target",10]],"checks":3,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":1,"right":4},"out":[[5,5],[0,0]],"marks":{"1":"lit","4":"lit"}}]},
+        {"line":"moveRight","vars":[["left",1],["right",3],["sum",11]],"checks":3,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":1,"right":3},"out":[[5,5],[0,0],[4,4]]}]},
+        {"line":"sum","vars":[["left",1],["right",3],["sum",9],["target",10]],"checks":4,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":1,"right":3},"out":[[5,5],[0,0],[4,4]],"marks":{"1":"lit","3":"lit"}}]},
+        {"line":"moveLeft","vars":[["left",2],["right",3],["sum",9]],"checks":4,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[4,4],[1,1]]}]}
+      ],
+      "revealFrames": [
+        {"line":"found","vars":[["left",2],["right",3],["sum",10],["target",10]],"checks":5,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[4,4],[1,1]],"marks":{"2":"ok","3":"ok"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why it is fast",
+      "trace": [9,9],
+      "race": {"n":1000000,"mine":999999,"other":499999500000},
+      "text": "Each check moves one pointer, and the pointers never move back, so there are at most n - 1 checks: O(n). This works only because the list is sorted. Checking every pair would be about n times n / 2.",
+      "where": [
+        "Two items that cost exactly the gift card amount",
+        "Pairs of marks that add up to a total",
+        "The inside step of 3Sum"
+      ],
+      "frames": [
+        {"line":"found","vars":[["left",2],["right",3],["sum",10],["target",10]],"checks":5,"views":[{"kind":"array","items":[1,3,4,6,8,11],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[4,4],[1,1]],"marks":{"2":"ok","3":"ok"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: left <= right",
+      "run": "trap",
+      "trace": [0,5],
+      "bug": {
+        "key": "loop",
+        "text": {
+          "plain": "While left is not after right:",
+          "python": "    while left <= right:",
+          "java": "    while (left <= right) {",
+          "cpp": "    while (left <= right) {",
+          "javascript": "  while (left <= right) {"
+        }
+      },
+      "text": "With while left <= right, the loop goes on when left and right point at the same box. Here it reports 5 + 5 = 10, but there is only one 5 in the list. A pair needs two different boxes: use left < right.",
+      "frames": [
+        {"line":"start","vars":[["left",0],["right",2],["target",10]],"checks":0,"views":[{"kind":"array","items":[1,5,7],"ptrs":{"left":0,"right":2}}]},
+        {"line":"sum","vars":[["left",0],["right",2],["sum",8],["target",10]],"checks":1,"views":[{"kind":"array","items":[1,5,7],"ptrs":{"left":0,"right":2},"marks":{"0":"lit","2":"lit"}}]},
+        {"line":"moveLeft","vars":[["left",1],["right",2],["sum",8]],"checks":1,"views":[{"kind":"array","items":[1,5,7],"ptrs":{"left":1,"right":2},"out":[[0,0]]}]},
+        {"line":"sum","vars":[["left",1],["right",2],["sum",12],["target",10]],"checks":2,"views":[{"kind":"array","items":[1,5,7],"ptrs":{"left":1,"right":2},"out":[[0,0]],"marks":{"1":"lit","2":"lit"}}]},
+        {"line":"moveRight","vars":[["left",1],["right",1],["sum",12]],"checks":2,"views":[{"kind":"array","items":[1,5,7],"ptrs":{"left":1,"right":1},"out":[[0,0],[2,2]]}]},
+        {"line":"found","vars":[["left",1],["right",1],["sum",10],["target",10]],"checks":3,"views":[{"kind":"array","items":[1,5,7],"ptrs":{"left":1,"right":1},"out":[[0,0],[2,2]],"marks":{"1":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "On a sorted list, start pointers at both ends.",
+    "Sum too small: move left. Too big: move right.",
+    "Loop while left < right: at most n - 1 checks."
+  ],
+  "keyPoints": [
+    "On a sorted list, two pointers from both ends can find a pair sum in one walk.",
+    "Sum too small: move left right. Sum too big: move right left.",
+    "The pointers never move back, so it takes at most n - 1 checks: O(n).",
+    "Loop while left < right, so a box is never paired with itself."
+  ],
+  "tryIt": {
+    "task": "Write pair_sum(nums, target): nums is sorted. Use two pointers from both ends and give back [left, right] for the first pair found that adds up to target, or [-1, -1]. The starter has a classic bug.",
+    "fn": "pair_sum",
+    "params": [{"name":"nums","type":"long[]"},{"name":"target","type":"long"}],
+    "returns": "long[]",
+    "tests": [[[[1,3,4,6,8,11],10],[2,3]],[[[1,5,7],10],[-1,-1]],[[[2,7],9],[0,1]]],
+    "hidden": [[[[],4],[-1,-1]],[[[5],10],[-1,-1]],[[[1,2,3,4],5],[0,3]],[[[-3,1,2,9],-1],[0,2]],[[[3,3],6],[0,1]]],
+    "starter": {
+      "python": "def pair_sum(nums, target):\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [left, right]\n        if s < target:\n            left += 1\n        else:\n            right -= 1\n    return [-1, -1]\n",
+      "javascript": "function pairSum(nums, target) {\n  let left = 0, right = nums.length - 1;\n  while (left <= right) {\n    const s = nums[left] + nums[right];\n    if (s === target) return [left, right];\n    if (s < target) left++;\n    else right--;\n  }\n  return [-1, -1];\n}\n",
+      "java": "class Solution {\n    public long[] pairSum(long[] nums, long target) {\n        int left = 0, right = nums.length - 1;\n        while (left <= right) {\n            long s = nums[left] + nums[right];\n            if (s == target) return new long[]{left, right};\n            if (s < target) left++;\n            else right--;\n        }\n        return new long[]{-1, -1};\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> pairSum(vector<long long> nums, long long target) {\n        int left = 0, right = (int) nums.size() - 1;\n        while (left <= right) {\n            long long s = nums[left] + nums[right];\n            if (s == target) return {left, right};\n            if (s < target) left++;\n            else right--;\n        }\n        return {-1, -1};\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def pair_sum(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [left, right]\n        if s < target:\n            left += 1\n        else:\n            right -= 1\n    return [-1, -1]\n",
+      "javascript": "function pairSum(nums, target) {\n  let left = 0, right = nums.length - 1;\n  while (left < right) {\n    const s = nums[left] + nums[right];\n    if (s === target) return [left, right];\n    if (s < target) left++;\n    else right--;\n  }\n  return [-1, -1];\n}\n",
+      "java": "class Solution {\n    public long[] pairSum(long[] nums, long target) {\n        int left = 0, right = nums.length - 1;\n        while (left < right) {\n            long s = nums[left] + nums[right];\n            if (s == target) return new long[]{left, right};\n            if (s < target) left++;\n            else right--;\n        }\n        return new long[]{-1, -1};\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> pairSum(vector<long long> nums, long long target) {\n        int left = 0, right = (int) nums.size() - 1;\n        while (left < right) {\n            long long s = nums[left] + nums[right];\n            if (s == target) return {left, right};\n            if (s < target) left++;\n            else right--;\n        }\n        return {-1, -1};\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"left\\s*<=\\s*right"},
+        "text": "With left <= right, a box can pair with itself (5 + 5 with only one 5). Loop while left < right."
+      }
+    ],
+    "hint": "Trace [5] with target 10 by hand. Is there a pair at all?"
+  },
+  "practice": ["two-pointers-e1","two-pointers-e18","two-pointers-m16"]
+}

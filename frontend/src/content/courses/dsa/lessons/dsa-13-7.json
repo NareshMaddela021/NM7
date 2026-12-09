@@ -1,0 +1,232 @@
+{
+  "id": "dsa-13-7",
+  "course": "dsa",
+  "chapter": 13,
+  "n": 7,
+  "title": "Union-find",
+  "minutes": 5,
+  "topic": "shortest-paths-advanced-graphs",
+  "goal": "Keep track of groups as pairs get joined: each node points to a parent, and the root at the top names the group.",
+  "scene": "dsa",
+  "level": "advanced",
+  "video": null,
+  "runs": {
+    "main": {"algo":"unionFind","input":{"n":6,"edges":[[0,1],[2,3],[1,3],[4,5],[0,3]]}},
+    "trap": {"algo":"unionFind","input":{"n":3,"edges":[[0,1],[0,2]]},"variant":"noFind"}
+  },
+  "race": {"mine":"Union-find","simple":"Relabel the whole group","unit":"steps","other":30},
+  "code": {
+    "plain": [
+      ["start","Every node is its own group: parent[x] = x"],
+      [null,"For each pair a, b:"],
+      ["pair","    Join the groups of a and b:"],
+      ["find","    find(x): follow parents up to the root (and point x straight at it)"],
+      ["same","    Same root? Already one group"],
+      ["join","    Else parent[root of a] = root of b"],
+      ["ret","Groups = the number of roots"]
+    ],
+    "python": [
+      ["start","parent = list(range(n))"],
+      ["find","def find(x):  # up to the root, pointing nodes straight at it"],
+      [null,"    while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]"],
+      [null,"    return x"],
+      ["pair","def union(a, b):"],
+      [null,"    ra, rb = find(a), find(b)"],
+      ["same","    if ra == rb: return"],
+      ["join","    parent[ra] = rb"],
+      ["ret","groups = sum(parent[x] == x for x in range(n))"]
+    ],
+    "java": [
+      ["start","int[] parent = new int[n]; for (int i = 0; i < n; i++) parent[i] = i;"],
+      ["find","int find(int x) { // up to the root, pointing nodes straight at it"],
+      [null,"    while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x;"],
+      [null,"}"],
+      ["pair","void union(int a, int b) {"],
+      [null,"    int ra = find(a), rb = find(b);"],
+      ["same","    if (ra == rb) return;"],
+      ["join","    parent[ra] = rb;"],
+      [null,"}"],
+      ["ret","// groups = how many x have parent[x] == x"]
+    ],
+    "cpp": [
+      ["start","vector<int> parent(n); iota(parent.begin(), parent.end(), 0);"],
+      ["find","int find(int x) { // up to the root, pointing nodes straight at it"],
+      [null,"    while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x;"],
+      [null,"}"],
+      ["pair","void unite(int a, int b) {"],
+      [null,"    int ra = find(a), rb = find(b);"],
+      ["same","    if (ra == rb) return;"],
+      ["join","    parent[ra] = rb;"],
+      [null,"}"],
+      ["ret","// groups = how many x have parent[x] == x"]
+    ],
+    "javascript": [
+      ["start","const parent = Array.from({ length: n }, (_, i) => i);"],
+      ["find","function find(x) { // up to the root, pointing nodes straight at it"],
+      [null,"  while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x;"],
+      [null,"}"],
+      ["pair","function union(a, b) {"],
+      [null,"  const ra = find(a), rb = find(b);"],
+      ["same","  if (ra === rb) return;"],
+      ["join","  parent[ra] = rb;"],
+      [null,"}"],
+      ["ret","// groups = how many x have parent[x] === x"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Groups as little trees",
+      "trace": [0,0],
+      "text": "Six people, each in a group of their own: everyone is their own parent (a root, marked green). Pairs of friends will join groups. Each node points up to a parent; the root at the top names the group.",
+      "frames": [
+        {"line":"start","vars":[["groups",6]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Join two roots",
+      "trace": [1,8],
+      "text": "Join 0 and 1: both are roots, so 0 now points to 1 and they are one group. Join 2 and 3 the same way. There are 4 groups now: {0, 1}, {2, 3}, {4}, {5}.",
+      "frames": [
+        {"line":"pair","vars":[["join","0 and 1"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5],"ptrs":{"a":0,"b":1}}]},
+        {"line":"find","vars":[["find",0],["root",0]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"cur":0,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5],"scan":0}]},
+        {"line":"find","vars":[["find",1],["root",1]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"cur":1,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5],"scan":1}]},
+        {"line":"join","vars":[["parent of",0],["now",1],["groups",5]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"cur":1,"marks":{"1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,2,3,4,5],"scan":1}]},
+        {"line":"pair","vars":[["join","2 and 3"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"marks":{"1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,2,3,4,5],"ptrs":{"a":2,"b":3}}]},
+        {"line":"find","vars":[["find",2],["root",2]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"cur":2,"marks":{"1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,2,3,4,5],"scan":2}]},
+        {"line":"find","vars":[["find",3],["root",3]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"cur":3,"marks":{"1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,2,3,4,5],"scan":3}]},
+        {"line":"join","vars":[["parent of",2],["now",3],["groups",4]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[2,3]],"directed":true,"cur":3,"marks":{"1":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,3,3,4,5],"scan":3}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Join through the roots",
+      "trace": [9,12],
+      "text": "Join 1 and 3: find the root of each (1 and 3), then point one root at the other. Now 0, 1, 2 and 3 all lead up to root 3: one group.",
+      "frames": [
+        {"line":"pair","vars":[["join","1 and 3"]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[2,3]],"directed":true,"marks":{"1":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,3,3,4,5],"ptrs":{"a":1,"b":3}}]},
+        {"line":"find","vars":[["find",1],["root",1]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[2,3]],"directed":true,"cur":1,"marks":{"1":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,3,3,4,5],"scan":1}]},
+        {"line":"find","vars":[["find",3],["root",3]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[2,3]],"directed":true,"cur":3,"marks":{"1":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,3,3,4,5],"scan":3}]},
+        {"line":"join","vars":[["parent of",1],["now",3],["groups",3]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":38},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[1,3],[2,3]],"directed":true,"cur":3,"marks":{"3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,3,3,3,4,5],"scan":3}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How many groups?",
+      "trace": [13,17],
+      "reveal": [18,21],
+      "text": "Join 4 and 5. The last pair is 0 and 3: find(0) walks 0, 1, 3.",
+      "guess": {
+        "question": "How many groups are there at the end?",
+        "options": ["1","2","3"],
+        "answer": 1,
+        "right": "Yes. 0 and 3 already share root 3, so nothing changes: {0, 1, 2, 3} and {4, 5}.",
+        "wrong": "find(0) and find(3) both give 3: the same group already. The groups are {0, 1, 2, 3} and {4, 5}.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"pair","vars":[["join","4 and 5"]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":38},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[1,3],[2,3]],"directed":true,"marks":{"3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,3,3,3,4,5],"ptrs":{"a":4,"b":5}}]},
+        {"line":"find","vars":[["find",4],["root",4]],"checks":7,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":38},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[1,3],[2,3]],"directed":true,"cur":4,"marks":{"3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,3,3,3,4,5],"scan":4}]},
+        {"line":"find","vars":[["find",5],["root",5]],"checks":8,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":38},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[1,3],[2,3]],"directed":true,"cur":5,"marks":{"3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,3,3,3,4,5],"scan":5}]},
+        {"line":"join","vars":[["parent of",4],["now",5],["groups",2]],"checks":8,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":38},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":60},{"id":5,"x":92,"y":82}],"edges":[[0,1],[1,3],[2,3],[4,5]],"directed":true,"cur":5,"marks":{"3":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,3,3,3,5,5],"scan":5}]},
+        {"line":"pair","vars":[["join","0 and 3"]],"checks":8,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":38},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":60},{"id":5,"x":92,"y":82}],"edges":[[0,1],[1,3],[2,3],[4,5]],"directed":true,"marks":{"3":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,3,3,3,5,5],"ptrs":{"a":0,"b":3}}]}
+      ],
+      "revealFrames": [
+        {"line":"find","vars":[["find",0],["root",3]],"checks":11,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":38},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":60},{"id":5,"x":92,"y":82}],"edges":[[0,1],[1,3],[2,3],[4,5]],"directed":true,"cur":3,"marks":{"3":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,3,3,3,5,5],"scan":3}]},
+        {"line":"find","vars":[["find",3],["root",3]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":60},{"id":5,"x":92,"y":82}],"edges":[[0,3],[1,3],[2,3],[4,5]],"directed":true,"cur":3,"marks":{"3":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[3,3,3,3,5,5],"scan":3}]},
+        {"line":"same","vars":[["root",3],["groups",2]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":60},{"id":5,"x":92,"y":82}],"edges":[[0,3],[1,3],[2,3],[4,5]],"directed":true,"cur":3,"marks":{"3":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[3,3,3,3,5,5],"scan":3}]},
+        {"line":"ret","vars":[["answer",2]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":60},{"id":5,"x":92,"y":82}],"edges":[[0,3],[1,3],[2,3],[4,5]],"directed":true,"marks":{"3":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[3,3,3,3,5,5]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Short paths to the root",
+      "trace": [21,21],
+      "race": {"n":1000,"e":5000,"mine":20000,"other":5000000},
+      "text": "find also points every node it passes straight at the root, so paths stay very short: a few steps per pair, about 20,000 for 5,000 pairs. Relabelling every member of a group on each join costs up to n per pair: 5,000,000.",
+      "where": [
+        "Grouping friends or accounts that belong together",
+        "Cheapest road network (Kruskal's method)",
+        "Image tools: which pixels form one connected region"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",2]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":60},{"id":5,"x":92,"y":82}],"edges":[[0,3],[1,3],[2,3],[4,5]],"directed":true,"marks":{"3":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[3,3,3,3,5,5]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: joining the nodes, not the roots",
+      "run": "trap",
+      "trace": [0,5],
+      "text": "Setting parent[a] = b directly can cut a node away from its group. Join 0 and 1 (0 points to 1), then 0 and 2: 0 now points to 2, and 1 is left alone. That makes 2 groups, but all three are friends. Always join the ROOTS.",
+      "bug": {
+        "key": "join",
+        "text": {
+          "plain": "    parent[a] = b (without finding the roots)",
+          "python": "    parent[a] = b",
+          "java": "    parent[a] = b;",
+          "cpp": "    parent[a] = b;",
+          "javascript": "  parent[a] = b;"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["groups",3]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":50,"y":82},{"id":2,"x":92,"y":82}],"edges":[],"directed":true,"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"parent","items":[0,1,2]}]},
+        {"line":"pair","vars":[["join","0 and 1"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":50,"y":82},{"id":2,"x":92,"y":82}],"edges":[],"directed":true,"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"parent","items":[0,1,2],"ptrs":{"a":0,"b":1}}]},
+        {"line":"join","vars":[["parent of",0],["now",1],["groups",2]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":50,"y":82},{"id":2,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"cur":0,"marks":{"1":"ok","2":"ok"}},{"kind":"array","name":"parent","items":[1,1,2],"scan":0}]},
+        {"line":"pair","vars":[["join","0 and 2"]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":50,"y":82},{"id":2,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"marks":{"1":"ok","2":"ok"}},{"kind":"array","name":"parent","items":[1,1,2],"ptrs":{"a":0,"b":2}}]},
+        {"line":"join","vars":[["parent of",0],["now",2],["groups",2]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":50,"y":82},{"id":2,"x":92,"y":82}],"edges":[[0,2]],"directed":true,"cur":0,"marks":{"1":"ok","2":"ok"}},{"kind":"array","name":"parent","items":[2,1,2],"scan":0}]},
+        {"line":"ret","vars":[["answer",2]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":50,"y":82},{"id":2,"x":92,"y":82}],"edges":[[0,2]],"directed":true,"marks":{"1":"ok","2":"ok"}},{"kind":"array","name":"parent","items":[2,1,2]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Each node points to a parent; the root names the group.",
+    "To join, find both roots and point one at the other.",
+    "Pointing nodes at the root on the way keeps finds fast."
+  ],
+  "keyPoints": [
+    "Union-find keeps groups as trees of parent pointers.",
+    "find(x) follows parents to the root; same root means same group.",
+    "Join the ROOTS of a and b, never a and b themselves.",
+    "Path shortening makes each operation nearly constant time."
+  ],
+  "tryIt": {
+    "task": "Write count_groups(n, pairs): people 0 to n - 1, each pair [a, b] are friends, and friends of friends are in the same group. Return the number of groups. Use union-find. The starter has a classic bug.",
+    "fn": "count_groups",
+    "params": [{"name":"n","type":"long"},{"name":"pairs","type":"long[][]"}],
+    "returns": "long",
+    "tests": [[[6,[[0,1],[2,3],[1,3],[4,5],[0,3]]],2],[[3,[[0,1],[0,2]]],1],[[4,[]],4]],
+    "hidden": [
+      [[1,[]],1],
+      [[2,[[0,1],[1,0]]],1],
+      [[5,[[0,1],[0,2],[0,3],[0,4]]],1],
+      [[5,[[1,2],[3,4]]],3],
+      [[4,[[0,1],[2,1],[3,2]]],1]
+    ],
+    "starter": {
+      "python": "def count_groups(n, pairs):\n    parent = list(range(n))\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n\n    for a, b in pairs:\n        parent[a] = b\n    return sum(1 for x in range(n) if parent[x] == x)\n",
+      "javascript": "function countGroups(n, pairs) {\n  const parent = Array.from({ length: n }, (_, i) => i);\n  const find = (x) => {\n    while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }\n    return x;\n  };\n  for (const [a, b] of pairs) {\n    parent[a] = b;\n  }\n  return parent.filter((p, x) => p === x).length;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }\n        return x;\n    }\n\n    public long countGroups(long n, long[][] pairs) {\n        parent = new int[(int) n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n        for (long[] p : pairs) {\n            parent[(int) p[0]] = (int) p[1];\n        }\n        long groups = 0;\n        for (int i = 0; i < n; i++) if (parent[i] == i) groups++;\n        return groups;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }\n        return x;\n    }\n\npublic:\n    long long countGroups(long long n, vector<vector<long long>> pairs) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n        for (auto& p : pairs) {\n            parent[p[0]] = p[1];\n        }\n        long long groups = 0;\n        for (int i = 0; i < n; i++) if (parent[i] == i) groups++;\n        return groups;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def count_groups(n, pairs):\n    parent = list(range(n))\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n\n    for a, b in pairs:\n        ra, rb = find(a), find(b)\n        if ra != rb:\n            parent[ra] = rb\n    return sum(1 for x in range(n) if parent[x] == x)\n",
+      "javascript": "function countGroups(n, pairs) {\n  const parent = Array.from({ length: n }, (_, i) => i);\n  const find = (x) => {\n    while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }\n    return x;\n  };\n  for (const [a, b] of pairs) {\n    const ra = find(a), rb = find(b);\n    if (ra !== rb) parent[ra] = rb;\n  }\n  return parent.filter((p, x) => p === x).length;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }\n        return x;\n    }\n\n    public long countGroups(long n, long[][] pairs) {\n        parent = new int[(int) n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n        for (long[] p : pairs) {\n            int ra = find((int) p[0]), rb = find((int) p[1]);\n            if (ra != rb) parent[ra] = rb;\n        }\n        long groups = 0;\n        for (int i = 0; i < n; i++) if (parent[i] == i) groups++;\n        return groups;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }\n        return x;\n    }\n\npublic:\n    long long countGroups(long long n, vector<vector<long long>> pairs) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n        for (auto& p : pairs) {\n            int ra = find(p[0]), rb = find(p[1]);\n            if (ra != rb) parent[ra] = rb;\n        }\n        long long groups = 0;\n        for (int i = 0; i < n; i++) if (parent[i] == i) groups++;\n        return groups;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[1,4,5]},
+        "text": "parent[a] = b moves a out of its old group. Find the roots first: ra = find(a), rb = find(b), and if they differ set parent[ra] = rb."
+      }
+    ],
+    "hint": "Trace [[0, 1], [0, 2]] with n = 3 by hand and draw the parent arrows."
+  },
+  "practice": [
+    "shortest-paths-advanced-graphs-e12",
+    "shortest-paths-advanced-graphs-e9",
+    "shortest-paths-advanced-graphs-e3"
+  ]
+}

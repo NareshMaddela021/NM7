@@ -1,26 +1,34 @@
-// nm7 Courses K3 (SQL) and E3 (Excel for data analysts): the connections between the courses and the rest of nm7
-// (Practice, the MS Office technical MCQs, Daily practice, mock tests, the SQL Challenge, Learning paths, Home, the
-// coordinator page). Every link goes to a lesson by id through the course plan (content/courses/<course>/course.json
-// lists every planned lesson) and only when that lesson is live (its file is in the app and Admin has not hidden it,
-// lib/lessons): a lesson that isn't here yet is never linked; the caller shows nothing, or the course page, instead.
+// nm7 Courses K3 (SQL), D3 (DSA, visually) and E3 (Excel for data analysts): the connections between the courses and
+// the rest of nm7 (Practice, Coding practice, the MS Office technical MCQs, Daily practice, mock tests, the SQL
+// Challenge, contests, Learning paths, Home, the coordinator page). Every link goes to a lesson by id through the course
+// plan (content/courses/<course>/course.json lists every planned lesson) and only when that lesson is live (its file is
+// in the app and Admin has not hidden it, lib/lessons): a lesson that isn't here yet is never linked; the caller shows
+// nothing, or the course page, instead.
 import LINKS from '../../content/courses/sql/links.json';
+import DSA_LINKS from '../../content/courses/dsa/links.json';
 import EXCEL_LINKS from '../../content/courses/excel/links.json';
 import { courseById, coursePath, currentLesson, lessonPath, progressOf } from './index';
 
 export const SQL = 'sql';
+export const DSA = 'dsa';
 export const EXCEL = 'excel';
 /** lesson id -> its SQL practice topic (content/sql/topics.json), for all 60 planned lessons. */
 export const LESSON_TOPIC = LINKS.topic;
+/** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for all 83 planned lessons. */
+export const DSA_TOPIC = DSA_LINKS.topic;
+const TOPIC_OF = { [SQL]: LESSON_TOPIC, [DSA]: DSA_TOPIC };
 /** MS Office aptitude question id -> the planned Excel lesson that teaches it (only questions that exist). */
 export const MCQ_LESSON = EXCEL_LINKS.mcq;
-/** The course of a lesson id (sql-1-1 -> sql, excel-9-1 -> excel). */
+/** The course of a lesson id (sql-1-1 -> sql, dsa-1-1 -> dsa, excel-9-1 -> excel). */
 const courseOfId = (id) => String(id || '').split('-')[0];
 
-const sqlCourse = () => courseById(SQL);
 const plain = (l, course = courseOfId(l?.id)) => (l ? { id: l.id, title: l.title, chapter: l.chapter, n: l.n, live: l.live, course, to: lessonPath(course, l.id) } : null);
 
-/** Every planned lesson on an SQL practice topic, in course order (live or not: { id, title, chapter, n, live, to }). */
-export const topicLessons = (topic) => (sqlCourse()?.lessons || []).filter((l) => LESSON_TOPIC[l.id] === topic).map((l) => plain(l, SQL));
+/** Every planned lesson on a practice topic, in course order (live or not: { id, title, chapter, n, live, course, to }):
+ *  an SQL practice topic, or with course DSA a Coding practice topic. */
+export const topicLessons = (topic, course = SQL) => (courseById(course)?.lessons || []).filter((l) => TOPIC_OF[course][l.id] === topic).map((l) => plain(l, course));
+/** The DSA lessons on a Coding practice topic (its See how it works card). */
+export const codingTopicLessons = (topic) => topicLessons(topic, DSA);
 
 /** The live lessons of a list of ids (any course), in the order given (missing and hidden ones left out). */
 export function liveLessons(ids) {
@@ -88,13 +96,57 @@ export function reviewLesson(problem, topic = problem?.topic) {
   return used.find((l) => LESSON_TOPIC[l.id] === topic) || used[0] || topicLessons(topic).find((l) => l.live) || null;
 }
 
+/** The lesson to review for a Coding practice problem ({ id, topic }): the live lesson that has it as a Practise
+ *  problem, else the first live DSA lesson on its topic, else null. */
+export function codingReviewLesson(problem) {
+  if (!problem || problem.group === 'basics') return null;
+  const [own] = liveLessons([DSA_LINKS.review[problem.id]]);
+  return own || codingTopicLessons(problem.topic).find((l) => l.live) || null;
+}
+
+// Words in a coding explanation (a contest problem's solution notes) and the DSA lesson that teaches the idea, most
+// specific first. Used for the contests' "Watch" links.
+const DSA_RULES = [
+  [/\bdijkstra\b/i, 'dsa-13-6'],
+  [/\b(union[- ]find|disjoint set)/i, 'dsa-13-7'],
+  [/\btopological\b/i, 'dsa-13-5'],
+  [/\b(trie|prefix tree)\b/i, 'dsa-16-3'],
+  [/\bxor\b/i, 'dsa-16-2'],
+  [/\b(bitmask|bitwise|bit trick)/i, 'dsa-16-1'],
+  [/\b(knapsack|longest common subsequence|lcs)\b/i, 'dsa-15-7'],
+  [/\blongest increasing\b/i, 'dsa-15-5'],
+  [/\b(memo(i[sz]ation|ise|ize)?|dynamic programming|dp table|\bdp\b)/i, 'dsa-15-1'],
+  [/\bmerge (the )?intervals?\b|\boverlapping intervals?\b/i, 'dsa-14-3'],
+  [/\bgreedy\b/i, 'dsa-14-1'],
+  [/\b(heap|priority queue)\b/i, 'dsa-12-1'],
+  [/\b(bfs|breadth[- ]first)\b/i, 'dsa-13-2'],
+  [/\b(dfs|depth[- ]first)\b/i, 'dsa-13-3'],
+  [/\bgraph\b/i, 'dsa-13-1'],
+  [/\bbinary search\b/i, 'dsa-7-1'],
+  [/\bsliding window\b/i, 'dsa-4-5'],
+  [/\btwo pointers?\b/i, 'dsa-4-1'],
+  [/\bprefix sums?\b/i, 'dsa-5-1'],
+  [/\b(hash ?map|hash ?set|dictionary)\b/i, 'dsa-3-1'],
+  [/\bstack\b/i, 'dsa-8-1'],
+  [/\bsort(ed|ing)?\b/i, 'dsa-6-6'],
+];
+
+/** The planned DSA lesson ids an explanation's words point to, most specific first (no repeats). */
+export function dsaLessonIdsForText(text) {
+  const out = [];
+  for (const [re, id] of DSA_RULES) if (re.test(String(text || '')) && !out.includes(id)) out.push(id);
+  return out;
+}
+/** The live DSA lessons an explanation points to, at most `max`. */
+export const dsaLessonsForText = (text, max = 2) => liveLessons(dsaLessonIdsForText(text)).slice(0, max);
+
 /* ---------- course progress ---------- */
 
 /** "Continue your course": { course, lesson, done, total } for a student who has finished a lesson and has a live
- *  lesson left; null otherwise. With lessons done in SQL and Excel, the course of the latest one. */
+ *  lesson left; null otherwise. With lessons done in both SQL and DSA, the course of the latest one. */
 export function continueCourse(done) {
   const last = (c) => Math.max(0, ...c.lessons.map((l) => Number(done?.[l.id]) || 0));
-  const options = [SQL, EXCEL].map(courseById)
+  const options = [SQL, DSA, EXCEL].map(courseById)
     .filter((c) => c && c.lessons.some((l) => done?.[l.id]) && currentLesson(c, done))
     .sort((a, b) => last(b) - last(a));
   const c = options[0];
@@ -103,11 +155,12 @@ export function continueCourse(done) {
   return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(currentLesson(c, done), c.id), done: p.done, total: p.total };
 }
 
-/** "Start the SQL course": { course, lesson, minutes } for a student who hasn't finished any lesson yet: the first live
- *  lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then "Continue your course") or with none live. */
+/** "Start the SQL course": { course, lesson, minutes } for a student who hasn't finished any lesson yet, in any course
+ *  (SQL, DSA or Excel): the first live lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then "Continue your
+ *  course", for the course of the latest one) or with none live. */
 export function startCourse(done) {
-  const c = sqlCourse();
-  if (!c || c.lessons.some((l) => done?.[l.id])) return null;
+  const c = courseById(SQL);
+  if (!c || [SQL, DSA, EXCEL].some((id) => courseById(id)?.lessons.some((l) => done?.[l.id]))) return null;
   const first = c.lessons.find((l) => l.live);
   if (!first) return null;
   return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(first, SQL), minutes: first.minutes || c.minutesPerLesson || 5 };
@@ -115,16 +168,20 @@ export function startCourse(done) {
 
 /* ---------- Learning paths ---------- */
 
-// A roadmap step about SQL, or about Excel (the Data Analyst path's "Excel & data fundamentals" and other roles' Excel
-// steps), gets course tasks: one per block of chapters, shown once a lesson of the block is live.
+// A roadmap step about SQL, about data structures and algorithms, or about Excel (the Data Analyst path's "Excel & data
+// fundamentals" and other roles' Excel steps) gets course tasks: one per block of chapters, shown once a lesson of the
+// block is live.
 export const COURSE_BLOCKS = [[1, 3], [4, 6], [7, 10]];
+export const DSA_BLOCKS = [[1, 5], [6, 11], [12, 16]];
 export const EXCEL_BLOCKS = [[1, 4], [5, 8], [9, 11]];
 const SQL_STEP = /\bSQL\b/;
+const DSA_STEP = /\bDSA\b|\bdata structures and (algorithms|complexity)\b|\(data structures\)/i; // not "Python data structures"
 const EXCEL_STEP = /\bExcel\b/;
 export const isSqlStep = (step) => SQL_STEP.test(step?.title || '');
+export const isDsaStep = (step) => DSA_STEP.test(step?.title || '');
 export const isExcelStep = (step) => EXCEL_STEP.test(step?.title || '');
-export const isCourseStep = (step) => isSqlStep(step) || isExcelStep(step);
-const NAMES = { [SQL]: 'SQL', [EXCEL]: 'Excel' };
+export const isCourseStep = (step) => isSqlStep(step) || isDsaStep(step) || isExcelStep(step);
+const NAMES = { [SQL]: 'SQL', [DSA]: 'DSA', [EXCEL]: 'Excel' };
 
 function blockTasks(course, blocks, done) {
   const c = courseById(course);
@@ -138,8 +195,12 @@ function blockTasks(course, blocks, done) {
   }).filter(Boolean);
 }
 
-/** The course tasks of a roadmap step: [{ id, text, done, total, finished, to }] (none for a step not about SQL or
- *  Excel). to: the first live lesson of the block not done, else the course page (never a missing lesson). */
+/** The course tasks of a roadmap step: [{ id, text, done, total, finished, to }] (none for a step not about SQL, DSA
+ *  or Excel). to: the first live lesson of the block not done, else the course page (never a missing lesson). */
 export function courseTasks(step, done) {
-  return [...(isSqlStep(step) ? blockTasks(SQL, COURSE_BLOCKS, done) : []), ...(isExcelStep(step) ? blockTasks(EXCEL, EXCEL_BLOCKS, done) : [])];
+  return [
+    ...(isSqlStep(step) ? blockTasks(SQL, COURSE_BLOCKS, done) : []),
+    ...(isDsaStep(step) ? blockTasks(DSA, DSA_BLOCKS, done) : []),
+    ...(isExcelStep(step) ? blockTasks(EXCEL, EXCEL_BLOCKS, done) : []),
+  ];
 }

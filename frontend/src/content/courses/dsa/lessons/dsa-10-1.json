@@ -1,0 +1,204 @@
+{
+  "id": "dsa-10-1",
+  "course": "dsa",
+  "chapter": 10,
+  "n": 1,
+  "title": "Call stack",
+  "minutes": 5,
+  "topic": "recursion-backtracking",
+  "goal": "Watch a function call itself: each call waits on the call stack until a smaller call comes back, down to the base case.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"factCalls","input":{"n":3}},
+    "trap": {"algo":"factCalls","input":{"n":0},"variant":"baseOne"}
+  },
+  "race": {"mine":"Recursion","simple":"A loop","unit":"calls","other":3},
+  "code": {
+    "plain": [
+      ["start","fact(n) means 1 * 2 * ... * n"],
+      ["call","Each call to fact goes on top of the call stack and waits"],
+      ["base","If n is 0: give back 1 (the base case: no more calls)"],
+      ["return","Otherwise give back n * fact(n - 1), once that smaller call comes back"],
+      ["overflow","(No base case reached: calls pile up until the stack is full)"],
+      ["done","The first call gives back the answer"]
+    ],
+    "python": [
+      ["start","def fact(n):"],
+      ["call","    # this call waits on the call stack"],
+      [null,"    if n == 0:"],
+      ["base","        return 1                  # base case"],
+      ["return","    return n * fact(n - 1)        # wait for the smaller call"],
+      ["overflow","# never reaching the base case: RecursionError (stack overflow)"],
+      ["done","print(fact(3))                    # 6"]
+    ],
+    "java": [
+      ["start","long fact(long n) {"],
+      ["call","    // this call waits on the call stack"],
+      [null,"    if (n == 0) {"],
+      ["base","        return 1;                 // base case"],
+      [null,"    }"],
+      ["return","    return n * fact(n - 1);       // wait for the smaller call"],
+      [null,"}"],
+      ["overflow","// never reaching the base case: StackOverflowError"],
+      ["done","System.out.println(fact(3));      // 6"]
+    ],
+    "cpp": [
+      ["start","long long fact(long long n) {"],
+      ["call","    // this call waits on the call stack"],
+      [null,"    if (n == 0) {"],
+      ["base","        return 1;                 // base case"],
+      [null,"    }"],
+      ["return","    return n * fact(n - 1);       // wait for the smaller call"],
+      [null,"}"],
+      ["overflow","// never reaching the base case: the program crashes (stack overflow)"],
+      ["done","cout << fact(3);                  // 6"]
+    ],
+    "javascript": [
+      ["start","function fact(n) {"],
+      ["call","  // this call waits on the call stack"],
+      [null,"  if (n === 0) {"],
+      ["base","    return 1;                   // base case"],
+      [null,"  }"],
+      ["return","  return n * fact(n - 1);         // wait for the smaller call"],
+      [null,"}"],
+      ["overflow","// never reaching the base case: RangeError (stack overflow)"],
+      ["done","console.log(fact(3));             // 6"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A function that calls itself",
+      "trace": [0,0],
+      "text": "fact(3) is 3 * 2 * 1 = 6. Notice that fact(3) = 3 * fact(2). A function that calls itself on a smaller problem is called recursive. It needs a base case: a small problem it answers directly.",
+      "frames": [
+        {"line":"start","vars":[["n",3]],"checks":0,"views":[{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Calls pile up",
+      "trace": [1,4],
+      "text": "fact(3) calls fact(2), which calls fact(1), which calls fact(0). Each call is paused, waiting for the answer from the call above it. The computer keeps them on the call stack, like plates.",
+      "frames": [
+        {"line":"call","vars":[["call","fact(3)"],["depth",1]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"fact(3)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","fact(2)"],["depth",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"fact(3)"},{"call":"fact(2)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","fact(1)"],["depth",3]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"fact(3)"},{"call":"fact(2)"},{"call":"fact(1)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","fact(0)"],["depth",4]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"fact(3)"},{"call":"fact(2)"},{"call":"fact(1)"},{"call":"fact(0)"}],"pushed":true}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The base case answers",
+      "trace": [5,6],
+      "text": "fact(0) is the base case: it gives back 1 without calling anything. Now the plates come off from the top: fact(1) gets 1 and gives back 1 * 1 = 1.",
+      "frames": [
+        {"line":"base","vars":[["call","fact(0)"],["return",1]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"fact(3)"},{"call":"fact(2)"},{"call":"fact(1)"},{"call":"fact(0)","note":"= 1"}]}]},
+        {"line":"return","vars":[["call","fact(1)"],["return",1],["depth",3]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"fact(3)"},{"call":"fact(2)"},{"call":"fact(1)","note":"= 1 * 1 = 1"}]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Back to the first call",
+      "trace": [7,7],
+      "reveal": [8,8],
+      "text": "fact(2) gets 1 and gives back 2 * 1 = 2.",
+      "guess": {
+        "question": "What does fact(3) give back?",
+        "options": ["6","3","2"],
+        "answer": 0,
+        "right": "Yes. fact(3) gets 2 from fact(2) and gives back 3 * 2 = 6.",
+        "wrong": "fact(3) waits for fact(2), which is 2, and gives back 3 * 2 = 6.",
+        "verify": {"var":"return"}
+      },
+      "frames": [
+        {"line":"return","vars":[["call","fact(2)"],["return",2],["depth",2]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"fact(3)"},{"call":"fact(2)","note":"= 2 * 1 = 2"}]}]}
+      ],
+      "revealFrames": [
+        {"line":"return","vars":[["call","fact(3)"],["return",6],["depth",1]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"fact(3)","note":"= 3 * 2 = 6"}]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "n calls deep",
+      "trace": [9,9],
+      "race": {"n":1000,"mine":1001,"other":1000},
+      "text": "fact(n) makes n + 1 calls, so it is O(n) time, and all of them wait on the stack at once: O(n) memory too. A loop does the same n multiplications with no stack. Python stops a recursion at about 1,000 calls deep, so for very deep problems use a loop.",
+      "where": [
+        "Opening folders inside folders",
+        "Depth-first search on trees and graphs",
+        "Divide and conquer, like merge sort"
+      ],
+      "frames": [
+        {"line":"done","vars":[["answer",6],["calls",4]],"checks":4,"views":[{"kind":"calls","frames":[],"popped":"fact(3) = 6"}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: a base case that is never reached",
+      "run": "trap",
+      "trace": [0,6],
+      "bug": {
+        "key": "base",
+        "text": {
+          "plain": "If n is 1: give back 1",
+          "python": "    if n == 1: return 1",
+          "java": "    if (n == 1) return 1;",
+          "cpp": "    if (n == 1) return 1;",
+          "javascript": "  if (n === 1) return 1;"
+        }
+      },
+      "text": "With the base case at n == 1, fact(0) calls fact(-1), then fact(-2), and so on. It never reaches 1, so the calls pile up until the stack is full and the program crashes. Make sure every input reaches the base case: here, n == 0.",
+      "frames": [
+        {"line":"start","vars":[["n",0]],"checks":0,"views":[{"kind":"calls","frames":[]}]},
+        {"line":"call","vars":[["call","fact(0)"],["depth",1]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"fact(0)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","fact(-1)"],["depth",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"fact(0)"},{"call":"fact(-1)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","fact(-2)"],["depth",3]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"fact(0)"},{"call":"fact(-1)"},{"call":"fact(-2)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","fact(-3)"],["depth",4]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"fact(0)"},{"call":"fact(-1)"},{"call":"fact(-2)"},{"call":"fact(-3)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","fact(-4)"],["depth",5]],"checks":5,"views":[{"kind":"calls","frames":[{"call":"fact(0)"},{"call":"fact(-1)"},{"call":"fact(-2)"},{"call":"fact(-3)"},{"call":"fact(-4)"}],"pushed":true}]},
+        {"line":"overflow","vars":[["call","fact(-5)"],["depth",6],["error","stack overflow"]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"fact(0)"},{"call":"fact(-1)"},{"call":"fact(-2)"},{"call":"fact(-3)"},{"call":"fact(-4)"},{"call":"fact(-5)"}],"pushed":true}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A recursive function calls itself on a smaller problem.",
+    "Each call waits on the call stack.",
+    "Every input must reach the base case."
+  ],
+  "keyPoints": [
+    "A recursive function calls itself on a smaller problem and needs a base case.",
+    "Waiting calls sit on the call stack; they come back in reverse order.",
+    "If some input never reaches the base case, the stack overflows."
+  ],
+  "tryIt": {
+    "task": "Write power(x, n) with recursion: give back x to the power n (n is 0 or more), using power(x, n) = x * power(x, n - 1). The starter has a classic bug.",
+    "fn": "power",
+    "params": [{"name":"x","type":"long"},{"name":"n","type":"long"}],
+    "returns": "long",
+    "tests": [[[2,10],1024],[[3,0],1],[[5,1],5]],
+    "hidden": [[[7,2],49],[[-2,3],-8],[[1,50],1],[[10,0],1],[[3,5],243]],
+    "starter": {
+      "python": "def power(x, n):\n    if n == 1:\n        return x\n    return x * power(x, n - 1)\n",
+      "javascript": "function power(x, n) {\n  if (n === 1) return x;\n  return x * power(x, n - 1);\n}\n",
+      "java": "class Solution {\n    public long power(long x, long n) {\n        if (n == 1) return x;\n        return x * power(x, n - 1);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long power(long long x, long long n) {\n        if (n == 1) return x;\n        return x * power(x, n - 1);\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def power(x, n):\n    if n == 0:\n        return 1\n    return x * power(x, n - 1)\n",
+      "javascript": "function power(x, n) {\n  if (n === 0) return 1;\n  return x * power(x, n - 1);\n}\n",
+      "java": "class Solution {\n    public long power(long x, long n) {\n        if (n == 0) return 1;\n        return x * power(x, n - 1);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long power(long long x, long long n) {\n        if (n == 0) return 1;\n        return x * power(x, n - 1);\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"error":true},
+        "text": "The calls never stop for n = 0: power(3, 0) calls power(3, -1) and keeps going. The base case must be n == 0, which gives back 1."
+      },
+      {"when":{"fails":[1]},"text":"x to the power 0 is 1. Make n == 0 the base case so every n reaches it."}
+    ],
+    "hint": "Work out power(3, 0) by hand with your code. Which call is the last one?"
+  },
+  "practice": ["recursion-backtracking-e3","recursion-backtracking-e15","recursion-backtracking-e7"]
+}

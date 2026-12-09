@@ -16,6 +16,11 @@
 // right and at least 1 of them is solved, the lesson completes: 5 points once (backend app/lessons/router.py, which
 // checks the solve too), an activity for the streak and the grid. Step through and Try it are remembered in this
 // browser (lib/lessons/marks.js) so coming back from a problem page finds Practise still open.
+// DSA, visually (lesson.scene "dsa"): the same page and flow. Step through plays the lesson's recorded snapshots
+// (lib/lessons/dsa/play.js; DsaScene.jsx draws the stage, the code panel in Plain steps / Python / Java / C++ /
+// JavaScript starting in my coding language, the tracker and the race bar; a step's "Where it's used" box sits under
+// it); Try it is one small function on the coding practice runner (CodeTryIt.jsx); Practise is 3 Coding practice
+// problems of the matching topic.
 // Excel for data analysts (lesson.scene "excel"): the same page and flow. Step through plays the lesson's recorded
 // snapshots (lib/excel/play.js; ExcelScene.jsx draws the formula bar, the sheet with coloured references, arrows, the
 // fill box and padlocks, and the "How Excel works it out" tracker; a step's "Where it's used" box sits under it); Try it
@@ -26,6 +31,8 @@ import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
+import { DSA_PLAYER } from '../../../lib/lessons/dsa/play';
+import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { XL_PLAYER } from '../../../lib/excel/play';
 import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
 import { POINTS_PER_LESSON, coursePath, courseById, lessonPath, loadLesson, nextLesson, withOverrides } from '../../../lib/lessons';
@@ -35,6 +42,8 @@ import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
 import { useExcel } from '../../../lib/excel/store';
 import Scene from './Scene';
+import DsaScene from './DsaScene';
+import CodeTryIt from './CodeTryIt';
 import ExcelScene from './ExcelScene';
 import ExcelTryIt from './ExcelTryIt';
 import LessonSide from './LessonSide';
@@ -43,13 +52,13 @@ import TryIt from './TryIt';
 import Practise from './Practise';
 import '../../../styles/courses.css';
 
-/** How a lesson's steps turn into frames: the SQL engine (actions applied to a scene state) or Excel (recorded snapshots). */
+/** How a lesson's steps turn into frames: the SQL engine (actions applied to a scene state), DSA or Excel (recorded snapshots). */
 const SQL_PLAYER = {
   states: buildStates,
   frames: (from, step, withReveal) => framesOf(from, [...(step.actions || []), ...(withReveal ? step.reveal || [] : [])]),
   reveal: (from, step) => framesOf(from, step.reveal || []),
 };
-const playerOf = (lesson) => (lesson.scene === 'excel' ? XL_PLAYER : SQL_PLAYER);
+const playerOf = (lesson) => (lesson.scene === 'dsa' ? DSA_PLAYER : lesson.scene === 'excel' ? XL_PLAYER : SQL_PLAYER);
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -95,6 +104,8 @@ function useStepPlayer(lesson, states, p, onEnd) {
 }
 
 function Watch({ lesson, states, p, dispatch, t }) {
+  const [prefs] = usePracticePrefs();
+  const [codeLang, setCodeLang] = useState(() => (lesson.code?.[prefs.lang] ? prefs.lang : 'plain')); // my coding language first
   const pRef = useRef(p);
   pRef.current = p;
   const auto = useRef(null);
@@ -121,9 +132,11 @@ function Watch({ lesson, states, p, dispatch, t }) {
       </div>
       <h2 className="cx-step-title" id="cx-step-title">{step.title}</h2>
       <p className="cx-narration" aria-live="polite" data-testid="cx-text">{step.text}</p>
-      {lesson.scene === 'excel'
-        ? <ExcelScene lesson={lesson} frame={view.s} t={t} />
-        : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
+      {lesson.scene === 'dsa'
+        ? <DsaScene lesson={lesson} frame={view.s} step={step} lang={codeLang} onLang={setCodeLang} t={t} />
+        : lesson.scene === 'excel'
+          ? <ExcelScene lesson={lesson} frame={view.s} t={t} />
+          : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
       {step.where?.length > 0 && (
         <section className="dx-where" data-testid="dx-where">
           <h3 className="dx-h">{t('dx.where')}</h3>
@@ -178,7 +191,8 @@ function Watch({ lesson, states, p, dispatch, t }) {
 
 const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
 const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
-const partSub = (lesson, k) => (lesson.scene === 'excel' && k === 'try' ? 'xl.subTry' : PART_SUB[k]);
+const TRY_SUB = { dsa: 'dx.subTry', excel: 'xl.subTry' };
+const partSub = (lesson, k) => (k === 'try' && TRY_SUB[lesson.scene]) || PART_SUB[k];
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
 export default function LessonPage() {
@@ -344,9 +358,11 @@ function Lesson({ lesson, course }) {
               )}
             </>
           )}
-          {part === 'try' && (lesson.scene === 'excel'
-            ? <ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-            : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
+          {part === 'try' && (lesson.scene === 'dsa'
+            ? <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+            : lesson.scene === 'excel'
+              ? <ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+              : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
           {part === 'practise' && (
             <>
               <Practise lesson={lesson} t={t} solved={solvedList} />

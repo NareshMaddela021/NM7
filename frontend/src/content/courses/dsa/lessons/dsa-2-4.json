@@ -1,0 +1,190 @@
+{
+  "id": "dsa-2-4",
+  "course": "dsa",
+  "chapter": 2,
+  "n": 4,
+  "title": "Insert and delete: shifting",
+  "minutes": 5,
+  "topic": "arrays",
+  "goal": "See why putting a number in the middle of a list moves every box after it, and why the moves must start at the end.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"insertShift","input":{"a":[10,20,30,40,50],"k":1,"x":15}},
+    "trap": {"algo":"insertShift","input":{"a":[10,20,30,40],"k":1,"x":15},"variant":"leftShift"}
+  },
+  "race": {"mine":"Insert at index k","simple":"Add at the end","unit":"moves","other":1},
+  "code": {
+    "plain": [
+      ["start","Add one empty box at the end"],
+      ["loop","For i from the last box down to k + 1:"],
+      ["shift","    Move the number in box i - 1 into box i"],
+      ["put","Put x into box k"]
+    ],
+    "python": [
+      [null,"def insert_at(a, k, x):"],
+      ["start","    a.append(None)"],
+      ["loop","    for i in range(len(a) - 1, k, -1):"],
+      ["shift","        a[i] = a[i - 1]"],
+      ["put","    a[k] = x"],
+      [null,"    return a"]
+    ],
+    "java": [
+      [null,"long[] insertAt(long[] a, int k, long x) {"],
+      ["start","    long[] b = Arrays.copyOf(a, a.length + 1);"],
+      ["loop","    for (int i = b.length - 1; i > k; i--) {"],
+      ["shift","        b[i] = b[i - 1];"],
+      [null,"    }"],
+      ["put","    b[k] = x;"],
+      [null,"    return b;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<long long> insertAt(vector<long long> a, int k, long long x) {"],
+      ["start","    a.push_back(0);"],
+      ["loop","    for (int i = (int) a.size() - 1; i > k; i--) {"],
+      ["shift","        a[i] = a[i - 1];"],
+      [null,"    }"],
+      ["put","    a[k] = x;"],
+      [null,"    return a;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function insertAt(a, k, x) {"],
+      ["start","  a.push(null);"],
+      ["loop","  for (let i = a.length - 1; i > k; i--) {"],
+      ["shift","    a[i] = a[i - 1];"],
+      [null,"  }"],
+      ["put","  a[k] = x;"],
+      [null,"  return a;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "No gaps between boxes",
+      "trace": [0,0],
+      "text": "A list keeps its boxes side by side with no gaps. To put 15 at index 1, every box from index 1 onwards must move one place right to make room. First, one empty box is added at the end.",
+      "frames": [
+        {"line":"start","vars":[["k",1],["x",15]],"checks":0,"views":[{"kind":"array","items":[10,20,30,40,50,null],"ptrs":{"k":1}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Shift from the end",
+      "trace": [1,2],
+      "text": "Start at the end: 50 moves into the empty box. Then 40 moves into the box 50 just left. Each move is one step.",
+      "frames": [
+        {"line":"shift","vars":[["i",5],["a[i]",50],["moves",1]],"checks":1,"views":[{"kind":"array","items":[10,20,30,40,50,50],"ptrs":{"k":1,"i":5},"marks":{"5":"lit"}}]},
+        {"line":"shift","vars":[["i",4],["a[i]",40],["moves",2]],"checks":2,"views":[{"kind":"array","items":[10,20,30,40,40,50],"ptrs":{"k":1,"i":4},"marks":{"4":"lit"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How many moves?",
+      "trace": [3,3],
+      "reveal": [4,5],
+      "text": "30 has moved right too.",
+      "guess": {
+        "question": "How many moves in all before 15 goes in?",
+        "options": ["1","4","5"],
+        "answer": 1,
+        "right": "Yes. 50, 40, 30 and 20 each move once: 4 moves. Then 15 goes into box 1.",
+        "wrong": "Every number from index 1 to the end moves once: 20, 30, 40 and 50. That is 4 moves.",
+        "verify": {"var":"moves"}
+      },
+      "frames": [
+        {"line":"shift","vars":[["i",3],["a[i]",30],["moves",3]],"checks":3,"views":[{"kind":"array","items":[10,20,30,30,40,50],"ptrs":{"k":1,"i":3},"marks":{"3":"lit"}}]}
+      ],
+      "revealFrames": [
+        {"line":"shift","vars":[["i",2],["a[i]",20],["moves",4]],"checks":4,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"k":1,"i":2},"marks":{"2":"lit"}}]},
+        {"line":"put","vars":[["k",1],["x",15],["moves",4]],"checks":4,"views":[{"kind":"array","items":[10,15,20,30,40,50],"ptrs":{"k":1},"found":1}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why the front is costly",
+      "trace": [5,5],
+      "race": {"n":1000000,"mine":1000000,"other":1},
+      "text": "Inserting near the front moves almost every box: up to n moves, O(n). Adding at the end moves nothing: O(1). Deleting is the same story the other way round: every box after the gap moves one place left.",
+      "where": [
+        "Why apps add new items at the end of a list",
+        "Typing in the middle of a long message",
+        "Choosing a linked list when you insert at the front a lot (chapter 9)"
+      ],
+      "frames": [
+        {"line":"put","vars":[["k",1],["x",15],["moves",4]],"checks":4,"views":[{"kind":"array","items":[10,15,20,30,40,50],"ptrs":{"k":1},"found":1}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: shifting from the front",
+      "run": "trap",
+      "trace": [0,4],
+      "bug": {
+        "key": "loop",
+        "text": {
+          "plain": "For i from k + 1 up to the last box:",
+          "python": "    for i in range(k + 1, len(a)):",
+          "java": "    for (int i = k + 1; i < b.length; i++) {",
+          "cpp": "    for (int i = k + 1; i < (int) a.size(); i++) {",
+          "javascript": "  for (let i = k + 1; i < a.length; i++) {"
+        }
+      },
+      "text": "Shifting from the front copies 20 into the next box, then copies that same 20 again, and again. 30 and 40 are overwritten and lost. Always move the boxes starting from the end.",
+      "frames": [
+        {"line":"start","vars":[["k",1],["x",15]],"checks":0,"views":[{"kind":"array","items":[10,20,30,40,null],"ptrs":{"k":1}}]},
+        {"line":"shift","vars":[["i",2],["a[i]",20],["moves",1]],"checks":1,"views":[{"kind":"array","items":[10,20,20,40,null],"ptrs":{"k":1,"i":2},"marks":{"2":"lit"}}]},
+        {"line":"shift","vars":[["i",3],["a[i]",20],["moves",2]],"checks":2,"views":[{"kind":"array","items":[10,20,20,20,null],"ptrs":{"k":1,"i":3},"marks":{"3":"lit"}}]},
+        {"line":"shift","vars":[["i",4],["a[i]",20],["moves",3]],"checks":3,"views":[{"kind":"array","items":[10,20,20,20,20],"ptrs":{"k":1,"i":4},"marks":{"4":"lit"}}]},
+        {"line":"put","vars":[["k",1],["x",15],["moves",3]],"checks":3,"views":[{"kind":"array","items":[10,15,20,20,20],"ptrs":{"k":1},"found":1}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Inserting at index k moves every box after k one place right.",
+    "Insert or delete near the front is O(n); at the end it is O(1).",
+    "Shift from the end backwards, or numbers get overwritten."
+  ],
+  "keyPoints": [
+    "A list has no gaps, so inserting at index k moves every box after k one place right.",
+    "Insert or delete near the front costs up to n moves: O(n). At the end it is O(1).",
+    "Shift starting from the last box; shifting from the front overwrites the numbers."
+  ],
+  "tryIt": {
+    "task": "Write insert_at(nums, k, x): give back the list with x put at index k (0 <= k <= length), shifting the boxes after it. The starter has a classic bug.",
+    "fn": "insert_at",
+    "params": [{"name":"nums","type":"long[]"},{"name":"k","type":"long"},{"name":"x","type":"long"}],
+    "returns": "long[]",
+    "tests": [[[[10,20,30],1,15],[10,15,20,30]],[[[1,2],0,9],[9,1,2]],[[[4,5],2,6],[4,5,6]]],
+    "hidden": [
+      [[[],0,7],[7]],
+      [[[1,2,3,4],2,0],[1,2,0,3,4]],
+      [[[5],0,5],[5,5]],
+      [[[1,2,3],3,4],[1,2,3,4]],
+      [[[8,8,9],1,1],[8,1,8,9]]
+    ],
+    "starter": {
+      "python": "def insert_at(nums, k, x):\n    nums.append(0)\n    for i in range(k + 1, len(nums)):\n        nums[i] = nums[i - 1]\n    nums[k] = x\n    return nums\n",
+      "javascript": "function insertAt(nums, k, x) {\n  nums.push(0);\n  for (let i = k + 1; i < nums.length; i++) {\n    nums[i] = nums[i - 1];\n  }\n  nums[k] = x;\n  return nums;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] insertAt(long[] nums, long k, long x) {\n        long[] b = Arrays.copyOf(nums, nums.length + 1);\n        for (int i = (int) k + 1; i < b.length; i++) {\n            b[i] = b[i - 1];\n        }\n        b[(int) k] = x;\n        return b;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertAt(vector<long long> nums, long long k, long long x) {\n        nums.push_back(0);\n        for (int i = (int) k + 1; i < (int) nums.size(); i++) {\n            nums[i] = nums[i - 1];\n        }\n        nums[k] = x;\n        return nums;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def insert_at(nums, k, x):\n    nums.append(0)\n    for i in range(len(nums) - 1, k, -1):\n        nums[i] = nums[i - 1]\n    nums[k] = x\n    return nums\n",
+      "javascript": "function insertAt(nums, k, x) {\n  nums.push(0);\n  for (let i = nums.length - 1; i > k; i--) {\n    nums[i] = nums[i - 1];\n  }\n  nums[k] = x;\n  return nums;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] insertAt(long[] nums, long k, long x) {\n        long[] b = Arrays.copyOf(nums, nums.length + 1);\n        for (int i = b.length - 1; i > k; i--) {\n            b[i] = b[i - 1];\n        }\n        b[(int) k] = x;\n        return b;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertAt(vector<long long> nums, long long k, long long x) {\n        nums.push_back(0);\n        for (int i = (int) nums.size() - 1; i > k; i--) {\n            nums[i] = nums[i - 1];\n        }\n        nums[k] = x;\n        return nums;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"range\\(\\s*k\\s*\\+\\s*1|i\\s*=\\s*(\\(int\\)\\s*)?k\\s*\\+\\s*1"},
+        "text": "Moving boxes from the front copies the same number over and over. Start at the last box and walk down to k + 1."
+      }
+    ],
+    "hint": "Trace [1, 2] with k = 0 and x = 9 by hand. Which box must move first?"
+  },
+  "practice": ["arrays-e9","arrays-e10","arrays-e20"]
+}

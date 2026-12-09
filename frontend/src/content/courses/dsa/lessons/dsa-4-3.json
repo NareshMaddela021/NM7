@@ -1,0 +1,198 @@
+{
+  "id": "dsa-4-3",
+  "course": "dsa",
+  "chapter": 4,
+  "n": 3,
+  "title": "Remove duplicates",
+  "minutes": 5,
+  "topic": "two-pointers",
+  "goal": "Keep one copy of each number of a sorted list, in place, with a read pointer and a write pointer.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"removeDuplicates","input":{"a":[2,2,3,5,5,5,8]}},
+    "trap": {"algo":"removeDuplicates","input":{"a":[]},"variant":"emptyBug"}
+  },
+  "race": {"mine":"Read and write pointers","simple":"Check against all kept","unit":"checks","other":21},
+  "code": {
+    "plain": [
+      ["empty","Empty list: nothing to keep, give back 0"],
+      ["start","write = 1 (the first number is always kept)"],
+      [null,"For each read from 1 to the end:"],
+      ["compare","    Is a[read] different from the last kept number?"],
+      ["write","        Yes: copy it to a[write], move write on"],
+      ["ret","Give back write: how many are kept"]
+    ],
+    "python": [
+      [null,"def count_unique(a):"],
+      [null,"    if len(a) == 0:"],
+      ["empty","        return 0"],
+      ["start","    write = 1"],
+      [null,"    for read in range(1, len(a)):"],
+      ["compare","        if a[read] != a[write - 1]:"],
+      ["write","            a[write] = a[read]"],
+      [null,"            write += 1"],
+      ["ret","    return write"]
+    ],
+    "java": [
+      [null,"int countUnique(long[] a) {"],
+      [null,"    if (a.length == 0) {"],
+      ["empty","        return 0;"],
+      [null,"    }"],
+      ["start","    int write = 1;"],
+      [null,"    for (int read = 1; read < a.length; read++) {"],
+      ["compare","        if (a[read] != a[write - 1]) {"],
+      ["write","            a[write] = a[read];"],
+      [null,"            write++;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return write;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int countUnique(vector<long long>& a) {"],
+      [null,"    if (a.empty()) {"],
+      ["empty","        return 0;"],
+      [null,"    }"],
+      ["start","    int write = 1;"],
+      [null,"    for (int read = 1; read < (int) a.size(); read++) {"],
+      ["compare","        if (a[read] != a[write - 1]) {"],
+      ["write","            a[write] = a[read];"],
+      [null,"            write++;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return write;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function countUnique(a) {"],
+      [null,"  if (a.length === 0) {"],
+      ["empty","    return 0;"],
+      [null,"  }"],
+      ["start","  let write = 1;"],
+      [null,"  for (let read = 1; read < a.length; read++) {"],
+      ["compare","    if (a[read] !== a[write - 1]) {"],
+      ["write","      a[write] = a[read];"],
+      [null,"      write++;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["ret","  return write;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Read and write",
+      "trace": [0,0],
+      "text": "The list is sorted, so equal numbers sit next to each other. Task: keep one copy of each number at the front, in place, and give back how many are kept. The first number is always kept, so write, the next free place, starts at 1.",
+      "frames": [
+        {"line":"start","vars":[["write",1]],"checks":0,"views":[{"kind":"array","items":[2,2,3,5,5,5,8],"ptrs":{"write":1}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Skip repeats, copy new numbers",
+      "trace": [1,3],
+      "text": "read looks at 2: the same as the last kept number, so skip it. read looks at 3: new! Copy it to the write place, and write moves on.",
+      "frames": [
+        {"line":"compare","vars":[["read",1],["write",1],["a[read]",2],["a[write-1]",2]],"checks":1,"views":[{"kind":"array","items":[2,2,3,5,5,5,8],"ptrs":{"read":1,"write":1},"win":[0,0],"marks":{"1":"dim"}}]},
+        {"line":"compare","vars":[["read",2],["write",1],["a[read]",3],["a[write-1]",2]],"checks":2,"views":[{"kind":"array","items":[2,2,3,5,5,5,8],"ptrs":{"read":2,"write":1},"win":[0,0],"marks":{"2":"ok"}}]},
+        {"line":"write","vars":[["read",2],["write",2]],"checks":2,"views":[{"kind":"array","items":[2,3,3,5,5,5,8],"ptrs":{"read":2,"write":2},"win":[0,1]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How many are kept?",
+      "trace": [4,8],
+      "reveal": [9,10],
+      "speed": "fast",
+      "text": "5 is new and is copied. The next two 5s are skipped. Now read looks at 8.",
+      "guess": {
+        "question": "What does count_unique give back?",
+        "options": ["3","4","7"],
+        "answer": 1,
+        "right": "Yes. 8 is new, so it is copied too: 2, 3, 5 and 8 are kept, 4 numbers.",
+        "wrong": "The kept numbers are 2, 3, 5 and, after this step, 8. That makes 4.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"compare","vars":[["read",3],["write",2],["a[read]",5],["a[write-1]",3]],"checks":3,"views":[{"kind":"array","items":[2,3,3,5,5,5,8],"ptrs":{"read":3,"write":2},"win":[0,1],"marks":{"3":"ok"}}]},
+        {"line":"write","vars":[["read",3],["write",3]],"checks":3,"views":[{"kind":"array","items":[2,3,5,5,5,5,8],"ptrs":{"read":3,"write":3},"win":[0,2]}]},
+        {"line":"compare","vars":[["read",4],["write",3],["a[read]",5],["a[write-1]",5]],"checks":4,"views":[{"kind":"array","items":[2,3,5,5,5,5,8],"ptrs":{"read":4,"write":3},"win":[0,2],"marks":{"4":"dim"}}]},
+        {"line":"compare","vars":[["read",5],["write",3],["a[read]",5],["a[write-1]",5]],"checks":5,"views":[{"kind":"array","items":[2,3,5,5,5,5,8],"ptrs":{"read":5,"write":3},"win":[0,2],"marks":{"5":"dim"}}]},
+        {"line":"compare","vars":[["read",6],["write",3],["a[read]",8],["a[write-1]",5]],"checks":6,"views":[{"kind":"array","items":[2,3,5,5,5,5,8],"ptrs":{"read":6,"write":3},"win":[0,2],"marks":{"6":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"write","vars":[["read",6],["write",4]],"checks":6,"views":[{"kind":"array","items":[2,3,5,8,5,5,8],"ptrs":{"read":6,"write":4},"win":[0,3]}]},
+        {"line":"ret","vars":[["answer",4]],"checks":6,"views":[{"kind":"array","items":[2,3,5,8,5,5,8],"ptrs":{"write":4},"win":[0,3]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "One walk, no extra list",
+      "trace": [10,10],
+      "race": {"n":1000000,"mine":999999,"other":499999500000},
+      "text": "read walks the list once and write only moves forward: n - 1 checks, O(n) time and O(1) extra memory. Checking each number against all the kept numbers would be about n times n / 2.",
+      "where": [
+        "Cleaning repeated entries from sorted data",
+        "Unique roll numbers from a sorted list",
+        "Merging sorted lists without repeats"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",4]],"checks":6,"views":[{"kind":"array","items":[2,3,5,8,5,5,8],"ptrs":{"write":4},"win":[0,3]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: the empty list",
+      "run": "trap",
+      "trace": [0,1],
+      "text": "For an empty list there is nothing to keep, but write starts at 1, so the answer comes out as 1. In real code a[write - 1] may even read a box that does not exist. Handle the empty list first.",
+      "frames": [
+        {"line":"start","vars":[["write",1]],"checks":0,"views":[{"kind":"array","items":[],"ptrs":{"write":1}}]},
+        {"line":"ret","vars":[["answer",1]],"checks":0,"views":[{"kind":"array","items":[],"ptrs":{"write":1}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "On a sorted list, repeats sit next to each other.",
+    "read walks every box; write marks where the next new number goes.",
+    "Handle the empty list before starting write at 1."
+  ],
+  "keyPoints": [
+    "On a sorted list, a new number is one that differs from the last kept number.",
+    "A read pointer walks every box; a write pointer marks the next free place for a new number.",
+    "It takes one walk: O(n) time and O(1) extra memory.",
+    "An empty list keeps 0 numbers: check for it before starting write at 1."
+  ],
+  "tryIt": {
+    "task": "Write count_unique(nums): nums is sorted. Keep one copy of each number at the front with read and write pointers, and give back how many numbers are kept. The starter has a classic bug.",
+    "fn": "count_unique",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long",
+    "tests": [[[[2,2,3,5,5,5,8]],4],[[[1,1,1]],1],[[[1,2,3]],3]],
+    "hidden": [[[[]],0],[[[7]],1],[[[-2,-2,0,0,0,4]],3],[[[1,1,2,2,3,3,3]],3]],
+    "starter": {
+      "python": "def count_unique(nums):\n    write = 1\n    for read in range(1, len(nums)):\n        if nums[read] != nums[write - 1]:\n            nums[write] = nums[read]\n            write += 1\n    return write\n",
+      "javascript": "function countUnique(nums) {\n  let write = 1;\n  for (let read = 1; read < nums.length; read++) {\n    if (nums[read] !== nums[write - 1]) {\n      nums[write] = nums[read];\n      write++;\n    }\n  }\n  return write;\n}\n",
+      "java": "class Solution {\n    public long countUnique(long[] nums) {\n        int write = 1;\n        for (int read = 1; read < nums.length; read++) {\n            if (nums[read] != nums[write - 1]) {\n                nums[write] = nums[read];\n                write++;\n            }\n        }\n        return write;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countUnique(vector<long long> nums) {\n        int write = 1;\n        for (int read = 1; read < (int) nums.size(); read++) {\n            if (nums[read] != nums[write - 1]) {\n                nums[write] = nums[read];\n                write++;\n            }\n        }\n        return write;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def count_unique(nums):\n    if len(nums) == 0:\n        return 0\n    write = 1\n    for read in range(1, len(nums)):\n        if nums[read] != nums[write - 1]:\n            nums[write] = nums[read]\n            write += 1\n    return write\n",
+      "javascript": "function countUnique(nums) {\n  if (nums.length === 0) return 0;\n  let write = 1;\n  for (let read = 1; read < nums.length; read++) {\n    if (nums[read] !== nums[write - 1]) {\n      nums[write] = nums[read];\n      write++;\n    }\n  }\n  return write;\n}\n",
+      "java": "class Solution {\n    public long countUnique(long[] nums) {\n        if (nums.length == 0) return 0;\n        int write = 1;\n        for (int read = 1; read < nums.length; read++) {\n            if (nums[read] != nums[write - 1]) {\n                nums[write] = nums[read];\n                write++;\n            }\n        }\n        return write;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countUnique(vector<long long> nums) {\n        if (nums.empty()) return 0;\n        int write = 1;\n        for (int read = 1; read < (int) nums.size(); read++) {\n            if (nums[read] != nums[write - 1]) {\n                nums[write] = nums[read];\n                write++;\n            }\n        }\n        return write;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[3]},
+        "text": "An empty list has 0 numbers to keep, but write starts at 1. Give back 0 for an empty list first."
+      }
+    ],
+    "hint": "What should happen when nums has no numbers at all?"
+  },
+  "practice": ["two-pointers-e4","two-pointers-e10","two-pointers-m4"]
+}
