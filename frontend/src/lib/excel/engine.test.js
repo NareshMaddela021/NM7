@@ -259,6 +259,59 @@ describe('the course functions', () => {
   });
 });
 
+describe('E2 functions (chapters 5 to 8)', () => {
+  it('WEEKNUM counts weeks from 1 January (Sunday or Monday start)', () => {
+    expect(ev('=WEEKNUM(DATE(2026,1,1))')).toBe(1);
+    expect(ev('=WEEKNUM(DATE(2026,1,3))')).toBe(1);
+    expect(ev('=WEEKNUM(DATE(2026,1,4))')).toBe(2);
+    expect(ev('=WEEKNUM(DATE(2026,1,4),2)')).toBe(1);
+    expect(ev('=WEEKNUM(DATE(2026,1,5),2)')).toBe(2);
+    expect(ev('=WEEKNUM(DATE(2026,4,15))')).toBe(16);
+    expect(ev('=WEEKNUM(DATE(2026,12,31))')).toBe(53);
+    expect(err('=WEEKNUM(DATE(2026,1,1),9)')).toBe('#NUM!');
+  });
+  it('WORKDAY skips weekends and holidays', () => {
+    expect(ev('=WORKDAY(DATE(2026,4,15),5)')).toBe(serial(2026, 4, 22));
+    expect(ev('=WORKDAY(DATE(2026,4,17),1)')).toBe(serial(2026, 4, 20));
+    expect(ev('=WORKDAY(DATE(2026,4,20),-1)')).toBe(serial(2026, 4, 17));
+    expect(ev('=WORKDAY(DATE(2026,4,15),5,DATE(2026,4,20))')).toBe(serial(2026, 4, 23));
+    expect(ev('=WORKDAY(DATE(2026,4,15),0)')).toBe(serial(2026, 4, 15));
+  });
+  it('XMATCH finds the position, exact by default', () => {
+    expect(ev('=XMATCH("Meena",A2:A6)')).toBe(3);
+    expect(ev('=XMATCH("meena",A2:A6)')).toBe(3);
+    expect(ev('=XMATCH("Delhi",B2:B6,0,-1)')).toBe(5);
+    expect(err('=XMATCH("Zara",A2:A6)')).toBe('#N/A');
+    expect(ev('=XMATCH(1000,C2:C5,-1)')).toBe(2);
+    expect(ev('=XMATCH(1000,C2:C5,1)')).toBe(1);
+    expect(ev('=XMATCH("K*",A2:A6,2)')).toBe(4);
+    expect(ev('=XMATCH("Grade",A1:F1)')).toBe(5);
+  });
+  it('SUMIFS and AVERAGEIFS need the sum range the same size as the tested ranges', () => {
+    expect(err('=SUMIFS(B2:B6,F2,C2:C6)')).toBe('#VALUE!');
+    expect(err('=SUMIFS(C2:C5,B2:B6,"Pune")')).toBe('#VALUE!');
+    expect(err('=AVERAGEIFS(C2:C4,B2:B6,"Pune")')).toBe('#VALUE!');
+    expect(ev('=SUMIFS(A2:A6,B2:B6,"Pune")')).toBe(0);
+  });
+  it('TEXTBEFORE and TEXTAFTER count from the right with a minus instance', () => {
+    expect(ev('=TEXTAFTER("Sai Kiran Reddy"," ",-1)')).toBe('Reddy');
+    expect(ev('=TEXTBEFORE("Sai Kiran Reddy"," ",-1)')).toBe('Sai Kiran');
+    expect(ev('=TEXTAFTER("Sai Kiran Reddy"," ",-2)')).toBe('Kiran Reddy');
+    expect(ev('=TEXTAFTER("Sai Kiran Reddy"," ",2)')).toBe('Reddy');
+    expect(err('=TEXTAFTER("Sai Kiran Reddy"," ",-3)')).toBe('#N/A');
+    expect(err('=TEXTAFTER("Sai Kiran Reddy"," ",0)')).toBe('#VALUE!');
+    expect(ev('=TEXTBEFORE("a--b--c","--",-1)')).toBe('a--b');
+  });
+  it('CLEAN, CHAR and CODE', () => {
+    expect(ev('=CLEAN("a"&CHAR(10)&"b")')).toBe('ab');
+    expect(ev('=LEN("a"&CHAR(10)&"b")')).toBe(3);
+    expect(ev('=CHAR(65)')).toBe('A');
+    expect(ev('=CODE("apple")')).toBe(97);
+    expect(err('=CODE("")')).toBe('#VALUE!');
+    expect(err('=CHAR(0)')).toBe('#VALUE!');
+  });
+});
+
 // E3 (chapter 11, the analyst toolkit): results taken from Excel (Microsoft 365) for the same formulas.
 describe('E3: PMT, TAKE and UNIQUE options', () => {
   const s = () => makeSheet({ rows: [['City', 'Sales'], ['Pune', 1200], ['Delhi', 800], ['Pune', 1500], ['Agra', 400]] });

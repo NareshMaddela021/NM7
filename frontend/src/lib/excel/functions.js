@@ -250,18 +250,18 @@ def('TEXT', ([v, f]) => {
   if (typeof x === 'boolean') return x ? 'TRUE' : 'FALSE';
   return formatValue(x ?? 0, S(f));
 }, { min: 2, max: 2, lift: true });
-def('TEXTBEFORE', ([t, d, k]) => {
-  const s = S(t); const del = S(d); const n = k === undefined ? 1 : I(k);
-  let at = -1;
-  for (let j = 0; j < n; j += 1) { at = s.indexOf(del, at + 1); if (at < 0) throw ERR['#N/A']; }
-  return s.slice(0, at);
-}, { min: 2, max: 3, lift: true });
-def('TEXTAFTER', ([t, d, k]) => {
-  const s = S(t); const del = S(d); const n = k === undefined ? 1 : I(k);
-  let at = -1;
-  for (let j = 0; j < n; j += 1) { at = s.indexOf(del, at + 1); if (at < 0) throw ERR['#N/A']; }
-  return s.slice(at + del.length);
-}, { min: 2, max: 3, lift: true });
+/** Where the nth delimiter starts: n counts from the left, a minus n from the right (-1 is the last); 0 is #VALUE!. */
+function nthDelim(s, del, n) {
+  if (n === 0) throw ERR['#VALUE!'];
+  let at = n > 0 ? -1 : s.length + 1;
+  for (let j = 0; j < Math.abs(n); j += 1) {
+    at = n > 0 ? s.indexOf(del, at + 1) : (at - 1 < 0 ? -1 : s.lastIndexOf(del, at - 1));
+    if (at < 0) throw ERR['#N/A'];
+  }
+  return at;
+}
+def('TEXTBEFORE', ([t, d, k]) => { const s = S(t); return s.slice(0, nthDelim(s, S(d), k === undefined ? 1 : I(k))); }, { min: 2, max: 3, lift: true });
+def('TEXTAFTER', ([t, d, k]) => { const s = S(t); const del = S(d); return s.slice(nthDelim(s, del, k === undefined ? 1 : I(k)) + del.length); }, { min: 2, max: 3, lift: true });
 def('TEXTSPLIT', (vals) => {
   const s = S(vals[0]); const d = S(vals[1]);
   if (!d) throw ERR['#VALUE!'];
@@ -475,9 +475,11 @@ function passing(pairs) {
   return { ok: out, h, w };
 }
 const pairsOf = (vals, from) => { const p = []; for (let k = from; k + 1 < vals.length; k += 2) p.push([vals[k], vals[k + 1]]); if ((vals.length - from) % 2) throw ERR['#VALUE!']; return p; };
-/** The numbers of `target` (same shape as the tested range) where ok is true. */
-function chosen(target, ok, h, w) {
+/** The numbers of `target` (same shape as the tested range) where ok is true. The *IFS functions (strict) need the
+ *  same shape, else #VALUE! like Excel; SUMIF and AVERAGEIF do not. */
+function chosen(target, ok, h, w, strict = false) {
   const t = asArr(target);
+  if (strict && (t.h !== h || t.w !== w)) throw ERR['#VALUE!'];
   const out = [];
   for (let r = 0; r < h; r += 1) {
     for (let c = 0; c < w; c += 1) {
@@ -492,12 +494,12 @@ function chosen(target, ok, h, w) {
 def('COUNTIF', (vals) => passing([[vals[0], vals[1]]]).ok.filter(Boolean).length, { min: 2, max: 2 });
 def('COUNTIFS', (vals) => passing(pairsOf(vals, 0)).ok.filter(Boolean).length, { min: 2 });
 def('SUMIF', (vals) => { const { ok, h, w } = passing([[vals[0], vals[1]]]); return chosen(given(vals, 2) ? vals[2] : vals[0], ok, h, w).reduce((a, b) => a + b, 0); }, { min: 2, max: 3 });
-def('SUMIFS', (vals) => { const { ok, h, w } = passing(pairsOf(vals, 1)); return chosen(vals[0], ok, h, w).reduce((a, b) => a + b, 0); }, { min: 3 });
+def('SUMIFS', (vals) => { const { ok, h, w } = passing(pairsOf(vals, 1)); return chosen(vals[0], ok, h, w, true).reduce((a, b) => a + b, 0); }, { min: 3 });
 const avg = (n) => { if (!n.length) throw ERR['#DIV/0!']; return n.reduce((a, b) => a + b, 0) / n.length; };
 def('AVERAGEIF', (vals) => { const { ok, h, w } = passing([[vals[0], vals[1]]]); return avg(chosen(given(vals, 2) ? vals[2] : vals[0], ok, h, w)); }, { min: 2, max: 3 });
-def('AVERAGEIFS', (vals) => { const { ok, h, w } = passing(pairsOf(vals, 1)); return avg(chosen(vals[0], ok, h, w)); }, { min: 3 });
-def('MAXIFS', (vals) => { const { ok, h, w } = passing(pairsOf(vals, 1)); const n = chosen(vals[0], ok, h, w); return n.length ? Math.max(...n) : 0; }, { min: 3 });
-def('MINIFS', (vals) => { const { ok, h, w } = passing(pairsOf(vals, 1)); const n = chosen(vals[0], ok, h, w); return n.length ? Math.min(...n) : 0; }, { min: 3 });
+def('AVERAGEIFS', (vals) => { const { ok, h, w } = passing(pairsOf(vals, 1)); return avg(chosen(vals[0], ok, h, w, true)); }, { min: 3 });
+def('MAXIFS', (vals) => { const { ok, h, w } = passing(pairsOf(vals, 1)); const n = chosen(vals[0], ok, h, w, true); return n.length ? Math.max(...n) : 0; }, { min: 3 });
+def('MINIFS', (vals) => { const { ok, h, w } = passing(pairsOf(vals, 1)); const n = chosen(vals[0], ok, h, w, true); return n.length ? Math.min(...n) : 0; }, { min: 3 });
 
 /* ---------- dynamic arrays (they spill) ---------- */
 
@@ -547,6 +549,55 @@ def('SEQUENCE', (vals) => {
   if (h < 1 || w < 1) throw ERR['#CALC!'];
   return new Arr(Array.from({ length: h }, (_, r) => Array.from({ length: w }, (__, c) => start + (r * w + c) * step)));
 }, { min: 1, max: 4 });
+
+/* ---------- E2: dates, lookups and cleaning (chapters 5 to 8) ---------- */
+
+def('WEEKNUM', ([d, t]) => {
+  const n = D(d); const type = t === undefined ? 1 : I(t);
+  if (type !== 1 && type !== 2) throw ERR['#NUM!'];
+  const jan1 = serial(fromSerial(n).y, 1, 1);
+  const back = type === 1 ? weekday1(jan1) - 1 : (weekday1(jan1) + 5) % 7; // days back to the week's first day
+  return Math.floor((n - (jan1 - back)) / 7) + 1;
+}, { min: 1, max: 2, lift: true });
+def('WORKDAY', (vals) => {
+  let d = D(one(vals[0])); let left = I(one(vals[1]));
+  const off = new Set(given(vals, 2) ? numbers([asArr(vals[2])]).map(Math.floor) : []);
+  const step = left < 0 ? -1 : 1;
+  while (left !== 0) {
+    d += step;
+    const w = weekday1(d);
+    if (w !== 1 && w !== 7 && !off.has(d)) left -= step;
+  }
+  return d;
+}, { min: 2, max: 3 });
+def('XMATCH', (vals) => {
+  const x = noErr(one(vals[0])); const a = asArr(vals[1]);
+  if (a.h > 1 && a.w > 1) throw ERR['#VALUE!'];
+  const mode = given(vals, 2) ? I(one(vals[2])) : 0;
+  const search = given(vals, 3) ? I(one(vals[3])) : 1;
+  if (![0, -1, 1, 2].includes(mode) || ![1, -1].includes(search)) throw ERR['#VALUE!'];
+  const list = vector(a);
+  const order = list.map((_, j) => j);
+  if (search < 0) order.reverse();
+  let k = order.find((j) => same(list[j], x, mode === 2));
+  if (k === undefined && mode !== 0 && mode !== 2) {
+    let best = -1;
+    for (const j of order) {
+      const v = list[j];
+      if (blank(v) || typeof v !== typeof x) continue;
+      const c = compare(v, x);
+      if (mode === -1 && c < 0 && (best < 0 || compare(v, list[best]) > 0)) best = j;
+      if (mode === 1 && c > 0 && (best < 0 || compare(v, list[best]) < 0)) best = j;
+    }
+    if (best >= 0) k = best;
+  }
+  if (k === undefined) throw ERR['#N/A'];
+  return k + 1;
+}, { min: 2, max: 4 });
+// eslint-disable-next-line no-control-regex
+def('CLEAN', ([t]) => S(t).replace(/[\x00-\x1f]/g, ''), { min: 1, max: 1, lift: true });
+def('CHAR', ([n]) => { const k = I(n); if (k < 1 || k > 255) throw ERR['#VALUE!']; return String.fromCharCode(k); }, { min: 1, max: 1, lift: true });
+def('CODE', ([t]) => { const s = S(t); if (!s) throw ERR['#VALUE!']; return s.charCodeAt(0); }, { min: 1, max: 1, lift: true });
 
 /* ---------- E3: the analyst toolkit (chapter 11) ---------- */
 

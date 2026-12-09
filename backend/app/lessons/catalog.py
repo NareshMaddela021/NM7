@@ -295,7 +295,46 @@ PRACTICE.update(
     }
 )  # fmt: skip
 # ---- end E1 ----
-# (E2's block, Excel chapters 5 to 8, goes here, between "end E1" and E3, when it lands.)
+# ---- E2: Excel chapters 5 to 8 (dates, lookups, conditions, cleaning); Practise items are Medium tasks.
+LESSONS["excel"] += (
+    "excel-5-1",
+    "excel-5-2",
+    "excel-5-3",
+    "excel-6-1",
+    "excel-6-2",
+    "excel-6-3",
+    "excel-6-4",
+    "excel-6-5",
+    "excel-7-1",
+    "excel-7-2",
+    "excel-7-3",
+    "excel-7-4",
+    "excel-8-1",
+    "excel-8-2",
+    "excel-8-3",
+    "excel-8-4",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-5-1": ("excel-m1", "excel-m2", "excel-m3"),
+        "excel-5-2": ("excel-m4", "excel-m5", "excel-m6"),
+        "excel-5-3": ("excel-m7", "excel-m8", "excel-m9"),
+        "excel-6-1": ("excel-m10", "excel-m11", "excel-m12"),
+        "excel-6-2": ("excel-m13", "excel-m14", "excel-m15"),
+        "excel-6-3": ("excel-m16", "excel-m17", "excel-m18"),
+        "excel-6-4": ("excel-m19", "excel-m20", "excel-m21"),
+        "excel-6-5": ("excel-m22", "excel-m23", "excel-m24"),
+        "excel-7-1": ("excel-m25", "excel-m26", "excel-m27"),
+        "excel-7-2": ("excel-m28", "excel-m29", "excel-m30"),
+        "excel-7-3": ("excel-m31", "excel-m32", "excel-m33"),
+        "excel-7-4": ("excel-m34", "excel-m35", "excel-m36"),
+        "excel-8-1": ("excel-m37", "excel-m38", "excel-m39"),
+        "excel-8-2": ("excel-m40", "excel-m41", "excel-m42"),
+        "excel-8-3": ("excel-m43", "excel-m44", "excel-m45"),
+        "excel-8-4": ("excel-m46", "excel-m47", "excel-m48"),
+    }
+)  # fmt: skip
+# ---- end E2 ----
 # ---- E3: Excel chapters 9 to 11 (pivot tables, charts and dashboards, analyst toolkit; Practise items are the Hard
 # tasks, content/excel/tasks/hard.json), the 11 chapter quizzes (answers in quiz_keys.json) and the certificate (every
 # one of the 49 lessons and every quiz). Lessons are kept in course order whatever order the blocks add them in.
@@ -338,6 +377,40 @@ PRACTICE.update(
 )  # fmt: skip
 QUIZZES["excel"] = {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
 # ---- end E3 ----
+
+# ---- W1: How the web works and APIs, chapters 0 to 3 (16 of its 44 lessons; W2 adds 4 to 6, W3 7 to 9, the quizzes
+# and the certificate). Its Practise is API practice tasks (frontend content/courses/web/practice, checks in
+# app/practice_api/tasks): a lesson is done only once one of its 3 tasks is solved on the server (router.finish reads
+# api_practice for the courses in API_PRACTICE_COURSES instead of coding_progress).
+API_PRACTICE_COURSES = {"web"}
+PLANNED["web"] = 44
+LESSONS["web"] = (
+    "web-0-1", "web-0-2", "web-0-3", "web-0-4",
+    "web-1-1", "web-1-2", "web-1-3", "web-1-4",
+    "web-2-1", "web-2-2", "web-2-3", "web-2-4", "web-2-5",
+    "web-3-1", "web-3-2", "web-3-3",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "web-0-1": ("api-e1", "api-e2", "api-e3"),
+        "web-0-2": ("api-e9", "api-e4", "api-e5"),
+        "web-0-3": ("api-e1", "api-e4", "api-e10"),
+        "web-0-4": ("api-e10", "api-e12", "api-e18"),
+        "web-1-1": ("api-e4", "api-e5", "api-e9"),
+        "web-1-2": ("api-e7", "api-e6", "api-e1"),
+        "web-1-3": ("api-e1", "api-e7", "api-e9"),
+        "web-1-4": ("api-e2", "api-e3", "api-e9"),
+        "web-2-1": ("api-e4", "api-e6", "api-e8"),
+        "web-2-2": ("api-e19", "api-e25", "api-e28"),
+        "web-2-3": ("api-e6", "api-e8", "api-e33"),
+        "web-2-4": ("api-e23", "api-e31", "api-e32"),
+        "web-2-5": ("api-e20", "api-e22", "api-e24"),
+        "web-3-1": ("api-e4", "api-e6", "api-e7"),
+        "web-3-2": ("api-e2", "api-e11", "api-e14"),
+        "web-3-3": ("api-e16", "api-e15", "api-e18"),
+    }
+)  # fmt: skip
+# ---- end W1 ----
 
 
 def course_of(lesson: str) -> str | None:

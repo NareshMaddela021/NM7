@@ -1,0 +1,255 @@
+{
+ "id": "web-3-3",
+ "course": "web",
+ "chapter": 3,
+ "n": 3,
+ "title": "One page, many requests",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "Why opening one page sends many requests, and how developers see them all in a waterfall.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "asset",
+  "waterfall",
+  "Network tab"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "One page is many files",
+   "text": "Opening a page is rarely one request. The HTML points to assets: CSS files, JavaScript files, images and fonts. Each asset is its own request and response.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs",
+      "lock": true
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /style.css",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /app.js",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /logo.png",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Side by side",
+   "text": "The browser does not wait for each file before asking for the next one. It sends several requests at once, so the page appears sooner.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "style.css",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "app.js",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "logo.png",
+      "kind": "ok"
+     }
+    },
+    {
+     "page": {
+      "kind": "loading"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The data comes last",
+   "text": "Once the JavaScript runs, it often asks for data, like GET /api/jobs, and then draws the job cards. That is why cards can appear a moment after the rest of the page.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "jobs",
+      "kind": "data"
+     }
+    },
+    {
+     "page": {
+      "kind": "cards",
+      "items": [
+       {
+        "title": "Data analyst",
+        "meta": "Brightleaf Analytics, Hyderabad"
+       },
+       {
+        "title": "Frontend developer",
+        "meta": "Pixelnest Labs, Bengaluru"
+       },
+       {
+        "title": "Backend developer",
+        "meta": "Cloudkettle, Pune"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Count the requests",
+   "text": "A page has 1 HTML file, 2 CSS files, 3 JavaScript files and 4 images.",
+   "frames": [],
+   "guess": {
+    "question": "How many requests does the browser send to load it?",
+    "options": [
+     "1",
+     "4",
+     "10"
+    ],
+    "answer": 2,
+    "right": "1 + 2 + 3 + 4 = 10: one request per file.",
+    "wrong": "Every file is its own request: 1 + 2 + 3 + 4 = 10."
+   }
+  },
+  {
+   "label": "concept",
+   "title": "The waterfall",
+   "text": "Developers open the Network tab in the browser's developer tools (F12) to see every request as one bar in a waterfall: when it started and how long it took.",
+   "frames": [
+    {
+     "timing": {
+      "dns": 20,
+      "connect": 40,
+      "request": 10,
+      "server": 80,
+      "download": 30
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: one slow file holds up the page",
+   "text": "A huge image or a slow JavaScript file can hold up everything after it. When a page feels slow, look for the longest bar in the waterfall first, before blaming the server.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "big-banner.png (4 MB, slow)",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "browser": "waiting for one big file"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "One page means many requests: HTML, then its assets, then data.",
+  "The browser asks for several at once.",
+  "The Network tab's waterfall shows the slow one."
+ ],
+ "keyPoints": [
+  "Asset: a file the page needs besides its HTML.",
+  "Each asset is one request.",
+  "Look for the longest bar in the waterfall."
+ ],
+ "tryIt": {
+  "task": "Pages often ask for a few items at a time. Ask the practice server for only the first 2 jobs: end the address with jobs?limit=2.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs",
+   "query": {
+    "limit": "2"
+   },
+   "status": 200,
+   "body": {
+    "length": 2
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "query"
+    },
+    "text": "That is every job. Add ?limit=2 after jobs."
+   },
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "limit must be a number from 1 to 50, like limit=2."
+   }
+  ],
+  "hint": "The end of the address should read jobs?limit=2",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs?limit=2",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-e16",
+  "api-e15",
+  "api-e18"
+ ]
+}

@@ -163,7 +163,7 @@ def test_dpdp_retention_erase_and_export():
     assert "Courses chapter quizzes" in legal and "Show my course certificates" in legal
 
 
-async def test_excel_quizzes_and_certificate_work_like_sql(monkeypatch):
+async def test_excel_quizzes_and_certificate_work_like_sql():
     """Excel for data analysts (E3): 11 chapter quizzes marked on the server from quiz_keys.json, 10 points once each,
     every question points at a lesson of its chapter, and the certificate with its share card once all 49 lessons (E1,
     E2 and E3) are live, done, and every quiz is passed. Off the Job Profile until the student turns it on."""
@@ -180,7 +180,7 @@ async def test_excel_quizzes_and_certificate_work_like_sql(monkeypatch):
     assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("excel-q9")
     assert db[COURSE_QUIZZES].docs[f"{UID}:excel-q9"]["course"] == "excel"
     every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
-    monkeypatch.setitem(C.LESSONS, "excel", every)  # as it will be once E1 and E2 have every chapter live
+    assert C.LESSONS["excel"] == every and len(every) == C.PLANNED["excel"] == 49  # E1, E2 and E3 all live
     for lesson in every:
         doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
         await db[LESSON_PROGRESS].insert_one(doc)

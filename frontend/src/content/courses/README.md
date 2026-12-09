@@ -391,6 +391,12 @@ value, formula, arrow or tracker line on screen can never be wrong. The browser 
 | `key` | text or null | a key chip (Ctrl+D, Ctrl+Shift+L) |
 | `wait` | seconds | a pause |
 
+E2 adds five actions in `lib/excel/actionsE2.js` (registered with `registerAction`, loaded by `steps.js`): `dropdown`
+(cell, `list` range or items, `pick` or `typed`: the Data validation list, drawn by the `list` view in
+`ExcelListView.jsx`), `dedupe` (range with header, `by` columns: Remove duplicates), `split` (one column, `by`
+delimiter, `into` column: Text to columns), `insertCol` (column, `header`, `values`: references move, a typed VLOOKUP
+column number does not) and `erase` (range).
+
 E3: pivot and chart scenes plug in with `registerAction(name, fn)` in `lib/excel/recorder.js` (they put
 `snapshot.views: [{kind, ...}]`) and one line in `pages/me/courses/excelViews.js` (`XL_VIEWS.<kind> = Component`), drawn
 under the sheet. Snapshot fields are listed at the top of `recorder.js`.
@@ -438,3 +444,80 @@ user:task`: last formula, tries, solved, solved_at; retention `excel_tasks` 3 ye
   `engine.test.js`, new recorder actions via `registerAction` in a new file, new views in `excelViews.js`.
 - Leave as they are unless a bug: `LessonPage.jsx`, `LiveSheet.jsx`, `ExcelGrid.jsx`, `judge.js`, `sheet.js`,
   `formula.js`, the backend `excel.py` and the DPDP lines.
+
+# How the web works and APIs (course `web`)
+
+Same lesson page, flow and server rules as SQL and DSA (Step through, Try it, Practise, hidden Video slot, Key points,
+5 points once, the lesson done only once a practice task is solved on the server). 10 chapters numbered 0 to 9
+(`"chapterBase": 0` in `web/course.json`; use `chapterOf(course, n)` from `lib/lessons`, never `chapters[n - 1]`), 44
+planned lessons. W1 has chapters 0 to 3 (16 lessons) and the Easy API tasks; W2 adds chapters 4 to 6 and the Medium
+tasks, W3 chapters 7 to 9, the Hard tasks, the chapter quizzes, the certificate and the connections.
+`src/lib/lessons/web/webLessons.test.js` checks every web lesson.
+
+## A web lesson file
+
+```json
+{ "id": "web-3-1", "course": "web", "chapter": 3, "n": 1, "title": "...", "minutes": 5, "level": "beginner",
+  "goal": "...", "scene": "web", "video": null,
+  "newWords": ["millisecond", "connection", "round trip"],
+  "nodes": ["browser", "dns", "server", "db"],
+  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+               "frames": [{ "address": { "text": "nm7.si/jobs", "lock": true }, "typing": true }],
+               "guess": { "question": "...", "options": ["..."], "answer": 0, "right": "...", "wrong": "..." },
+               "revealFrames": [{ "msg": { "from": "browser", "to": "dns", "label": "where is nm7.si?", "kind": "ask" } }] } ],
+  "recap": ["..."], "keyPoints": ["2 to 4"],
+  "tryIt": { "task": "...", "start": { "method": "GET", "url": "https://practice.nm7.si/api/jobs", "headers": [], "body": "" },
+             "check": { "method": "GET", "path": "/api/jobs/2", "status": 200, "body": { "has": { "id": 2 } } },
+             "hints": [{ "when": { "path": "^/api/jobs$" }, "text": "..." }, { "when": { "status": 404 }, "text": "..." }],
+             "hint": "...", "solution": { "method": "GET", "url": "https://practice.nm7.si/api/jobs/2", "headers": [], "body": "" } },
+  "practice": ["api-e4", "api-e6", "api-e7"],
+  "mcqs": ["apt-networking-security-e9"] }
+```
+
+- Frames: the fields are listed at the top of `src/lib/lessons/web/play.js` (nodes, address with the https lock, notes,
+  wire = the On the wire panel as real HTTP text, timing = DNS, connect, request, server, download in ms, page, and a
+  one-frame `msg` that flies between two boxes and makes the box it reaches glow). Drawn by
+  `src/pages/me/courses/WebScene.jsx`; reduced motion shows each frame's end at once, and on a phone the stage, the
+  wire panel and the timing bar stack.
+- Every lesson has a Guess step and a Trap step, 2 to 4 key points, a Try it on the request tester and 3 practice tasks.
+- `mcqs`: optional links to existing Aptitude questions (Networking and security) only; never new questions here.
+
+## New words and the "from zero" glossary
+
+`web/glossary/ch<N>.json` lists each term, the lesson that teaches it and its plain meaning (aliases allowed). A
+lesson's `newWords` is exactly its glossary terms and shows at the top of the lesson. The test fails when any step,
+recap, key point, Try it text or hint uses a term (whole word or phrase, any letter case, plural s/es) before the
+lesson that teaches it. Words with a `/` (paths such as /api/jobs) are not read as words. `web/glossary/allow.json`
+is the small allowlist of everyday words that are also terms (get, post, put, delete): those count only when written
+in capitals as the method. Keep it small and say why for each. A term is taught once: HTTPS, URL, path and JSON are
+already taught in chapters 1 and 2.
+
+## The request tester and the practice API
+
+The tester (`src/pages/me/courses/RequestTester.jsx`: method GET, POST, PUT, DELETE, URL, headers, JSON body, Send,
+Reset, the answer with status, headers and body) sends every request to nm7's own API, `POST /api/practice-api/send`
+(backend `app/practice_api`). The lessons show the address `https://practice.nm7.si/api/...`; no such domain is needed
+or called: the tester puts the method, address, headers and body in one envelope, and the backend answers that address
+from the signed-in student's own sandbox (`sandbox.py`, pure functions, fake jobs, students and applications only,
+never a real collection). The envelope also keeps the student's own headers (Authorization) apart from nm7's sign-in.
+Any other host answers `unknown_host`. Limits: a body of at most 4 KB (413), at most 50 items per list (409), 20
+headers, 30 requests a minute and 1000 a day. Reset puts the sandbox back to the starting data.
+
+Try it is judged in the browser (`src/lib/lessons/web/judge.js`); practice tasks are judged on the server
+(`app/practice_api/judge.py`). Both read the same `check` (method, path or pathRe, query or noQuery, requestHeaders,
+status, headers, body, after) and both run `web/judge-cases.json`, so they always agree.
+
+## The API practice bank
+
+Split in two so the server never sends a right answer to the browser: the words (`title`, `task`, `start`, `hint`) in
+`web/practice/<level>.json`, and the check with one right and one wrong request (and an optional `setup`) in backend
+`app/practice_api/tasks/<level>.json`. Ids are `api-e<n>`, `api-m<n>`, `api-h<n>`; a test checks both files list the
+same ids, that every right request passes on a fresh sandbox and every wrong one fails. Practice at
+`/me/practice/api`; a solve is saved in `api_practice` and counts for lesson done (`catalog.API_PRACTICE_COURSES`).
+
+## Stored data (DPDP)
+
+- `practice_api_sandbox`: one student's changed fake data. Deleted 7 days after the last change (owner can set 1 to 30;
+  a TTL index at 30 days), erased with the account, in Download my data.
+- `api_practice`: which API tasks a student solved, when and how many tries. Kept 3 years after the last change (90
+  days to 5 years), erased with the account, in Download my data.
