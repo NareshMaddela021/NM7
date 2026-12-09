@@ -251,9 +251,33 @@ PRACTICE.update(
 # done only once one is answered right (router.finish reads aptitude_answers for this course).
 PLANNED["aptitude"] = 46
 PRACTICE_STORE = {"aptitude": "aptitude"}  # course -> where its practice solves are kept (default: coding_progress)
-LESSONS["aptitude"] = ("aptitude-4-1",)  # fmt: skip
+LESSONS["aptitude"] = (
+    "aptitude-0-1", "aptitude-0-2", "aptitude-0-3", "aptitude-0-4", "aptitude-0-5",
+    "aptitude-1-1", "aptitude-1-2", "aptitude-1-3", "aptitude-1-4", "aptitude-2-1",
+    "aptitude-2-2", "aptitude-2-3", "aptitude-2-4", "aptitude-2-5", "aptitude-3-1",
+    "aptitude-3-2", "aptitude-3-3", "aptitude-3-4", "aptitude-3-5", "aptitude-4-1",
+)  # fmt: skip
 PRACTICE.update(
     {
+        "aptitude-0-1": ("apt-number-basics-e1", "apt-number-basics-e2", "apt-number-basics-m1"),
+        "aptitude-0-2": ("apt-number-basics-e3", "apt-number-basics-e4", "apt-number-basics-m2"),
+        "aptitude-0-3": ("apt-percentages-e1", "apt-percentages-e3", "apt-percentages-e15"),
+        "aptitude-0-4": ("apt-number-basics-e5", "apt-number-basics-e6", "apt-number-basics-m3"),
+        "aptitude-0-5": ("apt-number-basics-e7", "apt-number-basics-e8", "apt-number-basics-m4"),
+        "aptitude-1-1": ("apt-number-system-e1", "apt-number-system-e2", "apt-number-system-m1"),
+        "aptitude-1-2": ("apt-number-system-e3", "apt-number-system-e4", "apt-number-system-m2"),
+        "aptitude-1-3": ("apt-number-system-e5", "apt-number-system-e6", "apt-number-system-m3"),
+        "aptitude-1-4": ("apt-number-system-e7", "apt-number-system-e8", "apt-number-system-m4"),
+        "aptitude-2-1": ("apt-percentages-e2", "apt-percentages-e13", "apt-percentages-e33"),
+        "aptitude-2-2": ("apt-percentages-e5", "apt-percentages-e6", "apt-percentages-e8"),
+        "aptitude-2-3": ("apt-percentages-e30", "apt-percentages-e28", "apt-percentages-m3"),
+        "aptitude-2-4": ("apt-profit-loss-e1", "apt-profit-loss-e2", "apt-profit-loss-e13"),
+        "aptitude-2-5": ("apt-profit-loss-e6", "apt-profit-loss-e7", "apt-profit-loss-e8"),
+        "aptitude-3-1": ("apt-ratio-proportion-e18", "apt-ratio-proportion-e24", "apt-ratio-proportion-e6"),
+        "aptitude-3-2": ("apt-ratio-proportion-e1", "apt-ratio-proportion-e12", "apt-ratio-proportion-e19"),
+        "aptitude-3-3": ("apt-averages-ages-e1", "apt-averages-ages-e4", "apt-averages-ages-e5"),
+        "aptitude-3-4": ("apt-averages-ages-e11", "apt-averages-ages-e13", "apt-averages-ages-e15"),
+        "aptitude-3-5": ("apt-ratio-proportion-m9", "apt-ratio-proportion-e15", "apt-ratio-proportion-e36"),
         "aptitude-4-1": ("apt-time-work-e1", "apt-time-work-e11", "apt-time-work-e7"),
     }
 )  # fmt: skip
