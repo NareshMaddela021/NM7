@@ -12,6 +12,7 @@ import { onSlow } from './services/http';
 import { reportError } from './lib/monitoring';
 import { rememberCode } from './lib/codeLink';
 import { isLandingSlug } from './lib/seo/landing';
+import './lib/contestsC2'; // C2: registers the Aptitude Sprint and SQL Challenge pages with the Contests page (kindPage)
 
 // Batch C item 26: while a page's file loads (the old page stays on screen meanwhile), a thin bar runs at the top.
 let loads = 0;

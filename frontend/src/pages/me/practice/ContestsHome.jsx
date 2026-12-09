@@ -10,6 +10,7 @@ import { LIVE } from '../../../services/http';
 import { useToast } from '../../../components/ui';
 import { IcArrowRight, IcBell, IcCalendar, IcClock, IcFlag, IcTrophy } from '../../../components/icons';
 import { LEVEL_NAME, PHASE_NAME, contestPath, countdown, getContests, kindPage, register, setAnonymous, unregister } from '../../../lib/contests';
+import '../../../lib/contestsC2'; // the Aptitude Sprint and SQL Challenge open on their own pages (registerKindPage)
 import '../../../styles/contests.css';
 
 /** Counts a number of seconds down once a second from the server's value; calls onZero once at zero. */

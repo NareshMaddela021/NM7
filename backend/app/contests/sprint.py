@@ -62,6 +62,7 @@ def choice_of(answer: dict[str, Any] | None) -> int | None:
 
 class Aptitude:
     key = "aptitude"
+    sandbox = False  # checked on this server: Validate needs no code sandbox
 
     def check(self, p: dict[str, Any]) -> list[str]:
         out = []
@@ -170,6 +171,12 @@ APTITUDE = K.register(
         minutes=WEEKLY_SPRINT.minutes,
         problems=QUESTIONS,
         title=_title,
-        extra={"page": "sprint", "every": "Every Wednesday, 8:00-8:30 pm IST", "right": RIGHT, "wrong": -WRONG},
+        extra={
+            "page": "sprint",
+            "hidden_verdicts": True,
+            "every": "Every Wednesday, 8:00-8:30 pm IST",
+            "right": RIGHT,
+            "wrong": -WRONG,
+        },
     )
 )

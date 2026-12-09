@@ -10,7 +10,7 @@ import { Link, useParams } from 'react-router-dom';
 import { IcAlert, IcArrowLeft, IcCheck, IcPlay, IcUpload, IcX } from '../../../components/icons';
 import CodeEditor from '../../playground/CodeEditor';
 import { endsAt, secondsLeft, watchHonesty } from '../../../lib/mock';
-import { contestsAvailable, getSqlContest, phaseLine, runSql, sendContestHonesty, submitSql } from '../../../lib/contests/c2';
+import { contestsAvailable, getSqlContest, phaseLine, runSql, sendContestHonesty, submitSql } from '../../../lib/contestsC2';
 import { Level } from './PracticeHome';
 import { onCodeKey } from './Problem';
 import { DataTable, Outputs } from './SqlProblem';

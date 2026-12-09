@@ -77,8 +77,8 @@ from app.companies import demo as company_demo
 from app.companies import posting as company_posting
 from app.companies import security as company_security
 from app.companies import signup as company_signup
-from app.contests import router as contests
 from app.contests import c2_router as contests_c2
+from app.contests import router as contests
 from app.core import errors
 from app.core.body_limit import BodyLimit
 from app.core.config import get_settings

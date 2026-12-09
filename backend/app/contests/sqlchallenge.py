@@ -85,6 +85,7 @@ def _rows_ok(t: Any) -> bool:
 
 class Sql:
     key = "sql"
+    sandbox = False  # judged on this server (sqljudge.py): Validate needs no code sandbox
     lang = "sql"
 
     def check(self, p: dict[str, Any]) -> list[str]:

@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { C2_KINDS, _setApiForTests, duration, kindPage, phaseLine, signed, sprintItems } from '../../../lib/contests/c2';
+import { C2_KINDS, _setApiForTests, duration, kindPage, phaseLine, signed, sprintItems } from '../../../lib/contestsC2';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { default: ContestSprint } = await import('./ContestSprint');

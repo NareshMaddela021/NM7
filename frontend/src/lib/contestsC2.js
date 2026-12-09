@@ -1,8 +1,10 @@
 // Contest PR C2: the Aptitude Sprint and the SQL Challenge. Their API (backend/app/contests/c2_router.py), what the
 // Contests page needs to list them and open the right page for each kind (C2_KINDS, kindPage), and small helpers the
 // two pages share. The server keeps the questions, the answers and the clock, so the preview build (no API) cannot run
-// a contest; the pages say so.
-import { LIVE, http } from '../../services/http';
+// a contest; the pages say so. This file sits beside lib/contests.js, never in a lib/contests/ folder, so an import of
+// '../lib/contests' can only mean the core's file.
+import { LIVE, http } from '../services/http';
+import { registerKindPage } from './contests';
 
 let call = LIVE ? http : null;
 
@@ -53,6 +55,10 @@ export function kindPage(kind, id) {
   const k = C2_KINDS[kind];
   return k ? `/me/practice/contests/${enc(id)}/${k.page}` : '';
 }
+
+// The Contests page (lib/contests.js kindPage) opens these kinds on their own pages. This runs when the module loads:
+// App.jsx and ContestsHome.jsx import this file, so the links are right from the first render.
+Object.keys(C2_KINDS).forEach((kind) => registerKindPage(kind, (id) => kindPage(kind, id)));
 
 /** "+12", "-3", "0" */
 export const signed = (n) => (n > 0 ? `+${n}` : String(n));

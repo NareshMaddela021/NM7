@@ -77,6 +77,25 @@ def public_query() -> dict[str, Any]:
     return {"kind": {"$in": public_kinds()}, "org_id": None}
 
 
+def own_page(c: dict[str, Any] | None) -> bool:
+    """True when the contest's kind runs on its own pages (kind.extra["page"]: C2's Aptitude Sprint and SQL Challenge).
+    The generic problem, Run and Submit routes refuse such a contest (404), so they can't skip its rules or scoring."""
+    from app.contests import kinds as K
+
+    kind = K.KINDS.get((c or {}).get("kind") or "")
+    return bool(kind and kind.extra.get("page"))
+
+
+def hides_verdicts(c: dict[str, Any], at: datetime) -> bool:
+    """True while nothing may say whether an answer is right (kind.extra["hidden_verdicts"], the Aptitude Sprint):
+    until the contest has ended no per-problem "solved", score or board row leaves the server, so nobody can try the
+    options one by one."""
+    from app.contests import kinds as K
+
+    kind = K.KINDS.get(c.get("kind") or "")
+    return bool(kind and kind.extra.get("hidden_verdicts")) and not over(c, at)
+
+
 def started(c: dict[str, Any], at: datetime) -> bool:
     return phase(c, at) in ("live", "ended", "final")
 

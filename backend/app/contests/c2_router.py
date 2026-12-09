@@ -24,6 +24,13 @@ SQL Challenge (the coding-practice Problem page in SQL mode):
                                                     while live, stored as practice after the end (never ranked)
   POST /api/me/contests/{cid}/sql/honesty {kind}    as the Sprint's
 
+Who may see and answer: every route looks the contest up through the core (service.contest_or_404: a draft, a contest
+that isn't public, or one of another kind is 404), applies the kind's entry rule (service.entry_check) before any
+question is shown or answer taken, needs the core's registration (contest_registrations _id "{contest}:{user}") to see
+or answer anything while live, and follows the core's phases and timer lock (rules.require_live). The core's generic
+problem, Run and Submit routes refuse these kinds (rules.own_page), and nothing says whether a Sprint answer is right
+until the end, there or on the board (rules.hides_verdicts).
+
 Privacy: these routes add no collection. Answers and queries are contest_submissions rows (a Sprint row carries the
 choice instead of code) and the honesty counts sit on the contest_registrations row, so the core's retention, "Download
 my data" and erase lines cover them.
@@ -37,12 +44,13 @@ from pydantic import Field
 
 from app.auth.deps import CustomerAuth
 from app.contests import rules as RU
+from app.contests import service as SV
 from app.contests import sources as SR
 from app.contests import sprint as SP
 from app.contests import sqlchallenge as SQ
 from app.contests.schedule import utc
 from app.core import rate_limit
-from app.core.db import CONTEST_PROBLEMS, CONTEST_REGISTRATIONS, CONTEST_SUBMISSIONS, CONTESTS, DB
+from app.core.db import CONTEST_PROBLEMS, CONTEST_REGISTRATIONS, CONTEST_SUBMISSIONS, DB
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -62,9 +70,18 @@ def _ms(seconds: int) -> int:
 
 
 async def _contest(db: Any, cid: str, kind: str) -> dict[str, Any]:
-    c = await db[CONTESTS].find_one({"_id": cid})
-    if not c or c.get("kind") != kind or c.get("status") == "draft":
+    """The core's lookup (service.contest_or_404: drafts and contests that aren't public are not found), and only a
+    contest of this page's kind."""
+    c = await SV.contest_or_404(db, cid)
+    if c.get("kind") != kind:
         raise ApiError(404, "not_found", "This contest isn't here.")
+    return c
+
+
+async def _entered(db: Any, cid: str, kind: str, uid: str) -> dict[str, Any]:
+    """_contest, then the kind's own entry rule (kind.extra["entry_check"], service.entry_check: 403 not_eligible)."""
+    c = await _contest(db, cid, kind)
+    await SV.entry_check(db, c, uid)
     return c
 
 
@@ -164,14 +181,16 @@ class HonestyIn(CamelModel):
 async def sprint_get(cid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     c = await _contest(db, cid, "aptitude")
     uid, at = auth.user.id, now()
+    if RU.started(c, at):
+        await SV.entry_check(db, c, uid)
     reg = await _registration(db, c, uid)
     return sprint_sheet(c, await _problems(db, c), await _mine(db, c, uid), reg, at)
 
 
 @me.put("/{cid}/sprint/answers")
 async def sprint_answer(cid: str, body: AnswerIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    c = await _contest(db, cid, "aptitude")
     uid, at = auth.user.id, now()
+    c = await _entered(db, cid, "aptitude", uid)
     RU.require_live(c, at)
     reg = await _registration(db, c, uid)
     if not reg:
@@ -197,8 +216,8 @@ async def sprint_answer(cid: str, body: AnswerIn, auth: CustomerAuth, db: DB) ->
 
 @me.post("/{cid}/sprint/finish")
 async def sprint_finish(cid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    c = await _contest(db, cid, "aptitude")
     uid, at = auth.user.id, now()
+    c = await _entered(db, cid, "aptitude", uid)
     RU.require_live(c, at)
     reg = await _registration(db, c, uid)
     if not reg:
@@ -281,13 +300,15 @@ async def _may_work(db: Any, c: dict[str, Any], uid: str, at: Any) -> bool:
 async def sql_get(cid: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     c = await _contest(db, cid, "sql")
     uid, at = auth.user.id, now()
+    if RU.started(c, at):
+        await SV.entry_check(db, c, uid)
     return sql_page(c, await _problems(db, c), await _mine(db, c, uid), await _registration(db, c, uid), at)
 
 
 @me.post("/{cid}/sql/{pid}/run")
 async def sql_run(cid: str, pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    c = await _contest(db, cid, "sql")
     uid, at = auth.user.id, now()
+    c = await _entered(db, cid, "sql", uid)
     await _may_work(db, c, uid, at)
     p = await _sql_problem(db, c, pid)
     key = f"contest-sql-run:{uid}"
@@ -302,8 +323,8 @@ async def sql_run(cid: str, pid: str, body: CodeIn, auth: CustomerAuth, db: DB) 
 
 @me.post("/{cid}/sql/{pid}/submit")
 async def sql_submit(cid: str, pid: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    c = await _contest(db, cid, "sql")
     uid, at = auth.user.id, now()
+    c = await _entered(db, cid, "sql", uid)
     counted = await _may_work(db, c, uid, at)
     p = await _sql_problem(db, c, pid)
     q = {"contest_id": cid, "user_id": uid, "pid": pid}

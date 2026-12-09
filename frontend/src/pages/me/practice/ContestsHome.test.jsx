@@ -98,4 +98,16 @@ describe('Contests home', () => {
     expect(q('[data-testid="ct-none"]').textContent).toContain('Every Sunday, 8:00 to 9:30 pm IST');
     expect(q('[data-testid="ct-past"]').textContent).toContain('No past contests yet');
   });
+  it('opens an Aptitude Sprint and an SQL Challenge on their own pages (C2 registers them on load)', async () => {
+    overview = () => base({
+      next: { ...NEXT, id: 'aptitude-2026-12-16', kind: 'aptitude', title: 'Aptitude Sprint', phase: 'live', secondsLeft: 600, registered: true },
+      alert: { contest: 'aptitude-2026-12-16', kind: 'aptitude', phase: 'live', text: 'Your contest has started. Good luck!' },
+      past: [{ id: 'sql-2026-12-05', kind: 'sql', title: 'SQL Challenge', when: 'Sat 5 Dec, 8:00 pm IST', myRank: 3, myScore: 9 },
+        { id: 'coding-2026-12-06', kind: 'coding', title: 'Weekly Coding Contest', when: 'Sun 6 Dec, 8:00 pm IST', myRank: 12, myScore: 7 }],
+    });
+    await show();
+    expect(q('[data-testid="ct-open"]').getAttribute('href')).toBe('/me/practice/contests/aptitude-2026-12-16/sprint');
+    expect(q('.ct-alert-go').getAttribute('href')).toBe('/me/practice/contests/aptitude-2026-12-16/sprint');
+    expect(qa('[data-testid="ct-past-row"]').map((a) => a.getAttribute('href'))).toEqual(['/me/practice/contests/sql-2026-12-05/sql', '/me/practice/contests/coding-2026-12-06']);
+  });
 });

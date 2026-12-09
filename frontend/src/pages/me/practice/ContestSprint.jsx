@@ -10,7 +10,7 @@ import { Link, useParams } from 'react-router-dom';
 import { IcAlert, IcArrowLeft, IcMaximize, IcMinimize, IcX } from '../../../components/icons';
 import { isTransient } from '../../../services/http';
 import { endsAt, secondsLeft, watchHonesty } from '../../../lib/mock';
-import { contestsAvailable, duration, finishSprint, getSprint, phaseLine, saveSprintAnswer, sendContestHonesty, signed, sprintItems, sprintQuestions } from '../../../lib/contests/c2';
+import { contestsAvailable, duration, finishSprint, getSprint, phaseLine, saveSprintAnswer, sendContestHonesty, signed, sprintItems, sprintQuestions } from '../../../lib/contestsC2';
 import { Options, QuestionBody, TestTimer } from './aptitude/parts';
 import McqSection from './mock/McqSection';
 import { LEFT_BY_BUTTON, NO_FULLSCREEN, useFullscreen, useLeaveWarning } from './MockAttempt';
