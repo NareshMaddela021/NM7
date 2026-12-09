@@ -23,6 +23,7 @@ import { LIVE, http } from '../../services/http';
 import { entryLabel } from '../../lib/jobProfile';
 import LearnProjects from '../../components/LearnProjects';
 import { BasicsCertView } from '../me/BasicsCertCard'; // only when the customer turned on "Show my Programming basics certificate"
+import { CourseCertView } from '../me/CourseCertCard'; // only when the customer turned on "Show my course certificates"
 import { ContestRatingView } from '../me/ContestRatingCard'; // only when the customer turned on "Show my contest rating"
 import { ActivityCardView } from '../me/ActivityCard'; // practice points, only when the customer turned on "Show my activity"
 import { IcAlert, IcArrowLeft, IcArrowRight, IcCheck, IcClock, IcX } from '../../components/icons';
@@ -33,7 +34,7 @@ function CustomerProfile({ orderId }) {
   useEffect(() => {
     if (!LIVE) return undefined;
     let on = true;
-    http(`/api/work/${orderId}/profile`).then((r) => on && setSt({ data: r.data, privacy: r.privacy, photo: r.photo || null, learn: r.learnProjects || [], activity: r.activity || null, basicsCert: r.basicsCertificate || null, contestRating: r.contestRating || null }), (e) => on && setSt({ error: e.status === 404 || e.status === 405 ? 'none' : e.message }));
+    http(`/api/work/${orderId}/profile`).then((r) => on && setSt({ data: r.data, privacy: r.privacy, photo: r.photo || null, learn: r.learnProjects || [], activity: r.activity || null, basicsCert: r.basicsCertificate || null, contestRating: r.contestRating || null, courseCerts: r.courseCertificates || null }), (e) => on && setSt({ error: e.status === 404 || e.status === 405 ? 'none' : e.message }));
     return () => { on = false; };
   }, [orderId]);
   if (st.loading) return null;
@@ -57,6 +58,7 @@ function CustomerProfile({ orderId }) {
       )}
       {st.activity && <ActivityCardView d={st.activity} title="Their practice activity" compact testid="shared-activity" />}
       {st.basicsCert && <BasicsCertView cert={st.basicsCert} testid="shared-basics-cert" />}
+      {st.courseCerts && <CourseCertView certs={st.courseCerts} testid="shared-course-certs" />}
       {st.contestRating && <ContestRatingView rating={st.contestRating} testid="shared-contest-rating" />}
     </div>
   );

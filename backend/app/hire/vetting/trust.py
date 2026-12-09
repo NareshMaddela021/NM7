@@ -37,6 +37,7 @@ from app.core.db import (
     APTITUDE_TESTS,
     BASICS_CHECKPOINTS,
     COLLEGE_REQUESTS,
+    COURSE_QUIZZES,
     DAILY_PROGRESS,
     DB,
     HIRE_PROFILES,
@@ -568,6 +569,9 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "courseLessons": [
             _clean(x, ("_id", "user_id")) async for x in db[LESSON_PROGRESS].find({"user_id": uid})
         ],  # nm7 Courses: lessons finished
+        "courseQuizzes": [
+            _clean(x, ("_id", "user_id")) async for x in db[COURSE_QUIZZES].find({"user_id": uid})
+        ],  # nm7 Courses: chapter quiz results (best score, tries, when passed)
         "aptitudeAnswers": [
             _clean(x, ("_id", "user_id")) async for x in db[APTITUDE_ANSWERS].find({"user_id": uid})
         ],  # Nm7 Practice: placement aptitude answers

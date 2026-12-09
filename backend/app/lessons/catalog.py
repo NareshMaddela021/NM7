@@ -8,6 +8,10 @@ Extension points (K2): chapter quizzes (QUIZZES: course -> {chapter id: quiz id}
 ledger, source "lesson", item "quiz:<id>") and the course certificate (certificate(): every planned lesson and quiz
 done; shown on the Job Profile only when the student turns it on, like the Programming basics certificate)."""
 
+import json
+from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 # course -> its planned lessons in order (all 60 for SQL: frontend content/courses/sql/course.json), and the live ones
@@ -35,7 +39,45 @@ K2_LESSONS: dict[str, tuple[str, ...]] = {
 for _course, _ids in K2_LESSONS.items():
     LESSONS[_course] = LESSONS.get(_course, ()) + _ids
 # ---- end K2 ----
-QUIZZES: dict[str, dict[str, str]] = {"sql": {}}  # K2: chapter quizzes
+# K2: the chapter quizzes, course -> {chapter id: quiz id} (frontend course.json chapter.quiz). The questions are
+# frontend data (content/courses/<course>/quizzes/<id>.json, no answers); the answer key and explanations are here only
+# (quiz_keys.json), so the browser never has them before the answers are sent. 4 of 5 right passes.
+QUIZZES: dict[str, dict[str, str]] = {"sql": {f"sql-ch{n}": f"sql-q{n}" for n in range(1, 11)}}
+QUIZ_QUESTIONS = 5
+QUIZ_PASS = 4
+
+
+@lru_cache(maxsize=1)
+def _keys() -> dict[str, list[dict[str, Any]]]:
+    return json.loads((Path(__file__).with_name("quiz_keys.json")).read_text(encoding="utf-8"))["quizzes"]
+
+
+def quiz_course(quiz: str) -> str | None:
+    """The course a quiz belongs to (None for an unknown id)."""
+    return next((c for c, qs in QUIZZES.items() if quiz in qs.values()), None)
+
+
+def quiz_key(quiz: str) -> list[dict[str, Any]]:
+    """[{answer, why}] per question of a quiz ([] for an unknown one)."""
+    return list(_keys().get(quiz) or [])
+
+
+def mark_quiz(answers: list[int], key: list[dict[str, Any]]) -> dict[str, Any]:
+    """{results: [bool], right, total, passed}: QUIZ_PASS of QUIZ_QUESTIONS right passes."""
+    results = [k < len(answers) and answers[k] == q["answer"] for k, q in enumerate(key)]
+    right = sum(results)
+    return {"results": results, "right": right, "total": len(key), "passed": bool(key) and right >= QUIZ_PASS}
+
+
+def certificate(course: str, done: dict[str, Any], passed: dict[str, Any]) -> dict[str, Any]:
+    """{earned, at, lessons, quizzes}: every planned lesson done and every chapter quiz passed (never while lessons are
+    still to come). done: {lesson: done_at}, passed: {quiz: passed_at}; `at` is the latest of those times."""
+    ids = LESSONS.get(course, ())
+    quizzes = list(QUIZZES.get(course, {}).values())
+    earned = len(ids) == PLANNED.get(course) and all(x in done for x in ids) and all(q in passed for q in quizzes)
+    times = [v for v in [*(done.get(x) for x in ids), *(passed.get(q) for q in quizzes)] if isinstance(v, datetime)]
+    return {"earned": bool(earned), "at": max(times) if earned and times else None, "lessons": PLANNED.get(course, 0),
+            "quizzes": len(quizzes)}  # fmt: skip
 
 
 def course_of(lesson: str) -> str | None:

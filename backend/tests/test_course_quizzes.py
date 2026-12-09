@@ -1,0 +1,163 @@
+"""nm7 Courses chapter quizzes and the course certificate, with no database (runs with `pytest --noconftest`): the
+server's answer key matches the frontend question files (which hold no answers), marking (4 of 5 passes), 10 points
+once per quiz through the ledger, the reply carries the key only after the answers are in, the certificate needs every
+lesson and every quiz, the course share card, the Job Profile switch (off by default) and the DPDP lines (retention,
+erase, Download my data). The ledger runs on the in-memory stand-in (tests/points_fakedb.py). Fake people only."""
+
+import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from app.core.db import COLLECTIONS, COURSE_QUIZZES, LESSON_PROGRESS, POINTS_LEDGER
+from app.core.errors import ApiError
+from app.lessons import catalog as C
+from app.lessons import router as L
+from app.profile.router import Privacy
+from app.profile.service import privacy_of
+from app.seek import points_rules as P
+from app.trust import retention as R
+from tests.points_fakedb import FakeDB
+
+UID = "u-fake-quizzes"
+AUTH = SimpleNamespace(user=SimpleNamespace(id=UID))
+ROOT = Path(__file__).resolve().parents[2]
+CONTENT = ROOT / "frontend" / "src" / "content" / "courses"
+AT = datetime(2026, 12, 8, 6, 0, tzinfo=UTC)
+
+
+def right_answers(quiz: str) -> list[int]:
+    return [q["answer"] for q in C.quiz_key(quiz)]
+
+
+def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
+    for course, quizzes in C.QUIZZES.items():
+        plan = json.loads((CONTENT / course / "course.json").read_text(encoding="utf-8"))
+        assert {ch["id"]: ch["quiz"] for ch in plan["chapters"]} == quizzes
+        assert plan["certificate"]
+        files = {p.stem for p in (CONTENT / course / "quizzes").glob("*.json")}
+        assert files == set(quizzes.values())
+        for quiz in quizzes.values():
+            text = (CONTENT / course / "quizzes" / f"{quiz}.json").read_text(encoding="utf-8")
+            assert '"answer' not in text and '"why"' not in text  # the browser never gets the key
+            questions = json.loads(text)["questions"]
+            key = C.quiz_key(quiz)
+            assert len(questions) == len(key) == C.QUIZ_QUESTIONS
+            for q, k in zip(questions, key, strict=True):
+                assert 2 <= len(q["options"]) <= 4 and 0 <= k["answer"] < len(q["options"])
+                assert len(k["why"]) > 20
+            assert C.quiz_course(quiz) == course
+    assert C.quiz_course("sql-q99") is None and C.quiz_key("sql-q99") == []
+    assert P.COURSE_QUIZ == 10
+
+
+def test_marking_needs_4_of_5():
+    key = C.quiz_key("sql-q4")
+    good = right_answers("sql-q4")
+    assert C.mark_quiz(good, key)["passed"] is True
+    four = [*good[:4], (good[4] + 1) % 2]
+    assert C.mark_quiz(four, key) == {"results": [True] * 4 + [False], "right": 4, "total": 5, "passed": True}
+    three = [*good[:3], (good[3] + 1) % 2, (good[4] + 1) % 2]
+    assert C.mark_quiz(three, key)["passed"] is False
+
+
+async def test_a_quiz_gives_10_once_and_sends_the_key_only_after_answers():
+    db = FakeDB()
+    good = right_answers("sql-q1")
+    bad = [(a + 1) % 2 for a in good]
+    r = await L.take_quiz("sql-q1", L.QuizIn(answers=bad), AUTH, db)
+    assert r["passed"] is False and r["points"] == 0 and r["first"] is False
+    assert r["key"] == good and len(r["why"]) == 5
+    r = await L.take_quiz("sql-q1", L.QuizIn(answers=good), AUTH, db)
+    assert r["passed"] is True and r["first"] is True and r["points"] == 10
+    assert r["quizzes"]["sql-q1"] == {"passed": True, "best": 5, "tries": 2}
+    again = await L.take_quiz("sql-q1", L.QuizIn(answers=good), AUTH, db)
+    assert again["first"] is False and again["points"] == 0
+    assert f"{UID}:lesson:quiz:sql-q1" in db[POINTS_LEDGER].docs
+    doc = db[COURSE_QUIZZES].docs[f"{UID}:sql-q1"]
+    assert doc["tries"] == 3 and doc["user_id"] == UID and doc["course"] == "sql" and "answers" not in doc
+    mine = await L.mine(AUTH, db)
+    assert mine["quizzes"]["sql-q1"]["passed"] is True and mine["pointsPerQuiz"] == 10
+    assert mine["certificates"]["sql"]["earned"] is False and mine["certificates"]["sql"]["showOnJobProfile"] is False
+    with pytest.raises(ApiError) as e:
+        await L.take_quiz("sql-q42", L.QuizIn(answers=good), AUTH, db)
+    assert e.value.status == 404
+
+
+def test_quiz_answers_must_be_five():
+    with pytest.raises(ValueError):
+        L.QuizIn(answers=[0, 1])
+
+
+async def test_the_certificate_needs_every_lesson_and_every_quiz():
+    db = FakeDB()
+    ids = C.LESSONS["sql"]
+    for k, lesson in enumerate(ids):
+        await db[LESSON_PROGRESS].insert_one(
+            {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT + timedelta(minutes=k)}
+        )
+    quizzes = list(C.QUIZZES["sql"].values())
+    for quiz in quizzes[:-1]:
+        await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
+    assert (await L.certificates_of(db, UID))["sql"]["earned"] is (False)
+    assert await L.finished(db, UID, "sql") is False
+    r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
+    cert = r["certificates"]["sql"]
+    assert cert["earned"] is (len(ids) == 60) and cert["lessons"] == 60 and cert["quizzes"] == 10
+    assert isinstance(cert["at"], int)
+    assert await L.finished(db, UID, "sql") is (len(ids) == 60)
+
+
+def test_certificate_rule_without_a_database():
+    done = dict.fromkeys(C.LESSONS["sql"], AT)
+    passed = dict.fromkeys(C.QUIZZES["sql"].values(), AT + timedelta(days=1))
+    assert C.certificate("sql", done, passed) == {
+        "earned": True,
+        "at": AT + timedelta(days=1),
+        "lessons": 60,
+        "quizzes": 10,
+    }
+    assert C.certificate("sql", done, {})["earned"] is False
+    assert C.certificate("sql", {}, passed)["earned"] is False
+
+
+async def test_the_course_share_card_needs_the_certificate():
+    from app.social import rules as S
+    from app.social.practice import card_record
+
+    db = FakeDB()
+    with pytest.raises(ApiError):
+        await card_record(db, UID, "course", "sql")
+    with pytest.raises(ApiError):
+        await card_record(db, UID, "course", "nope")
+    for lesson in C.LESSONS["sql"]:
+        await db[LESSON_PROGRESS].insert_one(
+            {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
+        )
+    for quiz in C.QUIZZES["sql"].values():
+        await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
+    got = await card_record(db, UID, "course", "sql")
+    assert got["card"]["route"] == "/me/courses/sql" and "SQL, step by step" in got["action"]
+    assert S.SEND_KINDS["course"] == "solved" and S.route_ok("/me/courses/sql") and not S.route_ok("/me/courses/x/y")
+
+
+def test_job_profile_switch_is_off_by_default():
+    assert privacy_of(None)["course_cert"] is False
+    assert privacy_of({"privacy": {"course_cert": True}})["course_cert"] is True
+    assert Privacy().course_cert is False
+    assert Privacy(**{"courseCert": True}).model_dump()["course_cert"] is True
+    work = (ROOT / "backend" / "app" / "work" / "router.py").read_text(encoding="utf-8")
+    assert 'p.get("course_cert")' in work and "courseCertificates" in work
+
+
+def test_dpdp_retention_erase_and_export():
+    dt = R.TYPES["course_quizzes"]
+    assert dt.collection == COURSE_QUIZZES and dt.days == 1095 and dt.field == "updated_at"
+    assert COURSE_QUIZZES in COLLECTIONS
+    app = ROOT / "backend" / "app"
+    assert "COURSE_QUIZZES" in (app / "me" / "erase.py").read_text(encoding="utf-8")
+    assert "courseQuizzes" in (app / "hire" / "vetting" / "trust.py").read_text(encoding="utf-8")
+    legal = (ROOT / "frontend" / "src" / "pages" / "legal" / "Legal.jsx").read_text(encoding="utf-8")
+    assert "Courses chapter quizzes" in legal and "Show my course certificates" in legal
