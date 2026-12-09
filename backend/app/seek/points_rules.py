@@ -14,7 +14,8 @@ Points per award (one award per person, source and item; a re-solve of the same 
   contest  a contest's final results (app/contests): 20 for taking part, +50 / 30 / 20 for the top 3, +10 for the top
            10%; once per contest (app/contests/scoring.py works it out)
   lesson   an nm7 Courses lesson finished for the first time (Watch to the end and Try it right): 5, once per lesson
-           ever (app/lessons). K2's chapter quizzes use the same source (item quiz:<id>), 10 each
+           ever (app/lessons); a chapter quiz passed (4 of 5 right) uses the same source (item quiz:<id>): 10, once
+           per quiz
 
 Cap: 300 points per person per IST day. An award that would go over the cap gets the part up to the cap (the rest is
 dropped, never carried over); once the cap is reached an award still counts as an activity, with 0 points.
@@ -44,7 +45,7 @@ MOCK_TAB_WARNINGS = 3  # this many tab-switch warnings or more halve a mock test
 BASICS = 5
 CHECKPOINT = 10
 LESSON = 5  # nm7 Courses: a lesson finished, once (frontend lib/lessons POINTS_PER_LESSON)
-COURSE_QUIZ = 10  # nm7 Courses (K2): a chapter quiz of 5 questions passed, once
+COURSE_QUIZ = 10  # nm7 Courses: a chapter quiz of 5 questions passed (4 right), once
 SOURCES = ("coding", "sql", "mcq", "daily", "mock", "proof", "essay", "basics", "contest", "lesson")
 GRID_WEEKS = 53
 LEVELS = (0, 1, 3, 6, 10)  # the least activities for shade 0, 1, 2, 3, 4

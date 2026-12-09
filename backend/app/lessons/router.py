@@ -11,11 +11,25 @@
                                           one award per lesson ever) and counts as an activity for the streak and the
                                           activity grid. Repeats save nothing new and give 0.
                                           -> {first, points, courses}
+  POST /api/me/lessons/quizzes/{quiz} {answers: [5 option indices]}
+                                          a chapter quiz, marked here against the server's answer key
+                                          (catalog.quiz_key: the browser has only the questions). 4 of 5 right passes;
+                                          the first pass gives 10 points (points.on_quiz: source "lesson", item
+                                          "quiz:<id>", once ever). Only after the answers are in does the reply carry
+                                          the right options and the explanations.
+                                          -> {results, right, total, passed, first, points, key, why, quizzes,
+                                              certificates}
+
+GET also returns quizzes {quiz: {passed, best, tries}} and certificates {course: {earned, at, lessons, quizzes,
+showOnJobProfile}}. A course certificate is earned with every planned lesson done and every chapter quiz passed; it is
+worked out from those records (nothing more is stored) and appears on the Job Profile only when the student turns on
+"Show my course certificates" (privacy.courseCert, off by default; app/work/router.py).
 
 Owner only: every read and write is the signed-in person's own. Free for every student.
-DPDP: lesson_progress is in the retention schedule (3 years after the last change, the owner can choose 90 days to
-5 years), erased with the account (app/me/erase.py) and in "Download my data" (app/hire/vetting/trust.py). Nothing
-here is shown to anyone else (K3's coordinator view will read it only for a college's own students, with its rules).
+DPDP: lesson_progress and course_quizzes are in the retention schedule (3 years after the last change, the owner
+can choose 90 days to 5 years), erased with the account (app/me/erase.py) and in "Download my data"
+(app/hire/vetting/trust.py). Nothing here is shown to anyone else (K3's coordinator view will read it only for a
+college's own students, with its rules).
 """
 
 from typing import Any
@@ -24,7 +38,7 @@ from fastapi import APIRouter
 from pydantic import Field
 
 from app.auth.deps import CustomerAuth
-from app.core.db import CODING_PROGRESS, DB, LESSON_PROGRESS
+from app.core.db import CODING_PROGRESS, COURSE_QUIZZES, DB, JOB_PROFILES, LESSON_PROGRESS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -39,16 +53,88 @@ me = APIRouter(prefix="/api/me/lessons", tags=["job seekers"])
 R.register(R.DataType("course_lessons", "Courses: the lessons you finished (when, and how many Try it runs it took)",
                       1095, 90, 1825, LESSON_PROGRESS, field="updated_at",
                       note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
+R.register(R.DataType("course_quizzes", "Courses: your chapter quiz results (best score, tries, when you passed)",
+                      1095, 90, 1825, COURSE_QUIZZES, field="updated_at",
+                      note="Deleted by the daily job 3 years after the last try, or with the account"))  # fmt: skip
 
 
 async def done_map(db, uid: str) -> dict[str, Any]:
     return {d["lesson"]: d.get("done_at") async for d in db[LESSON_PROGRESS].find({"user_id": uid})}
 
 
+async def quiz_docs(db, uid: str) -> dict[str, dict[str, Any]]:
+    return {d["quiz"]: d async for d in db[COURSE_QUIZZES].find({"user_id": uid})}
+
+
+def quiz_view(d: dict[str, Any]) -> dict[str, Any]:
+    return {"passed": bool(d.get("passed")), "best": int(d.get("best") or 0), "tries": int(d.get("tries") or 0)}
+
+
+async def shows_certificate(db, uid: str) -> bool:
+    doc = await db[JOB_PROFILES].find_one({"_id": uid}, {"privacy": 1})
+    return bool(((doc or {}).get("privacy") or {}).get("course_cert"))
+
+
+def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    passed = {q: d.get("passed_at") for q, d in quizzes.items() if d.get("passed")}
+    out = {}
+    for c in C.LESSONS:
+        cert = C.certificate(c, done, passed)
+        out[c] = {**cert, "at": ms(cert["at"]) if cert["at"] else None}
+    return out
+
+
+async def certificates_of(db, uid: str) -> dict[str, dict[str, Any]]:
+    """Every course's certificate for the Job Profile (the caller checks the switch)."""
+    return certificates(await done_map(db, uid), await quiz_docs(db, uid))
+
+
+async def finished(db, uid: str, course: str) -> bool:
+    """The course certificate is earned (the share card on course completion, app/social/practice.py)."""
+    return bool((await certificates_of(db, uid)).get(course, {}).get("earned"))
+
+
 @me.get("")
 async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    done = await done_map(db, auth.user.id)
-    return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON}
+    uid = auth.user.id
+    done = await done_map(db, uid)
+    quizzes = await quiz_docs(db, uid)
+    show = await shows_certificate(db, uid)
+    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes).items()}
+    return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON,
+            "quizzes": {q: quiz_view(d) for q, d in quizzes.items()}, "pointsPerQuiz": P.COURSE_QUIZ,
+            "certificates": certs}  # fmt: skip
+
+
+class QuizIn(CamelModel):
+    answers: list[int] = Field(min_length=C.QUIZ_QUESTIONS, max_length=C.QUIZ_QUESTIONS)
+
+
+@me.post("/quizzes/{quiz}")
+async def take_quiz(quiz: str, body: QuizIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    course = C.quiz_course(quiz)
+    key = C.quiz_key(quiz) if course else []
+    if not key:
+        raise ApiError(404, "not_found", "This quiz isn't here.")
+    uid, t = auth.user.id, now()
+    m = C.mark_quiz(body.answers, key)
+    _id = f"{uid}:{quiz}"
+    before = await db[COURSE_QUIZZES].find_one({"_id": _id}) or {}
+    update: dict[str, Any] = {
+        "$set": {"updated_at": t, "last_right": m["right"]},
+        "$max": {"best": m["right"]},
+        "$inc": {"tries": 1},
+        "$setOnInsert": {"user_id": uid, "course": course, "quiz": quiz, "created_at": t},
+    }
+    first = m["passed"] and not before.get("passed")
+    if first:
+        update["$set"].update({"passed": True, "passed_at": t})
+    await db[COURSE_QUIZZES].update_one({"_id": _id}, update, upsert=True)
+    got = await points.on_quiz(db, uid, quiz, t) if m["passed"] else 0  # once per quiz ever, never raises
+    quizzes = await quiz_docs(db, uid)
+    return {**m, "first": bool(first), "points": got, "key": [q["answer"] for q in key], "why": [q["why"] for q in key],
+            "quizzes": {q: quiz_view(d) for q, d in quizzes.items()},
+            "certificates": certificates(await done_map(db, uid), quizzes)}  # fmt: skip
 
 
 async def solved_practice(db, uid: str, lesson: str) -> bool:

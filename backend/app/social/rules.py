@@ -330,6 +330,7 @@ SEND_KINDS = {
     "mock": "score",
     "essay": "score",
     "contest": "score",
+    "course": "solved",
 }
 # the only pages a card can open (all inside nm7; never another site)
 CARD_ROUTES = (
@@ -339,10 +340,19 @@ CARD_ROUTES = (
     re.compile(r"^/me/practice/mock$"),
     re.compile(r"^/me/practice/contests/[a-z][a-z0-9-]{2,79}$"),
     re.compile(r"^/me/learn/[a-z0-9][a-z0-9-]{1,59}$"),
+    re.compile(r"^/me/courses/[a-z][a-z0-9-]{1,29}$"),
 )
 TECH_TOPICS = ("ms-office", "networking-security", "cloud", "cs-fundamentals", "ai-literacy")
 QID_LEVEL = {"e": "easy", "m": "medium", "h": "hard"}
 PROOF_TEXT = "Finished a hands-on learning path task with proof"
+COURSE_TITLES = {"sql": "SQL, step by step"}  # nm7 Courses (frontend content/courses/<id>/course.json title)
+
+
+def course_text(course: str) -> str:
+    """The words on a course completion card: the course is named from the server's own list."""
+    return f"Finished the {COURSE_TITLES.get(course, 'nm7')} course on nm7: every lesson and chapter quiz"
+
+
 ACTION_MAX = 120
 
 

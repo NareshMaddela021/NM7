@@ -201,4 +201,12 @@ async def card_record(db, uid: str, kind: str, item: str | None) -> dict[str, An
         route = f"/me/practice/contests/{item}"
         card = S.card_payload("score", action=line["text"], route=route, score=line["score"])
         return {"action": line["text"], "card": card}
+    if kind == "course":  # nm7 Courses: a whole course finished (every lesson and chapter quiz: its certificate)
+        from app.lessons import catalog as courses
+        from app.lessons.router import finished
+
+        if item not in courses.LESSONS or not await finished(db, uid, item):
+            raise ApiError(404, "not_done", "Finish every lesson and chapter quiz of this course first, then share it.")
+        action = S.course_text(item)
+        return {"action": action, "card": S.card_payload("solved", action=action, route=f"/me/courses/{item}")}
     raise ApiError(404, "not_found", "This can’t be shared.")

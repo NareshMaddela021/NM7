@@ -1,0 +1,331 @@
+{
+  "id": "sql-7-3",
+  "course": "sql",
+  "chapter": 7,
+  "n": 3,
+  "title": "Cleaning text",
+  "minutes": 5,
+  "topic": "strings",
+  "goal": "Typed text is messy. TRIM, UPPER, LOWER and REPLACE clean it before you group or compare.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "customers",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ],
+        [
+          "phone",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha Rao",
+          " Pune",
+          "98480-12345"
+        ],
+        [
+          2,
+          "Ravi Kumar",
+          "pune",
+          "99000-55511"
+        ],
+        [
+          3,
+          "Meena Das",
+          "PUNE ",
+          "90100-22233"
+        ],
+        [
+          4,
+          "Kiran Pal",
+          "Chennai",
+          "98765-00011"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Pune, three ways",
+      "text": "Four customers. Three live in Pune, but it was typed three ways: with a space in front, in small letters, and in capitals with a space at the end. To a database those are three different texts.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "customers"
+        },
+        {
+          "type": "mark",
+          "table": "customers",
+          "rows": [
+            0,
+            1,
+            2
+          ],
+          "as": "lit"
+        }
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Grouping messy text",
+      "text": "Group by city and you get four groups of one. Pune is split three ways, because ' Pune', 'pune' and 'PUNE ' are not equal.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "customers"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT city, COUNT(*) AS customers\nFROM customers\nGROUP BY city"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "city",
+            "customers"
+          ],
+          "rows": [
+            [
+              " Pune",
+              1
+            ],
+            [
+              "Chennai",
+              1
+            ],
+            [
+              "PUNE ",
+              1
+            ],
+            [
+              "pune",
+              1
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT city, COUNT(*) AS customers\nFROM customers\nGROUP BY city"
+    },
+    {
+      "label": "result",
+      "title": "TRIM and UPPER",
+      "text": "TRIM removes the spaces at both ends. UPPER turns every letter into a capital (LOWER does the opposite). Together they turn all three spellings into the same text: PUNE.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT id, city,\n  UPPER(TRIM(city)) AS clean\nFROM customers"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "city",
+            "clean"
+          ],
+          "rows": [
+            [
+              1,
+              " Pune",
+              "PUNE"
+            ],
+            [
+              2,
+              "pune",
+              "PUNE"
+            ],
+            [
+              3,
+              "PUNE ",
+              "PUNE"
+            ],
+            [
+              4,
+              "Chennai",
+              "CHENNAI"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT id, city,\n  UPPER(TRIM(city)) AS clean\nFROM customers"
+    },
+    {
+      "label": "guess",
+      "title": "Group the clean text",
+      "text": "Now group by the cleaned value, UPPER(TRIM(city)), instead of the raw one.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT UPPER(TRIM(city)) AS city,\n  COUNT(*) AS customers\nFROM customers\nGROUP BY UPPER(TRIM(city))"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        }
+      ],
+      "guess": {
+        "question": "How many customers does the PUNE row show?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "answer": 2,
+        "verify": "SELECT COUNT(*) FROM customers WHERE UPPER(TRIM(city)) = 'PUNE'",
+        "right": "All three spellings become PUNE, so they land in one group of 3.",
+        "wrong": "It is 3. After TRIM and UPPER all three spellings are the same text, PUNE, so they share one group."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "city",
+            "customers"
+          ],
+          "rows": [
+            [
+              "CHENNAI",
+              1
+            ],
+            [
+              "PUNE",
+              3
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT UPPER(TRIM(city)) AS city,\n  COUNT(*) AS customers\nFROM customers\nGROUP BY UPPER(TRIM(city))"
+    },
+    {
+      "label": "result",
+      "title": "REPLACE and LENGTH",
+      "text": "REPLACE(text, find, with) swaps every copy of a piece: here it removes the dashes from phone numbers. LENGTH counts characters, a quick check that every number now has 10 digits. Other useful ones: SUBSTR to cut a piece out, INSTR to find where a piece starts, || to join texts.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name,\n  REPLACE(phone, '-', '') AS phone,\n  LENGTH(REPLACE(phone, '-', '')) AS digits\nFROM customers"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "phone",
+            "digits"
+          ],
+          "rows": [
+            [
+              "Asha Rao",
+              "9848012345",
+              10
+            ],
+            [
+              "Ravi Kumar",
+              "9900055511",
+              10
+            ],
+            [
+              "Meena Das",
+              "9010022233",
+              10
+            ],
+            [
+              "Kiran Pal",
+              "9876500011",
+              10
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name,\n  REPLACE(phone, '-', '') AS phone,\n  LENGTH(REPLACE(phone, '-', '')) AS digits\nFROM customers"
+    }
+  ],
+  "recap": [
+    "TRIM removes spaces at the ends; UPPER and LOWER change the case.",
+    "Clean text before grouping or comparing: GROUP BY UPPER(TRIM(city)).",
+    "REPLACE swaps pieces; LENGTH, SUBSTR and INSTR measure and cut."
+  ],
+  "keyPoints": [
+    "TRIM removes spaces at the ends; UPPER and LOWER change the case.",
+    "Clean text before grouping or comparing, for example GROUP BY UPPER(TRIM(city)).",
+    "REPLACE swaps pieces of text; LENGTH, SUBSTR and INSTR measure and cut it."
+  ],
+  "tryIt": {
+    "task": "Count the customers per city, with the city cleaned to capitals and no spaces (columns city and customers). The query below fixes only half: run it, then fix it.",
+    "starter": "SELECT UPPER(city) AS city, COUNT(*) AS customers\nFROM customers\nGROUP BY UPPER(city);",
+    "solution": "SELECT UPPER(TRIM(city)) AS city,\n  COUNT(*) AS customers\nFROM customers\nGROUP BY UPPER(TRIM(city));",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*trim)"
+        },
+        "text": "UPPER fixes the letters but not the spaces: ' PUNE' and 'PUNE ' are still different. Wrap it: UPPER(TRIM(city))."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "There are only two cities: PUNE and CHENNAI."
+      }
+    ],
+    "hint": "Group by UPPER(TRIM(city)).",
+    "expect": {
+      "columns": [
+        "city",
+        "customers"
+      ],
+      "rows": [
+        [
+          "CHENNAI",
+          1
+        ],
+        [
+          "PUNE",
+          3
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-strings-e1",
+    "sql-strings-e17",
+    "sql-strings-m2"
+  ]
+}

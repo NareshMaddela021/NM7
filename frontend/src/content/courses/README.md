@@ -23,8 +23,8 @@ against the lesson's own tables, so everything a step shows is checked.
 | Progress data | MongoDB `lesson_progress`, `_id = user:lesson` (retention `course_lessons`, erase, Download my data) |
 | Points | source `lesson` in `backend/app/seek/points_rules.py` (5 per lesson, once), `points.on_lesson` |
 
-To add a lesson: write its JSON file, add its id to `catalog.py` `LESSONS` and its 3 practice ids to `PRACTICE`, run the
-tests.
+To add a lesson: write its JSON file, add its id to `catalog.py` `LESSONS` (chapters 4 to 10 are the `K2_LESSONS`
+block) and its 3 practice ids to `PRACTICE`, run the tests.
 
 ## course.json
 
@@ -153,11 +153,17 @@ once, the streak) when at least 1 of the 3 practice problems is solved: `POST /d
 
 ## Extension points
 
-- Chapter quizzes (K2): `course.json` chapter `quiz`; the course page already has the quiz row. Points: source
-  `lesson`, item `quiz:<id>`, `points_rules.COURSE_QUIZ` (10); `catalog.QUIZZES`.
-- Certificate (K2): `course.json` `certificate`; the course page has the certificate row; `catalog.progress()` says
-  when a course is finished. On the Job Profile only if the student turns it on (as the basics certificate).
-- Share card on course completion (K2): `POST /done` returns `courses.<id>.finished`.
+- Chapter quizzes (K2, built): `course.json` chapter `quiz` names `quizzes/<id>.json`, which holds only
+  `{id, course, chapter, title, questions: [{q, code?, options}]}`: never the answers. The answer key and a note per
+  question are on the server only (`backend/app/lessons/quiz_keys.json`); `POST /api/me/lessons/quizzes/<id>`
+  `{answers}` marks them (4 of 5 passes) and only then returns the key and notes. The first pass gives 10 points once
+  (source `lesson`, item `quiz:<id>`, `points_rules.COURSE_QUIZ`). Results: MongoDB `course_quizzes` (retention
+  `course_quizzes`, erase, Download my data). Page: the quiz row opens `pages/me/courses/Quiz.jsx`;
+  `src/lib/lessons/quiz.js`.
+- Certificate (K2, built): earned with every planned lesson done and every chapter quiz passed (`catalog.certificate`,
+  worked out, nothing stored). The course page's certificate row shows what is left, or the certificate with Share
+  (`ShareCardSheet`, kind `course`). On the Job Profile only with "Show my course certificates" on
+  (`privacy.courseCert`, off by default; `pages/me/CourseCertCard.jsx`).
 - Practise links and connections (K3): `lesson.practice` and `lesson.topic` say which SQL problems and topic a lesson
   belongs to; `lessonInfo()`, `currentLesson()` and `nextLesson()` in `src/lib/lessons/index.js`.
 - Admin (K3): lessons are plain files; a hidden lesson or edited text can be laid over them by id.

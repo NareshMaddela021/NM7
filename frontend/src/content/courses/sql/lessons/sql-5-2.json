@@ -1,0 +1,333 @@
+{
+  "id": "sql-5-2",
+  "course": "sql",
+  "chapter": 5,
+  "n": 2,
+  "title": "Correlated subqueries",
+  "minutes": 5,
+  "topic": "subqueries",
+  "goal": "An inner query that uses the outer row runs again for every row: above the average of my own department.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "staff",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "dept",
+          "TEXT"
+        ],
+        [
+          "salary",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Sales",
+          42000
+        ],
+        [
+          2,
+          "Ravi",
+          "Tech",
+          65000
+        ],
+        [
+          3,
+          "Meena",
+          "Tech",
+          58000
+        ],
+        [
+          4,
+          "Kiran",
+          "Support",
+          30000
+        ],
+        [
+          5,
+          "Divya",
+          "Sales",
+          47000
+        ],
+        [
+          6,
+          "Imran",
+          "Support",
+          38000
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Whose average?",
+      "text": "Same staff, new question: who earns more than the average of their own department? Tech pays more than Support, so one average for everyone is not fair. Each person needs their own department's average.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "staff"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The inner query looks out",
+      "text": "Inside the brackets, s2.dept = s.dept ties the inner query to the outer row. For Asha (Sales) it averages only the Sales rows: 42000 and 47000 give 44500.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, s.salary,\n  (SELECT AVG(s2.salary) FROM staff s2\n   WHERE s2.dept = s.dept) AS dept_avg\nFROM staff s\nWHERE s.id = 1"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "salary",
+            "dept_avg"
+          ]
+        },
+        {
+          "type": "scan",
+          "table": "staff",
+          "row": 0,
+          "against": "staff",
+          "matches": [
+            0,
+            4
+          ],
+          "link": false
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [
+              "Asha",
+              42000,
+              44500
+            ]
+          ],
+          "from": [
+            "staff",
+            0
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, s.salary,\n  (SELECT AVG(s2.salary) FROM staff s2\n   WHERE s2.dept = s.dept) AS dept_avg\nFROM staff s\nWHERE s.id = 1"
+    },
+    {
+      "label": "result",
+      "title": "Again for every row",
+      "text": "The inner query runs again for each person, with that person's dept. Each row gets its own department's average: Tech 61500, Support 34000, Sales 44500.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "staff"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT s.name, s.salary,\n  (SELECT AVG(s2.salary) FROM staff s2\n   WHERE s2.dept = s.dept) AS dept_avg\nFROM staff s"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "salary",
+            "dept_avg"
+          ],
+          "rows": [
+            [
+              "Asha",
+              42000,
+              44500
+            ],
+            [
+              "Ravi",
+              65000,
+              61500
+            ],
+            [
+              "Meena",
+              58000,
+              61500
+            ],
+            [
+              "Kiran",
+              30000,
+              34000
+            ],
+            [
+              "Divya",
+              47000,
+              44500
+            ],
+            [
+              "Imran",
+              38000,
+              34000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, s.salary,\n  (SELECT AVG(s2.salary) FROM staff s2\n   WHERE s2.dept = s.dept) AS dept_avg\nFROM staff s"
+    },
+    {
+      "label": "guess",
+      "title": "Above their own average",
+      "text": "Now use the same inner query in WHERE: keep the people whose salary is above their department's average.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, s.salary,\n  (SELECT AVG(s2.salary) FROM staff s2\n   WHERE s2.dept = s.dept) AS dept_avg\nFROM staff s\nWHERE s.salary > (SELECT AVG(s2.salary) FROM staff s2\n   WHERE s2.dept = s.dept)"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            4,
+            5
+          ]
+        }
+      ],
+      "guess": {
+        "question": "How many people are above their own department's average?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "answer": 2,
+        "verify": "SELECT COUNT(*) FROM staff s WHERE s.salary > (SELECT AVG(s2.salary) FROM staff s2\n   WHERE s2.dept = s.dept)",
+        "right": "Ravi, Divya and Imran: one per department, each above their own average.",
+        "wrong": "It is 3: Ravi in Tech, Divya in Sales and Imran in Support, each above their own department's average."
+      },
+      "reveal": [
+        {
+          "type": "filter",
+          "rows": [
+            0,
+            2,
+            3
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, s.salary,\n  (SELECT AVG(s2.salary) FROM staff s2\n   WHERE s2.dept = s.dept) AS dept_avg\nFROM staff s\nWHERE s.salary > (SELECT AVG(s2.salary) FROM staff s2\n   WHERE s2.dept = s.dept)"
+    },
+    {
+      "label": "trap",
+      "title": "Forget the link",
+      "text": "Leave out WHERE s2.dept = s.dept and the inner query no longer looks at the outer row: it averages everyone, 46667. Meena now passes although she is below the Tech average, and Imran is lost. Correct SQL, wrong question.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT s.name, s.salary\nFROM staff s\nWHERE s.salary > (SELECT AVG(s2.salary)\n                  FROM staff s2)"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ravi",
+              65000
+            ],
+            [
+              "Meena",
+              58000
+            ],
+            [
+              "Divya",
+              47000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, s.salary\nFROM staff s\nWHERE s.salary > (SELECT AVG(s2.salary)\n                  FROM staff s2)"
+    }
+  ],
+  "recap": [
+    "A correlated subquery uses a column of the outer row (s.dept).",
+    "It runs again for every outer row, with that row's values.",
+    "Without the link it is a plain subquery that ignores the row."
+  ],
+  "keyPoints": [
+    "A correlated subquery uses a column of the outer row, such as s.dept.",
+    "It runs again for every outer row, with that row's values.",
+    "Without that link it becomes a plain subquery that ignores the row."
+  ],
+  "tryIt": {
+    "task": "List the name and dept of everyone who earns more than the average of their own department. The query below compares with the overall average: run it, then link the inner query to the outer row.",
+    "starter": "SELECT s.name, s.dept\nFROM staff s\nWHERE s.salary > (SELECT AVG(s2.salary)\n                  FROM staff s2);",
+    "solution": "SELECT s.name, s.dept\nFROM staff s\nWHERE s.salary > (SELECT AVG(s2.salary)\n                  FROM staff s2\n                  WHERE s2.dept = s.dept);",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*\\.dept\\s*=)"
+        },
+        "text": "Your inner query averages the whole table. Tie it to the outer row: WHERE s2.dept = s.dept inside the brackets."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return name and dept."
+      }
+    ],
+    "hint": "Inside the brackets, keep only the rows of the same dept as the outer row.",
+    "expect": {
+      "columns": [
+        "name",
+        "dept"
+      ],
+      "rows": [
+        [
+          "Ravi",
+          "Tech"
+        ],
+        [
+          "Divya",
+          "Sales"
+        ],
+        [
+          "Imran",
+          "Support"
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-subqueries-m1",
+    "sql-subqueries-m7",
+    "sql-subqueries-m13"
+  ]
+}

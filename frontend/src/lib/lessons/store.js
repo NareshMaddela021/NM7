@@ -10,12 +10,13 @@ const local = {
   set: (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } },
 };
 
-/** { loading, error, done: { lessonId: ms }, reload } */
+/** { loading, error, done: { lessonId: ms }, quizzes: { quizId: { passed, best, tries } }, certificates: { course:
+ *  { earned, at, lessons, quizzes, showOnJobProfile } }, reload } */
 export function useLessons() {
-  const [state, setState] = useState({ loading: true, error: '', done: {} });
+  const [state, setState] = useState({ loading: true, error: '', done: {}, quizzes: {}, certificates: {} });
   const load = useCallback(() => {
     if (!LIVE) { setState({ loading: false, error: '', done: local.get().done || {} }); return; }
-    http('/api/me/lessons').then((r) => setState({ loading: false, error: '', done: r.done || {} }),
+    http('/api/me/lessons').then((r) => setState({ loading: false, error: '', done: r.done || {}, quizzes: r.quizzes || {}, certificates: r.certificates || {} }),
       (e) => setState((s) => ({ ...s, loading: false, error: e.message })));
   }, []);
   useEffect(load, [load]);

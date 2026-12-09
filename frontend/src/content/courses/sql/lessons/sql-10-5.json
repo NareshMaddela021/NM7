@@ -1,0 +1,425 @@
+{
+  "id": "sql-10-5",
+  "course": "sql",
+  "chapter": 10,
+  "n": 5,
+  "title": "Final review",
+  "minutes": 5,
+  "topic": "interview",
+  "goal": "One question, every idea from the course in one query, in the order the database runs it.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "students",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "college",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Sandstone"
+        ],
+        [
+          2,
+          "Ravi",
+          "Riverside"
+        ],
+        [
+          3,
+          "Meena",
+          "Sandstone"
+        ],
+        [
+          4,
+          "Kiran",
+          "Riverside"
+        ]
+      ]
+    },
+    {
+      "name": "submissions",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "student_id",
+          "INTEGER"
+        ],
+        [
+          "problem",
+          "TEXT"
+        ],
+        [
+          "score",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          "Busy days",
+          80
+        ],
+        [
+          2,
+          1,
+          "Late fees",
+          40
+        ],
+        [
+          3,
+          2,
+          "Busy days",
+          90
+        ],
+        [
+          4,
+          1,
+          "Top sellers",
+          70
+        ],
+        [
+          5,
+          3,
+          "Late fees",
+          30
+        ],
+        [
+          6,
+          2,
+          "Top sellers",
+          60
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "The question",
+      "text": "Four students from two colleges and their submissions, each with a score. A score of 50 or more is a pass. The question: how many problems did each student pass, and who is on top? Every student must be in the answer, even with no pass.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "students"
+        },
+        {
+          "type": "show",
+          "table": "submissions"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "JOIN, then WHERE",
+      "text": "FROM and JOIN pair each submission with its student, and WHERE keeps the passes. Asha's 40 and Meena's 30 drop out.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, x.problem, x.score\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "mark",
+          "table": "submissions",
+          "rows": [
+            1,
+            4
+          ],
+          "as": "out"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "problem",
+            "score"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "Busy days",
+              80
+            ],
+            [
+              "Ravi",
+              "Busy days",
+              90
+            ],
+            [
+              "Asha",
+              "Top sellers",
+              70
+            ],
+            [
+              "Ravi",
+              "Top sellers",
+              60
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, x.problem, x.score\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50"
+    },
+    {
+      "label": "guess",
+      "title": "GROUP BY, and who is missing",
+      "text": "Group by name and count the passes.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT s.name, COUNT(*) AS passed\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50\nGROUP BY s.name"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        }
+      ],
+      "guess": {
+        "question": "How many rows does this give for the four students?",
+        "options": [
+          "2",
+          "3",
+          "4"
+        ],
+        "answer": 0,
+        "verify": "SELECT COUNT(*) FROM (SELECT s.name, COUNT(*) AS passed\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50\nGROUP BY s.name)",
+        "right": "Only Asha and Ravi. Meena's one submission failed, so the WHERE removed her, and Kiran never submitted, so the inner JOIN had nothing for him.",
+        "wrong": "It is 2: Asha and Ravi. Meena's only submission failed and the WHERE removed it, and Kiran never submitted, so the inner JOIN had nothing for him."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "passed"
+          ],
+          "rows": [
+            [
+              "Asha",
+              2
+            ],
+            [
+              "Ravi",
+              2
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, COUNT(*) AS passed\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50\nGROUP BY s.name"
+    },
+    {
+      "label": "trap",
+      "title": "Keep everyone: LEFT JOIN, condition in ON",
+      "text": "LEFT JOIN keeps every student, but a WHERE on x.score would throw the unmatched ones away again (chapter 3). Put the pass rule in ON instead, and count x.id, which is NULL when there is no pass: Meena and Kiran show 0.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "passed"
+          ],
+          "rows": [
+            [
+              "Asha",
+              2
+            ],
+            [
+              "Kiran",
+              0
+            ],
+            [
+              "Meena",
+              0
+            ],
+            [
+              "Ravi",
+              2
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name"
+    },
+    {
+      "label": "result",
+      "title": "Rank, sort, done",
+      "text": "Add a window to rank by passes and sort. The database works in this order: FROM and JOIN, then WHERE, GROUP BY and HAVING, then SELECT with its windows, then ORDER BY and LIMIT. That one order explains most of the traps in this course.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT s.name, COUNT(x.id) AS passed,\n  RANK() OVER (ORDER BY COUNT(x.id) DESC) AS place\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name\nORDER BY place, s.name"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "highlight",
+          "line": 5
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            1
+          ]
+        },
+        {
+          "type": "highlight",
+          "line": 6
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "passed",
+            "place"
+          ],
+          "rows": [
+            [
+              "Asha",
+              2,
+              1
+            ],
+            [
+              "Ravi",
+              2,
+              1
+            ],
+            [
+              "Kiran",
+              0,
+              3
+            ],
+            [
+              "Meena",
+              0,
+              3
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, COUNT(x.id) AS passed,\n  RANK() OVER (ORDER BY COUNT(x.id) DESC) AS place\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name\nORDER BY place, s.name",
+      "ordered": true
+    }
+  ],
+  "recap": [
+    "FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT (windows), ORDER BY, LIMIT: the order the work happens.",
+    "To keep rows with no match, LEFT JOIN and put conditions on the right table in ON.",
+    "COUNT(column) counts only real matches: 0 for none."
+  ],
+  "keyPoints": [
+    "The work runs FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT (windows), ORDER BY, LIMIT.",
+    "To keep rows with no match, use LEFT JOIN and put conditions on the right table in ON.",
+    "COUNT(column) counts only real matches, so a row with none gets 0."
+  ],
+  "tryIt": {
+    "task": "Show every student's name and how many problems they passed (score of 50 or more), including the students with 0 (columns name and passed). The starter loses two students: run it, then fix it.",
+    "starter": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50\nGROUP BY s.name;",
+    "solution": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name;",
+    "hints": [
+      {
+        "when": {
+          "sql": "where\\s+x\\.score"
+        },
+        "text": "The WHERE runs after the LEFT JOIN and throws away the rows where x.score is NULL or below 50, so Meena and Kiran vanish. Move the rule into ON: ON x.student_id = s.id AND x.score >= 50."
+      },
+      {
+        "when": {
+          "sql": "count\\s*\\(\\s*\\*"
+        },
+        "text": "COUNT(*) counts the NULL row of a student with no pass as 1. Count x.id instead."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "All four students should be there."
+      }
+    ],
+    "hint": "LEFT JOIN with the score rule in ON, and COUNT(x.id).",
+    "expect": {
+      "columns": [
+        "name",
+        "passed"
+      ],
+      "rows": [
+        [
+          "Asha",
+          2
+        ],
+        [
+          "Kiran",
+          0
+        ],
+        [
+          "Meena",
+          0
+        ],
+        [
+          "Ravi",
+          2
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-interview-m4",
+    "sql-joins-m5",
+    "sql-interview-m13"
+  ]
+}

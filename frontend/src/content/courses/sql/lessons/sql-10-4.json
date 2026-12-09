@@ -1,0 +1,341 @@
+{
+  "id": "sql-10-4",
+  "course": "sql",
+  "chapter": 10,
+  "n": 4,
+  "title": "Interview patterns",
+  "minutes": 5,
+  "topic": "interview",
+  "goal": "Three questions interviewers love: find duplicates, the second highest value, and people who earn more than their manager.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "emps",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "email",
+          "TEXT"
+        ],
+        [
+          "salary",
+          "INTEGER"
+        ],
+        [
+          "manager_id",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Lakshmi",
+          "lakshmi@co.test",
+          90000,
+          null
+        ],
+        [
+          2,
+          "Arjun",
+          "arjun@co.test",
+          90000,
+          1
+        ],
+        [
+          3,
+          "Fatima",
+          "fatima@co.test",
+          80000,
+          1
+        ],
+        [
+          4,
+          "Vikram",
+          "vikram@co.test",
+          60000,
+          2
+        ],
+        [
+          5,
+          "Neha",
+          "arjun@co.test",
+          70000,
+          3
+        ],
+        [
+          6,
+          "Sameer",
+          "sameer@co.test",
+          85000,
+          3
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "result",
+      "title": "Find duplicates",
+      "text": "Six employees; one email was entered twice. Duplicates are a GROUP BY on the column that should be unique, keeping the groups with more than one row: HAVING COUNT(*) > 1.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "emps"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT email, COUNT(*) AS n\nFROM emps\nGROUP BY email\nHAVING COUNT(*) > 1"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "emps",
+          "rows": [
+            1,
+            4
+          ],
+          "as": "miss"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "email",
+            "n"
+          ],
+          "rows": [
+            [
+              "arjun@co.test",
+              2
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT email, COUNT(*) AS n\nFROM emps\nGROUP BY email\nHAVING COUNT(*) > 1"
+    },
+    {
+      "label": "guess",
+      "title": "The second highest salary",
+      "text": "One safe way: the biggest salary that is below the biggest. The inner query finds the top salary; the outer MAX takes the best of the rest.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "emps"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT MAX(salary) AS second\nFROM emps\nWHERE salary < (SELECT MAX(salary)\n                FROM emps)"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        }
+      ],
+      "guess": {
+        "question": "What does it return?",
+        "options": [
+          "90000",
+          "85000",
+          "80000"
+        ],
+        "answer": 1,
+        "verify": "SELECT MAX(salary) AS second\nFROM emps\nWHERE salary < (SELECT MAX(salary)\n                FROM emps)",
+        "right": "The top is 90000 (Lakshmi and Arjun both). Below that the biggest is Sameer's 85000.",
+        "wrong": "It is 85000. The top salary, 90000, is shared by two people; the biggest salary below it is Sameer's 85000."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "emps",
+          "rows": [
+            5
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "second"
+          ],
+          "rows": [
+            [
+              85000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT MAX(salary) AS second\nFROM emps\nWHERE salary < (SELECT MAX(salary)\n                FROM emps)"
+    },
+    {
+      "label": "trap",
+      "title": "OFFSET and ties",
+      "text": "The popular short answer, ORDER BY salary DESC LIMIT 1 OFFSET 1, returns 90000 again: two people share the top, so the second row is still 90000. Add DISTINCT so each salary appears once, then OFFSET 1 gives 85000.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "emps"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT salary\nFROM emps\nORDER BY salary DESC\nLIMIT 1 OFFSET 1"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "salary"
+          ],
+          "rows": [
+            [
+              90000
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "SELECT salary\nFROM emps\nORDER BY salary DESC\nLIMIT 1 OFFSET 1"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT DISTINCT salary\nFROM emps\nORDER BY salary DESC\nLIMIT 1 OFFSET 1"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": [
+            "salary"
+          ],
+          "rows": [
+            [
+              85000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT DISTINCT salary\nFROM emps\nORDER BY salary DESC\nLIMIT 1 OFFSET 1"
+    },
+    {
+      "label": "result",
+      "title": "More than their manager",
+      "text": "Join the table to itself: e for the employee, m for their manager, matched on m.id = e.manager_id. Then compare the two salaries on the same row. Sameer (85000) earns more than Fatima (80000).",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT e.name, e.salary,\n  m.name AS manager, m.salary AS manager_salary\nFROM emps e\nJOIN emps m ON m.id = e.manager_id\nWHERE e.salary > m.salary"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            3,
+            4
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "salary",
+            "manager",
+            "manager_salary"
+          ],
+          "rows": [
+            [
+              "Sameer",
+              85000,
+              "Fatima",
+              80000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT e.name, e.salary,\n  m.name AS manager, m.salary AS manager_salary\nFROM emps e\nJOIN emps m ON m.id = e.manager_id\nWHERE e.salary > m.salary"
+    },
+    {
+      "label": "concept",
+      "title": "How to answer",
+      "text": "In an interview, say the plan before typing: which table, which rows, grouped by what, compared with what. Then ask about ties and NULLs (what if two share the top salary? what if someone has no manager?). Most traps in these questions are exactly those two.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": -1
+        }
+      ]
+    }
+  ],
+  "recap": [
+    "Duplicates: GROUP BY the column, HAVING COUNT(*) > 1.",
+    "Second highest: MAX below the MAX, or DISTINCT with LIMIT 1 OFFSET 1.",
+    "Compare with a manager: join the table to itself."
+  ],
+  "keyPoints": [
+    "Find duplicates with GROUP BY the column and HAVING COUNT(*) > 1.",
+    "Second highest: the MAX below the MAX, or DISTINCT with LIMIT 1 OFFSET 1.",
+    "To compare people with their managers, join the table to itself."
+  ],
+  "tryIt": {
+    "task": "Return the second highest different salary (one column salary). The starter forgets the tie at the top: run it, then fix it.",
+    "starter": "SELECT salary\nFROM emps\nORDER BY salary DESC\nLIMIT 1 OFFSET 1;",
+    "solution": "SELECT DISTINCT salary\nFROM emps\nORDER BY salary DESC\nLIMIT 1 OFFSET 1;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*distinct)(?![\\s\\S]*max\\s*\\()"
+        },
+        "text": "Two people share 90000, so the second row is 90000 again. Add DISTINCT: SELECT DISTINCT salary ..."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return one column: salary."
+      }
+    ],
+    "hint": "SELECT DISTINCT salary ... LIMIT 1 OFFSET 1, or MAX(salary) below the MAX.",
+    "expect": {
+      "columns": [
+        "salary"
+      ],
+      "rows": [
+        [
+          85000
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-interview-e1",
+    "sql-interview-m1",
+    "sql-interview-e12"
+  ]
+}
