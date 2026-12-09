@@ -20,7 +20,8 @@ const coding = (submitted) => ({
 const topic = (t, pct, answered, weak = true) => ({ kind: 'aptitude', topic: t, right: Math.round((pct * answered) / 100), answered, skipped: 0, total: answered, pct, level: 'easy', weak });
 const report = (sections, topics = []) => ({ id: 'r1', name: 'General campus test', startedAt: 1, summary: { score: 0, max: 80, pct: 0 }, honesty: {}, blocks: {}, sections, topics });
 const draw = (r) => renderToStaticMarkup(<MemoryRouter><Report report={r} /></MemoryRouter>);
-const weakIds = (html) => [...html.matchAll(/data-testid="mk-weak-([a-z]+-[a-z-]+)"/g)].map((m) => m[1]);
+// the Practise links only (a weak aptitude topic also has its lesson links, mk-weak-lessons-<topic>)
+const weakIds = (html) => [...html.matchAll(/data-testid="mk-weak-([a-z]+-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.startsWith('lessons-'));
 
 describe('mock report: weak topics and skipped questions', () => {
   it('the section table shows the questions skipped in each section', () => {

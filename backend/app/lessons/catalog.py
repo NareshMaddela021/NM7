@@ -316,3 +316,35 @@ PRACTICE.update(
 )  # fmt: skip
 QUIZZES["dsa"] = {f"dsa-ch{n}": f"dsa-q{n}" for n in range(1, 17)}
 # ---- end D3 ----
+
+
+# ---- A3: Aptitude, visually, chapters 8 to 10 (11 lessons: logical reasoning, data interpretation, test strategy), the
+# 11 chapter quizzes (answer keys in quiz_keys.json, like SQL's and DSA's) and so the certificate. A2's block (chapters
+# 4 to 7) sits after A1's above; this one stays at the end so the two never touch. The certificate needs all 46 planned
+# lessons live, so it can be earned only once A1, A2 and A3 are all in.
+LESSONS["aptitude"] = LESSONS["aptitude"] + (
+    "aptitude-8-1", "aptitude-8-2", "aptitude-8-3", "aptitude-8-4", "aptitude-8-5", "aptitude-8-6",
+    "aptitude-9-1", "aptitude-9-2", "aptitude-9-3",
+    "aptitude-10-1", "aptitude-10-2",
+)  # fmt: skip
+# course order (chapter, lesson) whichever draft adds its lessons first: Today's lesson walks it in this order
+LESSONS["aptitude"] = tuple(
+    sorted(dict.fromkeys(LESSONS["aptitude"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:]))
+)
+PRACTICE.update(
+    {
+        "aptitude-8-1": ("apt-series-e1", "apt-series-e16", "apt-series-e10"),
+        "aptitude-8-2": ("apt-coding-decoding-e1", "apt-coding-decoding-e13", "apt-coding-decoding-e7"),
+        "aptitude-8-3": ("apt-blood-relations-e1", "apt-blood-relations-e19", "apt-blood-relations-e22"),
+        "aptitude-8-4": ("apt-directions-e1", "apt-directions-e4", "apt-directions-e13"),
+        "aptitude-8-5": ("apt-seating-e1", "apt-seating-e22", "apt-seating-e10"),
+        "aptitude-8-6": ("apt-syllogisms-e4", "apt-syllogisms-e13", "apt-syllogisms-e1"),
+        "aptitude-9-1": ("apt-di-tables-e1", "apt-di-tables-e7", "apt-di-tables-e31"),
+        "aptitude-9-2": ("apt-di-charts-e1", "apt-di-charts-e19", "apt-di-charts-e3"),
+        "aptitude-9-3": ("apt-di-charts-e7", "apt-di-charts-e10", "apt-di-charts-e31"),
+        "aptitude-10-1": ("apt-test-strategy-e1", "apt-test-strategy-e2", "apt-test-strategy-e3"),
+        "aptitude-10-2": ("apt-test-strategy-e4", "apt-test-strategy-e5", "apt-test-strategy-m1"),
+    }
+)  # fmt: skip
+QUIZZES["aptitude"] = {f"aptitude-ch{n}": f"aptitude-q{n}" for n in range(11)}
+# ---- end A3 ----
