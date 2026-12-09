@@ -37,11 +37,37 @@ KEYS = frozenset(
         "playground",
         "offercheck", "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "findjobs",
         "jobs", "auto", "integrations", "hire", "skills", "share", "groups", "launch", "payments", "upgrade",
-        "settings", "help",
+        "settings", "help", "matches", "savedjobs", "autoresults", "alerts",
     }
 )  # fmt: skip
-GROUPS = frozenset({"Overview", "Jobs", "Resume tools", "Learning", "More"})
-MAX_KEYS = 60  # per list (29 items today)
+GROUPS = frozenset({"Overview", "Manual apply", "Jobs automation", "Resume tools", "Learning", "More"})
+# PR J split the Jobs section into Manual apply and Jobs automation. A menu saved before the split still names "Jobs";
+# it stays valid (an older open tab may still save it) and the browser lays it over the two new sections
+# (lib/meMenu.js upgradeSaved). Admin can no longer rename it (it is not shown any more).
+LEGACY_JOBS = "Jobs"
+# nm7's sections per role (frontend/src/pages/me/MeLayout.jsx meGroups; meMenu.test.js compares the two), so the audit
+# can say where an item was before Admin's first save moved it
+DEFAULT_GROUPS: dict[str, dict[str, str]] = {
+    role: {k: g for g, keys in groups for k in keys}
+    for role, groups in {
+        "seeker": [
+            ("Overview", ("home", "orders", "messages")),
+            ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
+            ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
+            ("Resume tools", ("resumes", "templates", "profile", "ats")),
+            ("Learning", ("courses", "skills", "practice", "playground", "learn", "programs")),
+        ],
+        "student": [
+            ("Overview", ("home", "orders", "messages")),
+            ("Learning", ("courses", "learn", "programs", "skills", "practice", "playground")),
+            ("Resume tools", ("resumes", "templates", "profile", "ats")),
+            ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
+            ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
+        ],
+    }.items()
+}  # every other item (More) is in More
+AUTOMATION = frozenset({"auto", "autoresults", "integrations", "alerts"})  # the Jobs automation items
+MAX_KEYS = 60  # per list (33 items today)
 MAX_GROUPS = 10
 MAX_TABS = 4  # Home + 3
 KEEP = frozenset({"home", "settings", "help"})  # can't be hidden (lib/meMenu.js KEEP)
@@ -77,7 +103,8 @@ TARGETS = frozenset(
         "/me/playground", "/me/offer-check",
         "/me/feedback", "/me/programs", "/me/guidance", "/me/progress", "/me/ats", "/me/covers", "/me/certificates",
         "/jobs", "/jobs?experience=fresher", "/jobs?jobType=internship", "/jobs?workType=remote",
-        "/jobs?experience=fresher&workType=remote", "/me/jobs", "/me/auto-apply/v2", "/me/integrations", "/me/hire",
+        "/jobs?experience=fresher&workType=remote", "/jobs?sort=match", "/jobs?saved=1", "/me/jobs", "/me/jobs?by=auto",
+        "/me/auto-apply/v2", "/me/integrations", "/me/settings#job-alerts", "/me/hire",
         "/me/skill-checks", "/me/share", "/me/groups", "/me/launch", "/me/payments", "/me/upgrade", "/me/settings",
         "/me/help",
     }
@@ -145,7 +172,7 @@ def is_key(k: str) -> bool:
 
 
 def is_group(g: str) -> bool:
-    return g in GROUPS or bool(SECTION_ID.fullmatch(g))
+    return g in GROUPS or g == LEGACY_JOBS or bool(SECTION_ID.fullmatch(g))
 
 
 def known_keys(v: list[str]) -> list[str]:
@@ -391,9 +418,28 @@ def _by(m: dict[str, Any], field: str, key: str) -> dict[str, dict[str, Any]]:
     return {x[key]: x for x in m.get(field) or [] if isinstance(x, dict) and isinstance(x.get(key), str)}
 
 
-def menu_changes(old: dict[str, Any] | None, new: dict[str, Any] | None) -> list[dict[str, Any]]:
-    """Every rename, add and remove between two saved defaults (and hide / show, links, page headings and New tags),
-    each with its old and new value (None: nm7's original or not there). Names come back as plain text."""
+def sections_of(menu: dict[str, Any] | None, role: str | None = None) -> dict[str, str]:
+    """{item: section} of a saved default; items it doesn't list are in nm7's section for the role (More when the role
+    is not given or the item is not in nm7's sections). A menu saved before PR J reads its old Jobs section as nm7's
+    new sections, the way the browser lays it over them."""
+    base = DEFAULT_GROUPS.get(role or "", {})
+    out = {k: base.get(k, LAST_GROUP) for k in KEYS - {"roles"}} if role else {}
+    m = menu if isinstance(menu, dict) else {}
+    for g in m.get("groups") or []:
+        if not (isinstance(g, (list, tuple)) and len(g) == 2 and isinstance(g[0], str) and isinstance(g[1], list)):
+            continue
+        for k in g[1]:
+            if isinstance(k, str):
+                out[k] = g[0] if g[0] != LEGACY_JOBS else "Jobs automation" if k in AUTOMATION else "Manual apply"
+    return out
+
+
+def menu_changes(
+    old: dict[str, Any] | None, new: dict[str, Any] | None, role: str | None = None
+) -> list[dict[str, Any]]:
+    """Every rename, add and remove between two saved defaults (and hide / show, links, page headings, New tags and
+    "Move to section"), each with its old and new value (None: nm7's original or not there). Names come back as plain
+    text. `role` gives nm7's own sections, so a move in Admin's first save (or back to nm7's original) is logged too."""
     o = old if isinstance(old, dict) else {}
     n = new if isinstance(new, dict) else {}
     out: list[dict[str, Any]] = []
@@ -437,4 +483,12 @@ def menu_changes(old: dict[str, Any] | None, new: dict[str, Any] | None) -> list
     po, pn = set(o.get("heading") or []), set(n.get("heading") or [])
     for k in sorted(po ^ pn):
         add("page_heading", k, k in po, k in pn)
+    so, sn = sections_of(old, role), sections_of(new, role)
+    added, removed = (
+        set(_by(n, "items", "key")) - set(_by(o, "items", "key")),
+        set(_by(o, "items", "key")) - set(_by(n, "items", "key")),
+    )
+    for k in sorted(set(so) & set(sn) - added - removed):
+        if so[k] != sn[k]:  # "Move to section": the section's id (an added section's s_xxxx id)
+            add("move_item", k, so[k], sn[k])
     return out

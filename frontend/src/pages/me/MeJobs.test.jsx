@@ -8,10 +8,10 @@ let apps = [];
 vi.mock('../../lib/customerStore', async (real) => ({ ...(await real()), useMe: () => ({ apps, resumes: [{ id: 'r1', name: 'Main' }] }) }));
 vi.mock('./savedJobs', async (real) => ({ ...(await real()), useBoardSaved: () => [] }));
 
-const { default: MeJobs, label, moved } = await import('./MeJobs');
+const { default: MeJobs, byWho, label, moved, whoOf } = await import('./MeJobs');
 const t = (k) => k;
 const base = { id: 'jab', company: 'Acme', role: 'Data Analyst', channel: 'link', date: Date.now() - 9 * 864e5, resumeId: 'r1', url: '', notes: '', next: null };
-const page = () => renderToStaticMarkup(<MemoryRouter><MeJobs /></MemoryRouter>);
+const page = (url = '/me/jobs') => renderToStaticMarkup(<MemoryRouter initialEntries={[url]}><MeJobs /></MemoryRouter>);
 
 describe('the card label follows the status', () => {
   it('Applied says how it was sent; Saved says nothing about applying; Opened says the site was opened', () => {
@@ -53,5 +53,37 @@ describe('the card label follows the status', () => {
     expect(html).toContain('Applied (outside Nm7)');
     expect(html).toContain('Follow up?');
     expect(html).not.toContain('opened-ask-card');
+  });
+});
+
+describe('PR J: who applied (Me, Auto Apply, All)', () => {
+  const mine = { ...base, id: 'm1', status: 'applied', company: 'Mine Co' };
+  const auto = { ...base, id: 'a1', status: 'applied', company: 'Robo Co', origin: 'auto' };
+  it('filters by origin; Me is the default and an unknown value means Me', () => {
+    expect(whoOf(null)).toBe('me');
+    expect(whoOf('x')).toBe('me');
+    expect(whoOf('auto')).toBe('auto');
+    expect(byWho([mine, auto], 'me')).toEqual([mine]);
+    expect(byWho([mine, auto], 'auto')).toEqual([auto]);
+    expect(byWho([mine, auto], 'all')).toEqual([mine, auto]);
+  });
+  it('My applications shows the person’s own, with counts on every choice; Auto Apply results shows Auto Apply’s', () => {
+    apps = [mine, auto];
+    let html = page('/me/jobs');
+    expect(html).toContain('Mine Co');
+    expect(html).not.toContain('Robo Co');
+    expect(html).toMatch(/data-testid="jobs-who-me"[^>]*>Me \(1\)</);
+    expect(html).toMatch(/data-testid="jobs-who-auto"[^>]*>Auto Apply \(1\)</);
+    expect(html).toMatch(/data-testid="jobs-who-all"[^>]*>All \(2\)</);
+    expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="jobs-who-me"/);
+    expect(html).not.toContain('data-testid="aa-results"');
+    html = page('/me/jobs?by=auto');
+    expect(html).toContain('Robo Co');
+    expect(html).not.toContain('Mine Co');
+    expect(html).toContain('data-testid="aa-results"'); // what needs you and what didn't go out
+    expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="jobs-who-auto"/);
+    html = page('/me/jobs?by=all');
+    expect(html).toContain('Robo Co');
+    expect(html).toContain('Mine Co');
   });
 });

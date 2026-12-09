@@ -46,7 +46,7 @@ describe('Edit menu 2.0', () => {
     const p = mount();
     click($('mm-to-practice'));
     const list = $('mm-to-list-practice');
-    expect([...list.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Overview', 'Jobs', 'Resume tools', 'Learning (here now)', 'More', 'Close']);
+    expect([...list.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Overview', 'Manual apply', 'Jobs automation', 'Resume tools', 'Learning (here now)', 'More', 'Close']);
     click($('mm-to-practice-Resume-tools'));
     expect(keysIn('Resume tools').at(-1)).toBe('practice');
     expect(keysIn('Learning')).not.toContain('practice');
@@ -109,7 +109,7 @@ describe('Edit menu 2.0', () => {
 
   it('an emptied section says it is hidden in the menu', () => {
     mount();
-    for (const k of ['resumes', 'templates', 'profile', 'ats']) { click($(`mm-to-${k}`)); click($(`mm-to-${k}-Jobs`)); }
+    for (const k of ['resumes', 'templates', 'profile', 'ats']) { click($(`mm-to-${k}`)); click($(`mm-to-${k}-Manual-apply`)); }
     expect(keysIn('Resume tools')).toEqual([]);
     expect($('mm-group-Resume-tools').textContent).toContain('empty, hidden in the menu');
   });
@@ -156,19 +156,19 @@ describe('Admin mode: names, sections and items', () => {
       click($('mm-name-practice-save'));
       expect($('mm-name-practice-err').textContent).toContain(msg);
     }
-    click($('mg-rename-Jobs'));
-    type($('mg-name-Jobs'), 'resume TOOLS');
-    click($('mg-name-Jobs-save'));
-    expect($('mg-name-Jobs-err').textContent).toContain('Another section is already called');
-    type($('mg-name-Jobs'), 'x'.repeat(25));
-    click($('mg-name-Jobs-save'));
-    expect($('mg-name-Jobs-err').textContent).toContain('at most 24');
-    type($('mg-name-Jobs'), 'Work');
-    click($('mg-name-Jobs-save'));
-    expect($('mm-group-Jobs').textContent).toContain('Work');
-    expect($('mg-was-Jobs').textContent).toBe(' (was Jobs)');
-    click($('mg-reset-Jobs'));
-    expect($('mg-was-Jobs')).toBeNull();
+    click($('mg-rename-Manual-apply'));
+    type($('mg-name-Manual-apply'), 'resume TOOLS');
+    click($('mg-name-Manual-apply-save'));
+    expect($('mg-name-Manual-apply-err').textContent).toContain('Another section is already called');
+    type($('mg-name-Manual-apply'), 'x'.repeat(25));
+    click($('mg-name-Manual-apply-save'));
+    expect($('mg-name-Manual-apply-err').textContent).toContain('at most 24');
+    type($('mg-name-Manual-apply'), 'Work');
+    click($('mg-name-Manual-apply-save'));
+    expect($('mm-group-Manual-apply').textContent).toContain('Work');
+    expect($('mg-was-Manual-apply').textContent).toBe(' (was Manual apply)');
+    click($('mg-reset-Manual-apply'));
+    expect($('mg-was-Manual-apply')).toBeNull();
   });
 
   it('Overview and More can be renamed but stay first and last', () => {
@@ -261,7 +261,7 @@ describe('Admin mode: names, sections and items', () => {
   });
 
   it('Save is blocked while a name breaks the rules (e.g. two sections with one name)', () => {
-    const initial = mergeMenu(DEF, null, { groupNames: { Jobs: 'Learning' } }, {});
+    const initial = mergeMenu(DEF, null, { groupNames: { 'Manual apply': 'Learning' } }, {});
     adminMount({ initial });
     expect($('menu-issues').textContent).toContain('Two sections are called');
     expect($('menu-done').disabled).toBe(true);

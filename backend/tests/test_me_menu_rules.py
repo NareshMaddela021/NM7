@@ -29,7 +29,7 @@ from app.simple.me_menu import (
 FRONT = Path(__file__).resolve().parents[2] / "frontend" / "src"
 ITEM = {"key": "x_mock01", "name": "Mock tests", "icon": "book", "to": "/me/practice/mock", "section": "s_tests1"}
 BASE = {
-    "groups": [["Overview", ["home"]], ["s_tests1", ["x_mock01"]], ["Jobs", ["jobs"]], ["More", ["help"]]],
+    "groups": [["Overview", ["home"]], ["s_tests1", ["x_mock01"]], ["Manual apply", ["jobs"]], ["More", ["help"]]],
     "sections": [{"id": "s_tests1", "name": "Tests"}],
     "items": [ITEM],
 }
@@ -64,9 +64,9 @@ def test_admin_menu_validation():
     bad(names={"practice": "<i>Practice</i>"})
     bad(names={"practice": "see example.com"})
     bad(names={"nope": "Fine name"})
-    bad(groupNames={"Jobs": "x" * 25})
-    bad(groupNames={"Jobs": "TESTS"})  # the same as a new section, ignoring case
-    bad(groupNames={"Jobs": "more"})  # the same as nm7's More
+    bad(groupNames={"Manual apply": "x" * 25})
+    bad(groupNames={"Manual apply": "TESTS"})  # the same as a new section, ignoring case
+    bad(groupNames={"Manual apply": "more"})  # the same as nm7's More
     bad(sections=[{"id": "s_tests1", "name": "Tests"}, {"id": "s_tests2", "name": "tests"}])
     bad(groups=[["s_tests1", ["x_mock01"]], ["Overview", ["home"]], ["More", ["help"]]])  # Overview stays first
     bad(groups=[["Overview", ["home"]], ["More", ["help"]], ["s_tests1", ["x_mock01"]]])  # More stays last
@@ -112,9 +112,9 @@ def test_allow_list_is_the_same_as_the_frontend():
 
 
 def test_names_stored_escaped():
-    m = ok(groupNames={"Jobs": "Work & offers"}, sections=[{"id": "s_tests1", "name": 'Tom\'s "tests"'}])
+    m = ok(groupNames={"Manual apply": "Work & offers"}, sections=[{"id": "s_tests1", "name": 'Tom\'s "tests"'}])
     out = m.stored()
-    assert out["groupNames"] == {"Jobs": "Work &amp; offers"}
+    assert out["groupNames"] == {"Manual apply": "Work &amp; offers"}
     assert out["sections"][0]["name"] == "Tom&#x27;s &quot;tests&quot;"
     assert "heading" not in ok(heading=["practice"]).stored()  # the tick counts only for a renamed item
 
@@ -152,7 +152,7 @@ def test_undo_within_7_days():
 
 
 def test_audit_old_new_for_every_rename_add_and_remove():
-    old = ok(names={"practice": "Practice zone"}, groupNames={"Jobs": "Work & offers"}).stored()
+    old = ok(names={"practice": "Practice zone"}, groupNames={"Manual apply": "Work & offers"}).stored()
     new = ok(
         names={"practice": "Practice hub", "jobs": "Applied"},
         sections=[{"id": "s_tests1", "name": "Tests and more"}, {"id": "s_extra1", "name": "Extra"}],
@@ -163,7 +163,7 @@ def test_audit_old_new_for_every_rename_add_and_remove():
     got = {(c["kind"], c["key"], c["from"], c["to"]) for c in menu_changes(old, new)}
     assert ("rename_item", "practice", "Practice zone", "Practice hub") in got
     assert ("rename_item", "jobs", None, "Applied") in got
-    assert ("rename_section", "Jobs", "Work & offers", None) in got  # back to nm7's name; plain text
+    assert ("rename_section", "Manual apply", "Work & offers", None) in got  # back to nm7's name; plain text
     assert ("rename_section", "s_tests1", "Tests", "Tests and more") in got
     assert ("add_section", "s_extra1", None, "Extra") in got
     assert ("add_item", "x_gov001", None, "Govt jobs (https://example.org)") in got
@@ -171,3 +171,41 @@ def test_audit_old_new_for_every_rename_add_and_remove():
     removed = {(c["kind"], c["key"]) for c in menu_changes(new, None)}
     assert {("remove_item", "x_mock01"), ("remove_item", "x_gov001"), ("remove_section", "s_extra1")} <= removed
     assert menu_changes(old, old) == []
+
+
+def test_move_to_section_is_in_the_audit():
+    """PR J: Admin's "Move to section" is logged like every other change, with the section before and after (nm7's
+    own section for the role when the default had no saved menu yet)."""
+    from app.simple.me_menu import sections_of
+
+    before = ok(groups=[["Overview", ["home"]], ["Manual apply", ["jobs", "hire"]], ["More", ["help"]]]).stored()
+    after = ok(groups=[["Overview", ["home"]], ["Manual apply", ["jobs"]], ["More", ["help", "hire"]]]).stored()
+    got = {(c["kind"], c["key"], c["from"], c["to"]) for c in menu_changes(before, after, "seeker")}
+    assert ("move_item", "hire", "Manual apply", "More") in got
+    assert not any(k == "move_item" and key == "jobs" for k, key, _, _ in got)
+    # the first save: moved away from nm7's own section
+    first = {(c["kind"], c["key"], c["from"], c["to"]) for c in menu_changes(None, after, "student")}
+    assert ("move_item", "hire", "Manual apply", "More") in first
+    # into a section Admin added: its id; a shortcut added in the same save is an add, not a move
+    added = ok(groups=[["Overview", ["home"]], ["s_tests1", ["x_mock01", "auto"]], ["More", ["help"]]]).stored()
+    moves = {(c["key"], c["to"]) for c in menu_changes(None, added, "seeker") if c["kind"] == "move_item"}
+    assert ("auto", "s_tests1") in moves and not any(k == "x_mock01" for k, _ in moves)
+    # a default saved before the split reads its Jobs section as the two new ones: no false moves
+    legacy = {"groups": [["Overview", ["home"]], ["Jobs", ["findjobs", "jobs", "auto", "integrations", "hire"]]]}
+    assert sections_of(legacy)["auto"] == "Jobs automation" and sections_of(legacy)["hire"] == "Manual apply"
+    assert [c for c in menu_changes(legacy, None, "seeker") if c["kind"] == "move_item"] == []
+    assert menu_changes(after, after, "seeker") == []
+
+
+def test_menu_saved_before_the_split_stays_valid():
+    from app.simple.me_menu import AUTOMATION, DEFAULT_GROUPS, GROUPS, LEGACY_JOBS
+
+    old = {"groups": [["Overview", ["home"]], ["Jobs", ["jobs", "auto", "practice"]]], "hidden": ["auto"], "tabs": []}
+    assert SavedMenu.model_validate(old).stored()["groups"][1][0] == LEGACY_JOBS  # an older open tab may still save it
+    bad(groupNames={"Jobs": "Work"})  # no longer shown, so it can't be renamed
+    assert ok(groupNames={"Manual apply": "Apply myself", "Jobs automation": "Nm7 applies"}).group_names
+    bad(groupNames={"Manual apply": "Jobs automation"})  # each section its own name
+    for role, sections in DEFAULT_GROUPS.items():
+        assert set(sections.values()) <= GROUPS, role
+        assert {k for k, g in sections.items() if g == "Jobs automation"} == AUTOMATION
+        assert {"matches", "savedjobs", "autoresults", "alerts"} <= set(sections) <= KEYS

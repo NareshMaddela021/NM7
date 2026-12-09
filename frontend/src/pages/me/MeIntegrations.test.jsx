@@ -75,11 +75,11 @@ describe('Integrations page', () => {
     expect(h).not.toContain('int-mail-verify');
   });
 
-  it('the sidebar has Integrations right after Auto Apply, for job seekers and students', () => {
+  it('the sidebar has Integrations in Jobs automation, after Auto Apply and its results, for job seekers and students', () => {
     expect(ME_NAV.find(([k]) => k === 'integrations')[1]).toBe('/me/integrations');
     for (const student of [false, true]) {
-      const jobs = meGroups(student).find(([g]) => g === 'Jobs')[1];
-      expect(jobs[jobs.indexOf('auto') + 1]).toBe('integrations');
+      const jobs = meGroups(student).find(([g]) => g === 'Jobs automation')[1];
+      expect(jobs.slice(0, 3)).toEqual(['auto', 'autoresults', 'integrations']);
     }
   });
 });

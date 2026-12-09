@@ -12,10 +12,11 @@
 Owner only (admin role "owner", checked here, so a Custom role ticked for Settings can't change it), with two-step
 login like every admin setting (app/admin/deps.py), and every change also needs the Owner's two-step code from their
 authenticator app (claim_totp: each code works once). Every change is in the audit log: the whole menu before and
-after, plus one entry per rename, add and remove with its old and new value (me_menu.menu_changes). Which menu a person
-sees: their own saved menu (its order and hiding, with Admin's names, sections and items) > this default > Nm7's
-built-in order (lib/meMenu.js mergeMenu). The default is menu content only, no personal data; its rules are in
-app/simple/me_menu.py (AdminMenu). The admin console's own menu is not part of this.
+after, plus one entry per rename, add, remove and "Move to section" with its old and new value
+(me_menu.menu_changes). Which menu a person sees: their own saved menu (its order and hiding, with Admin's names,
+sections and items) > this default > Nm7's built-in order (lib/meMenu.js mergeMenu). The default is menu content
+only, no personal data; its rules are in app/simple/me_menu.py (AdminMenu). The admin console's own menu is not
+part of this.
 """
 
 from datetime import timedelta
@@ -88,7 +89,7 @@ async def log_changes(db, auth: Auth, request: Request, role: str, action: str, 
     target = f"me_menu.{role}"
     data = {"role": role, "reset": after is None, "from": before, "to": after, **(extra or {})}
     await audit(db, auth.user.id, action, target=target, data=data, ip=ip)
-    for c in menu_changes(before, after)[:MAX_CHANGE_ENTRIES]:
+    for c in menu_changes(before, after, role)[:MAX_CHANGE_ENTRIES]:
         await audit(db, auth.user.id, "me_menu.change", target=target, data={"role": role, "via": action, **c}, ip=ip)
 
 

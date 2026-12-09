@@ -30,3 +30,26 @@ export function navEntry(menu, nav, k) {
 
 /** ME_NAV with Admin's names (for the browser tab title, navMeta) and the keys Admin renamed. */
 export const namedNav = (menu, nav) => nav.map(([k, to, l, Ic]) => [k, to, itemLabel(menu, k, l), Ic]);
+
+/** Which menu links are "here" (the current page): a link's path matches the page (or a page under it) and, when the
+ * link has a ?query or #part (Saved jobs, Auto Apply results, Job alerts), those match too. A plain link shares its
+ * page with such a link only when that one is not here: My applications (/me/jobs) is not lit on Auto Apply results
+ * (/me/jobs?by=auto). entries: [{ key, to, external }]; returns a Set of keys. */
+export function activeKeys(entries, pathname, search = '', hash = '') {
+  const params = new URLSearchParams(search);
+  const parse = (to) => {
+    const [beforeHash, h = ''] = String(to).split('#');
+    const [path, q = ''] = beforeHash.split('?');
+    return { path, q, h };
+  };
+  const onPath = (path) => pathname === path || (path !== '/me' && pathname.startsWith(`${path}/`));
+  const list = entries.filter((e) => e && !e.external).map((e) => ({ key: e.key, ...parse(e.to) }));
+  const extraHere = (e) => [...new URLSearchParams(e.q)].every(([k, v]) => params.get(k) === v) && (!e.h || hash === `#${e.h}`);
+  const fancy = list.filter((e) => (e.q || e.h) && onPath(e.path) && extraHere(e));
+  const out = new Set(fancy.map((e) => e.key));
+  list.forEach((e) => {
+    if (e.q || e.h || !onPath(e.path)) return;
+    if (!fancy.some((f) => f.path === e.path)) out.add(e.key);
+  });
+  return out;
+}

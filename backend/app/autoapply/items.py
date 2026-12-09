@@ -1,6 +1,7 @@
 """What Auto Apply did and what waits for the student (Phase 3, A3 "Needs your answer" and the preview days).
 
-  GET  /api/me/auto-apply/items                         needs your answer · waiting for your approval · applied
+  GET  /api/me/auto-apply/items                         needs your answer · waiting for your approval · applied ·
+                                                        notSent (PR J: tried and not sent in 30 days, with the reason)
   POST /api/me/auto-apply/items/{id}/answer {answers, remember}   answer the job's questions: applies at once (within
                                                         today's limit; over it, first thing in the next run)
   POST /api/me/auto-apply/items/{id}/go                 a borderline match: apply anyway (same limits)
@@ -12,6 +13,7 @@
 words, never made up). Nothing is sent while Auto Apply is off for everyone or the student is paused by Admin.
 """
 
+from datetime import timedelta
 from typing import Any
 
 from fastapi import APIRouter, Response
@@ -30,6 +32,8 @@ from app.site import get_site
 router = APIRouter(prefix="/api/me/auto-apply/items", tags=["auto apply"])
 
 SHOWN_STATES = ("needs_answer", "waiting_approval", "queued", "applied", "sent", "ready")
+NOT_SENT_DAYS = 30  # "Didn't go out" (Auto Apply results): the last 30 days
+NOT_SENT_MAX = 20
 
 
 class AnswerIn(CamelModel):
@@ -94,6 +98,33 @@ async def items(auth: CustomerAuth, db: DB) -> dict[str, Any]:
             missing = {q["id"] for q in (await engine.saved_answers(u, jobs[r["job_id"]]))[1]}
         out[key[r["state"]]].append(_out(r, jobs.get(r["job_id"]), missing))
     out["applied"] = out["applied"][:30]
+    # PR J (Auto Apply results): what Auto Apply tried and didn't send, with the reason, from the student's own items
+    since = now() - timedelta(days=NOT_SENT_DAYS)
+    gone = (
+        await db[AUTO_ITEMS]
+        .find(
+            {
+                "user_id": auth.user.id,
+                "state": {"$in": ["skipped", "expired"]},
+                "reason": {"$ne": "candidate"},
+                "updated_at": {"$gte": since},
+            },
+            {"state": 1, "reason": 1, "job_id": 1, "title": 1, "company": 1, "slug": 1, "updated_at": 1, "score": 1},
+        )
+        .sort("updated_at", -1)
+        .to_list(NOT_SENT_MAX)
+    )
+    out["notSent"] = [
+        {
+            "id": g["_id"],
+            "state": g["state"],
+            "reason": "closed" if g["state"] == "expired" else str(g.get("reason") or "other"),
+            "score": g.get("score"),
+            "job": {"id": g["job_id"], "title": g.get("title"), "company": g.get("company"), "slug": g.get("slug")},
+            "at": ms(g.get("updated_at")),
+        }
+        for g in gone
+    ]
     return out
 
 
