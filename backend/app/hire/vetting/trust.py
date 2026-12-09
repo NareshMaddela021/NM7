@@ -42,6 +42,7 @@ from app.core.db import (
     COURSE_QUIZZES,
     DAILY_PROGRESS,
     DB,
+    EXCEL_TASKS,
     HIRE_PROFILES,
     LESSON_PROGRESS,
     MEMBERSHIPS,
@@ -582,6 +583,9 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "apiPractice": [
             _clean(x, ("_id", "user_id")) async for x in db[API_PRACTICE].find({"user_id": uid})
         ],  # nm7 Courses (web): API practice tasks solved
+        "excelTasks": [
+            _clean(x, ("_id", "user_id")) async for x in db[EXCEL_TASKS].find({"user_id": uid})
+        ],  # nm7 Practice, Excel: my last formula per task, tries, when solved
         "aptitudeAnswers": [
             _clean(x, ("_id", "user_id")) async for x in db[APTITUDE_ANSWERS].find({"user_id": uid})
         ],  # Nm7 Practice: placement aptitude answers

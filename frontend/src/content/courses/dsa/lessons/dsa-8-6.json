@@ -1,0 +1,244 @@
+{
+  "id": "dsa-8-6",
+  "course": "dsa",
+  "chapter": 8,
+  "n": 6,
+  "title": "Window maximum",
+  "minutes": 5,
+  "topic": "sliding-window",
+  "goal": "Find the biggest number in every window of k numbers in one pass, with a deque that keeps only numbers that can still be the maximum.",
+  "scene": "dsa",
+  "level": "advanced",
+  "video": null,
+  "runs": {
+    "main": {"algo":"windowMax","input":{"a":[1,3,-1,-3,5,3,6,7],"k":3}},
+    "trap": {"algo":"windowMax","input":{"a":[9,1,2,3],"k":2},"variant":"offByOne"}
+  },
+  "race": {"mine":"Deque","simple":"Check all k in each window","unit":"steps","other":18},
+  "code": {
+    "plain": [
+      ["start","An empty deque of boxes; their numbers go down from front to back"],
+      [null,"For each box i:"],
+      ["oldCheck","    Is the front box out of the window (front <= i - k)?"],
+      ["dropOld","        Yes: remove it from the front"],
+      [
+        "dropSmall",
+        "    Remove boxes from the back while their number <= a[i]: they can never be the max again"
+      ],
+      ["push","    Add i at the back"],
+      ["record","    Once the first window is full: the front box holds the max"],
+      ["done","All the window maximums"]
+    ],
+    "python": [
+      [null,"from collections import deque"],
+      [null,""],
+      [null,"def window_max(a, k):"],
+      ["start","    dq, out = deque(), []"],
+      [null,"    for i in range(len(a)):"],
+      ["oldCheck","        if dq and dq[0] <= i - k:"],
+      ["dropOld","            dq.popleft()            # left the window"],
+      [null,"        while dq and a[dq[-1]] <= a[i]:"],
+      ["dropSmall","            dq.pop()                # can never be the max"],
+      ["push","        dq.append(i)"],
+      [null,"        if i >= k - 1:"],
+      ["record","            out.append(a[dq[0]])"],
+      ["done","    return out"]
+    ],
+    "java": [
+      [null,"List<Long> windowMax(long[] a, int k) {"],
+      ["start","    ArrayDeque<Integer> dq = new ArrayDeque<>(); List<Long> out = new ArrayList<>();"],
+      [null,"    for (int i = 0; i < a.length; i++) {"],
+      ["oldCheck","        if (!dq.isEmpty() && dq.peekFirst() <= i - k) {"],
+      ["dropOld","            dq.pollFirst();         // left the window"],
+      [null,"        }"],
+      [null,"        while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) {"],
+      ["dropSmall","            dq.pollLast();          // can never be the max"],
+      [null,"        }"],
+      ["push","        dq.addLast(i);"],
+      ["record","        if (i >= k - 1) out.add(a[dq.peekFirst()]);"],
+      [null,"    }"],
+      ["done","    return out;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<long long> windowMax(vector<long long> a, int k) {"],
+      ["start","    deque<int> dq; vector<long long> out;"],
+      [null,"    for (int i = 0; i < (int) a.size(); i++) {"],
+      ["oldCheck","        if (!dq.empty() && dq.front() <= i - k) {"],
+      ["dropOld","            dq.pop_front();         // left the window"],
+      [null,"        }"],
+      [null,"        while (!dq.empty() && a[dq.back()] <= a[i]) {"],
+      ["dropSmall","            dq.pop_back();          // can never be the max"],
+      [null,"        }"],
+      ["push","        dq.push_back(i);"],
+      ["record","        if (i >= k - 1) out.push_back(a[dq.front()]);"],
+      [null,"    }"],
+      ["done","    return out;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function windowMax(a, k) {"],
+      ["start","  const dq = [], out = [];"],
+      [null,"  for (let i = 0; i < a.length; i++) {"],
+      ["oldCheck","    if (dq.length && dq[0] <= i - k) {"],
+      ["dropOld","      dq.shift();             // left the window"],
+      [null,"    }"],
+      [null,"    while (dq.length && a[dq[dq.length - 1]] <= a[i]) {"],
+      ["dropSmall","      dq.pop();               // can never be the max"],
+      [null,"    }"],
+      ["push","    dq.push(i);"],
+      ["record","    if (i >= k - 1) out.push(a[dq[0]]);"],
+      [null,"  }"],
+      ["done","  return out;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "The biggest in each window",
+      "trace": [0,0],
+      "text": "Slide a window of 3 numbers along this list and write down the biggest number in each window. Checking all 3 every time is slow for big windows. A deque keeps only the numbers that can still win.",
+      "frames": [
+        {"line":"start","vars":[["k",3]],"checks":0,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7]},{"kind":"queue","name":"deque (numbers)","items":[],"deque":true},{"kind":"array","name":"maximums","items":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Small ones behind a big one go",
+      "trace": [1,5],
+      "text": "3 arrives after 1. 1 is smaller and leaves the window earlier, so it can never be the max again: drop it from the back. Then -1 joins behind 3. The front, 3, is the max of the first window.",
+      "frames": [
+        {"line":"push","vars":[["i",0],["a[i]",1],["deque",[1]]],"checks":1,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":0},"win":[0,0]},{"kind":"queue","name":"deque (numbers)","items":[1],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[]}]},
+        {"line":"dropSmall","vars":[["i",1],["a[i]",3],["dropped",1]],"checks":2,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":1},"win":[0,1]},{"kind":"queue","name":"deque (numbers)","items":[],"deque":true,"out":"back","popped":1},{"kind":"array","name":"maximums","items":[]}]},
+        {"line":"push","vars":[["i",1],["a[i]",3],["deque",[3]]],"checks":3,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":1},"win":[0,1]},{"kind":"queue","name":"deque (numbers)","items":[3],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[]}]},
+        {"line":"push","vars":[["i",2],["a[i]",-1],["deque",[3,-1]]],"checks":4,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":2},"win":[0,2]},{"kind":"queue","name":"deque (numbers)","items":[3,-1],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[]}]},
+        {"line":"record","vars":[["window","0 to 2"],["max",3]],"checks":4,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":2},"win":[0,2],"marks":{"1":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[3,-1],"deque":true},{"kind":"array","name":"maximums","items":[3],"scan":0}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "What happens when 5 arrives?",
+      "trace": [6,7],
+      "reveal": [8,12],
+      "text": "-3 joins at the back: the deque holds 3, -1, -3 (going down). The max is still 3. Now i = 4 and 5 arrives.",
+      "guess": {
+        "question": "What is the max of the window -1 -3 5?",
+        "options": ["3","5","-1"],
+        "answer": 1,
+        "right": "Yes. 3 left the window (dropped from the front), and 5 pushes out -3 and -1 from the back. 5 is alone at the front.",
+        "wrong": "3 is no longer in the window, so it leaves from the front. 5 is bigger than -3 and -1, so they leave from the back. The max is 5.",
+        "verify": {"var":"max"}
+      },
+      "frames": [
+        {"line":"push","vars":[["i",3],["a[i]",-3],["deque",[3,-1,-3]]],"checks":5,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":3},"win":[1,3]},{"kind":"queue","name":"deque (numbers)","items":[3,-1,-3],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[3]}]},
+        {"line":"record","vars":[["window","1 to 3"],["max",3]],"checks":5,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":3},"win":[1,3],"marks":{"1":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[3,-1,-3],"deque":true},{"kind":"array","name":"maximums","items":[3,3],"scan":1}]}
+      ],
+      "revealFrames": [
+        {"line":"dropOld","vars":[["i",4],["left the window",3]],"checks":6,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":4},"win":[2,4]},{"kind":"queue","name":"deque (numbers)","items":[-1,-3],"deque":true,"out":"front","popped":3},{"kind":"array","name":"maximums","items":[3,3]}]},
+        {"line":"dropSmall","vars":[["i",4],["a[i]",5],["dropped",-3]],"checks":7,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":4},"win":[2,4]},{"kind":"queue","name":"deque (numbers)","items":[-1],"deque":true,"out":"back","popped":-3},{"kind":"array","name":"maximums","items":[3,3]}]},
+        {"line":"dropSmall","vars":[["i",4],["a[i]",5],["dropped",-1]],"checks":8,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":4},"win":[2,4]},{"kind":"queue","name":"deque (numbers)","items":[],"deque":true,"out":"back","popped":-1},{"kind":"array","name":"maximums","items":[3,3]}]},
+        {"line":"push","vars":[["i",4],["a[i]",5],["deque",[5]]],"checks":9,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":4},"win":[2,4]},{"kind":"queue","name":"deque (numbers)","items":[5],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[3,3]}]},
+        {"line":"record","vars":[["window","2 to 4"],["max",5]],"checks":9,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":4},"win":[2,4],"marks":{"4":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[5],"deque":true},{"kind":"array","name":"maximums","items":[3,3,5],"scan":2}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Slide to the end",
+      "trace": [13,22],
+      "speed": "fast",
+      "text": "3 waits behind 5. Then 6 and 7 each push out everything smaller. The maximums are 3 3 5 5 6 7.",
+      "frames": [
+        {"line":"push","vars":[["i",5],["a[i]",3],["deque",[5,3]]],"checks":10,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":5},"win":[3,5]},{"kind":"queue","name":"deque (numbers)","items":[5,3],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[3,3,5]}]},
+        {"line":"record","vars":[["window","3 to 5"],["max",5]],"checks":10,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":5},"win":[3,5],"marks":{"4":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[5,3],"deque":true},{"kind":"array","name":"maximums","items":[3,3,5,5],"scan":3}]},
+        {"line":"dropSmall","vars":[["i",6],["a[i]",6],["dropped",3]],"checks":11,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":6},"win":[4,6]},{"kind":"queue","name":"deque (numbers)","items":[5],"deque":true,"out":"back","popped":3},{"kind":"array","name":"maximums","items":[3,3,5,5]}]},
+        {"line":"dropSmall","vars":[["i",6],["a[i]",6],["dropped",5]],"checks":12,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":6},"win":[4,6]},{"kind":"queue","name":"deque (numbers)","items":[],"deque":true,"out":"back","popped":5},{"kind":"array","name":"maximums","items":[3,3,5,5]}]},
+        {"line":"push","vars":[["i",6],["a[i]",6],["deque",[6]]],"checks":13,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":6},"win":[4,6]},{"kind":"queue","name":"deque (numbers)","items":[6],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[3,3,5,5]}]},
+        {"line":"record","vars":[["window","4 to 6"],["max",6]],"checks":13,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":6},"win":[4,6],"marks":{"6":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[6],"deque":true},{"kind":"array","name":"maximums","items":[3,3,5,5,6],"scan":4}]},
+        {"line":"dropSmall","vars":[["i",7],["a[i]",7],["dropped",6]],"checks":14,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":7},"win":[5,7]},{"kind":"queue","name":"deque (numbers)","items":[],"deque":true,"out":"back","popped":6},{"kind":"array","name":"maximums","items":[3,3,5,5,6]}]},
+        {"line":"push","vars":[["i",7],["a[i]",7],["deque",[7]]],"checks":15,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":7},"win":[5,7]},{"kind":"queue","name":"deque (numbers)","items":[7],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[3,3,5,5,6]}]},
+        {"line":"record","vars":[["window","5 to 7"],["max",7]],"checks":15,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":7},"win":[5,7],"marks":{"7":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[7],"deque":true},{"kind":"array","name":"maximums","items":[3,3,5,5,6,7],"scan":5}]},
+        {"line":"done","vars":[["answer",[3,3,5,5,6,7]]],"checks":15,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7]},{"kind":"queue","name":"deque (numbers)","items":[7],"deque":true},{"kind":"array","name":"maximums","items":[3,3,5,5,6,7]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Each box in and out once",
+      "trace": [22,22],
+      "race": {"n":1000000,"k":1000,"mine":2000000,"other":999001000},
+      "text": "Every box joins the deque once and leaves at most once, so the whole pass is about 2n steps: O(n), for any k. Checking all k numbers in every window takes about n times k: a billion steps for 1,000,000 numbers and windows of 1,000.",
+      "where": [
+        "Highest price in the last k days on a stock chart",
+        "Peak traffic in every 5-minute window",
+        "Busiest k-hour stretch for a delivery team"
+      ],
+      "frames": [
+        {"line":"done","vars":[["answer",[3,3,5,5,6,7]]],"checks":15,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7]},{"kind":"queue","name":"deque (numbers)","items":[7],"deque":true},{"kind":"array","name":"maximums","items":[3,3,5,5,6,7]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: off by one",
+      "run": "trap",
+      "trace": [0,6],
+      "bug": {
+        "key": "oldCheck",
+        "text": {
+          "plain": "    Is the front box out of the window (front < i - k)?",
+          "python": "        if dq and dq[0] < i - k:",
+          "java": "        if (!dq.isEmpty() && dq.peekFirst() < i - k) {",
+          "cpp": "        if (!dq.empty() && dq.front() < i - k) {",
+          "javascript": "    if (dq.length && dq[0] < i - k) {"
+        }
+      },
+      "text": "The window for i is i - k + 1 to i, so box i - k has just left. With front < i - k, the 9 in box 0 stays one step too long and is reported as the max of the window 1 2. Remove the front when front <= i - k.",
+      "frames": [
+        {"line":"start","vars":[["k",2]],"checks":0,"views":[{"kind":"array","items":[9,1,2,3]},{"kind":"queue","name":"deque (numbers)","items":[],"deque":true},{"kind":"array","name":"maximums","items":[]}]},
+        {"line":"push","vars":[["i",0],["a[i]",9],["deque",[9]]],"checks":1,"views":[{"kind":"array","items":[9,1,2,3],"ptrs":{"i":0},"win":[0,0]},{"kind":"queue","name":"deque (numbers)","items":[9],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[]}]},
+        {"line":"push","vars":[["i",1],["a[i]",1],["deque",[9,1]]],"checks":2,"views":[{"kind":"array","items":[9,1,2,3],"ptrs":{"i":1},"win":[0,1]},{"kind":"queue","name":"deque (numbers)","items":[9,1],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[]}]},
+        {"line":"record","vars":[["window","0 to 1"],["max",9]],"checks":2,"views":[{"kind":"array","items":[9,1,2,3],"ptrs":{"i":1},"win":[0,1],"marks":{"0":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[9,1],"deque":true},{"kind":"array","name":"maximums","items":[9],"scan":0}]},
+        {"line":"dropSmall","vars":[["i",2],["a[i]",2],["dropped",1]],"checks":3,"views":[{"kind":"array","items":[9,1,2,3],"ptrs":{"i":2},"win":[1,2]},{"kind":"queue","name":"deque (numbers)","items":[9],"deque":true,"out":"back","popped":1},{"kind":"array","name":"maximums","items":[9]}]},
+        {"line":"push","vars":[["i",2],["a[i]",2],["deque",[9,2]]],"checks":4,"views":[{"kind":"array","items":[9,1,2,3],"ptrs":{"i":2},"win":[1,2]},{"kind":"queue","name":"deque (numbers)","items":[9,2],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[9]}]},
+        {"line":"record","vars":[["window","1 to 2"],["max",9]],"checks":4,"views":[{"kind":"array","items":[9,1,2,3],"ptrs":{"i":2},"win":[1,2],"marks":{"0":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[9,2],"deque":true},{"kind":"array","name":"maximums","items":[9,9],"scan":1}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Keep box numbers going down in the deque.",
+    "Drop the front when it leaves; drop smaller ones from the back.",
+    "The front is the window max."
+  ],
+  "keyPoints": [
+    "The deque keeps window boxes whose numbers go down from front to back.",
+    "A new number removes every smaller one from the back; the front leaves when it falls out of the window.",
+    "The front is always the maximum. Each box joins and leaves once: O(n)."
+  ],
+  "tryIt": {
+    "task": "Write window_max(nums, k): give back the biggest number in every window of k numbers in a row, from left to right. The starter has a classic bug.",
+    "fn": "window_max",
+    "params": [{"name":"nums","type":"long[]"},{"name":"k","type":"long"}],
+    "returns": "long[]",
+    "tests": [[[[1,3,-1,-3,5,3,6,7],3],[3,3,5,5,6,7]],[[[9,1,2,3],2],[9,2,3]],[[[4],1],[4]]],
+    "hidden": [[[[],2],[]],[[[1,2],3],[]],[[[5,4,3,2,1],2],[5,4,3,2]],[[[2,2,2],2],[2,2]],[[[1,3,1,2,0,5],3],[3,3,2,5]]],
+    "starter": {
+      "python": "from collections import deque\n\n\ndef window_max(nums, k):\n    dq, out = deque(), []\n    for i in range(len(nums)):\n        if dq and dq[0] < i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= nums[i]:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n",
+      "javascript": "function windowMax(nums, k) {\n  const dq = [], out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (dq.length && dq[0] < i - k) dq.shift();\n    while (dq.length && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (i >= k - 1) out.push(nums[dq[0]]);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] windowMax(long[] nums, long k) {\n        ArrayDeque<Integer> dq = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) {\n            if (!dq.isEmpty() && dq.peekFirst() < i - k) dq.pollFirst();\n            while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast();\n            dq.addLast(i);\n            if (i >= k - 1) out.add(nums[dq.peekFirst()]);\n        }\n        long[] res = new long[out.size()];\n        for (int j = 0; j < res.length; j++) res[j] = out.get(j);\n        return res;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> windowMax(vector<long long> nums, long long k) {\n        deque<int> dq;\n        vector<long long> out;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!dq.empty() && dq.front() < i - k) dq.pop_front();\n            while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();\n            dq.push_back(i);\n            if (i >= k - 1) out.push_back(nums[dq.front()]);\n        }\n        return out;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "from collections import deque\n\n\ndef window_max(nums, k):\n    dq, out = deque(), []\n    for i in range(len(nums)):\n        if dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= nums[i]:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n",
+      "javascript": "function windowMax(nums, k) {\n  const dq = [], out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (dq.length && dq[0] <= i - k) dq.shift();\n    while (dq.length && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (i >= k - 1) out.push(nums[dq[0]]);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] windowMax(long[] nums, long k) {\n        ArrayDeque<Integer> dq = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) {\n            if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();\n            while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast();\n            dq.addLast(i);\n            if (i >= k - 1) out.add(nums[dq.peekFirst()]);\n        }\n        long[] res = new long[out.size()];\n        for (int j = 0; j < res.length; j++) res[j] = out.get(j);\n        return res;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> windowMax(vector<long long> nums, long long k) {\n        deque<int> dq;\n        vector<long long> out;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!dq.empty() && dq.front() <= i - k) dq.pop_front();\n            while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();\n            dq.push_back(i);\n            if (i >= k - 1) out.push_back(nums[dq.front()]);\n        }\n        return out;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"<\\s*i\\s*-\\s*k\\b"},
+        "text": "The window for i starts at i - k + 1, so box i - k is already out. With < i - k it stays one step too long. Drop the front when it is <= i - k."
+      }
+    ],
+    "hint": "Run [9, 1, 2, 3] with k = 2 by hand. Is box 0 still in the window when i = 2?"
+  },
+  "practice": ["sliding-window-m10","sliding-window-m14","sliding-window-m17"]
+}

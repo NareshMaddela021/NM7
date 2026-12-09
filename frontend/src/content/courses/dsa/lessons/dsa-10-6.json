@@ -1,0 +1,309 @@
+{
+  "id": "dsa-10-6",
+  "course": "dsa",
+  "chapter": 10,
+  "n": 6,
+  "title": "N-Queens",
+  "minutes": 5,
+  "topic": "recursion-backtracking",
+  "goal": "Place n queens on an n by n board so that none can attack another, backing up as soon as a row has no safe square.",
+  "scene": "dsa",
+  "level": "advanced",
+  "video": null,
+  "runs": {"main":{"algo":"nQueens","input":{"n":4}},"trap":{"algo":"nQueens","input":{"n":4},"variant":"noDiag"}},
+  "race": {"mine":"Backtracking","simple":"Try every board","unit":"tries","other":256},
+  "code": {
+    "plain": [
+      ["start","go(row 0): one queen per row"],
+      [null,"For each column in this row:"],
+      ["clash","    A queen above shares this column or a diagonal: skip this square"],
+      ["place","    Safe: place the queen here, then go(row + 1)"],
+      ["remove","    Back up: remove the queen and try the next column"],
+      ["found","If row == n: every row has a queen, count one solution"],
+      ["done","The total number of solutions"]
+    ],
+    "python": [
+      [null,"def go(row):"],
+      [null,"    if row == n:"],
+      ["found","        return 1"],
+      [null,"    total = 0"],
+      [null,"    for col in range(n):"],
+      [null,"        if not safe(row, col):      # same column or diagonal"],
+      ["clash","            continue"],
+      ["place","        cols.append(col); total += go(row + 1)"],
+      ["remove","        cols.pop()"],
+      [null,"    return total"],
+      ["start","# safe: no c in cols with c == col or abs(c - col) == row - r"],
+      ["done","print(go(0))                    # 2 for n = 4"]
+    ],
+    "java": [
+      [null,"long go(int row) {"],
+      [null,"    if (row == n) {"],
+      ["found","        return 1;"],
+      [null,"    }"],
+      [null,"    long total = 0;"],
+      [null,"    for (int col = 0; col < n; col++) {"],
+      [null,"        if (!safe(row, col)) {       // same column or diagonal"],
+      ["clash","            continue;"],
+      [null,"        }"],
+      ["place","        cols[row] = col; total += go(row + 1);"],
+      ["remove","        // the next column overwrites cols[row]"],
+      [null,"    }"],
+      [null,"    return total;"],
+      [null,"}"],
+      ["start","// safe: no r < row with cols[r] == col or |cols[r] - col| == row - r"],
+      ["done","System.out.println(go(0));     // 2 for n = 4"]
+    ],
+    "cpp": [
+      [null,"long long go(int row) {"],
+      [null,"    if (row == n) {"],
+      ["found","        return 1;"],
+      [null,"    }"],
+      [null,"    long long total = 0;"],
+      [null,"    for (int col = 0; col < n; col++) {"],
+      [null,"        if (!safe(row, col)) {       // same column or diagonal"],
+      ["clash","            continue;"],
+      [null,"        }"],
+      ["place","        cols[row] = col; total += go(row + 1);"],
+      ["remove","        // the next column overwrites cols[row]"],
+      [null,"    }"],
+      [null,"    return total;"],
+      [null,"}"],
+      ["start","// safe: no r < row with cols[r] == col or abs(cols[r] - col) == row - r"],
+      ["done","cout << go(0);                  // 2 for n = 4"]
+    ],
+    "javascript": [
+      [null,"function go(row) {"],
+      [null,"  if (row === n) {"],
+      ["found","    return 1;"],
+      [null,"  }"],
+      [null,"  let total = 0;"],
+      [null,"  for (let col = 0; col < n; col++) {"],
+      [null,"    if (!safe(row, col)) {         // same column or diagonal"],
+      ["clash","      continue;"],
+      [null,"    }"],
+      ["place","    cols.push(col); total += go(row + 1);"],
+      ["remove","    cols.pop();"],
+      [null,"  }"],
+      [null,"  return total;"],
+      [null,"}"],
+      ["start","// safe: no r with cols[r] === col or |cols[r] - col| === row - r"],
+      ["done","console.log(go(0));             // 2 for n = 4"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Queens that cannot attack",
+      "trace": [0,0],
+      "text": "A queen attacks along her row, her column and both diagonals. Put 4 queens on a 4 by 4 board so that no two attack each other. We place one queen per row, top to bottom.",
+      "frames": [
+        {"line":"start","vars":[["n",4],["solutions",0]],"checks":0,"views":[{"kind":"grid","name":"board","cells":[["","","",""],["","","",""],["","","",""],["","","",""]],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Stuck: back up",
+      "trace": [1,9],
+      "text": "Row 0: column 0. Row 1: columns 0 and 1 clash, column 2 is safe. Row 2: every square clashes. So we back up: remove the queen in row 1 and try its next column.",
+      "frames": [
+        {"line":"place","vars":[["row",0],["col",0],["safe",true]],"checks":1,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","",""],["","","",""],["","","",""]],"cur":[0,0],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",0],["safe",false]],"checks":2,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","",""],["","","",""],["","","",""]],"cur":[1,0],"marks":{"1,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",1],["safe",false]],"checks":3,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","",""],["","","",""],["","","",""]],"cur":[1,1],"marks":{"1,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",1],["col",2],["safe",true]],"checks":4,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","Q",""],["","","",""],["","","",""]],"cur":[1,2],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",0],["safe",false]],"checks":5,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","Q",""],["","","",""],["","","",""]],"cur":[2,0],"marks":{"2,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",1],["safe",false]],"checks":6,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","Q",""],["","","",""],["","","",""]],"cur":[2,1],"marks":{"2,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",2],["safe",false]],"checks":7,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","Q",""],["","","",""],["","","",""]],"cur":[2,2],"marks":{"2,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",3],["safe",false]],"checks":8,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","Q",""],["","","",""],["","","",""]],"cur":[2,3],"marks":{"2,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",1],["col",2],["solutions",0]],"checks":8,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","",""],["","","",""],["","","",""]],"cur":[1,2],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Backing up further",
+      "trace": [10,21],
+      "speed": "fast",
+      "text": "Row 1 column 3 leads to row 2 column 1, then row 3 is stuck again. Nothing works with a queen in row 0 column 0, so even that queen is removed.",
+      "frames": [
+        {"line":"place","vars":[["row",1],["col",3],["safe",true]],"checks":9,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[1,3],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",0],["safe",false]],"checks":10,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[2,0],"marks":{"2,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",2],["col",1],["safe",true]],"checks":11,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","Q","",""],["","","",""]],"cur":[2,1],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",0],["safe",false]],"checks":12,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","Q","",""],["","","",""]],"cur":[3,0],"marks":{"3,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",1],["safe",false]],"checks":13,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","Q","",""],["","","",""]],"cur":[3,1],"marks":{"3,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",2],["safe",false]],"checks":14,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","Q","",""],["","","",""]],"cur":[3,2],"marks":{"3,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",3],["safe",false]],"checks":15,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","Q","",""],["","","",""]],"cur":[3,3],"marks":{"3,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",2],["col",1],["solutions",0]],"checks":15,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[2,1],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",2],["safe",false]],"checks":16,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[2,2],"marks":{"2,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",3],["safe",false]],"checks":17,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[2,3],"marks":{"2,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",1],["col",3],["solutions",0]],"checks":17,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","",""],["","","",""],["","","",""]],"cur":[1,3],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",0],["col",0],["solutions",0]],"checks":17,"views":[{"kind":"grid","name":"board","cells":[["","","",""],["","","",""],["","","",""],["","","",""]],"cur":[0,0],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "The last row",
+      "trace": [22,29],
+      "reveal": [30,30],
+      "text": "Queen in row 0 column 1, row 1 column 3, row 2 column 0. In row 3, columns 0 and 1 clash.",
+      "guess": {
+        "question": "Which column in row 3 is safe?",
+        "options": ["2","3","none"],
+        "answer": 0,
+        "right": "Yes. Column 2 shares no column or diagonal with the others: the first solution.",
+        "wrong": "Column 3 is under the queen in row 1. Column 2 shares no column or diagonal with the others, so the queen goes there.",
+        "verify": {"var":"col"}
+      },
+      "frames": [
+        {"line":"place","vars":[["row",0],["col",1],["safe",true]],"checks":18,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","",""],["","","",""],["","","",""]],"cur":[0,1],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",0],["safe",false]],"checks":19,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","",""],["","","",""],["","","",""]],"cur":[1,0],"marks":{"1,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",1],["safe",false]],"checks":20,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","",""],["","","",""],["","","",""]],"cur":[1,1],"marks":{"1,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",2],["safe",false]],"checks":21,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","",""],["","","",""],["","","",""]],"cur":[1,2],"marks":{"1,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",1],["col",3],["safe",true]],"checks":22,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[1,3],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",2],["col",0],["safe",true]],"checks":23,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["Q","","",""],["","","",""]],"cur":[2,0],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",0],["safe",false]],"checks":24,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["Q","","",""],["","","",""]],"cur":[3,0],"marks":{"3,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",1],["safe",false]],"checks":25,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["Q","","",""],["","","",""]],"cur":[3,1],"marks":{"3,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]}
+      ],
+      "revealFrames": [
+        {"line":"place","vars":[["row",3],["col",2],["safe",true]],"checks":26,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["Q","","",""],["","","Q",""]],"cur":[3,2],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Two solutions",
+      "trace": [31,79],
+      "speed": "fast",
+      "text": "Backtracking keeps going and finds one more, its mirror image. 4 by 4 has 2 solutions, found with 60 tries.",
+      "frames": [
+        {"line":"found","vars":[["solutions",1]],"checks":26,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["Q","","",""],["","","Q",""]],"marks":{"0,1":"ok","1,3":"ok","2,0":"ok","3,2":"ok"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",3],["col",2],["solutions",1]],"checks":26,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["Q","","",""],["","","",""]],"cur":[3,2],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",3],["safe",false]],"checks":27,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["Q","","",""],["","","",""]],"cur":[3,3],"marks":{"3,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",2],["col",0],["solutions",1]],"checks":27,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[2,0],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",1],["safe",false]],"checks":28,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[2,1],"marks":{"2,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",2],["safe",false]],"checks":29,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[2,2],"marks":{"2,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",3],["safe",false]],"checks":30,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","","Q"],["","","",""],["","","",""]],"cur":[2,3],"marks":{"2,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",1],["col",3],["solutions",1]],"checks":30,"views":[{"kind":"grid","name":"board","cells":[["","Q","",""],["","","",""],["","","",""],["","","",""]],"cur":[1,3],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",0],["col",1],["solutions",1]],"checks":30,"views":[{"kind":"grid","name":"board","cells":[["","","",""],["","","",""],["","","",""],["","","",""]],"cur":[0,1],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",0],["col",2],["safe",true]],"checks":31,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["","","",""],["","","",""],["","","",""]],"cur":[0,2],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",1],["col",0],["safe",true]],"checks":32,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","",""],["","","",""]],"cur":[1,0],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",0],["safe",false]],"checks":33,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","",""],["","","",""]],"cur":[2,0],"marks":{"2,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",1],["safe",false]],"checks":34,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","",""],["","","",""]],"cur":[2,1],"marks":{"2,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",2],["safe",false]],"checks":35,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","",""],["","","",""]],"cur":[2,2],"marks":{"2,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",2],["col",3],["safe",true]],"checks":36,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","","Q"],["","","",""]],"cur":[2,3],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",0],["safe",false]],"checks":37,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","","Q"],["","","",""]],"cur":[3,0],"marks":{"3,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",3],["col",1],["safe",true]],"checks":38,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","","Q"],["","Q","",""]],"cur":[3,1],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"found","vars":[["solutions",2]],"checks":38,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","","Q"],["","Q","",""]],"marks":{"0,2":"ok","1,0":"ok","2,3":"ok","3,1":"ok"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",3],["col",1],["solutions",2]],"checks":38,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","","Q"],["","","",""]],"cur":[3,1],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",2],["safe",false]],"checks":39,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","","Q"],["","","",""]],"cur":[3,2],"marks":{"3,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",3],["safe",false]],"checks":40,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","","Q"],["","","",""]],"cur":[3,3],"marks":{"3,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",2],["col",3],["solutions",2]],"checks":40,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["Q","","",""],["","","",""],["","","",""]],"cur":[2,3],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",1],["col",0],["solutions",2]],"checks":40,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["","","",""],["","","",""],["","","",""]],"cur":[1,0],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",1],["safe",false]],"checks":41,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["","","",""],["","","",""],["","","",""]],"cur":[1,1],"marks":{"1,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",2],["safe",false]],"checks":42,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["","","",""],["","","",""],["","","",""]],"cur":[1,2],"marks":{"1,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",3],["safe",false]],"checks":43,"views":[{"kind":"grid","name":"board","cells":[["","","Q",""],["","","",""],["","","",""],["","","",""]],"cur":[1,3],"marks":{"1,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",0],["col",2],["solutions",2]],"checks":43,"views":[{"kind":"grid","name":"board","cells":[["","","",""],["","","",""],["","","",""],["","","",""]],"cur":[0,2],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",0],["col",3],["safe",true]],"checks":44,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","","",""],["","","",""],["","","",""]],"cur":[0,3],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",1],["col",0],["safe",true]],"checks":45,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","",""],["","","",""]],"cur":[1,0],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",0],["safe",false]],"checks":46,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","",""],["","","",""]],"cur":[2,0],"marks":{"2,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",1],["safe",false]],"checks":47,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","",""],["","","",""]],"cur":[2,1],"marks":{"2,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",2],["col",2],["safe",true]],"checks":48,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","Q",""],["","","",""]],"cur":[2,2],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",0],["safe",false]],"checks":49,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","Q",""],["","","",""]],"cur":[3,0],"marks":{"3,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",1],["safe",false]],"checks":50,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","Q",""],["","","",""]],"cur":[3,1],"marks":{"3,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",2],["safe",false]],"checks":51,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","Q",""],["","","",""]],"cur":[3,2],"marks":{"3,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",3],["safe",false]],"checks":52,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","Q",""],["","","",""]],"cur":[3,3],"marks":{"3,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",2],["col",2],["solutions",2]],"checks":52,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","",""],["","","",""]],"cur":[2,2],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",3],["safe",false]],"checks":53,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["Q","","",""],["","","",""],["","","",""]],"cur":[2,3],"marks":{"2,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",1],["col",0],["solutions",2]],"checks":53,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","","",""],["","","",""],["","","",""]],"cur":[1,0],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",1],["col",1],["safe",true]],"checks":54,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","Q","",""],["","","",""],["","","",""]],"cur":[1,1],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",0],["safe",false]],"checks":55,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","Q","",""],["","","",""],["","","",""]],"cur":[2,0],"marks":{"2,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",1],["safe",false]],"checks":56,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","Q","",""],["","","",""],["","","",""]],"cur":[2,1],"marks":{"2,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",2],["safe",false]],"checks":57,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","Q","",""],["","","",""],["","","",""]],"cur":[2,2],"marks":{"2,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",3],["safe",false]],"checks":58,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","Q","",""],["","","",""],["","","",""]],"cur":[2,3],"marks":{"2,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",1],["col",1],["solutions",2]],"checks":58,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","","",""],["","","",""],["","","",""]],"cur":[1,1],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",2],["safe",false]],"checks":59,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","","",""],["","","",""],["","","",""]],"cur":[1,2],"marks":{"1,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",3],["safe",false]],"checks":60,"views":[{"kind":"grid","name":"board","cells":[["","","","Q"],["","","",""],["","","",""],["","","",""]],"cur":[1,3],"marks":{"1,3":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"remove","vars":[["row",0],["col",3],["solutions",2]],"checks":60,"views":[{"kind":"grid","name":"board","cells":[["","","",""],["","","",""],["","","",""],["","","",""]],"cur":[0,3],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"done","vars":[["solutions",2],["tried",60]],"checks":60,"views":[{"kind":"grid","name":"board","cells":[["","","",""],["","","",""],["","","",""],["","","",""]],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Cutting branches early",
+      "trace": [79,79],
+      "race": {"n":8,"mine":15720,"other":16777216},
+      "text": "Trying every board with one queen per row is n^n boards: 16,777,216 for an 8 by 8 board. Backtracking stops a branch the moment a queen clashes, so it tries only about 15,700 squares. The whole idea of backtracking is to give up on a choice as early as possible.",
+      "where": ["Sudoku solvers","Timetables with clashes to avoid","Puzzle and game solvers"],
+      "frames": [
+        {"line":"done","vars":[["solutions",2],["tried",60]],"checks":60,"views":[{"kind":"grid","name":"board","cells":[["","","",""],["","","",""],["","","",""],["","","",""]],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: forgetting diagonals",
+      "run": "trap",
+      "trace": [0,11],
+      "bug": {
+        "key": "clash",
+        "text": {
+          "plain": "    A queen above shares this column (diagonals not checked): skip",
+          "python": "            continue    # safe() only checks c == col",
+          "java": "            continue;   // safe() only checks cols[r] == col",
+          "cpp": "            continue;   // safe() only checks cols[r] == col",
+          "javascript": "      continue;   // safe() only checks cols[r] === col"
+        }
+      },
+      "text": "If safe() only checks columns, queens at (0, 0), (1, 1), (2, 2), (3, 3) all look fine, but they all share a diagonal. Two squares are on the same diagonal when the column gap equals the row gap: abs(c - col) == row - r.",
+      "frames": [
+        {"line":"start","vars":[["n",4],["solutions",0]],"checks":0,"views":[{"kind":"grid","name":"board","cells":[["","","",""],["","","",""],["","","",""],["","","",""]],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",0],["col",0],["safe",true]],"checks":1,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","",""],["","","",""],["","","",""]],"cur":[0,0],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",1],["col",0],["safe",false]],"checks":2,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","","",""],["","","",""],["","","",""]],"cur":[1,0],"marks":{"1,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",1],["col",1],["safe",true]],"checks":3,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","Q","",""],["","","",""],["","","",""]],"cur":[1,1],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",0],["safe",false]],"checks":4,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","Q","",""],["","","",""],["","","",""]],"cur":[2,0],"marks":{"2,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",2],["col",1],["safe",false]],"checks":5,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","Q","",""],["","","",""],["","","",""]],"cur":[2,1],"marks":{"2,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",2],["col",2],["safe",true]],"checks":6,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","Q","",""],["","","Q",""],["","","",""]],"cur":[2,2],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",0],["safe",false]],"checks":7,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","Q","",""],["","","Q",""],["","","",""]],"cur":[3,0],"marks":{"3,0":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",1],["safe",false]],"checks":8,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","Q","",""],["","","Q",""],["","","",""]],"cur":[3,1],"marks":{"3,1":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"clash","vars":[["row",3],["col",2],["safe",false]],"checks":9,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","Q","",""],["","","Q",""],["","","",""]],"cur":[3,2],"marks":{"3,2":"bad"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"place","vars":[["row",3],["col",3],["safe",true]],"checks":10,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","Q","",""],["","","Q",""],["","","","Q"]],"cur":[3,3],"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]},
+        {"line":"found","vars":[["solutions",1]],"checks":10,"views":[{"kind":"grid","name":"board","cells":[["Q","","",""],["","Q","",""],["","","Q",""],["","","","Q"]],"marks":{"0,0":"ok","1,1":"ok","2,2":"ok","3,3":"ok"},"rowLabels":["row 0","row 1","row 2","row 3"],"colLabels":["0","1","2","3"]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "One queen per row; skip squares that clash.",
+    "No safe square: back up and move the queen above.",
+    "Check columns and both diagonals."
+  ],
+  "keyPoints": [
+    "Place one queen per row and skip any square that clashes with a queen above.",
+    "When a row has no safe square, back up and try the next column above.",
+    "Same diagonal means the column gap equals the row gap."
+  ],
+  "tryIt": {
+    "task": "Write count_queens(n): the number of ways to place n queens on an n by n board so that no two attack each other (n is 1 to 8). Use backtracking, one queen per row. The starter has a classic bug.",
+    "fn": "count_queens",
+    "params": [{"name":"n","type":"long"}],
+    "returns": "long",
+    "tests": [[[4],2],[[1],1],[[6],4]],
+    "hidden": [[[2],0],[[3],0],[[5],10],[[8],92]],
+    "starter": {
+      "python": "def count_queens(n):\n    cols = []\n\n    def safe(row, col):\n        for r, c in enumerate(cols):\n            if c == col:\n                return False\n        return True\n\n    def go(row):\n        if row == n:\n            return 1\n        total = 0\n        for col in range(n):\n            if safe(row, col):\n                cols.append(col)\n                total += go(row + 1)\n                cols.pop()\n        return total\n\n    return go(0)\n",
+      "javascript": "function countQueens(n) {\n  const cols = [];\n  const safe = (row, col) => {\n    for (let r = 0; r < cols.length; r++) {\n      if (cols[r] === col) return false;\n    }\n    return true;\n  };\n  const go = (row) => {\n    if (row === n) return 1;\n    let total = 0;\n    for (let col = 0; col < n; col++) {\n      if (safe(row, col)) {\n        cols.push(col);\n        total += go(row + 1);\n        cols.pop();\n      }\n    }\n    return total;\n  };\n  return go(0);\n}\n",
+      "java": "class Solution {\n    private int[] cols;\n    private int n;\n\n    private boolean safe(int row, int col) {\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col) return false;\n        }\n        return true;\n    }\n\n    private long go(int row) {\n        if (row == n) return 1;\n        long total = 0;\n        for (int col = 0; col < n; col++) {\n            if (safe(row, col)) {\n                cols[row] = col;\n                total += go(row + 1);\n            }\n        }\n        return total;\n    }\n\n    public long countQueens(long n) {\n        this.n = (int) n;\n        cols = new int[this.n];\n        return go(0);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<int> cols;\n    int n = 0;\n\n    bool safe(int row, int col) {\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col) return false;\n        }\n        return true;\n    }\n\n    long long go(int row) {\n        if (row == n) return 1;\n        long long total = 0;\n        for (int col = 0; col < n; col++) {\n            if (safe(row, col)) {\n                cols[row] = col;\n                total += go(row + 1);\n            }\n        }\n        return total;\n    }\n\npublic:\n    long long countQueens(long long size) {\n        n = (int) size;\n        cols.assign(n, 0);\n        return go(0);\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def count_queens(n):\n    cols = []\n\n    def safe(row, col):\n        for r, c in enumerate(cols):\n            if c == col or abs(c - col) == row - r:\n                return False\n        return True\n\n    def go(row):\n        if row == n:\n            return 1\n        total = 0\n        for col in range(n):\n            if safe(row, col):\n                cols.append(col)\n                total += go(row + 1)\n                cols.pop()\n        return total\n\n    return go(0)\n",
+      "javascript": "function countQueens(n) {\n  const cols = [];\n  const safe = (row, col) => {\n    for (let r = 0; r < cols.length; r++) {\n      if (cols[r] === col || Math.abs(cols[r] - col) === row - r) return false;\n    }\n    return true;\n  };\n  const go = (row) => {\n    if (row === n) return 1;\n    let total = 0;\n    for (let col = 0; col < n; col++) {\n      if (safe(row, col)) {\n        cols.push(col);\n        total += go(row + 1);\n        cols.pop();\n      }\n    }\n    return total;\n  };\n  return go(0);\n}\n",
+      "java": "class Solution {\n    private int[] cols;\n    private int n;\n\n    private boolean safe(int row, int col) {\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col || Math.abs(cols[r] - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    private long go(int row) {\n        if (row == n) return 1;\n        long total = 0;\n        for (int col = 0; col < n; col++) {\n            if (safe(row, col)) {\n                cols[row] = col;\n                total += go(row + 1);\n            }\n        }\n        return total;\n    }\n\n    public long countQueens(long n) {\n        this.n = (int) n;\n        cols = new int[this.n];\n        return go(0);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<int> cols;\n    int n = 0;\n\n    bool safe(int row, int col) {\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col || abs(cols[r] - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    long long go(int row) {\n        if (row == n) return 1;\n        long long total = 0;\n        for (int col = 0; col < n; col++) {\n            if (safe(row, col)) {\n                cols[row] = col;\n                total += go(row + 1);\n            }\n        }\n        return total;\n    }\n\npublic:\n    long long countQueens(long long size) {\n        n = (int) size;\n        cols.assign(n, 0);\n        return go(0);\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0]},
+        "text": "The starter only checks columns, so queens on the same diagonal look safe. Two queens share a diagonal when abs(c - col) == row - r."
+      }
+    ],
+    "hint": "Place queens at (0, 0) and (1, 1) by hand. Can they attack each other?"
+  },
+  "practice": ["recursion-backtracking-m11","recursion-backtracking-h1","recursion-backtracking-m10"]
+}

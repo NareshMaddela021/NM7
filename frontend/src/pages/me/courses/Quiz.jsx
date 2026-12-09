@@ -2,10 +2,13 @@
 // <id>.json: the questions and options only). "Check my answers" sends them to the server, which marks them (the answer
 // key never reaches the browser before that) and replies with each question right or wrong, the right options and a
 // short note per question. 4 of 5 right passes; the first pass gives 10 points once. Try again resets the answers.
+// A question that names its lesson (Excel, E3: "lesson": id) links Review: <lesson> when it is wrong and the lesson is live.
 import { useEffect, useState } from 'react';
 import { Dialog } from '../../../components/ui';
 import { IcCheckCircle, IcX } from '../../../components/icons';
 import { POINTS_PER_QUIZ, QUIZ_QUESTIONS, loadQuiz, submitQuiz } from '../../../lib/lessons/quiz';
+import { liveLessons } from '../../../lib/lessons/links';
+import { ReviewLesson } from './LessonLinks';
 
 export default function Quiz({ course, quizId, title, t, onClose, onDone }) {
   const [quiz, setQuiz] = useState(null);
@@ -66,6 +69,7 @@ export default function Quiz({ course, quizId, title, t, onClose, onDone }) {
                       );
                     })}
                     {res && <span className="small muted">{res.why[k]}</span>}
+                    {res && right === false && qq.lesson && <ReviewLesson lesson={liveLessons([qq.lesson])[0]} testid={`cx-quiz-review${k + 1}`} />}
                   </fieldset>
                 </li>
               );

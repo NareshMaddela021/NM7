@@ -47,6 +47,7 @@ from app.core.db import (
     DRIVES,
     EMAIL_CODES,
     ESSAYS,
+    EXCEL_TASKS,
     FEATURE_GRANTS,
     HEALTH,
     HELPER_CODES,
@@ -175,6 +176,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["course_quizzes"] = await gone(COURSE_QUIZZES, mine)  # nm7 Courses: chapter quiz results
     out["practice_api_sandbox"] = await gone(PRACTICE_API_SANDBOX, mine)  # nm7 Courses (web): my practice API sandbox
     out["api_practice"] = await gone(API_PRACTICE, mine)  # nm7 Courses (web): API practice tasks solved
+    out["excel_tasks"] = await gone(EXCEL_TASKS, mine)  # nm7 Practice, Excel: formulas and solved tasks
     out["practice_points"] = await gone(POINTS_LEDGER, mine)  # Nm7 Practice: one row per points award
     out["practice_activity"] = await gone(POINTS_DAYS, mine)  # Nm7 Practice: points and activities per day (grid)
     from app.social import friends as social_friends

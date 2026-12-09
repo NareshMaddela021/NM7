@@ -1,0 +1,231 @@
+{
+  "id": "dsa-14-1",
+  "course": "dsa",
+  "chapter": 14,
+  "n": 1,
+  "title": "Activity selection",
+  "minutes": 5,
+  "topic": "greedy",
+  "goal": "Fit the most meetings in one room: sort by finishing time and always take the next one that starts after the last one ends.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {
+      "algo": "activities",
+      "input": {"items":[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11],[8,12],[2,14],[12,16]]}
+    },
+    "trap": {
+      "algo": "activities",
+      "input": {"items":[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11],[8,12],[2,14],[12,16]]},
+      "variant": "byStart"
+    }
+  },
+  "race": {"mine":"Sort by end, one pass","simple":"Check against all taken","unit":"checks","other":21},
+  "code": {
+    "plain": [
+      ["sort","Sort the activities by END time"],
+      [null,"last end = minus infinity, taken = 0"],
+      [null,"For each activity (start, end), in that order:"],
+      ["take","    start >= last end? Take it: taken + 1, last end = end"],
+      ["skip","    Else it clashes: skip it"],
+      ["ret","Give back taken"]
+    ],
+    "python": [
+      [null,"def max_activities(items):"],
+      ["sort","    items.sort(key=lambda a: a[1])"],
+      [null,"    taken, last_end = 0, float('-inf')"],
+      [null,"    for start, end in items:"],
+      ["take","        if start >= last_end: taken += 1; last_end = end"],
+      ["skip","        # else: it clashes, skip it"],
+      ["ret","    return taken"]
+    ],
+    "java": [
+      [null,"int maxActivities(int[][] items) {"],
+      ["sort","    Arrays.sort(items, (a, b) -> a[1] - b[1]);"],
+      [null,"    int taken = 0; long lastEnd = Long.MIN_VALUE;"],
+      [null,"    for (int[] a : items) {"],
+      ["take","        if (a[0] >= lastEnd) { taken++; lastEnd = a[1]; }"],
+      ["skip","        // else: it clashes, skip it"],
+      [null,"    }"],
+      ["ret","    return taken;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int maxActivities(vector<pair<int, int>> items) {"],
+      ["sort","    sort(items.begin(), items.end(), [](auto& a, auto& b) { return a.second < b.second; });"],
+      [null,"    int taken = 0; long long lastEnd = LLONG_MIN;"],
+      [null,"    for (auto [s, e] : items) {"],
+      ["take","        if (s >= lastEnd) { taken++; lastEnd = e; }"],
+      ["skip","        // else: it clashes, skip it"],
+      [null,"    }"],
+      ["ret","    return taken;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function maxActivities(items) {"],
+      ["sort","  items.sort((a, b) => a[1] - b[1]);"],
+      [null,"  let taken = 0, lastEnd = -Infinity;"],
+      [null,"  for (const [s, e] of items) {"],
+      ["take","    if (s >= lastEnd) { taken++; lastEnd = e; }"],
+      ["skip","    // else: it clashes, skip it"],
+      [null,"  }"],
+      ["ret","  return taken;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "One room, many requests",
+      "trace": [0,0],
+      "text": "11 meeting requests, each start-end, and one room. Fit as many as possible. A greedy algorithm makes the choice that looks best right now and never goes back. The right greedy choice here: the meeting that FINISHES first, so the room is free again soonest.",
+      "frames": [
+        {"line":"sort","vars":[["activities",11]],"checks":0,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Take the earliest finish",
+      "trace": [1,3],
+      "text": "Sorted by end time, 1-4 ends first: take it. 3-5 and 0-6 start before 4, so they clash: skip them.",
+      "frames": [
+        {"line":"take","vars":[["next","1-4"],["last end",4],["taken",1]],"checks":1,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":0,"marks":{"0":"ok"}}]},
+        {"line":"skip","vars":[["next","3-5"],["last end",4],["taken",1]],"checks":2,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":1,"marks":{"0":"ok","1":"dim"}}]},
+        {"line":"skip","vars":[["next","0-6"],["last end",4],["taken",1]],"checks":3,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":2,"marks":{"0":"ok","1":"dim","2":"dim"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Next free slot",
+      "trace": [4,7],
+      "text": "5-7 starts at 5, after 4: take it, the room is busy until 7. 3-9, 5-9 and 6-10 all start before 7: skip.",
+      "frames": [
+        {"line":"take","vars":[["next","5-7"],["last end",7],["taken",2]],"checks":4,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":3,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok"}}]},
+        {"line":"skip","vars":[["next","3-9"],["last end",7],["taken",2]],"checks":5,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":4,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim"}}]},
+        {"line":"skip","vars":[["next","5-9"],["last end",7],["taken",2]],"checks":6,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":5,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim"}}]},
+        {"line":"skip","vars":[["next","6-10"],["last end",7],["taken",2]],"checks":7,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":6,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim","6":"dim"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How many fit?",
+      "trace": [8,10],
+      "reveal": [11,12],
+      "text": "8-11 starts after 7: take it. 8-12 and 2-14 clash with it. One request is left: 12-16.",
+      "guess": {
+        "question": "How many meetings fit in the room?",
+        "options": ["3","4","5"],
+        "answer": 1,
+        "right": "Yes. 12-16 starts after 11, so it fits: 1-4, 5-7, 8-11, 12-16.",
+        "wrong": "12-16 starts at 12, after 8-11 ends, so it is the 4th: 1-4, 5-7, 8-11, 12-16.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"take","vars":[["next","8-11"],["last end",11],["taken",3]],"checks":8,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":7,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim","6":"dim","7":"ok"}}]},
+        {"line":"skip","vars":[["next","8-12"],["last end",11],["taken",3]],"checks":9,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":8,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim"}}]},
+        {"line":"skip","vars":[["next","2-14"],["last end",11],["taken",3]],"checks":10,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":9,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim"}}]}
+      ],
+      "revealFrames": [
+        {"line":"take","vars":[["next","12-16"],["last end",16],["taken",4]],"checks":11,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":10,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim","10":"ok"}}]},
+        {"line":"ret","vars":[["answer",4],["taken",["1-4","5-7","8-11","12-16"]]],"checks":11,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim","10":"ok"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why earliest end is safe",
+      "trace": [12,12],
+      "race": {"n":1000000,"mine":21000000,"other":500000500000},
+      "text": "Any best plan can swap its first meeting for the one ending earliest without losing a meeting, so taking it is never wrong; then repeat. The cost is the sort plus one pass, about 21 million steps for 1,000,000 requests; checking each one against all taken ones is about n squared.",
+      "where": [
+        "Booking rooms, courts or machines",
+        "Scheduling ads or shows in time slots",
+        "Picking non-clashing exam or interview slots"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",4],["taken",["1-4","5-7","8-11","12-16"]]],"checks":11,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim","10":"ok"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: sorting by start",
+      "run": "trap",
+      "trace": [0,12],
+      "text": "Sorting by START time takes 0-6 first because it starts earliest, but it is long and blocks 1-4, 3-5 and 5-7. That gives only 3 meetings. Starting early is not the point: finishing early is.",
+      "bug": {
+        "key": "sort",
+        "text": {
+          "plain": "Sort the activities by START time",
+          "python": "    items.sort(key=lambda a: a[0])",
+          "java": "    Arrays.sort(items, (a, b) -> a[0] - b[0]);",
+          "cpp": "    sort(items.begin(), items.end());",
+          "javascript": "  items.sort((a, b) => a[0] - b[0]);"
+        }
+      },
+      "frames": [
+        {"line":"sort","vars":[["activities",11]],"checks":0,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"]}]},
+        {"line":"take","vars":[["next","0-6"],["last end",6],["taken",1]],"checks":1,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":0,"marks":{"0":"ok"}}]},
+        {"line":"skip","vars":[["next","1-4"],["last end",6],["taken",1]],"checks":2,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":1,"marks":{"0":"ok","1":"dim"}}]},
+        {"line":"skip","vars":[["next","2-14"],["last end",6],["taken",1]],"checks":3,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":2,"marks":{"0":"ok","1":"dim","2":"dim"}}]},
+        {"line":"skip","vars":[["next","3-5"],["last end",6],["taken",1]],"checks":4,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":3,"marks":{"0":"ok","1":"dim","2":"dim","3":"dim"}}]},
+        {"line":"skip","vars":[["next","3-9"],["last end",6],["taken",1]],"checks":5,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":4,"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim"}}]},
+        {"line":"skip","vars":[["next","5-7"],["last end",6],["taken",1]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":5,"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim","5":"dim"}}]},
+        {"line":"skip","vars":[["next","5-9"],["last end",6],["taken",1]],"checks":7,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":6,"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim","5":"dim","6":"dim"}}]},
+        {"line":"take","vars":[["next","6-10"],["last end",10],["taken",2]],"checks":8,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":7,"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim","5":"dim","6":"dim","7":"ok"}}]},
+        {"line":"skip","vars":[["next","8-11"],["last end",10],["taken",2]],"checks":9,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":8,"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim"}}]},
+        {"line":"skip","vars":[["next","8-12"],["last end",10],["taken",2]],"checks":10,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":9,"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim"}}]},
+        {"line":"take","vars":[["next","12-16"],["last end",16],["taken",3]],"checks":11,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":10,"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim","10":"ok"}}]},
+        {"line":"ret","vars":[["answer",3],["taken",["0-6","6-10","12-16"]]],"checks":11,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim","10":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Greedy: take the best-looking choice now, never go back.",
+    "For most meetings, take the one that ends earliest.",
+    "Sort by end, then one pass: O(n log n)."
+  ],
+  "keyPoints": [
+    "A greedy algorithm makes the best-looking choice now and never undoes it.",
+    "Most meetings in one room: always take the one that ENDS first.",
+    "A meeting fits when its start is at least the last end.",
+    "Sorting by start time can fill the room with one long meeting."
+  ],
+  "tryIt": {
+    "task": "Write max_meetings(meetings): each meeting is [start, end]; one room; a meeting can start exactly when the previous one ends. Return the most meetings that fit. The starter has a classic bug.",
+    "fn": "max_meetings",
+    "params": [{"name":"meetings","type":"long[][]"}],
+    "returns": "long",
+    "tests": [
+      [[[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11],[8,12],[2,14],[12,16]]],4],
+      [[[[0,10],[1,2],[3,4]]],2],
+      [[[[1,2],[2,3],[3,4]]],3]
+    ],
+    "hidden": [
+      [[[]],0],
+      [[[[5,9]]],1],
+      [[[[1,5],[2,3],[4,6],[6,7]]],3],
+      [[[[0,100],[10,20],[20,30],[30,40]]],3],
+      [[[[1,3],[1,3],[1,3]]],1]
+    ],
+    "starter": {
+      "python": "def max_meetings(meetings):\n    order = sorted(meetings, key=lambda m: m[0])\n    count, last_end = 0, float('-inf')\n    for start, end in order:\n        if start >= last_end:\n            count += 1\n            last_end = end\n    return count\n",
+      "javascript": "function maxMeetings(meetings) {\n  const order = [...meetings].sort((a, b) => a[0] - b[0]);\n  let count = 0, lastEnd = -Infinity;\n  for (const [start, end] of order) {\n    if (start >= lastEnd) { count++; lastEnd = end; }\n  }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long maxMeetings(long[][] meetings) {\n        long[][] order = meetings.clone();\n        Arrays.sort(order, (a, b) -> Long.compare(a[0], b[0]));\n        long count = 0, lastEnd = Long.MIN_VALUE;\n        for (long[] m : order) {\n            if (m[0] >= lastEnd) { count++; lastEnd = m[1]; }\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long maxMeetings(vector<vector<long long>> meetings) {\n        sort(meetings.begin(), meetings.end(), [](auto& a, auto& b) { return a[0] < b[0]; });\n        long long count = 0, lastEnd = LLONG_MIN;\n        for (auto& m : meetings) {\n            if (m[0] >= lastEnd) { count++; lastEnd = m[1]; }\n        }\n        return count;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def max_meetings(meetings):\n    order = sorted(meetings, key=lambda m: m[1])\n    count, last_end = 0, float('-inf')\n    for start, end in order:\n        if start >= last_end:\n            count += 1\n            last_end = end\n    return count\n",
+      "javascript": "function maxMeetings(meetings) {\n  const order = [...meetings].sort((a, b) => a[1] - b[1]);\n  let count = 0, lastEnd = -Infinity;\n  for (const [start, end] of order) {\n    if (start >= lastEnd) { count++; lastEnd = end; }\n  }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long maxMeetings(long[][] meetings) {\n        long[][] order = meetings.clone();\n        Arrays.sort(order, (a, b) -> Long.compare(a[1], b[1]));\n        long count = 0, lastEnd = Long.MIN_VALUE;\n        for (long[] m : order) {\n            if (m[0] >= lastEnd) { count++; lastEnd = m[1]; }\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long maxMeetings(vector<vector<long long>> meetings) {\n        sort(meetings.begin(), meetings.end(), [](auto& a, auto& b) { return a[1] < b[1]; });\n        long long count = 0, lastEnd = LLONG_MIN;\n        for (auto& m : meetings) {\n            if (m[0] >= lastEnd) { count++; lastEnd = m[1]; }\n        }\n        return count;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,5,6]},
+        "text": "Sorting by start lets one long early meeting block many short ones. Sort by END time, then take each meeting that starts at or after the last end."
+      }
+    ],
+    "hint": "Trace [[0, 10], [1, 2], [3, 4]] by hand: which meeting should go first?"
+  },
+  "practice": ["greedy-m1","greedy-e3","greedy-e20"]
+}
