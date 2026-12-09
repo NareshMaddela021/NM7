@@ -128,6 +128,14 @@ describe('Lesson page: Watch', () => {
     expect(q('cx-label').textContent).toBe('Concept');
     expect(q('cx-chip-1').disabled).toBe(true); // the step on screen
     expect(q('cx-chip-2').disabled).toBe(true); // not reached yet
+    // each chip shows its step's own title (shortened on screen by CSS), full in the title and the accessible name
+    const stepTitle = q('cx-step-title') || host.querySelector('#cx-step-title');
+    expect(q('cx-chip-1').querySelector('.cx-chip-l').textContent).toBe(stepTitle.textContent);
+    expect(q('cx-chip-1').getAttribute('title')).toBe(stepTitle.textContent);
+    const chipWords = [...host.querySelectorAll('.cx-chip-l')].map((x) => x.textContent);
+    expect(chipWords.every((w) => w.length > 0)).toBe(true);
+    expect(chipWords.filter((w) => ['Concept', 'Result', 'Your guess', 'Common mistake'].includes(w))).toEqual([]);
+    expect(new Set(chipWords).size).toBe(chipWords.length);
     expect(q('cx-back').disabled).toBe(true);
     expect(q('cx-part-try').disabled).toBe(true);
     expect(host.querySelectorAll('.cx-tbl, [data-testid="cx-scene"] [role="table"]').length).toBeGreaterThan(0);
@@ -259,5 +267,34 @@ describe('Lesson page: the approved layout', () => {
     expect(q('cx-side-quiz').getAttribute('href')).toBe('/me/courses/sql');
     expect(q('cx-side-quiz').closest('li').hasAttribute('data-done')).toBe(true);
     expect(q('cx-keypoints').querySelectorAll('li').length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('Lesson page: Step through keeps a steady height', () => {
+  it('reserves the tallest step: every step is measured off screen and the body keeps the largest height', async () => {
+    const RO = globalThis.ResizeObserver;
+    const rect = Element.prototype.getBoundingClientRect;
+    // a fake layout: the body is 600 px wide; each off-screen copy is as tall as its words are long
+    globalThis.ResizeObserver = class { constructor(cb) { this.cb = cb; } observe() { this.cb([]); } disconnect() {} };
+    Element.prototype.getBoundingClientRect = function box() {
+      const inMeasure = !!this.closest?.('.cx-measure');
+      const h = inMeasure && this.classList.contains('cx-step-body') ? 100 + this.textContent.length / 10 : 0;
+      return { width: 600, height: h, top: 0, left: 0, right: 600, bottom: h, x: 0, y: 0 };
+    };
+    try {
+      await show('/me/courses/sql/sql-3-3');
+      const copies = [...document.querySelectorAll('.cx-measure .cx-step-body')];
+      expect(copies).toHaveLength(lesson33.steps.length); // one per step
+      const tallest = Math.ceil(Math.max(...copies.map((c) => 100 + c.textContent.length / 10)));
+      await ready('[data-testid="cx-step-body"][style*="min-height"]');
+      expect(q('cx-step-body').style.minHeight).toBe(`${tallest}px`);
+      expect(document.querySelector('.cx-measure').getAttribute('aria-hidden')).toBe('true');
+      expect(host.querySelectorAll('[data-testid="cx-label"]')).toHaveLength(1); // the copies are outside the page and carry no ids
+      await click('cx-next');
+      expect(q('cx-step-body').style.minHeight).toBe(`${tallest}px`); // the same height on the next step
+    } finally {
+      globalThis.ResizeObserver = RO;
+      Element.prototype.getBoundingClientRect = rect;
+    }
   });
 });

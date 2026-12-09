@@ -89,6 +89,11 @@ a.cx-lesson:hover { background: var(--sunken); }
 .cx-info-scrim { position: fixed; z-index: 40; top: var(--app-top, 64px); right: 0; bottom: 0; left: 0; margin: 0; padding: 0; border: 0; background: rgba(27, 23, 48, .28); }
 
 .cx-watch { gap: 12px; }
+/* Step through keeps a steady height: the body reserves the tallest step's height (LessonPage useSteadyHeight, measured
+   from copies drawn off screen in .cx-measure), so Back / Next never jump between steps. */
+.cx-step-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cx-measure { position: absolute; top: 0; left: -10000px; visibility: hidden; pointer-events: none; contain: layout style; }
+.cx-measure .cx-step-body { position: relative; }
 /* An Excel lesson's sheet while its drawing loads (LessonPage.jsx SheetPlaceholder): the bar and the grid, at their size */
 .cx-sheet-skel { display: flex; flex-direction: column; gap: 12px; }
 .cx-sheet-skel-bar { flex: none; height: 44px; border-radius: 14px; background: var(--sunken); }
@@ -115,7 +120,10 @@ a.cx-lesson:hover { background: var(--sunken); }
 .cx-chip[data-state="now"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .cx-chip[data-state="locked"] { color: var(--text3); background: transparent; border-style: dashed; }
 .cx-chip[data-state="seen"]:hover { border-color: var(--accent); color: var(--accent); }
-.cx-chip-n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sunken); font-size: 13px; }
+.cx-chip { max-width: 100%; }
+.cx-chip-l { min-width: 0; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) { .cx-chip-l { max-width: 12ch; } }
+.cx-chip-n { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sunken); font-size: 13px; }
 [data-state="now"] > .cx-chip-n { background: rgba(255, 255, 255, .16); }
 
 .cx-guess { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; background: #fffaf0; border: 1px solid #f5d9a8; }

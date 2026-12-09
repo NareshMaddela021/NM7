@@ -35,3 +35,22 @@ describe('Try it: Your result and Expected result', () => {
     expect(rule('.cx-results > *')).toMatch(/flex:\s*1 1 240px/);
   });
 });
+
+describe('Step chips: the step title, shortened with an ellipsis', () => {
+  it('cuts long titles on one line', () => {
+    const r = rule('.cx-chip-l');
+    expect(r).toMatch(/text-overflow:\s*ellipsis/);
+    expect(r).toMatch(/white-space:\s*nowrap/);
+    expect(r).toMatch(/overflow:\s*hidden/);
+    expect(r).toMatch(/max-width:\s*\d+ch/);
+  });
+});
+
+describe('Step through: steady height', () => {
+  it('the off-screen copies are hidden and take no clicks', () => {
+    const r = rule('.cx-measure');
+    expect(r).toMatch(/visibility:\s*hidden/);
+    expect(r).toMatch(/pointer-events:\s*none/);
+    expect(r).toMatch(/position:\s*absolute/);
+  });
+});
