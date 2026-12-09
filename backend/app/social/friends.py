@@ -529,7 +529,7 @@ async def send(other: str, body: MessageIn, auth: CustomerAuth, db: DB) -> dict[
 class CardWhat(CamelModel):
     model_config = ConfigDict(extra="forbid")  # what the card says comes from my records, never from the browser
 
-    kind: Literal["streak", "daily", "solve", "answer", "mock", "essay", "proof"]
+    kind: Literal["streak", "daily", "solve", "answer", "mock", "essay", "proof", "contest"]
     item: str | None = Field(None, max_length=80)
 
 

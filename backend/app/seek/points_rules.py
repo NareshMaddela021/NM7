@@ -11,6 +11,8 @@ Points per award (one award per person, source and item; a re-solve of the same 
   essay    a practice essay checked by the AI: overall score (0 to 10) x 3, at most 30
   basics   a Programming basics problem solved for the first time: 5 (0 when its solution was opened before the
            solve; it still counts as an activity); a basics topic checkpoint passed for the first time: 10
+  contest  a contest's final results (app/contests): 20 for taking part, +50 / 30 / 20 for the top 3, +10 for the top
+           10%; once per contest (app/contests/scoring.py works it out)
 
 Cap: 300 points per person per IST day. An award that would go over the cap gets the part up to the cap (the rest is
 dropped, never carried over); once the cap is reached an award still counts as an activity, with 0 points.
@@ -39,7 +41,7 @@ MOCK_MAX = 100
 MOCK_TAB_WARNINGS = 3  # this many tab-switch warnings or more halve a mock test's points
 BASICS = 5
 CHECKPOINT = 10
-SOURCES = ("coding", "sql", "mcq", "daily", "mock", "proof", "essay", "basics")
+SOURCES = ("coding", "sql", "mcq", "daily", "mock", "proof", "essay", "basics", "contest")
 GRID_WEEKS = 53
 LEVELS = (0, 1, 3, 6, 10)  # the least activities for shade 0, 1, 2, 3, 4
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")

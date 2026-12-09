@@ -265,6 +265,14 @@ FRIEND_REPORTS = "friend_reports"  # Friends: a report about a friend (Admin -> 
 FRIEND_CHALLENGES = "friend_challenges"  # Friends, _id = code: a challenge link to one problem, and who solved it
 SOCIAL_MARKS = "social_marks"  # Share milestones fired (user:m:key) and cards sent per IST day (user:cards:day)
 LEADERBOARD_WEEKS = "leaderboard_weeks"  # Leaderboards: weekly snapshot, _id = college:org:monday | colleges:monday
+CONTESTS = "contests"  # Contests (app/contests): one per contest, _id = kind-IST day for weekly ones; kind, times
+CONTEST_PROBLEMS = (
+    "contest_problems"  # Contests: the server-only problems (statement, tests, solutions), hidden to start
+)
+CONTEST_REGISTRATIONS = "contest_registrations"  # Contests, _id = contest:user: registered, anonymous, reminders sent
+CONTEST_SUBMISSIONS = "contest_submissions"  # Contests: one per Submit (code, verdict, time); practice ones marked
+CONTEST_ENTRIES = "contest_entries"  # Contests, _id = contest:user: the final result row (rank, score, solved, time)
+CONTEST_FLAGS = "contest_flags"  # Contests: copy-check flags for Admin review (Keep / Disqualify with a reason)
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
@@ -497,6 +505,12 @@ COLLECTIONS = (
     FRIEND_CHALLENGES,
     SOCIAL_MARKS,
     LEADERBOARD_WEEKS,
+    CONTESTS,
+    CONTEST_PROBLEMS,
+    CONTEST_REGISTRATIONS,
+    CONTEST_SUBMISSIONS,
+    CONTEST_ENTRIES,
+    CONTEST_FLAGS,
     OFFER_CHECKS,
     INTERVIEW_REVIEWS,
     PROGRAMS,
@@ -765,6 +779,24 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("rows.user_id"),
         IndexModel("created_at"),
         IndexModel([("kind", ASCENDING), ("week", ASCENDING)]),
+    ],
+    CONTESTS: [
+        IndexModel([("kind", ASCENDING), ("start_at", DESCENDING)]),
+        IndexModel([("status", ASCENDING), ("end_at", ASCENDING)]),
+    ],
+    CONTEST_PROBLEMS: [IndexModel([("contest_id", ASCENDING), ("order", ASCENDING)])],
+    CONTEST_REGISTRATIONS: [IndexModel([("contest_id", ASCENDING), ("at", ASCENDING)]), IndexModel("user_id")],
+    CONTEST_SUBMISSIONS: [
+        IndexModel([("contest_id", ASCENDING), ("practice", ASCENDING), ("at", ASCENDING)]),
+        IndexModel([("contest_id", ASCENDING), ("user_id", ASCENDING), ("pid", ASCENDING)]),
+        IndexModel("user_id"),
+        IndexModel("at"),
+    ],
+    CONTEST_ENTRIES: [IndexModel([("contest_id", ASCENDING), ("rank", ASCENDING)]), IndexModel("user_id")],
+    CONTEST_FLAGS: [
+        IndexModel([("contest_id", ASCENDING), ("state", ASCENDING)]),
+        IndexModel("users"),
+        IndexModel("created_at"),
     ],
     OFFER_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     INTERVIEW_REVIEWS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
