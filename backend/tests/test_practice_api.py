@@ -344,7 +344,7 @@ async def test_a_web_lesson_is_done_only_after_an_api_task_is_solved():
     await P.run(db, A, send(method="GET", url=BASE + "/api/jobs/99", task="api-e6"))
     out = await L.finish("web-3-1", L.DoneIn(tries=1), auth, db)
     assert out["first"] is True and out["points"] == 5
-    assert out["courses"]["web"] == {"done": 1, "live": 30, "total": 44, "finished": False}
+    assert out["courses"]["web"] == {"done": 1, "live": len(C.LESSONS["web"]), "total": 44, "finished": False}
 
 
 def test_the_web_lessons_on_the_server():
