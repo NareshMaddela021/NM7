@@ -18,6 +18,12 @@ here, so a new kind is one register() call in its own module and no change to th
                                    ok False and a message) answers 403 not_eligible with that message
                  "activity_points" (rank, total, score) -> int: the points pass uses it instead of the core rule
                  "rated"           bool, default True: Kind.rated; a rating PR skips unrated kinds
+               and two flags:
+                 "page"            the kind runs on its own pages (C2: "sprint", "sql"): the generic problem, Run and
+                                   Submit routes answer 404 for it (rules.own_page), and its contest takes only
+                                   problems of the kind's own source (the publish gate)
+                 "hidden_verdicts" bool: while the contest is not over, no "solved", score or board row is shown
+                                   (rules.hides_verdicts; the Aptitude Sprint)
 
 RESERVED names the kinds later PRs add, so nothing else takes those keys meanwhile.
 """

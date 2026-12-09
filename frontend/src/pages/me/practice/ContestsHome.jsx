@@ -12,6 +12,7 @@ import { IcArrowRight, IcBell, IcCalendar, IcClock, IcFlag, IcTrophy } from '../
 import { LEVEL_NAME, PHASE_NAME, contestPath, countdown, getContests, kindPage, register, setAnonymous, unregister } from '../../../lib/contests';
 import { PATH as RECORD_PATH, useContestRecord } from '../../../lib/contestRecord';
 import { RatingSummary } from './ContestRecord';
+import '../../../lib/contestsC2'; // the Aptitude Sprint and SQL Challenge open on their own pages (registerKindPage)
 import '../../../styles/contests.css';
 
 /** Counts a number of seconds down once a second from the server's value; calls onZero once at zero. */
