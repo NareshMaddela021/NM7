@@ -221,7 +221,7 @@ bar's "this way" count, and the stage.
 
 ```json
 { "id": "dsa-1-1", "course": "dsa", "chapter": 1, "n": 1, "title": "...", "minutes": 5, "topic": "arrays",
-  "goal": "...", "scene": "dsa", "level": "easy", "video": null,
+  "goal": "...", "scene": "dsa", "level": "beginner", "video": null,
   "runs": { "main": { "algo": "linearSearch", "input": { "a": [42, 17], "target": 17 } },
             "trap": { "algo": "linearSearch", "input": { "...": "..." }, "variant": "noStop" } },
   "race": { "mine": "Stop at the match", "simple": "Check every box", "unit": "checks" },
