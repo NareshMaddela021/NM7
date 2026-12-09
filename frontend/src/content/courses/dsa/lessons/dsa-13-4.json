@@ -1,0 +1,225 @@
+{
+  "id": "dsa-13-4",
+  "course": "dsa",
+  "chapter": 13,
+  "n": 4,
+  "title": "Islands on a grid",
+  "minutes": 5,
+  "topic": "graphs-bfs-dfs",
+  "goal": "Count islands on a map of land and water: scan every cell, and when you find new land, sink the whole island so it is counted once.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"islands","input":{"grid":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]]}},
+    "trap": {"algo":"islands","input":{"grid":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]]},"variant":"noSink"}
+  },
+  "race": {"mine":"Scan and sink","simple":"Flood from every land cell","unit":"cell looks","other":48},
+  "code": {
+    "plain": [
+      ["start","islands = 0"],
+      [null,"For each cell, row by row:"],
+      ["new","    Land (1) not sunk yet? islands + 1, then sink it:"],
+      ["sink","    Flood: mark this cell, then its land neighbours up, down, left, right"],
+      ["ret","Give back islands"]
+    ],
+    "python": [
+      [null,"def count_islands(g):"],
+      ["start","    count = 0"],
+      [null,"    for r in range(rows):"],
+      [null,"        for c in range(cols):"],
+      [null,"            if g[r][c] == 1:"],
+      ["new","                count += 1; sink(r, c)"],
+      ["sink","def sink(r, c):  # inside: mark g[r][c], then sink up, down, left, right"],
+      ["ret","    return count"]
+    ],
+    "java": [
+      [null,"long countIslands(int[][] g) {"],
+      ["start","    long count = 0;"],
+      [null,"    for (int r = 0; r < rows; r++)"],
+      [null,"        for (int c = 0; c < cols; c++)"],
+      [null,"            if (g[r][c] == 1) {"],
+      ["new","                count++; sink(r, c);"],
+      [null,"            }"],
+      ["sink","    // sink(r, c): mark g[r][c], then sink up, down, left, right"],
+      ["ret","    return count;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long countIslands(vector<vector<int>>& g) {"],
+      ["start","    long long count = 0;"],
+      [null,"    for (int r = 0; r < rows; r++)"],
+      [null,"        for (int c = 0; c < cols; c++)"],
+      [null,"            if (g[r][c] == 1) {"],
+      ["new","                count++; sink(r, c);"],
+      [null,"            }"],
+      ["sink","    // sink(r, c): mark g[r][c], then sink up, down, left, right"],
+      ["ret","    return count;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function countIslands(g) {"],
+      ["start","  let count = 0;"],
+      [null,"  for (let r = 0; r < rows; r++)"],
+      [null,"    for (let c = 0; c < cols; c++)"],
+      [null,"      if (g[r][c] === 1) {"],
+      ["new","        count++; sink(r, c);"],
+      [null,"      }"],
+      ["sink","  // sink(r, c): mark g[r][c], then sink up, down, left, right"],
+      ["ret","  return count;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Land, water and islands",
+      "trace": [0,0],
+      "text": "1 is land and 0 is water. An island is land cells joined up, down, left or right (not on a slant). Scan the cells row by row; the trick is to count an island once, not once per cell.",
+      "frames": [
+        {"line":"start","vars":[["islands",0]],"checks":0,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "New land: sink the whole island",
+      "trace": [1,4],
+      "text": "Cell (0, 0) is land: island A, count 1. Now flood from it: (0, 1) and (1, 0) are joined to it, so all three get the letter A. They will not be counted again.",
+      "frames": [
+        {"line":"new","vars":[["cell",[0,0]],["islands",1]],"checks":1,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[0,0]}]},
+        {"line":"sink","vars":[["island","A"],["cell",[0,0]],["size",1]],"checks":2,"views":[{"kind":"grid","cells":[["A",1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[0,0],"marks":{"0,0":"ok"}}]},
+        {"line":"sink","vars":[["island","A"],["cell",[0,1]],["size",2]],"checks":3,"views":[{"kind":"grid","cells":[["A","A",0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[0,1],"marks":{"0,0":"ok","0,1":"ok"}}]},
+        {"line":"sink","vars":[["island","A"],["cell",[1,0]],["size",3]],"checks":4,"views":[{"kind":"grid","cells":[["A","A",0,0,1],["A",0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[1,0],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Keep scanning",
+      "trace": [5,8],
+      "text": "The scan goes on past A's cells and the water. At (0, 4) it finds new land: island B, which floods down to (1, 4) and then left to (1, 3).",
+      "frames": [
+        {"line":"new","vars":[["cell",[0,4]],["islands",2]],"checks":8,"views":[{"kind":"grid","cells":[["A","A",0,0,1],["A",0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[0,4],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok"}}]},
+        {"line":"sink","vars":[["island","B"],["cell",[0,4]],["size",1]],"checks":9,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[0,4],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit"}}]},
+        {"line":"sink","vars":[["island","B"],["cell",[1,4]],["size",2]],"checks":10,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,1,"B"],[0,0,1,0,0],[1,0,1,1,0]],"cur":[1,4],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit"}}]},
+        {"line":"sink","vars":[["island","B"],["cell",[1,3]],["size",3]],"checks":11,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,"B","B"],[0,0,1,0,0],[1,0,1,1,0]],"cur":[1,3],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit","1,3":"lit"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How many islands?",
+      "trace": [9,12],
+      "reveal": [13,15],
+      "text": "Island C starts at (2, 2) and floods down and right. One land cell is left that no flood reached.",
+      "guess": {
+        "question": "What does count_islands give back?",
+        "options": ["3","4","10"],
+        "answer": 1,
+        "right": "Yes. (3, 0) is on its own, so it is island D: 4 islands.",
+        "wrong": "10 counts land cells, not islands. The lone cell (3, 0) is the 4th island.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"new","vars":[["cell",[2,2]],["islands",3]],"checks":19,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,"B","B"],[0,0,1,0,0],[1,0,1,1,0]],"cur":[2,2],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit","1,3":"lit"}}]},
+        {"line":"sink","vars":[["island","C"],["cell",[2,2]],["size",1]],"checks":20,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,"B","B"],[0,0,"C",0,0],[1,0,1,1,0]],"cur":[2,2],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit","1,3":"lit","2,2":"ok"}}]},
+        {"line":"sink","vars":[["island","C"],["cell",[3,2]],["size",2]],"checks":21,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,"B","B"],[0,0,"C",0,0],[1,0,"C",1,0]],"cur":[3,2],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit","1,3":"lit","2,2":"ok","3,2":"ok"}}]},
+        {"line":"sink","vars":[["island","C"],["cell",[3,3]],["size",3]],"checks":22,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,"B","B"],[0,0,"C",0,0],[1,0,"C","C",0]],"cur":[3,3],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit","1,3":"lit","2,2":"ok","3,2":"ok","3,3":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"new","vars":[["cell",[3,0]],["islands",4]],"checks":25,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,"B","B"],[0,0,"C",0,0],[1,0,"C","C",0]],"cur":[3,0],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit","1,3":"lit","2,2":"ok","3,2":"ok","3,3":"ok"}}]},
+        {"line":"sink","vars":[["island","D"],["cell",[3,0]],["size",1]],"checks":26,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,"B","B"],[0,0,"C",0,0],["D",0,"C","C",0]],"cur":[3,0],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit","1,3":"lit","2,2":"ok","3,2":"ok","3,3":"ok","3,0":"lit"}}]},
+        {"line":"ret","vars":[["answer",4]],"checks":30,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,"B","B"],[0,0,"C",0,0],["D",0,"C","C",0]],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit","1,3":"lit","2,2":"ok","3,2":"ok","3,3":"ok","3,0":"lit"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Every cell a few times at most",
+      "trace": [15,15],
+      "race": {"n":1000000,"mine":2000000,"other":1000001000000},
+      "text": "The scan looks at every cell once and each flood touches each land cell once: about 2 looks per cell, O(rows x cols). Flooding again from every land cell, without sinking, can take n looks per cell: a million times more on a 1,000 by 1,000 map.",
+      "where": [
+        "Counting regions in images, like cells under a microscope",
+        "Fill-with-colour tools in paint apps",
+        "Finding connected areas on maps: lakes, forests, plots"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",4]],"checks":30,"views":[{"kind":"grid","cells":[["A","A",0,0,"B"],["A",0,0,"B","B"],[0,0,"C",0,0],["D",0,"C","C",0]],"marks":{"0,0":"ok","0,1":"ok","1,0":"ok","0,4":"lit","1,4":"lit","1,3":"lit","2,2":"ok","3,2":"ok","3,3":"ok","3,0":"lit"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: counting without sinking",
+      "run": "trap",
+      "trace": [0,11],
+      "text": "If you count each new land cell but never sink its island, every land cell is \"new\": the answer is 10 land cells, not 4 islands. Sink the whole island the moment you count it.",
+      "bug": {
+        "key": "new",
+        "text": {
+          "plain": "    Land (1)? islands + 1 (and no sinking)",
+          "python": "                count += 1",
+          "java": "                count++;",
+          "cpp": "                count++;",
+          "javascript": "        count++;"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["islands",0]],"checks":0,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]]}]},
+        {"line":"new","vars":[["cell",[0,0]],["islands",1]],"checks":1,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[0,0]}]},
+        {"line":"new","vars":[["cell",[0,1]],["islands",2]],"checks":2,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[0,1]}]},
+        {"line":"new","vars":[["cell",[0,4]],["islands",3]],"checks":5,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[0,4]}]},
+        {"line":"new","vars":[["cell",[1,0]],["islands",4]],"checks":6,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[1,0]}]},
+        {"line":"new","vars":[["cell",[1,3]],["islands",5]],"checks":9,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[1,3]}]},
+        {"line":"new","vars":[["cell",[1,4]],["islands",6]],"checks":10,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[1,4]}]},
+        {"line":"new","vars":[["cell",[2,2]],["islands",7]],"checks":13,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[2,2]}]},
+        {"line":"new","vars":[["cell",[3,0]],["islands",8]],"checks":16,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[3,0]}]},
+        {"line":"new","vars":[["cell",[3,2]],["islands",9]],"checks":18,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[3,2]}]},
+        {"line":"new","vars":[["cell",[3,3]],["islands",10]],"checks":19,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]],"cur":[3,3]}]},
+        {"line":"ret","vars":[["answer",10]],"checks":20,"views":[{"kind":"grid","cells":[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Scan every cell; new land starts an island.",
+    "Sink the whole island at once so it is counted once.",
+    "O(rows x cols): each cell is looked at a few times."
+  ],
+  "keyPoints": [
+    "An island is land joined up, down, left or right.",
+    "Count when you meet unsunk land, then sink all of that island.",
+    "The flood must try all 4 directions, not only right and down.",
+    "Time is O(rows x cols)."
+  ],
+  "tryIt": {
+    "task": "Write count_islands(grid): 1 is land, 0 is water; land cells joined up, down, left or right form one island. Return how many islands there are. The starter has a classic bug.",
+    "fn": "count_islands",
+    "params": [{"name":"grid","type":"long[][]"}],
+    "returns": "long",
+    "tests": [[[[[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]]],4],[[[[0,1],[1,1]]],1],[[[[1,0,1]]],2]],
+    "hidden": [
+      [[[[0]]],0],
+      [[[[1]]],1],
+      [[[[1,1,1],[1,0,1],[1,1,1]]],1],
+      [[[[1,0],[0,1]]],2],
+      [[[[0,0,1],[1,1,1],[1,0,0]]],1]
+    ],
+    "starter": {
+      "python": "def count_islands(grid):\n    rows, cols = len(grid), len(grid[0]) if grid else 0\n    g = [row[:] for row in grid]\n\n    def sink(r, c):\n        if r < 0 or c < 0 or r >= rows or c >= cols or g[r][c] != 1:\n            return\n        g[r][c] = 0\n        sink(r, c + 1)\n        sink(r + 1, c)\n\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if g[r][c] == 1:\n                count += 1\n                sink(r, c)\n    return count\n",
+      "javascript": "function countIslands(grid) {\n  const rows = grid.length, cols = rows ? grid[0].length : 0;\n  const g = grid.map((row) => [...row]);\n  const sink = (r, c) => {\n    if (r < 0 || c < 0 || r >= rows || c >= cols || g[r][c] !== 1) return;\n    g[r][c] = 0;\n    sink(r, c + 1);\n    sink(r + 1, c);\n  };\n  let count = 0;\n  for (let r = 0; r < rows; r++)\n    for (let c = 0; c < cols; c++)\n      if (g[r][c] === 1) { count++; sink(r, c); }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n\n    void sink(int r, int c) {\n        if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != 1) return;\n        g[r][c] = 0;\n        sink(r, c + 1);\n        sink(r + 1, c);\n    }\n\n    public long countIslands(long[][] grid) {\n        g = new long[grid.length][];\n        for (int r = 0; r < grid.length; r++) g[r] = grid[r].clone();\n        long count = 0;\n        for (int r = 0; r < g.length; r++)\n            for (int c = 0; c < g[r].length; c++)\n                if (g[r][c] == 1) { count++; sink(r, c); }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<vector<long long>> g;\n\n    void sink(int r, int c) {\n        if (r < 0 || c < 0 || r >= (int) g.size() || c >= (int) g[0].size() || g[r][c] != 1) return;\n        g[r][c] = 0;\n        sink(r, c + 1);\n        sink(r + 1, c);\n    }\n\npublic:\n    long long countIslands(vector<vector<long long>> grid) {\n        g = grid;\n        long long count = 0;\n        for (int r = 0; r < (int) g.size(); r++)\n            for (int c = 0; c < (int) g[r].size(); c++)\n                if (g[r][c] == 1) { count++; sink(r, c); }\n        return count;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def count_islands(grid):\n    rows, cols = len(grid), len(grid[0]) if grid else 0\n    g = [row[:] for row in grid]\n\n    def sink(r, c):\n        if r < 0 or c < 0 or r >= rows or c >= cols or g[r][c] != 1:\n            return\n        g[r][c] = 0\n        sink(r - 1, c)\n        sink(r + 1, c)\n        sink(r, c - 1)\n        sink(r, c + 1)\n\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if g[r][c] == 1:\n                count += 1\n                sink(r, c)\n    return count\n",
+      "javascript": "function countIslands(grid) {\n  const rows = grid.length, cols = rows ? grid[0].length : 0;\n  const g = grid.map((row) => [...row]);\n  const sink = (r, c) => {\n    if (r < 0 || c < 0 || r >= rows || c >= cols || g[r][c] !== 1) return;\n    g[r][c] = 0;\n    sink(r - 1, c);\n    sink(r + 1, c);\n    sink(r, c - 1);\n    sink(r, c + 1);\n  };\n  let count = 0;\n  for (let r = 0; r < rows; r++)\n    for (let c = 0; c < cols; c++)\n      if (g[r][c] === 1) { count++; sink(r, c); }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n\n    void sink(int r, int c) {\n        if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != 1) return;\n        g[r][c] = 0;\n        sink(r - 1, c);\n        sink(r + 1, c);\n        sink(r, c - 1);\n        sink(r, c + 1);\n    }\n\n    public long countIslands(long[][] grid) {\n        g = new long[grid.length][];\n        for (int r = 0; r < grid.length; r++) g[r] = grid[r].clone();\n        long count = 0;\n        for (int r = 0; r < g.length; r++)\n            for (int c = 0; c < g[r].length; c++)\n                if (g[r][c] == 1) { count++; sink(r, c); }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<vector<long long>> g;\n\n    void sink(int r, int c) {\n        if (r < 0 || c < 0 || r >= (int) g.size() || c >= (int) g[0].size() || g[r][c] != 1) return;\n        g[r][c] = 0;\n        sink(r - 1, c);\n        sink(r + 1, c);\n        sink(r, c - 1);\n        sink(r, c + 1);\n    }\n\npublic:\n    long long countIslands(vector<vector<long long>> grid) {\n        g = grid;\n        long long count = 0;\n        for (int r = 0; r < (int) g.size(); r++)\n            for (int c = 0; c < (int) g[r].size(); c++)\n                if (g[r][c] == 1) { count++; sink(r, c); }\n        return count;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,7]},
+        "text": "The flood only goes right and down, so land up or to the left of where it started is missed and counted again. Sink in all 4 directions."
+      }
+    ],
+    "hint": "Trace [[0, 1], [1, 1]] by hand: which cells does your flood reach from (0, 1)?"
+  },
+  "practice": ["graphs-bfs-dfs-e6","graphs-bfs-dfs-e7","graphs-bfs-dfs-e8"]
+}

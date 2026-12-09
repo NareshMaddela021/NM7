@@ -1,0 +1,199 @@
+{
+  "id": "dsa-9-1",
+  "course": "dsa",
+  "chapter": 9,
+  "n": 1,
+  "title": "Nodes and arrows",
+  "minutes": 5,
+  "topic": "linked-list",
+  "goal": "See a linked list as boxes joined by arrows, and walk it from the head with cur = cur.next until cur is null.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"listWalk","input":{"values":[4,7,2,9],"find":2}},
+    "miss": {"algo":"listWalk","input":{"values":[4,7,2,9],"find":5}},
+    "trap": {"algo":"listWalk","input":{"values":[4,7,2,9],"find":9},"variant":"nextCheck"}
+  },
+  "race": {"mine":"Linked list","simple":"Array","unit":"checks","other":4},
+  "code": {
+    "plain": [
+      ["start","cur = head (the first box)"],
+      ["loop","While cur is not null:"],
+      ["check","    Is cur's value the one we want? If not, cur = cur.next"],
+      ["found","    Yes: found it"],
+      ["notfound","cur is null: we walked off the end, it is not there"]
+    ],
+    "python": [
+      [null,"def find(head, x):"],
+      ["start","    cur = head"],
+      ["loop","    while cur:"],
+      ["check","        if cur.val != x:"],
+      [null,"            cur = cur.next          # follow the arrow"],
+      [null,"        else:"],
+      ["found","            return cur"],
+      ["notfound","    return None"]
+    ],
+    "java": [
+      [null,"Node find(Node head, long x) {"],
+      ["start","    Node cur = head;"],
+      ["loop","    while (cur != null) {"],
+      ["check","        if (cur.val != x) {"],
+      [null,"            cur = cur.next;         // follow the arrow"],
+      [null,"        } else {"],
+      ["found","            return cur;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["notfound","    return null;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"Node* find(Node* head, long long x) {"],
+      ["start","    Node* cur = head;"],
+      ["loop","    while (cur != nullptr) {"],
+      ["check","        if (cur->val != x) {"],
+      [null,"            cur = cur->next;        // follow the arrow"],
+      [null,"        } else {"],
+      ["found","            return cur;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["notfound","    return nullptr;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function find(head, x) {"],
+      ["start","  let cur = head;"],
+      ["loop","  while (cur) {"],
+      ["check","    if (cur.val !== x) {"],
+      [null,"      cur = cur.next;         // follow the arrow"],
+      [null,"    } else {"],
+      ["found","      return cur;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["notfound","  return null;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Boxes joined by arrows",
+      "trace": [0,0],
+      "text": "A linked list is like the coaches of a train. Each box (a node) holds a value and an arrow, next, to the following box. We only know where the first box is: the head. The last arrow points to null, meaning nothing.",
+      "frames": [
+        {"line":"start","vars":[["find",2]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n0"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Follow the arrows",
+      "trace": [1,3],
+      "text": "To find 2 we start at the head and follow the arrows with cur = cur.next: 4, 7, then 2. Found after 3 checks. There is no jumping to box number 2 like in an array.",
+      "frames": [
+        {"line":"check","vars":[["cur.val",4],["find",2]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n0"},"marks":{"n0":"lit"}}]},
+        {"line":"check","vars":[["cur.val",7],["find",2]],"checks":2,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n1"},"marks":{"n1":"lit"}}]},
+        {"line":"found","vars":[["cur.val",2],["find",2]],"checks":3,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n2"},"marks":{"n2":"ok"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Walking off the end",
+      "run": "miss",
+      "trace": [4,4],
+      "reveal": [5,5],
+      "text": "Now we look for 5, which is not in the list. cur has reached 9, the last box, and 9 is not 5.",
+      "guess": {
+        "question": "cur = cur.next. What is cur now?",
+        "options": ["null","4","9"],
+        "answer": 0,
+        "right": "Yes. The last arrow points to null, so cur becomes null and the loop stops: 5 is not there.",
+        "wrong": "The arrow from the last box points to null, not back to the head. cur becomes null and the loop stops.",
+        "verify": {"var":"cur"}
+      },
+      "frames": [
+        {"line":"check","vars":[["cur.val",9],["find",5]],"checks":4,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n3"},"marks":{"n3":"lit"}}]}
+      ],
+      "revealFrames": [
+        {"line":"notfound","vars":[["cur","null"]],"checks":4,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Walking takes n steps",
+      "run": "miss",
+      "trace": [5,5],
+      "race": {"n":1000000,"mine":1000000,"other":1000000},
+      "text": "Finding a value means checking box after box: up to n checks, O(n), the same as a linear search in an array. But an array can jump to box k at once, while a list must walk k arrows. What a list does well is adding and removing boxes: the next lesson.",
+      "where": [
+        "The playlist \"next song\" button",
+        "Browser history (back and forward)",
+        "Hash tables keep clashing keys in small linked lists"
+      ],
+      "frames": [
+        {"line":"notfound","vars":[["cur","null"]],"checks":4,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: while cur.next",
+      "run": "trap",
+      "trace": [0,4],
+      "bug": {
+        "key": "loop",
+        "text": {
+          "plain": "While cur.next is not null:",
+          "python": "    while cur.next:",
+          "java": "    while (cur.next != null) {",
+          "cpp": "    while (cur->next != nullptr) {",
+          "javascript": "  while (cur.next) {"
+        }
+      },
+      "text": "With while cur.next, the loop stops when cur is on the last box, before checking it. Here 9 is in the list but is never compared, so the answer is \"not there\". Loop while cur itself is not null.",
+      "frames": [
+        {"line":"start","vars":[["find",9]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n0"}}]},
+        {"line":"check","vars":[["cur.val",4],["find",9]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n0"},"marks":{"n0":"lit"}}]},
+        {"line":"check","vars":[["cur.val",7],["find",9]],"checks":2,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n1"},"marks":{"n1":"lit"}}]},
+        {"line":"check","vars":[["cur.val",2],["find",9]],"checks":3,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n2"},"marks":{"n2":"lit"}}]},
+        {"line":"notfound","vars":[["cur.val",9],["cur.next","null"]],"checks":3,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n3"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Each node holds a value and a next arrow.",
+    "Walk with cur = cur.next.",
+    "Stop when cur is null, not when cur.next is."
+  ],
+  "keyPoints": [
+    "A linked list is nodes joined by next arrows; we only know the head.",
+    "Walk it with cur = cur.next; reaching box k takes k steps, O(n) to search.",
+    "Loop while cur is not null, so the last node is checked too."
+  ],
+  "tryIt": {
+    "task": "Write find_index(values, x): the values are built into a linked list for you. Walk the list and give back the position of the first x (0 for the head), or -1 if it is not there. The starter has a classic bug.",
+    "fn": "find_index",
+    "params": [{"name":"values","type":"long[]"},{"name":"x","type":"long"}],
+    "returns": "long",
+    "tests": [[[[4,7,2,9],2],2],[[[4,7,2,9],9],3],[[[],5],-1]],
+    "hidden": [[[[6],6],0],[[[6],1],-1],[[[1,2,3],3],2],[[[5,5,5],5],0],[[[8,1],4],-1]],
+    "starter": {
+      "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = Node(v, head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head and len(out) < 10000:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef find_index(values, x):\n    cur = build(values)\n    if cur is None:\n        return -1\n    i = 0\n    while cur.next:\n        if cur.val == x:\n            return i\n        cur = cur.next\n        i += 1\n    return -1\n",
+      "javascript": "class Node {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head && out.length < 10000) { out.push(head.val); head = head.next; }\n  return out;\n}\n\nfunction findIndex(values, x) {\n  let cur = build(values);\n  if (cur === null) return -1;\n  let i = 0;\n  while (cur.next) {\n    if (cur.val === x) return i;\n    cur = cur.next;\n    i++;\n  }\n  return -1;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node next;\n        Node(long val, Node next) { this.val = val; this.next = next; }\n    }\n\n    static Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    static long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        while (head != null && out.size() < 10000) { out.add(head.val); head = head.next; }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long findIndex(long[] values, long x) {\n        Node cur = build(values);\n        if (cur == null) return -1;\n        long i = 0;\n        while (cur.next != null) {\n            if (cur.val == x) return i;\n            cur = cur.next;\n            i++;\n        }\n        return -1;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nNode* build(const vector<long long>& values) {\n    Node* head = nullptr;\n    for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n    return head;\n}\n\nvector<long long> toList(Node* head) {\n    vector<long long> out;\n    while (head && out.size() < 10000) { out.push_back(head->val); head = head->next; }\n    return out;\n}\n\nclass Solution {\npublic:\n    long long findIndex(vector<long long> values, long long x) {\n        Node* cur = build(values);\n        if (cur == nullptr) return -1;\n        long long i = 0;\n        while (cur->next != nullptr) {\n            if (cur->val == x) return i;\n            cur = cur->next;\n            i++;\n        }\n        return -1;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = Node(v, head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head and len(out) < 10000:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef find_index(values, x):\n    cur = build(values)\n    i = 0\n    while cur:\n        if cur.val == x:\n            return i\n        cur = cur.next\n        i += 1\n    return -1\n",
+      "javascript": "class Node {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head && out.length < 10000) { out.push(head.val); head = head.next; }\n  return out;\n}\n\nfunction findIndex(values, x) {\n  let cur = build(values);\n  let i = 0;\n  while (cur) {\n    if (cur.val === x) return i;\n    cur = cur.next;\n    i++;\n  }\n  return -1;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node next;\n        Node(long val, Node next) { this.val = val; this.next = next; }\n    }\n\n    static Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    static long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        while (head != null && out.size() < 10000) { out.add(head.val); head = head.next; }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long findIndex(long[] values, long x) {\n        Node cur = build(values);\n        long i = 0;\n        while (cur != null) {\n            if (cur.val == x) return i;\n            cur = cur.next;\n            i++;\n        }\n        return -1;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nNode* build(const vector<long long>& values) {\n    Node* head = nullptr;\n    for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n    return head;\n}\n\nvector<long long> toList(Node* head) {\n    vector<long long> out;\n    while (head && out.size() < 10000) { out.push_back(head->val); head = head->next; }\n    return out;\n}\n\nclass Solution {\npublic:\n    long long findIndex(vector<long long> values, long long x) {\n        Node* cur = build(values);\n        long long i = 0;\n        while (cur != nullptr) {\n            if (cur->val == x) return i;\n            cur = cur->next;\n            i++;\n        }\n        return -1;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"while\\s*\\(?\\s*cur\\s*(\\.|->)\\s*next"},
+        "text": "With while cur.next the loop stops on the last node before checking it. Loop while cur is not null."
+      }
+    ],
+    "hint": "Look for the last value of [4, 7, 2, 9] by hand. Is 9 ever compared?"
+  },
+  "practice": ["linked-list-e1","linked-list-e2","linked-list-e6"]
+}

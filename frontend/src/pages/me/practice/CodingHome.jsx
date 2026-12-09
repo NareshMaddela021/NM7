@@ -1,5 +1,6 @@
 // Coding practice (/me/practice/coding?topic=&level=&q=): 20 topics (a list on the left, a scroll row on phones),
 // Easy / Medium / Hard chips, search, solved per level, and the problem list. Topics without problems yet say so.
+// A topic with live DSA, visually lessons shows See how it works (nm7 Courses D3).
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -7,6 +8,7 @@ import { IcArrowLeft, IcSearch } from '../../../components/icons';
 import { LEVELS, LEVEL_NAME, PLAN, PLAN_PER_TOPIC, PLANNED, TOPICS, filterProblems, levelProgress, topicById } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
 import { LevelProgress, ProblemList } from './PracticeHome';
+import { TopicLessons } from '../courses/LessonLinks';
 import '../../../styles/practice.css';
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
@@ -47,6 +49,7 @@ export default function CodingHome() {
             <h2 className="mcard-title" id="px-h-topic">{topic.n}. {topic.name}</h2>
             <span className="small muted">{PLAN_PER_TOPIC} problems: {PLAN.easy} Easy, {PLAN.medium} Medium, {PLAN.hard} Hard</span>
           </div>
+          <TopicLessons topic={topic.id} course="dsa" />
           {topic.live ? (
             <>
               <LevelProgress prog={prog} testid="px-level-progress" />

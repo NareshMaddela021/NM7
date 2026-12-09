@@ -125,17 +125,20 @@ function ListView({ v }) {
   const order = [];
   for (let id = v.head, guard = 0; id && guard < v.nodes.length; id = byId[id]?.next, guard += 1) order.push(byId[id]);
   const ptrsAt = (id) => Object.entries(v.ptrs || {}).filter(([, at]) => at === id).map(([k]) => k);
+  const tail = order[order.length - 1];
+  const loopTo = tail?.next && order.includes(byId[tail.next]) ? byId[tail.next] : null; // a loop: the tail points back
   return (
     <figure className="dx-view dx-list" data-testid="dx-list">
-      <figcaption className="dx-name">linked list</figcaption>
-      <ol className="dx-nodes" aria-label={`list: ${order.map((nd) => nd.v).join(' then ') || 'empty'}`}>
-        {order.map((nd) => (
+      <figcaption className="dx-name">{v.name || 'linked list'}</figcaption>
+      <ol className="dx-nodes" aria-label={`${v.name || 'list'}: ${order.map((nd) => nd.v).join(' then ') || 'empty'}${loopTo ? `, then back to ${loopTo.v}` : ''}`}>
+        {order.map((nd, k) => (
           <li key={nd.id} className="dx-node" data-st={v.marks?.[nd.id]}>
             <span className="dx-nv">{cellText(nd.v)}</span>
-            <span className="dx-arrow" aria-hidden="true">{nd.next ? '' : 'null'}</span>
+            <span className="dx-arrow" aria-hidden="true">{!nd.next ? 'null' : k === order.length - 1 && loopTo ? `back to ${cellText(loopTo.v)}` : ''}</span>
             {ptrsAt(nd.id).length > 0 && <span className="dx-nptr">{ptrsAt(nd.id).join(', ')}</span>}
           </li>
         ))}
+        {!order.length && <li className="dx-hollow">null</li>}
       </ol>
     </figure>
   );
@@ -173,16 +176,31 @@ function TreeView({ v }) {
 function GraphView({ v }) {
   const at = Object.fromEntries(v.nodes.map((nd) => [nd.id, nd]));
   const visit = (id) => (v.order ? v.order.indexOf(id) : -1);
+  const name = (id) => at[id]?.label ?? id;
+  const state = (id) => (v.cur === id ? 'scan' : v.marks?.[id] || (visit(id) >= 0 ? 'ok' : v.frontier?.includes(id) ? 'lit' : undefined));
+  // A directed edge stops short of the node it points to, with a dot for its head; a weighted edge shows its weight.
+  const end = (a, b, cut) => { const dx = at[b].x - at[a].x; const dy = at[b].y - at[a].y; const d = Math.hypot(dx, dy) || 1; return { x: at[b].x - (dx / d) * cut, y: at[b].y - (dy / d) * cut }; };
   return (
     <figure className="dx-view dx-graph" data-testid="dx-graph">
-      <figcaption className="dx-name">graph</figcaption>
-      <div className="dx-canvas" role="img" aria-label={`graph${v.order ? `, visit order: ${v.order.join(', ')}` : ''}`}>
+      <figcaption className="dx-name">{v.directed ? 'directed graph' : 'graph'}</figcaption>
+      <div className="dx-canvas" role="img" aria-label={`graph${v.order ? `, visit order: ${v.order.map(name).join(', ')}` : ''}`}>
         <svg className="dx-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {v.edges.map(([a, b]) => <line key={`${a}-${b}`} x1={at[a].x} y1={at[a].y} x2={at[b].x} y2={at[b].y} data-on={(visit(a) >= 0 && visit(b) >= 0) || undefined} />)}
+          {v.edges.map(([a, b]) => {
+            const to = v.directed ? end(a, b, 7) : at[b];
+            return (
+              <g key={`${a}-${b}`} data-on={(visit(a) >= 0 && visit(b) >= 0) || undefined}>
+                <line x1={at[a].x} y1={at[a].y} x2={to.x} y2={to.y} />
+                {v.directed && <circle className="dx-head" cx={to.x} cy={to.y} r="1.2" />}
+              </g>
+            );
+          })}
         </svg>
+        {v.edges.filter((e) => e.length > 2).map(([a, b, w]) => (
+          <span key={`w${a}-${b}`} className="dx-weight" style={{ left: `${(at[a].x + at[b].x) / 2}%`, top: `${(at[a].y + at[b].y) / 2}%` }}>{w}</span>
+        ))}
         {v.nodes.map((nd) => (
-          <span key={nd.id} className="dx-tnode" data-st={v.cur === nd.id ? 'scan' : visit(nd.id) >= 0 ? 'ok' : v.frontier?.includes(nd.id) ? 'lit' : undefined} style={{ left: `${nd.x}%`, top: `${nd.y}%` }}>
-            {nd.id}{visit(nd.id) >= 0 && <i className="dx-badge">{visit(nd.id) + 1}</i>}
+          <span key={nd.id} className="dx-tnode" data-st={state(nd.id)} style={{ left: `${nd.x}%`, top: `${nd.y}%` }}>
+            {name(nd.id)}{visit(nd.id) >= 0 && <i className="dx-badge">{visit(nd.id) + 1}</i>}
           </span>
         ))}
       </div>
@@ -286,22 +304,24 @@ export function Tracker({ frame, t }) {
   );
 }
 
+/** A count for the race bar; past a million million it reads "about 10^k" (a recursion can need more steps than atoms). */
+export const raceNum = (n) => (Number(n) >= 1e15 ? `about 10^${Math.floor(Math.log10(Number(n)))}` : Number(n).toLocaleString('en-IN'));
+
 /** The race bar: this algorithm's checks against the simple way's, now or (on the cost step) for a big input. */
 export function RaceBar({ lesson, frame, step, t }) {
   const r = raceOf(lesson, frame, step);
   const max = Math.max(1, r.mine, r.other);
   const unit = lesson.race?.unit || t('dx.checks');
-  const fmt = (n) => Number(n).toLocaleString('en-IN');
   const bar = (label, n, kind) => (
     <div className="dx-race-row" data-kind={kind}>
       <span className="dx-race-l">{label}</span>
       <span className="dx-race-bar"><span style={{ width: `${Math.max(n ? 3 : 0, (n / max) * 100)}%` }} /></span>
-      <span className="dx-race-n" data-testid={`dx-race-${kind}`}>{fmt(n)}</span>
+      <span className="dx-race-n" data-testid={`dx-race-${kind}`}>{raceNum(n)}</span>
     </div>
   );
   return (
     <section className="dx-race" aria-label={t('dx.race')} data-testid="dx-race">
-      <h3 className="dx-h">{r.n ? t('dx.raceFor', { u: unit, n: fmt(r.n) }) : t('dx.raceNow', { u: unit })}</h3>
+      <h3 className="dx-h">{r.n ? t('dx.raceFor', { u: unit, n: raceNum(r.n) }) : t('dx.raceNow', { u: unit })}</h3>
       {bar(lesson.race?.mine || t('dx.thisWay'), r.mine, 'mine')}
       {bar(lesson.race?.simple || t('dx.simpleWay'), r.other, 'other')}
     </section>

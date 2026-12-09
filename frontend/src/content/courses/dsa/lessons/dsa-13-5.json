@@ -1,0 +1,267 @@
+{
+  "id": "dsa-13-5",
+  "course": "dsa",
+  "chapter": 13,
+  "n": 5,
+  "title": "Topological sort",
+  "minutes": 5,
+  "topic": "graphs-bfs-dfs",
+  "goal": "Put tasks with \"this before that\" arrows in an order that respects every arrow, by always taking a task with no arrows left into it.",
+  "scene": "dsa",
+  "level": "advanced",
+  "video": null,
+  "runs": {
+    "main": {
+      "algo": "topoSort",
+      "input": {
+        "nodes": [
+          {"id":"A","x":10,"y":25},
+          {"id":"B","x":10,"y":75},
+          {"id":"C","x":40,"y":25},
+          {"id":"D","x":40,"y":75},
+          {"id":"E","x":68,"y":50},
+          {"id":"F","x":92,"y":50}
+        ],
+        "edges": [["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]]
+      }
+    },
+    "loop": {
+      "algo": "topoSort",
+      "input": {
+        "nodes": [{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],
+        "edges": [["A","B"],["B","C"],["C","B"],["C","D"]]
+      }
+    },
+    "trap": {
+      "algo": "topoSort",
+      "input": {
+        "nodes": [{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],
+        "edges": [["A","B"],["B","C"],["C","B"],["C","D"]]
+      },
+      "variant": "noCheck"
+    }
+  },
+  "race": {"mine":"Count arrows in (Kahn)","simple":"Rescan all arrows each time","unit":"steps","other":36},
+  "code": {
+    "plain": [
+      ["start","Tasks and arrows a -> b (a must come before b)"],
+      ["count","Count the arrows into each task; tasks with 0 are ready"],
+      [null,"While some task is ready:"],
+      ["take","    Take it and put it next in the order"],
+      ["drop","    Remove its arrows: each target loses one; at 0 it is ready"],
+      ["loop","Not every task placed? There is a loop: no order exists"],
+      ["ret","Give back the order"]
+    ],
+    "python": [
+      [null,"def topo(n, adj):"],
+      ["start","    indeg = [0] * n"],
+      [
+        "count",
+        "    for u in range(n): for w in adj[u]: indeg[w] += 1; q = deque(i for i in range(n) if indeg[i] == 0)"
+      ],
+      [null,"    order = []"],
+      [null,"    while q:"],
+      ["take","        u = q.popleft(); order.append(u)"],
+      [null,"        for w in adj[u]:"],
+      ["drop","            indeg[w] -= 1; if indeg[w] == 0: q.append(w)"],
+      ["loop","    if len(order) < n: return []"],
+      ["ret","    return order"]
+    ],
+    "java": [
+      [null,"List<Integer> topo(int n, List<List<Integer>> adj) {"],
+      ["start","    int[] indeg = new int[n];"],
+      ["count","    for (int u = 0; u < n; u++) for (int w : adj.get(u)) indeg[w]++; /* ready: indeg 0 */"],
+      [null,"    List<Integer> order = new ArrayList<>();"],
+      [null,"    while (!q.isEmpty()) {"],
+      ["take","        int u = q.poll(); order.add(u);"],
+      [null,"        for (int w : adj.get(u))"],
+      ["drop","            if (--indeg[w] == 0) q.add(w);"],
+      [null,"    }"],
+      ["loop","    if (order.size() < n) return List.of();"],
+      ["ret","    return order;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<int> topo(int n, vector<vector<int>>& adj) {"],
+      ["start","    vector<int> indeg(n);"],
+      ["count","    for (int u = 0; u < n; u++) for (int w : adj[u]) indeg[w]++; /* ready: indeg 0 */"],
+      [null,"    vector<int> order;"],
+      [null,"    while (!q.empty()) {"],
+      ["take","        int u = q.front(); q.pop(); order.push_back(u);"],
+      [null,"        for (int w : adj[u])"],
+      ["drop","            if (--indeg[w] == 0) q.push(w);"],
+      [null,"    }"],
+      ["loop","    if ((int) order.size() < n) return {};"],
+      ["ret","    return order;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function topo(n, adj) {"],
+      ["start","  const indeg = Array(n).fill(0);"],
+      ["count","  for (const out of adj) for (const w of out) indeg[w]++; /* ready: indeg 0 */"],
+      [null,"  const order = [];"],
+      [null,"  while (q.length) {"],
+      ["take","    const u = q.shift(); order.push(u);"],
+      [null,"    for (const w of adj[u])"],
+      ["drop","      if (--indeg[w] === 0) q.push(w);"],
+      [null,"  }"],
+      ["loop","  if (order.length < n) return [];"],
+      ["ret","  return order;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "This before that",
+      "trace": [0,1],
+      "text": "Each arrow says \"do this before that\", like a course before the next one. Count the arrows INTO each task (the row under the graph): A and B have none, so they can go first. They wait in the ready queue.",
+      "frames": [
+        {"line":"start","vars":[["nodes",6]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,0]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[]}]},
+        {"line":"count","vars":[["ready",["A","B"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"frontier":["A","B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,2,1,2,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["A","B"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Take a ready task",
+      "trace": [2,6],
+      "text": "Take A: its arrow to C goes away, so C has 1 left. Take B: C drops to 0 and D drops to 0, so both are ready now.",
+      "frames": [
+        {"line":"take","vars":[["take","A"],["order",["A"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"A","order":["A"],"frontier":["B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,2,1,2,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["B"],"out":"front","popped":"A"}]},
+        {"line":"drop","vars":[["arrow","A to C"],["in C",1],["ready",["B"]]],"checks":7,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"A","order":["A"],"frontier":["B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,1,1,2,1]],"cur":[0,2],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["B"]}]},
+        {"line":"take","vars":[["take","B"],["order",["A","B"]]],"checks":7,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"B","order":["A","B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,1,1,2,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[],"out":"front","popped":"B"}]},
+        {"line":"drop","vars":[["arrow","B to C"],["in C",0],["ready",["C"]]],"checks":8,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"B","order":["A","B"],"frontier":["C"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,1,2,1]],"cur":[0,2],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["C"],"in":"back"}]},
+        {"line":"drop","vars":[["arrow","B to D"],["in D",0],["ready",["C","D"]]],"checks":9,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"B","order":["A","B"],"frontier":["C","D"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,2,1]],"cur":[0,3],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["C","D"],"in":"back"}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "The full order",
+      "trace": [7,10],
+      "reveal": [11,14],
+      "text": "Take C (E drops to 1), then D (E drops to 0 and is ready).",
+      "guess": {
+        "question": "What order does it give back?",
+        "options": ["[A, B, C, D, E, F]","[A, C, B, D, E, F]","[B, A, D, C, E, F]"],
+        "answer": 0,
+        "right": "Yes. E is taken next, which frees F. Every arrow points forward in A, B, C, D, E, F.",
+        "wrong": "Tasks leave the ready queue in the order they got ready: A, B, then C, D, then E and F.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"take","vars":[["take","C"],["order",["A","B","C"]]],"checks":9,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"C","order":["A","B","C"],"frontier":["D"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,2,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["D"],"out":"front","popped":"C"}]},
+        {"line":"drop","vars":[["arrow","C to E"],["in E",1],["ready",["D"]]],"checks":10,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"C","order":["A","B","C"],"frontier":["D"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,1,1]],"cur":[0,4],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["D"]}]},
+        {"line":"take","vars":[["take","D"],["order",["A","B","C","D"]]],"checks":10,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"D","order":["A","B","C","D"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,1,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[],"out":"front","popped":"D"}]},
+        {"line":"drop","vars":[["arrow","D to E"],["in E",0],["ready",["E"]]],"checks":11,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"D","order":["A","B","C","D"],"frontier":["E"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,1]],"cur":[0,4],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["E"],"in":"back"}]}
+      ],
+      "revealFrames": [
+        {"line":"take","vars":[["take","E"],["order",["A","B","C","D","E"]]],"checks":11,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"E","order":["A","B","C","D","E"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[],"out":"front","popped":"E"}]},
+        {"line":"drop","vars":[["arrow","E to F"],["in F",0],["ready",["F"]]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"E","order":["A","B","C","D","E"],"frontier":["F"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,0]],"cur":[0,5],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["F"],"in":"back"}]},
+        {"line":"take","vars":[["take","F"],["order",["A","B","C","D","E","F"]]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"F","order":["A","B","C","D","E","F"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,0]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[],"out":"front","popped":"F"}]},
+        {"line":"ret","vars":[["answer",["A","B","C","D","E","F"]]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"order":["A","B","C","D","E","F"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,0]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A loop means no order",
+      "run": "loop",
+      "trace": [0,4],
+      "text": "Here B needs C and C needs B. After A is taken, B still has an arrow in, and nothing else is ready. Only 1 of 4 tasks got placed, so there is a loop and no order exists: the answer is empty.",
+      "frames": [
+        {"line":"start","vars":[["nodes",4]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[]}]},
+        {"line":"count","vars":[["ready",["A"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"frontier":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,2,1,1]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":["A"]}]},
+        {"line":"take","vars":[["take","A"],["order",["A"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"cur":"A","order":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,2,1,1]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[],"out":"front","popped":"A"}]},
+        {"line":"drop","vars":[["arrow","A to B"],["in B",1],["ready",[]]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"cur":"A","order":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,1,1,1]],"cur":[0,1],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[]}]},
+        {"line":"loop","vars":[["placed",1],["nodes",4],["answer",[]]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"order":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,1,1,1]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Each arrow removed once",
+      "trace": [14,14],
+      "race": {"n":1000,"e":5000,"mine":6000,"other":5000000},
+      "text": "Counting the arrows and removing each one once is O(n + e): 6,000 steps for 1,000 tasks and 5,000 arrows. Rescanning all arrows every time to find the next ready task is n times e: 5,000,000.",
+      "where": [
+        "Build tools and package managers: what to build first",
+        "Course plans: which subjects need which ones first",
+        "Spreadsheets: which cells to recalculate first"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",["A","B","C","D","E","F"]]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"order":["A","B","C","D","E","F"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,0]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: not checking for a loop",
+      "run": "trap",
+      "trace": [0,4],
+      "text": "Without the final check, the loop example gives back [A] as if it were a full order, but B, C and D were never placed. Always check that every task got placed; if not, there is a loop.",
+      "bug": {
+        "key": "loop",
+        "text": {
+          "plain": "(no check: give back what we have)",
+          "python": "    # no check for a loop",
+          "java": "    // no check for a loop",
+          "cpp": "    // no check for a loop",
+          "javascript": "  // no check for a loop"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["nodes",4]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[]}]},
+        {"line":"count","vars":[["ready",["A"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"frontier":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,2,1,1]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":["A"]}]},
+        {"line":"take","vars":[["take","A"],["order",["A"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"cur":"A","order":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,2,1,1]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[],"out":"front","popped":"A"}]},
+        {"line":"drop","vars":[["arrow","A to B"],["in B",1],["ready",[]]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"cur":"A","order":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,1,1,1]],"cur":[0,1],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[]}]},
+        {"line":"ret","vars":[["answer",["A"]]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"order":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,1,1,1]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Count the arrows into each task; those with 0 are ready.",
+    "Take a ready task, remove its arrows, and repeat.",
+    "Fewer placed than tasks means a loop: no order."
+  ],
+  "keyPoints": [
+    "A topological order puts every arrow's start before its end.",
+    "Kahn's way: count arrows in, take tasks with 0, remove their arrows.",
+    "If some tasks are never placed, the arrows have a loop.",
+    "It takes O(n + e)."
+  ],
+  "tryIt": {
+    "task": "Write can_finish(n, edges): tasks 0 to n - 1, each edge [a, b] means a must be done before b. Return true when all tasks can be done in some order (no loop). Count arrows in and take tasks with none. The starter has a classic bug.",
+    "fn": "can_finish",
+    "params": [{"name":"n","type":"long"},{"name":"edges","type":"long[][]"}],
+    "returns": "bool",
+    "tests": [
+      [[6,[[0,2],[1,2],[1,3],[2,4],[3,4],[4,5]]],true],
+      [[4,[[0,1],[1,2],[2,1],[2,3]]],false],
+      [[2,[[0,1],[1,0]]],false]
+    ],
+    "hidden": [
+      [[1,[]],true],
+      [[3,[]],true],
+      [[3,[[0,1],[1,2],[2,0]]],false],
+      [[4,[[0,1],[0,2],[1,3],[2,3]]],true],
+      [[2,[[1,1]]],false]
+    ],
+    "starter": {
+      "python": "from collections import deque\n\ndef can_finish(n, edges):\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n    for a, b in edges:\n        adj[a].append(b)\n        indeg[b] += 1\n    q = deque(i for i in range(n) if indeg[i] == 0)\n    placed = 0\n    while q:\n        u = q.popleft()\n        placed += 1\n        for w in adj[u]:\n            indeg[w] -= 1\n            if indeg[w] == 0:\n                q.append(w)\n    return True\n",
+      "javascript": "function canFinish(n, edges) {\n  const adj = Array.from({ length: n }, () => []);\n  const indeg = Array(n).fill(0);\n  for (const [a, b] of edges) { adj[a].push(b); indeg[b]++; }\n  const q = [];\n  for (let i = 0; i < n; i++) if (indeg[i] === 0) q.push(i);\n  let placed = 0;\n  for (let h = 0; h < q.length; h++) {\n    const u = q[h];\n    placed++;\n    for (const w of adj[u]) if (--indeg[w] === 0) q.push(w);\n  }\n  return true;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public boolean canFinish(long n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        int[] indeg = new int[(int) n];\n        for (long[] e : edges) { adj.get((int) e[0]).add((int) e[1]); indeg[(int) e[1]]++; }\n        ArrayDeque<Integer> q = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) if (indeg[i] == 0) q.add(i);\n        int placed = 0;\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            placed++;\n            for (int w : adj.get(u)) if (--indeg[w] == 0) q.add(w);\n        }\n        return true;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool canFinish(long long n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        vector<int> indeg(n, 0);\n        for (auto& e : edges) { adj[e[0]].push_back(e[1]); indeg[e[1]]++; }\n        queue<int> q;\n        for (int i = 0; i < n; i++) if (indeg[i] == 0) q.push(i);\n        int placed = 0;\n        while (!q.empty()) {\n            int u = q.front(); q.pop();\n            placed++;\n            for (int w : adj[u]) if (--indeg[w] == 0) q.push(w);\n        }\n        return true;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "from collections import deque\n\ndef can_finish(n, edges):\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n    for a, b in edges:\n        adj[a].append(b)\n        indeg[b] += 1\n    q = deque(i for i in range(n) if indeg[i] == 0)\n    placed = 0\n    while q:\n        u = q.popleft()\n        placed += 1\n        for w in adj[u]:\n            indeg[w] -= 1\n            if indeg[w] == 0:\n                q.append(w)\n    return placed == n\n",
+      "javascript": "function canFinish(n, edges) {\n  const adj = Array.from({ length: n }, () => []);\n  const indeg = Array(n).fill(0);\n  for (const [a, b] of edges) { adj[a].push(b); indeg[b]++; }\n  const q = [];\n  for (let i = 0; i < n; i++) if (indeg[i] === 0) q.push(i);\n  let placed = 0;\n  for (let h = 0; h < q.length; h++) {\n    const u = q[h];\n    placed++;\n    for (const w of adj[u]) if (--indeg[w] === 0) q.push(w);\n  }\n  return placed === n;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public boolean canFinish(long n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        int[] indeg = new int[(int) n];\n        for (long[] e : edges) { adj.get((int) e[0]).add((int) e[1]); indeg[(int) e[1]]++; }\n        ArrayDeque<Integer> q = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) if (indeg[i] == 0) q.add(i);\n        int placed = 0;\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            placed++;\n            for (int w : adj.get(u)) if (--indeg[w] == 0) q.add(w);\n        }\n        return placed == n;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool canFinish(long long n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        vector<int> indeg(n, 0);\n        for (auto& e : edges) { adj[e[0]].push_back(e[1]); indeg[e[1]]++; }\n        queue<int> q;\n        for (int i = 0; i < n; i++) if (indeg[i] == 0) q.push(i);\n        int placed = 0;\n        while (!q.empty()) {\n            int u = q.front(); q.pop();\n            placed++;\n            for (int w : adj[u]) if (--indeg[w] == 0) q.push(w);\n        }\n        return placed == n;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[1,2,5,7]},
+        "text": "A loop leaves some tasks with arrows in forever, so they are never placed. Return whether the number placed equals n."
+      }
+    ],
+    "hint": "Trace [[0, 1], [1, 0]] by hand: is any task ever ready?"
+  },
+  "practice": ["graphs-bfs-dfs-m4","graphs-bfs-dfs-m5","graphs-bfs-dfs-m6"]
+}

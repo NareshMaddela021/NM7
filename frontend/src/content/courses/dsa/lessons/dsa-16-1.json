@@ -1,0 +1,197 @@
+{
+  "id": "dsa-16-1",
+  "course": "dsa",
+  "chapter": 16,
+  "n": 1,
+  "title": "Bit tricks",
+  "minutes": 5,
+  "topic": "dp-2d-bits-tries",
+  "goal": "Read a number as bits and use AND, OR, XOR and shifts; count the 1 bits by clearing the lowest one each time with n & (n - 1).",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"popCount","input":{"n":44}},
+    "trap": {"algo":"popCount","input":{"n":44},"variant":"countAll"}
+  },
+  "race": {"mine":"Clear the lowest 1","simple":"Check every bit","unit":"loops","other":8},
+  "code": {
+    "plain": [
+      ["start","count = 0"],
+      [null,"While n is not 0:"],
+      ["look","  n still has at least one 1 bit"],
+      ["clear","  n = n AND (n - 1): the lowest 1 bit is gone; count + 1"],
+      ["ret","Give back count"]
+    ],
+    "python": [
+      [null,"def count_bits(n):"],
+      ["start","    count = 0"],
+      [null,"    while n:"],
+      ["look","        # n still has a 1 bit"],
+      ["clear","        n &= n - 1; count += 1"],
+      ["ret","    return count"]
+    ],
+    "java": [
+      [null,"int countBits(int n) {"],
+      ["start","    int count = 0;"],
+      [null,"    while (n != 0) {"],
+      ["look","        // n still has a 1 bit"],
+      ["clear","        n &= n - 1; count++;"],
+      [null,"    }"],
+      ["ret","    return count;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int countBits(unsigned n) {"],
+      ["start","    int count = 0;"],
+      [null,"    while (n) {"],
+      ["look","        // n still has a 1 bit"],
+      ["clear","        n &= n - 1; count++;"],
+      [null,"    }"],
+      ["ret","    return count;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function countBits(n) {"],
+      ["start","  let count = 0;"],
+      [null,"  while (n) {"],
+      ["look","    // n still has a 1 bit"],
+      ["clear","    n &= n - 1; count++;"],
+      [null,"  }"],
+      ["ret","  return count;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A number is a row of bits",
+      "trace": [0,0],
+      "text": "44 in bits is 00101100: 32 + 8 + 4. Bit operators work on every bit at once: AND (&) keeps bits on in both, OR (|) keeps bits on in either, XOR (^) keeps bits that differ, and shifts (<<, >>) slide the row. n & 1 tells you if n is odd.",
+      "frames": [
+        {"line":"start","vars":[["n",44],["bits","00101100"]],"checks":0,"views":[{"kind":"array","name":"n = 44 in bits","items":[0,0,1,0,1,1,0,0],"marks":{"2":"ok","4":"ok","5":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "n & (n - 1) clears the lowest 1",
+      "trace": [1,2],
+      "text": "44 - 1 = 43 is 00101011: subtracting 1 flips the lowest 1 and the 0s after it. AND with 44 keeps only what both share: 00101000 = 40. One 1 bit gone, count = 1.",
+      "frames": [
+        {"line":"look","vars":[["n",44],["bits","00101100"],["count",0]],"checks":1,"views":[{"kind":"array","name":"n = 44 in bits","items":[0,0,1,0,1,1,0,0],"marks":{"2":"ok","4":"ok","5":"ok"}}]},
+        {"line":"clear","vars":[["n",40],["bits","00101000"],["count",1]],"checks":1,"views":[{"kind":"array","name":"n = 40 in bits","items":[0,0,1,0,1,0,0,0],"marks":{"2":"ok","4":"ok"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Count the 1s",
+      "trace": [3,4],
+      "reveal": [5,7],
+      "text": "Again: 40 & 39 = 32, count = 2. Now n = 32 is 00100000.",
+      "guess": {
+        "question": "How many 1 bits does 44 have?",
+        "options": ["3","4","6"],
+        "answer": 0,
+        "right": "Yes. 32 & 31 = 0, so the loop ran 3 times: 32 + 8 + 4.",
+        "wrong": "The loop runs once per 1 bit: 44 = 32 + 8 + 4, three 1s.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"look","vars":[["n",40],["bits","00101000"],["count",1]],"checks":2,"views":[{"kind":"array","name":"n = 40 in bits","items":[0,0,1,0,1,0,0,0],"marks":{"2":"ok","4":"ok"}}]},
+        {"line":"clear","vars":[["n",32],["bits","00100000"],["count",2]],"checks":2,"views":[{"kind":"array","name":"n = 32 in bits","items":[0,0,1,0,0,0,0,0],"marks":{"2":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"look","vars":[["n",32],["bits","00100000"],["count",2]],"checks":3,"views":[{"kind":"array","name":"n = 32 in bits","items":[0,0,1,0,0,0,0,0],"marks":{"2":"ok"}}]},
+        {"line":"clear","vars":[["n",0],["bits","00000000"],["count",3]],"checks":3,"views":[{"kind":"array","name":"n = 0 in bits","items":[0,0,0,0,0,0,0,0]}]},
+        {"line":"ret","vars":[["answer",3]],"checks":3,"views":[{"kind":"array","name":"n = 0 in bits","items":[0,0,0,0,0,0,0,0]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Only as many loops as 1s",
+      "trace": [7,7],
+      "race": {"n":1000000,"mine":7,"other":20},
+      "text": "For the number 10,00,000 (20 bits, seven of them 1) this loop runs 7 times; checking bit by bit takes 20. The same trick tests a power of two: n > 0 and n & (n - 1) == 0, because a power of two has exactly one 1.",
+      "where": [
+        "Permission flags and feature switches stored as bits",
+        "Network masks and checksums",
+        "Game boards and sets stored as bit rows"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",3]],"checks":3,"views":[{"kind":"array","name":"n = 0 in bits","items":[0,0,0,0,0,0,0,0]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: counting every shift",
+      "run": "trap",
+      "trace": [0,13],
+      "text": "Shifting right by one and adding 1 each time counts the bit positions up to the highest 1, not the 1s: 44 gives 6. To count only the 1s, clear the lowest 1 (n & (n - 1)), or add n & 1 on each shift.",
+      "bug": {
+        "key": "clear",
+        "text": {
+          "plain": "  n = n shifted right by 1; count + 1",
+          "python": "        n >>= 1; count += 1",
+          "java": "        n >>= 1; count++;",
+          "cpp": "        n >>= 1; count++;",
+          "javascript": "    n >>= 1; count++;"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["n",44],["bits","00101100"]],"checks":0,"views":[{"kind":"array","name":"n = 44 in bits","items":[0,0,1,0,1,1,0,0],"marks":{"2":"ok","4":"ok","5":"ok"}}]},
+        {"line":"look","vars":[["n",44],["bits","00101100"],["count",0]],"checks":1,"views":[{"kind":"array","name":"n = 44 in bits","items":[0,0,1,0,1,1,0,0],"marks":{"2":"ok","4":"ok","5":"ok"}}]},
+        {"line":"clear","vars":[["n",22],["bits","00010110"],["count",1]],"checks":1,"views":[{"kind":"array","name":"n = 22 in bits","items":[0,0,0,1,0,1,1,0],"marks":{"3":"ok","5":"ok","6":"ok"}}]},
+        {"line":"look","vars":[["n",22],["bits","00010110"],["count",1]],"checks":2,"views":[{"kind":"array","name":"n = 22 in bits","items":[0,0,0,1,0,1,1,0],"marks":{"3":"ok","5":"ok","6":"ok"}}]},
+        {"line":"clear","vars":[["n",11],["bits","00001011"],["count",2]],"checks":2,"views":[{"kind":"array","name":"n = 11 in bits","items":[0,0,0,0,1,0,1,1],"marks":{"4":"ok","6":"ok","7":"ok"}}]},
+        {"line":"look","vars":[["n",11],["bits","00001011"],["count",2]],"checks":3,"views":[{"kind":"array","name":"n = 11 in bits","items":[0,0,0,0,1,0,1,1],"marks":{"4":"ok","6":"ok","7":"ok"}}]},
+        {"line":"clear","vars":[["n",5],["bits","00000101"],["count",3]],"checks":3,"views":[{"kind":"array","name":"n = 5 in bits","items":[0,0,0,0,0,1,0,1],"marks":{"5":"ok","7":"ok"}}]},
+        {"line":"look","vars":[["n",5],["bits","00000101"],["count",3]],"checks":4,"views":[{"kind":"array","name":"n = 5 in bits","items":[0,0,0,0,0,1,0,1],"marks":{"5":"ok","7":"ok"}}]},
+        {"line":"clear","vars":[["n",2],["bits","00000010"],["count",4]],"checks":4,"views":[{"kind":"array","name":"n = 2 in bits","items":[0,0,0,0,0,0,1,0],"marks":{"6":"ok"}}]},
+        {"line":"look","vars":[["n",2],["bits","00000010"],["count",4]],"checks":5,"views":[{"kind":"array","name":"n = 2 in bits","items":[0,0,0,0,0,0,1,0],"marks":{"6":"ok"}}]},
+        {"line":"clear","vars":[["n",1],["bits","00000001"],["count",5]],"checks":5,"views":[{"kind":"array","name":"n = 1 in bits","items":[0,0,0,0,0,0,0,1],"marks":{"7":"ok"}}]},
+        {"line":"look","vars":[["n",1],["bits","00000001"],["count",5]],"checks":6,"views":[{"kind":"array","name":"n = 1 in bits","items":[0,0,0,0,0,0,0,1],"marks":{"7":"ok"}}]},
+        {"line":"clear","vars":[["n",0],["bits","00000000"],["count",6]],"checks":6,"views":[{"kind":"array","name":"n = 0 in bits","items":[0,0,0,0,0,0,0,0]}]},
+        {"line":"ret","vars":[["answer",6]],"checks":6,"views":[{"kind":"array","name":"n = 0 in bits","items":[0,0,0,0,0,0,0,0]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "AND, OR, XOR and shifts work on all bits at once.",
+    "n & (n - 1) clears the lowest 1 bit.",
+    "Count 1s with one loop per 1 bit."
+  ],
+  "keyPoints": [
+    "A number is a row of bits; & | ^ << >> work on every bit at once.",
+    "n & 1 is 1 for odd numbers; n & (n - 1) clears the lowest 1 bit.",
+    "A power of two has one 1 bit: n > 0 and n & (n - 1) == 0.",
+    "Counting every shift counts positions, not 1 bits."
+  ],
+  "tryIt": {
+    "task": "Write count_bits(n) for 0 <= n < 2^31: how many bits of n are 1. The starter has a classic bug.",
+    "fn": "count_bits",
+    "params": [{"name":"n","type":"long"}],
+    "returns": "long",
+    "tests": [[[44],3],[[7],3],[[8],1]],
+    "hidden": [[[0],0],[[1],1],[[255],8],[[1024],1],[[2147483647],31]],
+    "starter": {
+      "python": "def count_bits(n):\n    count = 0\n    while n:\n        n >>= 1\n        count += 1\n    return count\n",
+      "javascript": "function countBits(n) {\n  let count = 0;\n  while (n) {\n    n >>= 1;\n    count++;\n  }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long countBits(long n) {\n        long count = 0;\n        while (n != 0) {\n            n >>= 1;\n            count++;\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countBits(long long n) {\n        long long count = 0;\n        while (n) {\n            n >>= 1;\n            count++;\n        }\n        return count;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def count_bits(n):\n    count = 0\n    while n:\n        n &= n - 1\n        count += 1\n    return count\n",
+      "javascript": "function countBits(n) {\n  let count = 0;\n  while (n) {\n    n &= n - 1;\n    count++;\n  }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long countBits(long n) {\n        long count = 0;\n        while (n != 0) {\n            n &= n - 1;\n            count++;\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countBits(long long n) {\n        long long count = 0;\n        while (n) {\n            n &= n - 1;\n            count++;\n        }\n        return count;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,2,6]},
+        "text": "Shifting and adding 1 every time counts every position up to the highest 1. Use n &= n - 1 so each loop removes exactly one 1 bit."
+      }
+    ],
+    "hint": "Write 8 in bits (1000). How many times does your loop run for it?"
+  },
+  "practice": ["dp-2d-bits-tries-e7","dp-2d-bits-tries-e6","dp-2d-bits-tries-e18"]
+}

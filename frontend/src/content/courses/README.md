@@ -200,8 +200,9 @@ retention, erase or export line.
 Same lesson page, flow and server rules as SQL (Step through, Try it, Practise, hidden Video slot, Key points, 5 points
 once, streaks, the lesson done only once a practice problem is solved). 16 chapters, 83 planned lessons in
 `dsa/course.json` (so progress reads x of 83); D1 has chapters 1 to 5 (25 lessons), D2 adds 6 to 11, D3 12 to 16 with
-the chapter quizzes (`chapter.quiz`, null until then) and the certificate (`certificate`, null until then) in the SQL
-format above. A DSA lesson has `"scene": "dsa"`; `lessons.test.js` checks only SQL lessons and
+the 16 chapter quizzes and the certificate in the SQL format above: `dsa/quizzes/dsa-q<n>.json` (questions only), the
+answer keys in `backend/app/lessons/quiz_keys.json` next to SQL's, `catalog.QUIZZES["dsa"]`, and the certificate
+(`DSA, visually`, every lesson and every chapter quiz; earned only once all 83 lessons are live). A DSA lesson has `"scene": "dsa"`; `lessons.test.js` checks only SQL lessons and
 `src/lib/lessons/dsa/dsaLessons.test.js` checks every DSA lesson.
 
 ## The generator approach
@@ -270,6 +271,37 @@ reduced motion turns that off. Recorders for chapters 6 to 16 to build on: `bina
 halves, found; variants `ltBug`, `highMid`; tested on the Plan D reference list), `stackOps`, `queueOps`, `listWalk`,
 `treeBfs`, `graphBfs`, `gridFlood`, `dpStairs`, `fibCalls`. A new algorithm adds a recorder (run, cost, keys, variants)
 to `RECORDERS` and a sample in `recorders.test.js`.
+
+D2 (chapters 6 to 11, 35 lessons, ids in the `catalog.py` D2 block) adds these recorders, each with its classic-bug
+variants: sorting `bubbleSort`, `selectionSort`, `insertionSort`, `mergeSort`, `quickSort`, `sortTable` (the five
+sorts' compares and moves in a `grid`); binary search `firstLast`, `answerSearch`, `rotatedSearch`, `lowerBound`;
+stack and queue `brackets`, `nextGreater`, `roundRobin`, `dequeRotate`, `windowMax`; linked lists `listEdit`,
+`listReverse`, `floydCycle`, `listMerge`; recursion `factCalls`, `fibTree` (the call tree; repeated calls marked
+`bad`), `pathsMemo`, `subsets`, `permutations`, `nQueens`; trees `treeWords`, `treeDfs`, `treeLevels`, `treeHeight`,
+`bstInsert`, `bstValidate`, `bstLca`. A `list` view may carry a `name` and a tail whose arrow goes back to an earlier
+node (drawn as "back to x"). The exponential recorders (`fibTree`, `pathsMemo`, `permutations`, `nQueens`) take a small
+`race.n` on the cost step (chapter 10 allows n from 8). Try it trees use the `long?[]` type (level order, null for no
+node) with the same small build helper in every language.
+
+Chapters 12 to 16 (D3) have their recorders in `src/lib/lessons/dsa/recordersD3.js` (merged into `RECORDERS`; samples
+and picture checks in `recordersD3.test.js`): heaps (`heapCheck`, `heapOps`, `topK`), graphs (`adjList`, `bfsPath`,
+`graphDfs`, `islands`, `topoSort`, `dijkstra`, `unionFind`), greedy (`activities`, `greedyCoins`, `mergeIntervals`),
+DP (`fibMemo`, `climbStairs`, `houseRobber`, `coinChange`, `lis`, `gridPaths`, `lcs`, `knapsack`) and bits and tries
+(`popCount`, `xorSingle`, `trie`). Graph views may also carry a node `label` (shown instead of the id), an edge weight
+(`[a, b, w]`), `directed` (edges drawn with a head) and `marks` (`ok`, `lit`, `bad`). The race bar writes a count past a
+million million as "about 10^k" (a plain recursion can need more steps than atoms).
+
+## Connections (D3)
+
+The K3 connections work for DSA too (`src/lib/lessons/links.js`, `pages/me/courses/LessonLinks.jsx`). `dsa/links.json`
+gives every planned lesson its Coding practice topic (`topic`, so links work before a lesson file exists) and maps each
+Practise problem to its lesson (`review`). Coding practice topic page: See how it works. Coding problem page: Review:
+<lesson> (the lesson that practises it, else the first live lesson of its topic), suggested in a note after 2 wrong
+Submits like SQL. Mock test report: a weak coding topic links its lessons. Contest solutions: the explanation's words
+pick lessons (`dsaLessonsForText`). Daily practice's Today's lesson, Home's Continue your course (the course of the
+latest lesson done) and Learning paths (a DSA step: chapters 1 to 5, 6 to 11, 12 to 16) work for DSA. The DSA course
+page suggests Programming basics first to a student with no coding solves (a note, never a lock). Coordinator
+Practice page and Admin Courses list DSA lessons. Links only ever go to live lessons inside nm7.
 
 # How the web works and APIs (course `web`)
 

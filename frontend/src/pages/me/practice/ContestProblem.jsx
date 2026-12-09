@@ -3,7 +3,8 @@
 // hidden tests, judged in the server's sandbox). The time left is the server's: at zero the editor locks and Submit
 // goes away (the server also refuses a late submit with 409). Leaving the tab or full screen is counted (POST honesty)
 // and only ever shown to admins as a warning. After the end: practise-after mode (no rank, no points) and the solutions.
-// Drafts stay in this browser only.
+// Drafts stay in this browser only. The solution links the live DSA, visually lessons its explanation's idea points to
+// (lib/lessons/links dsaLessonsForText), at most 2.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -12,6 +13,8 @@ import { IcArrowLeft, IcClock, IcLock, IcPlay } from '../../../components/icons'
 import CodeEditor from '../../playground/CodeEditor';
 import { LANGS, LEVEL_NAME, PASTE_BLOCKED, VERDICT, clock, contestPath, getProblem, honesty, loadDraft, problemPath, resultLine, runCode, saveDraft, submitCode } from '../../../lib/contests';
 import { useCountdown } from './ContestsHome';
+import { dsaLessonsForText } from '../../../lib/lessons/links';
+import { LessonChips } from '../courses/LessonLinks';
 import '../../../styles/contests.css';
 
 const FILE = { python: 'main.py', javascript: 'main.js', java: 'Main.java', cpp: 'main.cpp' };
@@ -33,7 +36,7 @@ function Samples({ samples }) {
   );
 }
 
-function Solutions({ solution }) {
+export function Solutions({ solution }) {
   const keys = Object.keys(solution?.solutions || {});
   const [lang, setLang] = useState(keys[0]);
   if (!keys.length) return null;
@@ -41,6 +44,7 @@ function Solutions({ solution }) {
     <section className="ct-solution stack g8" data-testid="ct-solution">
       <h2 className="h3">Solution</h2>
       {solution.explanation && <p className="small ct-pre">{solution.explanation}</p>}
+      <LessonChips lessons={dsaLessonsForText(solution.explanation)} testid="ct-lessons" />
       <div className="row g8 wrap" role="group" aria-label="Solution language">
         {keys.map((k) => <button key={k} type="button" className={`btn btn-sm ${k === lang ? 'btn-ink' : 'btn-ghost'}`} aria-pressed={k === lang} onClick={() => setLang(k)}>{(LANGS.find((l) => l[0] === k) || [k, k])[1]}</button>)}
       </div>

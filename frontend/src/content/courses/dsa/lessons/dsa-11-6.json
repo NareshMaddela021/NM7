@@ -1,0 +1,218 @@
+{
+  "id": "dsa-11-6",
+  "course": "dsa",
+  "chapter": 11,
+  "n": 6,
+  "title": "Validate a BST",
+  "minutes": 5,
+  "topic": "binary-search-trees",
+  "goal": "Check that a tree really is a BST by passing each node a low and a high limit from all the nodes above it.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"bstValidate","input":{"values":[8,3,10,1,6,null,14]}},
+    "bad": {"algo":"bstValidate","input":{"values":[8,3,10,1,9]}},
+    "trap": {"algo":"bstValidate","input":{"values":[8,3,10,1,9]},"variant":"parentOnly"}
+  },
+  "race": {"mine":"Low and high limits","simple":"Compare every pair","unit":"checks","other":8},
+  "code": {
+    "plain": [
+      ["start","check(root) with no low limit and no high limit"],
+      ["check","check(node, low, high): the node's value must be bigger than low and smaller than high"],
+      ["bad","    Outside the limits: not a BST"],
+      [null,"    Left child: check(left, low, node's value). Right child: check(right, node's value, high)"],
+      ["yes","Every node is inside its limits: it is a BST"],
+      ["no","One node outside its limits is enough to say no"]
+    ],
+    "python": [
+      [null,"def ok(node, low=None, high=None):"],
+      [null,"    if node is None: return True"],
+      ["check","    if (low is not None and node.val <= low) or (high is not None and node.val >= high):"],
+      ["bad","        return False"],
+      [null,"    return ok(node.left, low, node.val) and ok(node.right, node.val, high)"],
+      ["start","answer = ok(root)"],
+      ["yes","# True: every node fits its limits"],
+      ["no","# False: some node is outside its limits"]
+    ],
+    "java": [
+      [null,"boolean ok(Node node, Long low, Long high) {"],
+      [null,"    if (node == null) return true;"],
+      ["check","    if ((low != null && node.val <= low) || (high != null && node.val >= high)) {"],
+      ["bad","        return false;"],
+      [null,"    }"],
+      [null,"    return ok(node.left, low, node.val) && ok(node.right, node.val, high);"],
+      [null,"}"],
+      ["start","boolean answer = ok(root, null, null);"],
+      ["yes","// true: every node fits its limits"],
+      ["no","// false: some node is outside its limits"]
+    ],
+    "cpp": [
+      [null,"bool ok(Node* node, optional<long long> low, optional<long long> high) {"],
+      [null,"    if (node == nullptr) return true;"],
+      ["check","    if ((low && node->val <= *low) || (high && node->val >= *high)) {"],
+      ["bad","        return false;"],
+      [null,"    }"],
+      [null,"    return ok(node->left, low, node->val) && ok(node->right, node->val, high);"],
+      [null,"}"],
+      ["start","bool answer = ok(root, nullopt, nullopt);"],
+      ["yes","// true: every node fits its limits"],
+      ["no","// false: some node is outside its limits"]
+    ],
+    "javascript": [
+      [null,"function ok(node, low = null, high = null) {"],
+      [null,"  if (node === null) return true;"],
+      ["check","  if ((low !== null && node.val <= low) || (high !== null && node.val >= high)) {"],
+      ["bad","    return false;"],
+      [null,"  }"],
+      [null,"  return ok(node.left, low, node.val) && ok(node.right, node.val, high);"],
+      [null,"}"],
+      ["start","const answer = ok(root);"],
+      ["yes","// true: every node fits its limits"],
+      ["no","// false: some node is outside its limits"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "The whole side, not just the child",
+      "trace": [0,0],
+      "text": "A BST needs every node on the left of 8 to be smaller than 8, all the way down, not just its child. So each node gets limits from everyone above it: a low limit and a high limit.",
+      "frames": [
+        {"line":"start","vars":[["root",8]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0"}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Limits passed down",
+      "trace": [1,3],
+      "text": "8 has no limits. Going left, 3 must be smaller than 8. Going left again, 1 must be smaller than 3 (and so smaller than 8 too).",
+      "frames": [
+        {"line":"check","vars":[["node",8],["low",null],["high",null],["ok",true]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t0":"ok"}}]},
+        {"line":"check","vars":[["node",3],["low",null],["high",8],["ok",true]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t1","marks":{"t0":"ok","t1":"ok"}}]},
+        {"line":"check","vars":[["node",1],["low",null],["high",3],["ok",true]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t3","marks":{"t0":"ok","t1":"ok","t3":"ok"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "The limits for 6",
+      "trace": [3,3],
+      "reveal": [4,4],
+      "text": "6 is the right child of 3, so it must be bigger than 3. But it is also on the left side of 8.",
+      "guess": {
+        "question": "6 must be bigger than 3. What must it also be smaller than?",
+        "options": ["8","10","nothing"],
+        "answer": 0,
+        "right": "Yes. 6 is on the left side of 8, so its high limit is 8. 3 < 6 < 8: it fits.",
+        "wrong": "Going right from 3 sets the low limit to 3, but the high limit 8 is passed down from the root. So 6 must be smaller than 8.",
+        "verify": {"var":"high"}
+      },
+      "frames": [
+        {"line":"check","vars":[["node",1],["low",null],["high",3],["ok",true]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t3","marks":{"t0":"ok","t1":"ok","t3":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"check","vars":[["node",6],["low",3],["high",8],["ok",true]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t4","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A node in the wrong place",
+      "run": "bad",
+      "trace": [0,5],
+      "text": "Here 9 is the right child of 3, so it is bigger than 3, which looks fine. But 9 is on the left side of 8 and must be smaller than 8. It breaks its limits: not a BST.",
+      "frames": [
+        {"line":"start","vars":[["root",8]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0"}]},
+        {"line":"check","vars":[["node",8],["low",null],["high",null],["ok",true]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t0":"ok"}}]},
+        {"line":"check","vars":[["node",3],["low",null],["high",8],["ok",true]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t1","marks":{"t0":"ok","t1":"ok"}}]},
+        {"line":"check","vars":[["node",1],["low",null],["high",3],["ok",true]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t3","marks":{"t0":"ok","t1":"ok","t3":"ok"}}]},
+        {"line":"bad","vars":[["node",9],["low",3],["high",8],["ok",false]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t4","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"bad"}}]},
+        {"line":"no","vars":[["answer",false]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"bad"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Each node once",
+      "trace": [7,7],
+      "race": {"n":1000000,"mine":1000000,"other":499999500000},
+      "text": "Passing limits down checks each node once: O(n). Comparing every node with every node above it, or every pair, takes up to n times n / 2 checks. Another way: an in-order walk of a BST must be strictly increasing.",
+      "where": [
+        "Checking a database index after a crash",
+        "Testing your own BST code",
+        "Interview favourites: is this a valid search tree?"
+      ],
+      "frames": [
+        {"line":"yes","vars":[["answer",true]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"ok","t2":"ok","t6":"ok"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: only checking the parent",
+      "run": "trap",
+      "trace": [0,6],
+      "bug": {
+        "key": "check",
+        "text": {
+          "plain": "check(node): left child smaller than node, right child bigger (and nothing else)",
+          "python": "    if (node.left and node.left.val >= node.val) or (node.right and node.right.val <= node.val):",
+          "java": "    if ((node.left != null && node.left.val >= node.val) || (node.right != null && node.right.val <= node.val)) {",
+          "cpp": "    if ((node->left && node->left->val >= node->val) || (node->right && node->right->val <= node->val)) {",
+          "javascript": "  if ((node.left && node.left.val >= node.val) || (node.right && node.right.val <= node.val)) {"
+        }
+      },
+      "text": "Comparing each node only with its own children says yes here: 9 is bigger than its parent 3. But 9 sits on the left of 8, so the tree is not a BST: searching for 9 from the root would go right and never find it. Pass the limits down.",
+      "frames": [
+        {"line":"start","vars":[["root",8]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0"}]},
+        {"line":"check","vars":[["node",8],["left child",3],["right child",10],["ok",true]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t0":"ok"}}]},
+        {"line":"check","vars":[["node",3],["left child",1],["right child",9],["ok",true]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t1","marks":{"t0":"ok","t1":"ok"}}]},
+        {"line":"check","vars":[["node",1],["left child",null],["right child",null],["ok",true]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t3","marks":{"t0":"ok","t1":"ok","t3":"ok"}}]},
+        {"line":"check","vars":[["node",9],["left child",null],["right child",null],["ok",true]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t4","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"ok"}}]},
+        {"line":"check","vars":[["node",10],["left child",null],["right child",null],["ok",true]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t2","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"ok","t2":"ok"}}]},
+        {"line":"yes","vars":[["answer",true]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"ok","t2":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Each node has a low and a high limit.",
+    "Going left sets high; going right sets low.",
+    "Checking only the parent is not enough."
+  ],
+  "keyPoints": [
+    "Every node must fit between a low and a high limit set by the nodes above it.",
+    "Going left, the node's value becomes the high limit; going right, the low limit.",
+    "Comparing a node only with its children misses nodes deeper down."
+  ],
+  "tryIt": {
+    "task": "Write is_bst(tree): the tree is given level by level (null means no node) and built for you. Give back true if it is a binary search tree: everything on the left of every node smaller, everything on the right bigger (no repeats). The starter has a classic bug.",
+    "fn": "is_bst",
+    "params": [{"name":"tree","type":"long?[]"}],
+    "returns": "bool",
+    "tests": [[[[8,3,10,1,6,null,14]],true],[[[8,3,10,1,9]],false],[[[]],true]],
+    "hidden": [
+      [[[5]],true],
+      [[[2,2]],false],
+      [[[5,1,7,null,null,6,8]],true],
+      [[[5,4,6,null,null,3,7]],false],
+      [[[10,5,15,null,null,6,20]],false]
+    ],
+    "starter": {
+      "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if not values or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef is_bst(tree):\n    def ok(node):\n        if node is None:\n            return True\n        if node.left and node.left.val >= node.val:\n            return False\n        if node.right and node.right.val <= node.val:\n            return False\n        return ok(node.left) and ok(node.right)\n\n    return ok(build(tree))\n",
+      "javascript": "class Node {\n  constructor(val) { this.val = val; this.left = null; this.right = null; }\n}\n\nfunction build(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let i = 1;\n  while (queue.length && i < values.length) {\n    const node = queue.shift();\n    if (values[i] !== null) { node.left = new Node(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new Node(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction isBst(tree) {\n  const ok = (node) => {\n    if (node === null) return true;\n    if (node.left && node.left.val >= node.val) return false;\n    if (node.right && node.right.val <= node.val) return false;\n    return ok(node.left) && ok(node.right);\n  };\n  return ok(build(tree));\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node left, right;\n        Node(long val) { this.val = val; }\n    }\n\n    static Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    private boolean ok(Node node) {\n        if (node == null) return true;\n        if (node.left != null && node.left.val >= node.val) return false;\n        if (node.right != null && node.right.val <= node.val) return false;\n        return ok(node.left) && ok(node.right);\n    }\n\n    public boolean isBst(Long[] tree) {\n        return ok(build(tree));\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nNode* build(const vector<optional<long long>>& values) {\n    if (values.empty() || !values[0]) return nullptr;\n    Node* root = new Node(*values[0]);\n    queue<Node*> q;\n    q.push(root);\n    size_t i = 1;\n    while (!q.empty() && i < values.size()) {\n        Node* node = q.front();\n        q.pop();\n        if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n        i++;\n        if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n        i++;\n    }\n    return root;\n}\n\nclass Solution {\npublic:\n    bool ok(Node* node) {\n        if (node == nullptr) return true;\n        if (node->left && node->left->val >= node->val) return false;\n        if (node->right && node->right->val <= node->val) return false;\n        return ok(node->left) && ok(node->right);\n    }\n\n    bool isBst(vector<optional<long long>> tree) {\n        return ok(build(tree));\n    }\n};\n"
+    },
+    "solution": {
+      "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if not values or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef is_bst(tree):\n    def ok(node, low, high):\n        if node is None:\n            return True\n        if (low is not None and node.val <= low) or (high is not None and node.val >= high):\n            return False\n        return ok(node.left, low, node.val) and ok(node.right, node.val, high)\n\n    return ok(build(tree), None, None)\n",
+      "javascript": "class Node {\n  constructor(val) { this.val = val; this.left = null; this.right = null; }\n}\n\nfunction build(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let i = 1;\n  while (queue.length && i < values.length) {\n    const node = queue.shift();\n    if (values[i] !== null) { node.left = new Node(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new Node(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction isBst(tree) {\n  const ok = (node, low, high) => {\n    if (node === null) return true;\n    if ((low !== null && node.val <= low) || (high !== null && node.val >= high)) return false;\n    return ok(node.left, low, node.val) && ok(node.right, node.val, high);\n  };\n  return ok(build(tree), null, null);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node left, right;\n        Node(long val) { this.val = val; }\n    }\n\n    static Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    private boolean ok(Node node, Long low, Long high) {\n        if (node == null) return true;\n        if ((low != null && node.val <= low) || (high != null && node.val >= high)) return false;\n        return ok(node.left, low, node.val) && ok(node.right, node.val, high);\n    }\n\n    public boolean isBst(Long[] tree) {\n        return ok(build(tree), null, null);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nNode* build(const vector<optional<long long>>& values) {\n    if (values.empty() || !values[0]) return nullptr;\n    Node* root = new Node(*values[0]);\n    queue<Node*> q;\n    q.push(root);\n    size_t i = 1;\n    while (!q.empty() && i < values.size()) {\n        Node* node = q.front();\n        q.pop();\n        if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n        i++;\n        if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n        i++;\n    }\n    return root;\n}\n\nclass Solution {\npublic:\n    bool ok(Node* node, optional<long long> low, optional<long long> high) {\n        if (node == nullptr) return true;\n        if ((low && node->val <= *low) || (high && node->val >= *high)) return false;\n        return ok(node->left, low, node->val) && ok(node->right, node->val, high);\n    }\n\n    bool isBst(vector<optional<long long>> tree) {\n        return ok(build(tree), nullopt, nullopt);\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[1]},
+        "text": "Comparing with the parent only is not enough: 9 is bigger than 3 but sits on the left side of 8. Pass a low and a high limit down to every node."
+      }
+    ],
+    "hint": "Draw [8, 3, 10, 1, 9]. Search for 9 from the root: would you find it?"
+  },
+  "practice": ["binary-search-trees-m1","binary-search-trees-m13","binary-search-trees-e16"]
+}

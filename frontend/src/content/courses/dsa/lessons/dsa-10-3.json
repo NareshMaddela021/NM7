@@ -1,0 +1,232 @@
+{
+  "id": "dsa-10-3",
+  "course": "dsa",
+  "chapter": 10,
+  "n": 3,
+  "title": "Memoization",
+  "minutes": 5,
+  "topic": "recursion-backtracking",
+  "goal": "Make slow recursion fast by writing each answer in a memo the first time and reading it back after that.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"pathsMemo","input":{"r":3,"c":4}},
+    "trap": {"algo":"pathsMemo","input":{"r":3,"c":4},"variant":"rowKey"}
+  },
+  "race": {"mine":"With a memo","simple":"Without a memo","unit":"calls","other":19},
+  "code": {
+    "plain": [
+      ["start","memo = an empty notebook of answers"],
+      ["call","paths(r, c): ways to walk from the top-left to box (r, c), moving only right or down"],
+      ["base","    If r is 1 or c is 1: only 1 way (a straight line)"],
+      ["hit","    If (r, c) is in the memo: give back the stored answer, no new calls"],
+      ["store","    Else: work out paths(r - 1, c) + paths(r, c - 1), store it under (r, c), give it back"],
+      ["done","paths of the whole grid is the answer"]
+    ],
+    "python": [
+      ["start","memo = {}"],
+      ["call","def paths(r, c):"],
+      [null,"    if r == 1 or c == 1:"],
+      ["base","        return 1"],
+      [null,"    if (r, c) in memo:"],
+      ["hit","        return memo[(r, c)]           # already worked out"],
+      ["store","    memo[(r, c)] = paths(r - 1, c) + paths(r, c - 1)"],
+      [null,"    return memo[(r, c)]"],
+      ["done","print(paths(3, 4))                 # 10"]
+    ],
+    "java": [
+      ["start","Map<String, Long> memo = new HashMap<>();"],
+      ["call","long paths(int r, int c) {"],
+      [null,"    if (r == 1 || c == 1) {"],
+      ["base","        return 1;"],
+      [null,"    }"],
+      [null,"    if (memo.containsKey(r + \",\" + c)) {"],
+      ["hit","        return memo.get(r + \",\" + c); // already worked out"],
+      [null,"    }"],
+      ["store","    long v = paths(r - 1, c) + paths(r, c - 1); memo.put(r + \",\" + c, v);"],
+      [null,"    return v;"],
+      [null,"}"],
+      ["done","System.out.println(paths(3, 4));   // 10"]
+    ],
+    "cpp": [
+      ["start","map<pair<int, int>, long long> memo;"],
+      ["call","long long paths(int r, int c) {"],
+      [null,"    if (r == 1 || c == 1) {"],
+      ["base","        return 1;"],
+      [null,"    }"],
+      [null,"    if (memo.count({r, c})) {"],
+      ["hit","        return memo[{r, c}];          // already worked out"],
+      [null,"    }"],
+      ["store","    return memo[{r, c}] = paths(r - 1, c) + paths(r, c - 1);"],
+      [null,"}"],
+      ["done","cout << paths(3, 4);               // 10"]
+    ],
+    "javascript": [
+      ["start","const memo = new Map();"],
+      ["call","function paths(r, c) {"],
+      [null,"  if (r === 1 || c === 1) {"],
+      ["base","    return 1;"],
+      [null,"  }"],
+      [null,"  if (memo.has(`${r},${c}`)) {"],
+      ["hit","    return memo.get(`${r},${c}`);   // already worked out"],
+      [null,"  }"],
+      ["store","  const v = paths(r - 1, c) + paths(r, c - 1); memo.set(`${r},${c}`, v);"],
+      [null,"  return v;"],
+      [null,"}"],
+      ["done","console.log(paths(3, 4));         // 10"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Ways across a grid",
+      "trace": [0,0],
+      "text": "How many ways can you walk from the top-left to the bottom-right of a 3 by 4 grid, moving only right or down? The last move comes from above or from the left, so paths(r, c) = paths(r - 1, c) + paths(r, c - 1).",
+      "frames": [
+        {"line":"start","vars":[["r",3],["c",4]],"checks":0,"views":[{"kind":"dp","name":"memo","cells":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Write answers down",
+      "trace": [1,15],
+      "speed": "fast",
+      "text": "The calls go down to the edges, where there is only one way. Each time a call finishes, its answer is written in the memo: paths(2, 2) = 2, paths(2, 3) = 3, paths(2, 4) = 4.",
+      "frames": [
+        {"line":"call","vars":[["call","paths(3, 4)"],["calls",1]],"checks":1,"views":[{"kind":"dp","name":"memo","cells":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"cur":[2,3],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","paths(2, 4)"],["calls",2]],"checks":2,"views":[{"kind":"dp","name":"memo","cells":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"cur":[1,3],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","paths(1, 4)"],["calls",3]],"checks":3,"views":[{"kind":"dp","name":"memo","cells":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"cur":[0,3],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(1, 4)"}],"pushed":true}]},
+        {"line":"base","vars":[["call","paths(1, 4)"],["return",1]],"checks":3,"views":[{"kind":"dp","name":"memo","cells":[[null,null,null,1],[null,null,null,null],[null,null,null,null]],"cur":[0,3],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(1, 4)"}]}]},
+        {"line":"call","vars":[["call","paths(2, 3)"],["calls",4]],"checks":4,"views":[{"kind":"dp","name":"memo","cells":[[null,null,null,1],[null,null,null,null],[null,null,null,null]],"cur":[1,2],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","paths(1, 3)"],["calls",5]],"checks":5,"views":[{"kind":"dp","name":"memo","cells":[[null,null,null,1],[null,null,null,null],[null,null,null,null]],"cur":[0,2],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"},{"call":"paths(1, 3)"}],"pushed":true}]},
+        {"line":"base","vars":[["call","paths(1, 3)"],["return",1]],"checks":5,"views":[{"kind":"dp","name":"memo","cells":[[null,null,1,1],[null,null,null,null],[null,null,null,null]],"cur":[0,2],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"},{"call":"paths(1, 3)"}]}]},
+        {"line":"call","vars":[["call","paths(2, 2)"],["calls",6]],"checks":6,"views":[{"kind":"dp","name":"memo","cells":[[null,null,1,1],[null,null,null,null],[null,null,null,null]],"cur":[1,1],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"},{"call":"paths(2, 2)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","paths(1, 2)"],["calls",7]],"checks":7,"views":[{"kind":"dp","name":"memo","cells":[[null,null,1,1],[null,null,null,null],[null,null,null,null]],"cur":[0,1],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"},{"call":"paths(2, 2)"},{"call":"paths(1, 2)"}],"pushed":true}]},
+        {"line":"base","vars":[["call","paths(1, 2)"],["return",1]],"checks":7,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[null,null,null,null],[null,null,null,null]],"cur":[0,1],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"},{"call":"paths(2, 2)"},{"call":"paths(1, 2)"}]}]},
+        {"line":"call","vars":[["call","paths(2, 1)"],["calls",8]],"checks":8,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[null,null,null,null],[null,null,null,null]],"cur":[1,0],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"},{"call":"paths(2, 2)"},{"call":"paths(2, 1)"}],"pushed":true}]},
+        {"line":"base","vars":[["call","paths(2, 1)"],["return",1]],"checks":8,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,null,null,null],[null,null,null,null]],"cur":[1,0],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"},{"call":"paths(2, 2)"},{"call":"paths(2, 1)"}]}]},
+        {"line":"store","vars":[["call","paths(2, 2)"],["memo key","2,2"],["return",2]],"checks":8,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,null,null],[null,null,null,null]],"cur":[1,1],"from":[[0,1],[1,0]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"},{"call":"paths(2, 2)"}]}]},
+        {"line":"store","vars":[["call","paths(2, 3)"],["memo key","2,3"],["return",3]],"checks":8,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,null],[null,null,null,null]],"cur":[1,2],"from":[[0,2],[1,1]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"}]}]},
+        {"line":"store","vars":[["call","paths(2, 4)"],["memo key","2,4"],["return",4]],"checks":8,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[1,3],"from":[[0,3],[1,2]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"}]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Needed again",
+      "trace": [16,17],
+      "reveal": [18,18],
+      "text": "Now paths(3, 3) needs paths(2, 3). Without a memo this would call all of its branch again.",
+      "guess": {
+        "question": "What does paths(2, 3) give back this time?",
+        "options": ["3","4","6"],
+        "answer": 0,
+        "right": "Yes. 3 is read straight from the memo, with no new calls.",
+        "wrong": "paths(2, 3) was stored as 3 earlier. It is read from the memo: 3, and no new calls.",
+        "verify": {"var":"return"}
+      },
+      "frames": [
+        {"line":"call","vars":[["call","paths(3, 3)"],["calls",9]],"checks":9,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[2,2],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","paths(2, 3)"],["calls",10]],"checks":10,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[1,2],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(2, 3)"}],"pushed":true}]}
+      ],
+      "revealFrames": [
+        {"line":"hit","vars":[["call","paths(2, 3)"],["memo key","2,3"],["return",3]],"checks":10,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[1,2],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(2, 3)"}]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "13 calls instead of 19",
+      "trace": [19,27],
+      "text": "paths(2, 2) is also read from the memo. The answer is 10 ways, found with 13 calls. Without the memo it takes 19 calls, and the gap grows very fast.",
+      "frames": [
+        {"line":"call","vars":[["call","paths(3, 2)"],["calls",11]],"checks":11,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[2,1],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(3, 2)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","paths(2, 2)"],["calls",12]],"checks":12,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[1,1],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(3, 2)"},{"call":"paths(2, 2)"}],"pushed":true}]},
+        {"line":"hit","vars":[["call","paths(2, 2)"],["memo key","2,2"],["return",2]],"checks":12,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[1,1],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(3, 2)"},{"call":"paths(2, 2)"}]}]},
+        {"line":"call","vars":[["call","paths(3, 1)"],["calls",13]],"checks":13,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[2,0],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(3, 2)"},{"call":"paths(3, 1)"}],"pushed":true}]},
+        {"line":"base","vars":[["call","paths(3, 1)"],["return",1]],"checks":13,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[1,null,null,null]],"cur":[2,0],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(3, 2)"},{"call":"paths(3, 1)"}]}]},
+        {"line":"store","vars":[["call","paths(3, 2)"],["memo key","3,2"],["return",3]],"checks":13,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[1,3,null,null]],"cur":[2,1],"from":[[1,1],[2,0]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(3, 2)"}]}]},
+        {"line":"store","vars":[["call","paths(3, 3)"],["memo key","3,3"],["return",6]],"checks":13,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[1,3,6,null]],"cur":[2,2],"from":[[1,2],[2,1]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"}]}]},
+        {"line":"store","vars":[["call","paths(3, 4)"],["memo key","3,4"],["return",10]],"checks":13,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[1,3,6,10]],"cur":[2,3],"from":[[1,3],[2,2]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"}]}]},
+        {"line":"done","vars":[["answer",10],["calls",13]],"checks":13,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[1,3,6,10]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Each answer once",
+      "trace": [27,27],
+      "race": {"n":16,"mine":451,"other":310235039},
+      "text": "With a memo each (r, c) is worked out once, so the work is about r times c: O(r * c). For a 16 by 16 grid that is 451 calls, against over 300 million calls without the memo. Remembering answers this way is the start of dynamic programming.",
+      "where": [
+        "Route counting in maps and games",
+        "Dynamic programming problems",
+        "Caching results of slow calls in websites"
+      ],
+      "frames": [
+        {"line":"done","vars":[["answer",10],["calls",13]],"checks":13,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[1,3,6,10]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: a key that is too short",
+      "run": "trap",
+      "trace": [13,18],
+      "bug": {
+        "key": "hit",
+        "text": {
+          "plain": "    If r is in the memo: give back the stored answer (the key forgets c)",
+          "python": "        return memo[r]                # key is r only",
+          "java": "        return memo.get(\"\" + r);      // key is r only",
+          "cpp": "        return memo[{r, 0}];          // key is r only",
+          "javascript": "    return memo.get(r);           // key is r only"
+        }
+      },
+      "text": "If the memo key is only r, then paths(2, 2), paths(2, 3) and paths(2, 4) all share one slot, \"2\". paths(2, 3) then reads 4, which belongs to paths(2, 4), and the final answer is 13 instead of 10. The key must hold every value that changes the answer: (r, c).",
+      "frames": [
+        {"line":"store","vars":[["call","paths(2, 2)"],["memo key","2"],["return",2]],"checks":8,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,null,null],[null,null,null,null]],"cur":[1,1],"from":[[0,1],[1,0]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"},{"call":"paths(2, 2)"}]}]},
+        {"line":"store","vars":[["call","paths(2, 3)"],["memo key","2"],["return",3]],"checks":8,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,null],[null,null,null,null]],"cur":[1,2],"from":[[0,2],[1,1]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"},{"call":"paths(2, 3)"}]}]},
+        {"line":"store","vars":[["call","paths(2, 4)"],["memo key","2"],["return",4]],"checks":8,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[1,3],"from":[[0,3],[1,2]],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(2, 4)"}]}]},
+        {"line":"call","vars":[["call","paths(3, 3)"],["calls",9]],"checks":9,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[2,2],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"}],"pushed":true}]},
+        {"line":"call","vars":[["call","paths(2, 3)"],["calls",10]],"checks":10,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[1,2],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(2, 3)"}],"pushed":true}]},
+        {"line":"hit","vars":[["call","paths(2, 3)"],["memo key","2"],["return",4]],"checks":10,"views":[{"kind":"dp","name":"memo","cells":[[null,1,1,1],[1,2,3,4],[null,null,null,null]],"cur":[1,2],"rowLabels":["r1","r2","r3"],"colLabels":["c1","c2","c3","c4"]},{"kind":"calls","frames":[{"call":"paths(3, 4)"},{"call":"paths(3, 3)"},{"call":"paths(2, 3)"}]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Store each answer the first time.",
+    "Read it back instead of calling again.",
+    "The key must include every input that matters."
+  ],
+  "keyPoints": [
+    "A memo stores each answer the first time, so repeated calls cost nothing.",
+    "Memoization turns about 2^n calls into one call per different input.",
+    "The memo key must include every input that changes the answer, like (r, c)."
+  ],
+  "tryIt": {
+    "task": "Write grid_paths(r, c): the number of ways to walk from the top-left to the bottom-right of an r by c grid, moving only right or down (r and c are 1 to 16). Use recursion with a memo. The starter has a classic bug.",
+    "fn": "grid_paths",
+    "params": [{"name":"r","type":"long"},{"name":"c","type":"long"}],
+    "returns": "long",
+    "tests": [[[3,4],10],[[1,1],1],[[2,2],2]],
+    "hidden": [[[16,16],155117520],[[3,3],6],[[1,5],1],[[5,2],5],[[4,4],20]],
+    "starter": {
+      "python": "def grid_paths(r, c):\n    memo = {}\n\n    def paths(r, c):\n        if r == 1 or c == 1:\n            return 1\n        key = r\n        if key in memo:\n            return memo[key]\n        memo[key] = paths(r - 1, c) + paths(r, c - 1)\n        return memo[key]\n\n    return paths(r, c)\n",
+      "javascript": "function gridPaths(r, c) {\n  const memo = new Map();\n  const paths = (r, c) => {\n    if (r === 1 || c === 1) return 1;\n    const key = r;\n    if (memo.has(key)) return memo.get(key);\n    const v = paths(r - 1, c) + paths(r, c - 1);\n    memo.set(key, v);\n    return v;\n  };\n  return paths(r, c);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    private Map<String, Long> memo;\n\n    private long paths(long r, long c) {\n        if (r == 1 || c == 1) return 1;\n        String key = \"\" + r;\n        if (memo.containsKey(key)) return memo.get(key);\n        long v = paths(r - 1, c) + paths(r, c - 1);\n        memo.put(key, v);\n        return v;\n    }\n\n    public long gridPaths(long r, long c) {\n        memo = new HashMap<>();\n        return paths(r, c);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    map<pair<long long, long long>, long long> memo;\n\n    long long paths(long long r, long long c) {\n        if (r == 1 || c == 1) return 1;\n        pair<long long, long long> key = {r, 0};\n        if (memo.count(key)) return memo[key];\n        long long v = paths(r - 1, c) + paths(r, c - 1);\n        memo[key] = v;\n        return v;\n    }\n\npublic:\n    long long gridPaths(long long r, long long c) {\n        memo.clear();\n        return paths(r, c);\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def grid_paths(r, c):\n    memo = {}\n\n    def paths(r, c):\n        if r == 1 or c == 1:\n            return 1\n        key = (r, c)\n        if key in memo:\n            return memo[key]\n        memo[key] = paths(r - 1, c) + paths(r, c - 1)\n        return memo[key]\n\n    return paths(r, c)\n",
+      "javascript": "function gridPaths(r, c) {\n  const memo = new Map();\n  const paths = (r, c) => {\n    if (r === 1 || c === 1) return 1;\n    const key = `${r},${c}`;\n    if (memo.has(key)) return memo.get(key);\n    const v = paths(r - 1, c) + paths(r, c - 1);\n    memo.set(key, v);\n    return v;\n  };\n  return paths(r, c);\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    private Map<String, Long> memo;\n\n    private long paths(long r, long c) {\n        if (r == 1 || c == 1) return 1;\n        String key = r + \",\" + c;\n        if (memo.containsKey(key)) return memo.get(key);\n        long v = paths(r - 1, c) + paths(r, c - 1);\n        memo.put(key, v);\n        return v;\n    }\n\n    public long gridPaths(long r, long c) {\n        memo = new HashMap<>();\n        return paths(r, c);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    map<pair<long long, long long>, long long> memo;\n\n    long long paths(long long r, long long c) {\n        if (r == 1 || c == 1) return 1;\n        pair<long long, long long> key = {r, c};\n        if (memo.count(key)) return memo[key];\n        long long v = paths(r - 1, c) + paths(r, c - 1);\n        memo[key] = v;\n        return v;\n    }\n\npublic:\n    long long gridPaths(long long r, long long c) {\n        memo.clear();\n        return paths(r, c);\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0]},
+        "text": "Different boxes in the same row share one memo slot, so one answer overwrites another. Make the key use both r and c."
+      }
+    ],
+    "hint": "Write down the memo after each store for a 3 by 4 grid. Do two boxes ever use the same key?"
+  },
+  "practice": ["recursion-backtracking-e6","recursion-backtracking-e9","recursion-backtracking-m17"]
+}

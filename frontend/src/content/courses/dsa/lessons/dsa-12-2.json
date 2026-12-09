@@ -1,0 +1,249 @@
+{
+  "id": "dsa-12-2",
+  "course": "dsa",
+  "chapter": 12,
+  "n": 2,
+  "title": "Push and pop",
+  "minutes": 5,
+  "topic": "heaps-priority-queue",
+  "goal": "Add to a heap by swapping up past bigger parents; take the top by moving the last box up and swapping it down with the smaller child.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"heapOps","input":{"ops":["push 5","push 3","push 8","push 1","pop"]}},
+    "trap": {"algo":"heapOps","input":{"ops":["push 1","push 6","push 2","push 9","pop"]},"variant":"leftOnly"}
+  },
+  "race": {"mine":"Heap: swap up or down","simple":"Keep a sorted list","unit":"steps","other":9},
+  "code": {
+    "plain": [
+      ["start","Start with an empty heap list"],
+      [null,"Push x:"],
+      ["push","    Put x in the next free box at the end"],
+      ["up","    Compare it with its parent"],
+      ["swapUp","    Parent bigger? Swap them and go on from the parent's box"],
+      [null,"Pop:"],
+      ["pop","    Take box 0; move the last box to box 0"],
+      ["down","    Compare it with its SMALLER child"],
+      ["swapDown","    Child smaller? Swap them and go on from the child's box"],
+      ["done","Every parent is at most its children again"]
+    ],
+    "python": [
+      ["start","heap = []"],
+      [null,"def push(x):"],
+      ["push","    heap.append(x); i = len(heap) - 1"],
+      [null,"    while i > 0:"],
+      ["up","        p = (i - 1) // 2"],
+      [null,"        if heap[p] <= heap[i]: break"],
+      ["swapUp","        heap[p], heap[i] = heap[i], heap[p]; i = p"],
+      [null,"def pop():"],
+      ["pop","    top = heap[0]; heap[0] = heap[-1]; heap.pop(); i = 0"],
+      [null,"    while 2 * i + 1 < len(heap):"],
+      ["down","        c = smaller_child(i)"],
+      [null,"        if heap[i] <= heap[c]: break"],
+      ["swapDown","        heap[i], heap[c] = heap[c], heap[i]; i = c"],
+      ["done","    return top"]
+    ],
+    "java": [
+      ["start","List<Long> heap = new ArrayList<>();"],
+      [null,"void push(long x) {"],
+      ["push","    heap.add(x); int i = heap.size() - 1;"],
+      [null,"    while (i > 0) {"],
+      ["up","        int p = (i - 1) / 2;"],
+      [null,"        if (heap.get(p) <= heap.get(i)) break;"],
+      ["swapUp","        Collections.swap(heap, p, i); i = p;"],
+      [null,"    }"],
+      [null,"}"],
+      [null,"long pop() {"],
+      [
+        "pop",
+        "    long top = heap.get(0); heap.set(0, heap.get(heap.size() - 1)); heap.remove(heap.size() - 1); int i = 0;"
+      ],
+      [null,"    while (2 * i + 1 < heap.size()) {"],
+      ["down","        int c = smallerChild(i);"],
+      [null,"        if (heap.get(i) <= heap.get(c)) break;"],
+      ["swapDown","        Collections.swap(heap, i, c); i = c;"],
+      [null,"    }"],
+      ["done","    return top;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      ["start","vector<long long> heap;"],
+      [null,"void push(long long x) {"],
+      ["push","    heap.push_back(x); int i = heap.size() - 1;"],
+      [null,"    while (i > 0) {"],
+      ["up","        int p = (i - 1) / 2;"],
+      [null,"        if (heap[p] <= heap[i]) break;"],
+      ["swapUp","        swap(heap[p], heap[i]); i = p;"],
+      [null,"    }"],
+      [null,"}"],
+      [null,"long long pop() {"],
+      ["pop","    long long top = heap[0]; heap[0] = heap.back(); heap.pop_back(); int i = 0;"],
+      [null,"    while (2 * i + 1 < (int) heap.size()) {"],
+      ["down","        int c = smallerChild(i);"],
+      [null,"        if (heap[i] <= heap[c]) break;"],
+      ["swapDown","        swap(heap[i], heap[c]); i = c;"],
+      [null,"    }"],
+      ["done","    return top;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      ["start","const heap = [];"],
+      [null,"function push(x) {"],
+      ["push","  heap.push(x); let i = heap.length - 1;"],
+      [null,"  while (i > 0) {"],
+      ["up","    const p = Math.floor((i - 1) / 2);"],
+      [null,"    if (heap[p] <= heap[i]) break;"],
+      ["swapUp","    [heap[p], heap[i]] = [heap[i], heap[p]]; i = p;"],
+      [null,"  }"],
+      [null,"}"],
+      [null,"function pop() {"],
+      ["pop","  const top = heap[0]; const last = heap.pop(); if (heap.length) heap[0] = last; let i = 0;"],
+      [null,"  while (2 * i + 1 < heap.length) {"],
+      ["down","    const c = smallerChild(i);"],
+      [null,"    if (heap[i] <= heap[c]) break;"],
+      ["swapDown","    [heap[i], heap[c]] = [heap[c], heap[i]]; i = c;"],
+      [null,"  }"],
+      ["done","  return top;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Keep the rule after every change",
+      "trace": [0,1],
+      "text": "A min-heap must keep its rule (every parent at most its children) after each push and pop. Push 5 into the empty heap: it goes into box 0, the only box.",
+      "frames": [
+        {"line":"start","vars":[["size",0]],"checks":0,"views":[{"kind":"tree","nodes":[],"root":null},{"kind":"array","name":"heap as a list","items":[]}]},
+        {"line":"push","vars":[["push",5],["at",0],["size",1]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"heap as a list","items":[5],"scan":0}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Push: swap up",
+      "trace": [2,6],
+      "text": "Push 3: it goes into the next free box, 1. Its parent (box 0) holds 5, which is bigger, so they swap and 3 is the new top. Push 8: its parent is 3, smaller, so 8 stays where it is.",
+      "frames": [
+        {"line":"push","vars":[["push",3],["at",1],["size",2]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":null},{"id":"h1","v":3,"l":null,"r":null}],"root":"h0","cur":"h1"},{"kind":"array","name":"heap as a list","items":[5,3],"scan":1}]},
+        {"line":"up","vars":[["i",1],["parent",0],["a[i]",3],["a[parent]",5]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":null},{"id":"h1","v":3,"l":null,"r":null}],"root":"h0","cur":"h1","marks":{"h0":"lit"}},{"kind":"array","name":"heap as a list","items":[5,3],"scan":1}]},
+        {"line":"swapUp","vars":[["swap","3 up"],["i",0]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":null},{"id":"h1","v":5,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"heap as a list","items":[3,5],"scan":0,"swap":[0,1]}]},
+        {"line":"push","vars":[["push",8],["at",2],["size",3]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h2"},{"kind":"array","name":"heap as a list","items":[3,5,8],"scan":2}]},
+        {"line":"up","vars":[["i",2],["parent",0],["a[i]",8],["a[parent]",3]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h2","marks":{"h0":"lit"}},{"kind":"array","name":"heap as a list","items":[3,5,8],"scan":2}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "How far does 1 climb?",
+      "trace": [7,7],
+      "reveal": [8,11],
+      "text": "Push 1: it lands in box 3, at the bottom. Its parent is box 1 (5), and above that is box 0 (3).",
+      "guess": {
+        "question": "Which box does 1 end up in?",
+        "options": ["0","1","3"],
+        "answer": 0,
+        "right": "Yes. 1 < 5, swap; 1 < 3, swap: it climbs all the way to box 0, the new top.",
+        "wrong": "It keeps swapping while its parent is bigger: 5, then 3. So 1 climbs to box 0.",
+        "verify": {"var":"i"}
+      },
+      "frames": [
+        {"line":"push","vars":[["push",1],["at",3],["size",4]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":null},{"id":"h2","v":8,"l":null,"r":null},{"id":"h3","v":1,"l":null,"r":null}],"root":"h0","cur":"h3"},{"kind":"array","name":"heap as a list","items":[3,5,8,1],"scan":3}]}
+      ],
+      "revealFrames": [
+        {"line":"up","vars":[["i",3],["parent",1],["a[i]",1],["a[parent]",5]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":null},{"id":"h2","v":8,"l":null,"r":null},{"id":"h3","v":1,"l":null,"r":null}],"root":"h0","cur":"h3","marks":{"h1":"lit"}},{"kind":"array","name":"heap as a list","items":[3,5,8,1],"scan":3}]},
+        {"line":"swapUp","vars":[["swap","1 up"],["i",1]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":1,"l":"h3","r":null},{"id":"h2","v":8,"l":null,"r":null},{"id":"h3","v":5,"l":null,"r":null}],"root":"h0","cur":"h1"},{"kind":"array","name":"heap as a list","items":[3,1,8,5],"scan":1,"swap":[1,3]}]},
+        {"line":"up","vars":[["i",1],["parent",0],["a[i]",1],["a[parent]",3]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":1,"l":"h3","r":null},{"id":"h2","v":8,"l":null,"r":null},{"id":"h3","v":5,"l":null,"r":null}],"root":"h0","cur":"h1","marks":{"h0":"lit"}},{"kind":"array","name":"heap as a list","items":[3,1,8,5],"scan":1}]},
+        {"line":"swapUp","vars":[["swap","1 up"],["i",0]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"h0","v":1,"l":"h1","r":"h2"},{"id":"h1","v":3,"l":"h3","r":null},{"id":"h2","v":8,"l":null,"r":null},{"id":"h3","v":5,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"heap as a list","items":[1,3,8,5],"scan":0,"swap":[0,1]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Pop: last box to the top, then swap down",
+      "trace": [12,15],
+      "text": "Pop takes 1 from box 0. The last box (5) moves to the top. Its children are 3 and 8; it swaps with the SMALLER one, 3. Now 5 has no children left, and the heap is 3, 5, 8.",
+      "frames": [
+        {"line":"pop","vars":[["pop",1],["top",5],["size",3]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":"h2"},{"id":"h1","v":3,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"heap as a list","items":[5,3,8],"scan":0}]},
+        {"line":"down","vars":[["i",0],["child",1],["a[i]",5],["a[child]",3]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":"h2"},{"id":"h1","v":3,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0","marks":{"h1":"lit"}},{"kind":"array","name":"heap as a list","items":[5,3,8],"scan":0}]},
+        {"line":"swapDown","vars":[["swap","5 down"],["i",1]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h1"},{"kind":"array","name":"heap as a list","items":[3,5,8],"scan":1,"swap":[0,1]}]},
+        {"line":"done","vars":[["top",3],["size",3],["heap",[3,5,8]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"heap as a list","items":[3,5,8]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "About 20 steps for a million",
+      "trace": [15,15],
+      "race": {"n":1000000,"mine":40000000,"other":500001500000},
+      "text": "A push or a pop only walks one path between the top and the bottom: the tree has about log2(n) levels, so about 20 for 1,000,000 numbers. A list kept sorted must shift up to n numbers for every push.",
+      "where": [
+        "Job schedulers: always run the most urgent job next",
+        "Merging many sorted lists, like search results",
+        "Event timers in games and simulations: the next event first"
+      ],
+      "frames": [
+        {"line":"done","vars":[["top",3],["size",3],["heap",[3,5,8]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"heap as a list","items":[3,5,8]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: the left child only",
+      "run": "trap",
+      "trace": [8,11],
+      "text": "After popping 1 from 1, 6, 2, 9, the last box (9) is on top with children 6 and 2. Swapping with the left child (6) puts 6 on top while 2 is smaller, so the heap is broken. Always swap with the smaller child.",
+      "bug": {
+        "key": "down",
+        "text": {
+          "plain": "    Compare it with its LEFT child",
+          "python": "        c = 2 * i + 1",
+          "java": "        int c = 2 * i + 1;",
+          "cpp": "        int c = 2 * i + 1;",
+          "javascript": "    const c = 2 * i + 1;"
+        }
+      },
+      "frames": [
+        {"line":"pop","vars":[["pop",1],["top",9],["size",3]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"h0","v":9,"l":"h1","r":"h2"},{"id":"h1","v":6,"l":null,"r":null},{"id":"h2","v":2,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"heap as a list","items":[9,6,2],"scan":0}]},
+        {"line":"down","vars":[["i",0],["child",1],["a[i]",9],["a[child]",6]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"h0","v":9,"l":"h1","r":"h2"},{"id":"h1","v":6,"l":null,"r":null},{"id":"h2","v":2,"l":null,"r":null}],"root":"h0","cur":"h0","marks":{"h1":"lit"}},{"kind":"array","name":"heap as a list","items":[9,6,2],"scan":0}]},
+        {"line":"swapDown","vars":[["swap","9 down"],["i",1]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"h0","v":6,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":2,"l":null,"r":null}],"root":"h0","cur":"h1"},{"kind":"array","name":"heap as a list","items":[6,9,2],"scan":1,"swap":[0,1]}]},
+        {"line":"done","vars":[["top",6],["size",3],["heap",[6,9,2]]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"h0","v":6,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":2,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"heap as a list","items":[6,9,2]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Push: add at the end, swap up while the parent is bigger.",
+    "Pop: take box 0, move the last box up, swap down with the smaller child.",
+    "Each takes about log2(n) steps."
+  ],
+  "keyPoints": [
+    "Push adds at the end and swaps up while the parent is bigger.",
+    "Pop takes box 0, moves the last box to the top and swaps it down.",
+    "Swap down with the SMALLER child, or the top can be wrong.",
+    "Push and pop each walk one path: about log2(n) steps."
+  ],
+  "tryIt": {
+    "task": "Write pop_min(heap): heap is a valid min-heap list. Remove the top and return the list after the pop: move the last box to box 0, then swap it down with its smaller child (on a tie, the left one) while that child is smaller. The starter has a classic bug.",
+    "fn": "pop_min",
+    "params": [{"name":"heap","type":"long[]"}],
+    "returns": "long[]",
+    "tests": [[[[1,6,2,9]],[2,6,9]],[[[1,3,2,7,4,5]],[2,3,5,7,4]],[[[1,2]],[2]]],
+    "hidden": [[[[5]],[]],[[[1,5,3]],[3,5]],[[[2,4,4,9]],[4,9,4]],[[[0,3,1,5,4,2,8]],[1,3,2,5,4,8]]],
+    "starter": {
+      "python": "def pop_min(heap):\n    a = list(heap)\n    last = a.pop()\n    if not a:\n        return a\n    a[0] = last\n    i = 0\n    while 2 * i + 1 < len(a):\n        c = 2 * i + 1\n        if a[i] <= a[c]:\n            break\n        a[i], a[c] = a[c], a[i]\n        i = c\n    return a\n",
+      "javascript": "function popMin(heap) {\n  const a = [...heap];\n  const last = a.pop();\n  if (!a.length) return a;\n  a[0] = last;\n  let i = 0;\n  while (2 * i + 1 < a.length) {\n    const c = 2 * i + 1;\n    if (a[i] <= a[c]) break;\n    [a[i], a[c]] = [a[c], a[i]];\n    i = c;\n  }\n  return a;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] popMin(long[] heap) {\n        int n = heap.length - 1;\n        long[] a = Arrays.copyOf(heap, n);\n        if (n == 0) return a;\n        a[0] = heap[n];\n        int i = 0;\n        while (2 * i + 1 < n) {\n            int c = 2 * i + 1;\n            if (a[i] <= a[c]) break;\n            long t = a[i]; a[i] = a[c]; a[c] = t;\n            i = c;\n        }\n        return a;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> popMin(vector<long long> heap) {\n        vector<long long> a = heap;\n        long long last = a.back();\n        a.pop_back();\n        if (a.empty()) return a;\n        a[0] = last;\n        int i = 0, n = a.size();\n        while (2 * i + 1 < n) {\n            int c = 2 * i + 1;\n            if (a[i] <= a[c]) break;\n            swap(a[i], a[c]);\n            i = c;\n        }\n        return a;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def pop_min(heap):\n    a = list(heap)\n    last = a.pop()\n    if not a:\n        return a\n    a[0] = last\n    i = 0\n    while 2 * i + 1 < len(a):\n        c = 2 * i + 1\n        if c + 1 < len(a) and a[c + 1] < a[c]:\n            c += 1\n        if a[i] <= a[c]:\n            break\n        a[i], a[c] = a[c], a[i]\n        i = c\n    return a\n",
+      "javascript": "function popMin(heap) {\n  const a = [...heap];\n  const last = a.pop();\n  if (!a.length) return a;\n  a[0] = last;\n  let i = 0;\n  while (2 * i + 1 < a.length) {\n    let c = 2 * i + 1;\n    if (c + 1 < a.length && a[c + 1] < a[c]) c += 1;\n    if (a[i] <= a[c]) break;\n    [a[i], a[c]] = [a[c], a[i]];\n    i = c;\n  }\n  return a;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] popMin(long[] heap) {\n        int n = heap.length - 1;\n        long[] a = Arrays.copyOf(heap, n);\n        if (n == 0) return a;\n        a[0] = heap[n];\n        int i = 0;\n        while (2 * i + 1 < n) {\n            int c = 2 * i + 1;\n            if (c + 1 < n && a[c + 1] < a[c]) c++;\n            if (a[i] <= a[c]) break;\n            long t = a[i]; a[i] = a[c]; a[c] = t;\n            i = c;\n        }\n        return a;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> popMin(vector<long long> heap) {\n        vector<long long> a = heap;\n        long long last = a.back();\n        a.pop_back();\n        if (a.empty()) return a;\n        a[0] = last;\n        int i = 0, n = a.size();\n        while (2 * i + 1 < n) {\n            int c = 2 * i + 1;\n            if (c + 1 < n && a[c + 1] < a[c]) c++;\n            if (a[i] <= a[c]) break;\n            swap(a[i], a[c]);\n            i = c;\n        }\n        return a;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,6]},
+        "text": "Look at BOTH children: swap with the smaller one (2 * i + 1 or 2 * i + 2). With only the left child, a smaller right child stays below a bigger parent."
+      }
+    ],
+    "hint": "Draw the heap as a tree and do the pop by hand: last box to the top, then swap down."
+  },
+  "practice": ["heaps-priority-queue-e2","heaps-priority-queue-e4","heaps-priority-queue-e16"]
+}
