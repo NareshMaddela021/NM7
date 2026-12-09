@@ -335,6 +335,48 @@ PRACTICE.update(
     }
 )  # fmt: skip
 # ---- end E2 ----
+# ---- E3: Excel chapters 9 to 11 (pivot tables, charts and dashboards, analyst toolkit; Practise items are the Hard
+# tasks, content/excel/tasks/hard.json), the 11 chapter quizzes (answers in quiz_keys.json) and the certificate (every
+# one of the 49 lessons and every quiz). Lessons are kept in course order whatever order the blocks add them in.
+LESSONS["excel"] = tuple(
+    sorted(
+        set(LESSONS.get("excel", ())) | {
+            "excel-9-1",
+            "excel-9-2",
+            "excel-9-3",
+            "excel-9-4",
+            "excel-9-5",
+            "excel-10-1",
+            "excel-10-2",
+            "excel-10-3",
+            "excel-10-4",
+            "excel-11-1",
+            "excel-11-2",
+            "excel-11-3",
+            "excel-11-4",
+        },
+        key=lambda x: tuple(int(p) for p in x.split("-")[1:]),
+    )
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "excel-9-1": ("excel-h1", "excel-h2", "excel-h3"),
+        "excel-9-2": ("excel-h4", "excel-h5", "excel-h6"),
+        "excel-9-3": ("excel-h7", "excel-h8", "excel-h9"),
+        "excel-9-4": ("excel-h10", "excel-h11", "excel-h12"),
+        "excel-9-5": ("excel-h13", "excel-h14", "excel-h15"),
+        "excel-10-1": ("excel-h16", "excel-h17", "excel-h18"),
+        "excel-10-2": ("excel-h19", "excel-h20", "excel-h21"),
+        "excel-10-3": ("excel-h22", "excel-h23", "excel-h24"),
+        "excel-10-4": ("excel-h25", "excel-h26", "excel-h27"),
+        "excel-11-1": ("excel-h28", "excel-h29", "excel-h30"),
+        "excel-11-2": ("excel-h31", "excel-h32", "excel-h33"),
+        "excel-11-3": ("excel-h34", "excel-h35", "excel-h36"),
+        "excel-11-4": ("excel-h37", "excel-h38", "excel-h39"),
+    }
+)  # fmt: skip
+QUIZZES["excel"] = {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
+# ---- end E3 ----
 
 # ---- W1: How the web works and APIs, chapters 0 to 3 (16 of its 44 lessons; W2 adds 4 to 6, W3 7 to 9, the quizzes
 # and the certificate). Its Practise is API practice tasks (frontend content/courses/web/practice, checks in

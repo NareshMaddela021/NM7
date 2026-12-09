@@ -528,10 +528,20 @@ def('SORTBY', (vals) => {
   return new Arr(a.rows.map((r, k) => [r, k]).sort((x, y) => (ord * compare(by[x[1]], by[y[1]])) || x[1] - y[1]).map(([r]) => r));
 }, { min: 2, max: 3 });
 def('UNIQUE', (vals) => {
-  const a = asArr(vals[0]);
+  // E3: by_col (2nd argument) compares columns instead of rows; exactly_once (3rd) keeps only the items that appear once
+  const byCol = given(vals, 1) ? B(one(vals[1])) : false;
+  const once = given(vals, 2) ? B(one(vals[2])) : false;
+  const a0 = asArr(vals[0]);
+  const a = byCol ? new Arr(Array.from({ length: a0.w }, (_, c) => a0.rows.map((r) => r[c]))) : a0;
   const seen = new Map();
-  for (const r of a.rows) { const key = JSON.stringify(r.map((v) => (typeof v === 'string' ? v.toLowerCase() : v))); if (!seen.has(key)) seen.set(key, r); }
-  return new Arr([...seen.values()]);
+  for (const r of a.rows) {
+    const key = JSON.stringify(r.map((v) => (typeof v === 'string' ? v.toLowerCase() : v)));
+    if (!seen.has(key)) seen.set(key, { r, n: 0 });
+    seen.get(key).n += 1;
+  }
+  const rows = [...seen.values()].filter((x) => !once || x.n === 1).map((x) => x.r);
+  if (!rows.length) throw ERR['#CALC!'];
+  return byCol ? new Arr(Array.from({ length: rows[0].length }, (_, k) => rows.map((r) => r[k]))) : new Arr(rows);
 }, { min: 1, max: 3 });
 def('SEQUENCE', (vals) => {
   const h = I(one(vals[0])); const w = given(vals, 1) ? I(one(vals[1])) : 1;
@@ -588,5 +598,27 @@ def('XMATCH', (vals) => {
 def('CLEAN', ([t]) => S(t).replace(/[\x00-\x1f]/g, ''), { min: 1, max: 1, lift: true });
 def('CHAR', ([n]) => { const k = I(n); if (k < 1 || k > 255) throw ERR['#VALUE!']; return String.fromCharCode(k); }, { min: 1, max: 1, lift: true });
 def('CODE', ([t]) => { const s = S(t); if (!s) throw ERR['#VALUE!']; return s.charCodeAt(0); }, { min: 1, max: 1, lift: true });
+
+/* ---------- E3: the analyst toolkit (chapter 11) ---------- */
+
+// PMT(rate, nper, pv, [fv], [type]): the payment per period of a loan (Goal Seek and what-if). Money paid out is
+// negative, like Excel: PMT(1%, 12, 10000) is -888.49.
+def('PMT', (vals) => {
+  const rate = N(one(vals[0])); const n = N(one(vals[1])); const pv = N(one(vals[2]));
+  const fv = given(vals, 3) ? N(one(vals[3])) : 0; const type = given(vals, 4) && N(one(vals[4])) ? 1 : 0;
+  if (n === 0) throw ERR['#NUM!'];
+  if (rate === 0) return -(pv + fv) / n;
+  const g = (1 + rate) ** n;
+  return -(rate * (pv * g + fv)) / ((1 + rate * type) * (g - 1));
+}, { min: 3, max: 5 });
+// TAKE(array, rows, [columns]): the first rows (or the last ones, with a minus) of a block, like the top 3 of a SORT.
+def('TAKE', (vals) => {
+  const a = asArr(vals[0]);
+  const cut = (list, k) => { if (k === 0) throw ERR['#CALC!']; return k > 0 ? list.slice(0, k) : list.slice(Math.max(0, list.length + k)); };
+  let rows = a.rows;
+  if (given(vals, 1)) rows = cut(rows, I(one(vals[1])));
+  if (given(vals, 2)) { const c = I(one(vals[2])); rows = rows.map((r) => cut(r, c)); }
+  return new Arr(rows);
+}, { min: 2, max: 3 });
 
 export const FUNCTION_NAMES = Object.keys(FUNCTIONS).sort();

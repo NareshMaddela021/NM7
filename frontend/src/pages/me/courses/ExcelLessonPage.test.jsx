@@ -74,7 +74,7 @@ describe('the Excel course page', () => {
     await show('/me/courses/excel', '[data-testid="cx-ch-1"]');
     expect(host.querySelectorAll('.cx-chapter')).toHaveLength(11);
     expect(q('cx-lesson-excel-2-3').getAttribute('href')).toBe('/me/courses/excel/excel-2-3');
-    expect(q('cx-lesson-excel-9-1')).toBeNull(); // chapter 9 comes in E3
+    expect(q('cx-lesson-excel-9-1').getAttribute('href')).toBe('/me/courses/excel/excel-9-1'); // chapter 9 is live (E3)
   });
 });
 

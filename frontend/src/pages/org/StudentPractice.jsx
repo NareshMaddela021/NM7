@@ -23,6 +23,8 @@ import '../../styles/org-practice.css';
 import CollegeContests from './CollegeContests';
 import { IcCap, IcChart, IcDownload, IcLock, IcSearch, IcTarget, IcTrend, IcUsers } from '../../components/icons';
 
+const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', excel: 'Excel' }; // the hardest lessons' course, before the lesson number
+
 export const PRIVACY_LINE = 'Practice data only: points, streaks, topics, course lessons and mock test scores of students who agreed to share with your college. Never resumes, applications, email addresses, code or answers. Views and downloads are written to the Activity log.';
 
 export const STATUS_OPTIONS = [['all', 'All students'], ['active', 'Active this week'], ['ready', 'Placement-ready'], ['quiet', 'Quiet for 14+ days']];
@@ -97,18 +99,18 @@ export function WeakTopics({ topics }) {
 export function CourseProgress({ c }) {
   if (!c) return null;
   return (
-    <MeCard title="Course progress" icon={<IcCap />} sub="nm7 Courses: SQL, step by step and DSA, visually. The hardest lessons took the most Try it runs before the right answer; a lesson shows once 3 students finished it." testid="sp-courses">
+    <MeCard title="Course progress" icon={<IcCap />} sub="nm7 Courses: SQL, step by step, DSA, visually and Excel for data analysts. The hardest lessons took the most Try it runs before the right answer; a lesson shows once 3 students finished it." testid="sp-courses">
       {!c.students ? <Empty compact shape="college" tint="college" title="No lessons finished yet.">Course progress shows here once students finish lessons.</Empty> : (
         <div className="stack g12">
           <span className="small" data-testid="sp-course-line">{num(c.students)} student{c.students === 1 ? '' : 's'} in a course · {c.avgLessons} lessons finished on average</span>
           {c.hardest?.length > 0 && (
             <ol className="sp-bars" data-testid="sp-hardest">
               {c.hardest.map((h) => {
-                const course = String(h.lesson).split('-')[0]; // sql-3-3 or dsa-13-2
+                const course = String(h.lesson).split('-')[0]; // sql-3-3, dsa-13-2 or excel-9-1 (E3)
                 const l = lessonInfo(course, h.lesson);
                 return (
                   <li key={h.lesson} className="sp-bar">
-                    <span className="small sp-bar-l">{l ? `${course.toUpperCase()} ${l.chapter}.${l.n} ${l.title}` : h.lesson}</span>
+                    <span className="small sp-bar-l">{l ? `${COURSE_NAME[course] || course} ${l.chapter}.${l.n} ${l.title}` : h.lesson}</span>
                     <span className="small sp-bar-v">{h.avgTries} runs <span className="xs muted">· {h.students} students</span></span>
                   </li>
                 );

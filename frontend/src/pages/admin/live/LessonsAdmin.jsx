@@ -1,7 +1,8 @@
 // Admin -> Practice -> Courses (nm7 Courses K3; backend app/lessons/admin.py, "jobs" access, every change audit
 // logged). Every course with its live lessons in order: students who finished each one, the average Try it runs, the
-// drop-off from the lesson before, Hidden, and the fields with edited words (SQL and DSA, visually). Open a lesson to
-// preview it (its steps, SQL and Try it (a DSA lesson's in Python), with the edited words laid over the file) and to:
+// drop-off from the lesson before, Hidden, and the fields with edited words (SQL, DSA, visually, and Excel). Open a
+// lesson to preview it (its steps, SQL and Try it (a DSA lesson's in Python; an Excel lesson's: the cell and the right
+// formula, E3), with the edited words laid over the file) and to:
 //  - Hide it: it disappears for students (course page, links, Daily practice) and everyone's progress is kept.
 //  - Edit its words: title, goal, step titles and narration, Guess questions and replies, recap lines, key points, Try it's task
 //    and hints. Never the SQL, tables or expected rows (the server refuses those paths), so the checked results stay
@@ -18,6 +19,8 @@ import '../../../styles/admin-jobs.css';
 
 /** Try it's solution to preview: SQL's is one query; a DSA lesson's is code per language (Python shown). */
 export const solutionText = (s) => (typeof s === 'string' ? s : s?.python || '');
+/** Try it's right answer to preview: the solution, or an Excel lesson's formula with its cell ("G2 to G4: =SUMIF(...)", E3). */
+export const tryItText = (t) => (t?.cell ? `${t.cell}${t.fill ? ` to ${t.fill}` : ''}: ${t.solution}` : solutionText(t?.solution));
 
 /** "40%" or a dash. */
 const share = (v) => (v === null || v === undefined ? '—' : `${v}%`);
@@ -53,7 +56,7 @@ function Preview({ lesson }) {
       </ol>
       <div className="stack g4"><strong className="small">Recap</strong><ul style={{ margin: 0, paddingLeft: 18 }}>{lesson.recap.map((r) => <li key={r} className="small">{r}</li>)}</ul></div>
       {lesson.keyPoints?.length > 0 && <div className="stack g4" data-testid="ad-ls-keypoints"><strong className="small">Key points</strong><ul style={{ margin: 0, paddingLeft: 18 }}>{lesson.keyPoints.map((k) => <li key={k} className="small">{k}</li>)}</ul></div>}
-      {lesson.tryIt && <div className="stack g4"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.task}</span><pre className="px-pre xs" style={{ margin: 0 }} data-testid="ad-ls-solution">{solutionText(lesson.tryIt.solution)}</pre></div>}
+      {lesson.tryIt && <div className="stack g4"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.task}</span><pre className="px-pre xs" style={{ margin: 0 }} data-testid="ad-ls-solution">{tryItText(lesson.tryIt)}</pre></div>}
     </div>
   );
 }
@@ -106,7 +109,7 @@ export function LiveLessons() {
   const [open, setOpen] = useState(null);
   return (
     <div className="adx stack g16">
-      <PageHead title="Courses" sub="nm7 Courses: completion and drop-off per lesson. Preview a lesson, hide it, or edit its words (never its SQL or rows)." />
+      <PageHead title="Courses" sub="nm7 Courses: completion and drop-off per lesson. Preview a lesson, hide it, or edit its words (never its SQL, formulas or rows)." />
       <Loading st={st}>{(d) => {
         if (open) {
           return <One id={open.id} course={open.course} ov={d.overrides[open.id]} onBack={() => setOpen(null)} onSaved={st.reload} />;
