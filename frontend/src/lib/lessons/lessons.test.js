@@ -6,7 +6,8 @@
 //   - every table on screen holds the real rows (after the step's UPDATE, if it has one);
 //   - a Guess with `verify`: its right option is the value the query returns;
 //   - Try it: the solution gives the expected rows, the starter runs and is wrong, and the common mistake has its hint;
-//   - Practise: 3 existing nm7 SQL problems.
+//   - Practise: 3 existing nm7 SQL problems;
+//   - Key points: 2 to 4 per lesson (the lesson page's right column).
 // K2 adds its lessons as files; this test picks them up with no change.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -66,6 +67,23 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     expect(TOPICS.topics.map((t) => t.id)).toContain(lesson.topic);
     expect(lesson.goal?.length).toBeGreaterThan(20);
     expect(lesson.recap?.length).toBeGreaterThan(0);
+  });
+
+  it('has 2 to 4 key points (the lesson page\'s Key points), an optional level, and a video only in its shape', () => {
+    expect(Array.isArray(lesson.keyPoints), 'keyPoints').toBe(true);
+    expect(lesson.keyPoints.length).toBeGreaterThanOrEqual(2);
+    expect(lesson.keyPoints.length).toBeLessThanOrEqual(4);
+    expect(new Set(lesson.keyPoints).size).toBe(lesson.keyPoints.length);
+    for (const k of lesson.keyPoints) {
+      expect(typeof k).toBe('string');
+      expect(k.trim().length, k).toBeGreaterThan(15);
+      expect(k.length, k).toBeLessThanOrEqual(140);
+    }
+    if (lesson.level !== undefined) expect(['beginner', 'intermediate', 'advanced']).toContain(lesson.level);
+    if (lesson.video) {
+      expect(typeof lesson.video.src).toBe('string');
+      expect(lesson.video.src.startsWith('/'), 'a video is served by nm7').toBe(true);
+    }
   });
 
   it('has a label, title and text on every step, and at least one Guess with 2 to 4 options', () => {

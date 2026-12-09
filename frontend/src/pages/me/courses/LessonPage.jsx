@@ -1,24 +1,33 @@
-// nm7 Courses: one lesson (/me/courses/:course/:lesson), about 5 minutes. The top bar: 1 Watch, 2 Guess, 3 Try it,
-// 4 Practise.
-// Watch: 4 to 7 animated steps (lib/lessons/engine.js plays them, lib/lessons/player.js decides what may happen):
+// nm7 Courses: one lesson (/me/courses/:course/:lesson), about 5 minutes. Header: the breadcrumb (Courses > the
+// course > Chapter N > Lesson n of m, n of m inside the chapter), the title and chips (level, minutes, +5 points).
+// The top step bar: Step through (at your own pace), Try it (1 small query), Practise (3 nm7 problems); each turns
+// green when done, and Back / Next: <step> sit under each step. A hidden first step, Video, is there only when the
+// lesson's data has a video (none yet: nothing is rendered). The right column (LessonSide.jsx, below on phones):
+// Your progress, the chapter's lessons and quiz row, Key points.
+// Step through: 4 to 7 animated steps (lib/lessons/engine.js plays them, lib/lessons/player.js decides what may happen):
 // Back, Next, step chips (only reached steps are clickable), Play all, Replay step, Start again. Each step plays only
 // its new part; earlier parts are shown at their end state. Each step has a label: Concept, Result, Your guess or
 // Trap. A Guess step blocks Next until it is answered and says right or wrong. prefers-reduced-motion shows the same
 // steps without movement.
-// Try it (once Watch is done): a tiny query in the SQL practice editor and runner (TryIt.jsx), checked against the
-// expected rows, with a hint for the common mistake. Right finishes the lesson: 5 points once (backend
-// app/lessons/router.py), an activity for the streak and the grid.
-// Practise: 3 existing nm7 SQL problems on the topic.
+// Try it (once Step through is done): a tiny query in the SQL practice editor and runner (TryIt.jsx), checked against
+// the expected rows, with a hint for the common mistake. Right opens Practise.
+// Practise: 3 existing nm7 SQL problems on the topic, each with Solve (the normal SQL problem page). Once Try it is
+// right and at least 1 of them is solved, the lesson completes: 5 points once (backend app/lessons/router.py, which
+// checks the solve too), an activity for the streak and the grid. Step through and Try it are remembered in this
+// browser (lib/lessons/marks.js) so coming back from a problem page finds Practise still open.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcLock, IcPause, IcPlay, IcRefresh, IcUndo, IcX } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
-import { PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
-import { coursePath, courseById, lessonPath, loadLesson, nextLesson, withOverrides } from '../../../lib/lessons';
+import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
+import { POINTS_PER_LESSON, coursePath, courseById, lessonPath, loadLesson, nextLesson, withOverrides } from '../../../lib/lessons';
 import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/store';
+import { getMarks, setMark } from '../../../lib/lessons/marks';
 import { useCourseT } from '../../../lib/lessons/strings';
+import { useCoding } from '../../../lib/codingStore';
 import Scene from './Scene';
+import LessonSide from './LessonSide';
 import TryIt from './TryIt';
 import Practise from './Practise';
 import '../../../styles/courses.css';
@@ -125,11 +134,11 @@ function Watch({ lesson, states, p, dispatch, t }) {
         <button type="button" className="btn btn-ink cx-next" onClick={() => dispatch({ type: 'next' })} disabled={!canNext(p, lesson)} data-testid="cx-next">{t('cx.nextStep')}<IcArrowRight size={16} /></button>
       </div>
       {g && !v && <p className="xs muted cx-wait" data-testid="cx-wait">{t('cx.answerFirst')}</p>}
-      <ol className="cx-chips" aria-label="Steps">
+      <ol className="cx-chips" aria-label={t('cx.steps')}>
         {chips(p, lesson).map((c) => (
           <li key={c.n}>
             <button type="button" className="cx-chip" data-state={c.state} aria-current={c.state === 'now' ? 'step' : undefined} disabled={!c.clickable} onClick={() => dispatch({ type: 'go', to: c.n - 1 })} data-testid={`cx-chip-${c.n}`}>
-              <span className="cx-chip-n">{c.state === 'locked' ? <IcLock size={12} label="Not reached yet" /> : c.n}</span>
+              <span className="cx-chip-n">{c.state === 'locked' ? <IcLock size={12} label={t('cx.notReached')} /> : c.n}</span>
               <span className="cx-chip-l">{LABELS[c.label]}</span>
             </button>
           </li>
@@ -139,10 +148,13 @@ function Watch({ lesson, states, p, dispatch, t }) {
   );
 }
 
-const PARTS = [['watch', 'cx.watch'], ['guess', 'cx.guess'], ['try', 'cx.try'], ['practise', 'cx.practise']];
+const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
+const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
+const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
 export default function LessonPage() {
   const { course: courseId, lesson: lessonId } = useParams();
+  const t = useCourseT();
   const course = courseById(courseId);
   const [lesson, setLesson] = useState(undefined);
   useEffect(() => {
@@ -151,16 +163,49 @@ export default function LessonPage() {
     Promise.all([loadLesson(courseId, lessonId), loadOverrides()]).then(([l]) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
     return () => { on = false; };
   }, [courseId, lessonId]);
-  if (lesson === undefined) return <p className="muted" role="status">Loading the lesson...</p>;
+  if (lesson === undefined) return <p className="muted" role="status">{t('cx.loading')}</p>;
   if (!lesson || !course) {
     return (
       <div className="stack g12">
-        <Link className="px-back" to="/me/courses"><IcArrowLeft size={16} />Courses</Link>
-        <p className="mcard mcard-tight" role="alert">This lesson isn't here yet.</p>
+        <Link className="px-back" to="/me/courses"><IcArrowLeft size={16} />{t('cx.title')}</Link>
+        <p className="mcard mcard-tight" role="alert">{t('cx.notHere')}</p>
       </div>
     );
   }
   return <Lesson key={lesson.id} lesson={lesson} course={course} />;
+}
+
+/** The hidden first step: a lesson's own video (served by nm7), shown only when its data has one. */
+function VideoPart({ lesson, t }) {
+  const v = lesson.video;
+  return (
+    <section className="mcard cx-video" aria-labelledby="cx-video-h" data-testid="cx-video">
+      <h2 className="mcard-title" id="cx-video-h">{v.title || t('cx.video')}</h2>
+      <video className="cx-video-el" controls preload="metadata" src={v.src} poster={v.poster || undefined}>
+        {v.captions && <track kind="captions" src={v.captions} srcLang="en" label="English" default />}
+      </video>
+    </section>
+  );
+}
+
+/** Lesson complete: +5 points (when they were given now or before), the streak kept, Next lesson, Back to course. */
+function Complete({ t, points, next, course }) {
+  return (
+    <section className="mcard mcard-accent cx-complete" role="status" data-testid="cx-complete">
+      <span className="cx-complete-ic"><IcCheckCircle size={28} /></span>
+      <div className="stack g8">
+        <h2 className="mcard-title">{t('cx.complete')}</h2>
+        <div className="cx-head-chips">
+          {points > 0 && <span className="mchip mchip-ok" data-testid="cx-complete-points"><IcStar size={14} />{t('cx.points', { n: points })}</span>}
+          <span className="mchip mchip-warn"><IcFlame size={14} />{t('cx.streak')}</span>
+        </div>
+        <div className="cx-controls">
+          {next && <Link className="btn btn-ink" to={lessonPath(course.id, next.id)} data-testid="cx-next-lesson">{t('cx.nextLesson')}: {next.title}<IcArrowRight size={16} /></Link>}
+          <Link className="btn btn-outline" to={coursePath(course.id)} data-testid="cx-back-course">{t('cx.backCourse')}</Link>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function Lesson({ lesson, course }) {
@@ -168,61 +213,130 @@ function Lesson({ lesson, course }) {
   const toast = useToast();
   const states = useMemo(() => buildStates(lesson), [lesson]);
   const [p, dispatch] = useReducer(useMemo(() => playerReducer(lesson), [lesson]), undefined, initPlayer);
-  const [part, setPart] = useState('watch');
-  const [solved, setSolved] = useState(false);
+  const marks = useMemo(() => getMarks(lesson.id), [lesson.id]);
+  const parts = lessonParts(lesson);
+  const [part, setPart] = useState(() => (marks.tried ? 'practise' : parts[0]));
+  const [tried, setTried] = useState(marks.tried);
+  const [videoSeen, setVideoSeen] = useState(false);
+  const tries = useRef(marks.tries || 0);
+  const [save, setSave] = useState({ state: 'idle' }); // idle | saving | saved { points } | failed { msg }
   const progress = useLessons();
+  const coding = useCoding();
   const wasDone = !!progress.done[lesson.id];
-  const done = watchDone(p, lesson);
-  const bar = topBar({ p, lesson, part, tried: solved || wasDone });
+  const watched = watchDone(p, lesson) || marks.watched;
+  const complete = wasDone || save.state === 'saved';
+  const bar = topBar({ p, lesson, part, watched, tried, complete, videoSeen });
+  const stepsDone = CORE_PARTS.filter((k) => bar[k].done).length;
   const next = nextLesson(course.id, lesson.id);
+  const ch = course.chapters[lesson.chapter - 1];
+  const level = LEVELS.includes(lesson.level) ? lesson.level : 'beginner';
+  const solvedHere = lesson.practice.filter((id) => (coding.solved || []).includes(id));
   const head = useRef(null);
+  useEffect(() => { if (watchDone(p, lesson)) setMark(lesson.id, { watched: true }); }, [p, lesson]);
   const go = (k) => {
-    if (k === 'guess') { const g = lesson.steps.findIndex((s) => s.guess); setPart('watch'); if (g >= 0 && g <= p.reached) dispatch({ type: 'go', to: g }); return; }
+    if (!bar[k]?.open) return;
+    if (part === 'video') setVideoSeen(true);
     setPart(k);
     head.current?.scrollIntoView?.({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
-  const open = (k) => k === 'watch' || k === 'guess' || done || wasDone;
-  const onSolved = useCallback(async (tries) => {
-    setSolved(true);
+  const onSolved = useCallback((n) => {
+    tries.current = n;
+    setTried(true);
+    setMark(lesson.id, { tried: true, tries: n });
+  }, [lesson.id]);
+  const finish = useCallback(async () => {
+    setSave({ state: 'saving' });
     try {
-      const r = await finishLesson(lesson.id, tries);
-      if (r?.points) toast?.(`Lesson done. ${t('cx.points', { n: r.points })}`);
-      progress.reload();
-    } catch { toast?.('Your answer is right, but the lesson could not be saved. Check your connection.'); }
+      const r = await finishLesson(lesson.id, tries.current);
+      setSave({ state: 'saved', points: r?.points || 0 });
+      if (r?.points) toast?.(`${t('cx.complete')}. ${t('cx.points', { n: r.points })}`);
+      progress.reload?.();
+    } catch (e) {
+      setSave({ state: 'failed', msg: e?.code === 'practice_first' ? t('cx.practiseFirst') : t('cx.saveFailed') });
+    }
   }, [lesson.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the lesson completes once Try it is right and at least 1 of the 3 practice problems is solved
+  useEffect(() => {
+    if (!wasDone && !progress.loading && tried && solvedHere.length > 0 && save.state === 'idle') finish();
+  }, [wasDone, progress.loading, tried, solvedHere.length, save.state, finish]);
+  const i = parts.indexOf(part);
+  const prev = parts[i - 1];
+  const after = parts[i + 1];
+  // points shown in the completion box: given now, or earned before (a lesson's points are given once)
+  const shownPoints = save.state === 'saved' ? save.points : wasDone ? POINTS_PER_LESSON : 0;
   return (
     <div className="stack g16 cx-page" ref={head}>
-      <Link className="px-back" to={coursePath(course.id)}><IcArrowLeft size={16} />{course.title}</Link>
       <header className="cx-lesson-head">
-        <span className="mkicker">Chapter {lesson.chapter} · Lesson {lesson.n} · {lesson.minutes} min</span>
+        <nav aria-label={t('cx.crumbs')}>
+          <ol className="cx-crumbs" data-testid="cx-crumbs">
+            <li><Link to="/me/courses">{t('cx.title')}</Link></li>
+            <li><IcChevronRight size={14} className="cx-sep" /><Link to={coursePath(course.id)}>{course.title}</Link></li>
+            <li><IcChevronRight size={14} className="cx-sep" /><Link to={coursePath(course.id)}>{t('cx.chapterN', { n: lesson.chapter })}</Link></li>
+            <li aria-current="page"><IcChevronRight size={14} className="cx-sep" />{t('cx.lessonOf', { n: lesson.n, m: ch?.lessons.length || lesson.n })}</li>
+          </ol>
+        </nav>
         <h1 className="display me-h1 cx-h1">{lesson.title}</h1>
         <p className="small muted cx-goal">{lesson.goal}</p>
+        <div className="cx-head-chips" data-testid="cx-head-chips">
+          <span className="mchip mchip-accent">{t(`cx.lvl.${level}`)}</span>
+          <span className="mchip mchip-neutral"><IcClock size={14} />{t('cx.minutes', { n: lesson.minutes })}</span>
+          <span className="mchip mchip-ok"><IcStar size={14} />{t('cx.points', { n: POINTS_PER_LESSON })}</span>
+        </div>
       </header>
-      <nav className="cx-topbar" aria-label="Lesson parts">
-        <ol>
-          {PARTS.map(([k, label], i) => (
+      <nav className="cx-topbar" aria-label={t('cx.lessonSteps')}>
+        <ol style={{ '--parts': parts.length }}>
+          {parts.map((k, n) => (
             <li key={k}>
-              <button type="button" data-state={bar[k]} aria-current={bar[k] === 'now' ? 'step' : undefined} disabled={!open(k)} onClick={() => go(k)} data-testid={`cx-part-${k}`}>
-                <span className="cx-part-n">{bar[k] === 'done' ? <IcCheck size={14} label="Done" /> : i + 1}</span>{t(label)}
+              <button type="button" data-state={bar[k].state} data-done={bar[k].done || undefined} aria-current={bar[k].state === 'now' ? 'step' : undefined} disabled={!bar[k].open} onClick={() => go(k)} data-testid={`cx-part-${k}`}>
+                <span className="cx-part-n">{bar[k].done ? <IcCheck size={14} label={t('cx.doneMark')} /> : n + 1}</span>
+                <span className="cx-part-t"><span className="cx-part-l">{t(PART_NAME[k])}</span><span className="cx-part-s">{t(PART_SUB[k])}</span></span>
               </button>
             </li>
           ))}
         </ol>
       </nav>
-      {part === 'watch' && (
-        <>
-          <Watch lesson={lesson} states={states} p={p} dispatch={dispatch} t={t} />
-          {done && (
-            <section className="mcard mcard-accent cx-recap" data-testid="cx-recap">
-              <h2 className="mcard-title">{t('cx.recap')}</h2>
-              <ul>{lesson.recap.map((r) => <li key={r}><IcCheckCircle size={16} /><span>{r}</span></li>)}</ul>
-              <button type="button" className="btn btn-ink cx-self" onClick={() => go('try')} data-testid="cx-to-try">{t('cx.toTry')}<IcArrowRight size={16} /></button>
-            </section>
+      <div className="cx-layout">
+        <div className="cx-main stack g16">
+          {part === 'video' && <VideoPart lesson={lesson} t={t} />}
+          {part === 'watch' && (
+            <>
+              <Watch lesson={lesson} states={states} p={p} dispatch={dispatch} t={t} />
+              {watchDone(p, lesson) && (
+                <section className="mcard mcard-accent cx-recap" data-testid="cx-recap">
+                  <h2 className="mcard-title">{t('cx.recap')}</h2>
+                  <ul>{lesson.recap.map((r) => <li key={r}><IcCheckCircle size={16} /><span>{r}</span></li>)}</ul>
+                </section>
+              )}
+            </>
           )}
-        </>
-      )}
-      {part === 'try' && <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={solved || wasDone} onNext={() => go('practise')} />}
-      {part === 'practise' && <Practise lesson={lesson} t={t} next={next} course={course} lessonPath={lessonPath} />}
+          {part === 'try' && <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}
+          {part === 'practise' && (
+            <>
+              <Practise lesson={lesson} t={t} solved={coding.solved || []} />
+              {save.state === 'saving' && <p className="small muted" role="status">{t('cx.saving')}</p>}
+              {save.state === 'failed' && (
+                <p className="cx-feedback cx-feedback-wrong" role="alert" data-testid="cx-save-failed">
+                  <span>{save.msg}</span>
+                  <button type="button" className="btn btn-outline" onClick={finish}>{t('cx.retry')}</button>
+                </p>
+              )}
+              {complete && <Complete t={t} points={shownPoints} next={next} course={course} />}
+            </>
+          )}
+          <div className="cx-controls cx-stepnav" data-testid="cx-stepnav">
+            {prev
+              ? <button type="button" className="btn btn-outline" onClick={() => go(prev)} data-testid="cx-nav-back"><IcArrowLeft size={16} />{t('cx.toCourse')}</button>
+              : <Link className="btn btn-outline" to={coursePath(course.id)} data-testid="cx-nav-back"><IcArrowLeft size={16} />{t('cx.toCourse')}</Link>}
+            {after && (
+              <button type="button" className="btn btn-ink cx-next" onClick={() => go(after)} disabled={!bar[after].open} data-testid="cx-nav-next">
+                {t('cx.nextTo', { s: t(PART_NAME[after]) })}<IcArrowRight size={16} />
+              </button>
+            )}
+          </div>
+          {after === 'practise' && !bar.practise.open && <p className="xs muted cx-wait" data-testid="cx-practise-locked">{t('cx.practiseLocked')}</p>}
+        </div>
+        <LessonSide course={course} lesson={lesson} done={progress.done} stepsDone={stepsDone} stepsTotal={CORE_PARTS.length} quizzes={progress.quizzes} t={t} />
+      </div>
     </div>
   );
 }

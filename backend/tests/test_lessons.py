@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core.db import COLLECTIONS, LESSON_PROGRESS, POINTS_DAYS, POINTS_LEDGER
+from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_PROGRESS, POINTS_DAYS, POINTS_LEDGER
 from app.core.errors import ApiError
 from app.core.time import IST
 from app.lessons import catalog as C
@@ -42,6 +42,19 @@ def test_the_live_lessons_are_the_lesson_files():
         assert [x for x in planned if x in ids] == list(ids)  # in course order
 
 
+def test_the_practice_problems_are_the_lesson_files():
+    for course, ids in C.LESSONS.items():
+        for lid in ids:
+            lesson = json.loads((CONTENT / course / "lessons" / f"{lid}.json").read_text(encoding="utf-8"))
+            assert C.PRACTICE[lid] == tuple(lesson["practice"]), lid
+            assert len(set(C.PRACTICE[lid])) == 3, lid
+    assert set(C.PRACTICE) == {x for ids in C.LESSONS.values() for x in ids}
+
+
+def solve(db, pid: str, solved: bool = True) -> None:
+    db[CODING_PROGRESS].docs[f"{UID}:{pid}"] = {"_id": f"{UID}:{pid}", "user_id": UID, "pid": pid, "solved": solved}
+
+
 def test_points_rules():
     assert P.LESSON == 5 and "lesson" in P.SOURCES
     assert C.course_of("sql-3-3") == "sql"
@@ -71,8 +84,25 @@ async def test_lesson_points_stay_inside_the_300_cap():
     assert db[POINTS_DAYS].docs[f"{UID}:{DAY}"]["count"] == 61  # still an activity
 
 
+async def test_finish_needs_one_practice_problem_solved():
+    db = FakeDB()
+    with pytest.raises(ApiError) as e:
+        await L.finish("sql-1-1", L.DoneIn(), AUTH, db)
+    assert e.value.status == 409 and e.value.code == "practice_first"
+    solve(db, C.PRACTICE["sql-1-1"][0], solved=False)  # tried, not solved
+    solve(db, C.PRACTICE["sql-1-2"][2])  # another lesson's problem (sql-select-e16 is not one of sql-1-1's)
+    solve(db, "sql-joins-e11")
+    with pytest.raises(ApiError):
+        await L.finish("sql-1-1", L.DoneIn(), AUTH, db)
+    assert f"{UID}:sql-1-1" not in db[LESSON_PROGRESS].docs and not db[POINTS_LEDGER].docs
+    solve(db, C.PRACTICE["sql-1-1"][2])  # any one of the three is enough
+    r = await L.finish("sql-1-1", L.DoneIn(), AUTH, db)
+    assert r["first"] is True and r["points"] == 5
+
+
 async def test_finish_endpoint_saves_once_and_reports_progress():
     db = FakeDB()
+    solve(db, C.PRACTICE["sql-1-1"][1])
     r = await L.finish("sql-1-1", L.DoneIn(tries=2), AUTH, db)
     assert r["first"] is True and r["points"] == 5
     assert r["courses"]["sql"]["done"] == 1 and r["courses"]["sql"]["total"] == 60

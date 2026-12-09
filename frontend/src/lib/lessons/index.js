@@ -26,7 +26,7 @@ export function setOverrides(o) {
   OVERRIDES.text = o?.text && typeof o.text === 'object' ? o.text : {};
 }
 export const isHidden = (id) => OVERRIDES.hidden.has(id);
-export const TEXT_PATH = /^(title|goal|recap\.\d{1,2}|steps\.\d{1,2}\.(title|text)|steps\.\d{1,2}\.guess\.(question|right|wrong)|tryIt\.(task|hint)|tryIt\.hints\.\d{1,2}\.text)$/;
+export const TEXT_PATH = /^(title|goal|recap\.\d{1,2}|keyPoints\.\d{1,2}|steps\.\d{1,2}\.(title|text)|steps\.\d{1,2}\.guess\.(question|right|wrong)|tryIt\.(task|hint)|tryIt\.hints\.\d{1,2}\.text)$/;
 
 /** The lesson with edited words laid over it (a copy; the file's object is never changed). A path counts only when
  *  it is a TEXT_PATH and the lesson already has words (a string) there. */

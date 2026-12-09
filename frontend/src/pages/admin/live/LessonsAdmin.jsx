@@ -3,7 +3,7 @@
 // drop-off from the lesson before, Hidden, and the fields with edited words. Open a lesson to preview it (its steps,
 // SQL and Try it, with the edited words laid over the file) and to:
 //  - Hide it: it disappears for students (course page, links, Daily practice) and everyone's progress is kept.
-//  - Edit its words: title, goal, step titles and narration, Guess questions and replies, recap lines, Try it's task
+//  - Edit its words: title, goal, step titles and narration, Guess questions and replies, recap lines, key points, Try it's task
 //    and hints. Never the SQL, tables or expected rows (the server refuses those paths), so the checked results stay
 //    true. An empty box puts the file's words back.
 // Lessons are files keyed by id (frontend/src/content/courses); the overrides are laid over them by id.
@@ -49,6 +49,7 @@ function Preview({ lesson }) {
         ))}
       </ol>
       <div className="stack g4"><strong className="small">Recap</strong><ul style={{ margin: 0, paddingLeft: 18 }}>{lesson.recap.map((r) => <li key={r} className="small">{r}</li>)}</ul></div>
+      {lesson.keyPoints?.length > 0 && <div className="stack g4" data-testid="ad-ls-keypoints"><strong className="small">Key points</strong><ul style={{ margin: 0, paddingLeft: 18 }}>{lesson.keyPoints.map((k) => <li key={k} className="small">{k}</li>)}</ul></div>}
       {lesson.tryIt && <div className="stack g4"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.task}</span><pre className="px-pre xs" style={{ margin: 0 }}>{lesson.tryIt.solution}</pre></div>}
     </div>
   );

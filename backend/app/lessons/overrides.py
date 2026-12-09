@@ -3,9 +3,9 @@ files (frontend/src/content/courses/<course>/lessons/<id>.json); MongoDB lesson_
 
   hidden   the lesson disappears for students (course page, links, Daily practice, a "done" for it is refused), and
            everyone's progress on it is kept: un-hiding brings it back as it was
-  text     edited words, as {path: words}: only the paths in TEXT_PATHS (title, goal, recap lines, step titles and
-           narration, a Guess's question and its right / wrong lines, Try it's task and hints). Never the SQL, the
-           tables, a Guess's options or answer, Try it's starter, solution or expected rows: those are what
+  text     edited words, as {path: words}: only the paths in TEXT_PATHS (title, goal, recap lines, key points, step
+           titles and narration, a Guess's question and its right / wrong lines, Try it's task and hints). Never the
+           SQL, the tables, a Guess's options or answer, Try it's starter, solution or expected rows: those are what
            lessons.test.js runs in sql.js, so the checked results stay true whatever an admin types. The browser
            applies a path only where the lesson already has words there (lib/lessons applyText), so an edit can
            never add a step, a line or a field.
@@ -21,7 +21,7 @@ from typing import Any
 from app.core.db import LESSON_OVERRIDES
 
 TEXT_PATHS = re.compile(
-    r"^(title|goal|recap\.\d{1,2}|steps\.\d{1,2}\.(title|text)|steps\.\d{1,2}\.guess\.(question|right|wrong)"
+    r"^(title|goal|recap\.\d{1,2}|keyPoints\.\d{1,2}|steps\.\d{1,2}\.(title|text)|steps\.\d{1,2}\.guess\.(question|right|wrong)"
     r"|tryIt\.(task|hint)|tryIt\.hints\.\d{1,2}\.text)$"
 )
 MAX_WORDS = 2000  # characters in one field

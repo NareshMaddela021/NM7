@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.college import practice_rules as PR
-from app.core.db import COLLECTIONS, LESSON_OVERRIDES, LESSON_PROGRESS
+from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_OVERRIDES, LESSON_PROGRESS
 from app.core.errors import ApiError
 from app.core.time import IST
 from app.lessons import admin as A
@@ -98,7 +98,7 @@ def test_every_text_path_of_the_real_lessons_is_a_word_field():
         for path, value in leaves(json.loads(f.read_text(encoding="utf-8"))):
             if O.TEXT_PATHS.match(path):
                 seen += 1
-                assert path.split(".")[-1] in WORD_FIELDS or path.startswith("recap."), path
+                assert path.split(".")[-1] in WORD_FIELDS or path.startswith(("recap.", "keyPoints.")), path
                 assert isinstance(value, str), path
             for word in ("sql", "exec", "solution", "starter", "expect", "rows", "columns", "options", "answer",
                          "verify", "when", "tables"):  # fmt: skip
@@ -150,6 +150,8 @@ async def test_admin_hides_and_edits_and_every_change_is_audited(audited):
 
 async def test_a_hidden_lesson_disappears_and_keeps_progress(audited):
     db = FakeDB()
+    pid = C.PRACTICE["sql-1-1"][0]  # a lesson is done once one of its practice problems is solved
+    db[CODING_PROGRESS].docs[f"{UID}:{pid}"] = {"_id": f"{UID}:{pid}", "user_id": UID, "pid": pid, "solved": True}
     await L.finish("sql-1-1", L.DoneIn(tries=1), AUTH, db)
     await A.save("sql-1-1", A.LessonIn(hidden=True), None, db, ADMIN)
     assert (await L.overrides(AUTH, db))["hidden"] == ["sql-1-1"]

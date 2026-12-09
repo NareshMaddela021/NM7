@@ -119,6 +119,8 @@ describe('Admin overrides', () => {
       'tryIt.starter': 'x',
       'steps.99.text': 'a step that is not there',
       'recap.99': 'a line that is not there',
+      'keyPoints.1': 'An edited key point.',
+      'keyPoints.9': 'a key point that is not there',
       ['__proto__']: 'x',
       'constructor.prototype.x': 'x',
     };
@@ -131,6 +133,8 @@ describe('Admin overrides', () => {
     expect(out.goal).toBe('A new goal.');
     expect(out.steps[0].text).toBe('New narration.');
     expect(out.steps[g].guess.question).toBe('A new question?');
+    expect(out.keyPoints[1]).toBe('An edited key point.');
+    expect(out.keyPoints).toHaveLength(L33.keyPoints.length);
     const checked = (l) => JSON.stringify({ tables: l.tables, sql: l.steps.map((s) => [s.sql, s.exec, s.actions, s.guess?.options, s.guess?.answer, s.guess?.verify, s.reveal]), tryIt: [l.tryIt.starter, l.tryIt.solution, l.tryIt.expect, l.tryIt.ordered, l.tryIt.hints.map((h) => h.when)], steps: l.steps.length, recap: l.recap.length });
     expect(checked(out)).toBe(checked(L33));
     expect(({}).x).toBeUndefined();
