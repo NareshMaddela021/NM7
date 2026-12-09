@@ -29,3 +29,8 @@ The stored shapes (collections in app/core/db.py):
   contest_entries        the final row per person {_id = contest:user, rank, score, solved, time, disqualified, ...}
   contest_flags          copy-check flags for admin review {contest_id, users, pid, similarity, tabs, state, reason}
 """
+
+# C2's kinds and sources ("aptitude", "sql") register on import of the package, so anything that looks a source up
+# (the importer CLI, the Admin publish gate) finds them without importing their modules itself.
+from app.contests import sprint as _sprint  # noqa: E402, F401
+from app.contests import sqlchallenge as _sqlchallenge  # noqa: E402, F401

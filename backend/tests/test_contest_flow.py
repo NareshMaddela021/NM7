@@ -14,6 +14,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.contests import board as B
+from app.contests import kinds as K
 from app.contests import rules as RU
 from app.contests import service as SV
 from app.contests import sources as SR
@@ -114,7 +115,7 @@ async def people(db):
 
 
 async def published(db, at):
-    assert await SV.ensure_weekly(db, at) == 1
+    assert await SV.ensure_weekly(db, at) == len(K.weekly())  # every weekly kind's draft (C2 adds two)
     await add_fake_problems(db, CID, at)
     await db[CONTESTS].update_one({"_id": CID}, {"$set": {"status": "published"}})
     return await db[CONTESTS].find_one({"_id": CID})
@@ -130,7 +131,7 @@ def test_weekly_contest_is_made_empty_and_problems_are_hidden_until_start(env):
     async def go():
         before = START - timedelta(days=3)
         await people(db)
-        assert await SV.ensure_weekly(db, before) == 1 and await SV.ensure_weekly(db, before) == 0
+        assert await SV.ensure_weekly(db, before) == len(K.weekly()) and await SV.ensure_weekly(db, before) == 0
         c = await db[CONTESTS].find_one({"_id": CID})
         assert c["status"] == "draft" and c["title"] == "Weekly Coding Contest, 13 Dec 2026" and c["kind"] == "coding"
         assert await SV.problems_of(db, CID) == []  # an empty draft: Admin enters or imports the problems
