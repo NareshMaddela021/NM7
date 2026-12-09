@@ -1,0 +1,228 @@
+{
+  "id": "dsa-11-3",
+  "course": "dsa",
+  "chapter": 11,
+  "n": 3,
+  "title": "BFS levels",
+  "minutes": 5,
+  "topic": "trees",
+  "goal": "Visit a tree level by level with a queue, and use the queue size to know where each level ends.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"treeLevels","input":{"values":[3,9,20,null,null,15,7]}},
+    "trap": {"algo":"treeLevels","input":{"values":[3,9,20,null,null,15,7]},"variant":"liveSize"}
+  },
+  "race": {"mine":"Queue, level by level","simple":"Depth first with a depth number","unit":"nodes visited","other":5},
+  "code": {
+    "plain": [
+      ["start","Put the root in a queue"],
+      [null,"While the queue is not empty:"],
+      ["level","    size = how many nodes are in the queue right now: exactly this level"],
+      ["visit","    Repeat size times: take the front node, add its children at the back"],
+      ["store","    Save this level"],
+      ["done","Every level, top to bottom"]
+    ],
+    "python": [
+      ["start","queue, levels = deque([root]), []"],
+      [null,"while queue:"],
+      ["level","    size = len(queue)               # fixed before the loop"],
+      [null,"    level = []"],
+      [null,"    for _ in range(size):"],
+      [
+        "visit",
+        "        node = queue.popleft(); level.append(node.val); queue.extend(c for c in (node.left, node.right) if c)"
+      ],
+      ["store","    levels.append(level)"],
+      ["done","print(levels)"]
+    ],
+    "java": [
+      [
+        "start",
+        "ArrayDeque<Node> q = new ArrayDeque<>(List.of(root)); List<List<Long>> levels = new ArrayList<>();"
+      ],
+      [null,"while (!q.isEmpty()) {"],
+      ["level","    int size = q.size();             // fixed before the loop"],
+      [null,"    List<Long> level = new ArrayList<>();"],
+      [null,"    for (int i = 0; i < size; i++) {"],
+      [
+        "visit",
+        "        Node node = q.poll(); level.add(node.val); if (node.left != null) q.add(node.left); if (node.right != null) q.add(node.right);"
+      ],
+      [null,"    }"],
+      ["store","    levels.add(level);"],
+      [null,"}"],
+      ["done","System.out.println(levels);"]
+    ],
+    "cpp": [
+      ["start","queue<Node*> q; q.push(root); vector<vector<long long>> levels;"],
+      [null,"while (!q.empty()) {"],
+      ["level","    int size = q.size();             // fixed before the loop"],
+      [null,"    vector<long long> level;"],
+      [null,"    for (int i = 0; i < size; i++) {"],
+      [
+        "visit",
+        "        Node* node = q.front(); q.pop(); level.push_back(node->val); if (node->left) q.push(node->left); if (node->right) q.push(node->right);"
+      ],
+      [null,"    }"],
+      ["store","    levels.push_back(level);"],
+      [null,"}"],
+      ["done","// levels holds every level"]
+    ],
+    "javascript": [
+      ["start","const queue = [root], levels = [];"],
+      [null,"while (queue.length) {"],
+      ["level","  const size = queue.length;       // fixed before the loop"],
+      [null,"  const level = [];"],
+      [null,"  for (let i = 0; i < size; i++) {"],
+      [
+        "visit",
+        "    const node = queue.shift(); level.push(node.val); if (node.left) queue.push(node.left); if (node.right) queue.push(node.right);"
+      ],
+      [null,"  }"],
+      ["store","  levels.push(level);"],
+      [null,"}"],
+      ["done","console.log(levels);"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Level by level",
+      "trace": [0,0],
+      "text": "Breadth-first search (BFS) visits the tree one level at a time: the root, then its children, then their children. A queue keeps the nodes waiting, in order. The trick is knowing where one level ends.",
+      "frames": [
+        {"line":"start","vars":[["queue",[3]]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0"},{"kind":"queue","name":"queue","items":[3]},{"kind":"array","name":"levels","items":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Level 0",
+      "trace": [1,3],
+      "text": "The queue holds just the root, so size is 1. Take 3 out, put its children 9 and 20 at the back. Level 0 is [3].",
+      "frames": [
+        {"line":"level","vars":[["level",0],["size",1],["queue",[3]]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0"},{"kind":"queue","name":"queue","items":[3]},{"kind":"array","name":"levels","items":[]}]},
+        {"line":"visit","vars":[["visit",3],["this level",[3]],["queue",[9,20]]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","cur":"t0","order":["t0"]},{"kind":"queue","name":"queue","items":[9,20],"out":"front","popped":3},{"kind":"array","name":"levels","items":[]}]},
+        {"line":"store","vars":[["level",0],["nodes",[3]]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","order":["t0"]},{"kind":"queue","name":"queue","items":[9,20]},{"kind":"array","name":"levels","items":["3"],"scan":0}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Level 1",
+      "trace": [4,5],
+      "reveal": [6,7],
+      "text": "Now the queue holds 9 and 20, so size is 2. 9 is taken out; it has no children.",
+      "guess": {
+        "question": "Which nodes make up level 1?",
+        "options": ["[9, 20]","[9]","[9, 20, 15]"],
+        "answer": 0,
+        "right": "Yes. size was 2, so exactly 9 and 20 are taken. 15 and 7, added by 20, wait for the next level.",
+        "wrong": "size was fixed at 2 before the loop, so only 9 and 20 belong to level 1. 15 and 7 wait for level 2.",
+        "verify": {"var":"nodes"}
+      },
+      "frames": [
+        {"line":"level","vars":[["level",1],["size",2],["queue",[9,20]]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","order":["t0"]},{"kind":"queue","name":"queue","items":[9,20]},{"kind":"array","name":"levels","items":["3"]}]},
+        {"line":"visit","vars":[["visit",9],["this level",[9]],["queue",[20]]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","cur":"t1","order":["t0","t1"]},{"kind":"queue","name":"queue","items":[20],"out":"front","popped":9},{"kind":"array","name":"levels","items":["3"]}]}
+      ],
+      "revealFrames": [
+        {"line":"visit","vars":[["visit",20],["this level",[9,20]],["queue",[15,7]]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","cur":"t2","order":["t0","t1","t2"]},{"kind":"queue","name":"queue","items":[15,7],"out":"front","popped":20},{"kind":"array","name":"levels","items":["3"]}]},
+        {"line":"store","vars":[["level",1],["nodes",[9,20]]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","order":["t0","t1","t2"]},{"kind":"queue","name":"queue","items":[15,7]},{"kind":"array","name":"levels","items":["3","9,20"],"scan":1}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Level 2",
+      "trace": [8,12],
+      "text": "The queue holds 15 and 7: size 2 again. Both are leaves, the queue empties, and we are done: [3], [9, 20], [15, 7].",
+      "frames": [
+        {"line":"level","vars":[["level",2],["size",2],["queue",[15,7]]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","order":["t0","t1","t2"]},{"kind":"queue","name":"queue","items":[15,7]},{"kind":"array","name":"levels","items":["3","9,20"]}]},
+        {"line":"visit","vars":[["visit",15],["this level",[15]],["queue",[7]]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","cur":"t5","order":["t0","t1","t2","t5"]},{"kind":"queue","name":"queue","items":[7],"out":"front","popped":15},{"kind":"array","name":"levels","items":["3","9,20"]}]},
+        {"line":"visit","vars":[["visit",7],["this level",[15,7]],["queue",[]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","cur":"t6","order":["t0","t1","t2","t5","t6"]},{"kind":"queue","name":"queue","items":[],"out":"front","popped":7},{"kind":"array","name":"levels","items":["3","9,20"]}]},
+        {"line":"store","vars":[["level",2],["nodes",[15,7]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","order":["t0","t1","t2","t5","t6"]},{"kind":"queue","name":"queue","items":[]},{"kind":"array","name":"levels","items":["3","9,20","15,7"],"scan":2}]},
+        {"line":"done","vars":[["levels",[[3],[9,20],[15,7]]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","order":["t0","t1","t2","t5","t6"]},{"kind":"queue","name":"queue","items":[]},{"kind":"array","name":"levels","items":["3","9,20","15,7"]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Each node once",
+      "trace": [12,12],
+      "race": {"n":1000000,"mine":1000000,"other":1000000},
+      "text": "Every node joins and leaves the queue once: O(n). The queue holds at most one or two levels at a time. DFS can also find levels if it carries a depth number, but BFS gives them in order, and it finds the nearest node first.",
+      "where": [
+        "The view of a tree from one side",
+        "Shortest paths in graphs with no weights",
+        "Spreading news or infection level by level"
+      ],
+      "frames": [
+        {"line":"done","vars":[["levels",[[3],[9,20],[15,7]]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","order":["t0","t1","t2","t5","t6"]},{"kind":"queue","name":"queue","items":[]},{"kind":"array","name":"levels","items":["3","9,20","15,7"]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: a size that keeps changing",
+      "run": "trap",
+      "trace": [1,4],
+      "bug": {
+        "key": "level",
+        "text": {
+          "plain": "    Loop while i < the queue size (checked again each time, while children are added)",
+          "python": "    while i < len(queue):           # checked again each time",
+          "java": "    for (int i = 0; i < q.size(); i++)   // checked again each time",
+          "cpp": "    for (int i = 0; i < (int) q.size(); i++)   // checked again each time",
+          "javascript": "  for (let i = 0; i < queue.length; i++)   // checked again each time"
+        }
+      },
+      "text": "If the loop checks the queue size each time round, the size changes as children are added. After 3 is taken out, 9 and 20 join, so the loop also takes 9 into level 0: [3, 9]. Save the size in a variable before the loop.",
+      "frames": [
+        {"line":"level","vars":[["level",0],["size",1],["queue",[3]]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0"},{"kind":"queue","name":"queue","items":[3]},{"kind":"array","name":"levels","items":[]}]},
+        {"line":"visit","vars":[["visit",3],["this level",[3]],["queue",[9,20]]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","cur":"t0","order":["t0"]},{"kind":"queue","name":"queue","items":[9,20],"out":"front","popped":3},{"kind":"array","name":"levels","items":[]}]},
+        {"line":"visit","vars":[["visit",9],["this level",[3,9]],["queue",[20]]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","cur":"t1","order":["t0","t1"]},{"kind":"queue","name":"queue","items":[20],"out":"front","popped":9},{"kind":"array","name":"levels","items":[]}]},
+        {"line":"store","vars":[["level",0],["nodes",[3,9]]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":3,"l":"t1","r":"t2"},{"id":"t1","v":9,"l":null,"r":null},{"id":"t2","v":20,"l":"t5","r":"t6"},{"id":"t5","v":15,"l":null,"r":null},{"id":"t6","v":7,"l":null,"r":null}],"root":"t0","order":["t0","t1"]},{"kind":"queue","name":"queue","items":[20]},{"kind":"array","name":"levels","items":["3,9"],"scan":0}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A queue gives the nodes level by level.",
+    "Fix size before the loop: that is one level.",
+    "O(n): every node in and out once."
+  ],
+  "keyPoints": [
+    "BFS uses a queue to visit a tree one level at a time.",
+    "Read the queue size before the loop: exactly that many nodes are this level.",
+    "Each node joins and leaves the queue once: O(n)."
+  ],
+  "tryIt": {
+    "task": "Write level_sums(tree): the tree is given level by level (null means no node) and built for you. Give back the sum of each level, from the top. The starter has a classic bug.",
+    "fn": "level_sums",
+    "params": [{"name":"tree","type":"long?[]"}],
+    "returns": "long[]",
+    "tests": [[[[3,9,20,null,null,15,7]],[3,29,22]],[[[]],[]],[[[1]],[1]]],
+    "hidden": [
+      [[[1,2,3,4,5,6,7]],[1,5,22]],
+      [[[1,2,null,3]],[1,2,3]],
+      [[[5,-2,4,null,1]],[5,2,1]],
+      [[[1,2,3,null,null,4,5]],[1,5,9]]
+    ],
+    "starter": {
+      "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if not values or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef level_sums(tree):\n    root = build(tree)\n    out = []\n    queue = deque([root] if root else [])\n    while queue:\n        total = 0\n        i = 0\n        while i < len(queue):\n            i += 1\n            node = queue.popleft()\n            total += node.val\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        out.append(total)\n    return out\n",
+      "javascript": "class Node {\n  constructor(val) { this.val = val; this.left = null; this.right = null; }\n}\n\nfunction build(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let i = 1;\n  while (queue.length && i < values.length) {\n    const node = queue.shift();\n    if (values[i] !== null) { node.left = new Node(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new Node(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction levelSums(tree) {\n  const root = build(tree);\n  const out = [];\n  const queue = root ? [root] : [];\n  while (queue.length) {\n    let total = 0;\n    for (let i = 0; i < queue.length; i++) {\n      const node = queue.shift();\n      total += node.val;\n      if (node.left) queue.push(node.left);\n      if (node.right) queue.push(node.right);\n    }\n    out.push(total);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node left, right;\n        Node(long val) { this.val = val; }\n    }\n\n    static Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[] levelSums(Long[] tree) {\n        Node root = build(tree);\n        List<Long> out = new ArrayList<>();\n        ArrayDeque<Node> q = new ArrayDeque<>();\n        if (root != null) q.add(root);\n        while (!q.isEmpty()) {\n            long total = 0;\n            for (int i = 0; i < q.size(); i++) {\n                Node node = q.poll();\n                total += node.val;\n                if (node.left != null) q.add(node.left);\n                if (node.right != null) q.add(node.right);\n            }\n            out.add(total);\n        }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nNode* build(const vector<optional<long long>>& values) {\n    if (values.empty() || !values[0]) return nullptr;\n    Node* root = new Node(*values[0]);\n    queue<Node*> q;\n    q.push(root);\n    size_t i = 1;\n    while (!q.empty() && i < values.size()) {\n        Node* node = q.front();\n        q.pop();\n        if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n        i++;\n        if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n        i++;\n    }\n    return root;\n}\n\nclass Solution {\npublic:\n    vector<long long> levelSums(vector<optional<long long>> tree) {\n        Node* root = build(tree);\n        vector<long long> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            long long total = 0;\n            for (int i = 0; i < (int) q.size(); i++) {\n                Node* node = q.front();\n                q.pop();\n                total += node->val;\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            out.push_back(total);\n        }\n        return out;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if not values or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef level_sums(tree):\n    root = build(tree)\n    out = []\n    queue = deque([root] if root else [])\n    while queue:\n        total = 0\n        for _ in range(len(queue)):\n            node = queue.popleft()\n            total += node.val\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        out.append(total)\n    return out\n",
+      "javascript": "class Node {\n  constructor(val) { this.val = val; this.left = null; this.right = null; }\n}\n\nfunction build(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let i = 1;\n  while (queue.length && i < values.length) {\n    const node = queue.shift();\n    if (values[i] !== null) { node.left = new Node(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new Node(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction levelSums(tree) {\n  const root = build(tree);\n  const out = [];\n  const queue = root ? [root] : [];\n  while (queue.length) {\n    let total = 0;\n    const size = queue.length;\n    for (let i = 0; i < size; i++) {\n      const node = queue.shift();\n      total += node.val;\n      if (node.left) queue.push(node.left);\n      if (node.right) queue.push(node.right);\n    }\n    out.push(total);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node left, right;\n        Node(long val) { this.val = val; }\n    }\n\n    static Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[] levelSums(Long[] tree) {\n        Node root = build(tree);\n        List<Long> out = new ArrayList<>();\n        ArrayDeque<Node> q = new ArrayDeque<>();\n        if (root != null) q.add(root);\n        while (!q.isEmpty()) {\n            long total = 0;\n            int size = q.size();\n            for (int i = 0; i < size; i++) {\n                Node node = q.poll();\n                total += node.val;\n                if (node.left != null) q.add(node.left);\n                if (node.right != null) q.add(node.right);\n            }\n            out.add(total);\n        }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nNode* build(const vector<optional<long long>>& values) {\n    if (values.empty() || !values[0]) return nullptr;\n    Node* root = new Node(*values[0]);\n    queue<Node*> q;\n    q.push(root);\n    size_t i = 1;\n    while (!q.empty() && i < values.size()) {\n        Node* node = q.front();\n        q.pop();\n        if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n        i++;\n        if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n        i++;\n    }\n    return root;\n}\n\nclass Solution {\npublic:\n    vector<long long> levelSums(vector<optional<long long>> tree) {\n        Node* root = build(tree);\n        vector<long long> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            long long total = 0;\n            int size = q.size();\n            for (int i = 0; i < size; i++) {\n                Node* node = q.front();\n                q.pop();\n                total += node->val;\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            out.push_back(total);\n        }\n        return out;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"<\\s*(\\(int\\)\\s*)?(len\\(queue\\)|queue\\.length|q\\.size\\(\\))"},
+        "text": "The queue size changes while children are added, so the loop runs into the next level. Save the size in a variable before the loop and loop that many times."
+      }
+    ],
+    "hint": "Run [3, 9, 20] by hand. How many nodes are taken for level 0?"
+  },
+  "practice": ["trees-m1","trees-m4","trees-m5"]
+}

@@ -1,0 +1,218 @@
+{
+  "id": "dsa-7-3",
+  "course": "dsa",
+  "chapter": 7,
+  "n": 3,
+  "title": "Search on the answer",
+  "minutes": 5,
+  "topic": "binary-search",
+  "goal": "Binary search the answer itself: when small answers fail and big ones work, halve the range of possible answers.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"answerSearch","input":{"w":[4,2,6,3,5],"days":2}},
+    "trap": {"algo":"answerSearch","input":{"w":[6,3,4],"days":2},"variant":"highMinus"}
+  },
+  "race": {"mine":"Binary search","simple":"Try 6, 7, 8 ...","unit":"tries","other":7},
+  "code": {
+    "plain": [
+      ["start","low = the heaviest parcel, high = all parcels together"],
+      [null,"While low is before high:"],
+      ["try","    mid = the middle capacity; count the days it needs"],
+      ["fits","    Needs at most the allowed days? It works: high = mid (mid may be the answer)"],
+      ["tooSmall","    Needs more days? Too small: low = mid + 1"],
+      ["done","low is the smallest capacity that works"]
+    ],
+    "python": [
+      [null,"def smallest_capacity(w, days):"],
+      ["start","    low, high = max(w), sum(w)"],
+      [null,"    while low < high:"],
+      ["try","        mid = (low + high) // 2"],
+      [null,"        if days_needed(w, mid) <= days:"],
+      ["fits","            high = mid"],
+      [null,"        else:"],
+      ["tooSmall","            low = mid + 1"],
+      ["done","    return low"]
+    ],
+    "java": [
+      [null,"long smallestCapacity(long[] w, long days) {"],
+      ["start","    long low = max(w), high = sum(w);"],
+      [null,"    while (low < high) {"],
+      ["try","        long mid = (low + high) / 2;"],
+      [null,"        if (daysNeeded(w, mid) <= days) {"],
+      ["fits","            high = mid;"],
+      [null,"        } else {"],
+      ["tooSmall","            low = mid + 1;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["done","    return low;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long smallestCapacity(vector<long long> w, long long days) {"],
+      [
+        "start",
+        "    long long low = *max_element(w.begin(), w.end()), high = accumulate(w.begin(), w.end(), 0LL);"
+      ],
+      [null,"    while (low < high) {"],
+      ["try","        long long mid = (low + high) / 2;"],
+      [null,"        if (daysNeeded(w, mid) <= days) {"],
+      ["fits","            high = mid;"],
+      [null,"        } else {"],
+      ["tooSmall","            low = mid + 1;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["done","    return low;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function smallestCapacity(w, days) {"],
+      ["start","  let low = Math.max(...w), high = w.reduce((s, x) => s + x, 0);"],
+      [null,"  while (low < high) {"],
+      ["try","    const mid = Math.floor((low + high) / 2);"],
+      [null,"    if (daysNeeded(w, mid) <= days) {"],
+      ["fits","      high = mid;"],
+      [null,"    } else {"],
+      ["tooSmall","      low = mid + 1;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["done","  return low;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "The answers are a sorted list",
+      "trace": [0,0],
+      "text": "A truck must carry these parcels in this order within 2 days. What is the smallest capacity that works? It is at least 6 (the heaviest parcel) and at most 20 (all at once). Small capacities fail and big ones work, so the possible answers 6 to 20 are a sorted list we can binary search.",
+      "frames": [
+        {"line":"start","vars":[["low",6],["high",20],["days",2]],"checks":0,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":0,"high":14}},{"kind":"array","name":"parcels","items":[4,2,6,3,5]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Try the middle: 13",
+      "trace": [1,2],
+      "text": "With capacity 13, day 1 carries 4 + 2 + 6 = 12 and day 2 carries 3 + 5. 2 days: it works. The answer is 13 or smaller, so high = 13. We keep 13 itself, because it might be the answer.",
+      "frames": [
+        {"line":"try","vars":[["low",6],["high",20],["mid",13],["days needed",2]],"checks":1,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":0,"mid":7,"high":14},"scan":7},{"kind":"array","name":"parcels","items":[4,2,6,3,5],"marks":{"0":"lit","1":"lit","2":"lit","3":"dim","4":"dim"}}]},
+        {"line":"fits","vars":[["low",6],["high",13],["mid",13],["fits","yes"]],"checks":1,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":0,"high":7},"out":[[8,14]]},{"kind":"array","name":"parcels","items":[4,2,6,3,5]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Does 9 work?",
+      "trace": [2,2],
+      "reveal": [3,4],
+      "text": "The next try is the middle of 6 and 13: 9.",
+      "guess": {
+        "question": "With capacity 9, can the parcels go in 2 days?",
+        "options": ["yes","no"],
+        "answer": 1,
+        "right": "Right. 4 + 2, then 6 + 3, then 5: 3 days. Too small, so low = 10.",
+        "wrong": "Day 1: 4 + 2 (adding 6 would be 12). Day 2: 6 + 3. Day 3: 5. That is 3 days, so 9 is too small.",
+        "verify": {"var":"fits"}
+      },
+      "frames": [
+        {"line":"fits","vars":[["low",6],["high",13],["mid",13],["fits","yes"]],"checks":1,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":0,"high":7},"out":[[8,14]]},{"kind":"array","name":"parcels","items":[4,2,6,3,5]}]}
+      ],
+      "revealFrames": [
+        {"line":"try","vars":[["low",6],["high",13],["mid",9],["days needed",3]],"checks":2,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":0,"mid":3,"high":7},"out":[[8,14]],"scan":3},{"kind":"array","name":"parcels","items":[4,2,6,3,5],"marks":{"0":"lit","1":"lit","2":"dim","3":"dim","4":"lit"}}]},
+        {"line":"tooSmall","vars":[["low",10],["high",13],["mid",9],["fits","no"]],"checks":2,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":4,"high":7},"out":[[8,14],[0,3]]},{"kind":"array","name":"parcels","items":[4,2,6,3,5]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Close in on 12",
+      "trace": [5,9],
+      "text": "11 needs 3 days, so low = 12. 12 needs 2 days, so high = 12. low meets high: the answer is 12, found in 4 tries. Trying 6, 7, 8 ... one by one takes 7.",
+      "frames": [
+        {"line":"try","vars":[["low",10],["high",13],["mid",11],["days needed",3]],"checks":3,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":4,"mid":5,"high":7},"out":[[8,14],[0,3]],"scan":5},{"kind":"array","name":"parcels","items":[4,2,6,3,5],"marks":{"0":"lit","1":"lit","2":"dim","3":"dim","4":"lit"}}]},
+        {"line":"tooSmall","vars":[["low",12],["high",13],["mid",11],["fits","no"]],"checks":3,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":6,"high":7},"out":[[8,14],[0,3],[4,5]]},{"kind":"array","name":"parcels","items":[4,2,6,3,5]}]},
+        {"line":"try","vars":[["low",12],["high",13],["mid",12],["days needed",2]],"checks":4,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":6,"mid":6,"high":7},"out":[[8,14],[0,3],[4,5]],"scan":6},{"kind":"array","name":"parcels","items":[4,2,6,3,5],"marks":{"0":"lit","1":"lit","2":"lit","3":"dim","4":"dim"}}]},
+        {"line":"fits","vars":[["low",12],["high",12],["mid",12],["fits","yes"]],"checks":4,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":6,"high":6},"out":[[8,14],[0,3],[4,5],[7,7]]},{"kind":"array","name":"parcels","items":[4,2,6,3,5]}]},
+        {"line":"done","vars":[["answer",12],["days needed",2]],"checks":4,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":6,"high":6},"out":[[8,14],[0,3],[4,5],[7,7]],"found":6},{"kind":"array","name":"parcels","items":[4,2,6,3,5],"marks":{"0":"lit","1":"lit","2":"lit","3":"dim","4":"dim"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why it is fast",
+      "trace": [9,9],
+      "race": {"n":1000000,"mine":20,"other":1000000},
+      "text": "If the answer could be anything from 1 to 1,000,000, trying each one could take 1,000,000 tries. Halving the range needs about 20. Each try packs the parcels once, so the whole thing is about n times log(range).",
+      "where": [
+        "Smallest truck or server size that handles the load",
+        "Slowest reading speed that still finishes before the exam",
+        "Fewest days to make k marigold garlands"
+      ],
+      "frames": [
+        {"line":"done","vars":[["answer",12],["days needed",2]],"checks":4,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"ptrs":{"low":6,"high":6},"out":[[8,14],[0,3],[4,5],[7,7]],"found":6},{"kind":"array","name":"parcels","items":[4,2,6,3,5],"marks":{"0":"lit","1":"lit","2":"lit","3":"dim","4":"dim"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: high = mid - 1",
+      "run": "trap",
+      "trace": [0,5],
+      "bug": {
+        "key": "fits",
+        "text": {
+          "plain": "    Works? high = mid - 1",
+          "python": "            high = mid - 1",
+          "java": "            high = mid - 1;",
+          "cpp": "            high = mid - 1;",
+          "javascript": "      high = mid - 1;"
+        }
+      },
+      "text": "A capacity that works might be the answer, so it must stay in the range. With high = mid - 1, capacity 7 works and is thrown away, and the search ends on 6, which needs 3 days. When mid works, use high = mid.",
+      "frames": [
+        {"line":"start","vars":[["low",6],["high",13],["days",2]],"checks":0,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13],"ptrs":{"low":0,"high":7}},{"kind":"array","name":"parcels","items":[6,3,4]}]},
+        {"line":"try","vars":[["low",6],["high",13],["mid",9],["days needed",2]],"checks":1,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13],"ptrs":{"low":0,"mid":3,"high":7},"scan":3},{"kind":"array","name":"parcels","items":[6,3,4],"marks":{"0":"lit","1":"lit","2":"dim"}}]},
+        {"line":"fits","vars":[["low",6],["high",8],["mid",9],["fits","yes"]],"checks":1,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13],"ptrs":{"low":0,"high":2},"out":[[4,7],[3,3]]},{"kind":"array","name":"parcels","items":[6,3,4]}]},
+        {"line":"try","vars":[["low",6],["high",8],["mid",7],["days needed",2]],"checks":2,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13],"ptrs":{"low":0,"mid":1,"high":2},"out":[[4,7],[3,3]],"scan":1},{"kind":"array","name":"parcels","items":[6,3,4],"marks":{"0":"lit","1":"dim","2":"dim"}}]},
+        {"line":"fits","vars":[["low",6],["high",6],["mid",7],["fits","yes"]],"checks":2,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13],"ptrs":{"low":0,"high":0},"out":[[4,7],[3,3],[2,2],[1,1]]},{"kind":"array","name":"parcels","items":[6,3,4]}]},
+        {"line":"done","vars":[["answer",6],["days needed",3]],"checks":2,"views":[{"kind":"array","name":"capacities","items":[6,7,8,9,10,11,12,13],"ptrs":{"low":0,"high":0},"out":[[4,7],[3,3],[2,2],[1,1]],"found":0},{"kind":"array","name":"parcels","items":[6,3,4],"marks":{"0":"lit","1":"dim","2":"lit"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Find a range of possible answers.",
+    "If mid works, the answer is mid or smaller: high = mid.",
+    "If mid fails: low = mid + 1."
+  ],
+  "keyPoints": [
+    "If small answers fail and big ones work, binary search the answer range.",
+    "Each try runs a check like \"how many days would this capacity need?\".",
+    "When mid works keep it: high = mid. When it fails: low = mid + 1."
+  ],
+  "tryIt": {
+    "task": "Write smallest_capacity(weights, days): parcels go in this order, a day carries parcels while their total fits the capacity. Give back the smallest capacity that ships everything within days. The starter has a classic bug.",
+    "fn": "smallest_capacity",
+    "params": [{"name":"weights","type":"long[]"},{"name":"days","type":"long"}],
+    "returns": "long",
+    "tests": [[[[4,2,6,3,5],2],12],[[[6,3,4],2],7],[[[1,2,3,4,5,6,7,8,9,10],5],15]],
+    "hidden": [[[[5],1],5],[[[5],3],5],[[[3,2,2,4,1,4],3],6],[[[7,2,5,10,8],2],18],[[[1,1,1,1],4],1],[[[10,10],1],20]],
+    "starter": {
+      "python": "def days_needed(weights, cap):\n    days, load = 1, 0\n    for w in weights:\n        if load + w > cap:\n            days += 1\n            load = 0\n        load += w\n    return days\n\n\ndef smallest_capacity(weights, days):\n    low, high = max(weights), sum(weights)\n    while low < high:\n        mid = (low + high) // 2\n        if days_needed(weights, mid) <= days:\n            high = mid - 1\n        else:\n            low = mid + 1\n    return low\n",
+      "javascript": "function daysNeeded(weights, cap) {\n  let days = 1, load = 0;\n  for (const w of weights) {\n    if (load + w > cap) { days++; load = 0; }\n    load += w;\n  }\n  return days;\n}\n\nfunction smallestCapacity(weights, days) {\n  let low = Math.max(...weights), high = weights.reduce((s, w) => s + w, 0);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daysNeeded(weights, mid) <= days) high = mid - 1;\n    else low = mid + 1;\n  }\n  return low;\n}\n",
+      "java": "class Solution {\n    private long daysNeeded(long[] weights, long cap) {\n        long days = 1, load = 0;\n        for (long w : weights) {\n            if (load + w > cap) { days++; load = 0; }\n            load += w;\n        }\n        return days;\n    }\n\n    public long smallestCapacity(long[] weights, long days) {\n        long low = 0, high = 0;\n        for (long w : weights) { low = Math.max(low, w); high += w; }\n        while (low < high) {\n            long mid = (low + high) / 2;\n            if (daysNeeded(weights, mid) <= days) high = mid - 1;\n            else low = mid + 1;\n        }\n        return low;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    long long daysNeeded(const vector<long long>& weights, long long cap) {\n        long long days = 1, load = 0;\n        for (long long w : weights) {\n            if (load + w > cap) { days++; load = 0; }\n            load += w;\n        }\n        return days;\n    }\n\npublic:\n    long long smallestCapacity(vector<long long> weights, long long days) {\n        long long low = 0, high = 0;\n        for (long long w : weights) { low = max(low, w); high += w; }\n        while (low < high) {\n            long long mid = (low + high) / 2;\n            if (daysNeeded(weights, mid) <= days) high = mid - 1;\n            else low = mid + 1;\n        }\n        return low;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def days_needed(weights, cap):\n    days, load = 1, 0\n    for w in weights:\n        if load + w > cap:\n            days += 1\n            load = 0\n        load += w\n    return days\n\n\ndef smallest_capacity(weights, days):\n    low, high = max(weights), sum(weights)\n    while low < high:\n        mid = (low + high) // 2\n        if days_needed(weights, mid) <= days:\n            high = mid\n        else:\n            low = mid + 1\n    return low\n",
+      "javascript": "function daysNeeded(weights, cap) {\n  let days = 1, load = 0;\n  for (const w of weights) {\n    if (load + w > cap) { days++; load = 0; }\n    load += w;\n  }\n  return days;\n}\n\nfunction smallestCapacity(weights, days) {\n  let low = Math.max(...weights), high = weights.reduce((s, w) => s + w, 0);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daysNeeded(weights, mid) <= days) high = mid;\n    else low = mid + 1;\n  }\n  return low;\n}\n",
+      "java": "class Solution {\n    private long daysNeeded(long[] weights, long cap) {\n        long days = 1, load = 0;\n        for (long w : weights) {\n            if (load + w > cap) { days++; load = 0; }\n            load += w;\n        }\n        return days;\n    }\n\n    public long smallestCapacity(long[] weights, long days) {\n        long low = 0, high = 0;\n        for (long w : weights) { low = Math.max(low, w); high += w; }\n        while (low < high) {\n            long mid = (low + high) / 2;\n            if (daysNeeded(weights, mid) <= days) high = mid;\n            else low = mid + 1;\n        }\n        return low;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    long long daysNeeded(const vector<long long>& weights, long long cap) {\n        long long days = 1, load = 0;\n        for (long long w : weights) {\n            if (load + w > cap) { days++; load = 0; }\n            load += w;\n        }\n        return days;\n    }\n\npublic:\n    long long smallestCapacity(vector<long long> weights, long long days) {\n        long long low = 0, high = 0;\n        for (long long w : weights) { low = max(low, w); high += w; }\n        while (low < high) {\n            long long mid = (low + high) / 2;\n            if (daysNeeded(weights, mid) <= days) high = mid;\n            else low = mid + 1;\n        }\n        return low;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"high\\s*=\\s*mid\\s*-\\s*1"},
+        "text": "A capacity that works may be the answer, but high = mid - 1 throws it away. When mid works, set high = mid."
+      }
+    ],
+    "hint": "Try [6, 3, 4] with 2 days by hand: list low, high and mid at every step."
+  },
+  "practice": ["binary-search-m4","binary-search-m7","binary-search-e13"]
+}

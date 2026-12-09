@@ -1,0 +1,269 @@
+{
+  "id": "dsa-13-6",
+  "course": "dsa",
+  "chapter": 13,
+  "n": 6,
+  "title": "Dijkstra",
+  "minutes": 5,
+  "topic": "shortest-paths-advanced-graphs",
+  "goal": "Find the cheapest route from one node to all others when roads have lengths: always finish the closest unfinished node next.",
+  "scene": "dsa",
+  "level": "advanced",
+  "video": null,
+  "runs": {
+    "main": {
+      "algo": "dijkstra",
+      "input": {
+        "nodes": [
+          {"id":"A","x":10,"y":50},
+          {"id":"B","x":45,"y":15},
+          {"id":"C","x":45,"y":85},
+          {"id":"D","x":72,"y":50},
+          {"id":"E","x":92,"y":15}
+        ],
+        "edges": [["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],
+        "start": "A"
+      }
+    },
+    "trap": {
+      "algo": "dijkstra",
+      "input": {
+        "nodes": [
+          {"id":"A","x":10,"y":50},
+          {"id":"B","x":45,"y":15},
+          {"id":"C","x":45,"y":85},
+          {"id":"D","x":72,"y":50},
+          {"id":"E","x":92,"y":15}
+        ],
+        "edges": [["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],
+        "start": "A"
+      },
+      "variant": "firstReach"
+    }
+  },
+  "race": {"mine":"Dijkstra with a heap","simple":"Relax every road n times","unit":"steps","other":30},
+  "code": {
+    "plain": [
+      ["start","dist[start] = 0, every other dist = infinity; heap = [(0, start)]"],
+      [null,"While the heap is not empty:"],
+      ["take","    Take the node u with the smallest distance: it is final now"],
+      ["stale","    (a node already final, or an old bigger distance: skip it)"],
+      [null,"    For each road u - v of length w:"],
+      ["relax","        dist[u] + w < dist[v]? Then dist[v] = dist[u] + w, push (dist[v], v)"],
+      ["done","Every dist is the cheapest route from start"]
+    ],
+    "python": [
+      [null,"def dijkstra(adj, start):"],
+      ["start","    dist = {v: inf for v in adj}; dist[start] = 0; heap = [(0, start)]"],
+      [null,"    while heap:"],
+      [null,"        d, u = heapq.heappop(heap)"],
+      ["stale","        if d > dist[u]: continue"],
+      ["take","        # u is final with distance d"],
+      [null,"        for v, w in adj[u]:"],
+      ["relax","            if d + w < dist[v]: dist[v] = d + w; heapq.heappush(heap, (dist[v], v))"],
+      ["done","    return dist"]
+    ],
+    "java": [
+      [null,"Map<Integer, Long> dijkstra(List<List<int[]>> adj, int start) {"],
+      [
+        "start",
+        "    long[] dist = new long[n]; Arrays.fill(dist, INF); dist[start] = 0; pq.add(new long[]{0, start});"
+      ],
+      [null,"    while (!pq.isEmpty()) {"],
+      [null,"        long[] top = pq.poll(); long d = top[0]; int u = (int) top[1];"],
+      ["stale","        if (d > dist[u]) continue;"],
+      ["take","        // u is final with distance d"],
+      [null,"        for (int[] e : adj.get(u))"],
+      [
+        "relax",
+        "            if (d + e[1] < dist[e[0]]) { dist[e[0]] = d + e[1]; pq.add(new long[]{dist[e[0]], e[0]}); }"
+      ],
+      [null,"    }"],
+      ["done","    return dist;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<long long> dijkstra(vector<vector<pair<int, int>>>& adj, int start) {"],
+      ["start","    vector<long long> dist(n, INF); dist[start] = 0; pq.push({0, start});"],
+      [null,"    while (!pq.empty()) {"],
+      [null,"        auto [d, u] = pq.top(); pq.pop();"],
+      ["stale","        if (d > dist[u]) continue;"],
+      ["take","        // u is final with distance d"],
+      [null,"        for (auto [v, w] : adj[u])"],
+      ["relax","            if (d + w < dist[v]) { dist[v] = d + w; pq.push({dist[v], v}); }"],
+      [null,"    }"],
+      ["done","    return dist;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function dijkstra(adj, start) {"],
+      [
+        "start",
+        "  const dist = new Map([...adj.keys()].map((v) => [v, Infinity])); dist.set(start, 0); heap.push([0, start]);"
+      ],
+      [null,"  while (heap.size()) {"],
+      [null,"    const [d, u] = heap.pop();"],
+      ["stale","    if (d > dist.get(u)) continue;"],
+      ["take","    // u is final with distance d"],
+      [null,"    for (const [v, w] of adj.get(u))"],
+      ["relax","      if (d + w < dist.get(v)) { dist.set(v, d + w); heap.push([d + w, v]); }"],
+      [null,"  }"],
+      ["done","  return dist;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Roads with lengths",
+      "trace": [0,0],
+      "text": "Now roads have lengths (the numbers on them), and we want the cheapest route from A to every node. The row shows each best distance so far: A is 0, the rest are infinity (no route yet). The heap holds (node, distance) pairs, smallest first.",
+      "frames": [
+        {"line":"start","vars":[["start","A"],["heap",["A:0"]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"frontier":["A"]},{"kind":"dp","name":"distance","cells":[[0,"∞","∞","∞","∞"]],"cur":[0,0],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["A:0"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Finish the closest, try its roads",
+      "trace": [1,3],
+      "text": "Take A (0): it is final. Try its roads: B can be 0 + 4 = 4 and C can be 0 + 1 = 1. Both are better than infinity, so both go into the heap.",
+      "frames": [
+        {"line":"take","vars":[["take","A"],["distance",0]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"A","order":["A"]},{"kind":"dp","name":"distance","cells":[[0,"∞","∞","∞","∞"]],"cur":[0,0],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]},
+        {"line":"relax","vars":[["road","A to B (4)"],["new",4],["dist B",4]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"A","order":["A"],"frontier":["B"]},{"kind":"dp","name":"distance","cells":[[0,4,"∞","∞","∞"]],"cur":[0,1],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4"]}]},
+        {"line":"relax","vars":[["road","A to C (1)"],["new",1],["dist C",1]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"A","order":["A"],"frontier":["C","B"]},{"kind":"dp","name":"distance","cells":[[0,4,1,"∞","∞"]],"cur":[0,2],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["C:1","B:4"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A cheaper way to B",
+      "trace": [4,6],
+      "text": "C (1) is the closest, so it is final next. Through C, B costs 1 + 2 = 3, cheaper than 4: dist B becomes 3. D costs 1 + 5 = 6 for now.",
+      "frames": [
+        {"line":"take","vars":[["take","C"],["distance",1]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"C","order":["A","C"],"frontier":["B"]},{"kind":"dp","name":"distance","cells":[[0,4,1,"∞","∞"]],"cur":[0,2],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4"]}]},
+        {"line":"relax","vars":[["road","C to B (2)"],["new",3],["dist B",3]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"C","order":["A","C"],"frontier":["B"]},{"kind":"dp","name":"distance","cells":[[0,3,1,"∞","∞"]],"cur":[0,1],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:3","B:4"]}]},
+        {"line":"relax","vars":[["road","C to D (5)"],["new",6],["dist D",6]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"C","order":["A","C"],"frontier":["B","D"]},{"kind":"dp","name":"distance","cells":[[0,3,1,6,"∞"]],"cur":[0,3],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:3","B:4","D:6"]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "The cheapest way to E",
+      "trace": [7,9],
+      "reveal": [10,13],
+      "text": "B (3) is final; through B, D costs 3 + 1 = 4, cheaper than 6. The old entry B:4 in the heap is stale and is skipped.",
+      "guess": {
+        "question": "What is the cheapest route from A to E?",
+        "options": ["7","8","9"],
+        "answer": 0,
+        "right": "Yes. D is final at 4, and E = 4 + 3 = 7: A, C, B, D, E.",
+        "wrong": "D ends at 4 (A, C, B, D), and the road D - E is 3, so E is 7.",
+        "verify": {"var":"distance"}
+      },
+      "frames": [
+        {"line":"take","vars":[["take","B"],["distance",3]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"B","order":["A","C","B"],"frontier":["D"]},{"kind":"dp","name":"distance","cells":[[0,3,1,6,"∞"]],"cur":[0,1],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4","D:6"]}]},
+        {"line":"relax","vars":[["road","B to D (1)"],["new",4],["dist D",4]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"B","order":["A","C","B"],"frontier":["D"]},{"kind":"dp","name":"distance","cells":[[0,3,1,4,"∞"]],"cur":[0,3],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4","D:4","D:6"]}]},
+        {"line":"stale","vars":[["take","B:4"],["best",3]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"B","order":["A","C","B"],"frontier":["D"]},{"kind":"dp","name":"distance","cells":[[0,3,1,4,"∞"]],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["D:4","D:6"]}]}
+      ],
+      "revealFrames": [
+        {"line":"take","vars":[["take","D"],["distance",4]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"D","order":["A","C","B","D"]},{"kind":"dp","name":"distance","cells":[[0,3,1,4,"∞"]],"cur":[0,3],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["D:6"]}]},
+        {"line":"relax","vars":[["road","D to E (3)"],["new",7],["dist E",7]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"D","order":["A","C","B","D"],"frontier":["E"]},{"kind":"dp","name":"distance","cells":[[0,3,1,4,7]],"cur":[0,4],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["D:6","E:7"]}]},
+        {"line":"stale","vars":[["take","D:6"],["best",4]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"D","order":["A","C","B","D"],"frontier":["E"]},{"kind":"dp","name":"distance","cells":[[0,3,1,4,7]],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["E:7"]}]},
+        {"line":"take","vars":[["take","E"],["distance",7]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"E","order":["A","C","B","D","E"]},{"kind":"dp","name":"distance","cells":[[0,3,1,4,7]],"cur":[0,4],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why the closest is final",
+      "trace": [14,14],
+      "race": {"n":1000,"e":5000,"mine":60000,"other":5000000},
+      "text": "Roads are never negative, so no route through a farther node can beat the closest one: it is safe to make it final. With a heap that is about (n + e) log n steps, 60,000 for 1,000 nodes and 5,000 roads; Bellman-Ford tries every road n times, 5,000,000.",
+      "where": [
+        "Maps and ride apps: the quickest route",
+        "Internet routers choosing paths for data (OSPF)",
+        "Games: units finding the cheapest path over the terrain"
+      ],
+      "frames": [
+        {"line":"done","vars":[["answer",[0,3,1,4,7]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"order":["A","C","B","D","E"]},{"kind":"dp","name":"distance","cells":[[0,3,1,4,7]],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: keeping the first distance",
+      "run": "trap",
+      "trace": [4,12],
+      "text": "Treating it like BFS, a node keeps the first distance it gets. B stays at 4 although A, C, B costs 3, and E ends at 9 instead of 7. Always update when a new route is cheaper (relax), not only the first time.",
+      "bug": {
+        "key": "relax",
+        "text": {
+          "plain": "        v has no distance yet? Then dist[v] = dist[u] + w, push it",
+          "python": "            if dist[v] == inf: dist[v] = d + w; heapq.heappush(heap, (dist[v], v))",
+          "java": "            if (dist[e[0]] == INF) { dist[e[0]] = d + e[1]; pq.add(new long[]{dist[e[0]], e[0]}); }",
+          "cpp": "            if (dist[v] == INF) { dist[v] = d + w; pq.push({dist[v], v}); }",
+          "javascript": "      if (dist.get(v) === Infinity) { dist.set(v, d + w); heap.push([d + w, v]); }"
+        }
+      },
+      "frames": [
+        {"line":"take","vars":[["take","C"],["distance",1]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"C","order":["A","C"],"frontier":["B"]},{"kind":"dp","name":"distance","cells":[[0,4,1,"∞","∞"]],"cur":[0,2],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4"]}]},
+        {"line":"relax","vars":[["road","C to B (2)"],["new",3],["dist B",4]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"C","order":["A","C"],"frontier":["B"]},{"kind":"dp","name":"distance","cells":[[0,4,1,"∞","∞"]],"cur":[0,1],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4"]}]},
+        {"line":"relax","vars":[["road","C to D (5)"],["new",6],["dist D",6]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"C","order":["A","C"],"frontier":["B","D"]},{"kind":"dp","name":"distance","cells":[[0,4,1,6,"∞"]],"cur":[0,3],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4","D:6"]}]},
+        {"line":"take","vars":[["take","B"],["distance",4]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"B","order":["A","C","B"],"frontier":["D"]},{"kind":"dp","name":"distance","cells":[[0,4,1,6,"∞"]],"cur":[0,1],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["D:6"]}]},
+        {"line":"relax","vars":[["road","B to D (1)"],["new",5],["dist D",6]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"B","order":["A","C","B"],"frontier":["D"]},{"kind":"dp","name":"distance","cells":[[0,4,1,6,"∞"]],"cur":[0,3],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["D:6"]}]},
+        {"line":"take","vars":[["take","D"],["distance",6]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"D","order":["A","C","B","D"]},{"kind":"dp","name":"distance","cells":[[0,4,1,6,"∞"]],"cur":[0,3],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]},
+        {"line":"relax","vars":[["road","D to E (3)"],["new",9],["dist E",9]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"D","order":["A","C","B","D"],"frontier":["E"]},{"kind":"dp","name":"distance","cells":[[0,4,1,6,9]],"cur":[0,4],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["E:9"]}]},
+        {"line":"take","vars":[["take","E"],["distance",9]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"E","order":["A","C","B","D","E"]},{"kind":"dp","name":"distance","cells":[[0,4,1,6,9]],"cur":[0,4],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]},
+        {"line":"done","vars":[["answer",[0,4,1,6,9]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"order":["A","C","B","D","E"]},{"kind":"dp","name":"distance","cells":[[0,4,1,6,9]],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Always finish the closest unfinished node next.",
+    "Relax: a cheaper route through u updates dist[v].",
+    "Roads must not be negative."
+  ],
+  "keyPoints": [
+    "Dijkstra finds cheapest routes when road lengths are not negative.",
+    "Take the closest unfinished node from a min-heap: it is final.",
+    "Relax each road: keep the cheaper distance, not the first one.",
+    "Skip heap entries that are stale (bigger than the best known)."
+  ],
+  "tryIt": {
+    "task": "Write shortest(n, edges, s): nodes 0 to n - 1, each edge [a, b, w] is a two-way road of length w >= 0. Return the cheapest distance from s to every node, -1 for a node that cannot be reached. The starter has a classic bug.",
+    "fn": "shortest",
+    "params": [{"name":"n","type":"long"},{"name":"edges","type":"long[][]"},{"name":"s","type":"long"}],
+    "returns": "long[]",
+    "tests": [
+      [[5,[[0,1,4],[0,2,1],[2,1,2],[1,3,1],[2,3,5],[3,4,3]],0],[0,3,1,4,7]],
+      [[3,[[0,1,10],[0,2,1],[2,1,1]],0],[0,2,1]],
+      [[3,[[0,1,5]],0],[0,5,-1]]
+    ],
+    "hidden": [
+      [[1,[],0],[0]],
+      [[2,[[0,1,0]],1],[0,0]],
+      [[4,[[0,1,1],[1,2,1],[2,3,1],[0,3,10]],0],[0,1,2,3]],
+      [[5,[[0,1,4],[0,2,1],[2,1,2],[1,3,1],[2,3,5],[3,4,3]],4],[7,4,6,3,0]]
+    ],
+    "starter": {
+      "python": "def shortest(n, edges, s):\n    INF = float('inf')\n    adj = [[] for _ in range(n)]\n    for a, b, w in edges:\n        adj[a].append((b, w))\n        adj[b].append((a, w))\n    dist = [INF] * n\n    dist[s] = 0\n    done = [False] * n\n    for _ in range(n):\n        u = -1\n        for v in range(n):\n            if not done[v] and dist[v] < INF and (u == -1 or dist[v] < dist[u]):\n                u = v\n        if u == -1:\n            break\n        done[u] = True\n        for v, w in adj[u]:\n            if dist[v] == INF:\n                dist[v] = dist[u] + w\n    return [d if d < INF else -1 for d in dist]\n",
+      "javascript": "function shortest(n, edges, s) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b, w] of edges) { adj[a].push([b, w]); adj[b].push([a, w]); }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const done = Array(n).fill(false);\n  for (let k = 0; k < n; k++) {\n    let u = -1;\n    for (let v = 0; v < n; v++)\n      if (!done[v] && dist[v] < Infinity && (u === -1 || dist[v] < dist[u])) u = v;\n    if (u === -1) break;\n    done[u] = true;\n    for (const [v, w] of adj[u])\n      if (dist[v] === Infinity) dist[v] = dist[u] + w;\n  }\n  return dist.map((d) => (d < Infinity ? d : -1));\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] shortest(long n, long[][] edges, long s) {\n        final long INF = Long.MAX_VALUE / 4;\n        List<List<long[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) { adj.get((int) e[0]).add(new long[]{e[1], e[2]}); adj.get((int) e[1]).add(new long[]{e[0], e[2]}); }\n        long[] dist = new long[(int) n];\n        Arrays.fill(dist, INF);\n        dist[(int) s] = 0;\n        boolean[] done = new boolean[(int) n];\n        for (int k = 0; k < n; k++) {\n            int u = -1;\n            for (int v = 0; v < n; v++)\n                if (!done[v] && dist[v] < INF && (u == -1 || dist[v] < dist[u])) u = v;\n            if (u == -1) break;\n            done[u] = true;\n            for (long[] e : adj.get(u)) {\n                int v = (int) e[0];\n                if (dist[v] == INF) dist[v] = dist[u] + e[1];\n            }\n        }\n        for (int i = 0; i < n; i++) if (dist[i] == INF) dist[i] = -1;\n        return dist;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> shortest(long long n, vector<vector<long long>> edges, long long s) {\n        const long long INF = LLONG_MAX / 4;\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) { adj[e[0]].push_back({(int) e[1], e[2]}); adj[e[1]].push_back({(int) e[0], e[2]}); }\n        vector<long long> dist(n, INF);\n        dist[s] = 0;\n        vector<bool> done(n, false);\n        for (int k = 0; k < n; k++) {\n            int u = -1;\n            for (int v = 0; v < n; v++)\n                if (!done[v] && dist[v] < INF && (u == -1 || dist[v] < dist[u])) u = v;\n            if (u == -1) break;\n            done[u] = true;\n            for (auto [v, w] : adj[u])\n                if (dist[v] == INF) dist[v] = dist[u] + w;\n        }\n        for (auto& d : dist) if (d == INF) d = -1;\n        return dist;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def shortest(n, edges, s):\n    INF = float('inf')\n    adj = [[] for _ in range(n)]\n    for a, b, w in edges:\n        adj[a].append((b, w))\n        adj[b].append((a, w))\n    dist = [INF] * n\n    dist[s] = 0\n    done = [False] * n\n    for _ in range(n):\n        u = -1\n        for v in range(n):\n            if not done[v] and dist[v] < INF and (u == -1 or dist[v] < dist[u]):\n                u = v\n        if u == -1:\n            break\n        done[u] = True\n        for v, w in adj[u]:\n            if dist[u] + w < dist[v]:\n                dist[v] = dist[u] + w\n    return [d if d < INF else -1 for d in dist]\n",
+      "javascript": "function shortest(n, edges, s) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b, w] of edges) { adj[a].push([b, w]); adj[b].push([a, w]); }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const done = Array(n).fill(false);\n  for (let k = 0; k < n; k++) {\n    let u = -1;\n    for (let v = 0; v < n; v++)\n      if (!done[v] && dist[v] < Infinity && (u === -1 || dist[v] < dist[u])) u = v;\n    if (u === -1) break;\n    done[u] = true;\n    for (const [v, w] of adj[u])\n      if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;\n  }\n  return dist.map((d) => (d < Infinity ? d : -1));\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[] shortest(long n, long[][] edges, long s) {\n        final long INF = Long.MAX_VALUE / 4;\n        List<List<long[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) { adj.get((int) e[0]).add(new long[]{e[1], e[2]}); adj.get((int) e[1]).add(new long[]{e[0], e[2]}); }\n        long[] dist = new long[(int) n];\n        Arrays.fill(dist, INF);\n        dist[(int) s] = 0;\n        boolean[] done = new boolean[(int) n];\n        for (int k = 0; k < n; k++) {\n            int u = -1;\n            for (int v = 0; v < n; v++)\n                if (!done[v] && dist[v] < INF && (u == -1 || dist[v] < dist[u])) u = v;\n            if (u == -1) break;\n            done[u] = true;\n            for (long[] e : adj.get(u)) {\n                int v = (int) e[0];\n                if (dist[u] + e[1] < dist[v]) dist[v] = dist[u] + e[1];\n            }\n        }\n        for (int i = 0; i < n; i++) if (dist[i] == INF) dist[i] = -1;\n        return dist;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> shortest(long long n, vector<vector<long long>> edges, long long s) {\n        const long long INF = LLONG_MAX / 4;\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) { adj[e[0]].push_back({(int) e[1], e[2]}); adj[e[1]].push_back({(int) e[0], e[2]}); }\n        vector<long long> dist(n, INF);\n        dist[s] = 0;\n        vector<bool> done(n, false);\n        for (int k = 0; k < n; k++) {\n            int u = -1;\n            for (int v = 0; v < n; v++)\n                if (!done[v] && dist[v] < INF && (u == -1 || dist[v] < dist[u])) u = v;\n            if (u == -1) break;\n            done[u] = true;\n            for (auto [v, w] : adj[u])\n                if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;\n        }\n        for (auto& d : dist) if (d == INF) d = -1;\n        return dist;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,5,6]},
+        "text": "A node keeps its FIRST distance, but a later route can be cheaper. Update dist[v] whenever dist[u] + w is smaller."
+      }
+    ],
+    "hint": "Trace [[0, 1, 10], [0, 2, 1], [2, 1, 1]] by hand: what should dist[1] be?"
+  },
+  "practice": [
+    "shortest-paths-advanced-graphs-m1",
+    "shortest-paths-advanced-graphs-e16",
+    "shortest-paths-advanced-graphs-e17"
+  ]
+}

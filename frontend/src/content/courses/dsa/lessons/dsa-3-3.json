@@ -1,0 +1,212 @@
+{
+  "id": "dsa-3-3",
+  "course": "dsa",
+  "chapter": 3,
+  "n": 3,
+  "title": "Anagrams",
+  "minutes": 5,
+  "topic": "hashing",
+  "goal": "Check if two words use the same letters the same number of times by counting letters in a hash map.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"anagram","input":{"s":"care","t":"race"}},
+    "trap": {"algo":"anagram","input":{"s":"aab","t":"abb"},"variant":"setCompare"}
+  },
+  "race": {"mine":"Count letters","simple":"Search t for each letter","unit":"checks","other":16},
+  "code": {
+    "plain": [
+      ["start","count = an empty map (letter to how many)"],
+      ["add","For each letter of s: count[letter] + 1"],
+      [null,"For each letter of t:"],
+      ["no","    Its count is 0 already? Not an anagram"],
+      ["sub","    Otherwise count[letter] - 1"],
+      ["yes","Every letter matched: anagram"]
+    ],
+    "python": [
+      [null,"def is_anagram(s, t):"],
+      [null,"    if len(s) != len(t): return False"],
+      ["start","    count = {}"],
+      [null,"    for c in s:"],
+      ["add","        count[c] = count.get(c, 0) + 1"],
+      [null,"    for c in t:"],
+      [null,"        if count.get(c, 0) == 0:"],
+      ["no","            return False"],
+      ["sub","        count[c] -= 1"],
+      ["yes","    return True"]
+    ],
+    "java": [
+      [null,"boolean isAnagram(String s, String t) {"],
+      [null,"    if (s.length() != t.length()) return false;"],
+      ["start","    Map<Character, Integer> count = new HashMap<>();"],
+      [null,"    for (char c : s.toCharArray()) {"],
+      ["add","        count.put(c, count.getOrDefault(c, 0) + 1);"],
+      [null,"    }"],
+      [null,"    for (char c : t.toCharArray()) {"],
+      [null,"        if (count.getOrDefault(c, 0) == 0) {"],
+      ["no","            return false;"],
+      [null,"        }"],
+      ["sub","        count.put(c, count.get(c) - 1);"],
+      [null,"    }"],
+      ["yes","    return true;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"bool isAnagram(string s, string t) {"],
+      [null,"    if (s.size() != t.size()) return false;"],
+      ["start","    unordered_map<char, int> count;"],
+      [null,"    for (char c : s) {"],
+      ["add","        count[c]++;"],
+      [null,"    }"],
+      [null,"    for (char c : t) {"],
+      [null,"        if (count[c] == 0) {"],
+      ["no","            return false;"],
+      [null,"        }"],
+      ["sub","        count[c]--;"],
+      [null,"    }"],
+      ["yes","    return true;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function isAnagram(s, t) {"],
+      [null,"  if (s.length !== t.length) return false;"],
+      ["start","  const count = new Map();"],
+      [null,"  for (const c of s) {"],
+      ["add","    count.set(c, (count.get(c) || 0) + 1);"],
+      [null,"  }"],
+      [null,"  for (const c of t) {"],
+      [null,"    if (!count.get(c)) {"],
+      ["no","      return false;"],
+      [null,"    }"],
+      ["sub","    count.set(c, count.get(c) - 1);"],
+      [null,"  }"],
+      ["yes","  return true;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Same letters, same counts",
+      "trace": [0,0],
+      "text": "Two words are anagrams if they use exactly the same letters, the same number of times, like care and race. The idea: count each letter of s up by 1, then count each letter of t down by 1.",
+      "frames": [
+        {"line":"start","vars":[["len(s)",4],["len(t)",4]],"checks":0,"views":[{"kind":"array","name":"s","items":["c","a","r","e"]},{"kind":"array","name":"t","items":["r","a","c","e"]},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[],[],[],[]]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Count the letters of s",
+      "trace": [1,4],
+      "text": "c, a, r, e: each letter gets a count of 1. The counts live in a hash map with the letter as the key, so each letter is one jump to its bucket.",
+      "frames": [
+        {"line":"add","vars":[["s[i]","c"],["count[c]",1]],"checks":1,"views":[{"kind":"array","name":"s","items":["c","a","r","e"],"scan":0},{"kind":"array","name":"t","items":["r","a","c","e"]},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[],[],[],[["c",1]]],"probe":4,"hit":[4,0]}]},
+        {"line":"add","vars":[["s[i]","a"],["count[a]",1]],"checks":2,"views":[{"kind":"array","name":"s","items":["c","a","r","e"],"scan":1},{"kind":"array","name":"t","items":["r","a","c","e"]},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[],[["a",1]],[],[["c",1]]],"probe":2,"hit":[2,0]}]},
+        {"line":"add","vars":[["s[i]","r"],["count[r]",1]],"checks":3,"views":[{"kind":"array","name":"s","items":["c","a","r","e"],"scan":2},{"kind":"array","name":"t","items":["r","a","c","e"]},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[],[["a",1]],[],[["c",1],["r",1]]],"probe":4,"hit":[4,1]}]},
+        {"line":"add","vars":[["s[i]","e"],["count[e]",1]],"checks":4,"views":[{"kind":"array","name":"s","items":["c","a","r","e"],"scan":3},{"kind":"array","name":"t","items":["r","a","c","e"]},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[["e",1]],[["a",1]],[],[["c",1],["r",1]]],"probe":1,"hit":[1,0]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Anagram or not?",
+      "trace": [5,7],
+      "reveal": [8,9],
+      "text": "r, a and c from race have taken their counts back to 0. One letter is left: e.",
+      "guess": {
+        "question": "Are care and race anagrams?",
+        "options": ["true","false"],
+        "answer": 0,
+        "right": "Yes. e takes its count to 0 too: every letter of race matched a letter of care.",
+        "wrong": "e had a count of 1 from care, so it goes to 0 with no problem. Every letter matched, so the answer is true.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"sub","vars":[["t[i]","r"],["count[r]",0]],"checks":5,"views":[{"kind":"array","name":"s","items":["c","a","r","e"]},{"kind":"array","name":"t","items":["r","a","c","e"],"scan":0},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[["e",1]],[["a",1]],[],[["c",1],["r",0]]],"probe":4,"hit":[4,1]}]},
+        {"line":"sub","vars":[["t[i]","a"],["count[a]",0]],"checks":6,"views":[{"kind":"array","name":"s","items":["c","a","r","e"]},{"kind":"array","name":"t","items":["r","a","c","e"],"scan":1},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[["e",1]],[["a",0]],[],[["c",1],["r",0]]],"probe":2,"hit":[2,0]}]},
+        {"line":"sub","vars":[["t[i]","c"],["count[c]",0]],"checks":7,"views":[{"kind":"array","name":"s","items":["c","a","r","e"]},{"kind":"array","name":"t","items":["r","a","c","e"],"scan":2},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[["e",1]],[["a",0]],[],[["c",0],["r",0]]],"probe":4,"hit":[4,0]}]}
+      ],
+      "revealFrames": [
+        {"line":"sub","vars":[["t[i]","e"],["count[e]",0]],"checks":8,"views":[{"kind":"array","name":"s","items":["c","a","r","e"]},{"kind":"array","name":"t","items":["r","a","c","e"],"scan":3},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[["e",0]],[["a",0]],[],[["c",0],["r",0]]],"probe":1,"hit":[1,0]}]},
+        {"line":"yes","vars":[["answer",true]],"checks":8,"views":[{"kind":"array","name":"s","items":["c","a","r","e"]},{"kind":"array","name":"t","items":["r","a","c","e"]},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[["e",0]],[["a",0]],[],[["c",0],["r",0]]]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Each letter touched twice",
+      "trace": [9,9],
+      "race": {"n":1000000,"mine":2000000,"other":1000000000000},
+      "text": "Each letter is counted up once and down once: about 2n steps, O(n). Searching all of t for each letter of s would be n times n checks.",
+      "where": [
+        "Word games and puzzles",
+        "Grouping words that use the same letters",
+        "Checking if a sign can be made from letter tiles"
+      ],
+      "frames": [
+        {"line":"yes","vars":[["answer",true]],"checks":8,"views":[{"kind":"array","name":"s","items":["c","a","r","e"]},{"kind":"array","name":"t","items":["r","a","c","e"]},{"kind":"buckets","name":"counts","n":5,"buckets":[[],[["e",0]],[["a",0]],[],[["c",0],["r",0]]]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: only checking which letters",
+      "run": "trap",
+      "trace": [0,7],
+      "text": "Here we only remember which letters appear (a set), not how many times. aab and abb both use a and b, so a set says yes. But aab has two a and one b, while abb has one a and two b. Count how many times, not just which.",
+      "frames": [
+        {"line":"start","vars":[["len(s)",3],["len(t)",3]],"checks":0,"views":[{"kind":"array","name":"s","items":["a","a","b"]},{"kind":"array","name":"t","items":["a","b","b"]},{"kind":"buckets","name":"letters","n":5,"buckets":[[],[],[],[],[]]}]},
+        {"line":"add","vars":[["s[i]","a"]],"checks":1,"views":[{"kind":"array","name":"s","items":["a","a","b"],"scan":0},{"kind":"array","name":"t","items":["a","b","b"]},{"kind":"buckets","name":"letters","n":5,"buckets":[[],[],[["a"]],[],[]],"probe":2,"hit":[2,0]}]},
+        {"line":"add","vars":[["s[i]","a"]],"checks":2,"views":[{"kind":"array","name":"s","items":["a","a","b"],"scan":1},{"kind":"array","name":"t","items":["a","b","b"]},{"kind":"buckets","name":"letters","n":5,"buckets":[[],[],[["a"]],[],[]],"probe":2,"hit":[2,0]}]},
+        {"line":"add","vars":[["s[i]","b"]],"checks":3,"views":[{"kind":"array","name":"s","items":["a","a","b"],"scan":2},{"kind":"array","name":"t","items":["a","b","b"]},{"kind":"buckets","name":"letters","n":5,"buckets":[[],[],[["a"]],[["b"]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"sub","vars":[["t[i]","a"],["in set",true]],"checks":4,"views":[{"kind":"array","name":"s","items":["a","a","b"]},{"kind":"array","name":"t","items":["a","b","b"],"scan":0},{"kind":"buckets","name":"letters","n":5,"buckets":[[],[],[["a"]],[["b"]],[]],"probe":2,"hit":[2,0]}]},
+        {"line":"sub","vars":[["t[i]","b"],["in set",true]],"checks":5,"views":[{"kind":"array","name":"s","items":["a","a","b"]},{"kind":"array","name":"t","items":["a","b","b"],"scan":1},{"kind":"buckets","name":"letters","n":5,"buckets":[[],[],[["a"]],[["b"]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"sub","vars":[["t[i]","b"],["in set",true]],"checks":6,"views":[{"kind":"array","name":"s","items":["a","a","b"]},{"kind":"array","name":"t","items":["a","b","b"],"scan":2},{"kind":"buckets","name":"letters","n":5,"buckets":[[],[],[["a"]],[["b"]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"yes","vars":[["answer",true]],"checks":6,"views":[{"kind":"array","name":"s","items":["a","a","b"]},{"kind":"array","name":"t","items":["a","b","b"]},{"kind":"buckets","name":"letters","n":5,"buckets":[[],[],[["a"]],[["b"]],[]]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Count each letter of s up and each letter of t down in a hash map.",
+    "If a count would go below 0, it is not an anagram.",
+    "A set of letters is not enough: the counts must match."
+  ],
+  "keyPoints": [
+    "Anagrams use the same letters the same number of times.",
+    "Count letters of s up and letters of t down in a hash map: about 2n steps, O(n).",
+    "Comparing sets of letters is wrong: aab and abb have the same letters but different counts."
+  ],
+  "tryIt": {
+    "task": "Write is_anagram(s, t): true if t uses exactly the same letters as s, the same number of times. The starter has a classic bug.",
+    "fn": "is_anagram",
+    "params": [{"name":"s","type":"string"},{"name":"t","type":"string"}],
+    "returns": "bool",
+    "tests": [[["care","race"],true],[["aab","abb"],false],[["ab","abc"],false]],
+    "hidden": [
+      [["",""],true],
+      [["a","a"],true],
+      [["listen","silent"],true],
+      [["aabb","abab"],true],
+      [["aa","a"],false],
+      [["rat","car"],false]
+    ],
+    "starter": {
+      "python": "def is_anagram(s, t):\n    return set(s) == set(t)\n",
+      "javascript": "function isAnagram(s, t) {\n  const a = new Set(s), b = new Set(t);\n  if (a.size !== b.size) return false;\n  for (const c of a) if (!b.has(c)) return false;\n  return true;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public boolean isAnagram(String s, String t) {\n        Set<Character> a = new HashSet<>(), b = new HashSet<>();\n        for (char c : s.toCharArray()) a.add(c);\n        for (char c : t.toCharArray()) b.add(c);\n        return a.equals(b);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isAnagram(string s, string t) {\n        set<char> a(s.begin(), s.end()), b(t.begin(), t.end());\n        return a == b;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def is_anagram(s, t):\n    if len(s) != len(t):\n        return False\n    count = {}\n    for c in s:\n        count[c] = count.get(c, 0) + 1\n    for c in t:\n        if count.get(c, 0) == 0:\n            return False\n        count[c] -= 1\n    return True\n",
+      "javascript": "function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) || 0) + 1);\n  for (const c of t) {\n    if (!count.get(c)) return false;\n    count.set(c, count.get(c) - 1);\n  }\n  return true;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public boolean isAnagram(String s, String t) {\n        if (s.length() != t.length()) return false;\n        Map<Character, Integer> count = new HashMap<>();\n        for (char c : s.toCharArray()) count.put(c, count.getOrDefault(c, 0) + 1);\n        for (char c : t.toCharArray()) {\n            if (count.getOrDefault(c, 0) == 0) return false;\n            count.put(c, count.get(c) - 1);\n        }\n        return true;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isAnagram(string s, string t) {\n        if (s.size() != t.size()) return false;\n        unordered_map<char, int> count;\n        for (char c : s) count[c]++;\n        for (char c : t) {\n            if (count[c] == 0) return false;\n            count[c]--;\n        }\n        return true;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[1,7]},
+        "text": "Comparing which letters appear is not enough: aab and abb use the same letters. Count how many times each letter appears."
+      }
+    ],
+    "hint": "Try s = \"aa\" and t = \"a\" by hand. Do they really use the same letters the same number of times?"
+  },
+  "practice": ["hashing-e9","hashing-e11","hashing-m1"]
+}

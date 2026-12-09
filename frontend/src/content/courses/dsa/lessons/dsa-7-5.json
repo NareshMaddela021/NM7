@@ -1,0 +1,220 @@
+{
+  "id": "dsa-7-5",
+  "course": "dsa",
+  "chapter": 7,
+  "n": 5,
+  "title": "Lower bound",
+  "minutes": 5,
+  "topic": "binary-search",
+  "goal": "Find the first place whose number is at least x: where x would go in a sorted list, even when x is not there.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"lowerBound","input":{"a":[10,20,20,30,40,50],"x":25}},
+    "dup": {"algo":"lowerBound","input":{"a":[10,20,20,30,40,50],"x":20}},
+    "trap": {"algo":"lowerBound","input":{"a":[10,20,30],"x":60},"variant":"highLast"}
+  },
+  "race": {"mine":"Binary search","simple":"One by one","unit":"checks","other":4},
+  "code": {
+    "plain": [
+      ["start","low = 0, high = n (one past the last box: x may go at the very end)"],
+      [null,"While low is before high:"],
+      ["mid","    mid = the middle"],
+      ["right","    a[mid] < x: the place is after mid, low = mid + 1"],
+      ["left","    a[mid] >= x: mid could be the place, high = mid"],
+      ["done","low is the first box with a number >= x"]
+    ],
+    "python": [
+      [null,"def lower_bound(a, x):"],
+      ["start","    low, high = 0, len(a)"],
+      [null,"    while low < high:"],
+      ["mid","        mid = (low + high) // 2"],
+      [null,"        if a[mid] < x:"],
+      ["right","            low = mid + 1"],
+      [null,"        else:"],
+      ["left","            high = mid"],
+      ["done","    return low"]
+    ],
+    "java": [
+      [null,"int lowerBound(long[] a, long x) {"],
+      ["start","    int low = 0, high = a.length;"],
+      [null,"    while (low < high) {"],
+      ["mid","        int mid = (low + high) / 2;"],
+      [null,"        if (a[mid] < x) {"],
+      ["right","            low = mid + 1;"],
+      [null,"        } else {"],
+      ["left","            high = mid;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["done","    return low;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int lowerBound(vector<long long> a, long long x) {"],
+      ["start","    int low = 0, high = a.size();"],
+      [null,"    while (low < high) {"],
+      ["mid","        int mid = (low + high) / 2;"],
+      [null,"        if (a[mid] < x) {"],
+      ["right","            low = mid + 1;"],
+      [null,"        } else {"],
+      ["left","            high = mid;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["done","    return low;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function lowerBound(a, x) {"],
+      ["start","  let low = 0, high = a.length;"],
+      [null,"  while (low < high) {"],
+      ["mid","    const mid = Math.floor((low + high) / 2);"],
+      [null,"    if (a[mid] < x) {"],
+      ["right","      low = mid + 1;"],
+      [null,"    } else {"],
+      ["left","      high = mid;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["done","  return low;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Where would 25 go?",
+      "trace": [0,0],
+      "text": "25 is not in this sorted list. Lower bound asks: what is the first box whose number is at least 25? That is where 25 would be inserted. high starts at 6, one past the end, because the answer can be \"after everything\".",
+      "frames": [
+        {"line":"start","vars":[["low",0],["high",6],["x",25]],"checks":0,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"high":6}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "30 is big enough: keep it",
+      "trace": [1,2],
+      "text": "mid = 3 holds 30, which is >= 25. Box 3 might be the answer, so it stays: high = mid = 3, not mid - 1.",
+      "frames": [
+        {"line":"mid","vars":[["low",0],["high",6],["mid",3],["a[mid]",30]],"checks":1,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"mid":3,"high":6},"scan":3}]},
+        {"line":"left","vars":[["low",0],["high",3]],"checks":1,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"high":3},"out":[[4,5]]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Where does it end?",
+      "trace": [3,6],
+      "reveal": [7,7],
+      "text": "mid = 1 holds 20, too small, so low = 2. mid = 2 holds 20, too small again, so low = 3. Now low meets high.",
+      "guess": {
+        "question": "What does lower bound give back for 25?",
+        "options": ["2","3","4"],
+        "answer": 1,
+        "right": "Yes. Box 3 holds 30, the first number >= 25. Insert 25 there.",
+        "wrong": "low and high both reached 3. Box 3 holds 30, the first number that is at least 25.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"mid","vars":[["low",0],["high",3],["mid",1],["a[mid]",20]],"checks":2,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"mid":1,"high":3},"out":[[4,5]],"scan":1}]},
+        {"line":"right","vars":[["low",2],["high",3]],"checks":2,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":2,"high":3},"out":[[4,5],[0,1]]}]},
+        {"line":"mid","vars":[["low",2],["high",3],["mid",2],["a[mid]",20]],"checks":3,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":2,"mid":2,"high":3},"out":[[4,5],[0,1]],"scan":2}]},
+        {"line":"right","vars":[["low",3],["high",3]],"checks":3,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":3,"high":3},"out":[[4,5],[0,1],[2,2]]}]}
+      ],
+      "revealFrames": [
+        {"line":"done","vars":[["answer",3]],"checks":3,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":3},"out":[[4,5],[0,1],[2,2]],"found":3}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "With repeats: the first copy",
+      "run": "dup",
+      "trace": [0,7],
+      "text": "For x = 20, which is in the list twice, lower bound lands on box 1: the first 20. So lower bound also finds the first copy of a number.",
+      "frames": [
+        {"line":"start","vars":[["low",0],["high",6],["x",20]],"checks":0,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"high":6}}]},
+        {"line":"mid","vars":[["low",0],["high",6],["mid",3],["a[mid]",30]],"checks":1,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"mid":3,"high":6},"scan":3}]},
+        {"line":"left","vars":[["low",0],["high",3]],"checks":1,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"high":3},"out":[[4,5]]}]},
+        {"line":"mid","vars":[["low",0],["high",3],["mid",1],["a[mid]",20]],"checks":2,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"mid":1,"high":3},"out":[[4,5]],"scan":1}]},
+        {"line":"left","vars":[["low",0],["high",1]],"checks":2,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"high":1},"out":[[4,5],[2,2]]}]},
+        {"line":"mid","vars":[["low",0],["high",1],["mid",0],["a[mid]",10]],"checks":3,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":0,"mid":0,"high":1},"out":[[4,5],[2,2]],"scan":0}]},
+        {"line":"right","vars":[["low",1],["high",1]],"checks":3,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":1,"high":1},"out":[[4,5],[2,2],[0,0]]}]},
+        {"line":"done","vars":[["answer",1]],"checks":3,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":1},"out":[[4,5],[2,2],[0,0]],"found":1}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why it is useful",
+      "trace": [7,7],
+      "race": {"n":1000000,"mine":20,"other":1000000},
+      "text": "Lower bound is binary search in its most useful form: about 20 checks for 1,000,000 numbers, and it always gives a place. How many numbers are smaller than x? Exactly lower_bound(x).",
+      "where": [
+        "Where a new score goes in a sorted merit list",
+        "How many students scored below the cutoff",
+        "Built in: bisect_left in Python, lower_bound in C++"
+      ],
+      "frames": [
+        {"line":"done","vars":[["answer",3]],"checks":3,"views":[{"kind":"array","items":[10,20,20,30,40,50],"ptrs":{"low":3},"out":[[4,5],[0,1],[2,2]],"found":3}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: high = n - 1",
+      "run": "trap",
+      "trace": [0,3],
+      "bug": {
+        "key": "start",
+        "text": {
+          "plain": "low = 0, high = the last box",
+          "python": "    low, high = 0, len(a) - 1",
+          "java": "    int low = 0, high = a.length - 1;",
+          "cpp": "    int low = 0, high = a.size() - 1;",
+          "javascript": "  let low = 0, high = a.length - 1;"
+        }
+      },
+      "text": "If high starts at the last box, the answer can never be n. Here 60 is bigger than everything, so it should go at box 3, after 30. The search gives 2, which would put 60 before 30. Start high at n.",
+      "frames": [
+        {"line":"start","vars":[["low",0],["high",2],["x",60]],"checks":0,"views":[{"kind":"array","items":[10,20,30],"ptrs":{"low":0,"high":2}}]},
+        {"line":"mid","vars":[["low",0],["high",2],["mid",1],["a[mid]",20]],"checks":1,"views":[{"kind":"array","items":[10,20,30],"ptrs":{"low":0,"mid":1,"high":2},"scan":1}]},
+        {"line":"right","vars":[["low",2],["high",2]],"checks":1,"views":[{"kind":"array","items":[10,20,30],"ptrs":{"low":2,"high":2},"out":[[0,1]]}]},
+        {"line":"done","vars":[["answer",2]],"checks":1,"views":[{"kind":"array","items":[10,20,30],"ptrs":{"low":2},"out":[[0,1]],"found":2}]}
+      ]
+    }
+  ],
+  "recap": [
+    "low = 0, high = n.",
+    "a[mid] < x: low = mid + 1. Otherwise high = mid.",
+    "The answer can be n: after everything."
+  ],
+  "keyPoints": [
+    "Lower bound gives the first index whose number is >= x: where x would be inserted.",
+    "high starts at n, because x may belong after every number.",
+    "a[mid] < x: low = mid + 1; otherwise high = mid. Loop while low < high."
+  ],
+  "tryIt": {
+    "task": "Write lower_bound(nums, x): nums is sorted. Give back the first index whose number is at least x (len(nums) if there is none). The starter has a classic bug.",
+    "fn": "lower_bound",
+    "params": [{"name":"nums","type":"long[]"},{"name":"x","type":"long"}],
+    "returns": "long",
+    "tests": [[[[10,20,20,30,40,50],25],3],[[[10,20,30],60],3],[[[],5],0]],
+    "hidden": [[[[1,3,5],1],0],[[[1,3,5],0],0],[[[2,2,2],2],0],[[[1,2,4,4,5],4],2],[[[1,2,3],4],3],[[[7],8],1]],
+    "starter": {
+      "python": "def lower_bound(nums, x):\n    low, high = 0, len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+      "javascript": "function lowerBound(nums, x) {\n  let low = 0, high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) low = mid + 1;\n    else high = mid;\n  }\n  return low;\n}\n",
+      "java": "class Solution {\n    public long lowerBound(long[] nums, long x) {\n        int low = 0, high = nums.length - 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) low = mid + 1;\n            else high = mid;\n        }\n        return low;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lowerBound(vector<long long> nums, long long x) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) low = mid + 1;\n            else high = mid;\n        }\n        return low;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def lower_bound(nums, x):\n    low, high = 0, len(nums)\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+      "javascript": "function lowerBound(nums, x) {\n  let low = 0, high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) low = mid + 1;\n    else high = mid;\n  }\n  return low;\n}\n",
+      "java": "class Solution {\n    public long lowerBound(long[] nums, long x) {\n        int low = 0, high = nums.length;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) low = mid + 1;\n            else high = mid;\n        }\n        return low;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lowerBound(vector<long long> nums, long long x) {\n        int low = 0, high = (int) nums.size();\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) low = mid + 1;\n            else high = mid;\n        }\n        return low;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"(len\\(nums\\)|nums\\.length|nums\\.size\\(\\))\\s*-\\s*1"},
+        "text": "With high = n - 1 the answer can never be n, so an x bigger than every number gets the wrong place. Start with high = n."
+      }
+    ],
+    "hint": "Try [10, 20, 30] with x = 60 by hand. Where should 60 go?"
+  },
+  "practice": ["binary-search-e5","binary-search-e17","binary-search-e10"]
+}

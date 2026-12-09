@@ -1,0 +1,249 @@
+{
+  "id": "dsa-7-2",
+  "course": "dsa",
+  "chapter": 7,
+  "n": 2,
+  "title": "First and last position",
+  "minutes": 5,
+  "topic": "binary-search",
+  "goal": "When a sorted list has many copies of the target, find the first one and the last one, still in O(log n).",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"firstLast","input":{"a":[1,3,5,5,5,5,5,8,9],"target":5}},
+    "last": {"algo":"firstLast","input":{"a":[1,3,5,5,5,5,5,8,9],"target":5,"side":"last"}},
+    "trap": {"algo":"firstLast","input":{"a":[1,3,5,5,5,5,5,8,9],"target":5},"variant":"stopAtFound"}
+  },
+  "race": {"mine":"Binary search","simple":"One by one","unit":"checks","other":3},
+  "code": {
+    "plain": [
+      ["start","low = first box, high = last box, answer = -1"],
+      [null,"While low is not past high:"],
+      ["mid","    mid = the middle"],
+      ["stop","    a[mid] is the target: answer = mid (it may not be the first one yet)"],
+      ["recFirst","        Looking for the first? Keep looking left: high = mid - 1"],
+      ["recLast","        Looking for the last? Keep looking right: low = mid + 1"],
+      ["right","    a[mid] too small: low = mid + 1"],
+      ["left","    a[mid] too big: high = mid - 1"],
+      ["done","Give back answer"]
+    ],
+    "python": [
+      [null,"def find(a, target, first):"],
+      ["start","    low, high, answer = 0, len(a) - 1, -1"],
+      [null,"    while low <= high:"],
+      ["mid","        mid = (low + high) // 2"],
+      [null,"        if a[mid] == target:"],
+      ["stop","            answer = mid"],
+      [null,"            if first:"],
+      ["recFirst","                high = mid - 1"],
+      [null,"            else:"],
+      ["recLast","                low = mid + 1"],
+      [null,"        elif a[mid] < target:"],
+      ["right","            low = mid + 1"],
+      [null,"        else:"],
+      ["left","            high = mid - 1"],
+      ["done","    return answer"]
+    ],
+    "java": [
+      [null,"int find(long[] a, long target, boolean first) {"],
+      ["start","    int low = 0, high = a.length - 1, answer = -1;"],
+      [null,"    while (low <= high) {"],
+      ["mid","        int mid = (low + high) / 2;"],
+      [null,"        if (a[mid] == target) {"],
+      ["stop","            answer = mid;"],
+      [null,"            if (first) {"],
+      ["recFirst","                high = mid - 1;"],
+      [null,"            } else {"],
+      ["recLast","                low = mid + 1;"],
+      [null,"            }"],
+      [null,"        } else if (a[mid] < target) {"],
+      ["right","            low = mid + 1;"],
+      [null,"        } else {"],
+      ["left","            high = mid - 1;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["done","    return answer;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int find(vector<long long>& a, long long target, bool first) {"],
+      ["start","    int low = 0, high = (int) a.size() - 1, answer = -1;"],
+      [null,"    while (low <= high) {"],
+      ["mid","        int mid = (low + high) / 2;"],
+      [null,"        if (a[mid] == target) {"],
+      ["stop","            answer = mid;"],
+      [null,"            if (first) {"],
+      ["recFirst","                high = mid - 1;"],
+      [null,"            } else {"],
+      ["recLast","                low = mid + 1;"],
+      [null,"            }"],
+      [null,"        } else if (a[mid] < target) {"],
+      ["right","            low = mid + 1;"],
+      [null,"        } else {"],
+      ["left","            high = mid - 1;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["done","    return answer;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function find(a, target, first) {"],
+      ["start","  let low = 0, high = a.length - 1, answer = -1;"],
+      [null,"  while (low <= high) {"],
+      ["mid","    const mid = Math.floor((low + high) / 2);"],
+      [null,"    if (a[mid] === target) {"],
+      ["stop","      answer = mid;"],
+      [null,"      if (first) {"],
+      ["recFirst","        high = mid - 1;"],
+      [null,"      } else {"],
+      ["recLast","        low = mid + 1;"],
+      [null,"      }"],
+      [null,"    } else if (a[mid] < target) {"],
+      ["right","      low = mid + 1;"],
+      [null,"    } else {"],
+      ["left","      high = mid - 1;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["done","  return answer;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Many copies of 5",
+      "trace": [0,0],
+      "text": "This sorted list has five 5s, in boxes 2 to 6. Plain binary search finds some 5, but not always the first one. We want the first and the last.",
+      "frames": [
+        {"line":"start","vars":[["low",0],["high",8],["answer",-1]],"checks":0,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":0,"high":8}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Found one: keep looking left",
+      "trace": [1,2],
+      "text": "mid = 4 holds a 5. Write it down: answer = 4. But a 5 might sit further left, so do not stop. Throw away the right side: high = mid - 1.",
+      "frames": [
+        {"line":"mid","vars":[["low",0],["high",8],["mid",4],["a[mid]",5],["answer",-1]],"checks":1,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":0,"mid":4,"high":8},"scan":4}]},
+        {"line":"recFirst","vars":[["low",0],["high",3],["answer",4]],"checks":1,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":0,"high":3},"out":[[5,8]],"marks":{"4":"ok"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Where is the first 5?",
+      "trace": [3,4],
+      "reveal": [5,7],
+      "text": "mid = 1 holds 3, too small, so low = 2. Now low and high are 2 and 3.",
+      "guess": {
+        "question": "What will answer be when the search ends?",
+        "options": ["2","3","4"],
+        "answer": 0,
+        "right": "Yes. mid = 2 holds a 5, answer = 2, then high = 1 ends the loop. Box 2 holds the first 5.",
+        "wrong": "mid = (2 + 3) / 2 = 2 holds a 5, so answer becomes 2 and the search goes left, where nothing is left. The first 5 is at box 2.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"mid","vars":[["low",0],["high",3],["mid",1],["a[mid]",3],["answer",4]],"checks":2,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":0,"mid":1,"high":3},"out":[[5,8]],"scan":1,"marks":{"4":"ok"}}]},
+        {"line":"right","vars":[["low",2],["high",3],["answer",4]],"checks":2,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":2,"high":3},"out":[[5,8],[0,1]],"marks":{"4":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"mid","vars":[["low",2],["high",3],["mid",2],["a[mid]",5],["answer",4]],"checks":3,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":2,"mid":2,"high":3},"out":[[5,8],[0,1]],"scan":2,"marks":{"4":"ok"}}]},
+        {"line":"recFirst","vars":[["low",2],["high",1],["answer",2]],"checks":3,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{},"out":[[5,8],[0,1],[3,3]],"marks":{"2":"ok"}}]},
+        {"line":"done","vars":[["answer",2]],"checks":3,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{},"out":[[5,8],[0,1],[3,3]],"found":2,"marks":{"2":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The last one: go right instead",
+      "run": "last",
+      "trace": [0,7],
+      "text": "For the last 5, do the same but keep looking right after a match: low = mid + 1. Matches at 4, then 6; then 8 is too big. The last 5 is at box 6. So 5 appears 6 - 2 + 1 = 5 times.",
+      "frames": [
+        {"line":"start","vars":[["low",0],["high",8],["answer",-1]],"checks":0,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":0,"high":8}}]},
+        {"line":"mid","vars":[["low",0],["high",8],["mid",4],["a[mid]",5],["answer",-1]],"checks":1,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":0,"mid":4,"high":8},"scan":4}]},
+        {"line":"recLast","vars":[["low",5],["high",8],["answer",4]],"checks":1,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":5,"high":8},"out":[[0,3]],"marks":{"4":"ok"}}]},
+        {"line":"mid","vars":[["low",5],["high",8],["mid",6],["a[mid]",5],["answer",4]],"checks":2,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":5,"mid":6,"high":8},"out":[[0,3]],"scan":6,"marks":{"4":"ok"}}]},
+        {"line":"recLast","vars":[["low",7],["high",8],["answer",6]],"checks":2,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":7,"high":8},"out":[[0,3],[5,5]],"marks":{"6":"ok"}}]},
+        {"line":"mid","vars":[["low",7],["high",8],["mid",7],["a[mid]",8],["answer",6]],"checks":3,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":7,"mid":7,"high":8},"out":[[0,3],[5,5]],"scan":7,"marks":{"6":"ok"}}]},
+        {"line":"left","vars":[["low",7],["high",6],["answer",6]],"checks":3,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{},"out":[[0,3],[5,5],[7,8]],"marks":{"6":"ok"}}]},
+        {"line":"done","vars":[["answer",6]],"checks":3,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{},"out":[[0,3],[5,5],[7,8]],"found":6,"marks":{"6":"ok"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Two searches, still fast",
+      "trace": [7,7],
+      "race": {"n":1000000,"mine":40,"other":1000000},
+      "text": "Each search halves the list every check, so both together take about 2 times 20 = 40 checks for 1,000,000 numbers. Scanning one by one to the last copy can take 1,000,000.",
+      "where": [
+        "How many students got exactly this mark",
+        "All orders in one price band",
+        "Start and end of a date range in sorted logs"
+      ],
+      "frames": [
+        {"line":"done","vars":[["answer",2]],"checks":3,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{},"out":[[5,8],[0,1],[3,3]],"found":2,"marks":{"2":"ok"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: stopping at the first match",
+      "run": "trap",
+      "trace": [0,2],
+      "bug": {
+        "key": "stop",
+        "text": {
+          "plain": "    a[mid] is the target: give back mid",
+          "python": "            return mid",
+          "java": "            return mid;",
+          "cpp": "            return mid;",
+          "javascript": "      return mid;"
+        }
+      },
+      "text": "If the search returns as soon as it sees a 5, it gives back box 4: the middle copy, not the first. With repeats, a match only means \"here or further left\". Write it down and keep searching.",
+      "frames": [
+        {"line":"start","vars":[["low",0],["high",8],["answer",-1]],"checks":0,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":0,"high":8}}]},
+        {"line":"mid","vars":[["low",0],["high",8],["mid",4],["a[mid]",5],["answer",-1]],"checks":1,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":0,"mid":4,"high":8},"scan":4}]},
+        {"line":"stop","vars":[["mid",4],["answer",4]],"checks":1,"views":[{"kind":"array","items":[1,3,5,5,5,5,5,8,9],"ptrs":{"low":0,"high":8},"found":4,"marks":{"4":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "On a match, write it down and keep going.",
+    "First: go left (high = mid - 1). Last: go right (low = mid + 1).",
+    "Count = last - first + 1."
+  ],
+  "keyPoints": [
+    "With repeats, a match is only a candidate: save it in answer and keep searching.",
+    "For the first copy go left after a match; for the last copy go right.",
+    "Two binary searches: about 2 log n checks. Count = last - first + 1."
+  ],
+  "tryIt": {
+    "task": "Write first_last(nums, target): nums is sorted and may have repeats. Give back [first index, last index] of target, or [-1, -1]. The starter has a classic bug.",
+    "fn": "first_last",
+    "params": [{"name":"nums","type":"long[]"},{"name":"target","type":"long"}],
+    "returns": "long[]",
+    "tests": [[[[1,3,5,5,5,5,5,8,9],5],[2,6]],[[[5,7,7,8,8,10],8],[3,4]],[[[],0],[-1,-1]]],
+    "hidden": [[[[1],1],[0,0]],[[[2,2],2],[0,1]],[[[1,2,3],4],[-1,-1]],[[[4,4,4,4,4],4],[0,4]],[[[1,2,2,3],2],[1,2]]],
+    "starter": {
+      "python": "def first_last(nums, target):\n    def find(first):\n        low, high, answer = 0, len(nums) - 1, -1\n        while low <= high:\n            mid = (low + high) // 2\n            if nums[mid] == target:\n                return mid\n            elif nums[mid] < target:\n                low = mid + 1\n            else:\n                high = mid - 1\n        return answer\n\n    return [find(True), find(False)]\n",
+      "javascript": "function firstLast(nums, target) {\n  const find = (first) => {\n    let low = 0, high = nums.length - 1, answer = -1;\n    while (low <= high) {\n      const mid = Math.floor((low + high) / 2);\n      if (nums[mid] === target) {\n        return mid;\n      } else if (nums[mid] < target) low = mid + 1;\n      else high = mid - 1;\n    }\n    return answer;\n  };\n  return [find(true), find(false)];\n}\n",
+      "java": "class Solution {\n    private long find(long[] nums, long target, boolean first) {\n        int low = 0, high = nums.length - 1;\n        long answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            } else if (nums[mid] < target) low = mid + 1;\n            else high = mid - 1;\n        }\n        return answer;\n    }\n\n    public long[] firstLast(long[] nums, long target) {\n        return new long[]{find(nums, target, true), find(nums, target, false)};\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    long long find(const vector<long long>& nums, long long target, bool first) {\n        int low = 0, high = (int) nums.size() - 1;\n        long long answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            } else if (nums[mid] < target) low = mid + 1;\n            else high = mid - 1;\n        }\n        return answer;\n    }\n\npublic:\n    vector<long long> firstLast(vector<long long> nums, long long target) {\n        return {find(nums, target, true), find(nums, target, false)};\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def first_last(nums, target):\n    def find(first):\n        low, high, answer = 0, len(nums) - 1, -1\n        while low <= high:\n            mid = (low + high) // 2\n            if nums[mid] == target:\n                answer = mid\n                if first:\n                    high = mid - 1\n                else:\n                    low = mid + 1\n            elif nums[mid] < target:\n                low = mid + 1\n            else:\n                high = mid - 1\n        return answer\n\n    return [find(True), find(False)]\n",
+      "javascript": "function firstLast(nums, target) {\n  const find = (first) => {\n    let low = 0, high = nums.length - 1, answer = -1;\n    while (low <= high) {\n      const mid = Math.floor((low + high) / 2);\n      if (nums[mid] === target) {\n        answer = mid;\n        if (first) high = mid - 1;\n        else low = mid + 1;\n      } else if (nums[mid] < target) low = mid + 1;\n      else high = mid - 1;\n    }\n    return answer;\n  };\n  return [find(true), find(false)];\n}\n",
+      "java": "class Solution {\n    private long find(long[] nums, long target, boolean first) {\n        int low = 0, high = nums.length - 1;\n        long answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                answer = mid;\n                if (first) high = mid - 1;\n                else low = mid + 1;\n            } else if (nums[mid] < target) low = mid + 1;\n            else high = mid - 1;\n        }\n        return answer;\n    }\n\n    public long[] firstLast(long[] nums, long target) {\n        return new long[]{find(nums, target, true), find(nums, target, false)};\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    long long find(const vector<long long>& nums, long long target, bool first) {\n        int low = 0, high = (int) nums.size() - 1;\n        long long answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                answer = mid;\n                if (first) high = mid - 1;\n                else low = mid + 1;\n            } else if (nums[mid] < target) low = mid + 1;\n            else high = mid - 1;\n        }\n        return answer;\n    }\n\npublic:\n    vector<long long> firstLast(vector<long long> nums, long long target) {\n        return {find(nums, target, true), find(nums, target, false)};\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"return\\s+mid\\b"},
+        "text": "Returning at the first match gives back any copy, often the middle one. Save answer = mid, then keep searching: left for the first copy, right for the last."
+      }
+    ],
+    "hint": "Trace [5, 7, 7, 8, 8, 10] with target 8. Which 8 does the search land on first?"
+  },
+  "practice": ["binary-search-e3","binary-search-e4","binary-search-e18"]
+}

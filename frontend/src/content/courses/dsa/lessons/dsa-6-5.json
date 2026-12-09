@@ -1,0 +1,258 @@
+{
+  "id": "dsa-6-5",
+  "course": "dsa",
+  "chapter": 6,
+  "n": 5,
+  "title": "Quick sort",
+  "minutes": 5,
+  "topic": "sorting",
+  "goal": "Sort by picking a pivot, moving smaller numbers to its left, and sorting both sides the same way: fast on most lists.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"quickSort","input":{"a":[7,2,9,4,3,8]}},
+    "trap": {"algo":"quickSort","input":{"a":[3,1,2]},"variant":"keepPivot"}
+  },
+  "race": {"mine":"Quick sort","simple":"Every pair","unit":"compares","other":15},
+  "code": {
+    "plain": [
+      ["start","Sort the whole list"],
+      [null,"To sort a part lo..hi with more than one number:"],
+      ["pivot","    pivot = the last number; i = lo (where the next small number goes)"],
+      [null,"    For each j from lo to hi - 1:"],
+      ["compare","        a[j] not smaller than the pivot: leave it"],
+      ["swap","        a[j] smaller: swap it to box i; i moves right"],
+      ["place","    Swap the pivot into box i: it is in its final place"],
+      [null,"    Sort lo..i-1 and i+1..hi the same way"],
+      ["stuck","(never sort the pivot again)"],
+      ["done","The list is sorted"]
+    ],
+    "python": [
+      [null,"def quick_sort(a, lo, hi):"],
+      [null,"    if lo >= hi:"],
+      [null,"        return"],
+      ["pivot","    pivot, i = a[hi], lo"],
+      [null,"    for j in range(lo, hi):"],
+      ["compare","        if a[j] < pivot:"],
+      ["swap","            a[i], a[j] = a[j], a[i]; i += 1"],
+      ["place","    a[i], a[hi] = a[hi], a[i]"],
+      ["stuck","    quick_sort(a, lo, i - 1)"],
+      [null,"    quick_sort(a, i + 1, hi)"],
+      [null,""],
+      [null,"def sort_list(a):"],
+      ["start","    quick_sort(a, 0, len(a) - 1)"],
+      ["done","    return a"]
+    ],
+    "java": [
+      [null,"void quickSort(long[] a, int lo, int hi) {"],
+      [null,"    if (lo >= hi) return;"],
+      ["pivot","    long pivot = a[hi]; int i = lo;"],
+      [null,"    for (int j = lo; j < hi; j++) {"],
+      ["compare","        if (a[j] < pivot) {"],
+      ["swap","            long t = a[i]; a[i] = a[j]; a[j] = t; i++;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["place","    long t = a[i]; a[i] = a[hi]; a[hi] = t;"],
+      ["stuck","    quickSort(a, lo, i - 1);"],
+      [null,"    quickSort(a, i + 1, hi);"],
+      [null,"}"],
+      [null,""],
+      [null,"long[] sortList(long[] a) {"],
+      ["start","    quickSort(a, 0, a.length - 1);"],
+      ["done","    return a;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"void quickSort(vector<long long>& a, int lo, int hi) {"],
+      [null,"    if (lo >= hi) return;"],
+      ["pivot","    long long pivot = a[hi]; int i = lo;"],
+      [null,"    for (int j = lo; j < hi; j++) {"],
+      ["compare","        if (a[j] < pivot) {"],
+      ["swap","            swap(a[i], a[j]); i++;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["place","    swap(a[i], a[hi]);"],
+      ["stuck","    quickSort(a, lo, i - 1);"],
+      [null,"    quickSort(a, i + 1, hi);"],
+      [null,"}"],
+      [null,""],
+      [null,"vector<long long> sortList(vector<long long> a) {"],
+      ["start","    quickSort(a, 0, (int) a.size() - 1);"],
+      ["done","    return a;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function quickSort(a, lo, hi) {"],
+      [null,"  if (lo >= hi) return;"],
+      ["pivot","  const pivot = a[hi]; let i = lo;"],
+      [null,"  for (let j = lo; j < hi; j++) {"],
+      ["compare","    if (a[j] < pivot) {"],
+      ["swap","      [a[i], a[j]] = [a[j], a[i]]; i++;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["place","  [a[i], a[hi]] = [a[hi], a[i]];"],
+      ["stuck","  quickSort(a, lo, i - 1);"],
+      [null,"  quickSort(a, i + 1, hi);"],
+      [null,"}"],
+      [null,""],
+      [null,"function sortList(a) {"],
+      ["start","  quickSort(a, 0, a.length - 1);"],
+      ["done","  return a;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Pick a pivot",
+      "trace": [0,1],
+      "text": "Quick sort picks a pivot, here the last number, 8. The plan: every number smaller than 8 goes to its left, every bigger one to its right. i marks where the next small number goes.",
+      "frames": [
+        {"line":"start","vars":[["n",6]],"checks":0,"views":[{"kind":"array","items":[7,2,9,4,3,8]}]},
+        {"line":"pivot","vars":[["lo",0],["hi",5],["pivot",8]],"checks":0,"views":[{"kind":"array","items":[7,2,9,4,3,8],"ptrs":{"i":0,"hi":5},"win":[0,5],"marks":{"5":"lit"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Where does the pivot land?",
+      "trace": [2,6],
+      "reveal": [7,7],
+      "text": "j walks from the left. 7, 2, 4 and 3 are smaller than 8, so each is swapped to box i and i moves on. 9 is bigger and stays.",
+      "guess": {
+        "question": "Four numbers are smaller than 8. Into which box does the pivot 8 go?",
+        "options": ["3","4","5"],
+        "answer": 1,
+        "right": "Yes. Boxes 0 to 3 hold the 4 smaller numbers, so 8 goes to box 4. It never moves again.",
+        "wrong": "Four smaller numbers fill boxes 0, 1, 2 and 3. The pivot goes right after them: box 4.",
+        "verify": {"var":"at"}
+      },
+      "frames": [
+        {"line":"swap","vars":[["j",0],["a[j]",7],["pivot",8],["i",1]],"checks":1,"views":[{"kind":"array","items":[7,2,9,4,3,8],"ptrs":{"i":0,"j":0},"win":[0,5],"marks":{"5":"lit"}}]},
+        {"line":"swap","vars":[["j",1],["a[j]",2],["pivot",8],["i",2]],"checks":2,"views":[{"kind":"array","items":[7,2,9,4,3,8],"ptrs":{"i":1,"j":1},"win":[0,5],"marks":{"5":"lit"}}]},
+        {"line":"compare","vars":[["j",2],["a[j]",9],["pivot",8],["i",2]],"checks":3,"views":[{"kind":"array","items":[7,2,9,4,3,8],"ptrs":{"i":2,"j":2},"win":[0,5],"marks":{"5":"lit"}}]},
+        {"line":"swap","vars":[["j",3],["a[j]",4],["pivot",8],["i",3]],"checks":4,"views":[{"kind":"array","items":[7,2,4,9,3,8],"ptrs":{"i":2,"j":3},"swap":[2,3],"win":[0,5],"marks":{"5":"lit"}}]},
+        {"line":"swap","vars":[["j",4],["a[j]",3],["pivot",8],["i",4]],"checks":5,"views":[{"kind":"array","items":[7,2,4,3,9,8],"ptrs":{"i":3,"j":4},"swap":[3,4],"win":[0,5],"marks":{"5":"lit"}}]}
+      ],
+      "revealFrames": [
+        {"line":"place","vars":[["pivot",8],["at",4],["compares",5]],"checks":5,"views":[{"kind":"array","items":[7,2,4,3,8,9],"found":4,"swap":[4,5],"win":[0,5],"marks":{"4":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Sort both sides the same way",
+      "trace": [8,12],
+      "text": "Now the left part 7 2 4 3 is sorted the same way with pivot 3. Only 2 is smaller, so 3 lands in box 1. The right part, 9, is one number: already sorted.",
+      "frames": [
+        {"line":"pivot","vars":[["lo",0],["hi",3],["pivot",3]],"checks":5,"views":[{"kind":"array","items":[7,2,4,3,8,9],"ptrs":{"i":0,"hi":3},"win":[0,3],"marks":{"3":"lit","4":"ok"}}]},
+        {"line":"compare","vars":[["j",0],["a[j]",7],["pivot",3],["i",0]],"checks":6,"views":[{"kind":"array","items":[7,2,4,3,8,9],"ptrs":{"i":0,"j":0},"win":[0,3],"marks":{"3":"lit","4":"ok"}}]},
+        {"line":"swap","vars":[["j",1],["a[j]",2],["pivot",3],["i",1]],"checks":7,"views":[{"kind":"array","items":[2,7,4,3,8,9],"ptrs":{"i":0,"j":1},"swap":[0,1],"win":[0,3],"marks":{"3":"lit","4":"ok"}}]},
+        {"line":"compare","vars":[["j",2],["a[j]",4],["pivot",3],["i",1]],"checks":8,"views":[{"kind":"array","items":[2,7,4,3,8,9],"ptrs":{"i":1,"j":2},"win":[0,3],"marks":{"3":"lit","4":"ok"}}]},
+        {"line":"place","vars":[["pivot",3],["at",1],["compares",8]],"checks":8,"views":[{"kind":"array","items":[2,3,4,7,8,9],"found":1,"swap":[1,3],"win":[0,3],"marks":{"1":"ok","4":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Done in 9 compares",
+      "trace": [13,16],
+      "text": "The part 4 7 gets pivot 7, which stays at box 3. Every pivot is now in its final place. 9 compares in all; every pair would be 15.",
+      "frames": [
+        {"line":"pivot","vars":[["lo",2],["hi",3],["pivot",7]],"checks":8,"views":[{"kind":"array","items":[2,3,4,7,8,9],"ptrs":{"i":2,"hi":3},"win":[2,3],"marks":{"0":"ok","1":"ok","3":"lit","4":"ok"}}]},
+        {"line":"swap","vars":[["j",2],["a[j]",4],["pivot",7],["i",3]],"checks":9,"views":[{"kind":"array","items":[2,3,4,7,8,9],"ptrs":{"i":2,"j":2},"win":[2,3],"marks":{"0":"ok","1":"ok","3":"lit","4":"ok"}}]},
+        {"line":"place","vars":[["pivot",7],["at",3],["compares",9]],"checks":9,"views":[{"kind":"array","items":[2,3,4,7,8,9],"found":3,"win":[2,3],"marks":{"0":"ok","1":"ok","3":"ok","4":"ok"}}]},
+        {"line":"done","vars":[["sorted",[2,3,4,7,8,9]],["compares",9]],"checks":9,"views":[{"kind":"array","items":[2,3,4,7,8,9],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why it is fast (usually)",
+      "trace": [16,16],
+      "race": {"n":1000000,"mine":20000000,"other":499999500000},
+      "text": "When the pivot splits the part roughly in half, there are about log n levels of n compares: O(n log n), about 20 million compares for 1,000,000 numbers. It needs no extra list. But a bad pivot every time (like the last number of a sorted list) gives O(n squared), so real versions pick the pivot at random or from the middle.",
+      "where": [
+        "C++ std::sort and many built-in sorts",
+        "Finding the k-th smallest number (quickselect)",
+        "Sorting big lists in memory"
+      ],
+      "frames": [
+        {"line":"done","vars":[["sorted",[2,3,4,7,8,9]],["compares",9]],"checks":9,"views":[{"kind":"array","items":[2,3,4,7,8,9],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: sorting the pivot again",
+      "run": "trap",
+      "trace": [0,8],
+      "bug": {
+        "key": "stuck",
+        "text": {
+          "plain": "    Sort lo..i (the pivot included) and i+1..hi",
+          "python": "    quick_sort(a, lo, i)",
+          "java": "    quickSort(a, lo, i);",
+          "cpp": "    quickSort(a, lo, i);",
+          "javascript": "  quickSort(a, lo, i);"
+        }
+      },
+      "text": "The pivot is already in its final place, so the left part is lo to i - 1. If you sort lo to i, the pivot is the biggest number there, it lands in the same box, and the same part is sorted again, forever. The program runs out of stack. Leave the pivot out.",
+      "frames": [
+        {"line":"start","vars":[["n",3]],"checks":0,"views":[{"kind":"array","items":[3,1,2]}]},
+        {"line":"pivot","vars":[["lo",0],["hi",2],["pivot",2]],"checks":0,"views":[{"kind":"array","items":[3,1,2],"ptrs":{"i":0,"hi":2},"win":[0,2],"marks":{"2":"lit"}}]},
+        {"line":"compare","vars":[["j",0],["a[j]",3],["pivot",2],["i",0]],"checks":1,"views":[{"kind":"array","items":[3,1,2],"ptrs":{"i":0,"j":0},"win":[0,2],"marks":{"2":"lit"}}]},
+        {"line":"swap","vars":[["j",1],["a[j]",1],["pivot",2],["i",1]],"checks":2,"views":[{"kind":"array","items":[1,3,2],"ptrs":{"i":0,"j":1},"swap":[0,1],"win":[0,2],"marks":{"2":"lit"}}]},
+        {"line":"place","vars":[["pivot",2],["at",1],["compares",2]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"found":1,"swap":[1,2],"win":[0,2],"marks":{"1":"ok"}}]},
+        {"line":"pivot","vars":[["lo",0],["hi",1],["pivot",2]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0,"hi":1},"win":[0,1],"marks":{"1":"lit"}}]},
+        {"line":"swap","vars":[["j",0],["a[j]",1],["pivot",2],["i",1]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0,"j":0},"win":[0,1],"marks":{"1":"lit"}}]},
+        {"line":"place","vars":[["pivot",2],["at",1],["compares",3]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"found":1,"win":[0,1],"marks":{"1":"ok"}}]},
+        {"line":"stuck","vars":[["lo",0],["hi",1],["same range again","forever"]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"lo":0,"hi":1},"win":[0,1],"marks":{"1":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Pivot = last number; smaller numbers go to its left.",
+    "The pivot lands in its final place.",
+    "Sort lo..p-1 and p+1..hi, never the pivot again."
+  ],
+  "keyPoints": [
+    "Quick sort puts every number smaller than the pivot on its left, then the pivot drops into its final place.",
+    "Both sides are then sorted the same way, without the pivot.",
+    "Usually O(n log n) with no extra list; O(n squared) when the pivot is always the biggest or smallest."
+  ],
+  "tryIt": {
+    "task": "Write quick_sort(nums): sort the numbers from smallest to biggest with quick sort (last number as the pivot) and give back the list. The starter has a classic bug.",
+    "fn": "quick_sort",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long[]",
+    "tests": [[[[7,2,9,4,3,8]],[2,3,4,7,8,9]],[[[3,1,2]],[1,2,3]],[[[]],[]]],
+    "hidden": [
+      [[[1]],[1]],
+      [[[2,1]],[1,2]],
+      [[[5,5,5]],[5,5,5]],
+      [[[-1,10,-20,30,0]],[-20,-1,0,10,30]],
+      [[[6,5,4,3,2,1]],[1,2,3,4,5,6]]
+    ],
+    "starter": {
+      "python": "def quick_sort(nums):\n    def sort_part(lo, hi):\n        if lo >= hi:\n            return\n        pivot = nums[hi]\n        i = lo\n        for j in range(lo, hi):\n            if nums[j] < pivot:\n                nums[i], nums[j] = nums[j], nums[i]\n                i += 1\n        nums[i], nums[hi] = nums[hi], nums[i]\n        p = i\n        sort_part(lo, p)\n        sort_part(p + 1, hi)\n\n    sort_part(0, len(nums) - 1)\n    return nums\n",
+      "javascript": "function quickSort(nums) {\n  const sortPart = (lo, hi) => {\n    if (lo >= hi) return;\n    const pivot = nums[hi];\n    let i = lo;\n    for (let j = lo; j < hi; j++) {\n      if (nums[j] < pivot) {\n        [nums[i], nums[j]] = [nums[j], nums[i]];\n        i++;\n      }\n    }\n    [nums[i], nums[hi]] = [nums[hi], nums[i]];\n    const p = i;\n    sortPart(lo, p);\n    sortPart(p + 1, hi);\n  };\n  sortPart(0, nums.length - 1);\n  return nums;\n}\n",
+      "java": "class Solution {\n    private void sortPart(long[] nums, int lo, int hi) {\n        if (lo >= hi) return;\n        long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                long t = nums[i]; nums[i] = nums[j]; nums[j] = t;\n                i++;\n            }\n        }\n        long t = nums[i]; nums[i] = nums[hi]; nums[hi] = t;\n        int p = i;\n        sortPart(nums, lo, p);\n        sortPart(nums, p + 1, hi);\n    }\n\n    public long[] quickSort(long[] nums) {\n        sortPart(nums, 0, nums.length - 1);\n        return nums;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    void sortPart(vector<long long>& nums, int lo, int hi) {\n        if (lo >= hi) return;\n        long long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                swap(nums[i], nums[j]);\n                i++;\n            }\n        }\n        swap(nums[i], nums[hi]);\n        int p = i;\n        sortPart(nums, lo, p);\n        sortPart(nums, p + 1, hi);\n    }\n\npublic:\n    vector<long long> quickSort(vector<long long> nums) {\n        sortPart(nums, 0, (int) nums.size() - 1);\n        return nums;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def quick_sort(nums):\n    def sort_part(lo, hi):\n        if lo >= hi:\n            return\n        pivot = nums[hi]\n        i = lo\n        for j in range(lo, hi):\n            if nums[j] < pivot:\n                nums[i], nums[j] = nums[j], nums[i]\n                i += 1\n        nums[i], nums[hi] = nums[hi], nums[i]\n        p = i\n        sort_part(lo, p - 1)\n        sort_part(p + 1, hi)\n\n    sort_part(0, len(nums) - 1)\n    return nums\n",
+      "javascript": "function quickSort(nums) {\n  const sortPart = (lo, hi) => {\n    if (lo >= hi) return;\n    const pivot = nums[hi];\n    let i = lo;\n    for (let j = lo; j < hi; j++) {\n      if (nums[j] < pivot) {\n        [nums[i], nums[j]] = [nums[j], nums[i]];\n        i++;\n      }\n    }\n    [nums[i], nums[hi]] = [nums[hi], nums[i]];\n    const p = i;\n    sortPart(lo, p - 1);\n    sortPart(p + 1, hi);\n  };\n  sortPart(0, nums.length - 1);\n  return nums;\n}\n",
+      "java": "class Solution {\n    private void sortPart(long[] nums, int lo, int hi) {\n        if (lo >= hi) return;\n        long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                long t = nums[i]; nums[i] = nums[j]; nums[j] = t;\n                i++;\n            }\n        }\n        long t = nums[i]; nums[i] = nums[hi]; nums[hi] = t;\n        int p = i;\n        sortPart(nums, lo, p - 1);\n        sortPart(nums, p + 1, hi);\n    }\n\n    public long[] quickSort(long[] nums) {\n        sortPart(nums, 0, nums.length - 1);\n        return nums;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    void sortPart(vector<long long>& nums, int lo, int hi) {\n        if (lo >= hi) return;\n        long long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                swap(nums[i], nums[j]);\n                i++;\n            }\n        }\n        swap(nums[i], nums[hi]);\n        int p = i;\n        sortPart(nums, lo, p - 1);\n        sortPart(nums, p + 1, hi);\n    }\n\npublic:\n    vector<long long> quickSort(vector<long long> nums) {\n        sortPart(nums, 0, (int) nums.size() - 1);\n        return nums;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"\\(\\s*(nums\\s*,\\s*)?lo\\s*,\\s*p\\s*\\)"},
+        "text": "sort_part(lo, p) sorts the pivot again. It is already in its final place, so the same part comes back forever. Sort lo to p - 1 and p + 1 to hi."
+      },
+      {
+        "when": {"error":true},
+        "text": "The recursion never ends. Check the two calls after the pivot is placed: the pivot box must not be inside either part."
+      }
+    ],
+    "hint": "Trace [3, 1, 2] by hand. Which parts are sorted after the pivot 2 is placed?"
+  },
+  "practice": ["sorting-m10","sorting-e13","sorting-m11"]
+}
