@@ -1,0 +1,222 @@
+{
+  "id": "sql-2-2",
+  "course": "sql",
+  "chapter": 2,
+  "n": 2,
+  "title": "AND, OR and brackets",
+  "minutes": 5,
+  "topic": "filtering",
+  "goal": "Join tests with AND and OR, and use brackets so the database reads them the way you mean.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "items",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["category", "TEXT"],
+        ["price", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Paneer", "Dairy", 90],
+        [2, "Curd", "Dairy", 40],
+        [3, "Mustard oil", "Oil", 210],
+        [4, "Rice", "Grain", 60],
+        [5, "Ghee", "Dairy", 520],
+        [6, "Groundnut oil", "Oil", 180]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "AND needs both",
+      "text": "AND joins two tests, and a row passes only if both are true. Paneer and Curd are Dairy and under 100. Ghee is Dairy but costs 520, so it fails the second test.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "items"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM items\nWHERE category = 'Dairy' AND price < 100"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": ["name"]
+        },
+        {
+          "type": "mark",
+          "table": "items",
+          "rows": [0, 1],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Paneer"],
+            ["Curd"]
+          ],
+          "from": [
+            ["items", 0],
+            ["items", 1]
+          ]
+        }
+      ],
+      "sql": "SELECT name\nFROM items\nWHERE category = 'Dairy' AND price < 100"
+    },
+    {
+      "label": "result",
+      "title": "OR needs either",
+      "text": "OR passes a row if at least one test is true. Both oils pass the first test, Curd and Rice pass the second. Paneer and Ghee pass neither.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM items\nWHERE category = 'Oil' OR price < 70"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name"]
+        },
+        {
+          "type": "mark",
+          "table": "items",
+          "rows": [1, 2, 3, 5],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Curd"],
+            ["Mustard oil"],
+            ["Rice"],
+            ["Groundnut oil"]
+          ],
+          "from": [
+            ["items", 1],
+            ["items", 2],
+            ["items", 3],
+            ["items", 5]
+          ]
+        }
+      ],
+      "sql": "SELECT name\nFROM items\nWHERE category = 'Oil' OR price < 70"
+    },
+    {
+      "label": "guess",
+      "title": "AND and OR together",
+      "text": "We want Dairy or Oil items under 200, and write it without brackets.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM items\nWHERE category = 'Dairy' OR category = 'Oil'\n  AND price < 200"
+        },
+        {
+          "type": "highlight",
+          "lines": [2, 3]
+        }
+      ],
+      "guess": {
+        "question": "How many rows does this query give?",
+        "options": ["3", "4", "6"],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM items WHERE category = 'Dairy' OR category = 'Oil' AND price < 200",
+        "right": "4. AND is worked out before OR, so this reads: Dairy, OR (Oil AND under 200). Every Dairy item gets in, Ghee at 520 too.",
+        "wrong": "It is 4. AND is worked out before OR, so this reads: Dairy, OR (Oil AND under 200). Every Dairy item gets in, even Ghee at 520."
+      },
+      "reveal": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Paneer"],
+            ["Curd"],
+            ["Ghee"],
+            ["Groundnut oil"]
+          ],
+          "from": [
+            ["items", 0],
+            ["items", 1],
+            ["items", 4],
+            ["items", 5]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "result",
+          "rows": [2],
+          "as": "lit"
+        }
+      ],
+      "sql": "SELECT name\nFROM items\nWHERE category = 'Dairy' OR category = 'Oil'\n  AND price < 200"
+    },
+    {
+      "label": "trap",
+      "title": "Brackets say what you mean",
+      "text": "Brackets are worked out first, like in arithmetic. (Dairy OR Oil) AND under 200 tests the price for every row, so Ghee is out. When a WHERE mixes AND and OR, always add brackets.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM items\nWHERE (category = 'Dairy' OR category = 'Oil')\n  AND price < 200"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "filter",
+          "rows": [2]
+        }
+      ],
+      "sql": "SELECT name\nFROM items\nWHERE (category = 'Dairy' OR category = 'Oil')\n  AND price < 200"
+    }
+  ],
+  "recap": ["AND: both tests must be true. OR: at least one.", "AND is worked out before OR.", "Mixing AND and OR? Add brackets so the query says what you mean."],
+  "tryIt": {
+    "task": "Show the names of the Dairy or Oil items that cost under 200.",
+    "starter": "SELECT name\nFROM items\nWHERE category = 'Dairy' OR category = 'Oil'\n  AND price < 200;",
+    "solution": "SELECT name\nFROM items\nWHERE (category = 'Dairy' OR category = 'Oil')\n  AND price < 200;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*\\()"
+        },
+        "text": "AND is worked out before OR, so Ghee slips in. Put brackets around the OR part: (category = 'Dairy' OR category = 'Oil') AND price < 200."
+      }
+    ],
+    "hint": "The price test must apply to both categories.",
+    "expect": {
+      "columns": ["name"],
+      "rows": [
+        ["Paneer"],
+        ["Curd"],
+        ["Groundnut oil"]
+      ]
+    }
+  },
+  "practice": ["sql-filtering-e3", "sql-filtering-e4", "sql-filtering-m1"]
+}

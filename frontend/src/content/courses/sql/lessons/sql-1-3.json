@@ -1,0 +1,212 @@
+{
+  "id": "sql-1-3",
+  "course": "sql",
+  "chapter": 1,
+  "n": 3,
+  "title": "SELECT",
+  "minutes": 5,
+  "topic": "select",
+  "goal": "Choose the columns you want, in the order you want, and work out new values on the way.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "products",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["price", "INTEGER"],
+        ["stock", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Steel bottle", 350, 12],
+        [2, "Notebook", 60, 40],
+        [3, "Desk lamp", 899, 5],
+        [4, "Earphones", 1299, 8]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Pick the columns",
+      "text": "After SELECT you list the columns you want, with commas between them. FROM says which table. The stock column is left out, so it is not in the result.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "products"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, price\nFROM products"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": ["name", "price"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Steel bottle", 350],
+            ["Notebook", 60],
+            ["Desk lamp", 899],
+            ["Earphones", 1299]
+          ],
+          "from": [
+            ["products", 0],
+            ["products", 1],
+            ["products", 2],
+            ["products", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT name, price\nFROM products"
+    },
+    {
+      "label": "guess",
+      "title": "Which column comes first?",
+      "text": "Swap the two names in the list: price first, then name.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT price, name\nFROM products"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        }
+      ],
+      "guess": {
+        "question": "In the result of SELECT price, name, which column is on the left?",
+        "options": ["price", "name", "Whichever comes first in the table"],
+        "answer": 0,
+        "right": "price. The result's columns come in the order you list them, whatever order the table keeps them in.",
+        "wrong": "It is price. The result's columns follow your list after SELECT, not the table's own order."
+      },
+      "reveal": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["price", "name"],
+          "rows": [
+            [350, "Steel bottle"],
+            [60, "Notebook"],
+            [899, "Desk lamp"],
+            [1299, "Earphones"]
+          ]
+        }
+      ],
+      "sql": "SELECT price, name\nFROM products"
+    },
+    {
+      "label": "result",
+      "title": "Work out a new value",
+      "text": "A SELECT item can be a calculation. price * 1.18 adds 18% GST, and ROUND(..., 2) keeps two decimal places. The value is worked out row by row, for the result only.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, ROUND(price * 1.18, 2)\nFROM products"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "ROUND(price * 1.18, 2)"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Steel bottle", 413.0],
+            ["Notebook", 70.8],
+            ["Desk lamp", 1060.82],
+            ["Earphones", 1532.82]
+          ],
+          "from": [
+            ["products", 0],
+            ["products", 1],
+            ["products", 2],
+            ["products", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT name, ROUND(price * 1.18, 2)\nFROM products"
+    },
+    {
+      "label": "trap",
+      "title": "The missing comma",
+      "text": "Leave out the comma and there is no error. SQL reads price as a new name for the name column: one column, called price, full of product names. The table itself never changes; only the result is wrong.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name price\nFROM products"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["price"],
+          "rows": [
+            ["Steel bottle"],
+            ["Notebook"],
+            ["Desk lamp"],
+            ["Earphones"]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "products",
+          "rows": [0, 1, 2, 3],
+          "as": "lit"
+        }
+      ],
+      "sql": "SELECT name price\nFROM products"
+    }
+  ],
+  "recap": ["SELECT lists the columns you want; FROM names the table.", "Result columns come in the order you list them.", "A calculation works row by row and changes only the result. Watch the commas."],
+  "tryIt": {
+    "task": "Show each product's name and its price with 18% GST, rounded to 2 decimal places.",
+    "starter": "SELECT name price\nFROM products;",
+    "solution": "SELECT name, ROUND(price * 1.18, 2)\nFROM products;",
+    "hints": [
+      {
+        "when": {
+          "sql": "name\\s+price"
+        },
+        "text": "There is no comma between name and price, so price became a new name for the name column. Add the comma."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Two columns are asked for: the name, and the price with GST."
+      }
+    ],
+    "hint": "Multiply price by 1.18 for GST and round it with ROUND(price * 1.18, 2).",
+    "expect": {
+      "columns": ["name", "ROUND(price * 1.18, 2)"],
+      "rows": [
+        ["Steel bottle", 413.0],
+        ["Notebook", 70.8],
+        ["Desk lamp", 1060.82],
+        ["Earphones", 1532.82]
+      ]
+    }
+  },
+  "practice": ["sql-select-e3", "sql-select-e15", "sql-select-e12"]
+}

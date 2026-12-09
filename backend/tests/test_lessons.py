@@ -35,7 +35,7 @@ def ist(day: str, hh: int = 10) -> datetime:
 def test_the_live_lessons_are_the_lesson_files():
     for course, ids in C.LESSONS.items():
         files = {p.stem for p in (CONTENT / course / "lessons").glob("*.json")}
-        assert files <= set(ids), files - set(ids)
+        assert files == set(ids), files ^ set(ids)  # a lesson is live on the server exactly when its file exists
         plan = json.loads((CONTENT / course / "course.json").read_text(encoding="utf-8"))
         planned = [lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"]]
         assert len(planned) == C.PLANNED[course]

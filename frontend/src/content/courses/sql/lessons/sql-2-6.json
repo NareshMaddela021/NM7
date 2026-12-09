@@ -1,0 +1,203 @@
+{
+  "id": "sql-2-6",
+  "course": "sql",
+  "chapter": 2,
+  "n": 6,
+  "title": "IS NULL vs = NULL",
+  "minutes": 5,
+  "topic": "filtering",
+  "goal": "Test for a missing value with IS NULL, and see why = NULL and <> quietly skip NULL rows.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        ["id", "INTEGER"],
+        ["customer", "TEXT"],
+        ["coupon", "TEXT"],
+        ["amount", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Asha", "FEST10", 540],
+        [2, "Ravi", null, 220],
+        [3, "Divya", "NEW50", 980],
+        [4, "Kiran", null, 150],
+        [5, "Meena", "FEST10", 310]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "= NULL is never true",
+      "text": "Which orders had no coupon? WHERE coupon = NULL looks natural, but comparing anything with NULL gives unknown, never true. No row passes, and there is no error to warn you.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "orders"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT customer\nFROM orders\nWHERE coupon = NULL"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": ["customer"]
+        }
+      ],
+      "sql": "SELECT customer\nFROM orders\nWHERE coupon = NULL"
+    },
+    {
+      "label": "result",
+      "title": "IS NULL asks the right question",
+      "text": "IS NULL is the test made for this: it is true when the value is missing. Ravi's and Kiran's orders come back. IS NOT NULL is the opposite.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT customer\nFROM orders\nWHERE coupon IS NULL"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [1, 3],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi"],
+            ["Kiran"]
+          ],
+          "from": [
+            ["orders", 1],
+            ["orders", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT customer\nFROM orders\nWHERE coupon IS NULL"
+    },
+    {
+      "label": "guess",
+      "title": "Every order but FEST10",
+      "text": "Now the orders that did not use FEST10.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT customer\nFROM orders\nWHERE coupon <> 'FEST10'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ],
+      "guess": {
+        "question": "How many rows does WHERE coupon <> 'FEST10' give?",
+        "options": ["1", "2", "3"],
+        "answer": 0,
+        "verify": "SELECT COUNT(*) FROM orders WHERE coupon <> 'FEST10'",
+        "right": "1. Only Divya's NEW50. For Ravi and Kiran, NULL <> 'FEST10' is unknown, so their orders are left out too.",
+        "wrong": "It is 1, only Divya's. For the orders with no coupon, NULL <> 'FEST10' is unknown, not true, so they are left out."
+      },
+      "reveal": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["customer"]
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [2],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Divya"]
+          ],
+          "from": [
+            ["orders", 2]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [1, 3],
+          "as": "miss"
+        }
+      ],
+      "sql": "SELECT customer\nFROM orders\nWHERE coupon <> 'FEST10'"
+    },
+    {
+      "label": "trap",
+      "title": "Say NULL out loud",
+      "text": "If no coupon also means not FEST10, the query must say so: OR coupon IS NULL. Any test with =, <>, < or > skips NULL rows unless you ask for them.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT customer\nFROM orders\nWHERE coupon <> 'FEST10'\n   OR coupon IS NULL"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [1, 3],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi"],
+            ["Kiran"]
+          ],
+          "from": [
+            ["orders", 1],
+            ["orders", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT customer\nFROM orders\nWHERE coupon <> 'FEST10'\n   OR coupon IS NULL"
+    }
+  ],
+  "recap": ["= NULL and <> NULL are never true.", "Use IS NULL and IS NOT NULL to test for a missing value.", "<>, <, > and = skip NULL rows; add OR ... IS NULL when they should count."],
+  "tryIt": {
+    "task": "Show the customers who used a coupon.",
+    "starter": "SELECT customer\nFROM orders\nWHERE coupon <> NULL;",
+    "solution": "SELECT customer\nFROM orders\nWHERE coupon IS NOT NULL;",
+    "hints": [
+      {
+        "when": {
+          "sql": "(<>|!=)\\s*null"
+        },
+        "text": "<> NULL is never true, just like = NULL. Use IS NOT NULL."
+      }
+    ],
+    "hint": "Keep the rows where coupon IS NOT NULL.",
+    "expect": {
+      "columns": ["customer"],
+      "rows": [
+        ["Asha"],
+        ["Divya"],
+        ["Meena"]
+      ]
+    }
+  },
+  "practice": ["sql-filtering-e11", "sql-filtering-m8", "sql-filtering-m18"]
+}

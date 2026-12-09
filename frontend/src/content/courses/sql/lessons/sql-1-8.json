@@ -1,0 +1,178 @@
+{
+  "id": "sql-1-8",
+  "course": "sql",
+  "chapter": 1,
+  "n": 8,
+  "title": "The order a query runs in",
+  "minutes": 5,
+  "topic": "select",
+  "goal": "A query is written SELECT first, but runs FROM, WHERE, SELECT, ORDER BY, LIMIT. See each part do its job.",
+  "scene": "tables",
+  "ordered": true,
+  "tables": [
+    {
+      "name": "books",
+      "columns": [
+        ["id", "INTEGER"],
+        ["title", "TEXT"],
+        ["genre", "TEXT"],
+        ["pages", "INTEGER"]
+      ],
+      "rows": [
+        [1, "River Song", "Fiction", 320],
+        [2, "Small Sums", "Maths", 180],
+        [3, "Night Train", "Fiction", 410],
+        [4, "Clay Pots", "Craft", 150],
+        [5, "Far Shore", "Fiction", 260]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Written order, run order",
+      "text": "We write SELECT first, but the database starts with FROM: it needs the table before it can do anything else. Here, that is books.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'\nORDER BY pages DESC\nLIMIT 2"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "show",
+          "table": "books"
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Then WHERE",
+      "text": "Next, WHERE tests every row and keeps only the true ones. The Maths and Craft books are out; three Fiction books go on.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "mark",
+          "table": "books",
+          "rows": [1, 3],
+          "as": "dim"
+        },
+        {
+          "type": "mark",
+          "table": "books",
+          "rows": [0, 2, 4],
+          "as": "lit",
+          "oneByOne": true
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Then SELECT",
+      "text": "Only now does SELECT pick the columns, title and pages, from the rows that are left. The rows are not sorted yet.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": ["title", "pages"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["River Song", 320],
+            ["Night Train", 410],
+            ["Far Shore", 260]
+          ],
+          "from": [
+            ["books", 0],
+            ["books", 2],
+            ["books", 4]
+          ]
+        }
+      ],
+      "sql": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'",
+      "ordered": false
+    },
+    {
+      "label": "guess",
+      "title": "Can ORDER BY use a name made in SELECT?",
+      "text": "ORDER BY comes after SELECT in the run order.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": 3
+        }
+      ],
+      "guess": {
+        "question": "If SELECT said pages AS len, could ORDER BY len work?",
+        "options": ["Yes", "No"],
+        "answer": 0,
+        "right": "Yes. By the time ORDER BY runs, SELECT has made its columns, new names included. WHERE runs before SELECT, so in most databases it cannot use them.",
+        "wrong": "It can. ORDER BY runs after SELECT, so the new names already exist. WHERE runs before SELECT, so in most databases it cannot use them."
+      },
+      "reveal": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["title", "pages"],
+          "rows": [
+            ["Night Train", 410],
+            ["River Song", 320],
+            ["Far Shore", 260]
+          ]
+        }
+      ],
+      "sql": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'\nORDER BY pages DESC"
+    },
+    {
+      "label": "result",
+      "title": "LIMIT last",
+      "text": "LIMIT runs last of all and keeps the first two rows of the sorted result: the two longest Fiction books. Run order: FROM, WHERE, SELECT, ORDER BY, LIMIT.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": 4
+        },
+        {
+          "type": "filter",
+          "rows": [2]
+        }
+      ],
+      "sql": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'\nORDER BY pages DESC\nLIMIT 2"
+    }
+  ],
+  "recap": ["Written: SELECT, FROM, WHERE, ORDER BY, LIMIT.", "Run: FROM, WHERE, SELECT, ORDER BY, LIMIT.", "So ORDER BY can use names made in SELECT, and LIMIT cuts the sorted rows."],
+  "tryIt": {
+    "task": "Show the titles of the two shortest books, shortest first.",
+    "starter": "SELECT title\nFROM books\nLIMIT 2\nORDER BY pages;",
+    "solution": "SELECT title\nFROM books\nORDER BY pages\nLIMIT 2;",
+    "ordered": true,
+    "hints": [
+      {
+        "when": {
+          "result": "error"
+        },
+        "text": "The parts must be written in a fixed order: SELECT, FROM, WHERE, ORDER BY, LIMIT. Move LIMIT 2 to the end."
+      }
+    ],
+    "hint": "Sort by pages from small to big, then keep 2 rows.",
+    "expect": {
+      "columns": ["title"],
+      "rows": [
+        ["Clay Pots"],
+        ["Small Sums"]
+      ]
+    }
+  },
+  "practice": ["sql-select-m1", "sql-select-m2", "sql-select-h1"]
+}
