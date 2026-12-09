@@ -1,0 +1,227 @@
+{
+  "id": "dsa-10-4",
+  "course": "dsa",
+  "chapter": 10,
+  "n": 4,
+  "title": "Subsets",
+  "minutes": 5,
+  "topic": "recursion-backtracking",
+  "goal": "List every subset with backtracking: choose a number, explore, then undo the choice and try the next one.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"subsets","input":{"a":[1,2,3]}},
+    "trap": {"algo":"subsets","input":{"a":[1,2,3]},"variant":"noUndo"}
+  },
+  "race": {"mine":"Backtracking (one path)","simple":"Build each subset from scratch","unit":"steps","other":24},
+  "code": {
+    "plain": [
+      ["start","path = empty; go(0)"],
+      [null,"go(start):"],
+      ["record","    Record a copy of path: it is one subset"],
+      [null,"    For each i from start to the end:"],
+      ["choose","        Choose a[i]: add it to path, then go(i + 1)"],
+      ["undo","        Undo: take a[i] off path, so the next choice starts clean"],
+      ["done","All 2^n subsets are recorded"]
+    ],
+    "python": [
+      [null,"def all_subsets(a):"],
+      ["start","    out, path = [], []"],
+      [null,"    def go(start):"],
+      ["record","        out.append(list(path))"],
+      [null,"        for i in range(start, len(a)):"],
+      ["choose","            path.append(a[i]); go(i + 1)"],
+      ["undo","            path.pop()"],
+      [null,"    go(0)"],
+      ["done","    return out"]
+    ],
+    "java": [
+      [null,"void go(long[] a, int start, List<Long> path, List<List<Long>> out) {"],
+      ["record","    out.add(new ArrayList<>(path));"],
+      [null,"    for (int i = start; i < a.length; i++) {"],
+      ["choose","        path.add(a[i]); go(a, i + 1, path, out);"],
+      ["undo","        path.remove(path.size() - 1);"],
+      [null,"    }"],
+      [null,"}"],
+      ["start","// call go(a, 0, new ArrayList<>(), out)"],
+      ["done","// out holds all the subsets"]
+    ],
+    "cpp": [
+      [
+        null,
+        "void go(vector<long long>& a, int start, vector<long long>& path, vector<vector<long long>>& out) {"
+      ],
+      ["record","    out.push_back(path);"],
+      [null,"    for (int i = start; i < (int) a.size(); i++) {"],
+      ["choose","        path.push_back(a[i]); go(a, i + 1, path, out);"],
+      ["undo","        path.pop_back();"],
+      [null,"    }"],
+      [null,"}"],
+      ["start","// call go(a, 0, path, out) with an empty path"],
+      ["done","// out holds all the subsets"]
+    ],
+    "javascript": [
+      [null,"function allSubsets(a) {"],
+      ["start","  const out = [], path = [];"],
+      [null,"  const go = (start) => {"],
+      ["record","    out.push([...path]);"],
+      [null,"    for (let i = start; i < a.length; i++) {"],
+      ["choose","      path.push(a[i]); go(i + 1);"],
+      ["undo","      path.pop();"],
+      [null,"    }"],
+      [null,"  };"],
+      [null,"  go(0);"],
+      ["done","  return out;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Every way to pick",
+      "trace": [0,0],
+      "text": "The subsets of 1 2 3 are all the ways to pick some of them: [], [1], [1, 2], ... 8 in all. Backtracking builds them with one path list: add a number, go deeper, then take it back off.",
+      "frames": [
+        {"line":"start","vars":[["n",3]],"checks":0,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"subsets","items":[]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Go deep first",
+      "trace": [1,7],
+      "text": "Record [], choose 1, record [1], choose 2, record [1, 2], choose 3, record [1, 2, 3]. There is nothing left to choose.",
+      "frames": [
+        {"line":"record","vars":[["start",0],["path",[]],["found",1]],"checks":1,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"subsets","items":["[]"],"scan":0},{"kind":"calls","frames":[{"call":"dfs(0, [])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",0],["path",[1]]],"checks":1,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"ok"}},{"kind":"array","name":"subsets","items":["[]"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
+        {"line":"record","vars":[["start",1],["path",[1]],["found",2]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok"}},{"kind":"array","name":"subsets","items":["[]","1"],"scan":1},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",1],["path",[1,2]]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"ok","1":"ok"}},{"kind":"array","name":"subsets","items":["[]","1"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}]}]},
+        {"line":"record","vars":[["start",2],["path",[1,2]],["found",3]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2"],"scan":2},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",2],["path",[1,2,3]]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"}]}]},
+        {"line":"record","vars":[["start",3],["path",[1,2,3]],["found",4]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"],"scan":3},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"},{"call":"dfs(3, [1, 2, 3])"}],"pushed":true}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Back up and try another",
+      "trace": [7,7],
+      "reveal": [8,10],
+      "text": "Now we back up: undo 3, then undo 2. From [1], the next choice is 3.",
+      "guess": {
+        "question": "What is path after choosing 3?",
+        "options": ["[1, 3]","[1, 2, 3]","[3]"],
+        "answer": 0,
+        "right": "Yes. 2 and 3 were undone, so path was [1], and choosing 3 gives [1, 3].",
+        "wrong": "Undo took 3 and 2 off, leaving [1]. Then 3 is chosen: [1, 3].",
+        "verify": {"var":"path"}
+      },
+      "frames": [
+        {"line":"record","vars":[["start",3],["path",[1,2,3]],["found",4]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"],"scan":3},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"},{"call":"dfs(3, [1, 2, 3])"}],"pushed":true}]}
+      ],
+      "revealFrames": [
+        {"line":"undo","vars":[["i",2],["path",[1,2]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"ok","1":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"}]}]},
+        {"line":"undo","vars":[["i",1],["path",[1]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}]}]},
+        {"line":"choose","vars":[["i",2],["path",[1,3]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "All eight",
+      "trace": [11,23],
+      "speed": "fast",
+      "text": "Undo back to [], then start with 2: [2], [2, 3], then [3]. Every subset is recorded exactly once: 8 = 2^3.",
+      "frames": [
+        {"line":"record","vars":[["start",3],["path",[1,3]],["found",5]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3"],"scan":4},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(3, [1, 3])"}],"pushed":true}]},
+        {"line":"undo","vars":[["i",2],["path",[1]]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}]}]},
+        {"line":"undo","vars":[["i",0],["path",[]]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
+        {"line":"choose","vars":[["i",1],["path",[2]]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"1":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
+        {"line":"record","vars":[["start",2],["path",[2]],["found",6]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"marks":{"1":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2"],"scan":5},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(2, [2])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",2],["path",[2,3]]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(2, [2])"}]}]},
+        {"line":"record","vars":[["start",3],["path",[2,3]],["found",7]],"checks":7,"views":[{"kind":"array","items":[1,2,3],"marks":{"1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3"],"scan":6},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(2, [2])"},{"call":"dfs(3, [2, 3])"}],"pushed":true}]},
+        {"line":"undo","vars":[["i",2],["path",[2]]],"checks":7,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"1":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(2, [2])"}]}]},
+        {"line":"undo","vars":[["i",1],["path",[]]],"checks":7,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
+        {"line":"choose","vars":[["i",2],["path",[3]]],"checks":7,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
+        {"line":"record","vars":[["start",3],["path",[3]],["found",8]],"checks":8,"views":[{"kind":"array","items":[1,2,3],"marks":{"2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3","3"],"scan":7},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(3, [3])"}],"pushed":true}]},
+        {"line":"undo","vars":[["i",2],["path",[]]],"checks":8,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3","3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
+        {"line":"done","vars":[["subsets",8]],"checks":8,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3","3"]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "2^n subsets",
+      "trace": [23,23],
+      "race": {"n":20,"mine":1048576,"other":20971520},
+      "text": "Each number is either in or out, so n numbers have 2^n subsets: over a million for 20 numbers. Backtracking changes the path by one number per step. Building every subset from scratch costs up to n steps each. Either way it grows fast, so this only works for small n.",
+      "where": [
+        "Choosing items for an exact bill",
+        "Picking a team from a group",
+        "Testing every mix of options in small puzzles"
+      ],
+      "frames": [
+        {"line":"done","vars":[["subsets",8]],"checks":8,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3","3"]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: no undo",
+      "run": "trap",
+      "trace": [7,11],
+      "bug": {
+        "key": "undo",
+        "text": {
+          "plain": "        (no undo: a[i] stays on path)",
+          "python": "            # path.pop() is missing",
+          "java": "        // path.remove(path.size() - 1); is missing",
+          "cpp": "        // path.pop_back(); is missing",
+          "javascript": "      // path.pop(); is missing"
+        }
+      },
+      "text": "Without the undo, numbers are never taken off. After [1, 2, 3] the next \"subset\" is [1, 2, 3, 3], then [1, 2, 3, 3, 2]. Every choice must be undone after exploring it, so the next choice starts from the same path.",
+      "frames": [
+        {"line":"record","vars":[["start",3],["path",[1,2,3]],["found",4]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"],"scan":3},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"},{"call":"dfs(3, [1, 2, 3])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",2],["path",[1,2,3,3]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}]}]},
+        {"line":"record","vars":[["start",3],["path",[1,2,3,3]],["found",5]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,2,3,3"],"scan":4},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(3, [1, 2, 3, 3])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",1],["path",[1,2,3,3,2]]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,2,3,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
+        {"line":"record","vars":[["start",2],["path",[1,2,3,3,2]],["found",6]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,2,3,3","1,2,3,3,2"],"scan":5},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(2, [1, 2, 3, 3, 2])"}],"pushed":true}]}
+      ]
+    }
+  ],
+  "recap": ["Record the path, then try each next number.","Choose, go deeper, undo.","n numbers have 2^n subsets."],
+  "keyPoints": [
+    "Backtracking: choose, explore deeper, then undo the choice.",
+    "Record a copy of the path at each call to collect every subset.",
+    "n numbers have 2^n subsets, so it only works for small n."
+  ],
+  "tryIt": {
+    "task": "Write all_subsets(nums): give back every subset with backtracking, in this order: record the path, then for each next index i choose nums[i], go deeper, undo. For [1, 2] that is [], [1], [1, 2], [2]. The starter has a classic bug.",
+    "fn": "all_subsets",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long[][]",
+    "tests": [[[[1,2,3]],[[],[1],[1,2],[1,2,3],[1,3],[2],[2,3],[3]]],[[[]],[[]]],[[[5]],[[],[5]]]],
+    "hidden": [
+      [[[1,2]],[[],[1],[1,2],[2]]],
+      [[[4,9]],[[],[4],[4,9],[9]]],
+      [[[3,1,2]],[[],[3],[3,1],[3,1,2],[3,2],[1],[1,2],[2]]]
+    ],
+    "starter": {
+      "python": "def all_subsets(nums):\n    out, path = [], []\n\n    def go(start):\n        out.append(list(path))\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            go(i + 1)\n\n    go(0)\n    return out\n",
+      "javascript": "function allSubsets(nums) {\n  const out = [], path = [];\n  const go = (start) => {\n    out.push([...path]);\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);\n      go(i + 1);\n    }\n  };\n  go(0);\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    private List<long[]> out;\n    private List<Long> path;\n    private long[] nums;\n\n    private void go(int start) {\n        long[] copy = new long[path.size()];\n        for (int k = 0; k < copy.length; k++) copy[k] = path.get(k);\n        out.add(copy);\n        for (int i = start; i < nums.length; i++) {\n            path.add(nums[i]);\n            go(i + 1);\n        }\n    }\n\n    public long[][] allSubsets(long[] nums) {\n        this.nums = nums;\n        out = new ArrayList<>();\n        path = new ArrayList<>();\n        go(0);\n        return out.toArray(new long[0][]);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<vector<long long>> out;\n    vector<long long> path, nums;\n\n    void go(int start) {\n        out.push_back(path);\n        for (int i = start; i < (int) nums.size(); i++) {\n            path.push_back(nums[i]);\n            go(i + 1);\n        }\n    }\n\npublic:\n    vector<vector<long long>> allSubsets(vector<long long> nums) {\n        this->nums = nums;\n        out.clear();\n        path.clear();\n        go(0);\n        return out;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def all_subsets(nums):\n    out, path = [], []\n\n    def go(start):\n        out.append(list(path))\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            go(i + 1)\n            path.pop()\n\n    go(0)\n    return out\n",
+      "javascript": "function allSubsets(nums) {\n  const out = [], path = [];\n  const go = (start) => {\n    out.push([...path]);\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);\n      go(i + 1);\n      path.pop();\n    }\n  };\n  go(0);\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    private List<long[]> out;\n    private List<Long> path;\n    private long[] nums;\n\n    private void go(int start) {\n        long[] copy = new long[path.size()];\n        for (int k = 0; k < copy.length; k++) copy[k] = path.get(k);\n        out.add(copy);\n        for (int i = start; i < nums.length; i++) {\n            path.add(nums[i]);\n            go(i + 1);\n            path.remove(path.size() - 1);\n        }\n    }\n\n    public long[][] allSubsets(long[] nums) {\n        this.nums = nums;\n        out = new ArrayList<>();\n        path = new ArrayList<>();\n        go(0);\n        return out.toArray(new long[0][]);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<vector<long long>> out;\n    vector<long long> path, nums;\n\n    void go(int start) {\n        out.push_back(path);\n        for (int i = start; i < (int) nums.size(); i++) {\n            path.push_back(nums[i]);\n            go(i + 1);\n            path.pop_back();\n        }\n    }\n\npublic:\n    vector<vector<long long>> allSubsets(vector<long long> nums) {\n        this->nums = nums;\n        out.clear();\n        path.clear();\n        go(0);\n        return out;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0]},
+        "text": "Numbers stay on the path after you explore them, so the subsets keep growing. After the deeper call, take the number back off the path."
+      }
+    ],
+    "hint": "Run [1, 2] by hand and write the path after every step."
+  },
+  "practice": ["recursion-backtracking-m2","recursion-backtracking-m3","recursion-backtracking-e10"]
+}

@@ -1,0 +1,260 @@
+{
+  "id": "dsa-13-3",
+  "course": "dsa",
+  "chapter": 13,
+  "n": 3,
+  "title": "DFS",
+  "minutes": 5,
+  "topic": "graphs-bfs-dfs",
+  "goal": "Depth-first search goes as deep as it can along unseen roads, then backs up: the call stack holds the path so far.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {
+      "algo": "graphDfs",
+      "input": {
+        "nodes": [
+          {"id":"A","x":10,"y":50},
+          {"id":"B","x":35,"y":18},
+          {"id":"C","x":35,"y":82},
+          {"id":"D","x":60,"y":50},
+          {"id":"E","x":85,"y":25},
+          {"id":"F","x":85,"y":75}
+        ],
+        "edges": [["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],
+        "start": "A"
+      }
+    },
+    "trap": {
+      "algo": "graphDfs",
+      "input": {
+        "nodes": [{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],
+        "edges": [["A","B"],["B","C"],["C","A"]],
+        "start": "A"
+      },
+      "variant": "noSeen"
+    }
+  },
+  "race": {"mine":"DFS on lists","simple":"DFS on a table","unit":"steps","other":36},
+  "code": {
+    "plain": [
+      ["start","Start at the start node"],
+      [null,"dfs(u):"],
+      ["call","    Mark u seen; write it down"],
+      [null,"    For each neighbour w of u:"],
+      ["look","        Seen already? Skip it. Not seen? Go there: dfs(w)"],
+      ["back","    All neighbours done: go back to the caller"],
+      ["done","The visit order"],
+      ["stuck","(without seen marks: round and round a loop)"]
+    ],
+    "python": [
+      ["start","def dfs(u):"],
+      ["call","    seen.add(u); order.append(u)"],
+      [null,"    for w in adj[u]:"],
+      ["look","        if w not in seen: dfs(w)"],
+      ["back","    return"],
+      ["done","# dfs(start) visits everything reachable"],
+      ["stuck","# without seen: dfs(A) -> dfs(B) -> dfs(A) ..."]
+    ],
+    "java": [
+      ["start","void dfs(int u) {"],
+      ["call","    seen.add(u); order.add(u);"],
+      [null,"    for (int w : adj.get(u))"],
+      ["look","        if (!seen.contains(w)) dfs(w);"],
+      ["back","    return;"],
+      [null,"}"],
+      ["done","// dfs(start) visits everything reachable"],
+      ["stuck","// without seen: dfs(A) -> dfs(B) -> dfs(A) ..."]
+    ],
+    "cpp": [
+      ["start","void dfs(int u) {"],
+      ["call","    seen.insert(u); order.push_back(u);"],
+      [null,"    for (int w : adj[u])"],
+      ["look","        if (!seen.count(w)) dfs(w);"],
+      ["back","    return;"],
+      [null,"}"],
+      ["done","// dfs(start) visits everything reachable"],
+      ["stuck","// without seen: dfs(A) -> dfs(B) -> dfs(A) ..."]
+    ],
+    "javascript": [
+      ["start","function dfs(u) {"],
+      ["call","  seen.add(u); order.push(u);"],
+      [null,"  for (const w of adj[u])"],
+      ["look","    if (!seen.has(w)) dfs(w);"],
+      ["back","  return;"],
+      [null,"}"],
+      ["done","// dfs(start) visits everything reachable"],
+      ["stuck","// without seen: dfs(A) -> dfs(B) -> dfs(A) ..."]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Go deep first",
+      "trace": [0,3],
+      "text": "DFS from A: visit A, then its first unseen neighbour B, then B's first unseen neighbour, and so on. Each visit is a call: the call stack on the right is the path from A to where we are.",
+      "frames": [
+        {"line":"start","vars":[["start","A"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]]},{"kind":"calls","frames":[]}]},
+        {"line":"call","vars":[["visit","A"],["depth",1],["order",["A"]]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"A","order":["A"]},{"kind":"calls","frames":[{"call":"dfs(A)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","A"],["next","B"],["seen","no"]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"A","order":["A"]},{"kind":"calls","frames":[{"call":"dfs(A)"}]}]},
+        {"line":"call","vars":[["visit","B"],["depth",2],["order",["A","B"]]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"B","order":["A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}],"pushed":true}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Skip what was seen",
+      "trace": [4,9],
+      "text": "From B, A is already seen, so go to D. From D, B is seen, so go to C. Without the seen marks we would walk back and forth forever.",
+      "frames": [
+        {"line":"look","vars":[["at","B"],["next","A"],["seen","yes"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"B","order":["A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}]}]},
+        {"line":"look","vars":[["at","B"],["next","D"],["seen","no"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"B","order":["A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}]}]},
+        {"line":"call","vars":[["visit","D"],["depth",3],["order",["A","B","D"]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"D","order":["A","B","D"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","D"],["next","B"],["seen","yes"]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"D","order":["A","B","D"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"}]}]},
+        {"line":"look","vars":[["at","D"],["next","C"],["seen","no"]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"D","order":["A","B","D"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"}]}]},
+        {"line":"call","vars":[["visit","C"],["depth",4],["order",["A","B","D","C"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"C","order":["A","B","D","C"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(C)"}],"pushed":true}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Stuck? Go back",
+      "trace": [10,13],
+      "text": "Every neighbour of C is seen, so dfs(C) returns: the stack shrinks back to D. D still has an unseen neighbour, E.",
+      "frames": [
+        {"line":"look","vars":[["at","C"],["next","A"],["seen","yes"]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"C","order":["A","B","D","C"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(C)"}]}]},
+        {"line":"look","vars":[["at","C"],["next","D"],["seen","yes"]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"C","order":["A","B","D","C"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(C)"}]}]},
+        {"line":"back","vars":[["done with","C"],["depth",3]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"D","order":["A","B","D","C"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"}]}]},
+        {"line":"look","vars":[["at","D"],["next","E"],["seen","no"]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"D","order":["A","B","D","C"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"}]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "The last node",
+      "trace": [14,16],
+      "reveal": [17,25],
+      "text": "From E, D is seen; one neighbour of E is left.",
+      "guess": {
+        "question": "What is the full visit order?",
+        "options": ["[A, B, D, C, E, F]","[A, B, C, D, E, F]","[A, C, D, B, E, F]"],
+        "answer": 0,
+        "right": "Yes. F is the last one; then every call returns, down to A, and A's other neighbour C is already seen.",
+        "wrong": "DFS went A, B, D, then C (deep before wide), then back to D for E, then F.",
+        "verify": {"var":"order"}
+      },
+      "frames": [
+        {"line":"call","vars":[["visit","E"],["depth",4],["order",["A","B","D","C","E"]]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"E","order":["A","B","D","C","E"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(E)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","E"],["next","D"],["seen","yes"]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"E","order":["A","B","D","C","E"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(E)"}]}]},
+        {"line":"look","vars":[["at","E"],["next","F"],["seen","no"]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"E","order":["A","B","D","C","E"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(E)"}]}]}
+      ],
+      "revealFrames": [
+        {"line":"call","vars":[["visit","F"],["depth",5],["order",["A","B","D","C","E","F"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"F","order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(E)"},{"call":"dfs(F)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","F"],["next","E"],["seen","yes"]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"F","order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(E)"},{"call":"dfs(F)"}]}]},
+        {"line":"back","vars":[["done with","F"],["depth",4]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"E","order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(E)"}]}]},
+        {"line":"back","vars":[["done with","E"],["depth",3]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"D","order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"}]}]},
+        {"line":"back","vars":[["done with","D"],["depth",2]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"B","order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}]}]},
+        {"line":"back","vars":[["done with","B"],["depth",1]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"A","order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[{"call":"dfs(A)"}]}]},
+        {"line":"look","vars":[["at","A"],["next","C"],["seen","yes"]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"A","order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[{"call":"dfs(A)"}]}]},
+        {"line":"back","vars":[["done with","A"],["depth",0]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[]}]},
+        {"line":"done","vars":[["order",["A","B","D","C","E","F"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Each road twice, at most",
+      "trace": [25,25],
+      "race": {"n":1000,"e":5000,"mine":6000,"other":1000000},
+      "text": "Every node is called once and every road is looked at from its two ends: O(n + e), 6,000 steps for 1,000 nodes and 5,000 roads. On a table of n by n each node reads a whole row: 1,000,000. The stack is as deep as the longest path, so a very deep graph can need an explicit stack instead.",
+      "where": [
+        "Finding all the cells of a region in paint tools (flood fill)",
+        "Checking a build has no circular dependency",
+        "Solving mazes and puzzles by trying a path, then backing up"
+      ],
+      "frames": [
+        {"line":"done","vars":[["order",["A","B","D","C","E","F"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: no seen marks",
+      "run": "trap",
+      "trace": [0,11],
+      "text": "On a loop A - B - C, forgetting the seen marks makes A call B, B call A, A call B again: the call stack grows until the program crashes. Mark a node seen as soon as you visit it, before going to its neighbours.",
+      "bug": {
+        "key": "call",
+        "text": {
+          "plain": "    Write u down (no seen mark)",
+          "python": "    order.append(u)",
+          "java": "    order.add(u);",
+          "cpp": "    order.push_back(u);",
+          "javascript": "  order.push(u);"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["start","A"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]]},{"kind":"calls","frames":[]}]},
+        {"line":"call","vars":[["visit","A"],["depth",1],["order",["A"]]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"A","order":["A"]},{"kind":"calls","frames":[{"call":"dfs(A)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","A"],["next","B"],["seen","no"]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"A","order":["A"]},{"kind":"calls","frames":[{"call":"dfs(A)"}]}]},
+        {"line":"call","vars":[["visit","B"],["depth",2],["order",["A","B"]]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"B","order":["A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","B"],["next","A"],["seen","no"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"B","order":["A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}]}]},
+        {"line":"call","vars":[["visit","A"],["depth",3],["order",["A","B","A"]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"A","order":["A","B","A"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","A"],["next","B"],["seen","no"]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"A","order":["A","B","A"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"}]}]},
+        {"line":"call","vars":[["visit","B"],["depth",4],["order",["A","B","A","B"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"B","order":["A","B","A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"},{"call":"dfs(B)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","B"],["next","A"],["seen","no"]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"B","order":["A","B","A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"},{"call":"dfs(B)"}]}]},
+        {"line":"call","vars":[["visit","A"],["depth",5],["order",["A","B","A","B","A"]]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"A","order":["A","B","A","B","A"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","A"],["next","B"],["seen","no"]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"A","order":["A","B","A","B","A"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"}]}]},
+        {"line":"stuck","vars":[["visit","B"],["depth",5],["loop","forever"]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"B","order":["A","B","A","B","A"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"}]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "DFS goes deep along unseen roads, then backs up.",
+    "The call stack holds the path from the start.",
+    "Mark a node seen before you go to its neighbours."
+  ],
+  "keyPoints": [
+    "DFS follows one road as deep as it can, then backs up.",
+    "Recursion keeps the path for you: the call stack.",
+    "Mark a node seen when you visit it, or a loop never ends.",
+    "It takes O(n + e) on an adjacency list."
+  ],
+  "tryIt": {
+    "task": "Write dfs_order(n, edges, s): the order DFS visits the nodes reachable from s (nodes 0 to n - 1, roads both ways), trying neighbours smallest first. The starter has a classic bug.",
+    "fn": "dfs_order",
+    "params": [{"name":"n","type":"long"},{"name":"edges","type":"long[][]"},{"name":"s","type":"long"}],
+    "returns": "long[]",
+    "tests": [
+      [[6,[[0,1],[0,2],[1,3],[2,3],[3,4],[4,5]],0],[0,1,3,2,4,5]],
+      [[3,[[0,1],[1,2],[2,0]],0],[0,1,2]],
+      [[1,[],0],[0]]
+    ],
+    "hidden": [
+      [[4,[[2,3]],0],[0]],
+      [[4,[[0,3],[0,1],[1,2]],0],[0,1,2,3]],
+      [[5,[[4,3],[3,2],[2,1],[1,0]],4],[4,3,2,1,0]],
+      [[6,[[0,1],[0,2],[1,3],[2,3],[3,4],[4,5]],5],[5,4,3,1,0,2]]
+    ],
+    "starter": {
+      "python": "def dfs_order(n, edges, s):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b)\n        adj[b].append(a)\n    for nb in adj:\n        nb.sort()\n    seen = [False] * n\n    order = []\n\n    def dfs(u):\n        order.append(u)\n        for w in adj[u]:\n            if not seen[w]:\n                dfs(w)\n        seen[u] = True\n\n    dfs(s)\n    return order\n",
+      "javascript": "function dfsOrder(n, edges, s) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b] of edges) { adj[a].push(b); adj[b].push(a); }\n  for (const nb of adj) nb.sort((x, y) => x - y);\n  const seen = Array(n).fill(false);\n  const order = [];\n  const dfs = (u) => {\n    order.push(u);\n    for (const w of adj[u]) if (!seen[w]) dfs(w);\n    seen[u] = true;\n  };\n  dfs(s);\n  return order;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj = new ArrayList<>();\n    boolean[] seen;\n    List<Long> order = new ArrayList<>();\n\n    void dfs(int u) {\n        order.add((long) u);\n        for (int w : adj.get(u)) if (!seen[w]) dfs(w);\n        seen[u] = true;\n    }\n\n    public long[] dfsOrder(long n, long[][] edges, long s) {\n        adj = new ArrayList<>();\n        order = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) { adj.get((int) e[0]).add((int) e[1]); adj.get((int) e[1]).add((int) e[0]); }\n        for (List<Integer> nb : adj) Collections.sort(nb);\n        seen = new boolean[(int) n];\n        dfs((int) s);\n        long[] out = new long[order.size()];\n        for (int i = 0; i < out.length; i++) out[i] = order.get(i);\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<vector<int>> adj;\n    vector<bool> seen;\n    vector<long long> order;\n\n    void dfs(int u) {\n        order.push_back(u);\n        for (int w : adj[u]) if (!seen[w]) dfs(w);\n        seen[u] = true;\n    }\n\npublic:\n    vector<long long> dfsOrder(long long n, vector<vector<long long>> edges, long long s) {\n        adj.assign(n, {});\n        order.clear();\n        for (auto& e : edges) { adj[e[0]].push_back(e[1]); adj[e[1]].push_back(e[0]); }\n        for (auto& nb : adj) sort(nb.begin(), nb.end());\n        seen.assign(n, false);\n        dfs(s);\n        return order;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def dfs_order(n, edges, s):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b)\n        adj[b].append(a)\n    for nb in adj:\n        nb.sort()\n    seen = [False] * n\n    order = []\n\n    def dfs(u):\n        seen[u] = True\n        order.append(u)\n        for w in adj[u]:\n            if not seen[w]:\n                dfs(w)\n\n    dfs(s)\n    return order\n",
+      "javascript": "function dfsOrder(n, edges, s) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b] of edges) { adj[a].push(b); adj[b].push(a); }\n  for (const nb of adj) nb.sort((x, y) => x - y);\n  const seen = Array(n).fill(false);\n  const order = [];\n  const dfs = (u) => {\n    seen[u] = true;\n    order.push(u);\n    for (const w of adj[u]) if (!seen[w]) dfs(w);\n  };\n  dfs(s);\n  return order;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj = new ArrayList<>();\n    boolean[] seen;\n    List<Long> order = new ArrayList<>();\n\n    void dfs(int u) {\n        seen[u] = true;\n        order.add((long) u);\n        for (int w : adj.get(u)) if (!seen[w]) dfs(w);\n    }\n\n    public long[] dfsOrder(long n, long[][] edges, long s) {\n        adj = new ArrayList<>();\n        order = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) { adj.get((int) e[0]).add((int) e[1]); adj.get((int) e[1]).add((int) e[0]); }\n        for (List<Integer> nb : adj) Collections.sort(nb);\n        seen = new boolean[(int) n];\n        dfs((int) s);\n        long[] out = new long[order.size()];\n        for (int i = 0; i < out.length; i++) out[i] = order.get(i);\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<vector<int>> adj;\n    vector<bool> seen;\n    vector<long long> order;\n\n    void dfs(int u) {\n        seen[u] = true;\n        order.push_back(u);\n        for (int w : adj[u]) if (!seen[w]) dfs(w);\n    }\n\npublic:\n    vector<long long> dfsOrder(long long n, vector<vector<long long>> edges, long long s) {\n        adj.assign(n, {});\n        order.clear();\n        for (auto& e : edges) { adj[e[0]].push_back(e[1]); adj[e[1]].push_back(e[0]); }\n        for (auto& nb : adj) sort(nb.begin(), nb.end());\n        seen.assign(n, false);\n        dfs(s);\n        return order;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"error":true},
+        "text": "The calls never end: u is marked seen only after its neighbours are done, so a neighbour calls u again. Mark u seen first, at the top of dfs(u)."
+      },
+      {
+        "when": {"fails":[0,1,4,5,6]},
+        "text": "Mark u seen at the very start of dfs(u), before you loop over its neighbours."
+      }
+    ],
+    "hint": "Trace the triangle 0 - 1 - 2 by hand: when does 0 get its seen mark?"
+  },
+  "practice": ["graphs-bfs-dfs-e12","graphs-bfs-dfs-e1","graphs-bfs-dfs-e20"]
+}

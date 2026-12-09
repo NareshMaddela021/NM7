@@ -1,0 +1,214 @@
+{
+  "id": "dsa-5-3",
+  "course": "dsa",
+  "chapter": 5,
+  "n": 3,
+  "title": "Subarray sum equals k",
+  "minutes": 5,
+  "topic": "prefix-sums",
+  "goal": "Count the runs of numbers that add up to k in one pass, with running totals and a hash map of totals seen so far.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"subarraySum","input":{"a":[3,4,7,2,-3,1],"k":7}},
+    "trap": {"algo":"subarraySum","input":{"a":[3,4,7],"k":7},"variant":"noSeed"}
+  },
+  "race": {"mine":"Totals and a map","simple":"Try every run","unit":"steps","other":21},
+  "code": {
+    "plain": [
+      ["start","seen = {0: 1}, total = 0, count = 0"],
+      [null,"For each number x: total = total + x"],
+      ["need","    need = total - k"],
+      ["found","    need was seen before? count goes up by how many times"],
+      ["store","    Count this total in seen"],
+      ["ret","Give back count"]
+    ],
+    "python": [
+      [null,"def count_k(a, k):"],
+      ["start","    seen, total, count = {0: 1}, 0, 0"],
+      [null,"    for x in a:"],
+      [null,"        total += x"],
+      ["need","        need = total - k"],
+      ["found","        count += seen.get(need, 0)"],
+      ["store","        seen[total] = seen.get(total, 0) + 1"],
+      ["ret","    return count"]
+    ],
+    "java": [
+      [null,"long countK(long[] a, long k) {"],
+      ["start","    Map<Long, Long> seen = new HashMap<>(); seen.put(0L, 1L); long total = 0, count = 0;"],
+      [null,"    for (long x : a) {"],
+      [null,"        total += x;"],
+      ["need","        long need = total - k;"],
+      ["found","        count += seen.getOrDefault(need, 0L);"],
+      ["store","        seen.put(total, seen.getOrDefault(total, 0L) + 1);"],
+      [null,"    }"],
+      ["ret","    return count;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long countK(vector<long long> a, long long k) {"],
+      ["start","    unordered_map<long long, long long> seen{{0, 1}}; long long total = 0, count = 0;"],
+      [null,"    for (long long x : a) {"],
+      [null,"        total += x;"],
+      ["need","        long long need = total - k;"],
+      ["found","        if (seen.count(need)) count += seen[need];"],
+      ["store","        seen[total]++;"],
+      [null,"    }"],
+      ["ret","    return count;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function countK(a, k) {"],
+      ["start","  const seen = new Map([[0, 1]]); let total = 0, count = 0;"],
+      [null,"  for (const x of a) {"],
+      [null,"    total += x;"],
+      ["need","    const need = total - k;"],
+      ["found","    count += seen.get(need) || 0;"],
+      ["store","    seen.set(total, (seen.get(total) || 0) + 1);"],
+      [null,"  }"],
+      ["ret","  return count;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Totals tell you about runs",
+      "trace": [0,0],
+      "text": "Count the runs of numbers in a row that add up to exactly 7. Numbers can be negative, so a sliding window will not work. The trick: a run ends here and sums to 7 when some earlier running total equals total - 7. A map counts the totals seen so far. It starts as {0: 1}: the total before any number.",
+      "frames": [
+        {"line":"start","vars":[["sum",0],["count",0]],"checks":0,"views":[{"kind":"array","items":[3,4,7,2,-3,1]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[],[],[],[]]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Ask the map: how many need?",
+      "trace": [1,4],
+      "text": "Total 3: need 3 - 7 = -4, never seen. Store total 3. Total 7: need 0, and 0 is in the map once, so count becomes 1. That is the run 3, 4.",
+      "frames": [
+        {"line":"need","vars":[["i",0],["sum",3],["need",-4],["count",0]],"checks":1,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":0,"win":[0,0]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[],[],[],[]],"probe":1}]},
+        {"line":"store","vars":[["i",0],["sum",3],["count",0]],"checks":1,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":0,"win":[0,0]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[],[],[[3,1]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"found","vars":[["i",1],["sum",7],["need",0],["count",1]],"checks":2,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":1,"win":[0,1]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[],[],[[3,1]],[]],"probe":0,"found":[0,0]}]},
+        {"line":"store","vars":[["i",1],["sum",7],["count",1]],"checks":2,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":1,"win":[0,1]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[],[[7,1]],[[3,1]],[]],"probe":2,"hit":[2,0]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Another run",
+      "trace": [5,6],
+      "text": "Total 14: need 14 - 7 = 7. Total 7 was seen once, so count becomes 2. That is the run 7 on its own.",
+      "frames": [
+        {"line":"found","vars":[["i",2],["sum",14],["need",7],["count",2]],"checks":3,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":2,"win":[0,2]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[],[[7,1]],[[3,1]],[]],"probe":2,"found":[2,0]}]},
+        {"line":"store","vars":[["i",2],["sum",14],["count",2]],"checks":3,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":2,"win":[0,2]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[],[[7,1]],[[3,1]],[[14,1]]],"probe":4,"hit":[4,0]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "The final count",
+      "trace": [7,10],
+      "reveal": [11,13],
+      "text": "Total 16 needs 9 and total 13 needs 6: neither was seen. The last number, 1, makes the total 14 again, which needs 7.",
+      "guess": {
+        "question": "What does count_k give back?",
+        "options": ["2","3","4"],
+        "answer": 1,
+        "right": "Yes. Total 7 was seen once, so count goes up by 1 to 3: the run 7, 2, -3, 1.",
+        "wrong": "Total 14 needs 7, and total 7 was seen once (after 3, 4), so count goes from 2 to 3.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"need","vars":[["i",3],["sum",16],["need",9],["count",2]],"checks":4,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":3,"win":[0,3]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[],[[7,1]],[[3,1]],[[14,1]]],"probe":4}]},
+        {"line":"store","vars":[["i",3],["sum",16],["count",2]],"checks":4,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":3,"win":[0,3]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[[16,1]],[[7,1]],[[3,1]],[[14,1]]],"probe":1,"hit":[1,0]}]},
+        {"line":"need","vars":[["i",4],["sum",13],["need",6],["count",2]],"checks":5,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":4,"win":[0,4]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[[16,1]],[[7,1]],[[3,1]],[[14,1]]],"probe":1}]},
+        {"line":"store","vars":[["i",4],["sum",13],["count",2]],"checks":5,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":4,"win":[0,4]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[[16,1]],[[7,1]],[[3,1],[13,1]],[[14,1]]],"probe":3,"hit":[3,1]}]}
+      ],
+      "revealFrames": [
+        {"line":"found","vars":[["i",5],["sum",14],["need",7],["count",3]],"checks":6,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":5,"win":[0,5]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[[16,1]],[[7,1]],[[3,1],[13,1]],[[14,1]]],"probe":2,"found":[2,0]}]},
+        {"line":"store","vars":[["i",5],["sum",14],["count",3]],"checks":6,"views":[{"kind":"array","items":[3,4,7,2,-3,1],"scan":5,"win":[0,5]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[[16,1]],[[7,1]],[[3,1],[13,1]],[[14,2]]],"probe":4,"hit":[4,0]}]},
+        {"line":"ret","vars":[["answer",3]],"checks":6,"views":[{"kind":"array","items":[3,4,7,2,-3,1]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[[16,1]],[[7,1]],[[3,1],[13,1]],[[14,2]]]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "One pass, even with negatives",
+      "trace": [13,13],
+      "race": {"n":1000000,"mine":1000000,"other":500000500000},
+      "text": "Each number costs one add, one look-up and one store: O(n) time, with O(n) memory for the map. Trying every run is about n times n / 2. Unlike a sliding window, this works with negative numbers too.",
+      "where": [
+        "Stretches of days where profit adds up to a goal",
+        "Runs with exactly k odd numbers (same trick)",
+        "Runs whose XOR is k (same trick)"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",3]],"checks":6,"views":[{"kind":"array","items":[3,4,7,2,-3,1]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[[0,1]],[[16,1]],[[7,1]],[[3,1],[13,1]],[[14,2]]]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: forgetting {0: 1}",
+      "run": "trap",
+      "trace": [0,7],
+      "bug": {
+        "key": "start",
+        "text": {
+          "plain": "seen = {}, total = 0, count = 0",
+          "python": "    seen, total, count = {}, 0, 0",
+          "java": "    Map<Long, Long> seen = new HashMap<>(); long total = 0, count = 0;",
+          "cpp": "    unordered_map<long long, long long> seen; long long total = 0, count = 0;",
+          "javascript": "  const seen = new Map(); let total = 0, count = 0;"
+        }
+      },
+      "text": "Without {0: 1} at the start, a run that begins at index 0 is never counted. For 3, 4, 7 the run 3, 4 is missed and the answer is 1 instead of 2. The 0 stands for the total before any number.",
+      "frames": [
+        {"line":"start","vars":[["sum",0],["count",0]],"checks":0,"views":[{"kind":"array","items":[3,4,7]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[],[],[],[],[]]}]},
+        {"line":"need","vars":[["i",0],["sum",3],["need",-4],["count",0]],"checks":1,"views":[{"kind":"array","items":[3,4,7],"scan":0,"win":[0,0]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[],[],[],[],[]],"probe":1}]},
+        {"line":"store","vars":[["i",0],["sum",3],["count",0]],"checks":1,"views":[{"kind":"array","items":[3,4,7],"scan":0,"win":[0,0]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[],[],[],[[3,1]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"need","vars":[["i",1],["sum",7],["need",0],["count",0]],"checks":2,"views":[{"kind":"array","items":[3,4,7],"scan":1,"win":[0,1]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[],[],[],[[3,1]],[]],"probe":0}]},
+        {"line":"store","vars":[["i",1],["sum",7],["count",0]],"checks":2,"views":[{"kind":"array","items":[3,4,7],"scan":1,"win":[0,1]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[],[],[[7,1]],[[3,1]],[]],"probe":2,"hit":[2,0]}]},
+        {"line":"found","vars":[["i",2],["sum",14],["need",7],["count",1]],"checks":3,"views":[{"kind":"array","items":[3,4,7],"scan":2,"win":[0,2]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[],[],[[7,1]],[[3,1]],[]],"probe":2,"found":[2,0]}]},
+        {"line":"store","vars":[["i",2],["sum",14],["count",1]],"checks":3,"views":[{"kind":"array","items":[3,4,7],"scan":2,"win":[0,2]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[],[],[[7,1]],[[3,1]],[[14,1]]],"probe":4,"hit":[4,0]}]},
+        {"line":"ret","vars":[["answer",1]],"checks":3,"views":[{"kind":"array","items":[3,4,7]},{"kind":"buckets","name":"sums seen","n":5,"buckets":[[],[],[[7,1]],[[3,1]],[[14,1]]]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A run ends here with sum k when an earlier total equals total - k.",
+    "A map counts the totals seen so far, starting with {0: 1}.",
+    "One pass: O(n), and negative numbers are fine."
+  ],
+  "keyPoints": [
+    "A run from i to j sums to k when the total up to j minus the total before i is k.",
+    "For each running total, add how many earlier totals equal total - k.",
+    "Start the map with {0: 1}, or runs that begin at index 0 are missed.",
+    "It takes one pass, O(n), and works with negative numbers."
+  ],
+  "tryIt": {
+    "task": "Write count_k(nums, k): how many runs of numbers in a row (at least one number) add up to exactly k. Numbers can be negative. Use running totals and a hash map. The starter has a classic bug.",
+    "fn": "count_k",
+    "params": [{"name":"nums","type":"long[]"},{"name":"k","type":"long"}],
+    "returns": "long",
+    "tests": [[[[3,4,7,2,-3,1],7],3],[[[1,1,1],2],2],[[[3,4,7],7],2]],
+    "hidden": [[[[],0],0],[[[5],5],1],[[[1,-1,1,-1],0],4],[[[2,2,2],4],2],[[[0,0],0],3]],
+    "starter": {
+      "python": "def count_k(nums, k):\n    seen, total, count = {}, 0, 0\n    for x in nums:\n        total += x\n        count += seen.get(total - k, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n",
+      "javascript": "function countK(nums, k) {\n  const seen = new Map();\n  let total = 0, count = 0;\n  for (const x of nums) {\n    total += x;\n    count += seen.get(total - k) || 0;\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long countK(long[] nums, long k) {\n        Map<Long, Long> seen = new HashMap<>();\n        long total = 0, count = 0;\n        for (long x : nums) {\n            total += x;\n            count += seen.getOrDefault(total - k, 0L);\n            seen.put(total, seen.getOrDefault(total, 0L) + 1);\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countK(vector<long long> nums, long long k) {\n        unordered_map<long long, long long> seen;\n        long long total = 0, count = 0;\n        for (long long x : nums) {\n            total += x;\n            if (seen.count(total - k)) count += seen[total - k];\n            seen[total]++;\n        }\n        return count;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def count_k(nums, k):\n    seen, total, count = {0: 1}, 0, 0\n    for x in nums:\n        total += x\n        count += seen.get(total - k, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n",
+      "javascript": "function countK(nums, k) {\n  const seen = new Map([[0, 1]]);\n  let total = 0, count = 0;\n  for (const x of nums) {\n    total += x;\n    count += seen.get(total - k) || 0;\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long countK(long[] nums, long k) {\n        Map<Long, Long> seen = new HashMap<>();\n        seen.put(0L, 1L);\n        long total = 0, count = 0;\n        for (long x : nums) {\n            total += x;\n            count += seen.getOrDefault(total - k, 0L);\n            seen.put(total, seen.getOrDefault(total, 0L) + 1);\n        }\n        return count;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countK(vector<long long> nums, long long k) {\n        unordered_map<long long, long long> seen{{0, 1}};\n        long long total = 0, count = 0;\n        for (long long x : nums) {\n            total += x;\n            if (seen.count(total - k)) count += seen[total - k];\n            seen[total]++;\n        }\n        return count;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[1,2]},
+        "text": "Runs that start at index 0 are missed: the total before any number, 0, must already be in the map once. Start it as {0: 1}."
+      }
+    ],
+    "hint": "Trace [5] with k = 5 by hand. Which earlier total should match?"
+  },
+  "practice": ["prefix-sums-m4","prefix-sums-m5","prefix-sums-m6"]
+}

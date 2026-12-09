@@ -69,11 +69,16 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('Courses page', () => {
-  it('shows SQL with Start on lesson 1, and the later courses locked', async () => {
+  it('shows SQL and DSA with Start on lesson 1, and the later courses locked', async () => {
     await show('/me/courses');
     expect(q('cx-card-sql').textContent).toContain('SQL');
     expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/sql/sql-1-1');
-    expect(q('cx-card-dsa').querySelector('a')).toBeNull();
+    const dsa = q('cx-card-dsa');
+    expect(dsa.textContent).toContain('DSA, visually');
+    expect(dsa.textContent).toContain('0 of 83');
+    expect(dsa.querySelector('[data-testid="cx-continue"]').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-1');
+    expect(dsa.querySelector('[data-testid="cx-continue"]').textContent).toContain('Start');
+    expect(q('cx-card-python').querySelector('a')).toBeNull();
   });
   it('Continue points at the first lesson not done', async () => {
     progress.done = { 'sql-1-1': { at: 'x' }, 'sql-1-2': { at: 'x' } };
@@ -99,6 +104,20 @@ describe('Course page', () => {
     expect(q('cx-lesson-sql-3-3')).toBeTruthy();
     expect(q('cx-quiz-1')).toBeTruthy();
     expect(q('cx-cert')).toBeTruthy();
+    expect(q('cx-basics-first')).toBeNull(); // the Programming basics note is for DSA only
+  });
+  it('DSA: every chapter has its quiz, the certificate row, and Programming basics suggested (never forced) with no coding solves', async () => {
+    await show('/me/courses/dsa');
+    expect(q('cx-quiz-16')).toBeTruthy();
+    expect(q('cx-quiz-16').tagName).toBe('BUTTON');
+    expect(q('cx-cert')).toBeTruthy();
+    expect(q('cx-basics-go').getAttribute('href')).toBe('/me/practice/basics');
+    expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-1'); // the course still opens
+  });
+  it('DSA: no Programming basics note once the student has solved a coding problem', async () => {
+    coding.solved = ['arrays-e1'];
+    await show('/me/courses/dsa');
+    expect(q('cx-basics-first')).toBeNull();
   });
 });
 

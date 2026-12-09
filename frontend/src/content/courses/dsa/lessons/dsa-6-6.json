@@ -1,0 +1,197 @@
+{
+  "id": "dsa-6-6",
+  "course": "dsa",
+  "chapter": 6,
+  "n": 6,
+  "title": "Which to use when",
+  "minutes": 5,
+  "topic": "sorting",
+  "goal": "Compare the five sorts on the same lists, see which wins when, and know why real code just calls the built-in sort.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"sortTable","input":{"a":[2,4,5,3,8,9,7]}},
+    "mixed": {"algo":"sortTable","input":{"a":[38,27,43,3,9,82,10]}},
+    "trap": {"algo":"sortTable","input":{"a":[1,2,3,4,5,6,7]}}
+  },
+  "race": {"mine":"Best sort here","simple":"Every pair","unit":"compares","other":21},
+  "code": {
+    "plain": [
+      ["start","Take the same list for every sort"],
+      ["run","For each sort: run it on a copy, count compares and moves, fill its row"],
+      ["done","The fewest compares wins for this kind of list"],
+      [null,"In real code: call the built-in sort"]
+    ],
+    "python": [
+      [null,"def compare_sorts(a):"],
+      ["start","    table = {}"],
+      [null,"    for name, sort in SORTS.items():"],
+      ["run","        table[name] = sort(list(a))  # (compares, moves)"],
+      ["done","    return min(table, key=lambda k: table[k][0])"],
+      [null,""],
+      [null,"# real code: a.sort() or sorted(a)"]
+    ],
+    "java": [
+      [null,"String compareSorts(long[] a) {"],
+      ["start","    Map<String, long[]> table = new LinkedHashMap<>();"],
+      [null,"    for (String name : SORTS.keySet()) {"],
+      ["run","        table.put(name, SORTS.get(name).apply(a.clone())); // {compares, moves}"],
+      [null,"    }"],
+      ["done","    return Collections.min(table.keySet(), Comparator.comparingLong(k -> table.get(k)[0]));"],
+      [null,"}"],
+      [null,""],
+      [null,"// real code: Arrays.sort(a);"]
+    ],
+    "cpp": [
+      [null,"string compareSorts(vector<long long> a) {"],
+      ["start","    map<string, pair<long long, long long>> table;"],
+      [null,"    for (auto& [name, sort] : SORTS) {"],
+      ["run","        table[name] = sort(a); // {compares, moves}, on a copy"],
+      [null,"    }"],
+      [
+        "done",
+        "    return min_element(table.begin(), table.end(), [](auto& x, auto& y) { return x.second.first < y.second.first; })->first;"
+      ],
+      [null,"}"],
+      [null,""],
+      [null,"// real code: sort(a.begin(), a.end());"]
+    ],
+    "javascript": [
+      [null,"function compareSorts(a) {"],
+      ["start","  const table = {};"],
+      [null,"  for (const [name, sort] of Object.entries(SORTS)) {"],
+      ["run","    table[name] = sort([...a]); // [compares, moves]"],
+      [null,"  }"],
+      ["done","  return Object.keys(table).reduce((x, y) => (table[y][0] < table[x][0] ? y : x));"],
+      [null,"}"],
+      [null,""],
+      [null,"// real code: a.sort((x, y) => x - y);"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Same list, five sorts",
+      "trace": [0,0],
+      "text": "Here is the nearly sorted list from insertion sort. All five sorts will run on it, and the table fills one row per sort: how many compares and how many moves (swaps, shifts or copies).",
+      "frames": [
+        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Which needs the fewest compares?",
+      "trace": [1,2],
+      "reveal": [3,6],
+      "text": "Bubble sort needs 15 compares and selection sort 21, because selection always compares every pair.",
+      "guess": {
+        "question": "On this nearly sorted list, which sort needs the fewest compares?",
+        "options": ["Insertion","Merge","Quick"],
+        "answer": 0,
+        "right": "Yes. Insertion sort needs 10: most numbers are already in place and cost one compare each.",
+        "wrong": "Insertion sort wins with 10. On a nearly sorted list most numbers cost it only one compare.",
+        "verify": {"var":"fewest compares"}
+      },
+      "frames": [
+        {"line":"run","vars":[["sort","Bubble"],["compares",15],["moves",4]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[null,null],[null,null],[null,null],[null,null]],"cur":[0,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Selection"],["compares",21],["moves",4]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[null,null],[null,null],[null,null]],"cur":[1,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
+      ],
+      "revealFrames": [
+        {"line":"run","vars":[["sort","Insertion"],["compares",10],["moves",4]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[null,null],[null,null]],"cur":[2,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Merge"],["compares",11],["moves",20]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[11,20],[null,null]],"cur":[3,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Quick"],["compares",11],["moves",9]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[11,20],[11,9]],"cur":[4,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"done","vars":[["fewest compares","Insertion"],["compares",10]],"checks":10,"views":[{"kind":"array","name":"sorted","items":[2,3,4,5,7,8,9]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[11,20],[11,9]],"marks":{"2,0":"ok"},"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A shuffled list",
+      "run": "mixed",
+      "trace": [0,6],
+      "text": "On a shuffled list the picture changes. Insertion sort needs 15 now, while quick sort needs 11 and merge sort 14. For big shuffled lists the n log n sorts win by far.",
+      "frames": [
+        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"array","name":"list","items":[38,27,43,3,9,82,10]},{"kind":"grid","name":"compares and moves","cells":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Bubble"],["compares",20],["moves",11]],"checks":0,"views":[{"kind":"array","name":"list","items":[38,27,43,3,9,82,10]},{"kind":"grid","name":"compares and moves","cells":[[20,11],[null,null],[null,null],[null,null],[null,null]],"cur":[0,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Selection"],["compares",21],["moves",5]],"checks":0,"views":[{"kind":"array","name":"list","items":[38,27,43,3,9,82,10]},{"kind":"grid","name":"compares and moves","cells":[[20,11],[21,5],[null,null],[null,null],[null,null]],"cur":[1,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Insertion"],["compares",15],["moves",11]],"checks":0,"views":[{"kind":"array","name":"list","items":[38,27,43,3,9,82,10]},{"kind":"grid","name":"compares and moves","cells":[[20,11],[21,5],[15,11],[null,null],[null,null]],"cur":[2,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Merge"],["compares",14],["moves",20]],"checks":0,"views":[{"kind":"array","name":"list","items":[38,27,43,3,9,82,10]},{"kind":"grid","name":"compares and moves","cells":[[20,11],[21,5],[15,11],[14,20],[null,null]],"cur":[3,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Quick"],["compares",11],["moves",9]],"checks":0,"views":[{"kind":"array","name":"list","items":[38,27,43,3,9,82,10]},{"kind":"grid","name":"compares and moves","cells":[[20,11],[21,5],[15,11],[14,20],[11,9]],"cur":[4,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"done","vars":[["fewest compares","Quick"],["compares",11]],"checks":11,"views":[{"kind":"array","name":"sorted","items":[3,9,10,27,38,43,82]},{"kind":"grid","name":"compares and moves","cells":[[20,11],[21,5],[15,11],[14,20],[11,9]],"marks":{"4,0":"ok"},"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Big lists: n log n",
+      "trace": [6,6],
+      "race": {"n":1000000,"mine":20000000,"other":499999500000},
+      "text": "For 1,000,000 numbers, merge or quick sort needs about 20 million compares, and the O(n squared) sorts about 500 billion. That is why every language ships an n log n sort. Use it: Python sorted, Java Arrays.sort, C++ sort, JavaScript sort with a compare function.",
+      "where": [
+        "Python sort: merge sort plus insertion sort for small pieces",
+        "Java Arrays.sort and C++ std::sort: quick sort variants",
+        "Merit lists, price lists and leaderboards"
+      ],
+      "frames": [
+        {"line":"done","vars":[["fewest compares","Insertion"],["compares",10]],"checks":10,"views":[{"kind":"array","name":"sorted","items":[2,3,4,5,7,8,9]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[11,20],[11,9]],"marks":{"2,0":"ok"},"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: quick sort on a sorted list",
+      "run": "trap",
+      "trace": [0,6],
+      "text": "On a list that is already sorted, quick sort with the last number as pivot needs 21 compares, as bad as every pair: each pivot is the biggest, so one side is always empty. Insertion and bubble sort need only 6. Know your data, or use the built-in sort.",
+      "frames": [
+        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Bubble"],["compares",6],["moves",0]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[null,null],[null,null],[null,null],[null,null]],"cur":[0,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Selection"],["compares",21],["moves",0]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[null,null],[null,null],[null,null]],"cur":[1,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Insertion"],["compares",6],["moves",0]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[null,null],[null,null]],"cur":[2,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Merge"],["compares",11],["moves",20]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[11,20],[null,null]],"cur":[3,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Quick"],["compares",21],["moves",27]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[11,20],[21,27]],"cur":[4,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"done","vars":[["fewest compares","Bubble"],["compares",6]],"checks":6,"views":[{"kind":"array","name":"sorted","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[11,20],[21,27]],"marks":{"0,0":"ok"},"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Nearly sorted: insertion sort.",
+    "Big shuffled lists: merge or quick sort, O(n log n).",
+    "In real code, call the built-in sort."
+  ],
+  "keyPoints": [
+    "Insertion sort is best on small or nearly sorted lists.",
+    "Merge sort is always n log n but needs extra space; quick sort is usually n log n with none.",
+    "Real code calls the built-in sort; in JavaScript pass (x, y) => x - y."
+  ],
+  "tryIt": {
+    "task": "Write min_gap(nums): give back the smallest difference between any two numbers, or -1 if there are fewer than 2. Sort first, then only neighbours need checking. The starter has a classic bug.",
+    "fn": "min_gap",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long",
+    "tests": [[[[4,9,1,32,13]],3],[[[10,3]],7],[[[5]],-1]],
+    "hidden": [[[[]],-1],[[[1,1]],0],[[[100,-100,50]],50],[[[8,3,15,3]],0],[[[1,2,3]],1],[[[30,10,20,5]],5]],
+    "starter": {
+      "python": "def min_gap(nums):\n    best = -1\n    for i in range(1, len(nums)):\n        gap = nums[i] - nums[i - 1]\n        if best == -1 or gap < best:\n            best = gap\n    return best\n",
+      "javascript": "function minGap(nums) {\n  let best = -1;\n  for (let i = 1; i < nums.length; i++) {\n    const gap = nums[i] - nums[i - 1];\n    if (best === -1 || gap < best) best = gap;\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long minGap(long[] nums) {\n        long best = -1;\n        for (int i = 1; i < nums.length; i++) {\n            long gap = nums[i] - nums[i - 1];\n            if (best == -1 || gap < best) best = gap;\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minGap(vector<long long> nums) {\n        long long best = -1;\n        for (int i = 1; i < (int) nums.size(); i++) {\n            long long gap = nums[i] - nums[i - 1];\n            if (best == -1 || gap < best) best = gap;\n        }\n        return best;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def min_gap(nums):\n    nums = sorted(nums)\n    best = -1\n    for i in range(1, len(nums)):\n        gap = nums[i] - nums[i - 1]\n        if best == -1 or gap < best:\n            best = gap\n    return best\n",
+      "javascript": "function minGap(nums) {\n  nums = [...nums].sort((x, y) => x - y);\n  let best = -1;\n  for (let i = 1; i < nums.length; i++) {\n    const gap = nums[i] - nums[i - 1];\n    if (best === -1 || gap < best) best = gap;\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long minGap(long[] nums) {\n        nums = nums.clone();\n        java.util.Arrays.sort(nums);\n        long best = -1;\n        for (int i = 1; i < nums.length; i++) {\n            long gap = nums[i] - nums[i - 1];\n            if (best == -1 || gap < best) best = gap;\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minGap(vector<long long> nums) {\n        sort(nums.begin(), nums.end());\n        long long best = -1;\n        for (int i = 1; i < (int) nums.size(); i++) {\n            long long gap = nums[i] - nums[i - 1];\n            if (best == -1 || gap < best) best = gap;\n        }\n        return best;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"\\.sort\\(\\s*\\)","lang":"javascript"},
+        "text": "In JavaScript, sort() with no compare function sorts numbers as text, so 10 comes before 9. Use sort((x, y) => x - y)."
+      },
+      {
+        "when": {"fails":[0,1,3,5,6,8]},
+        "text": "Only neighbours are compared, but in an unsorted list the closest two numbers need not be neighbours (and gaps can come out negative). Sort the list first."
+      }
+    ],
+    "hint": "Work out [4, 9, 1, 32, 13] by hand. Which two numbers are closest, and are they next to each other?"
+  },
+  "practice": ["sorting-m3","sorting-m13","sorting-e20"]
+}
