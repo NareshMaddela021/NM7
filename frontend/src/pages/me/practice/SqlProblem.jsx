@@ -12,6 +12,8 @@
 // The result has three tabs: Result, Compare (your rows next to the expected ones, with a row diff by the judge's own
 // rules from lib/sql/diff; SQLite only) and Steps (coming soon). Debug (next to Run, as on the coding page) opens the
 // Debug layout with Compare; a wrong Submit opens Compare on the first failing dataset, hidden ones included.
+// nm7 Courses (K3): "Review: <lesson>" under the statement; after 2 wrong Submits it moves under the editor as a
+// suggestion. Only a live lesson is linked.
 // Run selected (with a selection in the editor; Ctrl+Shift+Enter or Cmd+Shift+Enter) runs only the selected SELECT,
 // and Run a CTE (a query that starts with WITH) runs the CTEs up to the one picked, both on the sample rows only, in
 // the Result tab ("Selected part", "CTE: <name>"). Neither is a run or a submission: nothing is judged or saved.
@@ -34,6 +36,9 @@ import Divider, { clampTo } from './problem/Divider';
 import { ViewTools, useFullscreen, usePhone } from './problem/EditorTools';
 import { NotesPanel } from './problem/TestPanel';
 import DailyBack from './DailyBack';
+import { ReviewLesson } from '../courses/LessonLinks';
+import { reviewLesson } from '../../../lib/lessons/links';
+import { TRIES_FOR_SOLUTION, wrongTries } from '../../../lib/basics';
 import SharePrompt from '../../../components/SharePrompt';
 import PracticeShare from '../../../components/PracticeShare';
 import '../../../styles/practice.css';
@@ -489,6 +494,10 @@ export default function SqlProblem() {
     );
   }
   const topic = sqlTopicById(topicOfId(p.id));
+  // nm7 Courses (K3): the lesson that teaches this problem's idea (live lessons only), suggested after 2 wrong Submits
+  // (the same count that opens a Programming basics solution: lib/basics wrongTries)
+  const review = reviewLesson({ topic: topic?.id, answer: p.answer });
+  const nudge = !!review && !saved?.solved && wrongTries(saved?.submissions) >= TRIES_FOR_SOLUTION;
   const running = res?.status === 'running';
   const format = () => {
     const tidy = dialect === 'pandas' ? formatCode('python', code) : formatSql(code);
@@ -557,6 +566,7 @@ export default function SqlProblem() {
                       <span className="row g8"><span className={`px-lv px-lv-${p.level}`}>{LEVEL_NAME[p.level]}</span>{saved?.solved && <span className="px-solved"><IcCheck size={14} />Solved</span>}</span>
                     </div>
                     <p data-testid="sq-text">{p.text}</p>
+                    {!nudge && <ReviewLesson lesson={review} />}
                     <Tables preview={preview} p={p} dialect={dialect} />
                     {p.examples.map((e, k) => (
                       <div key={k} className="stack g4 pp-example">
@@ -627,6 +637,7 @@ export default function SqlProblem() {
                 <button type="button" className="btn btn-signal" onClick={() => go('submit')} disabled={!saved || !ds || running} data-testid="sq-submit"><IcUpload size={16} />Submit</button>
                 <span className="xs muted">{store.error ? <span className="error">{store.error}</span> : store.saving ? 'Saving...' : 'Saved'}</span>
               </div>
+              {nudge && <ReviewLesson lesson={review} nudge />}
               <PracticeShare share={store.share} />
               {res?.kind === 'submit' && res.judged?.verdict === 'accepted' && <SharePrompt what={{ kind: 'solve', item: p.id, title: p.title }} label="Share this solve" text="Solved. Nice work!" challenge={p.id} title={p.title} testid="sq-share" />}
             </section>

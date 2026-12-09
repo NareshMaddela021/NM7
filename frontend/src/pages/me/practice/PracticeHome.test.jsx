@@ -42,6 +42,11 @@ describe('Practice home cards', () => {
     const host = render(<PracticeHome />);
     const cards = cardsOf(host);
     expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-basics', 'px-track-coding', 'px-track-sql', 'px-track-aptitude', 'px-track-contests', 'px-track-mock']);
+    // nm7 Courses: the SQL card has a second way in, next to the card (links never nest)
+    const course = host.querySelector('[data-testid="px-course-sql"]');
+    expect(course.textContent).toBe('New to SQL? Take the course');
+    expect(course.getAttribute('href')).toBe('/me/courses/sql');
+    expect(course.closest('[data-testid="px-track-sql"]')).toBeNull();
     expect(host.querySelector('.px-num')).toBeNull();
     expect(host.querySelector('.px-tag-live')).toBeNull();
     for (const c of cards) expect(c.textContent).not.toMatch(/\bLive\b/);

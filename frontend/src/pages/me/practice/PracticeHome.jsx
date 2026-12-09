@@ -39,12 +39,13 @@ const ShareCardSheet = lazy(() => import('../../../components/ShareCardSheet'));
 export const SHOW_UNBUILT = false;
 
 const SQL_TOTAL = SQL_TOPICS.length * SQL_PER_TOPIC;
+const COURSE_TO = '/me/courses/sql'; // nm7 Courses (lib/lessons coursePath): SQL, step by step
 const en = (n) => n.toLocaleString('en-IN');
 
 export const ALL_TRACKS = [
   { id: 'basics', name: 'Programming basics', tag: 'New to coding? Start here', line: 'Start from the very first line of Python: output, variables, if and else, loops, lists and functions, one small step at a time.', to: BASICS_TO },
   { id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python, JavaScript, Java or C++ and run the tests right here.', to: '/me/practice/coding' },
-  { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined },
+  { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, course: { text: 'New to SQL? Take the course', to: COURSE_TO } },
   { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal, pseudocode and technical questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined },
   { id: 'contests', name: 'Contests', line: 'A free coding contest every Sunday, 8:00 to 9:30 pm IST, with a live leaderboard.', to: '/me/practice/contests' },
   { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock' },
@@ -217,6 +218,15 @@ function Track({ t }) {
       {t.tag && <span className="px-tag" data-testid={`px-tag-${t.id}`}>{t.tag}</span>}
     </span>
   );
+  if (t.to && t.course) {
+    // a card with a second way in (SQL: the course): the card's link, then the course link next to it (links never nest)
+    return (
+      <div className="stack g4 px-track-pair">
+        <Track t={{ ...t, course: null }} />
+        <Link className="small px-course-link" to={t.course.to} data-testid={`px-course-${t.id}`}>{t.course.text}<IcArrowRight size={14} /></Link>
+      </div>
+    );
+  }
   if (t.to) {
     return (
       <Link className="px-card" to={t.to} data-testid={`px-track-${t.id}`} data-revise={t.revise || undefined}>

@@ -13,8 +13,9 @@ coordinator limited to some groups sees only those groups. The CSV needs the "ex
 Who is shown: active members who agreed to share with the college (left, rejected and not-consenting members never
 appear), one row per person even when they are in two groups.
 
-Practice data only, read from the practice records (points_days, aptitude_answers, coding_progress, mock_attempts):
-never resumes, applications, email addresses or phone numbers, and never code or answers.
+Practice data only, read from the practice records (points_days, aptitude_answers, coding_progress, mock_attempts,
+and lesson_progress for nm7 Courses: which lessons a student finished and the Try it runs it took, already counted
+in their practice points): never resumes, applications, email addresses or phone numbers, and never code or answers.
 
 Activity log: opening the page writes "practice_view" (at most once per person per organization every 30 minutes,
 so paging and filters don't flood the log) and every CSV download writes "practice_export" with the row count.
@@ -32,7 +33,17 @@ from fastapi import APIRouter, Query, Request, Response
 
 from app.college import practice_rules as R
 from app.college.common import branch_key, log, org_with, scoped_groups
-from app.core.db import APTITUDE_ANSWERS, AUDIT_LOG, CODING_PROGRESS, DB, MEMBERSHIPS, MOCK_ATTEMPTS, POINTS_DAYS, USERS
+from app.core.db import (
+    APTITUDE_ANSWERS,
+    AUDIT_LOG,
+    CODING_PROGRESS,
+    DB,
+    LESSON_PROGRESS,
+    MEMBERSHIPS,
+    MOCK_ATTEMPTS,
+    POINTS_DAYS,
+    USERS,
+)
 from app.core.errors import ApiError
 from app.core.exports import CSV_BOM
 from app.core.time import now
@@ -48,9 +59,9 @@ MAX_STUDENTS = 5000
 CHUNK = 1000
 VIEW_LOG_EVERY = timedelta(minutes=30)
 PRIVACY = (
-    "Practice data only: points, streaks, topics and mock test scores of students who agreed to share with your "
-    "college. Never resumes, applications, email addresses, code or answers. Views and downloads are written to "
-    "the Activity log."
+    "Practice data only: points, streaks, topics, course lessons and mock test scores of students who agreed to "
+    "share with your college. Never resumes, applications, email addresses, code or answers. Views and downloads "
+    "are written to the Activity log."
 )
 COORDINATORS_ONLY = ApiError(
     403, "coordinators_only", "Student practice is for coordinators — your access is view and print only."
@@ -213,6 +224,15 @@ async def latest_mocks(db, uids: list[str]) -> dict[str, dict[str, float]]:
     return out
 
 
+async def lessons(db, uids: list[str]) -> dict[str, dict[str, int]]:
+    """{uid: {lesson: Try it runs before the right one}}: the nm7 Courses lessons each student finished."""
+    out: dict[str, dict[str, int]] = {}
+    for part in _chunks(uids):
+        async for d in db[LESSON_PROGRESS].find({"user_id": {"$in": part}}, {"user_id": 1, "lesson": 1, "tries": 1}):
+            out.setdefault(d["user_id"], {})[d["lesson"]] = int(d.get("tries") or 0)
+    return out
+
+
 def _test_names() -> dict[str, str]:
     from app.seek.mock.engine import catalog
 
@@ -230,12 +250,17 @@ async def _batch(db, scope: Scope, group: str | None) -> dict[str, Any]:
     totals, recent = await activity(db, uids, today)
     tops = await topics(db, uids)
     mocks = await latest_mocks(db, uids)
+    from app.lessons import overrides as O
+
+    hidden = await O.hidden_ids(db)
+    done = {u: {k: v for k, v in ls.items() if k not in hidden} for u, ls in (await lessons(db, uids)).items()}
     rows = [
         R.student_row(p, recent.get(p["user_id"], {}), mocks.get(p["user_id"], {}), tops.get(p["user_id"], {}),
-                      today, totals.get(p["user_id"], 0))
+                      today, totals.get(p["user_id"], 0), len(done.get(p["user_id"], {})))
         for p in people
     ]  # fmt: skip
-    return {"groups": groups, "uids": uids, "today": today, "rows": rows, "topics": tops, "mocks": mocks}
+    return {"groups": groups, "uids": uids, "today": today, "rows": rows, "topics": tops, "mocks": mocks,
+            "lessons": done}  # fmt: skip
 
 
 async def _log_view(db, scope: Scope, request: Request, group: str | None) -> None:
@@ -262,6 +287,7 @@ async def overview(request: Request, db: DB, scope: OrgScope, group: str | None 
         "grid": R.college_grid(days, len(rows), today),
         "weakTopics": R.weakest_topics(b["topics"]),
         "mocks": R.mock_averages(b["mocks"], _test_names()),
+        "courses": R.course_summary(b["lessons"]),
         "branches": sorted({r["branch"] for r in rows if r["branch"]}, key=str.lower),
         "groups": [{"id": g["_id"], "name": g["name"]} for g in b["groups"]],
         "rules": {"readyPct": R.READY_PCT, "quietDays": R.QUIET_DAYS},
