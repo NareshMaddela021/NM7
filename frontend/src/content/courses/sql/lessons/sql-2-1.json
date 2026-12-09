@@ -1,0 +1,188 @@
+{
+  "id": "sql-2-1",
+  "course": "sql",
+  "chapter": 2,
+  "n": 1,
+  "title": "WHERE, row by row",
+  "minutes": 5,
+  "topic": "filtering",
+  "goal": "WHERE tests each row on its own and keeps only the rows where the test is true.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "tickets",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["age", "INTEGER"],
+        ["fare", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Asha", 34, 450],
+        [2, "Ravi", 9, 225],
+        [3, "Divya", 60, 450],
+        [4, "Kiran", null, 450],
+        [5, "Meena", 12, 225]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "One test per row",
+      "text": "We want the child tickets: passengers under 12. WHERE age < 12 is a test. The database puts each row through it, one at a time, and keeps the row only if the answer is true.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "tickets"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, age\nFROM tickets\nWHERE age < 12"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "True rows go through",
+      "text": "Asha is 34: 34 < 12 is false, so her row stays out. Ravi is 9: true, he is in. Divya is 60: false.",
+      "actions": [
+        {
+          "type": "result",
+          "columns": ["name", "age"]
+        },
+        {
+          "type": "mark",
+          "table": "tickets",
+          "rows": [0],
+          "as": "dim"
+        },
+        {
+          "type": "mark",
+          "table": "tickets",
+          "rows": [1],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi", 9]
+          ],
+          "from": [
+            ["tickets", 1]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "tickets",
+          "rows": [2],
+          "as": "dim"
+        }
+      ],
+      "sql": "SELECT name, age\nFROM tickets\nWHERE age < 12 AND id <= 3"
+    },
+    {
+      "label": "guess",
+      "title": "A missing age",
+      "text": "Kiran's age was never filled in. It is NULL: no value at all.",
+      "actions": [
+        {
+          "type": "mark",
+          "table": "tickets",
+          "rows": [3],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "Does Kiran's row pass WHERE age < 12?",
+        "options": ["Yes", "No"],
+        "answer": 1,
+        "verify": "SELECT CASE WHEN EXISTS (SELECT 1 FROM tickets WHERE id = 4 AND age < 12) THEN 'Yes' ELSE 'No' END",
+        "right": "No. NULL < 12 is not true or false but unknown, and WHERE keeps only rows where the test is true.",
+        "wrong": "It does not. NULL < 12 is unknown, not true, and WHERE keeps only rows where the test is true."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "tickets",
+          "rows": [3],
+          "as": "dim"
+        }
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "12 is not less than 12",
+      "text": "Meena is exactly 12, and 12 < 12 is false, so she is out. If 12-year-olds should count, the test must say so: age <= 12. One character decides who is in.",
+      "actions": [
+        {
+          "type": "mark",
+          "table": "tickets",
+          "rows": [4],
+          "as": "dim"
+        },
+        {
+          "type": "wait",
+          "ms": 700
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, age\nFROM tickets\nWHERE age <= 12"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "mark",
+          "table": "tickets",
+          "rows": [4],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Meena", 12]
+          ],
+          "from": [
+            ["tickets", 4]
+          ]
+        }
+      ],
+      "sql": "SELECT name, age\nFROM tickets\nWHERE age <= 12"
+    }
+  ],
+  "recap": ["WHERE tests each row on its own; only rows where the test is true are kept.", "A test on NULL is unknown, so the row is left out.", "Check the edges: < and <= differ exactly at the boundary."],
+  "tryIt": {
+    "task": "Show the names of the passengers aged 60 or more.",
+    "starter": "SELECT name\nFROM tickets\nWHERE age > 60;",
+    "solution": "SELECT name\nFROM tickets\nWHERE age >= 60;",
+    "hints": [
+      {
+        "when": {
+          "sql": ">\\s*60"
+        },
+        "text": "> 60 leaves out someone who is exactly 60. Use >= 60."
+      },
+      {
+        "when": {
+          "result": "empty"
+        },
+        "text": "No row passed the test. Check the boundary: is 60 included?"
+      }
+    ],
+    "hint": "Keep the rows where age is 60 or more: WHERE age >= 60.",
+    "expect": {
+      "columns": ["name"],
+      "rows": [
+        ["Divya"]
+      ]
+    }
+  },
+  "practice": ["sql-filtering-e1", "sql-filtering-e2", "sql-filtering-e13"]
+}

@@ -120,7 +120,7 @@ step's end state: the same steps, no movement. Tables sit side by side on wide s
 
 ```json
 { "task": "What to write.", "starter": "the query with the common mistake", "solution": "the right query",
-  "ordered": false, "expect": {"columns": [..], "rows": [[..]]},
+  "ordered": false, "names": false, "expect": {"columns": [..], "rows": [[..]]},
   "hints": [ {"when": {"sql": "=\\s*null"}, "text": "..."}, {"when": {"result": "columns"}, "text": "..."} ],
   "hint": "the hint when no rule fits" }
 ```
@@ -128,7 +128,8 @@ step's end state: the same steps, no movement. Tables sit side by side on wide s
 It runs in the SQL practice editor and runner (sql.js in a worker) on the lesson's tables and is judged like SQL
 practice (same rows; order only when `ordered`). The test checks: the solution gives `expect`, the starter runs and is
 wrong, and the starter gets a hint from `hints` (not the fallback). `when` is `{sql: regex}` (case-insensitive, on the
-person's SQL) or `{result: error | empty | columns | rows}`. Right finishes the lesson: 5 points once.
+person's SQL) or `{result: error | empty | columns | rows | names}`. `names: true` also requires the column
+names to match (the Aliases lesson). Right finishes the lesson: 5 points once.
 
 ## Extension points
 

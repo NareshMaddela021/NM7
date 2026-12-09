@@ -1,0 +1,250 @@
+{
+  "id": "sql-3-7",
+  "course": "sql",
+  "chapter": 3,
+  "n": 7,
+  "title": "EXISTS",
+  "minutes": 5,
+  "topic": "subqueries",
+  "goal": "Ask whether a matching row exists, without repeating rows, and why NOT EXISTS is safer than NOT IN.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "customers",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"]
+      ],
+      "rows": [
+        [1, "Asha"],
+        [2, "Ravi"],
+        [3, "Divya"],
+        [4, "Kiran"]
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        ["id", "INTEGER"],
+        ["customer_id", "INTEGER"],
+        ["amount", "INTEGER"]
+      ],
+      "rows": [
+        [1, 1, 500],
+        [2, 1, 250],
+        [3, 3, 900],
+        [4, 2, 120],
+        [5, null, 300]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Is there at least one?",
+      "text": "Which customers have ordered? EXISTS ( ... ) is true when the query inside returns at least one row. For each customer, the inner query looks for orders with that customer's id.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "customers"
+        },
+        {
+          "type": "show",
+          "table": "orders"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n)"
+        },
+        {
+          "type": "highlight",
+          "lines": [2, 3, 4]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "One row, however many matches",
+      "text": "Asha has two orders. EXISTS only asks yes or no, so she appears once. Ravi has one order: yes.",
+      "actions": [
+        {
+          "type": "result",
+          "columns": ["name"]
+        },
+        {
+          "type": "scan",
+          "table": "customers",
+          "row": 0,
+          "against": "orders",
+          "matches": [0, 1]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha"]
+          ],
+          "from": [
+            ["customers", 0]
+          ]
+        },
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "customers",
+          "row": 1,
+          "against": "orders",
+          "matches": [3]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi"]
+          ],
+          "from": [
+            ["customers", 1]
+          ]
+        }
+      ],
+      "sql": "SELECT c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n)\nAND c.id <= 2"
+    },
+    {
+      "label": "guess",
+      "title": "What would JOIN do?",
+      "text": "A JOIN between customers and orders would also find who has ordered.",
+      "actions": [
+        {
+          "type": "unmark"
+        }
+      ],
+      "guess": {
+        "question": "With JOIN orders instead of EXISTS, how many times would Asha appear?",
+        "options": ["1", "2"],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.name = 'Asha'",
+        "right": "2. A JOIN makes a row for every matching order. EXISTS gives each customer once.",
+        "wrong": "It is 2: a JOIN makes one row per matching order. EXISTS gives each customer once."
+      },
+      "reveal": [
+        {
+          "type": "scan",
+          "table": "customers",
+          "row": 2,
+          "against": "orders",
+          "matches": [2]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Divya"]
+          ],
+          "from": [
+            ["customers", 2]
+          ]
+        },
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "customers",
+          "row": 3,
+          "against": "orders",
+          "matches": []
+        },
+        {
+          "type": "unmark"
+        }
+      ],
+      "sql": "SELECT c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n)"
+    },
+    {
+      "label": "trap",
+      "title": "NOT IN and a NULL",
+      "text": "Now the customers who never ordered. NOT IN looks fine, but order 5 was a guest order with customer_id NULL. Kiran's id might equal that unknown value, so NOT IN is never true for anyone: no rows.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name\nFROM customers\nWHERE id NOT IN (\n  SELECT customer_id FROM orders\n)"
+        },
+        {
+          "type": "highlight",
+          "lines": [2, 3]
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [4],
+          "as": "miss"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name"]
+        }
+      ],
+      "sql": "SELECT name\nFROM customers\nWHERE id NOT IN (\n  SELECT customer_id FROM orders\n)"
+    },
+    {
+      "label": "result",
+      "title": "NOT EXISTS is safe",
+      "text": "NOT EXISTS asks, for each customer, whether there is no matching order. A NULL customer_id never matches anyone, so it cannot spoil the answer. Kiran comes back.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT c.name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n)"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "scan",
+          "table": "customers",
+          "row": 3,
+          "against": "orders",
+          "matches": []
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Kiran"]
+          ],
+          "from": [
+            ["customers", 3]
+          ]
+        }
+      ],
+      "sql": "SELECT c.name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n)"
+    }
+  ],
+  "recap": ["EXISTS (subquery) is true when the subquery finds at least one row.", "It gives each outer row once, however many matches there are.", "For never or none, use NOT EXISTS: NOT IN breaks when the list has a NULL."],
+  "tryIt": {
+    "task": "Show the names of the customers who have never ordered.",
+    "starter": "SELECT name\nFROM customers\nWHERE id NOT IN (\n  SELECT customer_id FROM orders\n);",
+    "solution": "SELECT c.name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n);",
+    "hints": [
+      {
+        "when": {
+          "sql": "not\\s+in"
+        },
+        "text": "One order has no customer (NULL), and NOT IN with a NULL in the list is never true. Use NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)."
+      }
+    ],
+    "hint": "Keep the customers for whom no order exists.",
+    "expect": {
+      "columns": ["name"],
+      "rows": [
+        ["Kiran"]
+      ]
+    }
+  },
+  "practice": ["sql-subqueries-e5", "sql-subqueries-e6", "sql-subqueries-m5"]
+}
