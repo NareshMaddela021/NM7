@@ -2,7 +2,8 @@
 and their IST boundaries, Sprint scoring (+4 / -1 / 0, the latest answer counts, scores below 0, ties by time), the
 Sprint verdict that never says right or wrong, SQL judged on the server (accepted, a wrong result is a penalised
 submit, SQL errors and writes are free, time limit, ordered results), the publish gates, hidden-until-start for both
-kinds, and the seed (original, server-side, verified). Fake people and data only."""
+kinds, and that no contest problem lives in the repository (problems come from Admin or the importer, from a file
+kept outside the repo). Fake people and small fake problems built here only."""
 
 import asyncio
 import json
@@ -12,10 +13,10 @@ from pathlib import Path
 import pytest
 
 from app.contests import c2_router as CR
+from app.contests import importer as IM
 from app.contests import kinds as K
 from app.contests import rules as RU
 from app.contests import scoring as S
-from app.contests import seed_c2 as SEED
 from app.contests import sources as SR
 from app.contests import sprint as SP
 from app.contests import sqlchallenge as SQ
@@ -333,85 +334,32 @@ def test_sql_status_counts_wrong_submits_before_the_accept():
     assert st == {"p0": {"solved": True, "wrong": 1, "last": "wrong", "passed": 0, "total": 3}}
 
 
-# ---------- seed ----------
+# ---------- contest problems never live in the repository ----------
 
 
-def test_seed_is_original_server_side_and_passes_the_gates():
-    at = ist(2026, 12, 8, 12)
-    c, qs = SEED.docs("aptitude", at)
-    assert c["_id"] == "aptitude-2026-12-16" and c["start_at"] == START and len(qs) == 30 and c["scoring"] == "sprint"
-    assert all(q["points"] == 4 and q["source"] == "aptitude" for q in qs)
-    assert len({q["statement"] for q in qs}) == 30
-    s, ps = SEED.docs("sql", at)
-    assert s["_id"] == "sql-2026-12-19" and [p["points"] for p in ps] == [3, 4, 5, 7]
-    assert [p["level"] for p in ps] == ["easy", "medium", "medium", "hard"]
-    assert run(SEED.gate(qs)) == [] and run(SEED.gate(ps)) == []
-    for p in ps:  # the reference passes; a common mistake doesn't
-        assert run(SQ.SOURCE.judge(p, {"code": p["reference"]["sql"]})).accepted
-    wrong = {
-        0: "SELECT name, cgpa FROM students WHERE city = 'Pune' AND cgpa > 8.0 ORDER BY cgpa DESC, name",
-        1: "SELECT customer, SUM(amount) AS total FROM orders GROUP BY customer HAVING COUNT(DISTINCT amount) >= 2",
-        2: "SELECT d.name, COUNT(*) FROM departments d JOIN employees e ON e.dept_id = d.id GROUP BY d.id",
-        3: "SELECT subject, student, MAX(marks) FROM scores GROUP BY subject ORDER BY subject, student",
-    }
-    for i, code in wrong.items():
-        assert run(SQ.SOURCE.judge(ps[i], {"code": code})).verdict == "wrong", i
-    # never taken from the practice banks, and kept out of frontend/src
-    seed_dir = SEED.HERE.resolve()
-    assert "frontend" not in seed_dir.parts and seed_dir.parts[-3:] == ("app", "contests", "seed")
-    bank = ROOT / "frontend" / "src" / "content"
-    if bank.is_dir():
-        texts = set()
-        for f in (bank / "aptitude" / "questions").glob("*.json"):
-            for line in f.read_text(encoding="utf-8").splitlines():
-                line = line.strip().rstrip(",")
-                if line.startswith("{"):
-                    x = json.loads(line)
-                    texts.add((x.get("text", "").strip(), x.get("code", "")))
-        assert not {(q["statement"].strip(), q.get("code", "")) for q in qs} & texts
-        sql_titles = set()
-        for f in (bank / "sql" / "problems").glob("*.json"):
-            sql_titles |= {x.get("title") for x in json.loads(f.read_text(encoding="utf-8"))}
-        assert not {p["title"] for p in ps} & sql_titles
+def test_no_contest_problem_files_or_seed_module_in_the_repo():
+    pkg = ROOT / "backend" / "app" / "contests"
+    assert pkg.is_dir()
+    assert sorted(str(f.relative_to(pkg)) for f in pkg.rglob("*.json")) == []
+    assert not (pkg / "seed").exists() and not list(pkg.glob("seed*.py"))
+    main = (ROOT / "backend" / "app" / "main.py").read_text(encoding="utf-8")
+    assert "seed_c2" not in main
 
 
-def test_seed_moves_to_the_next_slot_when_its_day_has_gone():
-    c, _ = SEED.docs("aptitude", ist(2026, 12, 16, 20, 30))  # the planned Sprint just ended
-    assert c["_id"] == "aptitude-2026-12-23"
-    s, _ = SEED.docs("sql", ist(2026, 12, 20))
-    assert s["_id"] == "sql-2027-01-02"
-
-
-class _Coll:
-    def __init__(self):
-        self.docs = {}
-
-    async def find_one(self, q, *_a, **_k):
-        return self.docs.get(q["_id"])
-
-    async def update_one(self, q, u, upsert=False):
-        class R:
-            upserted_id = None
-
-        r = R()
-        if q["_id"] not in self.docs and upsert:
-            self.docs[q["_id"]] = dict(u["$setOnInsert"])
-            r.upserted_id = q["_id"]
-        return r
-
-
-class _Db(dict):
-    def __missing__(self, k):
-        self[k] = _Coll()
-        return self[k]
-
-
-def test_seed_ensure_adds_each_contest_once_and_published():
-    db = _Db()
-    at = ist(2026, 12, 8, 12)
-    assert run(SEED.ensure(db, at)) == ["aptitude-2026-12-16", "sql-2026-12-19"]
-    assert run(SEED.ensure(db, at)) == []
-    contests = db["contests"].docs
-    assert {c["status"] for c in contests.values()} == {"published"}
-    assert len(db["contest_problems"].docs) == 34
-    assert all(p["validated"] for p in db["contest_problems"].docs.values())
+def test_importer_reads_fake_aptitude_and_sql_problems_from_outside_the_repo(tmp_path):
+    apt = {**apt_problem(), "key": "a1"}
+    sql = {**sql_problem(), "key": "s1"}
+    for p in (apt, sql):
+        p.pop("_id")
+    f = tmp_path / "problems.json"
+    f.write_text(json.dumps({"problems": [apt, sql]}), encoding="utf-8")
+    got = IM.read_file(f)
+    assert [(p["key"], p["source"]) for p in got] == [("a1", "aptitude"), ("s1", "sql")]
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"problems": [{**sql, "hidden": []}]}), encoding="utf-8")
+    with pytest.raises(IM.ImportRefused, match="hidden datasets"):
+        IM.read_file(bad)
+    inside = ROOT / "backend" / "app" / "contests" / "problems.json"  # never written: refused before reading
+    with pytest.raises(IM.ImportRefused, match="outside the repository"):
+        IM.read_file(inside)
+    assert not inside.exists()

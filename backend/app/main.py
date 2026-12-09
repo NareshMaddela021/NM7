@@ -77,7 +77,6 @@ from app.companies import posting as company_posting
 from app.companies import security as company_security
 from app.companies import signup as company_signup
 from app.contests import c2_router as contests_c2
-from app.contests import seed_c2 as contests_seed_c2
 from app.core import errors
 from app.core.body_limit import BodyLimit
 from app.core.config import get_settings
@@ -253,7 +252,6 @@ async def startup_work(db) -> None:
     await ensure_indexes(db)  # collections + indexes; safe to run on every start
     await billing_migrate.run(db)  # Phase 4: existing organizations keep working (runs once)
     await nm7id.run_migration(db)  # PR U1: the permanent nm7 ID for accounts made before it (runs once, idempotent)
-    await contests_seed_c2.ensure(db)  # C2: the first Aptitude Sprint and SQL Challenge (added once, by id)
 
 
 async def after_start(get_db) -> None:
