@@ -194,8 +194,8 @@ async def test_dsa_quizzes_and_certificate_work_like_sql():
 
 async def test_web_quizzes_and_certificate(monkeypatch):
     """How the web works and APIs (W3): 10 chapter quizzes (chapters 0 to 9) marked on the server, 10 points once each,
-    and the certificate once all 44 lessons are done and every quiz is passed; one quiz short is not enough. W2 adds
-    chapters 4 to 6, so until it is in, the plan's ids stand in for the live list."""
+    and the certificate once all 44 lessons (W1, W2 and W3) are done and every quiz is passed; one quiz short is not
+    enough. The plan's ids are set as the live list, so the test holds whichever drafts are merged."""
     from app.social.practice import card_record
 
     assert C.QUIZZES["web"] == {f"web-ch{n}": f"web-q{n}" for n in range(0, 10)}

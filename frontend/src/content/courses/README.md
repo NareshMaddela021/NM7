@@ -382,8 +382,7 @@ same ids, that every right request passes on a fresh sandbox and every wrong one
   sandbox and made-up names; no working attack aimed at a real website.
 - Quizzes: `quizzes/web-q0.json` to `web-q9.json` (chapter 0 to 9; `chapter.quiz` in `course.json`), keys in
   `quiz_keys.json`, `QUIZZES["web"]` in `catalog.py`. The glossary test checks that a quiz uses only words taught by the
-  end of its chapter. The quizzes for chapters 4 to 6 were written from the plan's lesson titles before W2 was in
-  (their files say so in `_note`); check them against W2's glossary.
+  end of its chapter (chapters 4 to 6 use W2's words).
 - Certificate: `certificate` in `course.json`, earned like SQL's and DSA's once all 44 lessons and all 10 quizzes are
   done (so only once W1, W2 and W3 are all in); on the Job Profile only with "Show my course certificates" on.
 - Connections (`src/lib/lessons/links.js`, data in `web/links.json`): a Networking and security question's explanation
