@@ -295,6 +295,45 @@ async def test_run_with_mocked_runner_and_records_without_code(client, outbox, r
     assert "SECRET-CODE" not in text and "source" not in text and "stdout" not in text and "1 2" not in text
 
 
+def test_cases_answer_shape():
+    ok = RC.result_of(ok_answer("6\n"))
+    bad = RC.result_of(ok_answer(status="RE", code=1, stderr="boom"))
+    out = S.cases_out([ok, bad], 40)
+    assert out["status"] == "ok" and [r["status"] for r in out["results"]] == ["ok", "runtime_error"]
+    assert out["results"][0]["stdout"] == "6\n" and out["results"][1]["stderr"] == "boom" and out["totalMs"] == 40
+    ce = RC.result_of({"compile": {"code": 1, "stderr": "main.c:2: error"}, "run": {}})
+    assert S.cases_out([ce], 5) == {
+        "status": "compile_error",
+        "compileOutput": "main.c:2: error",
+        "results": [],
+        "totalMs": 5,
+    }
+
+
+async def test_run_with_cases_is_one_run_per_test_and_one_for_the_limits(client, outbox, runner_env, db):
+    seen = []
+    answers = iter([ok_answer("2\n"), ok_answer("4\n"), ok_answer("", status="RE", code=1, stderr="crash"),
+                    {"compile": {"code": 1, "stderr": "error: ;"}, "run": {}}])  # fmt: skip
+    mock_runner(runner_env, lambda b: next(answers), seen)
+    await switch_on(db, runs_per_minute=1)
+    await signup(client, outbox)
+    body = {"language": "c", "source": "int main(){}", "cases": [{"stdin": "1"}, {"stdin": "2"}, {"stdin": "x"}]}
+    r = await client.post("/api/runner/run", json=body)
+    assert r.status_code == 200, r.text
+    assert [x["status"] for x in r.json()["results"]] == ["ok", "ok", "runtime_error"]
+    assert [x["stdout"] for x in r.json()["results"]] == ["2\n", "4\n", ""]
+    assert [x["body"]["stdin"] for x in seen] == ["1", "2", "x"]
+    r = await client.post("/api/runner/run", json=body)  # the second run in a minute: over the limit of 1
+    assert r.status_code == 429
+    await switch_on(db, runs_per_minute=60)
+    r = await client.post("/api/runner/run", json={**body, "cases": [{"stdin": "1"}, {"stdin": "2"}]})
+    assert r.json()["status"] == "compile_error" and r.json()["compileOutput"] == "error: ;" and len(seen) == 4
+    assert (await client.post("/api/runner/run", json={**body, "cases": [{"stdin": ""}] * 9})).status_code in (400, 422)
+    assert (await client.post("/api/runner/run", json={**body, "cases": []})).status_code in (400, 422)
+    rows = await db[RUNNER_RUNS].find({}, {"_id": 0}).sort("at", 1).to_list(10)
+    assert [(x["status"], x["error_kind"]) for x in rows] == [("done", "runtime_error"), ("done", "compile_error")]
+
+
 async def test_run_needs_sign_in_and_size_caps(client, runner_env, db, outbox):
     mock_runner(runner_env, ok_answer())
     await switch_on(db)

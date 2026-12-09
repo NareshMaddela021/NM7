@@ -14,7 +14,14 @@ export const LANGS = [
   { id: 'cpp', label: 'C++', file: 'solution.cpp', browser: false },
 ];
 export const LANG_IDS = LANGS.map((l) => l.id);
-export const langById = (id) => LANGS.find((l) => l.id === id) || LANGS[0];
+/** C is offered for Programming basics only (whole programs on the code runner), so Coding practice keeps four. */
+export const C_LANG = { id: 'c', label: 'C', file: 'main.c', browser: false };
+/** Programming basics: the languages in the picker, in this order (each problem has all five). */
+export const BASICS_LANGS = [LANGS[0], C_LANG, LANGS[3], LANGS[2], LANGS[1]];
+const ALL = [...LANGS, C_LANG];
+/** The editor tab's file name for a whole program (Programming basics): Java's class is Main. */
+export const BASICS_FILES = { python: 'main.py', c: 'main.c', cpp: 'main.cpp', java: 'Main.java', javascript: 'main.js' };
+export const langById = (id) => ALL.find((l) => l.id === id) || LANGS[0];
 
 /** even_or_odd -> evenOrOdd, div_3_and_7 -> div3And7 (the JavaScript, Java and C++ name). */
 export const camel = (fn) => String(fn).replace(/_+([a-z0-9])/gi, (_, c) => c.toUpperCase());
@@ -31,7 +38,7 @@ export const fnName = (p, lang) => (lang === 'python' ? p.fn : camel(p.fn || '')
 
 /** The languages a problem can be written in: all four for the function problems, those with a starter and a
  *  solution for a whole-program (Programming basics) problem. */
-export const langsOf = (p) => (p?.kind === 'stdio' ? LANGS.filter((l) => p.langs?.[l.id]) : LANGS);
+export const langsOf = (p) => (p?.kind === 'stdio' ? BASICS_LANGS.filter((l) => p.langs?.[l.id]) : LANGS);
 
 /** The item type of a list type (long[][] -> long[], long?[] -> long?). */
 const base = (t) => String(t).replace(/\[\]$/, '');
@@ -227,5 +234,8 @@ export function looksLike(lang, code) {
   const text = String(code || '');
   if (lang === 'javascript' && /^\s*def\s+\w+\s*\(.*\)\s*(->.*)?:\s*(#.*)?$/m.test(text)) return 'python';
   if (lang === 'python' && /^\s*(function\s*\*?\s*\w*\s*\(|(const|let|var)\s+\w+\s*=|console\.log\s*\()/m.test(text)) return 'javascript';
+  if (lang !== 'java' && /^\s*public\s+class\s+\w+/m.test(text)) return 'java';
+  if (lang !== 'c' && lang !== 'cpp' && /^\s*#include\s*<stdio\.h>/m.test(text) && !/\bcout\b|\bcin\b/.test(text)) return 'c';
+  if (lang !== 'cpp' && /^\s*#include\s*<(iostream|bits\/stdc\+\+\.h)>/m.test(text)) return 'cpp';
   return null;
 }

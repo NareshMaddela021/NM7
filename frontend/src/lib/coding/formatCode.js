@@ -1,9 +1,9 @@
-// The practice page's Format button, for all four languages, without loading a formatter.
+// The practice page's Format button, for every practice language (C as C++), without loading a formatter.
 // JavaScript, Java, C++: a new line after "{", ";" and before "}", indented by how deep the braces are (strings,
 // comments and C++ #include lines are left as they are). Python: tabs to spaces, indentation in steps of 4, no spaces at
 // the ends of lines, at most two blank lines in a row. Both keep the person's own line breaks.
 
-const UNIT = { javascript: 2, java: 4, cpp: 4, python: 4 };
+const UNIT = { javascript: 2, java: 4, cpp: 4, c: 4, python: 4 };
 
 /** Formatted code, or the same text when there is nothing to change. */
 export function formatCode(lang, text) {
