@@ -28,6 +28,7 @@ async def test_save_and_read_back(client, outbox):
             "activity": False,
             "basicsCert": False,
             "contestRating": False,
+            "courseCert": False,
         },
         "version": 0,
         "updated": None,

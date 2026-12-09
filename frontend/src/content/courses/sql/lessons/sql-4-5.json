@@ -1,0 +1,303 @@
+{
+  "id": "sql-4-5",
+  "course": "sql",
+  "chapter": 4,
+  "n": 5,
+  "title": "COUNT(*) vs COUNT(column)",
+  "minutes": 5,
+  "topic": "aggregates",
+  "goal": "COUNT(*) counts rows, COUNT(column) counts values that are not NULL. Most aggregates skip NULL.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER"
+        ],
+        [
+          "customer",
+          "TEXT"
+        ],
+        [
+          "rider",
+          "TEXT"
+        ],
+        [
+          "tip",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha",
+          "Imran",
+          20
+        ],
+        [
+          2,
+          "Ravi",
+          null,
+          null
+        ],
+        [
+          3,
+          "Meena",
+          "Joseph",
+          40
+        ],
+        [
+          4,
+          "Kiran",
+          null,
+          null
+        ],
+        [
+          5,
+          "Divya",
+          "Imran",
+          30
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Some orders have no rider",
+      "text": "Five food orders. Two of them have no rider yet, so rider is NULL, and their tip is NULL too. Watch what COUNT does with those NULLs.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "orders"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "COUNT(*) counts rows",
+      "text": "COUNT(*) counts rows. It does not look inside them, so the rows with NULL count like any other: 5.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(*) AS all_rows\nFROM orders"
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "as": "lit",
+          "oneByOne": true
+        },
+        {
+          "type": "result",
+          "columns": [
+            "all_rows"
+          ],
+          "rows": [
+            [
+              5
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT COUNT(*) AS all_rows\nFROM orders"
+    },
+    {
+      "label": "guess",
+      "title": "COUNT(rider)",
+      "text": "COUNT(rider) names a column. It counts the rows where that column has a value.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "orders"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        }
+      ],
+      "guess": {
+        "question": "What does COUNT(rider) give?",
+        "options": [
+          "5",
+          "3",
+          "2"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(rider) FROM orders",
+        "right": "The two rows where rider is NULL are skipped: 3.",
+        "wrong": "It is 3. COUNT(column) skips the rows where that column is NULL, and two riders are NULL."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            0,
+            2,
+            4
+          ],
+          "as": "match"
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            1,
+            3
+          ],
+          "as": "miss"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "all_rows",
+            "with_rider"
+          ],
+          "rows": [
+            [
+              5,
+              3
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider\nFROM orders"
+    },
+    {
+      "label": "result",
+      "title": "COUNT(DISTINCT rider)",
+      "text": "COUNT(DISTINCT rider) counts different values, also skipping NULL. Imran delivered twice and Joseph once, so there are 2 riders.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "orders"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider,\n  COUNT(DISTINCT rider) AS riders\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [
+            0,
+            4
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "all_rows",
+            "with_rider",
+            "riders"
+          ],
+          "rows": [
+            [
+              5,
+              3,
+              2
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider,\n  COUNT(DISTINCT rider) AS riders\nFROM orders"
+    },
+    {
+      "label": "trap",
+      "title": "AVG skips NULL too",
+      "text": "AVG(tip) adds the tips it has (20 + 40 + 30 = 90) and divides by the 3 values, not by the 5 orders: 30. Spread over every order it is 90 / 5 = 18. Both are right answers to different questions; know which one you are asking.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "orders"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT AVG(tip) AS avg_tip,\n  SUM(tip) * 1.0 / COUNT(*) AS per_order\nFROM orders"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "avg_tip",
+            "per_order"
+          ],
+          "rows": [
+            [
+              30,
+              18
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT AVG(tip) AS avg_tip,\n  SUM(tip) * 1.0 / COUNT(*) AS per_order\nFROM orders"
+    }
+  ],
+  "recap": [
+    "COUNT(*) counts rows, NULLs included.",
+    "COUNT(column) counts only the values that are not NULL; COUNT(DISTINCT column) counts different values.",
+    "SUM, AVG, MIN and MAX skip NULL as well."
+  ],
+  "keyPoints": [
+    "COUNT(*) counts rows, NULLs included.",
+    "COUNT(column) counts only values that are not NULL; COUNT(DISTINCT column) counts different values.",
+    "SUM, AVG, MIN and MAX skip NULL too, so AVG divides only by the rows that have a value."
+  ],
+  "tryIt": {
+    "task": "How many orders already have a rider? Return one number named with_rider. The query below counts every order: run it, then fix it.",
+    "starter": "SELECT COUNT(*) AS with_rider\nFROM orders;",
+    "solution": "SELECT COUNT(rider) AS with_rider\nFROM orders;",
+    "hints": [
+      {
+        "when": {
+          "sql": "count\\s*\\(\\s*\\*\\s*\\)"
+        },
+        "text": "COUNT(*) counts all 5 rows, NULL riders too. COUNT(rider) counts only the rows that have a rider."
+      },
+      {
+        "when": {
+          "sql": "distinct"
+        },
+        "text": "DISTINCT counts different riders (2). The question is how many orders have one."
+      }
+    ],
+    "hint": "Name the column inside COUNT so NULLs are skipped.",
+    "expect": {
+      "columns": [
+        "with_rider"
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-aggregates-e1",
+    "sql-joins-m5",
+    "sql-joins-m6"
+  ]
+}

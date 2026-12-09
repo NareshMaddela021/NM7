@@ -1,0 +1,194 @@
+{
+  "id": "sql-3-1",
+  "course": "sql",
+  "chapter": 3,
+  "n": 1,
+  "title": "Keys that link tables",
+  "minutes": 5,
+  "topic": "joins",
+  "goal": "See how one table points at another: an id that names each row, and a column that holds another table's id.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "customers",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["city", "TEXT"]
+      ],
+      "rows": [
+        [1, "Asha", "Pune"],
+        [2, "Ravi", "Nagpur"],
+        [3, "Divya", "Kochi"]
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        ["id", "INTEGER"],
+        ["customer_id", "INTEGER"],
+        ["item", "TEXT"],
+        ["amount", "INTEGER"]
+      ],
+      "rows": [
+        [1, 1, "Kettle", 1499],
+        [2, 3, "Bedsheet", 899],
+        [3, 1, "Mixer", 3299],
+        [4, 2, "Lamp", 650]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Every row has an id",
+      "text": "Customers are kept in their own table. Each has an id that no other customer shares: the primary key. Names can repeat, ids never do, so an id points at exactly one customer.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "customers"
+        },
+        {
+          "type": "mark",
+          "table": "customers",
+          "rows": [0, 1, 2],
+          "as": "lit",
+          "oneByOne": true
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "A column that points",
+      "text": "Orders do not repeat the customer's name and city. They hold customer_id: the id of the customer who ordered. A column like this, holding another table's key, is a foreign key. Asha's details live in one place only.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "show",
+          "table": "orders"
+        },
+        {
+          "type": "link",
+          "from": ["orders", 0],
+          "to": ["customers", 0]
+        },
+        {
+          "type": "link",
+          "from": ["orders", 1],
+          "to": ["customers", 2]
+        },
+        {
+          "type": "link",
+          "from": ["orders", 2],
+          "to": ["customers", 0]
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Whose order?",
+      "text": "Order 4 is a Lamp, with customer_id 2.",
+      "actions": [
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [3],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "Who ordered the Lamp?",
+        "options": ["Asha", "Ravi", "Divya"],
+        "answer": 1,
+        "verify": "SELECT c.name FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 4",
+        "right": "Ravi. customer_id 2 points at the customer whose id is 2.",
+        "wrong": "It is Ravi. Follow the key: customer_id 2 points at the customer whose id is 2."
+      },
+      "reveal": [
+        {
+          "type": "link",
+          "from": ["orders", 3],
+          "to": ["customers", 1]
+        },
+        {
+          "type": "mark",
+          "table": "customers",
+          "rows": [1],
+          "as": "match"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Follow a key in SQL",
+      "text": "To list Asha's orders, look for her id in customer_id. Two orders point at customer 1. The next lesson puts names and orders side by side with a join.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT item, amount\nFROM orders\nWHERE customer_id = 1"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "mark",
+          "table": "customers",
+          "rows": [0],
+          "as": "lit"
+        },
+        {
+          "type": "result",
+          "columns": ["item", "amount"]
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [0, 2],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Kettle", 1499],
+            ["Mixer", 3299]
+          ],
+          "from": [
+            ["orders", 0],
+            ["orders", 2]
+          ]
+        }
+      ],
+      "sql": "SELECT item, amount\nFROM orders\nWHERE customer_id = 1"
+    }
+  ],
+  "recap": ["A primary key (id) names each row once.", "A foreign key (customer_id) holds another table's id, so details live in one place.", "To find a customer's rows, match their id against the foreign key."],
+  "keyPoints": ["A primary key such as id names each row exactly once.", "A foreign key such as customer_id holds another table's id, so the details live in one place.", "To find a customer's rows, match their id against the foreign key."],
+  "tryIt": {
+    "task": "Show the items Divya ordered. Divya's id is 3.",
+    "starter": "SELECT item\nFROM orders\nWHERE id = 3;",
+    "solution": "SELECT item\nFROM orders\nWHERE customer_id = 3;",
+    "hints": [
+      {
+        "when": {
+          "sql": "where\\s+id\\s*="
+        },
+        "text": "id is the order's own number. The customer it belongs to is in customer_id: WHERE customer_id = 3."
+      }
+    ],
+    "hint": "Match Divya's id against customer_id.",
+    "expect": {
+      "columns": ["item"],
+      "rows": [
+        ["Bedsheet"]
+      ]
+    }
+  },
+  "practice": ["sql-joins-e1", "sql-joins-e2", "sql-joins-e10"]
+}

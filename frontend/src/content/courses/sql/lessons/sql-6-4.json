@@ -1,0 +1,340 @@
+{
+  "id": "sql-6-4",
+  "course": "sql",
+  "chapter": 6,
+  "n": 4,
+  "title": "Top N per group",
+  "minutes": 5,
+  "topic": "windows",
+  "goal": "Number the rows inside each group, then keep numbers 1 to N: the top N of every group.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "products",
+      "columns": [
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "category",
+          "TEXT"
+        ],
+        [
+          "price",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          "Orbit 5",
+          "Phone",
+          30000
+        ],
+        [
+          "Zest 2",
+          "Phone",
+          18000
+        ],
+        [
+          "Nimbus",
+          "Phone",
+          25000
+        ],
+        [
+          "Atlas 14",
+          "Laptop",
+          60000
+        ],
+        [
+          "Breeze",
+          "Laptop",
+          45000
+        ],
+        [
+          "Comet",
+          "Laptop",
+          52000
+        ],
+        [
+          "Drift",
+          "Laptop",
+          39000
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Two categories",
+      "text": "A shop has three phones and four laptops. The page should show the two most expensive of each category: four products.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "products"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, category, price\nFROM products\nORDER BY category, price DESC"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "category",
+            "price"
+          ],
+          "rows": [
+            [
+              "Atlas 14",
+              "Laptop",
+              60000
+            ],
+            [
+              "Comet",
+              "Laptop",
+              52000
+            ],
+            [
+              "Breeze",
+              "Laptop",
+              45000
+            ],
+            [
+              "Drift",
+              "Laptop",
+              39000
+            ],
+            [
+              "Orbit 5",
+              "Phone",
+              30000
+            ],
+            [
+              "Nimbus",
+              "Phone",
+              25000
+            ],
+            [
+              "Zest 2",
+              "Phone",
+              18000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, category, price\nFROM products\nORDER BY category, price DESC",
+      "ordered": true
+    },
+    {
+      "label": "result",
+      "title": "Number inside each group",
+      "text": "ROW_NUMBER() with PARTITION BY category ORDER BY price DESC starts again at 1 in every category. The dearest laptop gets 1, the next 2, and the phones count from 1 again.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, category, price,\n  ROW_NUMBER() OVER (\n    PARTITION BY category\n    ORDER BY price DESC) AS rn\nFROM products\nORDER BY category, price DESC"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "type": "rank",
+          "column": "rn",
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "sql": "SELECT name, category, price,\n  ROW_NUMBER() OVER (\n    PARTITION BY category\n    ORDER BY price DESC) AS rn\nFROM products\nORDER BY category, price DESC",
+      "ordered": true
+    },
+    {
+      "label": "guess",
+      "title": "Keep 1 and 2",
+      "text": "A window value cannot go in WHERE of the same query, so the numbering goes in a WITH step and the main query keeps rn <= 2.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (\n      PARTITION BY category\n      ORDER BY price DESC) AS rn\n  FROM products\n)\nSELECT name, category, price, rn\nFROM ranked\nWHERE rn <= 2"
+        },
+        {
+          "type": "highlight",
+          "line": 9
+        }
+      ],
+      "guess": {
+        "question": "How many rows are left?",
+        "options": [
+          "2",
+          "4",
+          "7"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM (WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (\n      PARTITION BY category\n      ORDER BY price DESC) AS rn\n  FROM products\n)\nSELECT name, category, price, rn\nFROM ranked\nWHERE rn <= 2)",
+        "right": "Two per category, two categories: 4 rows.",
+        "wrong": "It is 4: numbers 1 and 2 in each of the two categories."
+      },
+      "reveal": [
+        {
+          "type": "filter",
+          "rows": [
+            2,
+            3,
+            6
+          ]
+        }
+      ],
+      "sql": "WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (\n      PARTITION BY category\n      ORDER BY price DESC) AS rn\n  FROM products\n)\nSELECT name, category, price, rn\nFROM ranked\nWHERE rn <= 2"
+    },
+    {
+      "label": "trap",
+      "title": "LIMIT is not per group",
+      "text": "The tempting shortcut: sort by price and LIMIT 2. LIMIT cuts the whole result, not each group, so you get the two dearest products overall: both laptops, and no phone at all.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, category, price\nFROM products\nORDER BY price DESC\nLIMIT 2"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "category",
+            "price"
+          ],
+          "rows": [
+            [
+              "Atlas 14",
+              "Laptop",
+              60000
+            ],
+            [
+              "Comet",
+              "Laptop",
+              52000
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, category, price\nFROM products\nORDER BY price DESC\nLIMIT 2",
+      "ordered": true
+    },
+    {
+      "label": "result",
+      "title": "Top 1: the best of each",
+      "text": "The same pattern with rn = 1 gives the single most expensive product of every category. Change the PARTITION BY and ORDER BY and it answers many questions: the latest order per customer, the top scorer per match.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (\n      PARTITION BY category\n      ORDER BY price DESC) AS rn\n  FROM products\n)\nSELECT name, category, price, rn\nFROM ranked\nWHERE rn = 1"
+        },
+        {
+          "type": "highlight",
+          "line": 9
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "category",
+            "price",
+            "rn"
+          ],
+          "rows": [
+            [
+              "Atlas 14",
+              "Laptop",
+              60000,
+              1
+            ],
+            [
+              "Orbit 5",
+              "Phone",
+              30000,
+              1
+            ]
+          ]
+        }
+      ],
+      "sql": "WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (\n      PARTITION BY category\n      ORDER BY price DESC) AS rn\n  FROM products\n)\nSELECT name, category, price, rn\nFROM ranked\nWHERE rn = 1"
+    }
+  ],
+  "recap": [
+    "ROW_NUMBER() OVER (PARTITION BY group ORDER BY measure DESC) numbers each group from 1.",
+    "Filter the number in a later step: WHERE rn <= N.",
+    "LIMIT cuts the whole result, never per group."
+  ],
+  "keyPoints": [
+    "ROW_NUMBER() OVER (PARTITION BY group ORDER BY measure DESC) numbers each group from 1.",
+    "Keep the top N in a later step with WHERE rn <= N.",
+    "LIMIT cuts the whole result, never each group."
+  ],
+  "tryIt": {
+    "task": "Show the most expensive product of each category (columns name, category, price). The query below uses LIMIT: run it, then number the rows per category.",
+    "starter": "SELECT name, category, price\nFROM products\nORDER BY price DESC\nLIMIT 2;",
+    "solution": "WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn\n  FROM products\n)\nSELECT name, category, price\nFROM ranked\nWHERE rn = 1;",
+    "hints": [
+      {
+        "when": {
+          "sql": "\\blimit\\b"
+        },
+        "text": "LIMIT 2 keeps the two dearest products overall, both laptops. Number the rows per category with ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) and keep rn = 1."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return name, category and price (leave rn out)."
+      }
+    ],
+    "hint": "Number each category from 1 in a WITH step, then keep number 1.",
+    "expect": {
+      "columns": [
+        "name",
+        "category",
+        "price"
+      ],
+      "rows": [
+        [
+          "Atlas 14",
+          "Laptop",
+          60000
+        ],
+        [
+          "Orbit 5",
+          "Phone",
+          30000
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-windows-m1",
+    "sql-windows-m18",
+    "sql-interview-m6"
+  ]
+}

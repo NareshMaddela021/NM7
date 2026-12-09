@@ -1,0 +1,230 @@
+{
+  "id": "sql-3-2",
+  "course": "sql",
+  "chapter": 3,
+  "n": 2,
+  "title": "INNER JOIN",
+  "minutes": 5,
+  "topic": "joins",
+  "goal": "Put two tables side by side: JOIN pairs every row with the rows that match it, and drops rows with no match.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "students",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"]
+      ],
+      "rows": [
+        [1, "Asha"],
+        [2, "Ravi"],
+        [3, "Divya"],
+        [4, "Kiran"]
+      ]
+    },
+    {
+      "name": "submissions",
+      "columns": [
+        ["id", "INTEGER"],
+        ["student_id", "INTEGER"],
+        ["problem", "TEXT"]
+      ],
+      "rows": [
+        [1, 1, "Busy days"],
+        [2, 3, "Repeat buyers"],
+        [3, 1, "Late fees"]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Two tables",
+      "text": "The same students and submissions. student_id in submissions holds the id of the student who sent it. We want each problem next to the student's name.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "students"
+        },
+        {
+          "type": "show",
+          "table": "submissions"
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "ON says which rows belong together",
+      "text": "JOIN takes each student and looks for submissions where ON is true: x.student_id = s.id. Asha has id 1, and two submissions carry student_id 1, so the result gets two rows for her.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, x.problem\nFROM students s\nJOIN submissions x\n  ON x.student_id = s.id"
+        },
+        {
+          "type": "highlight",
+          "lines": [2, 3]
+        },
+        {
+          "type": "result",
+          "columns": ["name", "problem"]
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 0,
+          "against": "submissions",
+          "matches": [0, 2]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", "Busy days"],
+            ["Asha", "Late fees"]
+          ],
+          "from": [
+            ["submissions", 0],
+            ["submissions", 2]
+          ]
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nJOIN submissions x\n  ON x.student_id = s.id\nWHERE s.id = 1"
+    },
+    {
+      "label": "guess",
+      "title": "And Ravi?",
+      "text": "Next is Ravi, id 2. No submission has student_id 2.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "mark",
+          "table": "students",
+          "rows": [1],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "How many rows does Ravi get from this JOIN?",
+        "options": ["0", "1"],
+        "answer": 0,
+        "verify": "SELECT COUNT(*) FROM students s JOIN submissions x ON x.student_id = s.id WHERE s.name = 'Ravi'",
+        "right": "0. JOIN (an inner join) only makes rows for pairs. With no match, Ravi gets nothing.",
+        "wrong": "It is 0. JOIN (an inner join) only makes rows for pairs; a student with no match gets no row at all."
+      },
+      "reveal": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 1,
+          "against": "submissions",
+          "matches": []
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Only the pairs",
+      "text": "Divya matches one submission. Kiran matches none and, like Ravi, is left out. Three submissions, three rows: everyone who sent nothing is gone. Keeping them takes a LEFT JOIN, the next lesson.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 2,
+          "against": "submissions",
+          "matches": [1]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Divya", "Repeat buyers"]
+          ],
+          "from": [
+            ["submissions", 1]
+          ]
+        },
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "scan",
+          "table": "students",
+          "row": 3,
+          "against": "submissions",
+          "matches": []
+        },
+        {
+          "type": "unmark"
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nJOIN submissions x\n  ON x.student_id = s.id"
+    },
+    {
+      "label": "trap",
+      "title": "Joining on the wrong key",
+      "text": "Write ON x.id = s.id and the query still runs. But x.id is the submission's own number, not a student's id, so rows are paired by chance: Ravi is credited with Repeat buyers, which Divya sent. Always join the foreign key to the key it points at.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT s.name, x.problem\nFROM students s\nJOIN submissions x\n  ON x.id = s.id"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "problem"],
+          "rows": [
+            ["Asha", "Busy days"],
+            ["Ravi", "Repeat buyers"],
+            ["Divya", "Late fees"]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "result",
+          "rows": [1],
+          "as": "miss"
+        }
+      ],
+      "sql": "SELECT s.name, x.problem\nFROM students s\nJOIN submissions x\n  ON x.id = s.id"
+    }
+  ],
+  "recap": ["JOIN ... ON pairs each row with the rows where ON is true.", "One row per matching pair; rows with no match are dropped.", "Join the foreign key to the key it points at: x.student_id = s.id."],
+  "keyPoints": ["JOIN ... ON pairs each row with every row where the ON test is true.", "You get one row per matching pair; rows with no match are dropped.", "Join the foreign key to the key it points at, for example x.student_id = s.id."],
+  "tryIt": {
+    "task": "List each submission's problem with the name of the student who sent it.",
+    "starter": "SELECT s.name, x.problem\nFROM students s\nJOIN submissions x\n  ON x.id = s.id;",
+    "solution": "SELECT s.name, x.problem\nFROM students s\nJOIN submissions x\n  ON x.student_id = s.id;",
+    "hints": [
+      {
+        "when": {
+          "sql": "x\\.id\\s*=\\s*s\\.id|s\\.id\\s*=\\s*x\\.id"
+        },
+        "text": "x.id is the submission's own number. Match the student with x.student_id = s.id."
+      }
+    ],
+    "hint": "Join student_id in submissions to id in students.",
+    "expect": {
+      "columns": ["name", "problem"],
+      "rows": [
+        ["Asha", "Busy days"],
+        ["Asha", "Late fees"],
+        ["Divya", "Repeat buyers"]
+      ]
+    }
+  },
+  "practice": ["sql-joins-e3", "sql-joins-e5", "sql-joins-e8"]
+}

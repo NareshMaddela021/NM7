@@ -1,0 +1,185 @@
+{
+  "id": "sql-1-5",
+  "course": "sql",
+  "chapter": 1,
+  "n": 5,
+  "title": "DISTINCT",
+  "minutes": 5,
+  "topic": "select",
+  "goal": "Remove repeated rows from a result, and see that DISTINCT looks at the whole row.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        ["id", "INTEGER"],
+        ["city", "TEXT"],
+        ["mode", "TEXT"]
+      ],
+      "rows": [
+        [1, "Pune", "UPI"],
+        [2, "Nagpur", "Card"],
+        [3, "Pune", "UPI"],
+        [4, "Kochi", "Cash"],
+        [5, "Pune", "Card"],
+        [6, "Nagpur", "UPI"]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Repeats",
+      "text": "Six orders from three cities. SELECT city gives one row per order, so Pune shows up three times and Nagpur twice.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "orders"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT city\nFROM orders"
+        },
+        {
+          "type": "result",
+          "columns": ["city"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Pune"],
+            ["Nagpur"],
+            ["Pune"],
+            ["Kochi"],
+            ["Pune"],
+            ["Nagpur"]
+          ],
+          "from": [
+            ["orders", 0],
+            ["orders", 1],
+            ["orders", 2],
+            ["orders", 3],
+            ["orders", 4],
+            ["orders", 5]
+          ]
+        }
+      ],
+      "sql": "SELECT city\nFROM orders"
+    },
+    {
+      "label": "result",
+      "title": "DISTINCT drops repeats",
+      "text": "SELECT DISTINCT keeps one copy of each different row. The second and third Pune and the second Nagpur go. Three cities are left.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT DISTINCT city\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "filter",
+          "rows": [2, 4, 5]
+        }
+      ],
+      "sql": "SELECT DISTINCT city\nFROM orders"
+    },
+    {
+      "label": "guess",
+      "title": "Two columns",
+      "text": "Now ask for city and mode together.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT DISTINCT city, mode\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        }
+      ],
+      "guess": {
+        "question": "How many rows does SELECT DISTINCT city, mode give?",
+        "options": ["3", "5", "6"],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM (SELECT DISTINCT city, mode FROM orders)",
+        "right": "5. Only Pune with UPI appears twice, so one copy goes. Pune with Card is a different row and stays.",
+        "wrong": "It is 5. DISTINCT compares whole rows. Only Pune with UPI is repeated; Pune with Card is a different row."
+      },
+      "reveal": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["city", "mode"]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Pune", "UPI"],
+            ["Nagpur", "Card"],
+            ["Pune", "UPI"],
+            ["Kochi", "Cash"],
+            ["Pune", "Card"],
+            ["Nagpur", "UPI"]
+          ],
+          "from": [
+            ["orders", 0],
+            ["orders", 1],
+            ["orders", 2],
+            ["orders", 3],
+            ["orders", 4],
+            ["orders", 5]
+          ]
+        },
+        {
+          "type": "filter",
+          "rows": [2]
+        }
+      ],
+      "sql": "SELECT DISTINCT city, mode\nFROM orders"
+    },
+    {
+      "label": "trap",
+      "title": "DISTINCT is for the whole row",
+      "text": "DISTINCT is not about the first column only. Pune is still in the result twice, because Pune with UPI and Pune with Card are different rows. To get each city once, select only the city.",
+      "actions": [
+        {
+          "type": "mark",
+          "table": "result",
+          "rows": [0, 4],
+          "as": "lit"
+        }
+      ]
+    }
+  ],
+  "recap": ["SELECT gives one row per row of the table, repeats included.", "SELECT DISTINCT keeps one copy of each different row.", "DISTINCT compares the whole row, every column you select."],
+  "keyPoints": ["SELECT keeps repeats: one result row per table row.", "SELECT DISTINCT keeps one copy of each different row.", "DISTINCT looks at the whole row: every column you select."],
+  "tryIt": {
+    "task": "List each payment mode once.",
+    "starter": "SELECT mode\nFROM orders;",
+    "solution": "SELECT DISTINCT mode\nFROM orders;",
+    "hints": [
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "Each mode comes back once per order. Put DISTINCT right after SELECT to keep one of each."
+      }
+    ],
+    "hint": "SELECT DISTINCT mode keeps one row per payment mode.",
+    "expect": {
+      "columns": ["mode"],
+      "rows": [
+        ["UPI"],
+        ["Card"],
+        ["Cash"]
+      ]
+    }
+  },
+  "practice": ["sql-select-e5", "sql-select-e6", "sql-select-m4"]
+}

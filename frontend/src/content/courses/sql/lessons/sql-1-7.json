@@ -1,0 +1,201 @@
+{
+  "id": "sql-1-7",
+  "course": "sql",
+  "chapter": 1,
+  "n": 7,
+  "title": "CASE basics",
+  "minutes": 5,
+  "topic": "strings",
+  "goal": "Turn values into labels with CASE: tests run top to bottom and the first true one wins.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "marks",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["score", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Asha", 81],
+        [2, "Ravi", 47],
+        [3, "Divya", null],
+        [4, "Kiran", 65],
+        [5, "Meena", 35]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A label for each row",
+      "text": "CASE works out a value for each row. It reads the WHEN tests from the top and uses the THEN of the first one that is true. Asha has 81: the first test, score >= 75, is true, so she gets Distinction.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "marks"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name,\n  CASE\n    WHEN score >= 75 THEN 'Distinction'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks"
+        },
+        {
+          "type": "highlight",
+          "lines": [1, 2]
+        },
+        {
+          "type": "result",
+          "columns": ["name", "result"]
+        },
+        {
+          "type": "mark",
+          "table": "marks",
+          "rows": [0],
+          "as": "lit"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Asha", "Distinction"]
+          ],
+          "from": [
+            ["marks", 0]
+          ]
+        }
+      ],
+      "sql": "SELECT name,\n  CASE\n    WHEN score >= 75 THEN 'Distinction'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks\nWHERE id = 1"
+    },
+    {
+      "label": "result",
+      "title": "First true test wins",
+      "text": "Ravi has 47. The first test is false, the second, score >= 40, is true: Pass. Kiran's 65 also stops at Pass. Meena's 35 fails both tests and falls through to ELSE: Fail.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "highlight",
+          "lines": [3, 4]
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Ravi", "Pass"],
+            ["Kiran", "Pass"],
+            ["Meena", "Fail"]
+          ],
+          "from": [
+            ["marks", 1],
+            ["marks", 3],
+            ["marks", 4]
+          ]
+        }
+      ],
+      "sql": "SELECT name,\n  CASE\n    WHEN score >= 75 THEN 'Distinction'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks\nWHERE id <> 3"
+    },
+    {
+      "label": "guess",
+      "title": "A missing score",
+      "text": "Divya's score is NULL: there is no value.",
+      "actions": [
+        {
+          "type": "mark",
+          "table": "marks",
+          "rows": [2],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "What label does Divya get?",
+        "options": ["Fail", "Pass", "NULL"],
+        "answer": 0,
+        "verify": "SELECT CASE WHEN score >= 75 THEN 'Distinction' WHEN score >= 40 THEN 'Pass' ELSE 'Fail' END FROM marks WHERE id = 3",
+        "right": "Fail. A test on NULL is never true, so no WHEN matches and ELSE gives Fail. A missing mark looks just like a fail here.",
+        "wrong": "It is Fail. A test on NULL is never true, so no WHEN matches and ELSE decides. A missing mark looks just like a fail."
+      },
+      "reveal": [
+        {
+          "type": "highlight",
+          "line": 4
+        },
+        {
+          "type": "emit",
+          "rows": [
+            ["Divya", "Fail"]
+          ],
+          "from": [
+            ["marks", 2]
+          ]
+        },
+        {
+          "type": "unmark"
+        }
+      ],
+      "sql": "SELECT name,\n  CASE\n    WHEN score >= 75 THEN 'Distinction'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks"
+    },
+    {
+      "label": "trap",
+      "title": "The order of the tests",
+      "text": "Swap the two WHEN lines. Now Asha's 81 meets score >= 40 first and stops at Pass: nobody can reach Distinction. Put the narrowest test first.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name,\n  CASE\n    WHEN score >= 40 THEN 'Pass'\n    WHEN score >= 75 THEN 'Distinction'\n    ELSE 'Fail'\n  END AS result\nFROM marks"
+        },
+        {
+          "type": "highlight",
+          "lines": [2, 3]
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "result"],
+          "rows": [
+            ["Asha", "Pass"],
+            ["Ravi", "Pass"],
+            ["Divya", "Fail"],
+            ["Kiran", "Pass"],
+            ["Meena", "Fail"]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "result",
+          "rows": [0],
+          "as": "lit"
+        }
+      ],
+      "sql": "SELECT name,\n  CASE\n    WHEN score >= 40 THEN 'Pass'\n    WHEN score >= 75 THEN 'Distinction'\n    ELSE 'Fail'\n  END AS result\nFROM marks"
+    }
+  ],
+  "recap": ["CASE gives each row a value: WHEN tests from the top, the first true one wins.", "No true test means ELSE (or NULL when there is no ELSE).", "A test on NULL is never true: handle missing values with WHEN ... IS NULL first."],
+  "keyPoints": ["CASE gives each row a value: the WHEN tests run from the top and the first true one wins.", "When no test is true, CASE gives the ELSE value, or NULL with no ELSE.", "A comparison with NULL is never true, so test WHEN ... IS NULL first."],
+  "tryIt": {
+    "task": "Give each student a result: 'Absent' when the score is missing, 'Pass' for 40 or more, otherwise 'Fail'. Return name and result.",
+    "starter": "SELECT name,\n  CASE\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks;",
+    "solution": "SELECT name,\n  CASE\n    WHEN score IS NULL THEN 'Absent'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks;",
+    "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*is\\s+null)"
+        },
+        "text": "Divya has no score, so she falls through to ELSE and gets Fail. Add WHEN score IS NULL THEN 'Absent' as the first test."
+      }
+    ],
+    "hint": "Test for the missing score first, then 40 or more, then ELSE.",
+    "expect": {
+      "columns": ["name", "result"],
+      "rows": [
+        ["Asha", "Pass"],
+        ["Ravi", "Pass"],
+        ["Divya", "Absent"],
+        ["Kiran", "Pass"],
+        ["Meena", "Fail"]
+      ]
+    }
+  },
+  "practice": ["sql-strings-e8", "sql-strings-e9", "sql-strings-e14"]
+}

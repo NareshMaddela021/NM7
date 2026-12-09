@@ -30,6 +30,7 @@ class Privacy(CamelModel):
     activity: bool = False  # "Show my activity": the practice activity grid where the Job Profile is shown (Nm7 points)
     basics_cert: bool = False  # "Show my Programming basics certificate" where the Job Profile is shown (once earned)
     contest_rating: bool = False  # "Show my contest rating" where the Job Profile is shown (after a rated contest)
+    course_cert: bool = False  # "Show my course certificates" where the Job Profile is shown (once earned)
 
 
 class ProfileIn(CamelModel):

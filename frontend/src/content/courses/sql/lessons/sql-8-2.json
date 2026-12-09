@@ -1,0 +1,273 @@
+{
+  "id": "sql-8-2",
+  "course": "sql",
+  "chapter": 8,
+  "n": 2,
+  "title": "Keys and constraints",
+  "minutes": 5,
+  "topic": "interview",
+  "goal": "Constraints are rules the table enforces on every write: a unique key, required values, allowed values.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "users",
+      "columns": [
+        [
+          "id",
+          "INTEGER PRIMARY KEY"
+        ],
+        [
+          "email",
+          "TEXT NOT NULL UNIQUE"
+        ],
+        [
+          "phone",
+          "TEXT UNIQUE"
+        ],
+        [
+          "age",
+          "INTEGER CHECK (age >= 16)"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "asha@mail.test",
+          "98480",
+          21
+        ],
+        [
+          2,
+          "ravi@mail.test",
+          null,
+          19
+        ],
+        [
+          3,
+          "meena@mail.test",
+          "99001",
+          24
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Rules on the table",
+      "text": "This users table was made with rules: id INTEGER PRIMARY KEY (unique, one per row), email TEXT NOT NULL UNIQUE (always there, never twice), phone TEXT UNIQUE, and age CHECK (age >= 16). Every INSERT and UPDATE is checked against them.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "users"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A key that is taken",
+      "text": "Add Neel with id 3. A plain INSERT stops with an error: UNIQUE constraint failed: users.id, because Meena has id 3. SQLite's INSERT OR IGNORE skips a row that breaks a rule instead of stopping, so you can see the effect: nothing changes, still 3 rows.",
+      "exec": "INSERT OR IGNORE INTO users\nVALUES (3, 'neel@mail.test', NULL, 20)",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "INSERT OR IGNORE INTO users\nVALUES (3, 'neel@mail.test', NULL, 20)"
+        },
+        {
+          "type": "mark",
+          "table": "users",
+          "rows": [
+            2
+          ],
+          "as": "miss"
+        },
+        {
+          "type": "hide",
+          "table": "users"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "email",
+            "phone",
+            "age"
+          ],
+          "rows": [
+            [
+              1,
+              "asha@mail.test",
+              "98480",
+              21
+            ],
+            [
+              2,
+              "ravi@mail.test",
+              null,
+              19
+            ],
+            [
+              3,
+              "meena@mail.test",
+              "99001",
+              24
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT * FROM users"
+    },
+    {
+      "label": "guess",
+      "title": "Three new rows",
+      "text": "Now three rows in one INSERT OR IGNORE: id 4 with Asha's email again, id 5 aged 14, and id 6, Kiran, who breaks no rule.",
+      "exec": "INSERT OR IGNORE INTO users VALUES\n  (4, 'asha@mail.test', NULL, 20),\n  (5, 'neel@mail.test', '90011', 14),\n  (6, 'kiran@mail.test', '97000', 22)",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "INSERT OR IGNORE INTO users VALUES\n  (4, 'asha@mail.test', NULL, 20),\n  (5, 'neel@mail.test', '90011', 14),\n  (6, 'kiran@mail.test', '97000', 22)"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "guess": {
+        "question": "How many rows does the table have afterwards?",
+        "options": [
+          "3",
+          "4",
+          "6"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM users",
+        "right": "Row 4 repeats an email (UNIQUE) and row 5 fails CHECK (age >= 16). Only Kiran gets in: 4 rows.",
+        "wrong": "It has 4. Row 4 repeats Asha's email, which must be UNIQUE, and row 5 is 14, which fails CHECK (age >= 16). Only Kiran gets in."
+      },
+      "reveal": [
+        {
+          "type": "emit",
+          "rows": [
+            [
+              6,
+              "kiran@mail.test",
+              "97000",
+              22
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT * FROM users"
+    },
+    {
+      "label": "trap",
+      "title": "UNIQUE lets NULL through",
+      "text": "Divya has no phone either, and phone is UNIQUE. Ravi's phone is already NULL, yet the plain INSERT works: NULL means unknown, so two NULLs are not counted as equal. To make a value required, add NOT NULL, as email has.",
+      "exec": "INSERT INTO users\nVALUES (7, 'divya@mail.test', NULL, 30)",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "INSERT INTO users\nVALUES (7, 'divya@mail.test', NULL, 30)"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [
+              7,
+              "divya@mail.test",
+              null,
+              30
+            ]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "result",
+          "rows": [
+            1,
+            4
+          ],
+          "as": "lit"
+        }
+      ],
+      "sql": "SELECT * FROM users"
+    }
+  ],
+  "recap": [
+    "PRIMARY KEY and UNIQUE refuse a value that is already there.",
+    "NOT NULL makes a value required; CHECK limits the allowed values.",
+    "UNIQUE still allows many NULLs. In SQLite, INSERT OR IGNORE skips refused rows instead of stopping."
+  ],
+  "keyPoints": [
+    "PRIMARY KEY and UNIQUE refuse a value that is already in the table.",
+    "NOT NULL makes a value required; CHECK limits the allowed values.",
+    "UNIQUE still allows many NULLs; in SQLite, INSERT OR IGNORE skips refused rows."
+  ],
+  "tryIt": {
+    "task": "Add a new user: email neel@mail.test, no phone, age 19, then show all users with SELECT * FROM users. The starter uses an id that is taken: run it, read the error, then fix it.",
+    "starter": "INSERT INTO users\nVALUES (3, 'neel@mail.test', NULL, 19);\nSELECT * FROM users;",
+    "solution": "INSERT INTO users\nVALUES (4, 'neel@mail.test', NULL, 19);\nSELECT * FROM users;",
+    "hints": [
+      {
+        "when": {
+          "sql": "values\\s*\\(\\s*[123]\\s*,"
+        },
+        "text": "That id is already used, and the primary key must be unique, so the INSERT is refused. The next free id is 4."
+      },
+      {
+        "when": {
+          "result": "error"
+        },
+        "text": "Read the error: which rule did the row break? Fix that value."
+      }
+    ],
+    "hint": "Give the new row an id no one has yet.",
+    "expect": {
+      "columns": [
+        "id",
+        "email",
+        "phone",
+        "age"
+      ],
+      "rows": [
+        [
+          1,
+          "asha@mail.test",
+          "98480",
+          21
+        ],
+        [
+          2,
+          "ravi@mail.test",
+          null,
+          19
+        ],
+        [
+          3,
+          "meena@mail.test",
+          "99001",
+          24
+        ],
+        [
+          4,
+          "neel@mail.test",
+          null,
+          19
+        ]
+      ]
+    }
+  },
+  "practice": [
+    "sql-interview-m15",
+    "sql-interview-h6",
+    "sql-interview-e4"
+  ]
+}

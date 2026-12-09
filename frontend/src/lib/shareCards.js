@@ -150,7 +150,7 @@ export function resultText(r) {
 export function friendCardFor(what) {
   if (!what) return null;
   if (what.kind === 'streak' || what.kind === 'daily') return { kind: what.kind };
-  if (['solve', 'answer', 'mock', 'essay', 'proof', 'contest'].includes(what.kind)) return what.item ? { kind: what.kind, item: what.item } : null;
+  if (['solve', 'answer', 'mock', 'essay', 'proof', 'contest', 'course'].includes(what.kind)) return what.item ? { kind: what.kind, item: what.item } : null;
   if (what.kind === 'milestone' && /^streak\d+$/.test(what.item || '')) return { kind: 'streak' };
   return null;
 }
@@ -163,6 +163,7 @@ const CARD_ROUTES = [
   /^\/me\/practice\/mock$/,
   /^\/me\/learn\/[a-z0-9][a-z0-9-]{1,59}$/,
   /^\/me\/practice\/contests\/[a-z][a-z0-9-]{2,79}$/,
+  /^\/me\/courses\/[a-z][a-z0-9-]{1,29}$/,
 ];
 export const cardRouteOk = (path) => typeof path === 'string' && CARD_ROUTES.some((r) => r.test(path));
 
@@ -175,6 +176,7 @@ export function cardButton(card) {
   if (to === '/me/practice/aptitude/essay') return { to, label: 'Write an essay' };
   if (to.startsWith('/me/learn/')) return { to, label: 'Open the learning path' };
   if (to.startsWith('/me/practice/contests/')) return { to, label: 'See the contest' };
+  if (to.startsWith('/me/courses/')) return { to, label: 'Open the course' };
   return { to, label: 'Try this problem' };
 }
 
