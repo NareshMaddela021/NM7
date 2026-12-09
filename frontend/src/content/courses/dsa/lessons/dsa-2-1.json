@@ -1,0 +1,172 @@
+{
+  "id": "dsa-2-1",
+  "course": "dsa",
+  "chapter": 2,
+  "n": 1,
+  "title": "Index and memory",
+  "minutes": 5,
+  "topic": "arrays",
+  "goal": "See why reading a[k] takes one step: the computer works out the box address with one sum and jumps there.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"indexAddress","input":{"a":[31,46,12,58,27,64],"base":1000,"size":4,"k":3}},
+    "k5": {"algo":"indexAddress","input":{"a":[31,46,12,58,27,64],"base":1000,"size":4,"k":5}},
+    "outside": {"algo":"indexAddress","input":{"a":[31,46,12,58,27,64],"base":1000,"size":4,"k":6}}
+  },
+  "race": {"mine":"Jump by address","simple":"Walk from box 0","unit":"steps","other":4},
+  "code": {
+    "plain": [
+      ["start","The list starts at address base, and each box takes size bytes"],
+      ["calc","Address of box k = base + k times size"],
+      ["outside","k is not between 0 and n - 1: there is no such box"],
+      ["read","Read the box at that address"]
+    ],
+    "python": [
+      ["start","def get(a, k):"],
+      ["calc","    address = BASE + k * SIZE"],
+      [null,"    if k < 0 or k >= len(a):"],
+      ["outside","        raise IndexError(\"no such box\")"],
+      ["read","    return a[k]"]
+    ],
+    "java": [
+      ["start","long get(long[] a, int k) {"],
+      ["calc","    long address = BASE + k * SIZE;"],
+      [null,"    if (k < 0 || k >= a.length) {"],
+      ["outside","        throw new ArrayIndexOutOfBoundsException(k);"],
+      [null,"    }"],
+      ["read","    return a[k];"],
+      [null,"}"]
+    ],
+    "cpp": [
+      ["start","long long get(vector<long long>& a, int k) {"],
+      ["calc","    long long address = BASE + k * SIZE;"],
+      [null,"    if (k < 0 || k >= (int) a.size()) {"],
+      ["outside","        throw out_of_range(\"no such box\");"],
+      [null,"    }"],
+      ["read","    return a[k];"],
+      [null,"}"]
+    ],
+    "javascript": [
+      ["start","function get(a, k) {"],
+      ["calc","  const address = BASE + k * SIZE;"],
+      [null,"  if (k < 0 || k >= a.length) {"],
+      ["outside","    throw new RangeError(\"no such box\");"],
+      [null,"  }"],
+      ["read","  return a[k];"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Boxes side by side",
+      "trace": [0,0],
+      "text": "A list is kept in memory as boxes side by side, with no gaps. Every box has an address, like a house number. This list starts at address 1000, and each number takes 4 bytes, so the next box is at 1004.",
+      "frames": [
+        {"line":"start","vars":[["base",1000],["size",4]],"checks":0,"views":[{"kind":"array","items":[31,46,12,58,27,64],"addr":{"base":1000,"size":4}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Jump straight to a box",
+      "trace": [1,2],
+      "text": "To read a[3], the computer does one sum: 1000 + 3 times 4 = 1012. It jumps straight to 1012 and reads 58. It never walks through boxes 0, 1 and 2.",
+      "frames": [
+        {"line":"calc","vars":[["k",3],["address",1012]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":3},"addr":{"base":1000,"size":4}}]},
+        {"line":"read","vars":[["k",3],["address",1012],["a[k]",58]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":3},"found":3,"addr":{"base":1000,"size":4}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Work out an address",
+      "run": "k5",
+      "trace": [0,0],
+      "reveal": [1,2],
+      "text": "Now we want a[5], the last box.",
+      "guess": {
+        "question": "What is the address of a[5]?",
+        "options": ["1005","1020","1024"],
+        "answer": 1,
+        "right": "Yes. 1000 + 5 times 4 = 1020, and box 5 holds 64.",
+        "wrong": "Each box is 4 bytes, so box 5 starts 5 times 4 = 20 bytes after 1000: address 1020.",
+        "verify": {"var":"address"}
+      },
+      "frames": [
+        {"line":"start","vars":[["base",1000],["size",4]],"checks":0,"views":[{"kind":"array","items":[31,46,12,58,27,64],"addr":{"base":1000,"size":4}}]}
+      ],
+      "revealFrames": [
+        {"line":"calc","vars":[["k",5],["address",1020]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":5},"addr":{"base":1000,"size":4}}]},
+        {"line":"read","vars":[["k",5],["address",1020],["a[k]",64]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":5},"found":5,"addr":{"base":1000,"size":4}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why reading by index is O(1)",
+      "run": "k5",
+      "trace": [2,2],
+      "race": {"n":1000000,"mine":1,"other":1000000},
+      "text": "Reading a[k] is one sum and one jump, whether the list has 6 boxes or 10,00,000. Walking from box 0 to box k would take up to n steps. That is why reading by index is O(1), and why lists are so useful.",
+      "where": [
+        "Reading the 5th student in a marks list",
+        "Seat number to seat in a booking app",
+        "Every array in every programming language"
+      ],
+      "frames": [
+        {"line":"read","vars":[["k",5],["address",1020],["a[k]",64]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":5},"found":5,"addr":{"base":1000,"size":4}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: past the end",
+      "run": "outside",
+      "trace": [0,2],
+      "text": "a[6] would be at address 1024, but the list ends at box 5. Java and JavaScript code like this stops with an error, and C++ a[k] may quietly read rubbish from memory. Python is sneaky: a[-1] means the last box, so check k < 0 yourself. Valid indexes are 0 to n - 1.",
+      "frames": [
+        {"line":"start","vars":[["base",1000],["size",4]],"checks":0,"views":[{"kind":"array","items":[31,46,12,58,27,64],"addr":{"base":1000,"size":4}}]},
+        {"line":"calc","vars":[["k",6],["address",1024]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":6},"addr":{"base":1000,"size":4}}]},
+        {"line":"outside","vars":[["k",6],["address",1024],["a[k]","not in the list"]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":6},"addr":{"base":1000,"size":4}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A list is boxes side by side in memory.",
+    "Address of a[k] = start + k times box size, so reading by index is O(1).",
+    "Valid indexes are 0 to n - 1."
+  ],
+  "keyPoints": [
+    "A list keeps its boxes side by side, so box k is at start + k times box size.",
+    "Reading a[k] is one sum and one jump: O(1) for any list size.",
+    "Valid indexes are 0 to n - 1; check both ends before you read.",
+    "In Python a[-1] is the last box, so a negative k does not raise an error by itself."
+  ],
+  "tryIt": {
+    "task": "Write get_or_minus(nums, k): give back nums[k], or -1 if there is no box k (all numbers in nums are 0 or more). The starter forgets one of the two ends.",
+    "fn": "get_or_minus",
+    "params": [{"name":"nums","type":"long[]"},{"name":"k","type":"long"}],
+    "returns": "long",
+    "tests": [[[[31,46,12,58],2],12],[[[31,46,12,58],4],-1],[[[31,46,12,58],-1],-1]],
+    "hidden": [[[[],0],-1],[[[7],0],7],[[[5,6],1],6],[[[5,6],-2],-1],[[[1,2,3],3],-1]],
+    "starter": {
+      "python": "def get_or_minus(nums, k):\n    if k >= len(nums):\n        return -1\n    return nums[k]\n",
+      "javascript": "function getOrMinus(nums, k) {\n  if (k >= nums.length) return -1;\n  return nums[k];\n}\n",
+      "java": "class Solution {\n    public long getOrMinus(long[] nums, long k) {\n        if (k >= nums.length) return -1;\n        return nums[(int) k];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long getOrMinus(vector<long long> nums, long long k) {\n        if (k >= (long long) nums.size()) return -1;\n        return nums.at(k);\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def get_or_minus(nums, k):\n    if k < 0 or k >= len(nums):\n        return -1\n    return nums[k]\n",
+      "javascript": "function getOrMinus(nums, k) {\n  if (k < 0 || k >= nums.length) return -1;\n  return nums[k];\n}\n",
+      "java": "class Solution {\n    public long getOrMinus(long[] nums, long k) {\n        if (k < 0 || k >= nums.length) return -1;\n        return nums[(int) k];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long getOrMinus(vector<long long> nums, long long k) {\n        if (k < 0 || k >= (long long) nums.size()) return -1;\n        return nums[k];\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[2,6]},
+        "text": "A negative k is also outside the list. Check k < 0 as well as k >= the length."
+      }
+    ],
+    "hint": "Valid indexes are 0 to n - 1. Check both ends before you read nums[k]."
+  },
+  "practice": ["arrays-e15","arrays-e7","arrays-e10"]
+}

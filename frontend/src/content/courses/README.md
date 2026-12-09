@@ -167,3 +167,79 @@ once, the streak) when at least 1 of the 3 practice problems is solved: `POST /d
 - Practise links and connections (K3): `lesson.practice` and `lesson.topic` say which SQL problems and topic a lesson
   belongs to; `lessonInfo()`, `currentLesson()` and `nextLesson()` in `src/lib/lessons/index.js`.
 - Admin (K3): lessons are plain files; a hidden lesson or edited text can be laid over them by id.
+
+# DSA, visually (course `dsa`)
+
+Same lesson page, flow and server rules as SQL (Step through, Try it, Practise, hidden Video slot, Key points, 5 points
+once, streaks, the lesson done only once a practice problem is solved). 16 chapters, 83 planned lessons in
+`dsa/course.json` (so progress reads x of 83); D1 has chapters 1 to 5 (25 lessons), D2 adds 6 to 11, D3 12 to 16 with
+the chapter quizzes (`chapter.quiz`, null until then) and the certificate (`certificate`, null until then) in the SQL
+format above. A DSA lesson has `"scene": "dsa"`; `lessons.test.js` checks only SQL lessons and
+`src/lib/lessons/dsa/dsaLessons.test.js` checks every DSA lesson.
+
+## The generator approach
+
+Lesson files stay JSON with no code per lesson. The shared algorithm recorders (`src/lib/lessons/dsa/recorders.js`,
+one per algorithm type, never per lesson) RUN the real algorithm on a lesson's input and record a snapshot at each step
+that matters. A lesson names its runs and, per step, which snapshots the step plays; `node scripts/dsa-steps.mjs`
+(from `frontend/`) runs the recorders and stores the snapshots in the file (`--check` changes nothing and fails when a
+file is stale; `--show <algo> '<input json>' [variant]` prints a run, numbered, to pick the ranges). The test runs the
+recorders again, so a stored box, pointer, tracker value or check count can never be wrong. The browser never loads
+the recorders: `src/lib/lessons/dsa/play.js` plays the stored snapshots.
+
+A snapshot: `{line, vars: [[name, value]], checks, views: [view]}`: the code line key lit, the tracker box, the race
+bar's "this way" count, and the stage.
+
+## A DSA lesson file (source fields; the build fills the rest)
+
+```json
+{ "id": "dsa-1-1", "course": "dsa", "chapter": 1, "n": 1, "title": "...", "minutes": 5, "topic": "arrays",
+  "goal": "...", "scene": "dsa", "level": "easy", "video": null,
+  "runs": { "main": { "algo": "linearSearch", "input": { "a": [42, 17], "target": 17 } },
+            "trap": { "algo": "linearSearch", "input": { "...": "..." }, "variant": "noStop" } },
+  "race": { "mine": "Stop at the match", "simple": "Check every box", "unit": "checks" },
+  "code": { "plain": [["start", "Start at box 0"], [null, "..."]], "python": [], "java": [], "cpp": [], "javascript": [] },
+  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...", "run": "main",
+               "trace": [0, 3], "reveal": [4, 5], "speed": "fast",
+               "guess": { "question": "...", "options": ["4", "5"], "answer": 0, "right": "...", "wrong": "...",
+                          "verify": { "var": "answer" } },
+               "race": { "n": 1000000 }, "where": ["..."],
+               "bug": { "key": "found", "nth": 0, "text": { "plain": "...", "python": "...", "java": "...", "cpp": "...", "javascript": "..." } } } ],
+  "recap": ["..."], "keyPoints": ["2 to 4"],
+  "tryIt": { "task": "...", "fn": "find_first", "params": [{ "name": "nums", "type": "long[]" }], "returns": "long",
+             "tests": [[[[4, 7], 7], 1]], "hidden": [[[[], 5], -1]],
+             "starter": { "python": "...", "javascript": "...", "java": "...", "cpp": "..." }, "solution": { "...": "..." },
+             "hints": [{ "when": { "code": "regex", "lang": "python" } }, { "when": { "fails": [0, 1] } }, { "when": { "error": true } }],
+             "hint": "..." },
+  "practice": ["arrays-e7", "arrays-e1", "arrays-e2"] }
+```
+
+- `runs.main` is required; `lesson.race.other` (the simple way's count for the main input) is filled by the build.
+- Step `trace` / `reveal`: inclusive ranges of the run's snapshots (`frames` / `revealFrames` after the build). A Guess
+  plays `trace`, waits for the answer, then plays `reveal`. `verify` says which tracker value (or `checks`) in the last
+  revealed snapshot is the right option; the test checks it. `speed: "fast"` plays a long step quicker.
+- Every lesson has a Guess step and a Trap step. A Trap step plays a classic-bug variant of the recorder (its `run`)
+  and may swap one code line for the buggy one in every view (`bug.key`, `nth` picks one of several lines with that key).
+- The cost step: `race` (big-input arguments for the recorder's `cost()`, filled with `mine` and `other`) and `where`
+  (the "Where it's used" box), on exactly one step.
+- `code`: Plain steps and the 4 languages, `[key, text]` per line; every key a snapshot lights (and every bug key)
+  must exist in all 5. The panel opens in the student's coding language (`practicePrefs.lang`).
+- `tryIt` is a small Coding practice problem (`lib/lessons/dsa/tryit.js` `tryProblem`), run by the existing practice
+  runner (`lib/coding/run.js`: Python and JavaScript in the browser, Java and C++ on nm7's code runner) and judged the
+  same way. Plain steps is for reading only, so Try it runs in Python, JavaScript, Java and C++; C exists only in
+  Programming basics (whole programs). Indexes in `fails` count `tests` first, then `hidden`.
+- `practice`: 3 Coding practice problems from `content/coding/problems/<topic>.json`; the server keeps them in
+  `catalog.PRACTICE` (D1 block) and checks one is solved in `coding_progress`.
+
+## DSA scenes (view kinds)
+
+`array` (boxes with index labels; named pointers `ptrs` that slide, several on one index stack up; `out` ranges greyed
+with a dashed outline; `found` pops green; `scan`; `swap`; `win` window; `marks`; `addr` memory addresses), `buckets`
+(hash buckets with chains; `probe`, `hit`, `found`), `stack` (plates; `pushed`, `popped`), `queue` (`deque`, `in`,
+`out`, `popped`), `list` (nodes with arrows, `ptrs`), `tree` (`cur`, visit `order`), `graph` (nodes and edges, `cur`,
+`order`, `frontier`), `grid`, `dp` (a table filling cell by cell, `cur`, `from`), `calls` (the recursion call stack).
+Drawn by `src/pages/me/courses/DsaScene.jsx` with the code panel, tracker and race bar; moves animate with CSS and
+reduced motion turns that off. Recorders for chapters 6 to 16 to build on: `binarySearch` (low, mid, high, thrown-away
+halves, found; variants `ltBug`, `highMid`; tested on the Plan D reference list), `stackOps`, `queueOps`, `listWalk`,
+`treeBfs`, `graphBfs`, `gridFlood`, `dpStairs`, `fibCalls`. A new algorithm adds a recorder (run, cost, keys, variants)
+to `RECORDERS` and a sample in `recorders.test.js`.

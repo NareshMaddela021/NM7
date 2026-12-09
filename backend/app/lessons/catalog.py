@@ -151,6 +151,48 @@ PRACTICE.update(
     }
 )  # fmt: skip
 
+# ---- D1: DSA, visually, chapters 1 to 5 (25 of its 83 lessons; D2 adds 6 to 11, D3 12 to 16, the quizzes and the
+# certificate). Its Practise problems are Coding practice problems (frontend content/coding/problems), and a lesson is
+# done only once one is solved (router.finish reads coding_progress, the same check as SQL).
+PLANNED["dsa"] = 83
+LESSONS["dsa"] = (
+    "dsa-1-1", "dsa-1-2", "dsa-1-3", "dsa-1-4", "dsa-1-5",
+    "dsa-2-1", "dsa-2-2", "dsa-2-3", "dsa-2-4", "dsa-2-5", "dsa-2-6",
+    "dsa-3-1", "dsa-3-2", "dsa-3-3", "dsa-3-4", "dsa-3-5",
+    "dsa-4-1", "dsa-4-2", "dsa-4-3", "dsa-4-4", "dsa-4-5", "dsa-4-6",
+    "dsa-5-1", "dsa-5-2", "dsa-5-3",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "dsa-1-1": ("arrays-e7", "arrays-e1", "arrays-e2"),
+        "dsa-1-2": ("basics-e13", "basics-e6", "basics-e2"),
+        "dsa-1-3": ("arrays-e2", "arrays-e12", "arrays-e17"),
+        "dsa-1-4": ("binary-search-e8", "binary-search-e1", "binary-search-e2"),
+        "dsa-1-5": ("arrays-e5", "arrays-e16", "arrays-e18"),
+        "dsa-2-1": ("arrays-e15", "arrays-e7", "arrays-e10"),
+        "dsa-2-2": ("arrays-e1", "arrays-e12", "arrays-e3"),
+        "dsa-2-3": ("arrays-e4", "arrays-e10", "arrays-m1"),
+        "dsa-2-4": ("arrays-e9", "arrays-e10", "arrays-e20"),
+        "dsa-2-5": ("strings-e1", "strings-e3", "strings-e8"),
+        "dsa-2-6": ("arrays-m5", "arrays-e2", "arrays-e14"),
+        "dsa-3-1": ("hashing-e6", "hashing-e2", "hashing-e10"),
+        "dsa-3-2": ("hashing-e8", "hashing-e4", "hashing-m11"),
+        "dsa-3-3": ("hashing-e9", "hashing-e11", "hashing-m1"),
+        "dsa-3-4": ("hashing-e1", "hashing-e3", "hashing-e17"),
+        "dsa-3-5": ("hashing-e12", "hashing-e15", "hashing-m10"),
+        "dsa-4-1": ("two-pointers-e1", "two-pointers-e18", "two-pointers-m16"),
+        "dsa-4-2": ("two-pointers-e12", "two-pointers-e2", "two-pointers-m19"),
+        "dsa-4-3": ("two-pointers-e4", "two-pointers-e10", "two-pointers-m4"),
+        "dsa-4-4": ("sliding-window-e1", "sliding-window-e2", "sliding-window-e4"),
+        "dsa-4-5": ("sliding-window-m1", "sliding-window-m4", "sliding-window-e13"),
+        "dsa-4-6": ("sliding-window-m3", "sliding-window-m6", "sliding-window-e6"),
+        "dsa-5-1": ("prefix-sums-e1", "prefix-sums-e4", "prefix-sums-e6"),
+        "dsa-5-2": ("prefix-sums-e2", "prefix-sums-e3", "prefix-sums-e12"),
+        "dsa-5-3": ("prefix-sums-m4", "prefix-sums-m5", "prefix-sums-m6"),
+    }
+)  # fmt: skip
+# ---- end D1 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""

@@ -15,11 +15,18 @@
 // right and at least 1 of them is solved, the lesson completes: 5 points once (backend app/lessons/router.py, which
 // checks the solve too), an activity for the streak and the grid. Step through and Try it are remembered in this
 // browser (lib/lessons/marks.js) so coming back from a problem page finds Practise still open.
+// DSA, visually (lesson.scene "dsa"): the same page and flow. Step through plays the lesson's recorded snapshots
+// (lib/lessons/dsa/play.js; DsaScene.jsx draws the stage, the code panel in Plain steps / Python / Java / C++ /
+// JavaScript starting in my coding language, the tracker and the race bar; a step's "Where it's used" box sits under
+// it); Try it is one small function on the coding practice runner (CodeTryIt.jsx); Practise is 3 Coding practice
+// problems of the matching topic.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
+import { DSA_PLAYER } from '../../../lib/lessons/dsa/play';
+import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
 import { POINTS_PER_LESSON, coursePath, courseById, lessonPath, loadLesson, nextLesson } from '../../../lib/lessons';
 import { finishLesson, useLessons } from '../../../lib/lessons/store';
@@ -27,23 +34,34 @@ import { getMarks, setMark } from '../../../lib/lessons/marks';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
 import Scene from './Scene';
+import DsaScene from './DsaScene';
+import CodeTryIt from './CodeTryIt';
 import LessonSide from './LessonSide';
 import TryIt from './TryIt';
 import Practise from './Practise';
 import '../../../styles/courses.css';
 
+/** How a lesson's steps turn into frames: the SQL engine (actions applied to a scene state) or DSA (recorded snapshots). */
+const SQL_PLAYER = {
+  states: buildStates,
+  frames: (from, step, withReveal) => framesOf(from, [...(step.actions || []), ...(withReveal ? step.reveal || [] : [])]),
+  reveal: (from, step) => framesOf(from, step.reveal || []),
+};
+const playerOf = (lesson) => (lesson.scene === 'dsa' ? DSA_PLAYER : SQL_PLAYER);
+
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Plays the frames of the step on screen; tells `onEnd` when a step (or a Guess reveal) has finished playing. */
 function useStepPlayer(lesson, states, p, onEnd) {
+  const eng = playerOf(lesson);
   const [view, setView] = useState(() => ({ s: states[0].before, fx: {} }));
   const [playing, setPlaying] = useState(false);
   const timer = useRef(null);
   const end = useRef(onEnd);
   end.current = onEnd;
-  const play = useCallback((from, actions, target) => {
+  const play = useCallback((frames0, target) => {
     clearTimeout(timer.current);
-    const frames = reducedMotion() ? [] : framesOf(from, actions);
+    const frames = reducedMotion() ? [] : frames0;
     if (!frames.length) { setView({ s: target, fx: {} }); setPlaying(false); end.current?.(); return; }
     setPlaying(true);
     let i = 0;
@@ -61,7 +79,7 @@ function useStepPlayer(lesson, states, p, onEnd) {
   // arriving at a step (Next, Back, a chip, Replay, Start again): the step before's end state, then this step's part
   useEffect(() => {
     const st = states[p.step];
-    play(st.before, [...(step.actions || []), ...(answeredHere ? step.reveal || [] : [])], answeredHere ? st.end : st.pre);
+    play(eng.frames(st.before, step, answeredHere), answeredHere ? st.end : st.pre);
     return () => clearTimeout(timer.current);
   }, [p.run]); // eslint-disable-line react-hooks/exhaustive-deps
   // a Guess answered: play its reveal
@@ -69,12 +87,14 @@ function useStepPlayer(lesson, states, p, onEnd) {
   useEffect(() => {
     const was = seen.current;
     seen.current = { step: p.step, answered: answeredHere };
-    if (was.step === p.step && !was.answered && answeredHere) play(states[p.step].pre, step.reveal || [], states[p.step].end);
+    if (was.step === p.step && !was.answered && answeredHere) play(eng.reveal(states[p.step].pre, step), states[p.step].end);
   }, [answeredHere, p.step]); // eslint-disable-line react-hooks/exhaustive-deps
   return { view, playing };
 }
 
 function Watch({ lesson, states, p, dispatch, t }) {
+  const [prefs] = usePracticePrefs();
+  const [codeLang, setCodeLang] = useState(() => (lesson.code?.[prefs.lang] ? prefs.lang : 'plain')); // my coding language first
   const pRef = useRef(p);
   pRef.current = p;
   const auto = useRef(null);
@@ -101,7 +121,15 @@ function Watch({ lesson, states, p, dispatch, t }) {
       </div>
       <h2 className="cx-step-title" id="cx-step-title">{step.title}</h2>
       <p className="cx-narration" aria-live="polite" data-testid="cx-text">{step.text}</p>
-      <Scene lesson={lesson} state={view.s} fx={view.fx} />
+      {lesson.scene === 'dsa'
+        ? <DsaScene lesson={lesson} frame={view.s} step={step} lang={codeLang} onLang={setCodeLang} t={t} />
+        : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
+      {step.where?.length > 0 && (
+        <section className="dx-where" data-testid="dx-where">
+          <h3 className="dx-h">{t('dx.where')}</h3>
+          <ul>{step.where.map((w) => <li key={w}>{w}</li>)}</ul>
+        </section>
+      )}
       {g && (
         <div className="cx-guess" data-testid="cx-guess">
           <strong className="cx-guess-q">{g.question}</strong>
@@ -150,6 +178,7 @@ function Watch({ lesson, states, p, dispatch, t }) {
 
 const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
 const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
+const partSub = (lesson, k) => (lesson.scene === 'dsa' && k === 'try' ? 'dx.subTry' : PART_SUB[k]);
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
 export default function LessonPage() {
@@ -211,7 +240,7 @@ function Complete({ t, points, next, course }) {
 function Lesson({ lesson, course }) {
   const t = useCourseT();
   const toast = useToast();
-  const states = useMemo(() => buildStates(lesson), [lesson]);
+  const states = useMemo(() => playerOf(lesson).states(lesson), [lesson]);
   const [p, dispatch] = useReducer(useMemo(() => playerReducer(lesson), [lesson]), undefined, initPlayer);
   const marks = useMemo(() => getMarks(lesson.id), [lesson.id]);
   const parts = lessonParts(lesson);
@@ -289,7 +318,7 @@ function Lesson({ lesson, course }) {
             <li key={k}>
               <button type="button" data-state={bar[k].state} data-done={bar[k].done || undefined} aria-current={bar[k].state === 'now' ? 'step' : undefined} disabled={!bar[k].open} onClick={() => go(k)} data-testid={`cx-part-${k}`}>
                 <span className="cx-part-n">{bar[k].done ? <IcCheck size={14} label={t('cx.doneMark')} /> : n + 1}</span>
-                <span className="cx-part-t"><span className="cx-part-l">{t(PART_NAME[k])}</span><span className="cx-part-s">{t(PART_SUB[k])}</span></span>
+                <span className="cx-part-t"><span className="cx-part-l">{t(PART_NAME[k])}</span><span className="cx-part-s">{t(partSub(lesson, k))}</span></span>
               </button>
             </li>
           ))}
@@ -309,7 +338,9 @@ function Lesson({ lesson, course }) {
               )}
             </>
           )}
-          {part === 'try' && <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}
+          {part === 'try' && (lesson.scene === 'dsa'
+            ? <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+            : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
           {part === 'practise' && (
             <>
               <Practise lesson={lesson} t={t} solved={coding.solved || []} />

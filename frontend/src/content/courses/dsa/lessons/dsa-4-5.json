@@ -1,0 +1,218 @@
+{
+  "id": "dsa-4-5",
+  "course": "dsa",
+  "chapter": 4,
+  "n": 5,
+  "title": "Variable window",
+  "minutes": 5,
+  "topic": "sliding-window",
+  "goal": "Find the shortest run of numbers whose sum reaches a target: grow the window on the right, shrink it from the left while it still holds.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"minWindow","input":{"a":[2,1,5,2,3,2],"target":7}},
+    "trap": {"algo":"minWindow","input":{"a":[1,1,1,7],"target":7},"variant":"ifShrink"}
+  },
+  "race": {"mine":"Grow and shrink","simple":"Try every start and end","unit":"steps","other":21},
+  "code": {
+    "plain": [
+      ["start","left = 0, sum = 0, best = none yet"],
+      [null,"For each right from the first box to the last:"],
+      ["grow","    Add a[right] to sum"],
+      ["loop","    While sum is at least the target:"],
+      [null,"        best = the shorter of best and this window"],
+      ["shrink","        Take a[left] out of sum, move left on"],
+      ["ret","Give back best (0 if none)"]
+    ],
+    "python": [
+      [null,"def shortest(a, target):"],
+      ["start","    left, total, best = 0, 0, 0"],
+      [null,"    for right in range(len(a)):"],
+      ["grow","        total += a[right]"],
+      ["loop","        while total >= target:"],
+      [null,"            if best == 0 or right - left + 1 < best: best = right - left + 1"],
+      ["shrink","            total -= a[left]"],
+      [null,"            left += 1"],
+      ["ret","    return best"]
+    ],
+    "java": [
+      [null,"int shortest(long[] a, long target) {"],
+      ["start","    int left = 0, best = 0; long total = 0;"],
+      [null,"    for (int right = 0; right < a.length; right++) {"],
+      ["grow","        total += a[right];"],
+      ["loop","        while (total >= target) {"],
+      [null,"            if (best == 0 || right - left + 1 < best) best = right - left + 1;"],
+      ["shrink","            total -= a[left];"],
+      [null,"            left++;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return best;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int shortest(vector<long long> a, long long target) {"],
+      ["start","    int left = 0, best = 0; long long total = 0;"],
+      [null,"    for (int right = 0; right < (int) a.size(); right++) {"],
+      ["grow","        total += a[right];"],
+      ["loop","        while (total >= target) {"],
+      [null,"            if (best == 0 || right - left + 1 < best) best = right - left + 1;"],
+      ["shrink","            total -= a[left];"],
+      [null,"            left++;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return best;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function shortest(a, target) {"],
+      ["start","  let left = 0, total = 0, best = 0;"],
+      [null,"  for (let right = 0; right < a.length; right++) {"],
+      ["grow","    total += a[right];"],
+      ["loop","    while (total >= target) {"],
+      [null,"      if (best === 0 || right - left + 1 < best) best = right - left + 1;"],
+      ["shrink","      total -= a[left];"],
+      [null,"      left++;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["ret","  return best;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A window that changes size",
+      "trace": [0,0],
+      "text": "Find the shortest run of numbers in a row whose sum is at least 7. All the numbers are positive. This time the window changes size: right makes it bigger, left makes it smaller.",
+      "frames": [
+        {"line":"start","vars":[["target",7],["best","none yet"]],"checks":0,"views":[{"kind":"array","items":[2,1,5,2,3,2]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Grow until it holds",
+      "trace": [1,3],
+      "text": "Grow: 2, then 2 + 1 = 3, then 3 + 5 = 8. Now the sum is at least 7, so a window of length 3 works.",
+      "frames": [
+        {"line":"grow","vars":[["left",0],["right",0],["sum",2],["best","none yet"]],"checks":1,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":0,"right":0},"win":[0,0]}]},
+        {"line":"grow","vars":[["left",0],["right",1],["sum",3],["best","none yet"]],"checks":2,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":0,"right":1},"win":[0,1]}]},
+        {"line":"grow","vars":[["left",0],["right",2],["sum",8],["best","none yet"]],"checks":3,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":0,"right":2},"win":[0,2]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Shrink while it still holds",
+      "trace": [4,5],
+      "text": "Remember length 3, then shrink from the left: drop 2 and the sum is 6, too small, so stop shrinking. Grow again with 2: the sum is 8.",
+      "frames": [
+        {"line":"shrink","vars":[["left",1],["right",2],["sum",6],["best",3]],"checks":4,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":1,"right":2},"win":[1,2]}]},
+        {"line":"grow","vars":[["left",1],["right",3],["sum",8],["best",3]],"checks":5,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":1,"right":3},"win":[1,3]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "A shorter window?",
+      "trace": [6,6],
+      "reveal": [7,7],
+      "text": "Dropping 1 leaves 5 + 2 = 7, which still holds. So we shrink once more, after remembering this window of length 2.",
+      "guess": {
+        "question": "What is best after this shrink?",
+        "options": ["2","3","4"],
+        "answer": 0,
+        "right": "Yes. The window 5, 2 has sum 7 and length 2, shorter than 3.",
+        "wrong": "The window 5, 2 still reaches 7, and its length is 2, which beats 3. So best becomes 2.",
+        "verify": {"var":"best"}
+      },
+      "frames": [
+        {"line":"shrink","vars":[["left",2],["right",3],["sum",7],["best",3]],"checks":6,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":2,"right":3},"win":[2,3]}]}
+      ],
+      "revealFrames": [
+        {"line":"shrink","vars":[["left",3],["right",3],["sum",2],["best",2]],"checks":7,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":3,"right":3},"win":[3,3]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Each pointer moves at most n times",
+      "trace": [8,11],
+      "race": {"n":1000000,"mine":2000000,"other":500000500000},
+      "text": "3 and 2 come in and the sum reaches 7 again, but at length 3, so 2 stays the answer. right moves n times and left moves at most n times, never back: about 2n steps, O(n). Trying every start and every end is about n times n / 2.",
+      "where": [
+        "Shortest stretch of days to reach a sales target",
+        "Longest stretch of spending within a budget",
+        "Smallest group of messages over a size limit"
+      ],
+      "frames": [
+        {"line":"grow","vars":[["left",3],["right",4],["sum",5],["best",2]],"checks":8,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":3,"right":4},"win":[3,4]}]},
+        {"line":"grow","vars":[["left",3],["right",5],["sum",7],["best",2]],"checks":9,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":3,"right":5},"win":[3,5]}]},
+        {"line":"shrink","vars":[["left",4],["right",5],["sum",5],["best",2]],"checks":10,"views":[{"kind":"array","items":[2,1,5,2,3,2],"ptrs":{"left":4,"right":5},"win":[4,5]}]},
+        {"line":"ret","vars":[["answer",2]],"checks":10,"views":[{"kind":"array","items":[2,1,5,2,3,2]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: if instead of while",
+      "run": "trap",
+      "trace": [0,6],
+      "bug": {
+        "key": "loop",
+        "text": {
+          "plain": "    If sum is at least the target:",
+          "python": "        if total >= target:",
+          "java": "        if (total >= target) {",
+          "cpp": "        if (total >= target) {",
+          "javascript": "    if (total >= target) {"
+        }
+      },
+      "text": "With if instead of while, the window shrinks only once per step. Here 1 + 1 + 1 + 7 reaches 7, length 4 is remembered, and it shrinks just once. But 7 alone already reaches 7: the answer should be 1. Keep shrinking while the sum still holds.",
+      "frames": [
+        {"line":"start","vars":[["target",7],["best","none yet"]],"checks":0,"views":[{"kind":"array","items":[1,1,1,7]}]},
+        {"line":"grow","vars":[["left",0],["right",0],["sum",1],["best","none yet"]],"checks":1,"views":[{"kind":"array","items":[1,1,1,7],"ptrs":{"left":0,"right":0},"win":[0,0]}]},
+        {"line":"grow","vars":[["left",0],["right",1],["sum",2],["best","none yet"]],"checks":2,"views":[{"kind":"array","items":[1,1,1,7],"ptrs":{"left":0,"right":1},"win":[0,1]}]},
+        {"line":"grow","vars":[["left",0],["right",2],["sum",3],["best","none yet"]],"checks":3,"views":[{"kind":"array","items":[1,1,1,7],"ptrs":{"left":0,"right":2},"win":[0,2]}]},
+        {"line":"grow","vars":[["left",0],["right",3],["sum",10],["best","none yet"]],"checks":4,"views":[{"kind":"array","items":[1,1,1,7],"ptrs":{"left":0,"right":3},"win":[0,3]}]},
+        {"line":"shrink","vars":[["left",1],["right",3],["sum",9],["best",4]],"checks":5,"views":[{"kind":"array","items":[1,1,1,7],"ptrs":{"left":1,"right":3},"win":[1,3]}]},
+        {"line":"ret","vars":[["answer",4]],"checks":5,"views":[{"kind":"array","items":[1,1,1,7]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Grow the window on the right; shrink from the left while it still holds.",
+    "Each pointer moves at most n times: O(n).",
+    "Use while, not if, to keep shrinking."
+  ],
+  "keyPoints": [
+    "A variable window grows on the right and shrinks from the left.",
+    "Remember the answer while the window still holds, then shrink.",
+    "left and right each move at most n times and never back: about 2n steps, O(n).",
+    "Shrink with while, not if: one window may shrink many times."
+  ],
+  "tryIt": {
+    "task": "Write shortest(nums, target): the length of the shortest run of numbers in a row with sum at least target, or 0 if there is none. All numbers are positive. The starter has a classic bug.",
+    "fn": "shortest",
+    "params": [{"name":"nums","type":"long[]"},{"name":"target","type":"long"}],
+    "returns": "long",
+    "tests": [[[[2,1,5,2,3,2],7],2],[[[1,1,1,7],7],1],[[[1,2],5],0]],
+    "hidden": [[[[],3],0],[[[8],7],1],[[[1,4,4],4],1],[[[1,1,1,1],4],4],[[[2,3,1,2,4,3],7],2]],
+    "starter": {
+      "python": "def shortest(nums, target):\n    left, total, best = 0, 0, 0\n    for right in range(len(nums)):\n        total += nums[right]\n        if total >= target:\n            if best == 0 or right - left + 1 < best:\n                best = right - left + 1\n            total -= nums[left]\n            left += 1\n    return best\n",
+      "javascript": "function shortest(nums, target) {\n  let left = 0, total = 0, best = 0;\n  for (let right = 0; right < nums.length; right++) {\n    total += nums[right];\n    if (total >= target) {\n      if (best === 0 || right - left + 1 < best) best = right - left + 1;\n      total -= nums[left];\n      left++;\n    }\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long shortest(long[] nums, long target) {\n        int left = 0, best = 0;\n        long total = 0;\n        for (int right = 0; right < nums.length; right++) {\n            total += nums[right];\n            if (total >= target) {\n                if (best == 0 || right - left + 1 < best) best = right - left + 1;\n                total -= nums[left];\n                left++;\n            }\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long shortest(vector<long long> nums, long long target) {\n        int left = 0, best = 0;\n        long long total = 0;\n        for (int right = 0; right < (int) nums.size(); right++) {\n            total += nums[right];\n            if (total >= target) {\n                if (best == 0 || right - left + 1 < best) best = right - left + 1;\n                total -= nums[left];\n                left++;\n            }\n        }\n        return best;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def shortest(nums, target):\n    left, total, best = 0, 0, 0\n    for right in range(len(nums)):\n        total += nums[right]\n        while total >= target:\n            if best == 0 or right - left + 1 < best:\n                best = right - left + 1\n            total -= nums[left]\n            left += 1\n    return best\n",
+      "javascript": "function shortest(nums, target) {\n  let left = 0, total = 0, best = 0;\n  for (let right = 0; right < nums.length; right++) {\n    total += nums[right];\n    while (total >= target) {\n      if (best === 0 || right - left + 1 < best) best = right - left + 1;\n      total -= nums[left];\n      left++;\n    }\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long shortest(long[] nums, long target) {\n        int left = 0, best = 0;\n        long total = 0;\n        for (int right = 0; right < nums.length; right++) {\n            total += nums[right];\n            while (total >= target) {\n                if (best == 0 || right - left + 1 < best) best = right - left + 1;\n                total -= nums[left];\n                left++;\n            }\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long shortest(vector<long long> nums, long long target) {\n        int left = 0, best = 0;\n        long long total = 0;\n        for (int right = 0; right < (int) nums.size(); right++) {\n            total += nums[right];\n            while (total >= target) {\n                if (best == 0 || right - left + 1 < best) best = right - left + 1;\n                total -= nums[left];\n                left++;\n            }\n        }\n        return best;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"if\\s*\\(?\\s*total\\s*>=\\s*target"},
+        "text": "With if, the window shrinks only once per new number. Use while so it keeps shrinking as long as the sum still reaches target."
+      }
+    ],
+    "hint": "Trace [1, 1, 1, 7] with target 7 by hand. The answer is 1: the 7 alone."
+  },
+  "practice": ["sliding-window-m1","sliding-window-m4","sliding-window-e13"]
+}

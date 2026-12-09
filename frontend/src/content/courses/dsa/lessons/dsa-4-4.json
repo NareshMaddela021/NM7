@@ -1,0 +1,182 @@
+{
+  "id": "dsa-4-4",
+  "course": "dsa",
+  "chapter": 4,
+  "n": 4,
+  "title": "Fixed window",
+  "minutes": 5,
+  "topic": "sliding-window",
+  "goal": "Find the best sum of k numbers in a row by sliding a window: add the number coming in, drop the one going out.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"fixedWindow","input":{"a":[4,2,7,1,8,3,9],"k":3}},
+    "trap": {"algo":"fixedWindow","input":{"a":[4,2,7,1,8,3,9],"k":3},"variant":"stopEarly"}
+  },
+  "race": {"mine":"Slide the window","simple":"Add each window again","unit":"steps","other":15},
+  "code": {
+    "plain": [
+      ["first","window sum = the first k numbers added up; best = window sum"],
+      ["loop","For each next index i:"],
+      ["slide","    window sum = window sum + a[i] - a[i - k]"],
+      [null,"    best = the bigger of best and window sum"],
+      ["ret","Give back best"]
+    ],
+    "python": [
+      [null,"def best_window(a, k):"],
+      ["first","    s = sum(a[:k]); best = s"],
+      ["loop","    for i in range(k, len(a)):"],
+      ["slide","        s += a[i] - a[i - k]"],
+      [null,"        best = max(best, s)"],
+      ["ret","    return best"]
+    ],
+    "java": [
+      [null,"long bestWindow(long[] a, int k) {"],
+      ["first","    long s = 0; for (int i = 0; i < k; i++) s += a[i]; long best = s;"],
+      ["loop","    for (int i = k; i < a.length; i++) {"],
+      ["slide","        s += a[i] - a[i - k];"],
+      [null,"        best = Math.max(best, s);"],
+      [null,"    }"],
+      ["ret","    return best;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long bestWindow(vector<long long> a, int k) {"],
+      ["first","    long long s = accumulate(a.begin(), a.begin() + k, 0LL), best = s;"],
+      ["loop","    for (int i = k; i < (int) a.size(); i++) {"],
+      ["slide","        s += a[i] - a[i - k];"],
+      [null,"        best = max(best, s);"],
+      [null,"    }"],
+      ["ret","    return best;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function bestWindow(a, k) {"],
+      ["first","  let s = 0; for (let i = 0; i < k; i++) s += a[i]; let best = s;"],
+      ["loop","  for (let i = k; i < a.length; i++) {"],
+      ["slide","    s += a[i] - a[i - k];"],
+      [null,"    best = Math.max(best, s);"],
+      [null,"  }"],
+      ["ret","  return best;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A window of 3",
+      "trace": [0,0],
+      "text": "Find the biggest sum of 3 numbers in a row. The 3 boxes together are called a window. The first window is 4 + 2 + 7 = 13, and that is the best so far.",
+      "frames": [
+        {"line":"first","vars":[["window sum",13],["best",13]],"checks":3,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"win":[0,2]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Slide, do not add again",
+      "trace": [1,1],
+      "text": "Slide the window one place right: 1 comes in and 4 drops out. Instead of adding 3 numbers again, do 13 + 1 - 4 = 10. One step per slide.",
+      "frames": [
+        {"line":"slide","vars":[["i",3],["add",1],["drop",4],["window sum",10],["best",13]],"checks":4,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"ptrs":{"i":3},"win":[1,3],"marks":{"0":"dim"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "What is the best sum?",
+      "trace": [2,3],
+      "reveal": [4,5],
+      "text": "8 comes in and 2 drops out: 16, the new best. Then 3 comes in and 7 drops out: 12. The last slide adds 9 and drops 1.",
+      "guess": {
+        "question": "What is the best sum at the end?",
+        "options": ["16","19","20"],
+        "answer": 2,
+        "right": "Yes. 12 + 9 - 1 = 20, which beats 16. That window is 8, 3, 9.",
+        "wrong": "The last window is 12 + 9 - 1 = 20 (8 + 3 + 9), bigger than 16, so best becomes 20.",
+        "verify": {"var":"best"}
+      },
+      "frames": [
+        {"line":"slide","vars":[["i",4],["add",8],["drop",2],["window sum",16],["best",16]],"checks":5,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"ptrs":{"i":4},"win":[2,4],"marks":{"1":"dim"}}]},
+        {"line":"slide","vars":[["i",5],["add",3],["drop",7],["window sum",12],["best",16]],"checks":6,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"ptrs":{"i":5},"win":[3,5],"marks":{"2":"dim"}}]}
+      ],
+      "revealFrames": [
+        {"line":"slide","vars":[["i",6],["add",9],["drop",1],["window sum",20],["best",20]],"checks":7,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"ptrs":{"i":6},"win":[4,6],"marks":{"3":"dim"}}]},
+        {"line":"ret","vars":[["best",20]],"checks":7,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"win":[4,6]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Work does not grow with k",
+      "trace": [5,5],
+      "race": {"n":1000000,"k":1000,"mine":1000000,"other":999001000},
+      "text": "Each slide is one add and one drop, so the whole walk is about n steps: O(n), whatever k is. Adding every window from scratch costs k steps per window: about n times k. With 10,00,000 numbers and k = 1,000 that is about 100 crore steps.",
+      "where": ["Best 7-day sales in a month","Moving average of temperatures","Busiest hour of UPI payments in a day"],
+      "frames": [
+        {"line":"ret","vars":[["best",20]],"checks":7,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"win":[4,6]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: the last window",
+      "run": "trap",
+      "trace": [0,4],
+      "bug": {
+        "key": "loop",
+        "text": {
+          "plain": "For each next index i, except the last:",
+          "python": "    for i in range(k, len(a) - 1):",
+          "java": "    for (int i = k; i < a.length - 1; i++) {",
+          "cpp": "    for (int i = k; i < (int) a.size() - 1; i++) {",
+          "javascript": "  for (let i = k; i < a.length - 1; i++) {"
+        }
+      },
+      "text": "If the loop stops at len(a) - 1, the last window, 8 + 3 + 9 = 20, is never checked, and the answer comes out as 16. The loop must run up to the last index so the last window gets its turn.",
+      "frames": [
+        {"line":"first","vars":[["window sum",13],["best",13]],"checks":3,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"win":[0,2]}]},
+        {"line":"slide","vars":[["i",3],["add",1],["drop",4],["window sum",10],["best",13]],"checks":4,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"ptrs":{"i":3},"win":[1,3],"marks":{"0":"dim"}}]},
+        {"line":"slide","vars":[["i",4],["add",8],["drop",2],["window sum",16],["best",16]],"checks":5,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"ptrs":{"i":4},"win":[2,4],"marks":{"1":"dim"}}]},
+        {"line":"slide","vars":[["i",5],["add",3],["drop",7],["window sum",12],["best",16]],"checks":6,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"ptrs":{"i":5},"win":[3,5],"marks":{"2":"dim"}}]},
+        {"line":"ret","vars":[["best",16]],"checks":6,"views":[{"kind":"array","items":[4,2,7,1,8,3,9],"win":[2,4]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A window is k boxes in a row.",
+    "Slide by adding the new number and dropping the old one.",
+    "Sliding is O(n) whatever k is."
+  ],
+  "keyPoints": [
+    "A fixed window is k numbers in a row that slides one place at a time.",
+    "Slide by adding the number coming in and dropping the number going out.",
+    "Sliding takes about n steps; adding each window again takes about n times k.",
+    "Make sure the loop reaches the last index, or the last window is missed."
+  ],
+  "tryIt": {
+    "task": "Write best_window(nums, k): the biggest sum of k numbers in a row (1 <= k <= length). Slide the window. The starter has a classic bug.",
+    "fn": "best_window",
+    "params": [{"name":"nums","type":"long[]"},{"name":"k","type":"long"}],
+    "returns": "long",
+    "tests": [[[[4,2,7,1,8,3,9],3],20],[[[1,2,3],1],3],[[[5,-1,2],2],4]],
+    "hidden": [[[[7],1],7],[[[1,2,3,4],4],10],[[[-5,-2,-9],2],-7],[[[2,1,2,1,5],2],6],[[[3,3,3],2],6]],
+    "starter": {
+      "python": "def best_window(nums, k):\n    s = sum(nums[:k])\n    best = s\n    for i in range(k, len(nums) - 1):\n        s += nums[i] - nums[i - k]\n        best = max(best, s)\n    return best\n",
+      "javascript": "function bestWindow(nums, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s += nums[i];\n  let best = s;\n  for (let i = k; i < nums.length - 1; i++) {\n    s += nums[i] - nums[i - k];\n    best = Math.max(best, s);\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long bestWindow(long[] nums, long k) {\n        long s = 0;\n        for (int i = 0; i < k; i++) s += nums[i];\n        long best = s;\n        for (int i = (int) k; i < nums.length - 1; i++) {\n            s += nums[i] - nums[i - (int) k];\n            best = Math.max(best, s);\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long bestWindow(vector<long long> nums, long long k) {\n        long long s = 0;\n        for (int i = 0; i < k; i++) s += nums[i];\n        long long best = s;\n        for (int i = k; i < (int) nums.size() - 1; i++) {\n            s += nums[i] - nums[i - k];\n            best = max(best, s);\n        }\n        return best;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def best_window(nums, k):\n    s = sum(nums[:k])\n    best = s\n    for i in range(k, len(nums)):\n        s += nums[i] - nums[i - k]\n        best = max(best, s)\n    return best\n",
+      "javascript": "function bestWindow(nums, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s += nums[i];\n  let best = s;\n  for (let i = k; i < nums.length; i++) {\n    s += nums[i] - nums[i - k];\n    best = Math.max(best, s);\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public long bestWindow(long[] nums, long k) {\n        long s = 0;\n        for (int i = 0; i < k; i++) s += nums[i];\n        long best = s;\n        for (int i = (int) k; i < nums.length; i++) {\n            s += nums[i] - nums[i - (int) k];\n            best = Math.max(best, s);\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long bestWindow(vector<long long> nums, long long k) {\n        long long s = 0;\n        for (int i = 0; i < k; i++) s += nums[i];\n        long long best = s;\n        for (int i = k; i < (int) nums.size(); i++) {\n            s += nums[i] - nums[i - k];\n            best = max(best, s);\n        }\n        return best;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"(len\\(nums\\)|nums\\.length|nums\\.size\\(\\))\\s*-\\s*1"},
+        "text": "Your loop stops one index early, so the last window is never checked. Let i go up to the last index."
+      }
+    ],
+    "hint": "For [1, 2, 3] with k = 1, which windows does your loop check?"
+  },
+  "practice": ["sliding-window-e1","sliding-window-e2","sliding-window-e4"]
+}

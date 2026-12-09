@@ -20,7 +20,8 @@ import COURSE from '../../content/courses/sql/course.json';
 import TOPICS from '../../content/sql/topics.json';
 
 const require = createRequire(import.meta.url);
-const FILES = import.meta.glob('../../content/courses/*/lessons/*.json', { eager: true, import: 'default' });
+// SQL lessons only: DSA lessons (scene "dsa") are checked by lib/lessons/dsa/dsaLessons.test.js.
+const FILES = import.meta.glob('../../content/courses/sql/lessons/*.json', { eager: true, import: 'default' });
 const LESSONS = Object.entries(FILES).map(([path, lesson]) => ({ path, file: path.split('/').pop().replace(/\.json$/, ''), lesson }));
 const COURSES = { sql: COURSE };
 const bank = (topic) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../content/sql/problems/${topic}.json`, import.meta.url)), 'utf8'));
