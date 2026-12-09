@@ -22,7 +22,7 @@ const LESSONS = Object.entries(FILES).map(([path, lesson]) => ({ file: path.spli
 const dir = (p) => fileURLToPath(new URL(p, import.meta.url));
 const bankIn = (p) => { try { return readdirSync(dir(p)).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(readFileSync(dir(`${p}/${f}`), 'utf8'))); } catch { return []; } };
 const BANK = new Map([...bankIn('../../../content/aptitude/questions'), ...bankIn('../../../content/aptitude/extra/questions')].map((q) => [q.id, q]));
-const BANNED = /[\u2190-\u21FF\u2300-\u23FF\u2460-\u24FF\u25A0-\u25FF\u2600-\u27BF\u2900-\u297F\u2B00-\u2BFF\u{1F000}-\u{1FAFF}\uFE0F\u20E3]/u;
+const BANNED = /[\u2190-\u21FF\u2300-\u23FF\u2460-\u24FF\u25A0-\u25FF\u2600-\u27BF\u2900-\u297F\u2B00-\u2BFF\u{1F000}-\u{1FAFF}]|\uFE0F|\u20E3/u;
 const first = COURSE.firstChapter ?? 1;
 const planned = new Map(COURSE.chapters.flatMap((ch, ci) => ch.lessons.map((l, li) => [l.id, { chapter: ci + first, n: li + 1, title: l.title }])));
 
