@@ -1,0 +1,288 @@
+{
+  "id": "dsa-6-4",
+  "course": "dsa",
+  "chapter": 6,
+  "n": 4,
+  "title": "Merge sort",
+  "minutes": 5,
+  "topic": "sorting",
+  "goal": "Sort by splitting the list in halves down to single numbers, then merging sorted halves back together: about n log n compares.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"mergeSort","input":{"a":[38,27,43,3,9,82,10]}},
+    "trap": {"algo":"mergeSort","input":{"a":[5,1,4,2]},"variant":"noRest"}
+  },
+  "race": {"mine":"Merge sort","simple":"Every pair","unit":"compares","other":21},
+  "code": {
+    "plain": [
+      ["start","Sort the whole list from box 0 to the last box"],
+      [null,"To sort a part lo..hi with more than one number:"],
+      ["split","    Split it at mid; sort the left half, sort the right half"],
+      [null,"    Merge the two sorted halves:"],
+      ["take","        Compare the two front numbers; take the smaller one"],
+      ["rest","        One half ran out? Copy the rest of the other half"],
+      ["copy","    Copy the merged numbers back into lo..hi"],
+      ["done","The list is sorted"]
+    ],
+    "python": [
+      [null,"def merge_sort(a, lo, hi):"],
+      [null,"    if lo >= hi:"],
+      [null,"        return"],
+      ["split","    mid = (lo + hi) // 2"],
+      [null,"    merge_sort(a, lo, mid)"],
+      [null,"    merge_sort(a, mid + 1, hi)"],
+      [null,"    merged, i, j = [], lo, mid + 1"],
+      [null,"    while i <= mid and j <= hi:"],
+      ["take","        if a[i] <= a[j]: merged.append(a[i]); i += 1"],
+      [null,"        else: merged.append(a[j]); j += 1"],
+      ["rest","    merged += a[i:mid + 1] + a[j:hi + 1]"],
+      ["copy","    a[lo:hi + 1] = merged"],
+      [null,""],
+      [null,"def sort_list(a):"],
+      ["start","    merge_sort(a, 0, len(a) - 1)"],
+      ["done","    return a"]
+    ],
+    "java": [
+      [null,"void mergeSort(long[] a, int lo, int hi) {"],
+      [null,"    if (lo >= hi) return;"],
+      ["split","    int mid = (lo + hi) / 2;"],
+      [null,"    mergeSort(a, lo, mid);"],
+      [null,"    mergeSort(a, mid + 1, hi);"],
+      [null,"    long[] merged = new long[hi - lo + 1];"],
+      [null,"    int i = lo, j = mid + 1, k = 0;"],
+      [null,"    while (i <= mid && j <= hi) {"],
+      ["take","        merged[k++] = a[i] <= a[j] ? a[i++] : a[j++];"],
+      [null,"    }"],
+      ["rest","    while (i <= mid) merged[k++] = a[i++]; while (j <= hi) merged[k++] = a[j++];"],
+      ["copy","    for (k = 0; k < merged.length; k++) a[lo + k] = merged[k];"],
+      [null,"}"],
+      [null,""],
+      [null,"long[] sortList(long[] a) {"],
+      ["start","    mergeSort(a, 0, a.length - 1);"],
+      ["done","    return a;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"void mergeSort(vector<long long>& a, int lo, int hi) {"],
+      [null,"    if (lo >= hi) return;"],
+      ["split","    int mid = (lo + hi) / 2;"],
+      [null,"    mergeSort(a, lo, mid);"],
+      [null,"    mergeSort(a, mid + 1, hi);"],
+      [null,"    vector<long long> merged;"],
+      [null,"    int i = lo, j = mid + 1;"],
+      [null,"    while (i <= mid && j <= hi) {"],
+      ["take","        merged.push_back(a[i] <= a[j] ? a[i++] : a[j++]);"],
+      [null,"    }"],
+      ["rest","    while (i <= mid) merged.push_back(a[i++]); while (j <= hi) merged.push_back(a[j++]);"],
+      ["copy","    for (int k = 0; k < (int) merged.size(); k++) a[lo + k] = merged[k];"],
+      [null,"}"],
+      [null,""],
+      [null,"vector<long long> sortList(vector<long long> a) {"],
+      ["start","    mergeSort(a, 0, (int) a.size() - 1);"],
+      ["done","    return a;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function mergeSort(a, lo, hi) {"],
+      [null,"  if (lo >= hi) return;"],
+      ["split","  const mid = Math.floor((lo + hi) / 2);"],
+      [null,"  mergeSort(a, lo, mid);"],
+      [null,"  mergeSort(a, mid + 1, hi);"],
+      [null,"  const merged = [];"],
+      [null,"  let i = lo, j = mid + 1;"],
+      [null,"  while (i <= mid && j <= hi) {"],
+      ["take","    merged.push(a[i] <= a[j] ? a[i++] : a[j++]);"],
+      [null,"  }"],
+      ["rest","  while (i <= mid) merged.push(a[i++]); while (j <= hi) merged.push(a[j++]);"],
+      ["copy","  merged.forEach((v, k) => { a[lo + k] = v; });"],
+      [null,"}"],
+      [null,""],
+      [null,"function sortList(a) {"],
+      ["start","  mergeSort(a, 0, a.length - 1);"],
+      ["done","  return a;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Split in half",
+      "trace": [0,1],
+      "text": "Merge sort cuts the list in half at mid, sorts each half, and then merges them. The window shows the part being worked on: all 7 numbers, split after box 3.",
+      "frames": [
+        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"array","items":[38,27,43,3,9,82,10]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"split","vars":[["lo",0],["mid",3],["hi",6]],"checks":0,"views":[{"kind":"array","items":[38,27,43,3,9,82,10],"ptrs":{"lo":0,"mid":3,"hi":6},"win":[0,6]},{"kind":"array","name":"merged","items":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Down to one, then merge",
+      "trace": [2,6],
+      "text": "The left half splits again and again until a part holds one number. One number is always sorted. Then 38 and 27 merge: take the smaller, 27, then copy the rest, 38.",
+      "frames": [
+        {"line":"split","vars":[["lo",0],["mid",1],["hi",3]],"checks":0,"views":[{"kind":"array","items":[38,27,43,3,9,82,10],"ptrs":{"lo":0,"mid":1,"hi":3},"win":[0,3]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"split","vars":[["lo",0],["mid",0],["hi",1]],"checks":0,"views":[{"kind":"array","items":[38,27,43,3,9,82,10],"ptrs":{"lo":0,"mid":0,"hi":1},"win":[0,1]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"take","vars":[["a[i]",38],["a[j]",27],["take",27],["compares",1]],"checks":1,"views":[{"kind":"array","items":[38,27,43,3,9,82,10],"ptrs":{"i":0,"j":1},"win":[0,1],"marks":{"1":"lit"}},{"kind":"array","name":"merged","items":[27],"scan":0}]},
+        {"line":"rest","vars":[["copied the rest",2]],"checks":1,"views":[{"kind":"array","items":[38,27,43,3,9,82,10],"win":[0,1]},{"kind":"array","name":"merged","items":[27,38]}]},
+        {"line":"copy","vars":[["lo",0],["hi",1],["now",[27,38]]],"checks":1,"views":[{"kind":"array","items":[27,38,43,3,9,82,10],"win":[0,1],"marks":{"0":"ok","1":"ok"}},{"kind":"array","name":"merged","items":[27,38]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Merging sorted halves",
+      "trace": [7,15],
+      "speed": "fast",
+      "text": "43 and 3 merge into 3 43. Then 27 38 and 3 43 merge into 3 27 38 43. Merging only ever compares the two front numbers.",
+      "frames": [
+        {"line":"split","vars":[["lo",2],["mid",2],["hi",3]],"checks":1,"views":[{"kind":"array","items":[27,38,43,3,9,82,10],"ptrs":{"lo":2,"mid":2,"hi":3},"win":[2,3]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"take","vars":[["a[i]",43],["a[j]",3],["take",3],["compares",2]],"checks":2,"views":[{"kind":"array","items":[27,38,43,3,9,82,10],"ptrs":{"i":2,"j":3},"win":[2,3],"marks":{"3":"lit"}},{"kind":"array","name":"merged","items":[3],"scan":0}]},
+        {"line":"rest","vars":[["copied the rest",2]],"checks":2,"views":[{"kind":"array","items":[27,38,43,3,9,82,10],"win":[2,3]},{"kind":"array","name":"merged","items":[3,43]}]},
+        {"line":"copy","vars":[["lo",2],["hi",3],["now",[3,43]]],"checks":2,"views":[{"kind":"array","items":[27,38,3,43,9,82,10],"win":[2,3],"marks":{"2":"ok","3":"ok"}},{"kind":"array","name":"merged","items":[3,43]}]},
+        {"line":"take","vars":[["a[i]",27],["a[j]",3],["take",3],["compares",3]],"checks":3,"views":[{"kind":"array","items":[27,38,3,43,9,82,10],"ptrs":{"i":0,"j":2},"win":[0,3],"marks":{"2":"lit"}},{"kind":"array","name":"merged","items":[3],"scan":0}]},
+        {"line":"take","vars":[["a[i]",27],["a[j]",43],["take",27],["compares",4]],"checks":4,"views":[{"kind":"array","items":[27,38,3,43,9,82,10],"ptrs":{"i":0,"j":3},"win":[0,3],"marks":{"0":"lit"}},{"kind":"array","name":"merged","items":[3,27],"scan":1}]},
+        {"line":"take","vars":[["a[i]",38],["a[j]",43],["take",38],["compares",5]],"checks":5,"views":[{"kind":"array","items":[27,38,3,43,9,82,10],"ptrs":{"i":1,"j":3},"win":[0,3],"marks":{"1":"lit"}},{"kind":"array","name":"merged","items":[3,27,38],"scan":2}]},
+        {"line":"rest","vars":[["copied the rest",4]],"checks":5,"views":[{"kind":"array","items":[27,38,3,43,9,82,10],"win":[0,3]},{"kind":"array","name":"merged","items":[3,27,38,43]}]},
+        {"line":"copy","vars":[["lo",0],["hi",3],["now",[3,27,38,43]]],"checks":5,"views":[{"kind":"array","items":[3,27,38,43,9,82,10],"win":[0,3],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}},{"kind":"array","name":"merged","items":[3,27,38,43]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Which number goes first?",
+      "trace": [16,24],
+      "reveal": [25,25],
+      "text": "The right half is sorted the same way: 9 10 82. Now the last merge: 3 27 38 43 with 9 10 82.",
+      "guess": {
+        "question": "Which number goes into merged first?",
+        "options": ["3","9","27"],
+        "answer": 0,
+        "right": "Yes. The fronts are 3 and 9, and 3 is smaller.",
+        "wrong": "Only the two front numbers are compared: 3 and 9. The smaller one, 3, goes first.",
+        "verify": {"var":"take"}
+      },
+      "frames": [
+        {"line":"split","vars":[["lo",4],["mid",5],["hi",6]],"checks":5,"views":[{"kind":"array","items":[3,27,38,43,9,82,10],"ptrs":{"lo":4,"mid":5,"hi":6},"win":[4,6]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"split","vars":[["lo",4],["mid",4],["hi",5]],"checks":5,"views":[{"kind":"array","items":[3,27,38,43,9,82,10],"ptrs":{"lo":4,"mid":4,"hi":5},"win":[4,5]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"take","vars":[["a[i]",9],["a[j]",82],["take",9],["compares",6]],"checks":6,"views":[{"kind":"array","items":[3,27,38,43,9,82,10],"ptrs":{"i":4,"j":5},"win":[4,5],"marks":{"4":"lit"}},{"kind":"array","name":"merged","items":[9],"scan":0}]},
+        {"line":"rest","vars":[["copied the rest",2]],"checks":6,"views":[{"kind":"array","items":[3,27,38,43,9,82,10],"win":[4,5]},{"kind":"array","name":"merged","items":[9,82]}]},
+        {"line":"copy","vars":[["lo",4],["hi",5],["now",[9,82]]],"checks":6,"views":[{"kind":"array","items":[3,27,38,43,9,82,10],"win":[4,5],"marks":{"4":"ok","5":"ok"}},{"kind":"array","name":"merged","items":[9,82]}]},
+        {"line":"take","vars":[["a[i]",9],["a[j]",10],["take",9],["compares",7]],"checks":7,"views":[{"kind":"array","items":[3,27,38,43,9,82,10],"ptrs":{"i":4,"j":6},"win":[4,6],"marks":{"4":"lit"}},{"kind":"array","name":"merged","items":[9],"scan":0}]},
+        {"line":"take","vars":[["a[i]",82],["a[j]",10],["take",10],["compares",8]],"checks":8,"views":[{"kind":"array","items":[3,27,38,43,9,82,10],"ptrs":{"i":5,"j":6},"win":[4,6],"marks":{"6":"lit"}},{"kind":"array","name":"merged","items":[9,10],"scan":1}]},
+        {"line":"rest","vars":[["copied the rest",3]],"checks":8,"views":[{"kind":"array","items":[3,27,38,43,9,82,10],"win":[4,6]},{"kind":"array","name":"merged","items":[9,10,82]}]},
+        {"line":"copy","vars":[["lo",4],["hi",6],["now",[9,10,82]]],"checks":8,"views":[{"kind":"array","items":[3,27,38,43,9,10,82],"win":[4,6],"marks":{"4":"ok","5":"ok","6":"ok"}},{"kind":"array","name":"merged","items":[9,10,82]}]}
+      ],
+      "revealFrames": [
+        {"line":"take","vars":[["a[i]",3],["a[j]",9],["take",3],["compares",9]],"checks":9,"views":[{"kind":"array","items":[3,27,38,43,9,10,82],"ptrs":{"i":0,"j":4},"win":[0,6],"marks":{"0":"lit"}},{"kind":"array","name":"merged","items":[3],"scan":0}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Sorted in 14 compares",
+      "trace": [26,33],
+      "speed": "fast",
+      "text": "Take 9, 10, 27, 38 and 43, then copy the rest, 82. The list is sorted with 14 compares. Every pair would be 21.",
+      "frames": [
+        {"line":"take","vars":[["a[i]",27],["a[j]",9],["take",9],["compares",10]],"checks":10,"views":[{"kind":"array","items":[3,27,38,43,9,10,82],"ptrs":{"i":1,"j":4},"win":[0,6],"marks":{"4":"lit"}},{"kind":"array","name":"merged","items":[3,9],"scan":1}]},
+        {"line":"take","vars":[["a[i]",27],["a[j]",10],["take",10],["compares",11]],"checks":11,"views":[{"kind":"array","items":[3,27,38,43,9,10,82],"ptrs":{"i":1,"j":5},"win":[0,6],"marks":{"5":"lit"}},{"kind":"array","name":"merged","items":[3,9,10],"scan":2}]},
+        {"line":"take","vars":[["a[i]",27],["a[j]",82],["take",27],["compares",12]],"checks":12,"views":[{"kind":"array","items":[3,27,38,43,9,10,82],"ptrs":{"i":1,"j":6},"win":[0,6],"marks":{"1":"lit"}},{"kind":"array","name":"merged","items":[3,9,10,27],"scan":3}]},
+        {"line":"take","vars":[["a[i]",38],["a[j]",82],["take",38],["compares",13]],"checks":13,"views":[{"kind":"array","items":[3,27,38,43,9,10,82],"ptrs":{"i":2,"j":6},"win":[0,6],"marks":{"2":"lit"}},{"kind":"array","name":"merged","items":[3,9,10,27,38],"scan":4}]},
+        {"line":"take","vars":[["a[i]",43],["a[j]",82],["take",43],["compares",14]],"checks":14,"views":[{"kind":"array","items":[3,27,38,43,9,10,82],"ptrs":{"i":3,"j":6},"win":[0,6],"marks":{"3":"lit"}},{"kind":"array","name":"merged","items":[3,9,10,27,38,43],"scan":5}]},
+        {"line":"rest","vars":[["copied the rest",7]],"checks":14,"views":[{"kind":"array","items":[3,27,38,43,9,10,82],"win":[0,6]},{"kind":"array","name":"merged","items":[3,9,10,27,38,43,82]}]},
+        {"line":"copy","vars":[["lo",0],["hi",6],["now",[3,9,10,27,38,43,82]]],"checks":14,"views":[{"kind":"array","items":[3,9,10,27,38,43,82],"win":[0,6],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok","6":"ok"}},{"kind":"array","name":"merged","items":[3,9,10,27,38,43,82]}]},
+        {"line":"done","vars":[["sorted",[3,9,10,27,38,43,82]],["compares",14]],"checks":14,"views":[{"kind":"array","items":[3,9,10,27,38,43,82],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok","6":"ok"}},{"kind":"array","name":"merged","items":[]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why it is fast",
+      "trace": [33,33],
+      "race": {"n":1000000,"mine":20000000,"other":499999500000},
+      "text": "Halving gives about log n levels, and each level merges all n numbers once. So about n log n compares, O(n log n), on any list. For 1,000,000 numbers that is about 20 million, against about 500 billion for every pair. It needs an extra list of n boxes for merging.",
+      "where": [
+        "Sorting huge files that do not fit in memory",
+        "Sorting linked lists",
+        "Counting out-of-order pairs in a rank list"
+      ],
+      "frames": [
+        {"line":"done","vars":[["sorted",[3,9,10,27,38,43,82]],["compares",14]],"checks":14,"views":[{"kind":"array","items":[3,9,10,27,38,43,82],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok","6":"ok"}},{"kind":"array","name":"merged","items":[]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: forgetting the rest",
+      "run": "trap",
+      "trace": [0,11],
+      "bug": {
+        "key": "rest",
+        "text": {
+          "plain": "        (nothing: the numbers left in a half are never copied)",
+          "python": "    # (nothing: leftovers are never copied)",
+          "java": "    // (nothing: leftovers are never copied)",
+          "cpp": "    // (nothing: leftovers are never copied)",
+          "javascript": "  // (nothing: leftovers are never copied)"
+        }
+      },
+      "text": "When one half runs out, the other half still has numbers. If they are never copied, they are lost. Here 5 and 4 vanish and the result is 1 1 2 2. After the loop, copy whatever is left of both halves.",
+      "frames": [
+        {"line":"start","vars":[["n",4]],"checks":0,"views":[{"kind":"array","items":[5,1,4,2]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"split","vars":[["lo",0],["mid",1],["hi",3]],"checks":0,"views":[{"kind":"array","items":[5,1,4,2],"ptrs":{"lo":0,"mid":1,"hi":3},"win":[0,3]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"split","vars":[["lo",0],["mid",0],["hi",1]],"checks":0,"views":[{"kind":"array","items":[5,1,4,2],"ptrs":{"lo":0,"mid":0,"hi":1},"win":[0,1]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"take","vars":[["a[i]",5],["a[j]",1],["take",1],["compares",1]],"checks":1,"views":[{"kind":"array","items":[5,1,4,2],"ptrs":{"i":0,"j":1},"win":[0,1],"marks":{"1":"lit"}},{"kind":"array","name":"merged","items":[1],"scan":0}]},
+        {"line":"copy","vars":[["lo",0],["hi",1],["now",[1,1]]],"checks":1,"views":[{"kind":"array","items":[1,1,4,2],"win":[0,1],"marks":{"0":"ok"}},{"kind":"array","name":"merged","items":[1]}]},
+        {"line":"split","vars":[["lo",2],["mid",2],["hi",3]],"checks":1,"views":[{"kind":"array","items":[1,1,4,2],"ptrs":{"lo":2,"mid":2,"hi":3},"win":[2,3]},{"kind":"array","name":"merged","items":[]}]},
+        {"line":"take","vars":[["a[i]",4],["a[j]",2],["take",2],["compares",2]],"checks":2,"views":[{"kind":"array","items":[1,1,4,2],"ptrs":{"i":2,"j":3},"win":[2,3],"marks":{"3":"lit"}},{"kind":"array","name":"merged","items":[2],"scan":0}]},
+        {"line":"copy","vars":[["lo",2],["hi",3],["now",[2,2]]],"checks":2,"views":[{"kind":"array","items":[1,1,2,2],"win":[2,3],"marks":{"2":"ok"}},{"kind":"array","name":"merged","items":[2]}]},
+        {"line":"take","vars":[["a[i]",1],["a[j]",2],["take",1],["compares",3]],"checks":3,"views":[{"kind":"array","items":[1,1,2,2],"ptrs":{"i":0,"j":2},"win":[0,3],"marks":{"0":"lit"}},{"kind":"array","name":"merged","items":[1],"scan":0}]},
+        {"line":"take","vars":[["a[i]",1],["a[j]",2],["take",1],["compares",4]],"checks":4,"views":[{"kind":"array","items":[1,1,2,2],"ptrs":{"i":1,"j":2},"win":[0,3],"marks":{"1":"lit"}},{"kind":"array","name":"merged","items":[1,1],"scan":1}]},
+        {"line":"copy","vars":[["lo",0],["hi",3],["now",[1,1,2,2]]],"checks":4,"views":[{"kind":"array","items":[1,1,2,2],"win":[0,3],"marks":{"0":"ok","1":"ok"}},{"kind":"array","name":"merged","items":[1,1]}]},
+        {"line":"done","vars":[["sorted",[1,1,2,2]],["compares",4]],"checks":4,"views":[{"kind":"array","items":[1,1,2,2],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}},{"kind":"array","name":"merged","items":[]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Split in half until each part has one number.",
+    "Merge two sorted halves by taking the smaller front number.",
+    "Copy the leftovers after the loop."
+  ],
+  "keyPoints": [
+    "Merge sort splits the list in half, sorts both halves, then merges them.",
+    "Merging compares only the two front numbers and takes the smaller one.",
+    "About n log n compares on any list, but it needs n extra boxes.",
+    "After the merge loop, copy the leftovers of both halves."
+  ],
+  "tryIt": {
+    "task": "Write merge_sort(nums): sort the numbers from smallest to biggest with merge sort (split, sort both halves, merge) and give back the sorted list. The starter has a classic bug.",
+    "fn": "merge_sort",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "long[]",
+    "tests": [[[[38,27,43,3,9,82,10]],[3,9,10,27,38,43,82]],[[[5,1,4,2]],[1,2,4,5]],[[[]],[]]],
+    "hidden": [
+      [[[1]],[1]],
+      [[[2,1]],[1,2]],
+      [[[3,3,1,1]],[1,1,3,3]],
+      [[[-5,8,0,-9,4]],[-9,-5,0,4,8]],
+      [[[1,2,3,4,5,6]],[1,2,3,4,5,6]]
+    ],
+    "starter": {
+      "python": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return nums\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    out = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    return out\n",
+      "javascript": "function mergeSort(nums) {\n  if (nums.length <= 1) return nums;\n  const mid = Math.floor(nums.length / 2);\n  const left = mergeSort(nums.slice(0, mid));\n  const right = mergeSort(nums.slice(mid));\n  const out = [];\n  let i = 0, j = 0;\n  while (i < left.length && j < right.length) {\n    if (left[i] <= right[j]) out.push(left[i++]);\n    else out.push(right[j++]);\n  }\n  return out;\n}\n",
+      "java": "class Solution {\n    public long[] mergeSort(long[] nums) {\n        if (nums.length <= 1) return nums;\n        int mid = nums.length / 2;\n        long[] left = mergeSort(java.util.Arrays.copyOfRange(nums, 0, mid));\n        long[] right = mergeSort(java.util.Arrays.copyOfRange(nums, mid, nums.length));\n        long[] out = new long[nums.length];\n        int i = 0, j = 0, k = 0;\n        while (i < left.length && j < right.length) {\n            if (left[i] <= right[j]) out[k++] = left[i++];\n            else out[k++] = right[j++];\n        }\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> mergeSort(vector<long long> nums) {\n        if (nums.size() <= 1) return nums;\n        size_t mid = nums.size() / 2;\n        vector<long long> left = mergeSort(vector<long long>(nums.begin(), nums.begin() + mid));\n        vector<long long> right = mergeSort(vector<long long>(nums.begin() + mid, nums.end()));\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < left.size() && j < right.size()) {\n            if (left[i] <= right[j]) out.push_back(left[i++]);\n            else out.push_back(right[j++]);\n        }\n        return out;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return nums\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    out = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    out.extend(left[i:])\n    out.extend(right[j:])\n    return out\n",
+      "javascript": "function mergeSort(nums) {\n  if (nums.length <= 1) return nums;\n  const mid = Math.floor(nums.length / 2);\n  const left = mergeSort(nums.slice(0, mid));\n  const right = mergeSort(nums.slice(mid));\n  const out = [];\n  let i = 0, j = 0;\n  while (i < left.length && j < right.length) {\n    if (left[i] <= right[j]) out.push(left[i++]);\n    else out.push(right[j++]);\n  }\n  while (i < left.length) out.push(left[i++]);\n  while (j < right.length) out.push(right[j++]);\n  return out;\n}\n",
+      "java": "class Solution {\n    public long[] mergeSort(long[] nums) {\n        if (nums.length <= 1) return nums;\n        int mid = nums.length / 2;\n        long[] left = mergeSort(java.util.Arrays.copyOfRange(nums, 0, mid));\n        long[] right = mergeSort(java.util.Arrays.copyOfRange(nums, mid, nums.length));\n        long[] out = new long[nums.length];\n        int i = 0, j = 0, k = 0;\n        while (i < left.length && j < right.length) {\n            if (left[i] <= right[j]) out[k++] = left[i++];\n            else out[k++] = right[j++];\n        }\n        while (i < left.length) out[k++] = left[i++];\n        while (j < right.length) out[k++] = right[j++];\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> mergeSort(vector<long long> nums) {\n        if (nums.size() <= 1) return nums;\n        size_t mid = nums.size() / 2;\n        vector<long long> left = mergeSort(vector<long long>(nums.begin(), nums.begin() + mid));\n        vector<long long> right = mergeSort(vector<long long>(nums.begin() + mid, nums.end()));\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < left.size() && j < right.size()) {\n            if (left[i] <= right[j]) out.push_back(left[i++]);\n            else out.push_back(right[j++]);\n        }\n        while (i < left.size()) out.push_back(left[i++]);\n        while (j < right.size()) out.push_back(right[j++]);\n        return out;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,2,3,4,5,6,7]},
+        "text": "When the merge loop ends, one half still has numbers in it. Copy the rest of left and the rest of right into out after the loop, or they are lost."
+      }
+    ],
+    "hint": "Merge [1, 5] and [2, 4] by hand. What is left when the loop stops?"
+  },
+  "practice": ["sorting-h1","sorting-m1","sorting-e3"]
+}

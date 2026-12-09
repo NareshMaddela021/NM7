@@ -1,0 +1,222 @@
+{
+  "id": "dsa-11-7",
+  "course": "dsa",
+  "chapter": 11,
+  "n": 7,
+  "title": "Lowest common ancestor",
+  "minutes": 5,
+  "topic": "binary-search-trees",
+  "goal": "Find the lowest node that has both p and q below it (or is one of them) by walking down a BST from the root just once.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"bstLca","input":{"values":[6,2,8,0,4,7,9,null,null,3,5],"p":3,"q":5}},
+    "top": {"algo":"bstLca","input":{"values":[6,2,8,0,4,7,9,null,null,3,5],"p":0,"q":9}},
+    "trap": {"algo":"bstLca","input":{"values":[6,2,8,0,4,7,9,null,null,3,5],"p":2,"q":4},"variant":"lte"}
+  },
+  "race": {"mine":"Walk down once","simple":"Paths from the root for both","unit":"checks","other":9},
+  "code": {
+    "plain": [
+      ["start","Start at the root"],
+      [null,"While there is a node:"],
+      ["left","    p and q are both smaller: they are both on the left, go left"],
+      ["right","    p and q are both bigger: they are both on the right, go right"],
+      ["split","    Otherwise they split here (or one of them is this node): this is the answer"],
+      ["none","Fell off the tree: p or q is missing"]
+    ],
+    "python": [
+      [null,"def lca(node, p, q):"],
+      ["start","    while node:"],
+      [null,"        if p < node.val and q < node.val:"],
+      ["left","            node = node.left        # both on the left"],
+      [null,"        elif p > node.val and q > node.val:"],
+      ["right","            node = node.right       # both on the right"],
+      [null,"        else:"],
+      ["split","            return node.val         # they split here"],
+      ["none","    return -1"]
+    ],
+    "java": [
+      [null,"long lca(Node node, long p, long q) {"],
+      ["start","    while (node != null) {"],
+      [null,"        if (p < node.val && q < node.val) {"],
+      ["left","            node = node.left;       // both on the left"],
+      [null,"        } else if (p > node.val && q > node.val) {"],
+      ["right","            node = node.right;      // both on the right"],
+      [null,"        } else {"],
+      ["split","            return node.val;        // they split here"],
+      [null,"        }"],
+      [null,"    }"],
+      ["none","    return -1;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long lca(Node* node, long long p, long long q) {"],
+      ["start","    while (node != nullptr) {"],
+      [null,"        if (p < node->val && q < node->val) {"],
+      ["left","            node = node->left;      // both on the left"],
+      [null,"        } else if (p > node->val && q > node->val) {"],
+      ["right","            node = node->right;     // both on the right"],
+      [null,"        } else {"],
+      ["split","            return node->val;       // they split here"],
+      [null,"        }"],
+      [null,"    }"],
+      ["none","    return -1;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function lca(node, p, q) {"],
+      ["start","  while (node) {"],
+      [null,"    if (p < node.val && q < node.val) {"],
+      ["left","      node = node.left;       // both on the left"],
+      [null,"    } else if (p > node.val && q > node.val) {"],
+      ["right","      node = node.right;      // both on the right"],
+      [null,"    } else {"],
+      ["split","      return node.val;        // they split here"],
+      [null,"    }"],
+      [null,"  }"],
+      ["none","  return -1;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Where two paths split",
+      "trace": [0,0],
+      "text": "The lowest common ancestor (LCA) of 3 and 5 is the deepest node that has both of them below it. In a BST we can find it by walking down from the root, using the smaller-left, bigger-right rule.",
+      "frames": [
+        {"line":"start","vars":[["p",3],["q",5]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","marks":{"t9":"lit","t10":"lit"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Both on one side",
+      "trace": [1,2],
+      "text": "3 and 5 are both smaller than 6, so both are on the left: go left. At 2, both are bigger: go right.",
+      "frames": [
+        {"line":"left","vars":[["node",6],["p",3],["q",5],["go","left"]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t9":"lit","t10":"lit"}}]},
+        {"line":"right","vars":[["node",2],["p",3],["q",5],["go","right"]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t1","marks":{"t9":"lit","t10":"lit"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "At 4",
+      "trace": [2,2],
+      "reveal": [3,3],
+      "text": "Now we are at 4. 3 is smaller than 4, and 5 is bigger.",
+      "guess": {
+        "question": "What is the LCA of 3 and 5?",
+        "options": ["4","2","6"],
+        "answer": 0,
+        "right": "Yes. At 4 the paths split: 3 goes left and 5 goes right. 4 is the lowest node above both.",
+        "wrong": "At 4 one number goes left and the other goes right, so their paths split at 4. The answer is 4.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"right","vars":[["node",2],["p",3],["q",5],["go","right"]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t1","marks":{"t9":"lit","t10":"lit"}}]}
+      ],
+      "revealFrames": [
+        {"line":"split","vars":[["node",4],["p",3],["q",5],["answer",4]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t4","marks":{"t9":"lit","t10":"lit","t4":"ok"}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Split at the root",
+      "run": "top",
+      "trace": [0,1],
+      "text": "For 0 and 9, the root 6 already splits them (0 left, 9 right), so the answer is 6 after one check.",
+      "frames": [
+        {"line":"start","vars":[["p",0],["q",9]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","marks":{"t3":"lit","t6":"lit"}}]},
+        {"line":"split","vars":[["node",6],["p",0],["q",9],["answer",6]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t3":"lit","t6":"lit","t0":"ok"}}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "One path down",
+      "trace": [3,3],
+      "race": {"n":1000000,"mine":20,"other":1000000},
+      "text": "We only walk down one path, so it takes as many checks as the tree is tall: about 20 for a balanced tree of 1,000,000 nodes. Finding the full path to p and to q and comparing them can visit every node.",
+      "where": [
+        "Nearest common manager in an org chart",
+        "Distances between two nodes in a tree",
+        "Version control finding where two branches split"
+      ],
+      "frames": [
+        {"line":"split","vars":[["node",4],["p",3],["q",5],["answer",4]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t4","marks":{"t9":"lit","t10":"lit","t4":"ok"}}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: <= instead of <",
+      "run": "trap",
+      "trace": [0,4],
+      "bug": {
+        "key": "right",
+        "text": {
+          "plain": "    p and q are both bigger or equal: go right",
+          "python": "            node = node.right       # tested p >= node.val and q >= node.val",
+          "java": "            node = node.right;      // tested p >= node.val && q >= node.val",
+          "cpp": "            node = node->right;     // tested p >= node->val && q >= node->val",
+          "javascript": "      node = node.right;      // tested p >= node.val && q >= node.val"
+        }
+      },
+      "text": "For p = 2 and q = 4, the answer is 2 itself: a node counts as its own ancestor. With >=, at node 2 the test \"both bigger or equal\" is true, so the walk goes right past the answer and gives 3, which is not even above 2. Use strict < and >.",
+      "frames": [
+        {"line":"start","vars":[["p",2],["q",4]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","marks":{"t1":"lit","t4":"lit"}}]},
+        {"line":"left","vars":[["node",6],["p",2],["q",4],["go","left"]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t1":"lit","t4":"lit"}}]},
+        {"line":"right","vars":[["node",2],["p",2],["q",4],["go","right"]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t1","marks":{"t1":"lit","t4":"lit"}}]},
+        {"line":"left","vars":[["node",4],["p",2],["q",4],["go","left"]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t4","marks":{"t1":"lit","t4":"lit"}}]},
+        {"line":"split","vars":[["node",3],["p",2],["q",4],["answer",3]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"t0","v":6,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":8,"l":"t5","r":"t6"},{"id":"t3","v":0,"l":null,"r":null},{"id":"t4","v":4,"l":"t9","r":"t10"},{"id":"t5","v":7,"l":null,"r":null},{"id":"t6","v":9,"l":null,"r":null},{"id":"t9","v":3,"l":null,"r":null},{"id":"t10","v":5,"l":null,"r":null}],"root":"t0","cur":"t9","marks":{"t1":"lit","t4":"lit","t9":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Both smaller: go left. Both bigger: go right.",
+    "Otherwise this node is the answer.",
+    "Use strict < and >; a node is its own ancestor."
+  ],
+  "keyPoints": [
+    "In a BST, go left while both values are smaller and right while both are bigger.",
+    "The first node where they split, or that equals one of them, is the LCA.",
+    "Use strict comparisons: with <= the walk can step past the answer."
+  ],
+  "tryIt": {
+    "task": "Write lca_bst(tree, p, q): the BST is given level by level (null means no node) and built for you; p and q are different values in it. Give back the value of their lowest common ancestor. The starter has a classic bug.",
+    "fn": "lca_bst",
+    "params": [{"name":"tree","type":"long?[]"},{"name":"p","type":"long"},{"name":"q","type":"long"}],
+    "returns": "long",
+    "tests": [
+      [[[6,2,8,0,4,7,9,null,null,3,5],3,5],4],
+      [[[6,2,8,0,4,7,9,null,null,3,5],2,4],2],
+      [[[6,2,8,0,4,7,9,null,null,3,5],0,9],6]
+    ],
+    "hidden": [
+      [[[6,2,8,0,4,7,9,null,null,3,5],7,9],8],
+      [[[6,2,8,0,4,7,9,null,null,3,5],5,8],6],
+      [[[6,2,8,0,4,7,9,null,null,3,5],0,3],2],
+      [[[6,2,8,0,4,7,9,null,null,3,5],8,9],8],
+      [[[2,1],2,1],2]
+    ],
+    "starter": {
+      "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if not values or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef lca_bst(tree, p, q):\n    node = build(tree)\n    while node:\n        if p <= node.val and q <= node.val:\n            node = node.left\n        elif p >= node.val and q >= node.val:\n            node = node.right\n        else:\n            return node.val\n    return -1\n",
+      "javascript": "class Node {\n  constructor(val) { this.val = val; this.left = null; this.right = null; }\n}\n\nfunction build(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let i = 1;\n  while (queue.length && i < values.length) {\n    const node = queue.shift();\n    if (values[i] !== null) { node.left = new Node(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new Node(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction lcaBst(tree, p, q) {\n  let node = build(tree);\n  while (node) {\n    if (p <= node.val && q <= node.val) node = node.left;\n    else if (p >= node.val && q >= node.val) node = node.right;\n    else return node.val;\n  }\n  return -1;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node left, right;\n        Node(long val) { this.val = val; }\n    }\n\n    static Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long lcaBst(Long[] tree, long p, long q) {\n        Node node = build(tree);\n        while (node != null) {\n            if (p <= node.val && q <= node.val) node = node.left;\n            else if (p >= node.val && q >= node.val) node = node.right;\n            else return node.val;\n        }\n        return -1;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nNode* build(const vector<optional<long long>>& values) {\n    if (values.empty() || !values[0]) return nullptr;\n    Node* root = new Node(*values[0]);\n    queue<Node*> q;\n    q.push(root);\n    size_t i = 1;\n    while (!q.empty() && i < values.size()) {\n        Node* node = q.front();\n        q.pop();\n        if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n        i++;\n        if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n        i++;\n    }\n    return root;\n}\n\nclass Solution {\npublic:\n    long long lcaBst(vector<optional<long long>> tree, long long p, long long q) {\n        Node* node = build(tree);\n        while (node != nullptr) {\n            if (p <= node->val && q <= node->val) node = node->left;\n            else if (p >= node->val && q >= node->val) node = node->right;\n            else return node->val;\n        }\n        return -1;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if not values or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef lca_bst(tree, p, q):\n    node = build(tree)\n    while node:\n        if p < node.val and q < node.val:\n            node = node.left\n        elif p > node.val and q > node.val:\n            node = node.right\n        else:\n            return node.val\n    return -1\n",
+      "javascript": "class Node {\n  constructor(val) { this.val = val; this.left = null; this.right = null; }\n}\n\nfunction build(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let i = 1;\n  while (queue.length && i < values.length) {\n    const node = queue.shift();\n    if (values[i] !== null) { node.left = new Node(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new Node(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction lcaBst(tree, p, q) {\n  let node = build(tree);\n  while (node) {\n    if (p < node.val && q < node.val) node = node.left;\n    else if (p > node.val && q > node.val) node = node.right;\n    else return node.val;\n  }\n  return -1;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        long val;\n        Node left, right;\n        Node(long val) { this.val = val; }\n    }\n\n    static Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long lcaBst(Long[] tree, long p, long q) {\n        Node node = build(tree);\n        while (node != null) {\n            if (p < node.val && q < node.val) node = node.left;\n            else if (p > node.val && q > node.val) node = node.right;\n            else return node.val;\n        }\n        return -1;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nNode* build(const vector<optional<long long>>& values) {\n    if (values.empty() || !values[0]) return nullptr;\n    Node* root = new Node(*values[0]);\n    queue<Node*> q;\n    q.push(root);\n    size_t i = 1;\n    while (!q.empty() && i < values.size()) {\n        Node* node = q.front();\n        q.pop();\n        if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n        i++;\n        if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n        i++;\n    }\n    return root;\n}\n\nclass Solution {\npublic:\n    long long lcaBst(vector<optional<long long>> tree, long long p, long long q) {\n        Node* node = build(tree);\n        while (node != nullptr) {\n            if (p < node->val && q < node->val) node = node->left;\n            else if (p > node->val && q > node->val) node = node->right;\n            else return node->val;\n        }\n        return -1;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"(<=|>=)\\s*node"},
+        "text": "When p or q equals the node, the node itself is the answer. With <= or >= the walk goes past it. Use strict < and >."
+      }
+    ],
+    "hint": "Find the LCA of 2 and 4 by hand. Can a node be its own ancestor?"
+  },
+  "practice": ["binary-search-trees-e13","binary-search-trees-m11","binary-search-trees-m9"]
+}

@@ -170,10 +170,11 @@ describe('DSA, visually: connections to Coding practice', () => {
     for (const [id, t] of Object.entries(DSA_TOPIC)) expect(topics.has(t), id).toBe(true);
     for (const l of DSA_LESSONS) expect(DSA_TOPIC[l.id], l.id).toBe(l.topic);
   });
-  it('every Practise problem of a live lesson reviews a lesson that lists it (chapters 1 to 5 and 12 to 16)', () => {
+  it('every Practise problem of every lesson (all 16 chapters) reviews a lesson that lists it', () => {
     const byId = Object.fromEntries(DSA_LESSONS.map((l) => [l.id, l]));
     for (const [problem, id] of Object.entries(DSA_LINKS.review)) expect(byId[id]?.practice, problem).toContain(problem);
-    for (const l of DSA_LESSONS.filter((x) => x.chapter <= 5 || x.chapter >= 12)) for (const p of l.practice) expect(DSA_LINKS.review[p], p).toBeTruthy();
+    expect(DSA_LESSONS).toHaveLength(83);
+    for (const l of DSA_LESSONS) for (const p of l.practice) expect(DSA_LINKS.review[p], p).toBeTruthy();
   });
   it('a Coding practice topic lists its DSA lessons in order (See how it works), live ones linked inside nm7', () => {
     const graphs = codingTopicLessons('graphs-bfs-dfs');

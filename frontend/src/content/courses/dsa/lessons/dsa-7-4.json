@@ -1,0 +1,235 @@
+{
+  "id": "dsa-7-4",
+  "course": "dsa",
+  "chapter": 7,
+  "n": 4,
+  "title": "Rotated sorted list",
+  "minutes": 5,
+  "topic": "binary-search",
+  "goal": "Search a sorted list that was cut and turned round, using the fact that one half around mid is always still in order.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"rotatedSearch","input":{"a":[22,30,2,5,9,12,15,18],"target":9}},
+    "trap": {"algo":"rotatedSearch","input":{"a":[3,1],"target":1},"variant":"ltSorted"}
+  },
+  "race": {"mine":"Binary search","simple":"One by one","unit":"checks","other":5},
+  "code": {
+    "plain": [
+      ["start","low = first box, high = last box"],
+      [null,"While low is not past high:"],
+      ["mid","    mid = the middle"],
+      ["found","    a[mid] is the target: give back mid"],
+      ["leftSorted","    a[low] <= a[mid]: the left half low..mid is in order"],
+      ["left","        target inside it? high = mid - 1"],
+      ["right","        Not inside? low = mid + 1"],
+      ["rightSorted","    Otherwise the right half mid..high is in order"],
+      ["right2","        target inside it? low = mid + 1"],
+      ["left2","        Not inside? high = mid - 1"],
+      ["notfound","Not in the list: give back -1"]
+    ],
+    "python": [
+      [null,"def search_rotated(a, target):"],
+      ["start","    low, high = 0, len(a) - 1"],
+      [null,"    while low <= high:"],
+      ["mid","        mid = (low + high) // 2"],
+      [null,"        if a[mid] == target:"],
+      ["found","            return mid"],
+      ["leftSorted","        if a[low] <= a[mid]:"],
+      [null,"            if a[low] <= target < a[mid]:"],
+      ["left","                high = mid - 1"],
+      [null,"            else:"],
+      ["right","                low = mid + 1"],
+      ["rightSorted","        else:"],
+      [null,"            if a[mid] < target <= a[high]:"],
+      ["right2","                low = mid + 1"],
+      [null,"            else:"],
+      ["left2","                high = mid - 1"],
+      ["notfound","    return -1"]
+    ],
+    "java": [
+      [null,"int searchRotated(long[] a, long target) {"],
+      ["start","    int low = 0, high = a.length - 1;"],
+      [null,"    while (low <= high) {"],
+      ["mid","        int mid = (low + high) / 2;"],
+      ["found","        if (a[mid] == target) return mid;"],
+      ["leftSorted","        if (a[low] <= a[mid]) {"],
+      ["left","            if (a[low] <= target && target < a[mid]) high = mid - 1;"],
+      ["right","            else low = mid + 1;"],
+      ["rightSorted","        } else {"],
+      ["right2","            if (a[mid] < target && target <= a[high]) low = mid + 1;"],
+      ["left2","            else high = mid - 1;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["notfound","    return -1;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int searchRotated(vector<long long> a, long long target) {"],
+      ["start","    int low = 0, high = (int) a.size() - 1;"],
+      [null,"    while (low <= high) {"],
+      ["mid","        int mid = (low + high) / 2;"],
+      ["found","        if (a[mid] == target) return mid;"],
+      ["leftSorted","        if (a[low] <= a[mid]) {"],
+      ["left","            if (a[low] <= target && target < a[mid]) high = mid - 1;"],
+      ["right","            else low = mid + 1;"],
+      ["rightSorted","        } else {"],
+      ["right2","            if (a[mid] < target && target <= a[high]) low = mid + 1;"],
+      ["left2","            else high = mid - 1;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["notfound","    return -1;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function searchRotated(a, target) {"],
+      ["start","  let low = 0, high = a.length - 1;"],
+      [null,"  while (low <= high) {"],
+      ["mid","    const mid = Math.floor((low + high) / 2);"],
+      ["found","    if (a[mid] === target) return mid;"],
+      ["leftSorted","    if (a[low] <= a[mid]) {"],
+      ["left","      if (a[low] <= target && target < a[mid]) high = mid - 1;"],
+      ["right","      else low = mid + 1;"],
+      ["rightSorted","    } else {"],
+      ["right2","      if (a[mid] < target && target <= a[high]) low = mid + 1;"],
+      ["left2","      else high = mid - 1;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["notfound","  return -1;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Sorted, then turned",
+      "trace": [0,0],
+      "text": "This was the sorted list 2 5 9 12 15 18 22 30, cut after 18 and turned round, so 22 30 comes first. Plain binary search breaks here. Find 9.",
+      "frames": [
+        {"line":"start","vars":[["low",0],["high",7]],"checks":0,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":0,"high":7}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "One half is always in order",
+      "trace": [1,2],
+      "text": "mid = 3 holds 5. Is a[low] = 22 <= 5? No, so the cut is on the left and the right half 5 to 18 is in order (marked).",
+      "frames": [
+        {"line":"mid","vars":[["low",0],["high",7],["mid",3],["a[mid]",5]],"checks":1,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":0,"mid":3,"high":7},"scan":3}]},
+        {"line":"rightSorted","vars":[["mid",3],["high",7],["sorted half","right"],["target inside",true]],"checks":1,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":0,"mid":3,"high":7},"scan":3,"marks":{"3":"ok","4":"ok","5":"ok","6":"ok","7":"ok"}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Keep which half?",
+      "trace": [2,2],
+      "reveal": [3,3],
+      "text": "In the sorted half, a simple range check tells us whether 9 can be there: is 5 < 9 <= 18?",
+      "guess": {
+        "question": "9 is between 5 and 18. What is low after this step?",
+        "options": ["0","4","6"],
+        "answer": 1,
+        "right": "Yes. 9 is inside the sorted right half, so throw away the left: low = mid + 1 = 4.",
+        "wrong": "5 < 9 <= 18, so 9 must be in the right half. low = mid + 1 = 4.",
+        "verify": {"var":"low"}
+      },
+      "frames": [
+        {"line":"rightSorted","vars":[["mid",3],["high",7],["sorted half","right"],["target inside",true]],"checks":1,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":0,"mid":3,"high":7},"scan":3,"marks":{"3":"ok","4":"ok","5":"ok","6":"ok","7":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"right2","vars":[["low",4],["high",7]],"checks":1,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":4,"high":7},"out":[[0,3]]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Found in 3 checks",
+      "trace": [4,8],
+      "text": "mid = 5 holds 12. Now the left half 9 12 is in order and 9 fits in it, so high = 4. mid = 4 holds 9: found in 3 checks. One by one takes 5.",
+      "frames": [
+        {"line":"mid","vars":[["low",4],["high",7],["mid",5],["a[mid]",12]],"checks":2,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":4,"mid":5,"high":7},"out":[[0,3]],"scan":5}]},
+        {"line":"leftSorted","vars":[["low",4],["mid",5],["sorted half","left"],["target inside",true]],"checks":2,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":4,"mid":5,"high":7},"out":[[0,3]],"scan":5,"marks":{"4":"ok","5":"ok"}}]},
+        {"line":"left","vars":[["low",4],["high",4]],"checks":2,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":4,"high":4},"out":[[0,3],[5,7]]}]},
+        {"line":"mid","vars":[["low",4],["high",4],["mid",4],["a[mid]",9]],"checks":3,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":4,"mid":4,"high":4},"out":[[0,3],[5,7]],"scan":4}]},
+        {"line":"found","vars":[["mid",4],["a[mid]",9],["answer",4]],"checks":3,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":4,"mid":4,"high":4},"out":[[0,3],[5,7]],"found":4,"scan":4}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Still O(log n)",
+      "trace": [8,8],
+      "race": {"n":1000000,"mine":20,"other":1000000},
+      "text": "Each check still throws away half, because one half around mid is always in order and a range check on it decides where to go. About 20 checks for 1,000,000 numbers.",
+      "where": [
+        "A timetable that starts in the middle of the day",
+        "A circular log or buffer",
+        "Finding the cheapest price after a shift"
+      ],
+      "frames": [
+        {"line":"found","vars":[["mid",4],["a[mid]",9],["answer",4]],"checks":3,"views":[{"kind":"array","items":[22,30,2,5,9,12,15,18],"ptrs":{"low":4,"mid":4,"high":4},"out":[[0,3],[5,7]],"found":4,"scan":4}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: a[low] < a[mid]",
+      "run": "trap",
+      "trace": [0,4],
+      "bug": {
+        "key": "leftSorted",
+        "text": {
+          "plain": "    a[low] < a[mid]: the left half is in order",
+          "python": "        if a[low] < a[mid]:",
+          "java": "        if (a[low] < a[mid]) {",
+          "cpp": "        if (a[low] < a[mid]) {",
+          "javascript": "    if (a[low] < a[mid]) {"
+        }
+      },
+      "text": "In [3, 1], low and mid are both box 0. The left half is just 3, which is in order, but 3 < 3 is false, so the code thinks the right half is sorted, checks 3 < 1 <= 1, and throws the 1 away. Use a[low] <= a[mid].",
+      "frames": [
+        {"line":"start","vars":[["low",0],["high",1]],"checks":0,"views":[{"kind":"array","items":[3,1],"ptrs":{"low":0,"high":1}}]},
+        {"line":"mid","vars":[["low",0],["high",1],["mid",0],["a[mid]",3]],"checks":1,"views":[{"kind":"array","items":[3,1],"ptrs":{"low":0,"mid":0,"high":1},"scan":0}]},
+        {"line":"rightSorted","vars":[["mid",0],["high",1],["sorted half","right"],["target inside",false]],"checks":1,"views":[{"kind":"array","items":[3,1],"ptrs":{"low":0,"mid":0,"high":1},"scan":0,"marks":{"0":"ok","1":"ok"}}]},
+        {"line":"left2","vars":[["low",0],["high",-1]],"checks":1,"views":[{"kind":"array","items":[3,1],"ptrs":{},"out":[[0,1]]}]},
+        {"line":"notfound","vars":[["answer",-1]],"checks":1,"views":[{"kind":"array","items":[3,1],"ptrs":{},"out":[[0,1]]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "At every mid, one half is in order.",
+    "Range-check the target against that half.",
+    "Use a[low] <= a[mid] (equal when low == mid)."
+  ],
+  "keyPoints": [
+    "In a rotated sorted list, one half around mid is always in order.",
+    "Check if the target lies inside that half; keep it or throw it away.",
+    "Still about log n checks. Test a[low] <= a[mid], with the equals."
+  ],
+  "tryIt": {
+    "task": "Write search_rotated(nums, target): nums is a sorted list of different numbers, turned round at some point. Give back the index of target, or -1. The starter has a classic bug.",
+    "fn": "search_rotated",
+    "params": [{"name":"nums","type":"long[]"},{"name":"target","type":"long"}],
+    "returns": "long",
+    "tests": [[[[22,30,2,5,9,12,15,18],9],4],[[[4,5,6,7,0,1,2],0],4],[[[3,1],1],1]],
+    "hidden": [[[[1],0],-1],[[[1],1],0],[[[5,1,3],5],0],[[[5,1,3],3],2],[[[2,3,4,5,1],1],4],[[[],3],-1]],
+    "starter": {
+      "python": "def search_rotated(nums, target):\n    low, high = 0, len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[low] < nums[mid]:\n            if nums[low] <= target < nums[mid]:\n                high = mid - 1\n            else:\n                low = mid + 1\n        else:\n            if nums[mid] < target <= nums[high]:\n                low = mid + 1\n            else:\n                high = mid - 1\n    return -1\n",
+      "javascript": "function searchRotated(nums, target) {\n  let low = 0, high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) return mid;\n    if (nums[low] < nums[mid]) {\n      if (nums[low] <= target && target < nums[mid]) high = mid - 1;\n      else low = mid + 1;\n    } else {\n      if (nums[mid] < target && target <= nums[high]) low = mid + 1;\n      else high = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+      "java": "class Solution {\n    public long searchRotated(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[low] < nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) high = mid - 1;\n                else low = mid + 1;\n            } else {\n                if (nums[mid] < target && target <= nums[high]) low = mid + 1;\n                else high = mid - 1;\n            }\n        }\n        return -1;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long searchRotated(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[low] < nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) high = mid - 1;\n                else low = mid + 1;\n            } else {\n                if (nums[mid] < target && target <= nums[high]) low = mid + 1;\n                else high = mid - 1;\n            }\n        }\n        return -1;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def search_rotated(nums, target):\n    low, high = 0, len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[low] <= nums[mid]:\n            if nums[low] <= target < nums[mid]:\n                high = mid - 1\n            else:\n                low = mid + 1\n        else:\n            if nums[mid] < target <= nums[high]:\n                low = mid + 1\n            else:\n                high = mid - 1\n    return -1\n",
+      "javascript": "function searchRotated(nums, target) {\n  let low = 0, high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) return mid;\n    if (nums[low] <= nums[mid]) {\n      if (nums[low] <= target && target < nums[mid]) high = mid - 1;\n      else low = mid + 1;\n    } else {\n      if (nums[mid] < target && target <= nums[high]) low = mid + 1;\n      else high = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+      "java": "class Solution {\n    public long searchRotated(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[low] <= nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) high = mid - 1;\n                else low = mid + 1;\n            } else {\n                if (nums[mid] < target && target <= nums[high]) low = mid + 1;\n                else high = mid - 1;\n            }\n        }\n        return -1;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long searchRotated(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[low] <= nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) high = mid - 1;\n                else low = mid + 1;\n            } else {\n                if (nums[mid] < target && target <= nums[high]) low = mid + 1;\n                else high = mid - 1;\n            }\n        }\n        return -1;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"code":"nums\\[low\\]\\s*<\\s*nums\\[mid\\]"},
+        "text": "When low == mid the left half is one number, which is in order, but nums[low] < nums[mid] says no. Use nums[low] <= nums[mid]."
+      }
+    ],
+    "hint": "Trace [3, 1] with target 1 by hand: which half does the code think is in order?"
+  },
+  "practice": ["binary-search-e6","binary-search-m2","binary-search-m16"]
+}
