@@ -259,6 +259,46 @@ PRACTICE.update(
 )  # fmt: skip
 # ---- end A1 ----
 
+# ---- A2: Aptitude, visually, chapters 4 to 7 (15 lessons; aptitude-4-1 is in A1). Appended after A1's ids so
+# LESSONS["aptitude"] stays in course order once A1 adds chapters 0 to 3 before 4-1. ----
+LESSONS["aptitude"] = LESSONS["aptitude"] + (
+    "aptitude-4-2",
+    "aptitude-4-3",
+    "aptitude-4-4",
+    "aptitude-5-1",
+    "aptitude-5-2",
+    "aptitude-5-3",
+    "aptitude-5-4",
+    "aptitude-5-5",
+    "aptitude-6-1",
+    "aptitude-6-2",
+    "aptitude-6-3",
+    "aptitude-7-1",
+    "aptitude-7-2",
+    "aptitude-7-3",
+    "aptitude-7-4",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "aptitude-4-2": ("apt-time-work-m1", "apt-time-work-m31", "apt-time-work-m37"),
+        "aptitude-4-3": ("apt-time-work-e5", "apt-time-work-e38", "apt-time-work-m7"),
+        "aptitude-4-4": ("apt-time-work-e8", "apt-time-work-e37", "apt-time-work-m5"),
+        "aptitude-5-1": ("apt-time-speed-distance-e1", "apt-time-speed-distance-e2", "apt-time-speed-distance-e10"),
+        "aptitude-5-2": ("apt-time-speed-distance-e6", "apt-time-speed-distance-e32", "apt-time-speed-distance-m8"),
+        "aptitude-5-3": ("apt-time-speed-distance-e8", "apt-time-speed-distance-e15", "apt-time-speed-distance-e34"),
+        "aptitude-5-4": ("apt-time-speed-distance-e4", "apt-time-speed-distance-e5", "apt-time-speed-distance-e24"),
+        "aptitude-5-5": ("apt-time-speed-distance-e7", "apt-time-speed-distance-e12", "apt-time-speed-distance-e16"),
+        "aptitude-6-1": ("apt-interest-e1", "apt-interest-e3", "apt-interest-e5"),
+        "aptitude-6-2": ("apt-interest-e10", "apt-interest-e11", "apt-interest-e30"),
+        "aptitude-6-3": ("apt-interest-e12", "apt-interest-m18", "apt-interest-m36"),
+        "aptitude-7-1": ("apt-pnc-probability-e14", "apt-pnc-probability-e15", "apt-pnc-probability-e16"),
+        "aptitude-7-2": ("apt-pnc-probability-e1", "apt-pnc-probability-e13", "apt-pnc-probability-e26"),
+        "aptitude-7-3": ("apt-pnc-probability-e2", "apt-pnc-probability-e11", "apt-pnc-probability-e20"),
+        "aptitude-7-4": ("apt-pnc-probability-e5", "apt-pnc-probability-e6", "apt-pnc-probability-e22"),
+    }
+)  # fmt: skip
+# ---- end A2 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""
