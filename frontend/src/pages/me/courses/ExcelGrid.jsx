@@ -34,7 +34,7 @@ export function geometry(snap, view = {}) {
   const freeze = snap?.freeze || 0;
   const top = snap?.top || 0;
   const shown = [];
-  for (let r = 0; r < rows; r += 1) if (!hidden.has(r + 1) && !(freeze && r >= freeze && r < freeze + top)) shown.push(r);
+  for (let r = 0; r < rows; r += 1) if (!hidden.has(r + 1) && !(freeze ? r >= freeze && r < freeze + top : r < top)) shown.push(r);
   const ys = {};
   shown.forEach((r, i) => { ys[r] = HEAD_H + i * ROW_H; });
   return { cols, rows, widths, xs, shown, ys, width: x, height: HEAD_H + shown.length * ROW_H, freeze };

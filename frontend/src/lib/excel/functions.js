@@ -111,9 +111,9 @@ def('SUMPRODUCT', (vals) => {
   return total;
 }, { min: 1 });
 
-def('ROUND', ([x, d]) => roundHalf(N(x), I(d ?? 0)), { min: 1, max: 2, lift: true });
-def('ROUNDUP', ([x, d]) => { const f = 10 ** I(d ?? 0); const v = Number((Math.abs(N(x)) * f).toPrecision(15)); return (Math.sign(N(x)) * Math.ceil(v)) / f; }, { min: 1, max: 2, lift: true });
-def('ROUNDDOWN', ([x, d]) => { const f = 10 ** I(d ?? 0); const v = Number((Math.abs(N(x)) * f).toPrecision(15)); return (Math.sign(N(x)) * Math.floor(v)) / f; }, { min: 1, max: 2, lift: true });
+def('ROUND', ([x, d]) => roundHalf(N(x), I(d ?? 0)), { min: 2, max: 2, lift: true });
+def('ROUNDUP', ([x, d]) => { const f = 10 ** I(d ?? 0); const v = Number((Math.abs(N(x)) * f).toPrecision(15)); return (Math.sign(N(x)) * Math.ceil(v)) / f; }, { min: 2, max: 2, lift: true });
+def('ROUNDDOWN', ([x, d]) => { const f = 10 ** I(d ?? 0); const v = Number((Math.abs(N(x)) * f).toPrecision(15)); return (Math.sign(N(x)) * Math.floor(v)) / f; }, { min: 2, max: 2, lift: true });
 def('TRUNC', ([x, d]) => { const f = 10 ** I(d ?? 0); return Math.trunc(Number((N(x) * f).toPrecision(15))) / f; }, { min: 1, max: 2, lift: true });
 def('INT', ([x]) => Math.floor(N(x)), { min: 1, max: 1, lift: true });
 def('ABS', ([x]) => Math.abs(N(x)), { min: 1, max: 1, lift: true });
