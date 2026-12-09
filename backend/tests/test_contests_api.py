@@ -143,7 +143,7 @@ async def test_hidden_until_start_register_timer_and_board(make_client, outbox, 
     sh = (await b.get(f"{URL}/{cid}/share")).json()
     assert sh["text"] == "Rank 1 of 3 in the Weekly Coding Contest"
     card = await b.post("/api/me/shares", json={"kind": "contest", "item": cid})
-    assert card.status_code == 200, card.text
+    assert card.status_code == 201, card.text
 
 
 async def test_college_contests_are_not_public(make_client, outbox, db):

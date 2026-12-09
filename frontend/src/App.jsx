@@ -12,6 +12,7 @@ import { onSlow } from './services/http';
 import { reportError } from './lib/monitoring';
 import { rememberCode } from './lib/codeLink';
 import { isLandingSlug } from './lib/seo/landing';
+import './lib/contestsC2'; // C2: registers the Aptitude Sprint and SQL Challenge pages with the Contests page (kindPage)
 
 // Batch C item 26: while a page's file loads (the old page stays on screen meanwhile), a thin bar runs at the top.
 let loads = 0;
@@ -149,6 +150,7 @@ const MeLeaderboard = lazy(() => import('./pages/me/practice/Leaderboard'));
 const meCollegeContests = () => import('./pages/me/practice/CollegeContests'); // C4: contests from the student's college
 const MeCollegeContests = lazy(meCollegeContests);
 const MeCollegeContestRoom = named(meCollegeContests, 'CollegeContestRoom');
+const MeContestRecord = lazy(() => import('./pages/me/practice/ContestRecord')); // Contests C3: past contests, rating, badges
 const MeContests = lazy(() => import('./pages/me/practice/ContestsHome')); // Weekly Coding Contest (Sundays 8:00 to 9:30 pm IST)
 const MeContest = lazy(() => import('./pages/me/practice/ContestPage'));
 const MeContestProblem = lazy(() => import('./pages/me/practice/ContestProblem'));
@@ -162,6 +164,8 @@ const MeDaily = lazy(() => import('./pages/me/practice/DailyHome')); // Daily pr
 const MeMock = lazy(() => import('./pages/me/practice/MockHome')); // Mock company tests: the tests and my attempts
 const MeMockAttempt = lazy(() => import('./pages/me/practice/MockAttempt'));
 const MeMockFocus = lazy(() => import('./pages/me/practice/MockFocusLayout')); // a running mock test: no dashboard menu or bar
+const MeContestSprint = lazy(() => import('./pages/me/practice/ContestSprint')); // C2: the Aptitude Sprint (mock-test screen)
+const MeContestSql = lazy(() => import('./pages/me/practice/ContestSql')); // C2: the SQL Challenge (Problem page, SQL mode)
 const MeMockReport = lazy(() => import('./pages/me/practice/MockReport'));
 const MeOfferCheck = lazy(() => import('./pages/me/MeOfferCheck'));
 const MeFeedback = lazy(() => import('./pages/me/MeFeedback'));
@@ -564,6 +568,10 @@ export default function App() {
         <Route element={C(<MeMockFocus />)}>
           <Route path="/me/practice/mock/attempt/:id" element={<MeMockAttempt />} />
         </Route>
+        {/* C2: the Aptitude Sprint runs on the same focused mock-test screen */}
+        <Route element={C(<MeMockFocus />)}>
+          <Route path="/me/practice/contests/:id/sprint" element={<MeContestSprint />} />
+        </Route>
         <Route path="/me" element={C(<MeLayout />)}>
           <Route index element={<MeHome />} />
           <Route path="orders" element={<OrdersList />} />
@@ -602,6 +610,7 @@ export default function App() {
           <Route path="practice/leaderboard" element={<MeLeaderboard />} />
           <Route path="practice/college-contests" element={<MeCollegeContests />} />
           <Route path="practice/college-contests/:id" element={<MeCollegeContestRoom />} />
+          <Route path="practice/contests/past" element={<MeContestRecord />} />
           <Route path="practice/contests" element={<MeContests />} />
           <Route path="practice/contests/:cid" element={<MeContest />} />
           <Route path="practice/contests/:cid/:pid" element={<MeContestProblem />} />
@@ -615,6 +624,7 @@ export default function App() {
           <Route path="practice/sql/:id" element={<MeSqlProblem />} />
           <Route path="practice/mock" element={<MeMock />} />
           <Route path="practice/mock/report/:id" element={<MeMockReport />} />
+          <Route path="practice/contests/:id/sql" element={<MeContestSql />} />
           <Route path="playground/*" element={<Playground />} /> {/* the code playground inside the dashboard (pages/playground/pgBase.js) */}
           <Route path="offer-check" element={<MeOfferCheck />} />
           <Route path="feedback" element={<MeFeedback />} />

@@ -4,7 +4,7 @@
 // final result with "Rank N of M" to share (the share card sheet, with Send to nm7 friends) and the rules. After the
 // end the problems stay open in practise-after mode (no rank, no points) with their solutions.
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { MeCard } from '../kit';
 import { LIVE } from '../../../services/http';
@@ -57,7 +57,7 @@ export function ContestBoard({ cid, phase }) {
     );
   }
   const sub = phase === 'live' ? `Updated every ${REFRESH_SECONDS} seconds. Ties go to less total time.` : d?.final ? 'Final results.' : 'Results become final about 15 minutes after the end.';
-  return <MeCard title="Leaderboard" sub={sub} icon={<IcUsers />} testid="ct-board">{body}</MeCard>;
+  return <MeCard title="Leaderboard" sub={sub} icon={<IcUsers />} testid="ct-board" id="leaderboard">{body}</MeCard>;
 }
 
 /** My final result and "Rank N of M" to share (a card, or Send to nm7 friends inside the same sheet). */
@@ -96,6 +96,12 @@ export default function ContestPage() {
     return () => { on = false; };
   }, [cid, tick]);
   const c = d?.contest;
+  const { hash } = useLocation();
+  useEffect(() => { // #leaderboard or #problems (links from Past contests): scroll there once the contest is shown
+    if (!c || !hash) return;
+    const el = document.getElementById(hash.slice(1));
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'start' });
+  }, [c?.id, hash]); // eslint-disable-line react-hooks/exhaustive-deps
   const left = useCountdown(c ? (c.phase === 'live' ? c.secondsLeft : c.secondsToStart) : 0, reload);
   const back = <Link className="px-back" to={PATH}><IcArrowLeft size={16} />Contests</Link>;
   if (!LIVE) return <div className="stack g16">{back}<MeHead title="Contest" sub="Contests need your Nm7 account." /></div>;
@@ -116,7 +122,7 @@ export default function ContestPage() {
       </div>
       {d.practice && <p className="small ct-practice" data-testid="ct-practice">The contest has ended. Practise the problems and read the solutions: nothing you submit now changes ranks or points.</p>}
       <MyResult cid={cid} result={d.result} />
-      <MeCard title="Problems" icon={<IcTrophy />} testid="ct-problems">
+      <MeCard title="Problems" icon={<IcTrophy />} testid="ct-problems" id="problems">
         <ProblemList cid={cid} problems={d.problems} linked={c.phase !== 'upcoming' && (c.registered || d.practice)} />
       </MeCard>
       <ContestBoard cid={cid} phase={c.phase} />

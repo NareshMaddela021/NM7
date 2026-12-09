@@ -176,6 +176,9 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out.update(await social_shares.erase(db, user_id))  # share cards (their photos and images) and milestones offered
     out.update(await social_friends.erase(db, user_id))  # friends, messages, blocks, reports, challenges: both sides
     out.update(await social_leaderboards.erase(db, user_id))  # my rows in the weekly leaderboard snapshots
+    from app.contests import record as contest_record
+
+    out.update(await contest_record.erase(db, user_id))  # Contests C3: my contest rating, its history and badges
     from app.contests import service as contests
 
     out.update(await contests.erase(db, user_id))  # contest registrations, submissions, results and flags about me

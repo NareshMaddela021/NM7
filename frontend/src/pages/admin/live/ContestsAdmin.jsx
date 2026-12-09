@@ -19,6 +19,8 @@ export const LANG_LABEL = { python: 'Python 3', javascript: 'JavaScript', java: 
 export const STATUS = { draft: 'Draft (hidden)', published: 'Published', finalising: 'Finalising', final: 'Final' };
 export const PHASE = { upcoming: 'Upcoming', live: 'Live', ended: 'Ended', final: 'Final', draft: 'Draft' };
 const enc = encodeURIComponent;
+/** Kinds whose problems come only from Import from file (the form writes coding problems): C2's Sprint and SQL. */
+export const IMPORT_ONLY = ['aptitude', 'sql'];
 
 /** "2026-12-13T20:00" (a datetime-local value, this computer's clock) to ms; NaN when empty. */
 export const localToMs = (v) => (v ? new Date(v).getTime() : NaN);
@@ -156,7 +158,7 @@ function Preview({ cid }) {
   return (
     <Loading st={st}>{(d) => (
       <ol className="stack g8" data-testid="ad-cn-preview">
-        {d.problems.map((p) => p && <li key={p.id} className="well small"><strong>{p.letter}. {p.title}</strong> · {p.samples.length} samples · {p.hiddenCount} hidden tests<p className="xs" style={{ whiteSpace: 'pre-wrap' }}>{p.statement}</p></li>)}
+        {d.problems.map((p) => p && <li key={p.id} className="well small"><strong>{p.letter}. {p.title || `${p.points} points`}</strong>{p.options ? ` · ${p.options.length} options` : ` · ${(p.samples || []).length} samples · ${p.hiddenCount || 0} hidden tests`}<p className="xs" style={{ whiteSpace: 'pre-wrap' }}>{p.statement}</p></li>)}
       </ol>
     )}</Loading>
   );
@@ -207,13 +209,13 @@ function One({ cid, onBack }) {
             <ol className="stack g8" style={{ paddingLeft: 18 }}>
               {d.problems.map((p) => (
                 <li key={p.id} className="well small stack g4" data-testid="ad-cn-prob">
-                  <span><strong>{p.title}</strong> · {p.level} · {p.points} points · {p.samples.length} samples · {p.hidden.length} hidden · id {p.id}</span>
+                  <span><strong>{p.title}</strong> · {p.source && p.source !== 'coding' ? `${p.source} · ` : ''}{p.level} · {p.points} points · {(p.samples || []).length} samples · {(p.hidden || []).length} hidden · id {p.id}</span>
                   <span data-testid="ad-cn-valid">{p.validated.ok ? `Validated (${Object.keys(p.validated.languages).map((k) => LANG_LABEL[k] || k).join(', ') || p.validated.by})` : `Not validated${p.validated.note ? `: ${p.validated.note}` : ''}`}</span>
                   {Object.entries(p.validated.languages || {}).filter(([, r]) => r.verdict !== 'accepted').map(([k, r]) => <span key={k} className="error xs">{LANG_LABEL[k] || k}: {r.verdict}, {r.passed} of {r.total}</span>)}
                   {p.issues.map((x) => <span key={x} className="error xs">{x}</span>)}
                   {editable && (
                     <span className="row g8">
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setForm(p)}>Edit</button>
+                      {(p.source || 'coding') === 'coding' && <button type="button" className="btn btn-outline btn-sm" onClick={() => setForm(p)}>Edit</button>}
                       <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => act(`/problems/${enc(p.id)}`, 'DELETE', undefined, 'Problem removed')}>Remove</button>
                     </span>
                   )}
@@ -222,7 +224,7 @@ function One({ cid, onBack }) {
             </ol>
             {editable && !form && (
               <div className="row g8" style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                <button type="button" className="btn btn-outline" onClick={() => setForm('new')} data-testid="ad-cn-addp">Write a problem</button>
+                {!IMPORT_ONLY.includes(c.kind) && <button type="button" className="btn btn-outline" onClick={() => setForm('new')} data-testid="ad-cn-addp">Write a problem</button>}
                 <label className="small stack g4">Or pick one from a past contest (its id)<input className="input" value={pickId} onChange={(e) => setPickId(e.target.value)} placeholder="coding-2026-12-13:p1" /></label>
                 <button type="button" className="btn btn-ghost" disabled={busy || !pickId.trim()} onClick={() => act('/problems', 'POST', { fromProblem: pickId.trim() }, 'Problem added')}>Pick</button>
                 {draft && <label className="btn btn-outline" title="A JSON file you keep outside the repository (it is public)">Import from file<input type="file" accept=".json,application/json" hidden disabled={busy} onChange={(e) => { importFile(e.target.files[0]); e.target.value = ''; }} data-testid="ad-cn-import" /></label>}

@@ -200,13 +200,19 @@ def _problem_doc(p: ProblemIn) -> dict[str, Any]:
     return d
 
 
-def read_upload(data: Any) -> list[dict[str, Any]]:
+def max_problems(c: dict[str, Any] | None) -> int:
+    """How many problems a contest may hold: MAX_PROBLEMS, or more when its kind needs more (the Aptitude Sprint's 30)."""
+    kind = K.KINDS.get((c or {}).get("kind") or "")
+    return max(MAX_PROBLEMS, kind.problems if kind else 0)
+
+
+def read_upload(data: Any, most: int = MAX_PROBLEMS) -> list[dict[str, Any]]:
     """An uploaded problems file, checked in memory like importer.read_file. Raises ImportRefused with every issue."""
     problems = data.get("problems") if isinstance(data, dict) else None
     if not isinstance(problems, list) or not problems:
         raise IM.ImportRefused('The file needs {"problems": [...]} with at least one problem.')
-    if len(problems) > MAX_PROBLEMS:
-        raise IM.ImportRefused(f"A contest has at most {MAX_PROBLEMS} problems.")
+    if len(problems) > most:
+        raise IM.ImportRefused(f"A contest has at most {most} problems.")
     issues: list[str] = []
     keys: set[str] = set()
     for i, q in enumerate(problems):
@@ -323,10 +329,10 @@ async def edit(cid: str, body: ContestEdit, request: Request, db: DB, auth: Admi
 async def add_problem(
     cid: str, body: AddProblemIn, request: Request, db: DB, auth: AdminAuth("jobs")
 ) -> dict[str, Any]:
-    await _editable(db, cid)
+    c = await _editable(db, cid)
     order = await db[CONTEST_PROBLEMS].count_documents({"contest_id": cid})
-    if order >= MAX_PROBLEMS:
-        raise ApiError(400, "too_many", "A contest has at most 10 problems.")
+    if order >= max_problems(c):
+        raise ApiError(400, "too_many", f"A contest has at most {max_problems(c)} problems.")
     if body.from_problem:
         src = await db[CONTEST_PROBLEMS].find_one({"_id": body.from_problem})
         if not src or src["contest_id"] == cid:
@@ -334,6 +340,8 @@ async def add_problem(
         doc = {k: v for k, v in src.items() if k not in ("_id", "contest_id", "order", "created_at", "updated_at")}
         doc["picked_from"] = src["_id"]
     elif body.problem:
+        if RU.own_page(c):  # the form writes coding problems; other sources come in through Import from file
+            raise ApiError(400, "source", "Add this contest's problems with Import from file.")
         doc = {**_problem_doc(body.problem), "source": "coding", "validated": {"ok": False}}
     else:
         raise ApiError(400, "problem", "Write a problem or pick one.")
@@ -362,6 +370,9 @@ async def edit_problem(
     await _editable(db, cid)
     if not body.problem:
         raise ApiError(400, "problem", "Send the problem.")
+    old = await db[CONTEST_PROBLEMS].find_one({"_id": pid, "contest_id": cid}, {"source": 1})
+    if old and (old.get("source") or "coding") != "coding":  # the form is for coding problems only
+        raise ApiError(400, "source", "Change this problem by importing it again from a file.")
     r = await db[CONTEST_PROBLEMS].update_one({"_id": pid, "contest_id": cid},
                                               {"$set": {**_problem_doc(body.problem), "validated": {"ok": False}, "updated_at": now()}})  # fmt: skip
     if not r.matched_count:
@@ -382,12 +393,16 @@ async def delete_problem(cid: str, pid: str, request: Request, db: DB, auth: Adm
 
 @admin.post("/{cid}/import")
 async def import_file(cid: str, body: ImportIn, request: Request, db: DB, auth: AdminAuth("jobs")) -> dict[str, Any]:
-    await SV.contest_or_404(db, cid, admin=True)
+    c = await SV.contest_or_404(db, cid, admin=True)
+    most = max_problems(c)
     try:
-        problems = read_upload(body.data)
+        problems = read_upload(body.data, most)
+        kind = K.KINDS.get(c.get("kind") or "")
+        if kind and RU.own_page(c) and any((q.get("source") or "coding") != kind.source for q in problems):
+            raise IM.ImportRefused(f'The {kind.label} takes only problems with "source": "{kind.source}".')
         have = {p["_id"] for p in await SV.problems_of(db, cid)}
-        if len(have | {f"{cid}:{str(q['key']).strip()}" for q in problems}) > MAX_PROBLEMS:
-            raise IM.ImportRefused(f"A contest has at most {MAX_PROBLEMS} problems; remove some first.")
+        if len(have | {f"{cid}:{str(q['key']).strip()}" for q in problems}) > most:
+            raise IM.ImportRefused(f"A contest has at most {most} problems; remove some first.")
         out = await IM.import_problems(db, cid, problems, replace=body.replace)
     except IM.ImportRefused as e:
         raise ApiError(400, "import", str(e)[:2000]) from e

@@ -273,6 +273,11 @@ CONTEST_REGISTRATIONS = "contest_registrations"  # Contests, _id = contest:user:
 CONTEST_SUBMISSIONS = "contest_submissions"  # Contests: one per Submit (code, verdict, time); practice ones marked
 CONTEST_ENTRIES = "contest_entries"  # Contests, _id = contest:user: the final result row (rank, score, solved, time)
 CONTEST_FLAGS = "contest_flags"  # Contests: copy-check flags for Admin review (Keep / Disqualify with a reason)
+CONTEST_RATINGS = "contest_ratings"  # Contests C3, _id = user: the contest rating now (Elo from 1200), contests rated
+CONTEST_RATING_HISTORY = (
+    "contest_rating_history"  # Contests C3, _id = contest:user: rating before / after one rated contest, rank
+)
+CONTEST_BADGES = "contest_badges"  # Contests C3, _id = user:badge:contest: Top 10%, Top 100, 4-week contest streak
 LEARN_PROGRESS = "learn_progress"  # Phase 6 S2, _id = user:role: courses ticked, the project sent, verified at
 DAILY_REPORTS = "daily_reports"  # Admin → Daily report: one snapshot per IST day (_id "YYYY-MM-DD"), 30-day trends
 COLLECTOR_RUNS = "collector_runs"  # the job collector's run reports (_id = its runId): counts, reasons, ok / error
@@ -511,6 +516,9 @@ COLLECTIONS = (
     CONTEST_SUBMISSIONS,
     CONTEST_ENTRIES,
     CONTEST_FLAGS,
+    CONTEST_RATINGS,
+    CONTEST_RATING_HISTORY,
+    CONTEST_BADGES,
     OFFER_CHECKS,
     INTERVIEW_REVIEWS,
     PROGRAMS,
@@ -798,6 +806,17 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("contest_id", ASCENDING), ("state", ASCENDING)]),
         IndexModel("users"),
         IndexModel("created_at"),
+    ],
+    CONTEST_RATINGS: [IndexModel("updated_at")],
+    CONTEST_RATING_HISTORY: [
+        IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]),
+        IndexModel("contest_id"),
+        IndexModel("at"),
+    ],
+    CONTEST_BADGES: [
+        IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]),
+        IndexModel("contest_id"),
+        IndexModel("at"),
     ],
     OFFER_CHECKS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],
     INTERVIEW_REVIEWS: [IndexModel([("user_id", ASCENDING), ("at", DESCENDING)])],

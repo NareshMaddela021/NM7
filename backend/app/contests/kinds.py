@@ -20,6 +20,12 @@ here, so a new kind is one register() call in its own module and no change to th
                  "rated"           bool, default True: Kind.rated; a rating PR skips unrated kinds
                  "path"            the student pages' path ("/me/practice/college-contests"), default
                                    "/me/practice/contests": the reminder email links to {path}/{contest id}
+               and two flags:
+                 "page"            the kind runs on its own pages (C2: "sprint", "sql"): the generic problem, Run and
+                                   Submit routes answer 404 for it (rules.own_page), and its contest takes only
+                                   problems of the kind's own source (the publish gate)
+                 "hidden_verdicts" bool: while the contest is not over, no "solved", score or board row is shown
+                                   (rules.hides_verdicts; the Aptitude Sprint)
 
 RESERVED names the kinds later PRs add, so nothing else takes those keys meanwhile.
 """
@@ -127,5 +133,6 @@ CODING = register(
         minutes=WEEKLY_CODING.minutes,
         problems=4,
         title=_coding_title,
+        extra={"rated": True},  # C3: the contest rating (app/contests/rating.py is_rated)
     )
 )
