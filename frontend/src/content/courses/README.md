@@ -302,3 +302,31 @@ pick lessons (`dsaLessonsForText`). Daily practice's Today's lesson, Home's Cont
 latest lesson done) and Learning paths (a DSA step: chapters 1 to 5, 6 to 11, 12 to 16) work for DSA. The DSA course
 page suggests Programming basics first to a student with no coding solves (a note, never a lock). Coordinator
 Practice page and Admin Courses list DSA lessons. Links only ever go to live lessons inside nm7.
+
+# Aptitude, visually (course `aptitude`)
+
+Chapters count from 0 (`"firstChapter": 0` in course.json), so ids are `aptitude-<chapter>-<n>` and Chapter 0 is
+Number basics. A lesson is plain JSON in `aptitude/lessons/` with `"scene": "apt"`; there is no code per lesson.
+
+- **newWords**: 1 to 5 `{ word, means }`, shown as the New words list at the top of the lesson.
+- **Glossary** (`aptitude/glossary/*.json`): each method or term, the words that name it and the lesson that teaches
+  it. `lib/lessons/apt/fromZero.test.js` fails when a step, Guess, tracker line, Shortcut panel line, recap, key point,
+  New word or Try it text uses a word before its lesson (whole words, any case). The `allow` list holds the few
+  plain-English phrases that contain a term ("multiple choice"), each with a reason. Where it's used boxes may point
+  ahead and are not checked. A teaching lesson must list its term in New words.
+- **Steps**: `view` (a scene: with a `kind` it replaces the picture, without one it changes the picture before),
+  `play: { "<path>": [from, to, by?] }` animates one value, a Guess has `verify` (the scene value its answer must
+  equal, checked in tests) and `reveal: { view?, play? }`, `shortcut: { name, args, short, long }` opens the Shortcut
+  vs long way panel (both ways are worked out by the method and must agree), `where: [...]` is Where it's used.
+- **Scenes** (`lib/lessons/apt/scenes/*.js`, drawn by `pages/me/courses/apt/scenes/*Views.jsx`): bars, ratio,
+  change, numbers (multiples, factors, groups, cycle, digits, area, grid), levels, ages, alligation, wall, tank, move,
+  money, count, family, compass, seats, chart. Every number shown is computed from the view's data.
+- **Methods** (`lib/lessons/apt/methods/*.js`): each returns `{ answer, unit, text, short, long, check }`.
+- **Try it**: a timed question (about 45 s, never blocks), a number or `options`, `wrong: [{ value | option, text }]`
+  for common wrong answers, a `hint`, and a `method` whose shortcut working is shown after a right answer.
+- **Practise**: 3 Placement aptitude question ids. A lesson is done once one of them is answered right on the topic
+  page (checked on the server from aptitude_answers). Topics the 26-topic bank lacks have small course-only sets in
+  `content/aptitude/extra/` in the same format (not part of the 2,700, no points).
+
+New scenes and methods are new files: both folders are loaded with `import.meta.glob`, so the shared engine is not
+edited.
