@@ -13,6 +13,7 @@ import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell, { readFolded, saveFolded } from '../../components/AppShell';
 import { useMedia } from '../../lib/useMedia';
+import { isProblemPage, shownFolded } from '../../lib/practiceFit';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
 import { IcArrowUp, IcBell, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPanelLeft, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
@@ -180,10 +181,20 @@ export default function MeLayout() {
   const friendsUnread = useFriendsUnread(); // Messages -> Friends (live only)
   const unread = unreadCount(me) + friendsUnread;
   const [more, setMore] = useState(false);
-  const [folded, setFolded] = useState(() => readFolded(SIDE_KEY));
-  const fold = (v) => { setFolded(v); saveFolded(SIDE_KEY, v); };
+  const [savedFold, setSavedFold] = useState(() => readFolded(SIDE_KEY));
   const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
   const { pathname, search, hash } = useLocation();
+  // a practice problem page folds the menu to icons by itself (the editor gets the width); the menu button there opens
+  // it again for this visit only, and the person's saved "Collapse menu" choice for other pages is never changed
+  const onProblem = isProblemPage(pathname);
+  const [pageFold, setPageFold] = useState(null);
+  const [wasProblem, setWasProblem] = useState(onProblem);
+  if (wasProblem !== onProblem) { setWasProblem(onProblem); setPageFold(null); }
+  const folded = shownFolded(savedFold, onProblem, pageFold);
+  const fold = (v) => {
+    if (onProblem) { setPageFold(v); return; }
+    setSavedFold(v); saveFolded(SIDE_KEY, v);
+  };
   const autoOn = useSiteFlags().autoApply;
   const student = useAuth().user?.activeRole === 'student';
   const role = student ? 'student' : 'seeker';

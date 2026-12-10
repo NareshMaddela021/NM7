@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // nm7 Courses, How the web works and APIs: the course page (chapters from 0) and a real web lesson on the same lesson
 // page: New words at the top, Step through on the network scene (address bar with the lock, boxes, the step's
-// messages, On the wire with the method, status and header names marked, the timing bar), the Guess and Trap steps,
+// messages, On the wire with the method, status and header names marked, the timing bar), the Guess and Common mistake steps,
 // Try it on the request tester (the practice API is stubbed: fake answers only) with the nudge, the 404 hint and the
 // right answer, Practise with 3 API tasks and the linked Networking and security questions, and the lesson completing
 // once a task is solved. Reduced motion is on, so every step shows its end state and no timers run.
@@ -44,12 +44,19 @@ const store = await import('../../../lib/lessons/store');
 
 let host; let root;
 const q = (id) => host.querySelector(`[data-testid="${id}"]`);
-const click = async (id) => { await act(async () => { q(id).click(); }); };
+/** Waits until the course's own pieces (scene, Try it, Practise: loaded per course) have arrived. */
+const settle = async () => {
+  for (let i = 0; i < 2000 && host.querySelector('.cx-wait-part'); i += 1) {
+    await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+  }
+};
+const click = async (id) => { await act(async () => { q(id).click(); }); await settle(); };
 const ready = async (sel) => {
   for (let i = 0; i < 2000 && !host.querySelector(sel); i += 1) {
     await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
   }
   if (!host.querySelector(sel)) throw new Error(`the page never showed ${sel}`);
+  await settle();
 };
 const show = async (path, sel = '[data-testid="cx-label"], [role="alert"]') => {
   await act(async () => {
@@ -110,7 +117,7 @@ describe('the web course on the Courses pages', () => {
 });
 
 describe('the reference lesson on the lesson page', () => {
-  it('shows New words, then Step through on the network scene, Guess, Trap and timing', async () => {
+  it('shows New words, then Step through on the network scene, Guess, Common mistake and timing', async () => {
     await show('/me/courses/web/web-3-1');
     expect(q('cx-crumbs').textContent).toContain('Chapter 3');
     expect(q('cx-crumbs').textContent).toContain('Lesson 1 of 3');
@@ -144,7 +151,7 @@ describe('the reference lesson on the lesson page', () => {
     expect(q('wx-wire-response').querySelector('.wx-status').textContent).toBe('200');
     expect(q('wx-page').querySelectorAll('.wx-card')).toHaveLength(4);
     await click('cx-next');
-    expect(q('cx-label').textContent).toBe('Trap');
+    expect(q('cx-label').textContent).toBe('Common mistake');
     expect(q('wx-wire-response').querySelector('.wx-status').getAttribute('data-c')).toBe('4');
     await click('cx-next');
     expect(q('wx-timing-total').textContent).toBe('About 180 ms so far');
