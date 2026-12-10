@@ -13,7 +13,7 @@ the scope here. Staff access is read on every request, so removing someone takes
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
-from fastapi import Depends, Path
+from fastapi import Depends, Path, Request
 
 from app.admin.roles import can as admin_can
 from app.auth.deps import Auth, get_auth
@@ -113,6 +113,10 @@ class Scope:
     org_id: str | None = None  # None: every organization (the admin console)
     group_ids: list[str] | None = None  # None: every group of the organization
     staff_id: str | None = None
+    # PR D (department coordinators, app/orgs/coord.py): None = every department; else only students whose
+    # department (branch) is one of these. perms: a coordinator's switches (None for everyone else).
+    departments: list[str] | None = None
+    perms: dict[str, bool] | None = None
 
     @property
     def is_staff(self) -> bool:
@@ -145,6 +149,12 @@ class Scope:
             out.update(by="staff", role=self.role)
         return {**out, **extra}
 
+    def can(self, perm: str) -> bool:
+        """A coordinator permission switch (readiness, plans, tests, drives, billing); app/orgs/coord.py."""
+        from app.orgs import coord
+
+        return coord.can(self, perm)
+
     async def group(self, db, group_id: str) -> dict[str, Any]:
         """A group inside the scope, or 404."""
         g = await db[ORG_GROUPS].find_one({"_id": group_id})
@@ -171,7 +181,24 @@ async def active_staff(db, user_id: str, org_id: str) -> dict[str, Any] | None:
     return await db[ORG_STAFF].find_one({"org_id": org_id, "user_id": user_id, "status": "active"})
 
 
-async def org_scope(db: DB, auth: Annotated[Auth, Depends(get_auth)], org_id: str = Path(max_length=64)) -> Scope:
+def staff_scope(st: dict[str, Any], actor_id: str | None = None) -> Scope:
+    """The Scope of one active org_staff row (the portal, and the coordinator's own Monday email)."""
+    from app.orgs import coord
+
+    return Scope(
+        actor_id=actor_id or st.get("user_id") or "",
+        role=st["role"],
+        org_id=st["org_id"],
+        group_ids=st.get("group_ids"),
+        staff_id=st["_id"],
+        departments=coord.departments_of(st),
+        perms=coord.perms_of(st),
+    )
+
+
+async def org_scope(
+    db: DB, request: Request, auth: Annotated[Auth, Depends(get_auth)], org_id: str = Path(max_length=64)
+) -> Scope:
     """/api/org/{org_id}/…: this organization's staff (or the super-admin). Everyone else: 404."""
     org = await db[ORGANIZATIONS].find_one({"_id": org_id}, {"status": 1})
     if not org:
@@ -181,9 +208,11 @@ async def org_scope(db: DB, auth: Annotated[Auth, Depends(get_auth)], org_id: st
     st = await active_staff(db, auth.user.id, org_id)
     if not st or org.get("status") == "archived" or st["role"] == "reviewer":
         raise NOT_FOUND  # reviewers use /api/review/{org_id} only: their assigned students, nothing else
-    return Scope(
-        actor_id=auth.user.id, role=st["role"], org_id=org_id, group_ids=st.get("group_ids"), staff_id=st["_id"]
-    )
+    scope = staff_scope(st, auth.user.id)
+    from app.orgs import coord
+
+    coord.check_request(scope, request.method, request.url.path)  # PR D: switches and department-limited areas
+    return scope
 
 
 AdminScope = Annotated[Scope, Depends(admin_scope)]

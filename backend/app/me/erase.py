@@ -308,7 +308,8 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
         {"user_id": user_id},
         {
             "$set": {"status": "removed", "email": "", "email_lc": f"{tag}@deleted.invalid", "user_id": None},
-            "$unset": {"readiness_weekly_off": ""},  # Plan C (C5): my weekly readiness email choice
+            # Plan C (C5): my weekly readiness email choice; PR D: my departments, name and permission switches
+            "$unset": {"readiness_weekly_off": "", "departments": "", "perms": "", "name": ""},
         },
     )
     await db[USERS].update_one(

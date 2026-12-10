@@ -272,7 +272,9 @@ async def consenting_students(db, scope: Scope, group_ids: list[str] | None = No
     # and the account is there and not disabled (as on the college Dashboard)
     ok = {u["_id"] async for u in db[USERS].find({"_id": {"$in": [r["user_id"] for r in rows]}, "disabled_at": None},
                                                 {"_id": 1})}  # fmt: skip
-    return [r for r in rows if r["user_id"] in ok]
+    from app.orgs import coord
+
+    return coord.limit_rows(scope, [r for r in rows if r["user_id"] in ok])  # PR D: a coordinator's departments only
 
 
 async def latest_snapshots(db, uids: list[str], day: str) -> dict[str, dict[str, Any]]:
