@@ -22,6 +22,7 @@ Levels follow the order inside a topic (easy to harder): the first 40% Easy, the
   python3 scripts/basics/build.py --verify        # CI: re-run every solution; exit 1 if anything fails or differs
   python3 scripts/basics/build.py --self-test     # the output comparison and the harness (compare_cases.json)
   python3 scripts/basics/build.py --python-only   # Python alone (the topic files); the langs files are left as they are
+  python3 scripts/basics/build.py --seeds         # set and dict programs: same result with hash seeds 0 to 20
 
 C, C++, Java and JavaScript: scripts/basics/langs/NN-<topic>.py gives each problem in the four languages (kit.X), and
 each language's Learn lines, example and 5 checkpoint questions. Every solution is compiled and run on the Python
@@ -30,7 +31,7 @@ its own output and its own text); Fix it and Change it starters must fail a test
 use Python words (PY_ONLY); a predict question's right option is what the code prints. Java's public class Main
 comes first. CI runs this in its own job (.github/workflows/tests.yml, basics-langs) with a cache of the runs.
 
-Standard library only. CI runs --verify --python-only through the frontend tests (src/content/basics/basics.test.js)
+Standard library only. CI runs --verify --python-only and --seeds through the frontend tests (src/content/basics/basics.test.js)
 and the full --verify in the basics-langs job.
 """
 
@@ -166,13 +167,19 @@ real.write(out)
 """
 
 
-def run(code, inputs, files=None, harness_text=None):
+# -I would also ignore PYTHONHASHSEED (it implies -E), so a set of strings came out in a new order on every run and
+# a starter that prints a set could pass by luck. The child gets a clean environment instead, with -s (no user
+# site-packages) and -P (no script folder on sys.path), and a fixed hash seed.
+ISOLATE = ["-s", "-P"] if sys.version_info >= (3, 11) else ["-s"]
+
+
+def run(code, inputs, files=None, harness_text=None, seed=0):
     """[{out, error}] per input, or {"error": ...} when the code does not compile."""
     cases = [{"in": i, **({"files": files} if files else {})} for i in inputs]
     job = json.dumps({"harness": harness_text or harness(), "code": code, "cases": cases})
-    env = {"PATH": os.environ.get("PATH", ""), "PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1"}
+    env = {"PATH": os.environ.get("PATH", ""), "PYTHONHASHSEED": str(seed), "PYTHONDONTWRITEBYTECODE": "1"}
     try:
-        r = subprocess.run([sys.executable, "-I", "-c", DRIVER], input=job, capture_output=True, text=True,
+        r = subprocess.run([sys.executable, *ISOLATE, "-c", DRIVER], input=job, capture_output=True, text=True,
                            timeout=TIMEOUT, env=env)  # fmt: skip
     except subprocess.TimeoutExpired:
         return {"error": f"took longer than {TIMEOUT} seconds"}
@@ -664,9 +671,81 @@ def self_test():
     return 0 if not bad else 1
 
 
+# Code that builds a set or a dict (or prints a hash or an id): a set of strings comes out in a new order with every
+# hash seed, so these programs are run again with seeds 1 to 20 (--seeds).
+UNORDERED = re.compile(
+    r"\b(set|frozenset|dict|hash|id)\(|\{\s*(\"[^\"]*\"|'[^']*'|-?\d+)\s*[,:}]|\{\}|\{[^{}\n]*\bfor\b|\.(add|keys|values|items)\("
+)
+SEEDS = range(1, 21)
+
+
+def seed_check():
+    """For every Python program that uses a set or a dict: the solution prints the same with every hash seed (its
+    expected output can never depend on luck) and a Fix it or Change it starter fails a test with every seed (it
+    can never pass by luck). Also the predict-the-output checkpoint code and the Learn example."""
+    h = harness()
+    jobs = []  # (where, code, inputs, files, expected outputs or None, must fail)
+    for tid, _, _ in TOPICS:
+        mod = runpy.run_path(str(source_of(tid)))
+        for k, src in enumerate(mod["PROBLEMS"]):
+            where = f"{tid} #{k + 1} ({src['title']})"
+            starter = src["starter"] or ""
+            if not (UNORDERED.search(src["solution"]) or UNORDERED.search(starter)):
+                continue
+            jobs.append((f"{where} solution", src["solution"], src["tests"], src.get("files"), False))
+            if src["type"] in ("fix", "change"):
+                jobs.append((f"{where} starter", starter, src["tests"], src.get("files"), src["solution"]))
+        for j, q in enumerate(mod["CHECKPOINT"]):
+            if q["kind"] == "predict" and UNORDERED.search(q["code"]):
+                jobs.append((f"{tid} checkpoint {j + 1}", q["code"], [""], None, False))
+        if UNORDERED.search(mod["EXAMPLE"]):
+            jobs.append((f"{tid} example", mod["EXAMPLE"], [mod.get("EXAMPLE_INPUT", "")], mod.get("EXAMPLE_FILES"), False))
+
+    def letters(text):
+        return sorted(re.sub(r"\s", "", norm(text)))
+
+    def one(job):
+        where, code, inputs, files, sol = job
+        base = run(sol or code, inputs, files, h)
+        if isinstance(base, dict):
+            return f"{where}: does not run: {base['error']}"
+        if not sol:
+            for seed in SEEDS:
+                rows = run(code, inputs, files, h, seed)
+                if isinstance(rows, dict) or [r["out"] for r in rows] != [b["out"] for b in base]:
+                    return f"{where}: prints something else with hash seed {seed}, so its output depends on luck"
+            return None
+        outs = []
+        for seed in (0, *SEEDS):
+            rows = run(code, inputs, files, h, seed)
+            if isinstance(rows, dict):
+                return None  # does not compile: fails with every seed
+            if all(not r["error"] and compare(b["out"], r["out"])[0] for b, r in zip(base, rows)):
+                return f"{where}: passes every test with hash seed {seed}, so it can pass by luck"
+            outs.append(rows)
+        # a starter whose output changes with the seed and is only the right output in another order (the same
+        # characters on every test) fails here by luck alone: some other seed would print the right order
+        if len({json.dumps(o) for o in outs}) > 1:
+            for rows in outs:
+                if all(not r["error"] and letters(r["out"]) == letters(b["out"]) for b, r in zip(base, rows)):
+                    return f"{where}: prints the right output in an order that changes with the hash seed, so it can pass by luck"
+        return None
+
+    with cf.ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+        bad = [e for e in pool.map(one, jobs) if e]
+    for e in bad:
+        print("FAIL", e)
+    if bad:
+        return 1
+    print(f"set and dict programs give the same result with every hash seed ({len(jobs)} checked, seeds 0 to {SEEDS[-1]})")
+    return 0
+
+
 def main(argv):
     if "--self-test" in argv:
         return self_test()
+    if "--seeds" in argv:
+        return seed_check()
     verify = "--verify" in argv
     py_only = "--python-only" in argv
     only = [a for a in argv if not a.startswith("--")]
