@@ -1,7 +1,7 @@
 // LinkedIn on My dashboard (latest score, top 3 fixes, Re-check; "Create your LinkedIn" for Path 2), the prompt
 // after a resume download in the builder, and "Delete my LinkedIn data" in settings. Desktop and 390 px.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, TEST_PERSON, email, login, seed, downloadThrough } from './helpers.mjs';
+import { API, PASSWORD, TEST_PERSON, email, login, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
 const api = (page, path, init = {}) => page.evaluate(async ([base, p, i]) => {
@@ -75,9 +75,7 @@ for (const [label, opts] of SIZES) {
       await expect.poll(async () => (await api(page, '/api/me/resumes')).length).toBe(1);
       const [cur] = await api(page, '/api/me/resumes');
       await api(page, `/api/me/resumes/${cur.id}`, { method: 'PATCH', body: JSON.stringify({ data: { ...structuredClone(TEST_PERSON), personal: { ...TEST_PERSON.personal, email: mail } } }) });
-      await page.goto('/builder');
-      await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-      await page.reload();
+      await openBuildEditor(page);
       await expect(page.getByTestId('save-status')).toHaveText('All changes saved', { timeout: 15_000 });
       await expect(page.getByTestId('li-nudge')).toHaveCount(0);
       await downloadThrough(page, () => page.getByRole('button', { name: 'Download PDF' }).first().click(), { timeout: 30_000 });

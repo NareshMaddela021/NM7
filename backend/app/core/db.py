@@ -270,6 +270,7 @@ READINESS_REMINDERS = "readiness_reminders"  # Plan C (C3): readiness reminder e
 SPRINTS = "college_sprints"  # Plan C (C4): drive prep sprints, kind "sprint": company label, drive date, the day plan
 SPRINT_STUDENTS = "college_sprint_students"  # Plan C (C4), _id = sprint:user: who a sprint is assigned to
 READINESS_WEEKLY = "readiness_weekly"  # Plan C (C5), _id = org:ISO week: the college's Monday email (counts only)
+PROMPT_CHALLENGES = "prompt_challenges"  # nm7 Practice, _id = user:challenge: best score, its tokens and prompt
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
 SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
@@ -529,6 +530,7 @@ COLLECTIONS = (
     API_PRACTICE,
     EXCEL_TASKS,
     PROMPT_ANSWERS,
+    PROMPT_CHALLENGES,
     SHARE_CARDS,
     SHARE_CARD_IMAGES,
     FRIENDSHIPS,
@@ -814,6 +816,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     SPRINTS: [IndexModel([("org_id", ASCENDING), ("drive_date", ASCENDING)])],
     SPRINT_STUDENTS: [IndexModel("user_id"), IndexModel("plan_id"), IndexModel("ends_at")],
     READINESS_WEEKLY: [IndexModel([("week", ASCENDING), ("org_id", ASCENDING)]), IndexModel("created_at")],
+    PROMPT_CHALLENGES: [
+        IndexModel("user_id"),
+        IndexModel([("challenge", ASCENDING), ("user_id", ASCENDING)]),  # a challenge's board (one college at a time)
+        IndexModel("updated_at"),
+    ],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)

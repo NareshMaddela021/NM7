@@ -1,0 +1,2257 @@
+{
+  "role": "ml-engineer",
+  "title": "ML Engineer",
+  "line": "Train, ship and watch models in production: prompts for everyday machine learning engineering work.",
+  "challenges": [
+    {
+      "id": "ml-e01",
+      "level": "easy",
+      "title": "Read a learning curve",
+      "company": "Lotusgrid Retail (a made-up grocery chain)",
+      "scenario": "At Lotusgrid Retail you train a demand model and paste the train and validation loss from each epoch. Your lead wants a quick label for how training went.",
+      "output": "Label, then a short note",
+      "outputExample": "Overfitting - val loss rises after epoch 4; use early stopping at epoch 4.",
+      "samples": ["Epochs 1-10: train loss 0.90 to 0.12; validation loss 0.88 to 0.41, lowest at epoch 4 (0.35) then rising", "Epochs 1-10: train loss 1.20 to 0.95; validation loss 1.22 to 0.97; both still falling slowly"],
+      "hidden": ["Train 0.30 to 0.29, val 0.31 to 0.30", "Train loss NaN from epoch 3", "Train 0.5 to 0.05, val 0.5 to 0.9", "Only 2 epochs logged", "Val loss lower than train loss all the way", "Train 0.8 to 0.2, val 0.8 to 0.21"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the labels",
+          "hint": "List the labels: Overfitting, Underfitting, Good fit.",
+          "concepts": [["overfitting", "overfit"], ["underfitting", "underfit"], ["good fit", "fits well", "well fitted", "balanced"]]
+        },
+        {
+          "id": "compare",
+          "text": "Asks to compare train and validation loss",
+          "hint": "Ask it to compare train loss with validation loss.",
+          "concepts": [["train", "training"], ["validation", "val", "dev"]]
+        },
+        {
+          "id": "fix",
+          "text": "Asks for one fix",
+          "hint": "Ask for one fix to try next, such as early stopping or more data.",
+          "concepts": [["fix", "next step", "try next", "remedy", "suggest", "early stopping", "regularisation", "regularization"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Unclear)",
+          "hint": "Say what to reply when the input is unclear or missing: Unclear.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["unclear", "not enough", "cannot tell"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (20 words)",
+          "hint": "Give a length limit: at most 20 words.",
+          "concepts": [["20"], ["word", "words"]]
+        }
+      ],
+      "reference": "Compare train and validation loss and label it Overfitting, Underfitting or Good fit, with one fix to try next (like early stopping), in up to 20 words. If unsure, say Unclear.",
+      "refTokens": 44
+    },
+    {
+      "id": "ml-e02",
+      "level": "easy",
+      "title": "Explain a training error in one line",
+      "company": "Pebblecrest Health (a made-up diagnostics lab)",
+      "scenario": "At Pebblecrest Health a training job keeps failing overnight. You paste the last lines of the error log and want the cause and a fix, not a long story.",
+      "output": "Cause - Fix",
+      "outputExample": "GPU memory full at batch 128 - lower batch_size to 32 or resize images to 256",
+      "samples": ["RuntimeError: CUDA out of memory. Tried to allocate 2.00 GiB (GPU 0; 15.7 GiB total capacity; 14.1 GiB already allocated). batch_size=128, image size 512", "ValueError: Input 0 of layer dense is incompatible: expected shape (None, 64), found shape (None, 63)"],
+      "hidden": ["FileNotFoundError: data/train.csv", "KeyError: 'label'", "Loss is nan after step 200, lr=0.5", "ModuleNotFoundError: No module named 'sklearn'", "Killed (exit code 137)", "Warning only: deprecated argument"],
+      "mustHaves": [
+        {
+          "id": "cause",
+          "text": "Asks for the root cause",
+          "hint": "Ask for the root cause of the error.",
+          "concepts": [["cause", "root cause", "why it fails", "reason"]]
+        },
+        {
+          "id": "fix",
+          "text": "Asks for a concrete fix",
+          "hint": "Ask for one concrete fix, such as a smaller batch size.",
+          "concepts": [["fix", "solution", "resolve", "change", "remedy"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Say to use plain words a junior can follow.",
+          "concepts": [["plain", "simple", "junior", "beginner", "fresher", "no jargon"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Need more log)",
+          "hint": "Say what to reply when the input is unclear or missing: Need more log.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["more log", "more lines", "need more", "full log", "more context"]]
+        }
+      ],
+      "reference": "Give the root cause and one concrete fix for this error on one line, in plain words a fresher follows. If unsure, say Need more log.",
+      "refTokens": 31
+    },
+    {
+      "id": "ml-e03",
+      "level": "easy",
+      "title": "Choose a data split",
+      "company": "Sunmarsh Logistics (a made-up courier company)",
+      "scenario": "Sunmarsh Logistics wants to predict late deliveries. You describe the dataset and want a sensible way to split it into train, validation and test sets.",
+      "output": "Three percentages and one line on how to split",
+      "outputExample": "70 / 15 / 15 - split by delivery date, oldest for training",
+      "samples": ["120,000 deliveries from Jan 2024 to Jun 2025, one row per delivery, label late yes or no (9% late)", "4,000 rows of driver profiles, one row per driver, label quit within 90 days (30% yes)"],
+      "hidden": ["2,00,000 rows, many rows per customer", "300 rows only", "Sensor readings every minute for 2 years", "Images of parcels, 50,000", "1% positive label", "Data from 3 cities, model for a new 4th city"],
+      "mustHaves": [
+        {
+          "id": "split",
+          "text": "Asks for train, validation and test",
+          "hint": "Ask for train, validation and test shares.",
+          "concepts": [["train"], ["validation", "val", "dev"], ["test", "holdout", "hold out"]]
+        },
+        {
+          "id": "time",
+          "text": "Asks to split by time when data is dated",
+          "hint": "Say to split by time (older for training) when rows have dates.",
+          "concepts": [["time", "date", "chronological", "older", "newer", "latest", "time based"]]
+        },
+        {
+          "id": "strat",
+          "text": "Asks to keep the label balance",
+          "hint": "Say to stratify so each split keeps the same share of the label.",
+          "concepts": [["stratify", "stratified", "same ratio", "same share", "label balance", "class balance", "same proportion"]]
+        },
+        {
+          "id": "leak",
+          "text": "Warns about leakage between splits",
+          "hint": "Warn to keep the same customer or driver out of two splits (no leakage).",
+          "concepts": [["leak", "leakage", "group", "same customer", "same driver", "overlap", "groupkfold"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        }
+      ],
+      "reference": "Suggest train, validation and test shares for this data with a short reason. Split by time if rows are dated, stratify to keep the label share, and keep the same customer out of two splits to avoid leakage.",
+      "refTokens": 45
+    },
+    {
+      "id": "ml-e04",
+      "level": "easy",
+      "title": "Name a model version",
+      "company": "Ironleaf Finance (a made-up lending app)",
+      "scenario": "Ironleaf Finance keeps many model files and nobody knows which is which. You describe a new model and want a version tag that follows the team rule.",
+      "output": "One tag, nothing else",
+      "outputExample": "credit-score-gbm-20250314-v2",
+      "samples": ["Model: credit score, gradient boosting, trained 2025-03-14, data until Feb 2025, 2nd retrain this year", "Model: fraud alert, logistic regression, trained 2025-11-02, first version"],
+      "hidden": ["Model: churn, trained yesterday", "Model: no name given", "Model: price, retrain 12", "Model: ocr, deep learning, 2025-07-01", "Model: risk, hotfix of v3", "Model: two models in one file"],
+      "mustHaves": [
+        {
+          "id": "parts",
+          "text": "Lists the parts of the tag",
+          "hint": "List the parts: model name, algorithm, train date, version number.",
+          "concepts": [["name"], ["algorithm", "algo", "model type"], ["date"], ["version", "v1", "number"]]
+        },
+        {
+          "id": "case",
+          "text": "Sets lower case with hyphens",
+          "hint": "Say lower case words joined by hyphens.",
+          "concepts": [["lower case", "lowercase", "small letters"], ["hyphen", "hyphens", "dash", "dashes", "kebab"]]
+        },
+        {
+          "id": "dateformat",
+          "text": "Sets the date format",
+          "hint": "Give the date format YYYYMMDD.",
+          "concepts": [["yyyymmdd", "yyyy mm dd", "yyyy-mm-dd"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (unknown)",
+          "hint": "Say what to reply when the input is unclear or missing: unknown.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["unknown"]]
+        }
+      ],
+      "reference": "Make a version tag: name, algorithm, date (YYYYMMDD), version number, lower case joined by hyphens. If a part is missing, use unknown. Output only the tag.",
+      "refTokens": 40
+    },
+    {
+      "id": "ml-e05",
+      "level": "easy",
+      "title": "Turn a metric log line into JSON",
+      "company": "Corallane Media (a made-up news app)",
+      "scenario": "At Corallane Media each training run prints a log line. You want it turned into a record the experiment tracker can store.",
+      "output": "One object with run id, metric names and values",
+      "outputExample": "{\"run_id\": 4471, \"epoch\": 12, \"metrics\": {\"acc\": 0.913, \"f1\": 0.874, \"loss\": 0.231}}",
+      "samples": ["[run 4471] epoch=12 acc=0.913 f1=0.874 loss=0.231 time=14m", "[run 4472] epoch=3 auc=0.81 loss=0.552"],
+      "hidden": ["[run 4473] crashed", "[run 4474] acc=91.3%", "epoch=5 acc=0.9 (no run id)", "[run 4475] f1=0.7 f1=0.72", "[run 4476] acc=n/a", "[run 4477] precision=0.8 recall=0.6"],
+      "mustHaves": [
+        {
+          "id": "json",
+          "text": "Asks for JSON with the right keys",
+          "hint": "Ask for JSON with exactly these keys: run_id, epoch, metrics.",
+          "concepts": [["json"], ["run_id", "run id"], ["epoch", "epoch"], ["metrics", "metrics"]]
+        },
+        {
+          "id": "numbers",
+          "text": "Asks for numbers, not text",
+          "hint": "Say values must be numbers, not strings.",
+          "concepts": [["number", "numbers", "numeric", "float", "not string", "not strings", "not text"]]
+        },
+        {
+          "id": "null",
+          "text": "Says what to do with missing values",
+          "hint": "Say to use null for a missing value.",
+          "concepts": [["null"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Return JSON with keys run_id, epoch, metrics (name to value). Values as numbers, null if missing. Use only the given log; output only the JSON.",
+      "refTokens": 34
+    },
+    {
+      "id": "ml-e06",
+      "level": "easy",
+      "title": "Write a docstring for a predict function",
+      "company": "Bluefinch Insurance (a made-up insurer)",
+      "scenario": "Code review at Bluefinch Insurance asks for a docstring on every public function. You paste a predict function and want a short, correct docstring.",
+      "output": "A Python docstring",
+      "outputExample": "\"\"\"Score one claim for fraud. Args: features: claim fields.\"\"\"",
+      "samples": ["def predict(features: dict, threshold: float = 0.5) returning dict: loads model.pkl, returns {'claim_fraud': bool, 'score': float}", "def batch_predict(df: pd.DataFrame) returning pd.Series: returns probability of churn per row; raises ValueError if columns missing"],
+      "hidden": ["def predict(x): ...", "def score(text: str) returning float", "def predict(images: list) returning list[str]", "def explain(row: dict) returning dict", "def warmup() returning None", "def predict(features, model=None)"],
+      "mustHaves": [
+        {
+          "id": "args",
+          "text": "Asks to document the arguments",
+          "hint": "Ask it to describe each argument.",
+          "concepts": [["args", "arguments", "parameters", "params"]]
+        },
+        {
+          "id": "returns",
+          "text": "Asks to document the return value",
+          "hint": "Ask it to describe the return value.",
+          "concepts": [["returns", "return value", "return"]]
+        },
+        {
+          "id": "raises",
+          "text": "Asks to document errors",
+          "hint": "Ask it to list errors raised, if any.",
+          "concepts": [["raises", "errors", "exceptions", "exception"]]
+        },
+        {
+          "id": "style",
+          "text": "Names a docstring style",
+          "hint": "Name a style, such as NumPy style.",
+          "concepts": [["numpy style", "numpy", "google style", "numpydoc", "rest", "sphinx"]]
+        },
+        {
+          "id": "noinvent",
+          "text": "Says not to guess behaviour",
+          "hint": "Say to describe only what the code shows, not guess.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data", "what the code shows", "only what the code", "code shows"]]
+        }
+      ],
+      "reference": "Write a NumPy style docstring: one summary line, args, return value, raises (errors). Describe only what the code shows; do not guess.",
+      "refTokens": 32
+    },
+    {
+      "id": "ml-e07",
+      "level": "easy",
+      "title": "Pick a scaler for each feature",
+      "company": "Mangrove Energy (a made-up solar company)",
+      "scenario": "Mangrove Energy is training a model on panel sensor data. You paste the feature profile and want the right scaling choice for each feature.",
+      "output": "Feature | Scaler | Reason",
+      "outputExample": "voltage | standard | normal shape, no outliers",
+      "samples": ["voltage: roughly normal, no outliers; daily_kwh: skewed with large spikes; panel_age_years: 0 to 15; is_cleaned: 0 or 1", "temp_c: -2 to 48; dust_index: many outliers; site_id: 40 values"],
+      "hidden": ["humidity: 0 to 100", "price: very skewed", "flag: yes/no", "latitude, longitude", "count_errors: mostly 0", "model is a decision tree"],
+      "mustHaves": [
+        {
+          "id": "scalers",
+          "text": "Names the scaler options",
+          "hint": "Name options: standard, min-max, robust scaler.",
+          "concepts": [["standard", "standardise", "standardize", "z score", "zscore"], ["min max", "minmax", "normalise", "normalize"], ["robust"]]
+        },
+        {
+          "id": "skip",
+          "text": "Says when not to scale",
+          "hint": "Say binary flags, ids and tree models need no scaling.",
+          "concepts": [["no scaling", "not scale", "don't scale", "do not scale", "skip", "leave as is", "none"]]
+        },
+        {
+          "id": "outliers",
+          "text": "Mentions outliers",
+          "hint": "Say robust scaling suits features with outliers.",
+          "concepts": [["outlier", "outliers", "spikes", "extreme"]]
+        },
+        {
+          "id": "fit",
+          "text": "Says to fit on train data only",
+          "hint": "Say to fit the scaler on the training data only.",
+          "concepts": [["fit"], ["train", "training"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "For each feature, pick standard, min-max or robust scaling (robust for outliers), or no scaling for flags and ids. Fit on training data only. Table: Feature | Scaler | Reason.",
+      "refTokens": 41
+    },
+    {
+      "id": "ml-e08",
+      "level": "easy",
+      "title": "Write a request schema for a model API",
+      "company": "Quillstone Realty (a made-up property portal)",
+      "scenario": "Quillstone Realty is putting its price model behind an API. You list the input fields and want a request model that rejects bad input early.",
+      "output": "Python class code",
+      "outputExample": "class PriceRequest(BaseModel): area_sqft: int = Field(ge=100, le=20000)",
+      "samples": ["Fields: area_sqft (int, 100 to 20000), bedrooms (int, 0 to 10), city (one of Pune, Nagpur, Indore), has_parking (bool)", "Fields: listing_id (string), photos (list of urls, at most 20), floor (int, can be negative for basement)"],
+      "hidden": ["Fields: price (float)", "Fields: none given", "Fields: pincode (6 digits)", "Fields: age (int, optional)", "Fields: amenities (list of strings)", "Fields: email"],
+      "mustHaves": [
+        {
+          "id": "lib",
+          "text": "Names pydantic",
+          "hint": "Say to use pydantic.",
+          "concepts": [["pydantic", "basemodel", "base model"]]
+        },
+        {
+          "id": "types",
+          "text": "Asks for field types",
+          "hint": "Ask for a type on every field.",
+          "concepts": [["type", "types", "typed", "type hints"]]
+        },
+        {
+          "id": "bounds",
+          "text": "Asks for limits on values",
+          "hint": "Ask for allowed ranges and choices (min, max, allowed values).",
+          "concepts": [["range", "ranges", "min", "max", "limit", "limits", "bound", "bounds", "allowed values", "constraint", "constraints", "validate", "validation"]]
+        },
+        {
+          "id": "optional",
+          "text": "Says how to mark optional fields",
+          "hint": "Say how to mark optional fields with a default.",
+          "concepts": [["optional", "default", "defaults"]]
+        },
+        {
+          "id": "code",
+          "text": "Asks for code only",
+          "hint": "Ask for the code only.",
+          "concepts": [["code only", "only code", "only the code", "just the code", "no explanation", "nothing else"]]
+        }
+      ],
+      "reference": "Write a pydantic BaseModel for these fields with types, ranges and allowed values as constraints, and optional fields with a default. Code only.",
+      "refTokens": 29
+    },
+    {
+      "id": "ml-e09",
+      "level": "easy",
+      "title": "Sort pipeline failures",
+      "company": "Tamarind Telecom (a made-up mobile operator)",
+      "scenario": "Tamarind Telecom runs dozens of ML jobs each night. You paste one failure message and want it sorted so it reaches the right person.",
+      "output": "One label",
+      "outputExample": "Data",
+      "samples": ["Job churn_train failed: column 'tenure_days' not found in input table", "Job score_daily failed: connection timed out to feature store after 3 retries"],
+      "hidden": ["AssertionError in test_preprocess", "Disk quota exceeded", "Row count 0 in today's partition", "Job succeeded with warnings", "TypeError in feature_utils.py line 88", "Unknown exit code 1"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the labels",
+          "hint": "List the labels: Data, Code, Infra.",
+          "concepts": [["data"], ["code", "bug"], ["infra", "infrastructure", "platform", "network"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Unknown)",
+          "hint": "Say what to reply when the input is unclear or missing: Unknown.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["unknown"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one label only",
+          "hint": "Say exactly one label.",
+          "concepts": [["one label", "single label", "1 label", "only one", "just one", "exactly one"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        },
+        {
+          "id": "rule",
+          "text": "Defines each label",
+          "hint": "Define each label, such as Data = missing or bad input.",
+          "concepts": [["missing", "schema", "column", "input table", "bad input"], ["timeout", "time out", "connection", "disk", "memory", "server"]]
+        }
+      ],
+      "reference": "Give exactly one label: Data (missing column, schema or bad input), Code (bug in our code), Infra (timeout, connection, disk, memory). If none fits, Unknown. No extra text.",
+      "refTokens": 43
+    },
+    {
+      "id": "ml-e10",
+      "level": "easy",
+      "title": "Explain latency numbers simply",
+      "company": "Velvetcress Foods (a made-up food delivery app)",
+      "scenario": "The product manager at Velvetcress Foods saw 'p50 40 ms, p95 380 ms' on the model dashboard and asked if that is bad. You want a short plain answer.",
+      "output": "Under 50 words",
+      "outputExample": "Half of requests finish in 40 ms, but 1 in 20 users waits 380 ms, almost double the 200 ms target.",
+      "samples": ["Recommendation model: p50 40 ms, p95 380 ms, p99 1.2 s, target under 200 ms", "ETA model: p50 12 ms, p95 25 ms, target under 100 ms"],
+      "hidden": ["p50 300 ms, target 100 ms", "Only average latency 90 ms", "p99 5 s once a day", "p95 rose from 50 to 150 ms this week", "p50 and p95 both 20 ms", "No target given"],
+      "mustHaves": [
+        {
+          "id": "percentile",
+          "text": "Asks to explain p50 and p95",
+          "hint": "Ask it to explain what p50 and p95 mean.",
+          "concepts": [["p50", "median", "percentile", "half of"], ["p95", "95", "slowest"]]
+        },
+        {
+          "id": "target",
+          "text": "Asks to compare with the target",
+          "hint": "Ask it to compare with the target.",
+          "concepts": [["target", "goal", "sla", "slo", "budget"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Say plain words for a non-technical manager.",
+          "concepts": [["plain", "simple", "non technical", "non-technical", "manager", "no jargon"]]
+        },
+        {
+          "id": "users",
+          "text": "Asks what users feel",
+          "hint": "Ask what this means for users.",
+          "concepts": [["user", "users", "customer", "customers", "people", "experience"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (50 words)",
+          "hint": "Give a length limit: at most 50 words.",
+          "concepts": [["50"], ["word", "words"]]
+        }
+      ],
+      "reference": "Explain p50 and p95 latency in plain words for a non-technical manager, compare with the target, and say what users feel. Under 50 words.",
+      "refTokens": 34
+    },
+    {
+      "id": "ml-e11",
+      "level": "easy",
+      "title": "Write a unit test for a cleaning function",
+      "company": "Saffronvale Textiles (a made-up garment maker)",
+      "scenario": "At Saffronvale Textiles the feature code has no tests. You paste a small preprocessing function and want a pytest file that checks it.",
+      "output": "Python test code",
+      "outputExample": "@pytest.mark.parametrize('raw, want', [('S', 'S'), (' small ', 'S'), ('xl', None)])",
+      "samples": ["def clean_size(s): maps 'S', 'small', ' s ' to 'S'; 'M', 'medium' to 'M'; 'L', 'large' to 'L'; anything else to None", "def to_kg(value, unit): converts grams and kg to kg as float; raises ValueError for any other unit"],
+      "hidden": ["def clip_age(x): clips to 18..80", "def fill_city(c): blank to 'Unknown'", "def parse_date(s): dd-mm-yyyy to date", "def bucket_income(x): 4 buckets", "def lower_strip(s)", "def safe_divide(a, b): 0 when b is 0"],
+      "mustHaves": [
+        {
+          "id": "lib",
+          "text": "Names pytest",
+          "hint": "Say to use pytest.",
+          "concepts": [["pytest", "py test"]]
+        },
+        {
+          "id": "cases",
+          "text": "Asks for normal and edge cases",
+          "hint": "Ask for normal cases and edge cases such as empty or odd input.",
+          "concepts": [["edge case", "edge cases", "corner case", "empty", "blank", "boundary"]]
+        },
+        {
+          "id": "param",
+          "text": "Asks for parametrised tests",
+          "hint": "Ask to use parametrize to keep it short.",
+          "concepts": [["parametrize", "parametrise", "parameterize", "parameterise", "parametrized"]]
+        },
+        {
+          "id": "error",
+          "text": "Asks to test errors",
+          "hint": "Ask to test that bad input raises the right error.",
+          "concepts": [["raises", "error", "errors", "exception"]]
+        },
+        {
+          "id": "code",
+          "text": "Asks for code only",
+          "hint": "Ask for the code only.",
+          "concepts": [["code only", "only code", "only the code", "just the code", "no explanation", "nothing else"]]
+        }
+      ],
+      "reference": "Write pytest tests for this function: normal cases and edge cases (empty, blank, odd input) using parametrize, and a test that bad input raises the right error. Code only.",
+      "refTokens": 38
+    },
+    {
+      "id": "ml-e12",
+      "level": "easy",
+      "title": "Write a training config file",
+      "company": "Harborpine Shipping (a made-up port operator)",
+      "scenario": "At Harborpine Shipping each training run is set by a config file. You describe the run in words and want the file written.",
+      "output": "A YAML file",
+      "outputExample": "data:\n  path: data/delays_2025.parquet\n  target: delayed",
+      "samples": ["Train a container delay classifier: data at data/delays_2025.parquet, target delayed, gradient boosting with 400 trees, depth 6, learning rate 0.05, seed 42, 5 folds", "Train a crane fault model: data at s3 path not decided yet, random forest 200 trees, seed 7"],
+      "hidden": ["Neural net, 20 epochs, batch 64", "No seed given", "Two targets", "Learning rate as a range 0.01 to 0.1", "Class weights balanced", "Use GPU if available"],
+      "mustHaves": [
+        {
+          "id": "format",
+          "text": "Names YAML",
+          "hint": "Say to write YAML.",
+          "concepts": [["yaml", "yml"]]
+        },
+        {
+          "id": "sections",
+          "text": "Asks for clear sections",
+          "hint": "Ask for sections: data, model, training.",
+          "concepts": [["data"], ["model"], ["training", "train"]]
+        },
+        {
+          "id": "seed",
+          "text": "Asks for a fixed seed",
+          "hint": "Ask to include a fixed random seed.",
+          "concepts": [["seed", "random state", "random_state"]]
+        },
+        {
+          "id": "todo",
+          "text": "Says what to do with unknown values",
+          "hint": "Say to write TODO for any value not given.",
+          "concepts": [["todo", "to do", "tbd", "placeholder"], ["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous", "not given", "unknown"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write a YAML config with sections data, model and training, including the random seed. Put TODO for any value not given. Output only the YAML.",
+      "refTokens": 30
+    },
+    {
+      "id": "ml-e13",
+      "level": "easy",
+      "title": "Pick an evaluation metric",
+      "company": "Neemwood Pharma (a made-up medicine distributor)",
+      "scenario": "Interns at Neemwood Pharma always report accuracy. You describe a modelling task and want the metric that actually fits it.",
+      "output": "Metric - why, in one line",
+      "outputExample": "Recall - missing a fake costs more than a false alarm, and fakes are rare",
+      "samples": ["Task: flag fake prescription uploads; 0.5% are fake; missing a fake is costly", "Task: predict how many boxes a pharmacy orders next week"],
+      "hidden": ["Task: rank 10 products for each pharmacy", "Task: 3 classes, balanced", "Task: forecast with many zero weeks", "Task: detect expired stock from photos", "Task: spam vs not spam, 50/50", "Task: estimate delivery time in hours"],
+      "mustHaves": [
+        {
+          "id": "options",
+          "text": "Names metric options",
+          "hint": "Name options such as recall, F1, MAE or AUC.",
+          "concepts": [["recall", "f1", "precision", "auc", "pr auc"], ["mae", "rmse", "mape", "mean absolute"]]
+        },
+        {
+          "id": "imbalance",
+          "text": "Says accuracy misleads on rare classes",
+          "hint": "Say accuracy misleads when one class is rare.",
+          "concepts": [["accuracy"], ["rare", "imbalance", "imbalanced", "mislead", "misleading", "skewed"]]
+        },
+        {
+          "id": "cost",
+          "text": "Asks to think about error cost",
+          "hint": "Ask it to weigh which error costs more.",
+          "concepts": [["cost", "costly", "expensive", "worse", "missing a", "false negative", "false positive"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Pick the metric that fits this task (recall, F1, PR AUC for classes; MAE or RMSE for numbers), weighing which error is more costly; accuracy misleads on rare classes. One line with the reason why.",
+      "refTokens": 48
+    },
+    {
+      "id": "ml-e14",
+      "level": "easy",
+      "title": "Write a commit message for a model change",
+      "company": "Cinderpath Games (a made-up mobile game studio)",
+      "scenario": "Cinderpath Games wants clean commit history for its ML repo. You paste what you changed and want a proper commit message.",
+      "output": "Subject line, blank line, body",
+      "outputExample": "Use 14-day window for churn features",
+      "samples": ["Changed: player churn features now use 14-day window instead of 7; retrained; AUC 0.78 to 0.81; updated tests", "Changed: fixed bug where null country crashed the scorer"],
+      "hidden": ["Changed: lots of things", "Changed: bumped library versions", "Changed: removed unused notebook", "Changed: new model v5, AUC dropped 0.01 but 2x faster", "Changed: renamed files", "Changed: added README"],
+      "mustHaves": [
+        {
+          "id": "subject",
+          "text": "Sets a short subject line",
+          "hint": "Say the subject line has at most 50 characters.",
+          "concepts": [["50"], ["characters", "chars", "character"]]
+        },
+        {
+          "id": "mood",
+          "text": "Asks for imperative mood",
+          "hint": "Ask for the imperative mood (Add, Fix, Change).",
+          "concepts": [["imperative", "command form", "add fix", "verb first", "start with a verb"]]
+        },
+        {
+          "id": "body",
+          "text": "Asks for a body that says why",
+          "hint": "Ask for a body that says why the change was made.",
+          "concepts": [["body"], ["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "metric",
+          "text": "Asks to include metric change",
+          "hint": "Ask to include any metric change, such as AUC before and after.",
+          "concepts": [["metric", "metrics", "auc", "before and after", "score change"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Write a commit message: subject in imperative mood, at most 50 characters; then a body saying why, with any metric change before and after. Use only the given changes.",
+      "refTokens": 36
+    },
+    {
+      "id": "ml-e15",
+      "level": "easy",
+      "title": "Estimate model memory",
+      "company": "Kestrelfield Bank (a made-up bank)",
+      "scenario": "Kestrelfield Bank wants to know if a model fits on its serving machines. You give the parameter count and number type, and want the memory worked out.",
+      "output": "Memory in MB or GB with the working",
+      "outputExample": "110,000,000 x 4 bytes = 440 MB (weights only)",
+      "samples": ["Model: 110 million parameters, stored as float32", "Model: 7 million parameters, int8 after quantisation"],
+      "hidden": ["Model: 1.3 billion parameters, float16", "Model: 250k parameters", "Model: 66 million, float32, batch of 32 inputs", "Model: size unknown", "Model: 3 models of 20 million each", "Model: 500 million, bfloat16"],
+      "mustHaves": [
+        {
+          "id": "bytes",
+          "text": "Gives bytes per number type",
+          "hint": "Give bytes per number: float32 = 4, float16 = 2, int8 = 1.",
+          "concepts": [["4 bytes", "4 byte"], ["2 bytes", "2 byte", "1 byte"]]
+        },
+        {
+          "id": "multiply",
+          "text": "Asks to multiply parameters by bytes",
+          "hint": "Ask to multiply parameters by bytes per parameter.",
+          "concepts": [["multiply", "times", "x bytes", "parameters by", "per parameter", "params by"]]
+        },
+        {
+          "id": "working",
+          "text": "Asks to show the working",
+          "hint": "Ask it to show the working.",
+          "concepts": [["working", "show", "steps", "calculation", "how"]]
+        },
+        {
+          "id": "weights",
+          "text": "Says this is weights only",
+          "hint": "Say this counts weights only, not activations or overhead.",
+          "concepts": [["weights only", "only weights", "activations", "overhead", "runtime memory", "extra memory"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Need parameter count)",
+          "hint": "Say what to reply when the input is unclear or missing: Need parameter count.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["parameter count", "need parameters", "need the count"]]
+        }
+      ],
+      "reference": "Estimate memory: multiply parameters by bytes per parameter (float32 4 bytes, float16 2 bytes, int8 1 byte) and show the working. Note it is weights only, not activations. If unclear, say Need parameter count.",
+      "refTokens": 51
+    },
+    {
+      "id": "ml-e16",
+      "level": "easy",
+      "title": "Write a sample request for a model endpoint",
+      "company": "Ambergate Travel (a made-up bus booking site)",
+      "scenario": "The app team at Ambergate Travel needs to call your seat-price model. You paste the endpoint details and want one example request they can copy.",
+      "output": "One curl command",
+      "outputExample": "curl -X POST https://api.example.com/v1/price -H 'Content-Type: application/json' -H 'X-Api-Key: YOUR_KEY'",
+      "samples": ["POST /v1/price, body: route_id (string), travel_date (YYYY-MM-DD), seats_left (int); header X-Api-Key", "POST /v1/eta, body: bus_id (string), lat (float), lon (float)"],
+      "hidden": ["GET /v1/health", "POST /v1/price with a list of routes", "Endpoint needs a bearer token", "Endpoint not given", "POST with a file upload", "Body has a nested object"],
+      "mustHaves": [
+        {
+          "id": "tool",
+          "text": "Names curl",
+          "hint": "Say to write a curl command.",
+          "concepts": [["curl"]]
+        },
+        {
+          "id": "header",
+          "text": "Asks for headers",
+          "hint": "Ask for the content type and key headers.",
+          "concepts": [["header", "headers", "content type", "content-type"]]
+        },
+        {
+          "id": "placeholder",
+          "text": "Asks for a placeholder secret",
+          "hint": "Say to use a placeholder for the key, never a real one.",
+          "concepts": [["placeholder", "your_key", "your key", "dummy", "fake key", "not a real"]]
+        },
+        {
+          "id": "sample",
+          "text": "Asks for realistic sample values",
+          "hint": "Ask for realistic sample values for each field.",
+          "concepts": [["sample value", "sample values", "example value", "example values", "realistic", "made up value", "made-up value"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write one curl command for this endpoint with the content-type and key headers (key as a placeholder, YOUR_KEY), and realistic sample values for every field. Output only the command.",
+      "refTokens": 36
+    },
+    {
+      "id": "ml-e17",
+      "level": "easy",
+      "title": "Choose one-hot or label encoding",
+      "company": "Rosewell Motors (a made-up used car marketplace)",
+      "scenario": "Rosewell Motors is preparing car listing data for a price model. You paste the categorical columns and want the right encoding for each.",
+      "output": "Column | Encoding | Reason",
+      "outputExample": "fuel | one-hot | 4 values, no order",
+      "samples": ["fuel: 4 values (petrol, diesel, cng, electric); city: 300 values; owner_number: first, second, third, fourth plus", "colour: 14 values; model_name: 2,100 values; transmission: manual or automatic"],
+      "hidden": ["state: 28 values", "variant: 9,000 values", "condition: poor, fair, good, excellent", "seller_type: dealer or individual", "model is a tree", "body_type: 7 values"],
+      "mustHaves": [
+        {
+          "id": "options",
+          "text": "Names encoding options",
+          "hint": "Name options: one-hot, ordinal or label, target or frequency encoding.",
+          "concepts": [["one hot", "one-hot", "onehot", "dummy", "dummies"], ["ordinal", "label encoding", "label encode"]]
+        },
+        {
+          "id": "highcard",
+          "text": "Handles many-value columns",
+          "hint": "Say what to do with columns with many values (target, frequency or hashing).",
+          "concepts": [["target encoding", "frequency", "hashing", "high cardinality", "many values", "top n", "group rare"]]
+        },
+        {
+          "id": "order",
+          "text": "Uses ordinal only for ordered values",
+          "hint": "Say ordinal encoding only when values have an order.",
+          "concepts": [["order", "ordered", "ranking", "natural order"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why",
+          "hint": "Ask for a reason per column.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "For each column choose one-hot (few values), ordinal (only when values have a natural order) or target or frequency encoding (high cardinality). Table: Column | Encoding | Reason.",
+      "refTokens": 38
+    },
+    {
+      "id": "ml-e18",
+      "level": "easy",
+      "title": "Pick the winning run",
+      "company": "Lilacreef Software (a made-up HR software firm)",
+      "scenario": "Lilacreef Software ran several experiments for a resume-screening model. You paste the results table and want the winner named with a reason.",
+      "output": "Winner - reason (one line)",
+      "outputExample": "run_a - F1 0.82 within 0.01 of run_b and meets the 50 ms latency limit",
+      "samples": ["run_a: F1 0.82, latency 30 ms, size 40 MB; run_b: F1 0.83, latency 210 ms, size 900 MB; run_c: F1 0.79, latency 8 ms; target latency under 50 ms", "run_x: F1 0.70 on val, 0.92 on train; run_y: F1 0.69 on val, 0.71 on train"],
+      "hidden": ["All runs equal", "Only one run", "run_k best F1 but trained on test data", "Two runs within 0.001", "No latency target", "run_z failed"],
+      "mustHaves": [
+        {
+          "id": "metric",
+          "text": "Asks to compare the main metric",
+          "hint": "Ask it to compare the main metric on validation, not training.",
+          "concepts": [["validation", "val", "held out", "holdout", "test set"]]
+        },
+        {
+          "id": "limits",
+          "text": "Asks to respect latency or size limits",
+          "hint": "Ask it to respect the latency or size limit.",
+          "concepts": [["latency", "size", "speed", "memory", "limit", "constraint", "budget"]]
+        },
+        {
+          "id": "tie",
+          "text": "Says what to do with a near tie",
+          "hint": "Say to prefer the simpler, faster model when scores are nearly equal.",
+          "concepts": [["tie", "nearly equal", "close", "similar", "within"], ["simpler", "smaller", "faster", "cheaper"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Name the winning run on one line with the reason: compare the validation metric, respect the latency and size limits, and if scores are nearly equal prefer the simpler, faster model.",
+      "refTokens": 36
+    },
+    {
+      "id": "ml-e19",
+      "level": "easy",
+      "title": "Explain a model choice to a manager",
+      "company": "Juniper Agro (a made-up farm supplies company)",
+      "scenario": "The operations manager at Juniper Agro asks why you picked a simple model over a fancy one for crop demand. You want a short answer they can repeat to others.",
+      "output": "3 short bullets",
+      "outputExample": "- The simple model is only 1 point less accurate (11% vs 10% error).",
+      "samples": ["Choice: linear regression (MAPE 11%) over a neural net (MAPE 10%); neural net needs a GPU and is hard to explain", "Choice: gradient boosting (AUC 0.84) over logistic regression (AUC 0.76)"],
+      "hidden": ["Choice: rules, no model", "Choice: random forest, same score as boosting", "Choice: neural net, much better", "Choice: not decided yet", "Choice: two models, one per region", "Choice: kept last year's model"],
+      "mustHaves": [
+        {
+          "id": "tradeoff",
+          "text": "Asks about the trade-off",
+          "hint": "Ask it to explain the trade-off between accuracy and simplicity or cost.",
+          "concepts": [["trade off", "trade-off", "tradeoff", "versus", "vs", "balance"]]
+        },
+        {
+          "id": "number",
+          "text": "Asks to include the numbers",
+          "hint": "Ask to include the scores from the input.",
+          "concepts": [["number", "numbers", "score", "scores", "figures", "metric"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Say plain words, no jargon.",
+          "concepts": [["plain", "simple words", "no jargon", "non technical", "non-technical", "layman"]]
+        },
+        {
+          "id": "cost",
+          "text": "Mentions cost or upkeep",
+          "hint": "Mention running cost, speed or ease of upkeep.",
+          "concepts": [["cost", "cheaper", "maintain", "maintenance", "upkeep", "gpu", "speed", "faster"]]
+        },
+        {
+          "id": "count",
+          "text": "Sets 3 bullets",
+          "hint": "Say 3 bullets.",
+          "concepts": [["3"], ["bullet", "bullets", "points", "lines"]]
+        }
+      ],
+      "reference": "Explain this model choice in 3 bullets in plain words with no jargon: the trade-off, the scores from the input, and the running cost or upkeep.",
+      "refTokens": 34
+    },
+    {
+      "id": "ml-e20",
+      "level": "easy",
+      "title": "List what a model API should log",
+      "company": "Mistybrook Clinics (a made-up clinic chain)",
+      "scenario": "Mistybrook Clinics is launching a no-show prediction API. You want a short list of what each request should log so problems can be traced later.",
+      "output": "Field - why, up to 8 lines",
+      "outputExample": "model_version - to trace a bad prediction to the release",
+      "samples": ["API: predicts appointment no-show; inputs include patient age, booking gap, past no-shows; output a score", "API: predicts wait time at reception from queue length and time of day"],
+      "hidden": ["API handles names and phone numbers", "API called 2 million times a day", "API has 3 model versions live", "API used by a partner", "API returns an error 5% of the time", "API runs on phones offline"],
+      "mustHaves": [
+        {
+          "id": "version",
+          "text": "Asks to log the model version",
+          "hint": "Ask to log the model version.",
+          "concepts": [["version", "model id", "model version"]]
+        },
+        {
+          "id": "ids",
+          "text": "Asks for a request id and time",
+          "hint": "Ask for a request id and timestamp.",
+          "concepts": [["request id", "trace id", "id"], ["timestamp", "time", "date"]]
+        },
+        {
+          "id": "pii",
+          "text": "Says not to log personal data",
+          "hint": "Say never to log personal data like names or phone numbers.",
+          "concepts": [["personal", "pii", "name", "names", "phone", "sensitive", "private"]]
+        },
+        {
+          "id": "latency",
+          "text": "Asks to log latency",
+          "hint": "Ask to log latency.",
+          "concepts": [["latency", "duration", "response time", "time taken"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (8 lines)",
+          "hint": "Give a length limit: at most 8 lines.",
+          "concepts": [["8"], ["line", "lines", "items", "fields"]]
+        }
+      ],
+      "reference": "List up to 8 lines of fields to log per request, each with why: request id, timestamp, model version, latency, score. Never log personal data such as names or phone numbers.",
+      "refTokens": 40
+    },
+    {
+      "id": "ml-m01",
+      "level": "medium",
+      "title": "Outline a reproducible training script",
+      "company": "Gulmohar Learning (a made-up edtech company)",
+      "scenario": "Gulmohar Learning's course-completion model gives different results on every run. You want an outline for a training script that runs the same way every time.",
+      "output": "Numbered sections of a Python script, with a short comment for each",
+      "outputExample": "1. Load config.yaml (paths, model params, seed)",
+      "samples": ["Model: gradient boosting on student activity data (parquet), target completed yes or no, 5-fold cross-validation", "Model: small neural net in a deep learning library on GPU, 30 epochs, image thumbnails"],
+      "hidden": ["Data changes every day", "Two people run it on different laptops", "Uses random oversampling", "Runs on 4 GPUs", "Library versions not pinned", "Notebook only, no script"],
+      "mustHaves": [
+        {
+          "id": "seed",
+          "text": "Asks to fix all random seeds",
+          "hint": "Ask to fix every random seed (Python, numpy, the library).",
+          "concepts": [["seed", "seeds", "random state"]]
+        },
+        {
+          "id": "versions",
+          "text": "Asks to pin versions",
+          "hint": "Ask to pin library versions.",
+          "concepts": [["pin", "pinned", "versions", "requirements", "lock file", "lockfile"]]
+        },
+        {
+          "id": "data",
+          "text": "Asks to record the data version",
+          "hint": "Ask to record the exact data version or hash.",
+          "concepts": [["data version", "dataset version", "hash", "snapshot", "checksum"]]
+        },
+        {
+          "id": "args",
+          "text": "Asks for settings from a config or arguments",
+          "hint": "Ask for settings read from a config file or arguments, not hard-coded.",
+          "concepts": [["config", "argparse", "arguments", "cli", "command line", "not hard coded", "no hard coded"]]
+        },
+        {
+          "id": "save",
+          "text": "Asks to save the model with metrics",
+          "hint": "Ask to save the model with its metrics and settings.",
+          "concepts": [["save", "saves", "store", "log"], ["metric", "metrics", "artifact", "artifacts", "settings", "params"]]
+        }
+      ],
+      "reference": "Outline a training script in numbered sections: read settings from a config file; fix all random seeds; pin library versions; record the data version (hash); train with cross-validation; save the model with its metrics and settings.",
+      "refTokens": 45
+    },
+    {
+      "id": "ml-m02",
+      "level": "medium",
+      "title": "Define a feature for the feature store",
+      "company": "Copperleaf Payments (a made-up payments company)",
+      "scenario": "Copperleaf Payments is building a shared feature store so teams stop rewriting the same features. You describe a feature and want a clear definition entry.",
+      "output": "A definition entry with eight labelled fields, one per line",
+      "outputExample": "name: merchant_failed_payments_7d",
+      "samples": ["Feature: number of failed payments by a merchant in the last 7 days, from the transactions table, used by fraud and risk teams", "Feature: average ticket size per customer over 30 days"],
+      "hidden": ["Feature: days since last login", "Feature: whether the merchant is new", "Feature: count of chargebacks, all time", "Feature: same as an existing one with a new name", "Feature: needs real-time update", "Feature: uses a column with phone numbers"],
+      "mustHaves": [
+        {
+          "id": "entity",
+          "text": "Asks for the entity key",
+          "hint": "Ask for the entity key, such as merchant_id.",
+          "concepts": [["entity", "key", "join key", "primary key", "merchant id", "customer id"]]
+        },
+        {
+          "id": "window",
+          "text": "Asks for the time window",
+          "hint": "Ask for the time window, such as last 7 days.",
+          "concepts": [["window", "last 7", "last 30", "lookback", "look back", "rolling"]]
+        },
+        {
+          "id": "point",
+          "text": "Asks for point-in-time correctness",
+          "hint": "Ask that it use only data known at that moment (point in time, no future rows).",
+          "concepts": [["point in time", "point-in-time", "as of", "no future", "future data", "leakage", "known at"]]
+        },
+        {
+          "id": "freshness",
+          "text": "Asks for refresh frequency",
+          "hint": "Ask how often it refreshes.",
+          "concepts": [["refresh", "freshness", "update", "schedule", "hourly", "daily", "frequency"]]
+        },
+        {
+          "id": "name",
+          "text": "Sets a naming rule",
+          "hint": "Give a naming rule: snake_case with entity, measure and window.",
+          "concepts": [["snake case", "snake_case", "naming", "lower case", "lowercase"]]
+        }
+      ],
+      "reference": "Write a feature store definition: snake_case name (entity, measure, window), description, entity key, source table, logic, time window, refresh frequency, owner. It must be point in time correct, using no future data.",
+      "refTokens": 47
+    },
+    {
+      "id": "ml-m03",
+      "level": "medium",
+      "title": "Write a model card summary",
+      "company": "Silverlynx Housing (a made-up housing finance company)",
+      "scenario": "Silverlynx Housing must document every model before launch. You paste the model facts and want a short model card a reviewer can read in two minutes.",
+      "output": "Sections: Purpose, Data, Performance, Limits, Owner",
+      "outputExample": "Purpose: score home loan applications in 3 states. Not for: other states or business loans.",
+      "samples": ["Model: home loan approval score; trained on 2022-2025 applications (80,000), 3 states only; AUC 0.82; lower AUC (0.74) for self-employed applicants; owner Risk ML team", "Model: property price estimate; MAPE 9% in metros, 21% in small towns"],
+      "hidden": ["No fairness check done", "Model used outside the trained states", "Performance only on training data", "Model built on a vendor dataset", "Owner unknown", "Last retrained 3 years ago"],
+      "mustHaves": [
+        {
+          "id": "intended",
+          "text": "Asks for intended use and misuse",
+          "hint": "Ask for intended use and uses it should not be put to.",
+          "concepts": [["intended use", "purpose", "use case"], ["not for", "out of scope", "misuse", "should not", "must not"]]
+        },
+        {
+          "id": "slices",
+          "text": "Asks for performance by group",
+          "hint": "Ask for performance split by group, not just overall.",
+          "concepts": [["slice", "slices", "segment", "segments", "group", "groups", "subgroup", "by state", "by type"]]
+        },
+        {
+          "id": "limits",
+          "text": "Asks for limitations",
+          "hint": "Ask for known limitations.",
+          "concepts": [["limitation", "limitations", "limits", "weakness", "weaknesses", "caveat", "caveats"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (200 words)",
+          "hint": "Give a length limit: at most 200 words.",
+          "concepts": [["200"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write a model card under 200 words: intended use and what it is not for; data; performance overall and by group (slices); known limitations; owner. Use only the given facts.",
+      "refTokens": 40
+    },
+    {
+      "id": "ml-m04",
+      "level": "medium",
+      "title": "Read a drift report",
+      "company": "Thornberry Retail (a made-up fashion chain)",
+      "scenario": "Thornberry Retail's markdown model has a weekly drift report with PSI values per feature. You want to know what needs action this week.",
+      "output": "Feature | PSI | Status | Action",
+      "outputExample": "new_customer_share | 0.52 | act | retrain after checking the loyalty app data",
+      "samples": ["avg_basket: PSI 0.04; store_footfall: PSI 0.31; discount_pct: PSI 0.18; new_customer_share: PSI 0.52 (new loyalty app launched)", "All features PSI below 0.05; model accuracy steady"],
+      "hidden": ["PSI 0.11 on 1 feature", "PSI not given, only means", "PSI 0.9 on a feature the model barely uses", "Target drift but no feature drift", "Festival week", "One store data missing"],
+      "mustHaves": [
+        {
+          "id": "bands",
+          "text": "Gives PSI bands",
+          "hint": "Give bands: under 0.1 stable, 0.1 to 0.25 watch, over 0.25 act.",
+          "concepts": [["0.1"], ["0.25"]]
+        },
+        {
+          "id": "importance",
+          "text": "Asks to weigh feature importance",
+          "hint": "Ask it to weigh how important each feature is to the model.",
+          "concepts": [["importance", "important", "weight", "matters", "used by the model", "contribution"]]
+        },
+        {
+          "id": "cause",
+          "text": "Asks for a likely cause",
+          "hint": "Ask for a likely cause, such as a launch, season or data bug.",
+          "concepts": [["cause", "why", "reason", "explain"]]
+        },
+        {
+          "id": "action",
+          "text": "Asks for an action per feature",
+          "hint": "Ask for an action: none, watch, check data, retrain.",
+          "concepts": [["retrain", "check data", "investigate", "watch", "monitor"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Read this drift report as a table: Feature | PSI | Status | Action. Bands: under 0.1 stable, 0.1 to 0.25 watch, over 0.25 act. Weigh feature importance, give a likely cause, and an action: none, watch, check data or retrain.",
+      "refTokens": 67
+    },
+    {
+      "id": "ml-m05",
+      "level": "medium",
+      "title": "Plan a nightly batch scoring job",
+      "company": "Wrenhaven Insurance (a made-up insurer)",
+      "scenario": "Wrenhaven Insurance wants renewal-risk scores for 30 lakh policies every night. You want a short plan for the batch job before writing code.",
+      "output": "Numbered steps with checks",
+      "outputExample": "1. At 1:30 am check the policy table has today's partition and about 30 lakh rows.",
+      "samples": ["Input: policy table refreshed at 1 am; model file in registry; output to a scores table used by the call centre at 9 am", "Input: weekly, 5,000 policies, output a CSV for one branch"],
+      "hidden": ["Input table late by 2 hours", "Model file missing", "30% of rows fail checks", "Scores table used by 3 teams", "Need to rerun yesterday's scores", "Run takes 6 hours"],
+      "mustHaves": [
+        {
+          "id": "validate",
+          "text": "Asks to check inputs first",
+          "hint": "Ask to validate input row counts and schema before scoring.",
+          "concepts": [["validate", "validation", "check", "checks"], ["row count", "rows", "schema", "nulls", "input"]]
+        },
+        {
+          "id": "version",
+          "text": "Asks to pin the model version",
+          "hint": "Ask to load a fixed model version from the registry.",
+          "concepts": [["version", "registry", "pinned", "model id"]]
+        },
+        {
+          "id": "chunks",
+          "text": "Asks to score in chunks",
+          "hint": "Ask to score in chunks or partitions so memory stays low.",
+          "concepts": [["chunk", "chunks", "batch", "batches", "partition", "partitions", "parallel"]]
+        },
+        {
+          "id": "idempotent",
+          "text": "Asks for safe reruns",
+          "hint": "Ask that a rerun gives the same result and never duplicates rows (idempotent).",
+          "concepts": [["idempotent", "rerun", "re run", "overwrite", "no duplicates", "duplicate"]]
+        },
+        {
+          "id": "alert",
+          "text": "Asks for failure alerts",
+          "hint": "Ask to alert someone when the job fails or is late.",
+          "concepts": [["alert", "alerts", "notify", "page", "on call", "on-call"]]
+        }
+      ],
+      "reference": "Plan the nightly batch scoring job in numbered steps: validate input row counts and schema; load a pinned model version from the registry; score in chunks; write so a rerun is idempotent (overwrite, no duplicates); alert on failure or delay.",
+      "refTokens": 51
+    },
+    {
+      "id": "ml-m06",
+      "level": "medium",
+      "title": "Write CI steps for a model repo",
+      "company": "Brindlewood Logistics (a made-up trucking firm)",
+      "scenario": "Brindlewood Logistics wants every change to its routing model repo checked automatically. You describe the repo and want CI pipeline steps.",
+      "output": "A CI pipeline file with named steps",
+      "outputExample": "steps: checkout, setup python 3.11, restore cache, install, ruff check, pytest",
+      "samples": ["Repo: Python 3.11, src/ and tests/, model trained by train.py on a small sample in 3 minutes, linter used: ruff", "Repo: notebooks plus one predict.py, no tests yet"],
+      "hidden": ["Training takes 3 hours", "Needs a secret key for the data store", "Two Python versions", "Large test data file", "Should block merge on accuracy drop", "Docker image build needed"],
+      "mustHaves": [
+        {
+          "id": "lint",
+          "text": "Asks for lint and tests",
+          "hint": "Ask for lint and unit test steps.",
+          "concepts": [["lint", "linter", "ruff", "flake8"], ["test", "tests", "pytest"]]
+        },
+        {
+          "id": "smoke",
+          "text": "Asks for a small training run",
+          "hint": "Ask for a quick training run on a small sample (smoke test).",
+          "concepts": [["smoke", "small sample", "sample", "quick run", "tiny"]]
+        },
+        {
+          "id": "gate",
+          "text": "Asks to fail on a metric drop",
+          "hint": "Ask to fail the build if the metric drops below a threshold.",
+          "concepts": [["fail", "block", "gate"], ["threshold", "drop", "below", "worse"]]
+        },
+        {
+          "id": "secret",
+          "text": "Asks to keep secrets out of the file",
+          "hint": "Say secrets come from the CI secret store, never written in the file.",
+          "concepts": [["secret", "secrets", "credentials", "keys", "token"]]
+        },
+        {
+          "id": "cache",
+          "text": "Asks to cache dependencies",
+          "hint": "Ask to cache dependencies to keep it fast.",
+          "concepts": [["cache", "caching", "cached"]]
+        }
+      ],
+      "reference": "Write CI pipeline steps: install with cached dependencies; lint (ruff) and run pytest tests; a smoke training run on a small sample; fail the build if the metric drops below a threshold. Secrets come from the CI secret store only.",
+      "refTokens": 49
+    },
+    {
+      "id": "ml-m07",
+      "level": "medium",
+      "title": "Define a hyperparameter search",
+      "company": "Peachtree Media (a made-up video platform)",
+      "scenario": "Peachtree Media wants to tune its watch-time model without burning the whole GPU budget. You want a search space and plan.",
+      "output": "Parameter | Range | Scale, then the search plan",
+      "outputExample": "learning_rate | 0.005 to 0.3 | log",
+      "samples": ["Model: gradient boosting; budget 40 trials; params: learning rate, depth, number of trees, subsample", "Model: small neural net; budget 20 trials; params: learning rate, dropout, layers, batch size"],
+      "hidden": ["Budget 5 trials", "Unlimited budget", "Only 1 param matters", "Training takes 2 hours per trial", "Data has time order", "Two metrics to optimise"],
+      "mustHaves": [
+        {
+          "id": "scale",
+          "text": "Asks for log scale on rates",
+          "hint": "Ask for log scale for learning rate.",
+          "concepts": [["log", "logarithmic", "log scale", "log uniform"]]
+        },
+        {
+          "id": "method",
+          "text": "Names a search method",
+          "hint": "Name a method such as random search or Bayesian search, not a full grid.",
+          "concepts": [["random search", "bayesian", "optuna", "tpe", "hyperband"]]
+        },
+        {
+          "id": "cv",
+          "text": "Asks for validation without the test set",
+          "hint": "Ask to score trials on validation data, never the test set.",
+          "concepts": [["validation", "cross validation", "cv", "val"], ["test", "not test", "never test", "held out"]]
+        },
+        {
+          "id": "stop",
+          "text": "Asks for early stopping or pruning",
+          "hint": "Ask to stop bad trials early (early stopping or pruning).",
+          "concepts": [["early stopping", "prune", "pruning", "stop bad", "stop early", "early stop"]]
+        },
+        {
+          "id": "budget",
+          "text": "Asks to respect the trial budget",
+          "hint": "Ask to fit within the trial budget.",
+          "concepts": [["budget", "trials", "trial"]]
+        }
+      ],
+      "reference": "Define the search: Parameter | Range | Scale (log scale for learning rate). Use random or bayesian search within the trial budget, score on validation (cross validation), never the test set, and prune bad trials with early stopping.",
+      "refTokens": 47
+    },
+    {
+      "id": "ml-m08",
+      "level": "medium",
+      "title": "Write a rollback plan",
+      "company": "Kingfisher Bay Foods (a made-up food delivery app)",
+      "scenario": "Kingfisher Bay Foods just shipped a new delivery-time model and complaints went up. You want a rollback plan the on-call engineer can follow at night.",
+      "output": "Numbered steps, each with who and how long",
+      "outputExample": "1. Trigger: late-order complaints above 2% for 30 minutes.",
+      "samples": ["Setup: model served behind a config flag; old version v12 still in the registry; new v13 live for 100% of users since 6 pm", "Setup: model baked into the app release, no flag"],
+      "hidden": ["Old version deleted", "Only 10% on new version", "Complaints only in one city", "Rollback needs 2 approvals", "Database schema changed with v13", "Night shift has no ML engineer"],
+      "mustHaves": [
+        {
+          "id": "trigger",
+          "text": "Asks for when to roll back",
+          "hint": "Ask for clear triggers, such as error rate or complaint numbers.",
+          "concepts": [["trigger", "triggers", "when to", "criteria", "threshold"]]
+        },
+        {
+          "id": "switch",
+          "text": "Asks how to switch back",
+          "hint": "Ask how to switch back, such as a flag to the old version.",
+          "concepts": [["flag", "switch", "previous version", "old version", "revert", "roll back", "rollback"]]
+        },
+        {
+          "id": "verify",
+          "text": "Asks to verify after rollback",
+          "hint": "Ask how to check it worked after rolling back.",
+          "concepts": [["verify", "check", "confirm", "monitor"]]
+        },
+        {
+          "id": "comms",
+          "text": "Asks who to tell",
+          "hint": "Ask who to inform and when.",
+          "concepts": [["inform", "tell", "notify", "communicate", "message", "stakeholders"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for steps a non-expert can follow",
+          "hint": "Say the steps must be clear enough for an on-call engineer who is not an ML expert.",
+          "concepts": [["on call", "on-call", "non expert", "not an ml", "anyone", "junior", "plain"]]
+        }
+      ],
+      "reference": "Write a rollback plan in numbered steps an on-call engineer who is not an ML expert can follow: triggers (thresholds), how to switch the flag back to the previous version, how to verify, and who to inform.",
+      "refTokens": 45
+    },
+    {
+      "id": "ml-m09",
+      "level": "medium",
+      "title": "Plan a canary release",
+      "company": "Oakhollow Bank (a made-up bank)",
+      "scenario": "Oakhollow Bank has a new transaction-risk model. You want to release it slowly to a small share of traffic before everyone gets it.",
+      "output": "Stages: share of traffic, duration, checks to pass",
+      "outputExample": "Stage 1: 1% of traffic for 2 days; pass if errors under 0.1% and latency under 100 ms.",
+      "samples": ["Traffic: 5 lakh transactions a day; current model v7; new v8 is 2% better offline; latency limit 100 ms", "Traffic: 2,000 loan applications a day; decisions take a week to verify"],
+      "hidden": ["Weekend traffic is half", "v8 needs a new feature not yet live everywhere", "Results take 30 days to show", "Only 2 servers", "Regulator wants a record", "Marketing launch next week"],
+      "mustHaves": [
+        {
+          "id": "stages",
+          "text": "Asks for traffic stages",
+          "hint": "Ask for stages such as 1%, 10%, 50%, 100%.",
+          "concepts": [["stage", "stages", "step", "steps", "ramp", "gradual"], ["percent", "share", "traffic"]]
+        },
+        {
+          "id": "checks",
+          "text": "Asks for checks at each stage",
+          "hint": "Ask for checks to pass at each stage: errors, latency, score distribution.",
+          "concepts": [["error", "errors", "latency"], ["distribution", "score", "scores", "metrics"]]
+        },
+        {
+          "id": "compare",
+          "text": "Asks to compare with the current model",
+          "hint": "Ask to compare against the current model on the same traffic.",
+          "concepts": [["compare", "comparison", "against", "baseline", "control", "current model"]]
+        },
+        {
+          "id": "abort",
+          "text": "Asks when to stop",
+          "hint": "Ask for stop rules: when to halt and roll back.",
+          "concepts": [["stop", "halt", "abort", "roll back", "rollback", "kill"]]
+        },
+        {
+          "id": "delay",
+          "text": "Mentions delayed labels",
+          "hint": "Mention that true outcomes may arrive late, so use early signals.",
+          "concepts": [["delay", "delayed", "late", "lag", "takes time", "early signal", "proxy"]]
+        }
+      ],
+      "reference": "Plan a canary release in stages (1%, 10%, 50%, 100% of traffic) with duration and checks at each: errors, latency and score distribution, compared against the current model. Give stop rules for rollback, and note that labels arrive delayed, so use early signals.",
+      "refTokens": 60
+    },
+    {
+      "id": "ml-m10",
+      "level": "medium",
+      "title": "Write an alert rule for a model API",
+      "company": "Cedarbrook Telecom (a made-up broadband company)",
+      "scenario": "Cedarbrook Telecom's churn API sometimes slows down without anyone noticing. You want alert rules that catch real problems without paging people for noise.",
+      "output": "Alert name | Condition | Window | Severity",
+      "outputExample": "High p95 latency | p95 > 150 ms | 10 minutes | page",
+      "samples": ["API: 200 requests per second at peak, p95 latency normally 60 ms, error rate normally 0.2%", "API: 5 requests per minute, mostly at night"],
+      "hidden": ["Traffic drops to 0", "Score average jumps", "One bad minute a day", "Latency rises slowly over a week", "Errors only from one client", "Alerts go to email nobody reads"],
+      "mustHaves": [
+        {
+          "id": "metrics",
+          "text": "Asks for latency and error alerts",
+          "hint": "Ask for alerts on latency and error rate.",
+          "concepts": [["latency", "p95", "slow"], ["error rate", "errors", "5xx", "failures"]]
+        },
+        {
+          "id": "window",
+          "text": "Asks for a time window",
+          "hint": "Ask for a time window so one spike does not page anyone.",
+          "concepts": [["window", "for 5", "for 10", "sustained", "over 5", "over 10", "minutes"]]
+        },
+        {
+          "id": "severity",
+          "text": "Asks for severity levels",
+          "hint": "Ask for severity levels (page vs ticket).",
+          "concepts": [["severity", "page", "ticket", "warning", "critical", "p1", "p2"]]
+        },
+        {
+          "id": "traffic",
+          "text": "Asks for a traffic drop alert",
+          "hint": "Ask for an alert when traffic drops to near zero.",
+          "concepts": [["traffic", "requests", "volume", "throughput"], ["drop", "zero", "no requests", "falls"]]
+        },
+        {
+          "id": "noise",
+          "text": "Asks to avoid noisy alerts",
+          "hint": "Say to avoid noisy alerts that fire on normal spikes.",
+          "concepts": [["noise", "noisy", "false alarm", "false alarms", "flapping", "alert fatigue"]]
+        }
+      ],
+      "reference": "Write alert rules as Alert name | Condition | Window | Severity: p95 latency, error rate, and a traffic drop to near zero. Use sustained windows (over 5 or 10 minutes) and page vs ticket severity to avoid noisy false alarms.",
+      "refTokens": 51
+    },
+    {
+      "id": "ml-m11",
+      "level": "medium",
+      "title": "Decide on quantising a model",
+      "company": "Parrotfish Apps (a made-up keyboard app maker)",
+      "scenario": "Parrotfish Apps wants its next-word model to run faster on cheap phones. You paste benchmark numbers and want a recommendation on quantisation.",
+      "output": "Recommendation, then 3 reasons",
+      "outputExample": "Ship int8: 4x smaller and 3x faster for a 0.6 point accuracy drop.",
+      "samples": ["float32: 120 MB, 85 ms per word, accuracy 61.2%; int8: 31 MB, 30 ms, accuracy 60.6%; target phone has 2 GB RAM", "float32: 8 MB, 4 ms, accuracy 92%; int8: 2 MB, 3 ms, accuracy 84%"],
+      "hidden": ["Only float32 numbers given", "int8 accuracy drop on Hindi words only", "float16 option also tested", "App size limit 50 MB", "Server side, not phone", "Accuracy measured on 50 examples"],
+      "mustHaves": [
+        {
+          "id": "tradeoff",
+          "text": "Asks to weigh accuracy against size and speed",
+          "hint": "Ask it to weigh accuracy loss against size and speed gains.",
+          "concepts": [["accuracy"], ["size", "speed", "latency", "faster", "smaller"]]
+        },
+        {
+          "id": "threshold",
+          "text": "Asks for an acceptable drop",
+          "hint": "Ask for the largest accuracy drop the team accepts, such as 1 point.",
+          "concepts": [["acceptable", "tolerance", "allowed", "at most", "max drop", "maximum drop", "threshold"]]
+        },
+        {
+          "id": "slices",
+          "text": "Asks to check groups, not just overall",
+          "hint": "Ask to check the drop on important groups, such as each language.",
+          "concepts": [["slice", "slices", "language", "languages", "group", "groups", "segment", "subgroup"]]
+        },
+        {
+          "id": "device",
+          "text": "Asks to test on the target phone",
+          "hint": "Ask to test on the real target phone.",
+          "concepts": [["device", "phone", "target hardware", "real hardware", "on device"]]
+        },
+        {
+          "id": "count",
+          "text": "Sets 3 reasons",
+          "hint": "Say 3 reasons.",
+          "concepts": [["3"], ["reason", "why", "because", "explain", "explanation", "justify", "rationale", "points", "bullets"]]
+        }
+      ],
+      "reference": "Recommend whether to quantise to int8, then 3 reasons: weigh the accuracy drop against size and speed, against an acceptable drop of at most 1 point; check the drop for each language group; confirm on the target phone.",
+      "refTokens": 48
+    },
+    {
+      "id": "ml-m12",
+      "level": "medium",
+      "title": "Write tests for a prediction endpoint",
+      "company": "Hazelmere Rentals (a made-up rental marketplace)",
+      "scenario": "Hazelmere Rentals has a rent-estimate API with no tests. You paste the endpoint description and want API tests that catch common breakages.",
+      "output": "Python test code",
+      "outputExample": "def test_estimate_ok(client): r = client.post('/estimate', json={...}); assert r.status_code == 200",
+      "samples": ["POST /estimate with city, bedrooms, area_sqft; returns {'rent': int, 'model_version': str}; 422 on bad input", "POST /batch_estimate with a list of up to 100 listings; returns a list of rents in the same order"],
+      "hidden": ["Endpoint needs an API key", "Empty list input", "Rent can be 0 for a free listing", "Endpoint is async", "Model loads slowly at start", "Returns 500 when city is unknown"],
+      "mustHaves": [
+        {
+          "id": "lib",
+          "text": "Names pytest and a test client",
+          "hint": "Say pytest with the framework's test client.",
+          "concepts": [["pytest"], ["test client", "testclient", "client"]]
+        },
+        {
+          "id": "happy",
+          "text": "Asks for a valid request test",
+          "hint": "Ask for a valid request that checks status and response fields.",
+          "concepts": [["valid", "happy path", "success", "200"]]
+        },
+        {
+          "id": "bad",
+          "text": "Asks for bad input tests",
+          "hint": "Ask for bad input tests that expect 422.",
+          "concepts": [["bad input", "invalid", "422", "missing field", "wrong type"]]
+        },
+        {
+          "id": "schema",
+          "text": "Asks to check the response shape",
+          "hint": "Ask to check the response shape and types, not exact values.",
+          "concepts": [["shape", "schema", "keys", "types", "type"], ["not exact", "not the exact", "range", "positive"]]
+        },
+        {
+          "id": "mock",
+          "text": "Asks to mock the model",
+          "hint": "Ask to mock the model so tests run fast.",
+          "concepts": [["mock", "mocked", "fake", "stub", "patch"]]
+        }
+      ],
+      "reference": "Write pytest tests with the test client: a valid request (200, fields present); bad input and missing field cases expecting 422; response schema and types checked, not exact values (rent positive); mock the model so tests run fast.",
+      "refTokens": 48
+    },
+    {
+      "id": "ml-m13",
+      "level": "medium",
+      "title": "Write input checks for live scoring",
+      "company": "Fennelgate Grocers (a made-up quick commerce app)",
+      "scenario": "Fennelgate Grocers' demand model once scored garbage when a feed sent prices in paise instead of rupees. You want checks that stop bad input before scoring.",
+      "output": "Check | Rule | Action on fail",
+      "outputExample": "price range | 10 <= price_rs <= 2000 | reject and alert (possible paise)",
+      "samples": ["Inputs: sku_id (string), price_rs (float, usually 10 to 2,000), stock (int, 0 or more), store_id (one of 120 ids), hour (0 to 23)", "Inputs: rainfall_mm, temperature_c, is_holiday"],
+      "hidden": ["price_rs 45000", "stock -3", "store_id new", "hour 24", "All fields null", "Extra unknown field"],
+      "mustHaves": [
+        {
+          "id": "range",
+          "text": "Asks for range checks",
+          "hint": "Ask for range checks on numbers.",
+          "concepts": [["range", "min", "max", "bounds", "between"]]
+        },
+        {
+          "id": "allowed",
+          "text": "Asks for allowed value checks",
+          "hint": "Ask for allowed-value checks on ids and categories.",
+          "concepts": [["allowed", "known values", "valid values", "list of", "category", "categories", "in set"]]
+        },
+        {
+          "id": "nulls",
+          "text": "Asks for null checks",
+          "hint": "Ask for checks on nulls or missing fields.",
+          "concepts": [["null", "nulls", "missing", "required", "empty"]]
+        },
+        {
+          "id": "action",
+          "text": "Asks what happens on fail",
+          "hint": "Ask what happens on fail: reject, use a fallback, or log and alert.",
+          "concepts": [["reject", "fallback", "fall back", "default", "skip", "block"]]
+        },
+        {
+          "id": "units",
+          "text": "Mentions unit mix-ups",
+          "hint": "Mention catching unit mix-ups such as paise vs rupees.",
+          "concepts": [["unit", "units", "paise", "scale", "100x", "magnitude"]]
+        }
+      ],
+      "reference": "Write input checks as Check | Rule | Action on fail: range checks (min, max), allowed values for ids and categories, null or missing fields, and unit mix-ups like paise vs rupees. On fail: reject, use a fallback, or log and alert.",
+      "refTokens": 56
+    },
+    {
+      "id": "ml-m14",
+      "level": "medium",
+      "title": "Explain why v2 is worse in one segment",
+      "company": "Mulberry Lane Finance (a made-up personal loan app)",
+      "scenario": "Mulberry Lane Finance's new default model v2 beats v1 overall but sales says it rejects too many first-time borrowers. You paste the slice results and want an explanation and next steps.",
+      "output": "Finding, likely causes (up to 3), next steps (up to 3)",
+      "outputExample": "Finding: v2 loses 0.07 AUC for first-time borrowers despite a 0.03 gain overall.",
+      "samples": ["Overall AUC: v1 0.78, v2 0.81. First-time borrowers (12% of applicants): v1 0.71, v2 0.64. v2 added a credit history length feature.", "Overall AUC: v1 0.80, v2 0.80. Small towns: v2 better by 0.03."],
+      "hidden": ["Slice has only 300 rows", "v2 trained on newer data", "Slice label definition changed", "v2 threshold also changed", "Feature missing for the slice", "No slice results given"],
+      "mustHaves": [
+        {
+          "id": "slice",
+          "text": "Asks to focus on the segment",
+          "hint": "Ask it to focus on the weak segment, not the overall number.",
+          "concepts": [["segment", "slice", "subgroup", "group", "first time"]]
+        },
+        {
+          "id": "feature",
+          "text": "Asks if a feature hurts the segment",
+          "hint": "Ask whether a new feature works badly for this segment (missing or default values).",
+          "concepts": [["feature", "features"], ["missing", "default", "zero", "absent", "sparse"]]
+        },
+        {
+          "id": "size",
+          "text": "Asks to check the segment size",
+          "hint": "Ask to check whether the segment is big enough to trust.",
+          "concepts": [["sample size", "size", "how many", "rows", "enough data", "noise", "confidence"]]
+        },
+        {
+          "id": "next",
+          "text": "Asks for next steps",
+          "hint": "Ask for next steps such as a separate threshold or a fix to the feature.",
+          "concepts": [["next step", "next steps", "fix", "action", "actions", "recommend"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Explain why v2 is worse for this segment: check if a new feature is missing or a default value for it, and whether the slice size is enough to trust. Up to 3 likely causes and 3 next steps. Use only the given data.",
+      "refTokens": 53
+    },
+    {
+      "id": "ml-m15",
+      "level": "medium",
+      "title": "Write a reproducibility checklist",
+      "company": "Sandpiper Robotics (a made-up warehouse robot maker)",
+      "scenario": "At Sandpiper Robotics, nobody could rebuild last quarter's grasping model. You want a checklist every training run must pass.",
+      "output": "A checklist of up to 10 items, each one line",
+      "outputExample": "- Git commit hash saved with the model",
+      "samples": ["Team: 4 ML engineers, shared GPU box, data on a shared drive, notebooks plus scripts", "Team: 1 engineer, laptop only"],
+      "hidden": ["Data folder overwritten weekly", "Random augmentations", "Results only in slides", "Library upgraded mid-project", "Two GPUs give different results", "Model saved with no name"],
+      "mustHaves": [
+        {
+          "id": "code",
+          "text": "Asks to record the code version",
+          "hint": "Ask to record the exact code commit.",
+          "concepts": [["commit", "git", "code version", "hash"]]
+        },
+        {
+          "id": "data",
+          "text": "Asks to record the data version",
+          "hint": "Ask to record the data snapshot or version.",
+          "concepts": [["data version", "snapshot", "dataset version", "data hash", "frozen data"]]
+        },
+        {
+          "id": "env",
+          "text": "Asks to record the environment",
+          "hint": "Ask to record the environment: library versions or container image.",
+          "concepts": [["environment", "requirements", "versions", "container", "image", "docker", "lock"]]
+        },
+        {
+          "id": "seed",
+          "text": "Asks for fixed seeds",
+          "hint": "Ask for fixed random seeds.",
+          "concepts": [["seed", "seeds", "random state"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (10 items)",
+          "hint": "Give a length limit: at most 10 items.",
+          "concepts": [["10"], ["item", "items", "points", "lines", "checks"]]
+        }
+      ],
+      "reference": "Write a checklist of up to 10 items, one line each: record the git commit, the data snapshot version, the environment (library versions or container image), fixed random seeds, settings and metrics.",
+      "refTokens": 41
+    },
+    {
+      "id": "ml-m16",
+      "level": "medium",
+      "title": "Speed up slow inference",
+      "company": "Rainmoss Media (a made-up photo sharing app)",
+      "scenario": "Rainmoss Media's image tagging model takes 900 ms per photo and users wait. You paste the setup and want ranked ideas to make it faster.",
+      "output": "Ranked list: idea, expected gain, effort",
+      "outputExample": "1. Load the model once at startup - saves about 600 ms - low effort",
+      "samples": ["Setup: model loaded on every request; one photo per call; CPU only; images sent at full 12 MP size; Python preprocessing loop", "Setup: GPU server, batch of 1, 40% GPU use"],
+      "hidden": ["Must stay on CPU", "Accuracy cannot drop", "Traffic spiky", "Model is huge (2 GB)", "Preprocessing is 70% of the time", "Network upload is slow"],
+      "mustHaves": [
+        {
+          "id": "profile",
+          "text": "Asks to profile first",
+          "hint": "Ask to measure where time goes before changing things.",
+          "concepts": [["profile", "profiling", "measure", "where time", "breakdown", "bottleneck"]]
+        },
+        {
+          "id": "load",
+          "text": "Asks to load the model once",
+          "hint": "Ask to load the model once at start, not per request.",
+          "concepts": [["load once", "once at start", "at startup", "warm", "keep in memory", "per request", "every request"]]
+        },
+        {
+          "id": "batch",
+          "text": "Suggests batching",
+          "hint": "Suggest batching requests.",
+          "concepts": [["batch", "batching", "batches"]]
+        },
+        {
+          "id": "resize",
+          "text": "Suggests smaller inputs",
+          "hint": "Suggest resizing inputs before sending.",
+          "concepts": [["resize", "smaller image", "downscale", "lower resolution", "compress"]]
+        },
+        {
+          "id": "rank",
+          "text": "Asks to rank by gain and effort",
+          "hint": "Ask to rank ideas by expected gain and effort.",
+          "concepts": [["rank", "ranked", "order", "prioritise", "prioritize"], ["gain", "effort", "impact"]]
+        }
+      ],
+      "reference": "Rank ideas to speed this up by expected gain and effort: profile first to find the bottleneck; load the model once at startup, not per request; batch requests; resize images to a smaller resolution; then anything else.",
+      "refTokens": 44
+    },
+    {
+      "id": "ml-m17",
+      "level": "medium",
+      "title": "Design a retraining trigger",
+      "company": "Tidewater Electric (a made-up power distributor)",
+      "scenario": "Tidewater Electric retrains its load forecast every month whether it needs it or not. You want rules for when to retrain instead.",
+      "output": "Trigger | Signal | Threshold | Action",
+      "outputExample": "Accuracy | daily MAPE | above 9% for 3 consecutive days | retrain and compare",
+      "samples": ["Model: daily load forecast per feeder; MAPE normally 6%; data arrives daily; retraining costs 2 hours", "Model: monthly bill default risk; labels come 60 days late"],
+      "hidden": ["New feeders added", "Heatwave week", "Tariff change", "Sensor outage for 3 days", "MAPE jumps once then recovers", "Labels stop coming"],
+      "mustHaves": [
+        {
+          "id": "perf",
+          "text": "Asks for a performance trigger",
+          "hint": "Ask for a trigger on performance, such as MAPE above a threshold for some days.",
+          "concepts": [["performance", "mape", "error", "accuracy", "auc"], ["threshold", "above", "exceeds", "worse"]]
+        },
+        {
+          "id": "drift",
+          "text": "Asks for a drift trigger",
+          "hint": "Ask for a trigger on input drift.",
+          "concepts": [["drift", "psi", "distribution", "shift"]]
+        },
+        {
+          "id": "sustained",
+          "text": "Asks for sustained signals",
+          "hint": "Ask that signals last for a set time, not one bad day.",
+          "concepts": [["sustained", "consecutive", "in a row", "for 3", "for 7", "persist", "persists", "not one"]]
+        },
+        {
+          "id": "event",
+          "text": "Asks for business event triggers",
+          "hint": "Ask for event triggers such as a tariff change or new feeders.",
+          "concepts": [["event", "events", "change", "launch", "policy", "tariff"]]
+        },
+        {
+          "id": "check",
+          "text": "Asks to check the new model before swap",
+          "hint": "Ask to compare the retrained model with the current one before swapping.",
+          "concepts": [["compare", "check", "validate", "beat", "better than", "champion", "challenger"]]
+        }
+      ],
+      "reference": "Design retraining triggers as Trigger | Signal | Threshold | Action: performance (MAPE above threshold, sustained for 3 consecutive days), input drift (PSI), business events like a tariff change. Validate the new model beats the current one before swapping.",
+      "refTokens": 51
+    },
+    {
+      "id": "ml-m18",
+      "level": "medium",
+      "title": "Write error responses for a model API",
+      "company": "Goldcrest Jobs (a made-up job portal)",
+      "scenario": "Goldcrest Jobs' resume-match API returns a bare 500 for everything. You want a clear error response spec the app team can handle.",
+      "output": "Status | Code | Message | When",
+      "outputExample": "400 | EMPTY_RESUME | Resume text is empty | resume_text is blank",
+      "samples": ["API: POST /match with resume_text and job_id; can fail on empty text, unknown job, text too long, model timeout", "API: GET /skills?text=..."],
+      "hidden": ["Rate limit hit", "Model not loaded yet", "Text in an unsupported language", "Job closed", "Auth missing", "Unexpected crash"],
+      "mustHaves": [
+        {
+          "id": "codes",
+          "text": "Asks for HTTP status codes",
+          "hint": "Ask for the right status codes: 400, 404, 413, 429, 503.",
+          "concepts": [["400", "422"], ["404", "413", "429", "503", "500"]]
+        },
+        {
+          "id": "machine",
+          "text": "Asks for a machine-readable code",
+          "hint": "Ask for a stable machine-readable error code per case.",
+          "concepts": [["error code", "machine readable", "code field", "stable code", "enum"]]
+        },
+        {
+          "id": "message",
+          "text": "Asks for a human message",
+          "hint": "Ask for a short human message.",
+          "concepts": [["message", "human readable", "description"]]
+        },
+        {
+          "id": "noleak",
+          "text": "Says not to leak internals",
+          "hint": "Say never to expose stack traces or internal details.",
+          "concepts": [["stack trace", "stack traces", "internal", "internals", "traceback"]]
+        },
+        {
+          "id": "retry",
+          "text": "Says which errors can be retried",
+          "hint": "Say which errors are safe to retry.",
+          "concepts": [["retry", "retryable", "try again"]]
+        }
+      ],
+      "reference": "Write an error spec as Status | Code | Message | When: status codes 400, 404, 413, 429, 503; a stable machine readable error code; a short human message; mark which are safe to retry. Never expose stack traces or internals.",
+      "refTokens": 56
+    },
+    {
+      "id": "ml-m19",
+      "level": "medium",
+      "title": "Turn a notebook into modules",
+      "company": "Heronfield Agritech (a made-up crop advisory startup)",
+      "scenario": "Heronfield Agritech's yield model lives in one 600-cell notebook. You paste the notebook outline and want a plan to split it into a clean Python package.",
+      "output": "File tree, then one line per file",
+      "outputExample": "yield_model/data.py - load and clean the CSVs",
+      "samples": ["Notebook: load CSVs, clean columns, make 30 features, train boosting model, plot charts, save model, quick predict function", "Notebook: SQL pull, cleaning, model, all in one cell each"],
+      "hidden": ["Global variables used everywhere", "Hard-coded file paths", "Charts mixed with logic", "No tests", "Two people edit it at once", "Uses magic commands"],
+      "mustHaves": [
+        {
+          "id": "split",
+          "text": "Asks to split by stage",
+          "hint": "Ask to split by stage: data, features, train, predict.",
+          "concepts": [["data"], ["features", "feature"], ["train", "training"], ["predict", "inference", "serving"]]
+        },
+        {
+          "id": "config",
+          "text": "Asks to move paths into config",
+          "hint": "Ask to move paths and settings to a config file.",
+          "concepts": [["config", "configuration", "settings file"]]
+        },
+        {
+          "id": "functions",
+          "text": "Asks for pure functions",
+          "hint": "Ask for functions with inputs and outputs, no globals.",
+          "concepts": [["function", "functions"], ["globals", "no global", "inputs and outputs", "pure", "arguments"]]
+        },
+        {
+          "id": "tests",
+          "text": "Asks for a tests folder",
+          "hint": "Ask for a tests folder.",
+          "concepts": [["tests", "test"]]
+        },
+        {
+          "id": "tree",
+          "text": "Asks for a file tree",
+          "hint": "Ask for a file tree.",
+          "concepts": [["tree", "folder structure", "directory", "layout"]]
+        }
+      ],
+      "reference": "Plan a file tree to split this notebook by stage: data, features, train, predict. Paths in a config file; functions with inputs and outputs, no globals; a tests folder; charts kept out of the package. One line per file.",
+      "refTokens": 50
+    },
+    {
+      "id": "ml-m20",
+      "level": "medium",
+      "title": "Audit noisy labels",
+      "company": "Brookhaven Support (a made-up customer service company)",
+      "scenario": "Brookhaven Support's ticket classifier stalls at 74% and you suspect bad labels. You want a plan to check label quality without relabelling everything.",
+      "output": "Numbered steps with sample sizes",
+      "outputExample": "1. Draw a random sample of 400 tickets, stratified by label.",
+      "samples": ["Data: 60,000 tickets, 9 labels, labelled by 12 agents over 2 years; 'Other' is 22% of labels", "Data: 5,000 tickets, 3 labels, labelled once by one person"],
+      "hidden": ["Two labels mean the same thing", "Label rules changed last year", "Budget for 500 relabels", "Some agents label fast", "Model disagrees with label often", "Labels in 2 languages"],
+      "mustHaves": [
+        {
+          "id": "sample",
+          "text": "Asks for a random sample",
+          "hint": "Ask to relabel a random sample, not the whole set.",
+          "concepts": [["sample", "random"]]
+        },
+        {
+          "id": "agree",
+          "text": "Asks for agreement between labellers",
+          "hint": "Ask to measure agreement between two labellers (such as Cohen kappa).",
+          "concepts": [["agreement", "kappa", "inter annotator", "inter-annotator", "two labellers", "double label"]]
+        },
+        {
+          "id": "disagree",
+          "text": "Asks to use model disagreement",
+          "hint": "Ask to review cases where the model strongly disagrees with the label.",
+          "concepts": [["disagree", "disagrees", "disagreement", "confident", "high loss", "confusion"]]
+        },
+        {
+          "id": "guide",
+          "text": "Asks to fix the label guide",
+          "hint": "Ask to tighten the labelling guide with clear definitions.",
+          "concepts": [["guide", "guideline", "guidelines", "definitions", "rules", "instructions"]]
+        },
+        {
+          "id": "measure",
+          "text": "Asks to measure the gain",
+          "hint": "Ask to retrain on cleaned labels and compare.",
+          "concepts": [["retrain", "compare", "measure", "before and after"]]
+        }
+      ],
+      "reference": "Plan a label audit in numbered steps: relabel a random sample with two labellers and measure agreement (kappa); review tickets where the model confidently disagrees; tighten the labelling guidelines with clear definitions; retrain on cleaned labels and compare before and after.",
+      "refTokens": 52
+    },
+    {
+      "id": "ml-h01",
+      "level": "hard",
+      "title": "Design a real-time fraud scoring system",
+      "company": "Quartzline Pay (a made-up UPI payments app)",
+      "scenario": "Quartzline Pay must score every payment for fraud before it completes. The CTO wants a system design on one page before the team starts building.",
+      "output": "Sections: Flow, Features, Model, Latency budget, Fallback, Monitoring",
+      "outputExample": "Flow: payment request, then feature lookup (20 ms), then model (15 ms), then decision",
+      "samples": ["Load: 1,500 payments per second at peak, decision needed within 150 ms end to end; fraud rate 0.05%; labels confirmed in 30 days", "Load: 50 payments per second, decision within 2 seconds, rules engine already in place"],
+      "hidden": ["Feature store down", "New merchants with no history", "Festival day 5x traffic", "Regulator asks why a payment was blocked", "Model needs features from the last 10 minutes", "Fraudsters adapt within weeks"],
+      "mustHaves": [
+        {
+          "id": "budget",
+          "text": "Asks for a latency budget per step",
+          "hint": "Ask to split the latency budget across steps (features, model, network).",
+          "concepts": [["latency budget", "time budget", "ms per step", "budget"], ["features", "feature", "model", "network"]]
+        },
+        {
+          "id": "realtime",
+          "text": "Asks for real-time features",
+          "hint": "Ask how recent features (last few minutes) are computed, such as a streaming store.",
+          "concepts": [["real time", "real-time", "streaming", "online feature", "online store", "last 10 minutes", "low latency store"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Asks for a fallback when parts fail",
+          "hint": "Ask for a fallback when a part fails or times out, such as rules.",
+          "concepts": [["fallback", "fall back", "rules", "default decision", "fail open", "fail closed", "timeout"]]
+        },
+        {
+          "id": "labels",
+          "text": "Mentions delayed labels",
+          "hint": "Mention that fraud labels arrive late and how to handle it.",
+          "concepts": [["delayed", "delay", "late", "30 days", "lag"], ["label", "labels", "feedback", "chargeback", "chargebacks"]]
+        },
+        {
+          "id": "monitor",
+          "text": "Asks for monitoring and drift",
+          "hint": "Ask for monitoring of score drift and fraud capture.",
+          "concepts": [["monitor", "monitoring", "dashboard"], ["drift", "shift", "capture", "recall", "precision"]]
+        }
+      ],
+      "reference": "Design real-time fraud scoring: flow; real-time features from a streaming online store; model; a latency budget split per step (features, model, network) within 150 ms; a rules fallback on timeout; delayed labels (chargebacks after 30 days); monitoring for drift and recall.",
+      "refTokens": 59
+    },
+    {
+      "id": "ml-h02",
+      "level": "hard",
+      "title": "Write a model incident review",
+      "company": "Ashgrove Health (a made-up telemedicine app)",
+      "scenario": "Ashgrove Health's symptom triage model sent too many patients to 'urgent' for two days. Leadership wants a blameless incident review with actions that prevent a repeat.",
+      "output": "Sections: Summary, Impact, Timeline, Root cause, What went well, Actions (owner, date)",
+      "outputExample": "Summary: for 32 hours the triage model marked 31% of patients urgent instead of 6%.",
+      "samples": ["Facts: on Mon 10:00 a new app version sent temperature in Fahrenheit; model expected Celsius; urgent rate rose from 6% to 31%; doctors noticed Tue 16:00; rollback Tue 18:00; no input range checks existed", "Facts: model retrained on wrong month of data; nobody reviewed the metrics"],
+      "hidden": ["No exact times known", "Two causes together", "Patients harmed? unknown", "Team wants to blame the app team", "Fix already shipped", "Same issue last year"],
+      "mustHaves": [
+        {
+          "id": "blameless",
+          "text": "Asks for a blameless tone",
+          "hint": "Ask for a blameless tone: systems, not people.",
+          "concepts": [["blameless", "no blame", "not blame", "systems not people", "without blame"]]
+        },
+        {
+          "id": "timeline",
+          "text": "Asks for a timeline with times",
+          "hint": "Ask for a timeline with times from start to fix.",
+          "concepts": [["timeline", "chronology", "sequence of events"]]
+        },
+        {
+          "id": "root",
+          "text": "Asks for root cause, not symptom",
+          "hint": "Ask for the root cause (such as missing input checks), not only the trigger.",
+          "concepts": [["root cause", "five whys", "5 whys", "underlying"]]
+        },
+        {
+          "id": "actions",
+          "text": "Asks for actions with owner and date",
+          "hint": "Ask for actions with an owner and a due date.",
+          "concepts": [["action", "actions"], ["owner", "owners", "due date", "deadline", "date"]]
+        },
+        {
+          "id": "detect",
+          "text": "Asks why detection was slow",
+          "hint": "Ask why it took so long to detect and how to catch it sooner.",
+          "concepts": [["detect", "detection", "noticed", "caught", "alert", "alerting", "time to detect"]]
+        }
+      ],
+      "reference": "Write a blameless incident review: summary, impact, timeline with times, root cause (use 5 whys, beyond the trigger), why detection was slow and what alerting would catch it sooner, what went well, and actions each with an owner and due date.",
+      "refTokens": 55
+    },
+    {
+      "id": "ml-h03",
+      "level": "hard",
+      "title": "Plan shadow mode before an A/B test",
+      "company": "Riverstone Marketplace (a made-up online marketplace)",
+      "scenario": "Riverstone Marketplace has a new search ranking model. The head of search wants it run in shadow first, then an A/B test, with clear rules for each stage.",
+      "output": "Stages with goals, checks, exit rules",
+      "outputExample": "Stage 1, shadow (7 days): log v6 rankings next to v5; pass if p95 under 120 ms.",
+      "samples": ["Traffic: 40 lakh searches a day; current ranker v5; new v6; main metric orders per search; latency limit 120 ms", "Traffic: 20,000 searches a day, only one week before a big sale"],
+      "hidden": ["v6 calls a slow service", "Sellers complain about rank changes", "Shadow costs double compute", "Sale week traffic spike", "v6 shows more sponsored items", "Logging not ready"],
+      "mustHaves": [
+        {
+          "id": "shadow",
+          "text": "Asks for a shadow stage",
+          "hint": "Ask for a shadow stage where v6 scores live traffic but users see v5.",
+          "concepts": [["shadow", "dark launch", "silent"]]
+        },
+        {
+          "id": "shadowchecks",
+          "text": "Asks what to check in shadow",
+          "hint": "Ask what to check in shadow: latency, errors, how much rankings differ.",
+          "concepts": [["latency", "errors", "overlap", "rank difference", "differ", "agreement", "correlation"]]
+        },
+        {
+          "id": "ab",
+          "text": "Asks for an A/B test with a primary metric",
+          "hint": "Ask for an A/B test with one primary metric and guardrails.",
+          "concepts": [["a/b", "ab test", "experiment", "split test"], ["primary", "guardrail", "guardrails"]]
+        },
+        {
+          "id": "power",
+          "text": "Asks for sample size and duration",
+          "hint": "Ask for sample size and a duration of full weeks.",
+          "concepts": [["sample size", "power", "mde"], ["weeks", "duration", "days", "how long"]]
+        },
+        {
+          "id": "exit",
+          "text": "Asks for exit rules",
+          "hint": "Ask for rules to move on, stop or roll back at each stage.",
+          "concepts": [["exit", "go no go", "go/no-go", "stop", "roll back", "rollback", "criteria"]]
+        }
+      ],
+      "reference": "Plan the rollout in stages: shadow mode (v6 scores live traffic, users see v5) checking latency, errors and how much rankings differ; then an A/B test with a primary metric and guardrails, sample size (power, MDE) and full weeks of duration; exit criteria to proceed, stop or roll back.",
+      "refTokens": 67
+    },
+    {
+      "id": "ml-h04",
+      "level": "hard",
+      "title": "Compare GPU and CPU serving cost",
+      "company": "Pinecove Translate (a made-up language app)",
+      "scenario": "Pinecove Translate serves a translation model to Indian language users. Finance wants a monthly cost comparison between GPU and CPU servers with a clear recommendation.",
+      "output": "Table of options, then the recommendation and assumptions",
+      "outputExample": "CPU: 300 rps / 35 = 9 servers + 2 headroom = 11 x Rs 25 x 730 = Rs 2,00,750",
+      "samples": ["Load: 300 requests per second at peak, 60 average; GPU server Rs 180 per hour handles 400 rps; CPU server Rs 25 per hour handles 35 rps; latency limit 300 ms (CPU p95 260 ms, GPU 70 ms)", "Load: 5 requests per second, steady"],
+      "hidden": ["Traffic doubles in 6 months", "Night traffic near zero", "Spot servers 60% cheaper but can stop", "Need 2 regions", "Model to be quantised next quarter", "Finance wants yearly figure"],
+      "mustHaves": [
+        {
+          "id": "peak",
+          "text": "Asks to size for peak, not average",
+          "hint": "Ask to size for peak load, with headroom.",
+          "concepts": [["peak"], ["headroom", "buffer", "spare", "capacity", "average"]]
+        },
+        {
+          "id": "math",
+          "text": "Asks to show the cost working",
+          "hint": "Ask to show the working: servers needed x hourly price x hours.",
+          "concepts": [["servers needed", "number of servers", "instances"], ["hourly", "per hour", "hours", "x 730", "730"]]
+        },
+        {
+          "id": "latency",
+          "text": "Asks to check the latency limit",
+          "hint": "Ask to check each option meets the latency limit.",
+          "concepts": [["latency", "p95", "response time"]]
+        },
+        {
+          "id": "autoscale",
+          "text": "Asks about autoscaling",
+          "hint": "Ask whether autoscaling for quiet hours changes the answer.",
+          "concepts": [["autoscale", "autoscaling", "scale down", "scale up", "quiet hours", "night"]]
+        },
+        {
+          "id": "assume",
+          "text": "Asks to list assumptions",
+          "hint": "Ask to list assumptions.",
+          "concepts": [["assumption", "assumptions", "assume", "assumed"]]
+        }
+      ],
+      "reference": "Compare GPU and CPU monthly serving cost in a table: size for peak with headroom, show servers needed x hourly price x 730 hours, check each meets the p95 latency limit, and consider autoscaling for quiet hours. Then recommend and list assumptions.",
+      "refTokens": 52
+    },
+    {
+      "id": "ml-h05",
+      "level": "hard",
+      "title": "Design a two-stage recommender",
+      "company": "Ivorybay Books (a made-up online bookshop)",
+      "scenario": "Ivorybay Books wants 'books you may like' on its home page. The team asks for a design that can handle 20 lakh books and still answer fast.",
+      "output": "Sections: Candidate retrieval, Ranking, Features, Cold start, Evaluation, Serving",
+      "outputExample": "Candidate retrieval: user and book embeddings, ANN index returns top 300 in 15 ms.",
+      "samples": ["Data: 20 lakh books, 8 lakh monthly users, clicks and purchases, book text and categories; home page needs results in 100 ms", "Data: 5,000 books, 10,000 users, mostly first-time visitors"],
+      "hidden": ["New books every day", "User has no history", "Popular books dominate", "Regional language books", "Editors want some picks pinned", "Purchases are rare, clicks common"],
+      "mustHaves": [
+        {
+          "id": "stages",
+          "text": "Asks for retrieval then ranking",
+          "hint": "Ask for two stages: retrieval of a few hundred candidates, then ranking.",
+          "concepts": [["retrieval", "candidate", "candidates", "recall stage"], ["ranking", "ranker", "rank", "re rank", "rerank"]]
+        },
+        {
+          "id": "ann",
+          "text": "Asks for fast nearest neighbour search",
+          "hint": "Ask for embeddings with approximate nearest neighbour search.",
+          "concepts": [["embedding", "embeddings", "vector", "vectors"], ["nearest neighbour", "nearest neighbor", "ann", "similarity search", "index"]]
+        },
+        {
+          "id": "cold",
+          "text": "Asks for cold start handling",
+          "hint": "Ask how to handle new users and new books (cold start).",
+          "concepts": [["cold start", "new user", "new users", "new book", "new books", "no history"]]
+        },
+        {
+          "id": "offline",
+          "text": "Asks for offline and online evaluation",
+          "hint": "Ask for offline metrics (recall at k, NDCG) and an online test.",
+          "concepts": [["recall at", "ndcg", "map at", "precision at", "hit rate", "offline"], ["online", "a/b", "experiment", "ab test"]]
+        },
+        {
+          "id": "popularity",
+          "text": "Mentions popularity bias or diversity",
+          "hint": "Mention popularity bias or diversity.",
+          "concepts": [["popularity bias", "popular", "diversity", "diverse", "long tail", "coverage"]]
+        }
+      ],
+      "reference": "Design a two-stage recommender: retrieval of a few hundred candidates using embeddings and approximate nearest neighbour search, then a ranking model; features; cold start for new users and new books; evaluation offline (recall at k, NDCG) and online A/B; handle popularity bias and diversity; serving within 100 ms.",
+      "refTokens": 65
+    },
+    {
+      "id": "ml-h06",
+      "level": "hard",
+      "title": "Find and fix training-serving skew",
+      "company": "Larkspur Lending (a made-up loan app)",
+      "scenario": "Larkspur Lending's approval model had AUC 0.83 offline but behaves much worse live. You suspect training-serving skew and want a plan to find and prevent it.",
+      "output": "Sections: Likely causes, How to detect, Fix, Prevent",
+      "outputExample": "Likely cause 1: income missing becomes 0 live but median in training.",
+      "samples": ["Facts: training features built in SQL from the warehouse; serving features rebuilt in Python in the app; income field filled with 0 when missing live, median in training; live approval rate 2x expected", "Facts: one shared feature library; model trained on data 18 months old"],
+      "hidden": ["Time zones differ", "Category spelled differently live", "Live data has a new city", "Training used future data", "Logs of live features not kept", "Only some users affected"],
+      "mustHaves": [
+        {
+          "id": "skew",
+          "text": "Names training-serving skew",
+          "hint": "Name training-serving skew.",
+          "concepts": [["skew", "mismatch", "inconsistency", "inconsistent"]]
+        },
+        {
+          "id": "logging",
+          "text": "Asks to log live features and compare",
+          "hint": "Ask to log live features and compare them with training features for the same rows.",
+          "concepts": [["log", "logging", "logged"], ["compare", "comparison", "diff", "side by side", "same rows"]]
+        },
+        {
+          "id": "missing",
+          "text": "Mentions missing value handling",
+          "hint": "Mention different missing value handling (0 vs median).",
+          "concepts": [["missing", "null", "nulls", "fill", "imputation", "default"]]
+        },
+        {
+          "id": "shared",
+          "text": "Asks for one shared feature code path",
+          "hint": "Ask for one shared feature code path for training and serving.",
+          "concepts": [["shared", "same code", "single code", "one code", "feature store", "one pipeline", "same pipeline"]]
+        },
+        {
+          "id": "test",
+          "text": "Asks for a test that catches it",
+          "hint": "Ask for a test or monitor that catches skew automatically.",
+          "concepts": [["test", "tests", "monitor", "check", "alert", "automated"]]
+        }
+      ],
+      "reference": "Plan to find and fix training-serving skew: likely causes (including missing value handling, 0 vs median); log live features and compare with training features for the same rows; fix with one shared feature code path or feature store; prevent with an automated test and monitor.",
+      "refTokens": 54
+    },
+    {
+      "id": "ml-h07",
+      "level": "hard",
+      "title": "Design a multilingual ticket classifier",
+      "company": "Banyan Wire (a made-up broadband provider)",
+      "scenario": "Banyan Wire gets support tickets in English, Hindi, Tamil and mixed Hinglish. You want a design for a classifier that routes them to 6 teams, cheap enough to run on CPUs.",
+      "output": "Sections: Data, Labels, Model choice, Evaluation by language, Serving, Feedback loop",
+      "outputExample": "Model choice: start with a TF-IDF plus logistic regression baseline on CPU.",
+      "samples": ["Data: 2 lakh labelled tickets, 70% English, 20% Hindi or Hinglish, 10% Tamil; 6 teams; CPU only; latency 200 ms", "Data: 8,000 labelled tickets, mostly English, new Tamil region launching"],
+      "hidden": ["Tamil only 2,000 labels", "Typos and slang", "Emojis in text", "One team label renamed", "Script mixing (Roman Hindi)", "Agents relabel tickets after routing"],
+      "mustHaves": [
+        {
+          "id": "balance",
+          "text": "Asks to handle the small languages",
+          "hint": "Ask how to handle languages with few labels (sampling, more labels).",
+          "concepts": [["imbalance", "few labels", "low resource", "small languages", "oversample", "upsample", "more labels"]]
+        },
+        {
+          "id": "model",
+          "text": "Asks for a CPU-friendly model choice",
+          "hint": "Ask for a model that runs on CPU, such as a small multilingual encoder or TF-IDF baseline.",
+          "concepts": [["multilingual", "tf idf", "tfidf", "baseline", "small", "distilled"], ["cpu"]]
+        },
+        {
+          "id": "evalby",
+          "text": "Asks to evaluate per language",
+          "hint": "Ask for metrics per language, not only overall.",
+          "concepts": [["per language", "by language", "each language", "for each language", "language wise"]]
+        },
+        {
+          "id": "script",
+          "text": "Mentions mixed scripts",
+          "hint": "Mention mixed and Roman scripts (Hinglish).",
+          "concepts": [["script", "scripts", "roman", "transliteration", "transliterated", "code mixed", "code-mixed", "hinglish"]]
+        },
+        {
+          "id": "loop",
+          "text": "Asks for a feedback loop",
+          "hint": "Ask to use agent relabels as a feedback loop.",
+          "concepts": [["feedback", "relabel", "relabels", "corrections", "active learning", "loop"]]
+        }
+      ],
+      "reference": "Design a ticket classifier: data; labels; handle low resource languages with few labels (oversample, more labels); a CPU model (TF-IDF baseline, then a small multilingual encoder); handle Roman and mixed scripts (Hinglish); evaluate per language; serving; a feedback loop from agent relabels.",
+      "refTokens": 64
+    },
+    {
+      "id": "ml-h08",
+      "level": "hard",
+      "title": "Plan distributed training",
+      "company": "Cobaltreach Maps (a made-up mapping company)",
+      "scenario": "Cobaltreach Maps' road-sign detector now trains on 30 lakh images and one GPU takes 9 days. You want a plan to train across several GPUs without breaking results.",
+      "output": "Sections: Approach, Data loading, Batch and learning rate, Checkpoints, Cost, Risks",
+      "outputExample": "Approach: DDP on 8 GPUs, total batch 512.",
+      "samples": ["Setup: 1 machine with 8 GPUs available, images on network storage, batch 64 per GPU, current learning rate 0.01 for batch 64", "Setup: 4 machines with 2 GPUs each, slow network between them"],
+      "hidden": ["Spot machines can stop", "Data loading is the bottleneck", "Results differ from single GPU", "Budget fixed per month", "BatchNorm layers", "Team has never done this"],
+      "mustHaves": [
+        {
+          "id": "dp",
+          "text": "Asks for data parallel training",
+          "hint": "Ask for data parallel training across GPUs.",
+          "concepts": [["data parallel", "distributed data parallel", "ddp", "data parallelism"]]
+        },
+        {
+          "id": "lr",
+          "text": "Asks to scale the learning rate with batch",
+          "hint": "Ask to scale the learning rate with the total batch, with warmup.",
+          "concepts": [["learning rate", "lr"], ["scale", "scaling", "linear", "warmup", "warm up"]]
+        },
+        {
+          "id": "io",
+          "text": "Asks about data loading",
+          "hint": "Ask how to keep GPUs fed: more loader workers, caching, local copies.",
+          "concepts": [["data loading", "loader", "workers", "prefetch", "cache", "local disk", "io"]]
+        },
+        {
+          "id": "ckpt",
+          "text": "Asks for checkpoints and resume",
+          "hint": "Ask for regular checkpoints so a stopped job resumes.",
+          "concepts": [["checkpoint", "checkpoints", "checkpointing"], ["resume", "restart", "recover"]]
+        },
+        {
+          "id": "verify",
+          "text": "Asks to check results match",
+          "hint": "Ask to check accuracy matches the single GPU run.",
+          "concepts": [["match", "matches", "same accuracy", "compare", "single gpu", "baseline"]]
+        }
+      ],
+      "reference": "Plan distributed training: data parallel (DDP) across 8 GPUs; scale the learning rate linearly with the total batch, with warmup; keep data loading fast (more workers, prefetch, local cache); checkpoints so a stopped job can resume; check accuracy matches the single GPU baseline; cost and risks.",
+      "refTokens": 63
+    },
+    {
+      "id": "ml-h09",
+      "level": "hard",
+      "title": "Write a model approval checklist",
+      "company": "Saltmeadow Bank (a made-up bank)",
+      "scenario": "Saltmeadow Bank's risk committee must approve any model that affects customers. You want a checklist the committee uses before a credit model goes live.",
+      "output": "Checklist grouped by area, each item answerable yes or no",
+      "outputExample": "Validation: Has an independent team tested it on out-of-time data? (yes or no)",
+      "samples": ["Model: credit limit increase model for credit cards; uses income, spends, repayments; affects 12 lakh customers", "Model: marketing propensity model, no direct customer decision"],
+      "hidden": ["Uses age as a feature", "Vendor built the model", "No human review step", "Data from a partner", "Model updates weekly", "Customer complaints process unclear"],
+      "mustHaves": [
+        {
+          "id": "fairness",
+          "text": "Asks for fairness checks",
+          "hint": "Ask for fairness checks across groups such as gender or region.",
+          "concepts": [["fairness", "fair", "bias", "disparate", "equal"], ["group", "groups", "gender", "region", "age"]]
+        },
+        {
+          "id": "explain",
+          "text": "Asks for explainability",
+          "hint": "Ask that decisions can be explained to a customer (reason codes).",
+          "concepts": [["explain", "explainable", "explainability", "reason code", "reason codes", "shap"]]
+        },
+        {
+          "id": "validation",
+          "text": "Asks for independent validation",
+          "hint": "Ask for independent validation on out-of-time data.",
+          "concepts": [["independent", "out of time", "out-of-time", "holdout", "validation team"]]
+        },
+        {
+          "id": "human",
+          "text": "Asks for human oversight and appeals",
+          "hint": "Ask for human review and an appeal route for customers.",
+          "concepts": [["human", "manual review", "appeal", "appeals", "override"]]
+        },
+        {
+          "id": "yesno",
+          "text": "Asks for yes or no items",
+          "hint": "Ask that each item can be answered yes or no.",
+          "concepts": [["yes or no", "yes/no", "yes no", "pass fail", "pass/fail", "tick"]]
+        }
+      ],
+      "reference": "Write an approval checklist grouped by area, each item answerable yes or no: data, independent out-of-time validation, fairness across groups (gender, region, age), explainability with reason codes, human review and customer appeals, monitoring, sign-off.",
+      "refTokens": 51
+    },
+    {
+      "id": "ml-h10",
+      "level": "hard",
+      "title": "Shrink a model for low-end phones",
+      "company": "Marigold Farmtech (a made-up crop disease app)",
+      "scenario": "Marigold Farmtech's crop disease model must run offline on Rs 7,000 phones in villages. You want a plan to make it small and fast without losing trust.",
+      "output": "Sections: Target, Options compared, Plan, Testing on devices, Updates",
+      "outputExample": "Target: under 20 MB, under 400 ms, accuracy at least 89% overall and 80% per class.",
+      "samples": ["Model: image classifier, 95 MB, 1.8 s per photo on a cheap phone, accuracy 91% on 12 diseases; target under 20 MB and under 400 ms", "Model: 30 MB, 600 ms, accuracy 88%, target 10 MB"],
+      "hidden": ["Some diseases look alike", "Photos taken in poor light", "Phone has 1 GB RAM", "App updates rarely installed", "No internet for weeks", "Accuracy must stay above 88%"],
+      "mustHaves": [
+        {
+          "id": "options",
+          "text": "Asks to compare compression options",
+          "hint": "Ask to compare quantisation, pruning and distillation or a smaller architecture.",
+          "concepts": [["quantisation", "quantization", "quantise", "quantize", "int8"], ["pruning", "prune", "distillation", "distill", "distil", "smaller architecture", "mobile architecture"]]
+        },
+        {
+          "id": "perclass",
+          "text": "Asks to check accuracy per disease",
+          "hint": "Ask to check accuracy per class, not just overall.",
+          "concepts": [["per class", "each class", "by class", "per disease", "each disease", "class wise", "confusion"]]
+        },
+        {
+          "id": "device",
+          "text": "Asks to test on real low-end phones",
+          "hint": "Ask to test on real low-end phones (speed, memory, battery).",
+          "concepts": [["real phone", "real phones", "real device", "real devices", "on device", "low end", "low-end", "cheap phone"]]
+        },
+        {
+          "id": "conditions",
+          "text": "Mentions field photo conditions",
+          "hint": "Mention field conditions such as poor light or blur.",
+          "concepts": [["light", "lighting", "blur", "blurry", "field", "real world", "noise"]]
+        },
+        {
+          "id": "update",
+          "text": "Asks how updates reach phones offline",
+          "hint": "Ask how model updates reach phones with poor internet.",
+          "concepts": [["update", "updates", "ota", "download", "sync"]]
+        }
+      ],
+      "reference": "Plan to shrink this model: compare quantisation (int8), pruning and distillation to a smaller architecture; check accuracy per disease class; test on real low-end phones for speed, memory and battery; include poor light and blurry field photos; plan how updates reach phones offline.",
+      "refTokens": 56
+    }
+  ]
+}

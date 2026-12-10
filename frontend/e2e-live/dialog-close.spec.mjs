@@ -1,7 +1,7 @@
 // "Check before you download" and My resumes → Versions on a desktop and a 390 px phone: Escape closes them (even
 // when focus has left the dialog's buttons), each has a ✕, and focus goes back to the button that opened it.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, email, login, seed } from './helpers.mjs';
+import { API, PASSWORD, email, login, seed, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
 const post = (page, path, body) => page.evaluate(async ([base, p, b]) => {
@@ -30,9 +30,7 @@ for (const [label, opts] of SIZES) {
       expect((await post(page, '/api/me/resumes', { id: 'r1', name: 'Main', data: RESUME, active: true, versions: [{ at: t - 864e5, label: 'Auto-saved', data: { ...RESUME, summary: 'Analyst.' } }] })).status).toBeLessThan(300);
 
       // the download check
-      await page.goto('/builder');
-      await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-      await page.reload();
+      await openBuildEditor(page);
       // the saved resume (with its 1 link) has loaded, not only the empty preview: on a cold server (the first specs
       // of a CI shard) the check could open before it and say "No links to check"
       await expect(page.getByRole('article', { name: 'Resume preview' })).toContainText('Data analyst who builds dashboards.');
