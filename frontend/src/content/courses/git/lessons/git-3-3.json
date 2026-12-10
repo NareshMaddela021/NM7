@@ -1,0 +1,205 @@
+{
+  "id": "git-3-3",
+  "course": "git",
+  "chapter": 3,
+  "n": 3,
+  "title": "Going back: restore and reset --soft",
+  "minutes": 6,
+  "level": "beginner",
+  "topic": "history",
+  "scene": "git",
+  "video": null,
+  "goal": "Throw away a bad edit with git restore, and take back a commit while keeping its work with git reset --soft.",
+  "newWords": [
+    "git restore",
+    "git reset"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\"",
+      "echo \"<p>Projects: Library app</p>\" >> index.html",
+      "git commit -am \"Add projects line\""
+    ],
+    "focus": "index.html"
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A bad edit",
+      "run": [
+        {
+          "write": "index.html",
+          "text": "<h1>Asha</h1>"
+        },
+        "git diff"
+      ],
+      "text": "Asha deleted most of her page by accident. The diff shows the removed lines. The change is not committed, so the last commit still has the full page."
+    },
+    {
+      "label": "concept",
+      "title": "git restore brings the file back",
+      "run": [
+        "git restore index.html",
+        "git status"
+      ],
+      "text": "git restore index.html throws away the changes you have not committed and brings the file back to how it was in the last commit. Use it only when you really want those changes gone."
+    },
+    {
+      "label": "guess",
+      "title": "Take back a commit",
+      "run": [
+        "echo \"<p>City: Hyderabd</p>\" >> index.html",
+        "git commit -am \"Add citty\""
+      ],
+      "text": "Asha commits a city line with two spelling mistakes. She runs git reset --soft HEAD~1 to take that commit back.",
+      "guess": {
+        "question": "After git reset --soft HEAD~1, how many files are in the staging area?",
+        "options": [
+          "0",
+          "1"
+        ],
+        "answer": 1,
+        "right": "1. --soft moves main back one commit but keeps the change in the staging area, ready to fix and commit again.",
+        "wrong": "It is 1. --soft moves main back one commit but keeps the change in the staging area, ready to fix and commit again.",
+        "verify": {
+          "ask": "staged"
+        }
+      },
+      "revealRun": [
+        "git reset --soft HEAD~1",
+        "git status"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Fix it and commit again",
+      "run": [
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>\n<p>City: Hyderabad</p>"
+        },
+        "git add index.html",
+        "git commit -m \"Add city line\"",
+        "git log --oneline"
+      ],
+      "text": "She fixes the spelling, adds and commits again. The history shows one clean commit, Add city line, and the bad one is gone.",
+      "where": [
+        "Everyone makes a wrong edit or a bad commit; these are the safe ways back.",
+        "Your projects: git restore a file you broke while trying something.",
+        "Interviews: \"How do you undo the last commit but keep your changes?\" git reset --soft HEAD~1."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Reaching for --hard",
+      "run": [
+        "echo \"<p>Skills: SQL</p>\" >> index.html",
+        "git reset --hard HEAD"
+      ],
+      "text": "git reset --hard throws away every change you have not committed, with no way back: Asha's new skills line is gone. Use git restore for one file, or --soft to take back a commit and keep its work."
+    }
+  ],
+  "recap": [
+    "git restore file throws away changes not committed and brings back the last committed version.",
+    "git reset --soft HEAD~1 takes back the last commit and keeps its work in the staging area.",
+    "--hard throws work away; avoid it."
+  ],
+  "keyPoints": [
+    "git restore only touches changes you have not committed.",
+    "--soft keeps your work; --hard throws it away.",
+    "HEAD~1 is one commit back."
+  ],
+  "tryIt": {
+    "text": "Asha committed her contact line with a spelling mistake in the commit message (Add contct line). Take that commit back, keep the work, and commit it again as Add contact line.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "echo \"<p>Projects: Library app</p>\" >> index.html",
+        "git commit -am \"Add projects line\"",
+        "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+        "git commit -am \"Add contct line\""
+      ],
+      "focus": "index.html"
+    },
+    "goals": [
+      {
+        "text": "Take back the last commit and keep its change",
+        "cmd": "git reset --soft HEAD~1",
+        "check": {
+          "all": [
+            {
+              "not": {
+                "anyMsg": "contct"
+              }
+            },
+            {
+              "file": "index.html",
+              "has": "Contact"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Commit it again as Add contact line",
+        "cmd": "git commit -m \"Add contact line\"",
+        "check": {
+          "all": [
+            {
+              "headMsg": "^Add contact line$"
+            },
+            {
+              "committed": "index.html",
+              "has": "Contact"
+            },
+            {
+              "commits": 3
+            }
+          ]
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "hard"
+        },
+        "text": "--hard threw the contact line away. Press Reset and use git reset --soft HEAD~1, which keeps the work."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Use git reset --soft HEAD~1 to take back the last commit and keep its change."
+      },
+      {
+        "when": {
+          "goal": 1
+        },
+        "text": "The change is in the staging area. Commit it with -m \"Add contact line\"."
+      }
+    ],
+    "hint": "git reset --soft HEAD~1, then git commit -m with the right message.",
+    "solution": [
+      "git reset --soft HEAD~1",
+      "git commit -m \"Add contact line\""
+    ],
+    "wrong": [
+      "git reset --hard HEAD~1"
+    ]
+  },
+  "practice": [
+    "git-e16",
+    "git-e17",
+    "git-e18"
+  ]
+}

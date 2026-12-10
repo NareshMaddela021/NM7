@@ -7,6 +7,7 @@
 // Excel for data analysts: 3 Excel practice tasks (content/excel/tasks, the live-sheet task page /me/practice/excel/<id>).
 // AI basics for everyone: 3 Placement aptitude AI literacy questions (content/aptitude/questions/ai-literacy.json), opened
 // like Aptitude, visually's; a right answer there counts as solved.
+// Git and GitHub basics: 3 Git practice tasks (content/git/tasks), each in the safe practice terminal (git/GitPractise.jsx).
 // AI basics for everyone, chapter "Prompting well": a link to Practice, Prompt challenges under the Practise list.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -16,6 +17,7 @@ import { loadProblem } from '../../../lib/sql';
 import { loadTopic, topicOfId } from '../../../lib/aptitude';
 import { loadTask, taskPath } from '../../../lib/excel/tasks';
 import WebPractise from './WebPractise';
+import GitPractise from './git/GitPractise';
 import { practiseLink } from '../../../lib/promptChallenges/links';
 
 /** A Placement aptitude question as a Practise row: its first words as the title, opened at that question. */
@@ -34,6 +36,7 @@ const linkTo = (course, id) => {
 };
 
 export default function Practise(props) {
+  if (props.lesson.course === 'git') return <GitPractise {...props} />;
   const main = props.lesson.course === 'web' ? <WebPractise {...props} /> : <ProblemPractise {...props} />;
   const extra = practiseLink(props.lesson); // AI basics, "Prompting well": also Prompt challenges
   return extra ? <>{main}<PromptChallengesLink link={extra} /></> : main;

@@ -171,6 +171,8 @@ const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
 const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
 const MeExcel = lazy(() => import('./pages/me/practice/ExcelHome')); // Excel practice: tasks on a live sheet (Courses E1)
 const MeExcelTask = lazy(() => import('./pages/me/practice/ExcelTask'));
+const MeGit = lazy(() => import('./pages/me/practice/GitHome')); // Git practice: tasks in the safe practice terminal (Courses G1)
+const MeGitTask = lazy(() => import('./pages/me/practice/GitTask'));
 const MePromptChallenges = lazy(() => import('./pages/me/practice/PromptChallenges')); // Prompt challenges: roles, a role's list
 const MePromptRole = lazy(() => import('./pages/me/practice/PromptChallenges').then((m) => ({ default: m.PromptRole })));
 const MePromptChallenge = lazy(() => import('./pages/me/practice/PromptChallenge')); // one challenge (the tokenizer loads only here)
@@ -674,6 +676,8 @@ export default function App() {
           <Route path="practice/api/:id" element={<MeApiTask />} />
           <Route path="practice/excel" element={<MeExcel />} />
           <Route path="practice/excel/:id" element={<MeExcelTask />} />
+          <Route path="practice/git" element={<MeGit />} />
+          <Route path="practice/git/:id" element={<MeGitTask />} />
           <Route path="practice/prompt-challenges" element={<MePromptChallenges />} />
           <Route path="practice/prompt-challenges/:role" element={<MePromptRole />} />
           <Route path="practice/prompt-challenges/:role/:id" element={<MePromptChallenge />} />

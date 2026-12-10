@@ -141,6 +141,7 @@ from app.jobsearch.router import router as jobs_router
 from app.jobsearch.tailor_router import router as jobs_tailor_router
 from app.lessons import admin as lessons_admin
 from app.lessons import excel as lessons_excel
+from app.lessons import gittasks as lessons_git
 from app.lessons import router as lessons_router
 from app.linkedin.pack_router import router as linkedin_pack_router
 from app.linkedin.router import router as linkedin_router
@@ -540,6 +541,7 @@ def create_app() -> FastAPI:
     app.include_router(lessons_router.me)  # /api/me/lessons (nm7 Courses: lessons done, 5 points once per lesson)
     app.include_router(practice_api_router.me)  # /api/practice-api (Courses, web: the request tester's sandbox)
     app.include_router(lessons_excel.me)  # /api/me/excel (nm7 Practice, Excel: my solved tasks)
+    app.include_router(lessons_git.me)  # /api/me/git (nm7 Practice, Git: my solved tasks in the practice terminal)
     app.include_router(prompt_challenges_router.me)  # /api/me/prompt-challenges (nm7 Practice: Prompt challenges)
     app.include_router(lessons_admin.admin)  # /api/admin/lessons (Admin -> Practice -> Courses: hide, edit words)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)

@@ -36,7 +36,9 @@ describe('the lesson page source', () => {
   it('loads each course\'s own scene, Try it, Practise and player only for that course (import(), not import)', () => {
     const own = ['pages/me/courses/DsaScene.jsx', 'pages/me/courses/WebScene.jsx', 'pages/me/courses/apt/AptScene.jsx', 'pages/me/courses/AiScene.jsx',
       'pages/me/courses/TryIt.jsx', 'pages/me/courses/CodeTryIt.jsx', 'pages/me/courses/WebTryIt.jsx', 'pages/me/courses/apt/AptTryIt.jsx', 'pages/me/courses/AiTryIt.jsx',
-      'pages/me/courses/Practise.jsx', 'lib/lessons/dsa/play.js', 'lib/lessons/web/play.js', 'lib/lessons/apt/index.js', 'lib/lessons/ai/play.js', 'lib/aptitude/index.js'];
+      'pages/me/courses/Practise.jsx', 'lib/lessons/dsa/play.js', 'lib/lessons/web/play.js', 'lib/lessons/apt/index.js', 'lib/lessons/ai/play.js', 'lib/aptitude/index.js',
+      'pages/me/courses/git/GitScene.jsx', 'pages/me/courses/git/GitParts.jsx', 'pages/me/courses/git/GitTryIt.jsx', 'pages/me/courses/git/GitTerminal.jsx', 'pages/me/courses/git/HubPanel.jsx',
+      'lib/lessons/git/play.js', 'lib/lessons/git/model.js', 'lib/lessons/git/hub.js', 'lib/lessons/git/tasks.js'];
     expect(graph.filter((f) => own.includes(f))).toEqual([]);
   });
   it('loads the Excel sheet, live sheet, engine and .xlsx writer only for Excel lessons (import(), not import)', () => {

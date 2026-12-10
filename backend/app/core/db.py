@@ -264,6 +264,7 @@ COURSE_QUIZZES = "course_quizzes"  # nm7 Courses, _id = user:quiz: a chapter qui
 PRACTICE_API_SANDBOX = "practice_api_sandbox"  # nm7 Courses (web), _id = user: my practice API sandbox (fake data only)
 API_PRACTICE = "api_practice"  # nm7 Courses (web), _id = user:task: an API practice task (solved, when, tries)
 EXCEL_TASKS = "excel_tasks"  # nm7 Practice, Excel, _id = user:task: my last formula, tries, when solved
+GIT_TASKS = "git_tasks"  # nm7 Practice, Git, _id = user:task: my last commands typed, tries, when solved
 PROMPT_ANSWERS = "prompt_answers"  # Nm7 Practice, _id = user:task: a Prompt practice task (solved, tries)
 TEST_HALL_TESTS = "college_tests"  # PR T: a college's test hall tests (sections, window, rules; no student data)
 TEST_HALL_ATTEMPTS = "college_test_attempts"  # PR T, _id = test:user: a student's paper, answers, score, time, counts
@@ -544,6 +545,7 @@ COLLECTIONS = (
     PRACTICE_API_SANDBOX,
     API_PRACTICE,
     EXCEL_TASKS,
+    GIT_TASKS,
     PROMPT_ANSWERS,
     PROMPT_CHALLENGES,
     SHARE_CARDS,
@@ -815,6 +817,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     PRACTICE_API_SANDBOX: [IndexModel("updated_at", expireAfterSeconds=30 * 86400)],  # practice_api/router.py
     API_PRACTICE: [IndexModel([("user_id", ASCENDING), ("solved", ASCENDING)]), IndexModel("updated_at")],
     EXCEL_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],
+    GIT_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],
     PROMPT_ANSWERS: [IndexModel("user_id"), IndexModel("updated_at")],
     TEST_HALL_TESTS: [IndexModel([("org_id", ASCENDING), ("open_at", DESCENDING)]), IndexModel("close_at")],
     TEST_HALL_ATTEMPTS: [
