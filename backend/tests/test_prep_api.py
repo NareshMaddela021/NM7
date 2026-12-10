@@ -188,9 +188,9 @@ async def test_assign_pack_as_a_drive_sprint(owner, make_client, outbox, db):
     log = await db[AUDIT_LOG].find_one({"action": "sprint_create", "target": s["id"]})
     assert log["data"]["pack"] == "cognizant-genc"
     # an edit keeps the pack's plan; a hidden pack can't be assigned
-    r = await owner.put(f"{base(oid)}/{s['id']}", json={"company": "x", "pack": "cognizant-genc",
+    r = await owner.put(f"{base(oid)}/{s['id']}", json={"company": "xy", "pack": "cognizant-genc",
                                                         "driveDate": drive_in(40)})  # fmt: skip
     assert r.status_code == 200 and r.json()["pack"]["id"] == "cognizant-genc"
     await owner.put(f"{ADMIN}/capgemini", json={"hidden": True})
-    r = await owner.post(base(oid), json={"company": "x", "pack": "capgemini", "driveDate": drive_in(30)})
+    r = await owner.post(base(oid), json={"company": "xy", "pack": "capgemini", "driveDate": drive_in(30)})
     assert r.status_code == 422 and r.json()["error"]["code"] == "pack"
