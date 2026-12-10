@@ -216,6 +216,8 @@ const PortalOffers = named(portal, 'PortalOffers');
 const PortalAlumni = named(portal, 'PortalAlumni');
 const PortalReviewers = named(portal, 'PortalReviewers');
 const PortalStudentPractice = named(portal, 'PortalStudentPractice');
+const PortalTestHall = named(portal, 'PortalTestHall');
+const MeTestHallTake = lazy(() => import('./pages/me/TestHallTake')); // PR T: a college test hall test (focused screen)
 const ReviewPage = lazy(() => import('./pages/review/Review'));
 const CollegeGroupPage = lazy(() => import('./pages/campus/CollegeGroup'));
 const meAlumni = () => import('./pages/me/MeAlumni');
@@ -579,6 +581,10 @@ export default function App() {
         <Route element={C(<MeMockFocus />)}>
           <Route path="/me/practice/mock/attempt/:id" element={<MeMockAttempt />} />
         </Route>
+        {/* PR T: a college test hall test runs on the same focused screen */}
+        <Route element={C(<MeMockFocus />)}>
+          <Route path="/me/test-hall/:id" element={<MeTestHallTake />} />
+        </Route>
         {/* C2: the Aptitude Sprint runs on the same focused mock-test screen */}
         <Route element={C(<MeMockFocus />)}>
           <Route path="/me/practice/contests/:id/sprint" element={<MeContestSprint />} />
@@ -696,6 +702,7 @@ export default function App() {
           <Route path="alumni" element={<PortalAlumni />} />
           <Route path="reviewers" element={<PortalReviewers />} />
           <Route path="student-practice" element={<PortalStudentPractice />} />
+          <Route path="test-hall" element={<PortalTestHall />} />
           <Route path="activity" element={<PortalActivity />} />
         </Route>
         <Route path="/org/:orgId/checkin-screen/:driveId/:slotId" element={C(<CheckinScreen />)} />
