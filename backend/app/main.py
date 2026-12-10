@@ -60,6 +60,7 @@ from app.blog import legacy as blog_legacy
 from app.certs.router import router as certs_router
 from app.college import alumni as college_alumni
 from app.college import autoapply as college_autoapply
+from app.college import bulk_invite as college_bulk_invite
 from app.college import campuses as college_campuses
 from app.college import contests as college_contests
 from app.college import drives as college_drives
@@ -681,6 +682,9 @@ def create_app() -> FastAPI:
     app.include_router(college_report.staff)  # /api/org/{org_id}/report/year.pdf, …/drives/{id}/report.pdf
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
+    app.include_router(college_bulk_invite.staff)  # /api/org/{org_id}/bulk-invite (upload, check, invite, track)
+    app.include_router(college_bulk_invite.public)  # /api/public/college-invites/{token} (the emailed join link)
+    app.include_router(college_bulk_invite.me)  # /api/me/college-invites/{token}/join (the usual consent join)
     app.include_router(college_practice.staff)  # /api/org/{org_id}/practice-insights (PR E, Campus)
     app.include_router(college_contests.staff)  # /api/org/{org_id}/college-contests (C4, Campus)
     app.include_router(college_contests.me)  # /api/me/college-contests (C4: the student side)

@@ -109,7 +109,9 @@ async def resend_webhook(request: Request, db: DB, mailer: MailerDep) -> dict[st
     if kind == "email.received":
         return {"ok": True, **(await on_reply(db, data, mailer))}
     if kind == "email.bounced":
-        return {"ok": True, "blocked": await on_bounce(db, data)}
+        from app.college import bulk_invite  # a college's emailed student invite: marked bounced (bulk invite)
+
+        return {"ok": True, "blocked": await on_bounce(db, data), "invites": await bulk_invite.on_bounce(db, data)}
     if kind == "email.complained":
         return {"ok": True, "blocked": await on_complaint(db, data)}
     return {"ok": True, "ignored": kind}
