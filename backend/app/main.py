@@ -59,17 +59,23 @@ from app.billing import router as billing
 from app.blog import legacy as blog_legacy
 from app.certs.router import router as certs_router
 from app.college import alumni as college_alumni
+from app.college import atrisk as college_atrisk
 from app.college import autoapply as college_autoapply
 from app.college import campuses as college_campuses
 from app.college import contests as college_contests
+from app.college import dashboard as college_dashboard
 from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
 from app.college import joining as college_joining
 from app.college import offers as college_offers
+from app.college import plans as college_plans
 from app.college import practice as college_practice
+from app.college import readiness as college_readiness
 from app.college import reminders as college_reminders
 from app.college import report as college_report
+from app.college import reports as college_reports
 from app.college import reviews as college_reviews
+from app.college import sprints as college_sprints
 from app.companies import admin as company_admin
 from app.companies import applicants as company_applicants
 from app.companies import dashboard as company_dashboard
@@ -684,6 +690,13 @@ def create_app() -> FastAPI:
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
     app.include_router(college_practice.staff)  # /api/org/{org_id}/practice-insights (PR E, Campus)
+    app.include_router(college_dashboard.staff)  # /api/org/{org_id}/readiness/dashboard (Plan C: Dashboard readiness)
+    app.include_router(college_readiness.me)  # /api/me/readiness (Plan C: my placement readiness card)
+    app.include_router(college_atrisk.staff)  # /api/org/{org_id}/readiness/at-risk, remind, plans (Plan C, C3)
+    app.include_router(college_plans.me)  # /api/me/readiness/plans (Plan C, C3: plans from my college)
+    app.include_router(college_sprints.staff)  # /api/org/{org_id}/sprints (Plan C: drive prep sprints)
+    app.include_router(college_sprints.me)  # /api/me/sprints (Plan C: my drive prep sprints, today's task)
+    app.include_router(college_reports.staff)  # /api/org/{org_id}/readiness/report.pdf, export.csv, stats (Plan C, C5)
     app.include_router(college_contests.staff)  # /api/org/{org_id}/college-contests (C4, Campus)
     app.include_router(college_contests.me)  # /api/me/college-contests (C4: the student side)
     app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)

@@ -85,12 +85,14 @@ def _chunks(ids: list[str]) -> list[list[str]]:
 
 
 async def members(db, groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The consenting members of these groups, one per person: {id, user_id, name, roll, branch, group}."""
+    """The consenting members of these groups, one per person: {id, user_id, name, roll, branch, group, batch}
+    (batch: the passing year the student gave, academic.year, or None)."""
     if not groups:
         return []
     gby = {g["_id"]: g for g in groups}
     q = {"group_id": {"$in": list(gby)}, "left_at": None, "consent.given": True, "approval": {"$ne": "rejected"}}
-    proj = {"user_id": 1, "group_id": 1, "field_values": 1, "left_at": 1, "consent": 1, "approval": 1}
+    proj = {"user_id": 1, "group_id": 1, "field_values": 1, "left_at": 1, "consent": 1, "approval": 1,
+            "academic.year": 1}  # fmt: skip
     found = await db[MEMBERSHIPS].find(q, proj).sort("_id", 1).to_list(MAX_STUDENTS)
     ms_ = R.consented(found)  # the same rule again, on what came back
     uids = [m["user_id"] for m in ms_]
@@ -106,9 +108,14 @@ async def members(db, groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
         rk, bk = roll_key(defs), branch_key(defs)
         out.append({"id": m["_id"], "user_id": m["user_id"], "group_id": g["_id"], "group": g["name"],
                     "name": names.get(m["user_id"], ""), "roll": str(vals.get(rk, "") if rk else ""),
-                    "branch": str(vals.get(bk, "") if bk else "")})  # fmt: skip
+                    "branch": str(vals.get(bk, "") if bk else ""),
+                    "batch": _year((m.get("academic") or {}).get("year"))})  # fmt: skip
     out.sort(key=lambda r: (r["roll"] or "~", r["name"].lower()))
     return out
+
+
+def _year(v: Any) -> int | None:
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
 
 
 # ---------- the practice records ----------

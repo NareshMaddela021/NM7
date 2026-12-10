@@ -262,6 +262,14 @@ PRACTICE_API_SANDBOX = "practice_api_sandbox"  # nm7 Courses (web), _id = user: 
 API_PRACTICE = "api_practice"  # nm7 Courses (web), _id = user:task: an API practice task (solved, when, tries)
 EXCEL_TASKS = "excel_tasks"  # nm7 Practice, Excel, _id = user:task: my last formula, tries, when solved
 PROMPT_ANSWERS = "prompt_answers"  # Nm7 Practice, _id = user:task: a Prompt practice task (solved, tries)
+READINESS_DAYS = "readiness_days"  # Plan C (C1), _id = user:IST day: placement readiness (5 scores, overall, points)
+READINESS_PLANS = (
+    "readiness_plans"  # Plan C (C3+): plans a college assigned (kind catchup, C4 sprint), 14 days of tasks
+)
+READINESS_REMINDERS = "readiness_reminders"  # Plan C (C3): readiness reminder emails (who, which college, when, status)
+SPRINTS = "college_sprints"  # Plan C (C4): drive prep sprints, kind "sprint": company label, drive date, the day plan
+SPRINT_STUDENTS = "college_sprint_students"  # Plan C (C4), _id = sprint:user: who a sprint is assigned to
+READINESS_WEEKLY = "readiness_weekly"  # Plan C (C5), _id = org:ISO week: the college's Monday email (counts only)
 PROMPT_CHALLENGES = "prompt_challenges"  # nm7 Practice, _id = user:challenge: best score, its tokens and prompt
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
@@ -508,6 +516,12 @@ COLLECTIONS = (
     DAILY_PROGRESS,
     POINTS_LEDGER,
     POINTS_DAYS,
+    READINESS_DAYS,
+    READINESS_PLANS,
+    READINESS_REMINDERS,
+    SPRINTS,
+    SPRINT_STUDENTS,
+    READINESS_WEEKLY,
     BASICS_CHECKPOINTS,
     LESSON_PROGRESS,
     LESSON_OVERRIDES,
@@ -787,6 +801,21 @@ INDEXES: dict[str, list[IndexModel]] = {
     API_PRACTICE: [IndexModel([("user_id", ASCENDING), ("solved", ASCENDING)]), IndexModel("updated_at")],
     EXCEL_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],
     PROMPT_ANSWERS: [IndexModel("user_id"), IndexModel("updated_at")],
+    READINESS_DAYS: [IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]), IndexModel("created_at")],
+    READINESS_PLANS: [
+        IndexModel([("org_id", ASCENDING), ("user_id", ASCENDING), ("kind", ASCENDING), ("status", ASCENDING)]),
+        IndexModel([("user_id", ASCENDING), ("end", ASCENDING)]),
+        IndexModel("created_at"),
+    ],
+    READINESS_REMINDERS: [
+        IndexModel([("org_id", ASCENDING), ("user_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel([("status", ASCENDING), ("created_at", ASCENDING)]),
+        IndexModel("user_id"),
+        IndexModel("created_at"),
+    ],
+    SPRINTS: [IndexModel([("org_id", ASCENDING), ("drive_date", ASCENDING)])],
+    SPRINT_STUDENTS: [IndexModel("user_id"), IndexModel("plan_id"), IndexModel("ends_at")],
+    READINESS_WEEKLY: [IndexModel([("week", ASCENDING), ("org_id", ASCENDING)]), IndexModel("created_at")],
     PROMPT_CHALLENGES: [
         IndexModel("user_id"),
         IndexModel([("challenge", ASCENDING), ("user_id", ASCENDING)]),  # a challenge's board (one college at a time)
