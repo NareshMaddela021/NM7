@@ -26,12 +26,19 @@ const store = await import('../../../../lib/lessons/store');
 
 let host; let root;
 const q = (id) => host.querySelector(`[data-testid="${id}"]`);
-const click = async (id) => { await act(async () => { q(id).click(); }); };
+/** Waits until the course's own pieces (scene, Try it, Practise: loaded per course) have arrived. */
+const settle = async () => {
+  for (let i = 0; i < 2000 && host.querySelector('.cx-wait-part'); i += 1) {
+    await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+  }
+};
+const click = async (id) => { await act(async () => { q(id).click(); }); await settle(); };
 const ready = async (sel) => {
   for (let i = 0; i < 2000 && !host.querySelector(sel); i += 1) {
     await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
   }
   if (!host.querySelector(sel)) throw new Error(`the page never showed ${sel}`);
+  await settle();
 };
 const show = async (path, sel = '[data-testid="cx-label"], [role="alert"]') => {
   await act(async () => {

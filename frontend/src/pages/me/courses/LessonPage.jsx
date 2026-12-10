@@ -47,11 +47,7 @@ import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
-import { DSA_PLAYER } from '../../../lib/lessons/dsa/play';
-import { WEB_PLAYER } from '../../../lib/lessons/web/play';
 import { useApiPractice } from '../../../lib/lessons/web/tester';
-import { APT_PLAYER } from '../../../lib/lessons/apt';
-import { AI_PLAYER } from '../../../lib/lessons/ai/play';
 import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { XL_PLAYER } from '../../../lib/excel/play';
 import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
@@ -63,22 +59,27 @@ import { useCoding } from '../../../lib/codingStore';
 import { lazyRetry } from '../../../lib/chunks';
 import { useExcel } from '../../../lib/excel/store';
 import Scene from './Scene';
-import DsaScene from './DsaScene';
-import WebScene from './WebScene';
-import WebTryIt from './WebTryIt';
-import NewWords from './NewWords';
-import AptScene from './apt/AptScene';
-import AptTryIt from './apt/AptTryIt';
 import AptNewWords from './apt/NewWords';
 import useAptSolved from './apt/useAptSolved';
-import AiScene, { NewWords as AiNewWords } from './AiScene';
-import AiTryIt from './AiTryIt';
-import CodeTryIt from './CodeTryIt';
 import LessonSide from './LessonSide';
 import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPanel';
-import TryIt from './TryIt';
-import Practise from './Practise';
 import '../../../styles/courses.css';
+import '../../../styles/practice.css'; // the shared code editor's box rules (Try it), on the lesson page itself
+
+// Each course's own scene, Try it, Practise and player load only for that course's lessons (like the Excel sheet), so
+// the lesson page stays small: an SQL lesson never downloads the DSA, web, Aptitude or AI code, and the other way round.
+const DsaScene = lazy(lazyRetry(() => import('./DsaScene')));
+const WebScene = lazy(lazyRetry(() => import('./WebScene')));
+const AptScene = lazy(lazyRetry(() => import('./apt/AptScene')));
+const AiScene = lazy(lazyRetry(() => import('./AiScene')));
+const AiNewWords = lazy(lazyRetry(() => import('./AiScene').then((m) => ({ default: m.NewWords }))));
+const NewWords = lazy(lazyRetry(() => import('./NewWords')));
+const TryIt = lazy(lazyRetry(() => import('./TryIt')));
+const CodeTryIt = lazy(lazyRetry(() => import('./CodeTryIt')));
+const WebTryIt = lazy(lazyRetry(() => import('./WebTryIt')));
+const AptTryIt = lazy(lazyRetry(() => import('./apt/AptTryIt')));
+const AiTryIt = lazy(lazyRetry(() => import('./AiTryIt')));
+const Practise = lazy(lazyRetry(() => import('./Practise')));
 
 // Excel lessons only: the sheet drawing and the live sheet (the formula engine) load when an Excel lesson opens.
 const loadExcelScene = () => import('./ExcelScene');
@@ -105,8 +106,21 @@ const SQL_PLAYER = {
   frames: (from, step, withReveal) => framesOf(from, [...(step.actions || []), ...(withReveal ? step.reveal || [] : [])]),
   reveal: (from, step) => framesOf(from, step.reveal || []),
 };
-const PLAYERS = { dsa: DSA_PLAYER, excel: XL_PLAYER, web: WEB_PLAYER, apt: APT_PLAYER, ai: AI_PLAYER };
+const PLAYERS = { excel: XL_PLAYER };
+const PLAYER_FILES = {
+  dsa: () => import('../../../lib/lessons/dsa/play').then((m) => m.DSA_PLAYER),
+  web: () => import('../../../lib/lessons/web/play').then((m) => m.WEB_PLAYER),
+  apt: () => import('../../../lib/lessons/apt').then((m) => m.APT_PLAYER),
+  ai: () => import('../../../lib/lessons/ai/play').then((m) => m.AI_PLAYER),
+};
+/** Loads the lesson's own player (DSA, web, Aptitude, AI) before the lesson shows; SQL's and Excel's are here already. */
+export async function loadPlayer(scene) {
+  if (PLAYERS[scene] || !PLAYER_FILES[scene]) return;
+  PLAYERS[scene] = await PLAYER_FILES[scene]();
+}
 const playerOf = (lesson) => PLAYERS[lesson.scene] || SQL_PLAYER;
+/** Where a course's own piece goes while its file loads: the space only, nothing that moves when it arrives. */
+const Wait = ({ children, h = 120 }) => <Suspense fallback={<div className="cx-wait-part" style={{ minHeight: h }} aria-busy="true" />}>{children}</Suspense>;
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -257,15 +271,15 @@ function Watch({ lesson, states, p, dispatch, t }) {
   const body = useRef(null);
   const steady = useSteadyHeight(body);
   const sceneOf = (st, frame, fx) => (lesson.scene === 'dsa'
-    ? <DsaScene lesson={lesson} frame={frame} step={st} lang={codeLang} onLang={setCodeLang} t={t} />
+    ? <Wait h={240}><DsaScene lesson={lesson} frame={frame} step={st} lang={codeLang} onLang={setCodeLang} t={t} /></Wait>
     : lesson.scene === 'excel'
       ? <Suspense fallback={<SheetPlaceholder rows={rowsOf(frame || lesson.start)} t={t} />}><ExcelScene lesson={lesson} frame={frame} t={t} /></Suspense>
       : lesson.scene === 'web'
-        ? <WebScene lesson={lesson} view={frame} fx={fx} t={t} />
+        ? <Wait h={240}><WebScene lesson={lesson} view={frame} fx={fx} t={t} /></Wait>
         : lesson.scene === 'apt'
-          ? <AptScene frame={frame} step={st} t={t} />
+          ? <Wait h={240}><AptScene frame={frame} step={st} t={t} /></Wait>
           : lesson.scene === 'ai'
-            ? <AiScene frame={frame} t={t} />
+            ? <Wait h={240}><AiScene frame={frame} t={t} /></Wait>
             : <Scene lesson={lesson} state={frame} fx={fx} />);
   return (
     <section className="mcard cx-watch" aria-labelledby="cx-step-title">
@@ -351,7 +365,9 @@ export default function LessonPage() {
     let on = true;
     setLesson(undefined);
     if (courseId === 'excel') loadExcelScene().catch(() => {}); // the sheet drawing loads alongside the lesson file
-    Promise.all([loadLesson(courseId, lessonId), loadOverrides()]).then(([l]) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
+    Promise.all([loadLesson(courseId, lessonId), loadOverrides()])
+      .then(async ([l]) => { if (l) await loadPlayer(l.scene); return l; }) // the course's own player, before the lesson shows
+      .then((l) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
     return () => { on = false; };
   }, [courseId, lessonId]);
   if (lesson === undefined) return <p className="muted" role="status">{t('cx.loading')}</p>;
@@ -474,7 +490,7 @@ function Lesson({ lesson, course }) {
         <h1 className="display me-h1 cx-h1">{lesson.title}</h1>
         <p className="small muted cx-goal">{lesson.goal}</p>
         {lesson.scene === 'apt' && <AptNewWords words={lesson.newWords} t={t} />}
-        {lesson.scene === 'ai' && <AiNewWords lesson={lesson} t={t} />}
+        {lesson.scene === 'ai' && <Wait h={0}><AiNewWords lesson={lesson} t={t} /></Wait>}
         <div className="cx-head-meta">
           <div className="cx-head-chips" data-testid="cx-head-chips">
             <span className="mchip mchip-accent">{t(`cx.lvl.${level}`)}</span>
@@ -484,7 +500,7 @@ function Lesson({ lesson, course }) {
           <LessonInfoButton info={info} t={t} />
         </div>
       </header>
-      {lesson.scene !== 'apt' && lesson.scene !== 'ai' && <NewWords words={lesson.newWords} t={t} />}
+      {lesson.scene !== 'apt' && lesson.scene !== 'ai' && lesson.newWords?.length > 0 && <Wait h={0}><NewWords words={lesson.newWords} t={t} /></Wait>}
       <nav className="cx-topbar" aria-label={t('cx.lessonSteps')}>
         <ol style={{ '--parts': parts.length }}>
           {parts.map((k, n) => (
@@ -511,7 +527,7 @@ function Lesson({ lesson, course }) {
               )}
             </>
           )}
-          {part === 'try' && (lesson.scene === 'dsa'
+          {part === 'try' && <Wait h={260}>{lesson.scene === 'dsa'
             ? <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
             : lesson.scene === 'excel'
               ? <Suspense fallback={<SheetPlaceholder rows={rowsOf({ g: (lesson.tryIt?.sheet || lesson.sheet)?.rows })} t={t} />}><ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} /></Suspense>
@@ -521,10 +537,10 @@ function Lesson({ lesson, course }) {
                   ? <AptTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
                   : lesson.scene === 'ai'
                     ? <AiTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-                    : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
+                    : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}</Wait>}
           {part === 'practise' && (
             <>
-              <Practise lesson={lesson} t={t} solved={solvedList} />
+              <Wait h={200}><Practise lesson={lesson} t={t} solved={solvedList} /></Wait>
               {save.state === 'saving' && <p className="small muted" role="status">{t('cx.saving')}</p>}
               {save.state === 'failed' && (
                 <p className="cx-feedback cx-feedback-wrong" role="alert" data-testid="cx-save-failed">

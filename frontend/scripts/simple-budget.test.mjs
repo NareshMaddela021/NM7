@@ -31,7 +31,13 @@ describe('the lesson page source', () => {
   const graph = staticGraph(resolve(src, 'pages/me/courses/LessonPage.jsx'));
   it('follows its imports (sanity)', () => {
     expect(graph).toContain('lib/excel/play.js'); // the tiny Excel player stays: it only reads the recorded snapshots
-    expect(graph).toContain('pages/me/courses/DsaScene.jsx');
+    expect(graph).toContain('pages/me/courses/LessonSide.jsx');
+  });
+  it('loads each course\'s own scene, Try it, Practise and player only for that course (import(), not import)', () => {
+    const own = ['pages/me/courses/DsaScene.jsx', 'pages/me/courses/WebScene.jsx', 'pages/me/courses/apt/AptScene.jsx', 'pages/me/courses/AiScene.jsx',
+      'pages/me/courses/TryIt.jsx', 'pages/me/courses/CodeTryIt.jsx', 'pages/me/courses/WebTryIt.jsx', 'pages/me/courses/apt/AptTryIt.jsx', 'pages/me/courses/AiTryIt.jsx',
+      'pages/me/courses/Practise.jsx', 'lib/lessons/dsa/play.js', 'lib/lessons/web/play.js', 'lib/lessons/apt/index.js', 'lib/lessons/ai/play.js', 'lib/aptitude/index.js'];
+    expect(graph.filter((f) => own.includes(f))).toEqual([]);
   });
   it('loads the Excel sheet, live sheet, engine and .xlsx writer only for Excel lessons (import(), not import)', () => {
     const heavy = ['pages/me/courses/ExcelScene.jsx', 'pages/me/courses/ExcelTryIt.jsx', 'pages/me/courses/LiveSheet.jsx', 'pages/me/courses/ExcelGrid.jsx', 'pages/me/courses/excelViews.js',
