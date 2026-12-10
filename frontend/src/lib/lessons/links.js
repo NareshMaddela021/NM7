@@ -1,29 +1,34 @@
-// nm7 Courses K3 (SQL), D3 (DSA, visually), E3 (Excel for data analysts) and W3 (How the web works and APIs): the
-// connections between the courses and the rest of nm7 (Practice, Coding practice, the MS Office technical MCQs, the
-// Networking and security MCQs, Daily practice, mock tests, the SQL Challenge, contests, Learning paths, Home, the
-// coordinator page). Every link goes to a lesson by id through the course plan (content/courses/<course>/course.json
-// lists every planned lesson) and only when that lesson is live (its file is in the app and Admin has not hidden it,
-// lib/lessons): a lesson that isn't here yet is never linked; the caller shows nothing, or the course page, instead.
+// nm7 Courses K3 (SQL), D3 (DSA, visually), E3 (Excel for data analysts), W3 (How the web works and APIs) and A3
+// (Aptitude, visually): the connections between the courses and the rest of nm7 (Practice, Coding practice, Placement
+// aptitude, the MS Office technical MCQs, the Networking and security MCQs, Daily practice, mock tests, the SQL
+// Challenge, contests, Learning paths, Home, the coordinator page). Every link goes to a lesson by id through the course
+// plan (content/courses/<course>/course.json lists every planned lesson) and only when that lesson is live (its file is
+// in the app and Admin has not hidden it, lib/lessons): a lesson that isn't here yet is never linked; the caller shows
+// nothing, or the course page, instead.
 import LINKS from '../../content/courses/sql/links.json';
 import DSA_LINKS from '../../content/courses/dsa/links.json';
 import EXCEL_LINKS from '../../content/courses/excel/links.json';
 import WEB_LINKS from '../../content/courses/web/links.json';
+import APT_LINKS from '../../content/courses/aptitude/links.json';
 import { courseById, coursePath, currentLesson, lessonPath, progressOf } from './index';
 
 export const SQL = 'sql';
 export const DSA = 'dsa';
 export const EXCEL = 'excel';
 export const WEB = 'web';
+export const APTITUDE = 'aptitude';
 /** The courses Home's Start and Continue cards look at (a lesson done in any of them counts). */
-const HOME_COURSES = [SQL, DSA, EXCEL, WEB];
+const HOME_COURSES = [SQL, DSA, EXCEL, WEB, APTITUDE];
 /** lesson id -> its SQL practice topic (content/sql/topics.json), for all 60 planned lessons. */
 export const LESSON_TOPIC = LINKS.topic;
 /** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for all 83 planned lessons. */
 export const DSA_TOPIC = DSA_LINKS.topic;
-const TOPIC_OF = { [SQL]: LESSON_TOPIC, [DSA]: DSA_TOPIC };
+/** Aptitude lesson id -> its Placement aptitude topic (content/aptitude/topics.json or a course-only set), all 46. */
+export const APT_TOPIC = APT_LINKS.topic;
+const TOPIC_OF = { [SQL]: LESSON_TOPIC, [DSA]: DSA_TOPIC, [APTITUDE]: APT_TOPIC };
 /** MS Office aptitude question id -> the planned Excel lesson that teaches it (only questions that exist). */
 export const MCQ_LESSON = EXCEL_LINKS.mcq;
-/** The course of a lesson id (sql-1-1 -> sql, dsa-1-1 -> dsa, excel-9-1 -> excel). */
+/** The course of a lesson id (sql-1-1 -> sql, dsa-1-1 -> dsa, excel-9-1 -> excel, aptitude-0-1 -> aptitude). */
 const courseOfId = (id) => String(id || '').split('-')[0];
 
 const plain = (l, course = courseOfId(l?.id)) => (l ? { id: l.id, title: l.title, chapter: l.chapter, n: l.n, live: l.live, course, to: lessonPath(course, l.id) } : null);
@@ -33,6 +38,8 @@ const plain = (l, course = courseOfId(l?.id)) => (l ? { id: l.id, title: l.title
 export const topicLessons = (topic, course = SQL) => (courseById(course)?.lessons || []).filter((l) => TOPIC_OF[course][l.id] === topic).map((l) => plain(l, course));
 /** The DSA lessons on a Coding practice topic (its See how it works card). */
 export const codingTopicLessons = (topic) => topicLessons(topic, DSA);
+/** The Aptitude, visually lessons on a Placement aptitude topic (its See how it works card, a mock report's weak topic). */
+export const aptTopicLessons = (topic) => topicLessons(topic, APTITUDE);
 
 /** The live lessons of a list of ids (any course), in the order given (missing and hidden ones left out). */
 export function liveLessons(ids) {
@@ -108,6 +115,44 @@ export function codingReviewLesson(problem) {
   return own || codingTopicLessons(problem.topic).find((l) => l.live) || null;
 }
 
+// Words in a Placement aptitude question and the Aptitude, visually lesson that teaches the idea, most specific first.
+// Only lessons on the question's own topic are picked (so "average speed" sends a speed question to Average speed,
+// while "average" in an averages question goes to Averages).
+const APT_RULES = [
+  [/\b(leaves|left|leaving)\b.*\b(finish|rest|remaining)|\bworked? for \d+ days\b/i, 'aptitude-4-2'],
+  [/\b(pipe|tank|cistern|leak)/i, 'aptitude-4-3'],
+  [/\b(wages?|paid|earn|share of the (money|payment))/i, 'aptitude-4-4'],
+  [/\baverage speed\b/i, 'aptitude-5-2'],
+  [/\b(train|platform|pole)\b/i, 'aptitude-5-4'],
+  [/\b(upstream|downstream|stream|still water|boat)\b/i, 'aptitude-5-5'],
+  [/\b(opposite directions?|same direction|towards each other|overtake|relative)\b/i, 'aptitude-5-3'],
+  [/\bdifference between (the )?(compound|simple)|\b(ci|si) and (ci|si)\b/i, 'aptitude-6-3'],
+  [/\bcompound/i, 'aptitude-6-2'],
+  [/\bprobability|\bchance\b/i, 'aptitude-7-4'],
+  [/\b(choose|chosen|select|selected|committee|team of|combinations?)\b/i, 'aptitude-7-3'],
+  [/\b(arrange|arrangements?|permutations?|in a row|line up)\b/i, 'aptitude-7-2'],
+  [/\bsuccessive|\bthen (increased|decreased|raised|reduced|falls|rises)/i, 'aptitude-2-3'],
+  [/\b(discount|marked price|list price)/i, 'aptitude-2-5'],
+  [/\b(increase|decrease|rise|fall|grew|growth|went up|went down)/i, 'aptitude-2-2'],
+  [/\b(mixture|alligation|mixed|milk and water)/i, 'aptitude-3-5'],
+  [/\b(years? ago|years? hence|after \d+ years|ages?|older|younger)\b/i, 'aptitude-3-4'],
+  [/\b(divided|shared|distributed) (among|between|in the ratio)/i, 'aptitude-3-2'],
+  [/\bpie\b|\bcentral angle|\bsector\b/i, 'aptitude-9-3'],
+];
+const APT_REVIEW = {};
+for (const [id, topic] of Object.entries(APT_TOPIC)) (APT_REVIEW[topic] = APT_REVIEW[topic] || []).push(id);
+
+/** The lesson to review for a Placement aptitude question ({ id, topic, text }): the most specific live lesson its
+ *  words point to on its own topic, else the first live lesson of the topic, else null. */
+export function aptReviewLesson(question) {
+  if (!question) return null;
+  const topic = question.topic || String(question.id || '').replace(/^apt-/, '').replace(/-[emh]\d+$/, '');
+  const mine = APT_REVIEW[topic] || [];
+  const hit = APT_RULES.filter(([re, id]) => mine.includes(id) && re.test(String(question.text || ''))).map(([, id]) => id);
+  const [own] = liveLessons(hit);
+  return own || aptTopicLessons(topic).find((l) => l.live) || null;
+}
+
 // Words in a coding explanation (a contest problem's solution notes) and the DSA lesson that teaches the idea, most
 // specific first. Used for the contests' "Watch" links.
 const DSA_RULES = [
@@ -157,7 +202,7 @@ export const relatedLessons = (id) => liveLessons(WEB_LINKS.related[id] || []);
 /* ---------- course progress ---------- */
 
 /** "Continue your course": { course, lesson, done, total } for a student who has finished a lesson and has a live
- *  lesson left; null otherwise. With lessons done in more than one course (SQL, DSA, Excel, web), the course of the latest one. */
+ *  lesson left; null otherwise. With lessons done in more than one course (SQL, DSA, Excel, web, Aptitude), the course of the latest one. */
 export function continueCourse(done) {
   const last = (c) => Math.max(0, ...c.lessons.map((l) => Number(done?.[l.id]) || 0));
   const options = HOME_COURSES.map(courseById)
@@ -170,7 +215,7 @@ export function continueCourse(done) {
 }
 
 /** "Start the SQL course": { course, lesson, minutes } for a student who hasn't finished any lesson yet, in any course
- *  (SQL, DSA, Excel or web): the first live lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then
+ *  (SQL, DSA, Excel, web or Aptitude): the first live lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then
  *  "Continue your course", for the course of the latest one) or with none live. */
 export function startCourse(done) {
   const c = courseById(SQL);
