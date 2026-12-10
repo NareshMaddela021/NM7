@@ -2,8 +2,8 @@
 // what a college sees for this student (the five skill scores, Overall, points, activity streak and where points came
 // from), worked out on the server from things the student already does (GET /api/me/readiness, backend
 // app/college/readiness.py). One line says whether a college can see it: only while the student shares with it.
-// The plans area is a placeholder until colleges can assign plans and prep sprints. Nothing while loading, on an
-// error or in the preview build.
+// The plans area shows drive prep sprints my college gave me (SprintPlans.jsx, Plan C C4). Nothing while loading, on
+// an error or in the preview build.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../../lib/i18n';
@@ -11,6 +11,7 @@ import { LIVE } from '../../lib/auth';
 import { http } from '../../services/http';
 import { IcTarget } from '../../components/icons';
 import { RD_SOURCE_NAME, rt } from './readinessStrings';
+import { SprintPlansView } from './SprintPlans';
 import '../../styles/readiness.css';
 
 function Score({ name, score, label, testid, big = false }) {
@@ -60,7 +61,7 @@ export function ReadinessView({ d, lang = 'en' }) {
       </div>
       <div className="stack g4 rd-plans" data-testid="rd-plans">
         <strong className="small">{t('rd.plansTitle')}</strong>
-        {d.plans?.length ? null : <span className="small muted">{t('rd.plansNone')}</span>}
+        {d.plans?.length ? <SprintPlansView plans={d.plans} lang={lang} /> : <span className="small muted">{t('rd.plansNone')}</span>}
       </div>
       <details className="small" data-testid="rd-how">
         <summary><strong>{t('rd.how')}</strong></summary>

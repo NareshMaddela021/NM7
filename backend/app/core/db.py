@@ -263,6 +263,8 @@ API_PRACTICE = "api_practice"  # nm7 Courses (web), _id = user:task: an API prac
 EXCEL_TASKS = "excel_tasks"  # nm7 Practice, Excel, _id = user:task: my last formula, tries, when solved
 PROMPT_ANSWERS = "prompt_answers"  # Nm7 Practice, _id = user:task: a Prompt practice task (solved, tries)
 READINESS_DAYS = "readiness_days"  # Plan C (C1), _id = user:IST day: placement readiness (5 scores, overall, points)
+SPRINTS = "college_sprints"  # Plan C (C4): drive prep sprints, kind "sprint": company label, drive date, the day plan
+SPRINT_STUDENTS = "college_sprint_students"  # Plan C (C4), _id = sprint:user: who a sprint is assigned to
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
 SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
@@ -509,6 +511,8 @@ COLLECTIONS = (
     POINTS_LEDGER,
     POINTS_DAYS,
     READINESS_DAYS,
+    SPRINTS,
+    SPRINT_STUDENTS,
     BASICS_CHECKPOINTS,
     LESSON_PROGRESS,
     LESSON_OVERRIDES,
@@ -788,6 +792,8 @@ INDEXES: dict[str, list[IndexModel]] = {
     EXCEL_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],
     PROMPT_ANSWERS: [IndexModel("user_id"), IndexModel("updated_at")],
     READINESS_DAYS: [IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]), IndexModel("created_at")],
+    SPRINTS: [IndexModel([("org_id", ASCENDING), ("drive_date", ASCENDING)])],
+    SPRINT_STUDENTS: [IndexModel("user_id"), IndexModel("plan_id"), IndexModel("ends_at")],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)

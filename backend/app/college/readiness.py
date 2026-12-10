@@ -4,7 +4,7 @@ weighting, thresholds, bands) are in app/college/readiness_rules.py.
 
   GET /api/me/readiness   the signed-in student's own readiness, worked out now: five skill scores, Overall, points
                           (total, this week), activity streak, where points came from, whether a college can see it
-                          (and which), and the plans area (empty until C3 / C4)
+                          (and which), and the plans area (drive prep sprints, C4)
 
 Service functions for later PRs (every one starts from the server-side Scope, app/orgs/scope.py):
   consenting_students(db, scope, group_ids)        the college's students who may be shown: the SAME rule as the
@@ -384,13 +384,15 @@ async def sharing_colleges(db, uid: str) -> list[str]:
 
 @me.get("")
 async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    from app.college import sprints
+
     uid = auth.user.id
     res = (await compute(db, [uid]))[uid]
     colleges = await sharing_colleges(db, uid)
     return {
         **R.view(res),
         "sharing": {"shared": bool(colleges), "colleges": colleges},
-        "plans": [],  # assigned plans and prep sprints (Plan C, C3 / C4)
+        "plans": await sprints.my_plans(db, uid),  # drive prep sprints (C4); C3 adds catch-up plans (kind)
         "rules": R.RULES,
     }
 

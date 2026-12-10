@@ -1,9 +1,10 @@
 // Org > Drives (Drive and Campus plans): drive days with companies, time slots, rooms and rounds; students placed
 // in slots (auto, or by hand); a check-in QR per room (shown full screen on a laptop or a kiosk tablet); live
 // attendance with late and absent lists; CSV. The server checks the plan, the scope and the role; viewers only look.
+// ?drive=<id> opens that drive day (the link from a drive prep sprint on the Dashboard).
 import { Suspense, lazy, useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Dialog, Spinner, useToast } from '../../components/ui';
 import { API_BASE } from '../../services/http';
 import { Loading, http, useAction, useApi } from '../admin/live/common';
@@ -239,7 +240,8 @@ function DriveDetail({ base, orgId, id, canManage, features, onBack, onGone }) {
 export default function Drives({ orgId, groups, canManage, features }) {
   const base = `/api/org/${enc(orgId)}/drives`;
   const st = useApi(base);
-  const [open, setOpen] = useState(null);
+  const [params] = useSearchParams();
+  const [open, setOpen] = useState(() => params.get('drive') || null); // ?drive=<id>: opened from a drive prep sprint
   if (open) return <DriveDetail base={base} orgId={orgId} id={open} canManage={canManage} features={features} onBack={() => { setOpen(null); st.reload(); }} onGone={() => { setOpen(null); st.reload(); }} />;
   return (
     <div className="stack g16 dv-page">

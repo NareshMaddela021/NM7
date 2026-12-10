@@ -12,6 +12,7 @@ const WORDS = {
   drive_create: 'Drive day created', drive_update: 'Drive day changed', drive_delete: 'Drive day deleted',
   drive_slot: 'Drive time slot added', drive_slot_delete: 'Drive time slot removed', drive_assign: 'Students given drive times',
   drive_mark: 'Drive attendance marked',
+  sprint_create: 'Drive prep sprint made', sprint_update: 'Drive prep sprint changed', sprint_delete: 'Drive prep sprint deleted',
   'job.create': 'Job posted', 'job.edit': 'Job changed', 'job.delete': 'Job deleted', 'job.apply': 'Applied to a job',
   'job.withdraw': 'Application withdrawn', 'job.application_status': 'Application status changed',
   'job.applications_viewed': 'Applications viewed', 'job.import': 'Jobs imported', 'job.review': 'Job reviewed',
