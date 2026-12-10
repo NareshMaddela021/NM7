@@ -75,7 +75,7 @@ describe('Lesson info panel, 1200 px and wider', () => {
     expect(open.textContent).toBe('Lesson info');
     expect(open.getAttribute('aria-expanded')).toBe('false');
     expect(open.getAttribute('aria-controls')).toBe('cx-info');
-    expect(open.parentElement.contains(q('cx-head-chips'))).toBe(true); // next to the level / minutes / points chips
+    expect(open.closest('.cx-head-meta').contains(q('cx-head-chips'))).toBe(true); // next to the level / minutes / points chips
     expect([...q('cx-head-chips').children]).toHaveLength(3);
     expect(document.activeElement).toBe(open);
     await click(open);

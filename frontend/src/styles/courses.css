@@ -88,12 +88,33 @@ a.cx-lesson:hover { background: var(--sunken); }
 .cx-info[data-mode="over"][data-open="true"] { transform: none; visibility: visible; transition: transform 220ms var(--ease); }
 .cx-info-scrim { position: fixed; z-index: 40; top: var(--app-top, 64px); right: 0; bottom: 0; left: 0; margin: 0; padding: 0; border: 0; background: rgba(27, 23, 48, .28); }
 
-.cx-watch { gap: 12px; }
-/* Step through keeps a steady height: the body reserves the tallest step's height (LessonPage useSteadyHeight, measured
-   from copies drawn off screen in .cx-measure), so Back / Next never jump between steps. */
+.cx-watch { gap: 12px; --cx-pad-x: 22px; --cx-pad-b: 20px; }
+/* Fit to step (PR L): the box is as tall as the step on screen (lessonFocus.js useFitHeight measures it), moving in
+   about 0.35 s; no reserved height, so no empty space under a short step. It clips only while it grows. */
+.cx-fit { min-width: 0; transition: height .35s var(--ease); }
+.cx-fit[data-moving] { overflow: hidden; }
 .cx-step-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.cx-measure { position: absolute; top: 0; left: -10000px; visibility: hidden; pointer-events: none; contain: layout style; }
-.cx-measure .cx-step-body { position: relative; }
+.cx-scene-box { min-width: 0; }
+/* The bar at the bottom: Back, Replay, Play all, Start again, Next and the step chips stay at the bottom of the screen
+   while the step scrolls, so Next never moves. Phones: above the dashboard's tabs; the chips scroll sideways inside
+   the bar, the small buttons show their icons only (their words stay for screen readers). */
+.cx-dock { position: sticky; bottom: 0; z-index: 6; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  margin: 0 calc(-1 * var(--cx-pad-x)) calc(-1 * var(--cx-pad-b)); padding: 10px var(--cx-pad-x) 12px;
+  background: rgba(255, 255, 255, .97); border-top: 1px solid var(--border); border-radius: 0 0 22px 22px; }
+@media (max-width: 900px) {
+  .cx-dock { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  body.cx-focus-on .cx-dock, .cx-page[data-full] .cx-dock { bottom: 0; }
+}
+@media (max-width: 560px) {
+  .cx-watch { --cx-pad-x: 16px; --cx-pad-b: 16px; }
+  .cx-dock { border-radius: 0 0 18px 18px; padding-top: 8px; padding-bottom: 8px; }
+  .cx-dock .cx-controls { flex-wrap: nowrap; gap: 6px; }
+  .cx-dock .cx-controls .btn:not(.cx-next) { flex: none; width: 44px; padding: 0; justify-content: center; }
+  .cx-dock .cx-btn-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cx-dock .cx-next { flex: 1 1 auto; min-width: 0; order: 0; margin-left: auto; }
+  .cx-dock .cx-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .cx-dock .cx-chips li { flex: none; }
+}
 /* An Excel lesson's sheet while its drawing loads (LessonPage.jsx SheetPlaceholder): the bar and the grid, at their size */
 .cx-prog-skel .cx-skel-line { display: block; width: 40%; height: 14px; border-radius: 7px; background: var(--sunken); animation: cx-shimmer 1.4s ease-in-out infinite; }
 .cx-btn-skel { display: inline-block; width: 220px; max-width: 100%; min-height: 44px; background: var(--sunken) !important; border-color: transparent !important; box-shadow: none !important; animation: cx-shimmer 1.4s ease-in-out infinite; }
@@ -106,9 +127,9 @@ a.cx-lesson:hover { background: var(--sunken); }
 .cx-label-result { background: #e7f6ec; color: #166534; border-color: #c6e8d2; }
 .cx-label-guess { background: #fff4e0; color: #92400e; border-color: #f6dcae; }
 .cx-label-mistake { background: #fde8e8; color: #b42318; border-color: #f7c9c9; }
-.cx-step-title { font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 1.15; margin: 0; color: var(--ink); }
-.cx-narration { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text2); max-width: 75ch; }
-@media (max-width: 560px) { .cx-step-title { font-size: 23px; } .cx-narration { font-size: 15px; } }
+.cx-step-title { font-family: var(--font-display); font-weight: 500; font-size: calc(28px * var(--cx-fs, 1)); line-height: 1.15; margin: 0; color: var(--ink); }
+.cx-narration { margin: 0; font-size: calc(16px * var(--cx-fs, 1)); line-height: 1.6; color: var(--text2); max-width: 75ch; }
+@media (max-width: 560px) { .cx-step-title { font-size: calc(23px * var(--cx-fs, 1)); } .cx-narration { font-size: calc(15px * var(--cx-fs, 1)); } }
 
 .cx-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cx-controls .btn { min-height: 44px; }
@@ -129,7 +150,7 @@ a.cx-lesson:hover { background: var(--sunken); }
 [data-state="now"] > .cx-chip-n { background: rgba(255, 255, 255, .16); }
 
 .cx-guess { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; background: #fffaf0; border: 1px solid #f5d9a8; }
-.cx-guess-q { font-size: 16px; color: var(--text); }
+.cx-guess-q { font-size: calc(16px * var(--cx-fs, 1)); color: var(--text); }
 .cx-options { display: flex; flex-wrap: wrap; gap: 8px; }
 .cx-option { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 16px; border-radius: 14px; border: 1.5px solid var(--border2); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .cx-option:hover:not(:disabled) { border-color: var(--accent); }
@@ -316,6 +337,27 @@ a.cx-lesson:hover { background: var(--sunken); }
   .cx-row.cx-leave { display: none; }
   .cx-links path.cx-draw { stroke-dashoffset: 0; }
 }
+
+/* Focus mode and Full screen (PR L, lessonFocus.js). The lesson toolbar sits by the level / minutes / points chips.
+   Focus mode puts a class on <body>: the dashboard's top bar, side menu, phone tabs and the menu bar hide, the lesson
+   takes the full width and loses its breadcrumb and title; words get bigger through --cx-fs and the scene through
+   zoom (computers only: on a phone the scene keeps its size so nothing is wider than the screen). Full screen shows
+   the lesson alone (requestFullscreen on .cx-page) with the same bigger words. */
+.cx-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.cx-tool { min-height: 38px; padding: 0 12px; gap: 6px; font-size: 13.5px; }
+.cx-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.cx-focus-on .site-header, body.cx-focus-on .app-side, body.cx-focus-on .me-tabs, body.cx-focus-on .app-phonebar { display: none !important; }
+body.cx-focus-on .app-shell { grid-template-columns: minmax(0, 1fr); --app-top: 0px !important; }
+.cx-page[data-focus="on"] { max-width: none; min-width: 0; --cx-fs: 1.15; }
+.cx-page[data-focus="on"] .cx-crumbs, .cx-page[data-focus="on"] .cx-h1 { display: none; }
+.cx-page[data-focus="on"] .cx-option { font-size: calc(16px * var(--cx-fs, 1)); }
+.cx-page[data-focus="on"] .cx-narration { max-width: 85ch; }
+@media (min-width: 900px) { .cx-page[data-focus="on"] .cx-scene-box { zoom: 1.12; } }
+@media (max-width: 560px) { .cx-page[data-focus="on"] { --cx-fs: 1.06; } }
+.cx-page[data-full] { --app-top: 0px; overflow-y: auto; padding: 16px 24px 0; background: var(--bg); }
+.cx-page[data-full]::backdrop { background: var(--bg); }
+@media (max-width: 560px) { .cx-page[data-full] { padding: 12px 16px 0; } }
+@media (prefers-reduced-motion: reduce) { .cx-fit { transition: none !important; } }
 
 /* K3 connections: See how it works, Review links (LessonLinks.jsx) */
 .cx-link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

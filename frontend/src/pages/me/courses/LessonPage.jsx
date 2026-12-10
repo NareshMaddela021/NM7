@@ -7,7 +7,11 @@
 // column from 1200 px, a slide-over below). With it closed the lesson uses the full width.
 // Step through: 4 to 7 animated steps (lib/lessons/engine.js plays them, lib/lessons/player.js decides what may happen):
 // Back, Next, step chips (each shows its step's title, shortened with an ellipsis, the full title on hover; only
-// reached steps are clickable), Play all, Replay step, Start again. Each step plays only
+// reached steps are clickable), Play all, Replay step, Start again, all in a bar that stays at the bottom of the screen
+// (Next never moves); the step's box fits the step on screen (no empty space under a short step), Left and Right arrows
+// move the steps. The lesson toolbar by the chips: Focus mode (F; the dashboard's bars, the breadcrumb and the title
+// hide, the lesson takes the full width and gets bigger; Exit focus or Esc), Full screen (focus mode where a browser
+// has none) and Lesson info (lessonFocus.js). Each step plays only
 // its new part; earlier parts are shown at their end state. Each step has a label: Concept, Result, Your guess or
 // Common mistake. A Guess step blocks Next until it is answered and says right or wrong. prefers-reduced-motion shows the same
 // steps without movement.
@@ -41,10 +45,9 @@
 // AI basics for everyone (lesson.scene "ai"): the same page and flow, with a New words list under the title. Step
 // through plays pre-written scenes (lib/lessons/ai/play.js, AiScene.jsx; no model is ever called); Try it is one of
 // the AI Try it types (AiTryIt.jsx); Practise is 3 AI literacy questions, solved in Placement aptitude.
-import { Children, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcFocus, IcLock, IcMaximize, IcMinimize, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
 import { useApiPractice } from '../../../lib/lessons/web/tester';
@@ -58,11 +61,13 @@ import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
 import { lazyRetry } from '../../../lib/chunks';
 import { useExcel } from '../../../lib/excel/store';
+import { useAuth } from '../../../lib/auth';
 import Scene from './Scene';
 import AptNewWords from './apt/NewWords';
 import useAptSolved from './apt/useAptSolved';
 import LessonSide from './LessonSide';
 import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPanel';
+import { typingIn, useFitHeight, useFocusMode, useLessonFullscreen } from './lessonFocus';
 import '../../../styles/courses.css';
 import '../../../styles/practice.css'; // the shared code editor's box rules (Try it), on the lesson page itself
 
@@ -166,84 +171,25 @@ function useStepPlayer(lesson, states, p, onEnd) {
 }
 
 /** One step's words and scene: the label, Step n of m, the title, the narration, the scene, Where it's used and the
- *  Guess. `measure`: drawn off screen at the step's end state only to find the tallest step (no ids, nothing live). */
-function StepBody({ step, k, n, t, scene, guess, measure = false }) {
+ *  Guess. The scene sits in its own box (.cx-scene-box), the part focus mode zooms. */
+function StepBody({ step, k, n, t, scene, guess }) {
   return (
     <>
       <div className="cx-step-head">
-        <span className={`cx-label cx-label-${step.label}`} data-testid={measure ? undefined : 'cx-label'}>{LABELS[step.label]}</span>
+        <span className={`cx-label cx-label-${step.label}`} data-testid="cx-label">{LABELS[step.label]}</span>
         <span className="small muted">{t('cx.step', { n: k + 1, m: n })}</span>
       </div>
-      <h2 className="cx-step-title" id={measure ? undefined : 'cx-step-title'}>{step.title}</h2>
-      <p className="cx-narration" aria-live={measure ? undefined : 'polite'} data-testid={measure ? undefined : 'cx-text'}>{step.text}</p>
-      {scene}
+      <h2 className="cx-step-title" id="cx-step-title">{step.title}</h2>
+      <p className="cx-narration" aria-live="polite" data-testid="cx-text">{step.text}</p>
+      <div className="cx-scene-box">{scene}</div>
       {step.where?.length > 0 && (
-        <section className="dx-where" data-testid={measure ? undefined : 'dx-where'}>
+        <section className="dx-where" data-testid="dx-where">
           <h3 className="dx-h">{t('dx.where')}</h3>
           <ul>{step.where.map((w) => <li key={w}>{w}</li>)}</ul>
         </section>
       )}
       {guess}
     </>
-  );
-}
-
-/** A Guess as it is at its tallest: the options and the longer of the two answers. */
-function MeasureGuess({ g, t }) {
-  const long = String(g.right || '').length >= String(g.wrong || '').length ? `${t('cx.right')}. ${g.right}` : `${t('cx.wrong')}. ${g.wrong}`;
-  return (
-    <div className="cx-guess">
-      <strong className="cx-guess-q">{g.question}</strong>
-      <div className="cx-options">{g.options.map((o) => <span key={o} className="cx-option">{o}</span>)}</div>
-      <p className="cx-feedback cx-feedback-wrong"><IcX size={18} /><span>{long}</span></p>
-    </div>
-  );
-}
-
-/** Step through keeps a steady height: every step is drawn once off screen (at the body's width, at its end state)
- *  and the body reserves the tallest one's height, so Back / Next never move. Re-measured when the width changes.
- *  Without ResizeObserver (old browsers, tests) nothing is reserved and the page works as before. */
-function useSteadyHeight(body) {
-  const [width, setWidth] = useState(0);
-  const [max, setMaxState] = useState(0);
-  useLayoutEffect(() => {
-    const el = body.current;
-    if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(() => setWidth(Math.round(el.getBoundingClientRect().width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [body]);
-  const setMax = useCallback((h) => setMaxState((m) => (Math.abs(m - h) < 1 ? m : h)), []);
-  return { width, min: max, setMax };
-}
-
-function SteadyMeasure({ width, onMax, children }) {
-  const [host] = useState(() => (typeof document === 'undefined' ? null : document.createElement('div')));
-  const box = useRef(null);
-  useLayoutEffect(() => {
-    if (!host) return undefined;
-    host.className = 'cx-measure';
-    host.setAttribute('aria-hidden', 'true');
-    host.inert = true;
-    document.body.appendChild(host);
-    return () => host.remove();
-  }, [host]);
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const measure = () => onMax(Math.ceil(Math.max(0, ...[...el.children].map((c) => c.getBoundingClientRect().height))));
-    measure();
-    const ro = new ResizeObserver(measure);
-    [...el.children].forEach((c) => ro.observe(c));
-    return () => ro.disconnect();
-  }, [width, onMax, children]);
-  if (!host) return null;
-  // the copies sit at the body's width; their own class (not the page's) so page selectors find only the real step
-  return createPortal(
-    <div className="cx-measure-in" style={{ width }}>
-      <div ref={box}>{Children.map(children, (c) => <div className="cx-step-body">{c}</div>)}</div>
-    </div>,
-    host,
   );
 }
 
@@ -269,7 +215,7 @@ function Watch({ lesson, states, p, dispatch, t }) {
   const g = step.guess;
   const n = lesson.steps.length;
   const body = useRef(null);
-  const steady = useSteadyHeight(body);
+  const fit = useFitHeight(body, p.step); // the box fits the step on screen (lessonFocus.js), no reserved height
   const sceneOf = (st, frame, fx) => (lesson.scene === 'dsa'
     ? <Wait h={240}><DsaScene lesson={lesson} frame={frame} step={st} lang={codeLang} onLang={setCodeLang} t={t} /></Wait>
     : lesson.scene === 'excel'
@@ -283,62 +229,59 @@ function Watch({ lesson, states, p, dispatch, t }) {
             : <Scene lesson={lesson} state={frame} fx={fx} />);
   return (
     <section className="mcard cx-watch" aria-labelledby="cx-step-title">
-      <div className="cx-step-body" ref={body} style={steady.min ? { minHeight: steady.min } : undefined} data-testid="cx-step-body">
-        <StepBody step={step} k={p.step} n={n} t={t} scene={sceneOf(step, view.s, view.fx)}
-          guess={g && (
-            <div className="cx-guess" data-testid="cx-guess">
-              <strong className="cx-guess-q">{g.question}</strong>
-              <div className="cx-options" role="group" aria-label={g.question}>
-                {g.options.map((o, k) => {
-                  const picked = p.answers[p.step] === k;
-                  const state = v && (k === g.answer ? 'right' : picked ? 'wrong' : '');
-                  return (
-                    <button key={o} type="button" className="cx-option" data-state={state || undefined} aria-pressed={picked} disabled={!!v} onClick={() => dispatch({ type: 'answer', option: k })} data-testid={`cx-opt-${k}`}>
-                      {state === 'right' && <IcCheck size={16} />}{state === 'wrong' && <IcX size={16} />}{o}
-                    </button>
-                  );
-                })}
+      <div className="cx-fit" style={fit.h ? { height: fit.h } : undefined} data-moving={fit.moving || undefined} data-testid="cx-fit">
+        <div className="cx-step-body" ref={body} data-testid="cx-step-body">
+          <StepBody step={step} k={p.step} n={n} t={t} scene={sceneOf(step, view.s, view.fx)}
+            guess={g && (
+              <div className="cx-guess" data-testid="cx-guess">
+                <strong className="cx-guess-q">{g.question}</strong>
+                <div className="cx-options" role="group" aria-label={g.question}>
+                  {g.options.map((o, k) => {
+                    const picked = p.answers[p.step] === k;
+                    const state = v && (k === g.answer ? 'right' : picked ? 'wrong' : '');
+                    return (
+                      <button key={o} type="button" className="cx-option" data-state={state || undefined} aria-pressed={picked} disabled={!!v} onClick={() => dispatch({ type: 'answer', option: k })} data-testid={`cx-opt-${k}`}>
+                        {state === 'right' && <IcCheck size={16} />}{state === 'wrong' && <IcX size={16} />}{o}
+                      </button>
+                    );
+                  })}
+                </div>
+                {v && (
+                  <p className={`cx-feedback cx-feedback-${v}`} role="status" data-testid="cx-feedback">
+                    {v === 'right' ? <IcCheckCircle size={18} /> : <IcX size={18} />}
+                    <span><strong>{v === 'right' ? t('cx.right') : t('cx.wrong')}.</strong> {v === 'right' ? g.right : g.wrong}</span>
+                  </p>
+                )}
               </div>
-              {v && (
-                <p className={`cx-feedback cx-feedback-${v}`} role="status" data-testid="cx-feedback">
-                  {v === 'right' ? <IcCheckCircle size={18} /> : <IcX size={18} />}
-                  <span><strong>{v === 'right' ? t('cx.right') : t('cx.wrong')}.</strong> {v === 'right' ? g.right : g.wrong}</span>
-                </p>
-              )}
-            </div>
-          )} />
+            )} />
+        </div>
       </div>
-      {steady.width > 0 && (
-        <SteadyMeasure width={steady.width} onMax={steady.setMax}>
-          {lesson.steps.map((st, k) => (
-            <StepBody key={k} measure step={st} k={k} n={n} t={t} scene={sceneOf(st, states[k].end, {})}
-              guess={st.guess && <MeasureGuess g={st.guess} t={t} />} />
-          ))}
-        </SteadyMeasure>
-      )}
-      <div className="cx-controls">
-        <button type="button" className="btn btn-outline" onClick={() => dispatch({ type: 'back' })} disabled={!canBack(p)} data-testid="cx-back"><IcArrowLeft size={16} />{t('cx.back')}</button>
-        <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'replay' })} data-testid="cx-replay"><IcRefresh size={16} />{t('cx.replay')}</button>
-        {p.auto
-          ? <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'stop' })} data-testid="cx-pause"><IcPause size={16} />{t('cx.pause')}</button>
-          : <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'playAll' })} data-testid="cx-playall"><IcPlay size={16} />{t('cx.playAll')}</button>}
-        <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'restart' })} data-testid="cx-restart"><IcUndo size={16} />{t('cx.again')}</button>
-        <button type="button" className="btn btn-ink cx-next" onClick={() => dispatch({ type: 'next' })} disabled={!canNext(p, lesson)} data-testid="cx-next">{t('cx.nextStep')}<IcArrowRight size={16} /></button>
+      {/* the bar stays at the bottom of the screen while the step scrolls, so Next never moves */}
+      <div className="cx-dock" data-testid="cx-dock">
+        <div className="cx-controls">
+          <button type="button" className="btn btn-outline" onClick={() => dispatch({ type: 'back' })} disabled={!canBack(p)} title={t('cx.back')} data-testid="cx-back"><IcArrowLeft size={16} /><span className="cx-btn-l">{t('cx.back')}</span></button>
+          <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'replay' })} title={t('cx.replay')} data-testid="cx-replay"><IcRefresh size={16} /><span className="cx-btn-l">{t('cx.replay')}</span></button>
+          {p.auto
+            ? <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'stop' })} title={t('cx.pause')} data-testid="cx-pause"><IcPause size={16} /><span className="cx-btn-l">{t('cx.pause')}</span></button>
+            : <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'playAll' })} title={t('cx.playAll')} data-testid="cx-playall"><IcPlay size={16} /><span className="cx-btn-l">{t('cx.playAll')}</span></button>}
+          <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'restart' })} title={t('cx.again')} data-testid="cx-restart"><IcUndo size={16} /><span className="cx-btn-l">{t('cx.again')}</span></button>
+          <button type="button" className="btn btn-ink cx-next" onClick={() => dispatch({ type: 'next' })} disabled={!canNext(p, lesson)} data-testid="cx-next">{t('cx.nextStep')}<IcArrowRight size={16} /></button>
+        </div>
+        {g && !v && <p className="xs muted cx-wait" data-testid="cx-wait">{t('cx.answerFirst')}</p>}
+        <ol className="cx-chips" aria-label={t('cx.steps')}>
+          {chips(p, lesson).map((c) => {
+            const name = chipTitle(lesson.steps[c.n - 1]); // the step's own title (shortened on screen, full on hover and for screen readers)
+            return (
+              <li key={c.n}>
+                <button type="button" className="cx-chip" data-state={c.state} aria-current={c.state === 'now' ? 'step' : undefined} disabled={!c.clickable} onClick={() => dispatch({ type: 'go', to: c.n - 1 })} title={name} data-testid={`cx-chip-${c.n}`}>
+                  <span className="cx-chip-n">{c.state === 'locked' ? <IcLock size={12} label={t('cx.notReached')} /> : c.n}</span>
+                  <span className="cx-chip-l">{name}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </div>
-      {g && !v && <p className="xs muted cx-wait" data-testid="cx-wait">{t('cx.answerFirst')}</p>}
-      <ol className="cx-chips" aria-label={t('cx.steps')}>
-        {chips(p, lesson).map((c) => {
-          const name = chipTitle(lesson.steps[c.n - 1]); // the step's own title (shortened on screen, full on hover and for screen readers)
-          return (
-            <li key={c.n}>
-              <button type="button" className="cx-chip" data-state={c.state} aria-current={c.state === 'now' ? 'step' : undefined} disabled={!c.clickable} onClick={() => dispatch({ type: 'go', to: c.n - 1 })} title={name} data-testid={`cx-chip-${c.n}`}>
-                <span className="cx-chip-n">{c.state === 'locked' ? <IcLock size={12} label={t('cx.notReached')} /> : c.n}</span>
-                <span className="cx-chip-l">{name}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
     </section>
   );
 }
@@ -444,6 +387,32 @@ function Lesson({ lesson, course }) {
   const solvedHere = lesson.practice.filter((id) => solvedList.includes(id));
   const head = useRef(null);
   const info = useLessonInfo(); // the Lesson info panel (LessonInfoPanel.jsx)
+  // Focus mode, Full screen and the keys (lessonFocus.js); a browser without full screen gets focus mode instead
+  const uid = useAuth().user?.id;
+  const [focus, setFocus] = useFocusMode(uid);
+  const screen = useLessonFullscreen(head, () => { setFocus(true); toast?.(t('cx.fullFallback')); });
+  const big = focus || screen.full;
+  const { hide: hideInfo } = info;
+  useEffect(() => { if (focus) hideInfo(); }, [focus, hideInfo]); // the lesson takes the full width; Lesson info opens again from its button
+  const keys = useRef(null);
+  keys.current = { p, part, focus, overlay: info.open && !info.wide };
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target)) return;
+      const k = keys.current;
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); setFocus((v) => !v); return; }
+      if (e.key === 'Escape') {
+        // an open slide-over or dialog closes first; full screen is left by the browser itself
+        if (k.focus && !k.overlay && !document.querySelector('[role="dialog"]')) setFocus(false);
+        return;
+      }
+      if (k.part !== 'watch') return;
+      if (e.key === 'ArrowRight' && canNext(k.p, lesson)) { e.preventDefault(); dispatch({ type: 'next' }); }
+      else if (e.key === 'ArrowLeft' && canBack(k.p)) { e.preventDefault(); dispatch({ type: 'back' }); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [lesson, setFocus]);
   useEffect(() => { if (watchDone(p, lesson)) setMark(lesson.id, { watched: true }); }, [p, lesson]);
   const go = (k) => {
     if (!bar[k]?.open) return;
@@ -477,7 +446,7 @@ function Lesson({ lesson, course }) {
   // points shown in the completion box: given now, or earned before (a lesson's points are given once)
   const shownPoints = save.state === 'saved' ? save.points : wasDone ? POINTS_PER_LESSON : 0;
   return (
-    <div className="stack g16 cx-page" ref={head} data-info={info.open ? 'open' : 'closed'}>
+    <div className="stack g16 cx-page" ref={head} data-info={info.open ? 'open' : 'closed'} data-focus={big ? 'on' : undefined} data-full={screen.full || undefined}>
       <header className="cx-lesson-head">
         <nav aria-label={t('cx.crumbs')}>
           <ol className="cx-crumbs" data-testid="cx-crumbs">
@@ -497,7 +466,15 @@ function Lesson({ lesson, course }) {
             <span className="mchip mchip-neutral"><IcClock size={14} />{t('cx.minutes', { n: lesson.minutes })}</span>
             <span className="mchip mchip-ok"><IcStar size={14} />{t('cx.points', { n: POINTS_PER_LESSON })}</span>
           </div>
-          <LessonInfoButton info={info} t={t} />
+          <div className="cx-tools" role="group" aria-label={t('cx.view')} data-testid="cx-tools">
+            <button type="button" className="btn btn-outline cx-tool" aria-pressed={focus} title={t('cx.focusKey')} onClick={() => setFocus(!focus)} data-testid="cx-focus">
+              {focus ? <IcX size={16} /> : <IcFocus size={16} />}<span>{focus ? t('cx.focusExit') : t('cx.focusMode')}</span>
+            </button>
+            <button type="button" className="btn btn-outline cx-tool" onClick={screen.toggle} data-testid="cx-full">
+              {screen.full ? <IcMinimize size={16} /> : <IcMaximize size={16} />}<span>{screen.full ? t('cx.fullExit') : t('cx.fullScreen')}</span>
+            </button>
+            <LessonInfoButton info={info} t={t} />
+          </div>
         </div>
       </header>
       {lesson.scene !== 'apt' && lesson.scene !== 'ai' && lesson.newWords?.length > 0 && <Wait h={0}><NewWords words={lesson.newWords} t={t} /></Wait>}
