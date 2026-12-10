@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { runAll, sameResult, sameRow, sameCell } from '../sql/sqlcore';
-import { LABELS, buildStates, checksOf, setupSql, uncheckedResults } from './engine';
+import { LABELS, buildStates, labelOf, checksOf, setupSql, uncheckedResults } from './engine';
 import { hintFor, tryItRight } from './index';
 import COURSE from '../../content/courses/sql/course.json';
 import TOPICS from '../../content/sql/topics.json';
@@ -89,7 +89,7 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
 
   it('has a label, title and text on every step, and at least one Guess with 2 to 4 options', () => {
     for (const st of lesson.steps) {
-      expect(Object.keys(LABELS)).toContain(st.label);
+      expect(Object.keys(LABELS)).toContain(labelOf(st.label));
       expect(st.title?.length).toBeGreaterThan(2);
       expect(st.text?.length).toBeGreaterThan(20);
       expect(!!st.guess, `${st.title}: label guess goes with a guess`).toBe(st.label === 'guess');

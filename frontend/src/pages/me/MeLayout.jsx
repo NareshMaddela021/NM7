@@ -13,6 +13,7 @@ import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell, { readFolded, saveFolded } from '../../components/AppShell';
 import { useMedia } from '../../lib/useMedia';
+import { isProblemPage, shownFolded } from '../../lib/practiceFit';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
 import { IcArrowUp, IcBell, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPanelLeft, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
@@ -182,15 +183,21 @@ export default function MeLayout() {
   const unread = unreadCount(me) + friendsUnread;
   const [more, setMore] = useState(false);
   const [savedFold, setSavedFold] = useState(() => readFolded(SIDE_KEY));
-  const { pathname, search, hash } = useLocation();
-  // the resume builder (/me/builder, PR G) needs the width: the menu starts folded to icons there, without changing the
-  // person's own choice; the menu button (or the menu's own button) opens it again for this visit
-  const wide = pathname === ME_BUILDER;
-  const [wideOpen, setWideOpen] = useState(false);
-  useEffect(() => { if (!wide) setWideOpen(false); }, [wide]);
-  const folded = wide ? !wideOpen : savedFold;
-  const fold = (v) => { if (wide) { setWideOpen(!v); return; } setSavedFold(v); saveFolded(SIDE_KEY, v); };
   const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
+  const { pathname, search, hash } = useLocation();
+  // a practice problem page (the editor gets the width) and the resume builder (/me/builder, PR G) fold the menu to icons
+  // by themselves; the menu button there opens it again for this visit only, and the person's saved "Collapse menu"
+  // choice for other pages is never changed
+  const foldKind = isProblemPage(pathname) ? 'problem' : pathname === ME_BUILDER ? 'builder' : '';
+  const autoFold = foldKind !== '';
+  const [pageFold, setPageFold] = useState(null);
+  const [wasFoldKind, setWasFoldKind] = useState(foldKind);
+  if (wasFoldKind !== foldKind) { setWasFoldKind(foldKind); setPageFold(null); }
+  const folded = shownFolded(savedFold, autoFold, pageFold);
+  const fold = (v) => {
+    if (autoFold) { setPageFold(v); return; }
+    setSavedFold(v); saveFolded(SIDE_KEY, v);
+  };
   const autoOn = useSiteFlags().autoApply;
   const student = useAuth().user?.activeRole === 'student';
   const role = student ? 'student' : 'seeker';

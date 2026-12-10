@@ -59,6 +59,7 @@ export const IcClock = make(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3
 export const IcSettings = make(<><circle cx="12" cy="12" r="3" /><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4.9a7 7 0 00-2-1.2L14 3h-4l-.5 2.5a7 7 0 00-2 1.2l-2.4-.9-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-.9a7 7 0 002 1.2L10 21h4l.5-2.5a7 7 0 002-1.2l2.4.9 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" /></>);
 export const IcHome = make(<path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1z" />);
 export const IcMenu = make(<path d="M4 6h16M4 12h16M4 18h16" />);
+export const IcMore = make(<><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></>); // a More menu (three dots)
 // a window with a side panel: left (the dashboard menu) or right (a page's info panel)
 export const IcPanelLeft = make(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></>);
 export const IcPanelRight = make(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></>);

@@ -4,8 +4,8 @@
 // every number they show, and the tracker, from the view's data; the methods (lib/lessons/apt/methods/*.js) work the
 // Shortcut panel and Try it's working two ways. Both registries are filled from their folders, so a new scene or
 // method is a new file there and nothing here changes.
-const SCENE_FILES = import.meta.glob('./scenes/*.js', { eager: true });
-const METHOD_FILES = import.meta.glob('./methods/*.js', { eager: true });
+const SCENE_FILES = import.meta.glob(['./scenes/*.js', '!./scenes/*.test.js'], { eager: true });
+const METHOD_FILES = import.meta.glob(['./methods/*.js', '!./methods/*.test.js'], { eager: true });
 
 /** kind -> { compute(view) -> { tracker, values, ... }, check(view) -> [problems] } */
 export const SCENES = Object.assign({}, ...Object.values(SCENE_FILES).map((m) => m.SCENES || {}));
@@ -91,8 +91,6 @@ export const APT_PLAYER = {
     return asFrames([...v.frames, ...(withReveal ? v.revealFrames : [])], step);
   },
   reveal: (from, step) => asFrames(stepViews(from, step).revealFrames, step),
-  // step names this course shows instead of the engine's LABELS: the "trap" step reads Common mistake
-  labels: { trap: 'Common mistake' },
 };
 
 /** What a scene shows for a view: { tracker, values, ...drawing data } (null for an unknown kind). */

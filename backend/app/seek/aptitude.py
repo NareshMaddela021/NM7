@@ -74,7 +74,7 @@ TOPICS = (
 )
 # Aptitude, visually's course-only sets (frontend content/aptitude/extra/topics.json): same question format, answers
 # saved here like any other, but left out of the per-topic summary (Practice home counts the 26 topics' 2,700 only).
-COURSE_TOPICS = ("number-basics", "number-system")
+COURSE_TOPICS = ("number-basics", "number-system", "test-strategy")  # test-strategy: A3 (chapter 10)
 QID = re.compile(r"^apt-([a-z0-9-]+)-[emh]([1-9]\d{0,2})$")
 KEEP_TRIES = 10
 KEEP_TESTS = 200

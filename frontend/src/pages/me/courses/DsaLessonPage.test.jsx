@@ -3,7 +3,7 @@
 // Try it with "1 small function", Practise) and the right column with "x of 83 lessons"; Step through plays the
 // recorded snapshots on the DSA scene with the code panel in the student's coding language, the tracker and the race
 // bar; the Guess step blocks Next until answered and is checked against the recording; the cost step shows Where it's
-// used; the Trap step marks the buggy line. Try it (stubbed here) opens Practise, which lists the 3 Coding practice
+// used; the Common mistake step marks the buggy line. Try it (stubbed here) opens Practise, which lists the 3 Coding practice
 // problems with Solve opening the normal coding problem page, and the lesson completes once one of them is solved.
 // Reduced motion is on, so every step shows its end state at once and no timers run.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,12 +27,19 @@ const store = await import('../../../lib/lessons/store');
 
 let host; let root;
 const q = (id) => host.querySelector(`[data-testid="${id}"]`);
-const click = async (id) => { await act(async () => { q(id).click(); }); };
+/** Waits until the course's own pieces (scene, Try it, Practise: loaded per course) have arrived. */
+const settle = async () => {
+  for (let i = 0; i < 2000 && host.querySelector('.cx-wait-part'); i += 1) {
+    await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+  }
+};
+const click = async (id) => { await act(async () => { q(id).click(); }); await settle(); };
 const ready = async (sel) => {
   for (let i = 0; i < 2000 && !host.querySelector(sel); i += 1) {
     await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
   }
   if (!host.querySelector(sel)) throw new Error(`the page never showed ${sel}`);
+  await settle();
 };
 const show = async (path, sel = '[data-testid="cx-label"], [role="alert"]') => {
   await act(async () => {
@@ -91,13 +98,13 @@ describe('a DSA lesson on the lesson page', () => {
     expect(q('cx-scene').dataset.scene).toBe('dsa');
   });
 
-  it('Step through: my coding language, the tracker, the Guess, Where it is used and the Trap', async () => {
+  it('Step through: my coding language, the tracker, the Guess, Where it is used and the Common mistake', async () => {
     writePrefs({ ...DEFAULTS, lang: 'java' });
     await show('/me/courses/dsa/dsa-1-1');
-    expect(q('dx-lang-java').getAttribute('aria-pressed')).toBe('true');
+    expect(q('dx-lang').value).toBe('java');
     expect(q('dx-hl').textContent.trim()).toBe('long findFirst(long[] a, long target) {');
-    await click('dx-lang-plain');
-    expect(q('dx-lang-plain').getAttribute('aria-pressed')).toBe('true');
+    await act(async () => { const sel = q('dx-lang'); sel.value = 'plain'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(q('dx-lang').value).toBe('plain');
     expect(q('dx-hl').textContent.trim()).toBe('Start at the first box (index 0)');
     await click('cx-next');
     expect(tracker()).toEqual({ i: '3', 'a[i]': '23', target: '61' });
@@ -114,7 +121,7 @@ describe('a DSA lesson on the lesson page', () => {
     expect([...q('dx-where').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson.steps[4].where);
     expect(q('dx-race-mine').textContent).toBe('10,00,000');
     await click('cx-next');
-    expect(q('cx-label').textContent).toBe('Trap');
+    expect(q('cx-label').textContent).toBe('Common mistake');
     expect(q('dx-bugnote')).toBeTruthy();
     expect(host.querySelector('[data-bug]').textContent.trim()).toBe('Yes: write down i but keep going');
     expect(q('dx-where')).toBeNull();

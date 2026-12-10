@@ -9,7 +9,7 @@ import { IcBolt, IcClock } from '../../../../components/icons';
 import { sceneOf, shortcutOf } from '../../../../lib/lessons/apt';
 import '../../../../styles/aptitude-course.css';
 
-const VIEW_FILES = import.meta.glob('./scenes/*.jsx', { eager: true });
+const VIEW_FILES = import.meta.glob(['./scenes/*.jsx', '!./scenes/*.test.jsx'], { eager: true });
 export const VIEWS = Object.assign({}, ...Object.values(VIEW_FILES).map((m) => m.VIEWS || {}));
 
 export function Tracker({ rows, t }) {

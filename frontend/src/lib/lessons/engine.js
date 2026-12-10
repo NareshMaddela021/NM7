@@ -11,7 +11,7 @@
 //   - with prefers-reduced-motion nothing is expanded: the step's end state is shown (the same steps, no movement).
 // An unknown action, table, row or column throws, so a typo in a lesson fails its test (lessons.test.js).
 
-export const LABELS = { concept: 'Concept', result: 'Result', guess: 'Your guess', trap: 'Trap' };
+export { LABELS, LABEL_ALIASES, labelOf, withLabels } from './labels';
 export const SCENES = ['tables', 'arch'];
 /** Row marks: lit (picked or found), scan (the row being matched), match (green), miss (no match), dim, out (crossed
  *  out by a filter), gone (slid away), stale (old data on screen), fresh (just reloaded). */
