@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Prompt challenges in the preview build (no server): the roles page (15 roles, 14 live, the rest Coming later), a
+// Prompt challenges in the preview build (no server): the roles page (all 15 roles live, none Coming later), a
 // role's list (50 challenges, the level filter), and the challenge page: scenario, output shape, 2 samples and the
 // hidden-inputs note on the left; the prompt box with its exact token count, the personal-data warning, Check my
 // prompt, Run on AI disabled (Coming later) on the right; the score card (75 + 25) with met and missed must-haves and
@@ -44,7 +44,7 @@ const click = async (el) => { await act(async () => { el.click(); }); await flus
 afterEach(() => { act(() => root.unmount()); host.remove(); try { localStorage.clear(); } catch { /* none */ } });
 
 describe('Prompt challenges, roles and lists', () => {
-  it('shows 15 roles: Data Analyst, Business Analyst, BI Analyst, Data Scientist, Data Engineer, ML Engineer, AI/GenAI Engineer, Product Analyst, Financial Analyst, Data Quality / Annotation, Customer support, HR / Recruiter, Developer and Marketing open, Sales Coming later', async () => {
+  it('shows 15 roles: Data Analyst, Business Analyst, BI Analyst, Data Scientist, Data Engineer, ML Engineer, AI/GenAI Engineer, Product Analyst, Financial Analyst, Data Quality / Annotation, Customer support, HR / Recruiter, Developer, Marketing and Sales, all open', async () => {
     await mount('/me/practice/prompt-challenges');
     expect(host.querySelectorAll('.pc-roles > li')).toHaveLength(15);
     expect($('pc-role-data-analyst').tagName).toBe('A');
@@ -61,8 +61,10 @@ describe('Prompt challenges, roles and lists', () => {
     expect($('pc-role-hr-recruiter').tagName).toBe('A');
     expect($('pc-role-developer').getAttribute('href')).toBe('/me/practice/prompt-challenges/developer');
     expect($('pc-role-marketing').tagName).toBe('A');
-    expect(host.querySelectorAll('[data-later]')).toHaveLength(1);
-    expect($('pc-role-sales').textContent).toContain('Coming later');
+    expect($('pc-role-sales').getAttribute('href')).toBe('/me/practice/prompt-challenges/sales');
+    expect(host.querySelectorAll('.pc-roles > li > a.pc-role')).toHaveLength(15);
+    expect(host.querySelectorAll('[data-later]')).toHaveLength(0);
+    expect(host.textContent).not.toContain('Coming later');
     await until(() => $('pc-progress-data-analyst').textContent.includes(' of '));
     expect($('pc-progress-data-analyst').textContent).toBe('0 of 50 at 90 or more');
   });
@@ -76,9 +78,18 @@ describe('Prompt challenges, roles and lists', () => {
     expect($('pc-list').children).toHaveLength(10);
   });
 
-  it('says a role that is not live is coming later', async () => {
+  it('lists Sales, the last role to open, with its 50 challenges', async () => {
     await mount('/me/practice/prompt-challenges/sales');
-    expect(host.textContent).toContain('Sales challenges are coming later.');
+    await until(() => $('pc-list'));
+    expect($('pc-list').children).toHaveLength(50);
+    await click($('pc-level-hard'));
+    expect($('pc-list').children).toHaveLength(10);
+  });
+
+  it('says a role that does not exist is not here', async () => {
+    await mount('/me/practice/prompt-challenges/no-such-role');
+    await until(() => host.querySelector('[role="alert"]'));
+    expect(host.textContent).toContain('This role isn\'t here.');
   });
 });
 
