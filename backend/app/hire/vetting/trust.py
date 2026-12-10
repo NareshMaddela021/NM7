@@ -50,6 +50,7 @@ from app.core.db import (
     MOCK_ATTEMPTS,
     PRACTICE_API_SANDBOX,
     PROMPT_ANSWERS,
+    PROMPT_CHALLENGES,
     RESUMES,
     SAVED_JOBS,
     SKILL_ATTEMPTS,
@@ -539,8 +540,15 @@ async def staff_notes_export(db, uid: str) -> list[dict[str, Any]]:
 async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     """Everything Nm7 holds about you, as one JSON file (DPDP). Internal security fields (password hash, session and
     secret keys, device hashes) are left out; they are not data about you a person can read."""
+    from app.college import bulk_invite as college_bulk_invite
+    from app.college import plans as readiness_plans
+    from app.college import readiness
+    from app.college import reports as college_reports
+    from app.college import sprints as college_sprints
+    from app.college import testhall as college_test_hall
     from app.contests import record as contest_record
     from app.contests import service as contests
+    from app.prep import service as prep_packs
     from app.seek import points, roadmap_proofs
     from app.seek.essay import router as essays
     from app.social import friends as social_friends
@@ -594,6 +602,9 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "promptAnswers": [
             _clean(x, ("_id", "user_id")) async for x in db[PROMPT_ANSWERS].find({"user_id": uid})
         ],  # Nm7 Practice: Prompt practice tasks (solved, tries; the option picked is not kept)
+        "promptChallenges": [
+            _clean(x, ("_id", "user_id")) async for x in db[PROMPT_CHALLENGES].find({"user_id": uid})
+        ],  # nm7 Practice, Prompt challenges: best score, its token count and prompt text per challenge, checks
         "aptitudeAnswers": [
             _clean(x, ("_id", "user_id")) async for x in db[APTITUDE_ANSWERS].find({"user_id": uid})
         ],  # Nm7 Practice: placement aptitude answers
@@ -609,8 +620,15 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "collegeRequests": [
             _clean(x, ("user_id", "decided_by")) async for x in db[COLLEGE_REQUESTS].find({"user_id": uid})
         ],  # "My college isn't listed" requests and Nm7's answer
+        "collegeInvites": await college_bulk_invite.export(db, uid),  # a college's emailed invites to me (bulk invite)
         "learningPaths": await roadmap_proofs.export(db, uid),  # Learning paths 2.0: progress, task proofs and files
         "essays": await essays.export(db, uid),  # Nm7 Practice, Written English: essays and their AI feedback
+        "placementReadiness": await readiness.export(db, uid),  # Plan C: daily readiness snapshots (scores, points)
+        "collegePlans": await readiness_plans.export(db, uid),  # Plan C (C3): plans from my college, reminder log
+        "driveSprints": await college_sprints.export(db, uid),  # Plan C: drive prep sprints assigned to me, progress
+        "prepChecklists": await prep_packs.export(db, uid),  # Company prep packs: the checklist items I ticked
+        "collegeWeeklyEmail": await college_reports.export(db, uid),  # Plan C (C5): my weekly readiness email choice
+        "collegeTests": await college_test_hall.export(db, uid),  # PR T: my test hall attempts, scores, events
         "practicePoints": await points.export(db, uid),  # Nm7 Practice: points awards, activity per day, Job Profile
         "shareCards": await social_shares.export(db, uid),  # share cards (no image bytes) and milestones offered
         "friends": await social_friends.export(db, uid),  # friends, messages, blocks, reports made, challenges

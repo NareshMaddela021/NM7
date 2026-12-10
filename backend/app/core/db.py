@@ -94,6 +94,9 @@ OFFERS = (
 REMINDER_BATCHES = "reminder_batches"  # WhatsApp / SMS reminder batches: per student a link and "sent" (no gateway)
 ALUMNI = "alumni"  # alumni who opted in: company, role, city, open to referrals / mentoring (per college)
 ALUMNI_INVITES = "alumni_invites"  # a coordinator's email invites to the alumni network (token stored as a keyed hash)
+# College bulk invite: one row per invited student (only the uploaded fields; the join token stored as a keyed hash)
+STUDENT_INVITES = "student_invites"
+STUDENT_INVITE_BATCHES = "student_invite_batches"  # one upload: who sent it, the message, the reminder switch
 ALUMNI_REQUESTS = (
     "alumni_requests"  # a student's referral / mentoring request and the replies (only the two of them see it)
 )
@@ -263,6 +266,20 @@ API_PRACTICE = "api_practice"  # nm7 Courses (web), _id = user:task: an API prac
 EXCEL_TASKS = "excel_tasks"  # nm7 Practice, Excel, _id = user:task: my last formula, tries, when solved
 GIT_TASKS = "git_tasks"  # nm7 Practice, Git, _id = user:task: my last commands typed, tries, when solved
 PROMPT_ANSWERS = "prompt_answers"  # Nm7 Practice, _id = user:task: a Prompt practice task (solved, tries)
+TEST_HALL_TESTS = "college_tests"  # PR T: a college's test hall tests (sections, window, rules; no student data)
+TEST_HALL_ATTEMPTS = "college_test_attempts"  # PR T, _id = test:user: a student's paper, answers, score, time, counts
+TEST_HALL_EVENTS = "college_test_events"  # PR T: tab switches, full-screen exits, copy / paste tries, extra time
+READINESS_DAYS = "readiness_days"  # Plan C (C1), _id = user:IST day: placement readiness (5 scores, overall, points)
+READINESS_PLANS = (
+    "readiness_plans"  # Plan C (C3+): plans a college assigned (kind catchup, C4 sprint), 14 days of tasks
+)
+READINESS_REMINDERS = "readiness_reminders"  # Plan C (C3): readiness reminder emails (who, which college, when, status)
+SPRINTS = "college_sprints"  # Plan C (C4): drive prep sprints, kind "sprint": company label, drive date, the day plan
+SPRINT_STUDENTS = "college_sprint_students"  # Plan C (C4), _id = sprint:user: who a sprint is assigned to
+PREP_PACKS = "prep_packs"  # Company prep packs: Admin's changes to a pack (pattern, last checked, hidden), _id = pack
+PREP_CHECKLIST = "prep_checklist"  # Company prep packs, _id = user:pack: the checklist items the student ticked
+READINESS_WEEKLY = "readiness_weekly"  # Plan C (C5), _id = org:ISO week: the college's Monday email (counts only)
+PROMPT_CHALLENGES = "prompt_challenges"  # nm7 Practice, _id = user:challenge: best score, its tokens and prompt
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
 SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
@@ -372,6 +389,8 @@ COLLECTIONS = (
     REMINDER_BATCHES,
     ALUMNI,
     ALUMNI_INVITES,
+    STUDENT_INVITES,
+    STUDENT_INVITE_BATCHES,
     ALUMNI_REQUESTS,
     REVIEW_COMMENTS,
     COLLEGE_GROUPS,
@@ -508,6 +527,17 @@ COLLECTIONS = (
     DAILY_PROGRESS,
     POINTS_LEDGER,
     POINTS_DAYS,
+    TEST_HALL_TESTS,
+    TEST_HALL_ATTEMPTS,
+    TEST_HALL_EVENTS,
+    READINESS_DAYS,
+    READINESS_PLANS,
+    READINESS_REMINDERS,
+    SPRINTS,
+    SPRINT_STUDENTS,
+    PREP_PACKS,
+    PREP_CHECKLIST,
+    READINESS_WEEKLY,
     BASICS_CHECKPOINTS,
     LESSON_PROGRESS,
     LESSON_OVERRIDES,
@@ -517,6 +547,7 @@ COLLECTIONS = (
     EXCEL_TASKS,
     GIT_TASKS,
     PROMPT_ANSWERS,
+    PROMPT_CHALLENGES,
     SHARE_CARDS,
     SHARE_CARD_IMAGES,
     FRIENDSHIPS,
@@ -788,6 +819,39 @@ INDEXES: dict[str, list[IndexModel]] = {
     EXCEL_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],
     GIT_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],
     PROMPT_ANSWERS: [IndexModel("user_id"), IndexModel("updated_at")],
+    TEST_HALL_TESTS: [IndexModel([("org_id", ASCENDING), ("open_at", DESCENDING)]), IndexModel("close_at")],
+    TEST_HALL_ATTEMPTS: [
+        IndexModel([("test_id", ASCENDING), ("status", ASCENDING)]),
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel([("status", ASCENDING), ("deadline", ASCENDING)]),
+        IndexModel("created_at"),
+    ],
+    TEST_HALL_EVENTS: [
+        IndexModel([("test_id", ASCENDING), ("user_id", ASCENDING)]),
+        IndexModel("user_id"),
+        IndexModel("at"),
+    ],
+    READINESS_DAYS: [IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]), IndexModel("created_at")],
+    READINESS_PLANS: [
+        IndexModel([("org_id", ASCENDING), ("user_id", ASCENDING), ("kind", ASCENDING), ("status", ASCENDING)]),
+        IndexModel([("user_id", ASCENDING), ("end", ASCENDING)]),
+        IndexModel("created_at"),
+    ],
+    READINESS_REMINDERS: [
+        IndexModel([("org_id", ASCENDING), ("user_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel([("status", ASCENDING), ("created_at", ASCENDING)]),
+        IndexModel("user_id"),
+        IndexModel("created_at"),
+    ],
+    SPRINTS: [IndexModel([("org_id", ASCENDING), ("drive_date", ASCENDING)])],
+    SPRINT_STUDENTS: [IndexModel("user_id"), IndexModel("plan_id"), IndexModel("ends_at")],
+    PREP_CHECKLIST: [IndexModel("user_id"), IndexModel("updated_at")],
+    READINESS_WEEKLY: [IndexModel([("week", ASCENDING), ("org_id", ASCENDING)]), IndexModel("created_at")],
+    PROMPT_CHALLENGES: [
+        IndexModel("user_id"),
+        IndexModel([("challenge", ASCENDING), ("user_id", ASCENDING)]),  # a challenge's board (one college at a time)
+        IndexModel("updated_at"),
+    ],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)
@@ -1117,6 +1181,16 @@ INDEXES: dict[str, list[IndexModel]] = {
     DRIVE_CHECKINS: [IndexModel("drive_id"), IndexModel("slot_id")],
     ALUMNI: [IndexModel([("org_id", ASCENDING), ("user_id", ASCENDING)])],
     ALUMNI_INVITES: [IndexModel("token_hash"), IndexModel("org_id")],
+    STUDENT_INVITES: [
+        IndexModel("token_hash", sparse=True),
+        IndexModel([("org_id", ASCENDING), ("email_lc", ASCENDING)]),
+        IndexModel([("org_id", ASCENDING), ("status", ASCENDING)]),
+        IndexModel("provider_id", sparse=True),
+        IndexModel("user_id", sparse=True),
+        IndexModel("email_lc"),
+        IndexModel("expires_at"),
+    ],
+    STUDENT_INVITE_BATCHES: [IndexModel("org_id")],
     ALUMNI_REQUESTS: [
         IndexModel([("from_user", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel("to_user"),

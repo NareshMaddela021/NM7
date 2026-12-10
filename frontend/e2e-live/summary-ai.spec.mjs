@@ -1,7 +1,7 @@
 // "Write with AI" (Layer B) in the builder, signed in, with the server's Claude call mocked in the browser — and once
 // against the real API, which has no key here, so the templates take over with a one-line notice. Desktop and 390px.
 import { expect, test } from '@playwright/test';
-import { PASSWORD, email, login, seed } from './helpers.mjs';
+import { PASSWORD, email, login, seed, openBuildEditor } from './helpers.mjs';
 
 const GENERATE = '**/api/me/summary/generate';
 const AI = {
@@ -15,9 +15,7 @@ async function openSummaryStep(page) {
   seed('customer', mail, 'Angelin Rao', PASSWORD);
   await login(page, mail);
   await page.waitForURL('**/me');
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(page.getByText(/Live preview ·/)).toBeVisible();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Summary/ }).click();
   await expect(page.getByLabel(/Tell us about yourself/)).toBeVisible();

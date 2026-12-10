@@ -142,7 +142,7 @@ export default function MeJobs() {
         </div>
       </div>
       {nothing ? (
-        <Empty shape="briefcase" title="No applications yet" action={<Link to="/jobs" className="btn btn-signal">Find a job</Link>}>
+        <Empty shape="briefcase" title="No applications yet" action={<Link to="/me/find-jobs" className="btn btn-signal">Find a job</Link>}>
           Apply to a job on Nm7, or add one you applied to somewhere else with “Add application”. Every step shows up here.
         </Empty>
       ) : (
@@ -159,7 +159,7 @@ export default function MeJobs() {
                     <article key={`job-${j.id}`} className="mjob" data-testid="saved-board-job">
                       <div className="mjob-top">
                         <span className="mavatar" aria-hidden="true">{(j.company?.name || '?').slice(0, 1).toUpperCase()}</span>
-                        <span className="mjob-name"><Link to={`/jobs/${j.slug}`} className="mjob-co">{j.company?.name}</Link><span className="mjob-role">{jobTitle(j)}</span></span>
+                        <span className="mjob-name"><Link to={`/me/find-jobs/${j.slug}`} className="mjob-co">{j.company?.name}</Link><span className="mjob-role">{jobTitle(j)}</span></span>
                       </div>
                       <span className="mjob-meta">Saved on the job board</span>
                     </article>
@@ -189,7 +189,7 @@ export default function MeJobs() {
                       {(webLink(a.url) || (a.tailoredResumeId && me.resumes.some((r) => r.id === a.tailoredResumeId)) || a.matchId) && (
                         <span className="mjob-links">
                           {webLink(a.url) && <a className="xs" href={webLink(a.url)} target="_blank" rel="noopener noreferrer" style={{ overflowWrap: 'anywhere' }}>Job post <IcExternal size={14} /><span className="sr-only"> for {a.company} (opens in a new tab)</span></a>}
-                          {a.tailoredResumeId && me.resumes.some((r) => r.id === a.tailoredResumeId) && <button type="button" className="link-btn xs" style={{ textAlign: 'left' }} onClick={() => { openInBuilder(a.tailoredResumeId); nav('/builder', { state: { open: 'build' } }); }}>Open the tailored copy</button>}
+                          {a.tailoredResumeId && me.resumes.some((r) => r.id === a.tailoredResumeId) && <button type="button" className="link-btn xs" style={{ textAlign: 'left' }} onClick={() => { openInBuilder(a.tailoredResumeId); nav('/me/builder', { state: { open: 'build' } }); }}>Open the tailored copy</button>}
                           {a.matchId && <button type="button" className="link-btn xs" style={{ textAlign: 'left' }} onClick={() => nav(`/me/interview/${a.matchId}`)}>Interview prep</button>}
                         </span>
                       )}

@@ -70,7 +70,7 @@ function AtsCheck() {
     const id = addResume(name, r.data, { jd }); // an uploaded file becomes a resume here too
     openInBuilder(id);
     toast(`Copy “${name}” made — add the missing keywords you really have`);
-    nav('/builder', { state: { open: 'build' } });
+    nav('/me/builder', { state: { open: 'build' } });
   };
 
   return (
@@ -82,7 +82,7 @@ function AtsCheck() {
             <div className="ats-up-err stack g8" role="alert">
               <strong>{up.error}</strong>
               <span className="row g8">
-                {up.code === 'no_text' && <button type="button" className="btn btn-signal" onClick={() => nav('/builder?start=photos')}><IcCamera size={16} />Snap photos</button>}
+                {up.code === 'no_text' && <button type="button" className="btn btn-signal" onClick={() => nav('/me/builder?start=photos')}><IcCamera size={16} />Snap photos</button>}
                 <button type="button" className="btn btn-outline" onClick={pickFile}>Upload another file</button>
               </span>
             </div>

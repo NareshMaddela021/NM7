@@ -17,6 +17,7 @@ export const SOURCE_NAME = {
   basics: 'Programming basics',
   contest: 'Contests',
   lesson: 'Courses lessons',
+  prompt: 'Prompt challenges',
 };
 
 /** How points are earned, in the order shown under "How points work". */
@@ -31,6 +32,7 @@ export const POINTS_RULES = [
   ['Programming basics problem, first solve', '5 (0 if you opened the solution first)'],
   ['Programming basics checkpoint passed', '10, once per topic'],
   ['Courses lesson finished', '5, once per lesson'],
+  ['Prompt challenge scored 90 or more', '10, once per challenge'],
   ['Weekly Coding Contest', '20 for taking part; top 3 get 50, 30 or 20 more; the top 10% get 10 more. Once per contest'],
 ];
 

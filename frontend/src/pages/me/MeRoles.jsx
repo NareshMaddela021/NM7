@@ -60,7 +60,7 @@ function Role({ r, i }) {
         <span className="ml-box-h">Live jobs</span>
         {r.jobs.length ? (
           <ul className="ml-jobs">
-            {r.jobs.map((j) => <li key={j.id}><Link to={`/jobs/${j.slug}`}>{j.title}</Link>{j.company ? ` · ${j.company}` : ''}{j.where ? ` · ${j.where}` : ''}</li>)}
+            {r.jobs.map((j) => <li key={j.id}><Link to={`/me/find-jobs/${j.slug}`}>{j.title}</Link>{j.company ? ` · ${j.company}` : ''}{j.where ? ` · ${j.where}` : ''}</li>)}
           </ul>
         ) : <span className="xs muted">No live jobs for this role right now. Auto Apply can watch for them.</span>}
       </div>

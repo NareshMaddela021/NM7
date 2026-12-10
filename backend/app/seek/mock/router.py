@@ -3,7 +3,10 @@ by the server (the rules are in engine.py, the tests in catalog.json: the Genera
 pattern-style tests, none affiliated with the company).
 
   GET  /api/me/mock                               the tests, my attempts (newest first) and my running attempt
-  POST /api/me/mock/attempts {testId}             start a test (the first section starts now); while one of mine is
+  POST /api/me/mock/attempts {testId, avoidLast?} start a test (also a company prep pack's mock: "pack:<id>" or one
+                                                  section "pack:<id>~<section>", app/prep; avoidLast leaves out the
+                                                  questions of my last finished attempt of it)
+                                                  start a test (the first section starts now); while one of mine is
                                                   running, the same test resumes it and another test is refused (409)
   GET  /api/me/mock/attempts/{id}                 running: the current section (questions without answers, my saved
                                                   answers, the time left by the server's clock); finished: the report
@@ -64,6 +67,8 @@ from app.core.db import DB, MOCK_ATTEMPTS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
+from app.prep import rules as PR
+from app.prep import service as prep
 from app.seek import points
 from app.seek.essay import content as essay_content
 from app.seek.essay import service as essay_service
@@ -224,16 +229,38 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
 
 class StartIn(CamelModel):
-    test_id: str = Field(max_length=60)
+    test_id: str = Field(max_length=100)
+    avoid_last: bool = False  # leave out the questions of my last finished attempt of this test (a pack's mock 2)
+
+
+async def _test(db: Any, test_id: str) -> dict[str, Any]:
+    """The catalog test, or a company prep pack's mock ("pack:<id>", "pack:<id>~<section>", app/prep)."""
+    if test_id.startswith(PR.MOCK_PREFIX):
+        t = await prep.mock_test(db, test_id)
+        if not t:
+            raise ApiError(404, "not_found", "This test isn't here.")
+        return t
+    try:
+        return E.test_of(test_id)
+    except E.MockError as e:
+        raise _err(e) from None
+
+
+async def _last_ids(db: Any, uid: str, test_id: str) -> frozenset[str]:
+    """The question and problem ids of my last finished attempt of a test."""
+    last = await db[MOCK_ATTEMPTS].find_one({"user_id": uid, "test_id": test_id, "status": "finished"},
+                                            sort=[("created_at", -1)])  # fmt: skip
+    if not last:
+        return frozenset()
+    ids = {x["qid"] for sec in last.get("sections") or [] for x in sec.get("items") or []}
+    ids |= {x["pid"] for sec in last.get("sections") or [] for x in sec.get("problems") or []}
+    return frozenset(ids)
 
 
 @me.post("/attempts")
 async def start(body: StartIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid = auth.user.id
-    try:
-        E.test_of(body.test_id)
-    except E.MockError as e:
-        raise _err(e) from None
+    test = await _test(db, body.test_id)
     running = await db[MOCK_ATTEMPTS].find_one({"user_id": uid, "status": "running"})
     if running:
         running, _ = await _mutate(db, uid, str(running["_id"]))
@@ -244,7 +271,9 @@ async def start(body: StartIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     key = f"mock-start:{uid}"
     await rate_limit.check(db, key, STARTS_PER_HOUR)
     await rate_limit.record(db, key)
-    a = E.new_attempt(body.test_id, uid, now(), random.Random(secrets.randbits(64)))
+    avoid = await _last_ids(db, uid, body.test_id) if body.avoid_last else frozenset()
+    pack = test if body.test_id.startswith(PR.MOCK_PREFIX) else None
+    a = E.new_attempt(test["id"], uid, now(), random.Random(secrets.randbits(64)), test=pack, avoid=avoid)
     a["_id"] = ObjectId()
     await db[MOCK_ATTEMPTS].insert_one(a)
     old = [

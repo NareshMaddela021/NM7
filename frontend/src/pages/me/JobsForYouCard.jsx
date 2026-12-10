@@ -19,9 +19,9 @@ export default function JobsForYouCard() {
   if (!d) return null;
   return (
     <section className="card stack g12" style={{ flex: '1 1 320px' }} aria-labelledby="jfy-h" data-testid="jobs-for-you">
-      <div className="row between"><strong id="jfy-h">{t('jobs.foryou.title')}</strong><Link to="/jobs" className="small">{t('jobs.foryou.all')}</Link></div>
+      <div className="row between"><strong id="jfy-h">{t('jobs.foryou.title')}</strong><Link to="/me/find-jobs" className="small">{t('jobs.foryou.all')}</Link></div>
       {d.state === 'no_resume' ? (
-        <span className="small muted">{t('jobs.match.noResume')} <Link to="/builder">{t('jobs.match.noResumeLink')}</Link></span>
+        <span className="small muted">{t('jobs.match.noResume')} <Link to="/me/builder">{t('jobs.match.noResumeLink')}</Link></span>
       ) : d.items.length === 0 ? (
         <span className="small muted">{t('jobs.foryou.none')}</span>
       ) : (
@@ -32,7 +32,7 @@ export default function JobsForYouCard() {
               <li key={j.id} className="row g8" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }} data-testid="jfy-job">
                 <span className="badge b-signal" style={{ flex: 'none' }}>{t('jobs.match.pct', { n: j.match.score })}</span>
                 <div className="stack g2" style={{ minWidth: 0, flex: 1 }}>
-                  <Link to={j.demo ? '/jobs' : `/jobs/${j.slug}`} style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{jobTitle(j)}</Link>{/* demo jobs have no public page (N3) */}
+                  <Link to={j.demo ? '/me/find-jobs' : `/me/find-jobs/${j.slug}`} style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{jobTitle(j)}</Link>{/* demo jobs have no public page (N3) */}
                   <span className="xs muted" style={{ overflowWrap: 'anywhere' }}>{j.company.name}{placeText(j, t) ? ` · ${placeText(j, t)}` : ''}</span>
                   <span className="xs">{good.join(' · ')}</span>
                   {!j.demo && <JobActions job={j} />}
@@ -42,9 +42,9 @@ export default function JobsForYouCard() {
           })}
         </ol>
       )}
-      <Link to="/jobs?sort=match" className="btn btn-ink" data-testid="jfy-cta">{t('jobs.foryou.cta')}</Link>
+      <Link to="/me/find-jobs?sort=match" className="btn btn-ink" data-testid="jfy-cta">{t('jobs.foryou.cta')}</Link>
       <div className="row g12 small">
-        <Link to="/jobs?saved=1" data-testid="jfy-saved">{t('jobs.savedLink', { n: d.saved })}</Link>
+        <Link to="/me/find-jobs?saved=1" data-testid="jfy-saved">{t('jobs.savedLink', { n: d.saved })}</Link>
         <Link to="/me/jobs" data-testid="jfy-apps">{t('jobs.foryou.apps', { n: d.applications })}</Link>
       </div>
     </section>

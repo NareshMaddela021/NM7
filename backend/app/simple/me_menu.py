@@ -34,7 +34,7 @@ from app.core.time import IST, now
 KEYS = frozenset(
     {
         "home", "orders", "messages", "resumes", "templates", "profile", "roles", "courses", "learn", "practice",
-        "playground",
+        "prep", "playground",
         "offercheck", "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "findjobs",
         "jobs", "auto", "integrations", "hire", "skills", "share", "groups", "launch", "payments", "upgrade",
         "settings", "help", "matches", "savedjobs", "autoresults", "alerts",
@@ -55,11 +55,11 @@ DEFAULT_GROUPS: dict[str, dict[str, str]] = {
             ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
             ("Resume tools", ("resumes", "templates", "profile", "ats")),
-            ("Learning", ("courses", "skills", "practice", "playground", "learn", "programs")),
+            ("Learning", ("courses", "skills", "practice", "prep", "playground", "learn", "programs")),
         ],
         "student": [
             ("Overview", ("home", "orders", "messages")),
-            ("Learning", ("courses", "learn", "programs", "skills", "practice", "playground")),
+            ("Learning", ("courses", "learn", "programs", "skills", "practice", "prep", "playground")),
             ("Resume tools", ("resumes", "templates", "profile", "ats")),
             ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
@@ -99,16 +99,28 @@ TARGETS = frozenset(
         "/me/practice/mock", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude",
         "/me/practice/tests", "/me/practice/coding", "/me/practice/basics", "/me/practice/sql",
         "/me/practice/leaderboard",
-        "/me/practice/contests",
+        "/me/practice/contests", "/me/prep",
         "/me/playground", "/me/offer-check",
         "/me/feedback", "/me/programs", "/me/guidance", "/me/progress", "/me/ats", "/me/covers", "/me/certificates",
-        "/jobs", "/jobs?experience=fresher", "/jobs?jobType=internship", "/jobs?workType=remote",
-        "/jobs?experience=fresher&workType=remote", "/jobs?sort=match", "/jobs?saved=1", "/me/jobs", "/me/jobs?by=auto",
+        "/me/find-jobs", "/me/find-jobs?experience=fresher", "/me/find-jobs?jobType=internship",
+        "/me/find-jobs?workType=remote", "/me/find-jobs?experience=fresher&workType=remote",
+        "/me/find-jobs?sort=match", "/me/find-jobs?saved=1", "/me/jobs", "/me/jobs?by=auto",
         "/me/auto-apply/v2", "/me/integrations", "/me/settings#job-alerts", "/me/hire",
         "/me/skill-checks", "/me/share", "/me/groups", "/me/launch", "/me/payments", "/me/upgrade", "/me/settings",
         "/me/help",
     }
 )  # fmt: skip
+# PR G: the job search moved inside the dashboard (/me/find-jobs). A shortcut Admin saved with the public address still
+# counts and is stored as its dashboard address on the next save (lib/meMenu.js LEGACY_TARGETS: the same list).
+LEGACY_TARGETS: dict[str, str] = {
+    "/jobs": "/me/find-jobs",
+    "/jobs?experience=fresher": "/me/find-jobs?experience=fresher",
+    "/jobs?jobType=internship": "/me/find-jobs?jobType=internship",
+    "/jobs?workType=remote": "/me/find-jobs?workType=remote",
+    "/jobs?experience=fresher&workType=remote": "/me/find-jobs?experience=fresher&workType=remote",
+    "/jobs?sort=match": "/me/find-jobs?sort=match",
+    "/jobs?saved=1": "/me/find-jobs?saved=1",
+}
 # an outside link: https only, a plain host name (no user name or port), no spaces, quotes or < >
 HTTPS_LINK = re.compile(r"^https://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:[/?#][^\s\\<>\"'`]*)?$")
 _LINKISH = re.compile(
@@ -153,7 +165,7 @@ def target_issue(to: str, external: bool) -> str:
     """A shortcut opens an nm7 page from TARGETS, or (only with the outside-link tick) an https link."""
     if external:
         return link_issue(to)
-    return "" if to in TARGETS else "Pick an nm7 page from the list."
+    return "" if to in TARGETS or to in LEGACY_TARGETS else "Pick an nm7 page from the list."
 
 
 def _name(v: str, limits: tuple[int, int]) -> str:
@@ -266,6 +278,8 @@ class CustomItem(_Strict):
     @model_validator(mode="after")
     def _where(self) -> "CustomItem":
         self.to = self.to.strip()
+        if not self.external:
+            self.to = LEGACY_TARGETS.get(self.to, self.to)  # an old public jobs address: its dashboard copy (PR G)
         issue = target_issue(self.to, self.external)
         if issue:
             raise ValueError(issue)
