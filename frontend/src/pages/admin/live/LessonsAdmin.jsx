@@ -15,6 +15,7 @@ import { PageHead } from '../AdminUI';
 import { Loading, http, useAction, useApi } from './common';
 import { LABELS } from '../../../lib/lessons/engine';
 import { applyText, courseById, loadLesson, textFields } from '../../../lib/lessons';
+import { aiTryAnswer } from '../../../lib/lessons/ai/admin'; // AI basics (I2) Try it answers
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -68,7 +69,7 @@ function Preview({ lesson }) {
       {lesson.tryIt && lesson.scene === 'apt' && (
         <div className="stack g4" data-testid="ad-ls-apt-try"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.question}</span><span className="small">Answer: {aptAnswerText(lesson.tryIt)} · {lesson.tryIt.seconds} s</span></div>
       )}
-      {lesson.tryIt && lesson.scene !== 'apt' && <div className="stack g4"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.task}</span><pre className="px-pre xs" style={{ margin: 0 }} data-testid="ad-ls-solution">{tryItText(lesson.tryIt)}</pre></div>}
+      {lesson.tryIt && lesson.scene !== 'apt' && <div className="stack g4"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.task}</span><pre className="px-pre xs" style={{ margin: 0 }} data-testid="ad-ls-solution">{lesson.scene === 'ai' ? aiTryAnswer(lesson.tryIt) : tryItText(lesson.tryIt)}</pre></div>}
     </div>
   );
 }

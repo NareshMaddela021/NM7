@@ -4,7 +4,8 @@
 // Challenge, contests, Learning paths, Home, the coordinator page). Every link goes to a lesson by id through the course
 // plan (content/courses/<course>/course.json lists every planned lesson) and only when that lesson is live (its file is
 // in the app and Admin has not hidden it, lib/lessons): a lesson that isn't here yet is never linked; the caller shows
-// nothing, or the course page, instead.
+// nothing, or the course page, instead. I2 adds AI basics for everyone (Home, Daily practice, Learning paths; its own
+// links, AI literacy questions and Prompt practice, are in lib/lessons/ai/links.js).
 import LINKS from '../../content/courses/sql/links.json';
 import DSA_LINKS from '../../content/courses/dsa/links.json';
 import EXCEL_LINKS from '../../content/courses/excel/links.json';
@@ -17,8 +18,9 @@ export const DSA = 'dsa';
 export const EXCEL = 'excel';
 export const WEB = 'web';
 export const APTITUDE = 'aptitude';
+export const AI = 'ai';
 /** The courses Home's Start and Continue cards look at (a lesson done in any of them counts). */
-const HOME_COURSES = [SQL, DSA, EXCEL, WEB, APTITUDE];
+const HOME_COURSES = [SQL, DSA, EXCEL, WEB, APTITUDE, AI];
 /** lesson id -> its SQL practice topic (content/sql/topics.json), for all 60 planned lessons. */
 export const LESSON_TOPIC = LINKS.topic;
 /** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for all 83 planned lessons. */
@@ -202,7 +204,7 @@ export const relatedLessons = (id) => liveLessons(WEB_LINKS.related[id] || []);
 /* ---------- course progress ---------- */
 
 /** "Continue your course": { course, lesson, done, total } for a student who has finished a lesson and has a live
- *  lesson left; null otherwise. With lessons done in more than one course (SQL, DSA, Excel, web, Aptitude), the course of the latest one. */
+ *  lesson left; null otherwise. With lessons done in more than one course (SQL, DSA, Excel, web, Aptitude, AI), the course of the latest one. */
 export function continueCourse(done) {
   const last = (c) => Math.max(0, ...c.lessons.map((l) => Number(done?.[l.id]) || 0));
   const options = HOME_COURSES.map(courseById)
@@ -215,14 +217,15 @@ export function continueCourse(done) {
 }
 
 /** "Start the SQL course": { course, lesson, minutes } for a student who hasn't finished any lesson yet, in any course
- *  (SQL, DSA, Excel, web or Aptitude): the first live lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then
+ *  (SQL, DSA, Excel, web, Aptitude or AI): the first live lesson (Lesson 1 of chapter 1 today); null once a lesson is done (then
  *  "Continue your course", for the course of the latest one) or with none live. */
 export function startCourse(done) {
   const c = courseById(SQL);
   if (!c || HOME_COURSES.some((id) => courseById(id)?.lessons.some((l) => done?.[l.id]))) return null;
   const first = c.lessons.find((l) => l.live);
   if (!first) return null;
-  return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(first, SQL), minutes: first.minutes || c.minutesPerLesson || 5 };
+  const ai = courseById(AI)?.lessons.find((l) => l.live); // I2: also offered, as a second way in, when it is live
+  return { course: { id: c.id, title: c.title, to: coursePath(c.id) }, lesson: plain(first, SQL), minutes: first.minutes || c.minutesPerLesson || 5, ai: ai ? plain(ai, AI) : null };
 }
 
 /* ---------- Learning paths ---------- */
@@ -248,8 +251,15 @@ export const isSqlStep = (step) => SQL_STEP.test(step?.title || '');
 export const isDsaStep = (step) => DSA_STEP.test(step?.title || '');
 export const isExcelStep = (step) => EXCEL_STEP.test(step?.title || '');
 export const isWebStep = (step) => Object.prototype.hasOwnProperty.call(WEB_STEPS, step?.title || '');
-export const isCourseStep = (step) => isSqlStep(step) || isDsaStep(step) || isExcelStep(step) || isWebStep(step);
-const NAMES = { [SQL]: 'SQL', [DSA]: 'DSA', [EXCEL]: 'Excel', [WEB]: 'How the web works' };
+// I2: an AI step (AI Engineer, Prompt Engineer and the other AI paths) gets the AI basics course tasks: chapters 1 to
+// 4 (what AI is, LLMs, prompting, checking answers) on an LLM or prompting step, 5 to 8 (at work, safety, RAG and
+// agents, interviews) on a RAG, agents, safety or guardrails step.
+export const AI_BLOCKS = [[1, 4], [5, 8]];
+const AI_STEP = /\bLLMs?\b|\bLLMOps\b|\bRAG\b|\bagents?\b|\bprompt(s|ing)?\b|\bguardrails?\b/i;
+const AI_LATER = /\bRAG\b|\bagents?\b|\bsafety\b|\bguardrails?\b/i;
+export const isAiStep = (step) => AI_STEP.test(step?.title || '');
+export const isCourseStep = (step) => isSqlStep(step) || isDsaStep(step) || isExcelStep(step) || isWebStep(step) || isAiStep(step);
+const NAMES = { [SQL]: 'SQL', [DSA]: 'DSA', [EXCEL]: 'Excel', [WEB]: 'How the web works', [AI]: 'AI basics' };
 
 function blockTasks(course, blocks, done) {
   const c = courseById(course);
@@ -264,13 +274,14 @@ function blockTasks(course, blocks, done) {
 }
 
 /** The course tasks of a roadmap step: [{ id, text, done, total, finished, to }] (none for a step not about SQL, DSA,
- *  Excel or the web course). to: the first live lesson of the block not done, else the course page (never a missing
- *  lesson). */
+ *  Excel, the web course or AI; an AI step gets one AI basics block, AI_BLOCKS). to: the first live lesson of the
+ *  block not done, else the course page (never a missing lesson). */
 export function courseTasks(step, done) {
   return [
     ...(isSqlStep(step) ? blockTasks(SQL, COURSE_BLOCKS, done) : []),
     ...(isDsaStep(step) ? blockTasks(DSA, DSA_BLOCKS, done) : []),
     ...(isExcelStep(step) ? blockTasks(EXCEL, EXCEL_BLOCKS, done) : []),
     ...(isWebStep(step) ? blockTasks(WEB, WEB_STEPS[step.title], done) : []),
+    ...(isAiStep(step) ? blockTasks(AI, [AI_BLOCKS[AI_LATER.test(step.title) ? 1 : 0]], done) : []),
   ];
 }

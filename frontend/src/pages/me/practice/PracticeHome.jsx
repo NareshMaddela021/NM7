@@ -50,6 +50,7 @@ export const ALL_TRACKS = [
   { id: 'contests', name: 'Contests', line: 'A free coding contest every Sunday, 8:00 to 9:30 pm IST, with a live leaderboard.', to: '/me/practice/contests' },
   { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock' },
   { id: 'excel', name: 'Excel', line: 'Write real formulas on small sheets: references, functions and lookups, checked cell by cell.', to: '/me/practice/excel', course: { text: 'New to Excel? Take the course', to: '/me/courses/excel' } },
+  { id: 'prompts', name: 'Prompt practice', line: 'Choose the better prompt, add the missing instruction, fix a weak one. Short tasks, checked on nm7.', to: '/me/practice/prompts', course: { text: 'New to AI? Take the course', to: '/me/courses/ai' } }, // Courses I2
 ];
 
 /** The tracks shown on Practice home, in their default order (before "Revise basics" may move basics to the end). */
@@ -277,6 +278,7 @@ export function practiceCards({ menu, solved = [], aptSolved = 0, bestMock = nul
     excel: { progress: 'Easy, Medium and Hard tasks on a live sheet' },
     aptitude: { progress: `${en(aptSolved)} of ${en(APT_TOTAL)} solved` },
     contests: { progress: 'Weekly Coding Contest: 4 problems, 90 minutes' },
+    prompts: { progress: '60 tasks in 3 kinds, 2 points each' },
     mock: { progress: bestMock === null ? 'No test taken yet' : `Best score ${bestMock}%` },
   };
   const cards = TRACKS.map((t) => ({ ...t, ...(t.to ? extra[t.id] : {}), name: cardName(menu, t.to || '', t.name) }));
