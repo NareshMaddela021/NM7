@@ -7,7 +7,7 @@ are in app/seek/points_rules.py; this module keeps the ledger and gives everyone
 
 Kept on the server only, never sent by the browser: the practice endpoints call one `on_*` hook after they save
 (coding.py, aptitude.py, daily.py, mock/router.py, roadmap_proofs.py, essay/router.py, basics.py,
-app/lessons/router.py), like
+app/lessons/router.py, app/prompt_challenges/router.py), like
 `daily.mark_solved`.
 A hook never raises: practice saving must not fail because of points. After an award the hooks also tell PR B's share
 cards and friend challenges (`_after`: milestones for the Share prompt, "You vs friend" results; app/social).
@@ -208,6 +208,18 @@ async def on_lesson(db, uid: str, lesson: str, at: datetime | None = None) -> in
         return got
     except Exception:  # noqa: BLE001
         log.exception("points: lesson")
+        return 0
+
+
+async def on_prompt(db, uid: str, challenge: str, at: datetime | None = None) -> int:
+    """A Prompt challenge scored 90 or more for the first time (app/prompt_challenges/router.py): 10, once per
+    challenge ever (the ledger key makes a repeat a no-op). It counts for the activity streak and the grid."""
+    try:
+        got = await award(db, uid, "prompt", challenge, P.PROMPT, at)
+        await _after(db, uid, "prompt")
+        return got
+    except Exception:  # noqa: BLE001
+        log.exception("points: prompt challenge")
         return 0
 
 
