@@ -274,7 +274,8 @@ async def test_role_access_and_other_orgs(owner, make_client, outbox, db):
     assert mine == {"Student t0"} and mine < everyone  # the owner also sees g1's eligible student
     # PR D's "run hiring drives" switch off: no drives at all
     await db[ORG_STAFF].update_one({"_id": ps["id"]}, {"$set": {"perms": {"readiness": True, "drives": False}}})
-    assert (await part.get(base(oid))).json() == {"canRun": False, "drives": [], "companySees": H.COMPANY_SEES}
+    r = await part.get(base(oid))  # PR D's permission gate (app/orgs/coord.py RULES) refuses before drives code runs
+    assert r.status_code == 403 and r.json()["error"]["code"] == "no_permission"
     assert (await part.get(f"{base(oid)}/{d['id']}")).status_code == 403
     assert (await part.post(f"{base(oid)}/{d['id']}/share")).status_code == 403
     v, _ = await coordinator(owner, make_client, outbox, oid, email="viewer@example.com", role="viewer")
