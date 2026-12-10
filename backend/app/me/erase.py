@@ -296,7 +296,10 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     await db[EMAIL_CODES].delete_many({"user_id": user_id})
     await db[ORG_STAFF].update_many(
         {"user_id": user_id},
-        {"$set": {"status": "removed", "email": "", "email_lc": f"{tag}@deleted.invalid", "user_id": None}},
+        {
+            "$set": {"status": "removed", "email": "", "email_lc": f"{tag}@deleted.invalid", "user_id": None},
+            "$unset": {"readiness_weekly_off": ""},  # Plan C (C5): my weekly readiness email choice
+        },
     )
     await db[USERS].update_one(
         {"_id": user_id},
