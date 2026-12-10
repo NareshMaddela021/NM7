@@ -10,10 +10,12 @@ import APTITUDE_COURSE from '../../content/courses/aptitude/course.json';
 import AI_COURSE from '../../content/courses/ai/course.json';
 import GIT_COURSE from '../../content/courses/git/course.json';
 import { sameResult } from '../sql/sqlcore';
-import { withLabels } from './labels';
 
-const LESSON_FILES = import.meta.glob('../../content/courses/*/lessons/*.json', { import: 'default' });
-const pathOf = (course, id) => `../../content/courses/${course}/lessons/${id}.json`;
+/* global __NM7_LESSON_FILES__ */
+// Which lesson files are in the app, as "course/lesson-id" (written in by vite.config.js). The lessons themselves load
+// through lib/lessons/load.js, which only the lesson page uses, so the course pages don't carry a loader per lesson.
+const LESSON_FILES = new Set(__NM7_LESSON_FILES__);
+export const hasLessonFile = (course, id) => LESSON_FILES.has(`${course}/${id}`);
 const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, excel: EXCEL_COURSE, web: WEB_COURSE, aptitude: APTITUDE_COURSE, ai: AI_COURSE, git: GIT_COURSE };
 
 export const POINTS_PER_LESSON = 5; // backend app/seek/points_rules.py LESSON
@@ -88,7 +90,7 @@ function buildCourse(file) {
   const chapters = file.chapters.map((ch, ci) => ({
     ...ch,
     n: ci + base,
-    lessons: ch.lessons.map((l, li) => entry({ ...l, n: li + 1, chapter: ci + base, index: n++ }, !!LESSON_FILES[pathOf(file.id, l.id)])),
+    lessons: ch.lessons.map((l, li) => entry({ ...l, n: li + 1, chapter: ci + base, index: n++ }, hasLessonFile(file.id, l.id))),
   }));
   const lessons = chapters.flatMap((c) => c.lessons);
   const course = { ...file, chapters, lessons, total: lessons.length, minutes: lessons.length * (file.minutesPerLesson || 5) };
@@ -107,14 +109,6 @@ export function lessonInfo(courseId, id) {
   return c?.lessons.find((l) => l.id === id) || null;
 }
 
-const cache = new Map();
-/** The lesson's JSON as it is in the file (null when it is not in the app); students get it through withOverrides. */
-export function loadLesson(courseId, id) {
-  const p = pathOf(courseId, id);
-  if (!LESSON_FILES[p]) return Promise.resolve(null);
-  if (!cache.has(p)) cache.set(p, LESSON_FILES[p]().then(withLabels, (e) => { cache.delete(p); throw e; }));
-  return cache.get(p);
-}
 
 /** The next live lesson after `id` in the course (null after the last one). */
 export function nextLesson(courseId, id) {

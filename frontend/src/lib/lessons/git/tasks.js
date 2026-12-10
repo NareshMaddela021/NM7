@@ -3,8 +3,8 @@
 // (files, commands run silently, an optional practice GitHub), lists goals the student's world must reach, and gives
 // hints for the usual mistakes. Everything is judged here in the browser on the simulated Git (model.js); the tests
 // run each task's solution (it must pass) and its wrong try (it must not, and must get a hint from the rules).
-import { MARKER, ancestors, currentBranch, fileState as fileStateOf, headId, headTree, newWorld, resolve, run, runAll, status, treeOf } from './model';
-import { hubHistory, hubRepo, hubTree, liveSite, newHub, reviewStatus, textOf } from './hub';
+import { MARKER, ancestors, currentBranch, fileState as fileStateOf, headId, headTree, isIgnored, newWorld, resolve, run, runAll, status, treeOf } from './model';
+import { activeDays, hubHistory, hubRepo, hubTree, liveSite, newHub, profileReadme, reviewStatus, textOf } from './hub';
 
 /**
  * The starting world of a task or lesson: { files, folder, run: [commands], hub: { user, repos: [...] }, merge }.
@@ -63,6 +63,7 @@ export function check(world, c, ctx = {}) {
   if ('commitsMin' in c) return ancestors(repo, tip(c.branch)).size >= c.commitsMin;
   if ('headMsg' in c) { const id = tip(c.branch); return !!id && re(c.headMsg).test(repo.commits[id].msg); }
   if ('anyMsg' in c) return [...ancestors(repo, tip(c.branch))].some((id) => re(c.anyMsg).test(repo.commits[id].msg));
+  if ('mergeCommit' in c) { const id = tip(c.branch); return (!!id && repo.commits[id].parents.length > 1) === c.mergeCommit; }
   // `branch` on its own is the check; beside another key (committed, hubFile, mergeCommit ...) it names that key's branch.
   if ('branch' in c && Object.keys(c).length === 1) return repo.branches[c.branch] !== undefined;
   if ('noBranch' in c) return repo.branches[c.noBranch] === undefined;
@@ -70,7 +71,6 @@ export function check(world, c, ctx = {}) {
   if ('on' in c) return currentBranch(repo) === c.on;
   if ('detached' in c) return (repo.head.id !== undefined) === c.detached;
   if ('merged' in c) { const a = tip(c.merged); const b = tip(c.into || 'main'); return !!a && !!b && ancestors(repo, b).has(a); }
-  if ('mergeCommit' in c) { const id = tip(c.branch); return (!!id && repo.commits[id].parents.length > 1) === c.mergeCommit; }
   if ('merging' in c) return !!repo.merging === c.merging;
   if ('noMarkers' in c) return repo.files[c.noMarkers] !== undefined && !MARKER.test(repo.files[c.noMarkers]);
   if ('unchanged' in c) return ctx.start ? resolve(ctx.start.repo, c.unchanged) === resolve(repo, c.unchanged) : true;
@@ -98,12 +98,23 @@ export function check(world, c, ctx = {}) {
   }
   if ('site' in c) { const r = taskHubRepo(world); return has(liveSite(r) ?? undefined, c.site); }
   if ('cloned' in c) return !!repo.remotes.origin && repo.inited === c.cloned;
+  // G3: .gitignore, stash and the profile (Show your work)
+  if ('ignored' in c) return [].concat(c.ignored).every((p) => isIgnored(repo, p));
+  if ('stashed' in c) return (repo.stash || []).length === c.stashed;
+  const hub = world.hub;
+  if ('pinned' in c) { const p = hub?.profile?.pinned || []; return typeof c.pinned === 'number' ? p.length >= c.pinned : p.includes(c.pinned); }
+  if ('bio' in c) return !!hub?.profile?.bio && has(hub.profile.bio, c.bio || undefined);
+  if ('profileReadme' in c) { const t = profileReadme(hub); return t !== null && has(t, c.profileReadme || undefined); }
+  if ('about' in c) { const r = c.repo ? hubRepo(hub, hub?.user, c.repo) : taskHubRepo(world); return !!r?.about && has(r.about, c.about || undefined); }
+  if ('forked' in c) return !!hubRepo(hub, hub?.user, c.forked)?.forkOf;
+  if ('activeDays' in c) return !!hub && activeDays(hub) >= c.activeDays;
+  if ('hubRepo' in c) return !!hubRepo(hub, hub?.user, c.hubRepo);
   throw new Error(`unknown git check: ${JSON.stringify(c)}`);
 }
 export const CHECK_KEYS = ['not', 'all', 'any', 'inited', 'clean', 'staged', 'nothingStaged', 'untracked', 'changed', 'tracked', 'file', 'noFile',
   'committed', 'notCommitted', 'commits', 'commitsMin', 'headMsg', 'anyMsg', 'branch', 'noBranch', 'branches', 'on', 'detached', 'merged',
   'mergeCommit', 'merging', 'noMarkers', 'unchanged', 'ran', 'opened', 'shown', 'headIs', 'sameAsHead', 'remote', 'upstream', 'pushed', 'hubBranch', 'noHubBranch',
-  'hubFile', 'upToDate', 'pr', 'site', 'cloned'];
+  'hubFile', 'upToDate', 'pr', 'site', 'cloned', 'ignored', 'stashed', 'pinned', 'bio', 'profileReadme', 'about', 'forked', 'activeDays', 'hubRepo'];
 
 /** Each goal's state: [bool]. */
 export const goalsDone = (task, world, ctx) => (task.goals || []).map((g) => check(world, g.check, ctx));
@@ -171,9 +182,11 @@ export function trackerOf(world, { site = false } = {}) {
  * A value a Guess step's answer is checked against (tests): verify { ask } on the step's end state. asks: commits
  * (on HEAD), branch (current), branches (how many), staged / changed / untracked (how many files), files (in the
  * folder), msg (HEAD's message), tip:<branch> (its message), state:<path> (file box state), lines:<path>, conflicts,
- * merge (yes / no); on the practice GitHub (the task's repository): pr (the newest
- * pull request's state: open / merged / closed / none), review (its review: approved / changes requested / no review),
- * prComments (its comments).
+ * merge (yes / no); on the practice GitHub (the task's repository): pr (the newest pull request's state: open / merged
+ * / closed / none), review (its review: approved / changes requested / no review), prComments (its comments).
+ * G3: ignored (files .gitignore hides), tracked:<path> (yes / no), stash (entries), pinned (repositories on the
+ * profile), days (active days on the contribution graph), profile (yes / no: a profile README), site (the live
+ * site's first line).
  */
 const lastPr = (world) => { const r = taskHubRepo(world); return r?.prs.length ? r.prs[r.prs.length - 1] : null; };
 
@@ -196,6 +209,13 @@ export function ask(world, what) {
     lines: () => String(repo.files[arg] ?? '').split('\n').filter((l) => l !== '').length,
     conflicts: () => (repo.merging ? repo.merging.conflicts.length : 0),
     merge: () => (id && repo.commits[id].parents.length > 1 ? 'yes' : 'no'),
+    ignored: () => Object.keys(repo.files).filter((p) => isIgnored(repo, p)).length,
+    tracked: () => (repo.index[arg] !== undefined ? 'yes' : 'no'),
+    stash: () => (repo.stash || []).length,
+    pinned: () => (world.hub?.profile?.pinned || []).length,
+    days: () => (world.hub ? activeDays(world.hub) : 0),
+    profile: () => (profileReadme(world.hub) !== null ? 'yes' : 'no'),
+    site: () => (liveSite(taskHubRepo(world)) ?? '').split('\n')[0],
     hubcommits: () => { const r = taskHubRepo(world); return r && r.branches[r.main] ? hubHistory(r).length : 0; },
     pr: () => lastPr(world)?.state || 'none',
     review: () => { const p = lastPr(world); const v = p ? reviewStatus(p) : 'none'; return v === 'approved' ? 'approved' : v === 'changes' ? 'changes requested' : 'no review'; },

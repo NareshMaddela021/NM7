@@ -794,3 +794,22 @@ list) for conflicts.
 - New model commands or checks: add them in `model.js` / `tasks.js` with a test in `model.test.js`; keep `run` pure.
 - Leave as they are unless a bug: `LessonPage.jsx`, `GitTerminal.jsx`, `play.js`, `graph.js`, the backend `gittasks.py`
   and the DPDP lines.
+
+## G3 additions (chapters 8 to 10)
+
+- Model: `.gitignore` (one pattern a line, `*`, a trailing `/` for a folder, `#` comments; ignored files are hidden
+  from `git status`, `git add <file>` refuses one with the code `ignored` unless `-f`, `git add .` skips them), `git rm
+  [--cached] <file>`, `git stash` (`push`, `list`, `pop`, `apply`, `drop`; codes `no-changes`, `no-stash`,
+  `stash-conflict`), `git rebase <branch>` (codes `dirty`, `rebase-conflict`, `rebase-merges`). A practice GitHub
+  repository with `locked: true` owned by someone else refuses a push (`no-access`); fork it instead.
+- Practice GitHub profile (`hub.js`, shown in `GitProfile.jsx`, the Profile tab of the practice GitHub): bio, the
+  profile README (the repository named like the user), up to 6 pinned repositories (`PIN_MAX`), a contribution graph
+  from commit days (`history[].day`), repository About, forks. Run items `{ "hub": { "do": "pin" | "unpin" | "bio" |
+  "about" | "fork" | "create", ... } }`.
+- Checks: `ignored`, `stashed`, `pinned` (name or `min`), `bio`, `profileReadme`, `about` (+ `repo`), `forked`,
+  `activeDays`, `hubRepo`. Asks: `ignored`, `tracked:<path>`, `stash`, `pinned`, `days`, `profile`, `site`.
+- Hard tasks `git-h1` to `git-h20` in `hard.json`; chapter quizzes `git-q5` to `git-q10` (each question names its
+  `lesson`); the certificate needs every lesson and quiz.
+- Links: `git/links.json` (`places`: `profile` under the Job Profile GitHub link, `projects` on the Projects page, shown
+  by `pages/me/courses/GitLinks.jsx`, only while live), `GIT_STEPS` in `lib/lessons/links.js` (the Git steps of the
+  learning paths and the chapter blocks each asks for), Home and Daily practice through `HOME_COURSES`.

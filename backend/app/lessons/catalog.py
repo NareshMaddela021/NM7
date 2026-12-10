@@ -718,6 +718,30 @@ QUIZZES["git"] = {**QUIZZES.get("git", {}), **{f"git-ch{n}": f"git-q{n}" for n i
 LESSONS["git"] = tuple(sorted(dict.fromkeys(LESSONS["git"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
 # ---- end G2 ----
 
+# ---- G3: Git and GitHub basics, chapters 8 to 10 (good habits, show your work, interview questions: 9 lessons), the 10
+# chapter quizzes (keys in quiz_keys.json, like SQL) and so the certificate (every lesson and quiz, catalog.certificate;
+# earned only once all 32 lessons are live, after G1 and G2). Practise items are Git practice tasks, like G1 (the Hard
+# tasks are frontend content/git/tasks/hard.json). G2's block (chapters 5 to 7) goes between G1's and this one.
+LESSONS["git"] += (
+    "git-8-1", "git-8-2", "git-8-3", "git-9-1", "git-9-2", "git-9-3", "git-10-1", "git-10-2", "git-10-3",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "git-8-1": ("git-h7", "git-h8", "git-h1"),
+        "git-8-2": ("git-h9", "git-h10", "git-h11"),
+        "git-8-3": ("git-h12", "git-h9", "git-h7"),
+        "git-9-1": ("git-h13", "git-h14", "git-h12"),
+        "git-9-2": ("git-h15", "git-h14", "git-h13"),
+        "git-9-3": ("git-h16", "git-h15", "git-h12"),
+        "git-10-1": ("git-h17", "git-h4", "git-h7"),
+        "git-10-2": ("git-h18", "git-h19", "git-h1"),
+        "git-10-3": ("git-h20", "git-h6", "git-h19"),
+    }
+)  # fmt: skip
+LESSONS["git"] = tuple(sorted(dict.fromkeys(LESSONS["git"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
+QUIZZES["git"] = {f"git-ch{n}": f"git-q{n}" for n in range(1, 11)}
+# ---- end G3 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""

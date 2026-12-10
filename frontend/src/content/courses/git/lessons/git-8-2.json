@@ -1,0 +1,240 @@
+{
+  "id": "git-8-2",
+  "course": "git",
+  "chapter": 8,
+  "n": 2,
+  "title": ".gitignore: files Git should skip",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "habits",
+  "scene": "git",
+  "video": null,
+  "goal": "List secrets, logs and downloaded libraries in .gitignore so git add . never saves them, and stop tracking a file committed by mistake with git rm --cached.",
+  "newWords": [
+    ".gitignore",
+    "git rm"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Library app</h1>",
+      "app.js": "const books = [];",
+      ".env": "API_KEY=test-123-not-real",
+      "debug.log": "started\nstopped"
+    },
+    "run": [
+      "git init"
+    ],
+    "focus": ".env",
+    "show": [
+      "cmd",
+      "files",
+      "tracker"
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Some files must never be saved",
+      "run": [
+        "git status"
+      ],
+      "text": "Ravi's library app has 4 new files. .env holds a secret key for a books service; debug.log is junk the app writes while it runs. If he types git add . both go into a commit, and a pushed secret is public for anyone who opens the repository."
+    },
+    {
+      "label": "concept",
+      "title": "A .gitignore file lists them",
+      "run": [
+        "echo \".env\\n*.log\" > .gitignore",
+        "git status"
+      ],
+      "focus": ".gitignore",
+      "text": ".gitignore is a plain file with one name per line. .env skips that file; *.log skips every file ending in .log. git status no longer lists them: Git acts as if they are not there. The .gitignore file itself is committed, so the whole team skips the same files."
+    },
+    {
+      "label": "guess",
+      "title": "What does git add . take now?",
+      "run": [],
+      "text": "Count the files git status shows before you answer.",
+      "guess": {
+        "question": "Ravi types git add . now. How many files are staged?",
+        "options": [
+          "2",
+          "3",
+          "5"
+        ],
+        "answer": 1,
+        "right": "Right: .gitignore, app.js and index.html. The secret and the log stay out.",
+        "wrong": "It is 3: .gitignore, app.js and index.html. Ignored files are skipped by git add ., and the folder has 5 files in all.",
+        "verify": {
+          "ask": "staged"
+        }
+      },
+      "revealRun": [
+        "git add ."
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Commit: the secret stays on your computer",
+      "run": [
+        "git commit -m \"Add library app and ignore list\"",
+        "ls"
+      ],
+      "focus": ".env",
+      "text": "The commit has 3 files. ls still shows .env and debug.log in the folder: ignoring never deletes a file, it only keeps it out of Git. The file box marks them ignored.",
+      "where": [
+        "Every real project has a .gitignore: secret keys, passwords, node_modules/ (downloaded libraries) and build output.",
+        "Leaked keys in public repositories are found by bots within minutes; .gitignore is the first defence.",
+        "Interviews: \"How do you keep secrets out of Git?\" A .gitignore entry, and the key kept in an environment file."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Ignoring a file after it was committed",
+      "run": [
+        "echo \"admin password: test\" > notes.txt",
+        "git add notes.txt",
+        "git commit -m \"Add notes\"",
+        "echo \"notes.txt\" >> .gitignore",
+        "echo \"admin password: changed\" > notes.txt",
+        "git status"
+      ],
+      "focus": "notes.txt",
+      "text": "Ravi committed notes.txt, then added it to .gitignore. git status still shows notes.txt as modified: .gitignore only skips files Git does not already track. A file that is already committed stays in Git until you remove it."
+    },
+    {
+      "label": "result",
+      "title": "git rm --cached stops tracking it",
+      "run": [
+        "git rm --cached notes.txt",
+        "git add .gitignore",
+        "git commit -m \"Stop tracking notes.txt\"",
+        "git status"
+      ],
+      "focus": "notes.txt",
+      "text": "git rm --cached notes.txt removes the file from Git and keeps it in the folder. After the commit it is ignored. The old commit still has the password, so a real leaked key must also be changed."
+    }
+  ],
+  "recap": [
+    ".gitignore lists names Git should skip: one per line, *.log for every log, node_modules/ for a whole folder.",
+    "Ignored files stay in your folder; git status and git add . act as if they are not there.",
+    "A file committed before needs git rm --cached to stop being tracked; a leaked secret must also be changed."
+  ],
+  "keyPoints": [
+    "Write .gitignore before your first git add .",
+    "Ignoring keeps a file out of Git; it never deletes it.",
+    "Already committed? git rm --cached the file, then commit."
+  ],
+  "tryIt": {
+    "text": "Ravi's project has a secret .env file, a server.log and a node_modules folder of downloaded libraries. Write a .gitignore that skips all three, then commit the rest.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Notes app</h1>",
+        "app.js": "const notes = [];",
+        ".env": "DB_PASSWORD=test-only",
+        "server.log": "listening",
+        "node_modules/express.js": "module.exports = {};"
+      },
+      "run": [
+        "git init"
+      ],
+      "focus": ".env"
+    },
+    "goals": [
+      {
+        "text": "Make .gitignore skip .env, the log and node_modules/",
+        "cmd": "echo \".env\\n*.log\\nnode_modules/\" > .gitignore",
+        "check": {
+          "ignored": [
+            ".env",
+            "server.log",
+            "node_modules/express.js"
+          ]
+        }
+      },
+      {
+        "text": "Commit .gitignore, index.html and app.js",
+        "check": {
+          "all": [
+            {
+              "committed": ".gitignore"
+            },
+            {
+              "committed": "index.html"
+            },
+            {
+              "committed": "app.js"
+            }
+          ]
+        }
+      },
+      {
+        "text": "The secret is in no commit",
+        "check": {
+          "all": [
+            {
+              "commitsMin": 1
+            },
+            {
+              "notCommitted": ".env"
+            }
+          ]
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "check": {
+            "committed": ".env"
+          }
+        },
+        "text": "The secret went into a commit. Press Reset, write .gitignore first, then git add ."
+      },
+      {
+        "when": {
+          "code": "ignored"
+        },
+        "text": "Good: Git refused because the file is ignored. Use git add . to stage everything else."
+      },
+      {
+        "when": {
+          "check": {
+            "all": [
+              {
+                "ignored": ".env"
+              },
+              {
+                "not": {
+                  "ignored": "node_modules/express.js"
+                }
+              }
+            ]
+          }
+        },
+        "text": "Add node_modules/ on its own line in .gitignore (the slash means a folder)."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Write the file in one go: echo \".env\\n*.log\\nnode_modules/\" > .gitignore"
+      }
+    ],
+    "hint": "First .gitignore, then git add . and git commit -m \"...\".",
+    "solution": [
+      "echo \".env\\n*.log\\nnode_modules/\" > .gitignore",
+      "git add .",
+      "git commit -m \"Add notes app and ignore list\""
+    ],
+    "wrong": [
+      "git add .",
+      "git commit -m \"Add notes app\""
+    ]
+  },
+  "practice": [
+    "git-h9",
+    "git-h10",
+    "git-h11"
+  ]
+}

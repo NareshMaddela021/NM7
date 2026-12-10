@@ -24,8 +24,8 @@ export const hubUrl = (owner, name) => `${HUB_ADDRESS}${owner}/${name}.git`;
 const key = (owner, name) => `${owner}/${name}`;
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
-export function newHub({ user = 'you', repos = [] } = {}) {
-  const hub = { user, repos: {} };
+export function newHub({ user = 'you', repos = [], profile = null } = {}) {
+  const hub = { user, repos: {}, profile: { name: '', bio: '', pinned: [], ...(profile || {}) } };
   for (const r of repos) createRepo(hub, r);
   return hub;
 }
@@ -48,22 +48,23 @@ const maxSeq = (commits) => Math.max(0, ...Object.values(commits).map((c) => c.s
  * Create a repository (mutates hub). files: the first commit's files (a README is a common first file); commits made
  * by `by` (default the hub user). Returns the repo.
  */
-export function createRepo(hub, { name, owner = hub.user, about = '', files = null, by = 'You', site = false, script = [], history = [] }) {
-  const repo = { owner, name, about, main: 'main', branches: {}, commits: {}, prs: [], site, seq: 0, script };
+export function createRepo(hub, { name, owner = hub.user, about = '', files = null, by = 'You', site = false, script = [], history = [], day = 0, locked = false }) {
+  const repo = { owner, name, about, main: 'main', branches: {}, commits: {}, prs: [], site, seq: 0, script, ...(locked ? { locked: true } : {}) }; // locked (G3): only its owner may push
   hub.repos[key(owner, name)] = repo;
-  if (files) hubCommit(hub, owner, name, 'main', { by, msg: 'Initial commit', files });
+  if (files) hubCommit(hub, owner, name, 'main', { by, msg: 'Initial commit', files, day });
   for (const h of history) hubCommit(hub, owner, name, h.branch || 'main', h);
   return repo;
 }
 
 /** Someone commits on the practice GitHub (a teammate, or the web editor): files are changed paths (null deletes). */
-export function hubCommit(hub, owner, name, branch, { by = 'Teammate', msg, files = {} }) {
+export function hubCommit(hub, owner, name, branch, { by = 'Teammate', msg, files = {}, day }) {
   const repo = hubRepo(hub, owner, name);
   const parent = repo.branches[branch] ?? repo.branches[repo.main] ?? null;
   const tree = { ...(parent ? repo.commits[parent].tree : {}) };
   for (const [p, t] of Object.entries(files)) { if (t === null) delete tree[p]; else tree[p] = t; }
   repo.seq = Math.max(repo.seq, maxSeq(repo.commits)) + 1;
   const c = makeCommit(repo.commits, { msg, parents: parent ? [parent] : [], tree, lane: branch, by, seq: repo.seq });
+  if (day) c.day = day; // G3: days ago, for the contribution graph (a commit without one is today's)
   repo.commits[c.id] = c;
   repo.branches[branch] = c.id;
   updatePrs(hub, repo, branch);
@@ -237,4 +238,88 @@ export function hubAct(world, fn, ...args) {
   const next = clone(world);
   const res = fn(next.hub, ...args);
   return { world: next, res };
+}
+
+/* ---------- G3: your profile (Show your work) ---------- */
+// hub.profile: { name, bio, pinned: [repo name] }. The profile page shows the name and bio, the profile README (the
+// README.md on main of the repository named like the user: you/you), up to 6 pinned repositories and the contribution
+// graph (a square per day, darker with more of your commits). All pretend: nothing is a real GitHub profile.
+
+export const PIN_MAX = 6;
+const profileOf = (hub) => { hub.profile = hub.profile || { name: '', bio: '', pinned: [] }; return hub.profile; };
+
+/** Pin one of your repositories to your profile (mutates hub): { ok } or { ok: false, error: no-repo | pinned | pin-full }. */
+export function pinRepo(hub, name) {
+  const p = profileOf(hub);
+  if (!hubRepo(hub, hub.user, name)) return { ok: false, error: 'no-repo' };
+  if (p.pinned.includes(name)) return { ok: false, error: 'pinned' };
+  if (p.pinned.length >= PIN_MAX) return { ok: false, error: 'pin-full' };
+  p.pinned.push(name);
+  return { ok: true };
+}
+export function unpinRepo(hub, name) {
+  const p = profileOf(hub);
+  if (!p.pinned.includes(name)) return { ok: false, error: 'not-pinned' };
+  p.pinned = p.pinned.filter((x) => x !== name);
+  return { ok: true };
+}
+/** Your name and short bio on the profile. */
+export function setBio(hub, { name, bio }) {
+  const p = profileOf(hub);
+  if (name !== undefined) p.name = String(name).trim().slice(0, 60);
+  if (bio !== undefined) p.bio = String(bio).trim().slice(0, 160);
+  return { ok: true };
+}
+/** A repository's About line (what the project is, in one sentence). */
+export function setAbout(hub, owner, name, { about }) {
+  const r = hubRepo(hub, owner, name);
+  if (!r) return { ok: false, error: 'no-repo' };
+  r.about = String(about || '').trim().slice(0, 160);
+  return { ok: true };
+}
+/** Fork: copy someone's repository, history and all, to your own name (mutates hub). */
+export function forkRepo(hub, owner, name) {
+  const from = hubRepo(hub, owner, name);
+  if (!from) return { ok: false, error: 'no-repo' };
+  if (owner === hub.user) return { ok: false, error: 'own-repo' };
+  if (hubRepo(hub, hub.user, name)) return { ok: false, error: 'exists' };
+  hub.repos[key(hub.user, name)] = { ...clone(from), owner: hub.user, prs: [], script: [], locked: false, forkOf: key(owner, name) };
+  return { ok: true, repo: hub.repos[key(hub.user, name)] };
+}
+
+/** The profile README's text (main's README.md of you/you), or null when there is none. */
+export const profileReadme = (hub) => hubTree(hubRepo(hub, hub?.user, hub?.user))['README.md'] ?? null;
+
+/** Is a commit yours? (your local commits are by You; on the practice GitHub by your user name or profile name). */
+const mine = (hub, by) => [hub.user, 'you', hub.profile?.name].filter(Boolean).map((x) => x.toLowerCase()).includes(String(by || '').toLowerCase());
+
+/** The contribution graph: `weeks` columns of 7 days, oldest first: [{ day (days ago), n (your commits) }]. Each
+ *  commit counts once, on the day it was made, in every repository you own or forked. */
+export function contributions(hub, weeks = 12) {
+  const days = weeks * 7;
+  const count = new Array(days).fill(0);
+  const seen = new Set();
+  for (const r of Object.values(hub?.repos || {})) {
+    if (r.owner !== hub.user) continue;
+    for (const c of Object.values(r.commits)) {
+      if (seen.has(c.id) || !mine(hub, c.by)) continue;
+      seen.add(c.id);
+      const d = c.day || 0;
+      if (d < days) count[d] += 1;
+    }
+  }
+  return count.map((n, d) => ({ day: d, n })).reverse();
+}
+/** How many days on the graph have at least one commit. */
+export const activeDays = (hub, weeks = 12) => contributions(hub, weeks).filter((x) => x.n > 0).length;
+
+/** A README's lines as simple blocks for the page (Markdown basics: # and ## headings, - list items, text). */
+export function mdBlocks(text) {
+  return String(text || '').split('\n').map((l) => l.trimEnd()).filter((l) => l.trim()).map((l) => {
+    const h = /^(#{1,3})\s+(.*)$/.exec(l);
+    if (h) return { kind: `h${h[1].length}`, text: h[2] };
+    const li = /^\s*[-*]\s+(.*)$/.exec(l);
+    if (li) return { kind: 'li', text: li[1] };
+    return { kind: 'p', text: l.replace(/\*\*(.*?)\*\*/g, '$1') };
+  });
 }

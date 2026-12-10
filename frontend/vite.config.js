@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import enStrings from './scripts/en-strings.mjs';
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { jsonLdTags, siteJsonLd } from './src/lib/structuredData.js';
 import { robotsTxt } from './src/lib/robots.js';
@@ -97,9 +97,19 @@ const afterBuild = () => ({
 // that can be opened anywhere without a server.
 const single = process.env.SINGLE === '1';
 
+// nm7 Courses: which lesson files are in the app, as "course/lesson-id" (lib/lessons/index.js marks lessons live from
+// this). The lessons themselves load through lib/lessons/load.js on the lesson page; the course pages only need this
+// list, so it is written into the code here instead of a loader per lesson file (the course page budget).
+const COURSES_DIR = resolve('src/content/courses');
+const LESSON_FILES = readdirSync(COURSES_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).flatMap((d) => {
+  try { return readdirSync(resolve(COURSES_DIR, d.name, 'lessons')).filter((f) => f.endsWith('.json')).map((f) => `${d.name}/${f.slice(0, -5)}`); }
+  catch { return []; }
+}).sort();
+
 export default defineConfig({
   plugins: [enStrings(), react(), siteJsonLdPlugin(), robotsPlugin(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
+  define: { __NM7_LESSON_FILES__: JSON.stringify(LESSON_FILES) },
   build: { outDir: single ? 'dist-preview' : 'dist' },
   // /playground: React's browser builds (react/umd, not in the package's exports) are served from nm7.si for the
   // React preview; the engines' web workers are ES modules (they load chunks), and their files start with "engine-"

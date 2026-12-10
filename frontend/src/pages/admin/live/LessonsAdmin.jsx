@@ -14,7 +14,8 @@ import { useToast } from '../../../components/ui';
 import { PageHead } from '../AdminUI';
 import { Loading, http, useAction, useApi } from './common';
 import { LABELS } from '../../../lib/lessons/engine';
-import { applyText, courseById, loadLesson, textFields } from '../../../lib/lessons';
+import { applyText, courseById, textFields } from '../../../lib/lessons';
+import { loadLesson } from '../../../lib/lessons/load';
 import { aiTryAnswer } from '../../../lib/lessons/ai/admin'; // AI basics (I2) Try it answers
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
@@ -23,6 +24,7 @@ import '../../../styles/admin-jobs.css';
  *  is a request (method and address, headers, body: How the web works and APIs, W3). */
 export const solutionText = (s) => {
   if (typeof s === 'string') return s;
+  if (Array.isArray(s)) return s.map((x) => (typeof x === 'string' ? x : x?.hub ? `(on Practice GitHub: ${x.hub.do})` : `(edit ${x?.write})`)).join('\n'); // a Git lesson's commands (G3)
   if (s?.url) return [`${s.method} ${s.url}`, ...(s.headers || []).map((h) => `${h.name}: ${h.value}`), ...(s.body ? ['', s.body] : [])].join('\n');
   return s?.python || '';
 };
@@ -69,7 +71,7 @@ function Preview({ lesson }) {
       {lesson.tryIt && lesson.scene === 'apt' && (
         <div className="stack g4" data-testid="ad-ls-apt-try"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.question}</span><span className="small">Answer: {aptAnswerText(lesson.tryIt)} · {lesson.tryIt.seconds} s</span></div>
       )}
-      {lesson.tryIt && lesson.scene !== 'apt' && <div className="stack g4"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.task}</span><pre className="px-pre xs" style={{ margin: 0 }} data-testid="ad-ls-solution">{lesson.scene === 'ai' ? aiTryAnswer(lesson.tryIt) : tryItText(lesson.tryIt)}</pre></div>}
+      {lesson.tryIt && lesson.scene !== 'apt' && <div className="stack g4"><strong className="small">Try it</strong><span className="small">{lesson.tryIt.task || lesson.tryIt.text}</span><pre className="px-pre xs" style={{ margin: 0 }} data-testid="ad-ls-solution">{lesson.scene === 'ai' ? aiTryAnswer(lesson.tryIt) : tryItText(lesson.tryIt)}</pre></div>}
     </div>
   );
 }

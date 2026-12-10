@@ -1,6 +1,6 @@
 // Job Profile: the customer's master career record. Every resume can start from it, and each builder section
 // can be filled from it. Autosaved to the server.
-import { useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Dialog, Meter, Spinner, useToast } from '../../components/ui';
 import PhotoImport from '../builder/PhotoImport';
@@ -31,6 +31,8 @@ import { ShowBasicsCert } from './BasicsCertCard'; // Programming basics certifi
 import { ShowCourseCert } from './CourseCertCard'; // nm7 Courses certificates (off by default)
 import { MyContestRecord, ShowContestRating } from './ContestRatingCard'; // Contests C3: rating and badges (off by default)
 import { IcBook, IcBriefcase, IcBuilding, IcCap, IcCheck, IcCheckCircle, IcEdit, IcFile, IcFlag, IcGlobe, IcGrid, IcHeart, IcLock, IcMessage, IcShield, IcStar, IcSun, IcUpload, IcUser } from '../../components/icons';
+
+const GitPlaceLesson = lazy(() => import('./courses/GitLinks')); // nm7 Courses G3: under the GitHub link, Show your work (Git course)
 
 const ICONS = { basics: IcUser, summary: IcMessage, exp: IcBriefcase, intern: IcBuilding, proj: IcGrid, learnproj: IcBook, edu: IcCap, certs: IcFile, skills: IcCheckCircle, ach: IcStar, langs: IcGlobe, extra: IcFlag, hobbies: IcSun, strengths: IcHeart, pinfo: IcLock, decl: IcEdit, privacy: IcShield };
 
@@ -233,6 +235,7 @@ export default function MeProfile() {
       <Section id="basics" title="Basics">
         <div className="pf-basics-top"><ProfilePhoto name={p.personal?.name || ''} /><div className="pf-basics-fields"><ObjFields k="personal" fields={BASICS} p={p} /></div></div>
         <ObjFields k="links" fields={LINKS} p={p} />
+        <Suspense fallback={null}><GitPlaceLesson place="profile" /></Suspense>
       </Section>
 
       <Section id="summary" title="Summary" sub="Keep 2–3 versions for different roles. The first one that’s on is used for new resumes.">

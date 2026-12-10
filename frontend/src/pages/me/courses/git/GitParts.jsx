@@ -66,7 +66,7 @@ export function Graph({ repo, t, compact = false }) {
   );
 }
 
-const STATE_TONE = { untracked: 'warn', modified: 'warn', staged: 'accent', committed: 'ok', conflict: 'bad', deleted: 'bad' };
+const STATE_TONE = { untracked: 'warn', modified: 'warn', staged: 'accent', committed: 'ok', conflict: 'bad', deleted: 'bad', ignored: 'muted' }; // ignored: G3 (.gitignore)
 
 /** The file box: the files with their state, and one file's lines against the last commit. */
 export function FileBox({ repo, focus, t, onEdit }) {
