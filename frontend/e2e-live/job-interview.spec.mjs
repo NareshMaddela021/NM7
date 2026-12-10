@@ -81,9 +81,9 @@ for (const [label, opts] of SIZES) {
       const { secret } = seed('admin', mail, 'owner', PASSWORD);
       await adminLogin(o, mail, secret);
       await expect(o).not.toHaveURL(/\/login/);
-      await o.goto(`/admin/customers?id=${uid}`);
-      await o.getByTestId('admin-job-interview').getByRole('button', { name: /Grant/ }).click();
-      await expect(o.getByTestId('admin-job-interview')).toContainText('Granted by an admin');
+      await o.goto(`/admin/users/${uid}?tab=money`); // Admin > Users, the user page's Money tab (PR U1)
+      await o.getByTestId('admin-job-interview').getByRole('button', { name: 'Grant Interview pack' }).click();
+      await expect(o.getByTestId('admin-job-interview')).toContainText('Interview pack: granted by the team');
       await ctx.close();
 
       await page.reload();
