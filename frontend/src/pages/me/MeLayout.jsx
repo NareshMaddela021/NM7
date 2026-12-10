@@ -13,6 +13,7 @@ import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell, { readFolded, saveFolded } from '../../components/AppShell';
 import { useMedia } from '../../lib/useMedia';
+import { isProblemPage, shownFolded } from '../../lib/practiceFit';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
 import { IcArrowUp, IcBell, IcBolt, IcBook, IcBriefcase, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPanelLeft, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
@@ -25,6 +26,7 @@ import { http } from '../../services/http';
 import { usePageMeta } from '../../lib/meta';
 import { navMeta } from '../../lib/navTitle';
 import { useFriendsUnread } from '../../lib/shareCards';
+import { ME_BUILDER } from '../../lib/dashPaths';
 import '../../styles/me-kit.css';
 
 export const ME_NAV = [
@@ -47,9 +49,9 @@ export const ME_NAV = [
   ['ats', '/me/ats', 'ATS & job match', IcChart],
   ['covers', '/me/covers', 'Cover letters', IcMail],
   ['certificates', '/me/certificates', 'Certificates', IcCap],
-  ['findjobs', '/jobs', 'Find jobs', IcSearch], // the job board: browse and apply
-  ['matches', '/jobs?sort=match', 'Jobs for you', IcSpark], // the job board, best match first (the matches page)
-  ['savedjobs', '/jobs?saved=1', 'Saved jobs', IcStar], // the jobs saved with Save on a job card
+  ['findjobs', '/me/find-jobs', 'Find jobs', IcSearch], // the job board inside the dashboard (PR G: the same page as /jobs)
+  ['matches', '/me/find-jobs?sort=match', 'Jobs for you', IcSpark], // the job board, best match first (the matches page)
+  ['savedjobs', '/me/find-jobs?saved=1', 'Saved jobs', IcStar], // the jobs saved with Save on a job card
   ['jobs', '/me/jobs', 'My applications', IcBriefcase], // the applications the person sent (the Me filter)
   ['auto', '/me/auto-apply/v2', 'Auto Apply', IcRefresh],
   ['autoresults', '/me/jobs?by=auto', 'Auto Apply results', IcRobot], // sent by Auto Apply, what needs you, what didn't go out
@@ -180,10 +182,22 @@ export default function MeLayout() {
   const friendsUnread = useFriendsUnread(); // Messages -> Friends (live only)
   const unread = unreadCount(me) + friendsUnread;
   const [more, setMore] = useState(false);
-  const [folded, setFolded] = useState(() => readFolded(SIDE_KEY));
-  const fold = (v) => { setFolded(v); saveFolded(SIDE_KEY, v); };
+  const [savedFold, setSavedFold] = useState(() => readFolded(SIDE_KEY));
   const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
   const { pathname, search, hash } = useLocation();
+  // a practice problem page (the editor gets the width) and the resume builder (/me/builder, PR G) fold the menu to icons
+  // by themselves; the menu button there opens it again for this visit only, and the person's saved "Collapse menu"
+  // choice for other pages is never changed
+  const foldKind = isProblemPage(pathname) ? 'problem' : pathname === ME_BUILDER ? 'builder' : '';
+  const autoFold = foldKind !== '';
+  const [pageFold, setPageFold] = useState(null);
+  const [wasFoldKind, setWasFoldKind] = useState(foldKind);
+  if (wasFoldKind !== foldKind) { setWasFoldKind(foldKind); setPageFold(null); }
+  const folded = shownFolded(savedFold, autoFold, pageFold);
+  const fold = (v) => {
+    if (autoFold) { setPageFold(v); return; }
+    setSavedFold(v); saveFolded(SIDE_KEY, v);
+  };
   const autoOn = useSiteFlags().autoApply;
   const student = useAuth().user?.activeRole === 'student';
   const role = student ? 'student' : 'seeker';
@@ -281,7 +295,7 @@ export default function MeLayout() {
   const moreName = groupLabel(menu, MORE_GROUP);
   return (
     <>
-      <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to="/builder" state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }}>Open builder</Link></span>} />
+      <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to={ME_BUILDER} state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }} data-testid="open-builder">Open builder</Link></span>} />
       <AppShell
         label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className="me-shell has-tabs" sideClassName="me-side" mainClassName="stack g20"
         foot={<span className="xs muted">Signed in as <strong>{me.account.name}</strong></span>}

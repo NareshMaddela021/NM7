@@ -1,6 +1,6 @@
 // nm7 Courses, Aptitude visually: every lesson file (content/courses/aptitude/lessons/*.json). For each lesson:
 //   - its place in course.json (id, chapter counted from 0, number, title), 5 to 9 steps with known labels, at least
-//     one Guess and one Common mistake step (key "trap"), exactly one "Where it's used" box, New words, 2 to 4 key points and recap lines;
+//     one Guess and one Common mistake step (key "mistake"), exactly one "Where it's used" box, New words, 2 to 4 key points and recap lines;
 //   - every step's view is a known scene with good data, and its tracker shows; the numbers come from compute(), so
 //     a Guess's right option must be the value its `verify` names on the step's last view;
 //   - at least one Shortcut vs long way panel, and every panel's method gives the same answer both ways;
@@ -60,7 +60,7 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
       expect(st.title && st.text, st.title).toBeTruthy();
       expect(!!st.guess, st.title).toBe(st.label === 'guess');
     }
-    expect(lesson.steps.some((s) => s.label === 'trap')).toBe(true);
+    expect(lesson.steps.some((s) => s.label === 'mistake')).toBe(true);
     expect(lesson.steps.filter((s) => s.where?.length)).toHaveLength(1);
     expect(lesson.newWords.length).toBeGreaterThanOrEqual(1);
     expect(lesson.newWords.length).toBeLessThanOrEqual(5);

@@ -8,6 +8,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
 import LangSwitch from '../../components/LangSwitch';
 import SiteFooter from '../../components/SiteFooter';
+import PageMain from '../../components/PageMain';
+import { useBuilderPath, useInDash, useJobsBase } from '../../lib/dashPaths';
 import { PageArt } from '../../components/PageHero';
 import { useAuth } from '../../lib/auth';
 import { headerLabels, useLang } from '../../lib/i18n';
@@ -27,6 +29,7 @@ import './jobSearch.css';
 
 /** The same job (title and company) in more places: one card, with each other place's own page. */
 function Places({ job, s }) {
+  const base = useJobsBase();
   const list = job.places || [];
   if (!list.length) return null;
   const n = job.placesTotal || list.length;
@@ -34,7 +37,7 @@ function Places({ job, s }) {
     <details className="xs js-places" data-testid="job-places">
       <summary>{s(n === 1 ? 'js.places.one' : 'js.places', { n })}</summary>
       <ul className="js-places-list">
-        {list.map((p) => <li key={p.slug}><Link to={`/jobs/${p.slug}`}>{p.city}</Link></li>)}
+        {list.map((p) => <li key={p.slug}><Link to={`${base}/${p.slug}`}>{p.city}</Link></li>)}
       </ul>
     </details>
   );
@@ -224,6 +227,7 @@ function SaveSearch({ st, s, onDone }) {
 
 /** ?searches=1: the person's saved searches, each opens the same search; its daily email can be turned on or off. */
 function SavedSearches({ s }) {
+  const base = useJobsBase();
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
   const [asking, setAsking] = useState('');
@@ -242,7 +246,7 @@ function SavedSearches({ s }) {
       {!data.items.length && <p className="card-sm" style={{ margin: 0 }}>{s('js.savedEmpty')}</p>}
       {data.items.map((it) => (
         <div key={it.id} className="card-sm stack g8 js-saved-row">
-          <Link to={`/jobs?${it.query}`} className="job-card-title">{it.name}</Link>
+          <Link to={`${base}?${it.query}`} className="job-card-title">{it.name}</Link>
           <div className="row g8" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
             <button type="button" className="chip" aria-pressed={it.alert} aria-label={s('js.alertFor', { name: it.name })} onClick={() => flip(it)}>
               {it.alert ? s('js.alertOn') : s('js.alertOff')}
@@ -283,6 +287,9 @@ export function JobsList() {
   const seq = useRef(0);
   const side = useMedia(SIDE_MQ);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const dash = useInDash(); // inside the dashboard (/me/find-jobs): MeLayout shows the top bar, the menu and no footer
+  const base = useJobsBase();
+  const builder = useBuilderPath();
   usePageMeta({ title: t('jobs.meta.title'), description: t('jobs.meta.desc'), path: '/jobs' });
 
   // the box follows the address only when it changed from outside (Back, a shared link), never while typing
@@ -397,8 +404,8 @@ export function JobsList() {
 
   return (
     <>
-      <Header labels={headerLabels(t)} lang={lang} />
-      <main id="main" className="app-wide stack g20 jobs-page jobs-board" lang={lang}>
+      {!dash && <Header labels={headerLabels(t)} lang={lang} />}
+      <PageMain className={`${dash ? '' : 'app-wide '}stack g20 jobs-page jobs-board`} lang={lang} data-testid="jobs-page">
         <div className="row g12" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div className="stack g8" style={{ minWidth: 0, flex: '1 1 320px' }}>
             <h1 className="display jobs-h1">{showSaved ? t('jobs.savedTitle') : showSearches ? s('js.savedTitle') : t('jobs.title')}</h1>
@@ -432,7 +439,7 @@ export function JobsList() {
           <p className="card-sm xs" style={{ margin: 0 }} data-testid="match-prompt">{t('jobs.match.signin')} <Link to={signinNext}>{t('jobs.match.signinLink')}</Link></p>
         )}
         {listView && data?.match === 'no_resume' && (
-          <p className="card-sm xs" style={{ margin: 0 }} data-testid="match-prompt">{t('jobs.match.noResume')} <Link to="/builder">{t('jobs.match.noResumeLink')}</Link></p>
+          <p className="card-sm xs" style={{ margin: 0 }} data-testid="match-prompt">{t('jobs.match.noResume')} <Link to={builder}>{t('jobs.match.noResumeLink')}</Link></p>
         )}
 
         {!showSearches && (
@@ -455,13 +462,13 @@ export function JobsList() {
             {anyFilter && listView && <button type="button" className="link-btn" onClick={() => { ownQ.current = ''; setQ(''); setParams({}); }}>{t('jobs.clear')}</button>}
             {listView && <button type="button" className="link-btn" onClick={copy}>{s('js.copy')}</button>}
             {listView && anyFilter && (user ? <button type="button" className="link-btn" onClick={() => setSaving(true)} data-testid="save-search-open">{s('js.save')}</button> : <Link to={signinNext}>{s('js.saveSignin')}</Link>)}
-            {user && !showSaved && <Link to="/jobs?saved=1">{t('jobs.savedLink', { n: savedState.count })}</Link>}
-            {user && <Link to="/jobs?searches=1">{s('js.savedTitle')}</Link>}
-            {user && showSaved && <Link to="/jobs">{t('jobs.allJobs')}</Link>}
+            {user && !showSaved && <Link to={`${base}?saved=1`}>{t('jobs.savedLink', { n: savedState.count })}</Link>}
+            {user && <Link to={`${base}?searches=1`}>{s('js.savedTitle')}</Link>}
+            {user && showSaved && <Link to={base}>{t('jobs.allJobs')}</Link>}
           </span>
         </div>
         )}
-        {showSearches && <Link to="/jobs">{t('jobs.allJobs')}</Link>}
+        {showSearches && <Link to={base}>{t('jobs.allJobs')}</Link>}
         {note && <p role="status" className="xs" style={{ margin: 0 }}>{note}</p>}
         {saving && <SaveSearch st={st} s={s} onDone={(ok) => { setSaving(false); if (ok) setNote(s('js.savedOk')); }} />}
 
@@ -497,8 +504,8 @@ export function JobsList() {
         </div>
         {wide && listView && <JobPreview slug={pickedSlug} t={t} focusRef={previewHead} />}
         </div>
-      </main>
-      <SiteFooter />
+      </PageMain>
+      {!dash && <SiteFooter />}
     </>
   );
 }

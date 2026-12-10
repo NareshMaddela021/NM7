@@ -52,6 +52,18 @@ describe('practice problem page 2.0', () => {
     expect(out).toContain('data-testid="pp-divider"');
     expect(out).toContain('title="Drag to resize. Double-click to reset."');
   });
+  it('fits the window: one-row toolbar (language and More), code over Testcase with a drag handle, status beside Run', () => {
+    const out = draw('arrays-m1');
+    expect(out).toContain('class="stack g12 pp-page pp-fit"');
+    const bar = out.slice(out.indexOf('class="pp-bar"'), out.indexOf('</div>', out.indexOf('data-testid="pp-more"')));
+    expect(bar).toContain('data-testid="pp-lang"');
+    expect(bar).toContain('data-testid="pp-more"');
+    for (const t of ['pp-format', 'pp-reset', 'pp-dark', 'pp-font', 'pp-layouts', 'pp-focus', 'pp-full']) expect(out).not.toContain(`data-testid="${t}"`); // in the More menu
+    expect(out).toMatch(/class="pp-stack" style="grid-template-rows:minmax\(0, 66fr\) 10px minmax\(0, 34fr\)"/);
+    expect(out).toMatch(/role="separator"[^>]*aria-orientation="horizontal"[^>]*aria-label="Resize the code and Testcase panels"[^>]*aria-valuenow="66"[^>]*data-testid="pp-divider-y"/);
+    const actions = out.slice(out.indexOf('data-testid="pp-actions"'));
+    expect(actions.indexOf('data-testid="pp-status"')).toBeLessThan(actions.indexOf('data-testid="pp-submit"'));
+  });
   it('hints start closed', () => {
     const out = renderToStaticMarkup(<Hints hints={['a', 'b']} />);
     expect(out).toContain('Hint 1');

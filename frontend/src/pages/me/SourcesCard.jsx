@@ -17,7 +17,7 @@ export default function SourcesCard({ c }) {
           <strong>{num(c.jobs)}</strong> {c.jobs === 1 ? 'job' : 'jobs'} from the public job lists of <strong>{num(c.companies)}</strong> {c.companies === 1 ? 'company' : 'companies'}.
         </p>
         <span className="xs muted">Nm7 reads the lists companies publish on their own hiring systems. India jobs only. Never Naukri, LinkedIn or other job boards. You apply on the company&apos;s own page.</span>
-        <Link to="/jobs" className="link-btn small" style={{ alignSelf: 'flex-start' }} data-testid="int-sources-jobs">See jobs</Link>
+        <Link to="/me/find-jobs" className="link-btn small" style={{ alignSelf: 'flex-start' }} data-testid="int-sources-jobs">See jobs</Link>
       </div>
     </MeCard>
   );

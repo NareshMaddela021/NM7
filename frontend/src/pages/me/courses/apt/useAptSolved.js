@@ -4,7 +4,6 @@
 // the same records before it marks the lesson done (app/lessons/router.py).
 import { useEffect, useState } from 'react';
 import { LIVE, http } from '../../../../services/http';
-import { topicOfId } from '../../../../lib/aptitude';
 
 const KEY = 'nm7-aptitude-v1';
 const localAnswers = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}').answers || {}; } catch { return {}; } };
@@ -22,8 +21,9 @@ export default function useAptSolved(ids) {
       return undefined;
     }
     let on = true;
-    const topics = [...new Set(list.map(topicOfId).filter(Boolean))];
-    Promise.all(topics.map((tp) => http(`/api/me/aptitude/topics/${tp}`).then((r) => r.answers || {}, () => ({}))))
+    import('../../../../lib/aptitude') // Placement aptitude's question bank loads only when answers are read
+      .then(({ topicOfId }) => [...new Set(list.map(topicOfId).filter(Boolean))], () => [])
+      .then((topics) => Promise.all(topics.map((tp) => http(`/api/me/aptitude/topics/${tp}`).then((r) => r.answers || {}, () => ({})))))
       .then((all) => {
         const a = Object.assign({}, ...all);
         if (on) setSolved(list.filter((id) => a[id]?.solved));

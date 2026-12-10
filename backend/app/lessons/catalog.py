@@ -582,6 +582,77 @@ QUIZZES["aptitude"] = {f"aptitude-ch{n}": f"aptitude-q{n}" for n in range(11)}
 # ---- end A3 ----
 
 
+# ---- I1: AI basics for everyone, chapters 1 to 4 (the plan's Chapter 0 to 3; I2 adds 5 to 8, the quizzes and the
+# certificate). Its Practise items are Placement aptitude AI literacy questions (frontend
+# content/aptitude/questions/ai-literacy.json), and a lesson is done only once one is answered right (router.finish
+# reads aptitude_answers for the courses PRACTICE_STORE marks "aptitude"). Every scene and Try it answer is lesson
+# data: no model is ever called for a student.
+PRACTICE_STORE["ai"] = "aptitude"
+PLANNED["ai"] = 34
+LESSONS["ai"] = (
+    "ai-1-1", "ai-1-2", "ai-1-3", "ai-1-4",
+    "ai-2-1", "ai-2-2", "ai-2-3", "ai-2-4", "ai-2-5",
+    "ai-3-1", "ai-3-2", "ai-3-3", "ai-3-4", "ai-3-5",
+    "ai-4-1", "ai-4-2", "ai-4-3", "ai-4-4",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "ai-1-1": ("apt-ai-literacy-e10", "apt-ai-literacy-h6", "apt-ai-literacy-e9"),
+        "ai-1-2": ("apt-ai-literacy-e11", "apt-ai-literacy-e14", "apt-ai-literacy-e13"),
+        "ai-1-3": ("apt-ai-literacy-m15", "apt-ai-literacy-e15", "apt-ai-literacy-e4"),
+        "ai-1-4": ("apt-ai-literacy-e10", "apt-ai-literacy-e11", "apt-ai-literacy-e1"),
+        "ai-2-1": ("apt-ai-literacy-e1", "apt-ai-literacy-m15", "apt-ai-literacy-e10"),
+        "ai-2-2": ("apt-ai-literacy-e2", "apt-ai-literacy-m1", "apt-ai-literacy-e1"),
+        "ai-2-3": ("apt-ai-literacy-h6", "apt-ai-literacy-e10", "apt-ai-literacy-m7"),
+        "ai-2-4": ("apt-ai-literacy-m14", "apt-ai-literacy-m3", "apt-ai-literacy-e1"),
+        "ai-2-5": ("apt-ai-literacy-m1", "apt-ai-literacy-m2", "apt-ai-literacy-m8"),
+        "ai-3-1": ("apt-ai-literacy-e6", "apt-ai-literacy-e16", "apt-ai-literacy-m8"),
+        "ai-3-2": ("apt-ai-literacy-e7", "apt-ai-literacy-e6", "apt-ai-literacy-m7"),
+        "ai-3-3": ("apt-ai-literacy-m8", "apt-ai-literacy-e6", "apt-ai-literacy-e16"),
+        "ai-3-4": ("apt-ai-literacy-m13", "apt-ai-literacy-e16", "apt-ai-literacy-e6"),
+        "ai-3-5": ("apt-ai-literacy-e16", "apt-ai-literacy-m2", "apt-ai-literacy-m13"),
+        "ai-4-1": ("apt-ai-literacy-e3", "apt-ai-literacy-h3", "apt-ai-literacy-e4"),
+        "ai-4-2": ("apt-ai-literacy-e4", "apt-ai-literacy-m15", "apt-ai-literacy-m16"),
+        "ai-4-3": ("apt-ai-literacy-e5", "apt-ai-literacy-m5", "apt-ai-literacy-m4"),
+        "ai-4-4": ("apt-ai-literacy-h4", "apt-ai-literacy-e15", "apt-ai-literacy-m12"),
+    }
+)  # fmt: skip
+# ---- end I1 ----
+
+# ---- I2: AI basics for everyone, chapters 5 to 8 (the plan's Chapter 4 to 7: AI at work, safety and ethics, beyond
+# chat, interview questions on AI; 16 more lessons, 34 in all), the 8 chapter quizzes (keys in quiz_keys.json, like
+# SQL) and so the certificate (every lesson and quiz, catalog.certificate). Same rules as I1: Practise items are AI
+# literacy questions checked in aptitude_answers, and every answer is pre-written data.
+LESSONS["ai"] += (
+    "ai-5-1", "ai-5-2", "ai-5-3", "ai-5-4", "ai-5-5",
+    "ai-6-1", "ai-6-2", "ai-6-3", "ai-6-4",
+    "ai-7-1", "ai-7-2", "ai-7-3", "ai-7-4",
+    "ai-8-1", "ai-8-2", "ai-8-3",
+)  # fmt: skip
+PRACTICE.update(
+    {
+        "ai-5-1": ("apt-ai-literacy-e15", "apt-ai-literacy-e16", "apt-ai-literacy-e6"),
+        "ai-5-2": ("apt-ai-literacy-m15", "apt-ai-literacy-e4", "apt-ai-literacy-m13"),
+        "ai-5-3": ("apt-ai-literacy-h7", "apt-ai-literacy-e15", "apt-ai-literacy-m13"),
+        "ai-5-4": ("apt-ai-literacy-e15", "apt-ai-literacy-e4", "apt-ai-literacy-e6"),
+        "ai-5-5": ("apt-ai-literacy-e16", "apt-ai-literacy-e6", "apt-ai-literacy-m8"),
+        "ai-6-1": ("apt-ai-literacy-e8", "apt-ai-literacy-m11", "apt-ai-literacy-e15"),
+        "ai-6-2": ("apt-ai-literacy-e9", "apt-ai-literacy-m10", "apt-ai-literacy-h4"),
+        "ai-6-3": ("apt-ai-literacy-e12", "apt-ai-literacy-m9", "apt-ai-literacy-m16"),
+        "ai-6-4": ("apt-ai-literacy-e8", "apt-ai-literacy-e15", "apt-ai-literacy-m11"),
+        "ai-7-1": ("apt-ai-literacy-e11", "apt-ai-literacy-e13", "apt-ai-literacy-e10"),
+        "ai-7-2": ("apt-ai-literacy-e14", "apt-ai-literacy-m12", "apt-ai-literacy-h7"),
+        "ai-7-3": ("apt-ai-literacy-m4", "apt-ai-literacy-m5", "apt-ai-literacy-m6"),
+        "ai-7-4": ("apt-ai-literacy-m8", "apt-ai-literacy-m3", "apt-ai-literacy-h8"),
+        "ai-8-1": ("apt-ai-literacy-e1", "apt-ai-literacy-e2", "apt-ai-literacy-h6"),
+        "ai-8-2": ("apt-ai-literacy-e15", "apt-ai-literacy-e16", "apt-ai-literacy-h8"),
+        "ai-8-3": ("apt-ai-literacy-e3", "apt-ai-literacy-h1", "apt-ai-literacy-h4"),
+    }
+)  # fmt: skip
+QUIZZES["ai"] = {f"ai-ch{n}": f"ai-q{n}" for n in range(1, 9)}
+# ---- end I2 ----
+
+
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""
     return next((c for c, ids in LESSONS.items() if lesson in ids), None)

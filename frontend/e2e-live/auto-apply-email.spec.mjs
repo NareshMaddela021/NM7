@@ -41,8 +41,9 @@ for (const [label, opts] of SIZES) {
       await tab.close();
       await expect(page.getByTestId('aa-ready-item').filter({ hasText: `Site Analyst ${tag}` })).toHaveCount(0);
 
-      // My applications: the email one is "Sent by email" with what was sent; the website one is Applied (outside Nm7)
-      await page.goto('/me/jobs');
+      // My applications (the All filter: Auto Apply's applications are not under the default Me filter): the email one is
+      // "Sent by email" with what was sent; the website one is Applied (outside Nm7)
+      await page.goto('/me/jobs?by=all');
       const mail = page.locator('article').filter({ hasText: `Mailco ${tag}` });
       await expect(mail.getByTestId('app-channel')).toContainText('Sent by email');
       await mail.getByText('See what was sent').click();

@@ -1,7 +1,7 @@
 // nm7 Courses, Excel for data analysts: every Excel lesson file is checked here (lib/lessons/lessons.test.js checks the
 // SQL ones). The stored snapshots must be exactly what the recorder gives when it plays the lesson's actions on the
 // real engine (so every number, formula, arrow and tracker line on screen is right), the plan and the file agree, every
-// lesson has a Guess step (its right option checked against the recording) and a Trap step, Try it's solution is
+// lesson has a Guess step (its right option checked against the recording) and a Common mistake step, Try it's solution is
 // right, its starter is wrong and gets a hint for the classic mistake, and Practise links 3 real Easy/Medium/Hard tasks.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,7 @@ import COURSE from '../../content/courses/excel/course.json';
 import { endOf, fillLesson, lessonText } from './steps';
 import { hintFor, judge } from './judge';
 import { refsOf } from './formula';
+import { labelOf } from '../lessons/labels';
 
 const DIR = fileURLToPath(new URL('../../content/courses/excel/lessons/', import.meta.url));
 const TASK_DIR = fileURLToPath(new URL('../../content/excel/tasks/', import.meta.url));
@@ -18,7 +19,7 @@ const LESSONS = FILES.map((f) => ({ file: f, text: readFileSync(DIR + f, 'utf8')
 const TASKS = readdirSync(TASK_DIR).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(readFileSync(TASK_DIR + f, 'utf8')).tasks);
 const TASK_IDS = new Set(TASKS.map((x) => x.id));
 const PLANNED = COURSE.chapters.flatMap((c, ci) => c.lessons.map((l, li) => ({ ...l, chapter: ci + 1, n: li + 1 })));
-const LABELS = ['concept', 'result', 'guess', 'trap'];
+const LABELS = ['concept', 'result', 'guess', 'mistake'];
 
 describe('the Excel course plan', () => {
   it('has 11 chapters and 49 lessons with course ids', () => {
@@ -42,11 +43,11 @@ describe.each(LESSONS)('$file', ({ file, text, lesson }) => {
     expect(lesson.goal.length).toBeGreaterThan(10);
     expect(['beginner', 'intermediate', 'advanced']).toContain(lesson.level);
   });
-  it('has 4 to 9 steps, a Guess step checked against the recording, a Trap step and a Where it is used box', () => {
+  it('has 4 to 9 steps, a Guess step checked against the recording, a Common mistake step and a Where it is used box', () => {
     expect(lesson.steps.length).toBeGreaterThanOrEqual(4);
     expect(lesson.steps.length).toBeLessThanOrEqual(9);
-    lesson.steps.forEach((s) => { expect(LABELS).toContain(s.label); expect(s.title && s.text).toBeTruthy(); });
-    expect(lesson.steps.some((s) => s.label === 'trap')).toBe(true);
+    lesson.steps.forEach((s) => { expect(LABELS).toContain(labelOf(s.label)); expect(s.title && s.text).toBeTruthy(); });
+    expect(lesson.steps.some((s) => labelOf(s.label) === 'mistake')).toBe(true);
     expect(lesson.steps.some((s) => s.where?.length)).toBe(true);
     const guesses = lesson.steps.map((s, k) => [s, k]).filter(([s]) => s.guess);
     expect(guesses.length).toBeGreaterThan(0);
