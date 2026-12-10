@@ -19,7 +19,7 @@ from app.college import reports as REP
 from app.core.db import AUDIT_LOG, MEMBERSHIPS, ORG_STAFF, ORGANIZATIONS, READINESS_PLANS, READINESS_WEEKLY, USERS
 from app.core.time import IST, now
 from app.hire.vetting.trust import data_export
-from app.me.erase import erase_user_data
+from app.me.erase import erase_account
 from tests.test_college_dashboard import seeded
 from tests.test_orgs_phase2 import coordinator, second_org
 
@@ -223,5 +223,5 @@ async def test_weekly_email_quiet_rules_and_opt_out(owner, make_client, outbox, 
     uid = (await db[ORG_STAFF].find_one({"_id": s["id"]}))["user_id"]
     assert await REP.export(db, uid) == [{"college": org["name"], "weeklyEmail": "on"}]
     assert '"collegeWeeklyEmail": await college_reports.export(db, uid)' in inspect.getsource(data_export)
-    await erase_user_data(db, uid)
+    await erase_account(db, uid)
     assert "readiness_weekly_off" not in (await db[ORG_STAFF].find_one({"_id": s["id"]}))
