@@ -246,6 +246,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.contests import rating as contest_rating
 
         done["contest_ratings"] = await contest_rating.catch_up(db)  # C3 fallback: final contests not rated yet
+        from app.college import readiness as college_readiness
+
+        done["readiness_snapshots"] = await college_readiness.daily_if_due(db)  # Plan C: once a day, heavy, capped
         from app.setup import checklist as setup_checklist
 
         done["setup_reminders"] = await setup_checklist.remind(db, mailer or get_mailer())  # P2: ≤ 1 a week, capped

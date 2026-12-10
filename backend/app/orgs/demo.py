@@ -44,6 +44,7 @@ from app.core.db import (
     ORG_GROUPS,
     ORG_STAFF,
     ORGANIZATIONS,
+    READINESS_DAYS,
     RECRUITER_FEEDBACK,
     RECRUITER_INVITES,
     RECRUITER_LINKS,
@@ -221,6 +222,7 @@ async def _remove_people(db: AsyncDatabase, uids: list) -> None:
             (RESUMES, {"user_id": {"$in": uids}}),
             (LINKEDIN, {"_id": {"$in": uids}}),
             (MEMBERSHIPS, {"user_id": {"$in": uids}}),
+            (READINESS_DAYS, {"user_id": {"$in": uids}}),  # Plan C: the seeded readiness snapshots
             (USERS, {"_id": {"$in": uids}, "demo": True}),
         )
     )
@@ -375,6 +377,7 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
     _demo_reviewer(docs, members, pw)
     _demo_coordinator(docs, pw)
     _demo_stories(docs, members)
+    _demo_readiness(docs, members, seed)
     docs[COLLEGE_GROUPS].append(
         {
             "_id": "demo-college-group",
@@ -720,3 +723,64 @@ def _demo_stories(docs: Docs, members: list[dict]) -> None:
              "display_name": name, "company": company, "role": role, "photo": None, "consent_at": t,
              "status": "approved", "decided_at": t, "created_at": t, "demo": True}
         )  # fmt: skip
+
+
+# Plan C (C1): placement readiness for the demo students, so the college Dashboard's readiness parts are never empty.
+# Snapshots only (no practice records): the last 8 days and then one a week back to 8 weeks, with every band and
+# "Not enough data yet" appearing. The daily job leaves demo colleges alone, so these stay as seeded until a reset.
+READINESS_PATTERNS = (
+    {"aptitude": (82, 95), "coding": (80, 94), "sql": (78, 92), "resume": (80, 95), "interview": (75, 90)},
+    {"aptitude": (60, 76), "coding": (62, 78), "sql": (58, 74), "resume": (65, 80), "interview": (60, 72)},
+    {"aptitude": (42, 58), "coding": (40, 56), "sql": (45, 59), "resume": (50, 62), "interview": (40, 55)},
+    {"aptitude": (20, 38), "coding": (22, 36), "sql": (18, 35), "resume": (30, 45), "interview": None},
+    {"aptitude": (35, 50), "coding": (78, 92), "sql": None, "resume": (60, 75), "interview": (50, 65)},
+    {"aptitude": None, "coding": None, "sql": None, "resume": (40, 60), "interview": None},
+    {"aptitude": (55, 70), "coding": None, "sql": None, "resume": (55, 70), "interview": None},
+    {"aptitude": (64, 78), "coding": (66, 80), "sql": (60, 76), "resume": (70, 85), "interview": None},
+)  # fmt: skip
+READINESS_DAYS_BACK = (*range(8), 14, 21, 28, 35, 42, 49, 56)
+
+
+def _demo_readiness(docs: Docs, members: list[dict], seed: int) -> None:
+    from app.college import readiness_rules as RR
+    from app.seek import points_rules as PR
+
+    rng = random.Random(seed + 7)  # its own random numbers: the rest of the demo data stays exactly as before
+    t = now()
+    for i, m in enumerate(members):
+        pattern = READINESS_PATTERNS[i % len(READINESS_PATTERNS)]
+        today = {k: (rng.randint(*r) if r else None) for k, r in pattern.items()}
+        growth = rng.uniform(0.5, 2.5)  # points a week the scores went up by
+        week_pts = rng.randint(30, 260) if today["coding"] or today["aptitude"] else rng.randint(0, 20)
+        total = week_pts * rng.randint(6, 14)
+        streak = rng.randint(1, 20) if week_pts > 40 else 0
+        shares = {
+            s: rng.random() for s in rng.sample(("coding", "sql", "mcq", "daily", "mock", "lesson", "contest"), 4)
+        }
+        for back in READINESS_DAYS_BACK:
+            scores = {k: (None if v is None else max(5, min(100, round(v - growth * back / 7 + rng.uniform(-2, 2)))))
+                      for k, v in today.items()}  # fmt: skip
+            have = [v for v in scores.values() if v is not None]
+            pts_total = max(0, total - week_pts * back // 7)
+            weight = sum(shares.values())
+            sources = {s: round(pts_total * w / weight) for s, w in shares.items() if pts_total}
+            at = t - timedelta(days=back)
+            day = PR.ist_day(at)
+            docs[READINESS_DAYS].append(
+                {
+                    "_id": f"{m['user_id']}:{day}",
+                    "user_id": m["user_id"],
+                    "day": day,
+                    "scores": scores,
+                    "overall": round(sum(have) / len(have)) if len(have) >= RR.MIN_SKILLS else None,
+                    "points": {
+                        "total": pts_total,
+                        "week": week_pts if back < 7 else max(0, week_pts - rng.randint(0, 30)),
+                    },
+                    "streak": max(0, streak - back) if back < 8 else 0,
+                    "sources": dict(sorted(sources.items(), key=lambda kv: -kv[1])),
+                    "version": RR.VERSION,
+                    "created_at": at,
+                    "demo": True,
+                }  # fmt: skip
+            )

@@ -262,6 +262,7 @@ PRACTICE_API_SANDBOX = "practice_api_sandbox"  # nm7 Courses (web), _id = user: 
 API_PRACTICE = "api_practice"  # nm7 Courses (web), _id = user:task: an API practice task (solved, when, tries)
 EXCEL_TASKS = "excel_tasks"  # nm7 Practice, Excel, _id = user:task: my last formula, tries, when solved
 PROMPT_ANSWERS = "prompt_answers"  # Nm7 Practice, _id = user:task: a Prompt practice task (solved, tries)
+READINESS_DAYS = "readiness_days"  # Plan C (C1), _id = user:IST day: placement readiness (5 scores, overall, points)
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
 SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
@@ -507,6 +508,7 @@ COLLECTIONS = (
     DAILY_PROGRESS,
     POINTS_LEDGER,
     POINTS_DAYS,
+    READINESS_DAYS,
     BASICS_CHECKPOINTS,
     LESSON_PROGRESS,
     LESSON_OVERRIDES,
@@ -785,6 +787,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     API_PRACTICE: [IndexModel([("user_id", ASCENDING), ("solved", ASCENDING)]), IndexModel("updated_at")],
     EXCEL_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],
     PROMPT_ANSWERS: [IndexModel("user_id"), IndexModel("updated_at")],
+    READINESS_DAYS: [IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]), IndexModel("created_at")],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)
