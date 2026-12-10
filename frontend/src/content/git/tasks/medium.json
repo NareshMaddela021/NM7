@@ -1,0 +1,2387 @@
+{
+ "_note": "Git practice, Medium (G2: chapters 5 to 7, merge conflicts, the practice GitHub, pull requests). Format: content/courses/README.md, Git and GitHub basics. Judged in the browser on the simulated Git; gitLessons.test.js runs every solution and wrong try.",
+ "level": "medium",
+ "tasks": [
+  {
+   "id": "git-m1",
+   "level": "medium",
+   "after": "git-5-1",
+   "topic": "merge-conflicts",
+   "title": "Meet a conflict, then back out safely",
+   "text": "The branch title and main both changed the heading of index.html. Merge title into main to see the conflict, check which file needs you, then back out so everything is as it was before the merge.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git switch -c title",
+     "echo \"<h1>Asha Reddy, Python developer</h1>\\n<p>Final year B.Tech, CSE</p>\\n<p>Projects: Library app</p>\" > index.html",
+     "git commit -am \"Python title\"",
+     "git switch main",
+     "echo \"<h1>Asha Reddy, web developer</h1>\\n<p>Final year B.Tech, CSE</p>\\n<p>Projects: Library app</p>\" > index.html",
+     "git commit -am \"Web title\""
+    ],
+    "focus": "index.html",
+    "site": true
+   },
+   "goals": [
+    {
+     "text": "Merge title into main and meet the conflict",
+     "check": {
+      "ran": "^git merge title\\s*$"
+     }
+    },
+    {
+     "text": "Check which file needs you",
+     "check": {
+      "ran": "^git status\\s*$"
+     }
+    },
+    {
+     "text": "Back out: no merge in progress, main as it was",
+     "cmd": "git merge --abort",
+     "check": {
+      "all": [
+       {
+        "ran": "^git merge --abort"
+       },
+       {
+        "merging": false
+       },
+       {
+        "clean": true
+       },
+       {
+        "unchanged": "main"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "check": {
+       "merging": true
+      }
+     },
+     "text": "You are still in the middle of the merge. Back out with git merge --abort."
+    },
+    {
+     "when": {
+      "code": "no-merge"
+     },
+     "text": "There is no merge to stop yet. Run git merge title first."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Start with git merge title."
+    }
+   ],
+   "hint": "git merge title, git status, then git merge --abort.",
+   "solution": [
+    "git merge title",
+    "git status",
+    "git merge --abort"
+   ],
+   "wrong": [
+    "git merge title",
+    "git status"
+   ]
+  },
+  {
+   "id": "git-m2",
+   "level": "medium",
+   "after": "git-5-1",
+   "topic": "merge-conflicts",
+   "title": "Two branches, different lines: no conflict",
+   "text": "The branch footer adds a contact line at the end of index.html and the branch heading changes the first line. Merge both into main. They touch different lines, so Git can join them without asking you.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git switch -c footer",
+     "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+     "git commit -am \"Add contact line\"",
+     "git switch main",
+     "git switch -c heading",
+     "echo \"<h1>Asha Reddy, web developer</h1>\\n<p>Final year B.Tech, CSE</p>\\n<p>Projects: Library app</p>\" > index.html",
+     "git commit -am \"Add role to heading\"",
+     "git switch main"
+    ],
+    "focus": "index.html",
+    "site": true
+   },
+   "goals": [
+    {
+     "text": "Merge footer into main",
+     "check": {
+      "merged": "footer"
+     }
+    },
+    {
+     "text": "Merge heading into main",
+     "check": {
+      "merged": "heading"
+     }
+    },
+    {
+     "text": "main has both changes and you are on main",
+     "check": {
+      "all": [
+       {
+        "on": "main"
+       },
+       {
+        "committed": "index.html",
+        "has": "web developer",
+        "branch": "main"
+       },
+       {
+        "committed": "index.html",
+        "has": "Contact",
+        "branch": "main"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "check": {
+       "not": {
+        "on": "main"
+       }
+      }
+     },
+     "text": "Merge into main: go back with git switch main, then git merge each branch."
+    },
+    {
+     "when": {
+      "code": "self-merge"
+     },
+     "text": "You are on that branch. git switch main first, then merge it."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "On main, run git merge footer."
+    },
+    {
+     "when": {
+      "goal": 1
+     },
+     "text": "One more: git merge heading."
+    }
+   ],
+   "hint": "On main: git merge footer, then git merge heading.",
+   "solution": [
+    "git merge footer",
+    "git merge heading"
+   ],
+   "wrong": [
+    "git switch footer",
+    "git merge heading"
+   ]
+  },
+  {
+   "id": "git-m3",
+   "level": "medium",
+   "after": "git-5-1",
+   "topic": "merge-conflicts",
+   "title": "Bring main into your branch",
+   "text": "Asha is on her branch design. main moved on and changed the same bio line. Bring main into design (not the other way round) and see the conflict on her branch, then check the status.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git switch -c design",
+     "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+     "git commit -am \"City in bio\"",
+     "git switch main",
+     "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\\n<p>Projects: Library app</p>\" > index.html",
+     "git commit -am \"CGPA in bio\"",
+     "git switch design"
+    ],
+    "focus": "index.html",
+    "site": true
+   },
+   "goals": [
+    {
+     "text": "Stay on design",
+     "check": {
+      "on": "design"
+     }
+    },
+    {
+     "text": "Merge main into design and meet the conflict",
+     "cmd": "git merge main",
+     "check": {
+      "merging": true
+     }
+    },
+    {
+     "text": "Check which file needs you",
+     "check": {
+      "ran": "^git status\\s*$"
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "check": {
+       "on": "main"
+      }
+     },
+     "text": "This time the work goes the other way: stay on design and run git merge main. Press Reset and try again."
+    },
+    {
+     "when": {
+      "code": "self-merge"
+     },
+     "text": "You are on main. Go back to design (git switch design), then git merge main."
+    },
+    {
+     "when": {
+      "goal": 1
+     },
+     "text": "On design, run git merge main."
+    }
+   ],
+   "hint": "On design: git merge main, then git status.",
+   "solution": [
+    "git merge main",
+    "git status"
+   ],
+   "wrong": [
+    "git switch main",
+    "git merge design"
+   ]
+  },
+  {
+   "id": "git-m4",
+   "level": "medium",
+   "after": "git-5-2",
+   "topic": "merge-conflicts",
+   "title": "Keep the other branch's side",
+   "text": "Asha is merging dark-mode into main and style.css has a conflict on the color line. The team chose dark-mode's color. Read the file, then keep only dark-mode's side, with no conflict markers left.",
+   "start": {
+    "files": {
+     "style.css": "body {\n  color: navy;\n  margin: 0;\n}"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add styles\"",
+     "git switch -c dark-mode",
+     "echo \"body {\\n  color: white;\\n  margin: 0;\\n}\" > style.css",
+     "git commit -am \"White text\"",
+     "git switch main",
+     "echo \"body {\\n  color: black;\\n  margin: 0;\\n}\" > style.css",
+     "git commit -am \"Black text\""
+    ],
+    "merge": "dark-mode",
+    "focus": "style.css"
+   },
+   "goals": [
+    {
+     "text": "Read style.css",
+     "cmd": "cat style.css",
+     "check": {
+      "ran": "^cat style\\.css\\s*$"
+     }
+    },
+    {
+     "text": "Keep dark-mode's color: white, and not main's black",
+     "check": {
+      "all": [
+       {
+        "file": "style.css",
+        "has": "color: white",
+        "lacks": "black"
+       },
+       {
+        "file": "style.css",
+        "has": "margin: 0"
+       }
+      ]
+     }
+    },
+    {
+     "text": "No conflict markers left in style.css",
+     "check": {
+      "noMarkers": "style.css"
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Read it first: cat style.css."
+    },
+    {
+     "when": {
+      "check": {
+       "file": "style.css",
+       "has": "black"
+      }
+     },
+     "text": "Under <<<<<<< main is main's line (black). The team wants the bottom side, from dark-mode: color: white."
+    },
+    {
+     "when": {
+      "check": {
+       "not": {
+        "noMarkers": "style.css"
+       }
+      }
+     },
+     "text": "A marker line is still there. Keep the body block with color: white and margin: 0, and nothing else."
+    }
+   ],
+   "hint": "Keep the line between ======= and >>>>>>> dark-mode, and delete the rest of the conflict block.",
+   "solution": [
+    "cat style.css",
+    "echo \"body {\\n  color: white;\\n  margin: 0;\\n}\" > style.css"
+   ],
+   "wrong": [
+    "cat style.css",
+    "echo \"body {\\n  color: black;\\n  margin: 0;\\n}\" > style.css"
+   ]
+  },
+  {
+   "id": "git-m5",
+   "level": "medium",
+   "after": "git-5-2",
+   "topic": "merge-conflicts",
+   "title": "Two clashes in one file",
+   "text": "Merging polish into main left two conflict blocks in about.html: the heading and the last line. Keep main's heading (About Asha Reddy) and polish's last line (Thanks for reading). Everything between the blocks stays.",
+   "start": {
+    "files": {
+     "about.html": "<h1>About me</h1>\n<p>I like building small apps.</p>\n<p>I am learning Git.</p>\n<p>I play chess.</p>\n<p>Thanks for visiting</p>"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add about page\"",
+     "git switch -c polish",
+     "echo \"<h1>About Asha</h1>\\n<p>I like building small apps.</p>\\n<p>I am learning Git.</p>\\n<p>I play chess.</p>\\n<p>Thanks for reading</p>\" > about.html",
+     "git commit -am \"Polish about page\"",
+     "git switch main",
+     "echo \"<h1>About Asha Reddy</h1>\\n<p>I like building small apps.</p>\\n<p>I am learning Git.</p>\\n<p>I play chess.</p>\\n<p>Thanks, see you on nm7</p>\" > about.html",
+     "git commit -am \"Name and goodbye\""
+    ],
+    "merge": "polish",
+    "focus": "about.html"
+   },
+   "goals": [
+    {
+     "text": "Keep main's heading: About Asha Reddy",
+     "check": {
+      "file": "about.html",
+      "has": "About Asha Reddy"
+     }
+    },
+    {
+     "text": "Keep polish's last line: Thanks for reading",
+     "check": {
+      "all": [
+       {
+        "file": "about.html",
+        "has": "Thanks for reading"
+       },
+       {
+        "file": "about.html",
+        "lacks": "see you"
+       }
+      ]
+     }
+    },
+    {
+     "text": "The middle lines stay and no marker is left",
+     "check": {
+      "all": [
+       {
+        "file": "about.html",
+        "has": "I play chess"
+       },
+       {
+        "noMarkers": "about.html"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "check": {
+       "not": {
+        "noMarkers": "about.html"
+       }
+      }
+     },
+     "text": "There are two blocks, each with three marker lines. Read the file with cat about.html and take all six out."
+    },
+    {
+     "when": {
+      "check": {
+       "file": "about.html",
+       "has": "see you"
+      }
+     },
+     "text": "The last line should be polish's (Thanks for reading), not main's."
+    },
+    {
+     "when": {
+      "check": {
+       "not": {
+        "file": "about.html",
+        "has": "About Asha Reddy"
+       }
+      }
+     },
+     "text": "The heading should be main's: About Asha Reddy (the top side of the first block)."
+    }
+   ],
+   "hint": "Two blocks: take main's side in the first and polish's side in the second.",
+   "solution": [
+    "cat about.html",
+    "echo \"<h1>About Asha Reddy</h1>\\n<p>I like building small apps.</p>\\n<p>I am learning Git.</p>\\n<p>I play chess.</p>\\n<p>Thanks for reading</p>\" > about.html"
+   ],
+   "wrong": [
+    "cat about.html",
+    "echo \"<h1>About Asha Reddy</h1>\\n<p>I like building small apps.</p>\\n<p>I am learning Git.</p>\\n<p>I play chess.</p>\\n<p>Thanks, see you on nm7</p>\" > about.html"
+   ]
+  },
+  {
+   "id": "git-m6",
+   "level": "medium",
+   "after": "git-5-3",
+   "topic": "merge-conflicts",
+   "title": "Resolve and finish a merge",
+   "text": "Asha and Ravi share a study plan. Merging ravi-plan into main stopped on the Monday line. Resolve it with one Monday line that has both: SQL joins practice. Then finish the merge.",
+   "start": {
+    "files": {
+     "plan.txt": "Study plan\nMonday: SQL\nTuesday: DSA"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add study plan\"",
+     "git switch -c ravi-plan",
+     "echo \"Study plan\\nMonday: SQL joins\\nTuesday: DSA\" > plan.txt",
+     "git commit -am \"Joins on Monday\"",
+     "git switch main",
+     "echo \"Study plan\\nMonday: SQL practice\\nTuesday: DSA\" > plan.txt",
+     "git commit -am \"Practice on Monday\""
+    ],
+    "merge": "ravi-plan",
+    "focus": "plan.txt"
+   },
+   "goals": [
+    {
+     "text": "Write one Monday line with joins and practice, no markers",
+     "check": {
+      "all": [
+       {
+        "file": "plan.txt",
+        "has": "joins"
+       },
+       {
+        "file": "plan.txt",
+        "has": "practice"
+       },
+       {
+        "noMarkers": "plan.txt"
+       }
+      ]
+     }
+    },
+    {
+     "text": "Finish the merge with a commit",
+     "check": {
+      "all": [
+       {
+        "merged": "ravi-plan"
+       },
+       {
+        "mergeCommit": true
+       }
+      ]
+     }
+    },
+    {
+     "text": "Nothing left to do: git status is clean",
+     "check": {
+      "clean": true
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "unmerged"
+     },
+     "text": "Git still sees the conflict. Fix plan.txt, then git add plan.txt before you commit."
+    },
+    {
+     "when": {
+      "code": "markers"
+     },
+     "text": "plan.txt still has marker lines. Remove them, then git add it again."
+    },
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "merging": false
+        },
+        {
+         "not": {
+          "merged": "ravi-plan"
+         }
+        }
+       ]
+      }
+     },
+     "text": "The merge was stopped. Press Reset to get the conflict back."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Edit plan.txt: Monday: SQL joins practice, and no marker lines."
+    },
+    {
+     "when": {
+      "check": {
+       "merging": true
+      }
+     },
+     "text": "The file is fixed. git add plan.txt, then git commit."
+    }
+   ],
+   "hint": "Edit plan.txt, git add plan.txt, git commit.",
+   "solution": [
+    "echo \"Study plan\\nMonday: SQL joins practice\\nTuesday: DSA\" > plan.txt",
+    "git add plan.txt",
+    "git commit -m \"Merge ravi-plan\""
+   ],
+   "wrong": [
+    "echo \"Study plan\\nMonday: SQL joins practice\\nTuesday: DSA\" > plan.txt",
+    "git commit -m \"Merge ravi-plan\""
+   ]
+  },
+  {
+   "id": "git-m7",
+   "level": "medium",
+   "after": "git-5-3",
+   "topic": "merge-conflicts",
+   "title": "Two files in conflict",
+   "text": "Merging bio into main stopped with conflicts in two files: index.html and city.txt. Resolve both (index.html keeps the CGPA and the city; city.txt keeps Hyderabad, Telangana), add both and finish the merge.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>",
+     "city.txt": "Hyd"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add pages\"",
+     "git switch -c bio",
+     "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+     "echo \"Hyderabad, Telangana\" > city.txt",
+     "git commit -am \"City everywhere\"",
+     "git switch main",
+     "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\\n<p>Projects: Library app</p>\" > index.html",
+     "echo \"Hyderabad\" > city.txt",
+     "git commit -am \"CGPA, short city\""
+    ],
+    "merge": "bio",
+    "focus": "index.html"
+   },
+   "goals": [
+    {
+     "text": "index.html: both bits on the bio line, no markers",
+     "check": {
+      "all": [
+       {
+        "file": "index.html",
+        "has": "CGPA"
+       },
+       {
+        "file": "index.html",
+        "has": "Hyderabad"
+       },
+       {
+        "noMarkers": "index.html"
+       }
+      ]
+     }
+    },
+    {
+     "text": "city.txt: Hyderabad, Telangana, no markers",
+     "check": {
+      "all": [
+       {
+        "file": "city.txt",
+        "has": "Telangana"
+       },
+       {
+        "noMarkers": "city.txt"
+       }
+      ]
+     }
+    },
+    {
+     "text": "Finish the merge",
+     "check": {
+      "all": [
+       {
+        "merged": "bio"
+       },
+       {
+        "mergeCommit": true
+       },
+       {
+        "clean": true
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "unmerged"
+     },
+     "text": "One file is still in conflict. git status lists it: fix it, git add it, then commit."
+    },
+    {
+     "when": {
+      "code": "markers"
+     },
+     "text": "A file still has marker lines. Remove them and git add it again."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Fix index.html first: one bio line with 8.4 CGPA and Hyderabad."
+    },
+    {
+     "when": {
+      "goal": 1
+     },
+     "text": "Now city.txt: Hyderabad, Telangana, and no marker lines."
+    }
+   ],
+   "hint": "Fix both files, git add both (or git add .), then git commit.",
+   "solution": [
+    "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+    "echo \"Hyderabad, Telangana\" > city.txt",
+    "git add .",
+    "git commit -m \"Merge bio\""
+   ],
+   "wrong": [
+    "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+    "git add index.html",
+    "git commit -m \"Merge bio\""
+   ]
+  },
+  {
+   "id": "git-m8",
+   "level": "medium",
+   "after": "git-6-1",
+   "topic": "github-basics",
+   "title": "Connect a second project",
+   "text": "Asha's library app has a commit on her computer and an empty repository on Practice GitHub at https://practice.nm7.si/hub/asha/library-app.git. Connect it as origin and check the address.",
+   "start": {
+    "files": {
+     "app.py": "books = []\nprint('Library app')"
+    },
+    "focus": "app.py",
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Start library app\""
+    ],
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "library-app"
+      }
+     ]
+    }
+   },
+   "goals": [
+    {
+     "text": "Add origin with the library-app address",
+     "check": {
+      "remote": "origin"
+     }
+    },
+    {
+     "text": "Check it with git remote -v",
+     "check": {
+      "all": [
+       {
+        "remote": "origin"
+       },
+       {
+        "ran": "^git remote -v\\s*$"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "bad-url"
+     },
+     "text": "Copy the address exactly: https://practice.nm7.si/hub/asha/library-app.git"
+    },
+    {
+     "when": {
+      "code": "no-repo"
+     },
+     "text": "This folder is not a repository. Run the commands inside the project."
+    },
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "not": {
+          "remote": "origin"
+         }
+        },
+        {
+         "ran": "^git remote add"
+        }
+       ]
+      }
+     },
+     "text": "Name the remote origin, the usual name for your GitHub copy."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "git remote add origin, then the address."
+    }
+   ],
+   "hint": "git remote add origin <address>, then git remote -v.",
+   "solution": [
+    "git remote add origin https://practice.nm7.si/hub/asha/library-app.git",
+    "git remote -v"
+   ],
+   "wrong": [
+    "git remote add github https://practice.nm7.si/hub/asha/library-app.git"
+   ]
+  },
+  {
+   "id": "git-m9",
+   "level": "medium",
+   "after": "git-6-1",
+   "topic": "github-basics",
+   "title": "Rename a remote to origin",
+   "text": "Asha connected her portfolio with the name github instead of origin, so commands that expect origin fail. Remove the github remote (git remote remove github) and add the same address as origin.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add github https://practice.nm7.si/hub/asha/portfolio.git"
+    ],
+    "focus": "index.html",
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true
+      }
+     ]
+    }
+   },
+   "goals": [
+    {
+     "text": "No remote called github",
+     "cmd": "git remote remove github",
+     "check": {
+      "not": {
+       "remote": "github"
+      }
+     }
+    },
+    {
+     "text": "origin points at the portfolio repository",
+     "cmd": "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "check": {
+      "remote": "origin"
+     }
+    },
+    {
+     "text": "Check with git remote -v",
+     "check": {
+      "all": [
+       {
+        "remote": "origin"
+       },
+       {
+        "ran": "^git remote -v\\s*$"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "remote-exists"
+     },
+     "text": "That name is taken. Remove the old one first, or check the names with git remote -v."
+    },
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "remote": "github"
+        },
+        {
+         "remote": "origin"
+        }
+       ]
+      }
+     },
+     "text": "origin is there; now remove the old one: git remote remove github."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Start with git remote remove github."
+    }
+   ],
+   "hint": "git remote remove github, git remote add origin <address>, git remote -v.",
+   "solution": [
+    "git remote remove github",
+    "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+    "git remote -v"
+   ],
+   "wrong": [
+    "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+    "git remote -v"
+   ]
+  },
+  {
+   "id": "git-m10",
+   "level": "medium",
+   "after": "git-6-2",
+   "topic": "github-basics",
+   "title": "First push of a project",
+   "text": "The library app is connected to origin but its repository on Practice GitHub is empty. Push main and set the upstream, then make one more commit (add a line to app.py) and send it with a plain git push.",
+   "start": {
+    "files": {
+     "app.py": "books = []\nprint('Library app')"
+    },
+    "focus": "app.py",
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Start library app\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/library-app.git"
+    ],
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "library-app"
+      }
+     ]
+    }
+   },
+   "goals": [
+    {
+     "text": "Push main with its upstream",
+     "check": {
+      "upstream": "main"
+     }
+    },
+    {
+     "text": "Make a second commit",
+     "check": {
+      "commits": 2
+     }
+    },
+    {
+     "text": "Practice GitHub has both commits",
+     "check": {
+      "all": [
+       {
+        "pushed": "main"
+       },
+       {
+        "commits": 2
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "no-upstream"
+     },
+     "text": "The first push needs names: git push -u origin main."
+    },
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "commits": 2
+        },
+        {
+         "not": {
+          "pushed": "main"
+         }
+        }
+       ]
+      }
+     },
+     "text": "The new commit is only on your computer. git push sends it."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "git push -u origin main first."
+    }
+   ],
+   "hint": "git push -u origin main, then commit, then git push.",
+   "solution": [
+    "git push -u origin main",
+    "echo \"books.append('Wings of Fire')\" >> app.py",
+    "git commit -am \"Add first book\"",
+    "git push"
+   ],
+   "wrong": [
+    "git push",
+    "echo \"books.append('Wings of Fire')\" >> app.py",
+    "git commit -am \"Add first book\""
+   ]
+  },
+  {
+   "id": "git-m11",
+   "level": "medium",
+   "after": "git-6-2",
+   "topic": "github-basics",
+   "title": "Push a branch, not main",
+   "text": "Asha is on a branch called skills with a commit main does not have. Push the branch to Practice GitHub so others can see it, while main and the live site there stay as they were.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "focus": "index.html",
+    "site": true,
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true
+      }
+     ]
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "git push -u origin main",
+     "git switch -c skills",
+     "echo \"<p>Skills: Python, SQL, Git</p>\" >> index.html",
+     "git commit -am \"Add skills line\""
+    ]
+   },
+   "goals": [
+    {
+     "text": "skills is on Practice GitHub",
+     "cmd": "git push -u origin skills",
+     "check": {
+      "pushed": "skills"
+     }
+    },
+    {
+     "text": "skills has an upstream",
+     "check": {
+      "upstream": "skills"
+     }
+    },
+    {
+     "text": "The live site does not show the skills line",
+     "check": {
+      "not": {
+       "site": "Skills"
+      }
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "no-upstream"
+     },
+     "text": "skills has no upstream yet. The message gives the command: git push -u origin skills."
+    },
+    {
+     "when": {
+      "check": {
+       "site": "Skills"
+      }
+     },
+     "text": "The skills line reached main and the live site. Press Reset and push only the branch."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "git push -u origin skills."
+    }
+   ],
+   "hint": "git push -u origin skills.",
+   "solution": [
+    "git push -u origin skills"
+   ],
+   "wrong": [
+    "git push"
+   ]
+  },
+  {
+   "id": "git-m12",
+   "level": "medium",
+   "after": "git-6-3",
+   "topic": "github-basics",
+   "title": "Fetch, look, then pull",
+   "text": "Ravi pushed a projects page to Asha's portfolio. First download his commit without changing your files (git fetch) and look at the status, then bring it into main.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "focus": "index.html",
+    "site": true,
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true
+      }
+     ]
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "git push -u origin main",
+     {
+      "hub": {
+       "do": "commit",
+       "repo": "asha/portfolio",
+       "branch": "main",
+       "by": "Ravi",
+       "msg": "Add projects page",
+       "files": {
+        "projects.html": "<h2>Projects</h2>\n<p>Library app: issue and return books</p>"
+       }
+      }
+     }
+    ]
+   },
+   "goals": [
+    {
+     "text": "Download Ravi's commit with git fetch",
+     "cmd": "git fetch",
+     "check": {
+      "ran": "^git fetch"
+     }
+    },
+    {
+     "text": "main has Ravi's projects page",
+     "check": {
+      "committed": "projects.html",
+      "branch": "main"
+     }
+    },
+    {
+     "text": "main is up to date with origin/main",
+     "check": {
+      "upToDate": "main"
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "ran": "^git fetch"
+        },
+        {
+         "not": {
+          "committed": "projects.html",
+          "branch": "main"
+         }
+        }
+       ]
+      }
+     },
+     "text": "fetch downloaded it but your main does not have it yet. git pull (or git merge origin/main) brings it in."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Start with git fetch, then git status."
+    }
+   ],
+   "hint": "git fetch, git status, then git pull.",
+   "solution": [
+    "git fetch",
+    "git status",
+    "git pull"
+   ],
+   "wrong": [
+    "git fetch",
+    "git status"
+   ]
+  },
+  {
+   "id": "git-m13",
+   "level": "medium",
+   "after": "git-6-3",
+   "topic": "github-basics",
+   "title": "A pull that stops on a conflict",
+   "text": "Ravi pushed a change to the bio line, and Asha changed the same line in her own commit. git pull will stop on a conflict. Resolve it so the bio line has both the CGPA and the city, finish the merge and push.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "focus": "index.html",
+    "site": true,
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true
+      }
+     ]
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "git push -u origin main",
+     {
+      "hub": {
+       "do": "commit",
+       "repo": "asha/portfolio",
+       "branch": "main",
+       "by": "Ravi",
+       "msg": "Add city",
+       "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE, from Hyderabad</p>\n<p>Projects: Library app</p>"
+       }
+      }
+     },
+     "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\\n<p>Projects: Library app</p>\" > index.html",
+     "git commit -am \"Add CGPA\""
+    ]
+   },
+   "goals": [
+    {
+     "text": "Pull Ravi's commit and resolve the conflict",
+     "check": {
+      "all": [
+       {
+        "merged": "origin/main"
+       },
+       {
+        "noMarkers": "index.html"
+       },
+       {
+        "committed": "index.html",
+        "has": "Hyderabad"
+       },
+       {
+        "committed": "index.html",
+        "has": "CGPA"
+       }
+      ]
+     }
+    },
+    {
+     "text": "Push the result",
+     "check": {
+      "pushed": "main"
+     }
+    },
+    {
+     "text": "The live site shows both bits",
+     "check": {
+      "all": [
+       {
+        "site": "CGPA"
+       },
+       {
+        "site": "Hyderabad"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "rejected"
+     },
+     "text": "Practice GitHub has Ravi's commit. git pull first; it will stop on a conflict for you to fix."
+    },
+    {
+     "when": {
+      "code": "unmerged"
+     },
+     "text": "Fix index.html, git add it, then commit."
+    },
+    {
+     "when": {
+      "code": "markers"
+     },
+     "text": "index.html still has marker lines. Remove them and git add it again."
+    },
+    {
+     "when": {
+      "check": {
+       "merging": true
+      }
+     },
+     "text": "Edit index.html: one bio line with 8.4 CGPA and Hyderabad, no markers. Then git add and git commit."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Start with git pull."
+    }
+   ],
+   "hint": "git pull, fix index.html, git add, git commit, git push.",
+   "solution": [
+    "git pull",
+    "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+    "git add index.html",
+    "git commit -m \"Merge Ravi's city\"",
+    "git push"
+   ],
+   "wrong": [
+    "git push"
+   ]
+  },
+  {
+   "id": "git-m14",
+   "level": "medium",
+   "after": "git-6-4",
+   "topic": "github-basics",
+   "title": "Clone a project and read it",
+   "text": "Ravi's library app is at https://practice.nm7.si/hub/ravi/library-app.git. Clone it, read its history with git log --oneline, and print app.py with cat.",
+   "start": {
+    "files": {},
+    "run": [],
+    "focus": "app.py",
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "owner": "ravi",
+       "name": "library-app",
+       "by": "Ravi",
+       "files": {
+        "app.py": "books = []\nprint('Library app')"
+       },
+       "history": [
+        {
+         "by": "Ravi",
+         "msg": "Add issue book",
+         "files": {
+          "app.py": "books = []\nprint('Library app')\n\ndef issue(book):\n    books.append(book)"
+         }
+        },
+        {
+         "by": "Ravi",
+         "msg": "Add return book",
+         "files": {
+          "app.py": "books = []\nprint('Library app')\n\ndef issue(book):\n    books.append(book)\n\ndef give_back(book):\n    books.remove(book)"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "goals": [
+    {
+     "text": "Clone the library app",
+     "check": {
+      "cloned": true
+     }
+    },
+    {
+     "text": "Read the history",
+     "check": {
+      "all": [
+       {
+        "cloned": true
+       },
+       {
+        "ran": "^git log"
+       }
+      ]
+     }
+    },
+    {
+     "text": "Read app.py",
+     "check": {
+      "all": [
+       {
+        "cloned": true
+       },
+       {
+        "ran": "^cat app\\.py\\s*$"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "no-repo"
+     },
+     "text": "There is no repository here yet: git clone makes it. git clone with the address."
+    },
+    {
+     "when": {
+      "code": "clone-here"
+     },
+     "text": "This folder is already a repository. Press Reset and run git clone first."
+    },
+    {
+     "when": {
+      "code": "no-file"
+     },
+     "text": "Clone the project first, then cat app.py."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "git clone https://practice.nm7.si/hub/ravi/library-app.git"
+    }
+   ],
+   "hint": "git clone <address>, git log --oneline, cat app.py.",
+   "solution": [
+    "git clone https://practice.nm7.si/hub/ravi/library-app.git",
+    "git log --oneline",
+    "cat app.py"
+   ],
+   "wrong": [
+    "git log --oneline",
+    "cat app.py"
+   ]
+  },
+  {
+   "id": "git-m15",
+   "level": "medium",
+   "after": "git-6-4",
+   "topic": "github-basics",
+   "title": "Clone on a new laptop, change, send back",
+   "text": "Asha has a new laptop. Her library app is on Practice GitHub at https://practice.nm7.si/hub/asha/library-app.git. Clone it, add a line to app.py, commit and push it back with a plain git push.",
+   "start": {
+    "files": {},
+    "run": [],
+    "focus": "app.py",
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "library-app",
+       "files": {
+        "app.py": "books = []\nprint('Library app')"
+       }
+      }
+     ]
+    }
+   },
+   "goals": [
+    {
+     "text": "Clone the library app",
+     "check": {
+      "cloned": true
+     }
+    },
+    {
+     "text": "Commit a change to app.py",
+     "check": {
+      "commits": 2
+     }
+    },
+    {
+     "text": "Practice GitHub has your commit",
+     "check": {
+      "all": [
+       {
+        "commits": 2
+       },
+       {
+        "pushed": "main"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "no-repo"
+     },
+     "text": "Clone first: git clone with the address makes the repository."
+    },
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "commits": 2
+        },
+        {
+         "not": {
+          "pushed": "main"
+         }
+        }
+       ]
+      }
+     },
+     "text": "Committed, now send it: git push (a clone already has the upstream)."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "git clone https://practice.nm7.si/hub/asha/library-app.git"
+    }
+   ],
+   "hint": "git clone, edit, git commit -am, git push.",
+   "solution": [
+    "git clone https://practice.nm7.si/hub/asha/library-app.git",
+    "echo \"books.append('Godan')\" >> app.py",
+    "git commit -am \"Add a book\"",
+    "git push"
+   ],
+   "wrong": [
+    "git clone https://practice.nm7.si/hub/asha/library-app.git",
+    "echo \"books.append('Godan')\" >> app.py",
+    "git commit -am \"Add a book\""
+   ]
+  },
+  {
+   "id": "git-m16",
+   "level": "medium",
+   "after": "git-7-1",
+   "topic": "working-with-others",
+   "title": "Open a pull request for a pushed branch",
+   "text": "Asha already pushed her branch projects with a new project on it. Open a pull request from projects into main on Practice GitHub, with a title. Leave main and the live site alone.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "git push -u origin main",
+     "git switch -c projects",
+     "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE</p>\\n<p>Projects: Library app, Quiz app</p>\" > index.html",
+     "git commit -am \"Add quiz app\"",
+     "git push -u origin projects"
+    ],
+    "focus": "index.html",
+    "site": true,
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true
+      }
+     ]
+    }
+   },
+   "goals": [
+    {
+     "text": "A pull request from projects is open",
+     "check": {
+      "pr": {
+       "state": "open",
+       "from": "projects"
+      }
+     }
+    },
+    {
+     "text": "The live site does not show the quiz app yet",
+     "check": {
+      "not": {
+       "site": "Quiz app"
+      }
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "check": {
+       "site": "Quiz app"
+      }
+     },
+     "text": "The quiz app reached main without a pull request. Press Reset; open a pull request instead of merging and pushing yourself."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Open the Practice GitHub tab, press Compare and open a pull request for projects, add a title and create it."
+    }
+   ],
+   "hint": "Practice GitHub tab: Compare and open a pull request.",
+   "solution": [
+    {
+     "hub": {
+      "do": "openPr",
+      "repo": "asha/portfolio",
+      "from": "projects",
+      "title": "Add quiz app"
+     }
+    }
+   ],
+   "wrong": [
+    "git switch main",
+    "git merge projects",
+    "git push"
+   ]
+  },
+  {
+   "id": "git-m17",
+   "level": "medium",
+   "after": "git-7-1",
+   "topic": "working-with-others",
+   "title": "The whole trip: branch to merged",
+   "text": "Add a skills line to Asha's portfolio the team way: a branch called skills, a commit, a push, a pull request, then merge it on Practice GitHub. Finish with your own main up to date.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "git push -u origin main"
+    ],
+    "focus": "index.html",
+    "site": true,
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true
+      }
+     ]
+    }
+   },
+   "branchFirst": true,
+   "goals": [
+    {
+     "text": "Push a branch called skills with the skills line",
+     "check": {
+      "hubFile": "index.html",
+      "has": "Skills",
+      "branch": "skills"
+     }
+    },
+    {
+     "text": "Merge its pull request",
+     "check": {
+      "pr": {
+       "state": "merged",
+       "from": "skills"
+      }
+     }
+    },
+    {
+     "text": "Your main has the skills line too",
+     "check": {
+      "all": [
+       {
+        "committed": "index.html",
+        "has": "Skills",
+        "branch": "main"
+       },
+       {
+        "upToDate": "main"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "main-commit"
+     },
+     "text": "That commit went on main. Press Reset and start with git switch -c skills."
+    },
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "pr": {
+          "state": "merged"
+         }
+        },
+        {
+         "not": {
+          "committed": "index.html",
+          "has": "Skills",
+          "branch": "main"
+         }
+        }
+       ]
+      }
+     },
+     "text": "Merged on Practice GitHub. Now git switch main and git pull."
+    },
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "hubBranch": "skills"
+        },
+        {
+         "not": {
+          "pr": {
+           "from": "skills"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "text": "skills is pushed. Open a pull request for it in the Practice GitHub tab."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "git switch -c skills, add the line, commit, git push -u origin skills."
+    }
+   ],
+   "hint": "Branch, commit, push -u, pull request, merge, then git switch main and git pull.",
+   "solution": [
+    "git switch -c skills",
+    "echo \"<p>Skills: Python, SQL, Git</p>\" >> index.html",
+    "git commit -am \"Add skills line\"",
+    "git push -u origin skills",
+    {
+     "hub": {
+      "do": "openPr",
+      "repo": "asha/portfolio",
+      "from": "skills",
+      "title": "Add skills line"
+     }
+    },
+    {
+     "hub": {
+      "do": "merge",
+      "repo": "asha/portfolio",
+      "n": 1
+     }
+    },
+    "git switch main",
+    "git pull"
+   ],
+   "wrong": [
+    "echo \"<p>Skills: Python, SQL, Git</p>\" >> index.html",
+    "git commit -am \"Add skills line\"",
+    "git push"
+   ]
+  },
+  {
+   "id": "git-m18",
+   "level": "medium",
+   "after": "git-7-2",
+   "topic": "working-with-others",
+   "title": "Fix what the review asked for",
+   "text": "Asha's pull request from projects-page has a typo, and Ravi's review requests changes: Projetcs should be Projects. Fix it on the same branch, push, and merge once Ravi approves.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "focus": "index.html",
+    "site": true,
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true,
+       "script": [
+        {
+         "on": "pr-update",
+         "review": {
+          "by": "Ravi",
+          "state": "approve",
+          "text": "Fixed. Approved."
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "git push -u origin main",
+     "git switch -c projects-page",
+     "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE</p>\\n<p>Projetcs: Library app</p>\" > index.html",
+     "git commit -am \"Reword projects\"",
+     "git push -u origin projects-page",
+     {
+      "hub": {
+       "do": "openPr",
+       "repo": "asha/portfolio",
+       "from": "projects-page",
+       "title": "Reword projects"
+      }
+     },
+     {
+      "hub": {
+       "do": "review",
+       "repo": "asha/portfolio",
+       "n": 1,
+       "by": "Ravi",
+       "state": "changes",
+       "text": "Typo: Projetcs should be Projects."
+      }
+     }
+    ]
+   },
+   "goals": [
+    {
+     "text": "Push the fixed line on projects-page",
+     "check": {
+      "hubFile": "index.html",
+      "has": "Projects: Library",
+      "branch": "projects-page"
+     }
+    },
+    {
+     "text": "Ravi approves",
+     "check": {
+      "pr": {
+       "review": "approved"
+      }
+     }
+    },
+    {
+     "text": "Merge it: the live site shows Projects spelled right",
+     "check": {
+      "all": [
+       {
+        "pr": {
+         "state": "merged"
+        }
+       },
+       {
+        "site": "Projects: Library"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "pr": {
+          "state": "merged"
+         }
+        },
+        {
+         "not": {
+          "pr": {
+           "review": "approved"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "text": "It was merged with the typo, before the approval. Press Reset, fix and push first."
+    },
+    {
+     "when": {
+      "check": {
+       "not": {
+        "on": "projects-page"
+       }
+      }
+     },
+     "text": "Fix it on the same branch: git switch projects-page."
+    },
+    {
+     "when": {
+      "check": {
+       "pr": {
+        "review": "approved"
+       }
+      }
+     },
+     "text": "Approved. Merge the pull request in the Practice GitHub tab."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Fix the word in index.html on projects-page, commit, git push."
+    }
+   ],
+   "hint": "Fix, commit, git push on projects-page, then merge after the approval.",
+   "solution": [
+    "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE</p>\\n<p>Projects: Library app</p>\" > index.html",
+    "git commit -am \"Fix typo\"",
+    "git push",
+    {
+     "hub": {
+      "do": "merge",
+      "repo": "asha/portfolio",
+      "n": 1
+     }
+    }
+   ],
+   "wrong": [
+    "git switch -c fix-typo",
+    "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE</p>\\n<p>Projects: Library app</p>\" > index.html",
+    "git commit -am \"Fix typo\"",
+    "git push -u origin fix-typo"
+   ]
+  },
+  {
+   "id": "git-m19",
+   "level": "medium",
+   "after": "git-7-2",
+   "topic": "working-with-others",
+   "title": "Review a teammate's pull request",
+   "text": "Ravi opened a pull request that adds a footer to Asha's portfolio. Review it in the Practice GitHub tab: approve it, merge it, then bring main up to date on your computer.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "git push -u origin main",
+     {
+      "hub": {
+       "do": "commit",
+       "repo": "asha/portfolio",
+       "branch": "footer",
+       "by": "Ravi",
+       "msg": "Add footer",
+       "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>\n<p>Made with care in Hyderabad</p>"
+       }
+      }
+     },
+     {
+      "hub": {
+       "do": "openPr",
+       "repo": "asha/portfolio",
+       "by": "Ravi",
+       "from": "footer",
+       "title": "Add a footer"
+      }
+     }
+    ],
+    "focus": "index.html",
+    "site": true,
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true
+      }
+     ]
+    }
+   },
+   "goals": [
+    {
+     "text": "Approve Ravi's pull request",
+     "check": {
+      "pr": {
+       "review": "approved"
+      }
+     }
+    },
+    {
+     "text": "Merge it",
+     "check": {
+      "pr": {
+       "state": "merged"
+      }
+     }
+    },
+    {
+     "text": "Your main has the footer",
+     "check": {
+      "committed": "index.html",
+      "has": "Made with care",
+      "branch": "main"
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "pr": {
+          "state": "merged"
+         }
+        },
+        {
+         "not": {
+          "pr": {
+           "review": "approved"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "text": "Merged without a review. Press Reset: read the changes, choose Approve and submit the review first."
+    },
+    {
+     "when": {
+      "check": {
+       "pr": {
+        "state": "merged"
+       }
+      }
+     },
+     "text": "Merged. Now git pull to get it on your computer."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Open the pull request in the Practice GitHub tab, choose Approve and submit your review."
+    }
+   ],
+   "hint": "Approve, merge, then git pull.",
+   "solution": [
+    {
+     "hub": {
+      "do": "review",
+      "repo": "asha/portfolio",
+      "n": 1,
+      "state": "approve",
+      "text": "Nice footer."
+     }
+    },
+    {
+     "hub": {
+      "do": "merge",
+      "repo": "asha/portfolio",
+      "n": 1
+     }
+    },
+    "git pull"
+   ],
+   "wrong": [
+    {
+     "hub": {
+      "do": "merge",
+      "repo": "asha/portfolio",
+      "n": 1
+     }
+    },
+    "git pull"
+   ]
+  },
+  {
+   "id": "git-m20",
+   "level": "medium",
+   "after": "git-7-3",
+   "topic": "working-with-others",
+   "title": "Answer a comment with a fix",
+   "text": "Ravi commented on Asha's pull request from contact: add the graduation year (2026) to the bio line. Reply to his comment, then fix it on contact and push.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "focus": "index.html",
+    "site": true,
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true
+      }
+     ]
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "git push -u origin main",
+     "git switch -c contact",
+     "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+     "git commit -am \"Add contact\"",
+     "git push -u origin contact",
+     {
+      "hub": {
+       "do": "openPr",
+       "repo": "asha/portfolio",
+       "from": "contact",
+       "title": "Add contact"
+      }
+     },
+     {
+      "hub": {
+       "do": "comment",
+       "repo": "asha/portfolio",
+       "n": 1,
+       "by": "Ravi",
+       "text": "Add the graduation year to the bio line?"
+      }
+     }
+    ]
+   },
+   "goals": [
+    {
+     "text": "Reply to Ravi",
+     "check": {
+      "pr": {
+       "comments": 2
+      }
+     }
+    },
+    {
+     "text": "Push the bio line with 2026 on contact",
+     "check": {
+      "hubFile": "index.html",
+      "has": "2026",
+      "branch": "contact"
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "committed": "index.html",
+         "has": "2026",
+         "branch": "contact"
+        },
+        {
+         "not": {
+          "pushed": "contact"
+         }
+        }
+       ]
+      }
+     },
+     "text": "Committed but not pushed: the pull request cannot see it. git push."
+    },
+    {
+     "when": {
+      "goal": 1
+     },
+     "text": "Edit the bio line on contact to add graduating 2026, commit and git push."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "Write a reply to Ravi's comment in the pull request."
+    }
+   ],
+   "hint": "Reply in the pull request, then fix, commit and git push.",
+   "solution": [
+    {
+     "hub": {
+      "do": "comment",
+      "repo": "asha/portfolio",
+      "n": 1,
+      "text": "Good idea, done."
+     }
+    },
+    "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, graduating 2026</p>\\n<p>Projects: Library app</p>\\n<p>Contact: message me on nm7</p>\" > index.html",
+    "git commit -am \"Add graduation year\"",
+    "git push"
+   ],
+   "wrong": [
+    "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, graduating 2026</p>\\n<p>Projects: Library app</p>\\n<p>Contact: message me on nm7</p>\" > index.html",
+    "git commit -am \"Add graduation year\"",
+    "git push"
+   ]
+  },
+  {
+   "id": "git-m21",
+   "level": "medium",
+   "after": "git-7-3",
+   "topic": "working-with-others",
+   "title": "A pull request that cannot merge",
+   "text": "Asha's pull request from bio cannot merge: Ravi changed the same bio line on main. Bring main into bio (git pull origin main), resolve the conflict so the line has the CGPA and the city, push, tell Ravi in a comment, and merge.",
+   "start": {
+    "files": {
+     "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+     "git init",
+     "git add .",
+     "git commit -m \"Add home page\"",
+     "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+     "git push -u origin main",
+     "git switch -c bio",
+     "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+     "git commit -am \"Add city\"",
+     "git push -u origin bio",
+     {
+      "hub": {
+       "do": "openPr",
+       "repo": "asha/portfolio",
+       "from": "bio",
+       "title": "Add city to bio"
+      }
+     },
+     {
+      "hub": {
+       "do": "commit",
+       "repo": "asha/portfolio",
+       "branch": "main",
+       "by": "Ravi",
+       "msg": "Add CGPA",
+       "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\n<p>Projects: Library app</p>"
+       }
+      }
+     },
+     {
+      "hub": {
+       "do": "comment",
+       "repo": "asha/portfolio",
+       "n": 1,
+       "by": "Ravi",
+       "text": "I added your CGPA on main, so this now clashes. Can you fix it?"
+      }
+     }
+    ],
+    "focus": "index.html",
+    "site": true,
+    "hub": {
+     "user": "asha",
+     "repos": [
+      {
+       "name": "portfolio",
+       "site": true
+      }
+     ]
+    }
+   },
+   "goals": [
+    {
+     "text": "Resolve it on bio and push",
+     "check": {
+      "all": [
+       {
+        "hubFile": "index.html",
+        "has": "CGPA",
+        "branch": "bio"
+       },
+       {
+        "hubFile": "index.html",
+        "has": "Hyderabad",
+        "branch": "bio"
+       }
+      ]
+     }
+    },
+    {
+     "text": "Tell Ravi in a comment",
+     "check": {
+      "pr": {
+       "comments": 2
+      }
+     }
+    },
+    {
+     "text": "Merge it: the live site has both bits",
+     "check": {
+      "all": [
+       {
+        "pr": {
+         "state": "merged"
+        }
+       },
+       {
+        "site": "CGPA"
+       },
+       {
+        "site": "Hyderabad"
+       }
+      ]
+     }
+    }
+   ],
+   "hints": [
+    {
+     "when": {
+      "code": "unmerged"
+     },
+     "text": "Fix index.html, git add it, then commit."
+    },
+    {
+     "when": {
+      "code": "markers"
+     },
+     "text": "index.html still has marker lines. Remove them, then git add it again."
+    },
+    {
+     "when": {
+      "check": {
+       "merging": true
+      }
+     },
+     "text": "Edit index.html: one bio line with 8.4 CGPA and Hyderabad. Then git add, git commit and git push."
+    },
+    {
+     "when": {
+      "check": {
+       "all": [
+        {
+         "hubFile": "index.html",
+         "has": "Hyderabad",
+         "branch": "bio"
+        },
+        {
+         "not": {
+          "hubFile": "index.html",
+          "has": "CGPA",
+          "branch": "bio"
+         }
+        }
+       ]
+      }
+     },
+     "text": "bio does not have main's CGPA yet. Run git pull origin main on bio to bring it in."
+    },
+    {
+     "when": {
+      "goal": 0
+     },
+     "text": "On bio: git pull origin main, fix the conflict, git add, git commit, git push."
+    }
+   ],
+   "hint": "git pull origin main on bio, resolve, commit, push, comment, merge.",
+   "solution": [
+    "git pull origin main",
+    "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+    "git add index.html",
+    "git commit -m \"Merge main into bio\"",
+    "git push",
+    {
+     "hub": {
+      "do": "comment",
+      "repo": "asha/portfolio",
+      "n": 1,
+      "text": "Fixed the clash, both bits kept."
+     }
+    },
+    {
+     "hub": {
+      "do": "merge",
+      "repo": "asha/portfolio",
+      "n": 1
+     }
+    }
+   ],
+   "wrong": [
+    "git push",
+    {
+     "hub": {
+      "do": "merge",
+      "repo": "asha/portfolio",
+      "n": 1
+     }
+    }
+   ]
+  }
+ ]
+}

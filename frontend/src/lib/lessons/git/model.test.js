@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { diff3, lineDiff } from './diff';
 import { layout } from './graph';
-import { createRepo, canMerge, hubCommit, hubRepo, hubUrl, liveSite, mergePr, newHub, openPr, parseHubUrl, reviewPr, reviewStatus } from './hub';
+import { HUB_ADDRESS, createRepo, canMerge, hubCommit, hubRepo, hubUrl, liveSite, mergePr, newHub, openPr, parseHubUrl, reviewPr, reviewStatus } from './hub';
 import { currentBranch, headId, history, newWorld, run, runAll, status, words } from './model';
-import { ask, check, hintFor, playTask, trackerOf } from './tasks';
+import { ask, check, hintFor, playTask, setupWorld, trackerOf } from './tasks';
 
 const go = (world, lines) => runAll(world, lines).world;
 const last = (world, line) => run(world, line);
@@ -224,5 +224,45 @@ describe('practice GitHub events in lessons', () => {
     expect(r.code).toBe('hub');
     expect(hubRepo(r.world.hub, 'you', 'site').prs[0].state).toBe('merged');
     expect(runItem(w, { hub: { do: 'merge', repo: 'nobody/x', n: 1 } }).code).toBe('hub-failed');
+  });
+});
+
+describe('G2: a start inside a merge conflict, and the practice GitHub asks', () => {
+  const files = { 'index.html': '<h1>Asha</h1>\n<p>Bio</p>' };
+  const run2 = ['git init', 'git add .', 'git commit -m "Add page"', 'git switch -c bio', 'echo "<h1>Asha</h1>\\n<p>Bio, Hyderabad</p>" > index.html',
+    'git commit -am "City"', 'git switch main', 'echo "<h1>Asha</h1>\\n<p>Bio, 8.4 CGPA</p>" > index.html', 'git commit -am "CGPA"'];
+  it('start.merge stops on the conflict, and refuses a merge that does not', () => {
+    const w = setupWorld({ files, run: run2, merge: 'bio' });
+    expect(w.repo.merging.conflicts).toEqual(['index.html']);
+    expect(ask(w, 'conflicts')).toBe('1');
+    expect(w.repo.last).toBe(null);
+    expect(() => setupWorld({ files, run: run2.slice(0, 6), merge: 'main' })).toThrow(/did not stop on a conflict/);
+  });
+  it('hubcommits, pr, review and prComments read the task\'s repository', () => {
+    const hub = { user: 'asha', repos: [{ name: 'site' }] };
+    const base = ['git init', 'git add .', 'git commit -m "Add page"', `git remote add origin ${HUB_ADDRESS}asha/site.git`];
+    let w = setupWorld({ files, hub, run: base });
+    expect([ask(w, 'hubcommits'), ask(w, 'pr'), ask(w, 'review'), ask(w, 'prComments')]).toEqual(['0', 'none', 'no review', '0']);
+    w = setupWorld({ files, hub, run: [...base, 'git push -u origin main', 'git switch -c bio', 'echo "x" >> index.html', 'git commit -am "More"',
+      'git push -u origin bio', { hub: { do: 'openPr', repo: 'asha/site', from: 'bio', title: 'More' } },
+      { hub: { do: 'review', repo: 'asha/site', n: 1, by: 'Ravi', state: 'changes', text: 'Add a line' } },
+      { hub: { do: 'comment', repo: 'asha/site', n: 1, by: 'Ravi', text: 'Which year?' } }] });
+    expect([ask(w, 'hubcommits'), ask(w, 'pr'), ask(w, 'review'), ask(w, 'prComments')]).toEqual(['1', 'open', 'changes requested', '1']);
+    w = runAll(w, [{ hub: { do: 'review', repo: 'asha/site', n: 1, by: 'Ravi', state: 'approve' } }, { hub: { do: 'merge', repo: 'asha/site', n: 1 } }], { strict: true }).world;
+    expect([ask(w, 'hubcommits'), ask(w, 'pr'), ask(w, 'review')]).toEqual(['3', 'merged', 'approved']);
+  });
+});
+
+describe('G2: a check with a branch beside its key', () => {
+  it('hubFile and mergeCommit read the named branch, not just whether it exists', () => {
+    const hub = { user: 'asha', repos: [{ name: 'site' }] };
+    const w = setupWorld({ files: { 'index.html': '<h1>Asha</h1>' }, hub, run: ['git init', 'git add .', 'git commit -m "Add page"',
+      `git remote add origin ${HUB_ADDRESS}asha/site.git`, 'git push -u origin main', 'git switch -c bio', 'echo "<p>CGPA</p>" >> index.html',
+      'git commit -am "CGPA"'] });
+    expect(check(w, { branch: 'bio' })).toBe(true);
+    expect(check(w, { hubFile: 'index.html', has: 'CGPA', branch: 'main' })).toBe(false);
+    expect(check(w, { hubFile: 'index.html', has: 'Asha', branch: 'main' })).toBe(true);
+    expect(check(w, { mergeCommit: true, branch: 'bio' })).toBe(false);
+    expect(check(run(w, 'git push -u origin bio').world, { hubFile: 'index.html', has: 'CGPA', branch: 'bio' })).toBe(true);
   });
 });

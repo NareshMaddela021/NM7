@@ -695,6 +695,29 @@ LESSONS["git"] = tuple(sorted(dict.fromkeys(LESSONS["git"]), key=lambda x: tuple
 QUIZZES["git"] = {f"git-ch{n}": f"git-q{n}" for n in range(1, 5)}
 # ---- end G1 ----
 
+# ---- G2: Git and GitHub basics, chapters 5 to 7 (merge conflicts, GitHub basics, working with others: 10 lessons),
+# the Medium practice tasks (git-m1 to git-m21) and the quizzes of chapters 5 to 7. QUIZZES["git"] is merged so the
+# G1 and G3 quizzes can sit beside these whichever lands first.
+LESSONS["git"] += ("git-5-1", "git-5-2", "git-5-3", "git-6-1", "git-6-2", "git-6-3", "git-6-4")  # fmt: skip
+LESSONS["git"] += ("git-7-1", "git-7-2", "git-7-3")  # fmt: skip
+PRACTICE.update(
+    {
+        "git-5-1": ("git-m1", "git-m2", "git-m3"),
+        "git-5-2": ("git-m4", "git-m5", "git-m1"),
+        "git-5-3": ("git-m6", "git-m7", "git-m5"),
+        "git-6-1": ("git-m8", "git-m9", "git-m7"),
+        "git-6-2": ("git-m10", "git-m11", "git-m8"),
+        "git-6-3": ("git-m12", "git-m13", "git-m11"),
+        "git-6-4": ("git-m14", "git-m15", "git-m12"),
+        "git-7-1": ("git-m16", "git-m17", "git-m15"),
+        "git-7-2": ("git-m18", "git-m19", "git-m17"),
+        "git-7-3": ("git-m20", "git-m21", "git-m19"),
+    }
+)  # fmt: skip
+QUIZZES["git"] = {**QUIZZES.get("git", {}), **{f"git-ch{n}": f"git-q{n}" for n in range(5, 8)}}
+LESSONS["git"] = tuple(sorted(dict.fromkeys(LESSONS["git"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
+# ---- end G2 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""
