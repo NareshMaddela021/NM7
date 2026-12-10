@@ -1,13 +1,11 @@
 // QA small fixes, desktop + 390 px phone: the "No experience yet? Skip this" tip shows only while Experience is empty;
 // every template card's "Use" button has a name ("Use <template>").
 import { expect, test } from '@playwright/test';
-import { asTestPerson } from './helpers.mjs';
+import { asTestPerson, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
 async function openExperience(page) {
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Experience/ }).click();
 }
 

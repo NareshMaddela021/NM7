@@ -2,7 +2,7 @@
 // the server writes the bullets from the answers with its rules — the same path as after the 3 free AI uses):
 // short questions, before → after, a tip when there is no number, Accept / Edit / Skip.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, email, login, seed } from './helpers.mjs';
+import { API, PASSWORD, email, login, seed, openBuildEditor } from './helpers.mjs';
 import { noSideScroll } from './college.mjs';
 
 const SIZES = [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
@@ -27,9 +27,7 @@ for (const [label, opts] of SIZES) {
       await login(page, mail);
       await page.waitForURL('**/me');
       expect((await post(page, '/api/me/resumes', { id: 'r1', name: 'Main', data: RESUME, active: true })).status).toBeLessThan(300);
-      await page.goto('/builder');
-      await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-      await page.reload();
+      await openBuildEditor(page);
       await expect(page.getByRole('article', { name: 'Resume preview' })).toContainText('Attendance app');
       await goTo(page, 'Projects');
       await page.getByTestId('ph-open').first().click();

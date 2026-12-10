@@ -217,7 +217,7 @@ describe('Admin mode: names, sections and items', () => {
     type($('ai-name'), 'Mock tests');
     type($('ai-icon'), 'book');
     type($('ai-section'), 'Learning');
-    expect([...$('ai-target').options].map((o) => o.value)).toEqual(expect.arrayContaining(['/me/practice/mock', '/me/practice/daily', '/jobs?experience=fresher']));
+    expect([...$('ai-target').options].map((o) => o.value)).toEqual(expect.arrayContaining(['/me/practice/mock', '/me/practice/daily', '/me/find-jobs?experience=fresher']));
     type($('ai-target'), '/me/practice/mock');
     click($('ai-add'));
     expect(keysIn('Learning').at(-1)).toBe('x_test1');

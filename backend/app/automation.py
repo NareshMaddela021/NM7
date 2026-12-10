@@ -258,6 +258,10 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.setup import checklist as setup_checklist
 
         done["setup_reminders"] = await setup_checklist.remind(db, mailer or get_mailer())  # P2: ≤ 1 a week, capped
+        from app.college import bulk_invite as college_bulk_invite
+
+        bulk = await college_bulk_invite.run(db, mailer or get_mailer())  # queued invites, one reminder, not at night
+        done.update({f"bulk_invite_{k}": v for k, v in bulk.items()})
         from app.setup import teams as setup_teams
 
         done["setup_team_reminders"] = await setup_teams.remind(db, mailer or get_mailer())  # P3: companies, colleges

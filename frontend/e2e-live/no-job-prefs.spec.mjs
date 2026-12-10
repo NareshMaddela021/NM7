@@ -4,7 +4,7 @@
 // downloads normally (nothing of them printed); the drive join form still asks "Preferred job / location".
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, adminLogin, asTestPerson, email, login, pdfText, seed, downloadThrough } from './helpers.mjs';
+import { API, PASSWORD, adminLogin, asTestPerson, email, login, pdfText, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
 const api = (page, path, init = {}) => page.evaluate(async ([base, p, i]) => {
@@ -14,9 +14,7 @@ const api = (page, path, init = {}) => page.evaluate(async ([base, p, i]) => {
 }, [API, path, init]);
 const sections = (page) => page.getByRole('navigation', { name: 'Sections' });
 async function openEditor(page) {
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(page.getByText(/Live preview ·/)).toBeVisible();
 }
 const LEGACY_PREFS = { jobTypes: ['Full-time'], salary: '₹5–10 LPA', notice: '1 month', locations: 'Pune, Remote', remote: true, relocation: false, industries: ['Technology'] };

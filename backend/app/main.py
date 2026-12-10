@@ -61,6 +61,7 @@ from app.certs.router import router as certs_router
 from app.college import alumni as college_alumni
 from app.college import atrisk as college_atrisk
 from app.college import autoapply as college_autoapply
+from app.college import bulk_invite as college_bulk_invite
 from app.college import campuses as college_campuses
 from app.college import contests as college_contests
 from app.college import dashboard as college_dashboard
@@ -176,6 +177,7 @@ from app.practice_api import router as practice_api_router
 from app.prep import service as prep_packs
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
+from app.prompt_challenges import router as prompt_challenges_router
 from app.reports import api as public_reports
 from app.runner import router as runner
 from app.seek import aptitude as seek_aptitude
@@ -537,6 +539,7 @@ def create_app() -> FastAPI:
     app.include_router(lessons_router.me)  # /api/me/lessons (nm7 Courses: lessons done, 5 points once per lesson)
     app.include_router(practice_api_router.me)  # /api/practice-api (Courses, web: the request tester's sandbox)
     app.include_router(lessons_excel.me)  # /api/me/excel (nm7 Practice, Excel: my solved tasks)
+    app.include_router(prompt_challenges_router.me)  # /api/me/prompt-challenges (nm7 Practice: Prompt challenges)
     app.include_router(lessons_admin.admin)  # /api/admin/lessons (Admin -> Practice -> Courses: hide, edit words)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)
     app.include_router(social_shares.me)  # /api/me/shares (share cards: make, list, delete, the milestone prompt)
@@ -688,6 +691,9 @@ def create_app() -> FastAPI:
     app.include_router(college_report.staff)  # /api/org/{org_id}/report/year.pdf, …/drives/{id}/report.pdf
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
+    app.include_router(college_bulk_invite.staff)  # /api/org/{org_id}/bulk-invite (upload, check, invite, track)
+    app.include_router(college_bulk_invite.public)  # /api/public/college-invites/{token} (the emailed join link)
+    app.include_router(college_bulk_invite.me)  # /api/me/college-invites/{token}/join (the usual consent join)
     app.include_router(college_practice.staff)  # /api/org/{org_id}/practice-insights (PR E, Campus)
     app.include_router(college_dashboard.staff)  # /api/org/{org_id}/readiness/dashboard (Plan C: Dashboard readiness)
     app.include_router(college_readiness.me)  # /api/me/readiness (Plan C: my placement readiness card)

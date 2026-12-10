@@ -9,6 +9,7 @@ import WEB_COURSE from '../../content/courses/web/course.json';
 import APTITUDE_COURSE from '../../content/courses/aptitude/course.json';
 import AI_COURSE from '../../content/courses/ai/course.json';
 import { sameResult } from '../sql/sqlcore';
+import { withLabels } from './labels';
 
 const LESSON_FILES = import.meta.glob('../../content/courses/*/lessons/*.json', { import: 'default' });
 const pathOf = (course, id) => `../../content/courses/${course}/lessons/${id}.json`;
@@ -110,7 +111,7 @@ const cache = new Map();
 export function loadLesson(courseId, id) {
   const p = pathOf(courseId, id);
   if (!LESSON_FILES[p]) return Promise.resolve(null);
-  if (!cache.has(p)) cache.set(p, LESSON_FILES[p]().catch((e) => { cache.delete(p); throw e; }));
+  if (!cache.has(p)) cache.set(p, LESSON_FILES[p]().then(withLabels, (e) => { cache.delete(p); throw e; }));
   return cache.get(p);
 }
 

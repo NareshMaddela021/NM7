@@ -4,7 +4,8 @@ import Header from './components/Header';
 import { notePage, onCheck, onGate } from './lib/downloads';
 import { Spinner } from './components/ui';
 import { prerendered } from './lib/blog/prerendered';
-import { useAuth, previewSignIn, previewUsers, LIVE } from './lib/auth';
+import { useAuth, previewSignIn, previewUsers, tabRole, LIVE } from './lib/auth';
+import { dashRedirect } from './lib/dashPaths';
 import { RequireAuth } from './pages/auth/RequireAuth';
 import { applyMeta, currentMeta, usePageMeta } from './lib/meta';
 import { StaleBuildPage, isChunkError, lazyRetry, reloadOnce } from './lib/chunks';
@@ -170,6 +171,9 @@ const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
 const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
 const MeExcel = lazy(() => import('./pages/me/practice/ExcelHome')); // Excel practice: tasks on a live sheet (Courses E1)
 const MeExcelTask = lazy(() => import('./pages/me/practice/ExcelTask'));
+const MePromptChallenges = lazy(() => import('./pages/me/practice/PromptChallenges')); // Prompt challenges: roles, a role's list
+const MePromptRole = lazy(() => import('./pages/me/practice/PromptChallenges').then((m) => ({ default: m.PromptRole })));
+const MePromptChallenge = lazy(() => import('./pages/me/practice/PromptChallenge')); // one challenge (the tokenizer loads only here)
 const MeDaily = lazy(() => import('./pages/me/practice/DailyHome')); // Daily practice: today's 5 items, streak
 const MeMock = lazy(() => import('./pages/me/practice/MockHome')); // Mock company tests: the tests and my attempts
 const MePrep = lazy(() => import('./pages/me/prep/PrepHome')); // Company prep packs (Learning > Company prep)
@@ -200,6 +204,8 @@ const groups = () => import('./pages/org/Groups');
 const Join = named(groups, 'Join');
 const MeGroups = named(groups, 'MeGroups');
 const portal = () => import('./pages/org/Portal');
+const PortalBulkInvite = lazy(() => import('./pages/org/BulkInvite')); // /org/:id/invite-students: college bulk invite
+const CollegeInviteJoin = lazy(() => import('./pages/org/CollegeInviteJoin')); // /college-invite/<token>: its emailed join link
 const OrgHome = named(portal, 'OrgHome');
 const PortalLayout = named(portal, 'PortalLayout');
 const PortalGroups = named(portal, 'PortalGroups');
@@ -282,6 +288,18 @@ if (!LIVE && import.meta.env.VITE_PREVIEW === '1') {
 }
 
 /** Old tracking links (/orders/RS-…) now open the order in the dashboard. */
+/** PR G: a signed-in customer who opens the public /jobs or /builder (an old link, a bookmark, the site header) is sent
+ * to the same page inside the dashboard (/me/find-jobs, /me/builder) with the same query, #part and history state,
+ * replacing the history entry so Back does not loop. Everyone else keeps the public page (lib/dashPaths.js). */
+function DashRedirect({ children }) {
+  const loc = useLocation();
+  const auth = useAuth();
+  const to = dashRedirect(loc, auth, tabRole());
+  if (to === 'wait') return null;
+  if (to) return <Navigate to={to} replace state={loc.state} />;
+  return children;
+}
+
 function OrderRedirect() {
   const { id } = useParams();
   const { state } = useLocation();
@@ -484,12 +502,12 @@ export default function App() {
         <Route path="/orders/:id/intake" element={C(<Intake />)} />
         <Route path="/orders/:id/refund" element={C(<Refund />)} />
         <Route path="/editor" element={<Editor />} />
-        <Route path="/builder" element={<Builder />} />
+        <Route path="/builder" element={<DashRedirect><Builder /></DashRedirect>} />
         <Route path="/templates" element={<Templates />} />
         <Route path="/ready-resumes" element={<ReadyList />} />
         <Route path="/ready-resumes/:id" element={<ReadyFlow />} />
         <Route path="/linkedin" element={<LinkedInPage />} />
-        <Route path="/jobs" element={<JobsList />} />
+        <Route path="/jobs" element={<DashRedirect><JobsList /></DashRedirect>} />
         <Route path="/jobs/in/:city" element={<LandingPage />} />
         <Route path="/jobs/:slug" element={<JobOrLanding />} />
         <Route path="/salaries" element={<Salaries />} />
@@ -602,6 +620,9 @@ export default function App() {
           <Route path="interview/:id" element={<MeInterview />} />
           <Route path="covers" element={<MeCovers />} />
           <Route path="jobs" element={<MeJobs />} />
+          <Route path="find-jobs" element={<JobsList />} /> {/* PR G: the job search inside the dashboard (the same page as /jobs; lib/dashPaths.js) */}
+          <Route path="find-jobs/:slug" element={<JobPage />} />
+          <Route path="builder" element={<Builder />} /> {/* PR G: the resume builder inside the dashboard (the same page as /builder) */}
           <Route path="auto-apply/*" element={<AutoApply />} />
           <Route path="integrations" element={<MeIntegrations />} />
           <Route path="hire" element={<MeHire />} />
@@ -647,6 +668,9 @@ export default function App() {
           <Route path="practice/api/:id" element={<MeApiTask />} />
           <Route path="practice/excel" element={<MeExcel />} />
           <Route path="practice/excel/:id" element={<MeExcelTask />} />
+          <Route path="practice/prompt-challenges" element={<MePromptChallenges />} />
+          <Route path="practice/prompt-challenges/:role" element={<MePromptRole />} />
+          <Route path="practice/prompt-challenges/:role/:id" element={<MePromptChallenge />} />
           <Route path="practice/mock" element={<MeMock />} />
           <Route path="practice/mock/report/:id" element={<MeMockReport />} />
           <Route path="prep" element={<MePrep />} />
@@ -672,6 +696,7 @@ export default function App() {
         <Route path="/recruiter/drives" element={<RecruiterHome />} />
         <Route path="/recruiter/:token" element={<RecruiterPortal />} />
         <Route path="/join/:code" element={<Join />} />
+        <Route path="/college-invite/:token" element={<CollegeInviteJoin />} />
         <Route path="/groups/stop" element={<StopReminders />} />
         <Route path="/org/invite/:token" element={<OrgInvite />} />
         <Route path="/org/transfer" element={C(<AcceptTransfer />)} />
@@ -701,6 +726,7 @@ export default function App() {
           <Route path="alumni" element={<PortalAlumni />} />
           <Route path="reviewers" element={<PortalReviewers />} />
           <Route path="student-practice" element={<PortalStudentPractice />} />
+          <Route path="invite-students" element={<PortalBulkInvite />} />
           <Route path="activity" element={<PortalActivity />} />
         </Route>
         <Route path="/org/:orgId/checkin-screen/:driveId/:slotId" element={C(<CheckinScreen />)} />

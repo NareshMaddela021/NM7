@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
-import { API, PASSWORD, TEST_PERSON, email, login, pdfText, seed, downloadThrough } from './helpers.mjs';
+import { API, PASSWORD, TEST_PERSON, email, login, pdfText, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
 const live = (page) => page.getByRole('region', { name: 'Live resume preview' });
@@ -53,9 +53,7 @@ for (const [label, size] of SIZES) {
       await page.getByRole('group', { name: 'Show the templates with' }).getByRole('button', { name: 'My details' }).click();
 
       // pick it in the builder: tags on the picker card, then use it
-      await page.goto('/builder');
-      await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-      await page.reload();
+      await openBuildEditor(page);
       await expect(page.getByTestId('save-status')).toHaveText('All changes saved', { timeout: 15_000 });
       await page.getByLabel('Headline').fill('Data Analyst · SQL · Power BI '); // a save, so the builder's own tidy-up is in
       await page.getByLabel('Headline').fill('Data Analyst · SQL · Power BI');

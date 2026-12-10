@@ -87,7 +87,7 @@ for (const [label, opts] of SIZES) {
 
     test('admin grant unlocks it for that customer only: all items, limits, copy, banner PNG, regenerate once, edits kept', async ({ page, browser }) => {
       const mail = await signIn(page, `pk-grant-${label}`);
-      // the admin grants it in Admin > Customers
+      // the admin grants it in Admin > Users, the user page's Money tab
       const adminCtx = await browser.newContext();
       const admin = await adminCtx.newPage();
       const adminMail = `owner-pk-${label}-${Date.now()}@nm7.si`;
@@ -96,11 +96,11 @@ for (const [label, opts] of SIZES) {
       await expect(admin).not.toHaveURL(/\/login/); // signed in (two-step done)
       const list = await call(admin, `/api/admin/customers?q=${encodeURIComponent(mail)}`);
       const uid = list.body.items[0].id;
-      await admin.goto(`/admin/customers?id=${uid}`);
+      await admin.goto(`/admin/users/${uid}?tab=money`);
       const box = admin.getByTestId('admin-li-pack');
-      await expect(box).toContainText('Not unlocked');
+      await expect(box).toContainText('LinkedIn pack: not unlocked');
       await box.getByRole('button', { name: 'Grant LinkedIn pack' }).click();
-      await expect(box).toContainText('Granted by an admin');
+      await expect(box).toContainText('LinkedIn pack: granted by the team');
       const log = await call(admin, '/api/admin/audit-log?action=linkedin_pack.granted');
       expect(log.body[0].target).toBe(uid);
       await adminCtx.close();

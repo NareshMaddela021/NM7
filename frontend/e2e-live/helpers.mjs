@@ -4,6 +4,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ME_BUILDER } from '../src/lib/dashPaths.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const backend = join(here, '..', '..', 'backend');
@@ -66,6 +67,21 @@ export async function login(page, mail, password = PASSWORD) {
   await page.getByLabel('Email').fill(mail);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+/**
+ * Opens the builder's editor (history state open: 'build', as the app's own Open builder does). A signed-in customer
+ * is sent from /builder to the dashboard copy /me/builder (PR G, App.jsx DashRedirect) once the app knows who is signed
+ * in; the state is set only after that, so the redirect cannot drop it. Visitors and other accounts stay on /builder.
+ */
+export async function openBuildEditor(page, { reload = true } = {}) {
+  await page.goto('/builder');
+  const role = await page.evaluate(async (base) => {
+    try { const r = await fetch(`${base}/api/auth/me`, { credentials: 'include' }); return r.ok ? (await r.json()).role : ''; } catch { return ''; }
+  }, API);
+  if (role === 'customer') await page.waitForURL((u) => u.pathname === ME_BUILDER);
+  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
+  if (reload) await page.reload();
 }
 
 /** Admin two-step sign in. */

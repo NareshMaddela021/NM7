@@ -94,6 +94,9 @@ OFFERS = (
 REMINDER_BATCHES = "reminder_batches"  # WhatsApp / SMS reminder batches: per student a link and "sent" (no gateway)
 ALUMNI = "alumni"  # alumni who opted in: company, role, city, open to referrals / mentoring (per college)
 ALUMNI_INVITES = "alumni_invites"  # a coordinator's email invites to the alumni network (token stored as a keyed hash)
+# College bulk invite: one row per invited student (only the uploaded fields; the join token stored as a keyed hash)
+STUDENT_INVITES = "student_invites"
+STUDENT_INVITE_BATCHES = "student_invite_batches"  # one upload: who sent it, the message, the reminder switch
 ALUMNI_REQUESTS = (
     "alumni_requests"  # a student's referral / mentoring request and the replies (only the two of them see it)
 )
@@ -272,6 +275,7 @@ SPRINT_STUDENTS = "college_sprint_students"  # Plan C (C4), _id = sprint:user: w
 PREP_PACKS = "prep_packs"  # Company prep packs: Admin's changes to a pack (pattern, last checked, hidden), _id = pack
 PREP_CHECKLIST = "prep_checklist"  # Company prep packs, _id = user:pack: the checklist items the student ticked
 READINESS_WEEKLY = "readiness_weekly"  # Plan C (C5), _id = org:ISO week: the college's Monday email (counts only)
+PROMPT_CHALLENGES = "prompt_challenges"  # nm7 Practice, _id = user:challenge: best score, its tokens and prompt
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
 SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
@@ -381,6 +385,8 @@ COLLECTIONS = (
     REMINDER_BATCHES,
     ALUMNI,
     ALUMNI_INVITES,
+    STUDENT_INVITES,
+    STUDENT_INVITE_BATCHES,
     ALUMNI_REQUESTS,
     REVIEW_COMMENTS,
     COLLEGE_GROUPS,
@@ -533,6 +539,7 @@ COLLECTIONS = (
     API_PRACTICE,
     EXCEL_TASKS,
     PROMPT_ANSWERS,
+    PROMPT_CHALLENGES,
     SHARE_CARDS,
     SHARE_CARD_IMAGES,
     FRIENDSHIPS,
@@ -819,6 +826,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     SPRINT_STUDENTS: [IndexModel("user_id"), IndexModel("plan_id"), IndexModel("ends_at")],
     PREP_CHECKLIST: [IndexModel("user_id"), IndexModel("updated_at")],
     READINESS_WEEKLY: [IndexModel([("week", ASCENDING), ("org_id", ASCENDING)]), IndexModel("created_at")],
+    PROMPT_CHALLENGES: [
+        IndexModel("user_id"),
+        IndexModel([("challenge", ASCENDING), ("user_id", ASCENDING)]),  # a challenge's board (one college at a time)
+        IndexModel("updated_at"),
+    ],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)
@@ -1148,6 +1160,16 @@ INDEXES: dict[str, list[IndexModel]] = {
     DRIVE_CHECKINS: [IndexModel("drive_id"), IndexModel("slot_id")],
     ALUMNI: [IndexModel([("org_id", ASCENDING), ("user_id", ASCENDING)])],
     ALUMNI_INVITES: [IndexModel("token_hash"), IndexModel("org_id")],
+    STUDENT_INVITES: [
+        IndexModel("token_hash", sparse=True),
+        IndexModel([("org_id", ASCENDING), ("email_lc", ASCENDING)]),
+        IndexModel([("org_id", ASCENDING), ("status", ASCENDING)]),
+        IndexModel("provider_id", sparse=True),
+        IndexModel("user_id", sparse=True),
+        IndexModel("email_lc"),
+        IndexModel("expires_at"),
+    ],
+    STUDENT_INVITE_BATCHES: [IndexModel("org_id")],
     ALUMNI_REQUESTS: [
         IndexModel([("from_user", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel("to_user"),
