@@ -60,7 +60,7 @@ describe('the scorer', () => {
 describe('the challenge data', () => {
   it('has 15 roles, the live ones with a file, and no other files', () => {
     expect(ROLES.roles).toHaveLength(15);
-    expect(LIVE.map((r) => r.id)).toEqual(['data-analyst', 'business-analyst', 'bi-analyst', 'ai-genai-engineer']);
+    expect(LIVE.map((r) => r.id)).toEqual(['data-analyst', 'business-analyst', 'bi-analyst', 'data-scientist', 'data-engineer', 'ai-genai-engineer']);
     const files = readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'roles.json').map((f) => f.replace('.json', '')).sort();
     expect(files).toEqual(LIVE.map((r) => r.id).sort());
   });

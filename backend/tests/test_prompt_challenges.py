@@ -54,7 +54,7 @@ def test_the_shared_cases_match_the_browser():
 
 def test_every_reference_prompt_scores_90_or_more_on_the_server():
     cs = challenges()
-    assert len(cs) == 50 * len(role_files()) >= 200  # 4 roles live from P2 on
+    assert len(cs) == 50 * len(role_files()) >= 300  # 6 roles live from P3 on
     for c in cs:
         s = X.score(c, c["reference"], c["refTokens"])
         assert s["score"] >= X.PASS, (c["id"], s)
