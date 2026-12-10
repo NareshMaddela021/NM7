@@ -15,8 +15,9 @@ const at = (id) => `/attempts/${encodeURIComponent(id)}`;
 
 /** { tests, attempts (newest first), running } */
 export const listTests = () => req('');
-/** Starts a test (or resumes my running attempt of it): the running attempt. */
-export const startAttempt = (testId) => req('/attempts', { method: 'POST', body: { testId } });
+/** Starts a test (or resumes my running attempt of it): the running attempt. extra: { avoidLast } leaves out the
+ *  questions of my last finished attempt of it (a company prep pack's mock 2). */
+export const startAttempt = (testId, extra = {}) => req('/attempts', { method: 'POST', body: { testId, ...extra } });
 /** Running: the current section and the time left; finished: the report. */
 export const getAttempt = (id) => req(at(id));
 /** { section, qid, choice? | clear?, flagged?, visited?, seconds? } */

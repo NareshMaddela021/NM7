@@ -72,7 +72,7 @@ test('admin console shows real data (no samples), and every action is saved and 
   await cp.getByRole('button', { name: 'Send to support' }).click();
   await expect(cp.getByText(/Sent — our team replies/)).toBeVisible();
   await closePanel(page);
-  await page.getByRole('link', { name: 'Customers & support' }).click();
+  await page.getByRole('link', { name: 'Users', exact: true }).click();
   await page.getByRole('tab', { name: 'Support tickets' }).click();
   await page.getByLabel('Reply (emailed to the customer)').fill('Your expert Ravi has the order now.');
   await page.getByRole('button', { name: 'Send reply & resolve' }).click();
@@ -84,7 +84,7 @@ test('admin console shows real data (no samples), and every action is saved and 
 
   // audit log lists what we did
   await closePanel(page);
-  await page.getByRole('link', { name: 'Team & audit log' }).click();
+  await page.getByRole('link', { name: 'Team and access' }).click();
   for (const action of ['expert.approve', 'order.assigned', 'settings.changed', 'ticket.replied']) {
     await expect(page.getByRole('cell', { name: actionWords(action), exact: true })).toBeVisible(); // plain words (Batch E item 48)
   }

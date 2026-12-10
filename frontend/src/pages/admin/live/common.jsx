@@ -45,6 +45,7 @@ export const NAV = [
   ['jobs', '/admin/code-runner', 'Code runner', <IcPlay key="i" />],
   ['jobs', '/admin/contests', 'Contests', <IcTrophy key="i" />], // Practice -> Contests: the Weekly Coding Contest
   ['jobs', '/admin/practice-courses', 'Courses', <IcCap key="i" />], // Practice -> Courses: nm7 Courses lessons (hide, edit words)
+  ['jobs', '/admin/prep-packs', 'Company prep', <IcBuilding key="i" />], // Practice -> Company prep: pack patterns, last checked, hide, add
   ['team', '/admin/team', 'Team and access', <IcLock key="i" />], // PR U2: was Team & audit log
   ['organizations', '/admin/orgs', 'Organizations', <IcCap key="i" />],
   ['organizations', '/admin/college-groups', 'College groups', <IcGlobe key="i" />],
@@ -118,7 +119,7 @@ export const NAV_GROUPS = [
   ['Orders & money', ['/admin/orders', '/admin/refunds', '/admin/payments', '/admin/org-invoices', '/admin/partners', '/admin/billing-settings']],
   ['People', ['/admin/users', '/admin/experts', '/admin/stories', '/admin/team']],
   ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/coding-tests', '/admin/integrations', '/admin/programs', '/admin/joining-reports', '/admin/hiring-reports']],
-  ['Practice', ['/admin/contests', '/admin/practice-courses']],
+  ['Practice', ['/admin/contests', '/admin/practice-courses', '/admin/prep-packs']],
   ['Colleges', ['/admin/orgs', '/admin/college-groups', '/admin/shared-resumes', '/admin/plans']],
   ['Setup', ['/admin/settings', '/admin/dashboard-menu', '/admin/codes', '/admin/courses', '/admin/learn-paths', '/admin/automation', '/admin/code-runner']],
 ];

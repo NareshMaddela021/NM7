@@ -2,7 +2,7 @@
 // never which sections show, their order, titles, the photo switch or any content. A template that usually shows a
 // section that is off only suggests it ("Turn it on?"), and nothing changes until Turn on. Desktop + 390 px phone.
 import { expect, test } from '@playwright/test';
-import { asTestPerson } from './helpers.mjs';
+import { asTestPerson, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
 const DRAFT = 'asuraa-builder-draft-v6';
@@ -11,9 +11,7 @@ const content = (page) => page.evaluate((k) => { const d = JSON.parse(localStora
 const savedPreset = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).design?.preset, DRAFT);
 
 async function openDesign(page) {
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(page.getByText(/Live preview ·/)).toBeVisible();
   await page.getByRole('tab', { name: /^Design/ }).click();
   const group = page.locator('section.card').filter({ has: page.getByRole('button', { name: /^Template[−+]?$/ }) });

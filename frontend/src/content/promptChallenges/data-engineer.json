@@ -1,0 +1,2257 @@
+{
+  "role": "data-engineer",
+  "title": "Data Engineer",
+  "line": "Design tables, build pipelines and keep data correct: prompts for everyday data engineering work.",
+  "challenges": [
+    {
+      "id": "de-e01",
+      "level": "easy",
+      "title": "Write a CREATE TABLE from a description",
+      "company": "Gulmohar Logistics (a made-up logistics firm)",
+      "scenario": "The operations team at Gulmohar Logistics describes a new table in plain words. You want a PostgreSQL CREATE TABLE statement with sensible types and keys.",
+      "output": "One SQL statement in a code block",
+      "outputExample": "CREATE TABLE shipments (shipment_id BIGINT PRIMARY KEY, ...",
+      "samples": ["Shipments: an id, the customer it belongs to, pickup city, drop city, weight in kg with 2 decimals, booked time, status (booked, in transit, delivered, cancelled)", "Drivers: an id, full name, phone, licence number (unique), joining date, active or not"],
+      "hidden": ["Warehouses: id, name, city, capacity in pallets.", "Invoices: id, shipment, amount in rupees, paid or not.", "Routes: from city, to city, distance km.", "Events: shipment, event time, event type, notes.", "Vehicles: number plate unique, type, capacity tonnes.", "Ratings: shipment, stars 1 to 5, comment."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for CREATE TABLE",
+          "hint": "Ask for a CREATE TABLE statement.",
+          "concepts": [["create table", "ddl", "table definition"]]
+        },
+        {
+          "id": "types",
+          "text": "Asks for fitting data types",
+          "hint": "Ask for fitting types: numeric for money and weight, timestamp for times.",
+          "concepts": [["type", "types", "data type", "data types"], ["numeric", "decimal", "timestamp", "timestamptz", "date", "integer", "bigint"]]
+        },
+        {
+          "id": "keys",
+          "text": "Asks for primary and foreign keys",
+          "hint": "Ask for a primary key and foreign keys.",
+          "concepts": [["primary key", "pk"], ["foreign key", "fk", "references"]]
+        },
+        {
+          "id": "checks",
+          "text": "Asks for constraints",
+          "hint": "Ask for NOT NULL, UNIQUE or CHECK constraints where they fit.",
+          "concepts": [["not null", "unique", "check", "constraint", "constraints"]]
+        },
+        {
+          "id": "dialect",
+          "text": "Names the SQL dialect",
+          "hint": "Name the dialect: PostgreSQL.",
+          "concepts": [["postgres", "postgresql", "psql"]]
+        }
+      ],
+      "reference": "Write a PostgreSQL CREATE TABLE for this description: fitting data types (numeric for weight, timestamptz for times), a primary key, foreign keys, and NOT NULL, UNIQUE or CHECK constraints where they fit (status values).",
+      "refTokens": 47
+    },
+    {
+      "id": "de-e02",
+      "level": "easy",
+      "title": "Write a data dictionary entry",
+      "company": "Peacock Retail (a made-up retail chain)",
+      "scenario": "New joiners at Peacock Retail keep asking what columns mean. You paste a table's columns with sample values and want a data dictionary for the wiki.",
+      "output": "Table: Column | Type | Meaning | Example | Can be empty?",
+      "outputExample": "pay_md | text | payment mode (UPI, card, cash) | UPI | No",
+      "samples": ["Table orders: order_id 88123, store_cd BLR04, ord_dt 2025-06-01, amt 1450.00, pay_md UPI, ret_flg N", "Table customers: cust_id 5510, mob_hash a8f3..., city Pune, signup_src APP, is_dnd 1"],
+      "hidden": ["Table stores: store_cd, region, open_dt", "Table items: sku, mrp, gst_pct", "Table returns: ret_id, order_id, reason_cd", "Table staff: emp_id, role_cd", "Table promos: promo_id, start_dt, end_dt", "Table logs: ts, evt"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a data dictionary",
+          "hint": "Ask for a data dictionary.",
+          "concepts": [["data dictionary", "dictionary", "glossary", "column descriptions"]]
+        },
+        {
+          "id": "meaning",
+          "text": "Asks for the meaning of each column",
+          "hint": "Ask for the meaning of each column in plain words.",
+          "concepts": [["meaning", "means", "description", "describe", "what each"]]
+        },
+        {
+          "id": "guess",
+          "text": "Marks guesses",
+          "hint": "Say to mark meanings that are guesses from the name, so an owner can confirm.",
+          "concepts": [["guess", "guessed", "assumed", "assumption", "confirm", "to confirm", "unsure", "inferred"]]
+        },
+        {
+          "id": "null",
+          "text": "Asks if it can be empty",
+          "hint": "Ask whether each column can be empty (nullable).",
+          "concepts": [["nullable", "null", "nulls", "empty", "blank", "missing"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Write a data dictionary as a table: Column | Type | Meaning | Example | Can be empty? Give each meaning in plain words, and mark meanings that are guessed from the column name as (to confirm).",
+      "refTokens": 42
+    },
+    {
+      "id": "de-e03",
+      "level": "easy",
+      "title": "Write a query to find duplicate rows",
+      "company": "Banyan Health (a made-up health insurer)",
+      "scenario": "Banyan Health's claims table seems to have the same claim loaded twice. You describe the table and want a query that finds the duplicates and shows how many copies each has.",
+      "output": "One SQL query in a code block",
+      "outputExample": "SELECT member_id, claim_date, amount, COUNT(*) AS copies FROM claims GROUP BY ...",
+      "samples": ["Table claims(claim_id, member_id, claim_date, amount, loaded_at). A duplicate has the same member_id, claim_date and amount.", "Table payments(txn_ref, account_no, paid_on, amount). txn_ref should be unique."],
+      "hidden": ["Table visits(patient_id, visit_ts).", "Table leads(email, created_at).", "Table orders(order_id, line_no).", "Table events(event_id, payload).", "Table sms_log(phone, sent_at, template).", "Table stock(sku, store, date, qty)."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for SQL to find duplicates",
+          "hint": "Ask for a SQL query that finds duplicates.",
+          "concepts": [["sql", "query"], ["duplicate", "duplicates", "dupes", "repeated", "twice"]]
+        },
+        {
+          "id": "keys",
+          "text": "Names the columns that define a duplicate",
+          "hint": "Name the columns that define a duplicate.",
+          "concepts": [["same", "define", "defines", "identify", "key", "keys", "columns"]]
+        },
+        {
+          "id": "group",
+          "text": "Asks for GROUP BY with HAVING",
+          "hint": "Ask for GROUP BY with HAVING COUNT(*) > 1.",
+          "concepts": [["group by"], ["having", "count"]]
+        },
+        {
+          "id": "count",
+          "text": "Asks to show the number of copies",
+          "hint": "Ask to show how many copies each has.",
+          "concepts": [["how many", "copies", "count", "number of"]]
+        },
+        {
+          "id": "readonly",
+          "text": "Says not to delete anything",
+          "hint": "Say it must only find duplicates, not delete them.",
+          "concepts": [["not delete", "don't delete", "do not delete", "no delete", "read only", "read-only", "only find", "select only"]]
+        }
+      ],
+      "reference": "Write a SQL query that finds duplicate claims (same member_id, claim_date and amount) using GROUP BY with HAVING COUNT(*) > 1, showing how many copies each has. Select only; do not delete anything.",
+      "refTokens": 45
+    },
+    {
+      "id": "de-e04",
+      "level": "easy",
+      "title": "Explain a cron schedule",
+      "company": "Kingfisher Pay (a made-up payments startup)",
+      "scenario": "Kingfisher Pay's jobs are scheduled with cron expressions that nobody can read quickly. You paste one and want it in plain words, with the time zone made clear.",
+      "output": "One line: plain meaning, then (time zone)",
+      "outputExample": "Every day at 2:30 am (UTC; 8:00 am IST)",
+      "samples": ["30 2 * * *", "0 */4 * * 1-5"],
+      "hidden": ["15 18 1 * *", "0 0 * * 0", "*/10 * * * *", "0 9-18 * * 1-6", "0 0 31 2 *", "every day at 9"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to explain the cron expression",
+          "hint": "Ask it to explain the cron expression in plain words.",
+          "concepts": [["cron", "crontab", "schedule"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Ask for plain words.",
+          "concepts": [["plain", "simple", "everyday", "human", "words"]]
+        },
+        {
+          "id": "tz",
+          "text": "Asks about time zone",
+          "hint": "Ask it to state the time zone (UTC unless told) and IST if helpful.",
+          "concepts": [["time zone", "timezone", "utc", "ist"]]
+        },
+        {
+          "id": "invalid",
+          "text": "Says what to do with an invalid expression",
+          "hint": "Say to reply Invalid if the expression is wrong or never runs.",
+          "concepts": [["invalid", "not valid", "wrong", "never runs", "never run"], ["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous", "if the expression", "if it is"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Explain this cron expression in plain words on one line, assuming UTC, and add the IST time. If the expression is invalid or never runs, reply Invalid and why.",
+      "refTokens": 35
+    },
+    {
+      "id": "de-e05",
+      "level": "easy",
+      "title": "Infer a schema from a CSV sample",
+      "company": "Hibiscus Foods (a made-up FMCG company)",
+      "scenario": "Distributors send Hibiscus Foods CSV files with no schema. You paste the header and a few rows and want a schema you can load the file with.",
+      "output": "Table: Column | Type | Nullable | Note",
+      "outputExample": "inv_date | date | No | DD/MM/YYYY",
+      "samples": ["invoice_no,dist_code,inv_date,sku,qty,rate,gst\nINV-001,D044,03/06/2025,HF-201,12,45.50,5\nINV-002,D044,03/06/2025,HF-115,,30,12", "store,pin,last_order,balance\nSri Ram Stores,500081,2025-05-30,-1200\nLaxmi Mart,0560034,,0"],
+      "hidden": ["id,amount\n1,1e3", "date,qty\n2025-13-01,5", "name,phone\nA,9000000002", "a,b,c\n1,2", "flag\nY\nN\nyes", "code\n007\n12"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a schema",
+          "hint": "Ask for a schema for the file.",
+          "concepts": [["schema", "column types", "data types", "types"]]
+        },
+        {
+          "id": "dates",
+          "text": "Asks to state date formats",
+          "hint": "Ask it to state the date format it found (DD/MM/YYYY or ISO).",
+          "concepts": [["date format", "dd mm yyyy", "dd/mm/yyyy", "yyyy mm dd", "iso", "format of dates"]]
+        },
+        {
+          "id": "zeros",
+          "text": "Keeps codes with leading zeros as text",
+          "hint": "Say codes with leading zeros, like pin codes, must stay text.",
+          "concepts": [["leading zero", "leading zeros", "zero padded", "keep as text", "as string", "as text", "string"]]
+        },
+        {
+          "id": "null",
+          "text": "Asks which columns can be empty",
+          "hint": "Ask which columns can be empty.",
+          "concepts": [["nullable", "null", "nulls", "empty", "blank", "missing"]]
+        },
+        {
+          "id": "issues",
+          "text": "Asks to note problems seen",
+          "hint": "Ask it to note problems seen in the sample.",
+          "concepts": [["note", "notes", "problem", "problems", "issue", "issues", "flag", "odd", "anomaly"]]
+        }
+      ],
+      "reference": "Infer a schema for this CSV as a table: Column | Type | Nullable | Note. State the date format (DD/MM/YYYY or ISO), keep codes with leading zeros as text, and note any problems seen in the sample.",
+      "refTokens": 47
+    },
+    {
+      "id": "de-e06",
+      "level": "easy",
+      "title": "Write basic data quality checks",
+      "company": "Rosewood Insurance (a made-up insurer)",
+      "scenario": "Rosewood Insurance loads a policies table every night and bad rows sometimes reach reports. You describe the table and want a short list of checks to run after each load.",
+      "output": "Numbered list of 6 checks, each with the SQL condition that fails it",
+      "outputExample": "1. Null keys: WHERE policy_id IS NULL OR customer_id IS NULL",
+      "samples": ["Table policies(policy_id, customer_id, start_date, end_date, premium, status). About 20,000 new rows a night.", "Table agents(agent_id, branch, joined_on, email). About 50 new rows a week."],
+      "hidden": ["Table payments(txn_id, policy_id, amount, paid_on)", "Table claims(claim_id, policy_id, amount)", "Table branches(branch_id, city)", "Table leads(lead_id, phone)", "Table renewals(policy_id, due_date)", "Table rates(age_band, premium)"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for data quality checks",
+          "hint": "Ask for data quality checks.",
+          "concepts": [["quality", "dq", "checks", "validation", "validate", "tests"]]
+        },
+        {
+          "id": "kinds",
+          "text": "Names the main kinds of checks",
+          "hint": "Name checks for nulls, uniqueness, valid ranges and row counts.",
+          "concepts": [["null", "nulls", "not null", "missing"], ["unique", "uniqueness", "duplicate", "duplicates"], ["range", "ranges", "valid values", "negative", "row count", "volume"]]
+        },
+        {
+          "id": "sql",
+          "text": "Asks for a SQL condition per check",
+          "hint": "Ask for the SQL condition that fails each check.",
+          "concepts": [["sql", "query", "condition", "where"]]
+        },
+        {
+          "id": "logic",
+          "text": "Asks for a cross-column check",
+          "hint": "Ask for a cross-column check such as end_date after start_date.",
+          "concepts": [["end date", "end_date", "after", "cross column", "cross-column", "start date", "start_date", "relationship"]]
+        },
+        {
+          "id": "count",
+          "text": "Sets 6 checks",
+          "hint": "Say 6 checks.",
+          "concepts": [["6"], ["check", "checks", "tests"]]
+        }
+      ],
+      "reference": "List 6 data quality checks for this table, each with the SQL WHERE condition that fails it: nulls in keys, unique ids, valid ranges (no negative premium), row count vs yesterday, and one cross-column check (end_date after start_date).",
+      "refTokens": 52
+    },
+    {
+      "id": "de-e07",
+      "level": "easy",
+      "title": "Choose a file format",
+      "company": "Pinecrest Analytics (a made-up analytics agency)",
+      "scenario": "Pinecrest Analytics stores client data in a data lake and new joiners ask which file format to use. You describe the use case and want one choice with a reason.",
+      "output": "One line: Format - reason",
+      "outputExample": "Parquet - columnar and compressed, so Spark reads only the columns it needs",
+      "samples": ["Daily 40 GB clickstream, queried by a few columns at a time with Spark", "Small config file edited by hand, 20 lines"],
+      "hidden": ["Logs streamed every second.", "Data sent to a client who uses Excel.", "Nested JSON from an API, read once.", "Table that needs updates and deletes.", "Images.", "1 MB lookup of city codes."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a file format",
+          "hint": "Ask it to choose a file format.",
+          "concepts": [["file format", "storage format", "parquet", "csv", "avro", "orc"]]
+        },
+        {
+          "id": "options",
+          "text": "Names the usual options",
+          "hint": "Name options: Parquet, CSV, JSON, Avro.",
+          "concepts": [["parquet", "orc"], ["csv", "json", "avro"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for a reason based on how it is read",
+          "hint": "Ask for a reason based on how the data is read (columns, size, by people or by Spark).",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale", "query", "queried", "access pattern"]]
+        },
+        {
+          "id": "columnar",
+          "text": "Mentions columnar storage and compression",
+          "hint": "Mention columnar storage or compression for big analytic data.",
+          "concepts": [["columnar", "column store", "compression", "compressed", "compress"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Choose a file format (Parquet, ORC, CSV, JSON or Avro) for this use case on one line, with a reason based on how it is read: size, columnar storage and compression, or people opening it.",
+      "refTokens": 49
+    },
+    {
+      "id": "de-e08",
+      "level": "easy",
+      "title": "Write a regex to parse a log line",
+      "company": "Chandan Cloud (a made-up hosting company)",
+      "scenario": "Chandan Cloud's web server logs are plain text. You paste a log line and want a regular expression that pulls out the fields you need.",
+      "output": "The regex on one line, then one line listing the named groups",
+      "outputExample": "^(?P<ip>\\S+) \\S+ \\S+ \\[(?P<time>[^\\]]+)\\] ...",
+      "samples": ["192.0.2.14 - - [12/Jun/2025:10:42:07 +0530] \"GET /api/orders?id=12 HTTP/1.1\" 200 512 0.084", "2025-06-12T10:42:07Z level=ERROR svc=billing msg=\"timeout calling bank\" latency_ms=3021"],
+      "hidden": ["Line with a missing size: '-'", "IPv6 address", "Line with spaces inside the path", "Status 304", "Empty line", "Line in a different format"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a regex",
+          "hint": "Ask for a regular expression.",
+          "concepts": [["regex", "regular expression", "pattern", "regexp"]]
+        },
+        {
+          "id": "named",
+          "text": "Asks for named groups",
+          "hint": "Ask for named groups for each field.",
+          "concepts": [["named group", "named groups", "named", "groups", "capture"]]
+        },
+        {
+          "id": "fields",
+          "text": "Names the fields to pull",
+          "hint": "Name the fields: IP, time, method, path, status, size.",
+          "concepts": [["ip", "address"], ["status", "status code"], ["path", "url", "endpoint"]]
+        },
+        {
+          "id": "edge",
+          "text": "Handles a missing value like a dash",
+          "hint": "Say a missing size written as '-' must still match.",
+          "concepts": [["dash", "missing", "optional", "empty"]]
+        },
+        {
+          "id": "lang",
+          "text": "Names the regex flavour",
+          "hint": "Name the flavour, like Python re.",
+          "concepts": [["python", "re module", "pcre", "java", "flavour", "flavor"]]
+        }
+      ],
+      "reference": "Write a Python re regex with named groups for ip, time, method, path, status, size and latency from this log line. A missing size written as a dash must still match. Then list the named groups on one line.",
+      "refTokens": 47
+    },
+    {
+      "id": "de-e09",
+      "level": "easy",
+      "title": "Turn a nested JSON into flat columns",
+      "company": "Bluebell Travels (a made-up travel agency)",
+      "scenario": "Bluebell Travels' booking API returns nested JSON. Analysts want one flat table. You paste a sample record and want the list of flat columns and how each is pulled out.",
+      "output": "Table: Column | JSON path | Type",
+      "outputExample": "customer_city | booking.customer.city | text",
+      "samples": ["{\"booking\": {\"id\": \"BK91\", \"created\": \"2025-06-01T09:12:00Z\", \"customer\": {\"id\": 77, \"city\": \"Kochi\"}, \"items\": [{\"type\": \"hotel\", \"amount\": 5400}, {\"type\": \"cab\", \"amount\": 900}]}}", "{\"user\": {\"id\": 5, \"prefs\": {\"lang\": \"hi\", \"notify\": true}}, \"tags\": [\"vip\", \"repeat\"]}"],
+      "hidden": ["Record with items empty.", "Record with customer missing.", "Amount as string \"5,400\".", "Extra field added.", "Deep nesting 5 levels.", "Array of arrays."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to flatten the JSON",
+          "hint": "Ask it to flatten the JSON into columns.",
+          "concepts": [["flatten", "flat", "unnest", "explode", "normalise", "normalize"]]
+        },
+        {
+          "id": "path",
+          "text": "Asks for the JSON path per column",
+          "hint": "Ask for the JSON path for each column.",
+          "concepts": [["path", "paths", "json path", "jsonpath", "key path"]]
+        },
+        {
+          "id": "arrays",
+          "text": "Says how to handle arrays",
+          "hint": "Say how to handle arrays: one row per item, or a separate child table.",
+          "concepts": [["array", "arrays", "list", "lists", "items"], ["row per", "one row", "child table", "separate table", "explode"]]
+        },
+        {
+          "id": "names",
+          "text": "Asks for snake_case names",
+          "hint": "Ask for snake_case column names.",
+          "concepts": [["snake case", "snake_case", "lowercase", "underscore", "naming"]]
+        },
+        {
+          "id": "missing",
+          "text": "Says what to do with missing keys",
+          "hint": "Say missing keys become NULL.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous", "missing key", "missing keys"], ["null", "nulls", "none", "empty"]]
+        }
+      ],
+      "reference": "Flatten this JSON into columns as a table: Column | JSON path | Type, with snake_case names. Arrays become one row per item in a child table. If a key is missing, the column is NULL.",
+      "refTokens": 44
+    },
+    {
+      "id": "de-e10",
+      "level": "easy",
+      "title": "Write a commit message for a pipeline change",
+      "company": "Mulberry Fintech (a made-up fintech)",
+      "scenario": "Mulberry Fintech's data team reviews every pipeline change through Git. You paste a short summary of what you changed and want a clean commit message.",
+      "output": "Subject line under 60 characters, blank line, then 2 to 4 bullets",
+      "outputExample": "Add txn_amount null check and move load to 3 am",
+      "samples": ["Changed: added a not-null check on txn_amount in the load job, moved the daily run from 1 am to 3 am because the source was late, fixed a typo in a column alias", "Changed: new table for UPI refunds, backfilled 90 days, updated docs"],
+      "hidden": ["Changed: formatting only.", "Changed: dropped an unused column.", "Changed: secret rotated in config.", "Changed: hotfix for a failing job.", "Changed: nothing, just testing.", "Changed: renamed 30 files."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a commit message",
+          "hint": "Ask for a commit message.",
+          "concepts": [["commit message", "commit", "git message"]]
+        },
+        {
+          "id": "subject",
+          "text": "Sets a short subject line",
+          "hint": "Ask for a subject line under 60 characters.",
+          "concepts": [["subject", "title", "summary line", "first line"], ["60", "characters", "chars", "short"]]
+        },
+        {
+          "id": "imperative",
+          "text": "Asks for the imperative mood",
+          "hint": "Ask for the imperative mood (Add, Fix, Move).",
+          "concepts": [["imperative", "add", "fix", "verb", "command form"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for why, not just what",
+          "hint": "Ask for why each change was made.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "secret",
+          "text": "Says to leave out secrets",
+          "hint": "Say not to include secrets or keys.",
+          "concepts": [["secret", "secrets", "key", "keys", "password", "passwords", "token", "credentials"]]
+        }
+      ],
+      "reference": "Write a commit message: a subject line under 60 characters in the imperative mood (Add, Fix, Move), a blank line, then 2 to 4 bullets saying what changed and why. Do not include secrets or keys.",
+      "refTokens": 47
+    },
+    {
+      "id": "de-e11",
+      "level": "easy",
+      "title": "Write an upsert for a daily load",
+      "company": "Tamarind Telecom (a made-up mobile operator)",
+      "scenario": "Tamarind Telecom gets a daily file of customer records where some are new and some are updates. You want a PostgreSQL statement that inserts new ones and updates existing ones.",
+      "output": "One SQL statement in a code block",
+      "outputExample": "INSERT INTO customers (...) SELECT DISTINCT ON (customer_id) ... ON CONFLICT (customer_id) DO UPDATE ...",
+      "samples": ["Target customers(customer_id PK, name, plan, city, updated_at). Staging stg_customers with the same columns.", "Target sim_cards(iccid PK, customer_id, status, updated_at). Staging stg_sims."],
+      "hidden": ["Staging has duplicate ids.", "Some staging rows are older than the target.", "Target has 50 million rows.", "Deletes come as status = 'deleted'.", "No primary key on target.", "Staging empty today."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an upsert",
+          "hint": "Ask for an upsert (insert or update).",
+          "concepts": [["upsert", "insert or update", "merge", "on conflict"]]
+        },
+        {
+          "id": "key",
+          "text": "Names the conflict key",
+          "hint": "Name the key used to match rows.",
+          "concepts": [["key", "primary key", "conflict", "match", "matching", "customer_id", "id"]]
+        },
+        {
+          "id": "newer",
+          "text": "Updates only when the incoming row is newer",
+          "hint": "Say update only when the incoming updated_at is newer.",
+          "concepts": [["newer", "later", "more recent", "updated_at", "greater than", "latest"]]
+        },
+        {
+          "id": "dupes",
+          "text": "Handles duplicates in staging",
+          "hint": "Say to keep one row per key from staging first.",
+          "concepts": [["duplicate", "duplicates", "dedupe", "dedup", "distinct on", "one row per", "row_number"]]
+        },
+        {
+          "id": "dialect",
+          "text": "Names PostgreSQL",
+          "hint": "Name the dialect: PostgreSQL.",
+          "concepts": [["postgres", "postgresql", "psql"]]
+        }
+      ],
+      "reference": "Write a PostgreSQL upsert from stg_customers into customers: keep one row per customer_id from staging first (DISTINCT ON, latest updated_at), INSERT ... ON CONFLICT (customer_id) DO UPDATE only when the incoming updated_at is newer.",
+      "refTokens": 51
+    },
+    {
+      "id": "de-e12",
+      "level": "easy",
+      "title": "Summarise a failed job log",
+      "company": "Arjuna Steel (a made-up steel maker)",
+      "scenario": "Arjuna Steel's nightly pipeline failed and the on-call engineer pastes the last lines of the log. You want a short triage note, not the whole log repeated.",
+      "output": "3 lines: What failed, Likely cause, First thing to try",
+      "outputExample": "What failed: load_orders could not connect to the database (OperationalError: Connection timed out)",
+      "samples": ["[02:10:05] task load_orders started\n[02:14:22] ERROR psycopg2.OperationalError: could not connect to server: Connection timed out\n[02:14:22] retry 3/3 failed", "[01:00:02] reading /data/in/sales_20250612.csv\n[01:00:02] FileNotFoundError: No such file or directory"],
+      "hidden": ["KeyError: 'region'", "MemoryError in pandas merge", "duplicate key value violates unique constraint", "Permission denied writing to /out", "No error, job just slow", "SSL certificate expired"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a triage note",
+          "hint": "Ask for a short triage summary of the failure.",
+          "concepts": [["triage", "diagnose", "summary", "summarise", "summarize", "root cause"]]
+        },
+        {
+          "id": "cause",
+          "text": "Asks for the likely cause",
+          "hint": "Ask for the most likely cause.",
+          "concepts": [["cause", "likely", "probable", "why it failed", "reason"]]
+        },
+        {
+          "id": "fix",
+          "text": "Asks for a first step to try",
+          "hint": "Ask for the first thing to try.",
+          "concepts": [["first", "next step", "try", "fix", "action"]]
+        },
+        {
+          "id": "evidence",
+          "text": "Asks to quote the key error line",
+          "hint": "Ask it to quote the key error line from the log.",
+          "concepts": [["quote", "error line", "exact error", "log line", "cite"]]
+        },
+        {
+          "id": "count",
+          "text": "Sets 3 lines",
+          "hint": "Say 3 lines.",
+          "concepts": [["3"], ["line", "lines"]]
+        }
+      ],
+      "reference": "Triage this log in 3 lines: what failed (quote the key error line), the likely cause, and the first thing to try.",
+      "refTokens": 29
+    },
+    {
+      "id": "de-e13",
+      "level": "easy",
+      "title": "Name tables and columns consistently",
+      "company": "Lemon Grove Foods (a made-up food company)",
+      "scenario": "Tables at Lemon Grove Foods have names like 'SalesData_Final2' and 'cust tbl'. You paste current names and want consistent new ones that follow one convention.",
+      "output": "Table: Old name | New name",
+      "outputExample": "SalesData_Final2 | fact_sales",
+      "samples": ["SalesData_Final2, cust tbl, OrderDtl, tmp_jan_report, ProductMASTER", "Columns: CustName, cust_mob, OrderDT, AMT_INR, isActive"],
+      "hidden": ["Table: Copy of orders", "Columns: Date, date2, DATE_FINAL", "Table: emp", "Columns: %discount", "Table: orders_2023_backup_old", "Columns: id"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for consistent names",
+          "hint": "Ask for new names that follow one naming convention.",
+          "concepts": [["naming", "rename", "names", "convention"]]
+        },
+        {
+          "id": "snake",
+          "text": "Asks for snake_case",
+          "hint": "Ask for lowercase snake_case.",
+          "concepts": [["snake case", "snake_case", "lowercase", "underscores", "underscore"]]
+        },
+        {
+          "id": "prefix",
+          "text": "Asks for layer prefixes or suffixes",
+          "hint": "Ask for prefixes such as dim_, fact_ or stg_.",
+          "concepts": [["prefix", "prefixes", "dim", "fact", "stg", "suffix"]]
+        },
+        {
+          "id": "units",
+          "text": "Asks to keep units and types clear",
+          "hint": "Ask for units or type hints in names, like amount_inr or is_active or _at for times.",
+          "concepts": [["unit", "units", "inr", "is active", "type hint", "type hints"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Rename these to one convention, as a table Old name | New name: lowercase snake_case, prefixes like dim_, fact_, stg_ for tables, and units or type hints in columns (amount_inr, is_active, order_at).",
+      "refTokens": 49
+    },
+    {
+      "id": "de-e14",
+      "level": "easy",
+      "title": "Explain a SQL query step by step",
+      "company": "Starling Bank (a made-up bank)",
+      "scenario": "A new analyst at Starling Bank inherited a long SQL query. You paste it and want it explained clause by clause in the order the database runs it.",
+      "output": "Numbered steps in execution order, one line each",
+      "outputExample": "1. FROM accounts: start with all accounts.",
+      "samples": ["SELECT branch, COUNT(*) AS n FROM accounts WHERE opened_on >= '2025-01-01' GROUP BY branch HAVING COUNT(*) > 100 ORDER BY n DESC LIMIT 5", "WITH t AS (SELECT customer_id, SUM(amount) s FROM txns GROUP BY 1) SELECT * FROM t WHERE s > 50000"],
+      "hidden": ["SELECT DISTINCT city FROM branches", "A query with a LEFT JOIN and a WHERE on the right table", "A window function query", "A query with a syntax error", "A 2-line query", "A query with UNION ALL"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to explain the query",
+          "hint": "Ask it to explain the SQL query.",
+          "concepts": [["explain", "explanation", "walk through", "describe"], ["sql", "query"]]
+        },
+        {
+          "id": "order",
+          "text": "Asks for execution order",
+          "hint": "Ask for the order the database runs it (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY).",
+          "concepts": [["execution order", "order it runs", "logical order", "runs", "executed", "from first"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Ask for plain words.",
+          "concepts": [["plain", "simple", "beginner", "no jargon"]]
+        },
+        {
+          "id": "traps",
+          "text": "Asks to point out traps",
+          "hint": "Ask it to point out traps, like a WHERE on a LEFT JOIN's right table.",
+          "concepts": [["trap", "traps", "gotcha", "mistake", "bug", "pitfall"]]
+        },
+        {
+          "id": "steps",
+          "text": "Asks for numbered steps",
+          "hint": "Ask for numbered steps.",
+          "concepts": [["numbered", "number each", "steps", "step"]]
+        }
+      ],
+      "reference": "Explain this SQL in plain words as numbered steps in the order the database runs it (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT), one line each. Point out any trap or bug.",
+      "refTokens": 46
+    },
+    {
+      "id": "de-e15",
+      "level": "easy",
+      "title": "Write a row count reconciliation query",
+      "company": "Coconut Grove Retail (a made-up retail chain)",
+      "scenario": "Coconut Grove Retail copies orders from the shop database to the warehouse every night. You want a query that compares daily counts and totals between source and target.",
+      "output": "One SQL query in a code block",
+      "outputExample": "WITH s AS (SELECT order_date, COUNT(*) n, SUM(amount) amt FROM src.orders ...)",
+      "samples": ["Source src.orders(order_id, order_date, amount). Target dw.fact_orders(order_id, order_date, amount). Check the last 7 days.", "Source src.payments(txn_id, paid_on, amount). Target dw.fact_payments. Check yesterday only."],
+      "hidden": ["Target has a soft delete flag.", "Amounts in paise in source, rupees in target.", "Time zones differ.", "Source has late updates.", "Only counts needed.", "Target partitioned by month."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a reconciliation query",
+          "hint": "Ask for a reconciliation query between source and target.",
+          "concepts": [["reconcile", "reconciliation", "compare", "match"], ["source"], ["target", "warehouse"]]
+        },
+        {
+          "id": "measures",
+          "text": "Compares counts and totals",
+          "hint": "Ask to compare row counts and amount totals.",
+          "concepts": [["count", "counts", "row count"], ["sum", "total", "totals", "amount"]]
+        },
+        {
+          "id": "byday",
+          "text": "Groups by day",
+          "hint": "Ask to group by day.",
+          "concepts": [["by day", "per day", "daily", "group by", "each day"]]
+        },
+        {
+          "id": "diff",
+          "text": "Shows only mismatches with the difference",
+          "hint": "Ask to show only days that differ, with the difference.",
+          "concepts": [["difference", "diff", "mismatch", "mismatches", "differ"]]
+        },
+        {
+          "id": "full",
+          "text": "Uses a full outer join so missing days show",
+          "hint": "Use a FULL OUTER JOIN so a day missing on either side shows.",
+          "concepts": [["full outer", "full join", "outer join", "missing day", "either side", "both sides"]]
+        }
+      ],
+      "reference": "Write a reconciliation query comparing source and target for the last 7 days: daily row counts and amount totals, grouped by day, with a FULL OUTER JOIN so missing days show. Return only days with a mismatch and the difference.",
+      "refTokens": 46
+    },
+    {
+      "id": "de-e16",
+      "level": "easy",
+      "title": "Mask personal data in a table",
+      "company": "Cardamom Health (a made-up clinic chain)",
+      "scenario": "Cardamom Health wants to share appointment data with an analytics vendor. You list the columns and want a plan for which to mask, hash, drop or keep.",
+      "output": "Table: Column | Action (Keep, Mask, Hash, Drop) | Reason",
+      "outputExample": "phone | Drop | personal, not needed for analysis",
+      "samples": ["Columns: patient_name, phone, email, dob, pin_code, doctor_id, visit_date, diagnosis_code, bill_amount", "Columns: employee_name, aadhaar_last4, salary, department, joining_date"],
+      "hidden": ["Column: free text notes", "Column: ip_address", "Column: age", "Column: city", "Column: device_id", "Column: blood_group"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the four actions",
+          "hint": "List the actions: Keep, Mask, Hash, Drop.",
+          "concepts": [["keep"], ["mask"], ["hash"], ["drop", "remove"]]
+        },
+        {
+          "id": "pii",
+          "text": "Asks to find personal data",
+          "hint": "Ask it to find personal data (PII).",
+          "concepts": [["pii", "personal", "personally identifiable", "sensitive", "identifiable"]]
+        },
+        {
+          "id": "join",
+          "text": "Keeps a hashed id for joins",
+          "hint": "Say to hash ids that are needed for joining, with a salt.",
+          "concepts": [["salt", "salted", "join", "joins", "joining", "consistent"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for a reason",
+          "hint": "Ask for a reason per column.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Classify each column as Keep, Mask, Hash or Drop in a table with a reason. Find all personal data (PII); hash ids needed for joining with a salt; generalise dates and pin codes where possible.",
+      "refTokens": 45
+    },
+    {
+      "id": "de-e17",
+      "level": "easy",
+      "title": "Write a bash one-liner to check files",
+      "company": "Lotuspath Couriers (a made-up courier firm)",
+      "scenario": "Lotuspath Couriers drops partner files in a folder each night. You want a bash one-liner that checks today's files arrived and are not empty.",
+      "output": "One bash command, then one line explaining it",
+      "outputExample": "n=$(find /data/inbox -name \"partner_*_$(date +%Y%m%d).csv\" -size +0 | wc -l); [ \"$n\" -eq 4 ] || exit 1",
+      "samples": ["Folder /data/inbox, files named partner_<code>_YYYYMMDD.csv, 4 partners expected", "Folder /data/inbox, files named returns_YYYYMMDD.json, 1 expected"],
+      "hidden": ["Files arrive compressed (.gz).", "Partner names have spaces.", "Folder has 10,000 old files.", "Need count of rows too.", "Date in file name is yesterday's.", "Run on a Mac."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a bash command",
+          "hint": "Ask for a bash command.",
+          "concepts": [["bash", "shell", "command", "one liner", "one-liner"]]
+        },
+        {
+          "id": "today",
+          "text": "Uses today's date",
+          "hint": "Use today's date in YYYYMMDD format.",
+          "concepts": [["today", "date", "yyyymmdd"]]
+        },
+        {
+          "id": "empty",
+          "text": "Checks files are not empty",
+          "hint": "Check that files are not empty (size above 0).",
+          "concepts": [["empty", "size", "zero", "0 bytes", "-s"]]
+        },
+        {
+          "id": "count",
+          "text": "Checks the expected count",
+          "hint": "Check the number of files against the expected count.",
+          "concepts": [["count", "expected", "how many", "number of"]]
+        },
+        {
+          "id": "exit",
+          "text": "Exits non-zero on failure",
+          "hint": "Say it must exit non-zero when the check fails, so a scheduler sees it.",
+          "concepts": [["exit", "non zero", "non-zero", "exit code", "fail", "fails"]]
+        }
+      ],
+      "reference": "Write a bash one-liner that counts today's partner files (YYYYMMDD from date) in /data/inbox that are not empty (-s) and exits non-zero if the count is not the expected 4. Then one line explaining it.",
+      "refTokens": 51
+    },
+    {
+      "id": "de-e18",
+      "level": "easy",
+      "title": "Pick a partition column",
+      "company": "Saffron Skies Airlines (a made-up airline)",
+      "scenario": "Saffron Skies Airlines' bookings table is huge and every query scans it all. You describe the table and how it is queried and want a partition choice.",
+      "output": "One line: Partition column and grain - reason",
+      "outputExample": "flight_date by month - most queries filter one month, so others are pruned",
+      "samples": ["Table bookings: 2 billion rows, columns booking_id, booked_at, flight_date, route, fare. Most queries filter on flight_date for one month.", "Table events: 300 million rows a day, columns event_ts, user_id, event_type. Queries filter on the last 3 days."],
+      "hidden": ["Table with 10,000 rows.", "Queries filter by route only.", "Partition by user_id suggested.", "Data arrives late by 5 days.", "Queries scan everything for ML training.", "Table stored as CSV."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a partition choice",
+          "hint": "Ask it to choose a partition column.",
+          "concepts": [["partition", "partitioning", "partitioned"]]
+        },
+        {
+          "id": "filter",
+          "text": "Ties the choice to how queries filter",
+          "hint": "Say the column should match how queries filter.",
+          "concepts": [["filter", "filters", "where", "queried", "query pattern", "pruning"]]
+        },
+        {
+          "id": "grain",
+          "text": "Asks for the grain such as day or month",
+          "hint": "Ask for the grain: day or month.",
+          "concepts": [["grain", "day", "daily", "month", "monthly", "granularity"]]
+        },
+        {
+          "id": "small",
+          "text": "Warns against too many small partitions",
+          "hint": "Warn against high-cardinality columns that create too many small partitions.",
+          "concepts": [["small files", "too many", "cardinality", "high cardinality", "tiny partitions", "small partitions"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Choose a partition column and grain (day or month) for this table on one line, based on how queries filter, and avoid high cardinality columns that create too many small partitions.",
+      "refTokens": 37
+    },
+    {
+      "id": "de-e19",
+      "level": "easy",
+      "title": "Write a dbt test block",
+      "company": "Mistral Paints (a made-up paint company)",
+      "scenario": "Mistral Paints uses dbt for its warehouse models. You describe a model's columns and want the schema.yml tests that should protect it.",
+      "output": "One YAML block for schema.yml",
+      "outputExample": "models:\n  - name: fct_orders",
+      "samples": ["Model fct_orders: order_id (unique id), customer_id (must exist in dim_customers), status (placed, shipped, delivered, returned), amount (never negative)", "Model dim_dealers: dealer_id, region (North, South, East, West), gst_no (unique when present)"],
+      "hidden": ["Model with a composite key.", "Column that can be null.", "Freshness needed.", "Model with 200 columns.", "Amount must be under 10 lakh.", "Test only on recent rows."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for dbt tests",
+          "hint": "Ask for dbt tests in schema.yml.",
+          "concepts": [["dbt"], ["test", "tests", "schema yml", "schema.yml", "yaml", "yml"]]
+        },
+        {
+          "id": "generic",
+          "text": "Names the built-in tests",
+          "hint": "Name the built-in tests: unique, not_null, relationships, accepted_values.",
+          "concepts": [["unique"], ["not null", "not_null"], ["relationships", "relationship", "accepted values", "accepted_values"]]
+        },
+        {
+          "id": "range",
+          "text": "Adds a range test",
+          "hint": "Add a range check for amount (for example, an expression test that amount is at least 0).",
+          "concepts": [["range", "expression", "negative", ">= 0", "at least 0", "min value", "accepted range"]]
+        },
+        {
+          "id": "cols",
+          "text": "Uses the given columns only",
+          "hint": "Say to use only the given columns.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data", "given columns", "these columns", "listed columns"]]
+        },
+        {
+          "id": "yaml",
+          "text": "Asks for YAML only",
+          "hint": "Ask for the YAML only.",
+          "concepts": [["yaml only", "only yaml", "only the yaml", "just the yaml", "nothing else", "no explanation", "yml only"]]
+        }
+      ],
+      "reference": "Write the dbt schema.yml tests for this model using only the given columns: unique and not_null on the id, relationships to the parent model, accepted_values for status, and a range test that amount is at least 0. YAML only, nothing else.",
+      "refTokens": 53
+    },
+    {
+      "id": "de-e20",
+      "level": "easy",
+      "title": "Write an incident update for stakeholders",
+      "company": "Opal Insurance (a made-up insurer)",
+      "scenario": "A pipeline at Opal Insurance failed and the morning sales dashboard is stale. You want a short status update for business users who do not know the tech details.",
+      "output": "Under 80 words: What is affected, Since when, What we are doing, Next update time",
+      "outputExample": "The sales dashboard is showing yesterday's numbers since 2 am today.",
+      "samples": ["Facts: policy load failed at 2 am, sales dashboard shows yesterday's numbers, fix in progress, expected by 11 am, finance report also affected", "Facts: claims data 3 hours late, source system slow, no data lost"],
+      "hidden": ["Facts: cause unknown.", "Facts: data was wrong for 2 days.", "Facts: fixed already.", "Facts: only one region affected.", "Facts: vendor outage.", "Facts: no ETA."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a status update",
+          "hint": "Ask for a status update for stakeholders.",
+          "concepts": [["status update", "update", "incident", "notice", "message"]]
+        },
+        {
+          "id": "impact",
+          "text": "Leads with business impact",
+          "hint": "Ask it to lead with what is affected for users.",
+          "concepts": [["impact", "affected", "affects", "what is affected"]]
+        },
+        {
+          "id": "next",
+          "text": "Asks for the next update time",
+          "hint": "Ask for when the next update will come.",
+          "concepts": [["next update", "eta", "expected", "when"]]
+        },
+        {
+          "id": "nojargon",
+          "text": "Asks for no technical jargon",
+          "hint": "Say no technical jargon.",
+          "concepts": [["no jargon", "non technical", "non-technical", "plain", "business users", "simple", "no tech"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (80 words)",
+          "hint": "Give a length limit: at most 80 words.",
+          "concepts": [["80"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write a status update for business users in under 80 words, no technical jargon: what is affected, since when, what we are doing, the ETA and when the next update comes. Use only the facts given.",
+      "refTokens": 45
+    },
+    {
+      "id": "de-m01",
+      "level": "medium",
+      "title": "Design a slowly changing dimension",
+      "company": "Rangoli Retail (a made-up retail chain)",
+      "scenario": "Rangoli Retail's customers change city and loyalty tier, and reports must show the tier at the time of each order. You want an SCD Type 2 design for the customer dimension.",
+      "output": "Table design (columns with types), then the load steps as numbered points",
+      "outputExample": "customer_key BIGINT surrogate key | customer_id TEXT | city | tier | valid_from DATE | valid_to DATE | is_current BOOLEAN",
+      "samples": ["Source customers(customer_id, name, city, tier, updated_at), daily snapshot, 4 million rows", "Source stores(store_id, manager, region, updated_at), changes a few times a year"],
+      "hidden": ["Name changes should not create history.", "Source sends deletes.", "Two changes on the same day.", "Late change arrives for last month.", "Source has no updated_at.", "Need current view only too."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for SCD Type 2",
+          "hint": "Ask for a Slowly Changing Dimension Type 2 design.",
+          "concepts": [["scd", "slowly changing"], ["type 2", "type2", "history", "versioned"]]
+        },
+        {
+          "id": "cols",
+          "text": "Names the history columns",
+          "hint": "Name valid_from, valid_to and is_current columns.",
+          "concepts": [["valid from", "valid_from", "effective from", "start date", "effective date"], ["valid to", "valid_to", "end date", "effective to"], ["is current", "is_current", "current flag", "current"]]
+        },
+        {
+          "id": "sk",
+          "text": "Asks for a surrogate key",
+          "hint": "Ask for a surrogate key separate from customer_id.",
+          "concepts": [["surrogate key", "surrogate", "sk", "customer_key"]]
+        },
+        {
+          "id": "tracked",
+          "text": "Says which columns create history",
+          "hint": "Say which columns create a new version (city, tier) and which just overwrite (name).",
+          "concepts": [["track", "tracked", "tracking", "which columns", "overwrite", "type 1"]]
+        },
+        {
+          "id": "steps",
+          "text": "Asks for load steps",
+          "hint": "Ask for numbered load steps: detect change, close old row, insert new row.",
+          "concepts": [["close", "expire", "end date"], ["insert", "new row", "new version"]]
+        }
+      ],
+      "reference": "Design an SCD Type 2 customer dimension: a surrogate key, valid_from, valid_to and is_current columns with types; track city and tier for history and overwrite name (Type 1). Then numbered load steps: detect changes, close (expire) the old row, insert a new version.",
+      "refTokens": 61
+    },
+    {
+      "id": "de-m02",
+      "level": "medium",
+      "title": "Write an Airflow DAG skeleton",
+      "company": "Kalpavriksha Agro (a made-up agri company)",
+      "scenario": "Kalpavriksha Agro runs three scripts in order every morning by hand. You want an Airflow DAG that runs them on a schedule with retries and alerts.",
+      "output": "One Python code block (Airflow 2 style), then 3 bullet notes",
+      "outputExample": "with DAG('mandi_prices', schedule='30 6 * * *', start_date=pendulum.datetime(2025, 1, 1, tz='Asia/Kolkata'), catchup=False) as dag:",
+      "samples": ["Steps: extract_mandi_prices.py, clean_prices.py, load_to_warehouse.py. Run 6:30 am IST daily. Alert email: data-team@example.com", "Steps: pull_weather, pull_soil, merge, publish; pull_weather and pull_soil can run in parallel. Run hourly."],
+      "hidden": ["Run only on weekdays.", "Backfill last 30 days.", "One step takes 2 hours.", "Step needs a password.", "Source sometimes late by 1 hour.", "Need to skip holidays."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an Airflow DAG",
+          "hint": "Ask for an Airflow DAG.",
+          "concepts": [["airflow", "dag"]]
+        },
+        {
+          "id": "schedule",
+          "text": "Sets a schedule with time zone",
+          "hint": "Ask for a schedule with the time zone (IST) and catchup off.",
+          "concepts": [["schedule", "cron", "schedule_interval"], ["ist", "time zone", "timezone", "asia kolkata", "utc"]]
+        },
+        {
+          "id": "retries",
+          "text": "Asks for retries and alerts",
+          "hint": "Ask for retries with a delay and an alert on failure.",
+          "concepts": [["retries", "retry"], ["alert", "email", "on failure", "on_failure_callback", "notify"]]
+        },
+        {
+          "id": "deps",
+          "text": "Asks for task dependencies",
+          "hint": "Ask for the dependencies between tasks (>> or parallel).",
+          "concepts": [["dependency", "dependencies", "depends", "order", "upstream", "downstream", "parallel"]]
+        },
+        {
+          "id": "secrets",
+          "text": "Keeps secrets out of code",
+          "hint": "Say to read secrets from Airflow connections or variables, never hard-code them.",
+          "concepts": [["secret", "secrets", "password", "passwords", "connection", "connections", "hard code", "hardcode", "hard-code", "credentials"]]
+        }
+      ],
+      "reference": "Write an Airflow 2 DAG: schedule 6:30 am IST (timezone Asia/Kolkata, catchup off), retries 2 with a 10 minute delay, email alert on failure, tasks in order with >> (parallel where allowed). Read secrets from Airflow connections, never hard-code them. Then 3 bullet notes.",
+      "refTokens": 68
+    },
+    {
+      "id": "de-m03",
+      "level": "medium",
+      "title": "Design a star schema",
+      "company": "Neelkamal Hotels (a made-up hotel chain)",
+      "scenario": "Neelkamal Hotels wants a warehouse for bookings so analysts stop joining 12 source tables. You list the source tables and the questions and want a star schema.",
+      "output": "Fact table(s) with grain and measures, then dimension tables with key columns",
+      "outputExample": "fact_booking_night: one row per room per night; measures: room_revenue, nights",
+      "samples": ["Sources: bookings, booking_rooms, guests, hotels, room_types, payments, channels. Questions: revenue by hotel and month, occupancy, channel mix, average daily rate.", "Sources: orders, order_items, menu_items, outlets, staff. Questions: sales by item and hour, staff performance."],
+      "hidden": ["Guests can change their names.", "A booking has many rooms.", "Payments in parts.", "Need daily occupancy snapshot.", "Cancelled bookings must be counted separately.", "Hotels move between regions."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a star schema",
+          "hint": "Ask for a star schema.",
+          "concepts": [["star schema", "dimensional model", "kimball", "fact and dimension", "facts and dimensions"]]
+        },
+        {
+          "id": "grain",
+          "text": "Asks for the grain of each fact",
+          "hint": "Ask for the grain of each fact table (one row per ...).",
+          "concepts": [["grain", "one row per", "granularity", "row represents"]]
+        },
+        {
+          "id": "measures",
+          "text": "Asks for measures",
+          "hint": "Ask for the measures in each fact.",
+          "concepts": [["measure", "measures", "metrics", "numeric"]]
+        },
+        {
+          "id": "dims",
+          "text": "Asks for dimensions with keys",
+          "hint": "Ask for dimensions with surrogate keys, including a date dimension.",
+          "concepts": [["dimension", "dimensions", "dim"], ["date", "calendar"], ["key", "keys", "surrogate"]]
+        },
+        {
+          "id": "questions",
+          "text": "Checks it answers the questions",
+          "hint": "Ask it to check each listed question can be answered.",
+          "concepts": [["question", "questions", "covers", "listed question"]]
+        }
+      ],
+      "reference": "Design a star schema: each fact table with its grain (one row per ...) and measures, then dimensions with surrogate keys including a date dimension. Check that every listed question can be answered.",
+      "refTokens": 38
+    },
+    {
+      "id": "de-m04",
+      "level": "medium",
+      "title": "Plan an incremental load",
+      "company": "Mayur Mobility (a made-up EV charging network)",
+      "scenario": "Mayur Mobility reloads its full charging sessions table every night and it now takes 4 hours. You want a plan to load only new and changed rows.",
+      "output": "Numbered steps, then a short note on edge cases",
+      "outputExample": "1. Read the last watermark from the control table.",
+      "samples": ["Source sessions(session_id, station_id, started_at, ended_at, kwh, updated_at), 60 million rows, about 200,000 new or updated a day", "Source api /v1/payments?since=<timestamp>, returns up to 1,000 rows per page"],
+      "hidden": ["Source clock 5 minutes behind.", "Rows deleted at source.", "Two runs overlap.", "Job fails halfway.", "Source has no updated_at.", "Historic corrections for last month."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an incremental load plan",
+          "hint": "Ask for an incremental load plan.",
+          "concepts": [["incremental", "delta", "only new", "changed rows", "cdc"]]
+        },
+        {
+          "id": "watermark",
+          "text": "Uses a high-water mark",
+          "hint": "Use a watermark (last loaded updated_at) stored after success.",
+          "concepts": [["watermark", "high water mark", "high-water mark", "last loaded", "checkpoint", "bookmark", "since"]]
+        },
+        {
+          "id": "overlap",
+          "text": "Re-reads a small overlap window",
+          "hint": "Re-read a small overlap window to catch late or clock-skewed rows.",
+          "concepts": [["overlap", "lookback", "look back", "buffer", "minus", "late"]]
+        },
+        {
+          "id": "idem",
+          "text": "Makes the load idempotent",
+          "hint": "Make the load idempotent with an upsert, so a rerun does not duplicate rows.",
+          "concepts": [["idempotent", "idempotency", "rerun", "re run", "upsert", "merge", "no duplicates"]]
+        },
+        {
+          "id": "deletes",
+          "text": "Handles deletes",
+          "hint": "Say how deletes are handled (soft delete flag or periodic full compare).",
+          "concepts": [["delete", "deletes", "deleted", "soft delete", "tombstone"]]
+        }
+      ],
+      "reference": "Plan an incremental load in numbered steps: read rows with updated_at after the stored watermark minus a 10 minute overlap, upsert (MERGE) so reruns are idempotent, save the new watermark only after success, and handle deletes with a soft delete flag or weekly full compare. Then edge cases.",
+      "refTokens": 63
+    },
+    {
+      "id": "de-m05",
+      "level": "medium",
+      "title": "Write a PySpark transformation",
+      "company": "Ashoka Electricals (a made-up electrical goods maker)",
+      "scenario": "Ashoka Electricals moves its daily sales job from pandas to PySpark. You describe the transformation and want PySpark DataFrame code, not SQL strings.",
+      "output": "One Python code block using the DataFrame API",
+      "outputExample": "from pyspark.sql import functions as F",
+      "samples": ["Input sales(invoice_id, dealer_id, sku, qty, price, invoice_ts) and dealers(dealer_id, state). Output: revenue and units by state and day, only qty > 0.", "Input events(user_id, event_ts, event_type). Output: first and last event time per user per day."],
+      "hidden": ["Dealers table is tiny.", "Null dealer_id rows.", "invoice_ts is a string.", "Output partitioned by day.", "Duplicate invoices.", "Skewed: one dealer has 40% of rows."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for PySpark code",
+          "hint": "Ask for PySpark DataFrame code.",
+          "concepts": [["pyspark", "spark"], ["dataframe", "data frame", "df", "code"]]
+        },
+        {
+          "id": "api",
+          "text": "Asks for the DataFrame API, not SQL strings",
+          "hint": "Say to use DataFrame functions (F.col, groupBy), not SQL strings.",
+          "concepts": [["f col", "functions", "groupby", "group by", "agg", "not sql", "no sql", "dataframe api"]]
+        },
+        {
+          "id": "join",
+          "text": "Asks for a broadcast join for the small table",
+          "hint": "Ask to broadcast the small dealers table in the join.",
+          "concepts": [["broadcast"]]
+        },
+        {
+          "id": "types",
+          "text": "Casts the timestamp properly",
+          "hint": "Ask to cast the timestamp and derive the date.",
+          "concepts": [["cast", "to_date", "to date", "to_timestamp", "timestamp"]]
+        },
+        {
+          "id": "write",
+          "text": "Writes partitioned output",
+          "hint": "Ask to write output as Parquet partitioned by date.",
+          "concepts": [["parquet", "partition", "partitionby", "partitioned", "write"]]
+        }
+      ],
+      "reference": "Write PySpark DataFrame API code (F.col, groupBy, agg; no SQL strings): filter qty > 0, broadcast join the small dealers table, cast invoice_ts with to_timestamp and derive the date, aggregate revenue and units by state and day, write Parquet partitioned by date.",
+      "refTokens": 60
+    },
+    {
+      "id": "de-m06",
+      "level": "medium",
+      "title": "Write a data contract",
+      "company": "Varuna Shipping (a made-up shipping company)",
+      "scenario": "The app team at Varuna Shipping keeps renaming fields in the events it sends, breaking your pipelines. You want a data contract both teams sign off on.",
+      "output": "Sections: Owner, Schema (field, type, required, meaning), Freshness, Quality rules, Change process",
+      "outputExample": "Owner: app platform team (contact: on-call lead)",
+      "samples": ["Event: container_scanned with container_no, port_code, scanned_at, scanner_id, status. About 2 million a day.", "Event: booking_created with booking_id, customer_id, amount, currency, created_at."],
+      "hidden": ["App team wants to add a field.", "A field will be removed next quarter.", "Field type changes from int to string.", "Events arrive 2 hours late.", "Nobody owns the event.", "PII in a free text field."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a data contract",
+          "hint": "Ask for a data contract.",
+          "concepts": [["data contract", "contract", "agreement", "sla"]]
+        },
+        {
+          "id": "schema",
+          "text": "Asks for the schema with required fields",
+          "hint": "Ask for the schema: field, type, required or not, meaning.",
+          "concepts": [["schema", "fields", "field"], ["required", "optional", "nullable", "mandatory"]]
+        },
+        {
+          "id": "fresh",
+          "text": "Asks for a freshness rule",
+          "hint": "Ask for a freshness target, like events within 15 minutes.",
+          "concepts": [["freshness", "fresh", "latency", "late", "within", "delay"]]
+        },
+        {
+          "id": "change",
+          "text": "Asks for a change process with notice",
+          "hint": "Ask for a change process: versioning and advance notice for breaking changes.",
+          "concepts": [["change process", "versioning", "version", "versions", "breaking", "notice", "deprecate", "deprecation"]]
+        },
+        {
+          "id": "owner",
+          "text": "Asks for an owner",
+          "hint": "Ask for a named owning team and contact by role.",
+          "concepts": [["owner", "owners", "owning", "ownership", "responsible"]]
+        }
+      ],
+      "reference": "Write a data contract for this event: owner team, schema (field, type, required or optional, meaning), freshness target, quality rules, and a change process with versioning and 30 days notice for breaking changes.",
+      "refTokens": 45
+    },
+    {
+      "id": "de-m07",
+      "level": "medium",
+      "title": "Plan a backfill safely",
+      "company": "Gandharva Music (a made-up music streaming app)",
+      "scenario": "A bug at Gandharva Music dropped half the plays for 45 days. The fix is in, and you now need to backfill the missing data without breaking reports.",
+      "output": "Numbered plan: Scope, Order, How, Checks, Communication, Rollback",
+      "outputExample": "1. Scope: fact_plays partitions 2025-04-01 to 2025-05-15.",
+      "samples": ["Table fact_plays partitioned by day; bug from 2025-04-01 to 2025-05-15; raw events kept for 90 days; dashboards read fact_plays hourly", "Table daily_revenue built from fact_orders; 10 days wrong due to a currency bug"],
+      "hidden": ["Raw data deleted after 30 days.", "Backfill takes 1 hour per day.", "Downstream ML model trained on the bad data.", "Finance already sent a report.", "Warehouse cost limit.", "Other jobs run at night."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a backfill plan",
+          "hint": "Ask for a backfill plan.",
+          "concepts": [["backfill", "back fill", "reprocess", "rerun", "re run"]]
+        },
+        {
+          "id": "partition",
+          "text": "Works partition by partition",
+          "hint": "Ask to rebuild partition by partition (day by day), overwriting each.",
+          "concepts": [["partition", "partitions", "day by day", "per day", "each day", "overwrite"]]
+        },
+        {
+          "id": "checks",
+          "text": "Asks for checks before and after",
+          "hint": "Ask for checks comparing counts before and after each day.",
+          "concepts": [["check", "checks", "validate", "validation", "compare", "reconcile"], ["count", "counts", "totals", "before and after"]]
+        },
+        {
+          "id": "comms",
+          "text": "Asks to tell downstream users",
+          "hint": "Ask to tell downstream users and owners of dashboards or models.",
+          "concepts": [["downstream", "notify", "communicate", "communication", "tell", "inform", "stakeholders"]]
+        },
+        {
+          "id": "rollback",
+          "text": "Asks for a rollback plan",
+          "hint": "Ask for a rollback plan, like keeping a copy of old partitions.",
+          "concepts": [["rollback", "roll back", "undo", "backup", "copy", "snapshot", "revert"]]
+        }
+      ],
+      "reference": "Plan the backfill as numbered steps: scope, rebuild partition by partition (overwrite each day), run outside peak hours, check counts before and after each day, notify downstream owners of dashboards and models, and a rollback plan (snapshot old partitions first).",
+      "refTokens": 51
+    },
+    {
+      "id": "de-m08",
+      "level": "medium",
+      "title": "Tune a slow Spark job",
+      "company": "Kaveri Textiles (a made-up textile exporter)",
+      "scenario": "Kaveri Textiles' nightly Spark job went from 20 minutes to 3 hours. You paste what the Spark UI shows and want likely causes and fixes, in order.",
+      "output": "Table: Symptom | Likely cause | Fix | How to confirm",
+      "outputExample": "One task runs 2 h 40 m | data skew on a hot key | enable AQE skew join or salt the key | task time and shuffle read per task",
+      "samples": ["Stage 4 (join orders with shipments): 199 tasks finish in 30 s, 1 task runs 2 h 40 m. Shuffle read 400 GB. Output 40,000 small files.", "Many tasks spill to disk; executors 4 GB; reading CSV not Parquet; 3 collect() calls in the code."],
+      "hidden": ["Join with a 5 MB lookup table.", "UDFs in Python everywhere.", "Default 200 shuffle partitions for 2 TB.", "Same table read 6 times.", "Garbage collection time 40%.", "Cluster shared with other jobs."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for tuning advice",
+          "hint": "Ask for causes and fixes for the slow job.",
+          "concepts": [["tune", "tuning", "optimise", "optimize", "speed up", "slow", "performance"]]
+        },
+        {
+          "id": "skew",
+          "text": "Names data skew",
+          "hint": "Name data skew (one task much slower) and a fix like salting or AQE.",
+          "concepts": [["skew", "skewed", "salting", "salt", "aqe", "adaptive"]]
+        },
+        {
+          "id": "files",
+          "text": "Names the small files problem",
+          "hint": "Name the small files problem and a fix like coalesce or repartition.",
+          "concepts": [["small files", "coalesce", "repartition", "compaction", "file size"]]
+        },
+        {
+          "id": "confirm",
+          "text": "Asks how to confirm each cause",
+          "hint": "Ask how to confirm each cause in the Spark UI.",
+          "concepts": [["confirm", "verify", "check", "spark ui", "evidence"]]
+        },
+        {
+          "id": "order",
+          "text": "Asks for most likely first",
+          "hint": "Ask to order by likely impact.",
+          "concepts": [["most likely", "impact", "order", "rank", "ranked", "priority", "first"]]
+        }
+      ],
+      "reference": "Find causes and fixes for this slow Spark job as a table: Symptom | Likely cause | Fix | How to confirm in the Spark UI, most likely impact first. Cover data skew (salting or AQE), shuffle partitions, spills, and small files (coalesce or repartition).",
+      "refTokens": 60
+    },
+    {
+      "id": "de-m09",
+      "level": "medium",
+      "title": "Design a Kafka topic",
+      "company": "Hamsa Payments (a made-up payments company)",
+      "scenario": "Hamsa Payments is moving transaction events to Kafka. You describe the event and the consumers and want a topic design that keeps order where it matters.",
+      "output": "Bullets: Topic name, Key, Partitions, Retention, Schema format, Consumer groups, Risks",
+      "outputExample": "- Topic: payments.status_changed.v1",
+      "samples": ["Event: payment_status_changed (txn_id, merchant_id, status, ts). 3,000 events/s at peak. Consumers: fraud (needs order per txn), ledger, analytics.", "Event: merchant_profile_updated, 50 events/min, consumers need the latest value per merchant."],
+      "hidden": ["One merchant sends 30% of events.", "Consumers need to replay 7 days.", "Schema will change.", "Events larger than 1 MB.", "Exactly-once needed for ledger.", "Need to delete a merchant's data on request."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a topic design",
+          "hint": "Ask for a Kafka topic design.",
+          "concepts": [["kafka", "topic", "topics", "stream"]]
+        },
+        {
+          "id": "key",
+          "text": "Picks a key that keeps order",
+          "hint": "Pick a message key that keeps order where needed (txn_id).",
+          "concepts": [["key", "message key", "partition key"], ["order", "ordering", "ordered", "sequence"]]
+        },
+        {
+          "id": "parts",
+          "text": "Sizes partitions",
+          "hint": "Size partitions from peak throughput, and note hot keys.",
+          "concepts": [["partition", "partitions"], ["throughput", "peak", "hot key", "hot keys", "per second", "skew"]]
+        },
+        {
+          "id": "retention",
+          "text": "Sets retention or compaction",
+          "hint": "Set retention for replay, or log compaction for latest-value topics.",
+          "concepts": [["retention", "compaction", "compacted", "retain"]]
+        },
+        {
+          "id": "schema",
+          "text": "Uses a schema registry with versions",
+          "hint": "Use a schema format with a registry and compatible changes (Avro or Protobuf).",
+          "concepts": [["schema registry", "registry", "avro", "protobuf", "compatibility", "compatible"]]
+        }
+      ],
+      "reference": "Design the Kafka topic as bullets: name, message key txn_id to keep order per transaction, partitions sized from peak throughput (watch hot keys), retention 7 days for replay (or compaction for latest-value topics), Avro with a schema registry and backward compatible changes, consumer groups, risks.",
+      "refTokens": 60
+    },
+    {
+      "id": "de-m10",
+      "level": "medium",
+      "title": "Write a runbook for a failing job",
+      "company": "Pushpak Rail Freight (a made-up freight company)",
+      "scenario": "Pushpak Rail Freight's on-call engineers are juniors and the wagon tracking load fails about once a week. You want a runbook they can follow at 3 am.",
+      "output": "Sections: Symptoms, Checks in order, Fixes, When to escalate, After the fix",
+      "outputExample": "Symptoms: alert 'wagon_positions_load failed' or dashboard older than 30 minutes.",
+      "samples": ["Job: wagon_positions_load, runs every 15 minutes, reads from a partner SFTP, writes to fact_wagon_positions. Common failures: SFTP timeout, empty file, duplicate file.", "Job: daily_revenue_build, runs 4 am, depends on 3 upstream jobs"],
+      "hidden": ["Partner changed file format.", "Disk full on the worker.", "Job succeeded but row count 0.", "Two runs at once.", "Password expired.", "Downstream dashboard shows stale data."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a runbook",
+          "hint": "Ask for a runbook.",
+          "concepts": [["runbook", "run book", "playbook", "sop", "on call guide"]]
+        },
+        {
+          "id": "order",
+          "text": "Asks for checks in order",
+          "hint": "Ask for numbered checks in the order to try.",
+          "concepts": [["in order", "order", "numbered", "step by step", "first"]]
+        },
+        {
+          "id": "cmds",
+          "text": "Asks for exact commands or queries",
+          "hint": "Ask for the exact commands or queries to run.",
+          "concepts": [["command", "commands", "query", "queries", "exact"]]
+        },
+        {
+          "id": "escalate",
+          "text": "Asks when to escalate",
+          "hint": "Ask when and to whom (by role) to escalate.",
+          "concepts": [["escalate", "escalation", "call", "page", "contact"]]
+        },
+        {
+          "id": "safe",
+          "text": "Warns against unsafe actions",
+          "hint": "Say which actions are unsafe without approval, like deleting data.",
+          "concepts": [["unsafe", "do not delete", "don't delete", "never delete", "approval", "without approval"]]
+        }
+      ],
+      "reference": "Write a runbook for this job: symptoms; numbered checks in order with the exact commands or queries; fixes for each common failure; when to escalate and to whom by role; after-fix steps. Mark actions that are unsafe without approval, such as deleting data.",
+      "refTokens": 53
+    },
+    {
+      "id": "de-m11",
+      "level": "medium",
+      "title": "Write a MERGE for SCD Type 2",
+      "company": "Indraprastha Finance (a made-up NBFC)",
+      "scenario": "Indraprastha Finance keeps branch history as SCD Type 2. You have today's staging table and want one SQL script that closes changed rows and inserts new versions.",
+      "output": "One SQL script in a code block with short comments",
+      "outputExample": "-- 1. Close changed current rows\nUPDATE dim_branch d SET valid_to = CURRENT_DATE, is_current = FALSE ...",
+      "samples": ["dim_branch(branch_key, branch_id, manager, region, valid_from, valid_to, is_current). Staging stg_branch(branch_id, manager, region). Track manager and region.", "dim_product(product_key, product_id, name, category, valid_from, valid_to, is_current). Track category only."],
+      "hidden": ["New branch not in dim.", "Branch closed (missing from staging).", "No changes today.", "Null region in staging.", "Two staging rows per branch.", "Run twice the same day."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for SQL for SCD Type 2",
+          "hint": "Ask for SQL that applies SCD Type 2 changes.",
+          "concepts": [["sql", "query", "merge"], ["scd", "type 2", "history"]]
+        },
+        {
+          "id": "close",
+          "text": "Closes the changed current row",
+          "hint": "Ask to close the current row: set valid_to and is_current false.",
+          "concepts": [["close", "expire", "end"], ["valid to", "valid_to", "is current", "is_current"]]
+        },
+        {
+          "id": "insert",
+          "text": "Inserts new versions and new keys",
+          "hint": "Ask to insert a new version for changed rows and a row for new ids.",
+          "concepts": [["insert"], ["new version", "new row", "new rows", "new ids", "new branch"]]
+        },
+        {
+          "id": "nulls",
+          "text": "Compares nulls safely",
+          "hint": "Ask to compare columns null-safely (IS DISTINCT FROM).",
+          "concepts": [["is distinct from", "null safe", "null-safe", "coalesce", "nulls"]]
+        },
+        {
+          "id": "idem",
+          "text": "Makes a same-day rerun safe",
+          "hint": "Say running it twice the same day must not create duplicate versions.",
+          "concepts": [["twice", "rerun", "re run", "idempotent", "idempotency", "no duplicate", "no duplicates"]]
+        }
+      ],
+      "reference": "Write a SQL script for SCD Type 2: close (expire) the current row where manager or region changed, using IS DISTINCT FROM for null-safe compare (set valid_to = today, is_current = false), then insert a new version for changed rows and new ids. Running it twice the same day must be idempotent. Short comments.",
+      "refTokens": 71
+    },
+    {
+      "id": "de-m12",
+      "level": "medium",
+      "title": "Ingest a paginated API",
+      "company": "Mohini Fashion (a made-up apparel brand)",
+      "scenario": "Mohini Fashion's marketplace partner offers an orders API with pages and rate limits. You want Python code that pulls all new orders reliably.",
+      "output": "One Python code block, then 3 bullets on design choices",
+      "outputExample": "token = os.environ['PARTNER_TOKEN']",
+      "samples": ["GET /v2/orders?updated_since=<iso>&page=<n>, 100 per page, header X-Next-Page, limit 5 requests/second, token in header Authorization", "GET /v1/returns?cursor=<c>, returns next_cursor or null, 429 when too fast"],
+      "hidden": ["API returns 500 sometimes.", "Token expires every hour.", "Page has duplicate orders.", "10 lakh orders backlog.", "Response schema changes.", "Timeouts after 30 seconds."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for API ingestion code",
+          "hint": "Ask for Python code to pull from the API.",
+          "concepts": [["api", "endpoint", "rest"], ["python", "code", "requests"]]
+        },
+        {
+          "id": "pages",
+          "text": "Handles pagination",
+          "hint": "Ask it to follow pages or cursors until there are no more.",
+          "concepts": [["pagination", "paginate", "page", "pages", "cursor", "next page", "next_cursor"]]
+        },
+        {
+          "id": "retry",
+          "text": "Retries with backoff on 429 and 5xx",
+          "hint": "Ask for retries with exponential backoff on 429 and 5xx errors.",
+          "concepts": [["retry", "retries"], ["backoff", "back off", "exponential", "429", "rate limit", "wait"]]
+        },
+        {
+          "id": "secret",
+          "text": "Reads the token from the environment",
+          "hint": "Say to read the token from an environment variable or secret store, not the code.",
+          "concepts": [["environment variable", "env var", "env", "os environ", "secret store", "secrets manager", "not hard code", "not hardcode"]]
+        },
+        {
+          "id": "state",
+          "text": "Saves progress for restarts",
+          "hint": "Ask to save progress (last updated_since) so a restart continues.",
+          "concepts": [["checkpoint", "watermark", "save progress", "resume", "restart", "state", "last updated"]]
+        }
+      ],
+      "reference": "Write Python (requests) to pull all orders from this API: follow pages until there is no next page, retry with exponential backoff on 429 and 5xx, read the token from an environment variable, and save a checkpoint (last updated_since) so a restart resumes. Then 3 bullets on design choices.",
+      "refTokens": 65
+    },
+    {
+      "id": "de-m13",
+      "level": "medium",
+      "title": "Write a dbt incremental model",
+      "company": "Saraswati Learning (a made-up edtech)",
+      "scenario": "Saraswati Learning's lesson events table grows by 5 crore rows a month and the dbt model rebuilds it fully. You want it rewritten as an incremental model.",
+      "output": "One SQL block for the dbt model with its config",
+      "outputExample": "{{ config(materialized='incremental', unique_key='event_id') }}",
+      "samples": ["Source: raw.lesson_events(event_id, user_id, lesson_id, event_type, event_ts, loaded_at). Model: fct_lesson_events, one row per event.", "Source: raw.quiz_attempts(attempt_id, user_id, score, attempted_at, updated_at), attempts can be re-scored later."],
+      "hidden": ["Late events up to 3 days.", "Duplicate event_ids in raw.", "Need full refresh once a quarter.", "Warehouse supports merge.", "Partition by day wanted.", "Column added to source."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a dbt incremental model",
+          "hint": "Ask for a dbt incremental model.",
+          "concepts": [["dbt"], ["incremental"]]
+        },
+        {
+          "id": "config",
+          "text": "Asks for config with unique_key",
+          "hint": "Ask for config(materialized='incremental', unique_key=...).",
+          "concepts": [["config", "materialized"], ["unique key", "unique_key"]]
+        },
+        {
+          "id": "filter",
+          "text": "Uses is_incremental with a filter",
+          "hint": "Use is_incremental() to filter only new rows from this.",
+          "concepts": [["is incremental", "is_incremental"], ["this", "max", "filter", "where"]]
+        },
+        {
+          "id": "late",
+          "text": "Adds a lookback for late events",
+          "hint": "Add a lookback window for late events (for example, 3 days).",
+          "concepts": [["lookback", "look back", "late", "3 days", "buffer", "overlap"]]
+        },
+        {
+          "id": "dedupe",
+          "text": "Removes duplicates in the source",
+          "hint": "Remove duplicate ids before merging.",
+          "concepts": [["dedupe", "dedup", "duplicate", "duplicates", "row_number", "qualify", "distinct"]]
+        }
+      ],
+      "reference": "Write a dbt incremental model: config(materialized='incremental', unique_key='event_id'); dedupe duplicate event_ids with row_number; inside is_incremental() filter loaded_at greater than max from this minus a 3 day lookback for late events.",
+      "refTokens": 53
+    },
+    {
+      "id": "de-m14",
+      "level": "medium",
+      "title": "Grant access with least privilege",
+      "company": "Garuda Insurance (a made-up insurer)",
+      "scenario": "Garuda Insurance has given everyone admin access to the warehouse. You list the teams and what they need, and want a role design and the GRANT statements.",
+      "output": "Table of roles and access, then PostgreSQL GRANT statements",
+      "outputExample": "Role | Schemas | Access\nanalyst_ro | marts | SELECT",
+      "samples": ["Teams: analysts (read marts), data engineers (read and write staging and marts), finance (read finance mart only), vendor (read one view with no PII)", "Teams: ML team (read features, write predictions schema), support (read customer view)"],
+      "hidden": ["A user leaves the company.", "Temporary access for an auditor.", "Service account for the pipeline.", "Analyst asks for write access.", "New schema added.", "PII columns in a shared table."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an access design",
+          "hint": "Ask for a role-based access design.",
+          "concepts": [["role", "roles", "rbac", "access"]]
+        },
+        {
+          "id": "least",
+          "text": "Asks for least privilege",
+          "hint": "Ask for least privilege: only what each team needs.",
+          "concepts": [["least privilege", "minimum", "minimal", "only what", "need to know"]]
+        },
+        {
+          "id": "grants",
+          "text": "Asks for GRANT statements",
+          "hint": "Ask for the GRANT statements.",
+          "concepts": [["grant", "grants"]]
+        },
+        {
+          "id": "pii",
+          "text": "Restricts PII through views",
+          "hint": "Ask to keep PII away from those who do not need it, through a view or column grants.",
+          "concepts": [["pii", "personal", "sensitive"], ["view", "views", "column", "columns", "mask", "masked"]]
+        },
+        {
+          "id": "users",
+          "text": "Grants to roles, not people",
+          "hint": "Say to grant to roles and add people to roles, not grant to users directly.",
+          "concepts": [["not users", "not to users", "not individual", "not directly", "add users", "membership", "member", "group"]]
+        }
+      ],
+      "reference": "Design role-based access with least privilege: a table of roles and what each can read or write, then PostgreSQL GRANT statements. Keep PII in a masked view for those who do not need it. Grant to roles and add people as members, not to users directly; revoke the current admin access.",
+      "refTokens": 61
+    },
+    {
+      "id": "de-m15",
+      "level": "medium",
+      "title": "Handle schema changes in a pipeline",
+      "company": "Vasuki Foods (a made-up dairy company)",
+      "scenario": "Vasuki Foods' supplier files change columns without warning: new columns appear, some are renamed, types change. You want a policy for how the pipeline reacts.",
+      "output": "Table: Change type | Pipeline action | Alert? then a short note on versioning",
+      "outputExample": "New column | allow, store as extra column | Yes, info",
+      "samples": ["Seen so far: a new column 'fat_pct' added; 'qty' renamed to 'quantity'; 'rate' changed from int to decimal", "Seen so far: a column dropped; column order changed; date format changed from DD-MM-YYYY to YYYY-MM-DD"],
+      "hidden": ["Column renamed and type changed together.", "Extra header row in file.", "Encoding changed.", "Required column missing.", "New column with PII.", "50 new columns at once."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a schema change policy",
+          "hint": "Ask for a policy for schema changes (schema drift).",
+          "concepts": [["schema change", "schema changes", "schema drift", "schema evolution"]]
+        },
+        {
+          "id": "kinds",
+          "text": "Covers added, removed, renamed and type changes",
+          "hint": "Cover added, removed, renamed and type-changed columns.",
+          "concepts": [["added", "new column"], ["removed", "dropped", "missing"], ["renamed", "rename"], ["type change", "type changes", "type changed", "types"]]
+        },
+        {
+          "id": "action",
+          "text": "Says what the pipeline does for each",
+          "hint": "Say what the pipeline does: allow, quarantine or fail.",
+          "concepts": [["allow", "accept", "pass"], ["quarantine", "fail", "stop", "reject", "block"]]
+        },
+        {
+          "id": "alert",
+          "text": "Asks when to alert",
+          "hint": "Ask which changes trigger an alert.",
+          "concepts": [["alert", "alerts", "notify", "warn", "warning"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Write a schema drift policy as a table: Change type | Pipeline action | Alert? Cover added, removed, renamed and type-changed columns, and date format changes; actions are allow, quarantine the file, or fail. Then a short note on versioning.",
+      "refTokens": 53
+    },
+    {
+      "id": "de-m16",
+      "level": "medium",
+      "title": "Write tests for a transform function",
+      "company": "Kamadhenu Dairy (a made-up dairy cooperative)",
+      "scenario": "Kamadhenu Dairy's pipeline has a Python function that cleans milk collection records, but no tests. You paste the function and want pytest tests.",
+      "output": "One pytest code block",
+      "outputExample": "def test_drops_rows_without_farmer_id():",
+      "samples": ["def clean(df): df = df.dropna(subset=['farmer_id']); df['litres'] = df['litres'].clip(lower=0); df['fat_pct'] = df['fat_pct'].round(1); return df.drop_duplicates(['farmer_id', 'date', 'shift'])", "def to_ist(ts_series): return pd.to_datetime(ts_series, utc=True).dt.tz_convert('Asia/Kolkata')"],
+      "hidden": ["Function reads a file directly.", "Function calls an API.", "Empty DataFrame input.", "Function mutates input.", "Function with random output.", "Function has no return."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for pytest tests",
+          "hint": "Ask for pytest tests.",
+          "concepts": [["pytest", "unit test", "unit tests", "tests"]]
+        },
+        {
+          "id": "cases",
+          "text": "Asks for one test per rule",
+          "hint": "Ask for one test per rule in the function.",
+          "concepts": [["each rule", "per rule", "one test per", "every rule", "each behaviour", "each behavior"]]
+        },
+        {
+          "id": "edge",
+          "text": "Asks for edge cases",
+          "hint": "Ask for edge cases like an empty DataFrame or nulls.",
+          "concepts": [["edge case", "edge cases", "empty", "null", "nulls", "nan"]]
+        },
+        {
+          "id": "small",
+          "text": "Uses small inline data",
+          "hint": "Ask for small inline DataFrames, no files or network.",
+          "concepts": [["inline", "small", "tiny", "no files", "no network", "fixture", "fixtures"]]
+        },
+        {
+          "id": "mutate",
+          "text": "Checks the input is not changed",
+          "hint": "Ask for a test that the input DataFrame is not changed.",
+          "concepts": [["mutate", "mutates", "mutation", "not changed", "unchanged", "copy", "original"]]
+        }
+      ],
+      "reference": "Write pytest tests for this function: one test per rule, edge cases (empty DataFrame, nulls), small inline DataFrames with no files or network, and a test that the original input is not changed.",
+      "refTokens": 42
+    },
+    {
+      "id": "de-m17",
+      "level": "medium",
+      "title": "Plan a CDC pipeline from a database",
+      "company": "Vimana Airways (a made-up airline)",
+      "scenario": "Vimana Airways wants seat bookings in the warehouse within 5 minutes instead of nightly. You want a plan for change data capture from the bookings database.",
+      "output": "Sections: Approach, Steps, Ordering and deletes, Initial load, Monitoring, Risks",
+      "outputExample": "Approach: log-based CDC from the WAL via a replication slot",
+      "samples": ["Source: PostgreSQL bookings DB, 40 tables, 2,000 changes/s at peak, logical replication allowed. Target: warehouse with merge support.", "Source: MySQL, binlog available, 5 tables needed"],
+      "hidden": ["DBA will not allow triggers.", "Table without primary key.", "Schema change during the day.", "Connector down for 2 hours.", "Need hard deletes reflected.", "Large table of 2 TB."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a CDC plan",
+          "hint": "Ask for a change data capture plan.",
+          "concepts": [["cdc", "change data capture"]]
+        },
+        {
+          "id": "log",
+          "text": "Reads from the database log",
+          "hint": "Say to read from the database log (WAL or binlog), not by querying tables.",
+          "concepts": [["wal", "binlog", "log based", "log-based", "transaction log", "logical replication", "replication slot"]]
+        },
+        {
+          "id": "snapshot",
+          "text": "Plans the initial snapshot",
+          "hint": "Plan the initial snapshot before streaming changes.",
+          "concepts": [["snapshot", "initial load", "bootstrap", "full load", "first load"]]
+        },
+        {
+          "id": "order",
+          "text": "Keeps order and handles deletes",
+          "hint": "Keep order per primary key and apply deletes.",
+          "concepts": [["order", "ordering", "sequence", "lsn"], ["delete", "deletes", "tombstone"]]
+        },
+        {
+          "id": "lag",
+          "text": "Monitors lag",
+          "hint": "Monitor replication lag against the 5 minute target.",
+          "concepts": [["lag", "latency", "delay", "behind"]]
+        }
+      ],
+      "reference": "Plan change data capture: read from the log (WAL logical replication or binlog), an initial snapshot first, keep order per primary key using LSN and apply deletes with merge, handle schema changes, monitor replication lag against the 5 minute target, and risks.",
+      "refTokens": 54
+    },
+    {
+      "id": "de-m18",
+      "level": "medium",
+      "title": "Reduce warehouse costs",
+      "company": "Mahanadi Mining (a made-up mining company)",
+      "scenario": "Mahanadi Mining's warehouse bill doubled in 3 months. You paste the top cost items and want a prioritised list of savings with effort and risk.",
+      "output": "Table: Change | Expected saving | Effort | Risk, highest saving first",
+      "outputExample": "Dashboard refresh every 5 minutes | high | low | users see data 1 hour old",
+      "samples": ["Top costs: dashboard refresh every 5 minutes scanning 2 TB; a SELECT * job on raw logs nightly; 14 copies of the same table for testing; compute left running all weekend", "Top costs: storage of 3 years of raw JSON never read; full rebuild of 10 models daily"],
+      "hidden": ["No query history available.", "Finance needs real-time data.", "Most cost from one analyst.", "Data must be kept 7 years by law.", "Cost per query unknown.", "Discount for reserved capacity."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for cost savings",
+          "hint": "Ask for ways to reduce warehouse cost.",
+          "concepts": [["cost", "costs", "spend", "bill", "savings", "saving"]]
+        },
+        {
+          "id": "ideas",
+          "text": "Names common fixes",
+          "hint": "Name fixes such as partitioning, auto-suspend, incremental models and selecting only needed columns.",
+          "concepts": [["partition", "partitioning", "pruning", "clustering"], ["auto suspend", "auto-suspend", "suspend", "schedule", "incremental", "select only", "select *"]]
+        },
+        {
+          "id": "cols",
+          "text": "Asks for effort and risk",
+          "hint": "Ask for effort and risk per change.",
+          "concepts": [["effort"], ["risk", "risks"]]
+        },
+        {
+          "id": "order",
+          "text": "Orders by saving",
+          "hint": "Ask to order by the biggest saving first.",
+          "concepts": [["highest", "biggest", "largest", "most"], ["saving", "savings", "first"]]
+        },
+        {
+          "id": "rules",
+          "text": "Respects legal retention",
+          "hint": "Say not to delete data that must be kept by law; archive to cheaper storage instead.",
+          "concepts": [["retention", "by law", "legal", "compliance", "archive", "cold storage", "cheaper storage"]]
+        }
+      ],
+      "reference": "List ways to cut warehouse cost as a table: Change | Expected saving | Effort | Risk, biggest saving first. Cover partitioning and pruning, select only needed columns instead of SELECT *, incremental models, auto-suspend compute, and archive old data to cheaper storage rather than deleting what must be kept by law.",
+      "refTokens": 63
+    },
+    {
+      "id": "de-m19",
+      "level": "medium",
+      "title": "Write a data lineage note",
+      "company": "Shakti Power (a made-up power distributor)",
+      "scenario": "Auditors at Shakti Power asked where the 'monthly billed units' number on the CEO report comes from. You paste the pipeline steps and want a clear lineage note.",
+      "output": "Numbered chain from source to report, each with table, transform and owner role",
+      "outputExample": "1. raw.readings - meter readings from the field app - owner: field systems team",
+      "samples": ["Steps: meter readings from field app into raw.readings; job clean_readings removes duplicates into stg.readings; dbt model fct_billing sums units per account per month; BI report CEO_Monthly reads mart.billing_summary", "Steps: tariff Excel uploaded monthly; joined in fct_billing; nobody owns the Excel"],
+      "hidden": ["One step undocumented.", "Two sources for the same number.", "Manual Excel step.", "Report filters out test accounts.", "Owner left the company.", "Formula changed in March."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a lineage note",
+          "hint": "Ask for a data lineage note.",
+          "concepts": [["lineage", "provenance", "where it comes from", "trace", "upstream"]]
+        },
+        {
+          "id": "chain",
+          "text": "Asks for source-to-report order",
+          "hint": "Ask for the chain in order from source to report.",
+          "concepts": [["source"], ["report", "dashboard"], ["order", "chain", "step", "steps", "from"]]
+        },
+        {
+          "id": "transform",
+          "text": "Asks what changes at each step",
+          "hint": "Ask what transform happens at each step (filters, joins, sums).",
+          "concepts": [["transform", "transformation", "transformations", "logic", "filter", "filters", "what happens"]]
+        },
+        {
+          "id": "owner",
+          "text": "Asks for an owner role per step",
+          "hint": "Ask for the owner role of each step.",
+          "concepts": [["owner", "owners", "owning", "responsible"]]
+        },
+        {
+          "id": "gaps",
+          "text": "Flags manual or unowned steps",
+          "hint": "Ask it to flag manual or unowned steps as audit risks.",
+          "concepts": [["manual", "unowned", "no owner", "gap", "gaps", "risk", "risks", "flag"]]
+        }
+      ],
+      "reference": "Write a lineage note for this number as numbered steps from source to report: table, the transform at each step (filters, joins, sums) and the owner role. Flag manual or unowned steps as audit risks.",
+      "refTokens": 44
+    },
+    {
+      "id": "de-m20",
+      "level": "medium",
+      "title": "Write a post-incident review",
+      "company": "Chitrakoot Bank (a made-up bank)",
+      "scenario": "A Chitrakoot Bank pipeline loaded duplicate transactions for 6 hours and a branch report overstated deposits. You paste the timeline and want a blameless post-incident review.",
+      "output": "Sections: Summary, Impact, Timeline, Root cause, What went well, Actions (owner role, due date)",
+      "outputExample": "Summary: duplicate transactions were loaded for 6 hours after a retry reloaded the same file.",
+      "samples": ["01:10 retry loaded the same file twice; 07:20 branch manager reports high deposits; 08:00 on-call finds duplicates; 09:30 fixed and report rerun; no unique constraint on txn_id", "Timeline: job skipped a day silently; found after 3 days by finance"],
+      "hidden": ["Cause still unknown.", "Same incident last month.", "Customer-facing app affected.", "Fix was a manual delete.", "On-call engineer was new.", "No alert fired."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a post-incident review",
+          "hint": "Ask for a post-incident review (postmortem).",
+          "concepts": [["post incident", "post-incident", "postmortem", "post mortem", "incident review", "rca"]]
+        },
+        {
+          "id": "blameless",
+          "text": "Asks for a blameless tone",
+          "hint": "Ask for a blameless tone: systems, not people.",
+          "concepts": [["blameless", "no blame", "not blame", "without blame", "systems not people"]]
+        },
+        {
+          "id": "cause",
+          "text": "Asks for root cause",
+          "hint": "Ask for the root cause, such as with 5 whys.",
+          "concepts": [["root cause", "5 whys", "five whys", "underlying cause"]]
+        },
+        {
+          "id": "actions",
+          "text": "Asks for actions with owners and dates",
+          "hint": "Ask for actions with an owner role and due date.",
+          "concepts": [["action", "actions", "action items"], ["owner", "owners", "due", "date", "deadline"]]
+        },
+        {
+          "id": "prevent",
+          "text": "Asks for prevention like constraints and alerts",
+          "hint": "Ask for prevention: a unique constraint, idempotent loads, alerts.",
+          "concepts": [["prevent", "prevention", "constraint", "idempotent", "alert", "alerts", "detection"]]
+        }
+      ],
+      "reference": "Write a blameless post-incident review: summary, impact, timeline, root cause (5 whys), what went well, and actions with owner role and due date, including prevention such as a unique constraint, idempotent loads and alerts.",
+      "refTokens": 50
+    },
+    {
+      "id": "de-h01",
+      "level": "hard",
+      "title": "Design a batch pipeline end to end",
+      "company": "Sarovar Pharmacies (a made-up pharmacy chain)",
+      "scenario": "Sarovar Pharmacies has 900 stores sending daily sales files and wants a reliable warehouse by next quarter. You want an end-to-end batch pipeline design a small team can run.",
+      "output": "Sections: Sources, Layers (raw, staging, marts), Orchestration, Data quality, Failure handling, Monitoring, Costs",
+      "outputExample": "Sources: store CSVs land in raw/sales/date=YYYY-MM-DD/ unchanged",
+      "samples": ["Sources: 900 store CSV files via SFTP by 1 am (some late), inventory API, supplier Excel monthly. Users: 40 analysts, CEO dashboard by 7 am.", "Sources: one POS database (read replica), loyalty app events. Users: marketing team, daily."],
+      "hidden": ["50 stores send files after 6 am.", "File formats differ by store software.", "Team of 2 engineers.", "Budget capped.", "Analysts need 3 years of history.", "PII in loyalty data."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a pipeline design",
+          "hint": "Ask for an end-to-end batch pipeline design.",
+          "concepts": [["pipeline", "architecture", "design"], ["end to end", "end-to-end", "batch", "full"]]
+        },
+        {
+          "id": "layers",
+          "text": "Asks for raw, staging and mart layers",
+          "hint": "Ask for layers: raw (unchanged), staging (cleaned), marts.",
+          "concepts": [["raw", "bronze", "landing"], ["staging", "silver", "clean", "cleaned"], ["mart", "marts", "gold", "serving"]]
+        },
+        {
+          "id": "dq",
+          "text": "Asks for quality checks with a gate",
+          "hint": "Ask for data quality checks that stop bad data before marts.",
+          "concepts": [["quality", "dq", "checks", "validation", "tests"], ["gate", "stop", "block", "quarantine", "before"]]
+        },
+        {
+          "id": "late",
+          "text": "Handles late files",
+          "hint": "Say how late files are handled: process what arrived, then reprocess late stores.",
+          "concepts": [["late", "missing files", "late arriving", "late-arriving", "reprocess", "partial"]]
+        },
+        {
+          "id": "idem",
+          "text": "Makes reruns safe",
+          "hint": "Say every step must be idempotent so reruns are safe.",
+          "concepts": [["idempotent", "idempotency", "rerun", "re run", "safe to rerun", "overwrite partition"]]
+        }
+      ],
+      "reference": "Design an end-to-end batch pipeline: sources, layers (raw unchanged, staging cleaned, marts), orchestration, data quality checks that gate bad data before marts, late files (load what arrived by 6 am, reprocess late stores), idempotent steps so reruns are safe, monitoring, and costs.",
+      "refTokens": 66
+    },
+    {
+      "id": "de-h02",
+      "level": "hard",
+      "title": "Design a real-time pipeline with exactly-once needs",
+      "company": "Dhanvantari Pay (a made-up wallet app)",
+      "scenario": "Dhanvantari Pay wants wallet balances shown to users within seconds of each transaction, and finance needs the ledger to never double count. You want a streaming design.",
+      "output": "Sections: Flow, Keys and ordering, Delivery guarantees, State and storage, Failure cases, Reconciliation",
+      "outputExample": "Flow: app writes events to a topic keyed by wallet_id",
+      "samples": ["Events: txn_created, txn_settled, txn_reversed; 8,000/s at peak; consumers: balance service, fraud, ledger warehouse", "Events: reward_points_earned and redeemed; 500/s; must match monthly statements"],
+      "hidden": ["Consumer crashes mid-batch.", "Duplicate event from producer retry.", "Reversal arrives before creation.", "Region outage.", "Late event 2 days old.", "Schema change on txn_created."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a streaming design",
+          "hint": "Ask for a real-time streaming design.",
+          "concepts": [["streaming", "real time", "real-time", "stream"]]
+        },
+        {
+          "id": "order",
+          "text": "Asks for keys that keep order",
+          "hint": "Ask for a key that keeps order per wallet.",
+          "concepts": [["key", "partition key"], ["order", "ordering", "per wallet", "per account"]]
+        },
+        {
+          "id": "exactly",
+          "text": "Handles exactly-once or idempotent writes",
+          "hint": "Ask for exactly-once or at-least-once with idempotent writes (dedupe by event id).",
+          "concepts": [["exactly once", "exactly-once", "at least once", "at-least-once"], ["idempotent", "dedupe", "dedup", "event id", "unique id"]]
+        },
+        {
+          "id": "failure",
+          "text": "Covers failure cases",
+          "hint": "Ask how crashes, retries and out-of-order events are handled.",
+          "concepts": [["crash", "crashes", "failure", "failures", "retry", "retries"], ["out of order", "late", "reorder", "before"]]
+        },
+        {
+          "id": "recon",
+          "text": "Asks for reconciliation",
+          "hint": "Ask for a daily reconciliation between the stream and the ledger.",
+          "concepts": [["reconcile", "reconciliation", "match", "compare"]]
+        }
+      ],
+      "reference": "Design a real-time streaming pipeline: flow, key by wallet id to keep order per wallet, at-least-once delivery with idempotent writes (dedupe by event id) for effectively exactly-once, state storage, failure cases (crash, retries, out of order or late events), and a daily reconciliation of stream totals vs the ledger.",
+      "refTokens": 72
+    },
+    {
+      "id": "de-h03",
+      "level": "hard",
+      "title": "Migrate a legacy pipeline",
+      "company": "Mahagiri Cement (a made-up cement company)",
+      "scenario": "Mahagiri Cement runs 140 stored procedures on an old database every night. Leadership wants them moved to a modern stack without breaking finance reports.",
+      "output": "Sections: Inventory, Order of migration, Parallel run, Validation, Cutover, Rollback, Risks",
+      "outputExample": "Inventory: list all 140 procedures with inputs, outputs and the reports that use them",
+      "samples": ["Old: 140 stored procedures, 3 hour run, 25 reports depend on them, 2 people know the logic. New: dbt plus Airflow on a cloud warehouse.", "Old: cron scripts in shell and Python on one server; new: orchestrated jobs"],
+      "hidden": ["One procedure nobody understands.", "Finance closes books on the 3rd.", "Reports must match to the rupee.", "Old server out of support in 6 months.", "Logic has hard-coded dates.", "Team learns dbt while migrating."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a migration plan",
+          "hint": "Ask for a migration plan.",
+          "concepts": [["migration", "migrate", "move", "replatform"]]
+        },
+        {
+          "id": "inventory",
+          "text": "Starts with an inventory and dependencies",
+          "hint": "Ask to start with an inventory and dependency map.",
+          "concepts": [["inventory", "catalogue", "catalog", "list all"], ["dependency", "dependencies", "lineage", "depends"]]
+        },
+        {
+          "id": "parallel",
+          "text": "Runs old and new in parallel",
+          "hint": "Ask for a parallel run of old and new.",
+          "concepts": [["parallel", "side by side", "shadow", "both"]]
+        },
+        {
+          "id": "validate",
+          "text": "Compares outputs exactly",
+          "hint": "Ask to compare outputs row by row or by totals before cutover.",
+          "concepts": [["compare", "comparison", "reconcile", "diff", "match"], ["row", "rows", "totals", "outputs", "to the rupee"]]
+        },
+        {
+          "id": "rollback",
+          "text": "Asks for cutover and rollback",
+          "hint": "Ask for a cutover and rollback plan.",
+          "concepts": [["rollback", "roll back", "fallback", "revert"]]
+        }
+      ],
+      "reference": "Write a migration plan: inventory of all procedures with a dependency map, migrate in order of dependencies and risk, a parallel run of old and new, compare outputs by rows and totals to the rupee, cutover after finance close, a rollback plan, and risks.",
+      "refTokens": 55
+    },
+    {
+      "id": "de-h04",
+      "level": "hard",
+      "title": "Design data quality monitoring for a platform",
+      "company": "Annapurna Grocers (a made-up online grocer)",
+      "scenario": "Annapurna Grocers has 300 tables and finds data issues only when the CEO spots a wrong number. You want a data quality monitoring design across the platform.",
+      "output": "Sections: What to check, Where checks run, Severity levels, Alerting and ownership, Dashboard, Rollout plan",
+      "outputExample": "What to check: freshness (hours since last load), volume (row count vs 7-day average)",
+      "samples": ["Platform: 300 tables, 60 critical; daily batch plus hourly orders; team of 5; past issues: stale data, duplicate orders, null city codes", "Platform: 40 tables, all daily, one owner"],
+      "hidden": ["Too many alerts last time, people ignored them.", "No owners for half the tables.", "Checks slow down the pipeline.", "Business wants a trust score.", "Seasonal spikes look like anomalies.", "Some checks need business rules."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for data quality monitoring",
+          "hint": "Ask for a data quality monitoring design.",
+          "concepts": [["quality", "dq"], ["monitor", "monitoring", "observability"]]
+        },
+        {
+          "id": "dims",
+          "text": "Covers freshness, volume, schema and validity",
+          "hint": "Cover freshness, volume, schema changes and validity rules.",
+          "concepts": [["freshness", "stale", "staleness"], ["volume", "row count", "counts"], ["schema", "validity", "nulls", "duplicates"]]
+        },
+        {
+          "id": "severity",
+          "text": "Asks for severity levels",
+          "hint": "Ask for severity levels: block the pipeline or just warn.",
+          "concepts": [["severity", "critical", "levels", "block", "blocking", "warn"]]
+        },
+        {
+          "id": "owner",
+          "text": "Assigns owners to alerts",
+          "hint": "Ask for an owner for each alert, to avoid alert fatigue.",
+          "concepts": [["owner", "owners", "ownership"], ["alert", "alerts", "fatigue", "noise"]]
+        },
+        {
+          "id": "rollout",
+          "text": "Starts with critical tables",
+          "hint": "Ask for a rollout starting with critical tables.",
+          "concepts": [["rollout", "roll out", "phase", "phased", "start with", "critical tables", "first"]]
+        }
+      ],
+      "reference": "Design data quality monitoring: checks for freshness, volume, schema changes and validity (nulls, duplicates); where checks run; severity levels (block the pipeline vs warn); an owner for every alert to avoid alert fatigue; a dashboard; a phased rollout starting with the 60 critical tables.",
+      "refTokens": 58
+    },
+    {
+      "id": "de-h05",
+      "level": "hard",
+      "title": "Design a lakehouse table layout",
+      "company": "Sindhu Ports (a made-up port operator)",
+      "scenario": "Sindhu Ports stores 5 years of container movement events and queries are slow and expensive. You want a table layout plan for the lake: format, partitioning, file sizes and maintenance.",
+      "output": "Sections: Format, Partitioning, File sizing, Clustering or sorting, Maintenance jobs, Expected gains",
+      "outputExample": "Format: Iceberg tables on Parquet",
+      "samples": ["Table movements: 12 billion rows, 300 million new a month, queries: by port and day, by container_no for tracking, monthly aggregates", "Table gate_logs: 80 million rows, mostly last 7 days queried"],
+      "hidden": ["Updates to last 3 days of data.", "GDPR-like delete requests.", "Thousands of tiny files from streaming.", "Analysts query by container_no only.", "Need time travel for audits.", "Storage cost matters."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a table layout plan",
+          "hint": "Ask for a table layout plan.",
+          "concepts": [["layout", "table design", "storage design", "organise", "organize"]]
+        },
+        {
+          "id": "format",
+          "text": "Picks an open table format",
+          "hint": "Pick an open table format with updates and time travel (Delta, Iceberg or Hudi) on Parquet.",
+          "concepts": [["delta", "iceberg", "hudi", "open table format", "table format"]]
+        },
+        {
+          "id": "partition",
+          "text": "Partitions by a low-cardinality date",
+          "hint": "Partition by date (day or month), not by high-cardinality ids.",
+          "concepts": [["partition", "partitioning", "partitioned"], ["date", "day", "month"]]
+        },
+        {
+          "id": "cluster",
+          "text": "Clusters or sorts for id lookups",
+          "hint": "Cluster, sort or Z-order by container_no for tracking lookups.",
+          "concepts": [["cluster", "clustering", "sort", "sorted", "z order", "z-order", "zorder", "bloom"]]
+        },
+        {
+          "id": "maint",
+          "text": "Plans compaction and cleanup",
+          "hint": "Plan compaction of small files and cleanup of old snapshots.",
+          "concepts": [["compaction", "compact", "optimize", "small files"], ["vacuum", "expire", "cleanup", "clean up", "snapshots", "retention"]]
+        }
+      ],
+      "reference": "Plan the table layout: an open table format (Delta or Iceberg) on Parquet for updates and time travel, partition by day of event date (not by container_no), Z-order or sort by container_no for lookups, target 256 MB files, compaction of small files and vacuum of expired snapshots, and expected gains.",
+      "refTokens": 68
+    },
+    {
+      "id": "de-h06",
+      "level": "hard",
+      "title": "Write a PII handling design",
+      "company": "Aarogya Diagnostics (a made-up lab chain)",
+      "scenario": "Aarogya Diagnostics stores patient test results and must follow data protection rules. You want a PII handling design for the data platform that auditors can check.",
+      "output": "Sections: Classification, Storage and encryption, Access, Masking, Retention and deletion, Audit",
+      "outputExample": "Classification: High = name, phone, address, test results",
+      "samples": ["Data: patient name, phone, address, age, test results, doctor notes; used by labs, billing, analytics and an outside research partner", "Data: employee records with salary and bank details"],
+      "hidden": ["Research partner wants raw data.", "Patient asks to delete their data.", "Logs contain phone numbers.", "Backups kept 1 year.", "Analysts copy data to laptops.", "New column added with PII."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a PII handling design",
+          "hint": "Ask for a PII handling design.",
+          "concepts": [["pii", "personal data", "sensitive data", "privacy"]]
+        },
+        {
+          "id": "classify",
+          "text": "Classifies columns by sensitivity",
+          "hint": "Ask to classify columns by sensitivity level.",
+          "concepts": [["classify", "classification", "tag", "tags", "sensitivity", "levels"]]
+        },
+        {
+          "id": "encrypt",
+          "text": "Asks for encryption and masking",
+          "hint": "Ask for encryption at rest and in transit, and masking for most users.",
+          "concepts": [["encrypt", "encryption", "encrypted"], ["mask", "masking", "pseudonymise", "pseudonymize", "tokenise", "tokenize", "hash"]]
+        },
+        {
+          "id": "access",
+          "text": "Asks for role-based access with audit logs",
+          "hint": "Ask for role-based access and audit logs of who read what.",
+          "concepts": [["access", "rbac", "role", "roles"], ["audit", "audit log", "logs", "logged"]]
+        },
+        {
+          "id": "delete",
+          "text": "Covers retention and deletion requests",
+          "hint": "Cover retention periods and deletion requests, including backups and logs.",
+          "concepts": [["retention", "delete", "deletion", "erase", "erasure", "right to be forgotten"]]
+        }
+      ],
+      "reference": "Write a PII handling design: classify columns by sensitivity level with tags; encryption at rest and in transit; masking or pseudonymisation for most users and the research partner; role-based access with audit logs; retention periods and deletion requests covering backups and logs.",
+      "refTokens": 52
+    },
+    {
+      "id": "de-h07",
+      "level": "hard",
+      "title": "Investigate a number that does not match",
+      "company": "Kalinga Motors (a made-up two-wheeler maker)",
+      "scenario": "At Kalinga Motors, the sales dashboard says 41,250 units for June and the finance report says 39,870. The CFO wants to know which is right by end of day.",
+      "output": "Sections: Hypotheses (ranked), Queries to run, Findings template, Answer for the CFO",
+      "outputExample": "Hypothesis 1: dashboard includes demo units; finance does not",
+      "samples": ["Dashboard: from fact_dispatch, counts dispatch date, includes dealer demo units. Finance: from ERP invoices, counts invoice date, excludes cancelled invoices.", "Dashboard: 1,200 more units than ERP; difference all in 2 states"],
+      "hidden": ["Time zone cut-off at month end.", "Duplicate rows after a backfill.", "Returns counted differently.", "Units vs vehicles with 2 parts.", "Dashboard cached from last week.", "Both wrong."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to investigate the mismatch",
+          "hint": "Ask it to investigate why the numbers differ.",
+          "concepts": [["investigate", "reconcile", "explain", "find out", "root cause"], ["differ", "difference", "mismatch", "gap", "do not match", "don't match"]]
+        },
+        {
+          "id": "defs",
+          "text": "Checks definitions first",
+          "hint": "Ask to compare definitions first: date used, what is counted, exclusions.",
+          "concepts": [["definition", "definitions", "date used", "counted", "exclusions", "excludes", "includes"]]
+        },
+        {
+          "id": "bridge",
+          "text": "Builds a bridge of the gap",
+          "hint": "Ask for a bridge that explains the gap step by step in units.",
+          "concepts": [["bridge", "walk", "waterfall", "step by step", "breakdown"]]
+        },
+        {
+          "id": "queries",
+          "text": "Asks for queries to run",
+          "hint": "Ask for the queries to run.",
+          "concepts": [["sql", "query", "queries"]]
+        },
+        {
+          "id": "cfo",
+          "text": "Asks for a short answer for the CFO",
+          "hint": "Ask for a short answer for the CFO: which number to use and why.",
+          "concepts": [["cfo", "executive", "short answer", "plain answer", "which number", "which is right"]]
+        }
+      ],
+      "reference": "Investigate why the numbers differ: compare definitions first (date used, what is counted, exclusions), rank hypotheses, give the SQL queries to run, build a bridge from 41,250 to 39,870 step by step in units, and a short answer for the CFO on which number to use.",
+      "refTokens": 63
+    },
+    {
+      "id": "de-h08",
+      "level": "hard",
+      "title": "Write a design doc for a feature store",
+      "company": "Kuber Credit (a made-up lending app)",
+      "scenario": "Kuber Credit's data scientists recompute the same features in many notebooks, and live scoring uses different code. You want a short design doc for a shared feature store.",
+      "output": "Sections: Problem, Goals and non-goals, Design (offline, online, registry), Point-in-time correctness, Ownership, Rollout",
+      "outputExample": "Problem: features are defined in many notebooks and again in the live API",
+      "samples": ["Today: 8 models, 300 features in notebooks, live API computes 40 features again in Java; mismatch caused a bad launch last quarter", "Today: 2 models, batch scoring only"],
+      "hidden": ["Online latency must be under 50 ms.", "Features with PII.", "Teams want to own their features.", "Backfills for 2 years.", "Budget for one engineer.", "Some features are real-time."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a design doc",
+          "hint": "Ask for a design document.",
+          "concepts": [["design doc", "design document", "rfc", "proposal"]]
+        },
+        {
+          "id": "goals",
+          "text": "Asks for goals and non-goals",
+          "hint": "Ask for goals and non-goals.",
+          "concepts": [["goals", "goal"], ["non goals", "non-goals", "out of scope", "not in scope"]]
+        },
+        {
+          "id": "parts",
+          "text": "Covers offline, online and a registry",
+          "hint": "Cover the offline store, online store and a feature registry.",
+          "concepts": [["offline"], ["online"], ["registry", "catalog", "catalogue", "definitions"]]
+        },
+        {
+          "id": "pit",
+          "text": "Asks for point-in-time correctness",
+          "hint": "Ask for point-in-time correct joins so training uses no future data.",
+          "concepts": [["point in time", "point-in-time", "as of", "time travel", "no future", "leakage"]]
+        },
+        {
+          "id": "skew",
+          "text": "Ensures one definition for training and serving",
+          "hint": "Ensure one feature definition serves training and live scoring (no skew).",
+          "concepts": [["skew", "training serving", "train serve", "same code", "one definition", "single definition", "consistent"]]
+        }
+      ],
+      "reference": "Write a design doc for a feature store: problem, goals and non-goals, design (offline store, online store, feature registry), point-in-time correct joins with no future data, one definition shared by training and serving to remove skew, ownership, and a rollout starting with one model.",
+      "refTokens": 59
+    },
+    {
+      "id": "de-h09",
+      "level": "hard",
+      "title": "Prepare a system design interview answer",
+      "company": "Trishul Commerce (a made-up e-commerce company)",
+      "scenario": "You are preparing for a data engineering interview where the case is about Trishul Commerce, a made-up online store. You want a structured answer you can practise aloud.",
+      "output": "Structure: Clarify, Requirements, High-level design, Deep dive, Trade-offs, Summary; under 300 words",
+      "outputExample": "Clarify: how many sellers and orders a day? Is 8 am IST a hard deadline?",
+      "samples": ["Case: 'Design a pipeline that shows sellers their daily sales and returns by 8 am.'", "Case: 'Design click tracking for 50 million events a day for product analytics.'"],
+      "hidden": ["Case: design a data warehouse for a food app.", "Case: dedupe user profiles across sources.", "Case: real-time fraud features.", "Case: migrate from nightly to hourly.", "Case: no case given.", "Case: log storage for 1 year."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a structured design answer",
+          "hint": "Ask for a structured system design answer.",
+          "concepts": [["system design", "design answer", "structured", "structure", "framework"]]
+        },
+        {
+          "id": "clarify",
+          "text": "Starts with clarifying requirements",
+          "hint": "Ask it to start by clarifying requirements: volume, latency, users.",
+          "concepts": [["clarify", "clarifying", "requirements", "questions"], ["volume", "latency", "scale", "users"]]
+        },
+        {
+          "id": "trade",
+          "text": "Asks for trade-offs",
+          "hint": "Ask for trade-offs, such as batch vs streaming.",
+          "concepts": [["trade off", "trade-off", "trade offs", "trade-offs", "tradeoff", "tradeoffs", "batch vs", "versus"]]
+        },
+        {
+          "id": "deep",
+          "text": "Asks for a deep dive on one part",
+          "hint": "Ask for a deep dive into one part, like data quality or late data.",
+          "concepts": [["deep dive", "deep-dive", "in depth", "detail"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (300 words)",
+          "hint": "Give a length limit: at most 300 words.",
+          "concepts": [["300"], ["word", "words"]]
+        }
+      ],
+      "reference": "Give a structured system design interview answer under 300 words: clarify requirements (volume, latency, users), high-level design, a deep dive into one part (late data or data quality), trade-offs such as batch vs streaming, and a 2-line summary.",
+      "refTokens": 53
+    },
+    {
+      "id": "de-h10",
+      "level": "hard",
+      "title": "Write a handover for a data platform",
+      "company": "Narmada Water Works (a made-up water utility)",
+      "scenario": "You are leaving Narmada Water Works' data team and a new engineer takes over the pipelines. You paste your notes and want a handover they can rely on from day one.",
+      "output": "Sections: Overview, Pipelines (schedule, inputs, outputs), Where things run, Alerts and runbooks, Known issues, Access to request, Contacts by role",
+      "outputExample": "Overview: 12 Airflow DAGs load meter readings and billing into the warehouse",
+      "samples": ["Notes: 12 Airflow DAGs; meter_readings hourly; billing nightly; warehouse marts for 3 dashboards; known issue: SFTP partner slow on Mondays; secrets in the vault; on-call rota weekly.", "Notes: 3 cron jobs on one VM; no tests; passwords in a .env file on the VM"],
+      "hidden": ["Notes: one DAG paused, nobody knows why.", "Notes: access granted to my user only.", "Notes: cost alert set to my email.", "Notes: undocumented manual step monthly.", "Notes: library pinned to an old version.", "Notes: test DAGs mixed with prod."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a handover document",
+          "hint": "Ask for a handover document.",
+          "concepts": [["handover", "hand over", "handoff", "transition", "knowledge transfer"]]
+        },
+        {
+          "id": "pipes",
+          "text": "Asks for each pipeline's schedule, inputs and outputs",
+          "hint": "Ask for each pipeline's schedule, inputs and outputs.",
+          "concepts": [["schedule", "schedules"], ["input", "inputs", "source", "sources"], ["output", "outputs", "target", "targets"]]
+        },
+        {
+          "id": "issues",
+          "text": "Asks for known issues and manual steps",
+          "hint": "Ask for known issues and manual steps.",
+          "concepts": [["known issue", "known issues", "issues"], ["manual", "manual step", "manual steps", "workaround", "workarounds"]]
+        },
+        {
+          "id": "personal",
+          "text": "Moves anything tied to one person",
+          "hint": "Ask to list things tied to one person (access, alerts to a personal email) to move to a team.",
+          "concepts": [["personal", "my user", "single person", "one person", "bus factor", "tied to"]]
+        },
+        {
+          "id": "secrets",
+          "text": "Says not to include secrets",
+          "hint": "Say not to include passwords or keys; point to where they are stored.",
+          "concepts": [["secret", "secrets", "password", "passwords", "key", "keys", "credential", "credentials"]]
+        }
+      ],
+      "reference": "Write a handover document: overview; each pipeline's schedule, inputs and outputs; where things run; alerts and runbooks; known issues and manual steps; access to request; contacts by role. List anything tied to one person (access, alerts to a personal email) to move to the team. Do not include passwords or keys; say where they are stored.",
+      "refTokens": 74
+    }
+  ]
+}

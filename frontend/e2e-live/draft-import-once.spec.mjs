@@ -3,7 +3,7 @@
 // when the account already has the same resume, and a later draft found in the same browser is only offered
 // ("Is it yours?"). An empty draft, or one that only holds the sample person, is never imported.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, TEST_PERSON, email, login, seed } from './helpers.mjs';
+import { API, PASSWORD, TEST_PERSON, email, login, seed, openBuildEditor } from './helpers.mjs';
 
 const GUEST = 'asuraa-builder-draft-v6';
 const names = (page) => page.evaluate(async (b) => (await (await fetch(`${b}/api/me/resumes`, { credentials: 'include' })).json()).map((r) => r.name).sort(), API);
@@ -50,9 +50,7 @@ test('a browser draft is imported once: not after a reload, a second tab, a sign
 
   // a different draft later in this browser: offered on the builder, never added by itself
   await putDraft(page, { ...draft, summary: 'Maths teacher with five years of classroom experience.' });
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(page.getByText(/was built on this phone before signing in\. Is it yours\?/)).toBeVisible();
   expect(await names(page)).toEqual(once);
   await page.getByRole('button', { name: 'Yes, add it to my account' }).click();

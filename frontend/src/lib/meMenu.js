@@ -274,6 +274,7 @@ export const TARGETS = [
   { to: '/me/practice/sql', label: 'Practice: SQL & data' },
   { to: '/me/practice/leaderboard', label: 'Practice: Leaderboard' },
   { to: '/me/practice/contests', label: 'Practice: Contests' },
+  { to: '/me/prep', label: 'Company prep' },
   { to: '/me/playground', label: 'Code playground' },
   { to: '/me/offer-check', label: 'Offer checker' },
   { to: '/me/feedback', label: 'Interview feedback' },
@@ -283,13 +284,13 @@ export const TARGETS = [
   { to: '/me/ats', label: 'ATS & job match' },
   { to: '/me/covers', label: 'Cover letters' },
   { to: '/me/certificates', label: 'Certificates' },
-  { to: '/jobs', label: 'Find jobs' },
-  { to: '/jobs?experience=fresher', label: 'Find jobs: Fresher' },
-  { to: '/jobs?jobType=internship', label: 'Find jobs: Internships' },
-  { to: '/jobs?workType=remote', label: 'Find jobs: Remote' },
-  { to: '/jobs?experience=fresher&workType=remote', label: 'Find jobs: Fresher, remote' },
-  { to: '/jobs?sort=match', label: 'Jobs for you' },
-  { to: '/jobs?saved=1', label: 'Saved jobs' },
+  { to: '/me/find-jobs', label: 'Find jobs' },
+  { to: '/me/find-jobs?experience=fresher', label: 'Find jobs: Fresher' },
+  { to: '/me/find-jobs?jobType=internship', label: 'Find jobs: Internships' },
+  { to: '/me/find-jobs?workType=remote', label: 'Find jobs: Remote' },
+  { to: '/me/find-jobs?experience=fresher&workType=remote', label: 'Find jobs: Fresher, remote' },
+  { to: '/me/find-jobs?sort=match', label: 'Jobs for you' },
+  { to: '/me/find-jobs?saved=1', label: 'Saved jobs' },
   { to: '/me/jobs', label: 'My applications' },
   { to: '/me/jobs?by=auto', label: 'Auto Apply results' },
   { to: '/me/auto-apply/v2', label: 'Auto Apply' },
@@ -306,6 +307,19 @@ export const TARGETS = [
   { to: '/me/help', label: 'Help & referral' },
 ];
 const TARGET_SET = new Set(TARGETS.map((t) => t.to));
+/** PR G: the job search moved inside the dashboard (/me/find-jobs). A shortcut Admin saved with the public address
+ * still counts and opens its dashboard copy (the server stores the new address on the next save; backend
+ * me_menu.py LEGACY_TARGETS: the same list). */
+export const LEGACY_TARGETS = {
+  '/jobs': '/me/find-jobs',
+  '/jobs?experience=fresher': '/me/find-jobs?experience=fresher',
+  '/jobs?jobType=internship': '/me/find-jobs?jobType=internship',
+  '/jobs?workType=remote': '/me/find-jobs?workType=remote',
+  '/jobs?experience=fresher&workType=remote': '/me/find-jobs?experience=fresher&workType=remote',
+  '/jobs?sort=match': '/me/find-jobs?sort=match',
+  '/jobs?saved=1': '/me/find-jobs?saved=1',
+};
+const newTarget = (to) => (Object.prototype.hasOwnProperty.call(LEGACY_TARGETS, to) ? LEGACY_TARGETS[to] : to);
 
 const hasControl = (s) => [...s].some((c) => { const n = c.charCodeAt(0); return n < 32 || n === 127; });
 const LINKISH = /(:\/\/|www\.|\b[a-z0-9-]+\.[a-z]{2,}\b|\b(?:https?|ftp|javascript|data|mailto|vbscript|file):)/i;
@@ -342,7 +356,7 @@ export function linkIssue(url) {
  * another website") an https link. */
 export function targetIssue(to, external) {
   if (external) return linkIssue(to);
-  return TARGET_SET.has(to) ? '' : 'Pick an nm7 page from the list.';
+  return TARGET_SET.has(newTarget(to)) ? '' : 'Pick an nm7 page from the list.';
 }
 export const isTarget = (to) => TARGET_SET.has(to);
 
@@ -366,7 +380,7 @@ export function extrasOf(admin) {
     .filter((i) => isObj(i) && typeof i.key === 'string' && ITEM_ID.test(i.key) && typeof i.name === 'string' && typeof i.to === 'string' && once(i.key))
     .filter((i) => !targetIssue(i.to, !!i.external)) // never trust a stored link blindly
     .slice(0, MAX_ITEMS)
-    .map((i) => ({ key: i.key, name: decodeName(i.name), icon: MENU_ICONS.includes(i.icon) ? i.icon : 'link', to: i.to, external: !!i.external, section: typeof i.section === 'string' ? i.section : LAST_GROUP }));
+    .map((i) => ({ key: i.key, name: decodeName(i.name), icon: MENU_ICONS.includes(i.icon) ? i.icon : 'link', to: i.external ? i.to : newTarget(i.to), external: !!i.external, section: typeof i.section === 'string' ? i.section : LAST_GROUP }));
   return {
     names: dict(a.names, (k) => !ITEM_ID.test(k)),
     groupNames: dict(a.groupNames, (k) => !SECTION_ID.test(k)),

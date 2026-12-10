@@ -6,6 +6,13 @@
 // /me/simple chunk (SimpleApp) and its static imports, plus the largest language's strings (pages.json and home.json). The resume questions
 // and the jobs screens load later, when they open; their sizes are printed too. A rough slow-3G time is printed
 // (400 kbit/s, 400 ms round trips: 3 round trips + the bytes).
+// Courses: the lesson page (/me/courses/<course>/<lesson>, LessonPage) on top of the main bundle, and the Excel lesson
+// files (the sheet drawing ExcelScene, the live sheet and its formula engine ExcelTryIt) on top of both, each under its
+// budget. The lesson page must never carry the Excel files, the .xlsx writer or the coding problems (several MB): every
+// lesson (SQL, DSA, Web, Excel) would wait for them. The sheet drawing must not carry the .xlsx writer (it loads on
+// Download). The course pages (a course's page, CoursePage, and the Courses list, CoursesHome, whose cards show each
+// course's progress) are checked the same way: under their budget, and never the coding problems or the Excel files
+// (the SQL course page once waited about 16 s for the 4.9 MB coding problems it never used).
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,6 +62,69 @@ export function measure() {
 
 export const NEW_HOME_BUDGET = 40 * 1024; // the page's own JavaScript on top of the main bundle, before the 3D
 
+// Courses (measured 9 Dec 2026: lesson page 71.3 KB, Excel files 18.8 KB; budgets about 15% above)
+export const LESSON_BUDGET = 82 * 1024;
+export const EXCEL_BUDGET = 22 * 1024;
+// the course page and the Courses list together, on top of the main bundle (measured 9 Dec 2026: 84.9 KB, most of it the
+// /me layout and the course words that every /me page and lesson share)
+export const COURSE_PAGE_BUDGET = 98 * 1024;
+// Words only these files have (they survive minifying): the formula engine, the .xlsx writer, the sheet drawing, the
+// coding problems.
+export const MARKERS = {
+  'the Excel formula engine': 'The formula ends too soon',
+  'the .xlsx writer': 'xl/worksheets/sheet1.xml',
+  'the Excel sheet drawing': '"xl-scene"',
+  'the coding problems': '"id":"arrays-e1"',
+};
+const EXCEL_FILE = /^(ExcelScene|ExcelTryIt|LiveSheet|xlsx)-[\w-]{8}\.js$/;
+const CODING_FILE = /^coding-[\w-]{8}\.js$/;
+
+/** What a set of built files must not hold: [why] for each file named like, or holding the words of, a forbidden one.
+ *  `read(f)` gives a file's text. */
+export function leaks(files, read, forbid) {
+  const out = [];
+  for (const f of files) {
+    if (forbid.includes('excel') && EXCEL_FILE.test(f)) out.push(`${f} (an Excel file)`);
+    if (forbid.includes('coding') && CODING_FILE.test(f)) out.push(`${f} (the coding problems)`);
+    const text = read(f);
+    for (const [what, word] of Object.entries(MARKERS)) {
+      const banned = what === 'the coding problems' ? forbid.includes('coding') : what === 'the .xlsx writer' ? forbid.includes('xlsx') || forbid.includes('excel') : forbid.includes('excel');
+      if (banned && text.includes(word)) out.push(`${f} holds ${what}`);
+    }
+  }
+  return out;
+}
+
+/** The lesson page and the Excel lesson files: { lesson, excel, xlsx, leaks: { lesson, excel } } (bytes gzipped). */
+export function measureCourses() {
+  const html = readFileSync(join(DIST, 'index.html'), 'utf8');
+  const entry = html.match(/<script[^>]+src="\/assets\/([\w.-]+\.js)"/)[1];
+  const files = readdirSync(ASSETS);
+  const one = (prefix) => {
+    const found = files.filter((f) => f.startsWith(prefix) && /^[A-Za-z]+-[\w-]{8}\.js$/.test(f));
+    if (found.length !== 1) throw new Error(`expected one ${prefix} chunk, found ${found.length}`);
+    return found[0];
+  };
+  const entryFiles = closure([entry]);
+  const lessonFiles = [...closure([one('LessonPage-')])].filter((f) => !entryFiles.has(f));
+  const shared = new Set([...entryFiles, ...lessonFiles]);
+  const scene = [...closure([one('ExcelScene-')])].filter((f) => !shared.has(f));
+  const excelFiles = [...closure([one('ExcelScene-'), one('ExcelTryIt-')])].filter((f) => !shared.has(f));
+  const sum = (list) => list.reduce((a, f) => a + gz(f), 0);
+  const read = (f) => readFileSync(join(ASSETS, f), 'utf8');
+  const courseFiles = [...closure([one('CoursePage-'), one('CoursesHome-')])].filter((f) => !entryFiles.has(f));
+  return {
+    lesson: sum(lessonFiles),
+    course: sum(courseFiles),
+    courseFiles: courseFiles.sort(),
+    excel: sum(excelFiles),
+    xlsx: sum(files.filter((f) => /^xlsx-[\w-]{8}\.js$/.test(f))),
+    lessonFiles: lessonFiles.sort(),
+    excelFiles: excelFiles.sort(),
+    leaks: { lesson: leaks(lessonFiles, read, ['excel', 'coding']), scene: leaks(scene, read, ['xlsx', 'coding']), course: leaks(courseFiles, read, ['excel', 'coding']) },
+  };
+}
+
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 export const slow3g = (bytes) => 3 * 0.4 + bytes / (400_000 / 8); // seconds
 
@@ -69,4 +139,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (m.newHome.page > NEW_HOME_BUDGET) { console.error('Over the new home page budget.'); process.exit(1); }
   if (m.telugu > BUDGET) console.warn('Telugu / Hindi is over 150 KB (not blocking: those languages are hidden on nm7.si).');
   if (m.english > BUDGET) { console.error('Over the Easy dashboard budget.'); process.exit(1); }
+  const c = measureCourses();
+  console.log(`Courses lesson page JavaScript (gzip, on top of the main bundle): ${kb(c.lesson)} (budget ${kb(LESSON_BUDGET)})`);
+  console.log(`  Excel lessons only, loaded with an Excel lesson: ${kb(c.excel)} (budget ${kb(EXCEL_BUDGET)}) · the .xlsx writer, on Download: ${kb(c.xlsx)}`);
+  console.log(`  Excel files: ${c.excelFiles.join(', ')}`);
+  console.log(`Courses course page and Courses list JavaScript (gzip, on top of the main bundle): ${kb(c.course)} (budget ${kb(COURSE_PAGE_BUDGET)}) · slow 3G ${slow3g(c.course).toFixed(1)} s`);
+  if (c.leaks.course.length) { console.error(`The course pages carry what only lessons or practice need: ${c.leaks.course.join('; ')}`); process.exit(1); }
+  if (c.course > COURSE_PAGE_BUDGET) { console.error('Over the course page budget.'); process.exit(1); }
+  if (c.leaks.lesson.length) { console.error(`The lesson page carries what only some lessons need: ${c.leaks.lesson.join('; ')}`); process.exit(1); }
+  if (c.leaks.scene.length) { console.error(`The Excel sheet drawing carries what loads later: ${c.leaks.scene.join('; ')}`); process.exit(1); }
+  if (c.lesson > LESSON_BUDGET) { console.error('Over the lesson page budget.'); process.exit(1); }
+  if (c.excel > EXCEL_BUDGET) { console.error('Over the Excel lesson budget.'); process.exit(1); }
 }

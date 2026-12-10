@@ -24,6 +24,7 @@ const Editor = ({ files, onChange }) => <textarea data-testid="editor-stub" valu
 const run = ({ lang, code, cases }) => {
   seen.code = code;
   seen.lang = lang;
+  seen.cases = cases.length;
   if (lang !== 'javascript') return { done: Promise.resolve({ status: 'soon' }), stop() {} };
   const fn = new Function(`${code}\nreturn ${camel(lesson.tryIt.fn)};`)();
   const out = cases.map((c) => {
@@ -58,17 +59,22 @@ describe('DSA Try it', () => {
     writePrefs({ ...DEFAULTS, lang: 'javascript' });
     const onSolved = vi.fn();
     show({ onSolved });
-    await click('cx-run');
+    await click('cx-run'); // Run: the shown tests only, nothing judged
+    expect(seen.cases).toBe(lesson.tryIt.tests.length);
+    expect(q('dx-case-0').dataset.ok).toBe('false');
+    expect(q('cx-try-hint')).toBeNull();
+    await click('cx-submit');
+    expect(seen.cases).toBe(lesson.tryIt.tests.length + lesson.tryIt.hidden.length);
     expect(q('dx-case-0').dataset.ok).toBe('false');
     expect(q('dx-case-0').textContent).toContain('-1');
     expect(q('cx-try-hint').textContent).toBe(lesson.tryIt.hints[0].text);
     expect(q('dx-hidden').textContent).toMatch(/^Hidden tests: \d of 5 passed\.$/);
     expect(q('cx-show-answer')).toBeNull();
-    await click('cx-run');
+    await click('cx-submit');
     await click('cx-show-answer');
     expect(q('editor-stub').value).toBe(lesson.tryIt.solution.javascript);
     expect(onSolved).not.toHaveBeenCalled();
-    await click('cx-run');
+    await click('cx-submit');
     expect(q('cx-try-right').textContent).toBe('Correct. Practise is open now.');
     expect(q('dx-tally').textContent).toBe('8 of 8 tests passed');
     expect(q('dx-hidden').textContent).toBe('Hidden tests: 5 of 5 passed.');
@@ -89,6 +95,24 @@ describe('DSA Try it', () => {
     expect(seen.lang).toBe('java');
     expect(q('dx-try-status').textContent).toContain('coming soon');
     expect(q('cx-try-right')).toBeNull();
+  });
+
+  it('the coding practice toolbar: language picker (only languages with a starter), Format, Reset and the view tools', async () => {
+    show();
+    expect([...q('dx-try-lang').options].map((o) => o.value)).toEqual(['python', 'javascript', 'java', 'cpp']);
+    await click('pp-more');
+    for (const id of ['cx-format', 'cx-reset', 'pp-dark', 'pp-font', 'pp-full', 'pp-layout-default', 'pp-focus']) expect(document.querySelector(`[data-testid="${id}"]`), id).toBeTruthy();
+    await act(async () => { document.querySelector('[data-testid="cx-reset"]').click(); });
+    expect(q('editor-stub').value).toBe(lesson.tryIt.starter.python);
+  });
+
+  it('offers C when a lesson has a C starter (Programming basics)', async () => {
+    const withC = { ...lesson, tryIt: { ...lesson.tryIt, starter: { ...lesson.tryIt.starter, c: 'int f(void) { return 0; }' } } };
+    writePrefs({ ...DEFAULTS, lang: 'c' });
+    show({ lesson: withC });
+    expect([...q('dx-try-lang').options].map((o) => o.value)).toContain('c');
+    expect(q('dx-try-lang').value).toBe('c');
+    expect(q('editor-stub').value).toBe('int f(void) { return 0; }');
   });
 
   it('Hint shows the lesson hint any time', async () => {

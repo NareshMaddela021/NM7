@@ -28,7 +28,9 @@ export function resetOverrides() { overrides = null; setOverrides(null); }
  *  { earned, at, lessons, quizzes, showOnJobProfile } }, reload }. Waits for the overrides too, so hidden lessons are
  *  never shown. */
 export function useLessons() {
-  const [state, setState] = useState({ loading: true, error: '', done: {}, quizzes: {}, certificates: {} });
+  // loading until the account's progress arrives: the pages show a skeleton, never "0 of 60" and Start first (the
+  // preview build reads this browser at once)
+  const [state, setState] = useState(() => (LIVE ? { loading: true, error: '', done: {}, quizzes: {}, certificates: {} } : { loading: false, error: '', done: local.get().done || {}, quizzes: {}, certificates: {} }));
   const load = useCallback(() => {
     if (!LIVE) { setState({ loading: false, error: '', done: local.get().done || {} }); return; }
     Promise.all([http('/api/me/lessons'), loadOverrides()]).then(([r]) => setState({ loading: false, error: '', done: r.done || {}, quizzes: r.quizzes || {}, certificates: r.certificates || {} }),

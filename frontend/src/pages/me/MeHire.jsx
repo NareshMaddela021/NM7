@@ -77,7 +77,7 @@ export default function MeHire() {
     return x;
   }, said || (on ? 'Saved: you are ready to join' : 'Turned off'));
   if (!s) return err ? <p className="error" role="alert">{err}</p> : <Skel cards={2} label="Loading" />;
-  if (!s.siteOn && !s.on) return <><MeHead title="Ready to join" /><Empty shape="handshake" title="Hiring now is switched off" action={<a href="/jobs" className="btn btn-signal">Find a job</a>}>Hiring now is switched off for the moment.</Empty></>;
+  if (!s.siteOn && !s.on) return <><MeHead title="Ready to join" /><Empty shape="handshake" title="Hiring now is switched off" action={<a href="/me/find-jobs" className="btn btn-signal">Find a job</a>}>Hiring now is switched off for the moment.</Empty></>;
   const tone = s.available ? 'b-success' : s.on ? 'b-warning' : 'b-neutral';
   const ring = s.available ? '' : s.on ? 'warn' : 'off';
   const ready = [

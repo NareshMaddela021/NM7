@@ -5,8 +5,8 @@ import { PASSWORD, adminLogin, email, seed } from './helpers.mjs';
 
 const PAGES = [
   ['Dashboard', '/admin'], ['Orders', '/admin/orders'], ['Experts', '/admin/experts'], ['Refunds & disputes', '/admin/refunds'],
-  ['Payments & invoices', '/admin/payments'], ['Customers & support', '/admin/customers'], ['Quality', '/admin/quality'],
-  ['Reports', '/admin/reports'], ['Settings & prices', '/admin/settings'], ['Automation', '/admin/automation'], ['Team & audit log', '/admin/team'],
+  ['Payments & invoices', '/admin/payments'], ['Users', '/admin/users'], ['Quality', '/admin/quality'],
+  ['Reports', '/admin/reports'], ['Settings & prices', '/admin/settings'], ['Automation', '/admin/automation'], ['Team and access', '/admin/team'],
 ];
 
 async function signIn(page) {

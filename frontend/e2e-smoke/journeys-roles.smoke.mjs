@@ -94,9 +94,10 @@ test.describe('journey seeker', () => {
     await r.visit(page, '/jobs');
     // desktop and phone run at the same time with the same demo account: each takes a different job
     const nth = ti.project.name.includes('phone') ? 1 : 0;
-    const href = await page.evaluate((n) => [...new Set([...document.querySelectorAll('a[href^="/jobs/"]')].map((a) => a.getAttribute('href')).filter((h) => /^\/jobs\/[^/?#]+$/.test(h)))][n], nth);
+    // a signed-in customer is taken to the job search inside the dashboard (/me/find-jobs, PR G): its links stay there
+    const href = await page.evaluate((n) => [...new Set([...document.querySelectorAll('a[href^="/jobs/"], a[href^="/me/find-jobs/"]')].map((a) => a.getAttribute('href')).filter((h) => /^(\/me\/find-jobs|\/jobs)\/[^/?#]+$/.test(h)))][n], nth);
     if (!href) { await r.fail(page, 'jobs list', 'no job link on /jobs'); r.finish(writes); return; }
-    const slug = href.split('/')[2];
+    const slug = href.split('/').pop();
     await r.visit(page, href, `job page ${href}`);
     await r.step(page, 'Save then unsave', async () => {
       const save = page.getByTestId('job-detail').getByRole('button', { name: /^(Save|Saved)\b/ });

@@ -145,10 +145,12 @@ def window(today: str, drive: str, start: str | None = None) -> tuple[str, int]:
     return first, length
 
 
-def step_lengths(length: int) -> list[int]:
-    """The four steps' days for a plan of `length` days (largest remainder of 7 / 8 / 7 / 8, each at least 1)."""
-    total = sum(w for _, _, w in STEPS)
-    raw = [length * w / total for _, _, w in STEPS]
+def step_lengths(length: int, weights: list[int] | None = None) -> list[int]:
+    """The steps' days for a plan of `length` days (largest remainder of the weights, 7 / 8 / 7 / 8 unless given, each
+    at least 1)."""
+    weights = weights or [w for _, _, w in STEPS]
+    total = sum(weights)
+    raw = [length * w / total for w in weights]
     out = [max(1, int(r)) for r in raw]
     order = sorted(range(len(raw)), key=lambda i: (-(raw[i] - int(raw[i])), i))
     i = 0
@@ -161,16 +163,24 @@ def step_lengths(length: int) -> list[int]:
     return out
 
 
-def plan(start: str, length: int, mock: dict[str, str]) -> dict[str, Any]:
+def default_steps() -> list[tuple[str, str, int, list[tuple[str, str, str, int]], tuple[str, str, str, int]]]:
+    """nm7's standard plan as steps: (key, title, weight, rotation, checkpoint)."""
+    return [(key, title, w, ROTATION[key], CHECKPOINT[key]) for key, title, w in STEPS]
+
+
+def plan(start: str, length: int, mock: dict[str, str], steps: list[tuple] | None = None) -> dict[str, Any]:
     """{days: [{day, date, week, step, kind, title, link, minutes, milestone}], milestones: [{day, date, step, n,
-    title}]} for `length` days from `start`."""
+    title}]} for `length` days from `start`. steps: another plan's steps (a company prep pack's four weeks,
+    app/prep/rules.sprint_steps), else nm7's standard plan."""
+    steps = steps or default_steps()
     days: list[dict[str, Any]] = []
     milestones: list[dict[str, Any]] = []
     n = 0
-    for s, ((key, title, _), size) in enumerate(zip(STEPS, step_lengths(length), strict=True)):
+    sizes = step_lengths(length, [w for _, _, w, _, _ in steps])
+    for s, ((key, title, _, rotation, checkpoint), size) in enumerate(zip(steps, sizes, strict=True)):
         for i in range(size):
             last = i == size - 1
-            kind, text, link, minutes = CHECKPOINT[key] if last else ROTATION[key][i % len(ROTATION[key])]
+            kind, text, link, minutes = checkpoint if last else rotation[i % len(rotation)]
             n += 1
             day = _shift(start, n - 1)
             days.append({

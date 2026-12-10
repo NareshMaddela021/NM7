@@ -64,6 +64,8 @@ async function mount(id = 'sql-select-e1') {
   await flush(); await flush();
 }
 const $ = (t) => host.querySelector(`[data-testid="${t}"]`);
+/** A tool in the toolbar's More panel: opens the panel first when it is shut. */
+const tool = (t) => { if (!$(t)) act(() => $('pp-more').click()); return $(t); };
 afterEach(() => { act(() => root?.unmount()); host?.remove(); root = null; passed.mockClear(); submitted.mockClear(); setCode.mockClear(); runSql.mockClear(); solvedIds = []; subs = []; localStorage.clear(); });
 const pickDialect = async (id) => {
   await act(async () => { const sel = $('sq-dialect'); sel.value = id; sel.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -265,44 +267,45 @@ describe('SQL Debug and Compare', () => {
 });
 
 describe('SQL editor tools', () => {
-  it('has the coding page tools: Format, Reset, Dark, font size, Full screen, Layouts, Focus mode', async () => {
+  it('has the coding page tools in the More menu: Format, Reset, Dark, font size, Full screen, Layouts, Focus mode', async () => {
     await mount();
-    for (const t of ['sq-format', 'sq-reset', 'pp-dark', 'pp-font', 'pp-full', 'pp-layouts', 'pp-focus']) expect($(t)).not.toBeNull();
+    expect($('sq-format')).toBeNull(); // the toolbar is one row: the dialect and More
+    for (const t of ['sq-format', 'sq-reset', 'pp-dark', 'pp-font', 'pp-full', 'pp-layout-default', 'pp-focus']) expect(tool(t)).not.toBeNull();
   });
   it('Format tidies the SQL and keeps string literals as typed', async () => {
     codes = { sql: "select name from customers where city = 'pune  east'" };
     await mount();
-    act(() => $('sq-format').click());
+    tool('sq-format'); act(() => $('sq-format').click());
     expect(setCode).toHaveBeenCalledWith('sql', "SELECT name\nFROM customers\nWHERE city = 'pune  east'\n");
     expect($('sq-note').textContent).toContain('Formatted');
   });
   it('Format says so when the SQL is already tidy', async () => {
     codes = { sql: 'SELECT name\nFROM customers\n' };
     await mount();
-    act(() => $('sq-format').click());
+    tool('sq-format'); act(() => $('sq-format').click());
     expect(setCode).not.toHaveBeenCalled();
     expect($('sq-note').textContent).toBe('Your SQL is already tidy.');
   });
   it('Dark and font size are remembered like on the coding page', async () => {
     codes = { sql: 'SELECT 1;' };
     await mount();
-    act(() => $('pp-dark').click());
-    await act(async () => { const sel = $('pp-font'); sel.value = '18'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+    tool('pp-dark'); act(() => $('pp-dark').click());
+    tool('pp-font'); await act(async () => { const sel = $('pp-font'); sel.value = '18'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(host.querySelector('.sq-editor').className).toContain('dark');
     act(() => root.unmount()); host.remove();
     await mount();
-    expect($('pp-dark').textContent).toBe('Light');
+    expect(tool('pp-dark').textContent).toBe('Light');
     expect($('pp-font').value).toBe('18');
   });
   it('Focus mode hides the question; Layouts offers Default, Side by side, Note-taking and Debug', async () => {
     codes = { sql: 'SELECT 1;' };
     await mount();
-    act(() => $('pp-focus').click());
+    tool('pp-focus'); act(() => $('pp-focus').click());
     expect($('sq-text')).toBeNull();
     expect($('sq-workspace').dataset.focus).toBe('1');
-    act(() => $('pp-focus').click());
+    tool('pp-focus'); act(() => $('pp-focus').click());
     expect($('sq-text')).not.toBeNull();
-    act(() => $('pp-layouts').click());
+    act(() => $('pp-more').click());
     expect(document.querySelector('[data-testid="pp-layout-debug"]')).not.toBeNull();
     act(() => document.querySelector('[data-testid="pp-layout-notes"]').click());
     expect($('sq-workspace').dataset.layout).toBe('notes');
@@ -478,11 +481,11 @@ describe('SQL drag handles', () => {
   it('the editor / result handle is only in the Default layout; Focus mode drops the question divider', async () => {
     codes = { sql: 'SELECT 1;' };
     await mount();
-    act(() => $('pp-layouts').click());
+    act(() => $('pp-more').click());
     act(() => document.querySelector('[data-testid="pp-layout-side"]').click());
     expect($('sq-divider-y')).toBeNull();
     expect($('sq-divider')).not.toBeNull();
-    act(() => $('pp-focus').click());
+    tool('pp-focus'); act(() => $('pp-focus').click());
     expect($('sq-divider')).toBeNull();
   });
 

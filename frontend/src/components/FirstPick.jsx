@@ -14,6 +14,7 @@ import { KIT_WORDS, KitDone } from './ApplyKit';
 import TailoredVersion from './TailoredVersion';
 import { IcExternal } from './icons';
 import { useAuth } from '../lib/auth';
+import { dashLink, useInDash } from '../lib/dashPaths';
 import { useLang } from '../lib/i18n';
 import { http } from '../services/http';
 import '../styles/me-aa2.css';
@@ -67,6 +68,7 @@ function SendResult({ state, w }) {
 
 /** The pick: the job, the tailored resume, its ATS score and Apply now. */
 export function PickCard({ p: first, w, kw }) {
+  const dash = useInDash(); // the job opens inside the dashboard from /me (PR G)
   const [p, setP] = useState(first);
   const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -85,7 +87,7 @@ export function PickCard({ p: first, w, kw }) {
   return (
     <div className="stack g12" data-testid="fp-pick" data-channel={p.channel}>
       <div className="stack g4">
-        <Link to={`/jobs/${p.job.slug}`} className="aa2-title" data-testid="fp-job"><strong>{p.job.title}</strong></Link>
+        <Link to={dash ? `/me/find-jobs/${p.job.slug}` : `/jobs/${p.job.slug}`} className="aa2-title" data-testid="fp-job"><strong>{p.job.title}</strong></Link>
         <span className="xs muted aa2-wrap">{[p.job.company, p.job.place].filter(Boolean).join(' · ')}</span>
         <span className="row g8" style={{ flexWrap: 'wrap' }}>
           {p.score != null && <span className="badge b-neutral" data-testid="fp-match">{w.match.replace('{n}', p.score)}</span>}
@@ -125,6 +127,7 @@ export function PickCard({ p: first, w, kw }) {
 
 /** "Your first pick". auto: make it at once (the quick start's end screen); else a tap makes it. */
 export default function FirstPick({ auto = false }) {
+  const dash = useInDash();
   const [, lang] = useLang();
   const w = WORDS[lang] || WORDS.en;
   const kw = KIT_WORDS[lang] || KIT_WORDS.en;
@@ -156,7 +159,7 @@ export default function FirstPick({ auto = false }) {
       {s.pick ? <PickCard p={s.pick} w={w} kw={kw} /> : s.none ? (
         <div className="stack g8" data-testid="fp-none">
           <span className="small">{w.none}</span>
-          <Link className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }} to={s.jobsPath || '/jobs'} data-testid="fp-jobs">{w.jobs}</Link>
+          <Link className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }} to={dash ? dashLink(s.jobsPath || '/jobs') : s.jobsPath || '/jobs'} data-testid="fp-jobs">{w.jobs}</Link>
         </div>
       ) : (
         <div className="stack g8">

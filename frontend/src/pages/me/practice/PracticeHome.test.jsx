@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Practice home: the Today's set strip on top (N of 5 done, the fire icon and Day N, Continue; All done today with
-// Share), the eight cards in order (Programming basics first with its tag and a 14-day New tag, then Coding practice,
-// SQL & data, Placement aptitude, Contests, Mock company tests, Excel, Prompt practice) with no 1-5 numbers and no Live badges, Coming soon kept,
+// Share), the nine cards in order (Programming basics first with its tag and a 14-day New tag, then Coding practice,
+// SQL & data, Placement aptitude, Contests, Mock company tests, Excel, Prompt practice, Prompt challenges) with no 1-5 numbers and no Live badges, Coming soon kept,
 // "Revise basics" at the end after 20 coding problems, and card names from the Dashboard menu editor (renames show).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -31,17 +31,17 @@ describe('Practice home cards', () => {
   it('keeps the unbuilt tracks in code, drops Daily practice from the cards and puts basics first', () => {
     expect(SHOW_UNBUILT).toBe(false);
     expect(ALL_TRACKS.filter((t) => t.unbuilt).map((t) => t.id)).toEqual([]);
-    expect(TRACKS.map((t) => t.id)).toEqual(['basics', 'coding', 'sql', 'aptitude', 'contests', 'mock', 'excel', 'prompts']);
+    expect(TRACKS.map((t) => t.id)).toEqual(['basics', 'coding', 'sql', 'aptitude', 'contests', 'mock', 'excel', 'prompts', 'prompt-challenges']);
     expect(TRACKS.find((t) => t.id === 'contests').to).toBe('/me/practice/contests');
     expect(TRACKS.find((t) => t.id === 'basics').to).toBe(BASICS_TO);
     expect(TRACKS.find((t) => t.id === 'mock').to).toBe('/me/practice/mock');
     expect(TRACKS.some((t) => 'n' in t)).toBe(false);
   });
 
-  it('renders the eight cards in order with no numbers and no Live badges', () => {
+  it('renders the nine cards in order with no numbers and no Live badges', () => {
     const host = render(<PracticeHome />);
     const cards = cardsOf(host);
-    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-basics', 'px-track-coding', 'px-track-sql', 'px-track-aptitude', 'px-track-contests', 'px-track-mock', 'px-track-excel', 'px-track-prompts']);
+    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-basics', 'px-track-coding', 'px-track-sql', 'px-track-aptitude', 'px-track-contests', 'px-track-mock', 'px-track-excel', 'px-track-prompts', 'px-track-prompt-challenges']);
     // nm7 Courses: the SQL card has a second way in, next to the card (links never nest)
     const course = host.querySelector('[data-testid="px-course-sql"]');
     expect(course.textContent).toBe('New to SQL? Take the course');
@@ -88,7 +88,7 @@ describe('Practice home cards', () => {
   it('moves basics to the end as Revise basics after 20 coding problems', () => {
     expect(practiceCards({ solved: fakeSolved(19) })[0].id).toBe('basics');
     const cards = practiceCards({ solved: fakeSolved(20), today: '2026-12-08' });
-    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'excel', 'prompts', 'basics']);
+    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'excel', 'prompts', 'prompt-challenges', 'basics']);
     expect(cards.at(-1)).toMatchObject({ name: 'Revise basics', tag: '', isNew: false });
   });
 
@@ -110,7 +110,7 @@ describe('Practice home cards', () => {
     delete almost[BASICS_TOPICS[24].id];
     expect(practiceCards({ checkpoints: almost })[0].id).toBe('basics');
     const cards = practiceCards({ checkpoints: all, today: '2026-12-08' });
-    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'excel', 'prompts', 'basics']);
+    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'excel', 'prompts', 'prompt-challenges', 'basics']);
     expect(cards.at(-1)).toMatchObject({ name: 'Revise basics', progress: '25 of 25 topics done · 0 of 471 problems solved' });
   });
 

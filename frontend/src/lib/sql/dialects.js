@@ -3,15 +3,9 @@
 // PostgreSQL and Pandas in content/sql/dialects/<topic>.json (built and checked by scripts/sql/build_dialects.py),
 // loaded only when one of them is picked. Code is saved per dialect under its own key (lang).
 import { pgSchema } from './pgcore';
+import { DIALECTS } from './dialectList';
 
-export const DIALECTS = [
-  { id: 'sqlite', label: 'SQLite', lang: 'sql', file: 'query.sql', mode: 'sql', note: 'Close to MySQL for most everyday queries' },
-  { id: 'postgres', label: 'PostgreSQL', lang: 'postgres', file: 'query.sql', mode: 'sql' },
-  { id: 'pandas', label: 'Pandas', lang: 'pandas', file: 'solution.py', mode: 'python' },
-  { id: 'mysql', label: 'MySQL', soon: true },
-  { id: 'mssql', label: 'MS SQL Server', soon: true },
-  { id: 'oracle', label: 'Oracle', soon: true },
-];
+export { DIALECTS };
 export const LIVE_DIALECTS = DIALECTS.filter((d) => !d.soon);
 export const dialectById = (id) => LIVE_DIALECTS.find((d) => d.id === id) || LIVE_DIALECTS[0];
 

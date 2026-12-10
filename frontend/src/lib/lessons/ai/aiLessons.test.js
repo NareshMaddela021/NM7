@@ -1,6 +1,6 @@
 // nm7 Courses, AI basics for everyone: every AI lesson file, and the course glossary in order from zero.
 // For each lesson:
-//   - its place in course.json (id, chapter, number, title), 4 to 8 steps with labels, a Guess step, a Common mistake step (key trap) and one
+//   - its place in course.json (id, chapter, number, title), 4 to 8 steps with labels, a Guess step, a Common mistake step (key mistake) and one
 //     "Where it's used" box; every step's scene builds (lib/lessons/ai/play.js) and a Guess's right option is what its
 //     scene adds (predict scenes);
 //   - next-word chances: every bar set (scenes and Try it rounds) sums to 100, highest first, and a Try it round's
@@ -135,7 +135,7 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
       expect(compile(st.scene).frames.length).toBeGreaterThan(0);
       expect(!!st.guess).toBe(st.label === 'guess');
     }
-    expect(lesson.steps.filter((s) => s.label === 'trap').length).toBeGreaterThanOrEqual(1);
+    expect(lesson.steps.filter((s) => s.label === 'mistake').length).toBeGreaterThanOrEqual(1);
     expect(lesson.steps.filter((s) => s.guess).length).toBeGreaterThanOrEqual(1);
     expect(lesson.steps.filter((s) => s.where?.length).length).toBe(1);
     expect(lesson.goal.length).toBeGreaterThan(20);

@@ -1,11 +1,9 @@
 // Builder downloads (PDF and Word) for signed-in customers, on the live setup (guests: see downloads.spec.mjs).
 import { expect, test } from '@playwright/test';
-import { PASSWORD, email, login, seed, downloadThrough } from './helpers.mjs';
+import { PASSWORD, email, login, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 async function downloadBoth(page) {
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   for (const [button, ext] of [['Download PDF', '.pdf'], ['Word', '.docx']]) {
     const [file] = await downloadThrough(page, () => page.getByRole('button', { name: new RegExp(button) }).first().click(), { timeout: 30_000 });
     expect(file.suggestedFilename()).toMatch(new RegExp(`_Resume\\${ext}$`));
