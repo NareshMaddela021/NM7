@@ -45,6 +45,8 @@ from app.core.db import (
     ORG_STAFF,
     ORGANIZATIONS,
     READINESS_DAYS,
+    READINESS_PLANS,
+    READINESS_REMINDERS,
     RECRUITER_FEEDBACK,
     RECRUITER_INVITES,
     RECRUITER_LINKS,
@@ -193,6 +195,8 @@ async def remove_demo(db: AsyncDatabase) -> int:
         (RECRUITER_FEEDBACK, {"org_id": ORG_ID}),
         (ORG_STAFF, {"org_id": ORG_ID}),
         (ORG_GROUPS, {"org_id": ORG_ID}),
+        (READINESS_PLANS, {"org_id": ORG_ID}),  # Plan C (C3): plans staff tried on the demo college
+        (READINESS_REMINDERS, {"org_id": ORG_ID}),
         (ORGANIZATIONS, {"_id": ORG_ID}),
     )
     await _few_at_a_time([demo_jobs.remove(db), *(db[coll].delete_many(q) for coll, q in rest)])

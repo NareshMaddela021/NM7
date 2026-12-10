@@ -83,6 +83,31 @@ def reminder(to: str, name: str, org_name: str, group_name: str, missing: list[s
     return Email(to, name, f"Reminder from {org_name}: finish your resume", text, html)
 
 
+def readiness_reminder(to: str, name: str, org_name: str, has_plan: bool, stop_url: str) -> Email:
+    """Plan C (C3): a kind nudge back to practice. No scores, no reasons and no free text from staff: only a link to
+    the student's plan (on Home) or to Daily practice."""
+    s = get_settings()
+    url = f"{s.site_url}/me" if has_plan else f"{s.site_url}/me/practice/daily"
+    label = "Open my plan" if has_plan else "Open Daily practice"
+    first = (name or "").split(" ")[0] or "there"
+    what = (
+        f"{org_name} made a 14-day practice plan for you. Each day has one short task and the Daily practice set."
+        if has_plan
+        else "Today's Daily practice set takes about 15 minutes: five short questions across aptitude, SQL and coding."
+    )
+    text = (
+        f"Hi {first},\n\n{org_name} is cheering you on for placements. A little practice on Nm7 each day adds up, "
+        f"and it is never too late to pick it up again.\n\n{what}\n\n{label}: {url}\n\n"
+        f"Stop reminders from this group: {stop_url}\n\nNm7 · nm7.si"
+    )
+    html = (
+        f'<div style="{STYLE}"><p>Hi {escape(first)},</p><p><b>{escape(org_name)}</b> is cheering you on for '
+        "placements. A little practice on Nm7 each day adds up, and it is never too late to pick it up again.</p>"
+        f"<p>{escape(what)}</p>" + _button(url, label) + _stop(stop_url)
+    )
+    return Email(to, name or to, f"{org_name}: a little practice today?", text, html)
+
+
 def needs_changes(to: str, name: str, org_name: str, group_name: str, note: str, stop_url: str) -> Email:
     builder = f"{get_settings().site_url}/builder"
     text = (

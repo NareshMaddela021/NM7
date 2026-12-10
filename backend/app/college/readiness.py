@@ -387,10 +387,12 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid = auth.user.id
     res = (await compute(db, [uid]))[uid]
     colleges = await sharing_colleges(db, uid)
+    from app.college import plans
+
     return {
         **R.view(res),
         "sharing": {"shared": bool(colleges), "colleges": colleges},
-        "plans": [],  # assigned plans and prep sprints (Plan C, C3 / C4)
+        "plans": await plans.student_plans(db, uid),  # plans from my college (C3 catch-up; C4 prep sprints)
         "rules": R.RULES,
     }
 
