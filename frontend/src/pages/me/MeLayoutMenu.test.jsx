@@ -137,8 +137,8 @@ describe('PR J: Manual apply and Jobs automation in the /me menu', () => {
     expect(linkFor('Auto Apply results').className).toContain('active');
     expect(linkFor('My applications').getAttribute('aria-current')).toBeNull();
     expect(linkFor('Job alerts').getAttribute('href')).toBe('/me/settings#job-alerts');
-    expect(linkFor('Saved jobs').getAttribute('href')).toBe('/jobs?saved=1');
-    expect(linkFor('Jobs for you').getAttribute('href')).toBe('/jobs?sort=match');
+    expect(linkFor('Saved jobs').getAttribute('href')).toBe('/me/find-jobs?saved=1');
+    expect(linkFor('Jobs for you').getAttribute('href')).toBe('/me/find-jobs?sort=match');
   });
   it('lights My applications on /me/jobs', async () => {
     await mount('/me/jobs');

@@ -150,7 +150,7 @@ test('start a resume from the Job Profile: every section copied, old job prefere
   await expect.poll(async () => (await activeResume(page)).data.exp?.length).toBe(2);
   const { data: d, name } = await activeResume(page);
   expect(name).toContain('from Job Profile');
-  expect(d.personal).toMatchObject({ name: 'Kiran Rao', headline: 'Data Analyst', email: 'kiran@example.com', phone: '98765 43210', location: 'Pune', level: 'Junior (1–3 yrs)' });
+  expect(d.personal).toMatchObject({ name: 'Kiran Rao', headline: 'Data Analyst', email: 'kiran@example.com', phone: '+91 98765 43210', location: 'Pune', level: 'Junior (1–3 yrs)' });
   expect(d.summary).toBe(PROFILE.summaries[0].text);
   expect(d.exp.map((x) => [x.company, x.employmentType || ''])).toEqual([['Zoho', ''], ['TCS', 'Internship']]);
   expect(d.proj.map((x) => x.title)).toEqual(['Apollo Tracker', 'Borealis App']);

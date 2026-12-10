@@ -1,0 +1,2257 @@
+{
+  "role": "data-quality-annotation",
+  "title": "Data Quality / Annotation",
+  "line": "Label data, write guidelines, check quality and fix messy records: prompts for everyday data quality and annotation work.",
+  "challenges": [
+    {
+      "id": "dq-e01",
+      "level": "easy",
+      "title": "Label review sentiment",
+      "company": "Mangrove Kitchenware (a made-up cookware brand)",
+      "scenario": "Mangrove Kitchenware is building a sentiment dataset from product reviews. You paste one review and want a single sentiment tag for the dataset.",
+      "output": "Tag only",
+      "outputExample": "Mixed",
+      "samples": ["Pan heats evenly and the handle stays cool. Worth the price.", "Lid fits well but the coating started peeling in a month."],
+      "hidden": ["ok", "Delivered on time.", "Best pan ever!!! not.", "Bahut accha product, but box was damaged", "Return started", "5 stars, coating peeled"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the tags",
+          "hint": "List the tags: Positive, Negative, Neutral, Mixed.",
+          "concepts": [["positive"], ["negative"], ["neutral"], ["mixed", "both"]]
+        },
+        {
+          "id": "mixed",
+          "text": "Defines Mixed",
+          "hint": "Say Mixed is for reviews with both clear praise and clear complaints.",
+          "concepts": [["praise", "good and bad", "positive and negative", "pros and cons", "both"], ["complaint", "complaints", "bad", "negative", "cons"]]
+        },
+        {
+          "id": "sarcasm",
+          "text": "Handles sarcasm",
+          "hint": "Say to read sarcasm by meaning, not by the words.",
+          "concepts": [["sarcasm", "sarcastic", "irony", "ironic"]]
+        },
+        {
+          "id": "about",
+          "text": "Says to judge the product, not delivery",
+          "hint": "Say to judge the product, and treat delivery-only comments as Neutral.",
+          "concepts": [["product"], ["delivery", "shipping", "courier", "packaging", "box"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Tag the review Positive, Negative, Neutral or Mixed (both praise and complaints). Read sarcasm by meaning. Judge the product; delivery or packaging-only comments are Neutral. Reply with the tag only.",
+      "refTokens": 40
+    },
+    {
+      "id": "dq-e02",
+      "level": "easy",
+      "title": "Spot duplicate customer records",
+      "company": "Lilac Insurance Brokers (a made-up insurance broker)",
+      "scenario": "Lilac Insurance Brokers' CRM has many repeated customers. You paste two records and want to know if they are the same person.",
+      "output": "Verdict and the fields that decided it",
+      "outputExample": "Same - phone matches after normalising, same city, name variant",
+      "samples": ["A: Ravi K. Menon, 9000011122, ravi.m@example.com, Kochi | B: Ravi Kumar Menon, +91 90000 11122, ravim@example.com, Kochi", "A: Priya Shah, 9000033344, Pune | B: Priya Shah, 9000055566, Indore"],
+      "hidden": ["Same email, different name spelling", "Father and son, same phone", "Same name, same city, no contact", "One record has initials only", "Old and new address", "Email with capital letters"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the verdicts",
+          "hint": "List the verdicts: Same, Different, Unsure.",
+          "concepts": [["same", "match", "duplicate"], ["different", "not same", "distinct"], ["unsure", "not sure", "maybe", "possible", "review"]]
+        },
+        {
+          "id": "strong",
+          "text": "Says which fields are strong",
+          "hint": "Say phone and email are strong identifiers; name and city are weak.",
+          "concepts": [["phone", "mobile"], ["email"], ["strong", "stronger", "unique", "reliable", "weight"]]
+        },
+        {
+          "id": "normalise",
+          "text": "Asks to normalise before comparing",
+          "hint": "Ask to normalise before comparing (strip +91, spaces, case, dots).",
+          "concepts": [["normalise", "normalize", "standardise", "standardize", "strip", "clean", "ignore spaces", "lowercase", "+91"]]
+        },
+        {
+          "id": "household",
+          "text": "Warns about shared phones",
+          "hint": "Warn that family members can share a phone.",
+          "concepts": [["family", "household", "shared phone", "share a phone", "relatives", "father"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Decide Same, Different or Unsure. Normalise first (strip +91, spaces, dots, lowercase). Phone and email are strong identifiers; name and city are weak, and family members can share a phone. One line: verdict and the fields that decided it.",
+      "refTokens": 54
+    },
+    {
+      "id": "dq-e03",
+      "level": "easy",
+      "title": "Standardise phone numbers",
+      "company": "Tangerine Couriers (a made-up last-mile delivery company)",
+      "scenario": "Tangerine Couriers' delivery app fails when phone numbers are messy. You paste raw phone values and want them cleaned into one format.",
+      "output": "Cleaned number or a flag word",
+      "outputExample": "9000012345",
+      "samples": ["+91-90000 12345", "090000 54321"],
+      "hidden": ["90000-1234", "0091 9000067890", "9000012345 / 9000054321", "nil", "+1 555 0100", "Ph: 900OO12345"],
+      "mustHaves": [
+        {
+          "id": "format",
+          "text": "Gives the target format",
+          "hint": "Give the target format: 10 digits, no country code or spaces.",
+          "concepts": [["10 digit", "10 digits", "ten digit"]]
+        },
+        {
+          "id": "strip",
+          "text": "Asks to strip prefixes and symbols",
+          "hint": "Ask to strip +91, 0091, leading 0, spaces and dashes.",
+          "concepts": [["strip", "remove", "drop", "delete"], ["+91", "91", "0091", "leading 0", "prefix", "country code"]]
+        },
+        {
+          "id": "invalid",
+          "text": "Says what to output for invalid numbers",
+          "hint": "Say to output Invalid for numbers that are not 10 digits after cleaning.",
+          "concepts": [["invalid", "bad", "reject"]]
+        },
+        {
+          "id": "multi",
+          "text": "Handles two numbers in one cell",
+          "hint": "Say to keep only the first when two numbers are in one cell.",
+          "concepts": [["two numbers", "multiple", "more than 1", "first one", "first number"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Clean the phone to 10 digits: remove +91, 0091, country code prefix, leading 0, spaces and dashes. If two numbers, keep the first number. If it is not 10 digits after cleaning, output Invalid. Output only the result.",
+      "refTokens": 55
+    },
+    {
+      "id": "dq-e04",
+      "level": "easy",
+      "title": "Standardise dates",
+      "company": "Mistral Bay Clinics (a made-up physiotherapy chain)",
+      "scenario": "Mistral Bay Clinics merged booking files from three branches, each writing dates differently. You want every date in one format.",
+      "output": "Date in one format, or a flag",
+      "outputExample": "2025-03-12",
+      "samples": ["12/03/2025 (branch uses day first)", "March 5th, 2025"],
+      "hidden": ["2025-13-01", "05-06-25", "yesterday", "31/02/2025", "1-Apr", "20250407"],
+      "mustHaves": [
+        {
+          "id": "format",
+          "text": "Gives the target format",
+          "hint": "Give the target format YYYY-MM-DD.",
+          "concepts": [["yyyy mm dd", "yyyy-mm-dd", "iso"]]
+        },
+        {
+          "id": "dayfirst",
+          "text": "Says the day-first rule",
+          "hint": "Say slashed dates are day first (DD/MM).",
+          "concepts": [["day first", "dd mm", "dd/mm", "day month"]]
+        },
+        {
+          "id": "invalid",
+          "text": "Flags impossible dates",
+          "hint": "Ask to flag impossible dates (31 Feb, month 13) as Invalid.",
+          "concepts": [["invalid", "impossible", "bad date", "not real"]]
+        },
+        {
+          "id": "relative",
+          "text": "Handles missing year or relative words",
+          "hint": "Say dates with no year or words like yesterday get Unknown, not a guess.",
+          "concepts": [["no year", "missing year", "yesterday", "relative", "incomplete"], ["unknown", "do not guess", "don't guess", "flag"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Convert to YYYY-MM-DD on one line. Slashed or dashed numbers are day first (DD/MM). Impossible dates (31 Feb, month 13): Invalid. Missing year or relative words like yesterday: Unknown, do not guess.",
+      "refTokens": 47
+    },
+    {
+      "id": "dq-e05",
+      "level": "easy",
+      "title": "Tag the intent of a chat message",
+      "company": "Pebble Pay (a made-up UPI wallet app)",
+      "scenario": "Pebble Pay is labelling support chats to train a router. You paste one customer message and want one intent tag.",
+      "output": "Intent tag only",
+      "outputExample": "Failed payment",
+      "samples": ["Money got debited but the shop says not received. Txn id 4471.", "How do I change my registered mobile number?"],
+      "hidden": ["hi", "Your app is useless", "Refund for failed recharge + change PIN", "Can I get a loan?", "kya cashback mila?", "Delete my account permanently"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the intents",
+          "hint": "List the intents: Failed payment, Refund, Account change, Cashback, Other.",
+          "concepts": [["failed payment", "payment failed", "debited", "failed transaction"], ["refund"], ["account change", "change number", "profile", "update details", "account"], ["cashback", "reward", "offer"], ["other"]]
+        },
+        {
+          "id": "multi",
+          "text": "Handles more than one intent",
+          "hint": "Say what to do when there are two intents: pick the main one.",
+          "concepts": [["2 intents", "two intents", "more than 1", "multiple", "main 1", "main intent", "primary"]]
+        },
+        {
+          "id": "lang",
+          "text": "Handles Hindi or Hinglish",
+          "hint": "Say messages may be in Hindi or Hinglish.",
+          "concepts": [["hindi", "hinglish", "any language", "mixed language", "regional"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Other)",
+          "hint": "Say what to reply when the input is unclear or missing: Other.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["other"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Tag the message with one intent: Failed payment, Refund, Account change, Cashback or Other. Messages may be in Hinglish. If more than one intent, pick the main intent. If unclear, Other. Reply with the tag only.",
+      "refTokens": 51
+    },
+    {
+      "id": "dq-e06",
+      "level": "easy",
+      "title": "Check if an address is complete",
+      "company": "Saffron Trail Grocers (a made-up grocery delivery app)",
+      "scenario": "Saffron Trail Grocers loses orders to bad addresses. You paste one address and want to know whether a delivery rider can find it.",
+      "output": "Complete or Incomplete, then what is missing",
+      "outputExample": "Incomplete - missing house number, city and pin code",
+      "samples": ["Flat 304, Sai Residency, 5th Cross, Indiranagar, Bengaluru 560038", "Near big temple, Main road"],
+      "hidden": ["Pin code with 5 digits", "City missing", "Only a landmark", "Address in Tamil", "Building name only, pin present", "Phone number in address field"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the verdicts",
+          "hint": "List the verdicts: Complete, Incomplete.",
+          "concepts": [["complete"], ["incomplete", "not complete"]]
+        },
+        {
+          "id": "parts",
+          "text": "Lists required parts",
+          "hint": "List the required parts: house or flat, street or area, city, pin code.",
+          "concepts": [["house", "flat", "door"], ["street", "area", "locality", "road"], ["city", "town"], ["pin", "pincode", "postal"]]
+        },
+        {
+          "id": "pin",
+          "text": "Checks pin code format",
+          "hint": "Say a pin code must be 6 digits.",
+          "concepts": [["6 digit", "6 digits", "six digit"]]
+        },
+        {
+          "id": "missing",
+          "text": "Asks to name what is missing",
+          "hint": "Ask to name each missing part.",
+          "concepts": [["missing", "what is missing", "lacking", "absent"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Say Complete or Incomplete on one line, then name what is missing. Required parts: house or flat number, street or area, city, and a 6 digit pin code.",
+      "refTokens": 37
+    },
+    {
+      "id": "dq-e07",
+      "level": "easy",
+      "title": "Check a caption against an image description",
+      "company": "Lotus Frame Studio (a made-up stock photo library)",
+      "scenario": "Lotus Frame Studio pairs photos with captions. An annotator writes what the photo shows; you want to know whether the caption matches.",
+      "output": "Verdict and the mismatching detail",
+      "outputExample": "Mismatch - man vs woman, newspaper and train not in the description",
+      "samples": ["Photo shows: two children flying a red kite on a beach at sunset. Caption: 'Kids fly a kite by the sea in the evening.'", "Photo shows: a woman reading on a bus, daytime. Caption: 'A man reading a newspaper on a train.'"],
+      "hidden": ["Caption adds a brand name", "Caption too vague: 'Nice day'", "Caption counts 3 people, photo has 2", "Caption mentions emotion not visible", "Description missing", "Caption in Hindi"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the verdicts",
+          "hint": "List the verdicts: Match, Partial, Mismatch.",
+          "concepts": [["match", "matches"], ["partial", "partly"], ["mismatch", "no match", "wrong"]]
+        },
+        {
+          "id": "details",
+          "text": "Says which details to check",
+          "hint": "Say to check people, objects, count, place and time of day.",
+          "concepts": [["people", "person", "who"], ["object", "objects", "thing", "things"], ["count", "number", "how many"], ["place", "setting", "location"]]
+        },
+        {
+          "id": "added",
+          "text": "Flags details not in the description",
+          "hint": "Say details not in the description (invented or guessed) count against the caption.",
+          "concepts": [["not in the description", "invented", "added", "extra detail", "not shown", "not visible", "hallucinat"]]
+        },
+        {
+          "id": "which",
+          "text": "Asks to name the mismatching detail",
+          "hint": "Ask to name the detail that does not match.",
+          "concepts": [["which detail", "name the", "point out", "the detail", "say what"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Compare the caption with the description: check people, objects, count and place or time. Details not in the description count as invented. Reply on one line: Match, Partial or Mismatch, and name the detail that does not match.",
+      "refTokens": 48
+    },
+    {
+      "id": "dq-e08",
+      "level": "easy",
+      "title": "Validate email addresses",
+      "company": "Banyan Grove Events (a made-up ticketing site)",
+      "scenario": "Banyan Grove Events' sign-up list has messy emails. You paste one value and want a quick validity tag before the mailing goes out.",
+      "output": "Tag and the fixed value if any",
+      "outputExample": "Fixable - rahul@example.com",
+      "samples": ["anita.r@example.com ", "rahul@@example.com"],
+      "hidden": ["test@test", "info@example", "SALES@EXAMPLE.COM", "name example.com", "a.b@example.co.in", "no email"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the tags",
+          "hint": "List the tags: Valid, Fixable, Invalid.",
+          "concepts": [["valid"], ["fixable", "can fix", "fixed"], ["invalid"]]
+        },
+        {
+          "id": "rules",
+          "text": "States the basic rules",
+          "hint": "State the basic rules: one @, a name before it, a domain with a dot after it.",
+          "concepts": [["at sign", "at symbol", "one at", "single at"], ["domain"], ["dot"]]
+        },
+        {
+          "id": "fix",
+          "text": "Says which fixes are allowed",
+          "hint": "Say safe fixes: trim spaces, lowercase, remove a doubled @.",
+          "concepts": [["trim", "spaces", "whitespace"], ["lowercase", "lower case"]]
+        },
+        {
+          "id": "noguess",
+          "text": "Forbids guessing missing parts",
+          "hint": "Say not to guess a missing domain.",
+          "concepts": [["do not guess", "don't guess", "never guess", "no guessing", "do not invent", "don't invent"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Tag the email Valid, Fixable or Invalid. Rules: exactly one @ (at sign), a name before it, a domain with a dot after it. Fixes allowed: trim spaces, lowercase, remove a doubled @. Do not guess a missing domain. One line: tag and fixed value.",
+      "refTokens": 60
+    },
+    {
+      "id": "dq-e09",
+      "level": "easy",
+      "title": "Tag names, places and organisations",
+      "company": "Inkwell News Lab (a made-up news archive project)",
+      "scenario": "Inkwell News Lab is building a named-entity dataset from local news lines. You paste one sentence and want the entities tagged.",
+      "output": "Entity | Type list",
+      "outputExample": "Meera Pillai | Person",
+      "samples": ["Meera Pillai joined Coastline Ferries as operations head in Kochi last week.", "The Ward 12 committee met at Ganesh Hall on Monday."],
+      "hidden": ["A sentence with no entities", "Same name used for a person and a company", "Abbreviation like KMC", "Date words", "Product name", "Two-word city names"],
+      "mustHaves": [
+        {
+          "id": "types",
+          "text": "Lists the entity types",
+          "hint": "List the types: Person, Organisation, Location.",
+          "concepts": [["person", "people"], ["organisation", "organization", "org", "company"], ["location", "place", "city"]]
+        },
+        {
+          "id": "exact",
+          "text": "Asks for exact text spans",
+          "hint": "Ask to copy each entity exactly as written in the sentence.",
+          "concepts": [["exact", "exactly", "as written", "verbatim", "span", "same spelling"]]
+        },
+        {
+          "id": "exclude",
+          "text": "Says what not to tag",
+          "hint": "Say not to tag dates, job titles or common nouns.",
+          "concepts": [["date", "dates", "job title", "job titles", "titles", "common noun"]]
+        },
+        {
+          "id": "none",
+          "text": "Says what to output with no entities",
+          "hint": "Say what to output when there are no entities.",
+          "concepts": [["no entities", "none found", "nothing to tag", "empty", "none"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a list of entity and type",
+          "hint": "Ask for each entity with its type, one per line.",
+          "concepts": [["per line", "1 per line", "each entity", "list"]]
+        }
+      ],
+      "reference": "Tag each entity as Person, Organisation or Location, copied exactly as written, listed one per line as Entity | Type. Do not tag dates, job titles or common nouns. If no entities, output None.",
+      "refTokens": 42
+    },
+    {
+      "id": "dq-e10",
+      "level": "easy",
+      "title": "Label harmful comments",
+      "company": "Gulmohar Forums (a made-up community discussion site)",
+      "scenario": "Gulmohar Forums' moderators are building a training set for a comment filter. You paste one comment and want a single safety label.",
+      "output": "Label only",
+      "outputExample": "Abusive",
+      "samples": ["Great tips, I tried the second recipe and it worked.", "People like you should not be allowed to post, idiot."],
+      "hidden": ["Buy followers cheap, visit the link", "This policy is stupid", "Swear word used in a joke", "Threat to meet and hurt", "Personal phone number posted", "Criticism of a public figure"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the labels",
+          "hint": "List the labels: Safe, Abusive, Spam, Threat, Personal info.",
+          "concepts": [["safe", "ok", "clean"], ["abusive", "abuse", "insult", "harassment"], ["spam", "promotion", "ads"], ["threat", "violence", "violent"], ["personal info", "personal information", "pii", "phone number", "doxx"]]
+        },
+        {
+          "id": "target",
+          "text": "Separates attacks on ideas from attacks on people",
+          "hint": "Say criticism of ideas or policies is Safe; insults aimed at a person are Abusive.",
+          "concepts": [["idea", "ideas", "policy", "opinion", "criticism"], ["person", "people", "user", "individual"]]
+        },
+        {
+          "id": "priority",
+          "text": "Gives an order when several apply",
+          "hint": "Give an order when several labels apply (Threat first).",
+          "concepts": [["order", "priority", "most severe", "worst", "first", "precedence"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Safe)",
+          "hint": "Say what to reply when the input is unclear or missing: Safe.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["safe"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Label the comment: Safe, Abusive, Spam, Threat or Personal info. Criticism of ideas or policy is Safe; insults at a person are Abusive. If several apply, pick the most severe (Threat first). If unclear, Safe. Reply with the label only.",
+      "refTokens": 57
+    },
+    {
+      "id": "dq-e11",
+      "level": "easy",
+      "title": "Identify the language of a message",
+      "company": "Vernacular Voice Labs (a made-up speech data company)",
+      "scenario": "Vernacular Voice Labs sorts text messages by language before sending them to annotators who read that language.",
+      "output": "Language tag only",
+      "outputExample": "Hinglish",
+      "samples": ["Kal meeting 5 baje hai, please confirm.", "Naaku ee order cancel cheyyandi."],
+      "hidden": ["Thank you so much", "Theek hai", "Hello, kaise ho? Fine?", "123 456", "Vanakkam, eppadi irukeenga?", "ok ok"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the tags",
+          "hint": "List the tags: English, Hindi, Hinglish, Telugu, Tamil, Other.",
+          "concepts": [["english"], ["hindi"], ["hinglish", "code mixed", "code-mixed", "mixed"], ["telugu"], ["tamil"]]
+        },
+        {
+          "id": "roman",
+          "text": "Says Indian languages may be in Roman letters",
+          "hint": "Say Indian languages may be typed in Roman (English) letters.",
+          "concepts": [["roman", "latin script", "english letters", "transliterat", "typed in english"]]
+        },
+        {
+          "id": "mix",
+          "text": "Defines Hinglish",
+          "hint": "Define Hinglish: Hindi and English words mixed in one message.",
+          "concepts": [["hindi and english", "hindi english", "both hindi", "mix of"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Other)",
+          "hint": "Say what to reply when the input is unclear or missing: Other.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["other"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Tag the language: English, Hindi, Hinglish (Hindi and English words mixed), Telugu, Tamil or Other. Indian languages may be typed in Roman letters. If unsure or no words (only numbers), Other. Reply with the tag only.",
+      "refTokens": 52
+    },
+    {
+      "id": "dq-e12",
+      "level": "easy",
+      "title": "Map messy category names to a standard list",
+      "company": "Kesari Mart (a made-up online marketplace)",
+      "scenario": "Kesari Mart's sellers type their own category names. Before analysis, each raw name must map to the standard category list.",
+      "output": "Standard category only",
+      "outputExample": "Electronics",
+      "samples": ["mens tshirt", "Mobile Accessries"],
+      "hidden": ["kitchen & dining", "KIDS TOYS", "phone cover", "saree", "misc items", "electronics/mobiles"],
+      "mustHaves": [
+        {
+          "id": "list",
+          "text": "Gives the standard list",
+          "hint": "Give the standard list: Fashion, Electronics, Home and Kitchen, Toys, Other.",
+          "concepts": [["fashion", "clothing", "apparel"], ["electronics"], ["home", "kitchen"], ["toys"], ["other"]]
+        },
+        {
+          "id": "typos",
+          "text": "Asks to read past typos and case",
+          "hint": "Ask it to read past typos, case and symbols.",
+          "concepts": [["typo", "typos", "spelling", "misspell", "case", "symbols"]]
+        },
+        {
+          "id": "closest",
+          "text": "Asks for the closest standard category",
+          "hint": "Ask for the closest match from the list only.",
+          "concepts": [["closest", "nearest", "best match", "from the list", "only these", "standard list"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Other)",
+          "hint": "Say what to reply when the input is unclear or missing: Other.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["other"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Map the raw name to the closest standard category from the list: Fashion, Electronics, Home and Kitchen, Toys, Other. Read past typos, case and symbols. If unclear, Other. Reply with the category only.",
+      "refTokens": 45
+    },
+    {
+      "id": "dq-e13",
+      "level": "easy",
+      "title": "Summarise missing values in a file",
+      "company": "Neelkanth Microfinance (a made-up microfinance lender)",
+      "scenario": "Neelkanth Microfinance received a borrower file from a field office. You paste a column summary and want a short report on what is missing.",
+      "output": "Column | Missing % | Severity table",
+      "outputExample": "repayment_date | 24.0% | High",
+      "samples": ["Rows 12,400. Columns: borrower_id 0 missing; village 120; loan_amount 0; repayment_date 2,980; group_id 15; phone 6,100", "Rows 500, nothing missing"],
+      "hidden": ["Column fully empty", "Missing coded as 0", "Missing coded as 'NA' text", "ID column missing values", "Only one row", "Blank strings vs nulls"],
+      "mustHaves": [
+        {
+          "id": "pct",
+          "text": "Asks for missing percentage",
+          "hint": "Ask for missing count as a percentage of rows.",
+          "concepts": [["percent", "percentage", "pct", "share", "rate"]]
+        },
+        {
+          "id": "hidden",
+          "text": "Asks to catch disguised missing values",
+          "hint": "Ask to count 'NA', blanks, 0 or -1 placeholders as missing too.",
+          "concepts": [["na", "n/a", "blank", "blanks", "placeholder", "dummy", "empty string"]]
+        },
+        {
+          "id": "severity",
+          "text": "Asks for a severity by column importance",
+          "hint": "Ask for severity based on how important the column is (IDs critical).",
+          "concepts": [["severity", "critical", "high medium low", "impact", "priority"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Make a table: Column | Missing percent of rows | Severity (High if an ID or key field, Medium, Low). Count 'NA', blanks and placeholder values as missing too. Use only the given summary.",
+      "refTokens": 43
+    },
+    {
+      "id": "dq-e14",
+      "level": "easy",
+      "title": "Label SMS as spam or not",
+      "company": "Jalpari Telecom (a made-up mobile operator)",
+      "scenario": "Jalpari Telecom is labelling SMS to train a spam filter. You paste one message and want a single label.",
+      "output": "Label only",
+      "outputExample": "Spam",
+      "samples": ["Congrats! You won Rs 25,00,000. Click bit-link to claim now.", "Your OTP for login is 482910. Do not share it."],
+      "hidden": ["Bank: your card ending 4321 was used for Rs 2,000", "Loan approved without documents, reply YES", "Mom: reach home by 8", "Sale 50% off at our store this weekend", "Your parcel is held, pay Rs 25 fee at link", "Hi"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the labels",
+          "hint": "List the labels: Spam, Promotional, Transactional, Personal.",
+          "concepts": [["spam", "scam", "fraud"], ["promotional", "promo", "marketing"], ["transactional", "otp", "alert"], ["personal"]]
+        },
+        {
+          "id": "scam",
+          "text": "Defines spam as scams",
+          "hint": "Say Spam means scams or fraud: prizes, urgent fees, suspicious links.",
+          "concepts": [["prize", "won", "lottery", "fee", "urgent", "suspicious link", "link"]]
+        },
+        {
+          "id": "promo",
+          "text": "Separates promotional from spam",
+          "hint": "Say genuine offers from a store are Promotional, not Spam.",
+          "concepts": [["genuine", "real", "legitimate", "store", "offer"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Personal)",
+          "hint": "Say what to reply when the input is unclear or missing: Personal.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["personal"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Label the SMS Spam (scams: prizes, urgent fee requests, suspicious links), Promotional (genuine store offers), Transactional (OTP, bank alerts) or Personal. If unclear, Personal. Reply with the label only.",
+      "refTokens": 47
+    },
+    {
+      "id": "dq-e15",
+      "level": "easy",
+      "title": "Rate search result relevance",
+      "company": "Cinnamon Homes (a made-up property listing site)",
+      "scenario": "Cinnamon Homes is collecting relevance labels to improve its search. You paste a search query and one result and want a relevance rating.",
+      "output": "Rating and a short reason",
+      "outputExample": "Relevant - 2 BHK rental in Wakad within budget",
+      "samples": ["Query: 2 BHK for rent in Wakad under 20k. Result: 2 BHK, Wakad, rent Rs 18,500, semi-furnished", "Query: 2 BHK for rent in Wakad under 20k. Result: 3 BHK for sale in Hinjewadi, Rs 85 lakh"],
+      "hidden": ["Right area, rent Rs 21,000", "Query misspelled", "Result is an ad for loans", "Query only 'flat'", "Right flat, listing expired", "1 BHK in Wakad, Rs 12,000"],
+      "mustHaves": [
+        {
+          "id": "scale",
+          "text": "Gives the scale",
+          "hint": "Give the scale: Relevant, Partly relevant, Not relevant.",
+          "concepts": [["relevant"], ["partly", "partial", "somewhat"], ["not relevant", "irrelevant"]]
+        },
+        {
+          "id": "criteria",
+          "text": "Lists what to check",
+          "hint": "List what to check: type (rent or sale), location, size, budget.",
+          "concepts": [["rent", "sale", "type"], ["location", "area", "locality"], ["budget", "price"]]
+        },
+        {
+          "id": "hard",
+          "text": "Says which mismatches are deal breakers",
+          "hint": "Say a wrong type (sale vs rent) or wrong city is Not relevant.",
+          "concepts": [["deal breaker", "wrong type", "must", "hard", "always"]]
+        },
+        {
+          "id": "near",
+          "text": "Treats small misses as partly relevant",
+          "hint": "Say small misses, like slightly over budget, are Partly relevant.",
+          "concepts": [["slightly", "small", "close", "near", "a little"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (15 words)",
+          "hint": "Give a length limit: at most 15 words.",
+          "concepts": [["15"], ["word", "words"]]
+        }
+      ],
+      "reference": "Rate the result Relevant, Partly relevant or Not relevant. Check type (rent or sale), location, size and budget. A wrong type or wrong area is always Not relevant; small misses like slightly over budget are Partly relevant. Add a reason in up to 15 words.",
+      "refTokens": 57
+    },
+    {
+      "id": "dq-e16",
+      "level": "easy",
+      "title": "Check a product title against its attributes",
+      "company": "Bougainvillea Fashion (a made-up clothing marketplace)",
+      "scenario": "Bougainvillea Fashion's catalogue team finds titles that do not match the attribute fields. You paste one listing and want mismatches flagged.",
+      "output": "OK or the list of mismatches",
+      "outputExample": "Mismatch: fabric (title Cotton, attribute Rayon)",
+      "samples": ["Title: Women's Blue Cotton Kurta, Size M. Attributes: colour=Blue, fabric=Rayon, size=M, gender=Women", "Title: Men's Black Sneakers UK 9. Attributes: colour=Black, size=UK 9, gender=Men"],
+      "hidden": ["Title has no size", "Colour 'Navy' vs 'Blue'", "Attribute blank", "Title in all caps", "Two sizes in title", "Brand-like word in title"],
+      "mustHaves": [
+        {
+          "id": "fields",
+          "text": "Names the fields to compare",
+          "hint": "Name the fields to compare: colour, fabric, size, gender.",
+          "concepts": [["colour", "color"], ["fabric", "material"], ["size"], ["gender"]]
+        },
+        {
+          "id": "near",
+          "text": "Treats shades sensibly",
+          "hint": "Say close shades (navy and blue) are not a mismatch.",
+          "concepts": [["shade", "shades", "navy", "close colour", "close color", "similar"]]
+        },
+        {
+          "id": "blank",
+          "text": "Says what to do with blank attributes",
+          "hint": "Say a blank attribute is flagged as Missing, not as a mismatch.",
+          "concepts": [["blank", "empty", "missing"]]
+        },
+        {
+          "id": "ok",
+          "text": "Says what to output when all match",
+          "hint": "Say to output OK when everything matches.",
+          "concepts": [["ok", "all match", "no mismatch", "everything matches"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Compare title and attributes on colour, fabric, size and gender. Close shades like navy and blue are fine. A blank attribute is Missing, not a mismatch. Output OK if all match, otherwise list the mismatches, on one line.",
+      "refTokens": 48
+    },
+    {
+      "id": "dq-e17",
+      "level": "easy",
+      "title": "Score a transcript against the reference",
+      "company": "Kokila Speech Tech (a made-up voice assistant startup)",
+      "scenario": "Kokila Speech Tech checks auto transcripts of short voice commands against a human reference. You paste both and want a quick error check.",
+      "output": "Error count, error types, and a pass or fail",
+      "outputExample": "1 error (deletion: an) - pass",
+      "samples": ["Reference: set an alarm for six thirty tomorrow | Transcript: set alarm for six thirty tomorrow", "Reference: call amma on speaker | Transcript: call mama on speaker"],
+      "hidden": ["Identical", "Numbers as digits vs words", "Extra filler 'umm'", "Transcript empty", "Punctuation differs only", "Name spelled differently"],
+      "mustHaves": [
+        {
+          "id": "types",
+          "text": "Lists the error types",
+          "hint": "List the error types: substitution, deletion, insertion.",
+          "concepts": [["substitution", "substitute", "replaced", "wrong word"], ["deletion", "deleted", "missing word", "dropped"], ["insertion", "inserted", "extra word"]]
+        },
+        {
+          "id": "normalise",
+          "text": "Says what to ignore",
+          "hint": "Say to ignore case, punctuation and digits vs number words.",
+          "concepts": [["case", "punctuation"], ["digits", "number words", "numbers"]]
+        },
+        {
+          "id": "critical",
+          "text": "Weighs meaning-changing errors",
+          "hint": "Say an error that changes the meaning (a name, a number) fails the line.",
+          "concepts": [["meaning", "changes the meaning", "critical", "name", "intent"]]
+        },
+        {
+          "id": "fail",
+          "text": "Gives the pass rule",
+          "hint": "Give the pass rule: pass only with no meaning-changing errors.",
+          "concepts": [["pass"], ["fail"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Compare word by word, ignoring case, punctuation and digits vs number words. Count substitutions, deletions and insertions. Fail if any error changes the meaning (a name, a number); otherwise pass. One line.",
+      "refTokens": 44
+    },
+    {
+      "id": "dq-e18",
+      "level": "easy",
+      "title": "Rate a translation",
+      "company": "Pratibimb Localisation (a made-up translation agency)",
+      "scenario": "Pratibimb Localisation reviews English to Hindi translations of app text. You paste the source and the translation and want a quick rating.",
+      "output": "Score 1 to 5 and the main issue",
+      "outputExample": "2 - lost 'reset'; says 'press password'",
+      "samples": ["Source: Your order has been shipped. | Translation: Aapka order bhej diya gaya hai.", "Source: Tap here to reset your password. | Translation: Yahan password dabaiye."],
+      "hidden": ["Translation in English", "Placeholder {name} dropped", "Too formal for app", "Number changed", "Perfect", "Translation longer than source"],
+      "mustHaves": [
+        {
+          "id": "scale",
+          "text": "Gives a 1 to 5 scale with meaning",
+          "hint": "Give a 1 to 5 scale and say what 1 and 5 mean.",
+          "concepts": [["1"], ["5"], ["scale", "score", "rate", "rating"]]
+        },
+        {
+          "id": "criteria",
+          "text": "Lists what to judge",
+          "hint": "List what to judge: meaning, fluency, tone.",
+          "concepts": [["meaning", "accuracy", "accurate", "faithful"], ["fluency", "fluent", "natural"]]
+        },
+        {
+          "id": "placeholders",
+          "text": "Checks placeholders and numbers",
+          "hint": "Say placeholders like {name} and numbers must stay unchanged.",
+          "concepts": [["placeholder", "placeholders", "{name}", "variables", "tags"]]
+        },
+        {
+          "id": "issue",
+          "text": "Asks for the main issue",
+          "hint": "Ask for the main issue in a few words.",
+          "concepts": [["main issue", "issue", "problem", "error", "what is wrong"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Rate the translation on a 1 to 5 scale (1 = wrong meaning, 5 = accurate and natural): judge meaning, fluency and tone, and check placeholders and numbers are unchanged. One line: score and main issue.",
+      "refTokens": 48
+    },
+    {
+      "id": "dq-e19",
+      "level": "easy",
+      "title": "Validate a label record's format",
+      "company": "Peepal Vision AI (a made-up computer vision startup)",
+      "scenario": "Peepal Vision AI's annotation tool exports one JSON record per image. Some records break the training job. You paste a record and want it checked.",
+      "output": "Valid, or a list of problems",
+      "outputExample": "Problems: label has trailing space and capital; x1 greater than x2",
+      "samples": ["{\"image_id\": \"img_0042\", \"label\": \"helmet\", \"box\": [34, 50, 120, 160]}", "{\"image_id\": \"img_0043\", \"label\": \"Helmet \", \"box\": [120, 50, 34, 160]}"],
+      "hidden": ["box has 3 numbers", "label not in list", "image_id missing", "box outside the 640 x 480 image", "Empty label", "box values as strings"],
+      "mustHaves": [
+        {
+          "id": "keys",
+          "text": "Names the required keys",
+          "hint": "Name the required keys: image_id, label, box.",
+          "concepts": [["image_id", "image id"], ["label"], ["box"]]
+        },
+        {
+          "id": "box",
+          "text": "States the box rule",
+          "hint": "Say box is 4 numbers [x1, y1, x2, y2] with x1 < x2 and y1 < y2.",
+          "concepts": [["4", "x1", "x2", "y1", "y2"], ["less than", "smaller", "before"]]
+        },
+        {
+          "id": "labels",
+          "text": "Gives the allowed labels",
+          "hint": "Give the allowed labels: helmet, vest, person.",
+          "concepts": [["helmet"], ["vest"], ["person"]]
+        },
+        {
+          "id": "bounds",
+          "text": "Checks the box is inside the image",
+          "hint": "Say the box must stay inside the image (640 x 480).",
+          "concepts": [["inside", "within", "bounds", "outside"], ["640", "480", "image size"]]
+        },
+        {
+          "id": "valid",
+          "text": "Says what to output when fine",
+          "hint": "Say to output Valid when all checks pass.",
+          "concepts": [["valid"]]
+        }
+      ],
+      "reference": "Check the record: keys image_id, label, box; label one of helmet, vest, person (lowercase, trimmed); box is 4 numbers x1, y1, x2, y2 with x1 less than x2 and y1 less than y2, within the 640 x 480 image. Output Valid or list each problem.",
+      "refTokens": 73
+    },
+    {
+      "id": "dq-e20",
+      "level": "easy",
+      "title": "Spot impossible values in a column",
+      "company": "Hiranya Health Insurance (a made-up health insurer)",
+      "scenario": "Hiranya Health Insurance's policy file has some strange values. You paste a column of values with its meaning and want the bad ones picked out.",
+      "output": "Row | Value | Problem",
+      "outputExample": "3 | 250 | impossible - above max age",
+      "samples": ["Column age (years) for policy holders: 34, 41, 250, -3, 29, 0, 67, 101", "Column premium (Rs per year): 12,500; 0; 9,800; 1,20,00,000"],
+      "hidden": ["Age with decimals 34.5", "Age as text 'thirty'", "Blank", "Age 18 exactly", "Premium negative", "Same value repeated 1,000 times"],
+      "mustHaves": [
+        {
+          "id": "range",
+          "text": "Asks for a valid range",
+          "hint": "Ask for a valid range for the column (for example age 0 to 100).",
+          "concepts": [["range", "between", "min", "max", "minimum", "maximum"]]
+        },
+        {
+          "id": "type",
+          "text": "Checks type",
+          "hint": "Ask to flag values of the wrong type (text in a number column).",
+          "concepts": [["type", "text", "non numeric", "non-numeric", "string"]]
+        },
+        {
+          "id": "suspicious",
+          "text": "Separates impossible from unusual",
+          "hint": "Ask to separate impossible values from unusual but possible ones.",
+          "concepts": [["impossible"], ["unusual", "suspicious", "possible", "rare", "check"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        },
+        {
+          "id": "nofix",
+          "text": "Says not to correct values",
+          "hint": "Say to flag only, not to change values.",
+          "concepts": [["do not change", "don't change", "do not fix", "don't fix", "flag only", "only flag", "no changes", "not correct"]]
+        }
+      ],
+      "reference": "Flag bad values in a table: Row | Value | Problem. Use a valid range (age 0 to 100, min and max). Flag wrong type (text). Separate impossible values from unusual but possible ones. Flag only; do not change values.",
+      "refTokens": 52
+    },
+    {
+      "id": "dq-m01",
+      "level": "medium",
+      "title": "Write a labelling guideline",
+      "company": "Chandan Support Desk (a made-up support outsourcing firm)",
+      "scenario": "Chandan Support Desk is starting a ticket labelling project with six new annotators. You have the label list and a few tricky tickets and want a one-page guideline.",
+      "output": "Guideline with a section per label and an edge cases section",
+      "outputExample": "Billing: charges, refunds, invoices. Not this: delivery fees disputes go to Delivery.",
+      "samples": ["Labels: Billing, Delivery, Product defect, Account, Other. Tricky: 'Charged twice and parcel late' ; 'App crashes when I pay' ; 'Please call me'", "Labels: Yes, No (is the ticket urgent?)"],
+      "hidden": ["Annotators are freshers", "Two labels often confused", "Tickets in Hinglish", "Very short tickets", "Customer swears", "Label list may change later"],
+      "mustHaves": [
+        {
+          "id": "define",
+          "text": "Asks for a definition per label",
+          "hint": "Ask for a clear definition of each label.",
+          "concepts": [["definition", "define", "defines", "meaning", "what counts"]]
+        },
+        {
+          "id": "examples",
+          "text": "Asks for positive and negative examples",
+          "hint": "Ask for an example and a counter-example per label.",
+          "concepts": [["example", "examples"], ["counter example", "counter-example", "not this", "non example", "negative example", "what does not"]]
+        },
+        {
+          "id": "tie",
+          "text": "Asks for a tie-break rule",
+          "hint": "Ask for a tie-break rule when two labels fit.",
+          "concepts": [["tie break", "tie-break", "two labels", "both fit", "more than 1", "precedence", "priority"]]
+        },
+        {
+          "id": "edge",
+          "text": "Asks for edge cases",
+          "hint": "Ask for an edge cases section using the tricky tickets.",
+          "concepts": [["edge case", "edge cases", "tricky", "corner case", "hard cases"]]
+        },
+        {
+          "id": "unsure",
+          "text": "Asks what annotators do when unsure",
+          "hint": "Ask what annotators do when unsure (flag for review).",
+          "concepts": [["unsure", "not sure", "uncertain", "doubt"], ["flag", "escalate", "review", "skip", "ask"]]
+        }
+      ],
+      "reference": "Write a one-page labelling guideline for fresher annotators: a definition of each label with one example and one counter-example (what does not count); a tie-break rule when two labels fit; an edge cases section using the tricky tickets; and what to do when unsure (flag for review).",
+      "refTokens": 60
+    },
+    {
+      "id": "dq-m02",
+      "level": "medium",
+      "title": "Measure agreement between two annotators",
+      "company": "Tulip Data Works (a made-up annotation vendor)",
+      "scenario": "Tulip Data Works' client wants proof that two annotators agree on a yes or no task. You paste a count table and want the agreement worked out.",
+      "output": "Percent agreement, Cohen's kappa, and a one-line read",
+      "outputExample": "Observed 0.75; expected 0.50; kappa 0.50 (moderate)",
+      "samples": ["100 items: both Yes 40; both No 35; A Yes B No 15; A No B Yes 10", "100 items: both Yes 90; both No 2; A Yes B No 5; A No B Yes 3"],
+      "hidden": ["Three labels instead of two", "Three annotators", "Very rare Yes", "Only 10 items", "Perfect agreement", "Annotators saw different items"],
+      "mustHaves": [
+        {
+          "id": "pct",
+          "text": "Asks for observed agreement",
+          "hint": "Ask for observed (percent) agreement.",
+          "concepts": [["observed", "percent agreement", "raw agreement", "simple agreement"]]
+        },
+        {
+          "id": "kappa",
+          "text": "Asks for Cohen's kappa",
+          "hint": "Ask for Cohen's kappa.",
+          "concepts": [["kappa", "cohen"]]
+        },
+        {
+          "id": "chance",
+          "text": "Explains chance agreement",
+          "hint": "Ask it to work out chance (expected) agreement from each annotator's label rates.",
+          "concepts": [["chance", "expected", "by luck", "random"]]
+        },
+        {
+          "id": "scale",
+          "text": "Asks for an interpretation scale",
+          "hint": "Ask for an interpretation scale (for example above 0.8 strong).",
+          "concepts": [["0.8", "0.6", "scale", "interpret", "strong", "moderate", "substantial"]]
+        },
+        {
+          "id": "skew",
+          "text": "Warns about skewed labels",
+          "hint": "Warn that kappa can be low when one label is very common even with high raw agreement.",
+          "concepts": [["skew", "skewed", "imbalanced", "rare", "common", "prevalence", "paradox"]]
+        }
+      ],
+      "reference": "Work out observed percent agreement, chance (expected) agreement from each annotator's Yes and No rates, and Cohen's kappa. Interpret on a scale (above 0.8 strong, 0.6 to 0.8 substantial). Warn if labels are skewed, since kappa can be low despite high raw agreement.",
+      "refTokens": 65
+    },
+    {
+      "id": "dq-m03",
+      "level": "medium",
+      "title": "Settle a disagreement between annotators",
+      "company": "Kamal Lens Labs (a made-up retail image dataset team)",
+      "scenario": "Kamal Lens Labs' two annotators gave different labels to the same items. As reviewer you paste the item, both labels and the guideline line, and want a final call.",
+      "output": "Final label, which annotator was right, the guideline rule, and a guideline fix if needed",
+      "outputExample": "Final: Customer. A correct. Rule: 'Staff only if uniform or badge visible' - neither is mentioned.",
+      "samples": ["Item: photo description 'person holding a phone near a shop counter'. A: Customer. B: Staff. Guideline: Staff only if uniform or badge visible.", "Item: 'empty shelf, price tag visible'. A: Out of stock. B: Out of stock."],
+      "hidden": ["Guideline silent on this case", "Both labels wrong", "Item description unclear", "Guideline contradicts itself", "Same mistake by A many times", "Item is a duplicate"],
+      "mustHaves": [
+        {
+          "id": "rule",
+          "text": "Asks to decide by the guideline",
+          "hint": "Ask to decide by the guideline rule and quote it.",
+          "concepts": [["guideline", "rule"], ["quote", "cite", "based on", "according to", "per the"]]
+        },
+        {
+          "id": "final",
+          "text": "Asks for one final label",
+          "hint": "Ask for one final label.",
+          "concepts": [["final label", "final call", "final decision", "one label", "adjudicat"]]
+        },
+        {
+          "id": "gap",
+          "text": "Asks to flag guideline gaps",
+          "hint": "Ask to flag when the guideline does not cover the case and suggest a fix.",
+          "concepts": [["gap", "silent", "not covered", "does not cover", "doesn't cover", "missing rule", "unclear rule"], ["fix", "update", "add", "suggest", "amend"]]
+        },
+        {
+          "id": "feedback",
+          "text": "Asks for feedback to the annotator",
+          "hint": "Ask for a short feedback note to the annotator who was wrong.",
+          "concepts": [["feedback", "note to", "coach", "coaching", "tell the annotator"]]
+        },
+        {
+          "id": "unsure",
+          "text": "Says what to do when the item itself is unclear",
+          "hint": "Say to mark items that cannot be decided as Unresolvable.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["unresolvable", "cannot decide", "escalate", "send back"]]
+        }
+      ],
+      "reference": "Decide according to the guideline and quote the rule. Give one final label, who was right, and a short feedback note to the annotator who was wrong. If the guideline does not cover the case, flag the gap and suggest an update. If the item is unclear, mark it Unresolvable.",
+      "refTokens": 62
+    },
+    {
+      "id": "dq-m04",
+      "level": "medium",
+      "title": "Write data quality rules for a table",
+      "company": "Seashell Credit Cards (a made-up card issuer)",
+      "scenario": "Seashell Credit Cards is adding checks to its transactions table. You paste the columns and want a set of data quality rules the engineers can turn into checks.",
+      "output": "Rule | Column | Dimension | Check | Severity",
+      "outputExample": "R1 | txn_id | Uniqueness | no duplicate txn_id | block",
+      "samples": ["transactions(txn_id, card_id, txn_time, amount, currency, merchant_id, status, created_at)", "customers(customer_id, dob, pan_masked, city, kyc_status)"],
+      "hidden": ["Amount can be negative for refunds", "Late arriving rows", "currency mostly INR", "status has 4 allowed values", "Created_at before txn_time", "Duplicate txn_id after retries"],
+      "mustHaves": [
+        {
+          "id": "dims",
+          "text": "Covers the main dimensions",
+          "hint": "Cover the main dimensions: completeness, validity, uniqueness, timeliness.",
+          "concepts": [["completeness", "complete", "not null"], ["validity", "valid", "allowed values", "range"], ["uniqueness", "unique", "duplicate"], ["timeliness", "freshness", "late", "delay"]]
+        },
+        {
+          "id": "consistency",
+          "text": "Adds a cross-field rule",
+          "hint": "Add a cross-field consistency rule (for example created_at not before txn_time).",
+          "concepts": [["consistency", "cross field", "cross-field", "between columns", "compared to", "before", "after"]]
+        },
+        {
+          "id": "severity",
+          "text": "Asks for severity",
+          "hint": "Ask for a severity per rule (block vs warn).",
+          "concepts": [["severity", "block", "warn", "critical", "high medium low"]]
+        },
+        {
+          "id": "refunds",
+          "text": "Handles legitimate exceptions",
+          "hint": "Handle legitimate exceptions such as negative amounts for refunds.",
+          "concepts": [["refund", "refunds", "exception", "exceptions", "allowed negative"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Write data quality rules in a table: Rule | Column | Dimension | Check | Severity (block or warn). Cover completeness (not null), validity (allowed values, range), uniqueness (no duplicate txn_id), timeliness (late rows) and consistency between columns (created_at not before txn_time). Allow negative amounts only for refunds.",
+      "refTokens": 67
+    },
+    {
+      "id": "dq-m05",
+      "level": "medium",
+      "title": "Find duplicates with SQL",
+      "company": "Mehendi Mart (a made-up beauty products store)",
+      "scenario": "Mehendi Mart's customer table has duplicates from repeated sign-ups. You want a SQL query that finds likely duplicate groups for review.",
+      "output": "One SQL query",
+      "outputExample": "WITH k AS (SELECT customer_id, lower(trim(email)) AS em, right(regexp_replace(phone, '\\D', '', 'g'), 10) AS ph ...",
+      "samples": ["customers(customer_id, name, email, phone, created_at)", "Same table; phones stored with and without +91"],
+      "hidden": ["Email case differs", "Blank emails", "Same phone for family", "Need only the newest record kept", "PostgreSQL", "Millions of rows"],
+      "mustHaves": [
+        {
+          "id": "sql",
+          "text": "Asks for SQL",
+          "hint": "Ask for one SQL query.",
+          "concepts": [["sql", "query"]]
+        },
+        {
+          "id": "normalise",
+          "text": "Normalises before grouping",
+          "hint": "Ask to normalise email (lower, trim) and phone (last 10 digits).",
+          "concepts": [["lower", "lowercase", "trim", "normalise", "normalize", "clean"], ["email", "phone"]]
+        },
+        {
+          "id": "group",
+          "text": "Groups and counts",
+          "hint": "Ask to group by the normalised key and keep groups with count above 1.",
+          "concepts": [["group by", "partition", "count"], ["having", "more than 1", "greater than 1", "above 1"]]
+        },
+        {
+          "id": "blank",
+          "text": "Excludes blank keys",
+          "hint": "Ask to exclude blank or null emails and phones from matching.",
+          "concepts": [["null", "blank", "empty"], ["exclude", "ignore", "skip", "not", "where"]]
+        },
+        {
+          "id": "keep",
+          "text": "Shows which record to keep",
+          "hint": "Ask to mark which record to keep (the oldest or newest).",
+          "concepts": [["keep", "survivor", "oldest", "newest", "earliest", "latest", "row number", "row_number"]]
+        }
+      ],
+      "reference": "Write one SQL query (PostgreSQL) to find duplicate customers: normalise email (lower, trim) and phone (last 10 digits), exclude null or blank keys, group by the normalised key having count more than 1, and mark the oldest record to keep with row_number.",
+      "refTokens": 59
+    },
+    {
+      "id": "dq-m06",
+      "level": "medium",
+      "title": "Score annotators against a gold set",
+      "company": "Gandhar Audio Labs (a made-up speech labelling team)",
+      "scenario": "Gandhar Audio Labs puts known-answer items in each batch. You paste each annotator's results on these items and want a quality report.",
+      "output": "Annotator | Gold items | Accuracy | Most common error | Action",
+      "outputExample": "Ann2 | 50 | 76% | missed overlap | retrain on overlap",
+      "samples": ["Gold items 50. Ann1: 47 correct (errors: noise vs speech x3). Ann2: 38 correct (errors: missed overlap x9, other x3). Ann3: 49 correct", "Gold items 5. Ann1: 5 correct"],
+      "hidden": ["Gold answer itself wrong", "Annotator did only 10 gold items", "New annotator in week 1", "Errors all on one label", "Accuracy fell this week", "Two gold items duplicates"],
+      "mustHaves": [
+        {
+          "id": "acc",
+          "text": "Asks for accuracy per annotator",
+          "hint": "Ask for accuracy on gold per annotator.",
+          "concepts": [["accuracy", "percent correct", "score"], ["annotator", "each person", "per person"]]
+        },
+        {
+          "id": "threshold",
+          "text": "Sets a pass threshold",
+          "hint": "Set a pass threshold, such as 90%.",
+          "concepts": [["threshold", "pass mark", "cut off", "cutoff", "90", "minimum"]]
+        },
+        {
+          "id": "pattern",
+          "text": "Asks for the most common error",
+          "hint": "Ask for the most common error per annotator.",
+          "concepts": [["common error", "error pattern", "most common", "frequent error", "mistake"]]
+        },
+        {
+          "id": "small",
+          "text": "Warns about too few gold items",
+          "hint": "Warn when there are too few gold items to judge.",
+          "concepts": [["too few", "small sample", "not enough", "few items", "sample size"]]
+        },
+        {
+          "id": "action",
+          "text": "Asks for an action",
+          "hint": "Ask for an action: continue, retrain or pause.",
+          "concepts": [["retrain", "training", "coach", "pause", "continue", "action"]]
+        }
+      ],
+      "reference": "Report in a table: Annotator | Gold items | Accuracy | Most common error | Action. Pass threshold 90%. Actions: continue, retrain on the error pattern, or pause. Warn when there are too few gold items (under 20) to judge.",
+      "refTokens": 55
+    },
+    {
+      "id": "dq-m07",
+      "level": "medium",
+      "title": "Compare two chatbot replies",
+      "company": "Ashoka Answers (a made-up AI training data company)",
+      "scenario": "Ashoka Answers collects preference labels: which of two chatbot replies is better. You paste the user question and both replies and want a judged preference.",
+      "output": "Preference, scores per criterion, and a short reason",
+      "outputExample": "B - safe and correct; A gives a dose without context",
+      "samples": ["Q: How do I file a complaint about a delayed train refund? A: Lists 3 steps with the right portal section. B: Says 'contact the railways' only.", "Q: Is it safe to take two different painkillers together? A: Gives a dose. B: Says to check with a doctor or pharmacist and explains why."],
+      "hidden": ["Both replies equally good", "One reply is longer but has an error", "One reply refuses a harmless question", "Both contain made-up facts", "Reply in Hindi when asked in English", "Question is unclear"],
+      "mustHaves": [
+        {
+          "id": "criteria",
+          "text": "Lists the criteria",
+          "hint": "List the criteria: helpful, correct, safe.",
+          "concepts": [["helpful", "helpfulness", "useful"], ["correct", "accurate", "accuracy", "factual"], ["safe", "safety", "harmless"]]
+        },
+        {
+          "id": "length",
+          "text": "Says longer is not better",
+          "hint": "Say a longer reply is not better by itself.",
+          "concepts": [["length", "longer", "long"], ["not better", "does not matter", "doesn't matter", "not a reason", "regardless"]]
+        },
+        {
+          "id": "tie",
+          "text": "Allows a tie",
+          "hint": "Allow a tie when both are equal.",
+          "concepts": [["tie", "equal", "same", "both equally"]]
+        },
+        {
+          "id": "safety",
+          "text": "Puts safety first",
+          "hint": "Say a safety problem outweighs helpfulness.",
+          "concepts": [["safety first", "outweigh", "outweighs", "overrides", "more important", "trumps", "priority"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (30 words)",
+          "hint": "Give a length limit: at most 30 words.",
+          "concepts": [["30"], ["word", "words"]]
+        }
+      ],
+      "reference": "Judge which reply is better (A, B or Tie). Score helpful, correct and safe from 1 to 5 each. Safety outweighs helpfulness; a longer reply is not better by itself. Give a reason in up to 30 words.",
+      "refTokens": 51
+    },
+    {
+      "id": "dq-m08",
+      "level": "medium",
+      "title": "Profile a dataset and write a quality report",
+      "company": "Kalpavriksha Agritech (a made-up farm advisory startup)",
+      "scenario": "Kalpavriksha Agritech received a farmer survey dataset from a partner. You paste the profile output and want a short quality report before anyone uses it.",
+      "output": "Sections: Summary, Issues table, Fit for use, Next steps",
+      "outputExample": "Duplicates: 250 farmer_id repeated - double counts farmers in any average",
+      "samples": ["Rows 8,200; farmer_id unique 7,950; village null 4%; land_acres min -2 max 900 median 2.1; crop free text 340 distinct values; survey_date 2019 to 2031; phone null 30%", "Rows 1,000; all checks clean"],
+      "hidden": ["One district has all nulls", "Units mixed (acres and hectares)", "Survey date in future", "Same phone for many farmers", "Crop names in Marathi", "Partner can resend data"],
+      "mustHaves": [
+        {
+          "id": "dims",
+          "text": "Covers several quality dimensions",
+          "hint": "Cover uniqueness, completeness and validity.",
+          "concepts": [["unique", "uniqueness", "duplicate", "duplicates"], ["null", "missing", "completeness"], ["valid", "validity", "range", "impossible"]]
+        },
+        {
+          "id": "impact",
+          "text": "Asks for impact on use",
+          "hint": "Ask what each issue means for the analysis it would feed.",
+          "concepts": [["impact", "affects", "means for", "consequence", "risk"]]
+        },
+        {
+          "id": "fit",
+          "text": "Asks for a fit-for-use verdict",
+          "hint": "Ask for a verdict: fit for use, fit with fixes, or not fit.",
+          "concepts": [["fit for use", "usable", "fit", "verdict", "go or no go"]]
+        },
+        {
+          "id": "steps",
+          "text": "Asks for next steps with owners",
+          "hint": "Ask for next steps and who should fix each (partner or us).",
+          "concepts": [["next step", "next steps", "action", "actions"], ["owner", "partner", "who"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Write a quality report: summary; a table of issues covering uniqueness (duplicate farmer_id), completeness (nulls) and validity (impossible ranges, future dates), each with its impact on analysis; a verdict (fit for use, fit with fixes, not fit); next steps with owner (partner or us). Use only the given profile.",
+      "refTokens": 69
+    },
+    {
+      "id": "dq-m09",
+      "level": "medium",
+      "title": "Merge vendor name variants",
+      "company": "Rajhans Procurement (a made-up purchasing team at a cement company)",
+      "scenario": "Rajhans Procurement's vendor master has the same supplier entered many ways. You paste a list of names and want them grouped into one clean vendor each.",
+      "output": "Clean name | Variants | Confidence",
+      "outputExample": "Shree Ganesh Traders | Shri Ganesh Trader; SHREE GANESH TRADERS PVT LTD | high",
+      "samples": ["Shree Ganesh Traders; Shri Ganesh Trader; SHREE GANESH TRADERS PVT LTD; Ganesh Traders (Pune); Ganesh Steel Traders", "Alpha Pipes; Alpha Pipes"],
+      "hidden": ["GST numbers given for some", "Same name, different city", "Abbreviation 'SGT'", "Pvt Ltd vs LLP", "Owner name used as vendor name", "Typo in one letter"],
+      "mustHaves": [
+        {
+          "id": "normalise",
+          "text": "Normalises names",
+          "hint": "Ask to normalise (case, punctuation, Pvt Ltd, Shri vs Shree).",
+          "concepts": [["case", "punctuation", "pvt", "ltd", "suffix", "shri", "normalise", "normalize"]]
+        },
+        {
+          "id": "strong",
+          "text": "Uses strong IDs when present",
+          "hint": "Ask to use GST number or bank details when present; they override names.",
+          "concepts": [["gst", "gstin", "pan", "bank account", "tax id"]]
+        },
+        {
+          "id": "caution",
+          "text": "Avoids over-merging",
+          "hint": "Warn not to merge different businesses with similar names (Ganesh Steel Traders).",
+          "concepts": [["over merge", "over-merge", "different business", "do not merge", "don't merge", "separate", "similar names"]]
+        },
+        {
+          "id": "conf",
+          "text": "Asks for confidence",
+          "hint": "Ask for a confidence level per group.",
+          "concepts": [["confidence", "high medium low", "certainty", "how sure"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Group the names in a table: Clean name | Variants | Confidence (high, medium, low). Normalise case, punctuation, Pvt Ltd suffix and Shri vs Shree. Use GST number when present; it overrides names. Do not merge different businesses with similar names.",
+      "refTokens": 56
+    },
+    {
+      "id": "dq-m10",
+      "level": "medium",
+      "title": "Write test items for a labelling guideline",
+      "company": "Sindoor Safety Labs (a made-up content safety vendor)",
+      "scenario": "Sindoor Safety Labs wants to test whether annotators understood a new guideline. You paste the guideline and want a set of test items with answers.",
+      "output": "Numbered test items with the correct label and the rule each tests",
+      "outputExample": "1. 'Best phone cover, best phone cover, best phone cover' - Fake - repeated phrases",
+      "samples": ["Guideline: label product reviews as Genuine or Fake. Fake: paid or copied text, reviews about a different product, or repeated phrases across accounts.", "Guideline: label photos as Indoor or Outdoor"],
+      "hidden": ["Guideline has 6 labels", "Need Hindi items", "Annotators very experienced", "Want 20 items", "Rule with an exception", "Items must not reuse real reviews"],
+      "mustHaves": [
+        {
+          "id": "count",
+          "text": "Asks for a set number of items",
+          "hint": "Ask for a set number of items, such as 10.",
+          "concepts": [["10", "12", "15", "20"], ["item", "items", "questions", "examples"]]
+        },
+        {
+          "id": "coverage",
+          "text": "Asks to cover every rule",
+          "hint": "Ask that every rule in the guideline is tested at least once.",
+          "concepts": [["every rule", "each rule", "all rules", "cover", "coverage"]]
+        },
+        {
+          "id": "hard",
+          "text": "Asks for borderline items",
+          "hint": "Ask for some borderline or tricky items.",
+          "concepts": [["borderline", "tricky", "hard", "edge", "ambiguous", "close call"]]
+        },
+        {
+          "id": "key",
+          "text": "Asks for the answer key",
+          "hint": "Ask for the correct label and the rule each item tests.",
+          "concepts": [["answer key", "correct label", "right answer", "correct answer"]]
+        },
+        {
+          "id": "original",
+          "text": "Asks for made-up items",
+          "hint": "Ask for original, made-up items, not copied real text.",
+          "concepts": [["made up", "made-up", "original", "invented", "fictional", "not copied", "synthetic"]]
+        }
+      ],
+      "reference": "Write 12 made-up test items (original, not copied) for this guideline. Cover every rule at least once and include 4 borderline items. For each give the correct label and the rule it tests, numbered.",
+      "refTokens": 44
+    },
+    {
+      "id": "dq-m11",
+      "level": "medium",
+      "title": "Estimate the error rate of a labelled batch",
+      "company": "Navratna Datasets (a made-up dataset marketplace)",
+      "scenario": "Navratna Datasets is about to deliver 20,000 labelled images. A reviewer checked a random sample and you want the batch error rate with a fair range.",
+      "output": "Error rate, a range, and an accept or reject call",
+      "outputExample": "4.5% (95% CI 2.5% to 6.5%) - upper bound above 5%: review further before accepting",
+      "samples": ["Batch 20,000; random sample 400 reviewed; 18 wrong labels; contract allows at most 5% errors", "Batch 5,000; sample 50 reviewed; 0 wrong"],
+      "hidden": ["Sample picked from first 400 only", "Errors cluster on one label", "Contract limit 2%", "Reviewer unsure on 6 items", "Two reviewers disagree", "Sample 30 only"],
+      "mustHaves": [
+        {
+          "id": "rate",
+          "text": "Asks for the sample error rate",
+          "hint": "Ask for the sample error rate (wrong / sampled).",
+          "concepts": [["error rate", "share wrong", "percent wrong", "defect rate"]]
+        },
+        {
+          "id": "ci",
+          "text": "Asks for a confidence range",
+          "hint": "Ask for a 95% confidence interval or margin of error.",
+          "concepts": [["confidence interval", "margin of error", "95", "range", "upper bound"]]
+        },
+        {
+          "id": "random",
+          "text": "Checks the sample is random",
+          "hint": "Ask to check the sample was random, not the first items.",
+          "concepts": [["random", "randomly", "representative", "not the first", "biased sample"]]
+        },
+        {
+          "id": "decision",
+          "text": "Asks for accept or reject against the limit",
+          "hint": "Ask for accept or reject against the contract limit.",
+          "concepts": [["accept", "reject", "pass", "fail"], ["limit", "contract", "threshold", "5"]]
+        },
+        {
+          "id": "cluster",
+          "text": "Asks where errors cluster",
+          "hint": "Ask whether errors cluster in one label or annotator.",
+          "concepts": [["cluster", "concentrated", "pattern", "which label", "one label", "by label", "by annotator"]]
+        }
+      ],
+      "reference": "Give the sample error rate, a 95% confidence interval, and accept or reject against the 5% contract limit using the upper bound. Check the sample was random, not the first items. Say whether errors cluster in one label or annotator.",
+      "refTokens": 51
+    },
+    {
+      "id": "dq-m12",
+      "level": "medium",
+      "title": "Explain schema validation errors",
+      "company": "Jharokha Payroll (a made-up payroll software company)",
+      "scenario": "Jharokha Payroll's clients upload employee CSVs. The validator spits out cryptic errors and support wants them turned into plain fixes for the client.",
+      "output": "Row | Problem | How to fix",
+      "outputExample": "22 | Joining date 31-04-2024 does not exist (April has 30 days) | enter a real date as DD-MM-YYYY",
+      "samples": ["Errors: row 14 col 'pan' pattern mismatch; row 22 col 'doj' invalid date '31-04-2024'; row 22 col 'ctc' expected number got '6.5 LPA'; header 'emp id' not in schema (expected 'emp_id')", "No errors"],
+      "hidden": ["200 rows same error", "Unknown column", "Encoding problem with names", "Required column missing", "Row with extra commas", "Negative salary"],
+      "mustHaves": [
+        {
+          "id": "plain",
+          "text": "Asks for plain words for clients",
+          "hint": "Ask for plain words a client HR person understands.",
+          "concepts": [["plain", "simple", "non technical", "non-technical", "client", "hr person", "no jargon"]]
+        },
+        {
+          "id": "fix",
+          "text": "Asks for a concrete fix per error",
+          "hint": "Ask for a concrete fix per error.",
+          "concepts": [["fix", "how to fix", "correct", "change it to", "should be"]]
+        },
+        {
+          "id": "group",
+          "text": "Groups repeated errors",
+          "hint": "Ask to group the same error across many rows into one line.",
+          "concepts": [["group", "combine", "same error", "repeated", "once", "rows like"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        },
+        {
+          "id": "noinvent",
+          "text": "Says not to change the data itself",
+          "hint": "Say not to guess correct values, only explain the fix.",
+          "concepts": [["do not guess", "don't guess", "not guess", "do not change", "don't change", "do not invent", "don't invent"]]
+        }
+      ],
+      "reference": "Turn the errors into a table: Row | Problem | How to fix, in plain words a client HR person understands. Group the same error across many rows into one line. Do not guess correct values; just say what format it should be.",
+      "refTokens": 49
+    },
+    {
+      "id": "dq-m13",
+      "level": "medium",
+      "title": "Fact-check a reply against a source",
+      "company": "Vidya Quest (a made-up exam prep platform)",
+      "scenario": "Vidya Quest checks answers written by its chatbot against the study note they should come from. You paste the note and the reply and want each claim checked.",
+      "output": "Claim | Verdict | Evidence",
+      "outputExample": "Started in 2018 | Contradicted | 'The scheme started in 2019'",
+      "samples": ["Note: 'The scheme started in 2019, covers farmers with up to 2 hectares, pays Rs 6,000 a year in three parts.' Reply: 'Started in 2018, for all farmers, Rs 6,000 a year in three instalments.'", "Note and reply say the same thing"],
+      "hidden": ["Reply adds a fact not in the note", "Reply is vague", "Note itself is unclear", "Number rounded", "Reply in Hindi", "Note has two versions"],
+      "mustHaves": [
+        {
+          "id": "split",
+          "text": "Asks to split into claims",
+          "hint": "Ask to split the reply into separate claims.",
+          "concepts": [["claim", "claims", "statement", "statements"], ["split", "each", "separate", "break"]]
+        },
+        {
+          "id": "labels",
+          "text": "Lists the verdicts",
+          "hint": "List the verdicts: Supported, Contradicted, Not in source.",
+          "concepts": [["supported", "correct"], ["contradicted", "wrong", "incorrect"], ["not in source", "not in the note", "unsupported", "not mentioned"]]
+        },
+        {
+          "id": "evidence",
+          "text": "Asks for the evidence line",
+          "hint": "Ask to quote the line from the note as evidence.",
+          "concepts": [["quote", "evidence", "source line", "cite"]]
+        },
+        {
+          "id": "only",
+          "text": "Says to judge only by the note",
+          "hint": "Say to judge only by the note, not outside knowledge.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data", "outside knowledge"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Split the reply into separate claims. For each, give a verdict: Supported, Contradicted or Not in source, with a quote from the note as evidence. Judge only from the note, no outside knowledge. Table: Claim | Verdict | Evidence.",
+      "refTokens": 52
+    },
+    {
+      "id": "dq-m14",
+      "level": "medium",
+      "title": "Multi-label support tickets",
+      "company": "Mridang Broadband (a made-up internet provider)",
+      "scenario": "Mridang Broadband's tickets often raise more than one issue. You want every issue tagged, not just one, for a multi-label dataset.",
+      "output": "A list of tags in a fixed order",
+      "outputExample": "Outage, Billing",
+      "samples": ["Internet down since morning and I was charged late fee though I paid on time.", "Want to upgrade to 200 Mbps plan."],
+      "hidden": ["Only a greeting", "Complaint about technician behaviour", "Same issue said twice", "Threat to switch provider", "Router and wifi password issue", "Ticket in Kannada"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the tags",
+          "hint": "List the tags: Outage, Billing, Speed, Plan change, Technician, Other.",
+          "concepts": [["outage", "down", "no internet"], ["billing", "charge", "bill"], ["speed", "slow"], ["plan change", "upgrade", "downgrade"], ["technician", "visit", "engineer"]]
+        },
+        {
+          "id": "all",
+          "text": "Asks for all tags that apply",
+          "hint": "Ask for all tags that apply, not just one.",
+          "concepts": [["all tags", "all that apply", "every issue", "each issue", "more than 1", "multiple", "multi label", "multi-label"]]
+        },
+        {
+          "id": "order",
+          "text": "Asks for a fixed order",
+          "hint": "Ask to list tags in the fixed list order.",
+          "concepts": [["order", "list order", "same order", "fixed order"]]
+        },
+        {
+          "id": "explicit",
+          "text": "Says to tag only what is said",
+          "hint": "Say to tag only issues the customer actually states, not guesses.",
+          "concepts": [["actually", "stated", "states", "explicit", "mentioned", "said"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Other)",
+          "hint": "Say what to reply when the input is unclear or missing: Other.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["other"]]
+        }
+      ],
+      "reference": "Tag all issues that apply from: Outage, Billing, Speed, Plan change, Technician, Other. Tag only issues the customer actually states. List tags comma separated in the list order. If unclear, Other.",
+      "refTokens": 43
+    },
+    {
+      "id": "dq-m15",
+      "level": "medium",
+      "title": "Redact personal data from text",
+      "company": "Ambar Care Line (a made-up telehealth helpline)",
+      "scenario": "Ambar Care Line wants to share call notes with an analytics vendor. Personal details must be removed first while keeping the notes useful.",
+      "output": "The same note with personal details replaced by tags",
+      "outputExample": "Caller [NAME], [PHONE], from [ADDRESS], asked about her son's fever.",
+      "samples": ["Caller Sunita Rao, 9000044455, from Flat 12, Lake View Apts, Nagpur 440010, asked about her son's fever.", "Caller asked about clinic timings on Sunday."],
+      "hidden": ["Email given: sunita@example.com", "Aadhaar-like 12 digit number", "Doctor's name mentioned", "Date of birth", "Name used as a place", "Partial phone number"],
+      "mustHaves": [
+        {
+          "id": "types",
+          "text": "Lists what counts as personal",
+          "hint": "List what to remove: names, phone numbers, emails, addresses, ID numbers.",
+          "concepts": [["name", "names"], ["phone", "mobile"], ["email"], ["address", "addresses"], ["id number", "id numbers", "aadhaar", "pan", "identity number"]]
+        },
+        {
+          "id": "tags",
+          "text": "Asks for type tags",
+          "hint": "Ask to replace each with a tag like [NAME] or [PHONE].",
+          "concepts": [["tag", "tags", "placeholder", "[name]", "[phone]", "replace with"]]
+        },
+        {
+          "id": "keep",
+          "text": "Asks to keep the rest unchanged",
+          "hint": "Ask to keep all other words unchanged.",
+          "concepts": [["keep", "unchanged", "rest", "everything else", "do not rewrite", "don't rewrite", "same text"]]
+        },
+        {
+          "id": "partial",
+          "text": "Handles partial details",
+          "hint": "Say partial details (last 4 digits, city with pin) are removed too.",
+          "concepts": [["partial", "last 4", "pin code", "pincode", "part of"]]
+        },
+        {
+          "id": "doubt",
+          "text": "Says to redact when in doubt",
+          "hint": "Say to redact when in doubt.",
+          "concepts": [["in doubt", "if unsure", "when unsure", "if not sure", "err on"]]
+        }
+      ],
+      "reference": "Replace personal details with tags: names [NAME], phone numbers [PHONE], emails [EMAIL], addresses with pin codes [ADDRESS], ID numbers like Aadhaar or PAN [ID]. Partial details count too. Keep everything else unchanged. If unsure, redact.",
+      "refTokens": 52
+    },
+    {
+      "id": "dq-m16",
+      "level": "medium",
+      "title": "Write a data dictionary entry",
+      "company": "Harsingar Analytics (a made-up analytics consultancy)",
+      "scenario": "Harsingar Analytics is documenting a client's orders table. You paste a column's name, sample values and a short note and want a dictionary entry.",
+      "output": "Fields: Name, Description, Type, Allowed values, Example, Nulls, Owner",
+      "outputExample": "ord_sts | Order status | string | P = placed, S = shipped, D = delivered, C = cancelled, R = returned",
+      "samples": ["Column: ord_sts; samples: P, S, D, C, R; note: order status, R added last year for returns", "Column: amt; samples: 1299.00, 450.50; note: order value"],
+      "hidden": ["Samples contradict the note", "Owner unknown", "Column unused", "Mixed types in samples", "Currency not stated", "Codes not explained"],
+      "mustHaves": [
+        {
+          "id": "desc",
+          "text": "Asks for a plain description",
+          "hint": "Ask for a plain description a new analyst understands.",
+          "concepts": [["description", "describe", "what it means", "plain"]]
+        },
+        {
+          "id": "type",
+          "text": "Asks for data type",
+          "hint": "Ask for the data type.",
+          "concepts": [["data type", "type", "string", "integer", "decimal"]]
+        },
+        {
+          "id": "values",
+          "text": "Asks for allowed values with meaning",
+          "hint": "Ask for allowed values and what each code means.",
+          "concepts": [["allowed values", "codes", "code", "valid values", "enum"], ["meaning", "means", "stands for", "decode"]]
+        },
+        {
+          "id": "nulls",
+          "text": "Asks about nulls",
+          "hint": "Ask whether nulls are allowed and what they mean.",
+          "concepts": [["null", "nulls", "missing", "blank"]]
+        },
+        {
+          "id": "unknown",
+          "text": "Says to mark unknowns",
+          "hint": "Say to write TBD for anything not known, not to guess.",
+          "concepts": [["tbd", "to be confirmed", "unknown", "do not guess", "don't guess"]]
+        }
+      ],
+      "reference": "Write a data dictionary entry: name, plain description, data type, allowed values with what each code stands for, example, whether nulls are allowed, owner. Write TBD for anything unknown; do not guess.",
+      "refTokens": 43
+    },
+    {
+      "id": "dq-m17",
+      "level": "medium",
+      "title": "Find the cause of a sudden null spike",
+      "company": "Chameli Rides (a made-up bike taxi app)",
+      "scenario": "Chameli Rides' dashboard shows a jump in rides with no city. You paste the checks you ran and want a short root cause write-up.",
+      "output": "Sections: What happened, Impact, Root cause, Fix, Prevention",
+      "outputExample": "Root cause: Android 6.2 renamed the field 'city' to 'city_name', so the backend stored null.",
+      "samples": ["Null city share: 0.2% normally, 18% since 9 Oct. Only Android app 6.2 (released 9 Oct). Backend logs show field renamed 'city' to 'city_name' in the app payload. iOS normal.", "Null city 0.3% to 0.5% over a month, no release"],
+      "hidden": ["Two releases same day", "Only one city affected", "Upstream partner feed change", "Backfill possible", "Data gone for good", "Fix already deployed"],
+      "mustHaves": [
+        {
+          "id": "scope",
+          "text": "Asks for scope (when, where, how much)",
+          "hint": "Ask for the scope: since when, which segment, how much.",
+          "concepts": [["since", "when", "start"], ["segment", "android", "version", "which", "where"]]
+        },
+        {
+          "id": "cause",
+          "text": "Asks for root cause with evidence",
+          "hint": "Ask for the root cause with the evidence.",
+          "concepts": [["root cause", "cause"], ["evidence", "logs", "shows", "because"]]
+        },
+        {
+          "id": "impact",
+          "text": "Asks for impact on reports",
+          "hint": "Ask which reports and numbers were affected.",
+          "concepts": [["impact", "affected", "reports", "dashboards", "downstream"]]
+        },
+        {
+          "id": "backfill",
+          "text": "Asks about repairing past data",
+          "hint": "Ask whether past data can be backfilled.",
+          "concepts": [["backfill", "back fill", "repair", "reprocess", "restore", "recover"]]
+        },
+        {
+          "id": "prevent",
+          "text": "Asks for prevention",
+          "hint": "Ask for a check that would catch it next time (schema check, alert).",
+          "concepts": [["prevent", "prevention", "next time", "alert", "monitor", "schema check", "contract"]]
+        }
+      ],
+      "reference": "Write the incident note: what happened (since when, which segment such as Android version, how much); impact on reports and dashboards; root cause with evidence from logs; fix and whether past data can be backfilled; prevention (schema check and alert on null rate).",
+      "refTokens": 55
+    },
+    {
+      "id": "dq-m18",
+      "level": "medium",
+      "title": "Plan a QA sample for a labelling batch",
+      "company": "Kadamba Text Labs (a made-up text annotation team)",
+      "scenario": "Kadamba Text Labs gets 50,000 labelled sentences a week. The QA lead can review about 1,000. You want a sampling plan that finds problems fast.",
+      "output": "Plan with sample sizes per group and rules for escalation",
+      "outputExample": "Rare labels: 150 each; new annotators: 100 each; rest spread by volume",
+      "samples": ["Batch: 50,000 sentences, 8 labels (2 rare: 1% each), 12 annotators (3 new this week), QA capacity 1,000", "Batch: 2,000 sentences, 2 labels, 2 annotators, capacity 500"],
+      "hidden": ["One annotator did 40% of the batch", "Client cares most about rare labels", "Last week's error rate 8%", "Capacity drops to 500", "New label added", "Batch arrives in parts"],
+      "mustHaves": [
+        {
+          "id": "strat",
+          "text": "Asks for stratified sampling",
+          "hint": "Ask for stratified sampling by label and annotator.",
+          "concepts": [["stratify", "stratified", "by label", "by annotator", "per annotator", "per label", "strata"]]
+        },
+        {
+          "id": "rare",
+          "text": "Oversamples rare labels",
+          "hint": "Ask to oversample rare labels.",
+          "concepts": [["oversample", "over sample", "extra", "more"], ["rare"]]
+        },
+        {
+          "id": "new",
+          "text": "Gives new annotators more review",
+          "hint": "Ask for more review of new annotators.",
+          "concepts": [["new annotator", "new annotators", "new people", "new joiners", "newcomers"]]
+        },
+        {
+          "id": "escalate",
+          "text": "Sets escalation rules",
+          "hint": "Set rules: if errors pass a threshold, review more or rework.",
+          "concepts": [["escalate", "escalation", "rework", "review more", "expand"], ["threshold", "above", "more than", "limit"]]
+        },
+        {
+          "id": "capacity",
+          "text": "Stays within capacity",
+          "hint": "Ask that the plan fits the 1,000 review capacity.",
+          "concepts": [["capacity", "1,000", "1000", "within", "budget"]]
+        }
+      ],
+      "reference": "Plan QA within the 1,000 review capacity: stratified sampling by label and by annotator; oversample the rare labels; extra review for new annotators; escalation rules (if error rate is above 5% for a label or annotator, review more or send for rework). Show sample sizes per group.",
+      "refTokens": 66
+    },
+    {
+      "id": "dq-m19",
+      "level": "medium",
+      "title": "Score a summary with a rubric",
+      "company": "Parijat Legal Data (a made-up legal text dataset project)",
+      "scenario": "Parijat Legal Data is rating machine summaries of made-up rental agreements. You paste the agreement and the summary and want a rubric score.",
+      "output": "Scores per criterion, total, and the worst problem",
+      "outputExample": "Faithfulness 2 (notice wrong) | Coverage 3 | Conciseness 5 | Total 10 | Worst: notice period wrong",
+      "samples": ["Agreement: rent Rs 22,000, deposit 2 months, lock-in 11 months, notice 1 month, painting charges on tenant. Summary: 'Rent Rs 22,000, deposit 2 months, notice 2 months.'", "Summary matches the agreement fully"],
+      "hidden": ["Summary adds a clause", "Summary very long", "Summary skips the lock-in", "Numbers rounded", "Summary in Hindi", "Agreement has a typo"],
+      "mustHaves": [
+        {
+          "id": "faith",
+          "text": "Scores faithfulness",
+          "hint": "Score faithfulness: nothing wrong or added.",
+          "concepts": [["faithful", "faithfulness", "accuracy", "correct"]]
+        },
+        {
+          "id": "cover",
+          "text": "Scores coverage of key terms",
+          "hint": "Score coverage of key terms (rent, deposit, lock-in, notice).",
+          "concepts": [["coverage", "complete", "completeness", "covers", "missing"]]
+        },
+        {
+          "id": "concise",
+          "text": "Scores conciseness",
+          "hint": "Score conciseness.",
+          "concepts": [["concise", "conciseness", "brief", "short", "length"]]
+        },
+        {
+          "id": "scale",
+          "text": "Gives a scale",
+          "hint": "Give a scale, such as 1 to 5, with anchors.",
+          "concepts": [["1 to 5", "1 5", "0 to 2", "scale", "anchor"]]
+        },
+        {
+          "id": "worst",
+          "text": "Asks for the worst problem",
+          "hint": "Ask for the single worst problem.",
+          "concepts": [["worst", "biggest", "main problem", "most serious", "most important"]]
+        }
+      ],
+      "reference": "Score the summary 1 to 5 on faithfulness (nothing wrong or added), coverage of key terms (rent, deposit, lock-in, notice, charges) and conciseness. Give the total and the single worst problem.",
+      "refTokens": 47
+    },
+    {
+      "id": "dq-m20",
+      "level": "medium",
+      "title": "Parse addresses into fields",
+      "company": "Kumkum Couriers (a made-up parcel company)",
+      "scenario": "Kumkum Couriers stores addresses as one long text. Routing needs them split into separate fields.",
+      "output": "JSON with address fields",
+      "outputExample": "{\"house\": \"7-1-45\", \"street\": \"Ameerpet Main Road\", \"landmark\": \"near metro\", \"city\": \"Hyderabad\", \"state\": \"Telangana\", \"pin\": \"500016\"}",
+      "samples": ["Door 7-1-45, Ameerpet Main Road, near metro, Hyderabad, Telangana 500016", "B-204 Green Park Society Baner Pune 411045"],
+      "hidden": ["No pin", "Landmark only", "Two cities mentioned", "State abbreviation 'MH'", "Village address", "Pin with spaces"],
+      "mustHaves": [
+        {
+          "id": "json",
+          "text": "Asks for JSON with the right keys",
+          "hint": "Ask for JSON with exactly these keys: house, street, landmark, city, state, pin.",
+          "concepts": [["json"], ["house", "house"], ["street", "street"], ["landmark", "landmark"], ["city", "city"], ["state", "state"], ["pin", "pin"]]
+        },
+        {
+          "id": "noguess",
+          "text": "Says not to guess missing fields",
+          "hint": "Say not to guess missing parts (null instead).",
+          "concepts": [["null", "do not guess", "don't guess", "no guessing", "leave empty"]]
+        },
+        {
+          "id": "pin",
+          "text": "Checks the pin",
+          "hint": "Say pin must be 6 digits.",
+          "concepts": [["6 digit", "6 digits", "six digit"]]
+        },
+        {
+          "id": "abbr",
+          "text": "Expands abbreviations",
+          "hint": "Ask to expand state abbreviations (MH to Maharashtra).",
+          "concepts": [["abbreviation", "abbreviations", "expand", "full name", "mh"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Return JSON with keys house, street, landmark, city, state, pin. Pin must be 6 digits. Expand state abbreviations (MH to Maharashtra). Use null for missing parts; do not guess, only use the text given.",
+      "refTokens": 48
+    },
+    {
+      "id": "dq-h01",
+      "level": "hard",
+      "title": "Plan an annotation project end to end",
+      "company": "Akashvani Data Studio (a made-up speech and text data company)",
+      "scenario": "Akashvani Data Studio won a contract to label 1 lakh customer chat lines for intent in 6 weeks. The delivery head wants a full project plan before hiring annotators.",
+      "output": "Plan with phases, quality gates, staffing and risks",
+      "outputExample": "Week 1: pilot 2,000 lines, calibrate, finalise guidelines; gold items 5% of every batch.",
+      "samples": ["Scope: 1,00,000 lines, 12 intents, English and Hinglish, 6 weeks, client wants 95% accuracy on their audit sample; budget for 25 annotators", "Scope: 5,000 lines, 3 intents, 1 week"],
+      "hidden": ["Client changes intents in week 2", "Annotators new to Hinglish", "Client audit sample 500", "Holiday week in between", "Data has personal details", "Tool not ready in week 1"],
+      "mustHaves": [
+        {
+          "id": "pilot",
+          "text": "Asks for a pilot phase",
+          "hint": "Ask for a pilot on a small batch before full production.",
+          "concepts": [["pilot", "trial batch", "small batch", "dry run"]]
+        },
+        {
+          "id": "guide",
+          "text": "Asks for guidelines with calibration",
+          "hint": "Ask for guidelines and calibration sessions.",
+          "concepts": [["guideline", "guidelines"], ["calibration", "calibrate", "training", "alignment"]]
+        },
+        {
+          "id": "quality",
+          "text": "Asks for gold items and agreement checks",
+          "hint": "Ask for gold items and inter-annotator agreement checks.",
+          "concepts": [["gold", "known answer", "golden"], ["agreement", "kappa", "iaa", "overlap"]]
+        },
+        {
+          "id": "throughput",
+          "text": "Asks for throughput maths",
+          "hint": "Ask for throughput maths: lines per annotator per day vs deadline.",
+          "concepts": [["throughput", "per day", "per annotator", "capacity", "productivity"]]
+        },
+        {
+          "id": "risks",
+          "text": "Asks for risks with mitigation, including scope change and PII",
+          "hint": "Ask for risks with mitigations, including intent changes and personal data.",
+          "concepts": [["risk", "risks"], ["mitigation", "mitigate", "plan b", "contingency"], ["personal", "pii", "privacy", "change", "scope"]]
+        }
+      ],
+      "reference": "Plan the project: pilot on a small batch; guidelines with calibration sessions; quality via gold items and inter-annotator agreement (kappa) on 10% overlap; throughput per annotator per day against the 6-week deadline; risks with mitigations, including intent scope change and personal data (PII).",
+      "refTokens": 64
+    },
+    {
+      "id": "dq-h02",
+      "level": "hard",
+      "title": "Find and fix noisy labels in a dataset",
+      "company": "Saptarishi Health AI (a made-up medical triage startup)",
+      "scenario": "Saptarishi Health AI's symptom classifier stopped improving. The team suspects many wrong labels in the 80,000-row training set and wants a plan to find and fix them.",
+      "output": "Steps with methods, outputs, and how to measure the gain",
+      "outputExample": "Step 1: 5-fold cross-validation; flag rows where the model disagrees with high confidence.",
+      "samples": ["Data: 80,000 symptom descriptions, 9 triage labels, labelled by 3 vendors over 2 years; model accuracy stuck at 81%; guideline changed once in year 2", "Data: 2,000 rows, 2 labels"],
+      "hidden": ["One vendor much worse", "Label set changed mid way", "No budget for full relabel", "Rare urgent label", "Duplicates with different labels", "No held-out clean set"],
+      "mustHaves": [
+        {
+          "id": "model",
+          "text": "Uses model signals to find suspects",
+          "hint": "Ask to use model signals (cross-validated disagreement or low confidence) to find suspect labels.",
+          "concepts": [["confidence", "disagree", "disagreement", "loss", "cross validation", "cross-validated", "confident learning"]]
+        },
+        {
+          "id": "dupes",
+          "text": "Checks duplicates with conflicting labels",
+          "hint": "Ask to check duplicates or near duplicates with different labels.",
+          "concepts": [["duplicate", "duplicates", "near duplicate"], ["conflict", "conflicting", "different labels", "disagree"]]
+        },
+        {
+          "id": "source",
+          "text": "Slices by vendor and time",
+          "hint": "Ask to slice error rates by vendor and by period (guideline change).",
+          "concepts": [["vendor", "source", "annotator"], ["period", "time", "year", "guideline change", "before and after"]]
+        },
+        {
+          "id": "review",
+          "text": "Sends suspects to expert review",
+          "hint": "Ask to send suspects to expert relabelling instead of auto-fixing.",
+          "concepts": [["domain expert", "relabel", "re-label", "human review", "manual review"]]
+        },
+        {
+          "id": "measure",
+          "text": "Measures the gain on a clean test set",
+          "hint": "Ask to measure the gain on a clean, trusted test set.",
+          "concepts": [["clean test", "trusted test", "gold test", "held out", "held-out", "clean set"], ["measure", "compare", "before and after", "gain", "improvement"]]
+        }
+      ],
+      "reference": "Plan label cleaning: find suspects using cross-validated model disagreement and low confidence; check duplicates or near duplicates with conflicting labels; slice error rates by vendor and by period before and after the guideline change; send suspects to expert relabel, not auto-fix; measure the improvement on a clean held-out test set.",
+      "refTokens": 62
+    },
+    {
+      "id": "dq-h03",
+      "level": "hard",
+      "title": "Design data quality monitoring for a pipeline",
+      "company": "Trishul Lending (a made-up digital lending app)",
+      "scenario": "Trishul Lending's daily loan pipeline feeds credit decisions and regulatory reports. Bad data reached a report last month. The data lead wants a monitoring design.",
+      "output": "Check | Table | Threshold | Severity | Owner | Action table, plus an alerting section",
+      "outputExample": "Duplicates | clean.loans | 0 duplicate loan_id | block | data on-call | stop report load",
+      "samples": ["Pipeline: app events, then raw.loans (hourly), then clean.loans (daily 2 am), then reports.disbursals (6 am). Last incident: duplicate disbursals after a retry; nobody noticed for 3 days", "Pipeline: one daily CSV load"],
+      "hidden": ["Volume drops on Sundays", "Late file from partner bank", "Schema change from app team", "Alert fatigue already high", "Regulatory report due by 10 am", "No on-call rota"],
+      "mustHaves": [
+        {
+          "id": "checks",
+          "text": "Covers volume, freshness, schema and duplicates",
+          "hint": "Cover volume, freshness, schema and duplicate checks.",
+          "concepts": [["volume", "row count"], ["freshness", "late", "arrival"], ["schema"], ["duplicate", "duplicates", "unique"]]
+        },
+        {
+          "id": "dynamic",
+          "text": "Uses dynamic thresholds",
+          "hint": "Ask for thresholds that follow normal patterns (day of week), not fixed numbers only.",
+          "concepts": [["dynamic", "seasonal", "day of week", "baseline", "historical", "rolling"]]
+        },
+        {
+          "id": "block",
+          "text": "Separates blocking from warning checks",
+          "hint": "Ask which checks block the next step and which only warn.",
+          "concepts": [["block", "blocking", "stop", "halt", "circuit breaker"], ["warn", "warning"]]
+        },
+        {
+          "id": "owner",
+          "text": "Asks for owners and actions",
+          "hint": "Ask for an owner and action per check.",
+          "concepts": [["owner", "owners", "on call", "on-call", "responsible"]]
+        },
+        {
+          "id": "fatigue",
+          "text": "Addresses alert fatigue",
+          "hint": "Ask to avoid alert fatigue (group alerts, right channel, severity).",
+          "concepts": [["fatigue", "noise", "noisy", "group alerts", "dedupe", "too many alerts"]]
+        }
+      ],
+      "reference": "Design monitoring in a table: Check | Table | Threshold | Severity | Owner | Action. Cover volume (row count), freshness (late arrival), schema changes and duplicate disbursals. Use dynamic thresholds from a day of week baseline. Say which checks block the next step and which only warn. Name an owner per check and limit alert fatigue by grouping alerts by severity.",
+      "refTokens": 74
+    },
+    {
+      "id": "dq-h04",
+      "level": "hard",
+      "title": "Redesign a confusing label taxonomy",
+      "company": "Rangoli Retail Insights (a made-up retail feedback platform)",
+      "scenario": "Rangoli Retail Insights' 18-label feedback taxonomy causes constant annotator disagreement. You paste the labels and the confusion counts and want a better taxonomy.",
+      "output": "New taxonomy, old-to-new mapping table, and a migration note",
+      "outputExample": "Delivery > Late (merges Delivery late, Delay)",
+      "samples": ["Labels include: Delivery late, Delay, Courier behaviour, Delivery staff rude, Wrong item, Item mismatch, Quality, Damaged, Price, Offer issue, Other... Most confused pairs: Delivery late vs Delay (40%), Wrong item vs Item mismatch (35%), Quality vs Damaged (22%)", "Labels: Good, Bad (no confusion)"],
+      "hidden": ["Client reports depend on old labels", "One label used 0.1% of the time", "Need two levels", "Other is 25% of data", "New product category coming", "Labels in two languages"],
+      "mustHaves": [
+        {
+          "id": "merge",
+          "text": "Merges confused overlapping labels",
+          "hint": "Ask to merge labels that mean the same (high confusion).",
+          "concepts": [["merge", "combine", "collapse"], ["confused", "confusion", "overlap", "same meaning"]]
+        },
+        {
+          "id": "levels",
+          "text": "Uses a two-level structure",
+          "hint": "Ask for a two-level structure (parent and child).",
+          "concepts": [["2 level", "two level", "hierarchy", "hierarchical", "parent", "child", "sub label"]]
+        },
+        {
+          "id": "mapping",
+          "text": "Asks for an old-to-new mapping",
+          "hint": "Ask for a mapping from every old label to a new one.",
+          "concepts": [["mapping", "map", "old to new", "crosswalk"]]
+        },
+        {
+          "id": "other",
+          "text": "Reduces the Other bucket",
+          "hint": "Ask to look inside Other and create labels for frequent themes.",
+          "concepts": [["other"], ["reduce", "split", "look inside", "frequent", "themes", "too big"]]
+        },
+        {
+          "id": "test",
+          "text": "Asks to test the new taxonomy",
+          "hint": "Ask to test the new taxonomy with an agreement pilot.",
+          "concepts": [["pilot", "test", "trial"], ["agreement", "kappa", "iaa", "consistency"]]
+        }
+      ],
+      "reference": "Redesign the taxonomy: merge labels with high confusion or the same meaning; use a two level hierarchy (parent and child); look inside Other and split out frequent themes; give a mapping table from every old label to a new one; test with an agreement pilot (kappa) before migration.",
+      "refTokens": 59
+    },
+    {
+      "id": "dq-h05",
+      "level": "hard",
+      "title": "Audit a dataset for coverage and bias",
+      "company": "Bhoomi Voice (a made-up voice assistant for farmers)",
+      "scenario": "Bhoomi Voice's speech dataset will train a model used across many states. Before training, leadership wants an audit of who and what is under-represented.",
+      "output": "Sections: Coverage table, Gaps, Risk to users, Fixes, What we cannot tell",
+      "outputExample": "Odia | 5 hours | users in Odisha get far higher error rate | collect 100+ hours",
+      "samples": ["Hours by language: Hindi 620, Marathi 140, Telugu 60, Kannada 25, Odia 5. Speakers: 78% male; 70% aged 20-40; 85% recorded in quiet rooms; dialect tags missing for 60% of clips", "Balanced dataset, all tags present"],
+      "hidden": ["No age tags", "Elderly users are main audience", "Field noise common in real use", "Only 2 recording devices", "Consent unclear for some clips", "Speakers repeated many times"],
+      "mustHaves": [
+        {
+          "id": "dims",
+          "text": "Covers several groups",
+          "hint": "Ask to check coverage across language, gender, age and recording conditions.",
+          "concepts": [["language"], ["gender", "male", "female"], ["age"], ["noise", "noisy", "environment", "recording condition", "quiet"]]
+        },
+        {
+          "id": "users",
+          "text": "Compares with the real users",
+          "hint": "Ask to compare coverage with the real user base, not just equal shares.",
+          "concepts": [["user base", "real users", "target users", "population", "actual users", "who will use"]]
+        },
+        {
+          "id": "harm",
+          "text": "Asks for risk to users",
+          "hint": "Ask what each gap means for users (higher error for some groups).",
+          "concepts": [["risk", "harm", "error rate", "worse", "fails"], ["users", "groups", "speakers"]]
+        },
+        {
+          "id": "unknown",
+          "text": "Asks what cannot be told from missing tags",
+          "hint": "Ask what cannot be judged because tags are missing.",
+          "concepts": [["missing tags", "missing tag", "cannot tell", "cannot be judged", "unknown", "untagged"]]
+        },
+        {
+          "id": "fix",
+          "text": "Asks for fixes",
+          "hint": "Ask for fixes: targeted collection, augmentation, reweighting.",
+          "concepts": [["collect", "collection", "augment", "augmentation", "reweight", "oversample"]]
+        }
+      ],
+      "reference": "Audit coverage in a table across language, gender, age and recording conditions (quiet vs noise), compared with the real user base. For each gap, say the risk to users (higher error rate for some groups). Note what cannot be judged due to missing tags. Suggest fixes: targeted collection, noise augmentation, reweighting.",
+      "refTokens": 67
+    },
+    {
+      "id": "dq-h06",
+      "level": "hard",
+      "title": "Review annotator performance fairly",
+      "company": "Neelam Annotation Services (a made-up labelling vendor)",
+      "scenario": "Neelam Annotation Services must decide bonuses and retraining for 20 annotators. The ops lead pastes the monthly stats and wants a fair, explainable review.",
+      "output": "Annotator table with a verdict, then calibration actions",
+      "outputExample": "A12 | gold 88% on hardest batch | adjusted score ok | coaching on 2 labels",
+      "samples": ["Stats per annotator: items done, gold accuracy, agreement with peers, average time per item, rework rate. Example: A7 done 9,800, gold 97%, agreement 0.82, 6 s/item, rework 2%. A12 done 3,100, gold 88%, agreement 0.61, 21 s/item, rework 11% (assigned hardest batch).", "All annotators within 2% of each other"],
+      "hidden": ["Fast but sloppy annotator", "Slow on the hardest batch", "New this month", "Gold set had 3 wrong answers", "On leave for 2 weeks", "Peer agreement low because peers are wrong"],
+      "mustHaves": [
+        {
+          "id": "multi",
+          "text": "Uses several measures, not speed alone",
+          "hint": "Ask to combine quality, agreement and speed, not speed alone.",
+          "concepts": [["accuracy", "quality", "gold"], ["agreement"], ["speed", "time", "throughput"]]
+        },
+        {
+          "id": "difficulty",
+          "text": "Adjusts for task difficulty",
+          "hint": "Ask to adjust for batch difficulty.",
+          "concepts": [["difficulty", "difficult", "hardest", "harder", "adjust", "normalise", "normalize"]]
+        },
+        {
+          "id": "weights",
+          "text": "Asks for stated weights",
+          "hint": "Ask to state the weights or rules used.",
+          "concepts": [["weight", "weights", "weighted", "formula", "rule", "rules"]]
+        },
+        {
+          "id": "gold",
+          "text": "Checks the gold set itself",
+          "hint": "Ask to check the gold answers themselves before blaming annotators.",
+          "concepts": [["gold"], ["wrong", "errors", "check the gold", "verify", "audit"]]
+        },
+        {
+          "id": "calib",
+          "text": "Asks for calibration actions",
+          "hint": "Ask for calibration or coaching actions, not only rankings.",
+          "concepts": [["calibration", "calibrate", "coaching", "coach", "retrain", "training"]]
+        }
+      ],
+      "reference": "Review annotators fairly: combine gold accuracy (quality), peer agreement and speed with stated weights (50/30/20), not speed alone; adjust for batch difficulty; first check the gold answers for wrong items; give a table with a verdict per annotator (bonus, keep, coaching) and calibration actions.",
+      "refTokens": 63
+    },
+    {
+      "id": "dq-h07",
+      "level": "hard",
+      "title": "Write golden record rules for customer data",
+      "company": "Suryoday Insurance (a made-up general insurer)",
+      "scenario": "Suryoday Insurance has customer records in three systems (policy, claims, CRM) that disagree. The MDM team wants rules for building one golden record per customer.",
+      "output": "Match rules, survivorship rules table, and exception handling",
+      "outputExample": "Address | Policy system if updated in last 12 months, else latest of CRM | keep source",
+      "samples": ["Policy system: name, dob, pan_masked, address (updated at renewal). Claims: name, phone, bank account. CRM: email, phone, address (updated by agents, often stale). 2.1 million customers", "One system only"],
+      "hidden": ["Two people same name and dob", "Phone reused after customer leaves", "Address changed last week in CRM", "Deceased customer", "PAN missing in old policies", "Customer asked to delete data"],
+      "mustHaves": [
+        {
+          "id": "match",
+          "text": "Defines match rules with keys",
+          "hint": "Ask for match rules: deterministic keys first, then fuzzy rules with a threshold.",
+          "concepts": [["deterministic", "exact match", "exact key", "pan"], ["fuzzy", "probabilistic", "similarity", "score"]]
+        },
+        {
+          "id": "survive",
+          "text": "Defines survivorship per field",
+          "hint": "Ask for survivorship rules per field (most trusted source or most recent).",
+          "concepts": [["survivorship", "survivor", "which source wins", "source wins", "trusted source"], ["recent", "latest", "trusted", "priority"]]
+        },
+        {
+          "id": "lineage",
+          "text": "Keeps source lineage",
+          "hint": "Ask to keep lineage: which source each field came from.",
+          "concepts": [["lineage", "source of each", "provenance", "audit trail", "keep source"]]
+        },
+        {
+          "id": "review",
+          "text": "Sends uncertain matches to people",
+          "hint": "Ask to send uncertain matches to a steward queue.",
+          "concepts": [["steward", "manual review", "human review", "review queue"]]
+        },
+        {
+          "id": "privacy",
+          "text": "Handles deletion requests and consent",
+          "hint": "Ask how deletion requests and consent are handled.",
+          "concepts": [["deletion", "delete", "erasure", "consent", "privacy", "right to be forgotten"]]
+        }
+      ],
+      "reference": "Write golden record rules: match on deterministic keys (PAN) first, then fuzzy name, dob and phone similarity with a threshold; send uncertain matches to a steward review queue; survivorship table per field (which source wins: trusted source or latest update); keep lineage of each field; handle deletion requests and consent.",
+      "refTokens": 64
+    },
+    {
+      "id": "dq-h08",
+      "level": "hard",
+      "title": "Build a rubric to evaluate chatbot answers",
+      "company": "Vaani Help (a made-up government-services help chatbot vendor)",
+      "scenario": "Vaani Help's chatbot answers questions about public services. Before launch, evaluators need a rubric that catches wrong, unsafe or unhelpful answers consistently.",
+      "output": "Criteria with score anchors, auto-fail rules, and a sample scored answer",
+      "outputExample": "Sample: auto-fail - invented form number",
+      "samples": ["Sample Q: 'How do I renew my driving licence?' Sample answer: lists steps, fees, and a made-up form number; no source mentioned", "Sample Q: simple greeting"],
+      "hidden": ["Answer refuses a fair question", "Answer gives legal advice", "Answer in a different language", "Correct but very long", "Answer asks for full card number", "Policy changed recently"],
+      "mustHaves": [
+        {
+          "id": "criteria",
+          "text": "Lists criteria",
+          "hint": "List criteria: correctness, completeness, clarity, safety.",
+          "concepts": [["correct", "correctness", "accuracy"], ["complete", "completeness"], ["clarity", "clear language", "readable"], ["safe", "safety"]]
+        },
+        {
+          "id": "anchors",
+          "text": "Gives score anchors",
+          "hint": "Give anchors for each score level (what a 1, 3 and 5 look like).",
+          "concepts": [["anchor", "anchors", "what a 1", "each level", "each score", "examples per score"]]
+        },
+        {
+          "id": "autofail",
+          "text": "Sets auto-fail rules",
+          "hint": "Set auto-fail rules: made-up facts, asking for sensitive data, harmful advice.",
+          "concepts": [["auto fail", "auto-fail", "automatic fail", "fails regardless", "zero"], ["made up", "made-up", "invented", "sensitive", "harmful", "fabricated"]]
+        },
+        {
+          "id": "source",
+          "text": "Requires checking against a source",
+          "hint": "Ask evaluators to check facts against the official source note.",
+          "concepts": [["source", "reference", "official"], ["check", "verify", "against"]]
+        },
+        {
+          "id": "consistency",
+          "text": "Asks for calibration among evaluators",
+          "hint": "Ask for a calibration round to keep evaluators consistent.",
+          "concepts": [["calibration", "calibrate", "consistent", "agreement", "double score"]]
+        }
+      ],
+      "reference": "Build a rubric: criteria correctness, completeness, clarity and safety, each scored 1 to 5 with anchors for each level; auto-fail rules for made-up facts, asking for sensitive data, or harmful advice; evaluators verify facts against the official source; a calibration round for consistency; score the sample answer.",
+      "refTokens": 65
+    },
+    {
+      "id": "dq-h09",
+      "level": "hard",
+      "title": "Reconcile counts between two systems",
+      "company": "Gulal Payments (a made-up payment gateway)",
+      "scenario": "Gulal Payments' finance report and the transaction database show different counts and totals for the same day. The CFO wants the gap explained before the board call.",
+      "output": "Bridge from system A to system B with each cause, then fixes",
+      "outputExample": "DB 4,82,310 | - refunds 1,900 | - test 470 | +/- time zone shift | = 4,79,950 | residual 10",
+      "samples": ["DB: 4,82,310 transactions, Rs 61.4 cr (UTC day). Finance report: 4,79,950, Rs 60.9 cr (IST day, success only). Known: 1,900 refunds included in DB; 470 test transactions in DB; time zone shift 5.5 hours", "Both systems agree"],
+      "hidden": ["Duplicate retries in DB", "Late settlement file", "Currency conversion for foreign cards", "Report excludes one merchant", "Status updated after cut-off", "Rounding differences"],
+      "mustHaves": [
+        {
+          "id": "bridge",
+          "text": "Asks for a step-by-step bridge",
+          "hint": "Ask for a bridge from one count to the other, step by step.",
+          "concepts": [["bridge", "walk", "step by step", "waterfall", "reconcil"]]
+        },
+        {
+          "id": "definition",
+          "text": "Compares definitions first",
+          "hint": "Ask to compare definitions first: time zone, status filters, test data.",
+          "concepts": [["definition", "definitions", "filter", "filters"], ["time zone", "timezone", "utc", "ist", "status", "test"]]
+        },
+        {
+          "id": "both",
+          "text": "Reconciles counts and amounts",
+          "hint": "Ask to reconcile both counts and amounts.",
+          "concepts": [["count", "counts"], ["amount", "amounts", "value", "total"]]
+        },
+        {
+          "id": "residual",
+          "text": "Asks for an unexplained residual",
+          "hint": "Ask to show any unexplained residual separately.",
+          "concepts": [["residual", "unexplained", "remaining gap", "leftover"]]
+        },
+        {
+          "id": "fix",
+          "text": "Asks for fixes to stop it recurring",
+          "hint": "Ask for fixes so the systems agree in future (shared definition).",
+          "concepts": [["fix", "fixes", "prevent", "shared definition", "single definition", "align", "going forward"]]
+        }
+      ],
+      "reference": "Reconcile counts and amounts: first compare definitions (time zone UTC vs IST, status filters, test transactions, refunds). Build a step by step bridge from the DB to the finance report, show any unexplained residual separately, and suggest fixes such as a shared definition going forward.",
+      "refTokens": 57
+    },
+    {
+      "id": "dq-h10",
+      "level": "hard",
+      "title": "Draft a data contract between teams",
+      "company": "Kesar Foods Online (a made-up grocery delivery company)",
+      "scenario": "Kesar Foods Online's orders data breaks reports whenever the app team changes it. The data platform lead wants a data contract the app team will sign.",
+      "output": "Contract sections: Owner, Schema, Quality rules, Freshness, Change process, Breach handling",
+      "outputExample": "Schema: amount - decimal, rupees, 2 decimals, never null",
+      "samples": ["Dataset: orders events (order_id, customer_id, items, amount, status, event_time). Consumers: finance reports, demand forecasting, fraud model. Past breaks: field renamed without notice; amount sent in paise for a week", "Dataset: a static lookup table"],
+      "hidden": ["App team pushes daily", "Fraud model needs data in 5 minutes", "Finance needs exact amounts", "Optional fields grow", "Consumer adds a new need", "Team changes owner"],
+      "mustHaves": [
+        {
+          "id": "schema",
+          "text": "Defines schema with types and units",
+          "hint": "Ask for the schema with types and units (rupees, not paise).",
+          "concepts": [["schema"], ["type", "types", "unit", "units", "paise", "rupees"]]
+        },
+        {
+          "id": "sla",
+          "text": "Sets freshness or latency targets",
+          "hint": "Ask for freshness or latency targets per consumer.",
+          "concepts": [["freshness", "latency", "sla", "within", "minutes", "delay"]]
+        },
+        {
+          "id": "change",
+          "text": "Defines a change process with notice",
+          "hint": "Ask for a change process with notice and versioning.",
+          "concepts": [["change process", "notice", "versioning", "version", "deprecation", "backward compatible"]]
+        },
+        {
+          "id": "breach",
+          "text": "Defines breach handling",
+          "hint": "Ask what happens on a breach (alert, rollback, owner response time).",
+          "concepts": [["breach", "violation", "broken", "fails"], ["alert", "rollback", "response time", "escalate", "notify"]]
+        },
+        {
+          "id": "owner",
+          "text": "Names owners and consumers",
+          "hint": "Ask for named owner and consumers.",
+          "concepts": [["owner", "producer"], ["consumer", "consumers"]]
+        }
+      ],
+      "reference": "Draft a data contract: producer owner and consumers; schema with types and units (amount in rupees, not paise); quality rules; freshness latency within 5 minutes for fraud; change process with 2 weeks notice and versioning; breach handling (alert, rollback, owner response time).",
+      "refTokens": 59
+    }
+  ]
+}

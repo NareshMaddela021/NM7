@@ -110,9 +110,9 @@ for (const [label, opts] of SIZES) {
       const before = (await call(page, `/api/me/resumes/${resumeId}`)).body.data;
       const me = (await call(page, '/api/auth/me')).body;
       const o = await owner(browser, `t-${label}`);
-      await o.page.goto(`/admin/customers?id=${me.id}`);
+      await o.page.goto(`/admin/users/${me.id}?tab=money`); // Admin > Users, the user page's Money tab (PR U1)
       await o.page.getByTestId('admin-job-tailor').getByRole('button', { name: 'Grant Tailor pack' }).click();
-      await expect(o.page.getByTestId('admin-job-tailor')).toContainText('Granted by an admin');
+      await expect(o.page.getByTestId('admin-job-tailor')).toContainText('Tailor pack: granted by the team');
       await o.ctx.close();
 
       await matchPost(page);

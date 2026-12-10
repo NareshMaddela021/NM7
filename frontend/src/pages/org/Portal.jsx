@@ -242,7 +242,7 @@ export function PortalPlacement() {
   usePageMeta(portalMeta(`Dashboard · ${home.name}`));
   return (
     <>
-      <Placement base={ctx.base} role={ctx.role} canManage={home.canManage} billingUrl={home.isOwner ? `/org/${ctx.orgId}/billing` : null} wa={!!home.features?.waReminders} />
+      <Placement base={ctx.base} role={ctx.role} canManage={home.canManage} billingUrl={home.isOwner ? `/org/${ctx.orgId}/billing` : null} wa={!!home.features?.waReminders} college={home.type === 'college' || home.type === 'institute'} />
       {home.features?.recruiterFeedback && <RecruiterFeedback base={ctx.base} />}
       {home.type === 'college' && <CollegeAutoApply base={ctx.base} toast={toast} />}
     </>

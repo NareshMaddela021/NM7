@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from app.simple.me_menu import (
     ITEM_NAME,
     KEYS,
+    LEGACY_TARGETS,
     SECTION_NAME,
     TARGETS,
     AdminMenu,
@@ -108,7 +109,17 @@ def test_allow_list_is_the_same_as_the_frontend():
     for deep in ("/me/practice/mock", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude"):
         assert deep in TARGETS
     assert any(t.startswith("/me/learn/") for t in TARGETS)
-    assert "/jobs?experience=fresher" in TARGETS
+    assert "/me/find-jobs?experience=fresher" in TARGETS
+    start = src.index("export const LEGACY_TARGETS = {")
+    legacy = src[start : src.index("};", start)]
+    assert dict(re.findall(r"'([^']+)': '([^']+)'", legacy)) == LEGACY_TARGETS
+
+
+def test_old_public_jobs_shortcut_is_kept_and_moved_inside_the_dashboard():
+    # PR G: a shortcut saved with /jobs?... still counts, and is stored as /me/find-jobs?...
+    assert target_issue("/jobs?saved=1", False) == ""
+    assert ok(items=[{**ITEM, "to": "/jobs?experience=fresher"}]).items[0].to == "/me/find-jobs?experience=fresher"
+    assert all(v in TARGETS for v in LEGACY_TARGETS.values())
 
 
 def test_names_stored_escaped():

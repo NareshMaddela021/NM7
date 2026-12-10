@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
+import { useBuilderPath } from '../../lib/dashPaths';
 import { activeResume, openInBuilder, useMe } from '../../lib/customerStore';
 import { DownloadBlocked, exportFile } from '../../lib/downloads';
 import { onResumeSaved } from '../../lib/resumeChannel';
@@ -26,6 +27,7 @@ const matches = (t, f) => f === 'all' || (f === 'fresher' ? t.level === 'fresher
 /** The switch, filters, grid and large preview (shared by /templates and the dashboard's /me/templates). */
 export default function TemplateGallery() {
   const nav = useNavigate();
+  const builder = useBuilderPath(); // /me/builder from the dashboard's Templates (PR G)
   const toast = useToast();
   const auth = useAuth();
   const customer = auth.user?.role === 'customer';
@@ -51,10 +53,10 @@ export default function TemplateGallery() {
   const [busy, setBusy] = useState(false);
 
   const shownFor = (k) => (mine ? (own ? withTemplate(own, k) : null) : { data: { ...sampleFor(k), ...layoutOf(k) }, design: sampleDesign(k, withTemplate(INITIAL, k).design) });
-  const start = () => nav('/builder', customer ? { state: { open: 'build' } } : undefined);
+  const start = () => nav(builder, customer ? { state: { open: 'build' } } : undefined);
   const use = (k) => {
     if (customer && resume && !resume.active) openInBuilder(resume.id); // the resume shown here is the one to edit
-    nav('/builder', { state: { open: 'build', template: k } });
+    nav(builder, { state: { open: 'build', template: k } });
   };
   const download = async (shown) => {
     setBusy(true);

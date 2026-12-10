@@ -214,6 +214,9 @@ ORG_ACTIONS = [
     "college_request_approve", "college_request_reject",
     "practice_view", "practice_export",
     "college_contest_create", "college_contest_publish", "college_contest_export",
+    "sprint_create", "sprint_update", "sprint_delete",
+    "readiness_remind", "readiness_plan", "readiness_plan_stop",
+    "readiness_report", "readiness_export", "readiness_stats_export", "readiness_weekly_email",
 ]  # fmt: skip
 
 

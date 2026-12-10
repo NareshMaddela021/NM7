@@ -37,11 +37,11 @@ export default function NewResume({ me, onClose }) {
   const create = (e) => {
     e.preventDefault();
     const typed = name.trim();
-    if (IMPORTS.has(kind)) { nav(`/builder?start=${kind}`, { state: { newName: typed ? uniqueName(typed, me.resumes) : null } }); return; }
+    if (IMPORTS.has(kind)) { nav(`/me/builder?start=${kind}`, { state: { newName: typed ? uniqueName(typed, me.resumes) : null } }); return; }
     const made = newResumeFor(kind, { account: me.account, profile, source });
     const id = addResume(uniqueName(typed || made.name, me.resumes), made.data);
     openInBuilder(id);
-    nav('/builder', { state: { open: 'build' } });
+    nav('/me/builder', { state: { open: 'build' } });
   };
   const title = step === 'pick' ? 'How do you want to start?' : step === 'source' ? 'Which resume do you want to copy?' : 'Name your new resume';
 

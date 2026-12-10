@@ -134,7 +134,7 @@ export const JOURNEYS = [
         const link = page.getByTestId('job-card').first().locator('h2 a');
         await expect(link).toBeVisible({ timeout: T });
         href = await link.getAttribute('href');
-        expect(href).toMatch(/^\/jobs\/[^/?#]+/);
+        expect(href).toMatch(/^(\/me\/find-jobs|\/jobs)\/[^/?#]+/); // signed in: the job search inside the dashboard (PR G)
       });
       await j.step('open the job page', async () => {
         await j.open(href);

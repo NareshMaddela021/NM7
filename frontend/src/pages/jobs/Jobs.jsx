@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
 import SiteFooter from '../../components/SiteFooter';
+import PageMain from '../../components/PageMain';
+import { useBuilderPath, useInDash, useJobsBase } from '../../lib/dashPaths';
 import { JobPay } from '../salaries/Salaries';
 import { useAuth } from '../../lib/auth';
 import { headerLabels, useLang } from '../../lib/i18n';
@@ -93,6 +95,7 @@ function MatchLine({ m, t }) {
  *  its page; a click with Ctrl / Cmd / Shift or the middle button still opens the page. picked: shown in the pane now. */
 export function JobCard({ job, t, extra, onOpen, picked, testId = 'job-card' }) {
   const s = useS(t);
+  const base = useJobsBase(); // /me/find-jobs/<slug> inside the dashboard (PR G)
   const open = onOpen && ((e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (onOpen(job)) e.preventDefault();
@@ -102,7 +105,7 @@ export function JobCard({ job, t, extra, onOpen, picked, testId = 'job-card' }) 
       <div className="row g12" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
         <Logo name={job.company?.name} src={job.company?.logo} />
         <div className="stack g4" style={{ minWidth: 0, flex: 1 }}>
-          <h2 className="job-card-title" id={`jt-${job.id}`}><Link to={`/jobs/${job.slug}`} onClick={open} aria-current={picked ? 'true' : undefined}>{jobTitle(job)}</Link></h2>
+          <h2 className="job-card-title" id={`jt-${job.id}`}><Link to={`${base}/${job.slug}`} onClick={open} aria-current={picked ? 'true' : undefined}>{jobTitle(job)}</Link></h2>
           <span className="job-company">{job.company?.name}</span>
           <CompanyTags types={job.companyType} s={s} />
           <TrustLine trust={job.companyTrust} t={t} />
@@ -209,9 +212,10 @@ function JobPolicies({ job, t }) {
 /** Signed in: the match score and why (what's on the resume, what's missing); prompt: with no resume yet, how to add one. */
 function JobMatch({ job, t, prompt }) {
   const s = useS(t);
+  const builder = useBuilderPath();
   if (!job.match) {
     if (!prompt || job.matchState !== 'no_resume') return null;
-    return <p className="card-sm xs" style={{ margin: 0 }} data-testid="match-prompt">{t('jobs.match.noResume')} <Link to="/builder">{t('jobs.match.noResumeLink')}</Link></p>;
+    return <p className="card-sm xs" style={{ margin: 0 }} data-testid="match-prompt">{t('jobs.match.noResume')} <Link to={builder}>{t('jobs.match.noResumeLink')}</Link></p>;
   }
   const { good, gaps } = matchReasons(job.match, t);
   return (
@@ -330,6 +334,7 @@ function JobReport({ job, t }) {
 
 /** The whole job in one column: the preview pane beside the board on a very wide screen (with a link to its page). */
 function JobDetail({ job, t, setJob, headRef }) {
+  const base = useJobsBase();
   const closed = job.status !== 'active';
   return (
     <article className="card stack g16 job-detail job-detail-preview" data-testid="job-preview-detail">
@@ -345,7 +350,7 @@ function JobDetail({ job, t, setJob, headRef }) {
       <AboutCompany job={job} t={t} />
       <JobCompany job={job} t={t} />
       <JobReport job={job} t={t} />
-      <Link to={`/jobs/${job.slug}`} className="btn btn-outline" style={{ alignSelf: 'flex-start' }}>{t('jobs.preview.open')}</Link>
+      <Link to={`${base}/${job.slug}`} className="btn btn-outline" style={{ alignSelf: 'flex-start' }}>{t('jobs.preview.open')}</Link>
     </article>
   );
 }
@@ -410,25 +415,27 @@ export function JobPage() {
   usePageMeta({ title, description: desc, noindex: state !== 'ok' || closed, path: `/jobs/${slug}` });
   useJsonLd(state === 'ok' ? jobPostingJsonLd(job) : null);
   useStructuredData('crumbs', state === 'ok' ? jobBreadcrumbJsonLd(job) : null); // P4 (AEO); the JobPosting stays above
+  const dash = useInDash(); // /me/find-jobs/<slug>: inside the dashboard, MeLayout shows the top bar and the menu
+  const base = useJobsBase();
 
 
   return (
     <>
-      <Header labels={headerLabels(t)} lang={lang} />
-      <main id="main" className="app-wide stack g20 jobs-page job-page" lang={lang}>
-        <nav aria-label={t('jobs.crumbs')} className="xs"><Link to="/jobs">{t('jobs.crumb')}</Link>{job && state === 'ok' ? <> / <span>{jobTitle(job)}</span></> : null}</nav>
+      {!dash && <Header labels={headerLabels(t)} lang={lang} />}
+      <PageMain className={`${dash ? '' : 'app-wide '}stack g20 jobs-page job-page`} lang={lang}>
+        <nav aria-label={t('jobs.crumbs')} className="xs"><Link to={base}>{t('jobs.crumb')}</Link>{job && state === 'ok' ? <> / <span>{jobTitle(job)}</span></> : null}</nav>
         {state === 'loading' && <p className="muted" aria-live="polite">{t('jobs.loading')}</p>}
         {state === 'error' && <p role="alert" className="card-sm">{t('jobs.error')}</p>}
         {state === 'gone' && (
           <div className="card-sm stack g12" data-testid="job-gone">
             <h1 className="display jobs-h1">{t('jobs.gone.title')}</h1>
             <p style={{ margin: 0 }}>{t('jobs.gone.sub')}</p>
-            <Link className="btn btn-ink" to="/jobs" style={{ alignSelf: 'flex-start' }}>{t('jobs.allJobs')}</Link>
+            <Link className="btn btn-ink" to={base} style={{ alignSelf: 'flex-start' }}>{t('jobs.allJobs')}</Link>
           </div>
         )}
         {state === 'ok' && <JobView job={job} t={t} setJob={setJob} autoStart={user ? autoStart : ''} />}
-      </main>
-      <SiteFooter />
+      </PageMain>
+      {!dash && <SiteFooter />}
     </>
   );
 }

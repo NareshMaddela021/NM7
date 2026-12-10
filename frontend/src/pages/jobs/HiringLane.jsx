@@ -8,10 +8,12 @@ import JobActions from '../../components/JobActions';
 import { useLang } from '../../lib/i18n';
 import { hiringOnNm7, placeText } from '../../lib/jobBoard';
 import { jobTitle } from '../../lib/jobTitle';
+import { useJobsBase } from '../../lib/dashPaths';
 import { ReplyBadge } from './Trust';
 
 export default function HiringLane() {
   const [t] = useLang();
+  const base = useJobsBase(); // inside the dashboard the job opens at /me/find-jobs/<slug> (PR G)
   const [items, setItems] = useState([]);
   useEffect(() => {
     let off = false;
@@ -31,7 +33,7 @@ export default function HiringLane() {
         {items.map((j) => (
           <li key={j.id} className="card-sm stack g4" style={{ flex: '0 0 min(260px, 80vw)', scrollSnapAlign: 'start', minWidth: 0 }} data-testid="lane-job">
             {j.match && <span className="badge b-signal" style={{ alignSelf: 'flex-start' }}>{t('jobs.match.pct', { n: j.match.score })}</span>}
-            <Link to={j.demo ? '/jobs' : `/jobs/${j.slug}`} id={`lane-${j.id}`} style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{jobTitle(j)}</Link>
+            <Link to={j.demo ? base : `${base}/${j.slug}`} id={`lane-${j.id}`} style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{jobTitle(j)}</Link>
             <span className="xs muted" style={{ overflowWrap: 'anywhere' }}>{j.company.name}{placeText(j, t) ? ` · ${placeText(j, t)}` : ''}</span>
             <span className="row"><ReplyBadge days={j.replyDays} t={t} /></span>
             {!j.demo && <JobActions job={j} titleId={`lane-${j.id}`} />}

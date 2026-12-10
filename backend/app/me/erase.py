@@ -84,6 +84,7 @@ from app.core.db import (
     PROFILE_PHOTOS,
     PROGRAM_APPS,
     PROMPT_ANSWERS,
+    PROMPT_CHALLENGES,
     RECRUITER_INVITES,
     RECRUITER_LINKS,
     REFERRAL_REWARDS,
@@ -179,8 +180,18 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["api_practice"] = await gone(API_PRACTICE, mine)  # nm7 Courses (web): API practice tasks solved
     out["excel_tasks"] = await gone(EXCEL_TASKS, mine)  # nm7 Practice, Excel: formulas and solved tasks
     out["prompt_answers"] = await gone(PROMPT_ANSWERS, mine)  # Nm7 Practice: Prompt practice tasks tried and solved
+    out["prompt_challenges"] = await gone(PROMPT_CHALLENGES, mine)  # nm7 Practice: Prompt challenge results
     out["practice_points"] = await gone(POINTS_LEDGER, mine)  # Nm7 Practice: one row per points award
     out["practice_activity"] = await gone(POINTS_DAYS, mine)  # Nm7 Practice: points and activities per day (grid)
+    from app.college import readiness
+
+    out.update(await readiness.erase(db, user_id))  # Plan C: my daily placement readiness snapshots
+    from app.college import plans as readiness_plans
+
+    out.update(await readiness_plans.erase(db, user_id))  # Plan C (C3): plans from my college, reminder emails log
+    from app.college import sprints as college_sprints
+
+    out.update(await college_sprints.erase(db, user_id))  # Plan C: drive prep sprints my college gave me
     from app.social import friends as social_friends
     from app.social import leaderboards as social_leaderboards
     from app.social import shares as social_shares
@@ -287,7 +298,10 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     await db[EMAIL_CODES].delete_many({"user_id": user_id})
     await db[ORG_STAFF].update_many(
         {"user_id": user_id},
-        {"$set": {"status": "removed", "email": "", "email_lc": f"{tag}@deleted.invalid", "user_id": None}},
+        {
+            "$set": {"status": "removed", "email": "", "email_lc": f"{tag}@deleted.invalid", "user_id": None},
+            "$unset": {"readiness_weekly_off": ""},  # Plan C (C5): my weekly readiness email choice
+        },
     )
     await db[USERS].update_one(
         {"_id": user_id},
