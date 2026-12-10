@@ -4,6 +4,7 @@
 // number of tries), an SQL or coding problem accepted. Below: my current and best streak (days in a row with all 5
 // done; one freeze a week covers a missed day by itself) and the last 30 days. Data: lib/daily.js. For a student in a
 // course (nm7 Courses K3), Today's lesson under the set: the server picks it (lesson), an extra outside the 5.
+// Plan C (C3): under it, today's task of a plan from the student's college (MyPlans.jsx), when they have one.
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcCalendar, IcCheck, IcClock } from '../../../components/icons';
@@ -16,6 +17,7 @@ import { STREAKS } from '../../../lib/practiceCards';
 import { Level } from './PracticeHome';
 import SharePrompt from '../../../components/SharePrompt';
 import { TodayLesson } from '../courses/LessonLinks';
+import PlanToday from '../MyPlans';
 import '../../../styles/practice.css';
 
 const STATE_NAME = { done: 'all 5 done', frozen: 'covered by a freeze', today: 'today', missed: 'not done' };
@@ -83,6 +85,7 @@ export function DailyView({ d }) {
         {d.items.length ? <Items items={d.items} /> : <span className="small muted">No set today. Check again tomorrow.</span>}
       </section>
       <TodayLesson lesson={d.lesson} />
+      <PlanToday />
       <section className="px-card" data-testid="dp-streak" title={STREAKS.daily.hint}>
         <div className="dp-streaks">
           <span className="stack g4"><span className="small muted">{STREAKS.daily.name}</span><span className="px-big" data-testid="dp-current">{countOf(d.streak.current, 'day')}</span></span>

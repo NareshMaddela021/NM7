@@ -391,6 +391,7 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
     return {
         **R.view(res),
+        "today": P.ist_day(now()),
         "sharing": {"shared": bool(colleges), "colleges": colleges},
         "plans": await plans.student_plans(db, uid),  # plans from my college (C3 catch-up; C4 prep sprints)
         "rules": R.RULES,
