@@ -100,7 +100,7 @@ export function SprintDetail({ t, d, orgId, onBack, onEdit, onDelete }) {
       <span className="stack g4">
         <strong className="sp-detail-title">{d.company}</strong>
         <span className="small muted">{t('sp.drive', { date: sprintDate(d.driveDate) })} · {t('sp.days', { n: d.days })} · {statusText(t, d)}</span>
-        <span className="small muted">{t('sp.audience', { who: audienceText(t, d) })}{d.mock ? ` · ${t('sp.mock', { name: d.mock.name })}` : ''}</span>
+        <span className="small muted">{t('sp.audience', { who: audienceText(t, d) })}{d.mock ? ` · ${t('sp.mock', { name: d.mock.name })}` : ''}{d.pack ? ` · ${t('sp.fromPack', { name: d.pack.name })}` : ''}</span>
         <DriveLink t={t} orgId={orgId} s={d} />
       </span>
       <div className="sp-nums">
@@ -148,10 +148,12 @@ export function SprintDetail({ t, d, orgId, onBack, onEdit, onDelete }) {
 
 /** Make or change a sprint. `filters`: the Dashboard's current group, batch and department; `options`: the
  * readiness answer's groups and batches. */
-export function SprintForm({ t, base, filters = {}, options, rules, sprint, onDone, onCancel }) {
+export function SprintForm({ t, base, filters = {}, options, rules, packs = [], pack: startPack = '', sprint, onDone, onCancel }) {
   const toast = useToast();
   const [busy, run] = useAction(toast);
   const presets = rules?.companies || [];
+  const [pack, setPack] = useState(sprint ? sprint.pack?.id || '' : startPack);
+  const chosen = packs.find((x) => x.id === pack) || null;
   const known = sprint ? presets.includes(sprint.company) : true;
   const [pick, setPick] = useState(sprint ? (known ? sprint.company : OTHER) : presets[0] || OTHER);
   const [other, setOther] = useState(sprint && !known ? sprint.company : '');
@@ -159,17 +161,17 @@ export function SprintForm({ t, base, filters = {}, options, rules, sprint, onDo
   const [group, setGroup] = useState(sprint ? sprint.group || '' : filters.group || '');
   const [batch, setBatch] = useState(sprint ? (sprint.batch ? String(sprint.batch) : '') : filters.batch || '');
   const dept = sprint ? sprint.dept || '' : filters.dept || '';
-  const company = pick === OTHER ? other.trim() : pick;
+  const company = chosen ? chosen.company : pick === OTHER ? other.trim() : pick;
   const [pv, setPv] = useState(null);
   useEffect(() => {
     if (company.length < 2 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { setPv(null); return undefined; }
     let live = true;
-    http(`${base}/plan?company=${encodeURIComponent(company)}&driveDate=${date}`).then((x) => live && setPv(x), (e) => live && setPv({ error: e.message }));
+    http(`${base}/plan?company=${encodeURIComponent(company)}&driveDate=${date}${pack ? `&pack=${encodeURIComponent(pack)}` : ''}`).then((x) => live && setPv(x), (e) => live && setPv({ error: e.message }));
     return () => { live = false; };
-  }, [base, company, date]);
+  }, [base, company, date, pack]);
   const submit = async (e) => {
     e.preventDefault();
-    const body = { company, driveDate: date, group: group || null, batch: batch ? Number(batch) : null, dept };
+    const body = { company, driveDate: date, group: group || null, batch: batch ? Number(batch) : null, dept, ...(pack ? { pack } : {}) };
     const r = await run(() => http(sprint ? `${base}/${sprint.id}` : base, { method: sprint ? 'PUT' : 'POST', body }), null);
     if (r) { toast(sprint ? t('sp.saved') : t('sp.made', { n: r.assigned })); onDone(r); }
   };
@@ -177,13 +179,23 @@ export function SprintForm({ t, base, filters = {}, options, rules, sprint, onDo
   const batches = [...new Set([...(options?.batches || []).map(String), ...(batch ? [batch] : [])])];
   return (
     <form className="sp-form" onSubmit={submit} data-testid="sp-form">
-      <label className="field"><span className="label">{t('sp.company')}</span>
-        <select className="input" value={pick} onChange={(e) => setPick(e.target.value)} data-testid="sp-company">
-          {presets.map((c) => <option key={c} value={c}>{c}</option>)}
-          <option value={OTHER}>{t('sp.other')}</option>
-        </select>
-      </label>
-      {pick === OTHER && <label className="field"><span className="label">{t('sp.otherName')}</span><input className="input" value={other} maxLength={60} onChange={(e) => setOther(e.target.value)} data-testid="sp-other" required /></label>}
+      {packs.length > 0 && (
+        <label className="field"><span className="label">{t('sp.pack')}</span>
+          <select className="input" value={pack} onChange={(e) => setPack(e.target.value)} data-testid="sp-pack">
+            <option value="">{t('sp.noPack')}</option>
+            {packs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          </select>
+        </label>
+      )}
+      {chosen ? <span className="small muted" data-testid="sp-pack-company">{t('sp.packCompany', { company: chosen.company })}</span> : (
+        <label className="field"><span className="label">{t('sp.company')}</span>
+          <select className="input" value={pick} onChange={(e) => setPick(e.target.value)} data-testid="sp-company">
+            {presets.map((c) => <option key={c} value={c}>{c}</option>)}
+            <option value={OTHER}>{t('sp.other')}</option>
+          </select>
+        </label>
+      )}
+      {!chosen && pick === OTHER && <label className="field"><span className="label">{t('sp.otherName')}</span><input className="input" value={other} maxLength={60} onChange={(e) => setOther(e.target.value)} data-testid="sp-other" required /></label>}
       <label className="field"><span className="label">{t('sp.driveDate')}</span><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid="sp-date" required /></label>
       <label className="field"><span className="label">{t('sp.group')}</span>
         <select className="input" value={group} onChange={(e) => setGroup(e.target.value)} data-testid="sp-group">
@@ -209,7 +221,7 @@ export function SprintForm({ t, base, filters = {}, options, rules, sprint, onDo
   );
 }
 
-function OpenSprint({ t, base, orgId, id, filters, options, onBack, onChanged }) {
+function OpenSprint({ t, base, orgId, id, filters, options, packs, onBack, onChanged }) {
   const toast = useToast();
   const [busy, run] = useAction(toast);
   const one = useApi(`${base}/${id}`);
@@ -221,7 +233,7 @@ function OpenSprint({ t, base, orgId, id, filters, options, onBack, onChanged })
     const ok = await run(() => http(`${base}/${id}`, { method: 'DELETE' }), t('sp.deleted'));
     if (ok !== undefined) { setMode(null); onChanged(); onBack(); }
   };
-  if (mode === 'edit') return <SprintForm t={t} base={base} filters={filters} options={options} rules={d.rules} sprint={d} onDone={() => { setMode(null); one.reload(); onChanged(); }} onCancel={() => setMode(null)} />;
+  if (mode === 'edit') return <SprintForm t={t} base={base} filters={filters} options={options} rules={d.rules} packs={packs} sprint={d} onDone={() => { setMode(null); one.reload(); onChanged(); }} onCancel={() => setMode(null)} />;
   return (
     <>
       <SprintDetail t={t} d={d} orgId={orgId} onBack={onBack} onEdit={() => setMode('edit')} onDelete={() => setMode('delete')} />
@@ -237,8 +249,27 @@ function OpenSprint({ t, base, orgId, id, filters, options, onBack, onChanged })
   );
 }
 
+/** Company prep packs a college can give as a sprint (pure): each with "Assign this pack". */
+export function PackPicks({ t, packs, onAssign }) {
+  if (!packs?.length) return null;
+  return (
+    <details className="sp-packs" data-testid="sp-packs">
+      <summary className="small">{t('sp.packsTitle')}</summary>
+      <span className="xs muted">{t('sp.packsSub')}</span>
+      <ul className="sp-pack-list">
+        {packs.map((x) => (
+          <li key={x.id} className="row between g8" data-testid={`sp-pack-${x.id}`}>
+            <span className="stack g2"><strong className="small">{x.name}</strong><span className="xs muted">{x.role}</span></span>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => onAssign(x.id)} data-testid={`sp-assign-${x.id}`}>{t('sp.assignPack')}</button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /** The sprint section from the list answer `d` (pure, for tests): header, new-sprint form, list or empty state. */
-export function SprintsView({ d, t, orgId, open, form, onOpen, onNew }) {
+export function SprintsView({ d, t, orgId, open, form, onOpen, onNew, onAssign }) {
   return (
     <section className="mcard sp" aria-label={t('sp.title')} data-testid="sp">
       <header className="mcard-h sp-h">
@@ -247,6 +278,7 @@ export function SprintsView({ d, t, orgId, open, form, onOpen, onNew }) {
         {d.canManage && !open && !form && <button type="button" className="btn btn-signal btn-sm sp-new" onClick={onNew} data-testid="sp-new"><IcTarget size={16} />{t('sp.new')}</button>}
       </header>
       {form}
+      {d.canManage && !open && !form && onAssign && <PackPicks t={t} packs={d.packs} onAssign={onAssign} />}
       {open || (d.sprints.length === 0 ? (
         <div className="sp-empty" data-testid="sp-empty"><IcUsers size={18} /><span className="small">{t('sp.none')} {d.canManage ? t('sp.noneManage') : t('sp.noneView')}</span></div>
       ) : <SprintList t={t} rows={d.sprints} orgId={orgId} onOpen={onOpen} behindAfter={d.rules?.behindAfter} />)}
@@ -262,11 +294,13 @@ export default function CollegeSprints({ base, filters, options, links = true, l
   const list = useApi(url);
   const [open, setOpen] = useState(null);
   const [creating, setCreating] = useState(false);
+  const [pack, setPack] = useState('');
   const m = links ? base.match(/^\/api\/org\/([^/]+)$/) : null;
   const orgId = m ? decodeURIComponent(m[1]) : null; // the Drives page link (the organization's own portal only)
   if (list.error) return list.error.status === 404 ? null : <div className="mcard mcard-bad" role="alert">{t('sp.loadError')} {list.error.message}</div>;
   if (!Array.isArray(list.data?.sprints)) return null;
-  const form = creating ? <SprintForm t={t} base={url} filters={filters} options={options} rules={list.data.rules} onDone={(s) => { setCreating(false); list.reload(); setOpen(s.id); }} onCancel={() => setCreating(false)} /> : null;
-  const detail = open ? <OpenSprint t={t} base={url} orgId={orgId} id={open} filters={filters} options={options} onBack={() => setOpen(null)} onChanged={list.reload} /> : null;
-  return <SprintsView d={list.data} t={t} orgId={orgId} open={detail} form={form} onOpen={setOpen} onNew={() => setCreating(true)} />;
+  const packs = list.data.packs || [];
+  const form = creating ? <SprintForm key={pack} t={t} base={url} filters={filters} options={options} rules={list.data.rules} packs={packs} pack={pack} onDone={(s) => { setCreating(false); list.reload(); setOpen(s.id); }} onCancel={() => setCreating(false)} /> : null;
+  const detail = open ? <OpenSprint t={t} base={url} orgId={orgId} id={open} filters={filters} options={options} packs={packs} onBack={() => setOpen(null)} onChanged={list.reload} /> : null;
+  return <SprintsView d={list.data} t={t} orgId={orgId} open={detail} form={form} onOpen={setOpen} onNew={() => { setPack(''); setCreating(true); }} onAssign={(id) => { setPack(id); setCreating(true); }} />;
 }

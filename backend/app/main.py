@@ -173,6 +173,7 @@ from app.playground import rounds as playground_rounds
 from app.playground import snippets as playground_snippets
 from app.playground import stepc as playground_stepc
 from app.practice_api import router as practice_api_router
+from app.prep import service as prep_packs
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
 from app.reports import api as public_reports
@@ -694,6 +695,8 @@ def create_app() -> FastAPI:
     app.include_router(college_plans.me)  # /api/me/readiness/plans (Plan C, C3: plans from my college)
     app.include_router(college_sprints.staff)  # /api/org/{org_id}/sprints (Plan C: drive prep sprints)
     app.include_router(college_sprints.me)  # /api/me/sprints (Plan C: my drive prep sprints, today's task)
+    app.include_router(prep_packs.me)  # /api/me/prep (Company prep packs: pattern, plan, mocks, interview, checklist)
+    app.include_router(prep_packs.admin)  # /api/admin/prep-packs (Admin > Practice > Company prep: patterns, hide, add)
     app.include_router(college_reports.staff)  # /api/org/{org_id}/readiness/report.pdf, export.csv, stats (Plan C, C5)
     app.include_router(college_contests.staff)  # /api/org/{org_id}/college-contests (C4, Campus)
     app.include_router(college_contests.me)  # /api/me/college-contests (C4: the student side)

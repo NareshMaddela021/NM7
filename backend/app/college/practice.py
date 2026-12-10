@@ -241,9 +241,14 @@ async def lessons(db, uids: list[str]) -> dict[str, dict[str, int]]:
 
 
 def _test_names() -> dict[str, str]:
+    from app.prep import rules as prep
     from app.seek.mock.engine import catalog
 
-    return {tid: t.get("name") or tid for tid, t in catalog().items()}
+    names = {tid: t.get("name") or tid for tid, t in catalog().items()}
+    for p in prep.default_packs().values():  # company prep pack mocks (app/prep): full mock and section tests
+        names[prep.mock_id(p["id"])] = f"{p['name']} full mock"
+        names.update({prep.mock_id(p["id"], s["id"]): f"{p['name']} section test: {s['name']}" for s in p["sections"]})
+    return names
 
 
 # ---------- putting it together ----------

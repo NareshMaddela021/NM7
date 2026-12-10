@@ -269,6 +269,8 @@ READINESS_PLANS = (
 READINESS_REMINDERS = "readiness_reminders"  # Plan C (C3): readiness reminder emails (who, which college, when, status)
 SPRINTS = "college_sprints"  # Plan C (C4): drive prep sprints, kind "sprint": company label, drive date, the day plan
 SPRINT_STUDENTS = "college_sprint_students"  # Plan C (C4), _id = sprint:user: who a sprint is assigned to
+PREP_PACKS = "prep_packs"  # Company prep packs: Admin's changes to a pack (pattern, last checked, hidden), _id = pack
+PREP_CHECKLIST = "prep_checklist"  # Company prep packs, _id = user:pack: the checklist items the student ticked
 READINESS_WEEKLY = "readiness_weekly"  # Plan C (C5), _id = org:ISO week: the college's Monday email (counts only)
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
@@ -520,6 +522,8 @@ COLLECTIONS = (
     READINESS_REMINDERS,
     SPRINTS,
     SPRINT_STUDENTS,
+    PREP_PACKS,
+    PREP_CHECKLIST,
     READINESS_WEEKLY,
     BASICS_CHECKPOINTS,
     LESSON_PROGRESS,
@@ -813,6 +817,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     SPRINTS: [IndexModel([("org_id", ASCENDING), ("drive_date", ASCENDING)])],
     SPRINT_STUDENTS: [IndexModel("user_id"), IndexModel("plan_id"), IndexModel("ends_at")],
+    PREP_CHECKLIST: [IndexModel("user_id"), IndexModel("updated_at")],
     READINESS_WEEKLY: [IndexModel([("week", ASCENDING), ("org_id", ASCENDING)]), IndexModel("created_at")],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
