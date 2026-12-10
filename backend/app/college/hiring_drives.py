@@ -2,8 +2,8 @@
 the college shares the opted-in list, the company shortlists, interviews and makes offers (which land on the college's
 Offers page). Rules: app/college/hiring_drive_rules.py. Feature: `drives` (Drive and Campus plans).
 
-College (/api/org/{org_id}/hiring-drives; only people `can_run_drives` allows: Owners, coordinators with full access
-and, from PR D, coordinators with the "run hiring drives" switch):
+College (/api/org/{org_id}/hiring-drives; only people `can_run_drives` allows: Owners, and coordinators with
+PR D's "run hiring drives" switch, each seeing only their own departments):
   GET    ""                     {canRun, drives: [summary with funnel]}
   POST   ""                     {company, role, contactName, contactEmail}: emails the company contact an invite link
   POST   /{id}/resend           a new invite link (the old one stops working)
@@ -205,9 +205,10 @@ def _org_scope(org_id: str, actor: str = "system") -> Scope:
     return Scope(actor_id=actor, role="admin", org_id=org_id)
 
 
-async def _sharing(db, org_id: str) -> list[dict[str, Any]]:
-    """The college's students who share with it now, each with `overall` (latest snapshot) and `nm7Id`."""
-    rows = await readiness.college_readiness(db, _org_scope(org_id))
+async def _sharing(db, org_id: str, scope: Scope | None = None) -> list[dict[str, Any]]:
+    """The college's students who share with it now, each with `overall` (latest snapshot) and `nm7Id`. With a staff
+    `scope`, only the groups (departments) that person may see (PR D: a coordinator never sees other departments)."""
+    rows = await readiness.college_readiness(db, scope or _org_scope(org_id))
     nm7 = await _nm7(db, [r["user_id"] for r in rows])
     for r in rows:
         rd = r.get("readiness") or {}
@@ -339,10 +340,12 @@ def _summary(d: dict[str, Any], fn: dict[str, int] | None = None) -> dict[str, A
     }
 
 
-async def _people(db, d: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+async def _people(
+    db, d: dict[str, Any], scope: Scope | None = None
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     """(rows to show the college, {user_id: student row}) for one drive. Rows: students who share with the college
     now and are eligible, plus any who opted in (they stay listed while they share)."""
-    sharing = await _sharing(db, d["org_id"])
+    sharing = await _sharing(db, d["org_id"], scope)
     docs = await _docs(db, d["_id"])
     rows = [
         r
@@ -352,8 +355,8 @@ async def _people(db, d: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str
     return rows, docs
 
 
-async def _funnel(db, d: dict[str, Any]) -> dict[str, int]:
-    rows, docs = await _people(db, d)
+async def _funnel(db, d: dict[str, Any], scope: Scope | None = None) -> dict[str, int]:
+    rows, docs = await _people(db, d, scope)
     elig = sum(1 for r in rows if H.eligible(r, r["overall"], d.get("post")))
     return H.funnel(elig, [docs[r["user_id"]] for r in rows if r["user_id"] in docs])
 
@@ -364,7 +367,7 @@ async def list_drives(db: DB, scope: OrgScope) -> dict[str, Any]:
     if not H.can_run_drives(scope):
         return {"canRun": False, "drives": [], "companySees": H.COMPANY_SEES}
     rows = await db[HIRING_DRIVES].find({"org_id": scope.org_id}).sort("created_at", -1).limit(200).to_list(None)
-    sharing = await _sharing(db, scope.org_id) if rows else []
+    sharing = await _sharing(db, scope.org_id, scope) if rows else []
     out = []
     for d in rows:
         docs = await _docs(db, d["_id"])
@@ -430,7 +433,7 @@ async def resend(drive_id: str, request: Request, db: DB, scope: OrgScope, maile
     await db[HIRING_DRIVES].update_one({"_id": drive_id}, {"$set": sets})
     await send_safely(mailer, invite_email(d["contact_email"], d.get("contact_name", ""), o["name"], d, token))
     await log(db, scope, request, "hiring_drive_invite", drive_id, company=d["company"], resent=True)
-    return _summary({**d, **sets}, await _funnel(db, d))
+    return _summary({**d, **sets}, await _funnel(db, d, scope))
 
 
 @staff.get("/{drive_id}")
@@ -439,7 +442,7 @@ async def get_drive(drive_id: str, db: DB, scope: OrgScope) -> dict[str, Any]:
     if not H.can_run_drives(scope):
         raise NO_ACCESS
     d = await _drive(db, scope, drive_id)
-    rows, docs = await _people(db, d)
+    rows, docs = await _people(db, d, scope)
     post = d.get("post")
     elig = sum(1 for r in rows if H.eligible(r, r["overall"], post))
     students = []
@@ -483,7 +486,7 @@ async def share(drive_id: str, request: Request, db: DB, scope: OrgScope) -> dic
     d = await _drive(db, scope, drive_id)
     if d["status"] != "posted":
         raise ApiError(409, "not_posted", "The company hasn’t posted this drive yet.")
-    rows, docs = await _people(db, d)
+    rows, docs = await _people(db, d, scope)
     ids = [
         docs[r["user_id"]]["_id"]
         for r in rows
@@ -512,7 +515,7 @@ async def schedule_round(
     d = await _drive(db, scope, drive_id)
     if d["status"] != "posted":
         raise ApiError(409, "not_posted", "The company hasn’t posted this drive yet.")
-    rows, docs = await _people(db, d)
+    rows, docs = await _people(db, d, scope)
     by_mid = {r["id"]: r for r in rows if H.visible(docs.get(r["user_id"]))}
     chosen = [by_mid[i] for i in dict.fromkeys(body.ids) if i in by_mid]
     if not chosen:

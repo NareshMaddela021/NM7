@@ -206,7 +206,10 @@ async def at_risk(
         "filters": {"group": group, "batch": batch, "dept": " ".join(dept.split()) or None},
         "total": len(rows),
         "rows": rows[:limit],
-        "can": {"remind": "remind" in ACTIONS[scope.role], "assign": "manage" in ACTIONS[scope.role]},
+        "can": {
+            "remind": "remind" in ACTIONS[scope.role] and scope.can("plans"),
+            "assign": "manage" in ACTIONS[scope.role] and scope.can("plans"),
+        },
         "rules": {
             "atRiskBelow": A.AT_RISK_BELOW,
             "inactiveDays": A.INACTIVE_DAYS,

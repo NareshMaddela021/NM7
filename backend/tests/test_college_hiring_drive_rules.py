@@ -15,14 +15,23 @@ def row(batch=2026, branch="cse", **kw):
 def test_can_run_drives_owner_full_coordinator_and_pr_d_switch():
     assert H.can_run_drives(SimpleNamespace(role="admin", group_ids=None))
     assert H.can_run_drives(SimpleNamespace(role="owner", group_ids=None))
-    assert H.can_run_drives({"role": "coordinator", "group_ids": None})
-    assert not H.can_run_drives({"role": "coordinator", "group_ids": ["g1"]})  # limited to groups: not yet
     assert not H.can_run_drives({"role": "viewer", "group_ids": None})
     assert not H.can_run_drives({"role": "reviewer", "group_ids": None})
     assert not H.can_run_drives(None)
-    # PR D's "run hiring drives" switch decides for coordinators once it exists (default off)
-    assert H.can_run_drives({"role": "coordinator", "group_ids": ["g1"], "permissions": {"run_drives": True}})
-    assert not H.can_run_drives({"role": "coordinator", "group_ids": None, "permissions": {"run_drives": False}})
+    # PR D's "run hiring drives" switch (perms.drives, app/orgs/coord.py) decides for coordinators: off for a new one
+    assert H.can_run_drives({"role": "coordinator", "group_ids": ["g1"], "perms": {"drives": True}})
+    assert not H.can_run_drives({"role": "coordinator", "group_ids": None, "perms": {"drives": False}})
+    assert not H.can_run_drives({"role": "coordinator", "group_ids": ["g1"], "perms": {"readiness": True}})
+    # coordinators added before PR D (no perms saved) keep what they had (coord.LEGACY)
+    assert H.can_run_drives({"role": "coordinator", "group_ids": None})
+
+
+def test_can_run_drives_asks_the_scope_when_given_one():
+    from app.orgs.scope import Scope
+
+    on = Scope(actor_id="u1", role="coordinator", org_id="o1", group_ids=["g1"], perms={"drives": True})
+    off = Scope(actor_id="u2", role="coordinator", org_id="o1", group_ids=["g1"], perms={"drives": False})
+    assert H.can_run_drives(on) and not H.can_run_drives(off)
 
 
 def test_eligible_batch_department_and_readiness():

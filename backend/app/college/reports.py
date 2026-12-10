@@ -23,6 +23,9 @@ Wednesday). Email only, through the existing mailer: never WhatsApp or SMS. It g
 coordinators who see every group, unless they turned it off (org_staff.readiness_weekly_off); demo colleges and demo,
 disabled or bounced accounts are skipped, and a college with no sharing students gets no email that week. The log row
 keeps counts only (no names, no recipients) and is deleted after 400 days.
+PR D (department coordinators): every coordinator whose "see readiness" switch is on also gets it, worked out for
+their own scope (their groups and departments, app/orgs/coord.py); one with no student of theirs sharing that week gets
+none. Their numbers are kept per staff row in the same log row for next week's change (counts only).
 """
 
 import csv
@@ -56,7 +59,8 @@ from app.core.errors import ApiError
 from app.core.exports import CSV_BOM
 from app.core.schemas import CamelModel
 from app.core.time import IST, now
-from app.orgs.scope import ACTIONS, OrgScope, Scope
+from app.orgs import coord
+from app.orgs.scope import ACTIONS, OrgScope, Scope, staff_scope
 from app.seek import points_rules as P
 
 staff = APIRouter(prefix="/api/org/{org_id}/readiness", tags=["org-college"])
@@ -65,7 +69,7 @@ CHUNK = 500
 WEEKLY_CAP = 40  # colleges per automation pass (the rest follow in the next passes)
 WEEKLY_KEEP_DAYS = 400
 NOT_ELIGIBLE = ApiError(
-    403, "not_eligible", "The weekly email goes to the college’s Owner and coordinators who see every group."
+    403, "not_eligible", "The weekly email goes to the college’s Owner and coordinators who can see readiness."
 )
 
 
@@ -200,9 +204,9 @@ def _file(body: str | bytes, media: str, name: str) -> Response:
 
 
 def weekly_eligible(scope: Scope) -> bool:
-    """The college's Owner, or a coordinator who sees every group (the whole college's numbers)."""
+    """The college's Owner, or a coordinator who may see readiness (PR D: their own groups and departments)."""
     return bool(scope.is_staff and scope.staff_id) and (
-        scope.role == "owner" or (scope.role == "coordinator" and scope.group_ids is None)
+        scope.role == "owner" or (scope.role == "coordinator" and scope.can("readiness"))
     )
 
 
@@ -310,30 +314,49 @@ async def weekly_email(body: WeeklyIn, request: Request, db: DB, scope: OrgScope
 # ---------- the Monday email (automation pass) ----------
 
 
-async def _recipients(db, org_id: str) -> list[dict[str, Any]]:
-    """The college's Owners and every-group coordinators who did not turn the email off, with a usable address."""
+def _whole(st: dict[str, Any]) -> bool:
+    """Sees the whole college: an Owner, or a coordinator with every group and every department."""
+    return st["role"] == "owner" or (st.get("group_ids") is None and coord.departments_of(st) is None)
+
+
+async def _recipients(db, org_id: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """[(staff row, user)]: the college's Owners and the coordinators who may see readiness (PR D: every coordinator
+    with that switch on, whatever their groups and departments) who did not turn the email off, with an address."""
     q = {
         "org_id": org_id,
         "status": "active",
         "user_id": {"$ne": None},
         "readiness_weekly_off": {"$ne": True},
-        "$or": [{"role": "owner"}, {"role": "coordinator", "group_ids": None}],
+        "role": {"$in": ["owner", "coordinator"]},
     }
-    uids = list({s["user_id"] async for s in db[ORG_STAFF].find(q, {"user_id": 1})})
-    if not uids:
+    rows = [s async for s in db[ORG_STAFF].find(q)]
+    rows = [s for s in rows if s["role"] == "owner" or (coord.perms_of(s) or {}).get("readiness")]
+    if not rows:
         return []
-    uq = {"_id": {"$in": uids}, "disabled_at": None, "demo": {"$ne": True}, "email_bounced": {"$ne": True}}
-    return [u async for u in db[USERS].find(uq, {"email": 1, "name": 1}) if u.get("email")]
+    uq = {"_id": {"$in": list({s["user_id"] for s in rows})}, "disabled_at": None, "demo": {"$ne": True},
+          "email_bounced": {"$ne": True}}  # fmt: skip
+    users = {u["_id"]: u async for u in db[USERS].find(uq, {"email": 1, "name": 1}) if u.get("email")}
+    out, seen = [], set()
+    for s in sorted(rows, key=lambda s: (not _whole(s), s["_id"])):  # one email per person: the widest view first
+        if s["user_id"] in users and s["user_id"] not in seen:
+            seen.add(s["user_id"])
+            out.append((s, users[s["user_id"]]))
+    return out
 
 
-async def summary(db, o: dict[str, Any], t: datetime) -> dict[str, Any]:
-    """The weekly email's numbers for the whole college (consenting students only)."""
-    scope = Scope(actor_id="system:readiness_weekly", role="admin", org_id=o["_id"])
+async def summary(db, o: dict[str, Any], t: datetime, scope: Scope | None = None,
+                  before: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
+    """The weekly email's numbers for the whole college, or (PR D) for one coordinator's scope (consenting students
+    only, through readiness.consenting_students: their groups and departments)."""
+    whole = scope is None
+    scope = scope or Scope(actor_id="system:readiness_weekly", role="admin", org_id=o["_id"])
     today = P.ist_day(t)
     people = await RD.consenting_students(db, scope)
     v = await view(db, scope, o, people, today)
-    before = await db[READINESS_WEEKLY].find_one({"_id": f"{o['_id']}:{RR.last_week(t)}"}, {"numbers": 1})
-    return RR.weekly_summary(v, (before or {}).get("numbers"), RR.top_performers(v["fs"]))
+    if whole:
+        before = (await db[READINESS_WEEKLY].find_one({"_id": f"{o['_id']}:{RR.last_week(t)}"}, {"numbers": 1})
+                  or {}).get("numbers")  # fmt: skip
+    return RR.weekly_summary(v, before, RR.top_performers(v["fs"]))
 
 
 async def weekly_if_due(db, mailer: Mailer, t: datetime | None = None, cap: int = WEEKLY_CAP) -> int:
@@ -369,13 +392,27 @@ async def weekly_if_due(db, mailer: Mailer, t: datetime | None = None, cap: int 
             continue
         url = f"{get_settings().site_url}/org/{o['_id']}/dashboard"
         lines = RR.email_lines(s)
-        oks = await send_batch(mailer, [emails.readiness_weekly(u["email"], u.get("name") or "", o.get("name") or "",
-                                                                 lines, url) for u in people])  # fmt: skip
+        mails = [emails.readiness_weekly(u["email"], u.get("name") or "", o.get("name") or "", lines, url)
+                 for st, u in people if _whole(st)]  # fmt: skip
+        # PR D: each limited coordinator's own numbers (their groups and departments), change vs their last week
+        prev = (await db[READINESS_WEEKLY].find_one({"_id": f"{o['_id']}:{RR.last_week(t)}"}, {"coords": 1})
+                or {}).get("coords") or {}  # fmt: skip
+        coords: dict[str, Any] = {}
+        for st, u in people:
+            if _whole(st):
+                continue
+            cs = await summary(db, o, t, staff_scope(st), prev.get(st["_id"]))
+            coords[st["_id"]] = cs["numbers"]
+            if cs["numbers"]["joined"]:
+                mails.append(emails.readiness_weekly(u["email"], u.get("name") or "", o.get("name") or "",
+                                                     RR.email_lines(cs), url))  # fmt: skip
+        oks = await send_batch(mailer, mails)
         n = sum(1 for ok in oks if ok)
         sent += n
         await db[READINESS_WEEKLY].update_one(
             {"_id": f"{o['_id']}:{week}"},
-            {"$set": {"status": "sent" if n else "failed", "sent": n, "numbers": s["numbers"],
+            {"$set": {"status": "sent" if n else ("failed" if mails else "skipped"), "sent": n, "numbers": s["numbers"],
+                      "coords": coords,
                       "sent_at": now() if n else None}},
         )  # fmt: skip
     await db[READINESS_WEEKLY].delete_many({"created_at": {"$lt": t - timedelta(days=WEEKLY_KEEP_DAYS)}})

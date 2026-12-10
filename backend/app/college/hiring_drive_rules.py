@@ -50,7 +50,7 @@ def _get(member: Any, key: str) -> Any:
 
 def can_run_drives(member: Any) -> bool:
     """The one place that decides who may run a college's hiring drives. `member` is a Scope (app/orgs/scope.py) or an
-    org_staff row (dict with role, group_ids and, from PR D, permissions)."""
+    org_staff row (dict with role, group_ids and perms, as app/orgs/coord.py keeps them)."""
     if member is None:
         return False
     role = _get(member, "role")
@@ -58,10 +58,12 @@ def can_run_drives(member: Any) -> bool:
         return True
     if role != "coordinator":
         return False
-    perms = _get(member, "permissions") or {}
-    if isinstance(perms, dict) and perms.get("run_drives") is not None:  # PR D's switch, once it exists
-        return bool(perms["run_drives"])
-    return _get(member, "group_ids") is None  # full access only, for now
+    if hasattr(member, "can"):  # a Scope: PR D's "run hiring drives" switch (app/orgs/coord.py)
+        return bool(member.can("drives"))
+    from app.orgs import coord
+
+    perms = _get(member, "perms")
+    return bool((perms if isinstance(perms, dict) else coord.LEGACY).get("drives"))
 
 
 def tidy(s: str) -> str:
