@@ -60,9 +60,19 @@ describe('the scorer', () => {
 describe('the challenge data', () => {
   it('has 15 roles, the live ones with a file, and no other files', () => {
     expect(ROLES.roles).toHaveLength(15);
-    expect(LIVE.map((r) => r.id)).toEqual(['data-analyst', 'ai-genai-engineer']);
+    expect(LIVE.map((r) => r.id)).toEqual(['data-analyst', 'business-analyst', 'bi-analyst', 'data-scientist', 'data-engineer', 'ml-engineer', 'ai-genai-engineer', 'product-analyst', 'financial-analyst', 'data-quality-annotation', 'customer-support', 'hr-recruiter', 'developer', 'marketing', 'sales']);
     const files = readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'roles.json').map((f) => f.replace('.json', '')).sort();
     expect(files).toEqual(LIVE.map((r) => r.id).sort());
+  });
+
+  it('all 15 roles are live: exactly 750 challenges, 20 Easy, 20 Medium and 10 Hard in each role', () => {
+    expect(LIVE).toHaveLength(15);
+    expect(ROLES.roles.filter((r) => r.status !== 'live')).toEqual([]);
+    expect(ALL).toHaveLength(750);
+    for (const f of FILES) {
+      const n = (l) => f.challenges.filter((c) => c.level === l).length;
+      expect([n('easy'), n('medium'), n('hard')], f.role).toEqual([20, 20, 10]);
+    }
   });
 
   it('every role has 50 challenges: 20 Easy, 20 Medium, 10 Hard, in that order, with unique ids', () => {

@@ -52,9 +52,19 @@ def test_the_shared_cases_match_the_browser():
         assert X.token_points(c["tokens"], c["ref"], c["met"]) == c["points"], c
 
 
+def test_all_15_roles_are_live_with_exactly_750_challenges():
+    roles = json.loads((CONTENT / "roles.json").read_text(encoding="utf-8"))["roles"]
+    assert len(roles) == 15 and all(r["status"] == "live" for r in roles)
+    files = role_files()
+    assert len(files) == 15 and len(challenges()) == 750
+    for f in files:
+        levels = [c["level"] for c in f["challenges"]]
+        assert [levels.count("easy"), levels.count("medium"), levels.count("hard")] == [20, 20, 10], f["role"]
+
+
 def test_every_reference_prompt_scores_90_or_more_on_the_server():
     cs = challenges()
-    assert len(cs) == 50 * len(role_files()) >= 100  # Data Analyst and AI/GenAI Engineer from P1 on
+    assert len(cs) == 50 * len(role_files()) >= 750  # all 15 roles live from P8 on
     for c in cs:
         s = X.score(c, c["reference"], c["refTokens"])
         assert s["score"] >= X.PASS, (c["id"], s)

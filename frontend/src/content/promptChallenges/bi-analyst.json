@@ -1,0 +1,2257 @@
+{
+  "role": "bi-analyst",
+  "title": "BI / Power BI / Tableau Analyst",
+  "line": "DAX measures, Power Query steps, Tableau calculations, data models and clear dashboards for made-up companies.",
+  "challenges": [
+    {
+      "id": "bi-e01",
+      "level": "easy",
+      "title": "Write a simple DAX total",
+      "company": "Kestrel Fresh (a made-up grocery chain)",
+      "scenario": "Kestrel Fresh's Power BI model has a Sales table. Store managers keep asking for simple totals, and you want the AI to give you just the DAX measure you can paste.",
+      "output": "One DAX measure: Name = expression, nothing else",
+      "outputExample": "Total Revenue = SUMX(Sales, Sales[Qty] * Sales[UnitPrice])",
+      "samples": ["Total revenue. Columns: Sales[Qty], Sales[UnitPrice]", "Number of distinct customers. Columns: Sales[CustomerID]"],
+      "hidden": ["Total discount given. Columns: Sales[Discount]", "Count of orders. Columns: Sales[OrderID]", "Average basket value. Columns: Sales[OrderID], Sales[Amount]", "Total units returned. Columns: Returns[Qty]", "Highest single sale. Columns: Sales[Amount]", "Number of stores that sold anything. Columns: Sales[StoreID]"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a DAX measure",
+          "hint": "Ask for a DAX measure.",
+          "concepts": [["dax"], ["measure", "formula"]]
+        },
+        {
+          "id": "cols",
+          "text": "Says to use the given columns",
+          "hint": "Say to use only the column names given, in Table[Column] form.",
+          "concepts": [["column", "columns", "table column"], ["given", "only", "exact", "these", "listed"]]
+        },
+        {
+          "id": "rowwise",
+          "text": "Mentions row-by-row maths where needed",
+          "hint": "Say to use an iterator like SUMX when the value must be worked out row by row.",
+          "concepts": [["sumx", "iterator", "row by row", "x function", "averagex", "each row"]]
+        },
+        {
+          "id": "name",
+          "text": "Asks for a clear measure name",
+          "hint": "Ask for a clear measure name before the equals sign.",
+          "concepts": [["name", "named", "title"], ["measure", "clear", "readable", "descriptive"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the measure only, no explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write one DAX measure as Name = expression, using only the columns given (Table[Column]). Use SUMX or another iterator when it must be worked out row by row. Give a clear measure name. Return only the measure.",
+      "refTokens": 47
+    },
+    {
+      "id": "bi-e02",
+      "level": "easy",
+      "title": "Choose a visual for a question",
+      "company": "Velora Bikes (a made-up bike rental company)",
+      "scenario": "Velora Bikes managers ask for new Power BI visuals every week. You want the AI to pick one visual from the standard list for each question.",
+      "output": "One line: Visual: <name> | Why: <at most 12 words>",
+      "outputExample": "Visual: Bar chart | Why: compares ride counts across the top 5 stations",
+      "samples": ["Which 5 stations had the most rides last month?", "How did daily rides move over the last 90 days?"],
+      "hidden": ["What share of rides are by members vs guests?", "Is ride length linked to temperature?", "What is today's total revenue against target?", "Where are the busiest stations on the map?", "How do rides split by city and by bike type?", "How are ride lengths spread?"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to pick a visual",
+          "hint": "Ask it to pick a visual or chart type.",
+          "concepts": [["visual", "chart", "graph", "visualization"], ["pick", "choose", "suggest", "recommend", "which", "best"]]
+        },
+        {
+          "id": "list",
+          "text": "Gives the list of allowed visuals",
+          "hint": "Give the allowed visuals, such as bar, line, card, map, scatter, matrix.",
+          "concepts": [["bar"], ["line"], ["card", "kpi"], ["scatter", "map", "matrix", "histogram", "donut", "pie"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one visual",
+          "hint": "Say one visual only.",
+          "concepts": [["one visual", "1 visual", "one chart", "1 chart", "single visual", "only one", "just one"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for a reason",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (12 words)",
+          "hint": "Give a length limit: at most 12 words.",
+          "concepts": [["12"], ["word", "words"]]
+        }
+      ],
+      "reference": "Pick one Power BI visual for the question from: bar, line, card, map, scatter, matrix, histogram, donut. Reply: Visual: <name> | Why: <max 12 words>.",
+      "refTokens": 43
+    },
+    {
+      "id": "bi-e03",
+      "level": "easy",
+      "title": "Name a measure the house way",
+      "company": "Pebble Pay (a made-up payments app)",
+      "scenario": "Pebble Pay's BI team has a naming rule for measures. Analysts write rough names, and you want each one turned into the standard name.",
+      "output": "Only the new measure name",
+      "outputExample": "Transaction Amount MTD",
+      "samples": ["sum of txn amt this mth", "cnt failed txns pct"],
+      "hidden": ["avg ticket size last yr", "no of active merchants", "refund amt ytd", "growth % vs prev qtr", "users who paid twice", "totl fee revenue"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to rename the measure",
+          "hint": "Ask it to rename the measure to the standard name.",
+          "concepts": [["rename", "standard name", "naming", "name"], ["measure", "measures"]]
+        },
+        {
+          "id": "rule",
+          "text": "Gives the naming rule",
+          "hint": "Give the rule: Title Case words, full words, no abbreviations.",
+          "concepts": [["title case", "capitalize", "capital letter", "first letter"], ["no abbreviation", "no abbreviations", "full word", "full words", "expand", "spell out"]]
+        },
+        {
+          "id": "suffix",
+          "text": "Gives the time and percent suffix rule",
+          "hint": "Say time periods and percent go at the end, such as YTD or %.",
+          "concepts": [["suffix", "at the end", "end with", "last"], ["ytd", "mtd", "period", "time", "percent", "pct"]]
+        },
+        {
+          "id": "example",
+          "text": "Gives an example",
+          "hint": "Give one example of a good name.",
+          "concepts": [["example", "e g", "eg", "like", "such as"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the name only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Rename the measure to our standard: Title Case, full words, no abbreviations; time period or Percent at the end. Example: Refund Amount YTD. Return only the name.",
+      "refTokens": 38
+    },
+    {
+      "id": "bi-e04",
+      "level": "easy",
+      "title": "Write a KPI card title and subtitle",
+      "company": "Orchid Lane Apparel (a made-up clothing brand)",
+      "scenario": "Orchid Lane Apparel's executive dashboard has KPI cards. You give the metric and the numbers and want a short title and a subtitle that says how it compares.",
+      "output": "Two lines: Title (at most 4 words), Subtitle (at most 10 words with the comparison)",
+      "outputExample": "Online Sales\nRs 1.42 Cr, up 9% vs last month",
+      "samples": ["Metric: online sales this month Rs 1.42 Cr, last month Rs 1.30 Cr", "Metric: return rate 11.5%, target 10%"],
+      "hidden": ["Metric: new customers 8,400, last month 9,100", "Metric: average order value Rs 1,850, last year Rs 1,700", "Metric: stock cover 42 days, target 30", "Metric: app rating 4.3, last quarter 4.1", "Metric: on-time dispatch 96%, target 95%", "Metric: cart abandonment 68%"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a card title and subtitle",
+          "hint": "Ask for a KPI card title and subtitle.",
+          "concepts": [["title", "heading", "label"], ["subtitle", "sub title", "second line", "caption"]]
+        },
+        {
+          "id": "compare",
+          "text": "Asks the subtitle to show the comparison",
+          "hint": "Ask the subtitle to compare with last period or target.",
+          "concepts": [["compare", "comparison", "vs", "versus", "against", "change"], ["last", "previous", "target", "prior"]]
+        },
+        {
+          "id": "direction",
+          "text": "Asks to show up or down",
+          "hint": "Ask it to say if the number went up or down.",
+          "concepts": [["up"], ["down"]]
+        },
+        {
+          "id": "limits",
+          "text": "Sets word limits for both lines",
+          "hint": "Set limits: title at most 4 words, subtitle at most 10.",
+          "concepts": [["4"], ["10"], ["word", "words"]]
+        },
+        {
+          "id": "missing",
+          "text": "Says what to do with no comparison",
+          "hint": "Say to write No comparison when no comparison number is given.",
+          "concepts": [["no comparison", "no prior", "not given", "missing", "if no", "if none"], ["comparison", "prior", "target", "baseline"]]
+        }
+      ],
+      "reference": "Write a KPI card title (max 4 words) and a subtitle (max 10 words) comparing to last period or target and saying up or down. If no comparison is given, write No comparison.",
+      "refTokens": 43
+    },
+    {
+      "id": "bi-e05",
+      "level": "easy",
+      "title": "Write a Tableau calculated field",
+      "company": "Bluepine Foods (a made-up delivery app)",
+      "scenario": "Bluepine Foods analysts use Tableau. You describe a field you need and want the AI to write the calculated field in Tableau syntax.",
+      "output": "Only the calculated field formula, using [Field] names",
+      "outputExample": "ZN([Order Value]) - ZN([Payout]) - ZN([Delivery Cost])",
+      "samples": ["Profit = order value minus restaurant payout minus delivery cost. Fields: Order Value, Payout, Delivery Cost", "Flag orders over 45 minutes as Late, else On Time. Fields: Delivery Minutes"],
+      "hidden": ["Discount % of order value. Fields: Discount, Order Value", "Weekend or Weekday from order date. Fields: Order Date", "First 3 letters of city in caps. Fields: City", "Days between signup and first order. Fields: Signup Date, First Order Date", "Order size bucket: small under 200, medium up to 500, large above. Fields: Order Value", "Null delivery minutes as 0. Fields: Delivery Minutes"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a Tableau calculated field",
+          "hint": "Ask for a Tableau calculated field.",
+          "concepts": [["tableau"], ["calculated field", "calculation", "calc", "formula"]]
+        },
+        {
+          "id": "syntax",
+          "text": "Asks for Tableau square-bracket field names",
+          "hint": "Say to write fields in square brackets, as Tableau does.",
+          "concepts": [["bracket", "brackets", "square", "[field]", "field name", "field names"]]
+        },
+        {
+          "id": "fields",
+          "text": "Says to use only the given fields",
+          "hint": "Say to use only the fields given.",
+          "concepts": [["only", "given", "these", "listed", "exact"], ["field", "fields"]]
+        },
+        {
+          "id": "nulls",
+          "text": "Asks to handle nulls",
+          "hint": "Ask it to handle nulls, for example with ZN or IFNULL.",
+          "concepts": [["null", "nulls", "zn", "ifnull", "isnull", "empty"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the formula only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write a Tableau calculated field for this, using only the given fields in square brackets. Handle nulls (ZN or IFNULL) where needed. Return only the formula.",
+      "refTokens": 35
+    },
+    {
+      "id": "bi-e06",
+      "level": "easy",
+      "title": "Explain a dashboard number in one sentence",
+      "company": "Marigold Tutors (a made-up tuition app)",
+      "scenario": "Marigold Tutors' city heads read a weekly Power BI report but do not know BI terms. You paste one visual's data and want one plain sentence they can act on.",
+      "output": "One sentence, at most 25 words, with the key number",
+      "outputExample": "Hyderabad bookings rose to 1,240 this week, up 140, while Pune slipped to 860.",
+      "samples": ["Visual: weekly bookings by city. Hyderabad 1,240 (last week 1,100), Pune 860 (last week 900).", "Visual: tutor no-show rate 6.2%, target under 4%."],
+      "hidden": ["Visual: trial-to-paid conversion 21%, last month 18%.", "Visual: average rating by subject, Maths 4.1, Science 4.6.", "Visual: refunds Rs 2.1L, up from Rs 1.2L.", "Visual: repeat bookings 54%.", "Visual: classes cancelled by weekday, Monday highest.", "Visual: new tutors onboarded 38, target 50."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to explain the number",
+          "hint": "Ask it to explain what the visual shows.",
+          "concepts": [["explain", "describe", "summarize", "summarise", "what it means", "interpret"]]
+        },
+        {
+          "id": "reader",
+          "text": "Names the reader",
+          "hint": "Say it is for city heads who do not know BI terms.",
+          "concepts": [["city head", "city heads", "manager", "managers", "non technical", "non-technical", "no bi"]]
+        },
+        {
+          "id": "number",
+          "text": "Asks to include the key number",
+          "hint": "Ask to include the key number and the change.",
+          "concepts": [["number", "figure", "value", "key number"], ["include", "mention", "with", "keep", "quote"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one sentence",
+          "hint": "Say one sentence.",
+          "concepts": [["one sentence", "1 sentence", "single sentence"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (25 words)",
+          "hint": "Give a length limit: at most 25 words.",
+          "concepts": [["25"], ["word", "words"]]
+        }
+      ],
+      "reference": "Explain this visual in one plain sentence (max 25 words) for city heads with no BI background. Include the key number and the change.",
+      "refTokens": 30
+    },
+    {
+      "id": "bi-e07",
+      "level": "easy",
+      "title": "Write a Power Query step",
+      "company": "Brightloom Textiles (a made-up textile maker)",
+      "scenario": "Brightloom Textiles' sales files need the same cleaning every month in Power Query. You describe one step and want the M code for it.",
+      "output": "One line of M code as a step: #\"Step name\" = function(...)",
+      "outputExample": "#\"Removed Null Qty\" = Table.SelectRows(#\"Changed Type\", each [Qty] <> null)",
+      "samples": ["Remove rows where Qty is null. Previous step: #\"Changed Type\"", "Trim spaces from the Dealer column. Previous step: Source"],
+      "hidden": ["Rename column Amt to Amount. Previous step: #\"Removed Columns\"", "Keep only rows from 2024. Previous step: #\"Filtered Rows\"", "Change Date column to date type. Previous step: Source", "Make Region upper case. Previous step: #\"Trimmed Text\"", "Replace blank Discount with 0. Previous step: #\"Changed Type\"", "Remove duplicate invoices by InvoiceNo. Previous step: Source"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for Power Query M code",
+          "hint": "Ask for Power Query M code.",
+          "concepts": [["power query", "m code", "m language", "m step"]]
+        },
+        {
+          "id": "prev",
+          "text": "Says to build on the previous step",
+          "hint": "Say the step must take the previous step name as input.",
+          "concepts": [["previous step", "prior step", "last step", "previous", "input step"]]
+        },
+        {
+          "id": "name",
+          "text": "Asks for a step name",
+          "hint": "Ask for a clear step name.",
+          "concepts": [["step name", "name the step", "named", "name"]]
+        },
+        {
+          "id": "table",
+          "text": "Mentions Table functions",
+          "hint": "Say to use a Table function such as Table.SelectRows.",
+          "concepts": [["table selectrows", "table function", "table transformcolumns", "table functions", "table replacevalue"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Write one line of Power Query M code as a named step that takes the previous step as input, using a Table function such as Table.SelectRows or Table.TransformColumns.",
+      "refTokens": 34
+    },
+    {
+      "id": "bi-e08",
+      "level": "easy",
+      "title": "Pick fact or dimension",
+      "company": "Riverstone Pharma (a made-up pharma distributor)",
+      "scenario": "You are designing Riverstone Pharma's first star schema. For each table description, you want to know if it is a fact or a dimension table.",
+      "output": "One word: Fact, Dimension, or Unclear, then a reason of at most 10 words",
+      "outputExample": "Fact, each row is a sale line with qty and amount",
+      "samples": ["Invoice lines: invoice no, product id, chemist id, date, qty, amount", "Chemists: chemist id, name, city, credit limit"],
+      "hidden": ["Products: id, name, brand, pack size", "Stock snapshots: date, warehouse id, product id, qty on hand", "Calendar: date, week, month, fiscal year", "Returns: return id, product id, date, qty, reason", "Sales reps: rep id, name, zone", "Misc sheet from finance"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks fact or dimension",
+          "hint": "Ask whether it is a fact or a dimension table.",
+          "concepts": [["fact"], ["dimension", "dim"]]
+        },
+        {
+          "id": "def",
+          "text": "Explains the difference",
+          "hint": "Say facts hold events with numbers to add up; dimensions describe who, what, where, when.",
+          "concepts": [["event", "events", "transaction", "transactions", "measure", "measures", "numbers", "additive"], ["describe", "descriptive", "attribute", "attributes", "who", "lookup"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Unclear)",
+          "hint": "Say what to reply when the input is unclear or missing: Unclear.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["unclear"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for a reason",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (10 words)",
+          "hint": "Give a length limit: at most 10 words.",
+          "concepts": [["10"], ["word", "words"]]
+        }
+      ],
+      "reference": "Is this a Fact table (events with numbers to add up) or a Dimension (descriptive attributes: who, what, where, when)? Reply the word, then a reason in max 10 words. If unclear, reply Unclear.",
+      "refTokens": 49
+    },
+    {
+      "id": "bi-e09",
+      "level": "easy",
+      "title": "Write a tooltip text",
+      "company": "Coralpath Travels (a made-up travel agency)",
+      "scenario": "Coralpath Travels' booking dashboard has info icons next to each visual. You give the visual and its logic and want the tooltip text users see on hover.",
+      "output": "Tooltip under 30 words: what it shows, how it is counted",
+      "outputExample": "Share of bookings later cancelled. Counted by booking date: cancelled bookings divided by all bookings.",
+      "samples": ["Visual: cancellation rate. Logic: cancelled bookings / all bookings, by booking date.", "Visual: top routes. Logic: top 10 by revenue, excludes refunds."],
+      "hidden": ["Visual: average lead time. Logic: days between booking and travel.", "Visual: repeat customers. Logic: booked 2+ times in 12 months.", "Visual: revenue vs target. Logic: target set by finance each quarter.", "Visual: NPS. Logic: survey 3 days after trip.", "Visual: agent productivity. Logic: bookings per agent per day.", "Visual: refund ageing. Logic: days since refund request."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for tooltip text",
+          "hint": "Ask for tooltip or info text.",
+          "concepts": [["tooltip", "tool tip", "hover", "info text", "help text", "info icon"]]
+        },
+        {
+          "id": "what",
+          "text": "Asks to say what it shows",
+          "hint": "Ask it to say what the visual shows.",
+          "concepts": [["what it shows", "what the visual shows", "shows", "describe"]]
+        },
+        {
+          "id": "how",
+          "text": "Asks to say how it is counted",
+          "hint": "Ask it to say how it is counted, including exclusions.",
+          "concepts": [["how it is", "calculated", "counted", "logic", "formula", "computed"], ["exclude", "excludes", "exclusion", "exclusions", "include", "filter"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Ask for plain words, no DAX or field names.",
+          "concepts": [["plain", "simple", "no jargon", "no dax", "no field names", "no technical"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (30 words)",
+          "hint": "Give a length limit: at most 30 words.",
+          "concepts": [["30"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write tooltip text for this visual in plain words (no DAX or field names), under 30 words: what it shows and how it is counted, including any exclusions.",
+      "refTokens": 36
+    },
+    {
+      "id": "bi-e10",
+      "level": "easy",
+      "title": "Set a conditional formatting rule",
+      "company": "Sitara Housing Finance (a made-up lender)",
+      "scenario": "Sitara Housing Finance's branch table in Power BI needs colour rules. You give the metric and target, and want the colour bands written as clear rules.",
+      "output": "Three lines: Green if ..., Amber if ..., Red if ...",
+      "outputExample": "Green if >= 100%\nAmber if >= 90% and < 100%\nRed if < 90%",
+      "samples": ["Metric: loan disbursal vs target %. Target 100%.", "Metric: days to sanction. Target: within 7 days."],
+      "hidden": ["Metric: overdue %. Target under 2%.", "Metric: customer complaints per month. Target under 5.", "Metric: file rejection rate. Target under 10%.", "Metric: leads converted %. Target 25%.", "Metric: branch NPS. Target 40.", "Metric: collection efficiency %. Target 98%."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for colour rules",
+          "hint": "Ask for conditional formatting colour rules.",
+          "concepts": [["conditional formatting", "colour", "color", "colours", "colors", "rag"]]
+        },
+        {
+          "id": "bands",
+          "text": "Names green, amber and red",
+          "hint": "Name the bands: Green, Amber, Red.",
+          "concepts": [["green"], ["amber", "yellow", "orange"], ["red"]]
+        },
+        {
+          "id": "direction",
+          "text": "Says whether higher or lower is better",
+          "hint": "Say to check whether higher or lower is better for this metric.",
+          "concepts": [["higher is better", "lower is better", "higher or lower", "direction", "good direction", "better"]]
+        },
+        {
+          "id": "gaps",
+          "text": "Asks for bands with no gaps or overlaps",
+          "hint": "Say the bands must cover all values with no gaps or overlaps.",
+          "concepts": [["gap", "gaps", "overlap", "overlaps", "cover all", "every value"]]
+        },
+        {
+          "id": "lines",
+          "text": "Asks for three lines",
+          "hint": "Ask for three lines, one per colour.",
+          "concepts": [["3 lines", "three lines", "one line each", "1 line each", "each colour", "each color", "per colour", "per color"]]
+        }
+      ],
+      "reference": "Write conditional formatting rules for this metric in three lines: Green if ..., Amber if ..., Red if .... Check whether higher or lower is better. Bands must cover every value with no gaps or overlaps.",
+      "refTokens": 39
+    },
+    {
+      "id": "bi-e11",
+      "level": "easy",
+      "title": "Write a dashboard page title",
+      "company": "Ankur Agro (a made-up agri inputs company)",
+      "scenario": "Ankur Agro's report pages have names like Page 3. You give the page's visuals and audience and want a clear page title and one-line purpose.",
+      "output": "Two lines: Title (at most 5 words), Purpose (one sentence, at most 15 words)",
+      "outputExample": "Zone Sales and Top Dealers\nPurpose: helps zonal heads see which zones and dealers drive this month's sales.",
+      "samples": ["Visuals: sales by zone map, top dealers bar, monthly trend. Audience: zonal heads", "Visuals: stock ageing matrix, expiry in 30 days card. Audience: warehouse managers"],
+      "hidden": ["Visuals: farmer helpline calls by topic. Audience: product team", "Visuals: dealer credit used vs limit. Audience: finance", "Visuals: field officer visits per day. Audience: sales managers", "Visuals: seed returns by variety. Audience: quality team", "Visuals: monsoon rainfall vs sales. Audience: leadership", "Visuals: scheme payouts by dealer. Audience: accounts"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a page title",
+          "hint": "Ask for a page title.",
+          "concepts": [["title", "page name", "heading"], ["page", "report page", "dashboard page"]]
+        },
+        {
+          "id": "purpose",
+          "text": "Asks for a purpose line",
+          "hint": "Ask for a one-line purpose that says what decision the page helps with.",
+          "concepts": [["purpose", "what it is for", "question it answers", "decision", "decide"]]
+        },
+        {
+          "id": "audience",
+          "text": "Uses the audience",
+          "hint": "Say to write it for the audience given.",
+          "concepts": [["audience", "for the", "reader", "users", "who uses"]]
+        },
+        {
+          "id": "limits",
+          "text": "Sets word limits",
+          "hint": "Set limits: title at most 5 words, purpose at most 15.",
+          "concepts": [["5"], ["15"], ["word", "words"]]
+        },
+        {
+          "id": "no-generic",
+          "text": "Bans generic titles",
+          "hint": "Say not to use generic words like Overview or Dashboard alone.",
+          "concepts": [["generic", "overview", "vague", "page 3", "specific"]]
+        }
+      ],
+      "reference": "Write a specific page title (max 5 words, not a generic word like Overview) and a one-sentence purpose (max 15 words) saying what decision it helps the given audience make.",
+      "refTokens": 40
+    },
+    {
+      "id": "bi-e12",
+      "level": "easy",
+      "title": "Turn a request into report filters",
+      "company": "Nimbus Cabs (a made-up cab service)",
+      "scenario": "Nimbus Cabs managers send report requests in plain words. You want the AI to list the filters you need to apply in Power BI before building the visual.",
+      "output": "Bullets: Field = value, one filter per line, or No filters",
+      "outputExample": "- City = Bengaluru\n- Pickup type = Airport\n- Status = Completed",
+      "samples": ["Show me last month's airport rides in Bengaluru, only completed ones.", "How many premium rides did women riders take this year?"],
+      "hidden": ["Cancelled rides on Diwali week in Delhi and Noida.", "All rides.", "Weekend night rides over Rs 500 in Mumbai.", "EV rides since the EV launch in March.", "Rides by riders who joined this quarter.", "Corporate account rides last 7 days."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for the filters",
+          "hint": "Ask it to list the filters needed.",
+          "concepts": [["filter", "filters", "slicer", "slicers", "where"]]
+        },
+        {
+          "id": "format",
+          "text": "Gives the Field = value format",
+          "hint": "Give the format: Field = value.",
+          "concepts": [["field"], ["value"], ["format", "pair", "pairs", "equals", "equal"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one filter per line",
+          "hint": "Say one filter per line.",
+          "concepts": [["one filter per", "1 filter per", "per line", "each line", "one per line", "1 per line"]]
+        },
+        {
+          "id": "dates",
+          "text": "Asks to turn relative dates into exact ranges",
+          "hint": "Ask it to turn words like last month into an exact date range.",
+          "concepts": [["relative", "last month", "this year", "exact", "date range", "range"], ["date", "dates", "period"]]
+        },
+        {
+          "id": "none",
+          "text": "Says what to reply with no filters",
+          "hint": "Say to reply No filters when none apply.",
+          "concepts": [["no filters", "no filter", "none apply", "no filtering"]]
+        }
+      ],
+      "reference": "List the report filters for this request as bullets, Field = value format, one filter per line. Turn relative dates like last month into an exact date range. If none apply, reply No filters.",
+      "refTokens": 40
+    },
+    {
+      "id": "bi-e13",
+      "level": "easy",
+      "title": "Spot the wrong chart choice",
+      "company": "Lotuswave Insurance (a made-up insurer)",
+      "scenario": "A new analyst at Lotuswave Insurance built visuals quickly. You describe each visual and want a quick review: keep it or switch to a better chart.",
+      "output": "Keep or Switch to <chart> | Why: <at most 15 words>",
+      "outputExample": "Switch to bar chart | Why: 14 slices are unreadable; bars compare states easily",
+      "samples": ["Pie chart with 14 slices showing claims by state.", "Line chart of premium by policy type (5 types, no time axis)."],
+      "hidden": ["3D bar chart of monthly renewals.", "Card showing total claims this month.", "Stacked bar of 2 categories over 12 months.", "Table with 40 columns as the main page visual.", "Scatter of age vs premium.", "Gauge for each of 25 branches."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to review the chart choice",
+          "hint": "Ask it to review whether the chart fits the data.",
+          "concepts": [["review", "check", "judge", "assess", "evaluate"], ["chart", "visual", "graph"]]
+        },
+        {
+          "id": "options",
+          "text": "Gives the Keep or Switch options",
+          "hint": "Give the two answers: Keep, or Switch to a better chart.",
+          "concepts": [["keep"], ["switch", "replace", "change"]]
+        },
+        {
+          "id": "rules",
+          "text": "Names chart rules",
+          "hint": "Name rules such as: pie only for few parts, line only for time.",
+          "concepts": [["pie"], ["few", "slices", "parts", "categories"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for a reason",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (15 words)",
+          "hint": "Give a length limit: at most 15 words.",
+          "concepts": [["15"], ["word", "words"]]
+        }
+      ],
+      "reference": "Review this chart choice. Reply Keep, or Switch to <chart>, then Why in max 15 words. Rules: pie only for 2 to 5 parts, line only over time, no 3D.",
+      "refTokens": 44
+    },
+    {
+      "id": "bi-e14",
+      "level": "easy",
+      "title": "Write a date table formula",
+      "company": "Tealeaf Cafes (a made-up cafe chain)",
+      "scenario": "Tealeaf Cafes' Power BI model has no date table, so time intelligence fails. You want a DAX calculated table that covers the sales dates and has the usual columns.",
+      "output": "One DAX calculated table with Date, Year, Month number, Month name, Fiscal year (April start)",
+      "outputExample": "Date = ADDCOLUMNS(CALENDAR(MIN(Sales[Date]), MAX(Sales[Date])), \"Year\", YEAR([Date]))",
+      "samples": ["Sales dates from 1 Apr 2023 to today", "Sales dates from 1 Jan 2022 to 31 Mar 2026"],
+      "hidden": ["Need week number too", "Need weekday name", "Fiscal year starts July", "Need quarter label like Q1 FY25", "Need IsWeekend flag", "Only dates in the Sales table"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a date table",
+          "hint": "Ask for a DAX date (calendar) table.",
+          "concepts": [["date table", "calendar table", "calendar", "calendarauto", "dim date"]]
+        },
+        {
+          "id": "cols",
+          "text": "Lists the columns",
+          "hint": "List the columns: Date, Year, Month number, Month name, Fiscal year.",
+          "concepts": [["year"], ["month"], ["fiscal"]]
+        },
+        {
+          "id": "fiscal",
+          "text": "Says the fiscal year starts in April",
+          "hint": "Say the fiscal year starts in April, as in India.",
+          "concepts": [["april", "apr"]]
+        },
+        {
+          "id": "range",
+          "text": "Asks to cover the full sales date range",
+          "hint": "Ask it to cover the full range of sales dates.",
+          "concepts": [["range", "cover", "min", "max", "first", "full"], ["date", "dates", "sales"]]
+        },
+        {
+          "id": "mark",
+          "text": "Reminds to mark it as a date table",
+          "hint": "Ask it to remind you to mark it as the date table.",
+          "concepts": [["mark as date table", "mark it as", "mark as", "mark the"]]
+        }
+      ],
+      "reference": "Write a DAX calendar table covering the full range of sales dates with columns Date, Year, Month number, Month name, Fiscal year (April start). Remind me to mark it as the date table.",
+      "refTokens": 42
+    },
+    {
+      "id": "bi-e15",
+      "level": "easy",
+      "title": "Set the right relationship",
+      "company": "Kadamba Logistics (a made-up logistics firm)",
+      "scenario": "You are linking tables in Kadamba Logistics' Power BI model. For each pair, you want the cardinality and filter direction to set.",
+      "output": "One line: Cardinality: <one-to-many|many-to-one|one-to-one|many-to-many> | Direction: <Single|Both> | Why: <at most 12 words>",
+      "outputExample": "Cardinality: many-to-one | Direction: Single | Why: many shipments per customer, customer filters shipments",
+      "samples": ["Shipments[CustomerID] to Customers[CustomerID]", "Shipments[Date] to Calendar[Date]"],
+      "hidden": ["Shipments[TruckID] to Trucks[TruckID]", "Drivers[DriverID] to DriverLicences[DriverID] (one licence each)", "Shipments[RouteID] to Routes[RouteID]", "Budget[Month] to Calendar[Date]", "Shipments[ShipmentID] to Shipment_Tags[ShipmentID] (many tags)", "Hubs[City] to Cities[City]"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for cardinality",
+          "hint": "Ask for the relationship cardinality.",
+          "concepts": [["cardinality", "one to many", "many to one", "relationship type"]]
+        },
+        {
+          "id": "dir",
+          "text": "Asks for filter direction",
+          "hint": "Ask for the cross filter direction: Single or Both.",
+          "concepts": [["direction", "cross filter", "crossfilter", "filter direction"], ["single", "both"]]
+        },
+        {
+          "id": "default",
+          "text": "Prefers single direction",
+          "hint": "Say to prefer Single unless Both is really needed.",
+          "concepts": [["prefer", "default", "unless", "only if", "avoid"], ["single"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for a reason",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Give the cardinality (one-to-many, many-to-one, one-to-one, many-to-many) and filter direction for this relationship, preferring Single unless Both is needed. One line: Cardinality | Direction | Why (max 12 words).",
+      "refTokens": 50
+    },
+    {
+      "id": "bi-e16",
+      "level": "easy",
+      "title": "Write alt text for a chart",
+      "company": "Pinecrest Schools (a made-up school group)",
+      "scenario": "Pinecrest Schools shares Power BI reports with parents and staff, some of whom use screen readers. You give a visual's data and want alt text for it.",
+      "output": "Alt text under 40 words: chart type, what it shows, the main takeaway",
+      "outputExample": "Bar chart of average attendance by class. Attendance falls with age: Class 1 is highest at 94%, Class 10 lowest at 82%.",
+      "samples": ["Bar chart: average attendance by class, Class 1 94%, Class 5 91%, Class 10 82%.", "Line chart: fee collection by month, dips in May and June."],
+      "hidden": ["Donut: students by transport mode, bus 60%.", "Map: students by area, most from Kondapur.", "Card: total students 3,420.", "Table: top 10 scorers.", "Column chart: library books issued by month.", "Scatter: study hours vs marks."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for alt text",
+          "hint": "Ask for alt text for the visual.",
+          "concepts": [["alt text", "alternative text", "alt description", "screen reader"]]
+        },
+        {
+          "id": "parts",
+          "text": "Names chart type and takeaway",
+          "hint": "Ask it to say the chart type and the main takeaway.",
+          "concepts": [["chart type", "type of chart", "visual type", "type"], ["takeaway", "insight", "main point", "key point", "trend", "highlight"]]
+        },
+        {
+          "id": "numbers",
+          "text": "Asks to include key numbers",
+          "hint": "Ask to include the key numbers.",
+          "concepts": [["number", "numbers", "figure", "figures", "value", "values"], ["key", "main", "important", "include", "highest", "lowest"]]
+        },
+        {
+          "id": "no-color",
+          "text": "Asks not to rely on colour",
+          "hint": "Say not to refer to colours, since the reader may not see them.",
+          "concepts": [["colour", "color", "colours", "colors", "visual cues"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (40 words)",
+          "hint": "Give a length limit: at most 40 words.",
+          "concepts": [["40"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write alt text for a screen reader user, under 40 words: chart type, what it shows, the main takeaway with key numbers (highest, lowest). Do not refer to colours.",
+      "refTokens": 38
+    },
+    {
+      "id": "bi-e17",
+      "level": "easy",
+      "title": "Fix a broken DAX formula",
+      "company": "Quillnest Books (a made-up online bookstore)",
+      "scenario": "A teammate at Quillnest Books pastes DAX that errors or gives wrong totals. You want the corrected measure and the reason in a few words.",
+      "output": "Fixed: <measure> | Issue: <at most 12 words>",
+      "outputExample": "Fixed: Avg Price = DIVIDE(SUM(Sales[Amount]), SUM(Sales[Qty])) | Issue: AVERAGE takes one column, not a row expression",
+      "samples": ["Avg Price = AVERAGE(Sales[Amount] / Sales[Qty])", "Total Sales = SUM(Sales[Qty] * Sales[Price])"],
+      "hidden": ["Sales LY = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Sales[Date]))", "Books Sold = COUNT(Sales)", "Pct = [Total Sales] / CALCULATE([Total Sales], ALL)", "Top Author = MAX(Authors[Name], [Total Sales])", "Margin = [Profit] / [Total Sales]", "Orders = DISTINCTCOUNT(Sales[OrderID]"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to fix the DAX",
+          "hint": "Ask it to fix or correct the DAX.",
+          "concepts": [["fix", "correct", "debug", "repair"], ["dax", "measure", "formula"]]
+        },
+        {
+          "id": "issue",
+          "text": "Asks for the issue",
+          "hint": "Ask it to name the issue.",
+          "concepts": [["issue", "problem", "error", "bug", "what was wrong", "cause"]]
+        },
+        {
+          "id": "divide",
+          "text": "Mentions safe division",
+          "hint": "Say to use DIVIDE for divisions to avoid divide-by-zero errors.",
+          "concepts": [["divide", "divide by zero", "zero"]]
+        },
+        {
+          "id": "format",
+          "text": "Gives the Fixed | Issue format",
+          "hint": "Show the format: Fixed: <measure> | Issue: <reason>.",
+          "concepts": [["fixed:", "fixed"], ["issue:", "issue"], ["format", "reply", "pipe", "output", "return"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (12 words)",
+          "hint": "Give a length limit: at most 12 words.",
+          "concepts": [["12"], ["word", "words"]]
+        }
+      ],
+      "reference": "Fix this DAX measure and name the issue. Use DIVIDE for any division. Reply: Fixed: <measure> | Issue: <max 12 words>.",
+      "refTokens": 33
+    },
+    {
+      "id": "bi-e18",
+      "level": "easy",
+      "title": "Classify a refresh error",
+      "company": "Harbourline Shipping (a made-up shipping agent)",
+      "scenario": "Harbourline Shipping's scheduled Power BI refreshes fail now and then. You paste the error message and want a quick category so the right person looks at it.",
+      "output": "One label: Credentials, Gateway, Source changed, Timeout, Data type, or Other",
+      "outputExample": "Credentials",
+      "samples": ["The credentials provided for the SQL source are invalid.", "Column 'VesselName' of the table wasn't found."],
+      "hidden": ["The on-premises data gateway is offline.", "Timeout expired after 120 minutes.", "We couldn't convert to Number. Value: 'N/A'.", "Access to the resource is forbidden.", "The key didn't match any rows in the table.", "Something went wrong."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to classify the refresh error",
+          "hint": "Ask it to classify the refresh error.",
+          "concepts": [["classify", "category", "categorize", "label", "tag", "bucket"], ["error", "refresh", "failure"]]
+        },
+        {
+          "id": "labels",
+          "text": "Lists the labels",
+          "hint": "List the labels: Credentials, Gateway, Source changed, Timeout, Data type, Other.",
+          "concepts": [["credential", "credentials"], ["gateway"], ["source changed", "schema", "column"], ["timeout"], ["data type", "type", "conversion"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Other)",
+          "hint": "Say what to reply when the input is unclear or missing: Other.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["other"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one label",
+          "hint": "Say one label only.",
+          "concepts": [["one label", "1 label", "single label", "only one", "one category", "1 category"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the label only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Classify this Power BI refresh error with one label: Credentials, Gateway, Source changed (missing column), Timeout, Data type, or Other. If unsure, use Other. Return only the label.",
+      "refTokens": 40
+    },
+    {
+      "id": "bi-e19",
+      "level": "easy",
+      "title": "Group values into buckets",
+      "company": "Zestful Kitchens (a made-up cloud kitchen)",
+      "scenario": "Zestful Kitchens wants order values grouped into bands for a Power BI chart. You give the bands and want a DAX calculated column using SWITCH.",
+      "output": "One DAX calculated column using SWITCH(TRUE(), ...)",
+      "outputExample": "Value Band = SWITCH(TRUE(), ISBLANK(Orders[Value]), \"Unknown\", Orders[Value] < 200, \"Small\", Orders[Value] < 500, \"Medium\", \"Large\")",
+      "samples": ["Bands on Orders[Value]: under 200 Small, 200 to 499 Medium, 500 and above Large", "Bands on Orders[PrepMinutes]: up to 15 Fast, 16 to 30 Normal, above 30 Slow"],
+      "hidden": ["Bands on Customers[Orders]: 1 New, 2 to 5 Regular, 6+ Loyal", "Bands on Orders[Discount%]: 0 None, up to 10 Low, above 10 High", "Bands on Orders[Rating]: 4+ Good, 3 to 3.9 Okay, below 3 Poor", "Bands on Orders[Hour]: 6 to 11 Breakfast, 12 to 16 Lunch, 17 to 23 Dinner", "Bands with a blank value", "Bands on Riders[Age]: under 25, 25 to 40, above 40"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a DAX calculated column",
+          "hint": "Ask for a DAX calculated column.",
+          "concepts": [["calculated column", "column"], ["dax"]]
+        },
+        {
+          "id": "switch",
+          "text": "Asks for SWITCH(TRUE())",
+          "hint": "Ask it to use SWITCH(TRUE(), ...).",
+          "concepts": [["switch"], ["true"]]
+        },
+        {
+          "id": "edges",
+          "text": "Asks to get the band edges right",
+          "hint": "Ask it to check the band edges, such as 200 going into Medium.",
+          "concepts": [["edge", "edges", "boundary", "boundaries", "inclusive", "exact"]]
+        },
+        {
+          "id": "blank",
+          "text": "Asks to handle blanks",
+          "hint": "Ask it to handle blank values, for example as Unknown.",
+          "concepts": [["blank", "blanks", "null", "empty", "isblank"], ["unknown", "other", "handle", "label"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the formula only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write a DAX calculated column with SWITCH(TRUE(), ...) for these bands. Check edges are exact and inclusive as stated. Label blank values Unknown. Return only the formula.",
+      "refTokens": 34
+    },
+    {
+      "id": "bi-e20",
+      "level": "easy",
+      "title": "Write a slicer list for a page",
+      "company": "Sunpeak Solar (a made-up rooftop solar firm)",
+      "scenario": "Sunpeak Solar's installation dashboard is getting crowded. You give the page goal and the available fields and want only the slicers that matter.",
+      "output": "Up to 4 slicers as bullets: Field | Slicer type (dropdown, list, date range)",
+      "outputExample": "- Date | date range\n- City | dropdown",
+      "samples": ["Goal: track installs per city per month. Fields: City, Installer, Date, System size, Status, Customer type", "Goal: see delays by stage. Fields: Stage, City, Date, Delay reason, Vendor"],
+      "hidden": ["Goal: subsidy claims pending. Fields: Claim status, DISCOM, Date, City", "Goal: installer performance. Fields: Installer, Rating, City, Date", "Goal: revenue by system size. Fields: Size band, City, Date, Payment mode", "Goal: complaints after install. Fields: Type, City, Date, Installer", "Goal: leads to installs. Fields: Lead source, City, Date, Sales rep", "Goal: inventory of panels. Fields: Warehouse, Brand, Date"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for slicers",
+          "hint": "Ask which slicers to add.",
+          "concepts": [["slicer", "slicers", "filter", "filters"]]
+        },
+        {
+          "id": "cap",
+          "text": "Caps the number at 4",
+          "hint": "Say at most 4 slicers.",
+          "concepts": [["4", "four"], ["max", "at most", "up to", "no more", "only"]]
+        },
+        {
+          "id": "goal",
+          "text": "Ties them to the page goal",
+          "hint": "Say each slicer must serve the page goal.",
+          "concepts": [["goal", "purpose", "question", "relevant", "matter"]]
+        },
+        {
+          "id": "type",
+          "text": "Asks for the slicer type",
+          "hint": "Ask for the slicer type: dropdown, list or date range.",
+          "concepts": [["dropdown", "drop down"], ["list"], ["date range", "between", "range"]]
+        },
+        {
+          "id": "bullets",
+          "text": "Asks for bullets",
+          "hint": "Ask for bullets.",
+          "concepts": [["bullet", "bullets", "bullet points", "bulleted", "dash list", "list"]]
+        }
+      ],
+      "reference": "Pick at most 4 slicers that serve the page goal, as bullets: Field | Slicer type (dropdown, list or date range).",
+      "refTokens": 29
+    },
+    {
+      "id": "bi-m01",
+      "level": "medium",
+      "title": "Write a year-over-year measure",
+      "company": "Kestrel Fresh (a made-up grocery chain)",
+      "scenario": "Kestrel Fresh's leadership wants growth vs last year on every page. You have a [Total Sales] measure and a marked date table, and want YoY measures that handle missing history.",
+      "output": "Two DAX measures: Sales LY and Sales YoY %, nothing else",
+      "outputExample": "Sales LY = CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))",
+      "samples": ["Measure: [Total Sales]. Date table: 'Date'[Date]", "Measure: [Units Sold]. Date table: Calendar[Date]"],
+      "hidden": ["Measure: [Gross Margin]. Date table: 'Date'[Date]", "Measure: [Orders]. Date table: Dates[Date]", "Measure: [Footfall]. Date table: 'Date'[Date]; data starts this year", "Measure: [Returns Value]. Date table: Calendar[Date]", "Measure: [New Members]. Date table: 'Date'[Date]", "Measure: [Basket Size]. Date table: 'Date'[Date]"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for last year and YoY % measures",
+          "hint": "Ask for a last year measure and a YoY % measure.",
+          "concepts": [["last year", "ly", "prior year", "previous year"], ["yoy", "year over year", "growth", "change"]]
+        },
+        {
+          "id": "ti",
+          "text": "Names a time intelligence function",
+          "hint": "Name SAMEPERIODLASTYEAR or DATEADD with the date table.",
+          "concepts": [["sameperiodlastyear", "dateadd", "parallelperiod", "time intelligence"]]
+        },
+        {
+          "id": "divide",
+          "text": "Asks for DIVIDE",
+          "hint": "Ask for DIVIDE so a zero or blank last year does not error.",
+          "concepts": [["divide"]]
+        },
+        {
+          "id": "blank",
+          "text": "Says what to show with no history",
+          "hint": "Say to return BLANK when last year has no data.",
+          "concepts": [["blank", "empty", "no data", "nothing"], ["last year", "ly", "history", "prior", "previous"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the two measures only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write two DAX measures: Sales LY using SAMEPERIODLASTYEAR on the date table, and Sales YoY % using DIVIDE, returning BLANK when last year has no data. Return only the measures.",
+      "refTokens": 43
+    },
+    {
+      "id": "bi-m02",
+      "level": "medium",
+      "title": "Write a percent of total measure",
+      "company": "Orchid Lane Apparel (a made-up clothing brand)",
+      "scenario": "Orchid Lane Apparel's category managers want each category's share of sales in a matrix, and the share must still work when they slice by region.",
+      "output": "One DAX measure, then one line saying what it ignores and what it keeps",
+      "outputExample": "Category Share = DIVIDE([Total Sales], CALCULATE([Total Sales], REMOVEFILTERS(Product[Category])))",
+      "samples": ["Share of [Total Sales] by Product[Category], keep region and date filters", "Share of [Units] by Store[Store], within the selected city"],
+      "hidden": ["Share by Product[Brand] within each category", "Share of returns by reason", "Share by channel (online, store)", "Share by size within each product", "Share of customers by age band", "Share of discount by campaign"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a percent of total",
+          "hint": "Ask for a percent of total (share) measure.",
+          "concepts": [["percent of total", "share", "percentage of total", "of total", "contribution"]]
+        },
+        {
+          "id": "all",
+          "text": "Names ALL or REMOVEFILTERS on one column",
+          "hint": "Say to remove the filter only on the category column with ALL or REMOVEFILTERS.",
+          "concepts": [["removefilters", "allselected", "allexcept", "all function", "remove the filter", "remove filter", "ignore the filter"], ["category"]]
+        },
+        {
+          "id": "keep",
+          "text": "Keeps the other filters",
+          "hint": "Say other filters like region and date must still apply.",
+          "concepts": [["keep", "respect", "still", "other filters", "retain"], ["region", "date", "slicer", "slicers", "filter", "filters"]]
+        },
+        {
+          "id": "divide",
+          "text": "Asks for DIVIDE",
+          "hint": "Ask for DIVIDE.",
+          "concepts": [["divide"]]
+        },
+        {
+          "id": "explain",
+          "text": "Asks for a one-line explanation",
+          "hint": "Ask for one line on what it ignores and keeps.",
+          "concepts": [["explain", "explanation", "one line", "1 line", "say what"], ["ignore", "ignores", "keep", "keeps", "removes"]]
+        }
+      ],
+      "reference": "Write a DAX share-of-total measure with DIVIDE and REMOVEFILTERS on the category column only, so region and date slicers still apply. Then one line explaining what it ignores and keeps.",
+      "refTokens": 40
+    },
+    {
+      "id": "bi-m03",
+      "level": "medium",
+      "title": "Write a Tableau LOD expression",
+      "company": "Bluepine Foods (a made-up delivery app)",
+      "scenario": "Bluepine Foods' Tableau workbook needs customer-level numbers on views built at order level. You describe the need and want the right LOD expression.",
+      "output": "The LOD expression, then one line: why FIXED, INCLUDE or EXCLUDE",
+      "outputExample": "{ FIXED [Customer ID] : MIN([Order Date]) }",
+      "samples": ["First order date per customer. Fields: Customer ID, Order Date", "Average orders per customer by city. Fields: Customer ID, Order ID, City"],
+      "hidden": ["Total spend per customer. Fields: Customer ID, Order Value", "Each restaurant's share of its city's orders. Fields: Restaurant, City, Order ID", "Orders per customer ignoring the month filter. Fields: Customer ID, Order ID, Order Date", "Max order value per customer per month", "Customers with more than 5 orders. Fields: Customer ID, Order ID", "Average delivery time per city vs overall"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an LOD expression",
+          "hint": "Ask for a Tableau LOD (level of detail) expression.",
+          "concepts": [["lod", "level of detail"]]
+        },
+        {
+          "id": "types",
+          "text": "Names FIXED, INCLUDE, EXCLUDE",
+          "hint": "Name the three types: FIXED, INCLUDE, EXCLUDE.",
+          "concepts": [["fixed"], ["include"], ["exclude"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why that type was chosen",
+          "hint": "Ask for one line on why that type fits.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "filters",
+          "text": "Mentions filter order",
+          "hint": "Say to note how dimension filters affect FIXED (use context filters if needed).",
+          "concepts": [["context filter", "context filters", "filter order", "order of operations", "dimension filter", "dimension filters"]]
+        },
+        {
+          "id": "fields",
+          "text": "Uses the given fields in brackets",
+          "hint": "Say to use only the given fields in square brackets.",
+          "concepts": [["bracket", "brackets", "square", "given fields", "only the fields", "these fields"]]
+        }
+      ],
+      "reference": "Write a Tableau LOD expression using only the given fields in square brackets. Choose FIXED, INCLUDE or EXCLUDE and give one line on why. Note if dimension filters need to be context filters.",
+      "refTokens": 39
+    },
+    {
+      "id": "bi-m04",
+      "level": "medium",
+      "title": "Design a star schema from a flat file",
+      "company": "Riverstone Pharma (a made-up pharma distributor)",
+      "scenario": "Riverstone Pharma's sales come as one wide Excel export. You paste its columns and want a star schema design before you build the Power BI model.",
+      "output": "Fact table with grain and columns, then each dimension with key and columns, then relationships",
+      "outputExample": "Fact_Sales (grain: one invoice line): InvoiceNo, DateKey, ChemistKey, ProductKey, RepKey, Qty, Rate, Discount, LineAmount",
+      "samples": ["Columns: InvoiceNo, InvoiceDate, ChemistCode, ChemistName, ChemistCity, RepName, RepZone, ProductCode, ProductName, Brand, PackSize, Qty, Rate, Discount, LineAmount", "Columns: ReturnNo, ReturnDate, ProductCode, ProductName, Batch, ExpiryDate, Qty, Reason, ChemistCode, ChemistName"],
+      "hidden": ["Columns: TargetMonth, RepName, Brand, TargetQty", "Columns: StockDate, Warehouse, ProductCode, Batch, QtyOnHand", "Columns: VisitDate, RepName, ChemistCode, Outcome", "Columns: SchemeName, StartDate, EndDate, Brand, DiscountPct", "Columns: same as sample 1 but with State", "Columns: PaymentDate, ChemistCode, InvoiceNo, AmountPaid"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a star schema",
+          "hint": "Ask for a star schema design.",
+          "concepts": [["star schema", "star", "dimensional model", "data model"]]
+        },
+        {
+          "id": "grain",
+          "text": "Asks for the fact table grain",
+          "hint": "Ask it to state the grain of the fact table (what one row is).",
+          "concepts": [["grain", "one row", "each row", "granularity", "row represents"]]
+        },
+        {
+          "id": "dims",
+          "text": "Asks for dimensions with keys",
+          "hint": "Ask for dimension tables, each with its key.",
+          "concepts": [["dimension", "dimensions", "dim"], ["key", "keys", "id"]]
+        },
+        {
+          "id": "rel",
+          "text": "Asks for relationships",
+          "hint": "Ask for the relationships between fact and dimensions.",
+          "concepts": [["relationship", "relationships", "join", "joins", "one to many", "link"]]
+        },
+        {
+          "id": "date",
+          "text": "Asks for a date dimension",
+          "hint": "Ask for a separate date dimension.",
+          "concepts": [["date dimension", "date table", "calendar", "dim date"]]
+        }
+      ],
+      "reference": "Design a star schema from these columns: the fact table with its grain (what one row is) and columns, each dimension with its key and columns, a date dimension, and the one-to-many relationships.",
+      "refTokens": 42
+    },
+    {
+      "id": "bi-m05",
+      "level": "medium",
+      "title": "Write a dashboard insight summary",
+      "company": "Velora Bikes (a made-up bike rental company)",
+      "scenario": "Every Monday you send Velora Bikes' leadership a short summary of the Power BI dashboard. You paste last week's key numbers and want the summary text.",
+      "output": "3 bullets (headline, driver, watch-out), then one Recommended action line, under 90 words",
+      "outputExample": "- Rides up 9% to 48,200; revenue Rs 21.4L",
+      "samples": ["Rides 48,200 (prev 44,100); revenue Rs 21.4L (prev 19.8L); Koramangala station rides +32% after new metro exit; repair backlog 41 bikes (prev 22)", "Rides 39,000 (prev 45,500); rain 4 days; member rides -6%, guest rides -25%; app rating 4.2 steady"],
+      "hidden": ["Revenue up, rides down.", "All numbers flat.", "One city down 40%.", "New pricing launched mid-week.", "Data missing for 2 days.", "Record week."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an insight summary",
+          "hint": "Ask for a short summary of insights.",
+          "concepts": [["summary", "summarize", "summarise", "insight", "insights", "highlights"]]
+        },
+        {
+          "id": "parts",
+          "text": "Names headline, driver, watch-out",
+          "hint": "Ask for a headline, the driver behind it and a watch-out.",
+          "concepts": [["headline", "main"], ["driver", "drivers", "because", "cause", "why"], ["watch out", "watchout", "risk", "concern", "flag"]]
+        },
+        {
+          "id": "action",
+          "text": "Asks for one recommended action",
+          "hint": "Ask for one recommended action.",
+          "concepts": [["action", "recommend", "recommendation", "next step"]]
+        },
+        {
+          "id": "numbers",
+          "text": "Asks for numbers with change",
+          "hint": "Ask to quote numbers with the change vs last week.",
+          "concepts": [["number", "numbers", "figure", "figures"], ["change", "vs", "versus", "compared", "previous", "last week"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (90 words)",
+          "hint": "Give a length limit: at most 90 words.",
+          "concepts": [["90"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write the weekly dashboard summary for leadership: 3 bullets (headline, driver, watch-out) quoting numbers with change vs last week, then one Recommended action line. Under 90 words. Use only these numbers.",
+      "refTokens": 43
+    },
+    {
+      "id": "bi-m06",
+      "level": "medium",
+      "title": "Write row-level security rules",
+      "company": "Sitara Housing Finance (a made-up lender)",
+      "scenario": "Sitara Housing Finance's loan report goes to all branches. Each branch manager must see only their branch, zonal heads their zone, and head office everything. You want the RLS design.",
+      "output": "Roles table: Role | Table | DAX filter, then one line on how to test",
+      "outputExample": "Role | Table | DAX filter\nBranch | Branch | [ManagerEmail] = USERPRINCIPALNAME()",
+      "samples": ["Tables: Loans[BranchID], Branch[BranchID, Zone, ManagerEmail], Zone[Zone, HeadEmail]", "Tables: Collections[BranchCode], Users[Email, BranchCode, Level]"],
+      "hidden": ["Auditors need read access to 3 branches.", "A manager runs 2 branches.", "New branch added monthly.", "Zonal head moved zones.", "Head office has 5 users.", "Email in table is upper case."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for row-level security",
+          "hint": "Ask for row-level security (RLS) roles.",
+          "concepts": [["rls", "row level security", "row-level security", "security role", "security roles"]]
+        },
+        {
+          "id": "dynamic",
+          "text": "Asks for dynamic RLS with the user's email",
+          "hint": "Ask for dynamic RLS using USERPRINCIPALNAME() against an email column.",
+          "concepts": [["userprincipalname", "username", "user email", "logged in user", "dynamic"]]
+        },
+        {
+          "id": "levels",
+          "text": "Names the three access levels",
+          "hint": "Name the levels: branch, zone, head office.",
+          "concepts": [["branch"], ["zone", "zonal"], ["head office", "all", "everything", "national"]]
+        },
+        {
+          "id": "test",
+          "text": "Asks how to test it",
+          "hint": "Ask how to test it, for example View as role.",
+          "concepts": [["test", "testing", "verify", "view as", "check"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a roles table",
+          "hint": "Ask for a table: Role | Table | DAX filter.",
+          "concepts": [["table", "columns", "column"], ["role", "roles"]]
+        }
+      ],
+      "reference": "Design dynamic row-level security: a table Role | Table | DAX filter using USERPRINCIPALNAME() for branch, zone and head office levels. Then one line on how to test it (View as role).",
+      "refTokens": 45
+    },
+    {
+      "id": "bi-m07",
+      "level": "medium",
+      "title": "Plan a dashboard layout",
+      "company": "Marigold Tutors (a made-up tuition app)",
+      "scenario": "Marigold Tutors' ops head wants one Power BI page to run the daily stand-up. You paste their questions and want a layout plan before you build anything.",
+      "output": "Rows top to bottom: zone, visual, measure, why; KPI cards on top, detail at the bottom",
+      "outputExample": "Top: Card | Classes today vs yesterday | quick status",
+      "samples": ["Questions: how many classes today vs yesterday? which tutors no-showed? which cities are behind target? any refund spike?", "Questions: bookings trend this month, top 5 subjects, conversion from trial, unhappy parents (rating under 3)"],
+      "hidden": ["Questions: tutor supply vs demand by hour.", "Questions: new vs repeat parents.", "Questions: payments failed today.", "Questions: only one question.", "Questions: 12 questions.", "Questions: compare 3 cities."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a layout plan",
+          "hint": "Ask for a dashboard layout plan.",
+          "concepts": [["layout", "wireframe", "plan", "arrange", "design"], ["dashboard", "page", "report"]]
+        },
+        {
+          "id": "order",
+          "text": "Puts KPI cards at the top and detail below",
+          "hint": "Say KPI cards go at the top and detail tables at the bottom.",
+          "concepts": [["top"], ["bottom", "below", "detail"], ["kpi", "card", "cards", "summary"]]
+        },
+        {
+          "id": "map",
+          "text": "Maps each question to a visual",
+          "hint": "Ask it to map each question to a visual and measure.",
+          "concepts": [["each question", "every question", "per question", "map", "question to"], ["visual", "chart", "measure"]]
+        },
+        {
+          "id": "cap",
+          "text": "Caps the number of visuals",
+          "hint": "Say at most 8 visuals on the page.",
+          "concepts": [["8", "eight"], ["visual", "visuals", "charts"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why each visual",
+          "hint": "Ask for a short reason for each visual.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        }
+      ],
+      "reference": "Plan a one-page dashboard layout: map each question to a visual and measure, with a short why. KPI cards at the top, trends in the middle, detail table at the bottom. At most 8 visuals.",
+      "refTokens": 45
+    },
+    {
+      "id": "bi-m08",
+      "level": "medium",
+      "title": "Write a running total and moving average",
+      "company": "Tealeaf Cafes (a made-up cafe chain)",
+      "scenario": "Tealeaf Cafes' finance team tracks month-to-date sales and a 7-day average on the same chart. You want both measures in DAX.",
+      "output": "Two DAX measures: Sales MTD and Sales 7D Avg, nothing else",
+      "outputExample": "Sales MTD = TOTALMTD([Total Sales], 'Date'[Date])",
+      "samples": ["Measure: [Total Sales]. Date table: 'Date'[Date]", "Measure: [Cups Sold]. Date table: Calendar[Date]"],
+      "hidden": ["Measure: [Footfall]", "Measure: [Online Orders]", "Need YTD from April", "Need 30-day average", "Need QTD", "Gaps in dates on closed days"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for MTD and a 7-day average",
+          "hint": "Ask for a month-to-date and a 7-day moving average.",
+          "concepts": [["mtd", "month to date", "running total", "cumulative"], ["7 day", "7d", "seven day", "rolling", "moving average"]]
+        },
+        {
+          "id": "funcs",
+          "text": "Names the right functions",
+          "hint": "Name TOTALMTD or DATESMTD and DATESINPERIOD.",
+          "concepts": [["totalmtd", "datesmtd"], ["datesinperiod", "datesbetween"]]
+        },
+        {
+          "id": "avg",
+          "text": "Says to average per day",
+          "hint": "Say the 7-day average divides by the number of days, with AVERAGEX over dates or DIVIDE.",
+          "concepts": [["averagex", "per day", "divide", "days"]]
+        },
+        {
+          "id": "date",
+          "text": "Uses the date table",
+          "hint": "Say to use the date table column, not the sales date.",
+          "concepts": [["date table", "calendar"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the two measures only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write two DAX measures on the date table: Sales MTD with TOTALMTD, and Sales 7D Avg using AVERAGEX over DATESINPERIOD of the last 7 days. Return only the measures.",
+      "refTokens": 47
+    },
+    {
+      "id": "bi-m09",
+      "level": "medium",
+      "title": "Write a Power Query clean-up plan",
+      "company": "Brightloom Textiles (a made-up textile maker)",
+      "scenario": "Brightloom Textiles' dealer sales file is messy every month. You paste a sample of rows and want an ordered list of Power Query steps to clean it.",
+      "output": "Numbered steps, each: Step name | What it does | Why",
+      "outputExample": "1. Removed Top Rows | drop title rows 1 to 3 | headers start at row 4",
+      "samples": ["Row 1-3 are a title and blanks; headers in row 4; Dealer has trailing spaces; Amount like '1,20,000'; Month as 'Jan-25'; total row at the bottom", "Columns Apr..Mar as separate months (wide); dealer names in mixed case; some cells 'NA'"],
+      "hidden": ["Merged cells in header", "Duplicate rows", "Two files with different column orders", "Negative quantities for returns", "Dates as text in 3 formats", "Extra empty columns at the end"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for Power Query steps",
+          "hint": "Ask for an ordered list of Power Query steps.",
+          "concepts": [["power query", "query editor", "m code"], ["step", "steps"]]
+        },
+        {
+          "id": "order",
+          "text": "Asks for the right order",
+          "hint": "Say the order matters: remove top rows and promote headers before changing types.",
+          "concepts": [["order", "ordered", "sequence", "before", "first"]]
+        },
+        {
+          "id": "ops",
+          "text": "Names key operations",
+          "hint": "Name operations: promote headers, trim, change type, unpivot, remove total rows.",
+          "concepts": [["promote", "header", "headers"], ["trim", "clean"], ["type", "data type", "unpivot"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why each step",
+          "hint": "Ask for a short why for each step.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "numbered",
+          "text": "Asks for numbered steps",
+          "hint": "Ask for numbered steps.",
+          "concepts": [["numbered", "number each", "1 2 3", "numbers"]]
+        }
+      ],
+      "reference": "List numbered Power Query steps in the right order to clean this file (remove top rows and promote headers first, then trim, change type, unpivot if wide, remove total rows). Each: Step name | What it does | Why.",
+      "refTokens": 48
+    },
+    {
+      "id": "bi-m10",
+      "level": "medium",
+      "title": "Explain a DAX measure to a manager",
+      "company": "Pebble Pay (a made-up payments app)",
+      "scenario": "Pebble Pay's finance manager does not trust a number on the dashboard. You paste the DAX and want a plain explanation of what it counts and what it leaves out.",
+      "output": "3 short parts: What it counts, What it leaves out, Example with numbers",
+      "outputExample": "What it counts: merchants with at least one successful payment in the last 30 days",
+      "samples": ["Active Merchants = CALCULATE(DISTINCTCOUNT(Txn[MerchantID]), Txn[Status] = \"Success\", DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -30, DAY))", "Net Revenue = SUMX(Txn, Txn[Fee] - Txn[Refund]) - [Chargeback Cost]"],
+      "hidden": ["Failed % = DIVIDE([Failed Txns], [All Txns])", "Repeat Users = COUNTROWS(FILTER(VALUES(Txn[UserID]), [Txn Count] > 1))", "GMV YTD = TOTALYTD([GMV], 'Date'[Date], \"31/3\")", "Avg Ticket = AVERAGE(Txn[Amount])", "New Users = CALCULATE(DISTINCTCOUNT(Users[ID]), USERELATIONSHIP(Users[SignupDate], 'Date'[Date]))", "Top Merchant = TOPN(1, VALUES(Merchant[Name]), [GMV])"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to explain the measure",
+          "hint": "Ask it to explain the measure.",
+          "concepts": [["explain", "explanation", "describe", "walk through", "in plain"], ["measure", "dax", "formula", "number"]]
+        },
+        {
+          "id": "reader",
+          "text": "Names the non-technical reader",
+          "hint": "Say the reader is a finance manager who does not know DAX.",
+          "concepts": [["finance manager", "manager", "non technical", "non-technical", "no dax", "does not know dax", "doesn t know dax", "layperson"]]
+        },
+        {
+          "id": "parts",
+          "text": "Asks what it counts and leaves out",
+          "hint": "Ask what it counts and what it leaves out.",
+          "concepts": [["count", "counts", "include", "includes", "measures"], ["leave out", "leaves out", "excludes", "exclude", "ignores", "left out"]]
+        },
+        {
+          "id": "example",
+          "text": "Asks for an example with numbers",
+          "hint": "Ask for a small example with numbers.",
+          "concepts": [["example", "for instance", "e g", "eg"], ["number", "numbers", "figures", "values"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for no jargon",
+          "hint": "Ask for no jargon or function names.",
+          "concepts": [["no jargon", "plain", "simple", "no function names", "no technical terms", "avoid jargon"]]
+        }
+      ],
+      "reference": "Explain this DAX measure to a finance manager who does not know DAX, in plain words with no function names: what it counts, what it leaves out, and a small example with numbers.",
+      "refTokens": 41
+    },
+    {
+      "id": "bi-m11",
+      "level": "medium",
+      "title": "Speed up a slow report",
+      "company": "Lakeview Hospitals (a made-up hospital group)",
+      "scenario": "Lakeview Hospitals' OPD report takes 40 seconds to load. You paste what Performance Analyzer and the model show and want the fixes ranked by likely gain.",
+      "output": "Numbered fixes, biggest gain first, each: Fix | Why it helps | Effort (Low, Medium, High)",
+      "outputExample": "1. Cut the page to 8 visuals | each visual sends its own query | Low",
+      "samples": ["Findings: 22 visuals on one page; a table visual with 60,000 rows; measures use FILTER(ALL(Visits)) in CALCULATE; bi-directional filters on 4 relationships; Visits table has 45 columns, 12 used.", "Findings: DirectQuery to the HIS database; slicer on PatientName (2 lakh values); calculated columns doing lookups with LOOKUPVALUE."],
+      "hidden": ["Findings: auto date/time on.", "Findings: one huge measure with nested IFs.", "Findings: images in a table visual.", "Findings: high-cardinality datetime column.", "Findings: nothing obvious.", "Findings: 15 custom visuals."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for performance fixes",
+          "hint": "Ask for fixes to make the report faster.",
+          "concepts": [["performance", "faster", "speed", "slow", "load time", "optimize", "optimise"]]
+        },
+        {
+          "id": "rank",
+          "text": "Asks to rank by gain",
+          "hint": "Ask to rank fixes by likely gain, biggest first.",
+          "concepts": [["rank", "ranked", "order", "biggest", "largest", "first"], ["gain", "impact", "improvement", "benefit"]]
+        },
+        {
+          "id": "effort",
+          "text": "Asks for effort per fix",
+          "hint": "Ask for the effort of each fix.",
+          "concepts": [["effort", "difficulty", "cost", "complexity"]]
+        },
+        {
+          "id": "areas",
+          "text": "Names model and visual areas",
+          "hint": "Name areas to look at: fewer visuals, removing unused columns, single-direction filters, avoiding FILTER(ALL()).",
+          "concepts": [["visual", "visuals", "page"], ["column", "columns", "model", "relationship", "relationships", "filter"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Say to base fixes only on the findings given.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Rank fixes for this slow report by likely gain, biggest first, based only on the findings given. Consider fewer visuals, removing unused columns, single-direction relationships, simpler filters. Each: Fix | Why it helps | Effort (Low/Medium/High).",
+      "refTokens": 52
+    },
+    {
+      "id": "bi-m12",
+      "level": "medium",
+      "title": "Write a dashboard requirements checklist",
+      "company": "Kadamba Logistics (a made-up logistics firm)",
+      "scenario": "Kadamba Logistics' ops head asks for a new fleet dashboard in one line. Before building, you want the questions to ask so you do not rebuild it three times.",
+      "output": "Grouped questions: Audience, Decisions, Metrics, Data, Refresh, Access, 2 to 3 each",
+      "outputExample": "Audience\n1. Who opens this dashboard daily, and on what device?",
+      "samples": ["Request: I need a dashboard for truck utilisation.", "Request: build something to track late deliveries by customer."],
+      "hidden": ["Request: fuel spend dashboard.", "Request: driver safety scores.", "Request: weekly MIS in Power BI instead of Excel.", "Request: same as last year's report but better.", "Request: real-time tracking dashboard.", "Request: board-level one-pager."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for requirement questions",
+          "hint": "Ask for questions to gather dashboard requirements.",
+          "concepts": [["question", "questions", "ask"], ["requirement", "requirements", "gather", "discovery", "before building"]]
+        },
+        {
+          "id": "decisions",
+          "text": "Asks about decisions and audience",
+          "hint": "Ask about who uses it and what decisions it supports.",
+          "concepts": [["audience", "who", "user", "users"], ["decision", "decisions", "action", "actions"]]
+        },
+        {
+          "id": "data",
+          "text": "Asks about data and definitions",
+          "hint": "Ask about data sources and metric definitions.",
+          "concepts": [["data", "source", "sources"], ["definition", "definitions", "metric", "metrics", "kpi"]]
+        },
+        {
+          "id": "refresh",
+          "text": "Asks about refresh and access",
+          "hint": "Ask about refresh frequency and who can see what.",
+          "concepts": [["refresh", "how often", "frequency", "real time", "latency"], ["access", "security", "rls", "permission", "permissions", "who can see"]]
+        },
+        {
+          "id": "count",
+          "text": "Sets 2 to 3 questions per group",
+          "hint": "Ask for 2 to 3 questions per group.",
+          "concepts": [["2", "3"], ["per group", "each group", "per section", "each section", "per heading", "each"]]
+        }
+      ],
+      "reference": "List questions to ask before building this dashboard, 2 to 3 per group: Audience, Decisions it supports, Metrics and definitions, Data sources, Refresh frequency, Access (who can see what).",
+      "refTokens": 41
+    },
+    {
+      "id": "bi-m13",
+      "level": "medium",
+      "title": "Write a top N with others measure",
+      "company": "Coralpath Travels (a made-up travel agency)",
+      "scenario": "Coralpath Travels' destination chart has 140 bars. Leadership wants the top 10 destinations by revenue and one Others bar, still reacting to slicers.",
+      "output": "The DAX pieces needed (table or column and measure), then one line on how to use them in the visual",
+      "outputExample": "Rank = RANKX(ALLSELECTED(Destination[Name]), [Revenue], , DESC, DENSE)",
+      "samples": ["Measure: [Revenue]. Column: Destination[Name]", "Measure: [Bookings]. Column: Hotel[Hotel Name]; top 5"],
+      "hidden": ["Top 10 by bookings, ties possible.", "Top 3 per region.", "Top 10 must change with the date slicer.", "Only 6 destinations in data.", "Others must show its total.", "Show rank number too."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for top N with Others",
+          "hint": "Ask for a top N plus an Others group.",
+          "concepts": [["top n", "top 10", "top 5", "topn", "rankx"], ["others", "other", "rest"]]
+        },
+        {
+          "id": "rank",
+          "text": "Names RANKX or TOPN",
+          "hint": "Name RANKX or TOPN.",
+          "concepts": [["rankx", "topn"]]
+        },
+        {
+          "id": "slicers",
+          "text": "Keeps it dynamic with slicers",
+          "hint": "Say the ranking must update with slicers.",
+          "concepts": [["slicer", "slicers", "dynamic", "filter context", "filters"], ["update", "react", "change", "respond", "respect"]]
+        },
+        {
+          "id": "ties",
+          "text": "Says how to handle ties",
+          "hint": "Say how ties are handled.",
+          "concepts": [["tie", "ties", "dense", "skip", "equal"]]
+        },
+        {
+          "id": "usage",
+          "text": "Asks how to use it in the visual",
+          "hint": "Ask for one line on how to set up the visual.",
+          "concepts": [["visual", "chart", "axis", "bar chart"], ["use", "set up", "setup", "place", "put", "how"]]
+        }
+      ],
+      "reference": "Write the DAX for a top 10 destinations by revenue plus an Others bar, using RANKX so it updates with slicers. Handle ties with DENSE ranking. Then one line on how to set up the bar chart axis.",
+      "refTokens": 48
+    },
+    {
+      "id": "bi-m14",
+      "level": "medium",
+      "title": "Write a drill-through design",
+      "company": "Pinecrest Schools (a made-up school group)",
+      "scenario": "Pinecrest Schools' principals see attendance by school and want to click a school to see class-level detail. You want the drill-through page design.",
+      "output": "Sections: Source visual, Drill field, Target page visuals, Back button, Filters kept",
+      "outputExample": "Source visual: attendance by school bar\nDrill field: School",
+      "samples": ["Source: attendance by school bar chart. Detail wanted: class attendance, absent students list, trend", "Source: fee dues by school. Detail wanted: dues by class and parent contact list"],
+      "hidden": ["Source: exam results by subject.", "Source: transport delays by route.", "Source: library usage by school.", "Source: teacher absence by month.", "Source: admissions by source.", "Source: complaints by type."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a drill-through design",
+          "hint": "Ask for a drill-through page design.",
+          "concepts": [["drill through", "drillthrough", "drill down", "detail page"]]
+        },
+        {
+          "id": "field",
+          "text": "Asks for the drill field",
+          "hint": "Ask which field is the drill-through field.",
+          "concepts": [["drill field", "drillthrough field", "drill through field", "field"]]
+        },
+        {
+          "id": "visuals",
+          "text": "Asks for the target page visuals",
+          "hint": "Ask for the visuals on the detail page.",
+          "concepts": [["visual", "visuals", "charts", "table"], ["target page", "detail page", "target", "detail"]]
+        },
+        {
+          "id": "back",
+          "text": "Asks for a back button",
+          "hint": "Ask for a back button.",
+          "concepts": [["back button", "back", "return button"]]
+        },
+        {
+          "id": "privacy",
+          "text": "Protects student and parent data",
+          "hint": "Say to limit personal data (like parent phone) to people allowed to see it.",
+          "concepts": [["privacy", "personal", "sensitive", "pii", "contact", "phone"], ["restrict", "limit", "only", "access", "rls", "security", "allowed"]]
+        }
+      ],
+      "reference": "Design a drill-through page: source visual, drill-through field, visuals on the detail page, a back button, filters kept. Restrict personal data like parent phone numbers to allowed users only.",
+      "refTokens": 39
+    },
+    {
+      "id": "bi-m15",
+      "level": "medium",
+      "title": "Write a QA checklist for a dashboard",
+      "company": "Nimbus Cabs (a made-up cab service)",
+      "scenario": "Before Nimbus Cabs' new rides dashboard goes to the city heads, you want a checklist to test it so wrong numbers do not reach leadership.",
+      "output": "Checklist grouped: Numbers, Filters, Visuals, Performance, Access; each item testable",
+      "outputExample": "Numbers\n- Total rides for 1 May match the rides table count",
+      "samples": ["Dashboard: rides by city, revenue, cancellation rate, driver ratings; RLS by city; daily refresh", "Dashboard: driver payouts, incentives, deductions; finance only"],
+      "hidden": ["Dashboard: surge pricing heatmap.", "Dashboard: new rider funnel.", "Dashboard: airport queue times.", "Dashboard: support tickets.", "Dashboard: EV battery health.", "Dashboard: corporate accounts billing."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a QA checklist",
+          "hint": "Ask for a testing or QA checklist.",
+          "concepts": [["qa", "quality check", "checklist", "test plan", "test cases", "validation"]]
+        },
+        {
+          "id": "recon",
+          "text": "Asks to reconcile numbers with the source",
+          "hint": "Ask to match totals against the source system.",
+          "concepts": [["reconcile", "match", "tie out", "compare"], ["source", "system", "database", "sql", "total", "totals"]]
+        },
+        {
+          "id": "filters",
+          "text": "Asks to test filters and slicers",
+          "hint": "Ask to test filters and slicers, including combinations.",
+          "concepts": [["filter", "filters", "slicer", "slicers", "interaction", "interactions"]]
+        },
+        {
+          "id": "access",
+          "text": "Asks to test access",
+          "hint": "Ask to test that each role sees only its data.",
+          "concepts": [["rls", "access", "security", "role", "roles", "permission"]]
+        },
+        {
+          "id": "groups",
+          "text": "Names the five groups",
+          "hint": "Ask for groups: Numbers, Filters, Visuals, Performance, Access.",
+          "concepts": [["number", "numbers", "data"], ["visual", "visuals", "layout"], ["performance", "speed", "load"]]
+        }
+      ],
+      "reference": "Write a QA checklist for this dashboard grouped as Numbers (reconcile totals with the source system), Filters and slicers, Visuals, Performance (load time), Access (each RLS role sees only its data). Each item testable.",
+      "refTokens": 49
+    },
+    {
+      "id": "bi-m16",
+      "level": "medium",
+      "title": "Write a measure with a disconnected parameter",
+      "company": "Orchid Lane Apparel (a made-up clothing brand)",
+      "scenario": "Orchid Lane Apparel's managers want one chart where they choose the metric (Sales, Units, Margin) from a slicer. You want the parameter design and the switching measure.",
+      "output": "Steps: parameter table, the switching measure, how to use it; DAX for each",
+      "outputExample": "Metric = DATATABLE(\"Metric\", STRING, {{\"Sales\"}, {\"Units\"}, {\"Margin\"}})",
+      "samples": ["Metrics: [Total Sales], [Units], [Gross Margin %]", "Metrics: [Footfall], [Conversion %], [Avg Bill]"],
+      "hidden": ["Metrics need different formats.", "Default when nothing selected.", "Add a fourth metric later.", "Use field parameters instead.", "Title must show the chosen metric.", "Two slicers on the same parameter."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a metric switch",
+          "hint": "Ask for a slicer that switches the metric.",
+          "concepts": [["switch", "switching", "choose", "select", "selector", "toggle"], ["metric", "measure", "measures"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a parameter table",
+          "hint": "Ask for a disconnected parameter table.",
+          "concepts": [["parameter", "disconnected", "field parameter", "field parameters"]]
+        },
+        {
+          "id": "selected",
+          "text": "Names SELECTEDVALUE",
+          "hint": "Name SELECTEDVALUE to read the slicer.",
+          "concepts": [["selectedvalue"]]
+        },
+        {
+          "id": "default",
+          "text": "Asks for a default",
+          "hint": "Ask for a default metric when nothing or many are selected.",
+          "concepts": [["default", "nothing selected", "no selection", "fallback"]]
+        },
+        {
+          "id": "title",
+          "text": "Asks for a dynamic title",
+          "hint": "Ask for a title that shows the chosen metric.",
+          "concepts": [["title", "heading"], ["dynamic", "chosen", "selected", "show"]]
+        }
+      ],
+      "reference": "Design a metric switch: a disconnected parameter table, a measure using SELECTEDVALUE and SWITCH with Total Sales as the default when nothing is selected, and a dynamic title showing the chosen metric. Give DAX for each.",
+      "refTokens": 44
+    },
+    {
+      "id": "bi-m17",
+      "level": "medium",
+      "title": "Turn a chart into a headline",
+      "company": "Kestrel Fresh (a made-up grocery chain)",
+      "scenario": "Kestrel Fresh's charts all have titles like Sales by Month. You want action titles that state the finding, so a busy reader gets the point at a glance.",
+      "output": "One headline, at most 12 words, stating the finding with a number",
+      "outputExample": "Sales rose every month, up 29% from Rs 4.1 Cr to Rs 5.3 Cr",
+      "samples": ["Chart: sales by month Jan to Jun, Rs 4.1 Cr to Rs 5.3 Cr, steady rise", "Chart: shrinkage by store, Store 14 at 3.8%, others under 1.5%"],
+      "hidden": ["Chart: online share by city, Pune highest 31%.", "Chart: footfall by hour, peak 6 to 8 pm.", "Chart: margin by category, dairy lowest.", "Chart: new members flat for 4 months.", "Chart: returns by reason, damaged 45%.", "Chart: stock-outs by day, Mondays worst."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an action title",
+          "hint": "Ask for an action title or headline that states the finding.",
+          "concepts": [["headline", "action title", "title", "heading"], ["finding", "insight", "takeaway", "so what", "message"]]
+        },
+        {
+          "id": "number",
+          "text": "Asks for a number",
+          "hint": "Ask the headline to include a number.",
+          "concepts": [["number", "figure", "value", "percentage", "amount"]]
+        },
+        {
+          "id": "no-generic",
+          "text": "Bans descriptive titles",
+          "hint": "Say not to write a descriptive title like Sales by Month.",
+          "concepts": [["not descriptive", "descriptive", "generic", "sales by month", "label", "not just"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one headline",
+          "hint": "Say one headline only.",
+          "concepts": [["one headline", "1 headline", "single headline", "one title", "1 title", "only one"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (12 words)",
+          "hint": "Give a length limit: at most 12 words.",
+          "concepts": [["12"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write one action title for this chart that states the finding with a number, not a descriptive label like Sales by Month. Max 12 words.",
+      "refTokens": 29
+    },
+    {
+      "id": "bi-m18",
+      "level": "medium",
+      "title": "Write a Tableau table calculation",
+      "company": "Velora Bikes (a made-up bike rental company)",
+      "scenario": "Velora Bikes' Tableau view shows monthly rides by city. You want a table calculation for the change vs the previous month and how to set Compute Using.",
+      "output": "The calculated field, then one line: Compute Using setting",
+      "outputExample": "(SUM([Rides]) - LOOKUP(SUM([Rides]), -1)) / ABS(LOOKUP(SUM([Rides]), -1))",
+      "samples": ["Percent change vs previous month. View: Month on columns, City on rows. Field: SUM([Rides])", "Running total of revenue by month within each city. Field: SUM([Revenue])"],
+      "hidden": ["Rank cities by rides each month.", "Difference from the first month.", "3-month moving average.", "Share of each city in the month total.", "Change vs same month last year.", "First month has no previous value."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a table calculation",
+          "hint": "Ask for a Tableau table calculation.",
+          "concepts": [["table calculation", "table calc", "tableau"]]
+        },
+        {
+          "id": "funcs",
+          "text": "Names a table calc function",
+          "hint": "Name a function such as LOOKUP, RUNNING_SUM or WINDOW_AVG.",
+          "concepts": [["lookup", "running sum", "window avg", "window sum", "running_sum", "window_avg", "rank"]]
+        },
+        {
+          "id": "compute",
+          "text": "Asks for Compute Using",
+          "hint": "Ask how to set Compute Using (table across, down, or a field).",
+          "concepts": [["compute using", "compute", "addressing", "partitioning"]]
+        },
+        {
+          "id": "first",
+          "text": "Handles the first period",
+          "hint": "Say what to show for the first month with no previous value.",
+          "concepts": [["first", "null", "blank", "no previous"]]
+        },
+        {
+          "id": "dir",
+          "text": "Mentions direction across or down",
+          "hint": "Say the direction: across months, per city.",
+          "concepts": [["across", "down", "direction", "along"], ["month", "months", "city", "pane", "table"]]
+        }
+      ],
+      "reference": "Write a Tableau table calculation for this using LOOKUP or RUNNING_SUM, returning null for the first month with no previous value. Then one line on Compute Using: across months (Table Across), restarting per city.",
+      "refTokens": 43
+    },
+    {
+      "id": "bi-m19",
+      "level": "medium",
+      "title": "Document a data source",
+      "company": "Harbourline Shipping (a made-up shipping agent)",
+      "scenario": "Harbourline Shipping's BI team keeps losing track of where report data comes from. You paste notes on one source and want a short source card for the wiki.",
+      "output": "Fields: Source, Owner, Tables used, Refresh, Known issues, Contact, Last checked",
+      "outputExample": "Source: SQL Server ops_db\nOwner: Ops IT\nRefresh: nightly 2 am via gateway",
+      "samples": ["Notes: SQL Server ops_db, tables containers, events; owner ops IT; refresh nightly 2 am via gateway; events sometimes duplicated; contact ops-it@example.com", "Notes: Excel on SharePoint, freight rates; finance team updates monthly; column names change sometimes"],
+      "hidden": ["Notes: API from port system, no owner known.", "Notes: Google Sheet from sales.", "Notes: CSV emailed daily.", "Notes: CRM export.", "Notes: data warehouse view, documented.", "Notes: manual entry by interns."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a source card",
+          "hint": "Ask for documentation of the data source.",
+          "concepts": [["source", "data source"], ["document", "documentation", "card", "wiki", "catalog"]]
+        },
+        {
+          "id": "owner",
+          "text": "Asks for owner and contact",
+          "hint": "Ask for the owner and contact.",
+          "concepts": [["owner", "owned"], ["contact", "email", "who to ask"]]
+        },
+        {
+          "id": "refresh",
+          "text": "Asks for refresh details",
+          "hint": "Ask for refresh schedule and method.",
+          "concepts": [["refresh", "schedule", "update", "frequency"]]
+        },
+        {
+          "id": "issues",
+          "text": "Asks for known issues",
+          "hint": "Ask for known issues and risks.",
+          "concepts": [["known issue", "known issues", "issues", "caveat", "caveats", "limitation", "limitations"]]
+        },
+        {
+          "id": "unknown",
+          "text": "Asks to mark unknowns",
+          "hint": "Ask to write Unknown for anything the notes do not say.",
+          "concepts": [["unknown", "not known", "tbd", "not stated", "missing"], ["write", "mark", "say", "fill", "put"]]
+        }
+      ],
+      "reference": "Write a data source card for the wiki: Source, Owner, Tables used, Refresh schedule, Known issues, Contact, Last checked. Write Unknown for anything the notes do not say.",
+      "refTokens": 37
+    },
+    {
+      "id": "bi-m20",
+      "level": "medium",
+      "title": "Choose import or DirectQuery",
+      "company": "Banyan Credit (a made-up NBFC)",
+      "scenario": "Banyan Credit is building new Power BI reports on different sources. For each, you want a recommendation for the storage mode with the trade-offs.",
+      "output": "Mode: Import, DirectQuery, or Composite | Why: 2 reasons | Watch-out: 1 risk",
+      "outputExample": "Mode: DirectQuery | Why: 3 crore rows change every 15 min; near real-time needed | Watch-out: slow visuals load the source",
+      "samples": ["Collections data, 3 crore rows, updated every 15 minutes, users need near real-time", "Monthly branch targets from Excel, 500 rows"],
+      "hidden": ["Loan book, 50 lakh rows, daily batch.", "Call centre logs in a cloud warehouse, 2 billion rows.", "Mixed: targets in Excel, actuals in SQL updated hourly.", "Source database is slow and shared.", "Users offline in rural branches.", "Strict rule: data must not be copied out of the core system."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a storage mode",
+          "hint": "Ask for the storage mode.",
+          "concepts": [["storage mode", "mode", "connectivity"], ["import", "directquery", "direct query"]]
+        },
+        {
+          "id": "options",
+          "text": "Lists the three options",
+          "hint": "List Import, DirectQuery and Composite.",
+          "concepts": [["import"], ["directquery", "direct query"], ["composite", "mixed", "hybrid"]]
+        },
+        {
+          "id": "factors",
+          "text": "Names deciding factors",
+          "hint": "Name factors: data size, freshness needed, source load, rules on copying data.",
+          "concepts": [["size", "rows", "volume"], ["fresh", "freshness", "real time", "latency", "refresh"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for reasons",
+          "hint": "Ask for 2 reasons.",
+          "concepts": [["2", "two"], ["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "risk",
+          "text": "Asks for a risk",
+          "hint": "Ask for one watch-out or risk.",
+          "concepts": [["risk", "watch out", "watchout", "downside", "trade off", "tradeoff"]]
+        }
+      ],
+      "reference": "Recommend a storage mode: Import, DirectQuery or Composite, weighing data size, freshness needed, source load and data-copy rules. Reply: Mode | Why: 2 reasons | Watch-out: 1 risk.",
+      "refTokens": 43
+    },
+    {
+      "id": "bi-h01",
+      "level": "hard",
+      "title": "Debug a measure that ignores a slicer",
+      "company": "Kestrel Fresh (a made-up grocery chain)",
+      "scenario": "A Kestrel Fresh store manager says the Margin % card does not change when they pick a store. You paste the model facts and the measure and want a diagnosis and a fix.",
+      "output": "Likely cause, How to confirm, Fixed DAX, one line on why it works",
+      "outputExample": "Likely cause: ALL(Sales) removes the store filter from the denominator",
+      "samples": ["Measure: Margin % = DIVIDE(SUM(Sales[Margin]), CALCULATE(SUM(Sales[Amount]), ALL(Sales))). Slicer: Store[StoreName]. Relationship Store 1-* Sales, single.", "Measure: Target Gap = [Total Sales] - SUM(Targets[Amount]). Slicer: Store[StoreName]. Targets table not related to Store."],
+      "hidden": ["Slicer on a column from a table with a both-direction loop.", "Measure uses ALLSELECTED on the wrong table.", "Interactions turned off for the card.", "Slicer field from a disconnected table.", "Inactive relationship on Store.", "Visual-level filter overrides the slicer."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a diagnosis",
+          "hint": "Ask it to diagnose why the measure ignores the slicer.",
+          "concepts": [["diagnose", "diagnosis", "root cause", "debug", "why it ignores", "find the cause"]]
+        },
+        {
+          "id": "confirm",
+          "text": "Asks how to confirm",
+          "hint": "Ask how to confirm the cause before fixing.",
+          "concepts": [["confirm", "verify", "test", "check", "prove"]]
+        },
+        {
+          "id": "causes",
+          "text": "Names typical causes",
+          "hint": "Name causes to check: ALL removing filters, missing relationship, interactions off.",
+          "concepts": [["all function", "all sales", "removefilters", "filter removed", "removes filters", "remove filters", "removing filters"], ["relationship", "relationships", "interaction", "interactions", "disconnected"]]
+        },
+        {
+          "id": "fix",
+          "text": "Asks for fixed DAX",
+          "hint": "Ask for the fixed DAX.",
+          "concepts": [["fix", "fixed", "corrected", "rewrite"], ["dax", "measure", "formula"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why the fix works",
+          "hint": "Ask for one line on why the fix works.",
+          "concepts": [["why it works", "why this works", "explain", "explanation", "reason"]]
+        }
+      ],
+      "reference": "Diagnose why this measure ignores the slicer: check ALL removing filters, a missing relationship, interactions off. Say how to confirm the cause, give the fixed DAX measure, and one line explaining why it works.",
+      "refTokens": 45
+    },
+    {
+      "id": "bi-h02",
+      "level": "hard",
+      "title": "Design a sales dashboard end to end",
+      "company": "Brightloom Textiles (a made-up textile maker)",
+      "scenario": "Brightloom Textiles' sales director wants a monthly dealer performance dashboard. You paste the brief and want a complete design document before you open Power BI.",
+      "output": "Sections: Audience and decisions, KPIs with formulas, Pages and visuals, Data model, Refresh and access",
+      "outputExample": "Audience and decisions: sales director and zonal heads, to act on dealers behind target",
+      "samples": ["Brief: 240 dealers in 6 zones; targets monthly; want who is behind target, which products drive growth, credit overdue; zonal heads see only their zone; data from ERP SQL and target Excel.", "Brief: export division, 30 buyers abroad, orders in USD, want order book, shipments vs plan, payment delays."],
+      "hidden": ["Brief: retail stores, daily.", "Brief: one page only.", "Brief: mobile view needed.", "Brief: targets missing for 2 zones.", "Brief: director wants email snapshot.", "Brief: 5 years of history."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a dashboard design document",
+          "hint": "Ask for a full dashboard design.",
+          "concepts": [["design", "spec", "specification", "blueprint", "plan"], ["dashboard", "report"]]
+        },
+        {
+          "id": "kpis",
+          "text": "Asks for KPIs with formulas",
+          "hint": "Ask for KPIs with formulas.",
+          "concepts": [["kpi", "kpis", "metric", "metrics"], ["formula", "formulas", "definition", "definitions", "calculation"]]
+        },
+        {
+          "id": "pages",
+          "text": "Asks for pages and visuals",
+          "hint": "Ask for each page and its visuals.",
+          "concepts": [["page", "pages"], ["visual", "visuals", "charts"]]
+        },
+        {
+          "id": "model",
+          "text": "Asks for the data model",
+          "hint": "Ask for the data model (fact and dimension tables).",
+          "concepts": [["data model", "star schema", "model", "fact"], ["dimension", "dimensions", "tables", "relationship", "relationships"]]
+        },
+        {
+          "id": "access",
+          "text": "Asks for refresh and access rules",
+          "hint": "Ask for refresh schedule and RLS by zone.",
+          "concepts": [["refresh", "schedule"], ["rls", "row level security", "access", "security", "zone"]]
+        }
+      ],
+      "reference": "Write a dashboard design document: Audience and decisions; KPIs with formulas; Pages and their visuals; Data model (fact and dimension tables, relationships); Refresh schedule and RLS access by zone. Use only the brief.",
+      "refTokens": 45
+    },
+    {
+      "id": "bi-h03",
+      "level": "hard",
+      "title": "Write a cohort retention measure",
+      "company": "Marigold Tutors (a made-up tuition app)",
+      "scenario": "Marigold Tutors wants a cohort matrix: students grouped by first booking month, and the share still booking in each later month. You want the model changes and DAX.",
+      "output": "Steps: calculated column for cohort, the months-since column or measure, the retention % measure, the matrix setup",
+      "outputExample": "Cohort Month = CALCULATE(MIN(Bookings[BookingDate]), ALLEXCEPT(Bookings, Bookings[StudentID]))",
+      "samples": ["Tables: Bookings[StudentID, BookingDate], 'Date'[Date]", "Tables: Payments[ParentID, PaidOn], Calendar[Date]"],
+      "hidden": ["Show only cohorts with 50+ students.", "Month 0 must be 100%.", "Some students book twice in a month.", "Cohorts by week instead of month.", "Filter by city must work.", "Latest months have partial data."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for cohort retention",
+          "hint": "Ask for a cohort retention analysis.",
+          "concepts": [["cohort", "cohorts"], ["retention", "retained", "still booking", "returning"]]
+        },
+        {
+          "id": "first",
+          "text": "Defines the cohort by first activity",
+          "hint": "Say the cohort is the month of the first booking.",
+          "concepts": [["first"], ["booking", "month", "purchase", "activity", "date"]]
+        },
+        {
+          "id": "since",
+          "text": "Asks for months since first",
+          "hint": "Ask for a months-since-first column for the matrix columns.",
+          "concepts": [["months since", "month number", "month index", "period number", "datediff"]]
+        },
+        {
+          "id": "distinct",
+          "text": "Counts distinct students",
+          "hint": "Say to count distinct students, not bookings.",
+          "concepts": [["distinct", "distinctcount", "unique", "not bookings"]]
+        },
+        {
+          "id": "matrix",
+          "text": "Asks for the matrix setup",
+          "hint": "Ask how to set up the matrix: cohort on rows, months since on columns.",
+          "concepts": [["matrix"], ["rows", "row"], ["columns", "column"]]
+        }
+      ],
+      "reference": "Build cohort retention in DAX: a calculated column for each student's first booking month (the cohort), a months-since-first column using DATEDIFF, a retention % measure with DISTINCTCOUNT of students over the cohort size, and the matrix setup (cohort on rows, months since on columns).",
+      "refTokens": 61
+    },
+    {
+      "id": "bi-h04",
+      "level": "hard",
+      "title": "Reconcile a dashboard with finance",
+      "company": "Pebble Pay (a made-up payments app)",
+      "scenario": "Pebble Pay's dashboard shows Rs 12.4 Cr revenue for March, finance says Rs 11.9 Cr. You paste what you know and want a structured plan to find the gap before the board meeting.",
+      "output": "Table: Check | How | Expected effect, ranked by likelihood; then the query or DAX to test the top check",
+      "outputExample": "Check | How | Expected effect\nDate basis | compare created vs settlement date for March | moves late-March fees to April",
+      "samples": ["Facts: dashboard sums Txn[Fee] by Txn[CreatedDate]; finance books by settlement date; refunds in a separate table not subtracted; 31 March IST vs UTC cut-off.", "Facts: dashboard includes test merchants (ID starts T-); finance excludes GST from revenue; FX for 3 USD merchants."],
+      "hidden": ["Facts: duplicate rows after a merge.", "Facts: finance uses a different merchant list.", "Facts: dashboard refresh failed on 31 March.", "Facts: chargebacks booked next month.", "Facts: gap only in one product.", "Facts: no clue."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to reconcile the numbers",
+          "hint": "Ask it to reconcile the dashboard with finance.",
+          "concepts": [["reconcile", "reconciliation", "gap", "difference", "mismatch", "tie out"]]
+        },
+        {
+          "id": "checks",
+          "text": "Names typical causes",
+          "hint": "Name causes: date basis (created vs settled), refunds, time zone, test data, tax.",
+          "concepts": [["date", "settlement", "settled", "created"], ["refund", "refunds", "time zone", "timezone", "test", "gst", "tax"]]
+        },
+        {
+          "id": "rank",
+          "text": "Asks to rank by likelihood",
+          "hint": "Ask to rank checks by likelihood.",
+          "concepts": [["rank", "ranked", "order", "most likely", "likelihood"]]
+        },
+        {
+          "id": "effect",
+          "text": "Asks for the expected effect",
+          "hint": "Ask for each check's expected effect on the gap.",
+          "concepts": [["effect", "impact", "size", "how much", "amount"]]
+        },
+        {
+          "id": "test",
+          "text": "Asks for a query or DAX to test the top check",
+          "hint": "Ask for the query or DAX to test the top check.",
+          "concepts": [["query", "sql", "dax", "measure"], ["test", "check", "verify", "confirm"]]
+        }
+      ],
+      "reference": "Reconcile the dashboard with finance's number. Table: Check | How | Expected effect, ranked by likelihood, covering date basis (created vs settled), refunds, time zone cut-off, test merchants, GST. Then the DAX or SQL query to test the top check.",
+      "refTokens": 56
+    },
+    {
+      "id": "bi-h05",
+      "level": "hard",
+      "title": "Write a KPI tree",
+      "company": "Nimbus Cabs (a made-up cab service)",
+      "scenario": "Nimbus Cabs' leadership wants to know what drives weekly revenue. You want a KPI tree that breaks revenue into drivers your dashboard can show, with the formulas.",
+      "output": "Indented tree with formulas at each level, then the 3 drivers to show first and why",
+      "outputExample": "Weekly revenue = completed rides x average fare",
+      "samples": ["Top KPI: weekly revenue. Data: rides, fare, riders, rides per rider, cancellations, surge share", "Top KPI: driver earnings per hour. Data: online hours, rides, fares, incentives, idle time"],
+      "hidden": ["Top KPI: profit per ride.", "Top KPI: rider growth.", "Top KPI: on-time pickup rate.", "Top KPI: city P&L.", "Data missing for surge.", "Top KPI: support cost per ride."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a KPI tree",
+          "hint": "Ask for a KPI tree (driver tree).",
+          "concepts": [["kpi tree", "driver tree", "metric tree", "tree", "decomposition"]]
+        },
+        {
+          "id": "formula",
+          "text": "Asks for formulas at each level",
+          "hint": "Ask for formulas at each level that multiply or add up to the parent.",
+          "concepts": [["formula", "formulas", "equation"], ["each level", "every level", "parent", "multiply", "add up", "x"]]
+        },
+        {
+          "id": "mece",
+          "text": "Asks for drivers that do not overlap",
+          "hint": "Say drivers must not overlap and must cover the parent fully.",
+          "concepts": [["mece", "overlap", "not overlap", "no overlap", "mutually exclusive", "cover fully", "complete"]]
+        },
+        {
+          "id": "data",
+          "text": "Limits to available data",
+          "hint": "Say to use only metrics available in the data listed.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data", "available", "data listed", "listed data"]]
+        },
+        {
+          "id": "first",
+          "text": "Asks for 3 drivers to show first",
+          "hint": "Ask for the 3 drivers to show first and why.",
+          "concepts": [["3", "three"], ["show first", "priority", "prioritize", "focus", "most important", "first"]]
+        }
+      ],
+      "reference": "Break the top KPI into a KPI tree with a formula at each level showing how drivers multiply or add up to the parent, with no overlap. Use only metrics available in the data. Then the 3 drivers to show first and why.",
+      "refTokens": 50
+    },
+    {
+      "id": "bi-h06",
+      "level": "hard",
+      "title": "Fix a many-to-many model",
+      "company": "Coralpath Travels (a made-up travel agency)",
+      "scenario": "Coralpath Travels' bookings can have many travellers and travellers many bookings. Totals in Power BI are double counting. You paste the tables and want a correct model.",
+      "output": "Problem, Proposed model (tables and relationships), DAX change if needed, How to test",
+      "outputExample": "Problem: the name-based many-to-many join counts a booking once per matching traveller",
+      "samples": ["Tables: Bookings[BookingID, Amount], Travellers[TravellerID, Age band], BookingTravellers[BookingID, TravellerID]. Now: Bookings and Travellers joined many-to-many on a name column.", "Tables: Campaigns[CampaignID], Leads[LeadID, Revenue], LeadCampaigns[LeadID, CampaignID] (a lead can touch 3 campaigns)"],
+      "hidden": ["Revenue split by traveller age band.", "Count of travellers per booking.", "Totals must not double count.", "Filter travellers by booking date.", "A booking with no travellers.", "Bridge table has duplicates."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a correct model",
+          "hint": "Ask it to fix the model.",
+          "concepts": [["model", "data model", "schema"], ["fix", "correct", "redesign", "propose"]]
+        },
+        {
+          "id": "bridge",
+          "text": "Names a bridge table",
+          "hint": "Name a bridge (junction) table.",
+          "concepts": [["bridge", "junction", "mapping table", "link table", "factless"]]
+        },
+        {
+          "id": "dir",
+          "text": "Asks about filter direction",
+          "hint": "Ask which relationship needs the filter to flow through the bridge.",
+          "concepts": [["direction", "both", "bidirectional", "bi directional", "crossfilter", "single"]]
+        },
+        {
+          "id": "double",
+          "text": "Explains double counting",
+          "hint": "Ask it to explain why totals double count and how the fix handles it.",
+          "concepts": [["double count", "double counting", "duplicate", "duplicates", "counted twice", "overcount"]]
+        },
+        {
+          "id": "test",
+          "text": "Asks how to test",
+          "hint": "Ask how to test that totals now match the source.",
+          "concepts": [["test", "verify", "check", "validate"], ["total", "totals", "match", "source"]]
+        }
+      ],
+      "reference": "Fix this model: explain why totals double count, propose a bridge table design with relationships and filter direction (CROSSFILTER or both on one side), any DAX change, and how to test that totals match the source.",
+      "refTokens": 45
+    },
+    {
+      "id": "bi-h07",
+      "level": "hard",
+      "title": "Write an executive one-pager from a dashboard",
+      "company": "Sunpeak Solar (a made-up rooftop solar firm)",
+      "scenario": "Sunpeak Solar's CEO reads one page before the monthly review. You paste the key dashboard numbers and want a one-pager that leads with what needs a decision.",
+      "output": "Sections: Decision needed, Headline numbers (table), What changed and why, Risks, Asks. Under 220 words.",
+      "outputExample": "Decision needed: approve a second installer team for Hyderabad to cut install time",
+      "samples": ["Installs 410 (target 450); revenue Rs 9.8 Cr (target 10.5); avg install time 19 days (was 14); subsidy claims pending 220 (was 120); Pune installs +40% after new installer team; panel prices up 6%.", "Installs 520 (target 480); complaints 3.1% (was 1.8%); 2 installers with 60% of complaints; cash collected 92%."],
+      "hidden": ["All targets met.", "Data for one city missing.", "Big order from a housing society pending.", "New subsidy rule next quarter.", "Installer strike for 3 days.", "Revenue up, margin down."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an executive one-pager",
+          "hint": "Ask for an executive one-page summary.",
+          "concepts": [["one pager", "one-pager", "one page", "1 page", "executive summary", "brief"]]
+        },
+        {
+          "id": "decision",
+          "text": "Leads with the decision needed",
+          "hint": "Ask it to lead with the decision needed.",
+          "concepts": [["decision", "decisions"], ["first", "lead", "top", "start", "needed"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a numbers table vs target",
+          "hint": "Ask for a table of headline numbers vs target.",
+          "concepts": [["table", "columns", "column"], ["target", "targets", "plan", "vs"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks what changed and why",
+          "hint": "Ask what changed and why.",
+          "concepts": [["changed", "change", "movement"], ["why", "because", "driver", "drivers", "reason"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (220 words)",
+          "hint": "Give a length limit: at most 220 words.",
+          "concepts": [["220"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write a CEO one-pager under 220 words: start with the decision needed; a table of headline numbers vs target; what changed and why; risks; asks. Use only these numbers.",
+      "refTokens": 39
+    },
+    {
+      "id": "bi-h08",
+      "level": "hard",
+      "title": "Write an incremental refresh plan",
+      "company": "Harbourline Shipping (a made-up shipping agent)",
+      "scenario": "Harbourline Shipping's events table has 9 crore rows and the full refresh takes 3 hours. You want an incremental refresh plan with the Power Query and policy settings.",
+      "output": "Steps: parameters, filter step, policy (store and refresh ranges), detect changes, risks",
+      "outputExample": "1. Create DateTime parameters RangeStart and RangeEnd",
+      "samples": ["Table: events(event_id, container_no, event_ts, updated_ts), 5 years, late corrections up to 10 days", "Table: invoices(invoice_id, invoice_date, amount), 3 years, no late changes"],
+      "hidden": ["Source is a CSV folder.", "Query folding breaks after a merge step.", "Need real-time for today.", "Old data deleted at source.", "Dates stored as text.", "Pro licence only."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for incremental refresh",
+          "hint": "Ask for an incremental refresh plan.",
+          "concepts": [["incremental refresh", "incremental", "partition", "partitions"]]
+        },
+        {
+          "id": "params",
+          "text": "Names RangeStart and RangeEnd",
+          "hint": "Name the RangeStart and RangeEnd parameters.",
+          "concepts": [["rangestart", "range start"], ["rangeend", "range end"]]
+        },
+        {
+          "id": "folding",
+          "text": "Mentions query folding",
+          "hint": "Say the filter must fold to the source (query folding).",
+          "concepts": [["query folding", "fold", "folds", "folding", "native query"]]
+        },
+        {
+          "id": "policy",
+          "text": "Asks for store and refresh ranges",
+          "hint": "Ask for the policy: how much to store and how much to refresh.",
+          "concepts": [["store", "archive", "keep"], ["refresh"], ["range", "period", "years", "days"]]
+        },
+        {
+          "id": "late",
+          "text": "Handles late corrections",
+          "hint": "Say how to handle late corrections, like refreshing the last 10 days or detect data changes.",
+          "concepts": [["late", "correction", "corrections", "detect data changes", "detect changes", "updated"]]
+        }
+      ],
+      "reference": "Plan incremental refresh: RangeStart and RangeEnd parameters, a filter step on event_ts that keeps query folding, a policy to store 5 years and refresh the last 10 days for late corrections, detect data changes on updated_ts, and risks.",
+      "refTokens": 50
+    },
+    {
+      "id": "bi-h09",
+      "level": "hard",
+      "title": "Audit a dashboard for misleading visuals",
+      "company": "Velora Bikes (a made-up bike rental company)",
+      "scenario": "A Velora Bikes investor deck uses screenshots from the BI dashboard. You paste the visual descriptions and want an audit of anything that could mislead, with fixes.",
+      "output": "Table: Visual | Issue | Why it misleads | Fix; then an Overall verdict line",
+      "outputExample": "Visual | Issue | Why it misleads | Fix\nRides bar | y-axis starts at 40,000 | small gaps look huge | start axis at 0",
+      "samples": ["Visuals: bar chart of rides with y-axis starting at 40,000; pie of 9 cities; line chart mixing weekly and monthly points; card 'Growth 120%' with no base.", "Visuals: dual-axis chart revenue vs rides with different scales; map coloured by total rides (big cities always dark); top 5 table without date range."],
+      "hidden": ["Visuals: cumulative chart shown as growth.", "Visuals: 3D pie.", "Visuals: average without count.", "Visuals: all fine.", "Visuals: cherry-picked date range.", "Visuals: percent of percent."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an audit of misleading visuals",
+          "hint": "Ask it to audit the visuals for anything misleading.",
+          "concepts": [["audit", "review", "check"], ["mislead", "misleading", "deceptive", "distort", "distorted"]]
+        },
+        {
+          "id": "issues",
+          "text": "Names common issues",
+          "hint": "Name issues: truncated axis, missing base or date range, dual axis, totals vs rates.",
+          "concepts": [["axis", "truncated", "zero", "baseline", "base"], ["date range", "dual axis", "scale", "rate", "rates", "per capita"]]
+        },
+        {
+          "id": "fix",
+          "text": "Asks for a fix per issue",
+          "hint": "Ask for a fix for each issue.",
+          "concepts": [["fix", "fixes", "correction", "remedy", "improve"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        },
+        {
+          "id": "verdict",
+          "text": "Asks for an overall verdict",
+          "hint": "Ask for an overall verdict line.",
+          "concepts": [["verdict", "overall", "summary", "conclusion"]]
+        }
+      ],
+      "reference": "Audit these visuals for anything misleading (truncated axis, no base or date range, dual axis scales, totals instead of rates). Table: Visual | Issue | Why it misleads | Fix. End with an Overall verdict line.",
+      "refTokens": 46
+    },
+    {
+      "id": "bi-h10",
+      "level": "hard",
+      "title": "Write a semantic model handover note",
+      "company": "Lakeview Hospitals (a made-up hospital group)",
+      "scenario": "You are leaving Lakeview Hospitals' BI project and a new analyst takes over the Power BI model. You paste your notes and want a handover document they can rely on.",
+      "output": "Sections: Purpose, Sources and refresh, Model (tables, relationships), Key measures with logic, RLS, Known issues, Open tasks",
+      "outputExample": "Purpose: OPD and IPD performance for hospital heads",
+      "samples": ["Notes: OPD and IPD reports; sources HIS SQL (nightly) and finance Excel (monthly, manual upload); star schema with Fact_Visits, Dim_Doctor, Dim_Dept, Date; measures: Avg Wait, Bed Occupancy %, Revenue per Bed; RLS by hospital; issue: Excel column names change.", "Notes: pharmacy report; DirectQuery to pharmacy DB; measure Stock Days = stock / avg daily issue; open task: add expiry alerts."],
+      "hidden": ["Notes: one measure nobody understands.", "Notes: gateway on my laptop.", "Notes: password in a file.", "Notes: no RLS yet.", "Notes: report used by CEO weekly.", "Notes: 3 unused pages."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a handover document",
+          "hint": "Ask for a handover document.",
+          "concepts": [["handover", "hand over", "handoff", "transition", "knowledge transfer"]]
+        },
+        {
+          "id": "model",
+          "text": "Asks for the model description",
+          "hint": "Ask for tables and relationships.",
+          "concepts": [["table", "tables", "model", "schema"], ["relationship", "relationships", "join", "joins"]]
+        },
+        {
+          "id": "measures",
+          "text": "Asks for key measures with logic",
+          "hint": "Ask for key measures with their logic in plain words.",
+          "concepts": [["measure", "measures", "kpi", "kpis"], ["logic", "formula", "how", "definition", "calculated"]]
+        },
+        {
+          "id": "issues",
+          "text": "Asks for known issues and open tasks",
+          "hint": "Ask for known issues and open tasks.",
+          "concepts": [["known issue", "known issues", "issues", "risks"], ["open task", "open tasks", "to do", "pending", "next steps"]]
+        },
+        {
+          "id": "secrets",
+          "text": "Says not to include passwords",
+          "hint": "Say not to include passwords or secrets; point to where access is managed.",
+          "concepts": [["password", "passwords", "secret", "secrets", "credential", "credentials"]]
+        }
+      ],
+      "reference": "Write a Power BI model handover document: Purpose; Sources and refresh; Model (tables, relationships); Key measures with their logic in plain words; RLS; Known issues; Open tasks. Do not include passwords or credentials; say who manages access.",
+      "refTokens": 51
+    }
+  ]
+}
