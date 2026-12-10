@@ -149,8 +149,10 @@ async def test_coordinator_scope_roles_and_other_orgs(owner, make_client, outbox
     assert (await c.get(f"{base(oid)}/reports")).json()["stats"]["students"] == 1
     assert (await c.get(f"{base(oid)}/export.csv?group={g['id']}")).status_code == 404
     st = (await c.get(f"{base(oid)}/reports")).json()["weekly"]
-    assert st["eligible"] is False  # limited to some groups: no whole-college email
-    assert (await c.put(f"{base(oid)}/weekly-email", json={"on": True})).status_code == 403
+    assert (
+        st["eligible"] is True
+    )  # PR D: limited to some groups: their own groups' email (tests/test_college_coordinators.py)
+    assert (await c.put(f"{base(oid)}/weekly-email", json={"on": True})).status_code == 200
     v, _ = await coordinator(owner, make_client, outbox, oid, email="viewer@example.com", role="viewer")
     assert (await v.get(f"{base(oid)}/export.csv")).status_code == 403  # the student CSV needs "export"
     assert (await v.get(f"{base(oid)}/report.pdf")).status_code == 200

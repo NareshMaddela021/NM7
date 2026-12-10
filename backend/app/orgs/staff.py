@@ -141,7 +141,9 @@ async def _invite_staff(db, mailer, org: dict[str, Any], body: StaffIn, scope: S
     await rate_limit.record(db, key)
     group_ids = await _check_groups(db, org_id, body.group_ids)
     departments = coord.clean_departments(body.departments) if body.role in ("coordinator", "viewer") else None
-    perms = coord.clean_perms(body.perms) if body.role == "coordinator" else None
+    # an Owner's invite always stores the switches (new-coordinator defaults); Nm7's admins may leave them out (as
+    # before PR D: everything a coordinator could do, billing off)
+    perms = coord.clean_perms(body.perms) if body.role == "coordinator" and (body.perms or scope.is_staff) else None
     email_lc = body.email.lower()
     old = await db[ORG_STAFF].find_one({"org_id": org_id, "email_lc": email_lc})
     if old and old["status"] == "active":
