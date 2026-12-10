@@ -73,6 +73,11 @@ describe('the Git course plan and glossary', () => {
     expect(COURSE.chapters[3].lessons[0].title).toBe('Branches: work on a copy without breaking main');
   });
 
+  it('G1 has every lesson of chapters 1 to 4 (G2 and G3 add the rest)', () => {
+    const live = new Set(LESSONS.map((l) => l.file));
+    for (const ch of COURSE.chapters.slice(0, 4)) for (const l of ch.lessons) expect(live.has(l.id), l.id).toBe(true);
+  });
+
   it('every glossary term belongs to a planned lesson, in course order, with no duplicates', () => {
     const terms = GLOSSARY.terms.map((t) => t.term.toLowerCase());
     expect(new Set(terms).size).toBe(terms.length);

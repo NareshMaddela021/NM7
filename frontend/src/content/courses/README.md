@@ -724,7 +724,7 @@ list) for conflicts.
   ("You edit index.html"). A Guess step stops after `run` and plays `revealRun` after the answer.
 - `verify.ask` (checked by the test against the simulated Git at the end of the step): `commits`, `branch`, `branches`,
   `staged`, `changed`, `untracked`, `files`, `msg`, `tip:<branch>`, `state:<path>`, `lines:<path>`, `conflicts`, `merge`
-  (yes / no). The right option must equal that value.
+  (yes / no), `hubcommits` (commits on the practice GitHub's main). The right option must equal that value.
 - A command that fails is allowed only in a step with `"allowError": true` (show the helpful error on purpose).
 - `show` picks the panels (`cmd`, `graph`, `files`, `tracker`; default all, carried to later steps); `focus` is the file
   in the file box; `site: true` adds the live site to the tracker (main's index.html, or the practice GitHub's main
@@ -762,7 +762,8 @@ list) for conflicts.
   `committed` (path, + `has`, `lacks`, `branch`), `notCommitted`, `commits` (n on HEAD or `branch`), `commitsMin`,
   `headMsg` (regex), `anyMsg`, `branch`, `noBranch`, `branches` (n), `on`, `detached`, `merged` (+ `into`, default
   main), `mergeCommit`, `merging`, `noMarkers` (path), `unchanged` (a branch still where it started), `ran` (regex on
-  any command typed), `headIs`, `sameAsHead` (path), and for the practice GitHub `remote`, `upstream`, `pushed`
+  any command typed), `opened` / `shown` (a ref, read in the start world: the student typed `git checkout <id>` /
+  `git switch --detach <id>` / `git show <id>` naming that commit), `headIs`, `sameAsHead` (path), and for the practice GitHub `remote`, `upstream`, `pushed`
   (branch), `hubBranch`, `noHubBranch`, `hubFile` (+ `has`, `branch`), `upToDate`, `pr` (`{ state, from, review:
   approved | changes, comments: n }`), `site` (text on the live site), `cloned`.
 - Hint rules, first match wins: `{ cmd: regex }` (the last command), `{ code }` (the last answer's code), `{ check }`
@@ -781,7 +782,27 @@ list) for conflicts.
 
 - Add: lesson files, task files (`medium.json`, `hard.json`), terms in `glossary.json` only for new ideas, quiz files
   `git/quizzes/git-q<n>.json` with keys in `backend/app/lessons/quiz_keys.json`, the chapter's `"quiz"` in `course.json`
-  and `QUIZZES["git"]`, a catalog block after G1's (`LESSONS["git"] += (...)`, `PRACTICE.update({...})`, then the sort).
+  and `QUIZZES["git"]` (G1 has `git-q1` to `git-q4`: G2 and G3 widen its range; `test_course_quizzes` allows
+  `"quiz": null` only while the course is not complete), a catalog block after G1's (`LESSONS["git"] += (...)`, `PRACTICE.update({...})`, then the sort).
 - New model commands or checks: add them in `model.js` / `tasks.js` with a test in `model.test.js`; keep `run` pure.
 - Leave as they are unless a bug: `LessonPage.jsx`, `GitTerminal.jsx`, `play.js`, `graph.js`, the backend `gittasks.py`
   and the DPDP lines.
+
+## G3 additions (chapters 8 to 10)
+
+- Model: `.gitignore` (one pattern a line, `*`, a trailing `/` for a folder, `#` comments; ignored files are hidden
+  from `git status`, `git add <file>` refuses one with the code `ignored` unless `-f`, `git add .` skips them), `git rm
+  [--cached] <file>`, `git stash` (`push`, `list`, `pop`, `apply`, `drop`; codes `no-changes`, `no-stash`,
+  `stash-conflict`), `git rebase <branch>` (codes `dirty`, `rebase-conflict`, `rebase-merges`). A practice GitHub
+  repository with `locked: true` owned by someone else refuses a push (`no-access`); fork it instead.
+- Practice GitHub profile (`hub.js`, shown in `GitProfile.jsx`, the Profile tab of the practice GitHub): bio, the
+  profile README (the repository named like the user), up to 6 pinned repositories (`PIN_MAX`), a contribution graph
+  from commit days (`history[].day`), repository About, forks. Run items `{ "hub": { "do": "pin" | "unpin" | "bio" |
+  "about" | "fork" | "create", ... } }`.
+- Checks: `ignored`, `stashed`, `pinned` (name or `min`), `bio`, `profileReadme`, `about` (+ `repo`), `forked`,
+  `activeDays`, `hubRepo`. Asks: `ignored`, `tracked:<path>`, `stash`, `pinned`, `days`, `profile`, `site`.
+- Hard tasks `git-h1` to `git-h20` in `hard.json`; chapter quizzes `git-q5` to `git-q10` (each question names its
+  `lesson`); the certificate needs every lesson and quiz.
+- Links: `git/links.json` (`places`: `profile` under the Job Profile GitHub link, `projects` on the Projects page, shown
+  by `pages/me/courses/GitLinks.jsx`, only while live), `GIT_STEPS` in `lib/lessons/links.js` (the Git steps of the
+  learning paths and the chapter blocks each asks for), Home and Daily practice through `HOME_COURSES`.

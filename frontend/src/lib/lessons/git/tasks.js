@@ -4,7 +4,7 @@
 // hints for the usual mistakes. Everything is judged here in the browser on the simulated Git (model.js); the tests
 // run each task's solution (it must pass) and its wrong try (it must not, and must get a hint from the rules).
 import { MARKER, ancestors, currentBranch, fileState as fileStateOf, headId, headTree, isIgnored, newWorld, resolve, runAll, status, treeOf } from './model';
-import { activeDays, hubRepo, hubTree, liveSite, newHub, profileReadme, reviewStatus, textOf } from './hub';
+import { activeDays, hubHistory, hubRepo, hubTree, liveSite, newHub, profileReadme, reviewStatus, textOf } from './hub';
 
 /** The starting world of a task or lesson: { files, folder, run: [commands], hub: { user, repos: [...] } }. */
 export function setupWorld(start = {}) {
@@ -65,6 +65,12 @@ export function check(world, c, ctx = {}) {
   if ('noMarkers' in c) return repo.files[c.noMarkers] !== undefined && !MARKER.test(repo.files[c.noMarkers]);
   if ('unchanged' in c) return ctx.start ? resolve(ctx.start.repo, c.unchanged) === resolve(repo, c.unchanged) : true;
   if ('ran' in c) return (ctx.history || []).some((h) => re(c.ran).test(h));
+  if ('opened' in c || 'shown' in c) {
+    if (!ctx.start) return false;
+    const want = resolve(ctx.start.repo, c.opened || c.shown);
+    const re2 = c.opened ? /^git (?:checkout|switch --detach) (\S+)$/ : /^git show (\S+)$/;
+    return (ctx.history || []).some((h) => { const m = re2.exec(h.trim()); return !!m && !!want && resolve(ctx.start.repo, m[1]) === want; });
+  }
   if ('headIs' in c) return ctx.start ? headId(repo) === resolve(ctx.start.repo, c.headIs) : false;
   if ('sameAsHead' in c) return repo.files[c.sameAsHead] === headTree(repo)[c.sameAsHead];
   if ('remote' in c) return !!repo.remotes[c.remote];
@@ -97,7 +103,7 @@ export function check(world, c, ctx = {}) {
 }
 export const CHECK_KEYS = ['not', 'all', 'any', 'inited', 'clean', 'staged', 'nothingStaged', 'untracked', 'changed', 'tracked', 'file', 'noFile',
   'committed', 'notCommitted', 'commits', 'commitsMin', 'headMsg', 'anyMsg', 'branch', 'noBranch', 'branches', 'on', 'detached', 'merged',
-  'mergeCommit', 'merging', 'noMarkers', 'unchanged', 'ran', 'headIs', 'sameAsHead', 'remote', 'upstream', 'pushed', 'hubBranch', 'noHubBranch',
+  'mergeCommit', 'merging', 'noMarkers', 'unchanged', 'ran', 'opened', 'shown', 'headIs', 'sameAsHead', 'remote', 'upstream', 'pushed', 'hubBranch', 'noHubBranch',
   'hubFile', 'upToDate', 'pr', 'site', 'cloned', 'ignored', 'stashed', 'pinned', 'bio', 'profileReadme', 'about', 'forked', 'activeDays', 'hubRepo'];
 
 /** Each goal's state: [bool]. */
@@ -196,6 +202,7 @@ export function ask(world, what) {
     days: () => (world.hub ? activeDays(world.hub) : 0),
     profile: () => (profileReadme(world.hub) !== null ? 'yes' : 'no'),
     site: () => (liveSite(taskHubRepo(world)) ?? '').split('\n')[0],
+    hubcommits: () => { const r = taskHubRepo(world); return r && r.branches[r.main] ? hubHistory(r).length : 0; },
   };
   if (!answers[k]) throw new Error(`unknown ask: ${what}`);
   return String(answers[k]());

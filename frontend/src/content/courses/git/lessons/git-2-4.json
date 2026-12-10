@@ -1,0 +1,202 @@
+{
+  "id": "git-2-4",
+  "course": "git",
+  "chapter": 2,
+  "n": 4,
+  "title": "git status: read where you are",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "repository",
+  "scene": "git",
+  "video": null,
+  "goal": "Read git status: tracked files that are modified, files in the staging area, and untracked files.",
+  "newWords": [
+    "git status",
+    "modified",
+    "tracked"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\""
+    ],
+    "focus": "index.html"
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Nothing to commit",
+      "run": [
+        "git status"
+      ],
+      "text": "git status says nothing to commit: every tracked file is the same as in the last commit. A tracked file is one Git has saved before; index.html is tracked."
+    },
+    {
+      "label": "concept",
+      "title": "Modified",
+      "run": [
+        "echo \"<p>Projects: Library app</p>\" >> index.html",
+        "git status"
+      ],
+      "text": "Asha adds a projects line. index.html is now modified: it changed since the last commit and is not in the staging area yet."
+    },
+    {
+      "label": "guess",
+      "title": "Read the list",
+      "run": [
+        "echo \"<h1>About me</h1>\" > about.html",
+        "git add index.html"
+      ],
+      "text": "She makes a new about.html, then runs git add index.html.",
+      "guess": {
+        "question": "How many files are untracked now?",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ],
+        "answer": 1,
+        "right": "1: about.html. It is new and was never added. index.html is in the staging area.",
+        "wrong": "It is 1: about.html is new and was never added. index.html is in the staging area.",
+        "verify": {
+          "ask": "untracked"
+        }
+      },
+      "revealRun": [
+        "git status"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Three lists",
+      "run": [
+        "git add about.html",
+        "git commit -m \"Add projects line and about page\"",
+        "git status"
+      ],
+      "text": "git status shows up to three lists: changes in the staging area (they go in the next commit), modified files not added yet, and untracked files. Read it before every git add and every git commit.",
+      "where": [
+        "Developers type git status more than any other Git command.",
+        "Your projects: git status before each commit, so you know exactly what you are saving.",
+        "Interviews: \"How do you check what will go into a commit?\" git status (and the staging area)."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Committing without looking",
+      "run": [
+        "echo \"<p>Skills: Python</p>\" >> index.html",
+        "echo \"test\" > scratch.txt",
+        "git add .",
+        "git commit -m \"Add skills line\""
+      ],
+      "text": "The commit message says skills line, but git add . put scratch.txt in too, and now it is saved. A quick git status before the commit would have shown it in the list."
+    }
+  ],
+  "recap": [
+    "A tracked file is one Git saved before; a modified file changed since the last commit.",
+    "git status lists the staging area, modified files and untracked files.",
+    "Run git status before you add and before you commit."
+  ],
+  "keyPoints": [
+    "Nothing to commit means every tracked file matches the last commit.",
+    "Modified is not saved: add, then commit.",
+    "git status first, every time."
+  ],
+  "tryIt": {
+    "text": "Asha changed her home page, made an about page, and has a draft file she is not ready to share. Read git status, then commit the two pages and leave the draft untracked.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "echo \"<p>Projects: Library app</p>\" >> index.html",
+        "echo \"<h1>About me</h1>\" > about.html",
+        "echo \"Ideas for later\" > draft.txt"
+      ],
+      "focus": "index.html"
+    },
+    "goals": [
+      {
+        "text": "Read git status",
+        "cmd": "git status",
+        "check": {
+          "ran": "^git status"
+        }
+      },
+      {
+        "text": "Commit the modified index.html",
+        "cmd": "git add index.html",
+        "check": {
+          "committed": "index.html",
+          "has": "Projects"
+        }
+      },
+      {
+        "text": "Commit the new about.html in the same commit",
+        "cmd": "git add about.html",
+        "check": {
+          "committed": "about.html"
+        }
+      },
+      {
+        "text": "Leave draft.txt untracked",
+        "check": {
+          "untracked": "draft.txt"
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "check": {
+            "tracked": "draft.txt"
+          }
+        },
+        "text": "draft.txt went in too: git add . adds everything. Press Reset and add the two pages one by one."
+      },
+      {
+        "when": {
+          "code": "nothing-staged"
+        },
+        "text": "Nothing is in the staging area. Add the two pages first, then commit."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Start with git status and read the lists."
+      },
+      {
+        "when": {
+          "goal": 2
+        },
+        "text": "about.html is untracked: add it with git add about.html, then commit."
+      }
+    ],
+    "hint": "git status, then git add each page, then git commit -m with a message.",
+    "solution": [
+      "git status",
+      "git add index.html",
+      "git add about.html",
+      "git commit -m \"Add projects line and about page\""
+    ],
+    "wrong": [
+      "git status",
+      "git add .",
+      "git commit -m \"Add projects line and about page\""
+    ]
+  },
+  "practice": [
+    "git-e12",
+    "git-e11",
+    "git-e9"
+  ]
+}
