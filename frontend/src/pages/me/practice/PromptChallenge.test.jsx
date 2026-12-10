@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Prompt challenges in the preview build (no server): the roles page (15 roles, 8 live, the rest Coming later), a
+// Prompt challenges in the preview build (no server): the roles page (15 roles, 10 live, the rest Coming later), a
 // role's list (50 challenges, the level filter), and the challenge page: scenario, output shape, 2 samples and the
 // hidden-inputs note on the left; the prompt box with its exact token count, the personal-data warning, Check my
 // prompt, Run on AI disabled (Coming later) on the right; the score card (75 + 25) with met and missed must-haves and
@@ -44,7 +44,7 @@ const click = async (el) => { await act(async () => { el.click(); }); await flus
 afterEach(() => { act(() => root.unmount()); host.remove(); try { localStorage.clear(); } catch { /* none */ } });
 
 describe('Prompt challenges, roles and lists', () => {
-  it('shows 15 roles: Data Analyst, Business Analyst, BI Analyst, Data Scientist, Data Engineer, ML Engineer, AI/GenAI Engineer and Product Analyst open, the others Coming later', async () => {
+  it('shows 15 roles: Data Analyst, Business Analyst, BI Analyst, Data Scientist, Data Engineer, ML Engineer, AI/GenAI Engineer, Product Analyst, Financial Analyst and Data Quality / Annotation open, the others Coming later', async () => {
     await mount('/me/practice/prompt-challenges');
     expect(host.querySelectorAll('.pc-roles > li')).toHaveLength(15);
     expect($('pc-role-data-analyst').tagName).toBe('A');
@@ -55,7 +55,9 @@ describe('Prompt challenges, roles and lists', () => {
     expect($('pc-role-data-engineer').tagName).toBe('A');
     expect($('pc-role-ml-engineer').getAttribute('href')).toBe('/me/practice/prompt-challenges/ml-engineer');
     expect($('pc-role-product-analyst').tagName).toBe('A');
-    expect(host.querySelectorAll('[data-later]')).toHaveLength(7);
+    expect($('pc-role-financial-analyst').getAttribute('href')).toBe('/me/practice/prompt-challenges/financial-analyst');
+    expect($('pc-role-data-quality-annotation').tagName).toBe('A');
+    expect(host.querySelectorAll('[data-later]')).toHaveLength(5);
     expect($('pc-role-sales').textContent).toContain('Coming later');
     await until(() => $('pc-progress-data-analyst').textContent.includes(' of '));
     expect($('pc-progress-data-analyst').textContent).toBe('0 of 50 at 90 or more');
