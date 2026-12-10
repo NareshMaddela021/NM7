@@ -39,8 +39,9 @@ test('cold start: /builder opened while /api/auth/me is slow loads the saved res
     return route.continue();
   });
   await page.reload();
-  // meanwhile the page shows the sample, says it is loading and sends nothing
-  await expect(page.getByTestId('save-status')).toHaveText(/Loading your resume|Saved in this browser/);
+  // meanwhile nothing is sent. Signed in, the builder is the dashboard copy (/me/builder, PR G), which waits for the
+  // sign-in answer instead of showing the sample first, so the check is only that the answer is being held
+  await expect.poll(() => held).toBe(1);
   await page.waitForTimeout(2_500);
   const before = await api(page, `/api/me/resumes/${resumeId}`);
   expect(before.data.summary).toBe(RESUME.summary);
