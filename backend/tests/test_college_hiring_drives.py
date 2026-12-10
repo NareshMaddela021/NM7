@@ -17,6 +17,7 @@ from app.core.db import (
     HIRING_DRIVES,
     MEMBERSHIPS,
     OFFERS,
+    ORG_STAFF,
     ORGANIZATIONS,
     RECRUITERS,
 )
@@ -264,7 +265,13 @@ async def test_role_access_and_other_orgs(owner, make_client, outbox, db):
     d, token = await invite(owner, outbox, oid)
     full, _ = await coordinator(owner, make_client, outbox, oid)  # full access: may run drives
     assert (await full.get(f"{base(oid)}/{d['id']}")).status_code == 200
-    part, _ = await coordinator(owner, make_client, outbox, oid, email="part@example.com", group_ids=[g2["id"]])
+    # a coordinator limited to g2 (invited before PR D, so they keep drives): only g2's students, never g1's
+    part, ps = await coordinator(owner, make_client, outbox, oid, email="part@example.com", group_ids=[g2["id"]])
+    everyone = {s["name"] for s in (await owner.get(f"{base(oid)}/{d['id']}")).json()["students"]}
+    mine = {s["name"] for s in (await part.get(f"{base(oid)}/{d['id']}")).json()["students"]}
+    assert mine <= {"Student t0"} and everyone - {"Student t0"}
+    # PR D's "run hiring drives" switch off: no drives at all
+    await db[ORG_STAFF].update_one({"_id": ps["id"]}, {"$set": {"perms": {"readiness": True, "drives": False}}})
     assert (await part.get(base(oid))).json() == {"canRun": False, "drives": [], "companySees": H.COMPANY_SEES}
     assert (await part.get(f"{base(oid)}/{d['id']}")).status_code == 403
     assert (await part.post(f"{base(oid)}/{d['id']}/share")).status_code == 403
