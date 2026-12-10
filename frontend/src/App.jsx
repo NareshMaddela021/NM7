@@ -202,6 +202,8 @@ const groups = () => import('./pages/org/Groups');
 const Join = named(groups, 'Join');
 const MeGroups = named(groups, 'MeGroups');
 const portal = () => import('./pages/org/Portal');
+const PortalBulkInvite = lazy(() => import('./pages/org/BulkInvite')); // /org/:id/invite-students: college bulk invite
+const CollegeInviteJoin = lazy(() => import('./pages/org/CollegeInviteJoin')); // /college-invite/<token>: its emailed join link
 const OrgHome = named(portal, 'OrgHome');
 const PortalLayout = named(portal, 'PortalLayout');
 const PortalGroups = named(portal, 'PortalGroups');
@@ -689,6 +691,7 @@ export default function App() {
         <Route path="/recruiter/drives" element={<RecruiterHome />} />
         <Route path="/recruiter/:token" element={<RecruiterPortal />} />
         <Route path="/join/:code" element={<Join />} />
+        <Route path="/college-invite/:token" element={<CollegeInviteJoin />} />
         <Route path="/groups/stop" element={<StopReminders />} />
         <Route path="/org/invite/:token" element={<OrgInvite />} />
         <Route path="/org/transfer" element={C(<AcceptTransfer />)} />
@@ -718,6 +721,7 @@ export default function App() {
           <Route path="alumni" element={<PortalAlumni />} />
           <Route path="reviewers" element={<PortalReviewers />} />
           <Route path="student-practice" element={<PortalStudentPractice />} />
+          <Route path="invite-students" element={<PortalBulkInvite />} />
           <Route path="activity" element={<PortalActivity />} />
         </Route>
         <Route path="/org/:orgId/checkin-screen/:driveId/:slotId" element={C(<CheckinScreen />)} />

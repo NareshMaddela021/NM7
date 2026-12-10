@@ -539,6 +539,7 @@ async def staff_notes_export(db, uid: str) -> list[dict[str, Any]]:
 async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     """Everything Nm7 holds about you, as one JSON file (DPDP). Internal security fields (password hash, session and
     secret keys, device hashes) are left out; they are not data about you a person can read."""
+    from app.college import bulk_invite as college_bulk_invite
     from app.college import plans as readiness_plans
     from app.college import readiness
     from app.college import reports as college_reports
@@ -613,6 +614,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "collegeRequests": [
             _clean(x, ("user_id", "decided_by")) async for x in db[COLLEGE_REQUESTS].find({"user_id": uid})
         ],  # "My college isn't listed" requests and Nm7's answer
+        "collegeInvites": await college_bulk_invite.export(db, uid),  # a college's emailed invites to me (bulk invite)
         "learningPaths": await roadmap_proofs.export(db, uid),  # Learning paths 2.0: progress, task proofs and files
         "essays": await essays.export(db, uid),  # Nm7 Practice, Written English: essays and their AI feedback
         "placementReadiness": await readiness.export(db, uid),  # Plan C: daily readiness snapshots (scores, points)

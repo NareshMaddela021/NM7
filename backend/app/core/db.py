@@ -94,6 +94,9 @@ OFFERS = (
 REMINDER_BATCHES = "reminder_batches"  # WhatsApp / SMS reminder batches: per student a link and "sent" (no gateway)
 ALUMNI = "alumni"  # alumni who opted in: company, role, city, open to referrals / mentoring (per college)
 ALUMNI_INVITES = "alumni_invites"  # a coordinator's email invites to the alumni network (token stored as a keyed hash)
+# College bulk invite: one row per invited student (only the uploaded fields; the join token stored as a keyed hash)
+STUDENT_INVITES = "student_invites"
+STUDENT_INVITE_BATCHES = "student_invite_batches"  # one upload: who sent it, the message, the reminder switch
 ALUMNI_REQUESTS = (
     "alumni_requests"  # a student's referral / mentoring request and the replies (only the two of them see it)
 )
@@ -380,6 +383,8 @@ COLLECTIONS = (
     REMINDER_BATCHES,
     ALUMNI,
     ALUMNI_INVITES,
+    STUDENT_INVITES,
+    STUDENT_INVITE_BATCHES,
     ALUMNI_REQUESTS,
     REVIEW_COMMENTS,
     COLLEGE_GROUPS,
@@ -1150,6 +1155,16 @@ INDEXES: dict[str, list[IndexModel]] = {
     DRIVE_CHECKINS: [IndexModel("drive_id"), IndexModel("slot_id")],
     ALUMNI: [IndexModel([("org_id", ASCENDING), ("user_id", ASCENDING)])],
     ALUMNI_INVITES: [IndexModel("token_hash"), IndexModel("org_id")],
+    STUDENT_INVITES: [
+        IndexModel("token_hash", sparse=True),
+        IndexModel([("org_id", ASCENDING), ("email_lc", ASCENDING)]),
+        IndexModel([("org_id", ASCENDING), ("status", ASCENDING)]),
+        IndexModel("provider_id", sparse=True),
+        IndexModel("user_id", sparse=True),
+        IndexModel("email_lc"),
+        IndexModel("expires_at"),
+    ],
+    STUDENT_INVITE_BATCHES: [IndexModel("org_id")],
     ALUMNI_REQUESTS: [
         IndexModel([("from_user", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel("to_user"),

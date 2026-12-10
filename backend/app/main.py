@@ -61,6 +61,7 @@ from app.certs.router import router as certs_router
 from app.college import alumni as college_alumni
 from app.college import atrisk as college_atrisk
 from app.college import autoapply as college_autoapply
+from app.college import bulk_invite as college_bulk_invite
 from app.college import campuses as college_campuses
 from app.college import contests as college_contests
 from app.college import dashboard as college_dashboard
@@ -689,6 +690,9 @@ def create_app() -> FastAPI:
     app.include_router(college_report.staff)  # /api/org/{org_id}/report/year.pdf, …/drives/{id}/report.pdf
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
+    app.include_router(college_bulk_invite.staff)  # /api/org/{org_id}/bulk-invite (upload, check, invite, track)
+    app.include_router(college_bulk_invite.public)  # /api/public/college-invites/{token} (the emailed join link)
+    app.include_router(college_bulk_invite.me)  # /api/me/college-invites/{token}/join (the usual consent join)
     app.include_router(college_practice.staff)  # /api/org/{org_id}/practice-insights (PR E, Campus)
     app.include_router(college_dashboard.staff)  # /api/org/{org_id}/readiness/dashboard (Plan C: Dashboard readiness)
     app.include_router(college_readiness.me)  # /api/me/readiness (Plan C: my placement readiness card)
