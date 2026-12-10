@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
-import { API, PASSWORD, adminLogin, apiMember, email, login, pdfText, seed, downloadThrough } from './helpers.mjs';
+import { API, PASSWORD, adminLogin, apiMember, email, login, pdfText, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
 const preview = (page) => page.getByRole('article', { name: 'Resume preview' });
@@ -53,9 +53,7 @@ for (const [label, opts] of SIZES) {
       const cur = await api(page, '/api/me/resumes');
       if (cur.length) await api(page, `/api/me/resumes/${cur[0].id}`, { method: 'PATCH', body: JSON.stringify({ data: RESUME('Lakshmi Prasanna', mail) }) });
       else await api(page, '/api/me/resumes', { method: 'POST', body: JSON.stringify({ id: `r${Date.now()}`, name: 'Main', data: RESUME('Lakshmi Prasanna', mail), active: true }) });
-      await page.goto('/builder');
-      await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-      await page.reload();
+      await openBuildEditor(page);
       await expect(page.getByTestId('save-status')).toHaveText('All changes saved', { timeout: 15_000 });
       const tap = (loc) => (label === 'phone' ? loc.tap() : loc.click());
 
@@ -170,9 +168,7 @@ for (const [label, opts] of SIZES) {
       const cur = await api(page, '/api/me/resumes');
       if (cur.length) await api(page, `/api/me/resumes/${cur[0].id}`, { method: 'PATCH', body: JSON.stringify({ data }) });
       else await api(page, '/api/me/resumes', { method: 'POST', body: JSON.stringify({ id: `r${Date.now()}`, name: 'Main', data, active: true }) });
-      await page.goto('/builder');
-      await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-      await page.reload();
+      await openBuildEditor(page);
       await expect(page.getByTestId('save-status')).toHaveText('All changes saved', { timeout: 15_000 });
       const sum = page.locator('#sum');
       await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Summary/ }).click();

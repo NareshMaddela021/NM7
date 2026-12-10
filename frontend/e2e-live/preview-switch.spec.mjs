@@ -3,7 +3,7 @@
 // shows the example person in the chosen template, read-only and never saved. A download always makes the person's
 // own resume (from Sample it switches back and says so), and needs a name.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, email, login, pdfText, seed, downloadThrough } from './helpers.mjs';
+import { API, PASSWORD, email, login, pdfText, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
 const live = (page) => page.getByRole('region', { name: 'Live resume preview' });
@@ -11,9 +11,7 @@ const show = (page, name) => page.getByRole('group', { name: 'Preview shows' }).
 const SAMPLE = ['Sai Varsha', 'Lakeview', 'Northwind', 'sai-varsha-example', 'R. Raman'];
 
 async function openBuilder(page) {
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(page.getByText(/Live preview ·/)).toBeVisible();
 }
 
