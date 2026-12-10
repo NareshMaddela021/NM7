@@ -26,8 +26,8 @@ def test_bands_are_supportive_words():
     assert R.band(40) == ("building", "Building up")
     assert R.band(59) == ("building", "Building up")
     assert R.band(60) == ("on_track", "On track")
-    assert R.band(79) == ("on_track", "On track")
-    assert R.band(80) == ("ready", "Placement ready")
+    assert R.band(74) == ("on_track", "On track")
+    assert R.band(75) == ("ready", "Placement ready")
     assert R.band(100) == ("ready", "Placement ready")
     words = " ".join(label for _, _, label in R.BANDS).lower()
     for harsh in ("fail", "reject", "poor", "weak", "bad", "not ready"):

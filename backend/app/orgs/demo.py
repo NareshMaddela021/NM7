@@ -370,6 +370,7 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
             }  # fmt: skip
         )
     members = docs[MEMBERSHIPS]  # in the order written, as the database would list them
+    _demo_batches(members)
     token, session = _demo_invite(docs, members, rng, actor_id)
     _demo_drive(docs, members, rng)
     _demo_offers(docs, members, rng)
@@ -723,6 +724,17 @@ def _demo_stories(docs: Docs, members: list[dict]) -> None:
              "display_name": name, "company": company, "role": role, "photo": None, "consent_at": t,
              "status": "approved", "decided_at": t, "created_at": t, "demo": True}
         )  # fmt: skip
+
+
+# Plan C: a mix of batches (passing years) for the batch / year filter, without adding students. No random numbers
+# are used, so the rest of the demo data stays exactly as before. Only current and later years: a passing year before
+# this one would make the student a past batch (app/college/alumni.py).
+DEMO_BATCHES = (2026, 2027, 2028)
+
+
+def _demo_batches(members: list[dict]) -> None:
+    for i, m in enumerate(members):
+        m["academic"]["year"] = DEMO_BATCHES[i % len(DEMO_BATCHES)]
 
 
 # Plan C (C1): placement readiness for the demo students, so the college Dashboard's readiness parts are never empty.

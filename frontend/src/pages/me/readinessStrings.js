@@ -24,7 +24,7 @@ export const RD_STRINGS = {
     'rd.how': 'How is this worked out?',
     'rd.how1': 'Each skill is scored 0 to 100 from things you already do on Nm7: Aptitude (aptitude practice, mock company tests, Aptitude course quizzes), Coding (coding practice, Programming basics, DSA course quizzes, contests), SQL (SQL practice, SQL course quizzes, the SQL contest), Resume (resume ATS score, Job Profile, LinkedIn check) and Interview (interview practice, skill checks, interview reviews).',
     'rd.how2': 'Work from the last 60 days counts more than older work. Overall is the average of the skills that have a score; it appears once 3 skills do.',
-    'rd.how3': 'Bands: 80 and above Placement ready, 60 to 79 On track, 40 to 59 Building up, below 40 Getting started.',
+    'rd.how3': 'Bands: 75 and above Placement ready, 60 to 74 On track, 40 to 59 Building up, below 40 Getting started.',
     'rd.practice': 'Practice',
   },
   te: {},

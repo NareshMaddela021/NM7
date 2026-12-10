@@ -37,7 +37,7 @@ not weighted): aptitude 10, coding 5, SQL 5, interview 3. Resume needs an ATS sc
 it. Overall is the plain average (equal weights) of the skills that have enough data, and shows "Not enough data yet"
 until at least MIN_SKILLS (3) skills have data.
 
-Bands (supportive words, never a rejection): 80+ "Placement ready", 60-79 "On track", 40-59 "Building up", under 40
+Bands (supportive words, never a rejection): 75+ "Placement ready", 60-74 "On track", 40-59 "Building up", under 40
 "Getting started". Nobody is ever labelled harshly or filtered out by a score here.
 
 Points: from the points ledger's per-day rows (app/seek/points.py): all-time total, this week (Monday to today, IST),
@@ -79,7 +79,7 @@ CONTEST_BASE, CONTEST_RANK = 40.0, 60.0
 REVIEW_VALUE = 75.0
 QUIZ_QUESTIONS = 5
 
-BANDS = ((80, "ready", "Placement ready"), (60, "on_track", "On track"), (40, "building", "Building up"),
+BANDS = ((75, "ready", "Placement ready"), (60, "on_track", "On track"), (40, "building", "Building up"),
          (0, "starting", "Getting started"))  # fmt: skip
 NO_DATA = ("no_data", "Not enough data yet")
 

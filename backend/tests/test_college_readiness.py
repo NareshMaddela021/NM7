@@ -228,5 +228,8 @@ async def test_demo_college_has_readiness_in_every_band(db):
     assert None in {d["overall"] for d in latest.values()}  # Overall "Not enough data yet" appears
     per = await db[READINESS_DAYS].count_documents({"user_id": next(iter(latest))})
     assert per == len(demo.READINESS_DAYS_BACK)  # 8 weeks of history for the trend
+    years = {m["academic"]["year"] async for m in db[MEMBERSHIPS].find({"org_id": demo.ORG_ID})}
+    assert years == set(demo.DEMO_BATCHES)  # a mix of batches for the batch / year filter
+    assert await db[MEMBERSHIPS].count_documents({"org_id": demo.ORG_ID}) == 48
     await demo.remove_demo(db)
     assert await db[READINESS_DAYS].count_documents({"user_id": {"$regex": "^demo-u-"}}) == 0

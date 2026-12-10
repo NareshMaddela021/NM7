@@ -42,6 +42,7 @@ describe('My readiness card', () => {
     expect(t).toContain('Placement ready');
     expect(t).toContain('On track');
     expect(t).toContain('Getting started');
+    expect(t).toContain('75 and above Placement ready, 60 to 74 On track, 40 to 59 Building up, below 40 Getting started');
     expect(out).toContain('data-testid="rd-points">1240<');
     expect(out).toContain('data-testid="rd-week">85<');
     expect(out).toContain('data-testid="rd-streak">1 day<');
