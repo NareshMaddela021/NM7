@@ -16,6 +16,8 @@ const WORDS = {
   readiness_remind: 'Practice reminder emailed', readiness_plan: 'Catch-up plan given', readiness_plan_stop: 'Catch-up plan stopped',
   readiness_report: 'Readiness report downloaded', readiness_export: 'Readiness CSV downloaded', readiness_stats_export: 'Readiness numbers CSV downloaded',
   readiness_weekly_email: 'Monday readiness email turned on or off',
+  test_hall_create: 'Test hall test made', test_hall_publish: 'Test hall test published and emailed', test_hall_extra_time: 'Extra time given in a test',
+  test_hall_export: 'Test results downloaded', test_hall_share: 'Test scores shared or unshared',
   'job.create': 'Job posted', 'job.edit': 'Job changed', 'job.delete': 'Job deleted', 'job.apply': 'Applied to a job',
   'job.withdraw': 'Application withdrawn', 'job.application_status': 'Application status changed',
   'job.applications_viewed': 'Applications viewed', 'job.import': 'Jobs imported', 'job.review': 'Job reviewed',

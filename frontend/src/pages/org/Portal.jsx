@@ -29,6 +29,8 @@ import CollegeAutoApply from './CollegeAutoApply';
 import StudentPractice, { showsPractice } from './StudentPractice';
 // Profile setup P3: the college's setup checklist on My groups and Dashboard (its own small chunk)
 const TeamChecklist = lazy(() => import('../me/TeamChecklist'));
+// PR T: the college test hall (its own chunk)
+const TestHall = lazy(() => import('./TestHall'));
 // pg-hij: coding practice for colleges without the Drives plan (its own small chunk)
 const PracticeSimple = lazy(() => import('../playground/interview/OrgPracticeSimple'));
 
@@ -38,7 +40,7 @@ import '../../styles/me-kit.css';
 import '../../styles/org.css';
 import '../../styles/org-groups.css';
 import { Empty } from '../me/kit';
-import { IcArrowLeft, IcArrowRight, IcCalendar, IcCap, IcChart, IcCheck, IcClock, IcEdit, IcFile, IcGlobe, IcGrid, IcLink, IcMail, IcPhone, IcPlay, IcSwap, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCalendar, IcCap, IcChart, IcCheck, IcClock, IcEdit, IcFile, IcGlobe, IcGrid, IcLink, IcMail, IcPhone, IcPlay, IcSwap, IcTarget, IcUser, IcUsers, IcWallet } from '../../components/icons';
 
 TINTS.college = SHAPE_COLORS.college; // colleges: teal (round P, Phase 4)
 
@@ -95,7 +97,7 @@ export function PortalLayout() {
   // round P, Phase 4: the side menu in groups (students, drives, reaching out, running the college); the same links
   // and conditions as before, each with a symbol; the section title shows a small teal dotted shape on a desktop
   const groups = [
-    [['', 'My groups', <IcUsers key="i" />], ['/dashboard', 'Dashboard', <IcGrid key="i" />], ['/resumes', 'Shared resumes', <IcFile key="i" />], ...(showsPractice(st.data) ? [['/student-practice', 'Student practice', <IcChart key="i" />]] : [])],
+    [['', 'My groups', <IcUsers key="i" />], ['/dashboard', 'Dashboard', <IcGrid key="i" />], ['/resumes', 'Shared resumes', <IcFile key="i" />], ...(showsPractice(st.data) ? [['/student-practice', 'Student practice', <IcChart key="i" />]] : []), ...(['college', 'institute'].includes(st.data?.type) ? [['/test-hall', 'Test hall', <IcTarget key="i" />]] : [])],
     [...(f.drives ? [['/drives', 'Drives', <IcCalendar key="i" />]] : (['college', 'institute'].includes(st.data?.type) ? [['/practice', 'Coding practice', <IcEdit key="i" />]] : [])), ...(f.offers ? [['/offers', 'Offers', <IcMail key="i" />]] : []), ...(f.kiosk ? [['/kiosks', 'Kiosks', <IcPhone key="i" />]] : [])],
     [...(f.recruiterLinks ? [['/recruiters', 'Recruiter links', <IcLink key="i" />]] : []), ...(f.alumni ? [['/alumni', 'Alumni', <IcCap key="i" />]] : []), ...(f.facultyReview ? [['/reviewers', 'Reviewers', <IcEdit key="i" />]] : []), ...(f.branding ? [['/branding', 'Branding', <IcGlobe key="i" />]] : [])],
     [...(owner ? [['/team', 'Team', <IcUser key="i" />], ['/billing', 'Billing', <IcWallet key="i" />]] : []), ['/activity', 'Activity', <IcClock key="i" />]],
@@ -103,7 +105,7 @@ export function PortalLayout() {
   const all = groups.flat();
   const sub = pathname.replace(`/org/${orgId}`, '').replace(/\/$/, '');
   const current = all.find(([to]) => to && sub.startsWith(to)) || all[0];
-  const SHAPE = { '': 'college', '/dashboard': 'college', '/resumes': 'resume', '/student-practice': 'college', '/drives': 'handshake', '/practice': 'resume', '/offers': 'badge', '/kiosks': 'magnifier', '/recruiters': 'handshake', '/alumni': 'cap', '/reviewers': 'resume', '/branding': 'badge', '/team': 'handshake', '/billing': 'sphere', '/activity': 'resume' };
+  const SHAPE = { '': 'college', '/dashboard': 'college', '/resumes': 'resume', '/student-practice': 'college', '/test-hall': 'resume', '/drives': 'handshake', '/practice': 'resume', '/offers': 'badge', '/kiosks': 'magnifier', '/recruiters': 'handshake', '/alumni': 'cap', '/reviewers': 'resume', '/branding': 'badge', '/team': 'handshake', '/billing': 'sphere', '/activity': 'resume' };
   return (
     <Frame wide>
       {st.error ? (
@@ -385,6 +387,14 @@ export function PortalStudentPractice() {
   usePageMeta(portalMeta(`Student practice · ${home.name}`));
   if (!showsPractice(home)) return <Navigate to={`/org/${ctx.orgId}`} replace />;
   return <StudentPractice orgId={ctx.orgId} features={home.features} />;
+}
+
+/** /org/:orgId/test-hall — the college's own timed placement tests (PR T; colleges and institutes, every plan) */
+export function PortalTestHall() {
+  const { ctx, home } = useOutletContext();
+  usePageMeta(portalMeta(`Test hall · ${home.name}`));
+  if (!['college', 'institute'].includes(home.type)) return <Navigate to={`/org/${ctx.orgId}`} replace />;
+  return <Suspense fallback={<div className="row g12 muted" role="status"><Spinner /> Loading…</div>}><TestHall orgId={ctx.orgId} /></Suspense>;
 }
 
 /** /org/:orgId/offers — offers and the placement report (Drive and Campus plans) */

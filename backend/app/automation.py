@@ -255,6 +255,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.college import reports as college_reports
 
         done["readiness_weekly"] = await college_reports.weekly_if_due(db, mailer or get_mailer())  # C5: Mondays 9 AM
+        from app.college import testhall as college_test_hall
+
+        done["test_hall_submitted"] = await college_test_hall.pass_(db)  # PR T: auto-submit at the deadline
         from app.setup import checklist as setup_checklist
 
         done["setup_reminders"] = await setup_checklist.remind(db, mailer or get_mailer())  # P2: ≤ 1 a week, capped

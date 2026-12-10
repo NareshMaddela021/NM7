@@ -265,6 +265,9 @@ PRACTICE_API_SANDBOX = "practice_api_sandbox"  # nm7 Courses (web), _id = user: 
 API_PRACTICE = "api_practice"  # nm7 Courses (web), _id = user:task: an API practice task (solved, when, tries)
 EXCEL_TASKS = "excel_tasks"  # nm7 Practice, Excel, _id = user:task: my last formula, tries, when solved
 PROMPT_ANSWERS = "prompt_answers"  # Nm7 Practice, _id = user:task: a Prompt practice task (solved, tries)
+TEST_HALL_TESTS = "college_tests"  # PR T: a college's test hall tests (sections, window, rules; no student data)
+TEST_HALL_ATTEMPTS = "college_test_attempts"  # PR T, _id = test:user: a student's paper, answers, score, time, counts
+TEST_HALL_EVENTS = "college_test_events"  # PR T: tab switches, full-screen exits, copy / paste tries, extra time
 READINESS_DAYS = "readiness_days"  # Plan C (C1), _id = user:IST day: placement readiness (5 scores, overall, points)
 READINESS_PLANS = (
     "readiness_plans"  # Plan C (C3+): plans a college assigned (kind catchup, C4 sprint), 14 days of tasks
@@ -523,6 +526,9 @@ COLLECTIONS = (
     DAILY_PROGRESS,
     POINTS_LEDGER,
     POINTS_DAYS,
+    TEST_HALL_TESTS,
+    TEST_HALL_ATTEMPTS,
+    TEST_HALL_EVENTS,
     READINESS_DAYS,
     READINESS_PLANS,
     READINESS_REMINDERS,
@@ -810,6 +816,18 @@ INDEXES: dict[str, list[IndexModel]] = {
     API_PRACTICE: [IndexModel([("user_id", ASCENDING), ("solved", ASCENDING)]), IndexModel("updated_at")],
     EXCEL_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],
     PROMPT_ANSWERS: [IndexModel("user_id"), IndexModel("updated_at")],
+    TEST_HALL_TESTS: [IndexModel([("org_id", ASCENDING), ("open_at", DESCENDING)]), IndexModel("close_at")],
+    TEST_HALL_ATTEMPTS: [
+        IndexModel([("test_id", ASCENDING), ("status", ASCENDING)]),
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]),
+        IndexModel([("status", ASCENDING), ("deadline", ASCENDING)]),
+        IndexModel("created_at"),
+    ],
+    TEST_HALL_EVENTS: [
+        IndexModel([("test_id", ASCENDING), ("user_id", ASCENDING)]),
+        IndexModel("user_id"),
+        IndexModel("at"),
+    ],
     READINESS_DAYS: [IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]), IndexModel("created_at")],
     READINESS_PLANS: [
         IndexModel([("org_id", ASCENDING), ("user_id", ASCENDING), ("kind", ASCENDING), ("status", ASCENDING)]),

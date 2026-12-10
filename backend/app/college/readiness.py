@@ -60,6 +60,7 @@ from app.core.db import (
     READINESS_DAYS,
     RESUMES,
     SKILL_ATTEMPTS,
+    TEST_HALL_ATTEMPTS,
     USERS,
 )
 from app.core.time import now
@@ -200,6 +201,8 @@ async def inputs(db, uids: list[str], at: datetime) -> dict[str, dict[str, dict[
         users = {u["_id"]: u async for u in db[USERS].find({"_id": inn}, {"simple.practised": 1})}
         checks = await _by_user(db, SKILL_ATTEMPTS, {"user_id": inn, "submitted_at": {"$ne": None}},
                                 {"user_id": 1, "score": 1, "submitted_at": 1})  # fmt: skip
+        college_tests = await _by_user(db, TEST_HALL_ATTEMPTS, {"user_id": inn, "status": "submitted"},
+                                       {"user_id": 1, "result.sections": 1, "finished_at": 1})  # fmt: skip
         reviews = await _by_user(db, INTERVIEW_REVIEWS, {"user_id": inn}, {"user_id": 1, "at": 1, "created_at": 1})
         profiles = {d["_id"]: d async for d in db[JOB_PROFILES].find({"_id": inn}, {"data": 1})}
         linkedin = {d["_id"]: d async for d in db[LINKEDIN].find({"_id": inn}, {"result.score": 1})}  # the score only
@@ -215,17 +218,20 @@ async def inputs(db, uids: list[str], at: datetime) -> dict[str, dict[str, dict[
                 "mock_tests": R.mock_items(mocks.get(uid, [])),
                 "aptitude_quizzes": R.quiz_items(q, "aptitude"),
                 "aptitude_contests": R.contest_items(e, contests, "aptitude"),
+                "college_tests": R.college_test_items(college_tests.get(uid, []), "aptitude"),
             }
             s["coding"] = {
                 "coding_practice": R.problem_items(p, kinds, "coding"),
                 "basics_practice": R.problem_items(p, kinds, "basics"),
                 "dsa_quizzes": R.quiz_items(q, "dsa"),
                 "coding_contests": R.contest_items(e, contests, "coding"),
+                "college_tests": R.college_test_items(college_tests.get(uid, []), "coding"),
             }
             s["sql"] = {
                 "sql_practice": R.problem_items(p, kinds, "sql"),
                 "sql_quizzes": R.quiz_items(q, "sql"),
                 "sql_contests": R.contest_items(e, contests, "sql"),
+                "college_tests": R.college_test_items(college_tests.get(uid, []), "sql"),
             }
             li = (linkedin.get(uid) or {}).get("result")
             li_score = li.get("score") if isinstance(li, dict) and isinstance(li.get("score"), int | float) else None

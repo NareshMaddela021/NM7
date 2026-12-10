@@ -217,6 +217,7 @@ ORG_ACTIONS = [
     "sprint_create", "sprint_update", "sprint_delete",
     "readiness_remind", "readiness_plan", "readiness_plan_stop",
     "readiness_report", "readiness_export", "readiness_stats_export", "readiness_weekly_email",
+    "test_hall_create", "test_hall_publish", "test_hall_extra_time", "test_hall_export", "test_hall_share",
 ]  # fmt: skip
 
 

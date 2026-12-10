@@ -77,6 +77,7 @@ from app.college import report as college_report
 from app.college import reports as college_reports
 from app.college import reviews as college_reviews
 from app.college import sprints as college_sprints
+from app.college import testhall as college_test_hall
 from app.companies import admin as company_admin
 from app.companies import applicants as company_applicants
 from app.companies import dashboard as company_dashboard
@@ -704,6 +705,8 @@ def create_app() -> FastAPI:
     app.include_router(prep_packs.me)  # /api/me/prep (Company prep packs: pattern, plan, mocks, interview, checklist)
     app.include_router(prep_packs.admin)  # /api/admin/prep-packs (Admin > Practice > Company prep: patterns, hide, add)
     app.include_router(college_reports.staff)  # /api/org/{org_id}/readiness/report.pdf, export.csv, stats (Plan C, C5)
+    app.include_router(college_test_hall.staff)  # /api/org/{org_id}/test-hall (PR T: the college test hall)
+    app.include_router(college_test_hall.me)  # /api/me/college-tests (PR T: my college tests, take one)
     app.include_router(college_contests.staff)  # /api/org/{org_id}/college-contests (C4, Campus)
     app.include_router(college_contests.me)  # /api/me/college-contests (C4: the student side)
     app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)
