@@ -5,6 +5,7 @@
 // the web works and APIs (WebPractise.jsx). Solving at least 1
 // completes the lesson (LessonPage.jsx shows the completion box; the server checks the solve too). All inside nm7.
 // Excel for data analysts: 3 Excel practice tasks (content/excel/tasks, the live-sheet task page /me/practice/excel/<id>).
+// AI basics for everyone, chapter "Prompting well": a link to Practice, Prompt challenges under the Practise list.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcArrowRight, IcCheckCircle, IcEdit } from '../../../components/icons';
@@ -13,6 +14,7 @@ import { loadProblem } from '../../../lib/sql';
 import { loadTopic, topicOfId } from '../../../lib/aptitude';
 import { loadTask, taskPath } from '../../../lib/excel/tasks';
 import WebPractise from './WebPractise';
+import { practiseLink } from '../../../lib/promptChallenges/links';
 
 /** A Placement aptitude question as a Practise row: its first words as the title, opened at that question. */
 const aptRow = async (id) => {
@@ -29,7 +31,20 @@ const linkTo = (course, id) => {
 };
 
 export default function Practise(props) {
-  return props.lesson.course === 'web' ? <WebPractise {...props} /> : <ProblemPractise {...props} />;
+  const main = props.lesson.course === 'web' ? <WebPractise {...props} /> : <ProblemPractise {...props} />;
+  const extra = practiseLink(props.lesson); // AI basics, "Prompting well": also Prompt challenges
+  return extra ? <>{main}<PromptChallengesLink link={extra} /></> : main;
+}
+
+/** The AI basics course's Prompting chapter: a way on to Practice, Prompt challenges (lib/promptChallenges/links.js). */
+export function PromptChallengesLink({ link }) {
+  return (
+    <section className="mcard mcard-tight" data-testid="cx-prompt-challenges">
+      <strong>{link.text}</strong>
+      <span className="small muted">{link.line}</span>
+      <Link className="btn btn-outline" to={link.to} style={{ alignSelf: 'flex-start' }} data-testid="cx-prompt-challenges-link">Open Prompt challenges<IcArrowRight size={14} /></Link>
+    </section>
+  );
 }
 
 function ProblemPractise({ lesson, t, solved }) {

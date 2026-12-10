@@ -48,6 +48,7 @@ from app.core.db import (
     MEMBERSHIPS,
     MOCK_ATTEMPTS,
     PRACTICE_API_SANDBOX,
+    PROMPT_CHALLENGES,
     RESUMES,
     SAVED_JOBS,
     SKILL_ATTEMPTS,
@@ -586,6 +587,9 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "excelTasks": [
             _clean(x, ("_id", "user_id")) async for x in db[EXCEL_TASKS].find({"user_id": uid})
         ],  # nm7 Practice, Excel: my last formula per task, tries, when solved
+        "promptChallenges": [
+            _clean(x, ("_id", "user_id")) async for x in db[PROMPT_CHALLENGES].find({"user_id": uid})
+        ],  # nm7 Practice, Prompt challenges: best score, its token count and prompt text per challenge, checks
         "aptitudeAnswers": [
             _clean(x, ("_id", "user_id")) async for x in db[APTITUDE_ANSWERS].find({"user_id": uid})
         ],  # Nm7 Practice: placement aptitude answers

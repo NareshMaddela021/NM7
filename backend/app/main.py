@@ -169,6 +169,7 @@ from app.playground import stepc as playground_stepc
 from app.practice_api import router as practice_api_router
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
+from app.prompt_challenges import router as prompt_challenges_router
 from app.reports import api as public_reports
 from app.runner import router as runner
 from app.seek import aptitude as seek_aptitude
@@ -528,6 +529,7 @@ def create_app() -> FastAPI:
     app.include_router(lessons_router.me)  # /api/me/lessons (nm7 Courses: lessons done, 5 points once per lesson)
     app.include_router(practice_api_router.me)  # /api/practice-api (Courses, web: the request tester's sandbox)
     app.include_router(lessons_excel.me)  # /api/me/excel (nm7 Practice, Excel: my solved tasks)
+    app.include_router(prompt_challenges_router.me)  # /api/me/prompt-challenges (nm7 Practice: Prompt challenges)
     app.include_router(lessons_admin.admin)  # /api/admin/lessons (Admin -> Practice -> Courses: hide, edit words)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)
     app.include_router(social_shares.me)  # /api/me/shares (share cards: make, list, delete, the milestone prompt)
