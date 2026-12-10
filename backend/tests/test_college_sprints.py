@@ -5,10 +5,12 @@ viewers; other organizations and kinds get 404; the link to a drive day for the 
 sprints (GET /api/me/sprints and the plans area of GET /api/me/readiness); Download my data, erase with the account
 and the retention schedule. Made-up people and data only."""
 
+from datetime import timedelta
+
 import pytest
 
 from app.college import sprint_rules as R
-from app.core.db import AUDIT_LOG, DRIVES, MEMBERSHIPS, ORGANIZATIONS, POINTS_DAYS, SPRINT_STUDENTS, SPRINTS
+from app.core.db import AUDIT_LOG, DRIVES, MEMBERSHIPS, ORGANIZATIONS, POINTS_DAYS, RESUMES, SPRINT_STUDENTS, SPRINTS
 from app.core.time import now
 from app.me.erase import erase_user_data
 from app.seek import points_rules as P
@@ -31,6 +33,11 @@ def drive_in(days=30):
     return P.shift(P.ist_day(now()), days)
 
 
+async def quiet(db):
+    """The seeded students made their resumes today (a resume edit is resume activity): move that out of the way."""
+    await db[RESUMES].update_many({}, {"$set": {"updated_at": now() - timedelta(days=90)}})
+
+
 async def active(db, uid, day, **n):
     """A points_days row: activities per source on one IST day."""
     await db[POINTS_DAYS].update_one(
@@ -42,6 +49,7 @@ async def active(db, uid, day, **n):
 
 async def test_create_list_detail_numbers_and_audit(owner, make_client, outbox, db):
     org, g, g2, uids, u5 = await seeded(owner, make_client, outbox, db)
+    await quiet(db)
     oid = org["id"]
     r = await owner.post(base(oid), json={"company": "tcs", "driveDate": drive_in(20)})
     assert r.status_code == 201, r.text
@@ -91,6 +99,7 @@ async def test_create_list_detail_numbers_and_audit(owner, make_client, outbox, 
 
 async def test_behind_and_filters(owner, make_client, outbox, db):
     org, g, g2, uids, u5 = await seeded(owner, make_client, outbox, db)
+    await quiet(db)
     oid = org["id"]
     s = (await owner.post(base(oid), json={"company": "Wipro", "driveDate": drive_in(25), "batch": 2026,
                                            "dept": "cse"})).json()  # fmt: skip
@@ -115,6 +124,7 @@ async def test_behind_and_filters(owner, make_client, outbox, db):
 
 async def test_consent_changes_drop_students_everywhere(owner, make_client, outbox, db):
     org, g, g2, uids, u5 = await seeded(owner, make_client, outbox, db)
+    await quiet(db)
     oid = org["id"]
     s = (await owner.post(base(oid), json={"company": "Accenture", "driveDate": drive_in(30)})).json()
     assert s["assigned"] == 3
@@ -126,6 +136,7 @@ async def test_consent_changes_drop_students_everywhere(owner, make_client, outb
 
 async def test_coordinator_limits_viewers_and_other_orgs(owner, make_client, outbox, db):
     org, g, g2, uids, u5 = await seeded(owner, make_client, outbox, db)
+    await quiet(db)
     oid = org["id"]
     whole = (await owner.post(base(oid), json={"company": "Capgemini", "driveDate": drive_in(30)})).json()
     c, _ = await coordinator(owner, make_client, outbox, oid, group_ids=[g2["id"]])
@@ -161,6 +172,7 @@ async def test_coordinator_limits_viewers_and_other_orgs(owner, make_client, out
 
 async def test_drive_day_link(owner, make_client, outbox, db):
     org, g, g2, uids, u5 = await seeded(owner, make_client, outbox, db)
+    await quiet(db)
     oid = org["id"]
     s = (await owner.post(base(oid), json={"company": "TCS", "driveDate": drive_in(30)})).json()
     assert s["drive"] is None
@@ -180,6 +192,7 @@ async def test_student_home_daily_export_erase(owner, make_client, outbox, db, m
 
     monkeypatch.setattr(access, "settings", public)  # Download my data sits behind the vetting switch
     org, g, people, uids = await college(owner, make_client, outbox, db)  # u0, u1 share; u2-u4 don't
+    await quiet(db)
     oid = org["id"]
     s = (await owner.post(base(oid), json={"company": "TCS", "driveDate": drive_in(30)})).json()
     assert s["assigned"] == 2
