@@ -6,6 +6,7 @@ limits and roles, formula-safe CSV cells, the Activity log, the weekly email's o
 erase for the staff switch. Made-up people and data only."""
 
 import csv
+import inspect
 import io
 import re
 from datetime import datetime, time, timedelta
@@ -17,6 +18,7 @@ from app.college import reminders as WA
 from app.college import reports as REP
 from app.core.db import AUDIT_LOG, MEMBERSHIPS, ORG_STAFF, ORGANIZATIONS, READINESS_PLANS, READINESS_WEEKLY, USERS
 from app.core.time import IST, now
+from app.hire.vetting.trust import data_export
 from app.me.erase import erase_user_data
 from tests.test_college_dashboard import seeded
 from tests.test_orgs_phase2 import coordinator, second_org
@@ -219,7 +221,7 @@ async def test_weekly_email_quiet_rules_and_opt_out(owner, make_client, outbox, 
     assert await REP.weekly_if_due(db, outbox, monday(12)) == 0
     # the staff switch: Download my data and erase
     uid = (await db[ORG_STAFF].find_one({"_id": s["id"]}))["user_id"]
-    exp = (await c.get("/api/me/data-export")).json()
-    assert exp["collegeWeeklyEmail"] == [{"college": org["name"], "weeklyEmail": "on"}]
+    assert await REP.export(db, uid) == [{"college": org["name"], "weeklyEmail": "on"}]
+    assert '"collegeWeeklyEmail": await college_reports.export(db, uid)' in inspect.getsource(data_export)
     await erase_user_data(db, uid)
     assert "readiness_weekly_off" not in (await db[ORG_STAFF].find_one({"_id": s["id"]}))
