@@ -2,8 +2,8 @@
 // what a college sees for this student (the five skill scores, Overall, points, activity streak and where points came
 // from), worked out on the server from things the student already does (GET /api/me/readiness, backend
 // app/college/readiness.py). One line says whether a college can see it: only while the student shares with it.
-// The plans area lists plans from the student's college (C3 catch-up plans, MyPlans.jsx). Nothing while loading, on an
-// error or in the preview build.
+// The plans area lists plans from the student's college: C3 catch-up plans (MyPlans.jsx) and C4 drive prep sprints
+// (SprintPlans.jsx); each part draws only its own kind. Nothing while loading, on an error or in the preview build.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../../lib/i18n';
@@ -12,6 +12,7 @@ import { http } from '../../services/http';
 import { IcTarget } from '../../components/icons';
 import { RD_SOURCE_NAME, rt } from './readinessStrings';
 import { PlanList } from './MyPlans';
+import { SprintPlansView } from './SprintPlans';
 import '../../styles/readiness.css';
 
 function Score({ name, score, label, testid, big = false }) {
@@ -61,7 +62,8 @@ export function ReadinessView({ d, lang = 'en' }) {
       </div>
       <div className="stack g4 rd-plans" data-testid="rd-plans">
         <strong className="small">{t('rd.plansTitle')}</strong>
-        <PlanList plans={d.plans} today={d.today} lang={lang} />
+        {d.plans?.some((p) => p.kind === 'sprint') && <SprintPlansView plans={d.plans} lang={lang} />}
+        {(!d.plans?.length || d.plans.some((p) => p.kind !== 'sprint')) && <PlanList plans={d.plans?.filter((p) => p.kind !== 'sprint')} today={d.today} lang={lang} />}
       </div>
       <details className="small" data-testid="rd-how">
         <summary><strong>{t('rd.how')}</strong></summary>

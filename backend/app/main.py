@@ -74,6 +74,7 @@ from app.college import readiness as college_readiness
 from app.college import reminders as college_reminders
 from app.college import report as college_report
 from app.college import reviews as college_reviews
+from app.college import sprints as college_sprints
 from app.companies import admin as company_admin
 from app.companies import applicants as company_applicants
 from app.companies import dashboard as company_dashboard
@@ -690,6 +691,8 @@ def create_app() -> FastAPI:
     app.include_router(college_readiness.me)  # /api/me/readiness (Plan C: my placement readiness card)
     app.include_router(college_atrisk.staff)  # /api/org/{org_id}/readiness/at-risk, remind, plans (Plan C, C3)
     app.include_router(college_plans.me)  # /api/me/readiness/plans (Plan C, C3: plans from my college)
+    app.include_router(college_sprints.staff)  # /api/org/{org_id}/sprints (Plan C: drive prep sprints)
+    app.include_router(college_sprints.me)  # /api/me/sprints (Plan C: my drive prep sprints, today's task)
     app.include_router(college_contests.staff)  # /api/org/{org_id}/college-contests (C4, Campus)
     app.include_router(college_contests.me)  # /api/me/college-contests (C4: the student side)
     app.include_router(college_autoapply.me)  # /api/me/college-auto-apply (the college default's card)

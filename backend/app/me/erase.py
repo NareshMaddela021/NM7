@@ -187,6 +187,9 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     from app.college import plans as readiness_plans
 
     out.update(await readiness_plans.erase(db, user_id))  # Plan C (C3): plans from my college, reminder emails log
+    from app.college import sprints as college_sprints
+
+    out.update(await college_sprints.erase(db, user_id))  # Plan C: drive prep sprints my college gave me
     from app.social import friends as social_friends
     from app.social import leaderboards as social_leaderboards
     from app.social import shares as social_shares

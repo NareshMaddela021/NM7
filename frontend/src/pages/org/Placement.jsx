@@ -7,10 +7,13 @@
 // "Showing" picker also chooses a batch and a department; group, batch and department are kept in the page address
 // (?group=&batch=&dept=) so a copied link opens the same view. Readiness follows all three, the resume parts the group.
 // Plan C (C3): under the readiness parts, the at-risk list (CollegeAtRisk.jsx): reminders, catch-up plans, student cards.
+// Plan C (C4): under them, Drive prep sprints (CollegeSprints.jsx); a new sprint starts from the group, batch and
+// department picked here.
 import WaReminders from './WaReminders';
 import { filtersFrom, readinessQuery, ReadinessView } from './CollegeReadiness';
 import { ct } from './collegeReadinessStrings';
 import AtRisk from './CollegeAtRisk';
+import CollegeSprints from './CollegeSprints';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Dialog, Spinner, useToast } from '../../components/ui';
@@ -320,6 +323,7 @@ export default function Placement({ base, role, canManage, billingUrl, wa, colle
       </div>
       {college !== false && <Readiness rd={rd} dept={dept} onDept={(v) => setFilter({ dept: v })} />}
       {college !== false && rd.data && <AtRisk base={base} filters={{ group, batch, dept }} />}
+      {college !== false && rd.data && <CollegeSprints base={base} filters={{ group, batch, dept }} options={o} links={college === true} />}
       <div className="pld-hero">{all.filter(([id]) => HERO.includes(id)).map(tile)}</div>
       <div className="pld-more">{all.filter(([id]) => !HERO.includes(id)).map(tile)}</div>
       {!d.insights ? (

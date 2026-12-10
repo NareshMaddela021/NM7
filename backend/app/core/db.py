@@ -267,6 +267,8 @@ READINESS_PLANS = (
     "readiness_plans"  # Plan C (C3+): plans a college assigned (kind catchup, C4 sprint), 14 days of tasks
 )
 READINESS_REMINDERS = "readiness_reminders"  # Plan C (C3): readiness reminder emails (who, which college, when, status)
+SPRINTS = "college_sprints"  # Plan C (C4): drive prep sprints, kind "sprint": company label, drive date, the day plan
+SPRINT_STUDENTS = "college_sprint_students"  # Plan C (C4), _id = sprint:user: who a sprint is assigned to
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
 SHARE_CARD_IMAGES = "share_card_images"  # Share cards: the rendered PNG per card and size (a cache, deleted with it)
@@ -515,6 +517,8 @@ COLLECTIONS = (
     READINESS_DAYS,
     READINESS_PLANS,
     READINESS_REMINDERS,
+    SPRINTS,
+    SPRINT_STUDENTS,
     BASICS_CHECKPOINTS,
     LESSON_PROGRESS,
     LESSON_OVERRIDES,
@@ -805,6 +809,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("user_id"),
         IndexModel("created_at"),
     ],
+    SPRINTS: [IndexModel([("org_id", ASCENDING), ("drive_date", ASCENDING)])],
+    SPRINT_STUDENTS: [IndexModel("user_id"), IndexModel("plan_id"), IndexModel("ends_at")],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),
         IndexModel([("day", ASCENDING), ("user_id", ASCENDING)]),  # per period across many people (leaderboards)

@@ -303,8 +303,10 @@ async def _claim(db, mid: str, t) -> Any:
     return prev if r.modified_count else False
 
 
-async def _has_plans(db, org_id: str, uids: list[str], today: str) -> set[str]:
-    q = {"org_id": org_id, "user_id": {"$in": uids}, **PL.active_q(today)}
+async def _has_plans(db, org_id: str, uids: list[str], today: str, kind: str | None = None) -> set[str]:
+    """Students with an active plan from this college; `kind` limits it to one kind of plan, so "one active plan per
+    student per college" holds per kind (a catch-up plan and a drive prep sprint can run side by side)."""
+    q = {"org_id": org_id, "user_id": {"$in": uids}, **PL.active_q(today, kind)}
     return set(await db[READINESS_PLANS].distinct("user_id", q))
 
 
@@ -497,7 +499,7 @@ async def assign_people(db, scope: Scope, o: dict[str, Any], people: list[dict[s
     skipped = {"hasPlan": 0, "overLimit": max(0, len(people) - MAX_SEND)}
     people = people[:MAX_SEND]
     uids = [p["user_id"] for p in people]
-    has = await _has_plans(db, o["_id"], uids, today) if uids else set()
+    has = await _has_plans(db, o["_id"], uids, today, "catchup") if uids else set()
     todo = [p for p in people if p["user_id"] not in has]
     skipped["hasPlan"] = len(people) - len(todo)
     tuids = [p["user_id"] for p in todo]
