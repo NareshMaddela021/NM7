@@ -149,7 +149,7 @@ export default function DesignPanel({ d, ds, set, setResume, applyPreset, setTit
       </Group>
 
       <Group title="Photo" open={false}>
-        {!d.showPhoto && <span className="xs faint">Your photo isn’t on the resume. Turn on “Show my photo on the resume too” in Personal Info to use these.</span>}
+        {!d.showPhoto && <span className="xs faint">Your photo isn’t on the resume. Turn on “Show photo on this resume” in Personal Info to use these.</span>}
         <Choice name="psh" label="Shape" value={ds.photoShape} onChange={(v) => set({ photoShape: v })} options={[['circle', 'Circle'], ['rounded', 'Rounded square'], ['square', 'Square']]} />
         <Slider id="ds-psz" label="Size" value={ds.photoSize} min={44} max={96} step={2} unit=" pt" onChange={(v) => set({ photoSize: v })} />
         <div className="row g8">{[['Small', 50], ['Medium', 62], ['Large', 80]].map(([l, v]) => <button key={l} type="button" className="chip" aria-pressed={ds.photoSize === v} style={{ minHeight: 32, fontSize: 12 }} onClick={() => set({ photoSize: v })}>{l}</button>)}</div>

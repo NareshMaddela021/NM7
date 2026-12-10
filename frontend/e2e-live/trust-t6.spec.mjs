@@ -64,7 +64,7 @@ async function workPrefs(page) {
   await card.getByTestId('wp-lang-Telugu').check();
   await card.getByTestId('wp-now').check();
   await card.getByTestId('wp-save').click();
-  await expect(page.getByText('Saved').first()).toBeVisible();
+  await expect(page.getByText('Saved', { exact: true }).first()).toBeVisible();
   // the location needs its own consent; the city is enough (never the exact place)
   const loc = card.getByTestId('wp-location');
   await expect(loc.getByTestId('wp-loc-consent')).toContainText('rounded to about 1 km');

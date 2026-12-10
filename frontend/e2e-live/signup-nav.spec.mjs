@@ -27,11 +27,21 @@ for (const [label, opts] of SIZES) {
       const bar = page.getByRole('banner');
       const join = bar.getByRole('link', { name: 'Create free account' });
       await expect(join).toBeVisible(); // on a phone too, without opening the menu
-      await expect(bar.getByRole('link', { name: 'Sign in' })).toBeVisible();
       await expect(join).toHaveAttribute('href', '/signup');
       const box = await join.boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(44);
       await noSideScroll(page);
+      if (label === 'phone') {
+        // under 400 px Sign in is the first item of the open menu; the bar keeps Create free account + the menu button
+        await expect(bar.getByRole('link', { name: 'Sign in' })).toBeHidden();
+        await bar.getByRole('button', { name: 'Open menu' }).click();
+        const menu = bar.getByRole('navigation', { name: 'Main' });
+        await expect(menu.getByRole('link').first()).toHaveText('Sign in');
+        await expect(bar.getByRole('link', { name: 'Sign in' })).toBeVisible();
+        await bar.getByRole('button', { name: 'Close menu' }).click();
+      } else {
+        await expect(bar.getByRole('link', { name: 'Sign in' })).toBeVisible();
+      }
       // other public pages use the same top bar
       await page.goto('/jobs');
       await expect(page.getByRole('banner').getByRole('link', { name: 'Create free account' })).toBeVisible();
@@ -110,7 +120,7 @@ for (const [label, opts] of SIZES) {
           // desktop: no bottom bar, the side menu is unchanged
           await expect(tabs).toBeHidden();
           await expect(side.getByRole('link', { name: 'My orders' })).toBeVisible();
-          await expect(side.getByRole('link', { name: 'Auto Apply' })).toBeVisible();
+          await expect(side.getByRole('link', { name: 'Auto Apply', exact: true })).toBeVisible(); // not Auto Apply results
           return;
         }
         await expect(tabs.getByRole('link')).toHaveText([/Home$/, /Auto Apply$/, /Resumes$/, /Jobs$/]);
@@ -119,7 +129,7 @@ for (const [label, opts] of SIZES) {
         await tabs.getByRole('button', { name: 'More' }).click();
         let more = page.getByRole('dialog', { name: 'More' });
         await expect(more.getByRole('link', { name: 'My orders' })).toBeVisible();
-        await expect(more.getByRole('link', { name: 'Auto Apply' })).toHaveCount(0);
+        await expect(more.getByRole('link', { name: 'Auto Apply', exact: true })).toHaveCount(0); // Auto Apply results is another link
         await more.getByRole('link', { name: 'My orders' }).click();
         await expect(page).toHaveURL(/\/me\/orders$/);
         await tabs.getByRole('link', { name: 'Auto Apply' }).click();
@@ -131,7 +141,7 @@ for (const [label, opts] of SIZES) {
         await expect(tabs.getByRole('link')).toHaveText([/Home$/, /Orders$/, /Resumes$/, /Jobs$/]);
         await tabs.getByRole('button', { name: 'More' }).click();
         more = page.getByRole('dialog', { name: 'More' });
-        await expect(more.getByRole('link', { name: 'Auto Apply' })).toBeVisible();
+        await expect(more.getByRole('link', { name: 'Auto Apply', exact: true })).toBeVisible();
         await expect(more.getByRole('link', { name: 'My orders' })).toHaveCount(0);
       } finally {
         seed('site-autoapply', 'on');

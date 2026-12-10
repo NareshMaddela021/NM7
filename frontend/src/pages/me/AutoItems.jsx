@@ -16,7 +16,7 @@ function JobLine({ it, t }) {
     <span className="mrow maa-line" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', minWidth: 0 }}>
       <span className="mavatar" aria-hidden="true">{(it.job.company || '?').slice(0, 1).toUpperCase()}</span>
       <span className="stack g4" style={{ minWidth: 0 }}>
-        {it.demo ? <strong style={{ overflowWrap: 'anywhere' }}>{it.job.title}</strong> : <Link to={`/jobs/${it.job.slug}`} style={{ fontWeight: 800, overflowWrap: 'anywhere' }}>{it.job.title}</Link>}
+        {it.demo ? <strong style={{ overflowWrap: 'anywhere' }}>{it.job.title}</strong> : <Link to={`/me/find-jobs/${it.job.slug}`} style={{ fontWeight: 800, overflowWrap: 'anywhere' }}>{it.job.title}</Link>}
         <span className="xs muted">{it.job.company}{it.score != null ? ` · ${t('jobs.match.pct', { n: it.score })}` : ''}</span>
       </span>
     </span>

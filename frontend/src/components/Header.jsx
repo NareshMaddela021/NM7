@@ -7,9 +7,10 @@ import { useProfilePhoto } from '../lib/profilePhoto';
 import { Icon } from './ui';
 
 
-export function Logo() {
+/** to: '/' (the public home) by default; the dashboard's top bar passes '/me' while someone is signed in (PR G). */
+export function Logo({ to = '/' }) {
   return (
-    <Link to="/" className="logo" aria-label={`${BRAND.name} home`}>
+    <Link to={to} className="logo" aria-label={to === '/me' ? `${BRAND.name}: my dashboard` : `${BRAND.name} home`} data-testid="logo">
       <b>Nm<mark>7</mark></b>
     </Link>
   );
@@ -119,7 +120,7 @@ export default function Header({ variant = 'public', left, right, labels, lang }
     <header className="site-header" data-variant={variant} data-menu={menu} lang="en">
       <div className="bar">
         {left}
-        <Logo />
+        <Logo to={variant === 'me' && user ? '/me' : '/'} />
 
         {variant === 'public' && (
           <span className="row g8 hdr-quick" lang={lang}>

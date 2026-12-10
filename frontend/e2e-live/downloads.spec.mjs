@@ -3,15 +3,13 @@
 // signed-in accounts download free while payments are off; with payments on (mocked) unpaid accounts see the
 // "Unlock downloads" pop-up and no file is made, and paying unlocks the download they clicked.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, asTestPerson, email, lastCode, login, seed, downloadThrough } from './helpers.mjs';
+import { API, PASSWORD, asTestPerson, email, lastCode, login, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 const api = (page, path) => page.evaluate(async ([base, p]) => (await fetch(`${base}${p}`, { credentials: 'include' })).json(), [API, path]);
 const preview = (page) => page.getByRole('article', { name: 'Resume preview' });
 
 async function openEditor(page) {
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(preview(page)).toBeVisible();
 }
 /** Counts files the browser saves. */

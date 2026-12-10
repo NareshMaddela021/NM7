@@ -47,9 +47,9 @@ for (const [label, opts] of SIZES) {
       await expect(page.getByText('Applied', { exact: true }).first()).toBeVisible();
       await expect(page.getByTestId('aa-applied')).toContainText(`Reporting Analyst ${tag}`);
       await expect(page.getByTestId('aa-need').filter({ hasText: `Reporting Analyst ${tag}` })).toHaveCount(0);
-      // My applications: labelled Auto
-      await page.goto('/me/jobs');
-      await expect(page.locator('article').filter({ hasText: `Autoco ${tag}` }).first().getByTestId('app-auto')).toHaveText('Auto');
+      // Auto Apply results (My applications, Auto Apply filter, since the menu split): labelled Auto
+      await page.goto('/me/jobs?by=auto');
+      await expect(page.getByRole('list', { name: 'Application board' }).locator('article').filter({ hasText: `Autoco ${tag}` }).first().getByTestId('app-auto')).toHaveText('Auto');
 
       // the company sees both, labelled Auto
       const cctx = await browser.newContext(opts);

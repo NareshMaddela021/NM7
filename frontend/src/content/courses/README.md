@@ -85,7 +85,7 @@ Lesson ids are `<course>-<chapter>-<n>`. `quiz` (per chapter) and `certificate` 
   "guess": { ... }, "reveal": [ ... ] }
 ```
 
-- `label`: `concept`, `result`, `guess` or `trap` (shown as Concept, Result, Your guess, Trap). `guess` goes with a
+- `label`: `concept`, `result`, `guess` or `mistake` (shown as Concept, Result, Your guess, Common mistake; the old key `trap` still loads as `mistake`). `guess` goes with a
   `guess` object, and every lesson has at least one Guess step.
 - `actions`: the step's new part, played in order. Arriving at a step shows the end of the step before it at once,
   then plays only these actions.
@@ -227,7 +227,7 @@ bar's "this way" count, and the stage.
             "trap": { "algo": "linearSearch", "input": { "...": "..." }, "variant": "noStop" } },
   "race": { "mine": "Stop at the match", "simple": "Check every box", "unit": "checks" },
   "code": { "plain": [["start", "Start at box 0"], [null, "..."]], "python": [], "java": [], "cpp": [], "javascript": [] },
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...", "run": "main",
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...", "run": "main",
                "trace": [0, 3], "reveal": [4, 5], "speed": "fast",
                "guess": { "question": "...", "options": ["4", "5"], "answer": 0, "right": "...", "wrong": "...",
                           "verify": { "var": "answer" } },
@@ -246,7 +246,7 @@ bar's "this way" count, and the stage.
 - Step `trace` / `reveal`: inclusive ranges of the run's snapshots (`frames` / `revealFrames` after the build). A Guess
   plays `trace`, waits for the answer, then plays `reveal`. `verify` says which tracker value (or `checks`) in the last
   revealed snapshot is the right option; the test checks it. `speed: "fast"` plays a long step quicker.
-- Every lesson has a Guess step and a Trap step. A Trap step plays a classic-bug variant of the recorder (its `run`)
+- Every lesson has a Guess step and a Common mistake step. A Common mistake step plays a classic-bug variant of the recorder (its `run`)
   and may swap one code line for the buggy one in every view (`bug.key`, `nth` picks one of several lines with that key).
 - The cost step: `race` (big-input arguments for the recorder's `cost()`, filled with `mine` and `other`) and `where`
   (the "Where it's used" box), on exactly one step.
@@ -346,7 +346,7 @@ value, formula, arrow or tracker line on screen can never be wrong. The browser 
 { "id": "excel-2-3", "course": "excel", "chapter": 2, "n": 3, "title": "...", "minutes": 5, "topic": "references",
   "goal": "...", "scene": "excel", "level": "beginner", "video": null,
   "sheet": { "rows": [["Item", "Price", "Qty", "GST", "GST rate", 0.18], ["Laptop bag", 900, 2]], "fmt": {"F1": "0%"} },
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...",
                "do": [ {"type": "=B2*C2*F1", "in": "D2"}, {"explain": "D2"} ],
                "guess": { "question": "...", "options": ["=B3*C3*F1", "=B3*C3*F2"], "answer": 1, "right": "...", "wrong": "...",
                           "verify": { "cell": "D3", "as": "formula | value" } },
@@ -360,7 +360,7 @@ value, formula, arrow or tracker line on screen can never be wrong. The browser 
 ```
 
 - 4 to 9 steps; every lesson has a Guess step (its right option is checked against the recording: `verify.cell` in the
-  last snapshot of the step, its formula or its shown text), a Trap step and one step with `where` (Where it's used).
+  last snapshot of the step, its formula or its shown text), a Common mistake step and one step with `where` (Where it's used).
 - Try it (`ExcelTryIt.jsx` on `LiveSheet.jsx`): the student's formula goes in `cell` (it must start with `=` and read
   cells: a typed number or a formula with no reference is never right), Fill down / right to `fill` like the fill
   handle, and every result cell is compared with the solution's (`judge.js`). The test checks: the solution is right,
@@ -461,7 +461,7 @@ tasks, W3 chapters 7 to 9, the Hard tasks, the chapter quizzes, the certificate 
   "goal": "...", "scene": "web", "video": null,
   "newWords": ["millisecond", "connection", "round trip"],
   "nodes": ["browser", "dns", "server", "db"],
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...",
                "frames": [{ "address": { "text": "nm7.si/jobs", "lock": true }, "typing": true }],
                "guess": { "question": "...", "options": ["..."], "answer": 0, "right": "...", "wrong": "..." },
                "revealFrames": [{ "msg": { "from": "browser", "to": "dns", "label": "where is nm7.si?", "kind": "ask" } }] } ],
@@ -479,7 +479,7 @@ tasks, W3 chapters 7 to 9, the Hard tasks, the chapter quizzes, the certificate 
   one-frame `msg` that flies between two boxes and makes the box it reaches glow). Drawn by
   `src/pages/me/courses/WebScene.jsx`; reduced motion shows each frame's end at once, and on a phone the stage, the
   wire panel and the timing bar stack.
-- Every lesson has a Guess step and a Trap step, 2 to 4 key points, a Try it on the request tester and 3 practice tasks.
+- Every lesson has a Guess step and a Common mistake step, 2 to 4 key points, a Try it on the request tester and 3 practice tasks.
 - `mcqs`: optional links to existing Aptitude questions (Networking and security) only; never new questions here.
 
 ## New words and the "from zero" glossary
@@ -558,8 +558,8 @@ Number basics. A lesson is plain JSON in `aptitude/lessons/` with `"scene": "apt
   `play: { "<path>": [from, to, by?] }` animates one value, a Guess has `verify` (the scene value its answer must
   equal, checked in tests) and `reveal: { view?, play? }`, `shortcut: { name, args, short, long }` opens the Shortcut
   vs long way panel (both ways are worked out by the method and must agree), `where: [...]` is Where it's used.
-  A step with `"label": "trap"` is shown to the student as Common mistake (`APT_PLAYER.labels`); the key stays `trap`
-  so the lessons run on the shared lesson page.
+  A step with `"label": "mistake"` is shown to the student as Common mistake (the shared step labels; the old key
+  `trap` still loads as `mistake`).
 - **Scenes** (`lib/lessons/apt/scenes/*.js`, drawn by `pages/me/courses/apt/scenes/*Views.jsx`): bars, ratio,
   change, numbers (multiples, factors, groups, cycle, digits, area, grid), levels, ages, alligation, wall, tank, move,
   money, count, family, compass, seats, chart. Every number shown is computed from the view's data.
@@ -577,3 +577,81 @@ Number basics. A lesson is plain JSON in `aptitude/lessons/` with `"scene": "apt
 
 New scenes and methods are new files: both folders are loaded with `import.meta.glob`, so the shared engine is not
 edited.
+
+# AI basics for everyone (course `ai`)
+
+Same lesson page, flow and server rules as SQL and DSA (Step through, Try it, Practise, hidden Video slot, Key points,
+5 points once, streaks, the lesson done only once a practice item is solved). 8 chapters, 34 planned lessons in
+`ai/course.json`: the plan's Chapter 0 to 7 show as chapters 1 to 8 (ids `ai-1-1` to `ai-8-3`), so the reference
+lesson, Predicting the next word (the plan's Ch1 lesson 1), is `ai-2-1`. I1 has chapters 1 to 4 (the plan's 0 to 3,
+18 lessons); I2 adds chapters 5 to 8 (16 lessons: AI at work, safety and ethics, beyond chat, interview questions), the
+8 chapter quizzes (`ai/quizzes/ai-q1` to `ai-q8`, keys only in `backend/app/lessons/quiz_keys.json`) and the
+certificate (every lesson and every chapter quiz; on the Job Profile only if the student turns it on), in the SQL
+format above. The course is now complete (34 of 34).
+
+**No AI calls per student.** Every scene, next-word chance, chat reply, workbench answer and check is pre-written
+lesson data. Nothing in the course calls a model or any outside service, so it costs nothing to run
+(`lib/lessons/ai/aiLessons.test.js` checks the course code for it).
+
+| What | Where |
+|---|---|
+| Plan, glossary | `ai/course.json`, `ai/glossary.json` (each term: `term`, `forms`, `means`, the `lesson` that introduces it) |
+| Lessons | `ai/lessons/<id>.json` (`"scene": "ai"`) |
+| Scene frames, Try it judges | `src/lib/lessons/ai/play.js` (+ `play.test.js`) |
+| New words, the order check | `src/lib/lessons/ai/glossary.js`, `aiLessons.test.js` |
+| Page words (English, Telugu and Hindi drafts) | `src/lib/lessons/ai/strings.js` (merged into `strings.js`) |
+| Pages | `AiScene.jsx` (scenes and New words), `AiTryIt.jsx`, `styles/aicourse.css` |
+| Server | `catalog.py` I1 and I2 blocks (`LESSONS["ai"]`, `PRACTICE`, `PRACTICE_STORE["ai"]`, `QUIZZES["ai"]`); `router.finish` checks `aptitude_answers` |
+| Connections (I2) | `ai/links.json` + `src/lib/lessons/ai/links.js`: AI literacy questions show Learn it (`AiLinks.jsx`, Aptitude page), the resume and interview prep pages suggest `ai-5-4` and `ai-5-5`, prompt tasks link their lessons |
+| Elsewhere (I2) | `lib/lessons/links.js` (Home Continue follows the latest lesson in SQL or AI, Start card offers AI too, AI Engineer path tasks), Daily practice and the coordinator Practice page name the course, Admin Courses previews AI Try it answers (`ai/admin.js`) |
+| Prompt practice (I2) | 60 tasks in `src/content/prompts/tasks.json` (no answers), keys in `backend/app/seek/prompt_keys.json`, marked by `app/seek/prompts.py`; page `pages/me/practice/PromptPractice.jsx` at `/me/practice/prompts`. 2 points once per task. New stored data `prompt_answers`: retention 3 years, erased with the account, in Download my data |
+
+## An AI lesson file
+
+```json
+{ "id": "ai-2-1", "course": "ai", "chapter": 2, "n": 1, "title": "...", "minutes": 5, "topic": "ai-literacy",
+  "goal": "...", "scene": "ai", "level": "beginner", "video": null, "newWords": ["predict"],
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...", "scene": { "type": "predict", "...": "..." },
+               "guess": { "question": "...", "options": ["..."], "answer": 1, "right": "...", "wrong": "..." },
+               "where": ["the Where it's used box: exactly one step"] } ],
+  "recap": ["..."], "keyPoints": ["2 to 4"], "tryIt": { "type": "nextWord", "...": "..." },
+  "practice": ["apt-ai-literacy-e1", "apt-ai-literacy-m15", "apt-ai-literacy-e10"] }
+```
+
+- 4 to 8 steps, at least one Guess and one Common mistake step (`"label": "mistake"`, shown as Common mistake by
+  `AI_PLAYER.labels`), one step with `where`.
+- `newWords`: exactly the glossary terms whose `lesson` is this lesson, in glossary order; shown as New words under the
+  title with their meanings.
+- **Order from zero** (the glossary-order test): no lesson text (steps, scenes, Guess, Where it's used, key points,
+  recap, Try it, the New words meanings) and no chapter quiz uses a glossary term, or one of its `forms` (whole words,
+  any case), before the lesson that introduces it. `ALLOW` in `aiLessons.test.js` is the short list of deliberate
+  exceptions, each with its reason (it fails when an entry is no longer needed).
+- `practice`: 3 different existing Placement aptitude AI literacy questions (`content/aptitude/questions/ai-literacy.json`);
+  Practise opens them at `/me/practice/aptitude/ai-literacy?q=<id>`, and a right answer there (`aptitude_answers`
+  `solved`) is what `POST /done` checks.
+
+## Scenes (`step.scene`)
+
+| type | fields | what you see |
+|---|---|---|
+| `keyboard` | `typed`, `suggest: [3]`, `pick`, `next?` | a phone keyboard: the suggestion row, the picked one lights, then it is added |
+| `predict` | `text`, `rounds: [{bars: [[word, chance, label?]], pick?}]`, `loop?`, `then?`, `wrong?`, `note?` | the text box's word chips, the LLM box pulsing while it scores, the chance bars growing (top highlighted, picked outlined), the word added; `loop` lights read, score, pick, add; `pick: null` stops after the bars; `then` adds more words; `wrong` words are red |
+| `generate` | `prompt`, `words`, `wrong?: [index]`, `loop?`, `note?` | the ask, then the answer word by word |
+| `chat` | `msgs: [{from: you \| them \| ai, who?, text, wrong?: [phrase]}]`, `note?` | chat bubbles one at a time (an AI reply pulses first); wrong phrases red |
+| `compare` | `left` / `right`: `{title, lines, tone?}`, `note?` | two columns, left then right, line by line |
+| `tokens` | `text`, `pieces`, `note?` | the text cut into token chips, then the count |
+| `cards` | `title?`, `items: [{text, tag?, tone?}]`, `note?` | cards one at a time, then their tags |
+
+`note` is `{text, tone: ok | bad | info}`. A Guess step stops at the scene's gate (predict: bars grown, nothing picked;
+chat: before the last message; compare: after the left column; tokens: before the count; cards: before the tags;
+keyboard and generate: at the start; `hold: <frame>` overrides) and plays the rest after the answer. Every chance set
+sums to 100, highest first (the test checks it).
+
+## Try it (`tryIt.type`)
+
+- `nextWord` (Think like an LLM): `rounds: [{text, options, bars, why}]`, `pass: 2` of 3. After each pick the chances
+  (top highlighted, my pick outlined) and the why.
+- `findFact`: `ask?`, `sentences: [{text, made?, why?}]` (exactly one `made`), `why`, `hint?`. Tap the made-up part.
+- `workbench` (the prompt workbench): `start: {prompt, answer}`, `steps: [{question?, options: [{text, good?, why,
+  prompt?, answer?}]}]` (one `good` per step, with the better pre-written prompt and answer it reveals).
+- `sort` (card sorting, e.g. safe or not safe to paste): `bins: [2 names]`, `cards: [{text, bin: 0 | 1, why}]`.

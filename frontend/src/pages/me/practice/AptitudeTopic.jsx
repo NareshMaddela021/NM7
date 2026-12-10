@@ -7,7 +7,7 @@
 // first-practice note (PracticeShare), and a Share button only on the first right answer to that question.
 // nm7 Courses A3: a topic with live Aptitude, visually lessons shows See how it works, and a question links
 // Review: <lesson> (the lesson on its idea), suggested in a note after a wrong answer.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcClock, IcHelp, IcRefresh, IcX } from '../../../components/icons';
@@ -20,6 +20,9 @@ import PracticeShare, { FirstSolveShare } from '../../../components/PracticeShar
 import { aptReviewLesson, mcqLesson } from '../../../lib/lessons/links'; // E3: an MS Office MCQ's Excel lesson (live ones only)
 import { ReviewLesson, TopicLessons } from '../courses/LessonLinks';
 import '../../../styles/practice.css';
+
+// nm7 Courses I2: an AI literacy question links the AI basics lessons that teach it (loaded only on that topic)
+const AiQuestionLessons = lazy(() => import('../courses/AiLinks').then((m) => ({ default: m.AiQuestionLessons })));
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
 
@@ -85,6 +88,7 @@ function Practice({ q, list, passages, answer, onRecord, index, count, onMove, s
           <Explain q={q} chosen={chosen} />
           <ReviewLesson lesson={mcqLesson(q.id)} testid="ap-review-link" />
           <Similar q={q} list={list} />
+          {q.topic === 'ai-literacy' && <Suspense fallback={null}><AiQuestionLessons qid={q.id} /></Suspense>}
         </div>
       )}
       <div className="px-nav">

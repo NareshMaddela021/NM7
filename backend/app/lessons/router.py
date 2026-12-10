@@ -8,7 +8,8 @@
   POST /api/me/lessons/{lesson}/done {tries}   a lesson finished: Step through to the end and Try it right (the
                                           page decides, like any practice answer judged in the browser), then at
                                           least 1 of the lesson's 3 Practise problems solved: that is checked here
-                                          (coding_progress solved for one of catalog.PRACTICE[lesson]; 409
+                                          (coding_progress solved for one of catalog.PRACTICE[lesson], aptitude_answers
+                                          for AI basics; 409
                                           practice_first otherwise, the first time only). The first time
                                           gives 5 practice points (app/seek/points.py on_lesson: source "lesson",
                                           one award per lesson ever) and counts as an activity for the streak and the
@@ -160,8 +161,8 @@ async def solved_practice(db, uid: str, lesson: str) -> bool:
     """At least one of the lesson's Practise problems is solved (the SQL problem page's accepted submit sets
     coding_progress.solved, app/seek/coding.py; an Excel lesson's tasks are in excel_tasks, app/lessons/excel.py; for
     How the web works and APIs, an API practice task checked on the server sets api_practice.solved,
-    app/practice_api/router.py). Aptitude, visually's Practise questions are Placement aptitude questions: solved once
-    answered right there (aptitude_answers.solved, app/seek/aptitude.py)."""
+    app/practice_api/router.py). Aptitude, visually's and AI basics' Practise questions are Placement aptitude
+    questions: solved once answered right there (aptitude_answers.solved, app/seek/aptitude.py)."""
     course = C.course_of(lesson) or ""
     if course == "excel":
         return bool(await X.solved_ids(db, uid, C.PRACTICE.get(lesson, ())))
