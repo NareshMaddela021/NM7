@@ -280,7 +280,13 @@ async def test_role_access_and_other_orgs(owner, make_client, outbox, db):
     assert (await make_client().get(f"/api/hiring-drive/{token}")).status_code == 404
 
 
-async def test_download_my_data_erase_and_retention(owner, make_client, outbox, db):
+async def test_download_my_data_erase_and_retention(owner, make_client, outbox, db, monkeypatch):
+    from app.hire.vetting import access
+
+    async def public(db):
+        return {"public": True, "testers": []}
+
+    monkeypatch.setattr(access, "settings", public)  # Download my data sits behind the vetting switch
     org, who, d, token, co = await posted(owner, make_client, outbox, db)
     s0, mid, uid = who["s0"]
     await s0.post(f"/api/me/hiring-drives/{d['id']}/opt-in")
