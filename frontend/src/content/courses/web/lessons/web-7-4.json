@@ -1,0 +1,254 @@
+{
+ "id": "web-7-4",
+ "course": "web",
+ "chapter": 7,
+ "n": 4,
+ "title": "Fewer requests",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "Why fewer, smaller requests make a page faster: bundles, minified files and lazy loading.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "bundle",
+  "minify",
+  "lazy loading"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Each request has a cost",
+   "text": "Every request pays for the trip: headers out, a wait, a response back. Fifty small files can be slower than three bigger ones, even when the total size is the same.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /a.js",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /b.js",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /c.js",
+      "kind": "ask"
+     }
+    },
+    {
+     "notes": {
+      "browser": "50 small files"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Join them: a bundle",
+   "text": "Before a website goes live, a tool joins many JavaScript files into one bundle, and many CSS files into one. Fifty requests become two or three.",
+   "frames": [
+    {
+     "notes": {
+      "browser": null
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /app.js (bundle)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "app.js (all 50 files)",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Shrink them: minify",
+   "text": "To minify a file is to remove what only people need: spaces, new lines and comments, with long names made short. The browser runs it the same way, and there is less to send.",
+   "frames": [
+    {
+     "wire": {
+      "response": "HTTP/1.1 200 OK\nContent-Type: text/javascript\n\nfunction a(b){return b*2}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Not on screen yet",
+   "text": "A page has 40 images, but only 4 fit on the screen until you scroll.",
+   "frames": [],
+   "guess": {
+    "question": "Which images should the browser get first?",
+    "options": [
+     "All 40 at once",
+     "Only the 4 on screen, the rest as you scroll",
+     "None until you click"
+    ],
+    "answer": 1,
+    "right": "That is lazy loading: get what is on screen first, and the rest when the person scrolls near it.",
+    "wrong": "Getting all 40 slows the first view. Lazy loading gets the 4 on screen first and the rest as you scroll."
+   }
+  },
+  {
+   "label": "result",
+   "title": "Lazy loading",
+   "text": "With lazy loading the page asks for the first 4 images now. As you scroll, it asks for the next ones just before they come on screen. Many people never scroll to the end, so those images are never downloaded.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET 4 images",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "4 images",
+      "kind": "ok"
+     }
+    },
+    {
+     "page": {
+      "kind": "cards",
+      "items": [
+       {
+        "title": "Data analyst",
+        "meta": "Brightleaf Analytics, Hyderabad"
+       },
+       {
+        "title": "Frontend developer",
+        "meta": "Pixelnest Labs, Bengaluru"
+       }
+      ]
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "scrolled: GET 4 more",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: one request per item",
+   "text": "A page that shows 20 students and then asks for each student's applications one by one sends 21 requests. Ask once for the data you need, like /api/students/1/applications for one student's whole list.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/applications/1",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/applications/2",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/applications/3",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "browser": "21 requests for one page"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Every request costs a trip.",
+  "Bundle and minify files before going live.",
+  "Lazy loading waits until something is about to be seen."
+ ],
+ "keyPoints": [
+  "Bundle: many files joined into one.",
+  "Minify: the same code in fewer characters.",
+  "Lazy loading: what is on screen comes first.",
+  "Ask for a list in one request, not item by item."
+ ],
+ "tryIt": {
+  "task": "Get all of student 1's applications in one request, not one by one: use /api/students/1/applications.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/applications/1",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/students/1/applications",
+   "status": 200,
+   "body": {
+    "each": {
+     "studentId": 1
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "path": "^/api/applications/\\d+$"
+    },
+    "text": "That is one application at a time. Ask for the student's whole list: /api/students/1/applications."
+   },
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "Check the path: students, then the id 1, then applications."
+   }
+  ],
+  "hint": "The path is /api/students/1/applications",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/students/1/applications",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-h9",
+  "api-h6",
+  "api-h31"
+ ]
+}

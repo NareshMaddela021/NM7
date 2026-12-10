@@ -146,6 +146,7 @@ const MeApiTask = lazy(() => import('./pages/me/practice/ApiPractice').then((m) 
 const MePractice = lazy(() => import('./pages/me/MePractice'));
 const MeAptitude = lazy(() => import('./pages/me/practice/AptitudeHome')); // Placement aptitude: topics
 const MeAptitudeTopic = lazy(() => import('./pages/me/practice/AptitudeTopic'));
+const MePromptPractice = lazy(() => import('./pages/me/practice/PromptPractice')); // Prompt practice (Courses I2)
 const MeAptitudeTest = lazy(() => import('./pages/me/practice/AptitudeTest'));
 const MeEssays = lazy(() => import('./pages/me/practice/EssayHome')); // Written English: essay topics, my essays
 const MeEssayWrite = lazy(() => import('./pages/me/practice/EssayWrite'));
@@ -619,6 +620,8 @@ export default function App() {
           <Route path="practice/aptitude/essay/:id" element={<MeEssayView />} />
           <Route path="practice/aptitude/test" element={<MeAptitudeTest />} />
           <Route path="practice/aptitude/:topic" element={<MeAptitudeTopic />} />
+          <Route path="practice/prompts" element={<MePromptPractice />} />
+          <Route path="practice/prompts/:id" element={<MePromptPractice />} />
           <Route path="practice/daily" element={<MeDaily />} />
           <Route path="practice/leaderboard" element={<MeLeaderboard />} />
           <Route path="practice/college-contests" element={<MeCollegeContests />} />
