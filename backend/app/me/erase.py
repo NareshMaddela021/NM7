@@ -194,6 +194,9 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     from app.college import sprints as college_sprints
 
     out.update(await college_sprints.erase(db, user_id))  # Plan C: drive prep sprints my college gave me
+    from app.college import hiring_drives as college_hiring_drives
+
+    out.update(await college_hiring_drives.erase(db, user_id))  # PR H: hiring drives I opted in to
     from app.college import testhall as college_test_hall
 
     out.update(await college_test_hall.erase(db, user_id))  # PR T: my test hall attempts and events
@@ -308,7 +311,8 @@ async def erase_account(db: AsyncDatabase, user_id: str) -> dict[str, int]:
         {"user_id": user_id},
         {
             "$set": {"status": "removed", "email": "", "email_lc": f"{tag}@deleted.invalid", "user_id": None},
-            "$unset": {"readiness_weekly_off": ""},  # Plan C (C5): my weekly readiness email choice
+            # Plan C (C5): my weekly readiness email choice; PR D: my departments, name and permission switches
+            "$unset": {"readiness_weekly_off": "", "departments": "", "perms": "", "name": ""},
         },
     )
     await db[USERS].update_one(

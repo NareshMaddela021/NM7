@@ -16,6 +16,7 @@ from app.audit import audit
 from app.auth.sessions import client_ip
 from app.core.db import MEMBERSHIPS, ORG_GROUPS, ORGANIZATIONS, USERS
 from app.core.time import IST
+from app.orgs import coord
 from app.orgs.placement import BRANCH_FIELD
 from app.orgs.scope import NOT_FOUND, Scope, require_feature
 from app.orgs.service import roll_key
@@ -36,6 +37,8 @@ async def scoped_groups(db, scope: Scope, group_ids: list[str] | None = None) ->
     if scope.group_ids is not None:
         q["_id"] = {"$in": scope.group_ids}
     groups = await db[ORG_GROUPS].find(q).to_list(None)
+    if scope.departments is not None:  # PR D: members_of keeps only the coordinator's departments (app/orgs/coord.py)
+        groups = [{**g, "_depts": list(scope.departments)} for g in groups]
     if group_ids is None:
         return groups
     by = {g["_id"]: g for g in groups}
@@ -70,6 +73,8 @@ async def members_of(db, groups: list[dict[str, Any]], ids: list[str] | None = N
         defs = g.get("custom_fields", [])
         vals = m.get("field_values") or {}
         rk, bk = roll_key(defs), branch_key(defs)
+        if not coord.in_departments(g.get("_depts"), vals.get(bk, "") if bk else ""):
+            continue  # PR D: another department's student (a department coordinator's scoped_groups)
         out.append(
             {
                 "id": m["_id"],

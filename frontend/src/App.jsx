@@ -197,6 +197,7 @@ const meShare = () => import('./pages/me/MeShare');
 const MeShare = named(meShare, 'default');
 const RecruiterPortal = lazy(() => import('./pages/recruit/RecruiterPortal')); // /recruiter/<token>: college recruiter invites
 const RecruiterHome = lazy(() => import('./pages/recruit/RecruiterHome')); // /recruiter, /recruiter/drives: recruiter accounts
+const CompanyDrive = lazy(() => import('./pages/recruit/CompanyDrive')); // /recruiter/drive/<token>: a college's hiring drive (PR H)
 const ShareRoute = lazy(() => import('./pages/recruit/Recruiter')); // /r/<name> resume links and /r/<token> recruiter links
 const MeLaunch = lazy(() => import('./pages/me/MeLaunch'));
 const meMoney = () => import('./pages/me/MeMoney');
@@ -704,6 +705,7 @@ export default function App() {
         <Route path="/s/:code" element={<ShareCardPage />} />
         <Route path="/recruiter" element={<RecruiterHome />} />
         <Route path="/recruiter/drives" element={<RecruiterHome />} />
+        <Route path="/recruiter/drive/:token" element={<CompanyDrive />} />
         <Route path="/recruiter/:token" element={<RecruiterPortal />} />
         <Route path="/join/:code" element={<Join />} />
         <Route path="/college-invite/:token" element={<CollegeInviteJoin />} />

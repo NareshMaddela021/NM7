@@ -73,6 +73,7 @@ from app.core.db import (
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
+from app.orgs import coord
 from app.orgs.scope import ACTIONS, NOT_FOUND, OrgScope, Scope, features_of
 from app.seek import points_rules as P
 from app.trust import retention as RT
@@ -224,6 +225,8 @@ async def _sprint(db, scope: Scope, sprint_id: str) -> dict[str, Any]:
         raise NOT_FOUND
     if scope.group_ids is not None and not set(s["group_ids"]) & set(scope.group_ids):
         raise NOT_FOUND
+    if not coord.sees_dept(scope, s.get("dept")):  # PR D: another department's sprint
+        raise NOT_FOUND
     return s
 
 
@@ -231,10 +234,17 @@ def _writable(scope: Scope, s: dict[str, Any]) -> None:
     scope.require("manage")
     if scope.group_ids is not None and not set(s["group_ids"]) <= set(scope.group_ids):
         raise ApiError(403, "some_groups", "This sprint includes groups you don’t manage. Ask your Owner to change it.")
+    if not coord.owns_dept(scope, s.get("dept")):
+        raise ApiError(403, "dept_outside", "This sprint includes departments you don’t manage. Ask your Owner.")
+    if s.get("pack"):
+        coord.require(scope, "tests")  # a prep pack assign needs the "assign prep packs" switch
 
 
 async def _audience(db, scope: Scope, body: SprintIn) -> tuple[list[dict[str, Any]], list[str]]:
     """(the consenting students the sprint goes to, its group ids). Unknown group or outside the limit: 404."""
+    coord.require_dept(scope, body.dept)  # PR D: a department coordinator assigns only to one of their departments
+    if body.pack:
+        coord.require(scope, "tests")  # assigning a company prep pack
     groups = await scoped_groups(db, scope, [body.group] if body.group else None)
     people = D.apply_filters(await RD.consenting_students(db, scope, [body.group] if body.group else None),
                              body.batch, body.dept)  # fmt: skip
@@ -341,6 +351,7 @@ async def list_sprints(db: DB, scope: OrgScope) -> dict[str, Any]:
     if scope.group_ids is not None:
         q["group_ids"] = {"$in": scope.group_ids}
     docs = await db[SPRINTS].find(q).sort("drive_date", -1).limit(MAX_SPRINTS).to_list(None)
+    docs = [s for s in docs if coord.sees_dept(scope, s.get("dept"))]  # PR D: a coordinator's departments
     people = {p["user_id"]: p for p in await RD.consenting_students(db, scope)}
     assigned = await _assigned(db, [s["_id"] for s in docs], set(people))
     started = [s for s in docs if s["start"] <= today]
@@ -360,7 +371,7 @@ async def list_sprints(db: DB, scope: OrgScope) -> dict[str, Any]:
 
 
 def _can_manage(scope: Scope) -> bool:
-    return "manage" in ACTIONS[scope.role]
+    return "manage" in ACTIONS[scope.role] and scope.can("plans")
 
 
 @staff.get("/plan")

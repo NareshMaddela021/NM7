@@ -260,7 +260,7 @@ function Readiness({ rd, dept, onDept }) {
  * The placement dashboard. `base`: /api/org/<id> (staff or Nm7). `billingUrl`: where an Owner upgrades (portal only).
  * `college`: false hides the readiness parts (not a college or institute); unknown (Nm7's console) asks the server.
  */
-export default function Placement({ base, role, canManage, billingUrl, wa, college }) {
+export default function Placement({ base, role, canManage, billingUrl, wa, college, deptLimited }) {
   const [params, setParams] = useSearchParams();
   const { group, batch, dept } = filtersFrom(params);
   const setFilter = (changes) => setParams((prev) => {
@@ -355,7 +355,7 @@ export default function Placement({ base, role, canManage, billingUrl, wa, colle
             <BarChart title="Weekly progress (last 8 weeks)" data={weekly} series={[{ key: 'joined', label: 'Joined', color: '#0d9488' }, { key: 'updated', label: 'Updated a resume', color: 'var(--viz-2)' }, { key: 'ready', label: 'Marked Ready', color: 'var(--viz-3)' }]} height={160} />
           </div>
           <MissingTabs base={base} d={d} group={group} role={role} onChange={reload} wa={wa} />
-          {groups.length > 0 && <RollList base={base} groups={groups} canManage={canManage && role !== 'viewer'} onChange={reload} />}
+          {groups.length > 0 && !deptLimited && <RollList base={base} groups={groups} canManage={canManage && role !== 'viewer'} onChange={reload} />}
         </>
       )}
     </div>

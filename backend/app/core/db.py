@@ -279,6 +279,8 @@ SPRINT_STUDENTS = "college_sprint_students"  # Plan C (C4), _id = sprint:user: w
 PREP_PACKS = "prep_packs"  # Company prep packs: Admin's changes to a pack (pattern, last checked, hidden), _id = pack
 PREP_CHECKLIST = "prep_checklist"  # Company prep packs, _id = user:pack: the checklist items the student ticked
 READINESS_WEEKLY = "readiness_weekly"  # Plan C (C5), _id = org:ISO week: the college's Monday email (counts only)
+HIRING_DRIVES = "hiring_drives"  # PR H: college hiring drives (company, role, contact email, post, rounds)
+HIRING_DRIVE_STUDENTS = "hiring_drive_students"  # PR H, _id = drive:user: opt-in, shared with the company, stage
 PROMPT_CHALLENGES = "prompt_challenges"  # nm7 Practice, _id = user:challenge: best score, its tokens and prompt
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
@@ -538,6 +540,8 @@ COLLECTIONS = (
     PREP_PACKS,
     PREP_CHECKLIST,
     READINESS_WEEKLY,
+    HIRING_DRIVES,
+    HIRING_DRIVE_STUDENTS,
     BASICS_CHECKPOINTS,
     LESSON_PROGRESS,
     LESSON_OVERRIDES,
@@ -847,6 +851,12 @@ INDEXES: dict[str, list[IndexModel]] = {
     SPRINT_STUDENTS: [IndexModel("user_id"), IndexModel("plan_id"), IndexModel("ends_at")],
     PREP_CHECKLIST: [IndexModel("user_id"), IndexModel("updated_at")],
     READINESS_WEEKLY: [IndexModel([("week", ASCENDING), ("org_id", ASCENDING)]), IndexModel("created_at")],
+    HIRING_DRIVES: [
+        IndexModel([("org_id", ASCENDING), ("created_at", ASCENDING)]),
+        IndexModel("token_hash"),
+        IndexModel([("org_id", ASCENDING), ("status", ASCENDING), ("post.drive_date", ASCENDING)]),
+    ],  # fmt: skip
+    HIRING_DRIVE_STUDENTS: [IndexModel("drive_id"), IndexModel("user_id"), IndexModel("ends_at")],
     PROMPT_CHALLENGES: [
         IndexModel("user_id"),
         IndexModel([("challenge", ASCENDING), ("user_id", ASCENDING)]),  # a challenge's board (one college at a time)
