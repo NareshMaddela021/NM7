@@ -121,7 +121,7 @@ async def test_setup_totals_publish_email_only_and_consent(owner, make_client, o
     assert (await owner.post(base(oid), json=body(minutes=500))).status_code == 422
     sql = (await owner.post(base(oid), json=body(sections=[{"key": "sql", "count": 1, "level": "easy"}]))).json()
     r = await owner.post(f"{base(oid)}/{sql['id']}/publish")
-    assert r.status_code == 422 and r.json()["code"] == "bank"  # no finished SQL contest in this database
+    assert r.status_code == 422 and r.json()["error"]["code"] == "bank"  # no finished SQL contest in this database
     # the preview: a sample paper without answers
     pv = (await owner.get(f"{base(oid)}/{t['id']}/preview")).json()
     assert len(pv["paper"]) == 3 and "answer" not in pv["paper"][0]["items"][0]
@@ -186,14 +186,14 @@ async def test_each_student_own_paper_timing_late_answers_and_one_attempt(owner,
     await db[TEST_HALL_ATTEMPTS].update_one({"_id": f"{tid}:{uids[0]}"},
                                             {"$set": {"deadline": now() - timedelta(seconds=10)}})  # fmt: skip
     r = await s0.put(f"/api/me/college-tests/{tid}/answers", json={"section": 0, "index": 5, "choice": 1})
-    assert r.status_code == 409 and r.json()["code"] == "time_over"
+    assert r.status_code == 409 and r.json()["error"]["code"] == "time_over"
     a0 = await db[TEST_HALL_ATTEMPTS].find_one({"_id": f"{tid}:{uids[0]}"})
     assert a0["status"] == "submitted" and a0["submitted_by"] == "time" and "0:5" not in a0["answers"]
     assert a0["result"]["sections"][0]["score"] == 3 and a0["result"]["sections"][2]["score"] > 0
     v = (await s0.get(f"/api/me/college-tests/{tid}")).json()
     assert v["status"] == "submitted" and "result" not in v  # show score is off and scores aren't shared yet
     r = await s0.post(f"/api/me/college-tests/{tid}/start", json={"agree": True})
-    assert r.status_code == 409 and r.json()["code"] == "one_attempt"
+    assert r.status_code == 409 and r.json()["error"]["code"] == "one_attempt"
     # the automation pass submits a running attempt nobody opens
     await db[TEST_HALL_ATTEMPTS].update_one({"_id": f"{tid}:{uids[1]}"},
                                             {"$set": {"deadline": now() - timedelta(minutes=1)}})  # fmt: skip
