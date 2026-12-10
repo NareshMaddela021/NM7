@@ -27,6 +27,7 @@ import { planBanners } from '../../lib/orgBilling';
 import RecruiterFeedback from './RecruiterFeedback';
 import CollegeAutoApply from './CollegeAutoApply';
 import StudentPractice, { showsPractice } from './StudentPractice';
+import { PlanSeats, allowedPage } from './CoordinatorAccess';
 // Profile setup P3: the college's setup checklist on My groups and Dashboard (its own small chunk)
 const TeamChecklist = lazy(() => import('../me/TeamChecklist'));
 // PR T: the college test hall (its own chunk)
@@ -100,8 +101,8 @@ export function PortalLayout() {
     [['', 'My groups', <IcUsers key="i" />], ['/dashboard', 'Dashboard', <IcGrid key="i" />], ['/resumes', 'Shared resumes', <IcFile key="i" />], ...(showsPractice(st.data) ? [['/student-practice', 'Student practice', <IcChart key="i" />]] : []), ...(['college', 'institute'].includes(st.data?.type) ? [['/test-hall', 'Test hall', <IcTarget key="i" />]] : [])],
     [...(f.drives ? [['/drives', 'Drives', <IcCalendar key="i" />]] : (['college', 'institute'].includes(st.data?.type) ? [['/practice', 'Coding practice', <IcEdit key="i" />]] : [])), ...(f.offers ? [['/offers', 'Offers', <IcMail key="i" />]] : []), ...(f.kiosk ? [['/kiosks', 'Kiosks', <IcPhone key="i" />]] : [])],
     [...(f.recruiterLinks ? [['/recruiters', 'Recruiter links', <IcLink key="i" />]] : []), ...(f.alumni ? [['/alumni', 'Alumni', <IcCap key="i" />]] : []), ...(f.facultyReview ? [['/reviewers', 'Reviewers', <IcEdit key="i" />]] : []), ...(f.branding ? [['/branding', 'Branding', <IcGlobe key="i" />]] : [])],
-    [...(owner ? [['/team', 'Team', <IcUser key="i" />], ['/billing', 'Billing', <IcWallet key="i" />]] : []), ['/activity', 'Activity', <IcClock key="i" />]],
-  ].filter((g) => g.length);
+    [...(owner ? [['/team', 'Team', <IcUser key="i" />]] : []), ...(allowedPage(st.data, '/billing') ? [['/billing', owner ? 'Billing' : 'Plan and seats', <IcWallet key="i" />]] : []), ['/activity', 'Activity', <IcClock key="i" />]],
+  ].map((g) => g.filter(([to]) => to === '/billing' || allowedPage(st.data, to))).filter((g) => g.length); // PR D: a department coordinator's pages
   const all = groups.flat();
   const sub = pathname.replace(`/org/${orgId}`, '').replace(/\/$/, '');
   const current = all.find(([to]) => to && sub.startsWith(to)) || all[0];
@@ -116,7 +117,7 @@ export function PortalLayout() {
             <div className="og-side-head">
               <span className="og-avatar" aria-hidden="true">{(st.data.name || '?').trim().charAt(0).toUpperCase()}</span>
               <span className="stack g4" style={{ minWidth: 0 }}>
-                <span className="xs muted">{st.data.typeName}{st.data.city ? ` · ${st.data.city}` : ''} · {ROLE[st.data.role]}{st.data.allGroups ? '' : ' · some groups'} · {st.data.billing?.planName || 'Free'} plan</span>
+                <span className="xs muted">{st.data.typeName}{st.data.city ? ` · ${st.data.city}` : ''} · {ROLE[st.data.role]}{st.data.allGroups ? '' : ' · some groups'}{st.data.departments ? ` · ${st.data.departments.join(', ')}` : ''} · {st.data.billing?.planName || 'Free'} plan</span>
                 <h1 className="og-name">{st.data.name}</h1>
               </span>
             </div>
@@ -138,7 +139,7 @@ export function PortalLayout() {
             </div>
             {st.data.demo && <DemoBanner />}
             <PlanBanners home={st.data} orgId={orgId} />
-            {LIVE && st.data.type === 'college' && (sub === '' || sub === '/dashboard') && <Suspense fallback={null}><TeamChecklist kind="college" id={orgId} /></Suspense>}
+            {LIVE && st.data.type === 'college' && !st.data.departments && (sub === '' || sub === '/dashboard') && <Suspense fallback={null}><TeamChecklist kind="college" id={orgId} /></Suspense>}
             <Outlet context={{ ctx, home: st.data, reload: st.reload }} />
           </div>
         </div>
@@ -181,7 +182,7 @@ function PlanBanners({ home, orgId }) {
 export function PortalBilling() {
   const { ctx, home } = useOutletContext();
   usePageMeta(portalMeta(`Billing · ${home.name}`));
-  if (!home.isOwner) return <Navigate to={`/org/${ctx.orgId}`} replace />;
+  if (!home.isOwner) return home.perms?.billing ? <PlanSeats orgId={ctx.orgId} /> : <Navigate to={`/org/${ctx.orgId}`} replace />;
   return <Billing orgId={ctx.orgId} />;
 }
 
@@ -201,6 +202,7 @@ export function PortalGroups() {
   usePageMeta(portalMeta(`My groups · ${home.name}`));
   const toast = useToast();
   const [busy, run] = useAction(toast);
+  if (home.departments) return <Navigate to={`/org/${ctx.orgId}/dashboard`} replace />; // PR D: their departments' Dashboard
   return (
     <>
       {home.groupList.length > 0 && (
@@ -241,9 +243,9 @@ export function PortalPlacement() {
   usePageMeta(portalMeta(`Dashboard · ${home.name}`));
   return (
     <>
-      <Placement base={ctx.base} role={ctx.role} canManage={home.canManage} billingUrl={home.isOwner ? `/org/${ctx.orgId}/billing` : null} wa={!!home.features?.waReminders} college={home.type === 'college' || home.type === 'institute'} />
-      {home.features?.recruiterFeedback && <RecruiterFeedback base={ctx.base} />}
-      {home.type === 'college' && <CollegeAutoApply base={ctx.base} toast={toast} />}
+      <Placement base={ctx.base} role={ctx.role} canManage={home.canManage} billingUrl={home.isOwner ? `/org/${ctx.orgId}/billing` : null} wa={!!home.features?.waReminders} college={(home.type === 'college' || home.type === 'institute') && home.perms?.readiness !== false} deptLimited={!!home.departments} />
+      {home.features?.recruiterFeedback && !home.departments && <RecruiterFeedback base={ctx.base} />}
+      {home.type === 'college' && !home.departments && <CollegeAutoApply base={ctx.base} toast={toast} />}
     </>
   );
 }
