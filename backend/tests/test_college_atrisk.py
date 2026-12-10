@@ -151,8 +151,9 @@ async def test_remind_email_only_rate_limit_opt_out_and_audit(owner, make_client
                                "notFound": 0}}  # fmt: skip
     (mail,) = reminders(outbox)
     assert mail.to == "s1@example.com" and "/me/practice/daily" in mail.text and "/groups/stop?t=" in mail.text
+    words = " ".join(w for w in mail.text.lower().split() if "://" not in w)  # links carry random tokens
     for word in ("risk", "score", "35", "behind", "fail"):  # supportive: no scores, no labels
-        assert word not in mail.text.lower()
+        assert word not in words
     log = await db[READINESS_REMINDERS].find_one({"user_id": uids[1]})
     assert log["status"] == "sent" and log["org_id"] == oid and log["kind"] == "readiness"
     entry = await db[AUDIT_LOG].find_one({"action": "readiness_remind"})
