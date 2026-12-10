@@ -31,7 +31,7 @@ from app.core.schemas import CamelModel
 from app.core.security import hash_token, new_token
 from app.core.time import now
 from app.me.service import ms
-from app.orgs import emails
+from app.orgs import coord, emails
 from app.orgs.placement import register_placement
 from app.orgs.router import audit_list, create_group_in, groups_with_counts, update_group_in
 from app.orgs.scope import NOT_FOUND, AdminScope, OrgScope, Scope
@@ -53,6 +53,11 @@ class StaffIn(CamelModel):
     email: str = Field(min_length=5, max_length=200, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
     role: StaffRole = "coordinator"
     group_ids: list[str] | None = Field(None, max_length=200)  # None: every group of the organization
+    # PR D (app/orgs/coord.py): the coordinator's name as the Owner typed it, departments (None: every department)
+    # and the five permission switches (coordinators only; missing ones take the defaults)
+    name: str = Field("", max_length=100)
+    departments: list[str] | None = Field(None, max_length=coord.MAX_DEPTS * 2)
+    perms: dict[str, bool] | None = None
 
     @field_validator("email")
     @classmethod
@@ -63,15 +68,19 @@ class StaffIn(CamelModel):
 class StaffPatch(CamelModel):
     role: StaffRole | None = None
     group_ids: list[str] | None = Field(None, max_length=200)
+    departments: list[str] | None = Field(None, max_length=coord.MAX_DEPTS * 2)
+    perms: dict[str, bool] | None = None
 
 
 def staff_out(s: dict[str, Any], user: dict[str, Any] | None = None) -> dict[str, Any]:
     return {
         "id": s["_id"],
         "email": s["email"],
-        "name": (user or {}).get("name", ""),
+        "name": (user or {}).get("name") or s.get("name") or "",
         "role": s["role"],
         "groupIds": s.get("group_ids"),
+        "departments": coord.departments_of(s),  # PR D: None = every department
+        "perms": coord.perms_of(s),  # PR D: a coordinator's switches (None for other roles)
         "status": s["status"],
         "invitedAt": ms(s.get("invited_at") or s["created_at"]),
         "expiresAt": ms(s.get("expires_at")) if s["status"] == "invited" else None,
@@ -131,6 +140,8 @@ async def _invite_staff(db, mailer, org: dict[str, Any], body: StaffIn, scope: S
     await rate_limit.check(db, key, INVITE_RULES)
     await rate_limit.record(db, key)
     group_ids = await _check_groups(db, org_id, body.group_ids)
+    departments = coord.clean_departments(body.departments) if body.role in ("coordinator", "viewer") else None
+    perms = coord.clean_perms(body.perms) if body.role == "coordinator" else None
     email_lc = body.email.lower()
     old = await db[ORG_STAFF].find_one({"org_id": org_id, "email_lc": email_lc})
     if old and old["status"] == "active":
@@ -145,6 +156,9 @@ async def _invite_staff(db, mailer, org: dict[str, Any], body: StaffIn, scope: S
         "user_id": None,
         "role": body.role,
         "group_ids": group_ids,
+        "name": " ".join(body.name.split()),
+        "departments": departments,
+        "perms": perms,
         "status": "invited",
         "invited_by": scope.actor_id,
         "created_at": t,
@@ -160,8 +174,17 @@ async def _invite_staff(db, mailer, org: dict[str, Any], body: StaffIn, scope: S
             raise ApiError(409, "invite_exists", f"{body.email} was just invited to this organization.") from None
     inviter = (await db[USERS].find_one({"_id": scope.actor_id}, {"name": 1}) or {}).get("name") or "Nm7"
     out = await _send_invite(db, mailer, s, org, inviter)
-    data = scope.audit_data([org_id], role=body.role, groups=len(group_ids) if group_ids else "all")
+    data = scope.audit_data([org_id], role=body.role, groups=len(group_ids) if group_ids else "all",
+                            **_access_data(departments, perms))  # fmt: skip
     await audit(db, scope.actor_id, "staff_invite", target=s["_id"], data=data, ip=client_ip(request))
+    return out
+
+
+def _access_data(departments: list[str] | None, perms: dict[str, bool] | None) -> dict[str, Any]:
+    """What the audit log keeps about a coordinator's access: departments and which switches are on."""
+    out: dict[str, Any] = {"departments": departments if departments is not None else "all"}
+    if perms is not None:
+        out["perms"] = [k for k in coord.PERMS if perms.get(k)]
     return out
 
 
@@ -181,11 +204,31 @@ async def update_staff(staff_id: str, body: StaffPatch, request: Request, db: DB
         sets["role"] = body.role
     if "group_ids" in given:
         sets["group_ids"] = await _check_groups(db, s["org_id"], body.group_ids)
+    sets.update(_access_sets(s, body, given))
     if sets:
         await db[ORG_STAFF].update_one({"_id": staff_id}, {"$set": sets})
-    data = scope.audit_data([s["org_id"]], role=sets.get("role", s["role"]), groups_changed="group_ids" in sets)
+    n = {**s, **sets}
+    data = scope.audit_data([s["org_id"]], role=n["role"], groups_changed="group_ids" in sets,
+                            **_access_data(coord.departments_of(n), coord.perms_of(n)))  # fmt: skip
     await audit(db, scope.actor_id, "staff_update", target=staff_id, data=data, ip=client_ip(request))
-    return staff_out({**s, **sets})
+    return staff_out(n)
+
+
+def _access_sets(s: dict[str, Any], body: StaffPatch, given: dict[str, Any]) -> dict[str, Any]:
+    """PR D: departments and permission switches from a change (only for coordinators and viewers)."""
+    role = body.role or s["role"]
+    sets: dict[str, Any] = {}
+    if role not in ("coordinator", "viewer"):
+        return {"departments": None, "perms": None} if (s.get("departments") or s.get("perms")) else {}
+    if "departments" in given:
+        sets["departments"] = coord.clean_departments(body.departments)
+    if role == "coordinator" and ("perms" in given or s["role"] != "coordinator"):
+        base = s.get("perms") if isinstance(s.get("perms"), dict) else (
+            coord.LEGACY if s["role"] == "coordinator" else coord.DEFAULTS)  # fmt: skip
+        sets["perms"] = coord.clean_perms({**base, **(body.perms or {})})
+    if role == "viewer" and s.get("perms") is not None:
+        sets["perms"] = None
+    return sets
 
 
 @admin_staff.post("/staff/{staff_id}/resend")
@@ -302,6 +345,8 @@ async def portal_home(db: DB, scope: OrgScope) -> dict[str, Any]:
         "groupList": groups,
         "role": scope.role,
         "allGroups": scope.group_ids is None,
+        "departments": scope.departments,  # PR D: None = every department
+        "perms": coord.effective(scope),  # PR D: what this person may do (Owners: everything)
         "canManage": scope.role != "viewer",
         "canCreateGroups": scope.role != "viewer" and scope.group_ids is None,
         "isOwner": scope.role in ("owner", "admin"),
@@ -331,6 +376,10 @@ class TeamIn(StaffIn):
     role: Literal["coordinator", "viewer"] = "coordinator"
 
 
+class TeamPatch(StaffPatch):
+    role: Literal["coordinator", "viewer"] | None = None
+
+
 @portal.get("/team")
 async def portal_team(db: DB, scope: OrgScope) -> list[dict[str, Any]]:
     """Owner: who helps run the organization (Owners, coordinators, viewers)."""
@@ -356,9 +405,39 @@ async def portal_remove(staff_id: str, request: Request, db: DB, scope: OrgScope
     await db[ORG_STAFF].update_one(
         {"_id": staff_id}, {"$set": {"status": "removed", "invite_token_hash": None, "removed_at": now()}}
     )
-    data = scope.audit_data([s["org_id"]], role=s["role"])
+    data = scope.audit_data([s["org_id"]], role=s["role"], **_access_data(coord.departments_of(s), coord.perms_of(s)))
     await audit(db, scope.actor_id, "staff_remove", target=staff_id, data=data, ip=client_ip(request))
     return Response(status_code=204)
+
+
+@portal.patch("/team/{staff_id}")
+async def portal_change(staff_id: str, body: TeamPatch, request: Request, db: DB, scope: OrgScope) -> dict[str, Any]:
+    """PR D: the Owner changes a coordinator's or viewer's groups, departments and permission switches."""
+    scope.require("team")
+    s = await _staff(db, staff_id)
+    if s["org_id"] != scope.org_id:
+        raise NOT_FOUND
+    if s["role"] == "owner":
+        raise ApiError(403, "owner_stays", "An Owner's access is changed by Nm7.")
+    return await update_staff(staff_id, body, request, db, scope)
+
+
+@portal.get("/team/departments")
+async def portal_departments(db: DB, scope: OrgScope) -> dict[str, Any]:
+    """PR D: the departments the Team page offers (from the students who share with the college; any can be typed)."""
+    scope.require("team")
+    from app.college import dashboard_rules as D
+    from app.college import readiness as RD
+
+    return {"departments": D.options(await RD.consenting_students(db, scope))["departments"]}
+
+
+@portal.get("/coordinators/billing")
+async def coordinator_billing(db: DB, scope: OrgScope) -> dict[str, Any]:
+    """PR D: the plan, seats and usage, read only, for a coordinator whose "billing" switch is on (and Owners)."""
+    coord.require(scope, "billing")
+    o = await db[ORGANIZATIONS].find_one({"_id": scope.org_id})
+    return {"orgName": o.get("name", ""), "summary": await billing_summary(db, o)}
 
 
 @portal.get("/audit")

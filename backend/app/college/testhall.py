@@ -79,6 +79,7 @@ from app.core.errors import ApiError
 from app.core.exports import csv_safe
 from app.core.schemas import CamelModel
 from app.core.time import IST, now
+from app.orgs import coord
 from app.orgs.scope import ACTIONS, NOT_FOUND, OrgScope, Scope
 from app.seek.mock import engine as E
 from app.trust import retention as RT
@@ -232,7 +233,8 @@ def _manager(scope: Scope) -> None:
 
 async def _get(db, scope: Scope, tid: str) -> dict[str, Any]:
     t = _test(await db[TEST_HALL_TESTS].find_one({"_id": tid, "org_id": scope.org_id}))
-    if not t or not CC.visible_to_staff(t, scope.group_ids):
+    # PR D: like a group-limited coordinator, a department coordinator sees only the tests for one of their departments
+    if not t or not CC.visible_to_staff(t, scope.group_ids) or not coord.owns_dept(scope, t.get("dept")):
         raise NOT_FOUND
     return t
 
@@ -291,6 +293,7 @@ async def _students(db, scope: Scope, t: dict[str, Any]) -> list[dict[str, Any]]
 
 
 def _doc(body: HallTestIn, scope: Scope, group_ids: list[str] | None) -> dict[str, Any]:
+    coord.require_dept(scope, body.dept)  # PR D: a department coordinator's test is for one of their departments
     o, c = at_ist(body.day.isoformat(), body.open_time), at_ist(body.day.isoformat(), body.close_time)
     return {"name": " ".join(body.name.split()), "group_ids": group_ids, "batch": body.batch, "dept": " ".join(body.dept.split()),
             "open_at": o.astimezone(UTC), "close_at": c.astimezone(UTC), "minutes": body.minutes,
@@ -339,9 +342,9 @@ async def list_tests(db: DB, scope: OrgScope) -> dict[str, Any]:
     names = {g["_id"]: g["name"] for g in groups}
     q: dict[str, Any] = {"org_id": scope.org_id}
     ts = [_test(t) for t in await db[TEST_HALL_TESTS].find(q).sort("open_at", -1).to_list(MAX_TESTS)]
-    ts = [t for t in ts if CC.visible_to_staff(t, scope.group_ids)]
+    ts = [t for t in ts if CC.visible_to_staff(t, scope.group_ids) and coord.owns_dept(scope, t.get("dept"))]
     people = await RD.consenting_students(db, scope)
-    return {"tests": [summary(t, at, names) for t in ts], "canManage": scope.role in MANAGERS,
+    return {"tests": [summary(t, at, names) for t in ts], "canManage": scope.role in MANAGERS and scope.can("tests"),
             "canExport": scope.role in MANAGERS and "export" in ACTIONS[scope.role],
             "catalog": R.catalog(await capacity(db, at)), "levels": [{"key": k, "name": R.LEVEL_NAMES[k]} for k in R.LEVELS],
             "options": {"groups": [{"id": g["_id"], "name": g["name"]} for g in groups], **D.options(people)},
@@ -598,7 +601,7 @@ async def live(db: DB, scope: OrgScope, tid: str) -> dict[str, Any]:
     order = {"running": 0, "submitted": 1, "invited": 2}
     rows.sort(key=lambda r: (order.get(r["status"], 3), (r["name"] or "").lower()))
     return {"test": summary(t, at), "now": _ms(at), "counts": R.live_counts([a for _, a in pairs]), "rows": rows,
-            "refreshSeconds": REFRESH_S, "canManage": scope.role in MANAGERS}  # fmt: skip
+            "refreshSeconds": REFRESH_S, "canManage": scope.role in MANAGERS and scope.can("tests")}  # fmt: skip
 
 
 @staff.post("/{tid}/extra-time")
@@ -650,7 +653,7 @@ async def results(db: DB, scope: OrgScope, tid: str) -> dict[str, Any]:
     at = now()
     rows, invited = await _result_rows(db, scope, t, at)
     return {"test": summary(t, at), "stats": R.stats(rows, int(t.get("cutoff", 60)), invited), "rows": rows,
-            "columns": [R.section_info(s) for s in t["sections"]], "canManage": scope.role in MANAGERS,
+            "columns": [R.section_info(s) for s in t["sections"]], "canManage": scope.role in MANAGERS and scope.can("tests"),
             "note": "Flags are for a person to review. They never change a score."}  # fmt: skip
 
 

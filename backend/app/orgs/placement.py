@@ -53,7 +53,7 @@ from app.core.schemas import CamelModel
 from app.core.time import IST, ist_day, now
 from app.jobsearch import skills as dictionary
 from app.me.service import ms
-from app.orgs import emails
+from app.orgs import coord, emails
 from app.orgs.ats import all_skills, ats_score, band, bullets_of, printed
 from app.orgs.scope import NOT_FOUND, Scope, features_of
 from app.orgs.service import holds_id_number, opt_out_token, roll_key, shortlists
@@ -435,8 +435,9 @@ def summarize(
 
 async def placement_view(db, scope: Scope, group: str | None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     groups = await _groups(db, scope, group)
-    rows = await students(db, groups)
-    out = summarize(rows, await roll_entries(db, groups))
+    rows = coord.limit_rows(scope, await students(db, groups))  # PR D: a coordinator's departments only
+    # a roll list names students of every department: not for a department coordinator
+    out = summarize(rows, await roll_entries(db, groups) if scope.departments is None else None)
     # Phase 4 dashboard widgets: real counts for the students in view — job applications they sent on Nm7, and
     # how many are placed (a full-time or PPO offer recorded by the college that wasn't declined, as in Offers)
     uids = [r["user_id"] for r in rows]
@@ -546,7 +547,8 @@ def register_placement(router: APIRouter, ScopeDep) -> None:  # noqa: N803 — a
         o = await _org(db, scope)
         _need_insights(o)
         await _limit(db, f"org-action:{scope.actor_id}", ACTION_RULES)
-        rows = [r for r in await students(db, await _groups(db, scope, None)) if r["membership_id"] in set(body.ids)]
+        rows = [r for r in coord.limit_rows(scope, await students(db, await _groups(db, scope, None)))
+                if r["membership_id"] in set(body.ids)]  # fmt: skip
         groups = sorted({r["group_id"] for r in rows})
         day = ist_day()
         for gid in groups:
