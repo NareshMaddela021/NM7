@@ -48,7 +48,7 @@ export default function MeLaunch() {
         <MeHead title="Career Launch" sub="Paused for now." />
         <section className="mcard" aria-label="Career Launch" data-testid="launch-paused">
           <p className="small" style={{ margin: 0 }}>{PAUSED_TEXT}</p>
-          <div className="ml-actions"><Link to="/builder" className="btn btn-outline">Build your resume</Link></div>
+          <div className="ml-actions"><Link to="/me/builder" className="btn btn-outline">Build your resume</Link></div>
         </section>
       </>
     );

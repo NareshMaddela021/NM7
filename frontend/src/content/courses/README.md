@@ -85,7 +85,7 @@ Lesson ids are `<course>-<chapter>-<n>`. `quiz` (per chapter) and `certificate` 
   "guess": { ... }, "reveal": [ ... ] }
 ```
 
-- `label`: `concept`, `result`, `guess` or `trap` (shown as Concept, Result, Your guess, Trap). `guess` goes with a
+- `label`: `concept`, `result`, `guess` or `mistake` (shown as Concept, Result, Your guess, Common mistake; the old key `trap` still loads as `mistake`). `guess` goes with a
   `guess` object, and every lesson has at least one Guess step.
 - `actions`: the step's new part, played in order. Arriving at a step shows the end of the step before it at once,
   then plays only these actions.
@@ -227,7 +227,7 @@ bar's "this way" count, and the stage.
             "trap": { "algo": "linearSearch", "input": { "...": "..." }, "variant": "noStop" } },
   "race": { "mine": "Stop at the match", "simple": "Check every box", "unit": "checks" },
   "code": { "plain": [["start", "Start at box 0"], [null, "..."]], "python": [], "java": [], "cpp": [], "javascript": [] },
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...", "run": "main",
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...", "run": "main",
                "trace": [0, 3], "reveal": [4, 5], "speed": "fast",
                "guess": { "question": "...", "options": ["4", "5"], "answer": 0, "right": "...", "wrong": "...",
                           "verify": { "var": "answer" } },
@@ -246,7 +246,7 @@ bar's "this way" count, and the stage.
 - Step `trace` / `reveal`: inclusive ranges of the run's snapshots (`frames` / `revealFrames` after the build). A Guess
   plays `trace`, waits for the answer, then plays `reveal`. `verify` says which tracker value (or `checks`) in the last
   revealed snapshot is the right option; the test checks it. `speed: "fast"` plays a long step quicker.
-- Every lesson has a Guess step and a Trap step. A Trap step plays a classic-bug variant of the recorder (its `run`)
+- Every lesson has a Guess step and a Common mistake step. A Common mistake step plays a classic-bug variant of the recorder (its `run`)
   and may swap one code line for the buggy one in every view (`bug.key`, `nth` picks one of several lines with that key).
 - The cost step: `race` (big-input arguments for the recorder's `cost()`, filled with `mine` and `other`) and `where`
   (the "Where it's used" box), on exactly one step.
@@ -346,7 +346,7 @@ value, formula, arrow or tracker line on screen can never be wrong. The browser 
 { "id": "excel-2-3", "course": "excel", "chapter": 2, "n": 3, "title": "...", "minutes": 5, "topic": "references",
   "goal": "...", "scene": "excel", "level": "beginner", "video": null,
   "sheet": { "rows": [["Item", "Price", "Qty", "GST", "GST rate", 0.18], ["Laptop bag", 900, 2]], "fmt": {"F1": "0%"} },
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...",
                "do": [ {"type": "=B2*C2*F1", "in": "D2"}, {"explain": "D2"} ],
                "guess": { "question": "...", "options": ["=B3*C3*F1", "=B3*C3*F2"], "answer": 1, "right": "...", "wrong": "...",
                           "verify": { "cell": "D3", "as": "formula | value" } },
@@ -360,7 +360,7 @@ value, formula, arrow or tracker line on screen can never be wrong. The browser 
 ```
 
 - 4 to 9 steps; every lesson has a Guess step (its right option is checked against the recording: `verify.cell` in the
-  last snapshot of the step, its formula or its shown text), a Trap step and one step with `where` (Where it's used).
+  last snapshot of the step, its formula or its shown text), a Common mistake step and one step with `where` (Where it's used).
 - Try it (`ExcelTryIt.jsx` on `LiveSheet.jsx`): the student's formula goes in `cell` (it must start with `=` and read
   cells: a typed number or a formula with no reference is never right), Fill down / right to `fill` like the fill
   handle, and every result cell is compared with the solution's (`judge.js`). The test checks: the solution is right,
@@ -461,7 +461,7 @@ tasks, W3 chapters 7 to 9, the Hard tasks, the chapter quizzes, the certificate 
   "goal": "...", "scene": "web", "video": null,
   "newWords": ["millisecond", "connection", "round trip"],
   "nodes": ["browser", "dns", "server", "db"],
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...",
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...",
                "frames": [{ "address": { "text": "nm7.si/jobs", "lock": true }, "typing": true }],
                "guess": { "question": "...", "options": ["..."], "answer": 0, "right": "...", "wrong": "..." },
                "revealFrames": [{ "msg": { "from": "browser", "to": "dns", "label": "where is nm7.si?", "kind": "ask" } }] } ],
@@ -479,7 +479,7 @@ tasks, W3 chapters 7 to 9, the Hard tasks, the chapter quizzes, the certificate 
   one-frame `msg` that flies between two boxes and makes the box it reaches glow). Drawn by
   `src/pages/me/courses/WebScene.jsx`; reduced motion shows each frame's end at once, and on a phone the stage, the
   wire panel and the timing bar stack.
-- Every lesson has a Guess step and a Trap step, 2 to 4 key points, a Try it on the request tester and 3 practice tasks.
+- Every lesson has a Guess step and a Common mistake step, 2 to 4 key points, a Try it on the request tester and 3 practice tasks.
 - `mcqs`: optional links to existing Aptitude questions (Networking and security) only; never new questions here.
 
 ## New words and the "from zero" glossary
@@ -558,8 +558,8 @@ Number basics. A lesson is plain JSON in `aptitude/lessons/` with `"scene": "apt
   `play: { "<path>": [from, to, by?] }` animates one value, a Guess has `verify` (the scene value its answer must
   equal, checked in tests) and `reveal: { view?, play? }`, `shortcut: { name, args, short, long }` opens the Shortcut
   vs long way panel (both ways are worked out by the method and must agree), `where: [...]` is Where it's used.
-  A step with `"label": "trap"` is shown to the student as Common mistake (`APT_PLAYER.labels`); the key stays `trap`
-  so the lessons run on the shared lesson page.
+  A step with `"label": "mistake"` is shown to the student as Common mistake (the shared step labels; the old key
+  `trap` still loads as `mistake`).
 - **Scenes** (`lib/lessons/apt/scenes/*.js`, drawn by `pages/me/courses/apt/scenes/*Views.jsx`): bars, ratio,
   change, numbers (multiples, factors, groups, cycle, digits, area, grid), levels, ages, alligation, wall, tank, move,
   money, count, family, compass, seats, chart. Every number shown is computed from the view's data.
@@ -611,14 +611,14 @@ lesson data. Nothing in the course calls a model or any outside service, so it c
 ```json
 { "id": "ai-2-1", "course": "ai", "chapter": 2, "n": 1, "title": "...", "minutes": 5, "topic": "ai-literacy",
   "goal": "...", "scene": "ai", "level": "beginner", "video": null, "newWords": ["predict"],
-  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...", "scene": { "type": "predict", "...": "..." },
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...", "scene": { "type": "predict", "...": "..." },
                "guess": { "question": "...", "options": ["..."], "answer": 1, "right": "...", "wrong": "..." },
                "where": ["the Where it's used box: exactly one step"] } ],
   "recap": ["..."], "keyPoints": ["2 to 4"], "tryIt": { "type": "nextWord", "...": "..." },
   "practice": ["apt-ai-literacy-e1", "apt-ai-literacy-m15", "apt-ai-literacy-e10"] }
 ```
 
-- 4 to 8 steps, at least one Guess and one Common mistake step (`"label": "trap"`, shown as Common mistake by
+- 4 to 8 steps, at least one Guess and one Common mistake step (`"label": "mistake"`, shown as Common mistake by
   `AI_PLAYER.labels`), one step with `where`.
 - `newWords`: exactly the glossary terms whose `lesson` is this lesson, in glossary order; shown as New words under the
   title with their meanings.
@@ -655,3 +655,142 @@ sums to 100, highest first (the test checks it).
 - `workbench` (the prompt workbench): `start: {prompt, answer}`, `steps: [{question?, options: [{text, good?, why,
   prompt?, answer?}]}]` (one `good` per step, with the better pre-written prompt and answer it reveals).
 - `sort` (card sorting, e.g. safe or not safe to paste): `bins: [2 names]`, `cards: [{text, bin: 0 | 1, why}]`.
+
+# Git and GitHub basics (course `git`)
+
+Same lesson page, flow and server rules as the other courses (Step through, Try it, Practise, hidden Video slot, Lesson
+info panel, 5 points once, streaks, the lesson done only once a practice task is solved on the server). 10 chapters, 32
+planned lessons in `git/course.json`; ids `git-<chapter>-<n>`. **G1** has the engine, the practice terminal, the
+practice GitHub, chapters 1 to 4 (13 lessons) and the Easy tasks; **G2** adds chapters 5 to 7 (merge conflicts, GitHub
+basics, working with others) and the Medium tasks; **G3** chapters 8 to 10 (good habits, show your work, interview
+questions), the Hard tasks, the remaining chapter quizzes and so the certificate. The sample lesson is `git-4-1`,
+Branches: work on a copy without breaking main.
+
+**Nothing real is touched.** The terminal is a pure JavaScript Git (`src/lib/lessons/git/model.js`): no real Git, no
+files on the student's computer, no network. The practice GitHub (`hub.js`) is a pretend GitHub inside nm7: no account,
+nothing reaches the real GitHub. Its repository addresses look like `https://practice.nm7.si/hub/<owner>/<repo>.git`
+(`HUB_ADDRESS`); no such site is needed or called, only the model reads them, and it is the only address a lesson or
+task may contain (the test refuses any other link).
+
+| What | Where |
+|---|---|
+| Plan, glossary | `git/course.json`, `git/glossary.json` (every term of all 10 chapters: `term`, `forms`, `means`, the `lesson` that teaches it, `case: true` for HEAD, Git, GitHub, README) |
+| Lessons | `git/lessons/<id>.json` (`"scene": "git"`) |
+| Practice tasks | `content/git/tasks/easy.json` (G1), `medium.json` (G2), `hard.json` (G3): `{ level, tasks: [task] }` |
+| Simulated Git | `src/lib/lessons/git/model.js` (`run(world, line, task)`, `runAll`), `diff.js` (line diff, three-way merge with conflict markers), `commit.js` (stable ids) |
+| Practice GitHub | `src/lib/lessons/git/hub.js` (repos, push, fetch, clone, pull requests, reviews, comments, merge, live site, scripted teammates) |
+| Checks, hints, tracker | `src/lib/lessons/git/tasks.js` (`check`, `goalsDone`, `hintFor`, `setupWorld`, `trackerOf`, `ask`) |
+| Graph layout, player | `graph.js` (lanes, HEAD, merge lines), `play.js` (`GIT_PLAYER`: runs each step's commands into frames) |
+| New words, order check | `glossary.js`, `gitLessons.test.js` (lessons, tasks, quizzes, glossary order), `model.test.js` (the model) |
+| Page words | `src/lib/lessons/git/strings.js` (`gx.*`, merged into `strings.js`) |
+| Pages | `pages/me/courses/git/`: `GitScene.jsx` (scene, New words), `GitParts.jsx` (graph, file box, command bar, tracker), `GitTerminal.jsx` (the practice terminal), `HubPanel.jsx` (practice GitHub), `GitTryIt.jsx`, `GitPractise.jsx`; `pages/me/practice/GitHome.jsx`, `GitTask.jsx` (`/me/practice/git`, `/me/practice/git/:id`); `styles/gitcourse.css`. All lazy-loaded per course from `LessonPage.jsx` |
+| Server | `catalog.py` G1 block (`PLANNED["git"]`, `LESSONS["git"]`, `PRACTICE`); `app/lessons/gittasks.py` (`GET /api/me/git`, `PUT /api/me/git/{task}`), `router.solved_practice` reads `git_tasks` for this course |
+| Stored data (DPDP) | `git_tasks` (`_id = user:task`: last commands typed, at most 2000 characters, tries, solved, solved_at): retention 3 years after the last change (90 days to 5 years), erased with the account, in Download my data, on the privacy page. No practice points for a task |
+
+## The world and the terminal
+
+A world is `{ repo, hub }`. `run(world, line, task?)` returns `{ world, lines, tone: ok | warn | err, code }` and never
+changes the old world. Commands: `ls`, `cat`, `echo "text" > file` / `>> file` (`\n` for a new line), `touch`, `rm`,
+`help`, `clear`; `git init | add <file> | . | -A | commit -m "msg" | -am | status | log [--oneline] | diff [--staged] [a b] |
+show [id] | branch [name] [-d] | switch <name> | -c <name> | checkout <name> | -b <name> | <commit id> | merge <name>
+[--no-ff] [--abort] | restore [--staged] <file> | reset [--soft | --hard] HEAD~1 | config user.name | remote add | -v |
+push [-u origin <branch>] | pull | fetch | clone <address>`. Every error has a code (`no-repo`, `nothing-staged`,
+`no-message`, `no-branch`, `dirty`, `conflict`, `unmerged`, `markers`, `rejected`, `no-upstream`, `bad-url`, ... see
+`model.js`) and words that say what to do next. A task with `"branchFirst": true` makes a commit on main answer with
+the code `main-commit` and say it is the common mistake. The terminal also has a file editor (the pencil in the file
+list) for conflicts.
+
+## A Git lesson file
+
+```json
+{ "id": "git-4-1", "course": "git", "chapter": 4, "n": 1, "title": "...", "minutes": 5, "level": "beginner",
+  "topic": "branches", "scene": "git", "video": null, "goal": "...",
+  "newWords": ["live site", "branch", "git branch", "git switch"],
+  "start": { "files": { "index.html": "<h1>Asha</h1>" }, "run": ["git init", "git add .", "git commit -m \"Add home page\""],
+             "focus": "index.html", "site": true, "show": ["cmd", "graph", "files", "tracker"],
+             "hub": { "user": "you", "repos": [ { "name": "portfolio", "site": true, "files": { "README.md": "# portfolio" } } ] } },
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...",
+               "run": ["git branch contact-page", { "write": "index.html", "text": "new content" }],
+               "focus": "index.html", "show": ["cmd", "graph"], "allowError": false,
+               "guess": { "question": "...", "options": ["main", "contact-page"], "answer": 0, "right": "...", "wrong": "...",
+                          "verify": { "ask": "branch" } },
+               "revealRun": ["git status"], "where": ["the Where it's used box: exactly one step"] } ],
+  "recap": ["..."], "keyPoints": ["2 to 4"], "tryIt": { "...": "a task (below), without id, level, title or after" },
+  "practice": ["git-e19", "git-e20", "git-e18"] }
+```
+
+- `start` is run silently (every command must succeed); `"merge": "<branch>"` then runs git merge on that branch and
+  must stop on a conflict, so a lesson or task can start in the middle of a merge conflict (chapter 5). Then each step's `run` plays in order: a command types into the
+  command bar, then its answer and the new graph, files and tracker appear; `{ write, text }` is an edit of a file
+  ("You edit index.html"). A Guess step stops after `run` and plays `revealRun` after the answer.
+- `verify.ask` (checked by the test against the simulated Git at the end of the step): `commits`, `branch`, `branches`,
+  `staged`, `changed`, `untracked`, `files`, `msg`, `tip:<branch>`, `state:<path>`, `lines:<path>`, `conflicts`, `merge`
+  (yes / no); on the practice GitHub `hubcommits` (commits on its main), `pr` (the newest pull request: open / merged /
+  closed / none), `review` (approved / changes requested / no review), `prComments`. The right option must equal that value.
+- A command that fails is allowed only in a step with `"allowError": true` (show the helpful error on purpose).
+- `show` picks the panels (`cmd`, `graph`, `files`, `tracker`, and `hub`: the practice GitHub's branches and pull
+  requests, `HubBox.jsx`; default the first four, carried to later steps); `focus` is the file
+  in the file box; `site: true` adds the live site to the tracker (main's index.html, or the practice GitHub's main
+  when the repository has `site: true`).
+- 4 to 8 steps, at least one Guess and one Common mistake step (`"label": "mistake"`), exactly one step with `where`,
+  2 to 4 key points. No links (only the practice GitHub address).
+- `newWords`: exactly the glossary terms whose `lesson` is this lesson, in glossary order.
+- **Order from zero** (the glossary-order test): no lesson text (titles, steps, Guess, Where it's used, key points, recap,
+  Try it words and hints) and no practice task text uses a glossary term (or a form; whole words) before the lesson that
+  teaches it. Commands (`run`, `revealRun`, `start`, `solution`, `wrong`, a goal's `cmd`) are code and are not checked.
+  The glossary already lists the terms of all 10 chapters (push, pull, merge conflict, pull request, review, README ...),
+  so G2 and G3 can write in parallel; add a term only for your own lessons and keep course order. `ALLOW` in
+  `gitLessons.test.js` is for deliberate exceptions, each with its reason.
+- `practice`: 3 different task ids whose `after` is this lesson or earlier.
+
+## A task (Try it and practice)
+
+```json
+{ "id": "git-e19", "level": "easy", "after": "git-4-1", "topic": "branches", "title": "Start a branch for a new section",
+  "text": "What to do, in words taught by `after`.",
+  "start": { "files": {}, "run": [], "focus": "index.html", "site": true, "hub": { "user": "you", "allowCreate": false, "repos": [] } },
+  "branchFirst": true,
+  "goals": [ { "text": "Make a branch called skills and move to it", "cmd": "git switch -c skills", "check": { "on": "skills" } } ],
+  "hints": [ { "when": { "code": "main-commit" }, "text": "..." }, { "when": { "cmd": "^git push$" }, "text": "..." },
+             { "when": { "check": { "all": [ { "branch": "skills" }, { "on": "main" } ] } }, "text": "..." }, { "when": { "goal": 0 }, "text": "..." } ],
+  "hint": "the hint when no rule fits",
+  "solution": ["git switch -c skills", "..."], "wrong": ["the common mistake, as commands"] }
+```
+
+- Goals tick live as the world reaches them; all ticked solves the task (Try it opens Practise; a practice task is
+  saved with `PUT /api/me/git/<id>`). `cmd` (optional) shows the command to type next to the goal (for the first
+  chapters).
+- Checks (`tasks.js` `check`, one key each; `{ not }`, `{ all: [] }`, `{ any: [] }` combine them): `inited`, `clean`,
+  `staged` (path or list), `nothingStaged`, `untracked`, `changed`, `tracked`, `file` (+ `has`, `lacks`), `noFile`,
+  `committed` (path, + `has`, `lacks`, `branch`), `notCommitted`, `commits` (n on HEAD or `branch`), `commitsMin`,
+  `headMsg` (regex), `anyMsg`, `branch`, `noBranch`, `branches` (n), `on`, `detached`, `merged` (+ `into`, default
+  main), `mergeCommit`, `merging`, `noMarkers` (path), `unchanged` (a branch still where it started), `ran` (regex on
+  any command typed), `opened` / `shown` (a ref, read in the start world: the student typed `git checkout <id>` /
+  `git switch --detach <id>` / `git show <id>` naming that commit), `headIs`, `sameAsHead` (path), and for the practice GitHub `remote`, `upstream`, `pushed`
+  (branch), `hubBranch`, `noHubBranch`, `hubFile` (+ `has`, `branch`), `upToDate`, `pr` (`{ state, from, review:
+  approved | changes, comments: n }`), `site` (text on the live site), `cloned`.
+- Hint rules, first match wins: `{ cmd: regex }` (the last command), `{ code }` (the last answer's code), `{ check }`
+  (true now), `{ goal: k }` (goal k not done). The test checks: the solution reaches every goal, the start does not,
+  `wrong` does not and gets a hint from a rule.
+- Practice GitHub in a task: `start.hub.repos` are created with `createRepo` (`name`, `owner`, `about`, `files` for a
+  first commit, `site`, `history: [{ branch, by, msg, files }]` for earlier commits by others, `script: [{ on: 'pr-open' |
+  'pr-update', from?, review?: { by, state: approve | changes | comment, text }, comment?: { by, text } }]` for a teammate
+  who reviews). `allowCreate: true` shows Create repository. The terminal then has a Practice GitHub tab: the repository
+  page (address, files, commits, live site), Compare and open a pull request, the pull request (commits, changed lines,
+  conversation, review, comment, Merge pull request, Delete branch). A teammate's push before the task starts is a
+  `history` entry; one during a lesson is `hubCommit` (tests and future steps may add a `{ "hub": ... }` run item in G2).
+- Ids: `git-e<n>` (Easy, G1: 1 to 25, chapters 1 to 4), `git-m<n>` (Medium, G2: 1 to 21, chapters 5 to 7), `git-h<n>` (Hard, G3).
+- A practice GitHub action in a `solution` or `wrong` try is a run item, `{ "hub": { "do": "openPr" | "review" | "comment" |
+  "merge" | "commit", "repo": "<owner>/<name>", ... } }` (what the student does in the Practice GitHub tab); it acts as the
+  hub's `user` unless it names `by`. A check with `branch` beside its key (`committed`, `hubFile`, `mergeCommit` ...)
+  reads that branch; `{ "branch": name }` alone asks whether the branch exists.
+
+## Who touches what (G2, G3)
+
+- Add: lesson files, task files (`medium.json`, `hard.json`), terms in `glossary.json` only for new ideas, quiz files
+  `git/quizzes/git-q<n>.json` with keys in `backend/app/lessons/quiz_keys.json`, the chapter's `"quiz"` in `course.json`
+  and `QUIZZES["git"]` (G1 has `git-q1` to `git-q4`: G2 and G3 widen its range; `test_course_quizzes` allows
+  `"quiz": null` only while the course is not complete), a catalog block after G1's (`LESSONS["git"] += (...)`, `PRACTICE.update({...})`, then the sort).
+- New model commands or checks: add them in `model.js` / `tasks.js` with a test in `model.test.js`; keep `run` pure.
+- Leave as they are unless a bug: `LessonPage.jsx`, `GitTerminal.jsx`, `play.js`, `graph.js`, the backend `gittasks.py`
+  and the DPDP lines.

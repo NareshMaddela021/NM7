@@ -279,14 +279,15 @@ function PacksBlock({ id, d, onChanged }) {
   const toast = useToast();
   const [busy, run] = useAction(toast);
   const post = (path, body, ok) => run(async () => { await http(`/api/admin/customers/${id}/${path}`, { method: 'POST', body }); onChanged(); }, ok);
-  const packs = [['linkedin-pack', 'LinkedIn pack', d.linkedinPack, {}], ['job-pack', 'Tailor pack', d.jobPacks?.tailor, { feature: 'tailor' }], ['job-pack', 'Interview pack', d.jobPacks?.interview, { feature: 'interview' }], ['annual-pass', 'Annual pass', d.annualPass, {}]];
+  // [path, label, grant, body, test id (the old Customers panel's)]
+  const packs = [['linkedin-pack', 'LinkedIn pack', d.linkedinPack, {}, 'admin-li-pack'], ['job-pack', 'Tailor pack', d.jobPacks?.tailor, { feature: 'tailor' }, 'admin-job-tailor'], ['job-pack', 'Interview pack', d.jobPacks?.interview, { feature: 'interview' }, 'admin-job-interview'], ['annual-pass', 'Annual pass', d.annualPass, {}, 'admin-pass']];
   return (
     <div className="as-block"><strong className="small">Packs and passes</strong>
-      {packs.map(([path, label, g, extra]) => (
-        <div key={label} className="row between g8 small as-line" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      {packs.map(([path, label, g, extra, testid]) => (
+        <div key={label} className="row between g8 small as-line" style={{ alignItems: 'center', flexWrap: 'wrap' }} data-testid={testid}>
           <span>{label}: {!g ? 'not unlocked' : g.source === 'grant' ? 'granted by the team' : g.source === 'pass' ? 'in the annual pass' : `paid${g.orderId ? ` · ${g.orderId}` : ''}`}{g?.until ? ` · until ${day(g.until)}` : ''}</span>
-          {!g ? <button type="button" className="btn btn-outline" disabled={busy} onClick={() => post(path, { ...extra, granted: true }, `${label} granted`)}>Grant</button>
-            : g.source === 'grant' ? <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => post(path, { ...extra, granted: false }, `${label} taken back`)}>Take back</button>
+          {!g ? <button type="button" className="btn btn-outline" disabled={busy} aria-label={`Grant ${label}`} onClick={() => post(path, { ...extra, granted: true }, `${label} granted`)}>Grant</button>
+            : g.source === 'grant' ? <button type="button" className="btn btn-ghost" disabled={busy} aria-label={`Take back ${label}`} onClick={() => post(path, { ...extra, granted: false }, `${label} taken back`)}>Take back</button>
               : <span className="xs muted">Refund the order to take it back</span>}
         </div>
       ))}

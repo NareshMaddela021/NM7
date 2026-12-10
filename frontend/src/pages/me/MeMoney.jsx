@@ -80,7 +80,7 @@ export function MeUpgrade() {
         <MeHead title="Upgrade & add-ons" sub="Nothing to buy right now: everything for job seekers is free for now." />
         <MeCard as="section" label="Free for now" icon={<IcCheck />} title="Free for now" sub="AI features have a fair daily limit per person, so they stay free for everyone.">
           <ul className="mplan-feat" data-testid="up-free">{['PDF and Word downloads', 'Every template', 'AI line fixes and the live ATS score', 'Cover letters and share links', 'Tailor, Interview and LinkedIn packs'].map((x) => <li key={x}>{x}</li>)}</ul>
-          <Link to="/builder" className="btn btn-signal" style={{ alignSelf: 'flex-start' }}>Open the builder</Link>
+          <Link to="/me/builder" className="btn btn-signal" style={{ alignSelf: 'flex-start' }}>Open the builder</Link>
         </MeCard>
         <PackCard />
       </>
@@ -105,7 +105,7 @@ export function MeUpgrade() {
                   : can && off ? soon
                   : can ? <button type="button" className="btn btn-signal" onClick={() => setPay({ kind: 'upgrade', id: p.id, amount: upgradePrice(o.plan, p.id), title: `Upgrade ${o.id} to ${p.name}` })}>Upgrade · pay {inr(upgradePrice(o.plan, p.id))}</button>
                     : o ? <span className="xs faint">Included in your plan</span>
-                    : p.id === 'diy' ? <Link to="/builder" className="btn btn-outline">Open the builder</Link>
+                    : p.id === 'diy' ? <Link to="/me/builder" className="btn btn-outline">Open the builder</Link>
                     : off ? soon
                     : <button type="button" className="btn btn-signal" onClick={() => { setAddon(p.id === 'launch'); nav('/checkout'); }}>Get {p.name} · {inr(p.price)}</button>}
               </span>

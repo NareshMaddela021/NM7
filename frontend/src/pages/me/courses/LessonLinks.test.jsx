@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { ContinueCourseView, CourseTasks, HomeCourseView, LessonChips, ReviewLesson, TodayLesson, TopicLessons } from './LessonLinks';
+import { ContinueCourseView, CourseTasks, HOW_MAX, HomeCourse, HomeCourseView, HowItWorks, LessonChips, ReviewLesson, TodayLesson, TopicLessons, byChapter } from './LessonLinks';
 import { DailyView } from '../practice/DailyHome';
 import { courseById, lessonInfo, setOverrides } from '../../../lib/lessons';
 import { lessonsForSql, liveLessons, mcqLesson, topicLessons } from '../../../lib/lessons/links';
@@ -26,11 +26,15 @@ describe('See how it works (SQL topic page)', () => {
     expect($(host, 'cx-topic-lessons').textContent).toContain('See how it works');
     const a = $(host, 'cx-topic-lesson-sql-3-3');
     expect(a.getAttribute('href')).toBe('/me/courses/sql/sql-3-3');
-    expect(a.textContent).toBe('3.3 LEFT JOIN');
+    expect(a.querySelector('.cx-how-num').textContent).toBe('3.3');
+    expect(a.querySelector('.cx-how-title').textContent).toBe('LEFT JOIN');
+    expect(a.querySelector('.cx-how-min').textContent).toBe('5 min');
     const all = topicLessons('joins');
     const links = host.querySelectorAll('a');
-    expect(links.length).toBe(all.filter((l) => l.live).length);
-    const soon = all.length - links.length;
+    expect(links.length).toBe(Math.min(HOW_MAX, all.filter((l) => l.live).length));
+    const live = all.filter((l) => l.live).length;
+    if (live > HOW_MAX) expect($(host, 'cx-topic-all').textContent).toBe(`Show all ${live} lessons`);
+    const soon = all.length - live;
     if (soon) expect($(host, 'cx-topic-soon').textContent).toContain(`${soon} more`);
   });
   it('shows nothing for a topic with no live lesson', () => {
@@ -151,7 +155,8 @@ describe('DSA, visually: the same links on Coding practice, contests, Daily prac
   it('a Coding practice topic shows See how it works with its live DSA lessons', () => {
     const host = draw(<TopicLessons topic="graphs-bfs-dfs" course="dsa" />);
     expect($(host, 'cx-topic-lesson-dsa-13-2').getAttribute('href')).toBe('/me/courses/dsa/dsa-13-2');
-    expect($(host, 'cx-topic-lesson-dsa-13-2').textContent).toBe('13.2 BFS');
+    expect($(host, 'cx-topic-lesson-dsa-13-2').querySelector('.cx-how-num').textContent).toBe('13.2');
+    expect($(host, 'cx-topic-lesson-dsa-13-2').querySelector('.cx-how-title').textContent).toBe('BFS');
     expect(draw(<TopicLessons topic="graphs-bfs-dfs" />).innerHTML).toBe(''); // not an SQL topic
   });
   it('a coding problem links Review: <lesson>, and suggests it after 2 wrong Submits (never on a solved one)', () => {
@@ -186,5 +191,113 @@ describe('DSA, visually: the same links on Coding practice, contests, Daily prac
     const tasks = draw(<CourseTasks step={{ id: 's9', title: 'Data structures and algorithms' }} />);
     expect($(tasks, 'lp-course-task-dsa-ch12-16').textContent).toContain('Finish DSA course chapters 12 to 16');
     for (const a of tasks.querySelectorAll('a')) expect(a.getAttribute('href').startsWith('/me/courses/dsa')).toBe(true);
+  });
+});
+
+describe('See how it works: a proper card (PR F item 10)', () => {
+  const liveOf = (course, n = 99) => liveLessons((courseById(course)?.lessons || []).filter((l) => l.live).slice(0, n).map((l) => l.id));
+  it('is a card, never the lesson pages\' absolute overlay class, with rows grouped by chapter', () => {
+    const lessons = liveOf('sql', 4);
+    const host = draw(<HowItWorks lessons={lessons} course="sql" />);
+    const card = $(host, 'cx-topic-lessons');
+    expect(card.className).toContain('px-card');
+    expect(card.className).not.toContain('cx-links'); // courses.css: .cx-links is position: absolute; inset: 0
+    const h = card.querySelector('h3');
+    expect(h.textContent).toBe('See how it works');
+    expect(card.getAttribute('aria-labelledby')).toBe(h.id);
+    const groups = card.querySelectorAll('.cx-how-group');
+    expect(groups.length).toBe(byChapter(lessons, 'sql').length);
+    expect(groups[0].querySelector('.cx-how-ch').textContent).toBe(`Chapter ${lessons[0].chapter}: ${courseById('sql').chapters.find((c) => c.n === lessons[0].chapter).title}`);
+    expect(card.querySelectorAll('.cx-how-row').length).toBe(4);
+    expect($(host, 'cx-topic-all')).toBeNull();
+  });
+  it('shows a Done tick on finished lessons', async () => {
+    const { act } = await import('react');
+    const { createRoot } = await import('react-dom/client');
+    const { finishLesson } = await import('../../../lib/lessons/store');
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const lessons = liveOf('sql', 2);
+    await finishLesson(lessons[0].id); // the preview build keeps progress in this browser
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<MemoryRouter><HowItWorks lessons={lessons} course="sql" /></MemoryRouter>));
+    expect($(host, `cx-topic-lesson-${lessons[0].id}`).querySelector('.cx-how-done').textContent).toBe('Done');
+    expect($(host, `cx-topic-lesson-${lessons[1].id}`).querySelector('.cx-how-done')).toBeNull();
+    act(() => root.unmount());
+  });
+  it('lists at most 5, then Show all opens the rest and Show fewer closes them', async () => {
+    const { act } = await import('react');
+    const { createRoot } = await import('react-dom/client');
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const lessons = liveOf('sql', 8);
+    expect(lessons.length).toBeGreaterThan(HOW_MAX);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => root.render(<MemoryRouter><HowItWorks lessons={lessons} course="sql" /></MemoryRouter>));
+    expect(host.querySelectorAll('.cx-how-row').length).toBe(HOW_MAX);
+    const more = $(host, 'cx-topic-all');
+    expect(more.textContent).toBe(`Show all ${lessons.length} lessons`);
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    act(() => more.click());
+    expect(host.querySelectorAll('.cx-how-row').length).toBe(lessons.length);
+    expect($(host, 'cx-topic-all').textContent).toBe('Show fewer');
+    act(() => $(host, 'cx-topic-all').click());
+    expect(host.querySelectorAll('.cx-how-row').length).toBe(HOW_MAX);
+    act(() => root.unmount());
+    host.remove();
+  });
+  it('works for SQL, DSA, Excel, Web and Aptitude lessons; a course with no lessons on the topic shows nothing', () => {
+    for (const course of ['sql', 'dsa', 'excel', 'web', 'aptitude']) {
+      const lessons = liveOf(course, 3);
+      if (!lessons.length) continue; // a course with nothing live yet shows nothing
+      const host = draw(<HowItWorks lessons={lessons} course={course} />);
+      const first = $(host, `cx-topic-lesson-${lessons[0].id}`);
+      expect(first.getAttribute('href')).toBe(`/me/courses/${course}/${lessons[0].id}`);
+      expect(first.querySelector('.cx-how-title').textContent).toBe(lessons[0].title);
+      expect(first.querySelector('.cx-how-min').textContent).toMatch(/^\d+ min$/);
+    }
+    for (const course of ['ai', 'excel', 'web']) expect(draw(<TopicLessons topic="percentages" course={course} />).innerHTML).toBe('');
+    expect(draw(<TopicLessons topic="percentages" course="aptitude" />).querySelector('[data-testid="cx-topic-lessons"]')).not.toBeNull(); // Placement aptitude's topic
+  });
+  it('keeps its heading clear of the fixed top bar (scroll-margin in practice.css)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(`${process.cwd()}/src/styles/practice.css`, 'utf8'); // vitest runs in frontend/
+    expect(css).toMatch(/\.cx-how \{[^}]*scroll-margin-top: calc\(var\(--app-top/);
+    expect(css).toMatch(/\.cx-how-head h3 \{[^}]*scroll-margin-top/);
+  });
+});
+
+describe('Home course card: a skeleton until progress arrives', () => {
+  const live = () => courseById('sql').lessons.filter((l) => l.live);
+  const noCard = (host) => { expect($(host, 'home-course')).toBeNull(); expect($(host, 'home-course-start')).toBeNull(); };
+  it('while loading: the skeleton only, with no numbers and no Start or Continue (whatever done holds)', () => {
+    const host = draw(<HomeCourse loading done={{ 'sql-1-1': 1 }} />);
+    const sk = $(host, 'home-course-loading');
+    expect(sk).toBeTruthy();
+    expect(sk.getAttribute('aria-busy')).toBe('true');
+    noCard(host);
+    expect(host.querySelector('a')).toBeNull();
+    expect(host.textContent).not.toMatch(/\d/);
+    expect(host.textContent).not.toMatch(/Start|Continue/);
+  });
+  it('then 0 done: Start the SQL course, no skeleton', () => {
+    const host = draw(<HomeCourse loading={false} done={{}} />);
+    expect($(host, 'home-course-loading')).toBeNull();
+    expect($(host, 'home-course-start').textContent).toContain('Start the SQL course');
+    expect($(host, 'home-course')).toBeNull();
+  });
+  it('then some done: Continue your course with the real count, no skeleton', () => {
+    const host = draw(<HomeCourse loading={false} done={{ 'sql-1-1': 1, 'sql-1-2': 1 }} />);
+    expect($(host, 'home-course-loading')).toBeNull();
+    expect($(host, 'home-course').textContent).toContain('2 of 60 lessons done');
+    expect($(host, 'home-course-start')).toBeNull();
+  });
+  it('then all live lessons done: nothing at all', () => {
+    const done = Object.fromEntries(live().map((l) => [l.id, 1]));
+    expect(draw(<HomeCourse loading={false} done={done} />).innerHTML).toBe('');
+  });
+  it('progress failed to load: nothing, never Start / 0 done', () => {
+    expect(draw(<HomeCourse loading={false} error="Network error" done={{}} />).innerHTML).toBe('');
   });
 });

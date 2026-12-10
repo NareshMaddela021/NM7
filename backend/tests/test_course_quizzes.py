@@ -35,7 +35,11 @@ def right_answers(quiz: str) -> list[int]:
 def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
     for course, quizzes in C.QUIZZES.items():
         plan = json.loads((CONTENT / course / "course.json").read_text(encoding="utf-8"))
-        assert {ch["id"]: ch["quiz"] for ch in plan["chapters"]} == quizzes
+        # A course still being built (Git: G2 and G3 add chapters 5 to 10) lists "quiz": null for the chapters
+        # whose lessons are not live yet; every course that is complete has a quiz in every chapter.
+        complete = len(C.LESSONS[course]) == C.PLANNED[course]
+        listed = {ch["id"]: ch["quiz"] for ch in plan["chapters"] if ch["quiz"] or complete}
+        assert listed == quizzes
         assert plan["certificate"]
         files = {p.stem for p in (CONTENT / course / "quizzes").glob("*.json")}
         assert files == set(quizzes.values())

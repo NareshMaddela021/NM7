@@ -353,6 +353,7 @@ COURSE_TITLES = {
     "web": "How the web works and APIs",
     "aptitude": "Aptitude, visually",
     "ai": "AI basics for everyone",
+    "git": "Git and GitHub basics",
 }
 
 

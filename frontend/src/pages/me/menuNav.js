@@ -4,6 +4,7 @@
 import { IcBook, IcBolt, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcClock, IcEdit, IcFile, IcFlag, IcGlobe, IcGrid, IcHeart, IcHelp, IcInfo, IcLink, IcMail, IcMessage, IcPlay, IcSearch, IcSpark, IcStar, IcTarget, IcTrend, IcUsers, IcWallet } from '../../components/icons';
 import { itemLabel, itemOf } from '../../lib/meMenu';
 import { tabLabel } from '../../lib/meTabs';
+import { dashLink } from '../../lib/dashPaths';
 
 /** The icons a shortcut may use (lib/meMenu.js MENU_ICONS: the same names). */
 export const MENU_ICON = {
@@ -16,11 +17,13 @@ export const MENU_ICON = {
 /**
  * What key `k` shows: { key, to, label, original, Icon, external, custom, tab } (null for an unknown key).
  * nav: ME_NAV ([key, path, label, Icon][]); menu: mergeMenu's result (names, items).
+ * An Admin shortcut to a public jobs page (stored as /jobs?..., the TARGETS list) opens its copy inside the dashboard
+ * (/me/find-jobs?..., lib/dashPaths.js dashLink), so the menu never leaves the dashboard (PR G).
  */
 export function navEntry(menu, nav, k) {
   const item = itemOf(menu, k);
   if (item) {
-    return { key: k, to: item.to, label: item.name, original: '', Icon: MENU_ICON[item.icon] || IcLink, external: item.external, custom: true, tab: item.name };
+    return { key: k, to: item.external ? item.to : dashLink(item.to), label: item.name, original: '', Icon: MENU_ICON[item.icon] || IcLink, external: item.external, custom: true, tab: item.name };
   }
   const n = nav.find((x) => x[0] === k);
   if (!n) return null;

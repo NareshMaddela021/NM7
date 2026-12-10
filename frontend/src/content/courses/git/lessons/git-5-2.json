@@ -1,0 +1,216 @@
+{
+  "id": "git-5-2",
+  "course": "git",
+  "chapter": 5,
+  "n": 2,
+  "title": "Read the conflict markers",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "merge-conflicts",
+  "scene": "git",
+  "video": null,
+  "goal": "Read a file in conflict: which lines came from your branch, which from the other one, and which Git already merged.",
+  "newWords": [
+    "conflict markers"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\"",
+      "git switch -c bio",
+      "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+      "git commit -am \"Add city to bio\"",
+      "git switch main",
+      "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\\n<p>Projects: Library app</p>\" > index.html",
+      "git commit -am \"Add CGPA to bio\""
+    ],
+    "focus": "index.html",
+    "site": true
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Back to Asha's conflict",
+      "run": [
+        "git merge bio"
+      ],
+      "text": "Asha's main added her CGPA to the bio line and her branch bio added her city to the same line. git merge bio stops on a conflict in index.html. Time to look inside the file.",
+      "allowError": true
+    },
+    {
+      "label": "concept",
+      "title": "Open the file",
+      "run": [
+        "cat index.html"
+      ],
+      "text": "Git wrote conflict markers into the file. <<<<<<< main starts the lines from the branch you are on (real Git often writes HEAD there). ======= is the middle. >>>>>>> bio ends the lines from the branch you are merging in. So between <<<<<<< main and ======= is main's line, and between ======= and >>>>>>> bio is the line from bio.",
+      "where": [
+        "Every editor shows these same markers, and many add buttons like Accept current or Accept incoming for each side.",
+        "Teams: you read both sides before choosing, because the other side is a teammate's work.",
+        "Interviews: \"What do <<<<<<<, ======= and >>>>>>> mean in a file?\" Your side, the middle, their side."
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Whose line is on top?",
+      "run": [],
+      "text": "Look at the HEAD tag in the graph and at the first marker in the file.",
+      "guess": {
+        "question": "The top half, under the first marker, holds the line from the branch you are on. Which branch is that?",
+        "options": [
+          "main",
+          "bio"
+        ],
+        "answer": 0,
+        "right": "Yes. HEAD is main, so the top half is main's line with the CGPA. The bottom half is bio's line with the city.",
+        "wrong": "It is main. HEAD is main, so the top half is main's line with the CGPA. The bottom half is bio's line with the city.",
+        "verify": {
+          "ask": "branch"
+        }
+      },
+      "revealRun": [
+        "git status"
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Lines outside the markers are already merged",
+      "run": [
+        "git diff"
+      ],
+      "text": "Only the bio line is inside the markers. The heading and the projects line had no clash, so Git already took them. You only decide the part between <<<<<<< and >>>>>>>."
+    },
+    {
+      "label": "mistake",
+      "title": "Leaving a marker line behind",
+      "run": [
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy</h1>\n<<<<<<< main\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\n<p>Projects: Library app</p>"
+        },
+        "git add index.html",
+        "git commit -m \"Merge bio\""
+      ],
+      "text": "The common mistake: delete one side but forget a marker line. Git notices the leftover <<<<<<< and will not let the merge finish until every marker line is gone. Always read the whole file again before you add it.",
+      "allowError": true
+    }
+  ],
+  "recap": [
+    "Conflict markers split the clashing lines: <<<<<<< your branch, ======= the middle, >>>>>>> the other branch.",
+    "Lines outside the markers are already merged.",
+    "Every marker line must be gone before the merge can finish."
+  ],
+  "keyPoints": [
+    "Top half: the branch you are on (HEAD). Bottom half: the branch you are merging in.",
+    "Only the part between the markers needs your choice.",
+    "Read the whole file again: one leftover marker line stops the merge."
+  ],
+  "tryIt": {
+    "text": "Asha is in the middle of merging bio into main and index.html has a conflict. Read it with cat, then edit the bio line so it keeps both her CGPA and her city, with no marker lines left.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "git switch -c bio",
+        "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+        "git commit -am \"Add city to bio\"",
+        "git switch main",
+        "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\\n<p>Projects: Library app</p>\" > index.html",
+        "git commit -am \"Add CGPA to bio\""
+      ],
+      "focus": "index.html",
+      "site": true,
+      "merge": "bio"
+    },
+    "goals": [
+      {
+        "text": "Read index.html with its markers",
+        "cmd": "cat index.html",
+        "check": {
+          "ran": "^cat index\\.html\\s*$"
+        }
+      },
+      {
+        "text": "Keep both: the bio line has 8.4 CGPA and Hyderabad, and no marker line is left",
+        "cmd": "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+        "check": {
+          "all": [
+            {
+              "noMarkers": "index.html"
+            },
+            {
+              "file": "index.html",
+              "has": "CGPA"
+            },
+            {
+              "file": "index.html",
+              "has": "Hyderabad"
+            }
+          ]
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Start by reading the file: cat index.html."
+      },
+      {
+        "when": {
+          "check": {
+            "not": {
+              "noMarkers": "index.html"
+            }
+          }
+        },
+        "text": "A marker line (<<<<<<<, ======= or >>>>>>>) is still in index.html. Write the file again without them, or use the pencil in the file list."
+      },
+      {
+        "when": {
+          "check": {
+            "not": {
+              "file": "index.html",
+              "has": "Hyderabad"
+            }
+          }
+        },
+        "text": "That kept only main's side. Keep bio's city too: one bio line with 8.4 CGPA and Hyderabad."
+      },
+      {
+        "when": {
+          "check": {
+            "not": {
+              "file": "index.html",
+              "has": "CGPA"
+            }
+          }
+        },
+        "text": "That kept only bio's side. Keep main's CGPA too: one bio line with 8.4 CGPA and Hyderabad."
+      }
+    ],
+    "hint": "Read the file, then write one bio line that has both bits, with no marker lines.",
+    "solution": [
+      "cat index.html",
+      "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html"
+    ],
+    "wrong": [
+      "cat index.html",
+      "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\\n<p>Projects: Library app</p>\" > index.html"
+    ]
+  },
+  "practice": [
+    "git-m4",
+    "git-m5",
+    "git-m1"
+  ]
+}

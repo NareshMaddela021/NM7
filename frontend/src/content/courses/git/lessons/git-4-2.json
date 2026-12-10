@@ -1,0 +1,215 @@
+{
+  "id": "git-4-2",
+  "course": "git",
+  "chapter": 4,
+  "n": 2,
+  "title": "Switch between branches",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "branches",
+  "scene": "git",
+  "video": null,
+  "goal": "Move between branches with git switch (and the older git checkout), and see the files change to match.",
+  "newWords": [
+    "git checkout"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\"",
+      "echo \"<p>Projects: Library app</p>\" >> index.html",
+      "git commit -am \"Add projects line\""
+    ],
+    "focus": "index.html",
+    "site": true
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Work on a second branch",
+      "run": [
+        "git switch -c about",
+        "echo \"<h1>About me</h1>\" > about.html",
+        "git add about.html",
+        "git commit -m \"Add about page\""
+      ],
+      "text": "Asha makes a branch called about and commits a new about.html there. main does not have it, so her live site has not changed."
+    },
+    {
+      "label": "concept",
+      "title": "Back to main: the file is gone",
+      "run": [
+        "git switch main",
+        "ls"
+      ],
+      "text": "git switch main moves her back. about.html is gone from the folder: it lives only on the about branch. Git changes your files to match the branch you switch to."
+    },
+    {
+      "label": "guess",
+      "title": "Switch again",
+      "run": [
+        "git switch about"
+      ],
+      "text": "Asha switches back to about.",
+      "guess": {
+        "question": "How many files are in the folder now?",
+        "options": [
+          "1",
+          "2"
+        ],
+        "answer": 1,
+        "right": "2: index.html and about.html. Nothing was lost; the branch kept it.",
+        "wrong": "It is 2: index.html and about.html. Nothing was lost; the branch kept it.",
+        "verify": {
+          "ask": "files"
+        }
+      },
+      "revealRun": [
+        "ls"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "git checkout, the older way",
+      "run": [
+        "git checkout main",
+        "git checkout -b photo"
+      ],
+      "text": "git checkout is the older command for moving to a branch, and many guides and teams still use it. git checkout main is git switch main; git checkout -b photo makes a branch and moves you to it, like git switch -c photo.",
+      "where": [
+        "Developers switch branches many times a day: fix a bug on one, keep a feature on another.",
+        "Older guides and team scripts use git checkout and git checkout -b.",
+        "Interviews: \"What is the difference between git switch and git checkout?\" switch only moves between branches; checkout is older and does more."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Switching with changes you did not commit",
+      "run": [
+        "echo \"<p>Photo: coming soon</p>\" >> index.html",
+        "git switch about",
+        "git status"
+      ],
+      "text": "Asha typed a photo line, then switched to about without committing. The change came with her, and now it sits on the wrong branch. Commit (or git restore) before you switch, and check the HEAD tag."
+    }
+  ],
+  "recap": [
+    "git switch name moves you to a branch, and your files change to match it.",
+    "git checkout name does the same; git checkout -b name makes a branch and moves you to it.",
+    "Commit before you switch."
+  ],
+  "keyPoints": [
+    "A file on one branch is not in the folder on another, and it is not lost.",
+    "git checkout -b is the same as git switch -c.",
+    "Changes you did not commit come with you when you switch."
+  ],
+  "tryIt": {
+    "text": "Make a branch called photo with git checkout -b, commit a photo line there, then go back to main and see that main is as it was.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "echo \"<p>Projects: Library app</p>\" >> index.html",
+        "git commit -am \"Add projects line\""
+      ],
+      "focus": "index.html",
+      "site": true
+    },
+    "branchFirst": true,
+    "goals": [
+      {
+        "text": "Make the branch photo with git checkout -b and move to it",
+        "cmd": "git checkout -b photo",
+        "check": {
+          "all": [
+            {
+              "branch": "photo"
+            },
+            {
+              "ran": "^git checkout -b photo"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Commit a photo line on photo",
+        "cmd": "echo \"<p>Photo: coming soon</p>\" >> index.html",
+        "check": {
+          "committed": "index.html",
+          "has": "Photo",
+          "branch": "photo"
+        }
+      },
+      {
+        "text": "Go back to main",
+        "cmd": "git checkout main",
+        "check": {
+          "on": "main"
+        }
+      },
+      {
+        "text": "Keep main as it was",
+        "check": {
+          "unchanged": "main"
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "main-commit"
+        },
+        "text": "That commit went on main. Press Reset, then make the branch with git checkout -b photo before you commit."
+      },
+      {
+        "when": {
+          "code": "dirty"
+        },
+        "text": "Commit the photo line first, then switch."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Start with git checkout -b photo."
+      },
+      {
+        "when": {
+          "goal": 1
+        },
+        "text": "Add the photo line to index.html and commit it while you are on photo."
+      },
+      {
+        "when": {
+          "goal": 2
+        },
+        "text": "The photo line is saved on its branch. Go back with git checkout main (or git switch main)."
+      }
+    ],
+    "hint": "git checkout -b photo, edit and commit, then git checkout main.",
+    "solution": [
+      "git checkout -b photo",
+      "echo \"<p>Photo: coming soon</p>\" >> index.html",
+      "git commit -am \"Add photo line\"",
+      "git checkout main"
+    ],
+    "wrong": [
+      "git checkout -b photo",
+      "echo \"<p>Photo: coming soon</p>\" >> index.html",
+      "git commit -am \"Add photo line\""
+    ]
+  },
+  "practice": [
+    "git-e21",
+    "git-e22",
+    "git-e20"
+  ]
+}

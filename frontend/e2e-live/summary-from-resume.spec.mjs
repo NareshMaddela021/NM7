@@ -3,7 +3,7 @@
 // "Mention my course"; changed skills ask "Update the summary?"; an edited summary is never replaced without asking.
 // Also: Profile strength comes only from the ticks. Desktop and a 390 px phone; the guest draft is a filled-in test person (helpers TEST_PERSON).
 import { expect, test } from '@playwright/test';
-import { asTestPerson } from './helpers.mjs';
+import { asTestPerson, openBuildEditor } from './helpers.mjs';
 
 const DRAFT = 'asuraa-builder-draft-v6';
 const nav = (page) => page.getByRole('navigation', { name: 'Sections' });
@@ -11,14 +11,13 @@ const box = (page) => page.getByLabel('Your summary');
 const sentences = (t) => t.split(/(?<=\.)\s+/).filter(Boolean);
 
 async function openEditor(page, patch = null) {
-  await page.goto('/builder');
+  await openBuildEditor(page, { reload: false });
   if (patch) {
     await page.evaluate(([key, p]) => {
       const d = JSON.parse(localStorage.getItem(key) || 'null');
       if (d) localStorage.setItem(key, JSON.stringify({ ...d, ...p, personal: { ...d.personal, ...(p.personal || {}) } }));
     }, [DRAFT, patch]);
   }
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
   await page.reload();
   await expect(page.getByText(/Live preview ·/)).toBeVisible();
 }

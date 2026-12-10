@@ -9,6 +9,7 @@ import { EXP_LEVELS, LISTS, PINFO_FIELDS, DECL_FIELDS } from './schema';
 import { TEMPLATE_PRESETS, fmtDate } from './design';
 import { applyImport, counts } from '../../lib/import/apply';
 import { IcAlert, IcCheck, IcChevronDown, IcDownload, IcInfo, IcSpark } from '../../components/icons';
+import PageMain from '../../components/PageMain'; // a <div> inside the dashboard (/me/builder, PR G)
 
 const STEPS = ['Reading your file', 'Finding sections', 'Sorting skills into categories', 'Checking dates and details'];
 const COPY = {
@@ -99,7 +100,7 @@ export default function Import({ mode, d, onBack, onDone, onPhotos = null }) {
   /* ---------- upload ---------- */
   if (phase === 'upload') {
     return (
-      <main ref={topRef} className="container stack g24 rise" style={{ maxWidth: 1100, padding: '48px 24px 72px' }}>
+      <PageMain id={null} ref={topRef} className="container stack g24 rise" style={{ maxWidth: 1100, padding: '48px 24px 72px' }}>
         <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start', paddingLeft: 0 }} onClick={onBack}><Icon name="back" size={16} />Back</button>
         <div className="stack g8" style={{ maxWidth: 720 }}>
           <h1 className="display" style={{ fontSize: 'clamp(32px,4.4vw,48px)' }}>{c.title}</h1>
@@ -152,14 +153,14 @@ export default function Import({ mode, d, onBack, onDone, onPhotos = null }) {
             )}
           </div>
         </div>
-      </main>
+      </PageMain>
     );
   }
 
   /* ---------- reading ---------- */
   if (phase === 'reading') {
     return (
-      <main ref={topRef} className="container stack g24 rise" style={{ maxWidth: 560, padding: '96px 24px', alignItems: 'center', textAlign: 'center' }} aria-live="polite">
+      <PageMain id={null} ref={topRef} className="container stack g24 rise" style={{ maxWidth: 560, padding: '96px 24px', alignItems: 'center', textAlign: 'center' }} aria-live="polite">
         <h1 className="display" style={{ fontSize: 36 }}>Reading your {mode === 'linkedin' ? 'profile' : 'resume'}…</h1>
         <ol className="card stack g12" style={{ listStyle: 'none', margin: 0, padding: 24, width: '100%', textAlign: 'left' }}>
           {STEPS.map((s, i) => (
@@ -171,7 +172,7 @@ export default function Import({ mode, d, onBack, onDone, onPhotos = null }) {
             </li>
           ))}
         </ol>
-      </main>
+      </PageMain>
     );
   }
 
@@ -221,7 +222,7 @@ export default function Import({ mode, d, onBack, onDone, onPhotos = null }) {
   const PF = [['name', 'Full name', true], ['headline', 'Headline'], ['email', 'Email', true], ['phone', 'Phone', true], ['location', 'City / location']];
 
   return (
-    <main ref={topRef} className="container-wide stack g20 rise" style={{ padding: '32px 24px 96px' }}>
+    <PageMain id={null} ref={topRef} className="container-wide stack g20 rise" style={{ padding: '32px 24px 96px' }}>
       <div className="row between g16" style={{ alignItems: 'flex-end' }}>
         <div className="stack g8" style={{ maxWidth: 760 }}>
           <span className="mono faint" style={{ fontSize: 12 }}>CHECK BEFORE WE SAVE · {R.fileName}</span>
@@ -356,6 +357,6 @@ export default function Import({ mode, d, onBack, onDone, onPhotos = null }) {
           </section>
         </div>
       </div>
-    </main>
+    </PageMain>
   );
 }

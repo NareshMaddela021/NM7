@@ -205,6 +205,9 @@ export function PortalGroups() {
   if (home.departments) return <Navigate to={`/org/${ctx.orgId}/dashboard`} replace />; // PR D: their departments' Dashboard
   return (
     <>
+      {home.type === 'college' && home.canManage && (
+        <Link to={`/org/${ctx.orgId}/invite-students`} className="mcard mcard-link mcard-accent og-transfer" data-testid="og-bulk-invite"><span className="mcard-ic" aria-hidden="true"><IcMail /></span><span className="stack g4"><strong>Invite students by email</strong><span className="small muted">Upload your student list (.xlsx or .csv). Each student gets a personal join link; they choose what to share.</span></span><span className="og-org-go" aria-hidden="true"><IcArrowRight /></span></Link>
+      )}
       {home.groupList.length > 0 && (
         <div className="og-summary">
           <div className="og-tile"><span className="og-tile-l">Groups</span><strong className="og-tile-v">{home.groupList.length}</strong></div>

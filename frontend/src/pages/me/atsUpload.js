@@ -37,7 +37,7 @@ const FIX_AT = [
 ];
 export const sectionFor = (label) => FIX_AT.find(([re]) => re.test(label))?.[1] || null;
 /** Where "Fix these in the builder" opens: the first check that needs work. */
-export const builderLink = (sec) => (sec ? `/builder?start=section&sec=${sec}` : '/builder?start=templates');
+export const builderLink = (sec) => (sec ? `/me/builder?start=section&sec=${sec}` : '/me/builder?start=templates');
 export const resumeNameOf = (fileName) => `${(fileName || 'My file').replace(/\.(pdf|docx)$/i, '').slice(0, 40)} · from my file`;
 /** "Save this check": only the score and the file name. */
 export const savedCheckLabel = (company, fileName) => `${company.trim() || 'Saved check'} · ${fileName}`.slice(0, 120);

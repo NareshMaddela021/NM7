@@ -130,7 +130,9 @@ describe('mock report, Daily practice, Home, coordinator, Admin and the Job Prof
   });
   it('See how it works on a topic page component', () => {
     const h = draw(<TopicLessons topic="syllogisms" course="aptitude" />);
-    expect($(h, 'cx-topic-lesson-aptitude-8-6').textContent).toBe('8.6 Syllogisms');
+    const row = $(h, 'cx-topic-lesson-aptitude-8-6');
+    expect(row.querySelector('.cx-how-num').textContent).toBe('8.6');
+    expect(row.querySelector('.cx-how-title').textContent).toBe('Syllogisms');
     expect(draw(<TopicLessons topic="syllogisms" />).innerHTML).toBe(''); // not an SQL topic
   });
 });

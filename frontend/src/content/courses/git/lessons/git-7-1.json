@@ -1,0 +1,270 @@
+{
+  "id": "git-7-1",
+  "course": "git",
+  "chapter": 7,
+  "n": 1,
+  "title": "Pull requests: ask to merge your branch",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "working-with-others",
+  "scene": "git",
+  "video": null,
+  "goal": "Push a branch and open a pull request on GitHub, so the change can be seen and merged into main without touching main yourself.",
+  "newWords": [
+    "pull request"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\"",
+      "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+      "git push -u origin main"
+    ],
+    "focus": "index.html",
+    "site": true,
+    "show": [
+      "cmd",
+      "graph",
+      "tracker",
+      "hub"
+    ],
+    "hub": {
+      "user": "asha",
+      "repos": [
+        {
+          "name": "portfolio",
+          "site": true
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Push the branch, not main",
+      "run": [
+        "git switch -c contact",
+        "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+        "git commit -am \"Add contact section\"",
+        "git push -u origin contact"
+      ],
+      "text": "Asha adds a contact section on a branch and pushes the branch. main on Practice GitHub, and so the live site, stays as it was. The push even suggests the next step."
+    },
+    {
+      "label": "result",
+      "title": "Open a pull request",
+      "run": [
+        {
+          "hub": {
+            "do": "openPr",
+            "repo": "asha/portfolio",
+            "by": "Asha",
+            "from": "contact",
+            "title": "Add contact section"
+          }
+        }
+      ],
+      "text": "On Practice GitHub she clicks Compare and open a pull request, gives it a title and creates it. A pull request (PR) asks to merge contact into main, and shows its commits and every changed line so the team can see them first."
+    },
+    {
+      "label": "guess",
+      "title": "Is it in main yet?",
+      "run": [],
+      "text": "The pull request is created. Look at the Practice GitHub box and the live site.",
+      "guess": {
+        "question": "What state is the pull request in now?",
+        "options": [
+          "open",
+          "merged"
+        ],
+        "answer": 0,
+        "right": "Right: open. Opening it changes nothing on main; it waits there until someone presses Merge pull request.",
+        "wrong": "It is open. Opening it changes nothing on main; it waits there until someone presses Merge pull request.",
+        "verify": {
+          "ask": "pr"
+        }
+      },
+      "revealRun": []
+    },
+    {
+      "label": "result",
+      "title": "Merge the pull request",
+      "run": [
+        {
+          "hub": {
+            "do": "merge",
+            "repo": "asha/portfolio",
+            "n": 1,
+            "by": "Asha"
+          }
+        },
+        "git switch main",
+        "git pull"
+      ],
+      "text": "When it is ready, Merge pull request makes a merge commit on main on Practice GitHub. The live site now shows the contact section. Back on her computer, Asha switches to main and pulls, so her main matches.",
+      "where": [
+        "Teams: every change reaches main through a pull request, never by pushing to main directly.",
+        "Open projects: a pull request is how you offer a fix to someone else's repository.",
+        "Interviews: \"Walk me through how you get a change into main.\" Branch, push, pull request, merge."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Pushing straight to main",
+      "run": [
+        "echo \"<p>Skills: Python, SQL, Git</p>\" >> index.html",
+        "git commit -am \"Add skills line\"",
+        "git push"
+      ],
+      "text": "The common mistake: commit on main and push. It works, but the live site changes at once and nobody saw the change first. In a team, main is often protected so this push would be refused. Make a branch and open a pull request instead."
+    }
+  ],
+  "recap": [
+    "Push your branch, then open a pull request to ask to merge it into main.",
+    "The pull request shows the commits and changed lines; main is untouched until it is merged.",
+    "After the merge, switch to main and pull."
+  ],
+  "keyPoints": [
+    "A pull request is a request: main changes only on Merge.",
+    "One branch, one pull request.",
+    "Do not push straight to main: open a PR."
+  ],
+  "tryIt": {
+    "text": "Asha wants a contact line on her portfolio, checked before it goes live. Make a branch called contact, commit the line there, push the branch and open a pull request for it on Practice GitHub. Do not merge it yet.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+        "git push -u origin main"
+      ],
+      "focus": "index.html",
+      "site": true,
+      "hub": {
+        "user": "asha",
+        "repos": [
+          {
+            "name": "portfolio",
+            "site": true
+          }
+        ]
+      }
+    },
+    "branchFirst": true,
+    "goals": [
+      {
+        "text": "Commit a contact line on a branch called contact",
+        "cmd": "git switch -c contact",
+        "check": {
+          "committed": "index.html",
+          "has": "contact",
+          "branch": "contact"
+        }
+      },
+      {
+        "text": "Push contact to Practice GitHub",
+        "cmd": "git push -u origin contact",
+        "check": {
+          "pushed": "contact"
+        }
+      },
+      {
+        "text": "Open a pull request from contact (in the Practice GitHub tab)",
+        "check": {
+          "pr": {
+            "state": "open",
+            "from": "contact"
+          }
+        }
+      },
+      {
+        "text": "The live site stays as it was",
+        "check": {
+          "not": {
+            "site": "Contact"
+          }
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "main-commit"
+        },
+        "text": "That commit went on main. Press Reset, make the branch contact first, then commit there."
+      },
+      {
+        "when": {
+          "check": {
+            "site": "Contact"
+          }
+        },
+        "text": "The contact line is already live: it reached main without a pull request. Press Reset and work on the branch contact."
+      },
+      {
+        "when": {
+          "code": "no-upstream"
+        },
+        "text": "A new branch needs its first push named: git push -u origin contact."
+      },
+      {
+        "when": {
+          "check": {
+            "all": [
+              {
+                "pushed": "contact"
+              },
+              {
+                "not": {
+                  "pr": {
+                    "from": "contact"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "text": "contact is on Practice GitHub. Open the Practice GitHub tab, press Compare and open a pull request, add a title and create it."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Start with git switch -c contact, then add the line and commit."
+      }
+    ],
+    "hint": "Branch, commit, git push -u origin contact, then open the pull request in the Practice GitHub tab.",
+    "solution": [
+      "git switch -c contact",
+      "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+      "git commit -am \"Add contact line\"",
+      "git push -u origin contact",
+      {
+        "hub": {
+          "do": "openPr",
+          "repo": "asha/portfolio",
+          "from": "contact",
+          "title": "Add contact line"
+        }
+      }
+    ],
+    "wrong": [
+      "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+      "git commit -am \"Add contact line\"",
+      "git push"
+    ]
+  },
+  "practice": [
+    "git-m16",
+    "git-m17",
+    "git-m15"
+  ]
+}
