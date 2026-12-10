@@ -239,6 +239,14 @@ def test_every_task_passes_with_its_right_request_and_fails_with_its_wrong_one()
             assert verdict(t["check"], out)["passed"] is want, (tid, kind, out.get("response", {}).get("status"))
 
 
+def test_the_hard_tasks_w3():
+    """About a third of the bank is Hard (W3), each one solvable from the starting data (plus its setup)."""
+    hard = {k: t for k, t in T.bank().items() if t["level"] == "hard"}
+    assert len(hard) >= 30 and list(hard) == [f"api-h{n}" for n in range(1, len(hard) + 1)]
+    for lid in [x for x in C.LESSONS["web"] if x.split("-")[1] in ("7", "8", "9")]:
+        assert any(p in hard for p in C.PRACTICE[lid]), lid
+
+
 def test_the_bank_words_and_checks_have_the_same_tasks():
     for p in sorted((WEB / "practice").glob("*.json")):
         front = json.loads(p.read_text(encoding="utf-8"))
@@ -344,7 +352,7 @@ async def test_a_web_lesson_is_done_only_after_an_api_task_is_solved():
     await P.run(db, A, send(method="GET", url=BASE + "/api/jobs/99", task="api-e6"))
     out = await L.finish("web-3-1", L.DoneIn(tries=1), auth, db)
     assert out["first"] is True and out["points"] == 5
-    assert out["courses"]["web"] == {"done": 1, "live": 16, "total": 44, "finished": False}
+    assert out["courses"]["web"] == {"done": 1, "live": len(C.LESSONS["web"]), "total": 44, "finished": False}
 
 
 def test_the_web_lessons_on_the_server():

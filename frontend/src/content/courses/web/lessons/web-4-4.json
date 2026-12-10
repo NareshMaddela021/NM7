@@ -1,0 +1,249 @@
+{
+ "id": "web-4-4",
+ "course": "web",
+ "chapter": 4,
+ "n": 4,
+ "title": "Forms and file uploads",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "What happens when you press a form's button, how files travel, and why the server checks every field again.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "HTML form",
+  "multipart",
+  "file upload"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "An HTML form",
+   "text": "An HTML form is the boxes and the button on a page: name, email, Apply. When you press the button, the browser puts what you typed in a request, usually a POST.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs/6/apply",
+      "lock": true
+     },
+     "page": {
+      "kind": "text",
+      "text": "Apply: your name, your email, then the Apply button"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /apply",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "How a plain form sends its data",
+   "text": "A plain HTML form sends name=value pairs joined by &, the same way as after ? in a URL, with the header Content-Type: application/x-www-form-urlencoded. Many apps instead read the form with JavaScript and send JSON.",
+   "frames": [
+    {
+     "wire": {
+      "request": "POST /apply HTTP/1.1\nHost: nm7.si\nContent-Type: application/x-www-form-urlencoded\n\nstudentId=3&jobId=6"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "add an application",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201 Created",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Sending a file",
+   "text": "A file upload, like your resume, can't fit in name=value pairs. The form sends it as multipart: the body is cut into parts, one per field, and one part holds the file itself.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /apply (multipart, resume.pdf)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201 Created",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "POST /apply HTTP/1.1\nHost: nm7.si\nContent-Type: multipart/form-data; boundary=XYZ\n\n--XYZ\nContent-Disposition: form-data; name=\"jobId\"\n\n6\n--XYZ\nContent-Disposition: form-data; name=\"resume\"; filename=\"resume.pdf\"\n\n(the bytes of the file)\n--XYZ--"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Which Content-Type for a resume?",
+   "text": "A form sends a name and a PDF file.",
+   "frames": [],
+   "guess": {
+    "question": "Which Content-Type fits?",
+    "options": [
+     "multipart/form-data",
+     "application/json",
+     "application/x-www-form-urlencoded"
+    ],
+    "answer": 0,
+    "right": "A file goes in a multipart body: one part per field, and one part for the file.",
+    "wrong": "JSON and name=value pairs are for text. A file needs multipart/form-data."
+   }
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: sending what the server can't read",
+   "text": "Send form-style data to a server that reads only JSON, and it can't read it: the practice server answers 415 Unsupported Media Type. Read what the server expects, then match the Content-Type and the body to it.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/applications (form data)",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "415 Unsupported Media Type",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "request": "POST /api/applications HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/x-www-form-urlencoded\n\nstudentId=3&jobId=6",
+      "response": "HTTP/1.1 415 Unsupported Media Type\nContent-Type: application/json\n\n{\"error\": \"Send the body as JSON with the header Content-Type: application/json.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Never trust a form",
+   "text": "Anyone can change what a form sends, so the server checks every field again: is studentId a whole number, does job 6 exist, is the file small enough? The practice server answers 422 for a wrong field and 413 for a body over 4 KB.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST with \"jobId\": 99",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "422: Job 99 does not exist",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "A form turns what you typed into a POST.",
+  "Plain forms send name=value pairs; files need multipart.",
+  "Match the Content-Type and the body to what the server reads."
+ ],
+ "keyPoints": [
+  "HTML form: boxes and a button that send a request.",
+  "File upload: sent as a multipart body.",
+  "The server checks every field again."
+ ],
+ "tryIt": {
+  "task": "Apply student 3 for job 6. The tester sends it the way a plain form does: change the body to JSON with studentId and jobId as numbers, set Content-Type to application/json, then press Send.",
+  "start": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/applications",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/x-www-form-urlencoded"
+    }
+   ],
+   "body": "studentId=3&jobId=6"
+  },
+  "check": {
+   "method": "POST",
+   "path": "/api/applications",
+   "status": 201,
+   "body": {
+    "has": {
+     "studentId": 3,
+     "jobId": 6
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 415
+    },
+    "text": "The practice server reads JSON only. Set the header Content-Type: application/json."
+   },
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "The body is not JSON yet. Write it like {\"studentId\": 3, \"jobId\": 6}."
+   },
+   {
+    "when": {
+     "status": 422
+    },
+    "text": "Keep the numbers without quotes: 3, not \"3\"."
+   }
+  ],
+  "hint": "Content-Type: application/json, and the body {\"studentId\": 3, \"jobId\": 6}.",
+  "solution": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/applications",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"studentId\": 3,\n  \"jobId\": 6\n}"
+  }
+ },
+ "practice": [
+  "api-m10",
+  "api-m11",
+  "api-m20"
+ ],
+ "mcqs": [
+  "apt-networking-security-e22"
+ ]
+}

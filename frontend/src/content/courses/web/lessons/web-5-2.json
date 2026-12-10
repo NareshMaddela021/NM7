@@ -1,0 +1,251 @@
+{
+ "id": "web-5-2",
+ "course": "web",
+ "chapter": 5,
+ "n": 2,
+ "title": "Endpoints and resources",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "How an API names its things and its doors, and how to read a path such as /api/students/1/applications.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "endpoint",
+  "resource",
+  "base URL"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Resources: the things",
+   "text": "A resource is a kind of thing an API holds: jobs, students, applications. Its name is a plural noun in the path, like /api/jobs.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/students",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: 4 students",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Endpoints: the doors",
+   "text": "An endpoint is one method plus one path: GET /api/jobs gets the list, GET /api/jobs/3 one job, POST /api/jobs adds a job. The base URL, https://practice.nm7.si/api, is the same in front of all of them.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/3",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: job 3",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "server": "base URL: practice.nm7.si/api"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Things inside things",
+   "text": "Applications belong to a student, so the API also has GET /api/students/1/applications: student 1's applications. Read it left to right: students, then student 1, then that student's applications.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/students/1/applications",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "SELECT * FROM applications WHERE studentId = 1",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "2 rows",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: 2 applications",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Name the endpoint",
+   "text": "You want student 2's applications.",
+   "frames": [],
+   "guess": {
+    "question": "Which endpoint gets them?",
+    "options": [
+     "GET /api/students/2/applications",
+     "GET /api/applications/2",
+     "GET /api/students/applications/2"
+    ],
+    "answer": 0,
+    "right": "Student 2 first, then that student's applications.",
+    "wrong": "/api/applications/2 is application number 2, which may belong to anyone. Go through the student: /api/students/2/applications."
+   },
+   "revealFrames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/students/2/applications",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: 1 application",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: verbs in the path",
+   "text": "Paths name things, not actions: not /api/getJobs or /api/deleteJob/3. The method already says the action: GET /api/jobs, DELETE /api/jobs/3.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/getJobs",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "404 Not Found",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "One shape everywhere",
+   "text": "Every resource works the same way, so once you know jobs you know students: GET /api/students, GET /api/students/2, POST /api/students.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/students/2",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: Ravi Kumar",
+      "kind": "ok"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Resource: a kind of thing, a plural noun in the path.",
+  "Endpoint: one method plus one path.",
+  "Things inside things: /api/students/1/applications."
+ ],
+ "keyPoints": [
+  "Resource: a kind of thing an API holds.",
+  "Endpoint: one method plus one path.",
+  "Base URL: the start every path shares.",
+  "Paths name things; the method says the action."
+ ],
+ "tryIt": {
+  "task": "Get student 1's applications. The tester asks for application 1 instead: change the path so it goes through student 1, then press Send.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/applications/1",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/students/1/applications",
+   "status": 200,
+   "body": {
+    "each": {
+     "studentId": 1
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "path": "^/api/applications"
+    },
+    "text": "That is application number 1, not student 1's applications. Start from the student: /api/students/1/applications."
+   },
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "Check the spelling: students and applications are both plural."
+   }
+  ],
+  "hint": "The path is /api/students/1/applications.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/students/1/applications",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-m12",
+  "api-m6",
+  "api-m15"
+ ]
+}

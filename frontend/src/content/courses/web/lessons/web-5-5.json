@@ -1,0 +1,220 @@
+{
+ "id": "web-5-5",
+ "course": "web",
+ "chapter": 5,
+ "n": 5,
+ "title": "Errors and versions",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "Read an API's error answers like a developer, and see how versions let an API change without breaking apps.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "breaking change",
+  "API version"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "A good error answer",
+   "text": "When something goes wrong, a good API sends the right status code and a JSON body that says what to fix, like {\"error\": \"The field name is missing.\", \"field\": \"name\"}. Read the body, not only the number.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/students (no name)",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "422 + what to fix",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "request": "POST /api/students HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\"email\": \"tara@example.test\"}",
+      "response": "HTTP/1.1 422 Unprocessable Entity\nContent-Type: application/json\n\n{\"error\": \"The field name is missing.\", \"field\": \"name\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "4xx is yours, 5xx is theirs",
+   "text": "4xx means fix your request: 400 broken, 401 not logged in, 404 not there, 405 wrong method, 415 wrong Content-Type, 422 a field is wrong. 5xx means the server broke: try again later and tell its team.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/broken",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "500 Internal Server Error",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "APIs change",
+   "text": "Teams change their APIs. Adding a new key is safe: old apps ignore it. Renaming or removing a key, or changing the shape of an answer, breaks every app that used it: that is a breaking change.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "\"city\" renamed to \"location\"",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "browser": "where did city go?"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Versions keep old apps working",
+   "text": "So an API puts a version in the path: /api/v1/jobs keeps the old shape, /api/v2/jobs gives the new one. On the practice API, v1 is a plain list and v2 wraps it as {\"data\": [...], \"total\": 6}.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/v2/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "{\"data\": [...], \"total\": 6}",
+      "kind": "data"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/v2/jobs HTTP/1.1\nHost: practice.nm7.si",
+      "response": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"data\": [{\"id\": 1, ...}], \"page\": 1, \"limit\": 50, \"total\": 6}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Will it break?",
+   "text": "Many apps already read GET /api/jobs.",
+   "frames": [],
+   "guess": {
+    "question": "Which change breaks them?",
+    "options": [
+     "Renaming the key city to location",
+     "Adding a new key, remote",
+     "Adding one more job"
+    ],
+    "answer": 0,
+    "right": "Old apps still read city, and now it is gone. Adding keys or items does not hurt them.",
+    "wrong": "Apps skip keys they don't know and can show more items. Renaming city to location breaks every app that reads city."
+   }
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: a version that does not exist",
+   "text": "Only the versions in the docs exist: /api/v3/jobs on the practice API is 404 Not Found. A 404 says the path is wrong, not that the server is down.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/v3/jobs",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "404 Not Found",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Read the error body: it says what to fix.",
+  "4xx: fix your request; 5xx: the server broke.",
+  "Breaking changes go in a new version."
+ ],
+ "keyPoints": [
+  "4xx: fix your request. 5xx: the server broke.",
+  "A good error body says what to fix.",
+  "Breaking change: renaming or removing a key.",
+  "API version: v1 and v2 in the path keep old apps working."
+ ],
+ "tryIt": {
+  "task": "Get the jobs in the new v2 shape, with data and total. The tester asks for a version that does not exist: fix it, then press Send.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/v3/jobs",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/v2/jobs",
+   "status": 200,
+   "body": {
+    "keys": [
+     "data",
+     "total"
+    ]
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "The practice API has v1 and v2 only. Ask for /api/v2/jobs."
+   },
+   {
+    "when": {
+     "path": "^/api(/v1)?/jobs$"
+    },
+    "text": "That is the old shape, a plain list. Ask v2: /api/v2/jobs."
+   }
+  ],
+  "hint": "The path is /api/v2/jobs.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/v2/jobs",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-m28",
+  "api-m29",
+  "api-m27"
+ ]
+}

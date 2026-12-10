@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
-// nm7 Courses, Try it's code editor must be visible and tall. The editor's box rules must reach every lesson page by
-// the lesson's own CSS imports, never by luck of which chunk the editor lands in (the bug: the box was 5 px tall on
-// every live lesson, so the starter query was hidden). The test follows LessonPage.jsx's static imports, loads exactly
-// the CSS they import (the shared practice editor brings practice.css), renders the SQL and DSA Try it with the real
-// editor (Monaco itself never loads here) and checks the editor box's computed styles.
+// nm7 Courses, Try it's code editor must be visible and tall (#544, kept with the shared practice editor). The editor
+// box rules must reach every lesson page by the lesson's own CSS imports, never by luck of which chunk the editor lands
+// in (the bug: the box was 5 px tall on every live lesson, so the starter query was hidden). The test follows
+// LessonPage.jsx's static imports, loads exactly the CSS they import (the shared practice editor brings practice.css),
+// renders the SQL and DSA Try it with the real editor (Monaco itself never loads here) and checks the editor box's
+// computed styles: either it fills a sized frame (a plain .cx-editor) or it grows in the practice editor's column.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,6 +85,7 @@ describe('Try it editor size', () => {
     expect(files.some((f) => f.endsWith('practice.css'))).toBe(true); // the shared practice editor brings its own
     const all = files.map((f) => readFileSync(f, 'utf8')).join('\n');
     expect(all).toMatch(/\.pp-editor \.pg-editor-box\s*\{[^}]*min-height:\s*2\d\dpx/);
+    expect(all).toMatch(/\.pg-editor-box\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/); // a plain .cx-editor frame (#544)
   });
   it('SQL Try it: the editor is visible and over 150 px tall', async () => {
     await act(async () => { root.render(<TryIt lesson={sqlLesson} t={t} onSolved={() => {}} solved={false} />); });

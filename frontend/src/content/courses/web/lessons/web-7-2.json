@@ -1,0 +1,252 @@
+{
+ "id": "web-7-2",
+ "course": "web",
+ "chapter": 7,
+ "n": 2,
+ "title": "CDNs",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "How a CDN puts copies of a website's files close to you, so pages load fast from anywhere.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "CDN",
+  "edge server",
+  "latency"
+ ],
+ "nodes": [
+  "browser",
+  "cdn",
+  "server"
+ ],
+ "labels": {
+  "cdn": "CDN"
+ },
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Distance costs time",
+   "text": "Every request travels. If nm7's server is in Mumbai and you open the page in Delhi, each round trip takes longer than for someone next door. That wait is latency: the time a message needs to get there and back.",
+   "frames": [
+    {
+     "notes": {
+      "server": "Mumbai",
+      "browser": "Delhi"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /logo.png",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "logo.png (80 ms)",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Copies near you: a CDN",
+   "text": "A CDN, a content delivery network, is many servers in many cities that keep copies of a website's files. Each one is an edge server. Your browser is sent to the nearest one.",
+   "frames": [
+    {
+     "notes": {
+      "cdn": "edge server, Delhi"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "cdn",
+      "label": "GET /logo.png",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "cdn",
+      "to": "browser",
+      "label": "logo.png (10 ms)",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The first visitor fills it",
+   "text": "The first time anyone near Delhi asks for logo.png, the edge server does not have it. It gets it once from the main server, keeps a copy in its cache, and answers everyone after that from the copy.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "cdn",
+      "label": "GET /logo.png",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "cdn",
+      "to": "server",
+      "label": "GET /logo.png (not here yet)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "cdn",
+      "label": "logo.png",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "cdn": "copy of logo.png"
+     }
+    },
+    {
+     "msg": {
+      "from": "cdn",
+      "to": "browser",
+      "label": "logo.png",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "What goes on a CDN?",
+   "text": "A jobs website has a logo, a CSS file and each student's own list of applications.",
+   "frames": [],
+   "guess": {
+    "question": "Which one should NOT be kept on a CDN for everyone?",
+    "options": [
+     "The logo",
+     "The CSS file",
+     "Each student's own applications"
+    ],
+    "answer": 2,
+    "right": "The logo and the CSS are the same for everyone, so shared copies are fine. A student's own data comes only from the main server, only to that student.",
+    "wrong": "Copies on a CDN are shared by everyone nearby. That is fine for the logo and the CSS, never for one student's own data."
+   }
+  },
+  {
+   "label": "result",
+   "title": "Faster and lighter",
+   "text": "Edge servers answer most file requests, so pages load faster and the main server has far less work. It can spend its time on data from the database.",
+   "frames": [
+    {
+     "msg": {
+      "from": "cdn",
+      "to": "browser",
+      "label": "style.css (12 ms)",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "jobs",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: an old copy on the edge",
+   "text": "Change logo.png on the main server and edge servers may keep giving out the old one until their cache time runs out. Teams give a changed file a new name, or ask the CDN to throw its copy away.",
+   "frames": [
+    {
+     "msg": {
+      "from": "cdn",
+      "to": "browser",
+      "label": "old logo.png",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "cdn": "still the old copy"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Latency grows with distance.",
+  "A CDN keeps copies of files on edge servers near people.",
+  "Only files that are the same for everyone go on a CDN."
+ ],
+ "keyPoints": [
+  "Latency: the time to get there and back.",
+  "CDN: edge servers in many cities with copies of files.",
+  "Personal data never goes in a shared copy."
+ ],
+ "tryIt": {
+  "task": "Data like jobs changes often, so the practice server tells every cache to check first. Get job 4 and look at the Cache-Control header in the answer.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs/4",
+   "status": 200,
+   "headers": {
+    "Cache-Control": "no-cache"
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "path"
+    },
+    "text": "That is every job. Ask for one job: /api/jobs/4."
+   },
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "404: there is no job 4 in your sandbox now. Press Reset to get the starting data back."
+   }
+  ],
+  "hint": "End the address with /api/jobs/4.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/4",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-h4",
+  "api-h2",
+  "api-e16"
+ ],
+ "mcqs": [
+  "apt-networking-security-e37"
+ ]
+}

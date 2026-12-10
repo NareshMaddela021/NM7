@@ -1,0 +1,214 @@
+{
+ "id": "web-8-5",
+ "course": "web",
+ "chapter": 8,
+ "n": 5,
+ "title": "Rate limits",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "Why servers cap how many requests one person can send, and what a good client does when it hits the cap.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "rate limit",
+  "Retry-After"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Too many at once",
+   "text": "A broken script, a program copying a website or someone guessing passwords can send thousands of requests a minute. With no cap, one client can slow the server down for everyone.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /login (try 1)",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /login (try 2)",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /login (try 3)",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "browser": "1,000 tries a minute"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "A rate limit",
+   "text": "A rate limit is a cap on how many requests one client may send in a time window, like 30 a minute. The practice server has one: 30 requests a minute and 1,000 a day for each student.",
+   "frames": [
+    {
+     "notes": {
+      "browser": null,
+      "server": "30 a minute for each student"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "429 Too Many Requests",
+   "text": "Past the cap, the server answers 429 Too Many Requests without doing the work. The Retry-After header says how many seconds to wait.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "429 Too Many Requests",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "response": "HTTP/1.1 429 Too Many Requests\nRetry-After: 30\nContent-Type: application/json\n\n{\"error\": \"Too many requests. Wait a minute.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Whose side is it?",
+   "text": "You sent too many requests and got 429.",
+   "frames": [],
+   "guess": {
+    "question": "Which side should change?",
+    "options": [
+     "The client: it is a 4xx code",
+     "The server: it is a 5xx code"
+    ],
+    "answer": 0,
+    "right": "429 starts with 4: the client should slow down. The server is fine.",
+    "wrong": "429 starts with 4, so it is on the client's side: you sent too many. Slow down and try later."
+   }
+  },
+  {
+   "label": "concept",
+   "title": "What a good client does",
+   "text": "Wait for Retry-After before trying again. With no Retry-After, wait 1 second, then 2, then 4: each try waits twice as long. Never retry in a tight loop.",
+   "frames": [
+    {
+     "notes": {
+      "browser": "waiting 30 s"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /login (after 30 s)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: retrying at once",
+   "text": "A page that retries the moment it gets 429 sends even more requests and stays blocked. Sign-in pages get extra strict rate limits, because guessing passwords one by one is exactly what they stop.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "retry, retry, retry",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "429 again",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "A rate limit caps requests per client per time window.",
+  "Over it: 429 Too Many Requests, often with Retry-After.",
+  "Wait and back off; never retry in a loop."
+ ],
+ "keyPoints": [
+  "429 is a client-side code: slow down.",
+  "Retry-After: the seconds to wait.",
+  "Sign-in pages have tight rate limits against guessing."
+ ],
+ "tryIt": {
+  "task": "Servers also limit how much one request may ask for. The practice server gives at most 50 items in a list, and the starter asks for 500. Ask for 10 jobs instead.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs?limit=500",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs",
+   "query": {
+    "limit": "10"
+   },
+   "status": 200
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "400: limit must be from 1 to 50. Change limit=500 to limit=10."
+   },
+   {
+    "when": {
+     "failed": "query"
+    },
+    "text": "Keep the limit in the address: jobs?limit=10"
+   }
+  ],
+  "hint": "The end of the address should read jobs?limit=10",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs?limit=10",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-h33",
+  "api-h7",
+  "api-h25"
+ ],
+ "mcqs": [
+  "apt-networking-security-m36"
+ ]
+}

@@ -1,0 +1,280 @@
+{
+ "id": "web-4-2",
+ "course": "web",
+ "chapter": 4,
+ "n": 2,
+ "title": "Path ids and query strings",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "Ask for one item with an id in the path, and narrow a list with name=value pairs after ?.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "path parameter",
+  "query string"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "One item: its id goes in the path",
+   "text": "To get one job, put its id in the path: /api/jobs/3. That changing part of the path is a path parameter. The server reads it and finds that one job.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/3",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "find job 3",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "1 row",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: job 3",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Many items: narrow them after ?",
+   "text": "To narrow a list, add a query string after ?, like /api/jobs?city=Pune. It is name=value pairs, and & joins more than one: ?city=Pune&type=full-time.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?city=Pune",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "SELECT * FROM jobs WHERE city = 'Pune'",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "1 row",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: [job 3]",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs?city=Pune HTTP/1.1\nHost: practice.nm7.si",
+      "response": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n[{\"id\": 3, \"title\": \"Backend developer\", \"city\": \"Pune\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Which one when",
+   "text": "Path parameter: which one thing, like job 3 or student 2. Query string: how to narrow, sort or cut a list, like jobs in Pune only, highest salary first, or 2 at a time.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?sort=-salaryLpa",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: highest salary first",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Path or query string?",
+   "text": "You want every internship.",
+   "frames": [],
+   "guess": {
+    "question": "Which address fits best?",
+    "options": [
+     "/api/jobs?type=internship",
+     "/api/jobs/internship",
+     "/api/internship/jobs"
+    ],
+    "answer": 0,
+    "right": "A list narrowed by a value goes in the query string: ?type=internship.",
+    "wrong": "internship is not an id, and there is no such path. To narrow a list, add a query string: /api/jobs?type=internship."
+   },
+   "revealFrames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?type=internship",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: 2 jobs",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: a filter in the path",
+   "text": "/api/jobs/Pune treats Pune as an id. Ids are numbers here, so the practice server answers 400 Bad Request. A city is a filter: put it in the query string.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/Pune",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "400 Bad Request",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs/Pune HTTP/1.1\nHost: practice.nm7.si",
+      "response": "HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\"error\": \"The id must be a number, like /api/jobs/1.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Spaces in a query string",
+   "text": "A URL can't hold a space. The address bar quietly writes it as %20, but in code you write it yourself, like ?q=data%20analyst to search for data analyst.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?q=data%20analyst",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: 1 job",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs?q=data%20analyst HTTP/1.1\nHost: practice.nm7.si"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Path parameter: which one item.",
+  "Query string: name=value pairs after ?, joined by &.",
+  "Write a space as %20."
+ ],
+ "keyPoints": [
+  "Path parameter: /api/jobs/3 is job 3.",
+  "Query string: ?city=Pune narrows a list.",
+  "A filter in the path, like /api/jobs/Pune, is a mistake."
+ ],
+ "tryIt": {
+  "task": "Get only the jobs in Pune. The tester put the city in the path: move it into a query string, then press Send.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/Pune",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs",
+   "query": {
+    "city": "Pune"
+   },
+   "status": 200,
+   "body": {
+    "each": {
+     "city": "Pune"
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "Pune is not an id, so it can't go in the path. Put it after a ?: /api/jobs?city=Pune."
+   },
+   {
+    "when": {
+     "failed": "query"
+    },
+    "text": "Add the query string ?city=Pune after /api/jobs."
+   }
+  ],
+  "hint": "The address should end in /api/jobs?city=Pune.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs?city=Pune",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-m1",
+  "api-m2",
+  "api-m4"
+ ]
+}

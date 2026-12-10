@@ -1,0 +1,201 @@
+{
+ "id": "web-9-5",
+ "course": "web",
+ "chapter": 9,
+ "n": 5,
+ "title": "Interview: debug a failing request",
+ "minutes": 5,
+ "level": "advanced",
+ "goal": "A calm, step-by-step way to find why a request fails: read the status code, compare the request, check the server log.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "server log",
+  "root cause"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Start with the status code",
+   "text": "The first clue is the status code. 4xx: look at your request. 5xx: look at the server. No answer at all: look at DNS, the network or the address.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "400 Bad Request",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Read the whole request",
+   "text": "Open the Network tab and read what was really sent: the method, the path, the headers and the body. Compare them with what the server expects, one by one.",
+   "frames": [
+    {
+     "wire": {
+      "request": "POST /api/jobs HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\n  \"title\": \"QA lead\",\n  \"company\": \"Testwise\",\n  \"city\": \"Chennai\",\n}",
+      "response": "HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\"error\": \"The body is not valid JSON. Check the quotes, commas and brackets.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Spot the bug",
+   "text": "The body ends with \"city\": \"Chennai\",} and the answer is 400.",
+   "frames": [],
+   "guess": {
+    "question": "What is wrong?",
+    "options": [
+     "The comma after Chennai",
+     "The method should be GET",
+     "The city must be a number"
+    ],
+    "answer": 0,
+    "right": "JSON allows no comma after the last item. Remove it and send again.",
+    "wrong": "Look at the end: a comma after the last item makes the JSON invalid, so the server answers 400."
+   }
+  },
+  {
+   "label": "concept",
+   "title": "Then the server log",
+   "text": "For a 5xx, the server log is where the server writes each request and each error, with the time. Find the line for your request: it often names the exact cause.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "SELECT (no answer)",
+      "kind": "bad"
+     }
+    },
+    {
+     "notes": {
+      "server": "server log: database timed out at 10:42"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Change one thing at a time",
+   "text": "Make one change, send again, and see if the answer changes. Changing three things at once hides which one was the root cause: the first mistake that made the rest go wrong.",
+   "frames": [
+    {
+     "notes": {
+      "server": null
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs (comma removed)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201 Created",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: guessing",
+   "text": "Saying it must be the server, or retrying again and again, wastes time. Interviewers want the order: status code, the request as sent, the server log, one change at a time, then the root cause and how to stop it coming back.",
+   "frames": [
+    {
+     "notes": {
+      "browser": "status code, request, log, one change"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "The status code says where to look.",
+  "Compare the request as sent with what the server expects.",
+  "Use the server log for 5xx; change one thing at a time to find the root cause."
+ ],
+ "keyPoints": [
+  "4xx: your request. 5xx: the server.",
+  "The Network tab shows the real request.",
+  "Root cause: the first mistake, not the last error."
+ ],
+ "tryIt": {
+  "task": "This request fails. Find the bug and fix it so the job is created.",
+  "start": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"title\": \"QA lead\",\n  \"company\": \"Testwise\",\n  \"city\": \"Chennai\",\n}"
+  },
+  "check": {
+   "method": "POST",
+   "path": "/api/jobs",
+   "status": 201,
+   "body": {
+    "has": {
+     "title": "QA lead"
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "400: the body is not valid JSON. Look for an extra comma after the last item."
+   },
+   {
+    "when": {
+     "status": 415
+    },
+    "text": "Keep the header Content-Type: application/json."
+   }
+  ],
+  "hint": "Remove the comma after \"Chennai\".",
+  "solution": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"title\": \"QA lead\",\n  \"company\": \"Testwise\",\n  \"city\": \"Chennai\"\n}"
+  }
+ },
+ "practice": [
+  "api-h23",
+  "api-h24",
+  "api-h21"
+ ]
+}

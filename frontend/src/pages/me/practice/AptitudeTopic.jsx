@@ -5,7 +5,9 @@
 // questions are in the app opens here even before it is live (for review); one without questions says Coming soon.
 // Live: after a right answer the server's share block may show the once-a-day "Today's set done" panel or the
 // first-practice note (PracticeShare), and a Share button only on the first right answer to that question.
-import { useEffect, useMemo, useRef, useState } from 'react';
+// nm7 Courses A3: a topic with live Aptitude, visually lessons shows See how it works, and a question links
+// Review: <lesson> (the lesson on its idea), suggested in a note after a wrong answer.
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcClock, IcHelp, IcRefresh, IcX } from '../../../components/icons';
@@ -15,7 +17,12 @@ import { Level } from './PracticeHome';
 import { Explain, Options, QuestionBody, Similar } from './aptitude/parts';
 import DailyBack from './DailyBack';
 import PracticeShare, { FirstSolveShare } from '../../../components/PracticeShare';
+import { aptReviewLesson, mcqLesson } from '../../../lib/lessons/links'; // E3: an MS Office MCQ's Excel lesson (live ones only)
+import { ReviewLesson, TopicLessons } from '../courses/LessonLinks';
 import '../../../styles/practice.css';
+
+// nm7 Courses I2: an AI literacy question links the AI basics lessons that teach it (loaded only on that topic)
+const AiQuestionLessons = lazy(() => import('../courses/AiLinks').then((m) => ({ default: m.AiQuestionLessons })));
 
 const CHIPS = [['all', 'All'], ...LEVELS.map((l) => [l, LEVEL_NAME[l]])];
 
@@ -40,6 +47,7 @@ function Practice({ q, list, passages, answer, onRecord, index, count, onMove, s
   const secs = useTicker(!checked, `${q.id}:${tryKey}`);
   const right = checked && chosen === q.answer;
   const group = passageGroup(list, q);
+  const review = aptReviewLesson(q);
   const check = () => {
     if (chosen === null) return;
     setChecked(true);
@@ -54,6 +62,7 @@ function Practice({ q, list, passages, answer, onRecord, index, count, onMove, s
         {answer?.solved && <span className="px-solved"><IcCheck size={14} />Solved</span>}
         <span className="ap-timer" aria-label={`Time on this question ${clock(secs)}`}><IcClock size={16} />{clock(secs)}</span>
       </div>
+      {review && !(checked && !right) && <ReviewLesson lesson={review} />}
       <QuestionBody q={q} passage={passages[q.passage]} passageNote={group.length ? `${group.length} questions on this passage` : ''} />
       <Options q={q} chosen={chosen} onChoose={setChosen} locked={checked} result={checked} />
       {hints > 0 && (
@@ -74,9 +83,12 @@ function Practice({ q, list, passages, answer, onRecord, index, count, onMove, s
             {right ? <><IcCheck size={16} /> Right. </> : <><IcX size={16} /> Not right. The answer is {LETTERS[q.answer]}: {q.options[q.answer]}. </>}
             <span className="small">Time: {clock(secs)}{hints ? ` · ${hints} hint${hints > 1 ? 's' : ''}` : ''}</span>
           </p>
+          {review && !right && <ReviewLesson lesson={review} nudge />}
           {right && <FirstSolveShare share={share?.qid === q.id ? share : null} what={{ kind: 'answer', item: q.id }} label="Share this" testid="ap-share" />}
           <Explain q={q} chosen={chosen} />
+          <ReviewLesson lesson={mcqLesson(q.id)} testid="ap-review-link" />
           <Similar q={q} list={list} />
+          {q.topic === 'ai-literacy' && <Suspense fallback={null}><AiQuestionLessons qid={q.id} /></Suspense>}
         </div>
       )}
       <div className="px-nav">
@@ -125,6 +137,7 @@ export default function AptitudeTopic() {
       <DailyBack />
       <Link className="px-back" to="/me/practice/aptitude"><IcArrowLeft size={16} />Placement aptitude</Link>
       <MeHead title={topic.name} sub={topic.line} />
+      <TopicLessons topic={topic.id} course="aptitude" />
       {topic.intro && (
         <details className="ap-intro" data-testid="ap-intro">
           <summary>How to read the pseudocode</summary>

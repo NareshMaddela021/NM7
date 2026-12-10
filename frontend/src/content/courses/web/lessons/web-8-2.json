@@ -1,0 +1,213 @@
+{
+ "id": "web-8-2",
+ "course": "web",
+ "chapter": 8,
+ "n": 2,
+ "title": "CORS",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "Why a page from one website can't freely read answers from another, and how a server allows it.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "origin",
+  "CORS",
+  "preflight"
+ ],
+ "nodes": [
+  "browser",
+  "cdn",
+  "server"
+ ],
+ "labels": {
+  "cdn": "nm7.si",
+  "server": "api.nm7.si"
+ },
+ "steps": [
+  {
+   "label": "concept",
+   "title": "An origin",
+   "text": "An origin is the start of an address: https, the domain name and the port. nm7.si and api.nm7.si are two different origins, even with the same https, because the domain names differ.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs",
+      "lock": true
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "cdn",
+      "label": "GET /jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "cdn",
+      "to": "browser",
+      "label": "page + app.js",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "The same-origin rule",
+   "text": "JavaScript on a page may freely read answers only from its own origin. This stops a page you opened from quietly reading your data on another website where you are signed in.",
+   "frames": [
+    {
+     "notes": {
+      "browser": "page from nm7.si"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs (from nm7.si)",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Allowing it: CORS",
+   "text": "CORS lets a server say which other origins may read its answers. api.nm7.si adds the header Access-Control-Allow-Origin naming nm7.si, as the On the wire panel shows. The browser sees nm7.si is allowed and hands the answer to the page.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK + Allow-Origin: nm7.si",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs HTTP/1.1\nHost: api.nm7.si\nOrigin: https://nm7.si",
+      "response": "HTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://nm7.si\nContent-Type: application/json"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "A preflight first",
+   "text": "For a request that can change data, like PUT or DELETE, or one that sends JSON, the browser first sends a preflight: an OPTIONS request that asks, may this origin send this? Only after a yes does the real request go.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "OPTIONS /api/jobs/2 (preflight)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "204: PUT allowed",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "PUT /api/jobs/2",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Who blocks it?",
+   "text": "A page on quiz-prize.si asks api.nm7.si for your applications. The answer comes with no Access-Control-Allow-Origin for quiz-prize.si.",
+   "frames": [],
+   "guess": {
+    "question": "What happens?",
+    "options": [
+     "The page reads your applications",
+     "The browser keeps the answer away from the page",
+     "The server deletes your account"
+    ],
+    "answer": 1,
+    "right": "The browser checks CORS: the answer arrives, but the page from quiz-prize.si may not read it.",
+    "wrong": "CORS is checked by the browser: with no allow header for that origin, the page never gets the answer."
+   }
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: Allow-Origin with a star",
+   "text": "Stuck on a CORS error, people set Access-Control-Allow-Origin to *, which lets every website read the answers. For data that belongs to a signed-in person, list only your own origins. And CORS is a browser rule: other programs can still send requests, so the server must still check who is asking.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "Allow-Origin: * (any website)",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "An origin is https, the domain name and the port.",
+  "A page reads answers only from its own origin, unless the server allows more with CORS.",
+  "A preflight asks first, before a request that can change data."
+ ],
+ "keyPoints": [
+  "Origin: https + domain name + port.",
+  "Access-Control-Allow-Origin names who may read.",
+  "CORS is checked by the browser; the server still checks who is asking."
+ ],
+ "tryIt": {
+  "task": "A browser adds an Origin header to such requests by itself. In the tester you add it by hand: get the jobs with a header named Origin and the value https://nm7.si/",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs",
+   "requestHeaders": {
+    "Origin": "^https://nm7\\.si/?$"
+   },
+   "status": 200
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "requestHeaders"
+    },
+    "text": "Add a header row: the name Origin and the value https://nm7.si/ with nothing more after it."
+   }
+  ],
+  "hint": "Press Add header, then type Origin and https://nm7.si/",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [
+    {
+     "name": "Origin",
+     "value": "https://nm7.si"
+    }
+   ],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-h16",
+  "api-h20",
+  "api-h14"
+ ]
+}

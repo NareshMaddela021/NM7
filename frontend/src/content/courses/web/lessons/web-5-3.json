@@ -1,0 +1,285 @@
+{
+ "id": "web-5-3",
+ "course": "web",
+ "chapter": 5,
+ "n": 3,
+ "title": "CRUD with HTTP",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "The four things every app does with data, how they map to the HTTP methods, and which requests are safe to send twice.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "CRUD",
+  "idempotent"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Four things to do with data",
+   "text": "Almost every app does four things with its data: Create, Read, Update, Delete. Together they are called CRUD. A jobs site creates jobs, reads them, updates them and deletes them.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201 Created",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "CRUD is the four methods",
+   "text": "Create is POST /api/jobs. Read is GET /api/jobs/4. Update is PUT /api/jobs/4. Delete is DELETE /api/jobs/4. In the database they become INSERT, SELECT, UPDATE and DELETE.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "PUT /api/jobs/4",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "UPDATE jobs ... WHERE id = 4",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "DELETE /api/jobs/4",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "DELETE FROM jobs WHERE id = 4",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "204 No Content",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "The same request twice",
+   "text": "Some requests give the same end result however often you send them: they are idempotent. GET and PUT are. DELETE is too: the second one answers 404, but the job stays gone. POST is not: two POSTs make two new jobs.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201: job 7",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /api/jobs (again)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "201: job 8",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Safe to send again?",
+   "text": "Your Wi-Fi drops just after you press Apply, so the app sends the same request again.",
+   "frames": [],
+   "guess": {
+    "question": "Which request is risky to send twice?",
+    "options": [
+     "POST /api/applications",
+     "PUT /api/applications/2",
+     "GET /api/applications/2"
+    ],
+    "answer": 0,
+    "right": "POST is not idempotent: two POSTs make two applications. That is why apps grey out the button after one press.",
+    "wrong": "GET only reads, and PUT sets the same values again, so twice is the same as once. POST makes a new one each time: two applications."
+   }
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: PUT with only the change",
+   "text": "PUT replaces the whole item. Send only {\"salaryLpa\": 4} and the practice server answers 422: the field title is missing. Send every field, the ones you change and the ones you keep.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "PUT /api/jobs/4 {\"salaryLpa\": 4}",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "422 Unprocessable Entity",
+      "kind": "bad"
+     }
+    },
+    {
+     "wire": {
+      "request": "PUT /api/jobs/4 HTTP/1.1\nHost: practice.nm7.si\nContent-Type: application/json\n\n{\"salaryLpa\": 4}",
+      "response": "HTTP/1.1 422 Unprocessable Entity\nContent-Type: application/json\n\n{\"error\": \"The field title is missing.\", \"field\": \"title\"}"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Read it back",
+   "text": "To be sure an update or a delete worked, read it back with GET: you see the new value, or 404 after a delete.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/4",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: salaryLpa 4",
+      "kind": "ok"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "CRUD: Create, Read, Update, Delete.",
+  "POST, GET, PUT, DELETE do them over HTTP.",
+  "PUT sends the whole item."
+ ],
+ "keyPoints": [
+  "CRUD: Create, Read, Update, Delete = POST, GET, PUT, DELETE.",
+  "Idempotent: twice gives the same end result as once. POST is not.",
+  "PUT sends the whole item, not only the change."
+ ],
+ "tryIt": {
+  "task": "Raise the salary of job 4 (QA intern at Testwise in Chennai, an internship) to 4. The tester sends only the change: send the whole job with PUT, then press Send.",
+  "start": {
+   "method": "PUT",
+   "url": "https://practice.nm7.si/api/jobs/4",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"salaryLpa\": 4\n}"
+  },
+  "check": {
+   "method": "PUT",
+   "path": "/api/jobs/4",
+   "status": 200,
+   "body": {
+    "has": {
+     "salaryLpa": 4,
+     "title": "QA intern"
+    }
+   },
+   "after": {
+    "method": "GET",
+    "path": "/api/jobs/4",
+    "status": 200,
+    "body": {
+     "has": {
+      "salaryLpa": 4
+     }
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 422
+    },
+    "text": "PUT replaces the whole job. Add the title, the company and the city too: QA intern, Testwise, Chennai."
+   },
+   {
+    "when": {
+     "failed": "body"
+    },
+    "text": "Keep the title as QA intern and set salaryLpa to the number 4."
+   }
+  ],
+  "hint": "Send title, company, city, type and salaryLpa: the whole job.",
+  "solution": {
+   "method": "PUT",
+   "url": "https://practice.nm7.si/api/jobs/4",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": "{\n  \"title\": \"QA intern\",\n  \"company\": \"Testwise\",\n  \"city\": \"Chennai\",\n  \"type\": \"internship\",\n  \"salaryLpa\": 4,\n  \"skills\": [\"Testing\"]\n}"
+  }
+ },
+ "practice": [
+  "api-m16",
+  "api-m17",
+  "api-m18"
+ ]
+}

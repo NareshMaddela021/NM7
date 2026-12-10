@@ -1,0 +1,252 @@
+{
+ "id": "web-6-5",
+ "course": "web",
+ "chapter": 6,
+ "n": 5,
+ "title": "Sign in with Google (OAuth)",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "What really happens when you press Sign in with Google, and what to check on the way.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "OAuth",
+  "consent screen",
+  "access token"
+ ],
+ "nodes": [
+  "browser",
+  "auth",
+  "server"
+ ],
+ "labels": {
+  "auth": "Google"
+ },
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Sign in without a new password",
+   "text": "Sign in with Google lets nm7 know who you are without a new password. Google checks your password; nm7 never sees it. The rules for this hand-off are called OAuth.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/login",
+      "lock": true
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "Sign in with Google",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "go to Google",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Step 1: off to Google",
+   "text": "nm7 sends your browser to Google's own login page. You log in there, and Google shows a consent screen: nm7 wants your name and email. Allow?",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "auth",
+      "label": "log in to Google",
+      "kind": "ask"
+     }
+    },
+    {
+     "page": {
+      "kind": "text",
+      "text": "nm7 wants to see your name and email. Allow?"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "auth",
+      "label": "Allow",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "Step 2: back with a code",
+   "text": "Google sends the browser back to nm7 with a one-time code in the URL. nm7's server swaps that code with Google, server to server, for an access token and your name and email.",
+   "frames": [
+    {
+     "msg": {
+      "from": "auth",
+      "to": "browser",
+      "label": "back to nm7 with a code",
+      "kind": "ok"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /auth/google?code=4Ab...",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "auth",
+      "label": "swap the code",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "auth",
+      "to": "server",
+      "label": "access token + name + email",
+      "kind": "data"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Step 3: nm7 logs you in",
+   "text": "Now nm7 knows your email, so it finds or makes your account and gives you its own session or token, as in the last two lessons. Google's access token lets nm7 read only what you allowed.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "Set-Cookie: sid=... (logged in)",
+      "kind": "ok"
+     }
+    },
+    {
+     "page": {
+      "kind": "text",
+      "text": "Welcome, Meena"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "Before you type your password",
+   "text": "A Sign in with Google page opens.",
+   "frames": [],
+   "guess": {
+    "question": "What should you check before typing your Google password?",
+    "options": [
+     "The address bar: Google's real name and the lock",
+     "That the page has a blue button",
+     "Nothing: every login page is safe"
+    ],
+    "answer": 0,
+    "right": "Fake login pages copy the look exactly. Only the address bar and the lock show it is really Google.",
+    "wrong": "Anyone can copy a button and a logo. Check the address bar: Google's real name and the lock."
+   }
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: Allow means share",
+   "text": "The consent screen lists what the app will get. Allow only what makes sense: a jobs site needs your name and email, not your contacts or your files. You can take it back later in your Google account settings.",
+   "frames": [
+    {
+     "page": {
+      "kind": "text",
+      "text": "This app wants your name, email, contacts and files. Allow?"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "auth",
+      "label": "Cancel: too much",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "OAuth: another service checks who you are and tells the app.",
+  "The app never sees your Google password.",
+  "Check the address bar, and allow only what the app needs."
+ ],
+ "keyPoints": [
+  "OAuth: the rules behind Sign in with Google.",
+  "Google checks the password; the app never sees it.",
+  "Consent screen: allow only what the app needs.",
+  "Afterwards the app gives you its own session or token."
+ ],
+ "tryIt": {
+  "task": "After Sign in with Google, the practice server gave Meena the token practice-token-3. Ask GET /api/me who she is. The tester put the token in the URL: move it into the Authorization header, then press Send.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/me?token=practice-token-3",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/me",
+   "noQuery": true,
+   "requestHeaders": {
+    "Authorization": "^Bearer "
+   },
+   "status": 200,
+   "body": {
+    "has": {
+     "id": 3
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "query"
+    },
+    "text": "Take ?token=... off the address: a token in a URL stays in the history. Send it in the header Authorization: Bearer practice-token-3."
+   },
+   {
+    "when": {
+     "status": 401
+    },
+    "text": "Add the header Authorization with the value Bearer practice-token-3."
+   }
+  ],
+  "hint": "Address https://practice.nm7.si/api/me, header Authorization: Bearer practice-token-3.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/me",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer practice-token-3"
+    }
+   ],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-m33",
+  "api-m32",
+  "api-m34"
+ ],
+ "mcqs": [
+  "apt-networking-security-e27",
+  "apt-networking-security-h18"
+ ]
+}

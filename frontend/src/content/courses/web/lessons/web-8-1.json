@@ -1,0 +1,229 @@
+{
+ "id": "web-8-1",
+ "course": "web",
+ "chapter": 8,
+ "n": 1,
+ "title": "HTTPS and certificates",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "What the lock really means: the connection is encrypted, and a certificate proves you reached the real website.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "encryption",
+  "certificate",
+  "TLS",
+  "handshake"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Plain HTTP can be read",
+   "text": "With plain HTTP the request travels as readable text. Anyone on the same Wi-Fi, or any router on the way, could read a password or change the page.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/login",
+      "lock": false
+     }
+    },
+    {
+     "notes": {
+      "browser": "cafe Wi-Fi"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /login (readable)",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Locked: encryption",
+   "text": "HTTPS adds encryption: the browser and the server scramble the data with a secret key only they know. Anyone in between sees noise. The part of HTTPS that does this is called TLS.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/login",
+      "lock": true
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /login (encrypted)",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Proving who you talk to: the certificate",
+   "text": "Encryption is not enough if you are talking to a fake server. So the server shows a certificate: a signed file that says this key belongs to nm7.si. It is signed by a certificate authority that browsers trust.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "certificate: nm7.si",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "server": "certificate for nm7.si"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The handshake",
+   "text": "Before the first request, the browser and the server do a TLS handshake: the server sends its certificate, the browser checks the name and the signature, and both agree on a secret key. It costs one extra round trip; then every request is encrypted.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "hello",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "certificate + key part",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "browser": "checked: name and signature"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "key part",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobs (encrypted)",
+      "kind": "ask"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "The warning page",
+   "text": "You open a website and the browser shows: Your connection is not private. The certificate is for a different name.",
+   "frames": [],
+   "guess": {
+    "question": "What should you do?",
+    "options": [
+     "Click through: it is only a warning",
+     "Go back, and type nothing on that website",
+     "Turn off the lock"
+    ],
+    "answer": 1,
+    "right": "The name on the certificate does not match, so you may be talking to someone else. Do not sign in there.",
+    "wrong": "A name that does not match means the server could not prove who it is. Going on could send your data to someone else."
+   }
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: the lock is not a trust badge",
+   "text": "The lock says only that the connection is encrypted and that the certificate matches the name in the address bar. A fake website at nm7-jobs-offer.si can have a lock too. Always read the domain name.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7-jobs-offer.si/login",
+      "lock": true
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "certificate: nm7-jobs-offer.si",
+      "kind": "bad"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "HTTPS is HTTP with TLS: encryption plus a certificate.",
+  "The handshake checks the certificate and agrees on a key.",
+  "A lock does not mean the website is honest: read the domain name."
+ ],
+ "keyPoints": [
+  "Encryption: only the two ends can read the data.",
+  "Certificate: proof that a key belongs to a domain name.",
+  "TLS handshake: one extra round trip before the first request."
+ ],
+ "tryIt": {
+  "task": "The starter's address begins with http, with no s, and asks for every job. Change it to https://practice.nm7.si/api/jobs/1 to ask for job 1 only.",
+  "start": {
+   "method": "GET",
+   "url": "http://practice.nm7.si/api/jobs",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs/1",
+   "status": 200
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "path"
+    },
+    "text": "Ask for one job: end the address with /api/jobs/1, and start it with https, not http."
+   },
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "404: there is no job 1 in your sandbox now. Press Reset to get the starting data back."
+   }
+  ],
+  "hint": "The whole address: https://practice.nm7.si/api/jobs/1",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/1",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-h11",
+  "api-h15",
+  "api-h13"
+ ],
+ "mcqs": [
+  "apt-networking-security-e22",
+  "apt-networking-security-m26",
+  "apt-networking-security-m27",
+  "apt-networking-security-h9"
+ ]
+}

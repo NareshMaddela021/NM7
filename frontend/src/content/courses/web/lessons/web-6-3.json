@@ -1,0 +1,264 @@
+{
+ "id": "web-6-3",
+ "course": "web",
+ "chapter": 6,
+ "n": 3,
+ "title": "Sessions",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "How a server remembers that you logged in, how logging out ends it, and the difference between 401 and 403.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "session",
+  "session id"
+ ],
+ "nodes": [
+  "browser",
+  "server",
+  "db"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "The server remembers you",
+   "text": "After you log in, the server makes a session: a record that says this visitor is Asha, until she logs out or it runs out. It keeps sessions in its database or its memory.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /login",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "new session for Asha",
+      "kind": "ask"
+     }
+    },
+    {
+     "notes": {
+      "db": "sessions: 8f3a... = Asha"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The session id rides in a cookie",
+   "text": "The server names the session with a long random session id and sends it in Set-Cookie: sid=8f3a.... The browser sends it back with every request; the server looks it up and knows it is Asha.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "Set-Cookie: sid=8f3a...",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /my-applications + Cookie: sid=8f3a...",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "whose is 8f3a...?",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "Asha",
+      "kind": "data"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK: Asha's applications",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Logging out",
+   "text": "When you log out, the server deletes the session. The old session id now points to nothing, so even a copy of the cookie stops working.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "POST /logout",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "delete session 8f3a...",
+      "kind": "ask"
+     }
+    },
+    {
+     "notes": {
+      "db": "8f3a... gone"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "A copied session id",
+   "text": "Someone copies Asha's session id out of her cookie.",
+   "frames": [],
+   "guess": {
+    "question": "What can they do with it?",
+    "options": [
+     "Act as Asha until the session ends",
+     "Nothing: it is useless to anyone else",
+     "Read her password"
+    ],
+    "answer": 0,
+    "right": "The session id is the proof, so whoever holds it is treated as Asha. That is why login cookies are HttpOnly and Secure, and sessions end.",
+    "wrong": "The session id is the proof of login: whoever holds it is Asha to the server, until it ends. It does not hold her password."
+   }
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: 401 or 403?",
+   "text": "401 Unauthorized means the server doesn't know who you are: no session, or an old one, so log in again. 403 Forbidden means it knows you, but you are not allowed, like a student opening a coordinator page.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/me (no proof)",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "401 Unauthorized",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /coordinator (as a student)",
+      "kind": "bad"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "403 Forbidden",
+      "kind": "bad"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "Many servers, one record",
+   "text": "Big apps run many servers, so each one must reach the same place where sessions live. That extra lookup on every request is one reason many apps use a different kind of proof, coming next.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /jobs + Cookie: sid=8f3a...",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "db",
+      "label": "look up 8f3a...",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "db",
+      "to": "server",
+      "label": "Asha",
+      "kind": "data"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "Session: the server's record that you are logged in.",
+  "The session id travels in a cookie.",
+  "401: who are you? 403: you are not allowed."
+ ],
+ "keyPoints": [
+  "Session: the server's record that you are logged in.",
+  "Session id: the random name of that record, kept in a cookie.",
+  "Log out deletes the session.",
+  "401: log in again. 403: logged in, but not allowed."
+ ],
+ "tryIt": {
+  "task": "Ask the practice server who you are, with no proof of login, to see what a missing session looks like: 401. The tester uses POST, but asking only reads: switch to GET, then press Send.",
+  "start": {
+   "method": "POST",
+   "url": "https://practice.nm7.si/api/me",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/me",
+   "status": 401
+  },
+  "hints": [
+   {
+    "when": {
+     "status": 405
+    },
+    "text": "Asking who you are only reads, so the method is GET."
+   },
+   {
+    "when": {
+     "status": 404
+    },
+    "text": "The path is /api/me."
+   }
+  ],
+  "hint": "GET https://practice.nm7.si/api/me, with no extra headers.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/me",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-m33",
+  "api-m35",
+  "api-m32"
+ ]
+}

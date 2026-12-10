@@ -311,3 +311,33 @@ describe('E2 functions (chapters 5 to 8)', () => {
     expect(err('=CHAR(0)')).toBe('#VALUE!');
   });
 });
+
+// E3 (chapter 11, the analyst toolkit): results taken from Excel (Microsoft 365) for the same formulas.
+describe('E3: PMT, TAKE and UNIQUE options', () => {
+  const s = () => makeSheet({ rows: [['City', 'Sales'], ['Pune', 1200], ['Delhi', 800], ['Pune', 1500], ['Agra', 400]] });
+  const e = (f) => { const v = evaluateIn(s(), f, 'H1'); return v?.rows ? v.rows : v; };
+  it('PMT gives the payment per period, money out negative', () => {
+    expect(e('=PMT(1%,12,10000)')).toBeCloseTo(-888.4878868, 6);
+    expect(e('=PMT(8%/12,60,500000)')).toBeCloseTo(-10138.19714, 4);
+    expect(e('=PMT(0,10,1000)')).toBe(-100);
+    expect(e('=PMT(5%,10,0,10000)')).toBeCloseTo(-795.0457497, 6);
+    expect(e('=PMT(1%,12,10000,0,1)')).toBeCloseTo(-879.690977, 6);
+    expect(e('=PMT(1%,0,10000)').code).toBe('#NUM!');
+    expect(formatValue(e('=-PMT(1%,12,10000)'), '#,##0.00')).toBe('888.49');
+  });
+  it('TAKE keeps the first or last rows of a block', () => {
+    expect(e('=TAKE(SORT(B2:B5,1,-1),2)')).toEqual([[1500], [1200]]);
+    expect(e('=TAKE(A2:A5,-1)')).toEqual([['Agra']]);
+    expect(e('=TAKE(A2:B5,1,-1)')).toEqual([[1200]]);
+    expect(e('=TAKE(A2:A5,0)').code).toBe('#CALC!');
+  });
+  it('UNIQUE can keep only the items seen once, or compare columns', () => {
+    expect(e('=UNIQUE(A2:A5,,TRUE)')).toEqual([['Delhi'], ['Agra']]);
+    expect(e('=UNIQUE(A2:A5,FALSE,FALSE)')).toEqual([['Pune'], ['Delhi'], ['Agra']]);
+    expect(e('=UNIQUE({1,2,1,3},TRUE)')).toEqual([[1, 2, 3]]);
+    expect(e('=UNIQUE({1,1},TRUE,TRUE)').code).toBe('#CALC!');
+    expect(e('=ROWS(UNIQUE(A2:A5))')).toBe(3);
+    expect(e('=TEXTJOIN(", ",TRUE,SORT(UNIQUE(A2:A5)))')).toBe('Agra, Delhi, Pune');
+    expect(FUNCTION_NAMES).toEqual(expect.arrayContaining(['PMT', 'TAKE']));
+  });
+});

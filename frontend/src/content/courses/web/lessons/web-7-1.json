@@ -1,0 +1,227 @@
+{
+ "id": "web-7-1",
+ "course": "web",
+ "chapter": 7,
+ "n": 1,
+ "title": "Caching",
+ "minutes": 5,
+ "level": "intermediate",
+ "goal": "Why the second visit to a page is faster: the browser keeps copies, and asks the server only whether they changed.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "cache",
+  "Cache-Control",
+  "ETag"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "Keep a copy",
+   "text": "Downloading the same logo on every visit wastes time. So the browser keeps a copy of files it already has in a cache: a store of copies on your own computer. Next time it reads the copy instead of asking the server.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs",
+      "lock": true
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /logo.png",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "logo.png (40 KB)",
+      "kind": "ok"
+     }
+    },
+    {
+     "notes": {
+      "browser": "cache: logo.png"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The second visit",
+   "text": "On the next visit the browser finds logo.png in its cache. No request goes out at all, so the logo appears at once.",
+   "frames": [
+    {
+     "notes": {
+      "browser": "cache: logo.png (used)"
+     }
+    },
+    {
+     "page": {
+      "kind": "text",
+      "text": "Logo drawn from the cache: no request sent"
+     }
+    }
+   ]
+  },
+  {
+   "label": "concept",
+   "title": "How long to keep it: Cache-Control",
+   "text": "The server decides with a header. Cache-Control: max-age=3600 means keep this copy for 3600 seconds, one hour. Cache-Control: no-cache means you may keep it, but check with me before each use.",
+   "frames": [
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "logo.png + Cache-Control",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "response": "HTTP/1.1 200 OK\nContent-Type: image/png\nCache-Control: max-age=3600"
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "After the hour",
+   "text": "The logo came with Cache-Control: max-age=3600. Two hours later you open the page again.",
+   "frames": [],
+   "guess": {
+    "question": "What does the browser do with its copy?",
+    "options": [
+     "Uses it: copies never change",
+     "Asks the server first: the hour is over",
+     "Deletes the whole cache"
+    ],
+    "answer": 1,
+    "right": "After max-age the copy counts as old, so the browser asks the server again before using it.",
+    "wrong": "max-age=3600 is one hour. After that the copy counts as old and the browser asks the server again."
+   }
+  },
+  {
+   "label": "concept",
+   "title": "Has it changed? The ETag",
+   "text": "With each answer the server can send an ETag: a short label for that exact version. To check, the browser sends it back in the If-None-Match header. Nothing changed? The server answers 304 Not Modified with no body, and the browser uses its copy.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs/2 + If-None-Match",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "304 Not Modified",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /api/jobs/2 HTTP/1.1\nHost: practice.nm7.si\nIf-None-Match: W/\"4a03f18ff529a43f\"",
+      "response": "HTTP/1.1 304 Not Modified\nETag: W/\"4a03f18ff529a43f\""
+     }
+    }
+   ]
+  },
+  {
+   "label": "mistake",
+   "title": "Where students slip: an old copy after a change",
+   "text": "Keep a file for a year, then change it, and visitors keep seeing the old one. Teams give a changed file a new name, like app.3f9a.js, and use no-cache with an ETag for data that changes often, like a list of jobs.",
+   "frames": [
+    {
+     "notes": {
+      "browser": "still last week's app.js"
+     }
+    },
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /app.3f9a.js (new name)",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "app.3f9a.js",
+      "kind": "ok"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "The browser keeps copies in its cache and reuses them.",
+  "Cache-Control says how long a copy stays fresh.",
+  "An ETag lets the browser ask: has it changed? 304 means no."
+ ],
+ "keyPoints": [
+  "Cache: copies kept to skip a download.",
+  "Cache-Control: max-age in seconds, or no-cache to check first.",
+  "The same ETag in If-None-Match gives 304 Not Modified, with no body."
+ ],
+ "tryIt": {
+  "task": "Get job 2 and find the ETag header in the answer. Then add a header named If-None-Match with exactly that value and press Send again. The server should answer 304.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/2",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs/2",
+   "requestHeaders": {
+    "If-None-Match": "."
+   },
+   "status": 304
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "requestHeaders"
+    },
+    "text": "That is the full answer. Copy the ETag value from its headers, add a header If-None-Match with it, and Send again."
+   },
+   {
+    "when": {
+     "status": 200
+    },
+    "text": "The ETag did not match. Copy it exactly, with W/ and the quotes."
+   }
+  ],
+  "hint": "Two Sends: first read the ETag header, then send it back in If-None-Match.",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs/2",
+   "headers": [
+    {
+     "name": "If-None-Match",
+     "value": "W/\"4a03f18ff529a43f\""
+    }
+   ],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-h1",
+  "api-h3",
+  "api-h29"
+ ]
+}

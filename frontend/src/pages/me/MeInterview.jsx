@@ -2,7 +2,7 @@
 // question) and "make it yours" tips, "Tell me about yourself" in 60 seconds and 2 minutes, weak spots with honest
 // answers, 5 questions to ask, a homework checklist, and practice mode: one question at a time, typed or spoken
 // (Speak), with feedback and saved progress. Free: the first 3 questions. The Interview pack unlocks the rest.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Icon, Spinner, useToast } from '../../components/ui';
 import { getInterview, getMatch, jobAccess, makeInterview, practise } from '../../lib/jobs';
@@ -13,6 +13,7 @@ import { PackOffer } from './JobMatch';
 import { Bar, Chip, Empty, MeCard, Skel } from './kit';
 import '../../styles/me-work.css';
 import { IcAlert, IcCheckCircle, IcVolume } from '../../components/icons';
+const AiPlaceLesson = lazy(() => import('./courses/AiLinks')); // nm7 Courses I2: Interview practice lesson (AI basics)
 
 const STAR = [['situation', 'Situation'], ['task', 'Task'], ['action', 'Action'], ['result', 'Result']];
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -202,6 +203,7 @@ export default function MeInterview() {
   return (
     <>
       <MeHead title="Interview prep" sub={job} right={<Link className="btn btn-outline" to="/me/ats">Back to job match</Link>} />
+      <Suspense fallback={null}><AiPlaceLesson place="interview" /></Suspense>
       {!pack ? (
         <section data-testid="iv-start">
           <Empty shape="handshake" tint="seeker" title={`Get ready for the ${m.title || 'interview'}`}

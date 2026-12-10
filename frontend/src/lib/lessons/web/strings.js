@@ -72,6 +72,7 @@ export const WEB_STRINGS = {
     'wx.solvedTask': 'Solved. The server checked your request and its answer.',
     'wx.notYet': 'Not yet.',
     'wx.checkedOnSend': 'Each Send is checked against this task.',
+    'wx.related': 'See how it works on the web',
   },
   te: {
     'wx.subTry': '1 రిక్వెస్ట్',
@@ -143,6 +144,7 @@ export const WEB_STRINGS = {
     'wx.solvedTask': 'సాధించారు. సర్వర్ మీ రిక్వెస్ట్‌ను, దాని జవాబును చెక్ చేసింది.',
     'wx.notYet': 'ఇంకా కాలేదు.',
     'wx.checkedOnSend': 'ప్రతి పంపు ఈ పనితో పోల్చి చెక్ అవుతుంది.',
+    'wx.related': 'వెబ్‌లో ఇది ఎలా పనిచేస్తుందో చూడండి',
   },
   hi: {
     'wx.subTry': '1 रिक्वेस्ट',
@@ -214,5 +216,6 @@ export const WEB_STRINGS = {
     'wx.solvedTask': 'हल हो गया। सर्वर ने आपकी रिक्वेस्ट और उसका जवाब जांचा।',
     'wx.notYet': 'अभी नहीं।',
     'wx.checkedOnSend': 'हर बार भेजने पर इस काम से जांच होती है।',
+    'wx.related': 'वेब पर यह कैसे काम करता है, देखें',
   },
 };

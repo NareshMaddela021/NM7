@@ -10,7 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ContinueCourseView, CourseTasks, HOW_MAX, HomeCourse, HomeCourseView, HowItWorks, LessonChips, ReviewLesson, TodayLesson, TopicLessons, byChapter } from './LessonLinks';
 import { DailyView } from '../practice/DailyHome';
 import { courseById, lessonInfo, setOverrides } from '../../../lib/lessons';
-import { lessonsForSql, liveLessons, topicLessons } from '../../../lib/lessons/links';
+import { lessonsForSql, liveLessons, mcqLesson, topicLessons } from '../../../lib/lessons/links';
 import { problemById } from '../../../lib/coding';
 import Question from '../practice/problem/Question';
 import { Solutions } from '../practice/ContestProblem';
@@ -115,7 +115,30 @@ describe('Course tasks (Learning paths)', () => {
     const host = draw(<CourseTasks step={{ id: 's2', title: 'SQL for analytics' }} />);
     expect($(host, 'lp-course-task-sql-ch1-3').textContent).toContain('Finish SQL course chapters 1 to 3');
     for (const a of host.querySelectorAll('a')) expect(a.getAttribute('href').startsWith('/me/courses/sql')).toBe(true);
-    expect(draw(<CourseTasks step={{ id: 's1', title: 'Excel & data fundamentals' }} />).innerHTML).toBe('');
+    expect(draw(<CourseTasks step={{ id: 's3', title: 'Data visualization (Power BI or Tableau)' }} />).innerHTML).toBe('');
+  });
+  it('the Data Analyst path\'s Excel step gets the Excel course tasks (E3)', () => {
+    const host = draw(<CourseTasks step={{ id: 's1', title: 'Excel & data fundamentals' }} />);
+    expect($(host, 'lp-course-task-excel-ch9-11').textContent).toContain('Finish Excel course chapters 9 to 11');
+    for (const a of host.querySelectorAll('a')) expect(a.getAttribute('href').startsWith('/me/courses/excel')).toBe(true);
+  });
+});
+
+describe('Excel connections (E3)', () => {
+  it('Home: Continue picks the course of the latest lesson done', () => {
+    const host = draw(<HomeCourseView done={{ 'sql-1-1': 100, 'excel-9-1': 200 }} />);
+    expect($(host, 'home-course').textContent).toContain('Excel for data analysts');
+    expect($(host, 'home-course-go').getAttribute('href')).toMatch(/^\/me\/courses\/excel\/excel-/);
+    expect($(draw(<HomeCourseView done={{ 'sql-1-1': 300, 'excel-9-1': 200 }} />), 'home-course').textContent).toContain('SQL, step by step');
+  });
+  it('Daily practice and the MS Office MCQs link a live Excel lesson only', () => {
+    expect($(draw(<TodayLesson lesson={{ id: 'excel-9-4', done: false }} />), 'dp-lesson-go').getAttribute('href')).toBe('/me/courses/excel/excel-9-4');
+    const host = draw(<ReviewLesson lesson={mcqLesson('apt-ms-office-h13')} testid="ap-review-link" />);
+    expect($(host, 'ap-review-link').getAttribute('href')).toBe('/me/courses/excel/excel-9-4');
+    expect($(host, 'ap-review-link').textContent).toBe('Review: Percent of total');
+    expect(mcqLesson('apt-ms-office-e1')).toBeNull(); // a Word question has no Excel lesson
+    setOverrides({ hidden: ['excel-9-4'] });
+    expect(mcqLesson('apt-ms-office-h13')).toBeNull();
   });
 });
 
@@ -224,8 +247,8 @@ describe('See how it works: a proper card (PR F item 10)', () => {
     act(() => root.unmount());
     host.remove();
   });
-  it('works for SQL, DSA, Excel and Web lessons; Aptitude and AI (no course) show nothing', () => {
-    for (const course of ['sql', 'dsa', 'excel', 'web']) {
+  it('works for SQL, DSA, Excel, Web and Aptitude lessons; a course with no lessons on the topic shows nothing', () => {
+    for (const course of ['sql', 'dsa', 'excel', 'web', 'aptitude']) {
       const lessons = liveOf(course, 3);
       if (!lessons.length) continue; // a course with nothing live yet shows nothing
       const host = draw(<HowItWorks lessons={lessons} course={course} />);
@@ -234,7 +257,8 @@ describe('See how it works: a proper card (PR F item 10)', () => {
       expect(first.querySelector('.cx-how-title').textContent).toBe(lessons[0].title);
       expect(first.querySelector('.cx-how-min').textContent).toMatch(/^\d+ min$/);
     }
-    for (const course of ['aptitude', 'ai', 'excel', 'web']) expect(draw(<TopicLessons topic="percentages" course={course} />).innerHTML).toBe('');
+    for (const course of ['ai', 'excel', 'web']) expect(draw(<TopicLessons topic="percentages" course={course} />).innerHTML).toBe('');
+    expect(draw(<TopicLessons topic="percentages" course="aptitude" />).querySelector('[data-testid="cx-topic-lessons"]')).not.toBeNull(); // Placement aptitude's topic
   });
   it('keeps its heading clear of the fixed top bar (scroll-margin in practice.css)', async () => {
     const { readFileSync } = await import('node:fs');
