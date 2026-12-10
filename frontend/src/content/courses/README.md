@@ -719,14 +719,17 @@ list) for conflicts.
   "practice": ["git-e19", "git-e20", "git-e18"] }
 ```
 
-- `start` is run silently (every command must succeed); then each step's `run` plays in order: a command types into the
+- `start` is run silently (every command must succeed); `"merge": "<branch>"` then runs git merge on that branch and
+  must stop on a conflict, so a lesson or task can start in the middle of a merge conflict (chapter 5). Then each step's `run` plays in order: a command types into the
   command bar, then its answer and the new graph, files and tracker appear; `{ write, text }` is an edit of a file
   ("You edit index.html"). A Guess step stops after `run` and plays `revealRun` after the answer.
 - `verify.ask` (checked by the test against the simulated Git at the end of the step): `commits`, `branch`, `branches`,
   `staged`, `changed`, `untracked`, `files`, `msg`, `tip:<branch>`, `state:<path>`, `lines:<path>`, `conflicts`, `merge`
-  (yes / no), `hubcommits` (commits on the practice GitHub's main). The right option must equal that value.
+  (yes / no); on the practice GitHub `hubcommits` (commits on its main), `pr` (the newest pull request: open / merged /
+  closed / none), `review` (approved / changes requested / no review), `prComments`. The right option must equal that value.
 - A command that fails is allowed only in a step with `"allowError": true` (show the helpful error on purpose).
-- `show` picks the panels (`cmd`, `graph`, `files`, `tracker`; default all, carried to later steps); `focus` is the file
+- `show` picks the panels (`cmd`, `graph`, `files`, `tracker`, and `hub`: the practice GitHub's branches and pull
+  requests, `HubBox.jsx`; default the first four, carried to later steps); `focus` is the file
   in the file box; `site: true` adds the live site to the tracker (main's index.html, or the practice GitHub's main
   when the repository has `site: true`).
 - 4 to 8 steps, at least one Guess and one Common mistake step (`"label": "mistake"`), exactly one step with `where`,
@@ -776,7 +779,11 @@ list) for conflicts.
   page (address, files, commits, live site), Compare and open a pull request, the pull request (commits, changed lines,
   conversation, review, comment, Merge pull request, Delete branch). A teammate's push before the task starts is a
   `history` entry; one during a lesson is `hubCommit` (tests and future steps may add a `{ "hub": ... }` run item in G2).
-- Ids: `git-e<n>` (Easy, G1: 1 to 25, chapters 1 to 4), `git-m<n>` (Medium, G2), `git-h<n>` (Hard, G3).
+- Ids: `git-e<n>` (Easy, G1: 1 to 25, chapters 1 to 4), `git-m<n>` (Medium, G2: 1 to 21, chapters 5 to 7), `git-h<n>` (Hard, G3).
+- A practice GitHub action in a `solution` or `wrong` try is a run item, `{ "hub": { "do": "openPr" | "review" | "comment" |
+  "merge" | "commit", "repo": "<owner>/<name>", ... } }` (what the student does in the Practice GitHub tab); it acts as the
+  hub's `user` unless it names `by`. A check with `branch` beside its key (`committed`, `hubFile`, `mergeCommit` ...)
+  reads that branch; `{ "branch": name }` alone asks whether the branch exists.
 
 ## Who touches what (G2, G3)
 

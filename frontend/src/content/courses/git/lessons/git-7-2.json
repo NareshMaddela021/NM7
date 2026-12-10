@@ -1,0 +1,327 @@
+{
+  "id": "git-7-2",
+  "course": "git",
+  "chapter": 7,
+  "n": 2,
+  "title": "Reviews: approve or ask for changes",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "working-with-others",
+  "scene": "git",
+  "video": null,
+  "goal": "See how a teammate reviews a pull request: ask for changes, see the fix pushed to the same branch, then approve and merge.",
+  "newWords": [
+    "review"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\"",
+      "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+      "git push -u origin main",
+      "git switch -c contact",
+      "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+      "git commit -am \"Add contact section\"",
+      "git push -u origin contact",
+      {
+        "hub": {
+          "do": "openPr",
+          "repo": "asha/portfolio",
+          "from": "contact",
+          "title": "Add contact section"
+        }
+      }
+    ],
+    "focus": "index.html",
+    "site": true,
+    "show": [
+      "cmd",
+      "graph",
+      "tracker",
+      "hub"
+    ],
+    "hub": {
+      "user": "asha",
+      "repos": [
+        {
+          "name": "portfolio",
+          "site": true
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A teammate reads the changes",
+      "run": [
+        {
+          "hub": {
+            "do": "review",
+            "repo": "asha/portfolio",
+            "n": 1,
+            "by": "Ravi",
+            "state": "changes",
+            "text": "Add an email too: recruiters look for one."
+          }
+        }
+      ],
+      "text": "Asha's pull request is open. Ravi does a review: he reads every changed line, then chooses Approve or Request changes (or only leaves a note). He asks for changes: the page needs an email."
+    },
+    {
+      "label": "guess",
+      "title": "Can it go in now?",
+      "run": [],
+      "text": "Look at the pull request in the Practice GitHub box.",
+      "guess": {
+        "question": "What does the pull request show after Ravi's review?",
+        "options": [
+          "approved",
+          "changes requested"
+        ],
+        "answer": 1,
+        "right": "Right: changes requested. Asha should fix it before anyone merges.",
+        "wrong": "It shows changes requested. Asha should fix it before anyone merges.",
+        "verify": {
+          "ask": "review"
+        }
+      },
+      "revealRun": []
+    },
+    {
+      "label": "mistake",
+      "title": "A new branch for the fix",
+      "run": [
+        "git branch"
+      ],
+      "text": "The common mistake is to start a new branch and a second pull request for the fix. That splits the review in two. Asha is still on contact: the fix goes on the same branch."
+    },
+    {
+      "label": "result",
+      "title": "Fix it on the same branch and push",
+      "run": [
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>\n<p>Contact: message me on nm7</p>\n<p>Email: asha.reddy@student.example</p>"
+        },
+        "git commit -am \"Add email\"",
+        "git push"
+      ],
+      "text": "She commits the email on contact and pushes. The pull request updates by itself: it now shows both commits, and Ravi can look again."
+    },
+    {
+      "label": "result",
+      "title": "Approved: ready to merge",
+      "run": [
+        {
+          "hub": {
+            "do": "review",
+            "repo": "asha/portfolio",
+            "n": 1,
+            "by": "Ravi",
+            "state": "approve",
+            "text": "Looks good."
+          }
+        },
+        {
+          "hub": {
+            "do": "merge",
+            "repo": "asha/portfolio",
+            "n": 1,
+            "by": "Asha"
+          }
+        }
+      ],
+      "text": "Ravi approves. With an approval and no clashes with main, Asha merges the pull request and the live site shows the contact section with the email.",
+      "where": [
+        "Teams: most repositories need at least one approval before a pull request can be merged.",
+        "Reviewers are teammates, not judges: they catch mistakes you cannot see in your own work.",
+        "Interviews: \"How do you handle review feedback?\" Fix it on the same branch, push, and ask for another look."
+      ]
+    }
+  ],
+  "recap": [
+    "A review ends in Approve or Request changes.",
+    "Fix requested changes on the same branch and push: the pull request updates.",
+    "Merge once it is approved."
+  ],
+  "keyPoints": [
+    "You cannot approve your own pull request: a teammate reviews it.",
+    "Same branch, same pull request for every fix.",
+    "Merge after the approval, not before."
+  ],
+  "tryIt": {
+    "text": "Ravi reviewed Asha's pull request and asked for changes: add an email line. Fix it on the contact branch, push, wait for his approval and then merge the pull request.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+      },
+      "focus": "index.html",
+      "site": true,
+      "hub": {
+        "user": "asha",
+        "repos": [
+          {
+            "name": "portfolio",
+            "site": true,
+            "script": [
+              {
+                "on": "pr-update",
+                "review": {
+                  "by": "Ravi",
+                  "state": "approve",
+                  "text": "Email added. Approved."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+        "git push -u origin main",
+        "git switch -c contact",
+        "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+        "git commit -am \"Add contact section\"",
+        "git push -u origin contact",
+        {
+          "hub": {
+            "do": "openPr",
+            "repo": "asha/portfolio",
+            "from": "contact",
+            "title": "Add contact section"
+          }
+        },
+        {
+          "hub": {
+            "do": "review",
+            "repo": "asha/portfolio",
+            "n": 1,
+            "by": "Ravi",
+            "state": "changes",
+            "text": "Please add an email line."
+          }
+        }
+      ]
+    },
+    "goals": [
+      {
+        "text": "Push an email line on contact",
+        "cmd": "git push",
+        "check": {
+          "hubFile": "index.html",
+          "has": "Email",
+          "branch": "contact"
+        }
+      },
+      {
+        "text": "Get Ravi's approval",
+        "check": {
+          "pr": {
+            "review": "approved"
+          }
+        }
+      },
+      {
+        "text": "Merge the pull request (in the Practice GitHub tab)",
+        "check": {
+          "pr": {
+            "state": "merged"
+          }
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "check": {
+            "all": [
+              {
+                "pr": {
+                  "state": "merged"
+                }
+              },
+              {
+                "not": {
+                  "pr": {
+                    "review": "approved"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "text": "It was merged before the fix and the approval. Press Reset, add the email on contact, push, and merge after Ravi approves."
+      },
+      {
+        "when": {
+          "check": {
+            "all": [
+              {
+                "committed": "index.html",
+                "has": "Email",
+                "branch": "contact"
+              },
+              {
+                "not": {
+                  "pushed": "contact"
+                }
+              }
+            ]
+          }
+        },
+        "text": "The email is committed on your computer only. git push sends it to the pull request."
+      },
+      {
+        "when": {
+          "check": {
+            "pr": {
+              "review": "approved"
+            }
+          }
+        },
+        "text": "Approved. Open the Practice GitHub tab and press Merge pull request."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Add the email line to index.html on contact, commit it, then git push."
+      }
+    ],
+    "hint": "Fix on contact, commit, git push, then merge after the approval.",
+    "solution": [
+      "echo \"<p>Email: asha.reddy@student.example</p>\" >> index.html",
+      "git commit -am \"Add email\"",
+      "git push",
+      {
+        "hub": {
+          "do": "merge",
+          "repo": "asha/portfolio",
+          "n": 1
+        }
+      }
+    ],
+    "wrong": [
+      {
+        "hub": {
+          "do": "merge",
+          "repo": "asha/portfolio",
+          "n": 1
+        }
+      }
+    ]
+  },
+  "practice": [
+    "git-m18",
+    "git-m19",
+    "git-m17"
+  ]
+}

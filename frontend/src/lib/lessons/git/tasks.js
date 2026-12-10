@@ -3,13 +3,22 @@
 // (files, commands run silently, an optional practice GitHub), lists goals the student's world must reach, and gives
 // hints for the usual mistakes. Everything is judged here in the browser on the simulated Git (model.js); the tests
 // run each task's solution (it must pass) and its wrong try (it must not, and must get a hint from the rules).
-import { MARKER, ancestors, currentBranch, fileState as fileStateOf, headId, headTree, isIgnored, newWorld, resolve, runAll, status, treeOf } from './model';
+import { MARKER, ancestors, currentBranch, fileState as fileStateOf, headId, headTree, isIgnored, newWorld, resolve, run, runAll, status, treeOf } from './model';
 import { activeDays, hubHistory, hubRepo, hubTree, liveSite, newHub, profileReadme, reviewStatus, textOf } from './hub';
 
-/** The starting world of a task or lesson: { files, folder, run: [commands], hub: { user, repos: [...] } }. */
+/**
+ * The starting world of a task or lesson: { files, folder, run: [commands], hub: { user, repos: [...] }, merge }.
+ * `merge` (a branch name) starts in the middle of a merge conflict: after `run`, git merge <merge> is run and must stop
+ * on a conflict (it throws otherwise, so a start never silently misses the conflict it promises).
+ */
 export function setupWorld(start = {}) {
   const hub = start.hub ? newHub(start.hub) : null;
-  const w = runAll(newWorld({ files: start.files || {}, hub, folder: start.folder }), start.run || [], { strict: true }).world;
+  let w = runAll(newWorld({ files: start.files || {}, hub, folder: start.folder }), start.run || [], { strict: true }).world;
+  if (start.merge) {
+    const r = run(w, `git merge ${start.merge}`);
+    if (r.code !== 'conflict') throw new Error(`start.merge: git merge ${start.merge} did not stop on a conflict`);
+    w = r.world;
+  }
   w.repo.last = null;
   return w;
 }
@@ -54,8 +63,9 @@ export function check(world, c, ctx = {}) {
   if ('commitsMin' in c) return ancestors(repo, tip(c.branch)).size >= c.commitsMin;
   if ('headMsg' in c) { const id = tip(c.branch); return !!id && re(c.headMsg).test(repo.commits[id].msg); }
   if ('anyMsg' in c) return [...ancestors(repo, tip(c.branch))].some((id) => re(c.anyMsg).test(repo.commits[id].msg));
-  if ('mergeCommit' in c) { const id = tip(c.branch); return (!!id && repo.commits[id].parents.length > 1) === c.mergeCommit; } // before 'branch': its branch key is a modifier here (G3)
-  if ('branch' in c) return repo.branches[c.branch] !== undefined;
+  if ('mergeCommit' in c) { const id = tip(c.branch); return (!!id && repo.commits[id].parents.length > 1) === c.mergeCommit; }
+  // `branch` on its own is the check; beside another key (committed, hubFile, mergeCommit ...) it names that key's branch.
+  if ('branch' in c && Object.keys(c).length === 1) return repo.branches[c.branch] !== undefined;
   if ('noBranch' in c) return repo.branches[c.noBranch] === undefined;
   if ('branches' in c) return Object.keys(repo.branches).length === c.branches;
   if ('on' in c) return currentBranch(repo) === c.on;
@@ -171,11 +181,15 @@ export function trackerOf(world, { site = false } = {}) {
 /**
  * A value a Guess step's answer is checked against (tests): verify { ask } on the step's end state. asks: commits
  * (on HEAD), branch (current), branches (how many), staged / changed / untracked (how many files), files (in the
- * folder), msg (HEAD's message), tip:<branch> (its message), state:<path> (file box state), lines:<path>, conflicts.
+ * folder), msg (HEAD's message), tip:<branch> (its message), state:<path> (file box state), lines:<path>, conflicts,
+ * merge (yes / no); on the practice GitHub (the task's repository): pr (the newest pull request's state: open / merged
+ * / closed / none), review (its review: approved / changes requested / no review), prComments (its comments).
  * G3: ignored (files .gitignore hides), tracked:<path> (yes / no), stash (entries), pinned (repositories on the
  * profile), days (active days on the contribution graph), profile (yes / no: a profile README), site (the live
  * site's first line).
  */
+const lastPr = (world) => { const r = taskHubRepo(world); return r?.prs.length ? r.prs[r.prs.length - 1] : null; };
+
 export function ask(world, what) {
   const repo = world.repo;
   const s = status(repo);
@@ -203,6 +217,9 @@ export function ask(world, what) {
     profile: () => (profileReadme(world.hub) !== null ? 'yes' : 'no'),
     site: () => (liveSite(taskHubRepo(world)) ?? '').split('\n')[0],
     hubcommits: () => { const r = taskHubRepo(world); return r && r.branches[r.main] ? hubHistory(r).length : 0; },
+    pr: () => lastPr(world)?.state || 'none',
+    review: () => { const p = lastPr(world); const v = p ? reviewStatus(p) : 'none'; return v === 'approved' ? 'approved' : v === 'changes' ? 'changes requested' : 'no review'; },
+    prComments: () => lastPr(world)?.comments.length || 0,
   };
   if (!answers[k]) throw new Error(`unknown ask: ${what}`);
   return String(answers[k]());
