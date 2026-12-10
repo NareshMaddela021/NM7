@@ -287,7 +287,9 @@ async def test_download_my_data_erase_and_retention(owner, make_client, outbox, 
     await owner.post(f"{base(org['id'])}/{d['id']}/share")
     await owner.post(f"{base(org['id'])}/{d['id']}/rounds",
                      json={"name": "Aptitude test", "date": P.shift(P.ist_day(now()), 5), "ids": [mid]})  # fmt: skip
-    exp = (await s0.get("/api/me/data-export")).json()["hiringDrives"]
+    r = await s0.get("/api/me/data-export")
+    assert r.status_code == 200 and "hiringDrives" in r.json(), (r.status_code, r.text[:2000])
+    exp = r.json()["hiringDrives"]
     assert (
         exp[0]["company"] == "Acme Systems"
         and exp[0]["optedIn"] is True
