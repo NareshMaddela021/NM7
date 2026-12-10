@@ -34,6 +34,7 @@ const CollegeAutoApplyCard = lazy(() => import('./CollegeAutoApplyCard')); // a 
 const FirstPick = lazy(() => import('../../components/FirstPick')); // Auto Apply 2.0: the best job and its kit, own chunk
 const ActivityCard = lazy(() => import('./ActivityCard')); // practice points: stats and the activity grid, own chunk
 const ReadinessCard = lazy(() => import('./ReadinessCard')); // Plan C: My readiness (what my college sees, if I share), own chunk
+const HiringDrivesCard = lazy(() => import('./HiringDrivesCard')); // PR H: campus hiring drives I can opt in to, own chunk
 const ContinueCourse = lazy(() => import('./courses/LessonLinks')); // nm7 Courses: "Start the SQL course", then "Continue your course", own chunk
 
 /** Skill checks taken, the best score and the "Skill verified" badges, from the person's own results (Vetting V2);
@@ -167,6 +168,7 @@ export default function MeHome() {
       <ScoresExplained score={score} profilePct={jp.data ? profileCompleteness(jp.data).pct : null} />
       {LIVE && user && <Suspense fallback={null}><ActivityCard /></Suspense>}
       {LIVE && user && <Suspense fallback={null}><ReadinessCard /></Suspense>}
+      {LIVE && user && <Suspense fallback={null}><HiringDrivesCard /></Suspense>}
       {LIVE && user && <Suspense fallback={null}><ContinueCourse /></Suspense>}
       <PassActive />
       {typeof window !== 'undefined' && /[?&]pass=1/.test(window.location.search) && <PassOffer />}

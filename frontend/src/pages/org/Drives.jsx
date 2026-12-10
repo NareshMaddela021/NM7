@@ -16,6 +16,7 @@ import '../../styles/me-kit.css';
 import '../../styles/org-drives.css';
 
 const CodingSets = lazy(() => import('../playground/interview/OrgCodingSets')); // playground STEP D
+const HiringDrives = lazy(() => import('./HiringDrives')); // PR H: college hiring drives (invite a company, opt-in, share)
 
 export const ROUND_NAMES = { test: 'Test', gd: 'Group discussion', interview: 'Interview' };
 const STATUS = { present: ['Present', 'b-success'], late: ['Late', 'b-warning'], absent: ['Absent', 'b-danger'], waiting: ['Not yet', 'b-neutral'] };
@@ -249,6 +250,7 @@ export default function Drives({ orgId, groups, canManage, features }) {
         <span className="dv-intro-art" aria-hidden="true"><Still shape="college" className="dv-intro-still" /></span>
         <span className="small dv-intro-text">Plan a drive day: companies, time slots, rooms and rounds. Students see “My drive day” in their Nm7 account and check in by scanning the QR in their room (or typing its code). No location tracking.</span>
       </div>
+      <Suspense fallback={null}><HiringDrives orgId={orgId} /></Suspense>
       <div className="dv-top">
         {canManage && <NewDrive base={base} groups={groups} onMade={(d) => { st.reload(); setOpen(d.id); }} />}
         <YearReport orgId={orgId} />
