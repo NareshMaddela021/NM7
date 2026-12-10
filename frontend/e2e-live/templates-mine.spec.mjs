@@ -3,7 +3,7 @@
 // signed out, My details asks them to start a resume; "Use this template" and the builder's "Change template" keep
 // every bit of content. Nothing downloads unless Download is tapped.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, email, login, seed, downloadThrough } from './helpers.mjs';
+import { API, PASSWORD, email, login, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
 const card = (page, i = 0) => page.getByTestId('template-grid').getByRole('button', { name: /^Preview the .* template$/ }).nth(i);
@@ -18,9 +18,7 @@ async function signIn(page, name) {
 }
 /** In the builder (signed in): fills the name and headline, adds a skill, and waits until the server has them. */
 async function writeResume(page, { name, headline }) {
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(page.getByTestId('save-status')).toHaveText('All changes saved', { timeout: 15_000 });
   await page.getByLabel('Full name').fill(name);
   await page.getByLabel('Headline').fill(headline);

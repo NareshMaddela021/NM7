@@ -6,7 +6,7 @@
 // For each: a click in the empty space to the right does nothing; a click on the box or the text toggles; Tab to it
 // and Space toggles. Every page visited also has no checkbox label wider than its content (one shared CSS rule).
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, adminLogin, asTestPerson, seed } from './helpers.mjs';
+import { API, PASSWORD, adminLogin, asTestPerson, seed, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
 const nav = (page) => page.getByRole('navigation', { name: 'Sections' });
@@ -80,9 +80,7 @@ for (const [label, size] of SIZES) {
 
     test('builder checkboxes: only the box and its text toggle; I currently work here still prints Present', async ({ page }) => {
       await asTestPerson(page);
-      await page.goto('/builder');
-      await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-      await page.reload();
+      await openBuildEditor(page);
       await expect(page.getByText(/Live preview ·/)).toBeVisible();
 
       // Personal Info: Show photo on this resume (a checkbox with role switch since the photo came back)

@@ -1,7 +1,7 @@
 // QA round 3, against the real API: builder start screen, thumbnails, job links, form errors, titles, footer,
 // contact links, upgrade buttons, copy, the home demo and the sample data.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, email, login, seed } from './helpers.mjs';
+import { API, PASSWORD, email, login, seed, openBuildEditor } from './helpers.mjs';
 
 const api = (page, path, opts = {}) => page.evaluate(async ([base, p, o]) => {
   const r = await fetch(`${base}${p}`, { credentials: 'include', ...o, headers: o.body ? { 'Content-Type': 'application/json' } : undefined });
@@ -68,9 +68,7 @@ test('thumbnails: one label, no page-break text; job links are web links only; f
     await expect(thumb.locator('a')).toHaveCount(0); // a picture: no links to tab into
   }
   // the builder still shows where pages break, as decoration only
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(page.getByRole('article', { name: 'Resume preview' })).toContainText('dashboard number 29');
   await expect(page.locator('.page-break').first()).toBeAttached();
   expect(await page.locator('body').textContent()).not.toMatch(/Page \d+ starts/);

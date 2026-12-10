@@ -4,7 +4,7 @@
 // hint show; the preview and the PDF print the same one clean line; the headline box grows too.
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, TEST_PERSON, email, login, pdfText, seed, downloadThrough } from './helpers.mjs';
+import { API, PASSWORD, TEST_PERSON, email, login, pdfText, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
 const live = (page) => page.getByRole('region', { name: 'Live resume preview' });
@@ -28,9 +28,7 @@ for (const [label, opts] of SIZES) {
       const [cur] = await api(page, '/api/me/resumes');
       const data = { ...structuredClone(TEST_PERSON), personal: { ...TEST_PERSON.personal, name: 'Divya Nair', email: mail }, skillGroups: [{ id: 'core', label: 'Core Technologies / Languages', value: TWENTY_FIVE.join(', ') }, { id: 'frameworks', label: 'Frameworks & Libraries', value: '' }] };
       await api(page, `/api/me/resumes/${cur.id}`, { method: 'PATCH', body: JSON.stringify({ data }) });
-      await page.goto('/builder');
-      await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-      await page.reload();
+      await openBuildEditor(page);
       await expect(page.getByTestId('save-status')).toHaveText('All changes saved', { timeout: 15_000 });
       await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Skills/ }).click();
 
