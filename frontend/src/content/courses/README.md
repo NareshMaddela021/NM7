@@ -577,3 +577,75 @@ Number basics. A lesson is plain JSON in `aptitude/lessons/` with `"scene": "apt
 
 New scenes and methods are new files: both folders are loaded with `import.meta.glob`, so the shared engine is not
 edited.
+
+# AI basics for everyone (course `ai`)
+
+Same lesson page, flow and server rules as SQL and DSA (Step through, Try it, Practise, hidden Video slot, Key points,
+5 points once, streaks, the lesson done only once a practice item is solved). 8 chapters, 34 planned lessons in
+`ai/course.json`: the plan's Chapter 0 to 7 show as chapters 1 to 8 (ids `ai-1-1` to `ai-8-3`), so the reference
+lesson, Predicting the next word (the plan's Ch1 lesson 1), is `ai-2-1`. I1 has chapters 1 to 4 (the plan's 0 to 3,
+18 lessons); I2 adds chapters 5 to 8, the chapter quizzes (`chapter.quiz`) and the certificate in the SQL format above.
+
+**No AI calls per student.** Every scene, next-word chance, chat reply, workbench answer and check is pre-written
+lesson data. Nothing in the course calls a model or any outside service, so it costs nothing to run
+(`lib/lessons/ai/aiLessons.test.js` checks the course code for it).
+
+| What | Where |
+|---|---|
+| Plan, glossary | `ai/course.json`, `ai/glossary.json` (each term: `term`, `forms`, `means`, the `lesson` that introduces it) |
+| Lessons | `ai/lessons/<id>.json` (`"scene": "ai"`) |
+| Scene frames, Try it judges | `src/lib/lessons/ai/play.js` (+ `play.test.js`) |
+| New words, the order check | `src/lib/lessons/ai/glossary.js`, `aiLessons.test.js` |
+| Page words (English, Telugu and Hindi drafts) | `src/lib/lessons/ai/strings.js` (merged into `strings.js`) |
+| Pages | `AiScene.jsx` (scenes and New words), `AiTryIt.jsx`, `styles/aicourse.css` |
+| Server | `catalog.py` I1 block (`LESSONS["ai"]`, `PRACTICE`, `PRACTICE_STORE["ai"]`); `router.finish` checks `aptitude_answers` |
+
+## An AI lesson file
+
+```json
+{ "id": "ai-2-1", "course": "ai", "chapter": 2, "n": 1, "title": "...", "minutes": 5, "topic": "ai-literacy",
+  "goal": "...", "scene": "ai", "level": "beginner", "video": null, "newWords": ["predict"],
+  "steps": [ { "label": "concept | result | guess | trap", "title": "...", "text": "...", "scene": { "type": "predict", "...": "..." },
+               "guess": { "question": "...", "options": ["..."], "answer": 1, "right": "...", "wrong": "..." },
+               "where": ["the Where it's used box: exactly one step"] } ],
+  "recap": ["..."], "keyPoints": ["2 to 4"], "tryIt": { "type": "nextWord", "...": "..." },
+  "practice": ["apt-ai-literacy-e1", "apt-ai-literacy-m15", "apt-ai-literacy-e10"] }
+```
+
+- 4 to 8 steps, at least one Guess and one Common mistake step (`"label": "trap"`, shown as Common mistake by
+  `AI_PLAYER.labels`), one step with `where`.
+- `newWords`: exactly the glossary terms whose `lesson` is this lesson, in glossary order; shown as New words under the
+  title with their meanings.
+- **Order from zero** (the glossary-order test): no lesson text (steps, scenes, Guess, Where it's used, key points,
+  recap, Try it, the New words meanings) and no chapter quiz uses a glossary term, or one of its `forms` (whole words,
+  any case), before the lesson that introduces it. `ALLOW` in `aiLessons.test.js` is the short list of deliberate
+  exceptions, each with its reason (it fails when an entry is no longer needed).
+- `practice`: 3 different existing Placement aptitude AI literacy questions (`content/aptitude/questions/ai-literacy.json`);
+  Practise opens them at `/me/practice/aptitude/ai-literacy?q=<id>`, and a right answer there (`aptitude_answers`
+  `solved`) is what `POST /done` checks.
+
+## Scenes (`step.scene`)
+
+| type | fields | what you see |
+|---|---|---|
+| `keyboard` | `typed`, `suggest: [3]`, `pick`, `next?` | a phone keyboard: the suggestion row, the picked one lights, then it is added |
+| `predict` | `text`, `rounds: [{bars: [[word, chance, label?]], pick?}]`, `loop?`, `then?`, `wrong?`, `note?` | the text box's word chips, the LLM box pulsing while it scores, the chance bars growing (top highlighted, picked outlined), the word added; `loop` lights read, score, pick, add; `pick: null` stops after the bars; `then` adds more words; `wrong` words are red |
+| `generate` | `prompt`, `words`, `wrong?: [index]`, `loop?`, `note?` | the ask, then the answer word by word |
+| `chat` | `msgs: [{from: you \| them \| ai, who?, text, wrong?: [phrase]}]`, `note?` | chat bubbles one at a time (an AI reply pulses first); wrong phrases red |
+| `compare` | `left` / `right`: `{title, lines, tone?}`, `note?` | two columns, left then right, line by line |
+| `tokens` | `text`, `pieces`, `note?` | the text cut into token chips, then the count |
+| `cards` | `title?`, `items: [{text, tag?, tone?}]`, `note?` | cards one at a time, then their tags |
+
+`note` is `{text, tone: ok | bad | info}`. A Guess step stops at the scene's gate (predict: bars grown, nothing picked;
+chat: before the last message; compare: after the left column; tokens: before the count; cards: before the tags;
+keyboard and generate: at the start; `hold: <frame>` overrides) and plays the rest after the answer. Every chance set
+sums to 100, highest first (the test checks it).
+
+## Try it (`tryIt.type`)
+
+- `nextWord` (Think like an LLM): `rounds: [{text, options, bars, why}]`, `pass: 2` of 3. After each pick the chances
+  (top highlighted, my pick outlined) and the why.
+- `findFact`: `ask?`, `sentences: [{text, made?, why?}]` (exactly one `made`), `why`, `hint?`. Tap the made-up part.
+- `workbench` (the prompt workbench): `start: {prompt, answer}`, `steps: [{question?, options: [{text, good?, why,
+  prompt?, answer?}]}]` (one `good` per step, with the better pre-written prompt and answer it reveals).
+- `sort` (card sorting, e.g. safe or not safe to paste): `bins: [2 names]`, `cards: [{text, bin: 0 | 1, why}]`.

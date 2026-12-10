@@ -35,6 +35,9 @@
 // the stage with the Work done / values tracker and the Shortcut vs long way panel); Try it is one timed question
 // (apt/AptTryIt.jsx); Practise is 3 Placement aptitude questions, solved when answered right there (apt/useAptSolved).
 // Its trap steps are named Common mistake (APT_PLAYER.labels).
+// AI basics for everyone (lesson.scene "ai"): the same page and flow, with a New words list under the title. Step
+// through plays pre-written scenes (lib/lessons/ai/play.js, AiScene.jsx; no model is ever called); Try it is one of
+// the AI Try it types (AiTryIt.jsx); Practise is 3 AI literacy questions, solved in Placement aptitude.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
@@ -44,6 +47,7 @@ import { DSA_PLAYER } from '../../../lib/lessons/dsa/play';
 import { WEB_PLAYER } from '../../../lib/lessons/web/play';
 import { useApiPractice } from '../../../lib/lessons/web/tester';
 import { APT_PLAYER } from '../../../lib/lessons/apt';
+import { AI_PLAYER } from '../../../lib/lessons/ai/play';
 import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { XL_PLAYER } from '../../../lib/excel/play';
 import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
@@ -62,6 +66,8 @@ import AptScene from './apt/AptScene';
 import AptTryIt from './apt/AptTryIt';
 import AptNewWords from './apt/NewWords';
 import useAptSolved from './apt/useAptSolved';
+import AiScene, { NewWords as AiNewWords } from './AiScene';
+import AiTryIt from './AiTryIt';
 import CodeTryIt from './CodeTryIt';
 import ExcelScene from './ExcelScene';
 import ExcelTryIt from './ExcelTryIt';
@@ -77,9 +83,9 @@ const SQL_PLAYER = {
   frames: (from, step, withReveal) => framesOf(from, [...(step.actions || []), ...(withReveal ? step.reveal || [] : [])]),
   reveal: (from, step) => framesOf(from, step.reveal || []),
 };
-const PLAYERS = { dsa: DSA_PLAYER, excel: XL_PLAYER, web: WEB_PLAYER, apt: APT_PLAYER };
+const PLAYERS = { dsa: DSA_PLAYER, excel: XL_PLAYER, web: WEB_PLAYER, apt: APT_PLAYER, ai: AI_PLAYER };
 const playerOf = (lesson) => PLAYERS[lesson.scene] || SQL_PLAYER;
-/** A step's name: the course's own (Aptitude, visually says Common mistake for a trap step), else the engine's. */
+/** A step's name: the course's own (Aptitude, visually and AI basics say Common mistake for a trap step), else the engine's. */
 const labelOf = (lesson, k) => playerOf(lesson).labels?.[k] || LABELS[k];
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -162,7 +168,9 @@ function Watch({ lesson, states, p, dispatch, t }) {
             ? <WebScene lesson={lesson} view={view.s} fx={view.fx} t={t} />
             : lesson.scene === 'apt'
               ? <AptScene frame={view.s} step={step} t={t} />
-              : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
+              : lesson.scene === 'ai'
+                ? <AiScene frame={view.s} t={t} />
+                : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
       {step.where?.length > 0 && (
         <section className="dx-where" data-testid="dx-where">
           <h3 className="dx-h">{t('dx.where')}</h3>
@@ -218,7 +226,11 @@ function Watch({ lesson, states, p, dispatch, t }) {
 const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
 const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
 const TRY_SUB = { dsa: 'dx.subTry', excel: 'xl.subTry', web: 'wx.subTry', apt: 'ax.subTry' };
-const partSub = (lesson, k) => (k === 'try' && TRY_SUB[lesson.scene]) || PART_SUB[k];
+const partSub = (lesson, k) => {
+  if (lesson.scene === 'ai' && k === 'try') return `ai.subTry.${lesson.tryIt?.type}`;
+  if (lesson.scene === 'ai' && k === 'practise') return 'ai.subPractise';
+  return (k === 'try' && TRY_SUB[lesson.scene]) || PART_SUB[k];
+};
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
 export default function LessonPage() {
@@ -293,8 +305,8 @@ function Lesson({ lesson, course }) {
   const coding = useCoding();
   const excel = useExcel(lesson.course === 'excel'); // Excel lessons: Practise is Excel tasks (lib/excel/store.js)
   const api = useApiPractice(lesson.scene === 'web'); // How the web works and APIs: its Practise is API practice tasks
-  const aptSolved = useAptSolved(lesson.scene === 'apt' ? lesson.practice : null); // Aptitude: Placement aptitude answers
-  const solvedList = (lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : lesson.scene === 'apt' ? aptSolved : coding.solved) || [];
+  const aptSolved = useAptSolved(lesson.scene === 'apt' || lesson.scene === 'ai' ? lesson.practice : null); // Aptitude, AI basics: Placement aptitude answers
+  const solvedList = (lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : lesson.scene === 'apt' || lesson.scene === 'ai' ? aptSolved : coding.solved) || [];
   const wasDone = !!progress.done[lesson.id];
   const watched = watchDone(p, lesson) || marks.watched;
   const complete = wasDone || save.state === 'saved';
@@ -352,6 +364,7 @@ function Lesson({ lesson, course }) {
         <h1 className="display me-h1 cx-h1">{lesson.title}</h1>
         <p className="small muted cx-goal">{lesson.goal}</p>
         {lesson.scene === 'apt' && <AptNewWords words={lesson.newWords} t={t} />}
+        {lesson.scene === 'ai' && <AiNewWords lesson={lesson} t={t} />}
         <div className="cx-head-meta">
           <div className="cx-head-chips" data-testid="cx-head-chips">
             <span className="mchip mchip-accent">{t(`cx.lvl.${level}`)}</span>
@@ -361,7 +374,7 @@ function Lesson({ lesson, course }) {
           <LessonInfoButton info={info} t={t} />
         </div>
       </header>
-      {lesson.scene !== 'apt' && <NewWords words={lesson.newWords} t={t} />}
+      {lesson.scene !== 'apt' && lesson.scene !== 'ai' && <NewWords words={lesson.newWords} t={t} />}
       <nav className="cx-topbar" aria-label={t('cx.lessonSteps')}>
         <ol style={{ '--parts': parts.length }}>
           {parts.map((k, n) => (
@@ -396,7 +409,9 @@ function Lesson({ lesson, course }) {
                 ? <WebTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
                 : lesson.scene === 'apt'
                   ? <AptTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-                  : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
+                  : lesson.scene === 'ai'
+                    ? <AiTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+                    : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
           {part === 'practise' && (
             <>
               <Practise lesson={lesson} t={t} solved={solvedList} />
