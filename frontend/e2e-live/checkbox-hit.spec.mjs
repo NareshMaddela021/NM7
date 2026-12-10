@@ -1,7 +1,7 @@
 // A checkbox toggles only from the box or its own text, never from empty space in its row (Naresh's report: a click
 // far to the right of "I currently work here" ticked it). Desktop and a 390 px phone:
 //   builder: I currently work here (still clears To and prints Present), I'm currently studying here, Mention my
-//            course, Show my photo on the resume too
+//            course, Show photo on this resume (a switch)
 //   sign-up "I agree", sign-in "Show password", the drive join form consent, and the admin Shared resumes filters
 // For each: a click in the empty space to the right does nothing; a click on the box or the text toggles; Tab to it
 // and Space toggles. Every page visited also has no checkbox label wider than its content (one shared CSS rule).
@@ -85,9 +85,9 @@ for (const [label, size] of SIZES) {
       await page.reload();
       await expect(page.getByText(/Live preview ·/)).toBeVisible();
 
-      // Personal Info: Show my photo on the resume too
-      const photo = page.getByRole('checkbox', { name: 'Show my photo on the resume too' });
-      await checkHitArea(page, photo, page.getByText('Show my photo on the resume too', { exact: true }));
+      // Personal Info: Show photo on this resume (a checkbox with role switch since the photo came back)
+      const photo = page.getByRole('switch', { name: 'Show photo on this resume' });
+      await checkHitArea(page, photo, page.getByText('Show photo on this resume', { exact: true }));
       await noWideLabels(page);
 
       // Experience: I currently work here

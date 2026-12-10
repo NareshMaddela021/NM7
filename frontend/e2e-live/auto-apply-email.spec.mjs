@@ -41,14 +41,16 @@ for (const [label, opts] of SIZES) {
       await tab.close();
       await expect(page.getByTestId('aa-ready-item').filter({ hasText: `Site Analyst ${tag}` })).toHaveCount(0);
 
-      // My applications: the email one is "Sent by email" with what was sent; the website one is Applied (outside Nm7)
-      await page.goto('/me/jobs');
-      const mail = page.locator('article').filter({ hasText: `Mailco ${tag}` });
+      // Auto Apply results (My applications, Auto Apply filter, since the menu split): the email one is "Sent by
+      // email" with what was sent; the website one is Applied (outside Nm7)
+      await page.goto('/me/jobs?by=auto');
+      const board = page.getByRole('list', { name: 'Application board' });
+      const mail = board.locator('article').filter({ hasText: `Mailco ${tag}` });
       await expect(mail.getByTestId('app-channel')).toContainText('Sent by email');
       await mail.getByText('See what was sent').click();
       await expect(mail.getByTestId('app-sent-email')).toContainText(`Application for Mail Analyst ${tag} – Asha Rao`);
       await expect(mail.getByTestId('app-sent-email')).toContainText('My resume is attached.');
-      await expect(page.locator('article').filter({ hasText: `Siteco ${tag}` }).getByTestId('app-channel')).toContainText('Applied (outside Nm7)');
+      await expect(board.locator('article').filter({ hasText: `Siteco ${tag}` }).getByTestId('app-channel')).toContainText('Applied (outside Nm7)');
       expect(await noSideScroll(page)).toBe(true);
     });
   });

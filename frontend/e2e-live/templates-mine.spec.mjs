@@ -40,7 +40,7 @@ for (const [label, size] of SIZES) {
       await expect(card(page)).toContainText('Sample');
       await expect(card(page)).toContainText('Sai Varsha'); // the thumbnail is the sample resume
       await card(page).click();
-      await expect(preview(page).getByTestId('template-preview')).toContainText('Data Analyst');
+      await expect(preview(page).getByTestId('template-preview')).toContainText('Software Engineer');
       await switchTo(preview(page), 'My details').click();
       await expect(preview(page).getByText('Add your details to see them here')).toBeVisible();
       await preview(page).getByRole('button', { name: 'Close' }).last().click();

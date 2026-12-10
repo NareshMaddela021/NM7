@@ -21,7 +21,7 @@ for (const [label, opts] of SIZES) {
       await prof.getByTestId('al-company').fill('Infosys');
       await prof.getByTestId('al-role').fill('Systems Engineer');
       await prof.getByTestId('al-save').click();
-      await expect(alum.page.getByText('Saved')).toBeVisible();
+      await expect(alum.page.getByText('Saved', { exact: true })).toBeVisible();
       expect(await noSideScroll(alum.page)).toBe(true);
 
       // a current student asks for a referral
