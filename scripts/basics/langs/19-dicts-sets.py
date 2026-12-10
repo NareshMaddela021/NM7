@@ -535,6 +535,7 @@ System.out.println(out);''', JS_LINES + r'''
 const letters = [...new Set(lines[0])];
 console.log(letters.join(""));'''),
       text={"c": "This program should print the different letters of a small-letter word in alphabetical order, joined with no spaces. It prints them in the order they first appear. Fix it.",
+            "cpp": "This program should print the different letters of a word in alphabetical order, joined with no spaces. An unordered_set has no fixed order. Fix it.",
             "java": "This program should print the different letters of a word in alphabetical order, joined with no spaces. It prints them in the order they first appear. Fix it.",
             "javascript": "This program should print the different letters of a word in alphabetical order, joined with no spaces. It prints them in the order they first appear. Fix it."},
       hints={"c": ["Mark every letter in seen first, then print.", "A second loop over k from 0 to 25 prints the letters in order."], "cpp": ["An unordered_set has no order.", "A set keeps its values sorted."],

@@ -5,10 +5,12 @@
 // the web works and APIs (WebPractise.jsx). Solving at least 1
 // completes the lesson (LessonPage.jsx shows the completion box; the server checks the solve too). All inside nm7.
 // Excel for data analysts: 3 Excel practice tasks (content/excel/tasks, the live-sheet task page /me/practice/excel/<id>).
+// AI basics for everyone: 3 Placement aptitude AI literacy questions (content/aptitude/questions/ai-literacy.json), opened
+// like Aptitude, visually's; a right answer there counts as solved.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcArrowRight, IcCheckCircle, IcEdit } from '../../../components/icons';
-import { LEVEL_NAME, problemById } from '../../../lib/coding';
+import { LEVEL_NAME } from '../../../lib/codingLite';
 import { loadProblem } from '../../../lib/sql';
 import { loadTopic, topicOfId } from '../../../lib/aptitude';
 import { loadTask, taskPath } from '../../../lib/excel/tasks';
@@ -21,9 +23,10 @@ const aptRow = async (id) => {
   const words = q.text.replace(/\*\*/g, '').split(/\s+/);
   return { id, level: q.level, title: words.length > 14 ? `${words.slice(0, 14).join(' ')}...` : words.join(' ') };
 };
-const SUB = { dsa: 'dx.practiseSub', excel: 'xl.practiseSub', aptitude: 'ax.practiseSub' };
+const SUB = { dsa: 'dx.practiseSub', excel: 'xl.practiseSub', aptitude: 'ax.practiseSub', ai: 'ai.practiseSub' };
+const APT_COURSES = ['aptitude', 'ai']; // their Practise items are Placement aptitude questions
 const linkTo = (course, id) => {
-  if (course === 'aptitude') return `/me/practice/aptitude/${topicOfId(id)}?q=${id}`;
+  if (APT_COURSES.includes(course)) return `/me/practice/aptitude/${topicOfId(id)}?q=${id}`;
   if (course === 'excel') return taskPath(id);
   return `/me/practice/${course === 'dsa' ? 'coding' : 'sql'}/${id}`;
 };
@@ -39,10 +42,10 @@ function ProblemPractise({ lesson, t, solved }) {
   const excel = lesson.course === 'excel';
   useEffect(() => {
     let on = true;
-    const load = lesson.course === 'aptitude'
+    const load = APT_COURSES.includes(lesson.course)
       ? (id) => aptRow(id).catch(() => null)
       : coding
-        ? (id) => Promise.resolve(problemById(id))
+        ? (id) => import('../../../lib/coding').then((m) => m.problemById(id)).catch(() => null) // the coding problems (several MB) load only here
         : excel ? (id) => loadTask(id).catch(() => null) : (id) => loadProblem(id).catch(() => null);
     Promise.all(lesson.practice.map(load))
       .then((ps) => on && setList(ps.map((x, k) => x || { id: lesson.practice[k], title: lesson.practice[k] })));

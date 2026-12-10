@@ -4,7 +4,8 @@ import Header from './components/Header';
 import { notePage, onCheck, onGate } from './lib/downloads';
 import { Spinner } from './components/ui';
 import { prerendered } from './lib/blog/prerendered';
-import { useAuth, previewSignIn, previewUsers, LIVE } from './lib/auth';
+import { useAuth, previewSignIn, previewUsers, tabRole, LIVE } from './lib/auth';
+import { dashRedirect } from './lib/dashPaths';
 import { RequireAuth } from './pages/auth/RequireAuth';
 import { applyMeta, currentMeta, usePageMeta } from './lib/meta';
 import { StaleBuildPage, isChunkError, lazyRetry, reloadOnce } from './lib/chunks';
@@ -146,6 +147,7 @@ const MeApiTask = lazy(() => import('./pages/me/practice/ApiPractice').then((m) 
 const MePractice = lazy(() => import('./pages/me/MePractice'));
 const MeAptitude = lazy(() => import('./pages/me/practice/AptitudeHome')); // Placement aptitude: topics
 const MeAptitudeTopic = lazy(() => import('./pages/me/practice/AptitudeTopic'));
+const MePromptPractice = lazy(() => import('./pages/me/practice/PromptPractice')); // Prompt practice (Courses I2)
 const MeAptitudeTest = lazy(() => import('./pages/me/practice/AptitudeTest'));
 const MeEssays = lazy(() => import('./pages/me/practice/EssayHome')); // Written English: essay topics, my essays
 const MeEssayWrite = lazy(() => import('./pages/me/practice/EssayWrite'));
@@ -279,6 +281,18 @@ if (!LIVE && import.meta.env.VITE_PREVIEW === '1') {
 }
 
 /** Old tracking links (/orders/RS-…) now open the order in the dashboard. */
+/** PR G: a signed-in customer who opens the public /jobs or /builder (an old link, a bookmark, the site header) is sent
+ * to the same page inside the dashboard (/me/find-jobs, /me/builder) with the same query, #part and history state,
+ * replacing the history entry so Back does not loop. Everyone else keeps the public page (lib/dashPaths.js). */
+function DashRedirect({ children }) {
+  const loc = useLocation();
+  const auth = useAuth();
+  const to = dashRedirect(loc, auth, tabRole());
+  if (to === 'wait') return null;
+  if (to) return <Navigate to={to} replace state={loc.state} />;
+  return children;
+}
+
 function OrderRedirect() {
   const { id } = useParams();
   const { state } = useLocation();
@@ -481,12 +495,12 @@ export default function App() {
         <Route path="/orders/:id/intake" element={C(<Intake />)} />
         <Route path="/orders/:id/refund" element={C(<Refund />)} />
         <Route path="/editor" element={<Editor />} />
-        <Route path="/builder" element={<Builder />} />
+        <Route path="/builder" element={<DashRedirect><Builder /></DashRedirect>} />
         <Route path="/templates" element={<Templates />} />
         <Route path="/ready-resumes" element={<ReadyList />} />
         <Route path="/ready-resumes/:id" element={<ReadyFlow />} />
         <Route path="/linkedin" element={<LinkedInPage />} />
-        <Route path="/jobs" element={<JobsList />} />
+        <Route path="/jobs" element={<DashRedirect><JobsList /></DashRedirect>} />
         <Route path="/jobs/in/:city" element={<LandingPage />} />
         <Route path="/jobs/:slug" element={<JobOrLanding />} />
         <Route path="/salaries" element={<Salaries />} />
@@ -598,6 +612,9 @@ export default function App() {
           <Route path="interview/:id" element={<MeInterview />} />
           <Route path="covers" element={<MeCovers />} />
           <Route path="jobs" element={<MeJobs />} />
+          <Route path="find-jobs" element={<JobsList />} /> {/* PR G: the job search inside the dashboard (the same page as /jobs; lib/dashPaths.js) */}
+          <Route path="find-jobs/:slug" element={<JobPage />} />
+          <Route path="builder" element={<Builder />} /> {/* PR G: the resume builder inside the dashboard (the same page as /builder) */}
           <Route path="auto-apply/*" element={<AutoApply />} />
           <Route path="integrations" element={<MeIntegrations />} />
           <Route path="hire" element={<MeHire />} />
@@ -619,6 +636,8 @@ export default function App() {
           <Route path="practice/aptitude/essay/:id" element={<MeEssayView />} />
           <Route path="practice/aptitude/test" element={<MeAptitudeTest />} />
           <Route path="practice/aptitude/:topic" element={<MeAptitudeTopic />} />
+          <Route path="practice/prompts" element={<MePromptPractice />} />
+          <Route path="practice/prompts/:id" element={<MePromptPractice />} />
           <Route path="practice/daily" element={<MeDaily />} />
           <Route path="practice/leaderboard" element={<MeLeaderboard />} />
           <Route path="practice/college-contests" element={<MeCollegeContests />} />

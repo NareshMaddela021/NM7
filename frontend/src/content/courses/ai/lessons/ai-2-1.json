@@ -1,0 +1,97 @@
+{
+  "id": "ai-2-1",
+  "course": "ai",
+  "chapter": 2,
+  "n": 1,
+  "title": "Predicting the next word",
+  "minutes": 5,
+  "topic": "ai-literacy",
+  "goal": "See how a chatbot writes: it scores every possible next word, picks a likely one, adds it, and does it again.",
+  "scene": "ai",
+  "level": "beginner",
+  "video": null,
+  "newWords": ["predict"],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A very good autocomplete",
+      "text": "Your phone keyboard guesses your next word. After \"I'm on my\" it offers way, phone and bus. An LLM does the same job: it predicts the next word. It is just far better at it, because it has learned from far more text.",
+      "scene": { "type": "keyboard", "typed": "I'm on my", "suggest": ["way", "phone", "bus"], "pick": 0, "next": ["home", "to", "back"] }
+    },
+    {
+      "label": "concept",
+      "title": "One word at a time",
+      "text": "Give an LLM \"The capital of India is\" and it does not look up an answer. It gives every possible next word a chance out of 100. New gets 92, Delhi 5, Mumbai 2 and \"a\" 1.",
+      "scene": { "type": "predict", "text": "The capital of India is", "rounds": [ { "bars": [["New", 92], ["Delhi", 5], ["Mumbai", 2], ["a", 1]], "pick": null } ] }
+    },
+    {
+      "label": "guess",
+      "title": "Guess which word it adds",
+      "text": "The chances are in. One word gets added to the text now.",
+      "scene": { "type": "predict", "text": "The capital of India is", "rounds": [ { "bars": [["New", 92], ["Delhi", 5], ["Mumbai", 2], ["a", 1]], "pick": "New" } ] },
+      "guess": {
+        "question": "Which word does it add next?",
+        "options": ["Delhi", "New", "Mumbai"],
+        "answer": 1,
+        "right": "It adds the word with the highest chance: New, at 92 out of 100. People write \"New Delhi\", so \"New\" comes first.",
+        "wrong": "It adds New. Delhi is the city, but after \"is\" people almost always write \"New Delhi\", so \"New\" has the highest chance: 92 out of 100."
+      }
+    },
+    {
+      "label": "result",
+      "title": "Add it, then do it again",
+      "text": "Now the text ends with \"New\", so it scores again. Delhi gets 97, so Delhi is added. Then a full stop gets 95, and the sentence is done. Read, score, pick, add: the same loop every time.",
+      "scene": { "type": "predict", "text": "The capital of India is New", "loop": true, "rounds": [ { "bars": [["Delhi", 97], ["York", 2], ["Zealand", 1]] }, { "bars": [[".", 95, "full stop"], [",", 3, "comma"], ["and", 2]] } ] }
+    },
+    {
+      "label": "result",
+      "title": "Long answers are the same loop",
+      "text": "Ask for \"a one-line job post for a data analyst\" and the answer comes out word by word. Each new word goes through read, score, pick, add, using everything written so far.",
+      "scene": { "type": "generate", "prompt": "Write a one-line job post for a data analyst.", "words": "Hiring a Data Analyst in Pune: SQL, Excel and clear charts, 0 to 2 years, apply on nm7.", "loop": true }
+    },
+    {
+      "label": "concept",
+      "title": "Words before change the scores",
+      "text": "Put \"In 1900,\" in front and the chances change. Calcutta now gets 78 out of 100, because in 1900 the capital was Calcutta. Every word you write changes what comes next.",
+      "scene": { "type": "predict", "text": "In 1900, the capital of India was", "rounds": [ { "bars": [["Calcutta", 78], ["Delhi", 15], ["Bombay", 5], ["New", 2]] } ] }
+    },
+    {
+      "label": "mistake",
+      "title": "Where people slip: it predicts, it doesn't check",
+      "text": "Ask \"The first person to walk on Mars was\" and it still picks likely words: \"astronaut Mark\". It sounds sure, but it is wrong: no one has walked on Mars yet. It only predicts words that fit. It does not check if they are true.",
+      "scene": { "type": "predict", "text": "The first person to walk on Mars was", "rounds": [ { "bars": [["astronaut", 46], ["Neil", 27], ["a", 18], ["no", 9]] } ], "then": ["Mark"], "wrong": ["astronaut", "Mark"], "note": { "text": "No one has walked on Mars yet. Sounding sure is not the same as being right.", "tone": "bad" } }
+    },
+    {
+      "label": "concept",
+      "title": "Every chatbot works like this",
+      "text": "Every chatbot that writes text runs this loop. If an interviewer asks how it works, you can now answer in two lines.",
+      "scene": { "type": "chat", "msgs": [ { "from": "them", "who": "Interviewer", "text": "In simple words, how does a chatbot write its answers?" }, { "from": "you", "who": "You", "text": "It runs on an LLM. It reads my words, scores every possible next word, picks a likely one, adds it and repeats until the answer is done. It predicts; it doesn't check facts, so I check anything important." } ] },
+      "where": [
+        "Chatbots that answer questions and write drafts",
+        "Phone keyboards and email apps that suggest your next words",
+        "Search boxes that finish your question while you type"
+      ]
+    }
+  ],
+  "recap": [
+    "An LLM writes one word at a time: read, score, pick, add, repeat.",
+    "The words before change the chances, so more detail gives a different answer.",
+    "It predicts words that fit; it does not check if they are true."
+  ],
+  "keyPoints": [
+    "An LLM gives every possible next word a chance, adds a likely one and repeats until the answer is done.",
+    "The words before change the chances: add detail and the answer changes.",
+    "It predicts what sounds right; it doesn't check facts, so check anything that matters."
+  ],
+  "tryIt": {
+    "type": "nextWord",
+    "task": "Think like an LLM. Pick the word you think has the highest chance of coming next. Get 2 of 3 right.",
+    "pass": 2,
+    "rounds": [
+      { "text": "Please find my resume", "options": ["below", "attached", "soon", "here"], "bars": [["attached", 81], ["below", 11], ["here", 6], ["soon", 2]], "why": "In emails, \"Please find my resume\" is almost always followed by \"attached\", so it gets 81 out of 100." },
+      { "text": "SQL is used to", "options": ["store", "write", "query", "manage"], "bars": [["query", 64], ["store", 20], ["manage", 12], ["write", 4]], "why": "Most text about SQL says it is used to query data, so \"query\" gets the highest chance." },
+      { "text": "Two plus two is", "options": ["five", "four", "a", "equal"], "bars": [["four", 96], ["five", 2], ["equal", 1], ["a", 1]], "why": "\"Four\" wins because that line appears so often in the text it learned from, not because it did the sum. It's pattern, not maths." }
+    ]
+  },
+  "practice": ["apt-ai-literacy-e1", "apt-ai-literacy-m15", "apt-ai-literacy-e10"]
+}

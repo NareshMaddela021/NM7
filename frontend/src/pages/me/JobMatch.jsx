@@ -122,7 +122,7 @@ function Tailor({ m, onScore }) {
         <span className="xs muted">Your original “{t.original.name}” never changes. Accepted suggestions go into this copy only.</span>
         <span className="small" data-testid="jm-tailor-score">Score: {t.scoreBefore} to <strong>{t.scoreNow}</strong>{pending > 0 ? ` (${t.scoreIfAll} if you accept all)` : ''}</span>
         {t.note && <span className="xs muted">{t.note}</span>}
-        <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} onClick={() => { openInBuilder(t.copy.id); nav('/builder', { state: { open: 'build' } }); }}>Open the copy in the builder</button>
+        <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} onClick={() => { openInBuilder(t.copy.id); nav('/me/builder', { state: { open: 'build' } }); }}>Open the copy in the builder</button>
       </div>
       {t.suggestions.length === 0 && <span className="small muted">No changes to suggest: your resume already uses the job’s words where it can.</span>}
       {t.suggestions.map((s) => (

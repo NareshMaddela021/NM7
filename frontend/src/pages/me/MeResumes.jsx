@@ -11,6 +11,7 @@ import ShareResume from '../../components/ShareResume';
 import { ResumeThumb, downloadResume, templateName, ago, fmtWhen } from './shared';
 import { Chip } from './kit';
 import '../../styles/me-resume.css';
+const AiPlaceLesson = lazy(() => import('./courses/AiLinks')); // nm7 Courses I2: Resumes and job applications lesson (AI basics)
 
 // the dialogs load when opened, so the resume cards show first
 const VersionCompare = lazy(() => import('./VersionCompare'));
@@ -54,12 +55,13 @@ export default function MeResumes() {
   const [creating, setCreating] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [sharing, setSharing] = useState(null);
-  const edit = (id) => { openInBuilder(id); nav('/builder', { state: { open: 'build' } }); };
+  const edit = (id) => { openInBuilder(id); nav('/me/builder', { state: { open: 'build' } }); };
 
   return (
     <>
       <MeHead title="My resumes" sub="Keep a resume per job type. The builder edits the one marked “Editing now”."
         right={<><ShareResume testid="resumes-share" /><button type="button" className="btn btn-signal" onClick={() => setCreating(true)} data-testid="new-resume-open">New resume</button></>} />
+      <Suspense fallback={null}><AiPlaceLesson place="resumes" /></Suspense>
       <ul className="rz-grid" aria-label="My resumes">
         {me.resumes.map((r) => {
           const s = atsScore(r.data).score;

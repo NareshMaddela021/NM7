@@ -1,4 +1,4 @@
-// nm7 Courses chapter quizzes (browser side): every chapter of the SQL, DSA, Excel and web course.json has its quiz file with 5 questions of 2 to
+// nm7 Courses chapter quizzes (browser side): every chapter of the SQL, DSA, Excel, web and Aptitude course.json has its quiz file with 5 questions of 2 to
 // 4 options, and no file holds an answer or an explanation (the server marks the answers: backend
 // app/lessons/quiz_keys.json, checked against these files by backend tests/test_course_quizzes.py).
 import { describe, expect, it } from 'vitest';
@@ -6,6 +6,7 @@ import COURSE from '../../content/courses/sql/course.json';
 import DSA from '../../content/courses/dsa/course.json';
 import EXCEL from '../../content/courses/excel/course.json';
 import WEB from '../../content/courses/web/course.json';
+import APT from '../../content/courses/aptitude/course.json';
 import { QUIZ_PASS, QUIZ_QUESTIONS, hasQuiz, loadQuiz, quizProgress } from './quiz';
 
 const FILES = import.meta.glob('../../content/courses/*/quizzes/*.json', { eager: true, import: 'default' });
@@ -32,6 +33,14 @@ describe('chapter quizzes', () => {
       expect(q.questions).toHaveLength(QUIZ_QUESTIONS);
       for (const item of q.questions) expect(item.options.length).toBeGreaterThanOrEqual(2);
     }
+    for (const ch of APT.chapters) {
+      expect(hasQuiz('aptitude', ch.quiz), ch.id).toBe(true);
+      const q = await loadQuiz('aptitude', ch.quiz);
+      expect(q).toMatchObject({ id: ch.quiz, course: 'aptitude' });
+      expect(q.questions).toHaveLength(QUIZ_QUESTIONS);
+      // each question names the lesson of its own chapter that it tests
+      for (const item of q.questions) expect(ch.lessons.map((l) => l.id), item.q).toContain(item.lesson);
+    }
     for (const ch of WEB.chapters) {
       expect(hasQuiz('web', ch.quiz), ch.id).toBe(true);
       const q = await loadQuiz('web', ch.quiz);
@@ -42,6 +51,7 @@ describe('chapter quizzes', () => {
     expect(Object.keys(FILES).filter((p) => p.includes('/sql/'))).toHaveLength(10);
     expect(Object.keys(FILES).filter((p) => p.includes('/dsa/'))).toHaveLength(16);
     expect(Object.keys(FILES).filter((p) => p.includes('/web/'))).toHaveLength(10);
+    expect(Object.keys(FILES).filter((p) => p.includes('/aptitude/'))).toHaveLength(11);
     // one quiz file per chapter that names a quiz, in every course (courses without quizzes yet add none)
     const planned = Object.values(PLANS).flatMap((c) => c.chapters || []).filter((ch) => ch.quiz).length;
     expect(Object.keys(FILES)).toHaveLength(planned);
@@ -80,5 +90,6 @@ describe('chapter quizzes', () => {
     expect(hasQuiz('sql', 'sql-q99')).toBe(false);
     expect(quizProgress(DSA, { 'dsa-q16': { passed: true } })).toEqual({ done: 1, total: 16 });
     expect(quizProgress(WEB, { 'web-q0': { passed: true }, 'web-q9': { passed: true } })).toEqual({ done: 2, total: 10 });
+    expect(quizProgress(APT, { 'aptitude-q0': { passed: true }, 'aptitude-q10': { passed: false } })).toEqual({ done: 1, total: 11 });
   });
 });

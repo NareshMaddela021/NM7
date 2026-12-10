@@ -23,7 +23,7 @@
 //     calls   { kind, frames: [{ call, note? }] (bottom first), pushed?, popped? }
 // Every recorder: run(input, variant) -> { trace, other }  (other: the simple way's count for the same input, the race
 // bar's second bar), cost(args) -> { mine, other } for a big input (the cost step's race: "about 20 checks for
-// 1,000,000"), keys: every code line key it uses, variants: the classic bugs it can play (trap steps).
+// 1,000,000"), keys: every code line key it uses, variants: the classic bugs it can play (common mistake steps).
 
 import { D3_RECORDERS } from './recordersD3.js';
 
@@ -79,7 +79,7 @@ const nums = (a, what = 'a') => need(Array.isArray(a) && a.every((x) => Number.i
 
 /* ---------- searching ---------- */
 
-/** One by one from the left; stops at the first match ("noStop": the trap of checking every item anyway). */
+/** One by one from the left; stops at the first match ("noStop": the common mistake of checking every item anyway). */
 function linearSearch({ a, target }, variant) {
   nums(a);
   const r = recorder();

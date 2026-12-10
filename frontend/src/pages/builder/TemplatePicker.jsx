@@ -11,6 +11,7 @@ import { ACCENTS, DEFAULT_DESIGN, INDUSTRY_TAGS, TEMPLATE_PRESETS, atsCheck } fr
 import { sampleDesign, sampleFor } from './gallerySample';
 import { audienceOf, hasOwnDetails, isUseKey, layoutOf, pickState, PHOTO_PLACEHOLDER, readView, saveView, selectionText, startView } from './templatePick';
 import { InView, NoDetails, ViewSwitch } from './ViewSwitch';
+import PageMain from '../../components/PageMain'; // a <div> inside the dashboard (/me/builder, PR G)
 
 export { layoutOf, PHOTO_PLACEHOLDER } from './templatePick';
 
@@ -61,7 +62,7 @@ export default function TemplatePicker({ d, ds, suggest, photo, onPick, onNext, 
   const big = preview && all.find((x) => x.k === preview);
 
   return (
-    <main className="container stack g20 rise" style={{ padding: '48px 24px 72px', paddingBottom: bar ? 'calc(var(--tp-bar-h) + 40px + env(safe-area-inset-bottom, 0px))' : 72, maxWidth: 1320 }}>
+    <PageMain id={null} className="container stack g20 rise" style={{ padding: '48px 24px 72px', paddingBottom: bar ? 'calc(var(--tp-bar-h) + 40px + env(safe-area-inset-bottom, 0px))' : 72, maxWidth: 1320 }}>
       <span className="sr-only" aria-live="polite" data-testid="tp-announce">{pick.touched ? text.announce : ''}</span>
       <div className="row between g16" style={{ alignItems: 'flex-end' }}>
         <div className="stack g8"><h1 className="display" style={{ fontSize: 40 }}>{initialView ? 'Change template' : 'Pick a starting look'}</h1><span className="muted">{Object.keys(TEMPLATE_PRESETS).length} templates. {initialView ? 'Your content stays exactly as it is.' : 'Every font, colour and spacing can be changed later in the Design tab.'}</span></div>
@@ -159,6 +160,6 @@ export default function TemplatePicker({ d, ds, suggest, photo, onPick, onNext, 
         </div>,
         document.body,
       )}
-    </main>
+    </PageMain>
   );
 }

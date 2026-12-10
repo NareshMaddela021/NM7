@@ -2,7 +2,7 @@
 // (/api/me/coding); the preview build (no API) keeps them in this browser. Code autosaves a moment after typing.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LIVE, http } from '../services/http';
-import { istToday } from './coding';
+import { istToday } from './codingLite';
 
 const KEY = 'nm7-coding-v1';
 const local = {

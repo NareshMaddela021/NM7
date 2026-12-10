@@ -70,7 +70,7 @@ async def test_an_aptitude_lesson_needs_a_right_aptitude_answer_and_counts_x_of_
     again = await L.finish(lid, L.DoneIn(), AUTH, db)
     assert again["first"] is False and again["points"] == 0
     with pytest.raises(ApiError) as e:
-        await L.finish("aptitude-10-2", L.DoneIn(), AUTH, db)  # chapter 10 comes in A3
+        await L.finish("aptitude-11-1", L.DoneIn(), AUTH, db)  # no such lesson (chapter 10 is the last)
     assert e.value.status == 404
 
 

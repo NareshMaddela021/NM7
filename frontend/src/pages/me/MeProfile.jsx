@@ -215,7 +215,7 @@ export default function MeProfile() {
           <Meter value={pct} color={pct >= 80 ? 'var(--success)' : pct >= 40 ? 'var(--warning)' : 'var(--text3)'} label="Profile complete" />
           {missing.length > 0 ? <span className="mrow pf-missing" style={{ gap: 6 }}><span className="mitem-meta">Missing:</span>{missing.map((x) => <Chip key={x} tone="warn">{x}</Chip>)}</span> : <Chip tone="ok">Everything is filled in</Chip>}
           <div className="mrow" style={{ gap: 8 }}>
-            <Link to="/builder" state={{ open: 'start' }} className="btn btn-signal">Start a resume from it</Link>
+            <Link to="/me/builder" state={{ open: 'start' }} className="btn btn-signal">Start a resume from it</Link>
             <button type="button" className="btn btn-outline" onClick={fillResume}>Fill these into my resume</button>
           </div>
           <span className="xs faint">“Fill these into my resume” copies your name, contact details and links into the resume you’re editing.</span>
@@ -300,7 +300,7 @@ export default function MeProfile() {
       </div>
       <StickyBar label="Job Profile">
         <span className="pf-saved" aria-hidden="true">{pr.saving ? 'Saving…' : <><IcCheck size={14} /> Saved</>}</span>
-        <Link to="/builder" state={{ open: 'start' }} className="btn btn-signal pf-sticky-only">Make a resume</Link>
+        <Link to="/me/builder" state={{ open: 'start' }} className="btn btn-signal pf-sticky-only">Make a resume</Link>
       </StickyBar>
     </>
   );
