@@ -66,6 +66,7 @@ from app.college import contests as college_contests
 from app.college import dashboard as college_dashboard
 from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
+from app.college import hiring_drives as college_hiring_drives
 from app.college import joining as college_joining
 from app.college import offers as college_offers
 from app.college import plans as college_plans
@@ -684,6 +685,9 @@ def create_app() -> FastAPI:
     app.include_router(college_eligibility.me)  # /api/me/academic/{membership_id}
     app.include_router(college_offers.staff)  # /api/org/{org_id}/offers (offers, stats, CSV, report PDF)
     app.include_router(college_offers.me)  # /api/me/offers
+    app.include_router(college_hiring_drives.staff)  # /api/org/{org_id}/hiring-drives (PR H: college hiring drives)
+    app.include_router(college_hiring_drives.company)  # /api/hiring-drive/{token} (the invited company contact)
+    app.include_router(college_hiring_drives.me)  # /api/me/hiring-drives (opt in per drive, withdraw)
     app.include_router(college_report.staff)  # /api/org/{org_id}/report/year.pdf, …/drives/{id}/report.pdf
     app.include_router(college_alumni.me)  # /api/me/alumni (opt in, browse, requests, inbox)
     app.include_router(college_alumni.staff)  # /api/org/{org_id}/alumni (invites, counts)
