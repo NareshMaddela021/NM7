@@ -6,6 +6,7 @@ import { translate, useLang } from '../i18n';
 import { XL_STRINGS } from '../excel/strings';
 import { WEB_STRINGS } from './web/strings';
 import { AI_STRINGS } from './ai/strings';
+import { GIT_STRINGS } from './git/strings';
 
 export const COURSE_STRINGS = {
   en: {
@@ -534,6 +535,7 @@ for (const [lang, words] of Object.entries(XL_STRINGS)) COURSE_STRINGS[lang] = {
 for (const lang of Object.keys(WEB_STRINGS)) Object.assign(COURSE_STRINGS[lang], WEB_STRINGS[lang]);
 // AI basics for everyone keeps its words in lib/lessons/ai/strings.js
 for (const l of Object.keys(AI_STRINGS)) Object.assign(COURSE_STRINGS[l], AI_STRINGS[l]);
+for (const l of Object.keys(GIT_STRINGS)) Object.assign(COURSE_STRINGS[l], GIT_STRINGS[l]);
 
 export const ct = (lang = 'en') => (key, vars) => translate(lang, key, vars, COURSE_STRINGS);
 /** (key, vars) => text in the site's language (English while Telugu and Hindi are hidden). */

@@ -1,0 +1,227 @@
+{
+  "id": "git-4-1",
+  "course": "git",
+  "chapter": 4,
+  "n": 1,
+  "title": "Branches: work on a copy without breaking main",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "branches",
+  "scene": "git",
+  "video": null,
+  "goal": "Make a branch, move to it and commit there, while main and the live site stay exactly as they were.",
+  "newWords": [
+    "live site",
+    "branch",
+    "git branch",
+    "git switch"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\"",
+      "echo \"<p>Projects: Library app</p>\" >> index.html",
+      "git commit -am \"Add projects line\""
+    ],
+    "focus": "index.html",
+    "site": true
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "main is what people see",
+      "run": [
+        "git log --oneline"
+      ],
+      "text": "Asha's portfolio has 2 commits on main. Her live site shows whatever is on main, so every commit there goes straight to the page recruiters open. She wants to add a contact section without risking a half-done page."
+    },
+    {
+      "label": "concept",
+      "title": "A branch is a new line of commits",
+      "run": [
+        "git branch contact-page",
+        "git branch"
+      ],
+      "text": "git branch contact-page makes a branch: a new name that starts at the same commit as main. No file changed and nothing moved. git branch with no name lists the branches; the star shows where you are."
+    },
+    {
+      "label": "guess",
+      "title": "Where are you now?",
+      "run": [],
+      "text": "The branch exists. Look at the HEAD tag in the graph before you answer.",
+      "guess": {
+        "question": "Asha made contact-page. Which branch is she on now?",
+        "options": [
+          "main",
+          "contact-page"
+        ],
+        "answer": 0,
+        "right": "Making a branch does not move you. HEAD still points at main, and git status says so.",
+        "wrong": "Making a branch does not move you. HEAD still points at main, and git status says so.",
+        "verify": {
+          "ask": "branch"
+        }
+      },
+      "revealRun": [
+        "git status"
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "git switch moves you to the branch",
+      "run": [
+        "git switch contact-page"
+      ],
+      "text": "git switch contact-page moves HEAD to the branch. The files look the same, because both lines point at the same commit for now. What you commit next goes on contact-page."
+    },
+    {
+      "label": "result",
+      "title": "Commit on the branch: main stays the same",
+      "run": [
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>\n<p>Contact: message me on nm7</p>"
+        },
+        "git add index.html",
+        "git commit -m \"Add contact section\""
+      ],
+      "text": "The new commit sits on the contact-page line. main still points at the old commit, so the live site has not changed. Asha can keep working here for days and nothing she does reaches the page until she decides.",
+      "where": [
+        "Teams never edit main directly: every feature, fix or experiment starts on its own branch.",
+        "Your own projects: try a new design on a branch while the live site keeps working.",
+        "Interviews: \"How do you work on a feature without breaking the main code?\" A branch is the answer."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Working on main by accident",
+      "run": [
+        "git switch main",
+        "git switch -c footer"
+      ],
+      "text": "Back on main, the contact line is gone from the file: it lives on its branch. The usual mistake is to start editing while still on main. Look at git status or the HEAD tag first; git switch -c footer makes a branch and moves you to it in one command."
+    }
+  ],
+  "recap": [
+    "A branch is a separate line of commits that starts where you are.",
+    "git branch name makes it; git switch name moves you to it; git switch -c name does both.",
+    "Commits on a branch leave main, and the live site, exactly as they were."
+  ],
+  "keyPoints": [
+    "Making a branch does not move you: check the HEAD tag or git status.",
+    "git switch -c name makes a branch and moves you to it.",
+    "main stays safe while you work on a branch."
+  ],
+  "tryIt": {
+    "text": "Asha wants a contact line on her portfolio, but main must not change until it is ready. Make a branch called contact, move to it, and commit the change there.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "echo \"<p>Projects: Library app</p>\" >> index.html",
+        "git commit -am \"Add projects line\""
+      ],
+      "focus": "index.html",
+      "site": true
+    },
+    "branchFirst": true,
+    "goals": [
+      {
+        "text": "Make a branch called contact",
+        "cmd": "git branch contact",
+        "check": {
+          "branch": "contact"
+        }
+      },
+      {
+        "text": "Move to it",
+        "cmd": "git switch contact",
+        "check": {
+          "on": "contact"
+        }
+      },
+      {
+        "text": "Commit a contact line in index.html on the branch",
+        "cmd": "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+        "check": {
+          "committed": "index.html",
+          "has": "contact",
+          "branch": "contact"
+        }
+      },
+      {
+        "text": "Keep main as it was",
+        "check": {
+          "unchanged": "main"
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "main-commit"
+        },
+        "text": "That commit went on main, so the live site changed. Press Reset, then make the branch and switch to it before you edit and commit."
+      },
+      {
+        "when": {
+          "code": "no-branch"
+        },
+        "text": "That branch does not exist yet. Make it first with git branch contact (or git switch -c contact does both)."
+      },
+      {
+        "when": {
+          "code": "nothing-staged"
+        },
+        "text": "Stage the change first: git add index.html, then commit."
+      },
+      {
+        "when": {
+          "check": {
+            "all": [
+              {
+                "branch": "contact"
+              },
+              {
+                "on": "main"
+              }
+            ]
+          }
+        },
+        "text": "The branch is there, but you are still on main. Move to it with git switch contact."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Start with git branch contact to make the branch."
+      }
+    ],
+    "hint": "Check where you are with git status. The goals tick as you go.",
+    "solution": [
+      "git branch contact",
+      "git switch contact",
+      "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+      "git add index.html",
+      "git commit -m \"Add contact line\""
+    ],
+    "wrong": [
+      "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+      "git add index.html",
+      "git commit -m \"Add contact line\""
+    ]
+  },
+  "practice": [
+    "git-e19",
+    "git-e20",
+    "git-e18"
+  ]
+}

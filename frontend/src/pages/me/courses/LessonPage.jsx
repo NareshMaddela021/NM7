@@ -41,6 +41,10 @@
 // AI basics for everyone (lesson.scene "ai"): the same page and flow, with a New words list under the title. Step
 // through plays pre-written scenes (lib/lessons/ai/play.js, AiScene.jsx; no model is ever called); Try it is one of
 // the AI Try it types (AiTryIt.jsx); Practise is 3 AI literacy questions, solved in Placement aptitude.
+// Git and GitHub basics (lesson.scene "git"): the same page and flow, with a New words list under the title. Step through
+// runs the step's commands on the simulated Git (lib/lessons/git/play.js; git/GitScene.jsx draws the command bar, the
+// commit graph, the file box and the repository tracker); Try it is the safe practice terminal (git/GitTryIt.jsx);
+// Practise is 3 Git practice tasks in the same terminal, saved to the account (lib/lessons/git/store.js).
 import { Children, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
@@ -58,6 +62,7 @@ import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
 import { lazyRetry } from '../../../lib/chunks';
 import { useExcel } from '../../../lib/excel/store';
+import { useGitTasks } from '../../../lib/lessons/git/store';
 import Scene from './Scene';
 import AptNewWords from './apt/NewWords';
 import useAptSolved from './apt/useAptSolved';
@@ -73,12 +78,15 @@ const WebScene = lazy(lazyRetry(() => import('./WebScene')));
 const AptScene = lazy(lazyRetry(() => import('./apt/AptScene')));
 const AiScene = lazy(lazyRetry(() => import('./AiScene')));
 const AiNewWords = lazy(lazyRetry(() => import('./AiScene').then((m) => ({ default: m.NewWords }))));
+const GitScene = lazy(lazyRetry(() => import('./git/GitScene')));
+const GitNewWords = lazy(lazyRetry(() => import('./git/GitScene').then((m) => ({ default: m.NewWords }))));
 const NewWords = lazy(lazyRetry(() => import('./NewWords')));
 const TryIt = lazy(lazyRetry(() => import('./TryIt')));
 const CodeTryIt = lazy(lazyRetry(() => import('./CodeTryIt')));
 const WebTryIt = lazy(lazyRetry(() => import('./WebTryIt')));
 const AptTryIt = lazy(lazyRetry(() => import('./apt/AptTryIt')));
 const AiTryIt = lazy(lazyRetry(() => import('./AiTryIt')));
+const GitTryIt = lazy(lazyRetry(() => import('./git/GitTryIt')));
 const Practise = lazy(lazyRetry(() => import('./Practise')));
 
 // Excel lessons only: the sheet drawing and the live sheet (the formula engine) load when an Excel lesson opens.
@@ -112,8 +120,9 @@ const PLAYER_FILES = {
   web: () => import('../../../lib/lessons/web/play').then((m) => m.WEB_PLAYER),
   apt: () => import('../../../lib/lessons/apt').then((m) => m.APT_PLAYER),
   ai: () => import('../../../lib/lessons/ai/play').then((m) => m.AI_PLAYER),
+  git: () => import('../../../lib/lessons/git/play').then((m) => m.GIT_PLAYER),
 };
-/** Loads the lesson's own player (DSA, web, Aptitude, AI) before the lesson shows; SQL's and Excel's are here already. */
+/** Loads the lesson's own player (DSA, web, Aptitude, AI, Git) before the lesson shows; SQL's and Excel's are here already. */
 export async function loadPlayer(scene) {
   if (PLAYERS[scene] || !PLAYER_FILES[scene]) return;
   PLAYERS[scene] = await PLAYER_FILES[scene]();
@@ -280,7 +289,9 @@ function Watch({ lesson, states, p, dispatch, t }) {
           ? <Wait h={240}><AptScene frame={frame} step={st} t={t} /></Wait>
           : lesson.scene === 'ai'
             ? <Wait h={240}><AiScene frame={frame} t={t} /></Wait>
-            : <Scene lesson={lesson} state={frame} fx={fx} />);
+            : lesson.scene === 'git'
+              ? <Wait h={300}><GitScene frame={frame} t={t} /></Wait>
+              : <Scene lesson={lesson} state={frame} fx={fx} />);
   return (
     <section className="mcard cx-watch" aria-labelledby="cx-step-title">
       <div className="cx-step-body" ref={body} style={steady.min ? { minHeight: steady.min } : undefined} data-testid="cx-step-body">
@@ -348,10 +359,11 @@ export const chipTitle = (step) => String(step?.title || '').trim() || LABELS[st
 
 const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
 const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
-const TRY_SUB = { dsa: 'dx.subTry', excel: 'xl.subTry', web: 'wx.subTry', apt: 'ax.subTry' };
+const TRY_SUB = { dsa: 'dx.subTry', excel: 'xl.subTry', web: 'wx.subTry', apt: 'ax.subTry', git: 'gx.subTry' };
 const partSub = (lesson, k) => {
   if (lesson.scene === 'ai' && k === 'try') return `ai.subTry.${lesson.tryIt?.type}`;
   if (lesson.scene === 'ai' && k === 'practise') return 'ai.subPractise';
+  if (lesson.scene === 'git' && k === 'practise') return 'gx.subPractise';
   return (k === 'try' && TRY_SUB[lesson.scene]) || PART_SUB[k];
 };
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
@@ -431,8 +443,9 @@ function Lesson({ lesson, course }) {
   const coding = useCoding();
   const excel = useExcel(lesson.course === 'excel'); // Excel lessons: Practise is Excel tasks (lib/excel/store.js)
   const api = useApiPractice(lesson.scene === 'web'); // How the web works and APIs: its Practise is API practice tasks
+  const gitTasks = useGitTasks(lesson.course === 'git'); // Git and GitHub basics: its Practise is Git tasks in the practice terminal
   const aptSolved = useAptSolved(lesson.scene === 'apt' || lesson.scene === 'ai' ? lesson.practice : null); // Aptitude, AI basics: Placement aptitude answers
-  const solvedList = (lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : lesson.scene === 'apt' || lesson.scene === 'ai' ? aptSolved : coding.solved) || [];
+  const solvedList = (lesson.course === 'git' ? gitTasks.solved : lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : lesson.scene === 'apt' || lesson.scene === 'ai' ? aptSolved : coding.solved) || [];
   const wasDone = !!progress.done[lesson.id];
   const watched = watchDone(p, lesson) || marks.watched;
   const complete = wasDone || save.state === 'saved';
@@ -491,6 +504,7 @@ function Lesson({ lesson, course }) {
         <p className="small muted cx-goal">{lesson.goal}</p>
         {lesson.scene === 'apt' && <AptNewWords words={lesson.newWords} t={t} />}
         {lesson.scene === 'ai' && <Wait h={0}><AiNewWords lesson={lesson} t={t} /></Wait>}
+        {lesson.scene === 'git' && <Wait h={0}><GitNewWords lesson={lesson} t={t} /></Wait>}
         <div className="cx-head-meta">
           <div className="cx-head-chips" data-testid="cx-head-chips">
             <span className="mchip mchip-accent">{t(`cx.lvl.${level}`)}</span>
@@ -500,7 +514,7 @@ function Lesson({ lesson, course }) {
           <LessonInfoButton info={info} t={t} />
         </div>
       </header>
-      {lesson.scene !== 'apt' && lesson.scene !== 'ai' && lesson.newWords?.length > 0 && <Wait h={0}><NewWords words={lesson.newWords} t={t} /></Wait>}
+      {lesson.scene !== 'apt' && lesson.scene !== 'ai' && lesson.scene !== 'git' && lesson.newWords?.length > 0 && <Wait h={0}><NewWords words={lesson.newWords} t={t} /></Wait>}
       <nav className="cx-topbar" aria-label={t('cx.lessonSteps')}>
         <ol style={{ '--parts': parts.length }}>
           {parts.map((k, n) => (
@@ -537,7 +551,9 @@ function Lesson({ lesson, course }) {
                   ? <AptTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
                   : lesson.scene === 'ai'
                     ? <AiTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-                    : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}</Wait>}
+                    : lesson.scene === 'git'
+                      ? <GitTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+                      : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}</Wait>}
           {part === 'practise' && (
             <>
               <Wait h={200}><Practise lesson={lesson} t={t} solved={solvedList} /></Wait>

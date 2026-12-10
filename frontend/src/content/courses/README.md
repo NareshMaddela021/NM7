@@ -655,3 +655,133 @@ sums to 100, highest first (the test checks it).
 - `workbench` (the prompt workbench): `start: {prompt, answer}`, `steps: [{question?, options: [{text, good?, why,
   prompt?, answer?}]}]` (one `good` per step, with the better pre-written prompt and answer it reveals).
 - `sort` (card sorting, e.g. safe or not safe to paste): `bins: [2 names]`, `cards: [{text, bin: 0 | 1, why}]`.
+
+# Git and GitHub basics (course `git`)
+
+Same lesson page, flow and server rules as the other courses (Step through, Try it, Practise, hidden Video slot, Lesson
+info panel, 5 points once, streaks, the lesson done only once a practice task is solved on the server). 10 chapters, 32
+planned lessons in `git/course.json`; ids `git-<chapter>-<n>`. **G1** has the engine, the practice terminal, the
+practice GitHub, chapters 1 to 4 (13 lessons) and the Easy tasks; **G2** adds chapters 5 to 7 (merge conflicts, GitHub
+basics, working with others) and the Medium tasks; **G3** chapters 8 to 10 (good habits, show your work, interview
+questions), the Hard tasks, the remaining chapter quizzes and so the certificate. The sample lesson is `git-4-1`,
+Branches: work on a copy without breaking main.
+
+**Nothing real is touched.** The terminal is a pure JavaScript Git (`src/lib/lessons/git/model.js`): no real Git, no
+files on the student's computer, no network. The practice GitHub (`hub.js`) is a pretend GitHub inside nm7: no account,
+nothing reaches the real GitHub. Its repository addresses look like `https://practice.nm7.si/hub/<owner>/<repo>.git`
+(`HUB_ADDRESS`); no such site is needed or called, only the model reads them, and it is the only address a lesson or
+task may contain (the test refuses any other link).
+
+| What | Where |
+|---|---|
+| Plan, glossary | `git/course.json`, `git/glossary.json` (every term of all 10 chapters: `term`, `forms`, `means`, the `lesson` that teaches it, `case: true` for HEAD, Git, GitHub, README) |
+| Lessons | `git/lessons/<id>.json` (`"scene": "git"`) |
+| Practice tasks | `content/git/tasks/easy.json` (G1), `medium.json` (G2), `hard.json` (G3): `{ level, tasks: [task] }` |
+| Simulated Git | `src/lib/lessons/git/model.js` (`run(world, line, task)`, `runAll`), `diff.js` (line diff, three-way merge with conflict markers), `commit.js` (stable ids) |
+| Practice GitHub | `src/lib/lessons/git/hub.js` (repos, push, fetch, clone, pull requests, reviews, comments, merge, live site, scripted teammates) |
+| Checks, hints, tracker | `src/lib/lessons/git/tasks.js` (`check`, `goalsDone`, `hintFor`, `setupWorld`, `trackerOf`, `ask`) |
+| Graph layout, player | `graph.js` (lanes, HEAD, merge lines), `play.js` (`GIT_PLAYER`: runs each step's commands into frames) |
+| New words, order check | `glossary.js`, `gitLessons.test.js` (lessons, tasks, quizzes, glossary order), `model.test.js` (the model) |
+| Page words | `src/lib/lessons/git/strings.js` (`gx.*`, merged into `strings.js`) |
+| Pages | `pages/me/courses/git/`: `GitScene.jsx` (scene, New words), `GitParts.jsx` (graph, file box, command bar, tracker), `GitTerminal.jsx` (the practice terminal), `HubPanel.jsx` (practice GitHub), `GitTryIt.jsx`, `GitPractise.jsx`; `pages/me/practice/GitHome.jsx`, `GitTask.jsx` (`/me/practice/git`, `/me/practice/git/:id`); `styles/gitcourse.css`. All lazy-loaded per course from `LessonPage.jsx` |
+| Server | `catalog.py` G1 block (`PLANNED["git"]`, `LESSONS["git"]`, `PRACTICE`); `app/lessons/gittasks.py` (`GET /api/me/git`, `PUT /api/me/git/{task}`), `router.solved_practice` reads `git_tasks` for this course |
+| Stored data (DPDP) | `git_tasks` (`_id = user:task`: last commands typed, at most 2000 characters, tries, solved, solved_at): retention 3 years after the last change (90 days to 5 years), erased with the account, in Download my data, on the privacy page. No practice points for a task |
+
+## The world and the terminal
+
+A world is `{ repo, hub }`. `run(world, line, task?)` returns `{ world, lines, tone: ok | warn | err, code }` and never
+changes the old world. Commands: `ls`, `cat`, `echo "text" > file` / `>> file` (`\n` for a new line), `touch`, `rm`,
+`help`, `clear`; `git init | add <file> | . | -A | commit -m "msg" | -am | status | log [--oneline] | diff [--staged] [a b] |
+show [id] | branch [name] [-d] | switch <name> | -c <name> | checkout <name> | -b <name> | <commit id> | merge <name>
+[--no-ff] [--abort] | restore [--staged] <file> | reset [--soft | --hard] HEAD~1 | config user.name | remote add | -v |
+push [-u origin <branch>] | pull | fetch | clone <address>`. Every error has a code (`no-repo`, `nothing-staged`,
+`no-message`, `no-branch`, `dirty`, `conflict`, `unmerged`, `markers`, `rejected`, `no-upstream`, `bad-url`, ... see
+`model.js`) and words that say what to do next. A task with `"branchFirst": true` makes a commit on main answer with
+the code `main-commit` and say it is the common mistake. The terminal also has a file editor (the pencil in the file
+list) for conflicts.
+
+## A Git lesson file
+
+```json
+{ "id": "git-4-1", "course": "git", "chapter": 4, "n": 1, "title": "...", "minutes": 5, "level": "beginner",
+  "topic": "branches", "scene": "git", "video": null, "goal": "...",
+  "newWords": ["live site", "branch", "git branch", "git switch"],
+  "start": { "files": { "index.html": "<h1>Asha</h1>" }, "run": ["git init", "git add .", "git commit -m \"Add home page\""],
+             "focus": "index.html", "site": true, "show": ["cmd", "graph", "files", "tracker"],
+             "hub": { "user": "you", "repos": [ { "name": "portfolio", "site": true, "files": { "README.md": "# portfolio" } } ] } },
+  "steps": [ { "label": "concept | result | guess | mistake", "title": "...", "text": "...",
+               "run": ["git branch contact-page", { "write": "index.html", "text": "new content" }],
+               "focus": "index.html", "show": ["cmd", "graph"], "allowError": false,
+               "guess": { "question": "...", "options": ["main", "contact-page"], "answer": 0, "right": "...", "wrong": "...",
+                          "verify": { "ask": "branch" } },
+               "revealRun": ["git status"], "where": ["the Where it's used box: exactly one step"] } ],
+  "recap": ["..."], "keyPoints": ["2 to 4"], "tryIt": { "...": "a task (below), without id, level, title or after" },
+  "practice": ["git-e19", "git-e20", "git-e18"] }
+```
+
+- `start` is run silently (every command must succeed); then each step's `run` plays in order: a command types into the
+  command bar, then its answer and the new graph, files and tracker appear; `{ write, text }` is an edit of a file
+  ("You edit index.html"). A Guess step stops after `run` and plays `revealRun` after the answer.
+- `verify.ask` (checked by the test against the simulated Git at the end of the step): `commits`, `branch`, `branches`,
+  `staged`, `changed`, `untracked`, `files`, `msg`, `tip:<branch>`, `state:<path>`, `lines:<path>`, `conflicts`, `merge`
+  (yes / no). The right option must equal that value.
+- A command that fails is allowed only in a step with `"allowError": true` (show the helpful error on purpose).
+- `show` picks the panels (`cmd`, `graph`, `files`, `tracker`; default all, carried to later steps); `focus` is the file
+  in the file box; `site: true` adds the live site to the tracker (main's index.html, or the practice GitHub's main
+  when the repository has `site: true`).
+- 4 to 8 steps, at least one Guess and one Common mistake step (`"label": "mistake"`), exactly one step with `where`,
+  2 to 4 key points. No links (only the practice GitHub address).
+- `newWords`: exactly the glossary terms whose `lesson` is this lesson, in glossary order.
+- **Order from zero** (the glossary-order test): no lesson text (titles, steps, Guess, Where it's used, key points, recap,
+  Try it words and hints) and no practice task text uses a glossary term (or a form; whole words) before the lesson that
+  teaches it. Commands (`run`, `revealRun`, `start`, `solution`, `wrong`, a goal's `cmd`) are code and are not checked.
+  The glossary already lists the terms of all 10 chapters (push, pull, merge conflict, pull request, review, README ...),
+  so G2 and G3 can write in parallel; add a term only for your own lessons and keep course order. `ALLOW` in
+  `gitLessons.test.js` is for deliberate exceptions, each with its reason.
+- `practice`: 3 different task ids whose `after` is this lesson or earlier.
+
+## A task (Try it and practice)
+
+```json
+{ "id": "git-e19", "level": "easy", "after": "git-4-1", "topic": "branches", "title": "Start a branch for a new section",
+  "text": "What to do, in words taught by `after`.",
+  "start": { "files": {}, "run": [], "focus": "index.html", "site": true, "hub": { "user": "you", "allowCreate": false, "repos": [] } },
+  "branchFirst": true,
+  "goals": [ { "text": "Make a branch called skills and move to it", "cmd": "git switch -c skills", "check": { "on": "skills" } } ],
+  "hints": [ { "when": { "code": "main-commit" }, "text": "..." }, { "when": { "cmd": "^git push$" }, "text": "..." },
+             { "when": { "check": { "all": [ { "branch": "skills" }, { "on": "main" } ] } }, "text": "..." }, { "when": { "goal": 0 }, "text": "..." } ],
+  "hint": "the hint when no rule fits",
+  "solution": ["git switch -c skills", "..."], "wrong": ["the common mistake, as commands"] }
+```
+
+- Goals tick live as the world reaches them; all ticked solves the task (Try it opens Practise; a practice task is
+  saved with `PUT /api/me/git/<id>`). `cmd` (optional) shows the command to type next to the goal (for the first
+  chapters).
+- Checks (`tasks.js` `check`, one key each; `{ not }`, `{ all: [] }`, `{ any: [] }` combine them): `inited`, `clean`,
+  `staged` (path or list), `nothingStaged`, `untracked`, `changed`, `tracked`, `file` (+ `has`, `lacks`), `noFile`,
+  `committed` (path, + `has`, `lacks`, `branch`), `notCommitted`, `commits` (n on HEAD or `branch`), `commitsMin`,
+  `headMsg` (regex), `anyMsg`, `branch`, `noBranch`, `branches` (n), `on`, `detached`, `merged` (+ `into`, default
+  main), `mergeCommit`, `merging`, `noMarkers` (path), `unchanged` (a branch still where it started), `ran` (regex on
+  any command typed), `headIs`, `sameAsHead` (path), and for the practice GitHub `remote`, `upstream`, `pushed`
+  (branch), `hubBranch`, `noHubBranch`, `hubFile` (+ `has`, `branch`), `upToDate`, `pr` (`{ state, from, review:
+  approved | changes, comments: n }`), `site` (text on the live site), `cloned`.
+- Hint rules, first match wins: `{ cmd: regex }` (the last command), `{ code }` (the last answer's code), `{ check }`
+  (true now), `{ goal: k }` (goal k not done). The test checks: the solution reaches every goal, the start does not,
+  `wrong` does not and gets a hint from a rule.
+- Practice GitHub in a task: `start.hub.repos` are created with `createRepo` (`name`, `owner`, `about`, `files` for a
+  first commit, `site`, `history: [{ branch, by, msg, files }]` for earlier commits by others, `script: [{ on: 'pr-open' |
+  'pr-update', from?, review?: { by, state: approve | changes | comment, text }, comment?: { by, text } }]` for a teammate
+  who reviews). `allowCreate: true` shows Create repository. The terminal then has a Practice GitHub tab: the repository
+  page (address, files, commits, live site), Compare and open a pull request, the pull request (commits, changed lines,
+  conversation, review, comment, Merge pull request, Delete branch). A teammate's push before the task starts is a
+  `history` entry; one during a lesson is `hubCommit` (tests and future steps may add a `{ "hub": ... }` run item in G2).
+- Ids: `git-e<n>` (Easy, G1: 1 to 25, chapters 1 to 4), `git-m<n>` (Medium, G2), `git-h<n>` (Hard, G3).
+
+## Who touches what (G2, G3)
+
+- Add: lesson files, task files (`medium.json`, `hard.json`), terms in `glossary.json` only for new ideas, quiz files
+  `git/quizzes/git-q<n>.json` with keys in `backend/app/lessons/quiz_keys.json`, the chapter's `"quiz"` in `course.json`
+  and `QUIZZES["git"]`, a catalog block after G1's (`LESSONS["git"] += (...)`, `PRACTICE.update({...})`, then the sort).
+- New model commands or checks: add them in `model.js` / `tasks.js` with a test in `model.test.js`; keep `run` pure.
+- Leave as they are unless a bug: `LessonPage.jsx`, `GitTerminal.jsx`, `play.js`, `graph.js`, the backend `gittasks.py`
+  and the DPDP lines.

@@ -43,6 +43,7 @@ from app.core.db import (
     DAILY_PROGRESS,
     DB,
     EXCEL_TASKS,
+    GIT_TASKS,
     HIRE_PROFILES,
     LESSON_PROGRESS,
     MEMBERSHIPS,
@@ -587,6 +588,9 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "excelTasks": [
             _clean(x, ("_id", "user_id")) async for x in db[EXCEL_TASKS].find({"user_id": uid})
         ],  # nm7 Practice, Excel: my last formula per task, tries, when solved
+        "gitTasks": [
+            _clean(x, ("_id", "user_id")) async for x in db[GIT_TASKS].find({"user_id": uid})
+        ],  # nm7 Practice, Git: my last commands per task, tries, when solved
         "promptAnswers": [
             _clean(x, ("_id", "user_id")) async for x in db[PROMPT_ANSWERS].find({"user_id": uid})
         ],  # Nm7 Practice: Prompt practice tasks (solved, tries; the option picked is not kept)

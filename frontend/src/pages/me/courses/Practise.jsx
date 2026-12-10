@@ -7,6 +7,7 @@
 // Excel for data analysts: 3 Excel practice tasks (content/excel/tasks, the live-sheet task page /me/practice/excel/<id>).
 // AI basics for everyone: 3 Placement aptitude AI literacy questions (content/aptitude/questions/ai-literacy.json), opened
 // like Aptitude, visually's; a right answer there counts as solved.
+// Git and GitHub basics: 3 Git practice tasks (content/git/tasks), each in the safe practice terminal (git/GitPractise.jsx).
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcArrowRight, IcCheckCircle, IcEdit } from '../../../components/icons';
@@ -15,6 +16,7 @@ import { loadProblem } from '../../../lib/sql';
 import { loadTopic, topicOfId } from '../../../lib/aptitude';
 import { loadTask, taskPath } from '../../../lib/excel/tasks';
 import WebPractise from './WebPractise';
+import GitPractise from './git/GitPractise';
 
 /** A Placement aptitude question as a Practise row: its first words as the title, opened at that question. */
 const aptRow = async (id) => {
@@ -32,6 +34,7 @@ const linkTo = (course, id) => {
 };
 
 export default function Practise(props) {
+  if (props.lesson.course === 'git') return <GitPractise {...props} />;
   return props.lesson.course === 'web' ? <WebPractise {...props} /> : <ProblemPractise {...props} />;
 }
 

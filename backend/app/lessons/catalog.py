@@ -652,6 +652,22 @@ PRACTICE.update(
 QUIZZES["ai"] = {f"ai-ch{n}": f"ai-q{n}" for n in range(1, 9)}
 # ---- end I2 ----
 
+# ---- G1: Git and GitHub basics, chapters 1 to 4 (13 of its 32 lessons; G2 adds 5 to 7, G3 8 to 10 and the
+# certificate). Its Practise items are Git practice tasks in the safe practice terminal (frontend content/git/tasks,
+# judged in the browser on the simulated Git), and a lesson is done only once one is solved (router.solved_practice
+# reads git_tasks for this course, app/lessons/gittasks.py). G2 and G3: add a block after this one,
+# LESSONS["git"] += (...), PRACTICE.update({...}), then repeat the sort below. Chapter quizzes: QUIZZES["git"] (chapter
+# id -> quiz id) once a chapter's quiz file and key exist; a chapter with "quiz": null in course.json shows Coming soon.
+PLANNED["git"] = 32
+LESSONS["git"] = ("git-4-1",)  # fmt: skip
+PRACTICE.update(
+    {
+        "git-4-1": ("git-e19", "git-e20", "git-e18"),
+    }
+)  # fmt: skip
+LESSONS["git"] = tuple(sorted(dict.fromkeys(LESSONS["git"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
+# ---- end G1 ----
+
 
 def course_of(lesson: str) -> str | None:
     """The course a live lesson belongs to (None for an unknown id)."""

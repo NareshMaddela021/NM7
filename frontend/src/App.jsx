@@ -170,6 +170,8 @@ const MeSql = lazy(() => import('./pages/me/practice/SqlHome'));
 const MeSqlProblem = lazy(() => import('./pages/me/practice/SqlProblem'));
 const MeExcel = lazy(() => import('./pages/me/practice/ExcelHome')); // Excel practice: tasks on a live sheet (Courses E1)
 const MeExcelTask = lazy(() => import('./pages/me/practice/ExcelTask'));
+const MeGit = lazy(() => import('./pages/me/practice/GitHome')); // Git practice: tasks in the safe practice terminal (Courses G1)
+const MeGitTask = lazy(() => import('./pages/me/practice/GitTask'));
 const MeDaily = lazy(() => import('./pages/me/practice/DailyHome')); // Daily practice: today's 5 items, streak
 const MeMock = lazy(() => import('./pages/me/practice/MockHome')); // Mock company tests: the tests and my attempts
 const MeMockAttempt = lazy(() => import('./pages/me/practice/MockAttempt'));
@@ -644,6 +646,8 @@ export default function App() {
           <Route path="practice/api/:id" element={<MeApiTask />} />
           <Route path="practice/excel" element={<MeExcel />} />
           <Route path="practice/excel/:id" element={<MeExcelTask />} />
+          <Route path="practice/git" element={<MeGit />} />
+          <Route path="practice/git/:id" element={<MeGitTask />} />
           <Route path="practice/mock" element={<MeMock />} />
           <Route path="practice/mock/report/:id" element={<MeMockReport />} />
           <Route path="practice/contests/:id/sql" element={<MeContestSql />} />
