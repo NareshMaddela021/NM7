@@ -351,6 +351,7 @@ COURSE_TITLES = {
     "dsa": "DSA, visually",
     "excel": "Excel for data analysts",
     "web": "How the web works and APIs",
+    "aptitude": "Aptitude, visually",
 }
 
 

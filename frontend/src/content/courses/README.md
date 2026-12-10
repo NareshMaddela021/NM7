@@ -569,6 +569,11 @@ Number basics. A lesson is plain JSON in `aptitude/lessons/` with `"scene": "apt
 - **Practise**: 3 Placement aptitude question ids. A lesson is done once one of them is answered right on the topic
   page (checked on the server from aptitude_answers). Topics the 26-topic bank lacks have small course-only sets in
   `content/aptitude/extra/` in the same format (not part of the 2,700, no points).
+- **Quizzes, certificate, connections (A3)**: `quizzes/aptitude-q0.json` to `aptitude-q10.json` (5 questions each, every
+  question names a lesson of its own chapter; keys in `backend/app/lessons/quiz_keys.json`, `QUIZZES["aptitude"]` in
+  `catalog.py`), the certificate once all 46 lessons and all 11 quizzes are done, and the connections in
+  `lib/lessons/links.js` (`aptitude/links.json`: a Placement aptitude topic's See how it works, a question's Review:
+  <lesson>, a mock report's weak topic, Home, Daily practice, the coordinator page and Admin Courses).
 
 New scenes and methods are new files: both folders are loaded with `import.meta.glob`, so the shared engine is not
 edited.
