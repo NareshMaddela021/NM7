@@ -1,0 +1,217 @@
+{
+  "id": "dsa-12-1",
+  "course": "dsa",
+  "chapter": 12,
+  "n": 1,
+  "title": "Heap as an array",
+  "minutes": 5,
+  "topic": "heaps-priority-queue",
+  "goal": "A heap is a tree kept in a plain list: the smallest is always box 0, and a little index maths finds any parent or child.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"heapCheck","input":{"a":[2,5,3,9,6,4,8]}},
+    "trap": {"algo":"heapCheck","input":{"a":[2,5,3,9,6,4,8]},"variant":"halfParent"}
+  },
+  "race": {"mine":"Heap: read box 0","simple":"Plain list: scan all","unit":"reads","other":7},
+  "code": {
+    "plain": [
+      ["start","The heap is a list a; box 0 is the top of the tree"],
+      ["min","Smallest = a[0]: one read, no search"],
+      [null,"For each box i from 1 to the end:"],
+      ["compare","    parent = (i - 1) / 2, rounded down; compare a[parent] with a[i]"],
+      ["bad","    a[parent] > a[i]? Not a heap"],
+      ["ok","Every parent is at most its children: a min-heap"]
+    ],
+    "python": [
+      [null,"def check_heap(a):"],
+      ["start","    n = len(a)"],
+      ["min","    smallest = a[0]"],
+      [null,"    for i in range(1, n):"],
+      ["compare","        parent = (i - 1) // 2"],
+      ["bad","        if a[parent] > a[i]: return False"],
+      ["ok","    return True"]
+    ],
+    "java": [
+      [null,"boolean checkHeap(long[] a) {"],
+      ["start","    int n = a.length;"],
+      ["min","    long smallest = a[0];"],
+      [null,"    for (int i = 1; i < n; i++) {"],
+      ["compare","        int parent = (i - 1) / 2;"],
+      ["bad","        if (a[parent] > a[i]) return false;"],
+      [null,"    }"],
+      ["ok","    return true;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"bool checkHeap(vector<long long> a) {"],
+      ["start","    int n = a.size();"],
+      ["min","    long long smallest = a[0];"],
+      [null,"    for (int i = 1; i < n; i++) {"],
+      ["compare","        int parent = (i - 1) / 2;"],
+      ["bad","        if (a[parent] > a[i]) return false;"],
+      [null,"    }"],
+      ["ok","    return true;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function checkHeap(a) {"],
+      ["start","  const n = a.length;"],
+      ["min","  const smallest = a[0];"],
+      [null,"  for (let i = 1; i < n; i++) {"],
+      ["compare","    const parent = Math.floor((i - 1) / 2);"],
+      ["bad","    if (a[parent] > a[i]) return false;"],
+      [null,"  }"],
+      ["ok","  return true;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A tree hiding in a list",
+      "trace": [0,0],
+      "text": "The tree on the left and the list below it are the same 7 numbers. Box 0 is the top; its children are boxes 1 and 2, their children are 3, 4, 5 and 6, level by level. No arrows are stored: the list order is the tree.",
+      "frames": [
+        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The smallest is on top",
+      "trace": [1,1],
+      "text": "In a min-heap every parent is at most its children, so the smallest number of all sits in box 0. Reading it is one step, however many numbers there are.",
+      "frames": [
+        {"line":"min","vars":[["smallest",2],["at",0]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"found":0}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Each box and its parent",
+      "trace": [2,4],
+      "text": "Counting from 0, the children of box p are 2p + 1 and 2p + 2, so the parent of box i is (i - 1) / 2, rounded down. Boxes 1 and 2 have parent 0; box 3 has parent 1. Each parent is smaller: 2 < 5, 2 < 3, 5 < 9.",
+      "frames": [
+        {"line":"compare","vars":[["i",1],["parent",0],["a[parent]",2],["a[i]",5]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h1","marks":{"h0":"lit"}},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"ptrs":{"parent":0,"i":1}}]},
+        {"line":"compare","vars":[["i",2],["parent",0],["a[parent]",2],["a[i]",3]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h2","marks":{"h0":"lit"}},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"ptrs":{"parent":0,"i":2}}]},
+        {"line":"compare","vars":[["i",3],["parent",1],["a[parent]",5],["a[i]",9]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h3","marks":{"h1":"lit"}},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"ptrs":{"parent":1,"i":3}}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Find the parent",
+      "trace": [5,5],
+      "reveal": [6,6],
+      "text": "Box 4 holds 6 and its parent is box 1 (5 < 6). Next is box 5, which holds 4.",
+      "guess": {
+        "question": "Which box is the parent of box 5?",
+        "options": ["1","2","4"],
+        "answer": 1,
+        "right": "Yes. (5 - 1) / 2 = 2: box 2 holds 3, and 3 < 4.",
+        "wrong": "Use (i - 1) / 2 rounded down: (5 - 1) / 2 = 2. Box 2 holds 3, the parent of 4.",
+        "verify": {"var":"parent"}
+      },
+      "frames": [
+        {"line":"compare","vars":[["i",4],["parent",1],["a[parent]",5],["a[i]",6]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h4","marks":{"h1":"lit"}},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"ptrs":{"parent":1,"i":4}}]}
+      ],
+      "revealFrames": [
+        {"line":"compare","vars":[["i",5],["parent",2],["a[parent]",3],["a[i]",4]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h5","marks":{"h2":"lit"}},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"ptrs":{"parent":2,"i":5}}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "It is a heap",
+      "trace": [7,8],
+      "text": "Box 6 (8) has parent 2 (3). Every parent was checked against its child and none was bigger, so this list is a min-heap.",
+      "frames": [
+        {"line":"compare","vars":[["i",6],["parent",2],["a[parent]",3],["a[i]",8]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h6","marks":{"h2":"lit"}},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"ptrs":{"parent":2,"i":6}}]},
+        {"line":"ok","vars":[["answer",true],["smallest",2]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Why keep a heap",
+      "trace": [8,8],
+      "race": {"n":1000000,"mine":1,"other":1000000},
+      "text": "The smallest of 1,000,000 numbers in a heap is one read; in a plain list it takes a look at all 1,000,000. Keeping the heap in order costs only about 20 steps per change (lesson 12.2), so it stays cheap.",
+      "where": [
+        "The next job to run, or the most urgent patient in a queue",
+        "Shortest routes on maps (Dijkstra, lesson 13.6)",
+        "Live top lists, like the top 10 scores (lesson 12.3)"
+      ],
+      "frames": [
+        {"line":"ok","vars":[["answer",true],["smallest",2]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: i / 2",
+      "run": "trap",
+      "trace": [0,4],
+      "text": "The formula i / 2 is for lists counted from 1. In a list counted from 0 it points at the wrong box: for box 2 it picks box 1 (5) instead of box 0, and 5 > 3 makes a real heap look broken. Counting from 0, the parent is (i - 1) / 2.",
+      "bug": {
+        "key": "compare",
+        "text": {
+          "plain": "    parent = i / 2, rounded down; compare a[parent] with a[i]",
+          "python": "        parent = i // 2",
+          "java": "        int parent = i / 2;",
+          "cpp": "        int parent = i / 2;",
+          "javascript": "    const parent = Math.floor(i / 2);"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8]}]},
+        {"line":"min","vars":[["smallest",2],["at",0]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"found":0}]},
+        {"line":"compare","vars":[["i",1],["parent",0],["a[parent]",2],["a[i]",5]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h1","marks":{"h0":"lit"}},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"ptrs":{"parent":0,"i":1}}]},
+        {"line":"compare","vars":[["i",2],["parent",1],["a[parent]",5],["a[i]",3]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h2","marks":{"h1":"lit"}},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"ptrs":{"parent":1,"i":2}}]},
+        {"line":"bad","vars":[["i",2],["parent",1],["answer",false]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":2,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":"h3","r":"h4"},{"id":"h2","v":3,"l":"h5","r":"h6"},{"id":"h3","v":9,"l":null,"r":null},{"id":"h4","v":6,"l":null,"r":null},{"id":"h5","v":4,"l":null,"r":null},{"id":"h6","v":8,"l":null,"r":null}],"root":"h0","cur":"h2","marks":{"h1":"lit"}},{"kind":"array","name":"the same heap as a list","items":[2,5,3,9,6,4,8],"ptrs":{"parent":1,"i":2}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A heap is a tree stored level by level in a list.",
+    "Children of box p: 2p + 1 and 2p + 2; parent of box i: (i - 1) / 2.",
+    "In a min-heap the smallest is always box 0."
+  ],
+  "keyPoints": [
+    "A heap stores its tree in a list, level by level, with no arrows.",
+    "Counting from 0: children of p are 2p + 1 and 2p + 2, parent of i is (i - 1) / 2.",
+    "Min-heap rule: every parent is at most its children, so box 0 is the smallest.",
+    "i / 2 is the parent only for lists counted from 1."
+  ],
+  "tryIt": {
+    "task": "Write is_min_heap(nums): true when every box is at least its parent, counting boxes from 0. An empty list or one number is a heap. The starter has a classic bug.",
+    "fn": "is_min_heap",
+    "params": [{"name":"nums","type":"long[]"}],
+    "returns": "bool",
+    "tests": [[[[1,5,2,6,7,3]],true],[[[2,5,3,9,6,4,8]],true],[[[3,1]],false]],
+    "hidden": [
+      [[[]],true],
+      [[[7]],true],
+      [[[5,5,5]],true],
+      [[[1,2,3,4,5,0]],false],
+      [[[1,3,2,4,5,6,7]],true],
+      [[[4,6,5,7,3]],false]
+    ],
+    "starter": {
+      "python": "def is_min_heap(nums):\n    for i in range(1, len(nums)):\n        parent = i // 2\n        if nums[parent] > nums[i]:\n            return False\n    return True\n",
+      "javascript": "function isMinHeap(nums) {\n  for (let i = 1; i < nums.length; i++) {\n    const parent = Math.floor(i / 2);\n    if (nums[parent] > nums[i]) return false;\n  }\n  return true;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public boolean isMinHeap(long[] nums) {\n        for (int i = 1; i < nums.length; i++) {\n            int parent = i / 2;\n            if (nums[parent] > nums[i]) return false;\n        }\n        return true;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isMinHeap(vector<long long> nums) {\n        for (int i = 1; i < (int) nums.size(); i++) {\n            int parent = i / 2;\n            if (nums[parent] > nums[i]) return false;\n        }\n        return true;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def is_min_heap(nums):\n    for i in range(1, len(nums)):\n        parent = (i - 1) // 2\n        if nums[parent] > nums[i]:\n            return False\n    return True\n",
+      "javascript": "function isMinHeap(nums) {\n  for (let i = 1; i < nums.length; i++) {\n    const parent = Math.floor((i - 1) / 2);\n    if (nums[parent] > nums[i]) return false;\n  }\n  return true;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public boolean isMinHeap(long[] nums) {\n        for (int i = 1; i < nums.length; i++) {\n            int parent = (i - 1) / 2;\n            if (nums[parent] > nums[i]) return false;\n        }\n        return true;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isMinHeap(vector<long long> nums) {\n        for (int i = 1; i < (int) nums.size(); i++) {\n            int parent = (i - 1) / 2;\n            if (nums[parent] > nums[i]) return false;\n        }\n        return true;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,7]},
+        "text": "Counting boxes from 0, the children of p are 2p + 1 and 2p + 2, so the parent of i is (i - 1) // 2. i // 2 is the parent only when boxes are counted from 1."
+      }
+    ],
+    "hint": "Draw the list as a tree, level by level, and check each box against the box above it."
+  },
+  "practice": ["heaps-priority-queue-e2","heaps-priority-queue-e8","heaps-priority-queue-e10"]
+}

@@ -1,9 +1,11 @@
 // nm7 Courses, the lesson page's right column (below the lesson on phones): Your progress (the steps of this lesson
 // done, and the course's lessons done of its planned total with a bar), the chapter's lessons (the one on screen
-// highlighted, done ticks, the chapter quiz row) and Key points (the lesson file's 2 to 4 keyPoints).
+// highlighted, done ticks, the chapter quiz row) and Key points (the lesson file's 2 to 4 keyPoints). A lesson that
+// links to another course's lessons (SQL lesson 1 to What happens when you type a URL, W3) lists the live ones last.
 import { Link } from 'react-router-dom';
-import { IcCheckCircle, IcLock, IcPlay, IcStar } from '../../../components/icons';
-import { coursePath, lessonPath, progressOf } from '../../../lib/lessons';
+import { IcBook, IcCheckCircle, IcLock, IcPlay, IcStar } from '../../../components/icons';
+import { chapterOf, coursePath, lessonPath, progressOf } from '../../../lib/lessons';
+import { relatedLessons } from '../../../lib/lessons/links';
 
 /** The chapter quiz row: opens on the course page when the chapter has a quiz (K2), else Coming soon. */
 function QuizRow({ course, ch, t, quiz }) {
@@ -24,8 +26,22 @@ function QuizRow({ course, ch, t, quiz }) {
   );
 }
 
+/** Lessons of another course this lesson links to (only live ones; nothing when there are none). */
+function Related({ id, t }) {
+  const list = relatedLessons(id);
+  if (!list.length) return null;
+  return (
+    <section className="mcard cx-side-card" data-testid="cx-related">
+      <h2 className="mcard-title">{t('wx.related')}</h2>
+      <ul className="stack g4" style={{ margin: 0, paddingLeft: 0, listStyle: 'none' }}>
+        {list.map((l) => <li key={l.id}><Link className="small row g4" to={l.to} data-testid={`cx-related-${l.id}`}><IcBook size={14} />{l.title}</Link></li>)}
+      </ul>
+    </section>
+  );
+}
+
 export default function LessonSide({ course, lesson, done, stepsDone, stepsTotal, quizzes, t }) {
-  const ch = course.chapters[lesson.chapter - 1];
+  const ch = chapterOf(course, lesson.chapter);
   const prog = progressOf(course.lessons, done);
   const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
   return (
@@ -69,6 +85,7 @@ export default function LessonSide({ course, lesson, done, stepsDone, stepsTotal
           <ul>{lesson.keyPoints.map((k) => <li key={k}>{k}</li>)}</ul>
         </section>
       )}
+      <Related id={lesson.id} t={t} />
     </aside>
   );
 }

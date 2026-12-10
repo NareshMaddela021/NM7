@@ -1,0 +1,249 @@
+{
+ "id": "web-3-2",
+ "course": "web",
+ "chapter": 3,
+ "n": 2,
+ "title": "How the browser draws the page",
+ "minutes": 5,
+ "level": "beginner",
+ "goal": "What the browser does with the response: HTML into the DOM, CSS for looks, JavaScript to make it work.",
+ "scene": "web",
+ "video": null,
+ "newWords": [
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "DOM"
+ ],
+ "nodes": [
+  "browser",
+  "server"
+ ],
+ "steps": [
+  {
+   "label": "concept",
+   "title": "The response is HTML",
+   "text": "For a page, the response body is HTML: text with tags that say what is on the page, like h1 for a heading and button for a button.",
+   "frames": [
+    {
+     "address": {
+      "text": "nm7.si/jobs",
+      "lock": true
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK + HTML",
+      "kind": "ok"
+     }
+    },
+    {
+     "wire": {
+      "request": "GET /jobs HTTP/1.1\nHost: nm7.si",
+      "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<h1>Jobs</h1>\n<link rel=\"stylesheet\" href=\"/style.css\">\n<script src=\"/app.js\"></script>"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "The browser builds the DOM",
+   "text": "The browser reads the HTML from top to bottom and builds the DOM: a tree of everything on the page, the heading, the list and each job card.",
+   "frames": [
+    {
+     "page": {
+      "kind": "text",
+      "text": "Jobs (plain text, no styles yet)"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "CSS makes it look right",
+   "text": "The HTML points to a CSS file. The browser asks for it, then uses its rules for colours, sizes and spacing. Without CSS the page is plain black text.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /style.css",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK (CSS)",
+      "kind": "ok"
+     }
+    },
+    {
+     "page": {
+      "kind": "cards",
+      "items": [
+       {
+        "title": "Data analyst",
+        "meta": "Brightleaf Analytics, Hyderabad"
+       },
+       {
+        "title": "Frontend developer",
+        "meta": "Pixelnest Labs, Bengaluru"
+       },
+       {
+        "title": "Backend developer",
+        "meta": "Cloudkettle, Pune"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "guess",
+   "title": "A JavaScript file",
+   "text": "The HTML also points to a JavaScript file called app.js.",
+   "frames": [],
+   "guess": {
+    "question": "What does the browser do when it finds it?",
+    "options": [
+     "Ignores it",
+     "Sends another request for app.js, then runs it",
+     "Asks DNS for it"
+    ],
+    "answer": 1,
+    "right": "Every file the HTML points to is one more request. Then the browser runs the JavaScript.",
+    "wrong": "DNS only finds addresses, and the browser never ignores scripts. It requests app.js and runs it."
+   },
+   "revealFrames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /app.js",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "200 OK (JavaScript)",
+      "kind": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "label": "result",
+   "title": "JavaScript makes it work",
+   "text": "JavaScript runs in the browser. It can ask the server for more data and change the DOM, for example adding job cards without loading a new page.",
+   "frames": [
+    {
+     "msg": {
+      "from": "browser",
+      "to": "server",
+      "label": "GET /api/jobs?type=internship",
+      "kind": "ask"
+     }
+    },
+    {
+     "msg": {
+      "from": "server",
+      "to": "browser",
+      "label": "2 internships",
+      "kind": "data"
+     }
+    },
+    {
+     "page": {
+      "kind": "cards",
+      "items": [
+       {
+        "title": "QA intern",
+        "meta": "Testwise, Chennai"
+       },
+       {
+        "title": "Data science intern",
+        "meta": "Numera, Remote"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "trap",
+   "title": "Where students slip: the HTML is not the live page",
+   "text": "The HTML that came in the response is not always what you see. JavaScript may have changed the DOM since. If a job card is missing from the HTML but shows on screen, JavaScript added it.",
+   "frames": [
+    {
+     "notes": {
+      "browser": "HTML: 0 cards; screen: 2 cards"
+     }
+    }
+   ]
+  }
+ ],
+ "recap": [
+  "HTML says what is on the page; the browser builds the DOM from it.",
+  "CSS says how it looks; JavaScript makes it do things.",
+  "JavaScript can change the DOM after the page arrived."
+ ],
+ "keyPoints": [
+  "HTML: what is on the page.",
+  "CSS: how it looks. JavaScript: what it does.",
+  "DOM: the live tree; JavaScript changes it."
+ ],
+ "tryIt": {
+  "task": "A page's JavaScript asks for data the same way. Ask the practice server for the internships only, like a filter button would: end the address with jobs?type=internship.",
+  "start": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs",
+   "headers": [],
+   "body": ""
+  },
+  "check": {
+   "method": "GET",
+   "path": "/api/jobs",
+   "query": {
+    "type": "internship"
+   },
+   "status": 200,
+   "body": {
+    "each": {
+     "type": "internship"
+    }
+   }
+  },
+  "hints": [
+   {
+    "when": {
+     "failed": "query"
+    },
+    "text": "That is every job. Add ?type=internship after jobs."
+   },
+   {
+    "when": {
+     "status": 400
+    },
+    "text": "Check the spelling of the filter: type=internship."
+   }
+  ],
+  "hint": "The end of the address should read jobs?type=internship",
+  "solution": {
+   "method": "GET",
+   "url": "https://practice.nm7.si/api/jobs?type=internship",
+   "headers": [],
+   "body": ""
+  }
+ },
+ "practice": [
+  "api-e2",
+  "api-e11",
+  "api-e14"
+ ]
+}

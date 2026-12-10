@@ -1,0 +1,573 @@
+{
+ "_note": "Cases for the API judge, run by both frontend/src/lib/lessons/web/webLessons.test.js (judge.js) and backend/tests/test_practice_api.py (judge.py) so the two judges agree. again: the response the after request gets.",
+ "cases": [
+  {
+   "name": "right job",
+   "check": {
+    "method": "GET",
+    "path": "/api/jobs/2",
+    "status": 200,
+    "body": {
+     "has": {
+      "id": 2
+     }
+    }
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs/2",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": {
+     "id": 2,
+     "title": "x"
+    },
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "trailing slash is fine",
+   "check": {
+    "method": "GET",
+    "path": "/api/jobs/2"
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs/2/",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": null,
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "wrong method first",
+   "check": {
+    "method": "DELETE",
+    "path": "/api/jobs/2",
+    "status": 204
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs/9",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 404,
+    "json": null,
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": false,
+    "failed": "method"
+   }
+  },
+  {
+   "name": "all jobs is the wrong path",
+   "check": {
+    "method": "GET",
+    "path": "/api/jobs/2"
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": [],
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": false,
+    "failed": "path"
+   }
+  },
+  {
+   "name": "pathRe",
+   "check": {
+    "pathRe": "/api/jobs/\\d+"
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs/12",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": null,
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "pathRe miss",
+   "check": {
+    "pathRe": "/api/jobs/\\d+"
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs/x",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 400,
+    "json": null,
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": false,
+    "failed": "path"
+   }
+  },
+  {
+   "name": "query values any case",
+   "check": {
+    "path": "/api/jobs",
+    "query": {
+     "city": "Pune"
+    }
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs",
+    "query": {
+     "city": "pune",
+     "limit": "5"
+    },
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": [],
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "query missing",
+   "check": {
+    "path": "/api/jobs",
+    "query": {
+     "city": "Pune"
+    }
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": [],
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": false,
+    "failed": "query"
+   }
+  },
+  {
+   "name": "noQuery",
+   "check": {
+    "path": "/api/jobs",
+    "noQuery": true
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs",
+    "query": {
+     "q": "x"
+    },
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": [],
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": false,
+    "failed": "query"
+   }
+  },
+  {
+   "name": "request header any name case",
+   "check": {
+    "requestHeaders": {
+     "Content-Type": "^application/json"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/api/jobs",
+    "query": {},
+    "headers": {
+     "content-type": "application/json; charset=utf-8"
+    }
+   },
+   "response": {
+    "status": 201,
+    "json": null,
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "request header missing",
+   "check": {
+    "requestHeaders": {
+     "Content-Type": "^application/json"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/api/jobs",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 415,
+    "json": null,
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": false,
+    "failed": "requestHeaders"
+   }
+  },
+  {
+   "name": "status",
+   "check": {
+    "status": 201
+   },
+   "request": {
+    "method": "POST",
+    "path": "/api/jobs",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 422,
+    "json": {
+     "error": "x"
+    },
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": false,
+    "failed": "status"
+   }
+  },
+  {
+   "name": "response header",
+   "check": {
+    "headers": {
+     "Location": "^/api/jobs/\\d+$"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/api/jobs",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 201,
+    "json": {},
+    "headers": {
+     "Location": "/api/jobs/7"
+    }
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "body each and length",
+   "check": {
+    "body": {
+     "each": {
+      "city": "Pune"
+     },
+     "length": 2
+    }
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": [
+     {
+      "city": "Pune"
+     },
+     {
+      "city": "pune"
+     }
+    ],
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "body each fails",
+   "check": {
+    "body": {
+     "each": {
+      "city": "Pune"
+     }
+    }
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": [
+     {
+      "city": "Pune"
+     },
+     {
+      "city": "Chennai"
+     }
+    ],
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": false,
+    "failed": "body"
+   }
+  },
+  {
+   "name": "body length of v2 data",
+   "check": {
+    "body": {
+     "length": 1
+    }
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/v2/jobs",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": {
+     "data": [
+      {
+       "id": 1
+      }
+     ],
+     "total": 6
+    },
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "body keys and first",
+   "check": {
+    "body": {
+     "keys": [
+      "id",
+      "name"
+     ]
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/api/students",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 201,
+    "json": {
+     "id": 5,
+     "name": "x"
+    },
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "number is not text",
+   "check": {
+    "body": {
+     "has": {
+      "id": 2
+     }
+    }
+   },
+   "request": {
+    "method": "GET",
+    "path": "/api/jobs/2",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 200,
+    "json": {
+     "id": "2"
+    },
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": false,
+    "failed": "body"
+   }
+  },
+  {
+   "name": "body none",
+   "check": {
+    "body": {
+     "none": true
+    }
+   },
+   "request": {
+    "method": "DELETE",
+    "path": "/api/jobs/2",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 204,
+    "json": null,
+    "headers": {}
+   },
+   "again": null,
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "after deleted",
+   "check": {
+    "method": "DELETE",
+    "status": 204,
+    "after": {
+     "path": "/api/jobs/2",
+     "status": 404
+    }
+   },
+   "request": {
+    "method": "DELETE",
+    "path": "/api/jobs/2",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 204,
+    "json": null,
+    "headers": {}
+   },
+   "again": {
+    "status": 404,
+    "json": null,
+    "headers": {}
+   },
+   "expect": {
+    "passed": true,
+    "failed": null
+   }
+  },
+  {
+   "name": "after still there",
+   "check": {
+    "method": "DELETE",
+    "status": 204,
+    "after": {
+     "path": "/api/jobs/2",
+     "status": 404
+    }
+   },
+   "request": {
+    "method": "DELETE",
+    "path": "/api/jobs/2",
+    "query": {},
+    "headers": {}
+   },
+   "response": {
+    "status": 204,
+    "json": null,
+    "headers": {}
+   },
+   "again": {
+    "status": 200,
+    "json": {
+     "id": 2
+    },
+    "headers": {}
+   },
+   "expect": {
+    "passed": false,
+    "failed": "after"
+   }
+  }
+ ]
+}

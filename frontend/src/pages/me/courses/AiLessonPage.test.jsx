@@ -14,7 +14,7 @@ const progress = { done: {}, quizzes: {}, reload: vi.fn() };
 vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: async () => null }));
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => ({ solved: [] }) }));
 const apt = { answers: {} };
-vi.mock('../../../lib/aptitude/store', () => ({ useTopicAnswers: (topic) => ({ answers: topic ? apt.answers : {}, record: vi.fn() }) }));
+vi.mock('./apt/useAptSolved', () => ({ default: (ids) => (ids || []).filter((id) => apt.answers[id]?.solved) }));
 vi.mock('../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{title}</h1><p>{sub}</p></header> }));
 
 const { default: CoursesHome } = await import('./CoursesHome');
@@ -82,7 +82,9 @@ describe('the AI basics course', () => {
     expect(q('cx-feedback').textContent).toContain('New Delhi');
     await ready('[data-testid="ai-bar-New"][data-picked]');
     expect([...q('ai-chips').querySelectorAll('.ai-chip')].at(-1).textContent).toBe('New');
-    for (let k = 0; k < 5; k += 1) await click('cx-next');
+    for (let k = 0; k < 4; k += 1) await click('cx-next');
+    expect(q('cx-label').textContent).toBe('Common mistake');
+    await click('cx-next');
     expect(q('dx-where').textContent).toContain('Phone keyboards');
     await click('cx-nav-next');
     expect(q('ai-try')).not.toBeNull();

@@ -346,7 +346,14 @@ TECH_TOPICS = ("ms-office", "networking-security", "cloud", "cs-fundamentals", "
 QID_LEVEL = {"e": "easy", "m": "medium", "h": "hard"}
 PROOF_TEXT = "Finished a hands-on learning path task with proof"
 # nm7 Courses (frontend content/courses/<id>/course.json title)
-COURSE_TITLES = {"sql": "SQL, step by step", "dsa": "DSA, visually", "ai": "AI basics for everyone"}
+COURSE_TITLES = {
+    "sql": "SQL, step by step",
+    "dsa": "DSA, visually",
+    "excel": "Excel for data analysts",
+    "web": "How the web works and APIs",
+    "aptitude": "Aptitude, visually",
+    "ai": "AI basics for everyone",
+}
 
 
 def course_text(course: str) -> str:

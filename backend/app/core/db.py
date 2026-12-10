@@ -258,6 +258,9 @@ BASICS_CHECKPOINTS = "basics_checkpoints"  # Nm7 Practice, _id = user:topic: a P
 LESSON_PROGRESS = "lesson_progress"  # nm7 Courses, _id = user:lesson: a lesson finished (when, Try it runs)
 LESSON_OVERRIDES = "lesson_overrides"  # nm7 Courses, _id = lesson id: Admin's hide flag and edited words (no person)
 COURSE_QUIZZES = "course_quizzes"  # nm7 Courses, _id = user:quiz: a chapter quiz (best score, tries, when passed)
+PRACTICE_API_SANDBOX = "practice_api_sandbox"  # nm7 Courses (web), _id = user: my practice API sandbox (fake data only)
+API_PRACTICE = "api_practice"  # nm7 Courses (web), _id = user:task: an API practice task (solved, when, tries)
+EXCEL_TASKS = "excel_tasks"  # nm7 Practice, Excel, _id = user:task: my last formula, tries, when solved
 PROMPT_ANSWERS = "prompt_answers"  # Nm7 Practice, _id = user:task: a Prompt practice task (solved, tries)
 POINTS_DAYS = "points_days"  # Nm7 Practice points, _id = user:IST day: points (300 cap) and activities per source
 SHARE_CARDS = "share_cards"  # Share cards, _id = short code: what the card shows (no code or answers), owner only
@@ -508,6 +511,9 @@ COLLECTIONS = (
     LESSON_PROGRESS,
     LESSON_OVERRIDES,
     COURSE_QUIZZES,
+    PRACTICE_API_SANDBOX,
+    API_PRACTICE,
+    EXCEL_TASKS,
     PROMPT_ANSWERS,
     SHARE_CARDS,
     SHARE_CARD_IMAGES,
@@ -775,6 +781,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     BASICS_CHECKPOINTS: [IndexModel("user_id"), IndexModel("updated_at")],
     LESSON_PROGRESS: [IndexModel("user_id"), IndexModel("updated_at"), IndexModel("lesson")],
     COURSE_QUIZZES: [IndexModel("user_id"), IndexModel("updated_at")],
+    PRACTICE_API_SANDBOX: [IndexModel("updated_at", expireAfterSeconds=30 * 86400)],  # practice_api/router.py
+    API_PRACTICE: [IndexModel([("user_id", ASCENDING), ("solved", ASCENDING)]), IndexModel("updated_at")],
+    EXCEL_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],
     PROMPT_ANSWERS: [IndexModel("user_id"), IndexModel("updated_at")],
     POINTS_DAYS: [
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)]),

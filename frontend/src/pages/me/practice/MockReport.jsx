@@ -1,6 +1,6 @@
 // The report of a mock company test (/me/practice/mock/report/:id): the total and per-section score, accuracy, the
 // questions skipped and average time per question (the server's clock), the tab-switch and full-screen counts, the
-// weak topics (each opens its practice page, an SQL one also its live nm7 Courses lessons; only answered questions count, with a note when over half the test was
+// weak topics (each opens its practice page, an SQL, coding or aptitude one also its live nm7 Courses lessons; only answered questions count, with a note when over half the test was
 // skipped), the full review (aptitude and verbal: every question with my answer, the right one and the solution;
 // coding: my code and its test results; SQL: my query and its result on each dataset) and my attempt history (best
 // score and trend per test, filter by test). Sections of a shared-timer block say so; their time used is the time
@@ -17,7 +17,7 @@ import { problemById } from '../../../lib/coding';
 import { loadProblem as loadSqlProblem } from '../../../lib/sql';
 import { langById } from '../../../lib/coding/langs';
 import { sectionSkipped, skippedCount, skippedNote, topicName, weakTopics } from '../../../lib/mock';
-import { topicLessons } from '../../../lib/lessons/links';
+import { aptTopicLessons, codingTopicLessons, topicLessons } from '../../../lib/lessons/links';
 import { LessonChips } from '../courses/LessonLinks';
 import { getReport, listTests, mockAvailable } from '../../../lib/mock/api';
 import { Level } from './PracticeHome';
@@ -223,6 +223,8 @@ export function Report({ report }) {
                 <span className="small">{t.name}: {t.right} of {t.answered ?? t.total} answered right ({t.pct}%){t.kind === 'aptitude' ? `, mostly ${LEVEL_NAME[t.level]}` : ''}</span>
                 <Link className="btn btn-outline" to={t.to} data-testid={`mk-weak-${t.kind}-${t.topic}`}>Practise</Link>
                 {t.kind === 'sql' && <LessonChips lessons={topicLessons(t.topic).filter((l) => l.live).slice(0, 2)} testid={`mk-weak-lessons-${t.topic}`} />}
+                {t.kind === 'coding' && <LessonChips lessons={codingTopicLessons(t.topic).filter((l) => l.live).slice(0, 2)} testid={`mk-weak-lessons-${t.topic}`} />}
+                {t.kind === 'aptitude' && <LessonChips lessons={aptTopicLessons(t.topic).filter((l) => l.live).slice(0, 2)} testid={`mk-weak-lessons-${t.topic}`} />}
               </li>
             ))}
           </ul>

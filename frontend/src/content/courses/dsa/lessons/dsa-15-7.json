@@ -1,0 +1,312 @@
+{
+  "id": "dsa-15-7",
+  "course": "dsa",
+  "chapter": 15,
+  "n": 7,
+  "title": "LCS and knapsack",
+  "minutes": 5,
+  "topic": "dp-2d-bits-tries",
+  "goal": "Fill two-dimensional tables: the longest common subsequence of two words, and the best value that fits in a bag (0/1 knapsack).",
+  "scene": "dsa",
+  "level": "advanced",
+  "video": null,
+  "runs": {
+    "main": {"algo":"lcs","input":{"s":"STONE","t":"TONES"}},
+    "knap": {"algo":"knapsack","input":{"w":[1,3,4],"v":[15,20,30],"cap":4}},
+    "trap": {"algo":"lcs","input":{"s":"TOO","t":"TO"},"variant":"upPlus"}
+  },
+  "race": {"mine":"Fill the table","simple":"Try every choice","unit":"steps","other":160},
+  "code": {
+    "plain": [
+      [
+        "start",
+        "LCS: a table with a row per letter of s and a column per letter of t, row 0 and column 0 are 0"
+      ],
+      [null,"For each pair of letters (i, j):"],
+      ["match","  Same letter? cell = the cell up-left + 1"],
+      ["skip","  Else cell = the larger of the cell above and the cell to the left"],
+      ["ret","LCS length = the bottom-right cell"],
+      [null,""],
+      ["kstart","Knapsack: a row per item, a column per bag size 0 to capacity"],
+      [null,"For each item and each bag size:"],
+      ["kleave","  Leave it: best = the cell above"],
+      [
+        "ktake",
+        "  Lighter than the bag and worth more? take it: value + the cell above, weight columns to the left"
+      ],
+      ["kret","Best value = the bottom-right cell"]
+    ],
+    "python": [
+      [null,"def lcs(s, t):"],
+      ["start","    cell = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]"],
+      [null,"    for i in range(1, len(s) + 1):"],
+      [null,"        for j in range(1, len(t) + 1):"],
+      ["match","            if s[i - 1] == t[j - 1]: cell[i][j] = cell[i - 1][j - 1] + 1"],
+      ["skip","            else: cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])"],
+      ["ret","    return cell[len(s)][len(t)]"],
+      [null,""],
+      [null,"def knapsack(w, v, cap):"],
+      ["kstart","    best = [[0] * (cap + 1) for _ in range(len(w) + 1)]"],
+      [null,"    for i in range(1, len(w) + 1):"],
+      [null,"        for c in range(cap + 1):"],
+      ["kleave","            best[i][c] = best[i - 1][c]"],
+      [
+        "ktake",
+        "            if w[i - 1] <= c: best[i][c] = max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]])"
+      ],
+      ["kret","    return best[len(w)][cap]"]
+    ],
+    "java": [
+      [null,"int lcs(String s, String t) {"],
+      ["start","    int[][] cell = new int[s.length() + 1][t.length() + 1];"],
+      [null,"    for (int i = 1; i <= s.length(); i++)"],
+      [null,"        for (int j = 1; j <= t.length(); j++) {"],
+      ["match","            if (s.charAt(i - 1) == t.charAt(j - 1)) cell[i][j] = cell[i - 1][j - 1] + 1;"],
+      ["skip","            else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);"],
+      [null,"        }"],
+      ["ret","    return cell[s.length()][t.length()];"],
+      [null,"}"],
+      [null,""],
+      [null,"int knapsack(int[] w, int[] v, int cap) {"],
+      ["kstart","    int[][] best = new int[w.length + 1][cap + 1];"],
+      [null,"    for (int i = 1; i <= w.length; i++)"],
+      [null,"        for (int c = 0; c <= cap; c++) {"],
+      ["kleave","            best[i][c] = best[i - 1][c];"],
+      [
+        "ktake",
+        "            if (w[i - 1] <= c) best[i][c] = Math.max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]]);"
+      ],
+      [null,"        }"],
+      ["kret","    return best[w.length][cap];"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"int lcs(string s, string t) {"],
+      ["start","    vector<vector<int>> cell(s.size() + 1, vector<int>(t.size() + 1));"],
+      [null,"    for (size_t i = 1; i <= s.size(); i++)"],
+      [null,"        for (size_t j = 1; j <= t.size(); j++) {"],
+      ["match","            if (s[i - 1] == t[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;"],
+      ["skip","            else cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);"],
+      [null,"        }"],
+      ["ret","    return cell[s.size()][t.size()];"],
+      [null,"}"],
+      [null,""],
+      [null,"int knapsack(vector<int> w, vector<int> v, int cap) {"],
+      ["kstart","    vector<vector<int>> best(w.size() + 1, vector<int>(cap + 1));"],
+      [null,"    for (size_t i = 1; i <= w.size(); i++)"],
+      [null,"        for (int c = 0; c <= cap; c++) {"],
+      ["kleave","            best[i][c] = best[i - 1][c];"],
+      [
+        "ktake",
+        "            if (w[i - 1] <= c) best[i][c] = max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]]);"
+      ],
+      [null,"        }"],
+      ["kret","    return best[w.size()][cap];"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function lcs(s, t) {"],
+      ["start","  const cell = Array.from({ length: s.length + 1 }, () => new Array(t.length + 1).fill(0));"],
+      [null,"  for (let i = 1; i <= s.length; i++)"],
+      [null,"    for (let j = 1; j <= t.length; j++) {"],
+      ["match","      if (s[i - 1] === t[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;"],
+      ["skip","      else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);"],
+      [null,"    }"],
+      ["ret","  return cell[s.length][t.length];"],
+      [null,"}"],
+      [null,""],
+      [null,"function knapsack(w, v, cap) {"],
+      ["kstart","  const best = Array.from({ length: w.length + 1 }, () => new Array(cap + 1).fill(0));"],
+      [null,"  for (let i = 1; i <= w.length; i++)"],
+      [null,"    for (let c = 0; c <= cap; c++) {"],
+      ["kleave","      best[i][c] = best[i - 1][c];"],
+      [
+        "ktake",
+        "      if (w[i - 1] <= c) best[i][c] = Math.max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]]);"
+      ],
+      [null,"    }"],
+      ["kret","  return best[w.length][cap];"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Two words, one table",
+      "trace": [0,0],
+      "text": "The longest common subsequence (LCS) of STONE and TONES: letters in the same order in both, gaps allowed. Cell [i][j] is the LCS of the first i letters of STONE and the first j letters of TONES. Row 0 and column 0 are empty words: 0.",
+      "frames": [
+        {"line":"start","vars":[["s","STONE"],["t","TONES"]],"checks":0,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Match: up-left plus 1",
+      "trace": [1,12],
+      "text": "S only matches the last S: 1. Then T meets T: a match, so the cell is the cell up-left (without both letters) + 1. O meets O: up-left was 1, so 2. When the letters differ, the cell copies the larger of above and left.",
+      "frames": [
+        {"line":"skip","vars":[["s[i]","S"],["t[j]","T"],["cell",0]],"checks":1,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[1,1],"from":[[0,1],[1,0]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","S"],["t[j]","O"],["cell",0]],"checks":2,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[1,2],"from":[[0,2],[1,1]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","S"],["t[j]","N"],["cell",0]],"checks":3,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[1,3],"from":[[0,3],[1,2]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","S"],["t[j]","E"],["cell",0]],"checks":4,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[1,4],"from":[[0,4],[1,3]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"match","vars":[["s[i]","S"],["t[j]","S"],["cell",1]],"checks":5,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[1,5],"from":[[0,4]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"match","vars":[["s[i]","T"],["t[j]","T"],["cell",1]],"checks":6,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[2,1],"from":[[1,0]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","T"],["t[j]","O"],["cell",1]],"checks":7,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[2,2],"from":[[1,2],[2,1]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","T"],["t[j]","N"],["cell",1]],"checks":8,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[2,3],"from":[[1,3],[2,2]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","T"],["t[j]","E"],["cell",1]],"checks":9,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[2,4],"from":[[1,4],[2,3]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","T"],["t[j]","S"],["cell",1]],"checks":10,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[2,5],"from":[[1,5],[2,4]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","O"],["t[j]","T"],["cell",1]],"checks":11,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[3,1],"from":[[2,1],[3,0]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"match","vars":[["s[i]","O"],["t[j]","O"],["cell",2]],"checks":12,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[3,2],"from":[[2,1]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Fill to the corner",
+      "trace": [13,23],
+      "reveal": [24,26],
+      "text": "N matches N for 3 (T, O, N). The last row is E: E meets T, O and N with no match, keeping 1, 2 and 3. Next, E meets E.",
+      "guess": {
+        "question": "What is the LCS length of STONE and TONES?",
+        "options": ["3","4","5"],
+        "answer": 1,
+        "right": "Yes. E meets E: up-left 3 + 1 = 4, the letters T, O, N, E.",
+        "wrong": "E meets E, so up-left (3) + 1 = 4: T, O, N, E.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"skip","vars":[["s[i]","O"],["t[j]","N"],["cell",2]],"checks":13,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[3,3],"from":[[2,3],[3,2]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","O"],["t[j]","E"],["cell",2]],"checks":14,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[3,4],"from":[[2,4],[3,3]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","O"],["t[j]","S"],["cell",2]],"checks":15,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[3,5],"from":[[2,5],[3,4]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","N"],["t[j]","T"],["cell",1]],"checks":16,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,null,null,null,null],[0,null,null,null,null,null]],"cur":[4,1],"from":[[3,1],[4,0]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","N"],["t[j]","O"],["cell",2]],"checks":17,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,null,null,null],[0,null,null,null,null,null]],"cur":[4,2],"from":[[3,2],[4,1]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"match","vars":[["s[i]","N"],["t[j]","N"],["cell",3]],"checks":18,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,null,null],[0,null,null,null,null,null]],"cur":[4,3],"from":[[3,2]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","N"],["t[j]","E"],["cell",3]],"checks":19,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,null],[0,null,null,null,null,null]],"cur":[4,4],"from":[[3,4],[4,3]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","N"],["t[j]","S"],["cell",3]],"checks":20,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,null,null,null,null,null]],"cur":[4,5],"from":[[3,5],[4,4]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","E"],["t[j]","T"],["cell",1]],"checks":21,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,1,null,null,null,null]],"cur":[5,1],"from":[[4,1],[5,0]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","E"],["t[j]","O"],["cell",2]],"checks":22,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,1,2,null,null,null]],"cur":[5,2],"from":[[4,2],[5,1]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","E"],["t[j]","N"],["cell",3]],"checks":23,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,1,2,3,null,null]],"cur":[5,3],"from":[[4,3],[5,2]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]}
+      ],
+      "revealFrames": [
+        {"line":"match","vars":[["s[i]","E"],["t[j]","E"],["cell",4]],"checks":24,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,1,2,3,4,null]],"cur":[5,4],"from":[[4,3]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"skip","vars":[["s[i]","E"],["t[j]","S"],["cell",4]],"checks":25,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,1,2,3,4,4]],"cur":[5,5],"from":[[4,5],[5,4]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
+        {"line":"ret","vars":[["answer",4]],"checks":25,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,1,2,3,4,4]],"cur":[5,5],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Same table idea: a bag",
+      "run": "knap",
+      "trace": [0,5],
+      "text": "Knapsack: items weigh 1, 3 and 4 kg and are worth 15, 20 and 30; the bag holds 4 kg. Each item is taken once or not at all. Row i, column c: the best value from the first i items in a bag of size c. The 1 kg item fits every bag of 1 kg or more: 15.",
+      "frames": [
+        {"line":"kstart","vars":[["items",3],["capacity",4]],"checks":0,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"kleave","vars":[["capacity",0],["leave",0],["take","too heavy"],["best",0]],"checks":1,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,0],"from":[[0,0]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"ktake","vars":[["capacity",1],["leave",0],["take",15],["best",15]],"checks":2,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,1],"from":[[0,0]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"ktake","vars":[["capacity",2],["leave",0],["take",15],["best",15]],"checks":3,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,2],"from":[[0,1]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"ktake","vars":[["capacity",3],["leave",0],["take",15],["best",15]],"checks":4,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,3],"from":[[0,2]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"ktake","vars":[["capacity",4],["leave",0],["take",15],["best",15]],"checks":5,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,4],"from":[[0,3]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Leave it or take it",
+      "run": "knap",
+      "trace": [6,16],
+      "text": "Each cell: leave the item (the cell above) or take it (its value + the cell above, its weight to the left). The 3 kg item in the 4 kg bag: 20 + 15 = 35. The 4 kg item alone is worth only 30, so leaving it keeps 35. Best: 35.",
+      "frames": [
+        {"line":"kleave","vars":[["capacity",0],["leave",0],["take","too heavy"],["best",0]],"checks":6,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,null,null,null,null],[null,null,null,null,null]],"cur":[2,0],"from":[[1,0]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"kleave","vars":[["capacity",1],["leave",15],["take","too heavy"],["best",15]],"checks":7,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,null,null,null],[null,null,null,null,null]],"cur":[2,1],"from":[[1,1]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"kleave","vars":[["capacity",2],["leave",15],["take","too heavy"],["best",15]],"checks":8,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,15,null,null],[null,null,null,null,null]],"cur":[2,2],"from":[[1,2]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"ktake","vars":[["capacity",3],["leave",15],["take",20],["best",20]],"checks":9,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,15,20,null],[null,null,null,null,null]],"cur":[2,3],"from":[[1,0]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"ktake","vars":[["capacity",4],["leave",15],["take",35],["best",35]],"checks":10,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,15,20,35],[null,null,null,null,null]],"cur":[2,4],"from":[[1,1]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"kleave","vars":[["capacity",0],["leave",0],["take","too heavy"],["best",0]],"checks":11,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,15,20,35],[0,null,null,null,null]],"cur":[3,0],"from":[[2,0]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"kleave","vars":[["capacity",1],["leave",15],["take","too heavy"],["best",15]],"checks":12,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,15,20,35],[0,15,null,null,null]],"cur":[3,1],"from":[[2,1]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"kleave","vars":[["capacity",2],["leave",15],["take","too heavy"],["best",15]],"checks":13,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,15,20,35],[0,15,15,null,null]],"cur":[3,2],"from":[[2,2]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"kleave","vars":[["capacity",3],["leave",20],["take","too heavy"],["best",20]],"checks":14,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,15,20,35],[0,15,15,20,null]],"cur":[3,3],"from":[[2,3]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"kleave","vars":[["capacity",4],["leave",35],["take",30],["best",35]],"checks":15,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,15,20,35],[0,15,15,20,35]],"cur":[3,4],"from":[[2,4]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
+        {"line":"kret","vars":[["answer",35]],"checks":15,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,15,20,35],[0,15,15,20,35]],"cur":[3,4],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Rows times columns",
+      "trace": [26,26],
+      "race": {"n":1000,"mine":1000000,"other":1.0715086071862673e+304},
+      "text": "Two words of 1,000 letters fill 1,000,000 cells. Trying every subsequence of one word against the other is about 10 to the power 304 steps. Knapsack is the same: items times bag sizes, instead of 2 to the n picks.",
+      "where": [
+        "File compare and version control (which lines changed)",
+        "DNA and protein matching in biology labs",
+        "Packing a bag, budget or delivery van for the most value"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",4]],"checks":25,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,1,2,3,4,4]],"cur":[5,5],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: matching from above",
+      "run": "trap",
+      "trace": [0,7],
+      "text": "On a match the cell must come from up-left, without BOTH letters. Taking the cell above + 1 lets one letter of TO be used twice: the two Os of TOO both match the one O of TO, and the answer says 3, longer than TO itself.",
+      "bug": {
+        "key": "match",
+        "text": {
+          "plain": "  Same letter? cell = the cell above + 1",
+          "python": "            if s[i - 1] == t[j - 1]: cell[i][j] = cell[i - 1][j] + 1",
+          "java": "            if (s.charAt(i - 1) == t.charAt(j - 1)) cell[i][j] = cell[i - 1][j] + 1;",
+          "cpp": "            if (s[i - 1] == t[j - 1]) cell[i][j] = cell[i - 1][j] + 1;",
+          "javascript": "      if (s[i - 1] === t[j - 1]) cell[i][j] = cell[i - 1][j] + 1;"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["s","TOO"],["t","TO"]],"checks":0,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,null,null],[0,null,null],[0,null,null]],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]},
+        {"line":"match","vars":[["s[i]","T"],["t[j]","T"],["cell",1]],"checks":1,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,1,null],[0,null,null],[0,null,null]],"cur":[1,1],"from":[[0,1]],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]},
+        {"line":"skip","vars":[["s[i]","T"],["t[j]","O"],["cell",1]],"checks":2,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,1,1],[0,null,null],[0,null,null]],"cur":[1,2],"from":[[0,2],[1,1]],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]},
+        {"line":"skip","vars":[["s[i]","O"],["t[j]","T"],["cell",1]],"checks":3,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,1,1],[0,1,null],[0,null,null]],"cur":[2,1],"from":[[1,1],[2,0]],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]},
+        {"line":"match","vars":[["s[i]","O"],["t[j]","O"],["cell",2]],"checks":4,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,1,1],[0,1,2],[0,null,null]],"cur":[2,2],"from":[[1,2]],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]},
+        {"line":"skip","vars":[["s[i]","O"],["t[j]","T"],["cell",1]],"checks":5,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,1,1],[0,1,2],[0,1,null]],"cur":[3,1],"from":[[2,1],[3,0]],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]},
+        {"line":"match","vars":[["s[i]","O"],["t[j]","O"],["cell",3]],"checks":6,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,1,1],[0,1,2],[0,1,3]],"cur":[3,2],"from":[[2,2]],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]},
+        {"line":"ret","vars":[["answer",3]],"checks":6,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,1,1],[0,1,2],[0,1,3]],"cur":[3,2],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "LCS: match = up-left + 1, else the larger of above and left.",
+    "Knapsack: leave it (above) or take it (value + above, weight to the left).",
+    "2D DP: a cell per pair, rows times columns steps."
+  ],
+  "keyPoints": [
+    "2D DP: a table cell for each pair (a prefix of each word, or items and bag size).",
+    "LCS: same letters take the up-left cell + 1; different letters take the larger of above and left.",
+    "Knapsack: each cell is the better of leaving the item or taking it once.",
+    "Rows times columns steps, instead of trying every choice."
+  ],
+  "tryIt": {
+    "task": "Write lcs_length(a, b): the length of the longest common subsequence of two words (same order in both, gaps allowed). The starter has a classic bug.",
+    "fn": "lcs_length",
+    "params": [{"name":"a","type":"string"},{"name":"b","type":"string"}],
+    "returns": "long",
+    "tests": [[["STONE","TONES"],4],[["TOO","TO"],2],[["abc","def"],0]],
+    "hidden": [[["","abc"],0],[["abc","abc"],3],[["aab","ab"],2],[["abcde","ace"],3],[["banana","atana"],4]],
+    "starter": {
+      "python": "def lcs_length(a, b):\n    cell = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\n    for i in range(1, len(a) + 1):\n        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                cell[i][j] = cell[i - 1][j] + 1\n            else:\n                cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])\n    return cell[len(a)][len(b)]\n",
+      "javascript": "function lcsLength(a, b) {\n  const cell = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));\n  for (let i = 1; i <= a.length; i++) {\n    for (let j = 1; j <= b.length; j++) {\n      if (a[i - 1] === b[j - 1]) cell[i][j] = cell[i - 1][j] + 1;\n      else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n    }\n  }\n  return cell[a.length][b.length];\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long lcsLength(String a, String b) {\n        long[][] cell = new long[a.length() + 1][b.length() + 1];\n        for (int i = 1; i <= a.length(); i++) {\n            for (int j = 1; j <= b.length(); j++) {\n                if (a.charAt(i - 1) == b.charAt(j - 1)) cell[i][j] = cell[i - 1][j] + 1;\n                else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        return cell[a.length()][b.length()];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lcsLength(string a, string b) {\n        vector<vector<long long>> cell(a.size() + 1, vector<long long>(b.size() + 1, 0));\n        for (size_t i = 1; i <= a.size(); i++) {\n            for (size_t j = 1; j <= b.size(); j++) {\n                if (a[i - 1] == b[j - 1]) cell[i][j] = cell[i - 1][j] + 1;\n                else cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        return cell[a.size()][b.size()];\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def lcs_length(a, b):\n    cell = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\n    for i in range(1, len(a) + 1):\n        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                cell[i][j] = cell[i - 1][j - 1] + 1\n            else:\n                cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])\n    return cell[len(a)][len(b)]\n",
+      "javascript": "function lcsLength(a, b) {\n  const cell = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));\n  for (let i = 1; i <= a.length; i++) {\n    for (let j = 1; j <= b.length; j++) {\n      if (a[i - 1] === b[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;\n      else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n    }\n  }\n  return cell[a.length][b.length];\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long lcsLength(String a, String b) {\n        long[][] cell = new long[a.length() + 1][b.length() + 1];\n        for (int i = 1; i <= a.length(); i++) {\n            for (int j = 1; j <= b.length(); j++) {\n                if (a.charAt(i - 1) == b.charAt(j - 1)) cell[i][j] = cell[i - 1][j - 1] + 1;\n                else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        return cell[a.length()][b.length()];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lcsLength(string a, string b) {\n        vector<vector<long long>> cell(a.size() + 1, vector<long long>(b.size() + 1, 0));\n        for (size_t i = 1; i <= a.size(); i++) {\n            for (size_t j = 1; j <= b.size(); j++) {\n                if (a[i - 1] == b[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;\n                else cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        return cell[a.size()][b.size()];\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[1,5]},
+        "text": "On a match, use the cell up-left, cell[i - 1][j - 1], so neither letter is used twice. The cell above still contains letter b[j - 1]."
+      }
+    ],
+    "hint": "Trace \"TOO\" and \"TO\" by hand: the answer cannot be longer than \"TO\"."
+  },
+  "practice": ["dp-2d-bits-tries-e3","dp-2d-bits-tries-m1","dp-2d-bits-tries-m5"]
+}

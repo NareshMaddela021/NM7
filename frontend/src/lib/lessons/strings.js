@@ -3,6 +3,8 @@
 // they show only while Admin -> Settings -> "Show Telugu and Hindi" is on (off by default: everything is English). A
 // missing string falls back to English. Lesson text itself is lesson data (English for now).
 import { translate, useLang } from '../i18n';
+import { XL_STRINGS } from '../excel/strings';
+import { WEB_STRINGS } from './web/strings';
 import { AI_STRINGS } from './ai/strings';
 
 export const COURSE_STRINGS = {
@@ -14,6 +16,8 @@ export const COURSE_STRINGS = {
     'cx.hours': 'about {n} hours',
     'cx.continue': 'Continue',
     'cx.start': 'Start',
+    'cx.basicsFirst': 'New to coding? Programming basics comes first: short problems on input, loops, lists and functions. Only a suggestion: you can start this course right away.',
+    'cx.basicsGo': 'Open Programming basics',
     'cx.review': 'Review',
     'cx.next': 'Coming next',
     'cx.later': 'Later',
@@ -152,6 +156,22 @@ export const COURSE_STRINGS = {
     'dx.tally': '{d} of {n} tests passed',
     'dx.timeout': 'Your code took longer than 10 seconds and was stopped. Look for a loop that never ends.',
     'dx.loadfail': 'The code engine did not load. Check your connection and try again.',
+    'ax.tracker': 'Work done and values',
+    'ax.shortcut': 'Shortcut',
+    'ax.longWay': 'The long way',
+    'ax.aboutS': 'about {n} s',
+    'ax.same': 'Same answer both ways: {a}',
+    'ax.newWords': 'New words in this lesson',
+    'ax.subTry': '1 timed question',
+    'ax.practiseSub': 'Three nm7 Placement aptitude questions on this idea. Answer at least 1 right to finish the lesson.',
+    'ax.clock': '{s} of {m}',
+    'ax.overTime': 'Past {m}: in a real test you would move on and come back. Here, take your time.',
+    'ax.answer': 'Your answer',
+    'ax.check': 'Check',
+    'ax.right': 'Right',
+    'ax.notYet': 'Not yet',
+    'ax.took': 'You took {s}.',
+    'ax.working': 'The shortcut, step by step',
   },
   te: {
     'cx.title': 'కోర్సులు',
@@ -161,6 +181,8 @@ export const COURSE_STRINGS = {
     'cx.hours': 'సుమారు {n} గంటలు',
     'cx.continue': 'కొనసాగించండి',
     'cx.start': 'ప్రారంభించండి',
+    'cx.basicsFirst': 'కోడింగ్ కొత్తా? ముందు Programming basics: ఇన్‌పుట్, లూప్‌లు, లిస్ట్‌లు, ఫంక్షన్లపై చిన్న ప్రశ్నలు. ఇది సూచన మాత్రమే: ఈ కోర్సును ఇప్పుడే మొదలుపెట్టవచ్చు.',
+    'cx.basicsGo': 'Programming basics తెరవండి',
     'cx.review': 'మళ్లీ చూడండి',
     'cx.next': 'త్వరలో తదుపరి',
     'cx.later': 'తర్వాత',
@@ -282,6 +304,22 @@ export const COURSE_STRINGS = {
     'dx.tally': '{n} లో {d} టెస్టులు పాస్',
     'dx.timeout': 'మీ కోడ్‌కి 10 సెకన్ల కంటే ఎక్కువ పట్టింది, ఆపేశాం. ఎప్పటికీ ఆగని లూప్ ఉందేమో చూడండి.',
     'dx.loadfail': 'కోడ్ ఇంజిన్ లోడ్ కాలేదు. మీ కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి.',
+    'ax.tracker': 'చేసిన పని, విలువలు',
+    'ax.shortcut': 'షార్ట్\u200cకట్',
+    'ax.longWay': 'పొడవైన పద్ధతి',
+    'ax.aboutS': 'సుమారు {n} సె',
+    'ax.same': 'రెండు పద్ధతుల్లోనూ ఒకే జవాబు: {a}',
+    'ax.newWords': 'ఈ పాఠంలో కొత్త పదాలు',
+    'ax.subTry': '1 టైమ్డ్ ప్రశ్న',
+    'ax.practiseSub': 'ఈ ఆలోచనపై మూడు nm7 ప్లేస్\u200cమెంట్ ఆప్టిట్యూడ్ ప్రశ్నలు. పాఠం పూర్తి చేయడానికి కనీసం 1 సరిగ్గా జవాబివ్వండి.',
+    'ax.clock': '{m} లో {s}',
+    'ax.overTime': '{m} దాటింది: అసలు టెస్ట్\u200cలో ముందుకు వెళ్లి తర్వాత తిరిగి వస్తారు. ఇక్కడ మీ సమయం తీసుకోండి.',
+    'ax.answer': 'మీ జవాబు',
+    'ax.check': 'చెక్ చేయి',
+    'ax.right': 'సరైనది',
+    'ax.notYet': 'ఇంకా కాదు',
+    'ax.took': 'మీకు {s} పట్టింది.',
+    'ax.working': 'షార్ట్\u200cకట్, దశలవారీగా',
   },
   hi: {
     'cx.title': 'कोर्स',
@@ -291,6 +329,8 @@ export const COURSE_STRINGS = {
     'cx.hours': 'लगभग {n} घंटे',
     'cx.continue': 'जारी रखें',
     'cx.start': 'शुरू करें',
+    'cx.basicsFirst': 'कोडिंग में नए हैं? पहले Programming basics: इनपुट, लूप, लिस्ट और फ़ंक्शन पर छोटे सवाल। यह सिर्फ़ सुझाव है: आप यह कोर्स अभी शुरू कर सकते हैं।',
+    'cx.basicsGo': 'Programming basics खोलें',
     'cx.review': 'फिर से देखें',
     'cx.next': 'जल्द आ रहा है',
     'cx.later': 'बाद में',
@@ -412,9 +452,29 @@ export const COURSE_STRINGS = {
     'dx.tally': '{n} में से {d} टेस्ट पास',
     'dx.timeout': 'आपके कोड को 10 सेकंड से ज़्यादा लगे, इसलिए रोक दिया। कहीं कभी न रुकने वाला लूप तो नहीं?',
     'dx.loadfail': 'कोड इंजन लोड नहीं हुआ। अपना कनेक्शन देखकर फिर कोशिश करें।',
+    'ax.tracker': 'किया गया काम और मान',
+    'ax.shortcut': 'शॉर्टकट',
+    'ax.longWay': 'लंबा तरीका',
+    'ax.aboutS': 'लगभग {n} से',
+    'ax.same': 'दोनों तरीकों से एक ही जवाब: {a}',
+    'ax.newWords': 'इस पाठ के नए शब्द',
+    'ax.subTry': '1 समयबद्ध प्रश्न',
+    'ax.practiseSub': 'इस विचार पर nm7 प्लेसमेंट एप्टीट्यूड के तीन प्रश्न। पाठ पूरा करने के लिए कम से कम 1 का सही जवाब दें।',
+    'ax.clock': '{m} में से {s}',
+    'ax.overTime': '{m} पार: असली टेस्ट में आप आगे बढ़कर बाद में लौटते। यहां अपना समय लें।',
+    'ax.answer': 'आपका जवाब',
+    'ax.check': 'जांचें',
+    'ax.right': 'सही',
+    'ax.notYet': 'अभी नहीं',
+    'ax.took': 'आपको {s} लगे।',
+    'ax.working': 'शॉर्टकट, कदम दर कदम',
   },
 };
 
+// Excel for data analysts (E1): its words live in lib/excel/strings.js and are merged in here.
+for (const [lang, words] of Object.entries(XL_STRINGS)) COURSE_STRINGS[lang] = { ...COURSE_STRINGS[lang], ...words };
+// How the web works and APIs keeps its own words in web/strings.js (so its drafts touch only that file)
+for (const lang of Object.keys(WEB_STRINGS)) Object.assign(COURSE_STRINGS[lang], WEB_STRINGS[lang]);
 // AI basics for everyone keeps its words in lib/lessons/ai/strings.js
 for (const l of Object.keys(AI_STRINGS)) Object.assign(COURSE_STRINGS[l], AI_STRINGS[l]);
 

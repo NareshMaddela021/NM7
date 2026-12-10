@@ -1,0 +1,215 @@
+{
+  "id": "dsa-14-3",
+  "course": "dsa",
+  "chapter": 14,
+  "n": 3,
+  "title": "Merge intervals",
+  "minutes": 5,
+  "topic": "greedy",
+  "goal": "Join overlapping time ranges into as few ranges as possible: sort by start, then stretch or start a new range in one pass.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"mergeIntervals","input":{"items":[[8,10],[1,3],[15,18],[2,6],[16,17],[9,12]]}},
+    "trap": {"algo":"mergeIntervals","input":{"items":[[8,10],[1,3],[15,18],[2,6],[16,17],[9,12]]},"variant":"noMax"}
+  },
+  "race": {"mine":"Sort, then one pass","simple":"Compare every pair","unit":"checks","other":36},
+  "code": {
+    "plain": [
+      ["sort","Sort the intervals by START"],
+      [null,"For each interval (start, end):"],
+      ["merge","    start <= the last merged end? Overlap: last end = the BIGGER of the two ends"],
+      ["new","    Else start a new merged interval"],
+      ["ret","Give back the merged intervals"]
+    ],
+    "python": [
+      [null,"def merge(intervals):"],
+      ["sort","    intervals.sort(); out = []"],
+      [null,"    for start, end in intervals:"],
+      [null,"        if out and start <= out[-1][1]:"],
+      ["merge","            out[-1][1] = max(out[-1][1], end)"],
+      [null,"        else:"],
+      ["new","            out.append([start, end])"],
+      ["ret","    return out"]
+    ],
+    "java": [
+      [null,"List<long[]> merge(long[][] intervals) {"],
+      [
+        "sort",
+        "    Arrays.sort(intervals, (a, b) -> Long.compare(a[0], b[0])); List<long[]> out = new ArrayList<>();"
+      ],
+      [null,"    for (long[] iv : intervals) {"],
+      [null,"        if (!out.isEmpty() && iv[0] <= last(out)[1])"],
+      ["merge","            last(out)[1] = Math.max(last(out)[1], iv[1]);"],
+      [null,"        else"],
+      ["new","            out.add(iv);"],
+      [null,"    }"],
+      ["ret","    return out;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<vector<long long>> merge(vector<vector<long long>> intervals) {"],
+      ["sort","    sort(intervals.begin(), intervals.end()); vector<vector<long long>> out;"],
+      [null,"    for (auto& iv : intervals) {"],
+      [null,"        if (!out.empty() && iv[0] <= out.back()[1])"],
+      ["merge","            out.back()[1] = max(out.back()[1], iv[1]);"],
+      [null,"        else"],
+      ["new","            out.push_back(iv);"],
+      [null,"    }"],
+      ["ret","    return out;"],
+      [null,"}"]
+    ],
+    "javascript": [
+      [null,"function merge(intervals) {"],
+      ["sort","  intervals.sort((a, b) => a[0] - b[0]); const out = [];"],
+      [null,"  for (const [start, end] of intervals) {"],
+      [null,"    if (out.length && start <= out[out.length - 1][1])"],
+      ["merge","      out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);"],
+      [null,"    else"],
+      ["new","      out.push([start, end]);"],
+      [null,"  }"],
+      ["ret","  return out;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Sort first",
+      "trace": [0,0],
+      "text": "Six busy times, in no order. Join the ones that overlap. Sorted by start, an interval can only overlap the one just before it (or the merged range it is part of), so one pass is enough.",
+      "frames": [
+        {"line":"sort","vars":[["intervals",6]],"checks":0,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"]},{"kind":"array","name":"merged","items":[]}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Stretch or start new",
+      "trace": [1,2],
+      "text": "1-3 starts the first range. 2-6 starts at 2, inside 1-3 (2 <= 3): they overlap, so the range stretches to end at 6: 1-6.",
+      "frames": [
+        {"line":"new","vars":[["next","1-3"],["merged",1]],"checks":1,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"scan":0},{"kind":"array","name":"merged","items":["1-3"],"scan":0}]},
+        {"line":"merge","vars":[["next","2-6"],["merged into","1-6"]],"checks":2,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,0]],"scan":1},{"kind":"array","name":"merged","items":["1-6"],"scan":0}]}
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A gap starts a new range",
+      "trace": [3,4],
+      "text": "8-10 starts at 8, after 6 ends: a new range. 9-12 overlaps it and stretches it to 8-12.",
+      "frames": [
+        {"line":"new","vars":[["next","8-10"],["merged",2]],"checks":3,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,1]],"scan":2},{"kind":"array","name":"merged","items":["1-6","8-10"],"scan":1}]},
+        {"line":"merge","vars":[["next","9-12"],["merged into","8-12"]],"checks":4,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,2]],"scan":3},{"kind":"array","name":"merged","items":["1-6","8-12"],"scan":1}]}
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "One inside another",
+      "trace": [5,5],
+      "reveal": [6,7],
+      "text": "15-18 starts a third range. The last interval, 16-17, lies completely inside it.",
+      "guess": {
+        "question": "What does merge give back?",
+        "options": ["[1-6, 8-12, 15-18]","[1-6, 8-12, 15-17]","[1-6, 8-12, 15-18, 16-17]"],
+        "answer": 0,
+        "right": "Yes. The end stays the bigger of 18 and 17, so 15-18 is unchanged.",
+        "wrong": "16-17 overlaps 15-18, and the new end is max(18, 17) = 18: the range stays 15-18.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"new","vars":[["next","15-18"],["merged",3]],"checks":5,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,3]],"scan":4},{"kind":"array","name":"merged","items":["1-6","8-12","15-18"],"scan":2}]}
+      ],
+      "revealFrames": [
+        {"line":"merge","vars":[["next","16-17"],["merged into","15-18"]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,4]],"scan":5},{"kind":"array","name":"merged","items":["1-6","8-12","15-18"],"scan":2}]},
+        {"line":"ret","vars":[["answer",["1-6","8-12","15-18"]]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"]},{"kind":"array","name":"merged","items":["1-6","8-12","15-18"],"scan":2}]}
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Sorting does the hard part",
+      "trace": [7,7],
+      "race": {"n":1000000,"mine":21000000,"other":1000000000000},
+      "text": "After sorting (about 20 million steps for 1,000,000 intervals), each interval is looked at once. Comparing every pair again and again costs about n squared: a million million.",
+      "where": [
+        "Calendars: showing your busy times as blocks",
+        "Joining time slots of a video that were watched",
+        "Combining overlapping ranges of seats, IP addresses or pages"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",["1-6","8-12","15-18"]]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"]},{"kind":"array","name":"merged","items":["1-6","8-12","15-18"],"scan":2}]}
+      ]
+    },
+    {
+      "label": "trap",
+      "title": "Where students slip: the new end, not the bigger end",
+      "run": "trap",
+      "trace": [5,7],
+      "text": "If an overlap sets the end to the NEW interval's end, 16-17 cuts 15-18 down to 15-17, and time 17 to 18 is lost. An interval can sit inside the range; always keep the bigger end.",
+      "bug": {
+        "key": "merge",
+        "text": {
+          "plain": "    start <= the last merged end? Overlap: last end = the new end",
+          "python": "            out[-1][1] = end",
+          "java": "            last(out)[1] = iv[1];",
+          "cpp": "            out.back()[1] = iv[1];",
+          "javascript": "      out[out.length - 1][1] = end;"
+        }
+      },
+      "frames": [
+        {"line":"new","vars":[["next","15-18"],["merged",3]],"checks":5,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,3]],"scan":4},{"kind":"array","name":"merged","items":["1-6","8-12","15-18"],"scan":2}]},
+        {"line":"merge","vars":[["next","16-17"],["merged into","15-17"]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,4]],"scan":5},{"kind":"array","name":"merged","items":["1-6","8-12","15-17"],"scan":2}]},
+        {"line":"ret","vars":[["answer",["1-6","8-12","15-17"]]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"]},{"kind":"array","name":"merged","items":["1-6","8-12","15-17"],"scan":2}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Sort by start; then each interval overlaps only the last range.",
+    "Overlap: stretch the end to the bigger end.",
+    "No overlap: start a new range."
+  ],
+  "keyPoints": [
+    "Sort the intervals by start time first.",
+    "An interval overlaps when its start is at most the last merged end.",
+    "On overlap, keep the BIGGER end: it may sit inside.",
+    "Time is O(n log n) for the sort plus one pass."
+  ],
+  "tryIt": {
+    "task": "Write merge(intervals): each interval is [start, end]; join every overlapping pair (touching ends like [1, 2] and [2, 3] overlap) and return the merged intervals sorted by start. The starter has a classic bug.",
+    "fn": "merge",
+    "params": [{"name":"intervals","type":"long[][]"}],
+    "returns": "long[][]",
+    "tests": [
+      [[[[8,10],[1,3],[15,18],[2,6],[16,17],[9,12]]],[[1,6],[8,12],[15,18]]],
+      [[[[1,10],[2,3]]],[[1,10]]],
+      [[[[1,2],[2,3]]],[[1,3]]]
+    ],
+    "hidden": [
+      [[[]],[]],
+      [[[[5,5]]],[[5,5]]],
+      [[[[1,4],[0,2],[3,5]]],[[0,5]]],
+      [[[[1,2],[3,4]]],[[1,2],[3,4]]],
+      [[[[1,20],[2,3],[4,5]]],[[1,20]]]
+    ],
+    "starter": {
+      "python": "def merge(intervals):\n    out = []\n    for start, end in sorted(intervals):\n        if out and start <= out[-1][1]:\n            out[-1][1] = end\n        else:\n            out.append([start, end])\n    return out\n",
+      "javascript": "function merge(intervals) {\n  const out = [];\n  for (const [start, end] of [...intervals].sort((a, b) => a[0] - b[0] || a[1] - b[1])) {\n    const last = out[out.length - 1];\n    if (last && start <= last[1]) last[1] = end;\n    else out.push([start, end]);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[][] merge(long[][] intervals) {\n        long[][] order = intervals.clone();\n        Arrays.sort(order, (a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : order) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1]) {\n                long[] last = out.get(out.size() - 1);\n                last[1] = iv[1];\n            } else {\n                out.add(new long[]{iv[0], iv[1]});\n            }\n        }\n        return out.toArray(new long[0][]);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> merge(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1]) out.back()[1] = iv[1];\n            else out.push_back({iv[0], iv[1]});\n        }\n        return out;\n    }\n};\n"
+    },
+    "solution": {
+      "python": "def merge(intervals):\n    out = []\n    for start, end in sorted(intervals):\n        if out and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    return out\n",
+      "javascript": "function merge(intervals) {\n  const out = [];\n  for (const [start, end] of [...intervals].sort((a, b) => a[0] - b[0] || a[1] - b[1])) {\n    const last = out[out.length - 1];\n    if (last && start <= last[1]) last[1] = Math.max(last[1], end);\n    else out.push([start, end]);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[][] merge(long[][] intervals) {\n        long[][] order = intervals.clone();\n        Arrays.sort(order, (a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : order) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1]) {\n                long[] last = out.get(out.size() - 1);\n                last[1] = Math.max(last[1], iv[1]);\n            } else {\n                out.add(new long[]{iv[0], iv[1]});\n            }\n        }\n        return out.toArray(new long[0][]);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> merge(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1]) out.back()[1] = max(out.back()[1], iv[1]);\n            else out.push_back({iv[0], iv[1]});\n        }\n        return out;\n    }\n};\n"
+    },
+    "hints": [
+      {
+        "when": {"fails":[0,1,7]},
+        "text": "An interval can lie completely inside the last range, like [2, 3] inside [1, 10]. On an overlap keep the bigger end: max(last end, end)."
+      }
+    ],
+    "hint": "Trace [[1, 10], [2, 3]] by hand: what should the end be after the overlap?"
+  },
+  "practice": ["greedy-m4","greedy-e4","greedy-m10"]
+}

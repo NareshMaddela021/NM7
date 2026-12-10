@@ -10,7 +10,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ct } from '../../../lib/lessons/strings';
 import { record } from '../../../lib/lessons/dsa/recorders';
-import DsaScene, { Stage } from './DsaScene';
+import DsaScene, { Stage, raceNum } from './DsaScene';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { default: lesson } = await import('../../../content/courses/dsa/lessons/dsa-1-1.json');
@@ -102,5 +102,22 @@ describe('code panel, tracker and race bar', () => {
     draw(<DsaScene lesson={lesson} frame={trap.frames.at(-1)} step={trap} lang="python" onLang={() => {}} t={t} />);
     expect(host.querySelector('[data-bug]').textContent.trim()).toBe('answer = i');
     expect(q('dx-bugnote')).toBeTruthy();
+  });
+});
+
+describe('graphs with letters, weights and arrows (chapters 13 and 16)', () => {
+  it('a weighted graph shows each weight; a trie shows letters, arrows and end marks', () => {
+    const nodes = [{ id: 'A', x: 10, y: 50 }, { id: 'B', x: 50, y: 20 }, { id: 'C', x: 90, y: 50 }];
+    draw(<Stage frame={record({ algo: 'dijkstra', input: { nodes, edges: [['A', 'B', 4], ['B', 'C', 2]], start: 'A' } }).trace.at(-1)} />);
+    expect([...host.querySelectorAll('.dx-weight')].map((w) => w.textContent)).toEqual(['4', '2']);
+    draw(<Stage frame={record({ algo: 'trie', input: { words: ['ab'], find: 'ab' } }).trace.at(-1)} />);
+    expect([...host.querySelectorAll('.dx-tnode')].map((n) => n.firstChild.textContent)).toEqual(['*', 'a', 'b']);
+    expect(host.querySelectorAll('.dx-head').length).toBe(2);
+    expect(host.querySelector('.dx-tnode:last-child').dataset.st).toBe('scan');
+    expect(q('dx-graph').querySelector('figcaption').textContent).toBe('directed graph');
+  });
+  it('the race bar says "about 10^k" for counts too big to write out', () => {
+    expect(raceNum(1000000)).toBe('10,00,000');
+    expect(raceNum(1.4e209)).toBe('about 10^209');
   });
 });
