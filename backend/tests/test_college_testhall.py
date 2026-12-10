@@ -19,6 +19,7 @@ from app.core.time import IST, now
 from app.hire.vetting.trust import data_export
 from app.me.erase import erase_account
 from app.seek.mock import engine as E
+from app.trust.code.providers import same_output
 from tests.test_college_drives import students
 from tests.test_college_readiness import college
 from tests.test_orgs_phase2 import coordinator, second_org
@@ -181,7 +182,13 @@ async def test_each_student_own_paper_timing_late_answers_and_one_attempt(owner,
     r = await s0.post(f"/api/me/college-tests/{tid}/code", json={"section": 2, "index": 0, "language": "python",
                                                                  "code": "print(1)  # MOCK:PASSN=2"})  # fmt: skip
     assert r.status_code == 200, r.text
-    assert r.json()["passed"] == 2 and r.json()["kept"]
+    # the first 2 cases print the expected output; a later case whose expected output is empty (fizzbuzz has one)
+    # passes too, because the mock prints nothing for it. Count exactly, for whichever problem this paper drew.
+    row = await db[TEST_HALL_ATTEMPTS].find_one({"_id": f"{tid}:{uids[0]}"})
+    prob = await TH.load_problem(db, row["paper"][2]["items"][0]["p"])
+    cases = [*prob["samples"], *prob["hidden"]]
+    want = sum(1 for i, c in enumerate(cases) if i < 2 or same_output("", c["expected"]))
+    assert r.json()["passed"] == want and r.json()["kept"]
     # past the deadline: a late answer is refused and the server submits the test
     await db[TEST_HALL_ATTEMPTS].update_one({"_id": f"{tid}:{uids[0]}"},
                                             {"$set": {"deadline": now() - timedelta(seconds=10)}})  # fmt: skip

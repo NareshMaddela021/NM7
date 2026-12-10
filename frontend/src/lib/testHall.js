@@ -116,9 +116,9 @@ export function sheetFiles(head, rows, name = 'Results') {
   };
 }
 
-/** Save the results as <name>.xlsx in the browser. The zip writer (lib/excel/xlsx.js) loads only when asked. */
+/** Save the results as <name>.xlsx in the browser. The zip writer (lib/excel/zip.js) loads only when asked. */
 export async function saveResults(data) {
-  const { zip, XLSX_TYPE } = await import('./excel/xlsx.js');
+  const { zip, XLSX_TYPE } = await import('./excel/zip.js');
   const bytes = zip(sheetFiles(data.head, data.rows, 'Results'));
   const blob = new Blob([bytes], { type: XLSX_TYPE });
   const url = URL.createObjectURL(blob);
