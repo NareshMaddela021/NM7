@@ -41,8 +41,8 @@ describe('ATS check: an uploaded resume file', () => {
     expect(sectionFor('8+ relevant skills')).toBe('skills');
     expect(sectionFor('Education with dates')).toBe('edu');
     expect(sectionFor('ATS-safe layout')).toBe(null);
-    expect(builderLink('summary')).toBe('/builder?start=section&sec=summary');
-    expect(builderLink(null)).toBe('/builder?start=templates');
+    expect(builderLink('summary')).toBe('/me/builder?start=section&sec=summary');
+    expect(builderLink(null)).toBe('/me/builder?start=templates');
     expect(resumeNameOf('Kiran CV.pdf')).toBe('Kiran CV · from my file');
     expect(savedCheckLabel('', 'Kiran CV.pdf')).toBe('Saved check · Kiran CV.pdf');
     expect(savedCheckLabel('Acme', 'x'.repeat(200)).length).toBe(120);
