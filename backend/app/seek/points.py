@@ -277,7 +277,8 @@ async def on_mock(db, uid: str, a: dict[str, Any]) -> int:
         pct = (a.get("summary") or {}).get("pct")
         tabs = int((a.get("honesty") or {}).get("tab") or 0)
         meta = {"attempt": str(a.get("_id")), "pct": pct, "tabWarnings": tabs}
-        got = await award(db, uid, "mock", a["test_id"], P.mock_points(pct, tabs), a.get("finished_at"),
+        item = str(a["test_id"]).split("~")[0]  # a prep pack's section test counts as its pack's mock test
+        got = await award(db, uid, "mock", item, P.mock_points(pct, tabs), a.get("finished_at"),
                           per_day=True, meta=meta)  # fmt: skip
         await _after(db, uid, "mock", attempt=a)
         return got
