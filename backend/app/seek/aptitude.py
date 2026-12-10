@@ -72,6 +72,9 @@ TOPICS = (
     "cs-fundamentals",
     "ai-literacy",
 )
+# Aptitude, visually's course-only sets (frontend content/aptitude/extra/topics.json): same question format, answers
+# saved here like any other, but left out of the per-topic summary (Practice home counts the 26 topics' 2,700 only).
+COURSE_TOPICS = ("number-basics", "number-system", "test-strategy")  # test-strategy: A3 (chapter 10)
 QID = re.compile(r"^apt-([a-z0-9-]+)-[emh]([1-9]\d{0,2})$")
 KEEP_TRIES = 10
 KEEP_TESTS = 200
@@ -91,7 +94,7 @@ R.register(R.DataType("aptitude_tests", "Placement aptitude tests (your timed te
 
 def qid_topic(qid: str) -> str | None:
     m = QID.match(qid or "")
-    return m.group(1) if m and m.group(1) in TOPICS else None
+    return m.group(1) if m and (m.group(1) in TOPICS or m.group(1) in COURSE_TOPICS) else None
 
 
 def topic_of(qid: str) -> str:
@@ -102,7 +105,7 @@ def topic_of(qid: str) -> str:
 
 
 def _topic(topic: str) -> str:
-    if topic not in TOPICS:
+    if topic not in TOPICS and topic not in COURSE_TOPICS:
         raise ApiError(404, "not_found", "This topic isn't here.")
     return topic
 
@@ -157,7 +160,7 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid = auth.user.id
     rows = db[APTITUDE_ANSWERS].aggregate(
         [
-            {"$match": {"user_id": uid}},
+            {"$match": {"user_id": uid, "topic": {"$in": list(TOPICS)}}},
             {"$group": {"_id": "$topic", "tried": {"$sum": 1}, "solved": {"$sum": {"$cond": ["$solved", 1, 0]}}}},
         ]
     )

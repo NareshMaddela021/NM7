@@ -114,7 +114,7 @@ for (const [label, opts] of SIZES) {
       await backToAdmin(page);
       // the audit log has it: who, whom, why
       await page.goto('/admin/team');
-      await page.getByPlaceholder('e.g. settings.changed').fill('admin.view_as_user');
+      await page.getByPlaceholder('e.g. team.role_changed').fill('admin.view_as_user');
       await expect(page.getByRole('main')).toContainText(reason);
     });
   });

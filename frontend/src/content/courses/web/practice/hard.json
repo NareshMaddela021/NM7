@@ -1,0 +1,771 @@
+{
+ "level": "hard",
+ "_note": "API practice bank, Hard (W3). The words of each task; the server keeps the check and a right and a wrong request (backend app/practice_api/tasks/hard.json). start: what the tester holds at first.",
+ "tasks": [
+  {
+   "id": "api-h1",
+   "title": "Ask only if it changed",
+   "task": "Get job 1, then send the same request again with an If-None-Match header holding its ETag. The server should answer 304 Not Modified.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs/1",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Two Sends: copy the ETag from the first answer, then send it back in If-None-Match.",
+   "hints": [
+    {
+     "when": {
+      "failed": "requestHeaders"
+     },
+     "text": "304 means the copy you have is still right. Send the ETag back in a header named If-None-Match."
+    },
+    {
+     "when": {
+      "status": 200
+     },
+     "text": "The ETag did not match: copy it exactly, with W/ and the quotes."
+    }
+   ]
+  },
+  {
+   "id": "api-h2",
+   "title": "A list can be cached too",
+   "task": "Get the jobs in Pune (jobs?city=Pune), then ask again with If-None-Match so the server answers 304.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs?city=Pune",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Copy the ETag of the Pune list, not of another address.",
+   "hints": [
+    {
+     "when": {
+      "failed": "requestHeaders"
+     },
+     "text": "304 means the copy you have is still right. Send the ETag back in a header named If-None-Match."
+    },
+    {
+     "when": {
+      "status": 200
+     },
+     "text": "Each address has its own ETag. Copy the one from the jobs?city=Pune answer."
+    }
+   ]
+  },
+  {
+   "id": "api-h3",
+   "title": "An ETag that does not match",
+   "task": "Send GET /api/jobs/1 with If-None-Match set to the made-up value W/\"old\". The server must send the whole job again, with a new ETag.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs/1",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Add the header If-None-Match with the value W/\"old\".",
+   "hints": [
+    {
+     "when": {
+      "failed": "requestHeaders"
+     },
+     "text": "Add a header row: If-None-Match with the value W/\"old\"."
+    }
+   ]
+  },
+  {
+   "id": "api-h4",
+   "title": "Read the caching rule",
+   "task": "Get student 2 and check the Cache-Control header the server sends: the practice data must be checked before each use.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/students",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Ask for one student: /api/students/2.",
+   "hints": [
+    {
+     "when": {
+      "failed": "path"
+     },
+     "text": "That is every student. Ask for student 2 only."
+    },
+    {
+     "when": {
+      "status": 404
+     },
+     "text": "No such student in your sandbox. Press Reset, or use id 2."
+    }
+   ]
+  },
+  {
+   "id": "api-h5",
+   "title": "Two filters at once",
+   "task": "Get only the jobs in Hyderabad that need SQL, in one request.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs?city=Hyderabad",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Join two filters with &: jobs?city=Hyderabad&skill=SQL",
+   "hints": [
+    {
+     "when": {
+      "failed": "query"
+     },
+     "text": "Add the second filter after &: skill=SQL."
+    }
+   ]
+  },
+  {
+   "id": "api-h6",
+   "title": "The second page",
+   "task": "Show jobs 3 at a time. Get the second page.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs?limit=3",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Add page=2 next to limit=3.",
+   "hints": [
+    {
+     "when": {
+      "failed": "query"
+     },
+     "text": "Keep limit=3 and add &page=2."
+    }
+   ]
+  },
+  {
+   "id": "api-h7",
+   "title": "Version 2 wraps the list",
+   "task": "Ask the version 2 address for 2 jobs: /api/v2/jobs?limit=2. Its answer wraps the list with the page, the limit and the total.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs?limit=2",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Put v2 after /api: /api/v2/jobs?limit=2",
+   "hints": [
+    {
+     "when": {
+      "failed": "path"
+     },
+     "text": "The path should be /api/v2/jobs."
+    },
+    {
+     "when": {
+      "failed": "query"
+     },
+     "text": "Add ?limit=2."
+    }
+   ]
+  },
+  {
+   "id": "api-h8",
+   "title": "Best paid internship",
+   "task": "In one request, get only the internship with the highest salary.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs?type=internship",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Filter, sort and limit together: type=internship&sort=-salaryLpa&limit=1",
+   "hints": [
+    {
+     "when": {
+      "failed": "query"
+     },
+     "text": "Use sort=-salaryLpa (the minus means highest first) and limit=1."
+    }
+   ]
+  },
+  {
+   "id": "api-h9",
+   "title": "One request, not five",
+   "task": "Get every application of student 1 in a single request.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/applications/1",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "The student's own list lives at /api/students/1/applications.",
+   "hints": [
+    {
+     "when": {
+      "path": "^/api/applications/\\d+$"
+     },
+     "text": "That is one application. Ask for the student's whole list."
+    }
+   ]
+  },
+  {
+   "id": "api-h10",
+   "title": "Count without downloading",
+   "task": "Find how many jobs are in Hyderabad while downloading only one of them: the X-Total-Count header gives the count.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs?city=Hyderabad",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Add limit=1: the body has 1 job, X-Total-Count has them all.",
+   "hints": [
+    {
+     "when": {
+      "failed": "query"
+     },
+     "text": "Keep city=Hyderabad and add &limit=1."
+    }
+   ]
+  },
+  {
+   "id": "api-h11",
+   "title": "Log in to the practice API",
+   "task": "Log in as Asha: POST /api/login with her email asha@example.test and the practice password practice-pass. The answer holds a token.",
+   "start": {
+    "method": "POST",
+    "url": "https://practice.nm7.si/api/login",
+    "headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": "{\n  \"email\": \"asha@example.test\"\n}"
+   },
+   "hint": "Send both email and password in the JSON body.",
+   "hints": [
+    {
+     "when": {
+      "status": 401
+     },
+     "text": "Wrong email or password. The password is practice-pass, with a c."
+    },
+    {
+     "when": {
+      "status": 415
+     },
+     "text": "Keep the header Content-Type: application/json."
+    }
+   ]
+  },
+  {
+   "id": "api-h12",
+   "title": "Who am I?",
+   "task": "Ask GET /api/me as Asha. Send her token in the header Authorization: Bearer practice-token-1.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/me",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Header name Authorization, value Bearer practice-token-1.",
+   "hints": [
+    {
+     "when": {
+      "status": 401
+     },
+     "text": "401: send the token, with the word Bearer and a space before it."
+    }
+   ]
+  },
+  {
+   "id": "api-h13",
+   "title": "No token, no entry",
+   "task": "Send GET /api/me with no Authorization header and see the 401 answer and its WWW-Authenticate header.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/me",
+    "headers": [
+     {
+      "name": "Authorization",
+      "value": "Bearer practice-token-1"
+     }
+    ],
+    "body": ""
+   },
+   "hint": "Remove the Authorization header row.",
+   "hints": [
+    {
+     "when": {
+      "status": 200
+     },
+     "text": "With the token you are let in. Take the header out to see the refusal."
+    }
+   ]
+  },
+  {
+   "id": "api-h14",
+   "title": "A token that is not real",
+   "task": "Send GET /api/me with Authorization: Bearer practice-token-99. No student has id 99, so the server must refuse it.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/me",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Add the header Authorization with the value Bearer practice-token-99.",
+   "hints": [
+    {
+     "when": {
+      "failed": "requestHeaders"
+     },
+     "text": "Send the made-up token: Bearer practice-token-99."
+    }
+   ]
+  },
+  {
+   "id": "api-h15",
+   "title": "A wrong password",
+   "task": "Try to log in as Ravi (ravi@example.test) with the wrong password guess-123. A safe server answers 401 and does not say which part was wrong.",
+   "start": {
+    "method": "POST",
+    "url": "https://practice.nm7.si/api/login",
+    "headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": "{\n  \"email\": \"ravi@example.test\",\n  \"password\": \"practice-pass\"\n}"
+   },
+   "hint": "Change the password in the body to guess-123.",
+   "hints": [
+    {
+     "when": {
+      "status": 200
+     },
+     "text": "That password is right, so you were let in. Use the wrong one, guess-123."
+    }
+   ]
+  },
+  {
+   "id": "api-h16",
+   "title": "Say where you come from",
+   "task": "Get the jobs with the header a browser adds for a page on nm7.si: Origin: https://nm7.si",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Header name Origin, value https://nm7.si",
+   "hints": [
+    {
+     "when": {
+      "failed": "requestHeaders"
+     },
+     "text": "The value is https://nm7.si exactly: https, then the domain name."
+    }
+   ]
+  },
+  {
+   "id": "api-h17",
+   "title": "Text stays text",
+   "task": "Create a job titled <i>Weekend</i> support with company Helpdeskly and city Chennai. The server must keep the title exactly as typed.",
+   "start": {
+    "method": "POST",
+    "url": "https://practice.nm7.si/api/jobs",
+    "headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": "{\n  \"title\": \"Weekend support\",\n  \"company\": \"Helpdeskly\",\n  \"city\": \"Chennai\"\n}"
+   },
+   "hint": "Put the title in with the <i> and </i> marks, exactly.",
+   "hints": [
+    {
+     "when": {
+      "failed": "body"
+     },
+     "text": "The title must be exactly <i>Weekend</i> support."
+    }
+   ]
+  },
+  {
+   "id": "api-h18",
+   "title": "Change with PUT, not GET",
+   "task": "Shortlist application 2: PUT /api/applications/2 with all its fields (studentId 1, jobId 3, appliedOn 2026-11-05) and status shortlisted.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/applications/2",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Method PUT, with studentId, jobId, status and appliedOn in the body.",
+   "hints": [
+    {
+     "when": {
+      "method": "GET"
+     },
+     "text": "GET only reads. Changes use PUT, with the whole item in the body."
+    },
+    {
+     "when": {
+      "status": 422
+     },
+     "text": "A field is missing or wrong: studentId 1, jobId 3, status shortlisted."
+    }
+   ]
+  },
+  {
+   "id": "api-h19",
+   "title": "Delete for real",
+   "task": "Delete student 3, and make sure a GET afterwards finds nothing.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/students/3",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Method DELETE, address /api/students/3.",
+   "hints": [
+    {
+     "when": {
+      "method": "GET"
+     },
+     "text": "GET only reads. Pick DELETE."
+    },
+    {
+     "when": {
+      "status": 404
+     },
+     "text": "Student 3 is already gone. Press Reset."
+    }
+   ]
+  },
+  {
+   "id": "api-h20",
+   "title": "Which methods are allowed?",
+   "task": "Send POST to /api/jobs/1. It is not allowed there: read the 405 answer and its Allow header.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs/1",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Change only the method to POST.",
+   "hints": [
+    {
+     "when": {
+      "failed": "method"
+     },
+     "text": "Pick POST in the method box and keep the address /api/jobs/1."
+    }
+   ]
+  },
+  {
+   "id": "api-h21",
+   "title": "Fix it: 415",
+   "task": "This application is refused with 415. Fix the request so student 2 applies to job 4.",
+   "start": {
+    "method": "POST",
+    "url": "https://practice.nm7.si/api/applications",
+    "headers": [],
+    "body": "{\n  \"studentId\": 2,\n  \"jobId\": 4\n}"
+   },
+   "hint": "Add the header Content-Type: application/json.",
+   "hints": [
+    {
+     "when": {
+      "status": 415
+     },
+     "text": "415: the server can't tell what the data is. Add Content-Type: application/json."
+    }
+   ]
+  },
+  {
+   "id": "api-h22",
+   "title": "Fix it: a number in quotes",
+   "task": "This job is refused with 422 because salaryLpa is sent as text. Fix it so the job is created with salaryLpa 7.",
+   "start": {
+    "method": "POST",
+    "url": "https://practice.nm7.si/api/jobs",
+    "headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": "{\n  \"title\": \"Cloud intern\",\n  \"company\": \"Cloudkettle\",\n  \"city\": \"Pune\",\n  \"salaryLpa\": \"7\"\n}"
+   },
+   "hint": "A number has no quotes in JSON: \"salaryLpa\": 7",
+   "hints": [
+    {
+     "when": {
+      "status": 422
+     },
+     "text": "422: salaryLpa must be a number. Remove the quotes around 7."
+    }
+   ]
+  },
+  {
+   "id": "api-h23",
+   "title": "Fix it: a job that does not exist",
+   "task": "Student 4 wants to apply to the Data science intern job, which has id 6. The starter is refused with 422. Fix it.",
+   "start": {
+    "method": "POST",
+    "url": "https://practice.nm7.si/api/applications",
+    "headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": "{\n  \"studentId\": 4,\n  \"jobId\": 60\n}"
+   },
+   "hint": "Read the error: which id does not exist?",
+   "hints": [
+    {
+     "when": {
+      "status": 422
+     },
+     "text": "422: job 60 does not exist. The Data science intern job has id 6."
+    }
+   ]
+  },
+  {
+   "id": "api-h24",
+   "title": "Fix it: a version that is not there",
+   "task": "This request asks /api/v3/jobs and gets 404. Use version 2 and get 4 jobs on the first page.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/v3/jobs?limit=4",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Only v1 and v2 exist: /api/v2/jobs?limit=4",
+   "hints": [
+    {
+     "when": {
+      "status": 404
+     },
+     "text": "404: there is no v3. Change it to v2."
+    }
+   ]
+  },
+  {
+   "id": "api-h25",
+   "title": "Final-year students first",
+   "task": "Get the 2 students with the highest year, highest first, in one request.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/students?sort=year&limit=2",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "A minus before the field sorts highest first: sort=-year",
+   "hints": [
+    {
+     "when": {
+      "failed": "query"
+     },
+     "text": "Use sort=-year with limit=2."
+    }
+   ]
+  },
+  {
+   "id": "api-h26",
+   "title": "Still waiting for Asha",
+   "task": "Get only student 1's applications that still have the status applied, using two filters on /api/applications.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/applications?studentId=1",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Add &status=applied.",
+   "hints": [
+    {
+     "when": {
+      "failed": "query"
+     },
+     "text": "Keep studentId=1 and add &status=applied."
+    }
+   ]
+  },
+  {
+   "id": "api-h27",
+   "title": "PUT replaces everything",
+   "task": "Raise job 5's salaryLpa to 6 with PUT, keeping its title, company and city (Support engineer, Helpdeskly, Hyderabad). A PUT with only the salary is refused.",
+   "start": {
+    "method": "PUT",
+    "url": "https://practice.nm7.si/api/jobs/5",
+    "headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": "{\n  \"salaryLpa\": 6\n}"
+   },
+   "hint": "PUT sends the whole job: title, company, city and salaryLpa.",
+   "hints": [
+    {
+     "when": {
+      "status": 422
+     },
+     "text": "422: PUT replaces the whole job, so title, company and city are needed too."
+    }
+   ]
+  },
+  {
+   "id": "api-h28",
+   "title": "Follow the Location",
+   "task": "Create a student named Kiran Das (kiran@example.test), then GET the address the Location header of the answer gives.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/students/1",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Two steps: POST /api/students, then GET the path in Location.",
+   "hints": [
+    {
+     "when": {
+      "failed": "body"
+     },
+     "text": "That is another student. Create Kiran first, then GET the path from Location."
+    },
+    {
+     "when": {
+      "status": 404
+     },
+     "text": "Nobody has that id yet. Create the student first with POST /api/students."
+    }
+   ]
+  },
+  {
+   "id": "api-h29",
+   "title": "A change makes a new ETag",
+   "task": "Change job 3 so its salaryLpa is 10 (PUT with all its fields), then GET it with the old ETag W/\"862eed98f6f9a77c\" in If-None-Match. The job changed, so the answer is 200 with the new salary.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs/3",
+    "headers": [
+     {
+      "name": "If-None-Match",
+      "value": "W/\"862eed98f6f9a77c\""
+     }
+    ],
+    "body": ""
+   },
+   "hint": "First the PUT, then the GET with the old ETag.",
+   "hints": [
+    {
+     "when": {
+      "status": 304
+     },
+     "text": "304: job 3 has not changed yet. Change it with PUT first."
+    },
+    {
+     "when": {
+      "failed": "body"
+     },
+     "text": "The salary is not 10 yet. Send the PUT with salaryLpa 10 first."
+    },
+    {
+     "when": {
+      "failed": "requestHeaders"
+     },
+     "text": "Send the old ETag in If-None-Match."
+    }
+   ]
+  },
+  {
+   "id": "api-h30",
+   "title": "PUT keeps nothing you leave out",
+   "task": "Shortlist application 5 with PUT, and keep its date: studentId 3, jobId 1, status shortlisted, appliedOn 2026-11-09.",
+   "start": {
+    "method": "PUT",
+    "url": "https://practice.nm7.si/api/applications/5",
+    "headers": [
+     {
+      "name": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": "{\n  \"studentId\": 3,\n  \"jobId\": 1,\n  \"status\": \"shortlisted\"\n}"
+   },
+   "hint": "Leave out appliedOn and PUT sets the default date. Send it too.",
+   "hints": [
+    {
+     "when": {
+      "failed": "after"
+     },
+     "text": "The date changed: add \"appliedOn\": \"2026-11-09\" so PUT keeps it."
+    }
+   ]
+  },
+  {
+   "id": "api-h31",
+   "title": "Students, page 2",
+   "task": "Show students 3 at a time and get the second page.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/students?limit=3",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Add &page=2.",
+   "hints": [
+    {
+     "when": {
+      "failed": "query"
+     },
+     "text": "Keep limit=3 and add &page=2."
+    }
+   ]
+  },
+  {
+   "id": "api-h32",
+   "title": "Search and sort",
+   "task": "Find the jobs with developer in the title, lowest salary first.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs?q=developer",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Add &sort=salaryLpa.",
+   "hints": [
+    {
+     "when": {
+      "failed": "query"
+     },
+     "text": "Keep q=developer and add sort=salaryLpa (no minus: lowest first)."
+    }
+   ]
+  },
+  {
+   "id": "api-h33",
+   "title": "Fix it: an unknown filter",
+   "task": "This request uses a filter the server does not know and gets 400. Fix it to get the jobs in Pune.",
+   "start": {
+    "method": "GET",
+    "url": "https://practice.nm7.si/api/jobs?town=Pune",
+    "headers": [],
+    "body": ""
+   },
+   "hint": "Read the 400 message: the filter is called city.",
+   "hints": [
+    {
+     "when": {
+      "status": 400
+     },
+     "text": "400: town is not a filter here. Use city=Pune."
+    }
+   ]
+  }
+ ]
+}

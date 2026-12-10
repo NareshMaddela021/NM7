@@ -98,13 +98,14 @@ describe('the web course on the Courses pages', () => {
     expect(start.textContent).toMatch(/^Start: What the internet is/);
     expect(start.getAttribute('href')).toBe('/me/courses/web/web-0-1');
   });
-  it('lists the chapters from 0: chapters 0 to 3 open, the rest later', async () => {
+  it('lists the chapters from 0: all 10 chapters open', async () => {
     await show('/me/courses/web', '[data-testid="cx-ch-0"]');
     expect(host.querySelectorAll('.cx-chapter')).toHaveLength(10);
     expect(q('cx-ch-0').textContent).toContain('Starting from zero');
     expect(q('cx-ch-0-count').textContent).toBe('0 of 4');
     expect(q('cx-lesson-web-3-1').getAttribute('href')).toBe('/me/courses/web/web-3-1');
-    expect(q('cx-lesson-web-4-1')).toBeNull(); // chapter 4 comes in W2
+    expect(q('cx-lesson-web-6-5').getAttribute('href')).toBe('/me/courses/web/web-6-5'); // chapters 4 to 6 came in W2
+    expect(q('cx-lesson-web-9-5').getAttribute('href')).toBe('/me/courses/web/web-9-5'); // chapters 7 to 9 came in W3
   });
 });
 

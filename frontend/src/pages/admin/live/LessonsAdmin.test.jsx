@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Admin -> Practice -> Courses (nm7 Courses K3): the menu entry in the Practice group, completion and drop-off per
 // lesson, a lesson's preview with its edited words laid over the file, Hide (sent as hidden), and Save words (only the
-// changed word fields are sent; the SQL is never one of them). DSA, visually lessons too (D3). Fake numbers only.
+// changed word fields are sent; the SQL is never one of them). DSA, visually lessons too (D3), and web lessons (W3). Fake numbers only.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -24,6 +24,8 @@ vi.mock('../../../services/http', async (real) => {
           { id: 'sql-3-3', done: 6, avgTries: 3, dropOff: 40, hidden: false, edited: 1 },
         ] }, { id: 'dsa', planned: 83, students: 4, lessons: [
           { id: 'dsa-13-6', done: 3, avgTries: 2, dropOff: 25, hidden: false, edited: 0 },
+        ] }, { id: 'web', planned: 44, students: 2, lessons: [
+          { id: 'web-8-2', done: 2, avgTries: 1.5, dropOff: null, hidden: false, edited: 0 },
         ] }], overrides };
       }
       return {};
@@ -95,6 +97,16 @@ describe('Admin courses', () => {
     for (let i = 0; i < 50 && !$('ad-ls-preview'); i += 1) await flush();
     expect($('ad-ls-solution').textContent).toContain('def shortest');
     expect(document.querySelector('[data-testid="ad-ls-field-tryIt.solution"]')).toBeNull();
+  });
+
+  it('How the web works and APIs is listed too, and its preview shows the Try it request (W3)', async () => {
+    await show();
+    expect($('ad-ls-course-web').textContent).toContain('How the web works and APIs');
+    expect($('ad-ls-row-web-8-2').textContent).toContain('8.2 CORS');
+    await click($('ad-ls-open-web-8-2'));
+    for (let i = 0; i < 50 && !$('ad-ls-preview'); i += 1) await flush();
+    expect($('ad-ls-solution').textContent).toContain('GET https://practice.nm7.si/api/jobs');
+    expect($('ad-ls-solution').textContent).toContain('Origin: https://nm7.si');
   });
 
   it('changedText: only fields that differ from what is saved; the file\'s own words remove an override', () => {
