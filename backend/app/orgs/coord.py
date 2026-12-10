@@ -138,7 +138,7 @@ def check_request(scope: Any, method: str, path: str) -> None:
     sub = _ORG_PATH.sub("", path, count=1).rstrip("/")
     if scope.departments is not None and not DEPT_AREAS.match(sub):
         raise NOT_FOUND
-    perm = rule_for(method.upper(), sub)
+    perm = rule_for(method.upper(), sub) if scope.role == "coordinator" else None  # viewers: their role decides
     if perm:
         require(scope, perm)
 

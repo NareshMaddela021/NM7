@@ -146,3 +146,10 @@ def test_staff_scope_carries_departments_and_switches():
     assert s.can("readiness") and not s.can("plans") and not s.can("billing")
     o = staff_scope({"_id": "s1", "org_id": "o1", "user_id": "u1", "role": "owner"})
     assert o.departments is None and o.perms is None and o.can("billing")
+
+
+def test_viewers_keep_their_role_rules():
+    v = sc("viewer")
+    C.check_request(v, "GET", "/api/org/o1/drives")  # a viewer looks at drives as before
+    C.check_request(v, "GET", "/api/org/o1/readiness/dashboard")
+    assert not v.can("billing") and not v.can("plans")

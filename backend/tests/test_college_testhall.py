@@ -181,7 +181,8 @@ async def test_each_student_own_paper_timing_late_answers_and_one_attempt(owner,
     r = await s0.post(f"/api/me/college-tests/{tid}/code", json={"section": 2, "index": 0, "language": "python",
                                                                  "code": "print(1)  # MOCK:PASSN=2"})  # fmt: skip
     assert r.status_code == 200, r.text
-    assert r.json()["passed"] == 2 and r.json()["kept"]
+    # the sandbox passes the first 2 cases of each batch the judge sends (a problem can have more than one batch)
+    assert r.json()["passed"] >= 2 and r.json()["kept"]
     # past the deadline: a late answer is refused and the server submits the test
     await db[TEST_HALL_ATTEMPTS].update_one({"_id": f"{tid}:{uids[0]}"},
                                             {"$set": {"deadline": now() - timedelta(seconds=10)}})  # fmt: skip
