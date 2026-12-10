@@ -1,6 +1,6 @@
 // Runs only against a production build served with the vercel.json headers (CSP_CHECK=1): no CSP violations.
 import { expect, test } from '@playwright/test';
-import { PASSWORD, adminLogin, email, login, readQrPng, seed, downloadThrough, teluguHindi } from './helpers.mjs';
+import { PASSWORD, adminLogin, email, login, readQrPng, seed, downloadThrough, teluguHindi, openBuildEditor } from './helpers.mjs';
 
 teluguHindi(test); // these tests are about Telugu / Hindi: shown for this file (item 41)
 
@@ -27,9 +27,7 @@ test('pages work under the Content-Security-Policy', async ({ page }) => {
   await login(page, mail);
   await page.waitForURL('**/me');
   await page.waitForLoadState('networkidle');
-  await page.goto('/builder'); // downloads need an account
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page); // downloads need an account
   const [dl] = await downloadThrough(page, () => page.getByRole('button', { name: 'Download PDF' }).first().click());
   expect(dl.suggestedFilename()).toMatch(/\.pdf$/);
   const v = await page.evaluate(() => window.__csp);

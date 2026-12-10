@@ -57,11 +57,13 @@ PROBLEMS = [
       tests=["Asha\n", "Kiran\n", "Ravi\n"],
       hints=["in on a dictionary checks the keys.", "values() holds the ages, not the names."],
       mistake="Thinking in checks the values."),
-    P("fix", "Fix the set print", "This program should print the different letters of a word in alphabetical order, joined with no spaces. Its output order is not fixed. Fix it.",
-      'print("".join(sorted(set(input()))))',
-      starter='print("".join(set(input())))',
+    # The starter prints the set itself: braces and quotes never match, whatever order the set comes out in. (Joining
+    # the set without sorting could match by luck, since a set of strings has a new order on every run.)
+    P("fix", "Fix the set print", "This program should print the different letters of a word in alphabetical order, joined with no spaces. It prints the set itself, with braces, quotes and an order that is not fixed. Fix it.",
+      'letters = set(input())\nprint("".join(sorted(letters)))',
+      starter="letters = set(input())\nprint(letters)",
       tests=["banana\n", "hello\n", "abc\n"],
-      hints=["A set has no order.", "sorted() turns it into a sorted list."],
+      hints=["A set has no order; sorted() turns it into a sorted list.", '"".join() puts the letters together with no spaces.'],
       mistake="Thinking a set keeps the letters in the order they were added."),
     P("change", "Add a new key", "This program prints the stock dictionary. Change it to read an item and a number and add them (or replace the old number) before printing.",
       'stock = {"pens": 10, "books": 4}\nitem = input()\nn = int(input())\nstock[item] = n\nprint(stock)',

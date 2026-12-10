@@ -1,0 +1,270 @@
+{
+  "id": "git-6-3",
+  "course": "git",
+  "chapter": 6,
+  "n": 3,
+  "title": "git pull: get your team's work",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "github-basics",
+  "scene": "git",
+  "video": null,
+  "goal": "Bring a teammate's commits from GitHub into your branch with git pull, and see what git fetch does on its own.",
+  "newWords": [
+    "pull",
+    "git pull",
+    "git fetch"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\"",
+      "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+      "git commit -am \"Add contact line\"",
+      "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+      "git push -u origin main"
+    ],
+    "focus": "index.html",
+    "site": true,
+    "show": [
+      "cmd",
+      "graph",
+      "tracker",
+      "hub"
+    ],
+    "hub": {
+      "user": "asha",
+      "repos": [
+        {
+          "name": "portfolio",
+          "site": true
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A teammate pushes to GitHub",
+      "run": [
+        {
+          "hub": {
+            "do": "commit",
+            "repo": "asha/portfolio",
+            "branch": "main",
+            "by": "Ravi",
+            "msg": "Add projects page",
+            "files": {
+              "projects.html": "<h2>Projects</h2>\n<p>Library app: issue and return books</p>"
+            }
+          }
+        },
+        "git status"
+      ],
+      "text": "Ravi helps Asha with her portfolio. He pushes a commit that adds projects.html to main on Practice GitHub. Asha's folder does not know yet: git status still says she is up to date, because it only compares with what her computer last saw."
+    },
+    {
+      "label": "concept",
+      "title": "git fetch: download, change nothing",
+      "run": [
+        "git fetch",
+        "git status"
+      ],
+      "text": "git fetch downloads new commits from the remote without touching your files. Now origin/main in the graph is one commit ahead of main, and git status says so. projects.html is not in the folder yet."
+    },
+    {
+      "label": "guess",
+      "title": "What will git pull do?",
+      "run": [],
+      "text": "To pull is to get the new commits from the remote into your branch. Count the commits on main in the tracker first.",
+      "guess": {
+        "question": "Asha runs git pull. How many commits will her main have after it?",
+        "options": [
+          "2",
+          "3"
+        ],
+        "answer": 1,
+        "right": "Right: 3. git pull fetches and then merges origin/main into main. Here it is a fast-forward.",
+        "wrong": "It will have 3. git pull fetches and then merges origin/main into main. Here it is a fast-forward.",
+        "verify": {
+          "ask": "commits"
+        }
+      },
+      "revealRun": [
+        "git pull",
+        "ls"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Pull before you start",
+      "run": [
+        "git log --oneline"
+      ],
+      "text": "Ravi's commit is in Asha's history and projects.html is in her folder. Pulling first thing, before she edits, means she builds on the newest work and avoids clashes later.",
+      "where": [
+        "Teams: git pull every morning and before you start a branch, so you work on the newest main.",
+        "Two laptops: push from one, pull on the other, and both have the same project.",
+        "Interviews: \"What is the difference between git fetch and git pull?\" fetch only downloads; pull downloads and merges."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Pushing without pulling first",
+      "run": [
+        {
+          "hub": {
+            "do": "commit",
+            "repo": "asha/portfolio",
+            "branch": "main",
+            "by": "Ravi",
+            "msg": "Add second project",
+            "files": {
+              "projects.html": "<h2>Projects</h2>\n<p>Library app: issue and return books</p>\n<p>Quiz app: 20 questions a day</p>"
+            }
+          }
+        },
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>\n<p>Contact: message me on nm7</p>\n<p>Skills: Python, SQL, Git</p>"
+        },
+        "git commit -am \"Add skills line\"",
+        "git push",
+        "git pull",
+        "git push"
+      ],
+      "text": "Ravi pushed again while Asha was working. Her git push is rejected: Practice GitHub has a commit she does not have, and Git will not throw it away. The fix is in the message: git pull (here it makes a merge commit, since they changed different files), then git push.",
+      "allowError": true
+    }
+  ],
+  "recap": [
+    "git fetch downloads new commits but leaves your files alone.",
+    "git pull fetches and merges them into your branch.",
+    "A rejected push means: git pull first, then push again."
+  ],
+  "keyPoints": [
+    "Pull before you start work.",
+    "fetch only downloads; pull downloads and merges.",
+    "Never fear a rejected push: pull, then push."
+  ],
+  "tryIt": {
+    "text": "Ravi pushed a projects page to Asha's portfolio on Practice GitHub, and Asha has a new commit of her own that is not sent yet. Get Ravi's commit into her main, then send her work.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+      },
+      "focus": "index.html",
+      "site": true,
+      "hub": {
+        "user": "asha",
+        "repos": [
+          {
+            "name": "portfolio",
+            "site": true
+          }
+        ]
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+        "git commit -am \"Add contact line\"",
+        "git remote add origin https://practice.nm7.si/hub/asha/portfolio.git",
+        "git push -u origin main",
+        {
+          "hub": {
+            "do": "commit",
+            "repo": "asha/portfolio",
+            "branch": "main",
+            "by": "Ravi",
+            "msg": "Add projects page",
+            "files": {
+              "projects.html": "<h2>Projects</h2>\n<p>Library app: issue and return books</p>"
+            }
+          }
+        },
+        "echo \"<p>Skills: Python, SQL, Git</p>\" >> index.html",
+        "git commit -am \"Add skills line\""
+      ]
+    },
+    "goals": [
+      {
+        "text": "Get Ravi's projects page into your main",
+        "cmd": "git pull",
+        "check": {
+          "committed": "projects.html",
+          "branch": "main"
+        }
+      },
+      {
+        "text": "Send your work: main on Practice GitHub matches your main",
+        "cmd": "git push",
+        "check": {
+          "pushed": "main"
+        }
+      },
+      {
+        "text": "The live site shows your skills line",
+        "check": {
+          "site": "Skills"
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "rejected"
+        },
+        "text": "Rejected: Practice GitHub has Ravi's commit and you do not. Run git pull first, then git push."
+      },
+      {
+        "when": {
+          "check": {
+            "all": [
+              {
+                "committed": "projects.html",
+                "branch": "main"
+              },
+              {
+                "not": {
+                  "pushed": "main"
+                }
+              }
+            ]
+          }
+        },
+        "text": "Ravi's page is in. Now git push to send your work."
+      },
+      {
+        "when": {
+          "cmd": "^git fetch"
+        },
+        "text": "fetch downloaded Ravi's commit but did not merge it. Run git pull (or git merge origin/main)."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Start with git pull to get Ravi's commit."
+      }
+    ],
+    "hint": "git pull, then git push.",
+    "solution": [
+      "git pull",
+      "git push"
+    ],
+    "wrong": [
+      "git push"
+    ]
+  },
+  "practice": [
+    "git-m12",
+    "git-m13",
+    "git-m11"
+  ]
+}

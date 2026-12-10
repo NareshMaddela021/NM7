@@ -2,7 +2,7 @@
 // name, email and phone), even when this browser still holds an old draft filled with the sample; the old draft is
 // cleaned once; nothing of the sample reaches the server, the Job Profile or the browser draft. Desktop + 390 px phone.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, email, login, seed } from './helpers.mjs';
+import { API, PASSWORD, email, login, seed, openBuildEditor } from './helpers.mjs';
 
 const SIZES = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
 const SAMPLE_TEXT = ['sai-varsha-example', 'R. Raman', 'S. Lakshmi', '2003-05-15', 'Lakeview Institute', 'Northwind Retail', 'Sai Varsha', 'saivarsha@example.com', 'Volunteering at NSS', 'Quick learner', 'Python, SQL, Statistics', 'Power BI, Excel, Git', 'Sales Dashboard Revamp', 'Google Data Analytics'];
@@ -64,9 +64,7 @@ for (const [label, size] of SIZES) {
     test('a guest starts with an empty builder and the sample is never saved as their draft', async ({ page }) => {
       await page.goto('/old-home');
       await plantOldDraft(page);
-      await page.goto('/builder');
-      await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-      await page.reload();
+      await openBuildEditor(page);
       await expect(page.getByLabel('Full name')).toHaveValue('');
       await page.getByLabel('Full name').fill('Ravi Teja');
       await expect.poll(async () => (await drafts(page)).join('')).toContain('Ravi Teja');

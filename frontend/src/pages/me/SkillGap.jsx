@@ -70,7 +70,7 @@ export default function SkillGap({ m }) {
                   <div className="mcard mcard-ok mcard-tight" role="status" data-testid="gap-prove">
                     <span className="small">Nice work! We don’t add {i.name} to your resume by itself. Show it with something real:</span>
                     <span className="ml-actions">
-                      <Link className="btn btn-outline btn-sm" to="/builder?start=section&sec=proj">Add a project that uses it</Link>
+                      <Link className="btn btn-outline btn-sm" to="/me/builder?start=section&sec=proj">Add a project that uses it</Link>
                       <Link className="btn btn-outline btn-sm" to="/me/certificates">Add a certificate</Link>
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAsk(null)}>Later</button>
                     </span>

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { unzipSync, strFromU8 } from 'fflate';
-import { API, PASSWORD, email, login, seed, downloadThrough } from './helpers.mjs';
+import { API, PASSWORD, email, login, seed, downloadThrough, openBuildEditor } from './helpers.mjs';
 
 
 // [list key, sidebar name, entry name, first entry text, second entry text]
@@ -59,9 +59,7 @@ async function signInWithResume(page) {
 }
 
 async function openBuilder(page) {
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   // wait for the saved resume itself (a fresh browser first shows the account's empty one with the same name)
   await expect(page.getByRole('article', { name: 'Resume preview' })).toContainText('Acme Corp');
 }

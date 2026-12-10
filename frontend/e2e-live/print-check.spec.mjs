@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { unzipSync, strFromU8 } from 'fflate';
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, email, login, seed } from './helpers.mjs';
+import { API, PASSWORD, email, login, seed, openBuildEditor } from './helpers.mjs';
 import { noSideScroll } from './college.mjs';
 
 const SIZES = [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
@@ -32,9 +32,7 @@ async function signedIn(page, who) {
   expect(r.status).toBeLessThan(300);
 }
 async function openEditor(page) {
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(page.getByRole('article', { name: 'Resume preview' })).toBeVisible();
 }
 const dialog = (page) => page.getByRole('dialog', { name: 'Check before you download' });

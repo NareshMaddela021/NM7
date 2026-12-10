@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { AI_PLAYER, aiStates, benchAt, compile, factRight, markParts, roundRight, roundsPassed, sortResults, topWord } from './play';
 import REF from '../../../content/courses/ai/lessons/ai-2-1.json';
+import { LABELS } from '../labels';
 
 describe('predict frames', () => {
   const scene = { type: 'predict', text: 'The capital of India is', loop: true, rounds: [{ bars: [['New', 92], ['Delhi', 5], ['Mumbai', 2], ['a', 1]] }] };
@@ -85,8 +86,8 @@ describe('the reference lesson: Predicting the next word', () => {
       'Long answers are the same loop', 'Words before change the scores', "Where people slip: it predicts, it doesn't check",
       'Every chatbot works like this',
     ]);
-    expect(REF.steps.map((s) => s.label)).toEqual(['concept', 'concept', 'guess', 'result', 'result', 'concept', 'trap', 'concept']);
-    expect(AI_PLAYER.labels.trap).toBe('Common mistake'); // what the student sees on the trap step
+    expect(REF.steps.map((s) => s.label)).toEqual(['concept', 'concept', 'guess', 'result', 'result', 'concept', 'mistake', 'concept']);
+    expect(LABELS.mistake).toBe('Common mistake'); // what the student sees on that step
   });
   it('uses the plan\'s chances', () => {
     expect(REF.steps[1].scene.rounds[0].bars).toEqual([['New', 92], ['Delhi', 5], ['Mumbai', 2], ['a', 1]]);

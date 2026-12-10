@@ -417,9 +417,11 @@ describe('outside links and the allow-list', () => {
   });
   it('the allow-list holds every menu page and the deep pages, all real routes', () => {
     const app = readFileSync(fileURLToPath(new URL('../App.jsx', import.meta.url)), 'utf8');
-    const meRoutes = [...app.slice(app.indexOf('<Route path="/me" element={C(<MeLayout />)}>')).matchAll(/<Route path="([^"/][^"]*)"/g)].map((m) => m[1]).slice(0, 80);
+    const meStart = app.indexOf('<Route path="/me" element={C(<MeLayout />)}>');
+    const meBlock = app.slice(meStart, app.indexOf('\n        </Route>', meStart)); // the /me routes, however many
+    const meRoutes = [...meBlock.matchAll(/<Route path="([^"/][^"]*)"/g)].map((m) => m[1]);
     const routeOk = (path) => {
-      if (path === '/me' || path === '/jobs') return true;
+      if (path === '/me') return true;
       const rest = path.replace(/^\/me\//, '');
       return meRoutes.some((r) => new RegExp(`^${r.replace(/:[a-zA-Z]+/g, '[^/]+').replace(/\/\*$/, '(/.*)?')}$`).test(rest));
     };
@@ -435,10 +437,16 @@ describe('outside links and the allow-list', () => {
     expect(fromQuery('jobType=internship').jobType).toEqual(['internship']);
     expect(fromQuery('workType=remote').workType).toEqual(['remote']);
     expect(fromQuery('sort=match').sort).toBe('match'); // Jobs for you: best match first
-    for (const t of TARGETS.filter((x) => x.to.startsWith('/jobs?') && !['/jobs?sort=match', '/jobs?saved=1'].includes(x.to))) {
+    for (const t of TARGETS.filter((x) => x.to.startsWith('/me/find-jobs?') && !['/me/find-jobs?sort=match', '/me/find-jobs?saved=1'].includes(x.to))) {
       const s = fromQuery(t.to.split('?')[1]);
       expect(s.experience.length + s.jobType.length + s.workType.length, t.to).toBeGreaterThan(0);
     }
+  });
+  it('PR G: a shortcut saved with an old public jobs address is kept and opens inside the dashboard', () => {
+    expect(TARGETS.some((t) => t.to.startsWith('/jobs'))).toBe(false); // the list offers only the dashboard copies
+    const ex = extrasOf({ items: [{ key: 'x_fresh1', name: 'Fresher jobs', icon: 'search', to: '/jobs?experience=fresher', section: 'More' }] });
+    expect(ex.items[0].to).toBe('/me/find-jobs?experience=fresher');
+    expect(extrasOf({ items: [{ key: 'x_bad001', name: 'Odd jobs', icon: 'search', to: '/jobs?odd=1', section: 'More' }] }).items).toEqual([]);
   });
   it('a stored link that breaks the rules is dropped, never shown', () => {
     const ex = extrasOf({ items: [{ ...SHORT, key: 'x_bad001', to: 'javascript:alert(1)', external: true }, { ...SHORT, key: 'x_bad002', to: '/admin' }, SHORT] });

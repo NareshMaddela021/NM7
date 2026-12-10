@@ -113,6 +113,21 @@ test('public › no WhatsApp payment text and pay buttons say Payments coming so
 area('seeker', 'seeker', ME.map((s) => `/me${s ? `/${s}` : ''}`).concat(['/builder']), (p) => p, { allow: ['/api/me/offer', '/api/me/drive'] });
 area('student', 'student', STUDENT);
 area('student', 'easy', ['/me/simple']);
+// Courses, Try it: the code editor is visible and over 150 px tall on a SQL and a DSA lesson (it once collapsed to
+// 5 px on every lesson, hiding the starter query). Step through is marked done in this browser only so Try it opens.
+area('student', 'student', ['sql/sql-1-1', 'dsa/dsa-1-1'].map((l) => ({
+  title: `/me/courses/${l}: Try it editor is visible`,
+  run: async (page) => {
+    const { expect } = await import('@playwright/test');
+    await checkPage(page, `/me/courses/${l}`, { signedIn: true });
+    await page.evaluate((id) => { try { const k = 'nm7-lesson-steps-v1'; const m = JSON.parse(localStorage.getItem(k) || '{}'); m[id] = { ...m[id], watched: true }; localStorage.setItem(k, JSON.stringify(m)); } catch { /* blocked */ } }, l.split('/')[1]);
+    await page.reload();
+    await page.getByTestId('cx-part-try').click({ timeout: 30_000 });
+    const box = page.locator('.cx-try .pg-editor-box');
+    await expect(page.locator('.cx-try .pg-editor[data-state="ready"]')).toHaveCount(1, { timeout: 60_000 });
+    expect((await box.boundingBox())?.height || 0, `${l} Try it editor height`).toBeGreaterThan(150);
+  },
+})));
 area('company', 'company', ['/company', ...COMPANY_TABS.map((t) => ({
   title: `/company tab ${t}`,
   run: async (page) => {

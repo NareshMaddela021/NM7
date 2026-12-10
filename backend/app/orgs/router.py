@@ -220,6 +220,7 @@ ORG_ACTIONS = [
     "hiring_drive_invite", "hiring_drive_share", "hiring_drive_round", "hiring_drive_cancel", "hiring_drive_signin",
     "hiring_drive_post", "hiring_drive_list", "hiring_drive_view", "hiring_drive_stage", "hiring_drive_offer",
     "hiring_drive_opt_in", "hiring_drive_withdraw",
+    "test_hall_create", "test_hall_publish", "test_hall_extra_time", "test_hall_export", "test_hall_share",
 ]  # fmt: skip
 
 

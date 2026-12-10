@@ -4,7 +4,7 @@
 export const phoneTabs = (autoApplyOn) => ['home', autoApplyOn ? 'auto' : 'orders', 'resumes', 'jobs'];
 export const TAB_LABELS = {
   home: 'Home', orders: 'Orders', auto: 'Auto Apply', resumes: 'Resumes', templates: 'Templates', findjobs: 'Find jobs', jobs: 'Jobs', messages: 'Messages', profile: 'Profile',
-  roles: 'Roles', learn: 'Learning', practice: 'Practice', playground: 'Code', offercheck: 'Offers', feedback: 'Feedback',
+  roles: 'Roles', learn: 'Learning', practice: 'Practice', prep: 'Prep', playground: 'Code', offercheck: 'Offers', feedback: 'Feedback',
   programs: 'Projects', guidance: 'Guidance', progress: 'Progress', ats: 'ATS', covers: 'Covers', certificates: 'Certificates',
   integrations: 'Connect', hire: 'Join', skills: 'Skills', share: 'Share', groups: 'Groups', launch: 'Launch',
   payments: 'Payments', upgrade: 'Upgrade', settings: 'Settings', help: 'Help',

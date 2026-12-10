@@ -1,0 +1,218 @@
+{
+  "id": "git-5-1",
+  "course": "git",
+  "chapter": 5,
+  "n": 1,
+  "title": "Why conflicts happen",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "merge-conflicts",
+  "scene": "git",
+  "video": null,
+  "goal": "See why Git merges changes on different lines by itself but stops when two branches change the same line differently.",
+  "newWords": [
+    "conflict"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\"",
+      "git switch -c contact",
+      "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+      "git commit -am \"Add contact line\"",
+      "git switch main"
+    ],
+    "focus": "index.html",
+    "site": true
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Different lines: Git joins them",
+      "run": [
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy, web developer</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+        },
+        "git commit -am \"Add role to heading\"",
+        "git merge contact"
+      ],
+      "text": "The contact branch added a line at the end. On main, Asha changed the heading. The two changes sit on different lines, so git merge takes both and makes a merge commit on its own. Most merges are like this."
+    },
+    {
+      "label": "concept",
+      "title": "Now both change the same line",
+      "run": [
+        "git switch -c bio",
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy, web developer</h1>\n<p>Final year B.Tech, CSE, from Hyderabad</p>\n<p>Projects: Library app</p>\n<p>Contact: message me on nm7</p>"
+        },
+        "git commit -am \"Add city to bio\"",
+        "git switch main",
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy, web developer</h1>\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\n<p>Projects: Library app</p>\n<p>Contact: message me on nm7</p>"
+        },
+        "git commit -am \"Add CGPA to bio\""
+      ],
+      "text": "On a new branch bio, Asha adds her city to line 2. Back on main she adds her CGPA to the same line 2. Each version is fine alone, but they disagree about one line."
+    },
+    {
+      "label": "guess",
+      "title": "Will Git merge it alone?",
+      "run": [],
+      "text": "Both branches changed line 2, each in its own way. Think about what Git can know before you answer.",
+      "allowError": true,
+      "guess": {
+        "question": "Asha runs git merge bio. Does Git make the merge commit on its own this time?",
+        "options": [
+          "yes",
+          "no"
+        ],
+        "answer": 1,
+        "right": "Right. Git cannot know which line 2 Asha wants, so it stops without a merge commit and asks her.",
+        "wrong": "Not this time. Git cannot know which line 2 Asha wants, so it stops without a merge commit and asks her.",
+        "verify": {
+          "ask": "merge"
+        }
+      },
+      "revealRun": [
+        "git merge bio"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A merge conflict: Git asks you",
+      "run": [
+        "git status"
+      ],
+      "text": "This is a merge conflict: two branches changed the same lines differently, and Git will not guess. git status lists the file that needs Asha (index.html). Nothing is lost: both versions are still in the file, waiting for her choice.",
+      "where": [
+        "Teams hit conflicts every week: two people edit the same line of the same file on different branches.",
+        "Your own projects: you change a line on main while an older branch changed it too.",
+        "Interviews: \"What is a merge conflict and why does it happen?\" Two branches changed the same lines differently."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Committing in the middle of a conflict",
+      "run": [
+        "git commit -am \"Save everything\"",
+        "git merge --abort",
+        "git status"
+      ],
+      "text": "The common mistake is to panic and try to commit the half-merged file. Git refuses and says what to do. If you are not ready to fix it now, git merge --abort puts every file back as it was before the merge.",
+      "allowError": true
+    }
+  ],
+  "recap": [
+    "Changes on different lines merge by themselves.",
+    "When two branches change the same lines differently, Git stops with a conflict and asks you.",
+    "git status shows which files need you; git merge --abort goes back to before the merge."
+  ],
+  "keyPoints": [
+    "A conflict means two branches changed the same lines differently.",
+    "Git never guesses: it stops and asks you to choose.",
+    "git merge --abort is a safe way back if you are not ready."
+  ],
+  "tryIt": {
+    "text": "The branch bio already adds Asha's city to the bio line. Change the same line on main to add her CGPA and commit it, then merge bio and let Git show you the conflict.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "git switch -c bio",
+        "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, from Hyderabad</p>\\n<p>Projects: Library app</p>\" > index.html",
+        "git commit -am \"Add city to bio\"",
+        "git switch main"
+      ],
+      "focus": "index.html",
+      "site": true
+    },
+    "goals": [
+      {
+        "text": "Change the bio line on main to add 8.4 CGPA, and commit it",
+        "cmd": "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\\n<p>Projects: Library app</p>\" > index.html",
+        "check": {
+          "committed": "index.html",
+          "has": "CGPA",
+          "branch": "main"
+        }
+      },
+      {
+        "text": "Merge bio into main and let Git stop on the conflict",
+        "cmd": "git merge bio",
+        "check": {
+          "merging": true
+        }
+      },
+      {
+        "text": "Check which file needs you",
+        "cmd": "git status",
+        "check": {
+          "ran": "^git status\\s*$"
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "dirty"
+        },
+        "text": "Commit your change on main first (git commit -am \"Add CGPA to bio\"), then merge."
+      },
+      {
+        "when": {
+          "check": {
+            "all": [
+              {
+                "merged": "bio"
+              },
+              {
+                "merging": false
+              }
+            ]
+          }
+        },
+        "text": "Git simply moved main up to bio: main had no change of its own on that line. Press Reset, change the bio line on main and commit it first, then merge."
+      },
+      {
+        "when": {
+          "code": "nothing-staged"
+        },
+        "text": "Stage it first, or use git commit -am to stage and commit in one go."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Start on main: write the bio line with 8.4 CGPA into index.html and commit it."
+      }
+    ],
+    "hint": "Commit on main first, then git merge bio, then git status.",
+    "solution": [
+      "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech, CSE, 8.4 CGPA</p>\\n<p>Projects: Library app</p>\" > index.html",
+      "git commit -am \"Add CGPA to bio\"",
+      "git merge bio",
+      "git status"
+    ],
+    "wrong": [
+      "git merge bio",
+      "git status"
+    ]
+  },
+  "practice": [
+    "git-m1",
+    "git-m2",
+    "git-m3"
+  ]
+}

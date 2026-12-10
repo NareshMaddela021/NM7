@@ -341,12 +341,42 @@ def _problem(p: dict[str, Any], kind: str) -> dict[str, Any]:
             "lang": SQL_LANG if kind == "sql" else None, "code": "", "result": None}  # fmt: skip
 
 
-def new_attempt(test_id: str, user_id: str, at: datetime, rand: random.Random) -> dict[str, Any]:
-    """A new attempt with its questions picked and the first section (or block) started at `at`."""
+def new_attempt(
+    test_id: str,
+    user_id: str,
+    at: datetime,
+    rand: random.Random,
+    test: dict[str, Any] | None = None,
+    avoid: frozenset[str] = frozenset(),
+) -> dict[str, Any]:
+    """A new attempt with its questions picked and the first section (or block) started at `at`. test: a test that
+    is not in the catalog (a company prep pack's mock, app/prep/rules.mock_test); avoid: question and problem ids to
+    leave out (a pack's second full mock leaves out the first one's), used only while the bank can still fill every
+    section without them."""
+    if avoid:
+        tried = _new_attempt(test_id, user_id, at, rand, test, set(avoid))
+        if _full(tried, test or test_of(test_id)):
+            return tried
+    return _new_attempt(test_id, user_id, at, rand, test, set())
+
+
+def _full(a: dict[str, Any], t: dict[str, Any]) -> bool:
+    """Every section of the attempt got all its questions and problems."""
+    want = {s["id"]: section_count(s) for s in live_sections(t)}
+    for sec in a["sections"]:
+        if sec["kind"] == ESSAY:
+            continue
+        n = len(sec.get("items") or sec.get("problems") or [])
+        if n < want.get(sec["id"], 0):
+            return False
+    return True
+
+
+def _new_attempt(test_id: str, user_id: str, at: datetime, rand: random.Random, test: dict[str, Any] | None,
+                 used: set[str]) -> dict[str, Any]:  # fmt: skip
     at = whole_ms(at)
-    t = test_of(test_id)
+    t = test or test_of(test_id)
     b = bank()
-    used: set[str] = set()
     sections = []
     for s in live_sections(t):
         sec: dict[str, Any] = {

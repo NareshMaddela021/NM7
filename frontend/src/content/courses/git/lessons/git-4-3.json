@@ -1,0 +1,221 @@
+{
+  "id": "git-4-3",
+  "course": "git",
+  "chapter": 4,
+  "n": 3,
+  "title": "Merge: bring your work back into main",
+  "minutes": 6,
+  "level": "beginner",
+  "topic": "branches",
+  "scene": "git",
+  "video": null,
+  "goal": "Merge a finished branch into main, tell a fast-forward from a merge commit, and delete the branch after.",
+  "newWords": [
+    "merge",
+    "fast-forward",
+    "merge commit"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add home page\"",
+      "echo \"<p>Projects: Library app</p>\" >> index.html",
+      "git commit -am \"Add projects line\"",
+      "git switch -c contact",
+      "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+      "git commit -am \"Add contact section\"",
+      "git switch main"
+    ],
+    "focus": "index.html",
+    "site": true
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A finished branch",
+      "run": [
+        "git branch"
+      ],
+      "text": "contact has one commit that main does not have: the contact section. It is finished, and Asha wants it on main, which means on her live site."
+    },
+    {
+      "label": "concept",
+      "title": "git merge brings it in",
+      "run": [
+        "git merge contact"
+      ],
+      "text": "To merge is to bring the commits of one branch into another. Standing on main, git merge contact brings them in. main had no new commits, so Git did a fast-forward: it just moved main up to the branch's newest commit. The live site now shows the contact section."
+    },
+    {
+      "label": "guess",
+      "title": "When main moved on",
+      "run": [
+        "git switch -c skills",
+        "echo \"<h1>Skills</h1>\" > skills.html",
+        "git add skills.html",
+        "git commit -m \"Add skills page\"",
+        "git switch main",
+        "echo \"<p>City: Hyderabad</p>\" >> index.html",
+        "git commit -am \"Add city line\""
+      ],
+      "text": "Asha makes a skills page on a branch called skills. Meanwhile she commits a city line on main. Both lines now have a new commit, and she merges skills into main.",
+      "guess": {
+        "question": "Is the newest commit on main a merge commit?",
+        "options": [
+          "yes",
+          "no"
+        ],
+        "answer": 0,
+        "right": "Yes. Both lines had new commits, so Git made a merge commit with two parents that joins them. No fast-forward was possible.",
+        "wrong": "It is a merge commit. Both lines had new commits, so Git could not just move main up: it made a commit with two parents that joins them.",
+        "verify": {
+          "ask": "merge"
+        }
+      },
+      "revealRun": [
+        "git merge skills"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Clean up the branches",
+      "run": [
+        "git branch -d contact",
+        "git branch -d skills",
+        "git branch"
+      ],
+      "text": "A merged branch has done its job. git branch -d contact deletes the name; its commits stay on main. Only main is left, and the live site shows everything.",
+      "where": [
+        "Teams merge each finished branch into main, then delete it.",
+        "Your projects: one branch per feature, merged when it works.",
+        "Interviews: \"What is a fast-forward merge?\" main had no new commits, so Git just moved main up to the branch."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Merging from the wrong branch",
+      "run": [
+        "git switch -c footer",
+        "git switch main"
+      ],
+      "text": "git merge brings the named branch into the branch you are on. To get contact into main, you stand on main and type git merge contact. On contact, git merge main does the opposite and main stays as it was. Check the HEAD tag first."
+    }
+  ],
+  "recap": [
+    "git merge name brings that branch into the branch you are on.",
+    "If main had no new commits, the merge is a fast-forward; if both moved, Git makes a merge commit with two parents.",
+    "Delete a merged branch with git branch -d name."
+  ],
+  "keyPoints": [
+    "Stand on main, then git merge the branch.",
+    "Fast-forward: main just moves up. Merge commit: two lines joined.",
+    "The live site changes only when the work reaches main."
+  ],
+  "tryIt": {
+    "text": "Asha has two finished branches, contact and skills. Merge both into main so her live site gets the contact line and the skills page.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "echo \"<p>Projects: Library app</p>\" >> index.html",
+        "git commit -am \"Add projects line\"",
+        "git switch -c contact",
+        "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+        "git commit -am \"Add contact line\"",
+        "git switch main",
+        "git switch -c skills",
+        "echo \"<h1>Skills</h1>\" > skills.html",
+        "git add skills.html",
+        "git commit -m \"Add skills page\"",
+        "git switch main"
+      ],
+      "focus": "index.html",
+      "site": true
+    },
+    "goals": [
+      {
+        "text": "Merge contact into main",
+        "cmd": "git merge contact",
+        "check": {
+          "merged": "contact",
+          "into": "main"
+        }
+      },
+      {
+        "text": "Merge skills into main",
+        "cmd": "git merge skills",
+        "check": {
+          "merged": "skills",
+          "into": "main"
+        }
+      },
+      {
+        "text": "main has the contact line and the skills page",
+        "check": {
+          "all": [
+            {
+              "committed": "index.html",
+              "has": "Contact",
+              "branch": "main"
+            },
+            {
+              "committed": "skills.html",
+              "branch": "main"
+            }
+          ]
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "self-merge"
+        },
+        "text": "You cannot merge a branch into itself. Stand on main (git switch main), then git merge the branch."
+      },
+      {
+        "when": {
+          "check": {
+            "not": {
+              "on": "main"
+            }
+          }
+        },
+        "text": "You are not on main. git merge brings a branch into the one you are on, so switch to main first."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "On main, type git merge contact."
+      },
+      {
+        "when": {
+          "goal": 1
+        },
+        "text": "contact is in. Now git merge skills: main moved on, so Git makes a merge commit."
+      }
+    ],
+    "hint": "Stay on main and git merge each branch.",
+    "solution": [
+      "git merge contact",
+      "git merge skills"
+    ],
+    "wrong": [
+      "git merge contact"
+    ]
+  },
+  "practice": [
+    "git-e23",
+    "git-e24",
+    "git-e25"
+  ]
+}

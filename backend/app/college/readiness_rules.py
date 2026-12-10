@@ -3,8 +3,9 @@ records and calls these; the tests run them with made-up data.
 
 Five skills, each 0-100, from records Nm7 already keeps (nothing new is asked of the student):
   aptitude   aptitude practice answers (right the first time 100, right later 50, not yet 0), timed aptitude tests
-             (% right), mock company tests (the finished score %), Aptitude course chapter quizzes (best of 5) and
-             Aptitude Sprint contests
+             (% right), mock company tests (the finished score %), Aptitude course chapter quizzes (best of 5),
+             Aptitude Sprint contests and the college's own test hall tests (their aptitude sections; coding and SQL
+             sections count for coding and SQL)
   coding     coding practice problems (solved 100, tried 20), Programming basics problems (solved 100, or 60 when the
              solution was opened first; tried 20), DSA course chapter quizzes and coding contests (Weekly Coding
              Contest, Beginner Contest, college contests)
@@ -65,14 +66,15 @@ FULL_UNITS = {k: 4 * v for k, v in MIN_UNITS.items()}
 
 SOURCE_WEIGHTS: dict[str, dict[str, float]] = {
     "aptitude": {"aptitude_practice": 1.0, "aptitude_tests": 1.0, "mock_tests": 1.5, "aptitude_quizzes": 1.0,
-                 "aptitude_contests": 1.0},
-    "coding": {"coding_practice": 1.5, "basics_practice": 1.0, "dsa_quizzes": 1.0, "coding_contests": 1.0},
-    "sql": {"sql_practice": 1.5, "sql_quizzes": 1.0, "sql_contests": 1.0},
+                 "aptitude_contests": 1.0, "college_tests": 1.5},
+    "coding": {"coding_practice": 1.5, "basics_practice": 1.0, "dsa_quizzes": 1.0, "coding_contests": 1.0,
+               "college_tests": 1.5},
+    "sql": {"sql_practice": 1.5, "sql_quizzes": 1.0, "sql_contests": 1.0, "college_tests": 1.5},
     "resume": {"ats": 2.0, "job_profile": 1.0, "linkedin": 1.0},
     "interview": {"interview_practice": 1.5, "skill_checks": 1.5, "interview_reviews": 0.5},
 }  # fmt: skip
 UNITS = {"answer": 1.0, "problem": 1.0, "test": 3.0, "mock": 5.0, "quiz": 2.0, "contest": 5.0, "skill_check": 3.0,
-         "review": 1.0, "state": 1.0}  # fmt: skip
+         "review": 1.0, "state": 1.0, "college_test": 5.0}  # fmt: skip
 
 SOLVED, TRIED, SAW_SOLUTION = 100.0, 20.0, 60.0
 CONTEST_BASE, CONTEST_RANK = 40.0, 60.0
@@ -219,6 +221,22 @@ def mock_items(docs: list[dict[str, Any]]) -> list[Item]:
         pct = (d.get("summary") or {}).get("pct")
         if d.get("status") == "finished" and isinstance(pct, int | float) and not isinstance(pct, bool):
             out.append(Item(float(pct), _dt(d.get("finished_at") or d.get("created_at")), UNITS["mock"]))
+    return out
+
+
+def college_test_items(docs: list[dict[str, Any]], skill: str) -> list[Item]:
+    """College test hall attempts (PR T): the % of the marks in the sections of this skill (quant, logical, verbal,
+    data interpretation and technical MCQs count for aptitude; coding and SQL for their own skill), worth a mock
+    test."""
+    out = []
+    for d in docs:
+        acc = [0, 0]
+        for s in (d.get("result") or {}).get("sections") or []:
+            if s.get("skill") == skill:
+                acc[0] += int(s.get("score") or 0)
+                acc[1] += int(s.get("max") or 0)
+        if acc[1] > 0:
+            out.append(Item(100.0 * acc[0] / acc[1], _dt(d.get("finished_at")), UNITS["college_test"]))
     return out
 
 

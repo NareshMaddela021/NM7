@@ -1,13 +1,11 @@
 // The same resume open in two tabs: after one tab saves, the other tab's save is refused (409) — it no longer stays
 // on "Not saved yet — retrying" but asks "Use latest" / "Keep mine", and each does what it says.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, email, login, seed } from './helpers.mjs';
+import { API, PASSWORD, email, login, seed, openBuildEditor } from './helpers.mjs';
 
 const status = (p) => p.getByTestId('save-status');
 async function openBuilder(p) {
-  await p.goto('/builder');
-  await p.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await p.reload();
+  await openBuildEditor(p);
   await expect(status(p)).toHaveText('All changes saved', { timeout: 15_000 });
 }
 const serverName = (p) => p.evaluate(async (base) => {

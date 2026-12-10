@@ -27,12 +27,14 @@ import { LIVE, useAuth } from '../../lib/auth';
 import ResumeCard from '../start/ResumeCard';
 import { stageCount, useBoardSaved } from './savedJobs'; // profile setup P1: "Pick up where you left off"
 import DailyChip from './practice/DailyChip'; // Daily practice: "Today's set: N/5"
+import HomeCourseSkeleton from './courses/HomeCourseSkeleton'; // the course card's skeleton while its chunk and progress load
 
 const Understood = lazy(() => import('../start/Understood')); // Batch P1b: "What Nm7 understood", until closed
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // profile setup P2: the checklist, its own chunk
 const CollegeAutoApplyCard = lazy(() => import('./CollegeAutoApplyCard')); // a college's default: Auto Apply (approve each) + skill checks
 const FirstPick = lazy(() => import('../../components/FirstPick')); // Auto Apply 2.0: the best job and its kit, own chunk
 const ActivityCard = lazy(() => import('./ActivityCard')); // practice points: stats and the activity grid, own chunk
+const TestHallCard = lazy(() => import('./TestHallCard')); // PR T: tests from my college's test hall, own chunk
 const ReadinessCard = lazy(() => import('./ReadinessCard')); // Plan C: My readiness (what my college sees, if I share), own chunk
 const HiringDrivesCard = lazy(() => import('./HiringDrivesCard')); // PR H: campus hiring drives I can opt in to, own chunk
 const ContinueCourse = lazy(() => import('./courses/LessonLinks')); // nm7 Courses: "Start the SQL course", then "Continue your course", own chunk
@@ -144,7 +146,7 @@ export default function MeHome() {
   const first = me.account.name.split(' ')[0];
   const { photo } = useProfilePhoto();
   const followUps = me.apps.filter((a) => a.status === 'applied' && Date.now() - a.date > 7 * 864e5 && !a.followed);
-  const edit = () => { openInBuilder(r.id); nav('/builder', { state: { open: 'build' } }); };
+  const edit = () => { openInBuilder(r.id); nav('/me/builder', { state: { open: 'build' } }); };
   const jp = useJobProfile();
   const setUp = jp.available && jp.data && profileCompleteness(jp.data).pct < 40; // new users: the Job Profile first
   const sk = useSkillChecks();
@@ -167,9 +169,10 @@ export default function MeHome() {
       <MyNumbers apps={apps.length} interviews={me.apps.filter((a) => a.status === 'interview').length} tracked={me.apps.length} sk={sk} />
       <ScoresExplained score={score} profilePct={jp.data ? profileCompleteness(jp.data).pct : null} />
       {LIVE && user && <Suspense fallback={null}><ActivityCard /></Suspense>}
+      {LIVE && user && <Suspense fallback={null}><TestHallCard /></Suspense>}
       {LIVE && user && <Suspense fallback={null}><ReadinessCard /></Suspense>}
       {LIVE && user && <Suspense fallback={null}><HiringDrivesCard /></Suspense>}
-      {LIVE && user && <Suspense fallback={null}><ContinueCourse /></Suspense>}
+      {LIVE && user && <Suspense fallback={<HomeCourseSkeleton />}><ContinueCourse /></Suspense>}
       <PassActive />
       {typeof window !== 'undefined' && /[?&]pass=1/.test(window.location.search) && <PassOffer />}
 

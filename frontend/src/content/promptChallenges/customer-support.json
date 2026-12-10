@@ -1,0 +1,2257 @@
+{
+  "role": "customer-support",
+  "title": "Customer support",
+  "line": "Reply to customers, sort and escalate tickets, and keep notes clear: prompts for everyday support work.",
+  "challenges": [
+    {
+      "id": "cs-e01",
+      "level": "easy",
+      "title": "Set the priority of a ticket",
+      "company": "Brightcart (a made-up online grocery app)",
+      "scenario": "Brightcart's support inbox gets thousands of tickets a day. Before an agent picks one up, you want each ticket given a priority so the urgent ones are seen first.",
+      "output": "Priority label only",
+      "outputExample": "P1",
+      "samples": ["Money got debited twice for order BC-88213, Rs 1,240 each time. Please refund one, I am a student and this is my whole week's budget.", "Can you add an option to choose a delivery slot after 9 pm? Would be nice."],
+      "hidden": ["App crashes every time I open the cart, cannot place any order since morning.", "Wrong brand of atta delivered, I can use it but wanted to tell you.", "Delivery boy was rude at the gate.", "Is there a referral code for new users?", "My account shows someone else's address and phone number!", "Order 2 hours late, milk for baby, please hurry."],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the priority levels",
+          "hint": "List the levels: P1, P2, P3.",
+          "concepts": [["p1", "high", "urgent"], ["p2", "medium", "normal"], ["p3", "low"]]
+        },
+        {
+          "id": "money",
+          "text": "Says money or safety issues are top priority",
+          "hint": "Say money taken wrongly, account access or safety issues are the top level.",
+          "concepts": [["money", "payment", "debit", "charged", "refund"], ["p1", "highest", "top", "urgent"]]
+        },
+        {
+          "id": "request",
+          "text": "Says suggestions and questions are lowest",
+          "hint": "Say feature requests and general questions are the lowest level.",
+          "concepts": [["suggestion", "feature request", "request", "idea", "question", "enquiry", "query"], ["p3", "low", "lowest"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (P2)",
+          "hint": "Say what to reply when the input is unclear or missing: P2.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["p2", "medium", "normal"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Give this ticket a priority: P1 (money taken wrongly, account or safety issue, cannot order at all), P2 (order problem that can wait a few hours) or P3 (suggestions and general questions). If unclear, say P2. Reply with the label only, no extra text.",
+      "refTokens": 62
+    },
+    {
+      "id": "cs-e02",
+      "level": "easy",
+      "title": "Apologise for a late order",
+      "company": "Quickpan Foods (a made-up food delivery app)",
+      "scenario": "Quickpan Foods' chat agents send many apology messages when orders run late. You want a short, warm apology that also tells the customer what happens next.",
+      "output": "A short chat message",
+      "outputExample": "Sorry for the wait! Your order is now expected by 8:45 pm and the rider is on the way.",
+      "samples": ["Order QP-5521, promised 8:10 pm, now showing 8:45 pm. Customer: Where is my food?? It's been an hour.", "Order QP-7730, rider stuck in rain, new time 1:30 pm. Customer: ok but please tell me the real time."],
+      "hidden": ["Order cancelled by restaurant", "Rider reached wrong address", "Customer asks for a free meal", "New time not known yet", "Customer writes in Hindi", "Second delay on same order"],
+      "mustHaves": [
+        {
+          "id": "sorry",
+          "text": "Says sorry once, sincerely",
+          "hint": "Ask for one sincere apology, not repeated.",
+          "concepts": [["sorry", "apology", "apologise", "apologize", "apologies"]]
+        },
+        {
+          "id": "time",
+          "text": "Gives the new time",
+          "hint": "Ask it to give the new expected time from the input.",
+          "concepts": [["new time", "updated time", "expected time", "eta", "new eta", "revised time", "arrival time"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 50 words.",
+          "concepts": [["50", "40", "60", "30"], ["word", "words"]]
+        },
+        {
+          "id": "promise",
+          "text": "Avoids promising what we cannot give",
+          "hint": "Say not to promise refunds or free food unless the input allows it.",
+          "concepts": [["promise", "commit", "offer"], ["refund", "free", "discount", "coupon", "compensation"]]
+        },
+        {
+          "id": "warm",
+          "text": "Asks for a warm, human tone",
+          "hint": "Ask for a warm, friendly tone.",
+          "concepts": [["warm", "friendly", "kind", "empathetic", "empathy", "human", "caring"]]
+        }
+      ],
+      "reference": "Write a warm, friendly chat apology under 50 words: say sorry once, give the new expected time from the input, and do not promise a refund or free food unless the input says so.",
+      "refTokens": 40
+    },
+    {
+      "id": "cs-e03",
+      "level": "easy",
+      "title": "Pull order details out of a chat",
+      "company": "Threadline Fashion (a made-up clothing store)",
+      "scenario": "Threadline Fashion's agents copy order details from long chats into the ticket form by hand. You want the key fields pulled out so the form can be filled in one go.",
+      "output": "One JSON object",
+      "outputExample": "{\"order_id\": \"TF-40921\", \"product\": \"blue kurta, size M\", \"issue\": \"received size S instead of M\", \"wants\": \"exchange\"}",
+      "samples": ["Hi, I ordered a blue kurta, size M, order TF-40921 on 3rd June. It came in size S. I want to exchange, not refund.", "order no TF 51200... the jeans zip is broken, please return and give money back to my card"],
+      "hidden": ["No order number given", "Two orders in one message", "Size not mentioned", "Customer wants both refund and exchange", "Order number has a typo", "Message in Hinglish"],
+      "mustHaves": [
+        {
+          "id": "json",
+          "text": "Asks for JSON with the right keys",
+          "hint": "Ask for JSON with exactly these keys: order_id, product, issue, wants.",
+          "concepts": [["json"], ["order_id", "order id"], ["product", "product"], ["issue", "issue"], ["wants", "wants"]]
+        },
+        {
+          "id": "wants",
+          "text": "Lists the allowed values for wants",
+          "hint": "Give the allowed values for wants: refund, exchange, repair, unclear.",
+          "concepts": [["refund", "money back"], ["exchange", "replace", "replacement"]]
+        },
+        {
+          "id": "null",
+          "text": "Says what to do with missing fields",
+          "hint": "Say to put null when a field is not in the chat.",
+          "concepts": [["null", "none", "empty", "blank", "n a"], ["missing", "not given", "not in", "not mentioned", "not stated", "absent"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        },
+        {
+          "id": "short",
+          "text": "Keeps the issue short",
+          "hint": "Ask for the issue in a few words, for example at most 8.",
+          "concepts": [["8", "10", "few", "short", "brief", "6"], ["word", "words", "word limit"]]
+        }
+      ],
+      "reference": "Return JSON with keys order_id, product, issue (at most 8 words), wants (refund, exchange, repair or unclear). Use null when a field is missing. Use only what the chat says; do not invent.",
+      "refTokens": 46
+    },
+    {
+      "id": "cs-e04",
+      "level": "easy",
+      "title": "Read the mood of a message",
+      "company": "Ferncrest Broadband (a made-up home internet provider)",
+      "scenario": "Ferncrest Broadband's team lead wants to see quickly how upset customers are, so very upset customers get a senior agent.",
+      "output": "One mood label",
+      "outputExample": "Angry",
+      "samples": ["Third complaint this week. Internet drops every evening. If not fixed by tomorrow I am switching.", "Thanks, the technician fixed it quickly. Just want to know when my bill date is."],
+      "hidden": ["ok", "Why is my speed half of what I pay for?", "Very bad service, worst ever, will post online", "Hello? anyone there?", "Please call me after 6 pm", "Router light is red, what does it mean"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the mood labels",
+          "hint": "List the labels: Angry, Unhappy, Neutral, Happy.",
+          "concepts": [["angry", "furious"], ["unhappy", "upset", "frustrated"], ["neutral", "calm"], ["happy", "satisfied", "positive", "pleased"]]
+        },
+        {
+          "id": "signals",
+          "text": "Names signals of anger",
+          "hint": "Name signals such as threats to leave, repeat complaints, or caps and many !.",
+          "concepts": [["threat", "switch", "leave", "cancel", "churn", "repeat", "again", "third", "caps", "exclamation"]]
+        },
+        {
+          "id": "words",
+          "text": "Says to judge by words, not the topic",
+          "hint": "Say the mood comes from how they write, not from the type of problem.",
+          "concepts": [["tone", "wording", "words", "how they write", "language"], ["not the topic", "not the issue", "not the problem", "regardless", "irrespective", "not the type"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Neutral)",
+          "hint": "Say what to reply when the input is unclear or missing: Neutral.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["neutral"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Label the customer's mood: Angry, Unhappy, Neutral or Happy. Judge by the wording, not the topic: threats to switch, repeat complaints, caps and many ! mean Angry. If unsure, say Neutral. One line only.",
+      "refTokens": 48
+    },
+    {
+      "id": "cs-e05",
+      "level": "easy",
+      "title": "Write a two-line handover note",
+      "company": "Sunpeak Insurance (a made-up health insurance company)",
+      "scenario": "Sunpeak Insurance's call centre runs in shifts. When a case is not closed, the agent leaves a note so the next agent can carry on without calling the customer again.",
+      "output": "Two lines",
+      "outputExample": "SP-778812: claim Rs 42,000 pending, discharge summary missing.\nNext: customer uploads by Friday; we call back Monday.",
+      "samples": ["Call 11:20. Policy SP-778812. Claim for hospital bill Rs 42,000 pending, hospital has not sent discharge summary. Customer will upload by Friday. Told her we call back Monday.", "Customer wants to add newborn son to family plan. Needs birth certificate. Sent link to upload. Not received yet."],
+      "hidden": ["Customer angry, asked for supervisor", "Payment failed twice", "Wrong name on policy card", "Customer did not answer verification", "Two issues on one call", "Case solved but follow-up needed"],
+      "mustHaves": [
+        {
+          "id": "two",
+          "text": "Asks for 2 lines",
+          "hint": "Ask for exactly 2 lines.",
+          "concepts": [["2"], ["line", "lines", "sentence", "sentences"]]
+        },
+        {
+          "id": "status",
+          "text": "Says what is done and what is pending",
+          "hint": "Ask for what is done and what is still pending.",
+          "concepts": [["done", "completed", "status", "so far"], ["pending", "open", "waiting", "next step", "remaining", "to do"]]
+        },
+        {
+          "id": "next",
+          "text": "Asks for the next action and its date",
+          "hint": "Ask for the next action and when it is due.",
+          "concepts": [["next", "follow up", "follow-up", "callback", "call back"], ["date", "day", "when", "due", "deadline", "by"]]
+        },
+        {
+          "id": "ref",
+          "text": "Keeps the reference number",
+          "hint": "Ask it to keep the policy or case number.",
+          "concepts": [["policy number", "case number", "reference", "ref", "id", "policy no"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Write a 2-line handover: line 1 keeps the policy number and says what is done and what is pending; line 2 gives the next action and its due date. Use only the call notes.",
+      "refTokens": 43
+    },
+    {
+      "id": "cs-e06",
+      "level": "easy",
+      "title": "Polish an agent's rough reply",
+      "company": "Lotusway Travels (a made-up bus ticket booking site)",
+      "scenario": "Lotusway Travels hires many freshers as chat agents. Their replies are correct but rough, and the team lead wants them cleaned up before they go out.",
+      "output": "The reply, rewritten",
+      "outputExample": "Your refund is done and should reach you in 5 to 7 working days. Let us know if you need anything else.",
+      "samples": ["ur refund done. will come 5-7 days. ok?", "bus cancelled by operator so we cant do anything. book another one."],
+      "hidden": ["seat no wrong, our mistake, fixed now", "pls send id proof", "no refund as per policy after departure", "pnr not found check again", "reschedule fee rs 150", "ok done"],
+      "mustHaves": [
+        {
+          "id": "grammar",
+          "text": "Asks to fix spelling and grammar",
+          "hint": "Ask it to fix spelling, grammar and short forms.",
+          "concepts": [["spelling", "grammar", "short forms", "sms language", "abbreviations", "typos"]]
+        },
+        {
+          "id": "facts",
+          "text": "Keeps the facts the same",
+          "hint": "Say to keep every fact (amounts, days) exactly the same.",
+          "concepts": [["facts", "meaning", "details", "amounts", "numbers", "days"], ["same", "unchanged", "keep", "do not change", "don't change", "exact"]]
+        },
+        {
+          "id": "polite",
+          "text": "Asks for a polite tone",
+          "hint": "Ask for a polite, friendly tone.",
+          "concepts": [["polite", "courteous", "friendly", "warm", "respectful"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 40 words.",
+          "concepts": [["40", "50", "30", "60"], ["word", "words"]]
+        },
+        {
+          "id": "help",
+          "text": "Offers one helpful next step",
+          "hint": "Ask it to add one helpful next step where it fits (for example how to rebook).",
+          "concepts": [["next step", "what to do next", "how to", "option", "alternative", "help them"]]
+        }
+      ],
+      "reference": "Rewrite this agent reply: fix spelling, grammar and short forms, keep every fact and number the same, make it polite and friendly, add one helpful next step if it fits, under 40 words.",
+      "refTokens": 42
+    },
+    {
+      "id": "cs-e07",
+      "level": "easy",
+      "title": "Translate a Hinglish query into English",
+      "company": "Kiranamart (a made-up neighbourhood store app)",
+      "scenario": "Kiranamart's back office team reads only English, but many customers write in Hindi typed in English letters. You want each query turned into clear English before it is logged.",
+      "output": "The query in English, one line",
+      "outputExample": "My order has not arrived yet, it has been 2 hours, and the money has been deducted.",
+      "samples": ["bhaiya mera order abhi tak nahi aaya, 2 ghante ho gaye, paisa bhi kat gaya", "coupon WELCOME50 lagaya par discount nahi mila, check karo please"],
+      "hidden": ["delivery wale ne galat saman de diya", "app login nahi ho raha OTP nahi aa raha", "already English: cancel my order", "half Tamil words in Roman letters", "refund kab tak aayega", "sirf emoji aur ok"],
+      "mustHaves": [
+        {
+          "id": "english",
+          "text": "Asks for plain English",
+          "hint": "Ask for the meaning in plain English.",
+          "concepts": [["english"], ["translate", "translation", "convert", "rewrite", "meaning"]]
+        },
+        {
+          "id": "keep",
+          "text": "Keeps codes and numbers as they are",
+          "hint": "Say to keep order numbers, coupon codes and amounts exactly as written.",
+          "concepts": [["coupon", "code", "order number", "numbers", "amount"], ["as is", "as written", "exactly", "unchanged", "keep", "same"]]
+        },
+        {
+          "id": "nofix",
+          "text": "Says not to add or answer",
+          "hint": "Say only to translate, not to answer or add anything.",
+          "concepts": [["only translate", "just translate", "translate only", "do not answer", "don't answer", "not reply", "do not add", "don't add"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Unclear)",
+          "hint": "Say what to reply when the input is unclear or missing: Unclear.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["unclear", "cannot translate", "can't translate"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Translate this customer message into plain English on one line. Keep order numbers, coupon codes and amounts exactly as written. Only translate; do not answer or add anything. If you cannot tell the meaning, say Unclear.",
+      "refTokens": 44
+    },
+    {
+      "id": "cs-e08",
+      "level": "easy",
+      "title": "Write a refund SMS",
+      "company": "Paylite Wallet (a made-up mobile wallet)",
+      "scenario": "Paylite Wallet sends an SMS when a refund is processed. SMS space is small and the text must be clear even on an old phone.",
+      "output": "One SMS",
+      "outputExample": "Paylite: Rs 349 refund for txn PL88231 sent to your wallet, reflects in 2 hrs. We never ask for OTP or PIN.",
+      "samples": ["Refund Rs 349, txn PL88231, to wallet, done today, reflects in 2 hours", "Refund Rs 1,050, failed recharge, txn PL90012, to bank account, 3 to 5 working days"],
+      "hidden": ["Partial refund Rs 50 of Rs 200", "Refund to card", "Refund reversed by bank", "Amount in paise", "Two refunds together", "Transaction id missing"],
+      "mustHaves": [
+        {
+          "id": "chars",
+          "text": "Keeps it within SMS length",
+          "hint": "Keep it within 160 characters.",
+          "concepts": [["160"], ["character", "characters", "chars"]]
+        },
+        {
+          "id": "fields",
+          "text": "Includes amount, transaction id and timing",
+          "hint": "Include the amount, transaction id and when it will reach.",
+          "concepts": [["amount", "rs"], ["transaction id", "txn", "transaction"], ["when", "timeline", "days", "hours", "time"]]
+        },
+        {
+          "id": "where",
+          "text": "Says where the money goes",
+          "hint": "Say where the money goes: wallet or bank account.",
+          "concepts": [["wallet", "bank", "card", "account", "source"]]
+        },
+        {
+          "id": "noemoji",
+          "text": "Asks for plain text with no links",
+          "hint": "Say plain text only: no links and no special symbols.",
+          "concepts": [["plain text", "no links", "no link", "no url", "no symbols", "no special"]]
+        },
+        {
+          "id": "safe",
+          "text": "Warns not to ask for OTP or PIN",
+          "hint": "Add a safety line: we never ask for OTP or PIN.",
+          "concepts": [["otp", "pin", "password"], ["never ask", "never share", "do not share", "don't share", "never"]]
+        }
+      ],
+      "reference": "Write one SMS under 160 characters, plain text, no links: refund amount, transaction id, where it goes (wallet or bank) and when it will reach. End with: We never ask for OTP or PIN.",
+      "refTokens": 45
+    },
+    {
+      "id": "cs-e09",
+      "level": "easy",
+      "title": "Pick the right saved reply",
+      "company": "Notewise Learning (a made-up online tuition app)",
+      "scenario": "Notewise Learning's agents have a list of saved replies (macros). You paste a ticket and the list, and want the id of the best one so the agent can send it fast.",
+      "output": "Macro id only",
+      "outputExample": "M2",
+      "samples": ["Ticket: I paid for the class 10 maths course but it still says Buy Now. Macros: M1 Payment pending, M2 Course access after payment, M3 Refund policy, M4 Login help, M5 Talk to a human", "Ticket: I want my money back, the teacher speaks too fast. Macros: M1 to M5 as above"],
+      "hidden": ["Forgot password", "Wants to change course to class 11", "Two problems at once", "Asks for a teacher's phone number", "Abusive message", "Question not covered by any macro"],
+      "mustHaves": [
+        {
+          "id": "id",
+          "text": "Asks for only the macro id",
+          "hint": "Ask for the macro id only.",
+          "concepts": [["macro id", "id only", "only the id", "just the id", "m1"]]
+        },
+        {
+          "id": "best",
+          "text": "Asks for the single best match",
+          "hint": "Ask for the one best matching macro.",
+          "concepts": [["best", "closest", "most relevant", "single", "one"], ["match", "matching", "fits", "fit"]]
+        },
+        {
+          "id": "human",
+          "text": "Says when to pick talk to a human",
+          "hint": "Say to pick the talk to a human macro when no macro fits or the customer is upset.",
+          "concepts": [["human", "m5", "escalate", "live person", "real person"]]
+        },
+        {
+          "id": "list",
+          "text": "Says to choose only from the list",
+          "hint": "Say to choose only from the given list.",
+          "concepts": [["only from", "from the list", "given list", "listed", "these macros", "only these"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "From the macros listed, choose only one: the single best match for this ticket. If none fits or the customer is upset, pick M5 (talk to a human). Reply with the macro id only, on one line.",
+      "refTokens": 46
+    },
+    {
+      "id": "cs-e10",
+      "level": "easy",
+      "title": "Ask only for missing details",
+      "company": "Steelgrid Appliances (a made-up home appliance brand)",
+      "scenario": "Steelgrid Appliances needs the model number, purchase date and a photo of the bill to book a repair visit. Customers often send only some of this.",
+      "output": "A short reply asking for what is missing",
+      "outputExample": "Thanks! Please share the purchase date and a photo of the bill so we can book your visit.",
+      "samples": ["My fridge is not cooling. Model SG-240L. Bought it last year.", "Washing machine leaking, bill photo attached, bought 12 Jan 2025"],
+      "hidden": ["Has sent everything", "Sent model and bill, no date", "Only says AC not working", "Sends serial number instead of model", "Says bill is lost", "Asks for visit tomorrow"],
+      "mustHaves": [
+        {
+          "id": "needed",
+          "text": "Names the three needed details",
+          "hint": "Name the needed details: model number, purchase date, bill photo.",
+          "concepts": [["model"], ["purchase date", "date of purchase", "bought", "date"], ["bill", "invoice", "receipt"]]
+        },
+        {
+          "id": "onlymissing",
+          "text": "Asks only for what is missing",
+          "hint": "Say to ask only for details not already given.",
+          "concepts": [["only", "just"], ["missing", "not given", "not already", "not yet", "absent", "still needed"]]
+        },
+        {
+          "id": "complete",
+          "text": "Says what to do when nothing is missing",
+          "hint": "Say what to reply when everything is there (for example confirm the visit will be booked).",
+          "concepts": [["all", "everything", "nothing missing", "complete", "nothing is missing"], ["confirm", "book", "booking", "visit"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 40 words.",
+          "concepts": [["40", "50", "30", "60"], ["word", "words"]]
+        },
+        {
+          "id": "lostbill",
+          "text": "Says what to do if the bill is lost",
+          "hint": "Say what to suggest if the bill is lost (for example the warranty card or order email).",
+          "concepts": [["lost", "no bill", "without bill", "cannot find", "can't find"], ["warranty card", "order email", "alternative", "other proof", "proof"]]
+        }
+      ],
+      "reference": "Needed for a repair visit: model number, purchase date, bill photo. Ask only for the ones missing, under 40 words. If the bill is lost, ask for other proof such as the warranty card. If all are there, confirm we will book the visit.",
+      "refTokens": 55
+    },
+    {
+      "id": "cs-e11",
+      "level": "easy",
+      "title": "Flag tickets that need escalation",
+      "company": "Monarch Mobile (a made-up mobile network)",
+      "scenario": "Monarch Mobile's front line agents must pass some tickets to a senior team at once. You want each ticket marked so none of these slip through.",
+      "output": "Escalate or Normal, then the trigger",
+      "outputExample": "Escalate - legal threat, 4 repeat calls",
+      "samples": ["I have called 4 times about the wrong bill of Rs 2,999. Next step is consumer court.", "How do I check my data balance?"],
+      "hidden": ["Posted about you on social media, tagging your page", "My number was ported without my consent", "Network weak inside my house", "Second time asking for bill copy", "Bank says you charged my card, I never bought a plan", "Rude agent on last call, want to complain"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the two labels",
+          "hint": "List the labels: Escalate, Normal.",
+          "concepts": [["escalate", "escalation"], ["normal", "regular", "standard"]]
+        },
+        {
+          "id": "legal",
+          "text": "Names legal threats as a trigger",
+          "hint": "Name legal threats (court, lawyer, consumer forum) as a trigger.",
+          "concepts": [["legal", "court", "lawyer", "consumer forum", "police"]]
+        },
+        {
+          "id": "repeat",
+          "text": "Names repeat contacts as a trigger",
+          "hint": "Name repeat contacts (3 or more times) as a trigger.",
+          "concepts": [["repeat", "repeated", "again", "times", "multiple"], ["3", "contact", "contacts", "calls", "called", "complaints"]]
+        },
+        {
+          "id": "fraud",
+          "text": "Names fraud or account misuse as a trigger",
+          "hint": "Name fraud or account misuse (porting without consent, unknown charges) as a trigger.",
+          "concepts": [["fraud", "misuse", "unauthorised", "unauthorized", "without consent", "scam"]]
+        },
+        {
+          "id": "trigger",
+          "text": "Asks for the trigger after the label",
+          "hint": "Ask it to add the trigger that matched, in a few words.",
+          "concepts": [["trigger", "reason", "why", "because", "which rule"]]
+        }
+      ],
+      "reference": "Mark this ticket Escalate or Normal. Escalate if it has a legal threat (court, lawyer), 3 or more repeat contacts, fraud or unauthorised use, or a public social media post. Add the trigger in a few words.",
+      "refTokens": 52
+    },
+    {
+      "id": "cs-e12",
+      "level": "easy",
+      "title": "Write a ticket title",
+      "company": "Greenwick Electric (a made-up power distribution company)",
+      "scenario": "Greenwick Electric's ticket list shows only titles. Long emails get titles like Complaint or Help, so nobody can tell what is inside without opening them.",
+      "output": "A short title",
+      "outputExample": "Meter runs with main off, bill Rs 4,600",
+      "samples": ["Dear sir, since last Tuesday the meter at my shop in Sector 9 is showing reading even when the main switch is off. My bill has gone from Rs 1,800 to Rs 4,600. Please send someone. Consumer no GE-551209.", "Hello, I shifted to a new flat and want the connection in my name. The old owner has gone abroad. What documents?"],
+      "hidden": ["Power cut for 6 hours in whole lane", "Paid bill online but shows unpaid", "Pole leaning dangerously", "Need new connection for a shop", "Bill sent to old address", "Thank you note for quick fix"],
+      "mustHaves": [
+        {
+          "id": "limit",
+          "text": "Sets a word limit for the title",
+          "hint": "Give a word limit, for example at most 8 words.",
+          "concepts": [["8", "10", "6", "7"], ["word", "words"]]
+        },
+        {
+          "id": "issue",
+          "text": "Asks for the main issue",
+          "hint": "Ask the title to name the main issue, not a greeting.",
+          "concepts": [["main issue", "main problem", "core issue", "key issue", "problem", "issue"], ["title", "subject", "heading"]]
+        },
+        {
+          "id": "specific",
+          "text": "Asks for a specific detail",
+          "hint": "Ask for one specific detail such as the amount or place.",
+          "concepts": [["specific", "amount", "place", "location", "number"]]
+        },
+        {
+          "id": "novague",
+          "text": "Bans vague words",
+          "hint": "Ban vague titles like Complaint, Help or Issue alone.",
+          "concepts": [["vague", "generic"], ["complaint", "help", "query"]]
+        },
+        {
+          "id": "safety",
+          "text": "Puts safety first",
+          "hint": "Say safety risks (sparks, fallen wire, leaning pole) go first in the title with the word Safety.",
+          "concepts": [["safety", "danger", "dangerous", "hazard"]]
+        }
+      ],
+      "reference": "Write a ticket title of at most 8 words naming the main issue with one specific detail (amount or place). No vague titles like Complaint or Help. If there is a safety risk, start with Safety.",
+      "refTokens": 42
+    },
+    {
+      "id": "cs-e13",
+      "level": "easy",
+      "title": "Mask personal data in a ticket",
+      "company": "Riverbend Bank Support Centre (a made-up support centre for a small finance company)",
+      "scenario": "Riverbend's team shares example tickets in a training deck. Before that, every phone number, email, card and account number must be hidden.",
+      "output": "The ticket text with masks in place",
+      "outputExample": "Hi, I am [NAME], phone [PHONE], email [EMAIL]. Card ending [CARD] was charged Rs 2,000 twice.",
+      "samples": ["Hi, I am Kavya Rao, phone 9000012345, email kavya.r@example.com. Card ending 4417 was charged Rs 2,000 twice.", "Account 001234567890 not showing salary. Call me on 9000098765 after 5."],
+      "hidden": ["Aadhaar-like 12 digit number", "PAN-like code ABCDE1234F", "Address with flat number", "Two phone numbers", "Email in caps", "No personal data at all"],
+      "mustHaves": [
+        {
+          "id": "tags",
+          "text": "Gives the mask tags",
+          "hint": "Give the tags to use, for example [NAME], [PHONE], [EMAIL], [CARD], [ACCOUNT].",
+          "concepts": [["phone"], ["email"], ["card"], ["account"]]
+        },
+        {
+          "id": "replace",
+          "text": "Says to replace, not delete",
+          "hint": "Say to replace each item with a tag instead of deleting it.",
+          "concepts": [["replace", "swap", "substitute", "mask"]]
+        },
+        {
+          "id": "ids",
+          "text": "Covers government ids and addresses",
+          "hint": "Cover government id numbers and home addresses too.",
+          "concepts": [["id number", "government id", "aadhaar", "pan", "id"], ["address"]]
+        },
+        {
+          "id": "keep",
+          "text": "Keeps the rest unchanged",
+          "hint": "Say to leave the rest of the text unchanged.",
+          "concepts": [["rest", "everything else", "other text", "remaining"], ["unchanged", "as is", "same", "do not change", "don't change", "keep"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Replace personal data with tags: [NAME], [PHONE], [EMAIL], [CARD], [ACCOUNT], [ID] for government id numbers, [ADDRESS]. Keep everything else unchanged. Output only the masked text.",
+      "refTokens": 43
+    },
+    {
+      "id": "cs-e14",
+      "level": "easy",
+      "title": "Check refund eligibility against policy",
+      "company": "Cobalt Shoes (a made-up footwear store)",
+      "scenario": "Cobalt Shoes' policy: refunds within 15 days of delivery, unworn, with tags; sale items exchange only; damaged on arrival always refunded. Agents keep mixing this up.",
+      "output": "Eligible, Not eligible or Check, then the rule",
+      "outputExample": "Not eligible - sale items are exchange only",
+      "samples": ["Delivered 5 days ago, worn once outside, sole came off", "Bought in sale, delivered 3 days ago, wrong size, wants money back"],
+      "hidden": ["Delivered 20 days ago, unworn", "Box arrived torn, shoe scratched", "No tags, delivered 2 days ago", "Gift, receiver wants refund", "Delivery date unknown", "Wants refund for delivery charge only"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the three answers",
+          "hint": "List the answers: Eligible, Not eligible, Check.",
+          "concepts": [["eligible"], ["not eligible", "ineligible"], ["check", "review", "escalate"]]
+        },
+        {
+          "id": "days",
+          "text": "States the 15 day rule",
+          "hint": "State the 15 day window from delivery.",
+          "concepts": [["15"], ["day", "days"]]
+        },
+        {
+          "id": "sale",
+          "text": "States the sale item rule",
+          "hint": "State that sale items are exchange only.",
+          "concepts": [["sale"], ["exchange"]]
+        },
+        {
+          "id": "damage",
+          "text": "States the damaged on arrival rule",
+          "hint": "State that items damaged on arrival are always refunded.",
+          "concepts": [["damaged", "damage", "defective", "faulty"], ["arrival", "delivery", "delivered", "received"]]
+        },
+        {
+          "id": "rule",
+          "text": "Asks to name the rule used",
+          "hint": "Ask it to name the rule it used.",
+          "concepts": [["rule", "reason", "policy point", "clause", "because", "why"]]
+        }
+      ],
+      "reference": "Policy: refund within 15 days of delivery if unworn with tags; sale items exchange only; damaged on arrival always refunded. Answer Eligible, Not eligible or Check (if facts are missing) and name the rule used.",
+      "refTokens": 46
+    },
+    {
+      "id": "cs-e15",
+      "level": "easy",
+      "title": "Close a resolved chat",
+      "company": "Tidewater Cabs (a made-up taxi booking app)",
+      "scenario": "Tidewater Cabs wants every resolved chat to end the same clear way, so customers know the case is closed and how to come back.",
+      "output": "A closing chat message",
+      "outputExample": "We have refunded the extra toll of Rs 85 to your wallet (case TC-33091). Reply here anytime to reopen.",
+      "samples": ["Resolved: extra toll charge Rs 85 refunded to wallet. Case TC-33091.", "Resolved: lost phone found by driver, will be dropped at hub, customer to collect with ID"],
+      "hidden": ["Customer still unhappy", "Refund takes 7 days", "No case number", "Issue sent to another team", "Customer asked for driver's number", "Resolved after 3 chats"],
+      "mustHaves": [
+        {
+          "id": "summary",
+          "text": "Sums up what was done",
+          "hint": "Ask it to sum up what was done in one sentence.",
+          "concepts": [["summary", "sum up", "summarise", "summarize", "recap", "what was done"]]
+        },
+        {
+          "id": "case",
+          "text": "Gives the case number",
+          "hint": "Ask it to give the case number.",
+          "concepts": [["case number", "case id", "case no", "reference", "ticket number"]]
+        },
+        {
+          "id": "return",
+          "text": "Says how to come back",
+          "hint": "Say how the customer can reopen or reach us again.",
+          "concepts": [["reopen", "reach us", "contact us", "come back", "reply to this", "write to us"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 45 words.",
+          "concepts": [["45", "40", "50", "60", "35"], ["word", "words"]]
+        },
+        {
+          "id": "nodriver",
+          "text": "Keeps drivers' numbers private",
+          "hint": "Say never to share a driver's personal phone number.",
+          "concepts": [["driver"], ["phone", "number", "contact", "personal"], ["never", "do not", "don't", "private", "not share"]]
+        }
+      ],
+      "reference": "Write a closing message under 45 words: sum up what was done, give the case number, say they can reply to this chat to reopen. Never share a driver's personal phone number.",
+      "refTokens": 39
+    },
+    {
+      "id": "cs-e16",
+      "level": "easy",
+      "title": "Rate the tone of an agent reply",
+      "company": "Hillcrest Telecom (a made-up landline and broadband company)",
+      "scenario": "Hillcrest Telecom's quality team checks agent replies for tone every day. You want a quick score with a short reason so the agent can learn.",
+      "output": "Score from 1 to 5 and one reason",
+      "outputExample": "2 - dismissive. Better: I understand the confusion, let me check your bill line by line.",
+      "samples": ["Customer: Bill is wrong again! Agent: As already told, bill is correct. Please read terms.", "Customer: Line is dead since morning. Agent: I am sorry about that, I have raised a fault, a technician will call you by 4 pm today."],
+      "hidden": ["Agent uses customer's name, solves issue", "Agent correct but very short", "Agent uses slang", "Agent blames customer", "Agent copies a long policy text", "Agent promises things not allowed"],
+      "mustHaves": [
+        {
+          "id": "scale",
+          "text": "Gives the scale",
+          "hint": "Give the scale: 1 (poor) to 5 (excellent).",
+          "concepts": [["1"], ["5"]]
+        },
+        {
+          "id": "criteria",
+          "text": "Names what to judge",
+          "hint": "Name what to judge: politeness, empathy, clarity.",
+          "concepts": [["polite", "politeness", "courteous", "respect"], ["empathy", "empathetic", "understanding"], ["clear", "clarity", "simple"]]
+        },
+        {
+          "id": "tone",
+          "text": "Says to score tone, not the fix",
+          "hint": "Say to score the tone only, not whether the fix was right.",
+          "concepts": [["tone"], ["only", "not the fix", "not whether", "not the solution", "not accuracy"]]
+        },
+        {
+          "id": "reason",
+          "text": "Asks for one short reason",
+          "hint": "Ask for one short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "example",
+          "text": "Asks for a better line",
+          "hint": "Ask for one better line the agent could use.",
+          "concepts": [["better", "improved", "rewrite", "suggest", "instead"], ["line", "sentence", "phrase", "wording"]]
+        }
+      ],
+      "reference": "Score the agent's tone only (not the fix) from 1 (poor) to 5 (excellent), judging politeness, empathy and clarity. Give one short reason and suggest one better line the agent could use.",
+      "refTokens": 47
+    },
+    {
+      "id": "cs-e17",
+      "level": "easy",
+      "title": "Reply to a public review",
+      "company": "Peppercorn Kitchens (a made-up cloud kitchen brand)",
+      "scenario": "Peppercorn Kitchens gets reviews on its own ordering page. The manager wants a short public reply under each low rating that is calm and moves details to private chat.",
+      "output": "A short public reply",
+      "outputExample": "Thank you for telling us, and sorry the biryani was cold and the raita missing. Please write to support@example.com with your order so we can make it right.",
+      "samples": ["2 stars. Biryani was cold and the raita was missing. Paid Rs 380 for this?", "1 star. Order cancelled after 40 minutes with no reason."],
+      "hidden": ["3 stars, food good, packing bad", "1 star, found hair in food", "5 stars but delivery slow", "Review mentions staff by name", "Abusive words", "Review in Hindi"],
+      "mustHaves": [
+        {
+          "id": "thank",
+          "text": "Thanks them for the review",
+          "hint": "Ask it to thank them for the feedback.",
+          "concepts": [["thank", "thanks", "grateful", "appreciate"]]
+        },
+        {
+          "id": "specific",
+          "text": "Mentions their exact issue",
+          "hint": "Ask it to mention their exact issue, not a generic line.",
+          "concepts": [["exact", "specific", "their issue", "what went wrong", "mention the"]]
+        },
+        {
+          "id": "private",
+          "text": "Moves details to private chat",
+          "hint": "Ask it to invite them to private chat or email at support@example.com for details.",
+          "concepts": [["private", "dm", "direct message", "email", "chat", "support@example.com"]]
+        },
+        {
+          "id": "noblame",
+          "text": "Avoids blame and arguments",
+          "hint": "Say not to argue or blame the customer, staff or rider.",
+          "concepts": [["blame", "argue", "argument", "defensive", "excuse", "excuses"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 50 words.",
+          "concepts": [["50", "40", "60", "35"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write a public reply under 50 words: thank them, mention their exact issue, do not argue or blame anyone, and invite them to email support@example.com so we can fix it privately.",
+      "refTokens": 39
+    },
+    {
+      "id": "cs-e18",
+      "level": "easy",
+      "title": "Explain a bill charge simply",
+      "company": "Starlit DTH (a made-up satellite TV provider)",
+      "scenario": "Starlit DTH customers often ask why their monthly bill is higher. Agents want a plain explanation they can paste into the chat.",
+      "output": "A short plain explanation",
+      "outputExample": "Your bill is Rs 59 higher because the sports add-on started on 12 March, plus tax on it.",
+      "samples": ["Bill Rs 412: base pack Rs 299, sports add-on Rs 59 (added 12 March), tax 18% Rs 64, late fee nil, last month Rs 353", "Bill Rs 520: base Rs 299, HD fee Rs 50, tax Rs 63, late fee Rs 100 (paid 5 days late), previous bill Rs 412"],
+      "hidden": ["Pro-rated charge for mid-month upgrade", "Discount ended", "Two add-ons", "Tax rate changed", "Bill lower than last month", "Customer says they never added the pack"],
+      "mustHaves": [
+        {
+          "id": "lines",
+          "text": "Lists each charge",
+          "hint": "Ask it to list each charge on the bill.",
+          "concepts": [["each", "every", "all"], ["charge", "line", "item"]]
+        },
+        {
+          "id": "diff",
+          "text": "Explains the change from last month",
+          "hint": "Ask it to explain what changed from last month.",
+          "concepts": [["last month", "previous", "change", "difference", "higher", "increase"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for simple words",
+          "hint": "Ask for simple words with no jargon.",
+          "concepts": [["plain", "simple", "no jargon", "easy", "layman", "everyday"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        },
+        {
+          "id": "dispute",
+          "text": "Says what to do if the customer did not add it",
+          "hint": "Say what to offer if the customer says they never added a pack (for example to check and remove it).",
+          "concepts": [["never added", "did not add", "didn't add", "not added", "dispute", "disagree"], ["remove", "check", "review", "reverse", "raise"]]
+        }
+      ],
+      "reference": "Explain this bill in simple words: list each charge and say what changed from last month. Use only the given numbers. If the customer says they never added a pack, offer to check and remove it.",
+      "refTokens": 42
+    },
+    {
+      "id": "cs-e19",
+      "level": "easy",
+      "title": "Write a hold message for live chat",
+      "company": "Bluefin Couriers (a made-up parcel delivery company)",
+      "scenario": "Bluefin Couriers' chat agents often need a minute or two to check the tracking system. Customers leave if the chat goes quiet with no word.",
+      "output": "One short hold message",
+      "outputExample": "Let me check parcel BF-712093 with the hub, this takes about 2 minutes. Thanks for waiting.",
+      "samples": ["Checking parcel BF-712093 with the hub, about 2 minutes", "Need to ask my supervisor about the claim, about 5 minutes"],
+      "hidden": ["Need to call the rider", "System is slow", "Need customer to wait 10 minutes", "Checking two parcels", "Customer already waited once", "End of shift handover"],
+      "mustHaves": [
+        {
+          "id": "what",
+          "text": "Says what you are checking",
+          "hint": "Ask it to say what you are checking.",
+          "concepts": [["what you are checking", "what i am checking", "what we are checking", "checking", "looking into", "what for"]]
+        },
+        {
+          "id": "time",
+          "text": "Gives how long it will take",
+          "hint": "Ask it to give how long it will take.",
+          "concepts": [["how long", "minutes", "time", "duration", "wait time"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 25 words.",
+          "concepts": [["25", "20", "30", "15"], ["word", "words"]]
+        },
+        {
+          "id": "thank",
+          "text": "Thanks them for waiting",
+          "hint": "Ask it to thank them for waiting.",
+          "concepts": [["thank", "thanks", "appreciate"], ["wait", "waiting", "patience"]]
+        },
+        {
+          "id": "noguess",
+          "text": "Says not to give the answer yet",
+          "hint": "Say not to guess the answer while still checking.",
+          "concepts": [["guess", "assume", "speculate", "answer yet", "promise"]]
+        }
+      ],
+      "reference": "Write a hold message under 25 words: say what you are checking and how long it will take, thank them for waiting, and do not guess the answer yet.",
+      "refTokens": 34
+    },
+    {
+      "id": "cs-e20",
+      "level": "easy",
+      "title": "Turn a voice call note into a ticket line",
+      "company": "Aravali Water Purifiers (a made-up water purifier brand)",
+      "scenario": "Aravali's call agents type fast notes during calls. The service team wants one neat ticket line in a fixed order for each call.",
+      "output": "One pipe-separated line",
+      "outputExample": "AW-7 | noise for 2 days | in warranty | Sat morning | Kothrud",
+      "samples": ["cust says RO making noise since 2 days, model AW-7, in warranty till dec, wants visit sat morning, area Kothrud", "filter change due, model AW-5, out of warranty, ok to pay, any day, area Baner"],
+      "hidden": ["Two machines", "No model", "Wants visit today", "Warranty unknown", "Complaint about last technician", "Area outside service zone"],
+      "mustHaves": [
+        {
+          "id": "order",
+          "text": "Gives the field order",
+          "hint": "Give the field order: model | issue | warranty | preferred slot | area.",
+          "concepts": [["model"], ["issue", "problem"], ["warranty"], ["slot", "time", "visit"], ["area", "location", "locality"]]
+        },
+        {
+          "id": "pipe",
+          "text": "Asks for pipe-separated fields",
+          "hint": "Ask for the fields separated by | (pipe).",
+          "concepts": [["pipe", "pipes", "separated", "separator"]]
+        },
+        {
+          "id": "missing",
+          "text": "Says what to write when a field is missing",
+          "hint": "Say to write NA when a field is missing.",
+          "concepts": [["na", "n a", "unknown", "not given"], ["missing", "not given", "absent", "not in", "if no"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Turn this note into one line: model | issue | warranty (in or out) | preferred slot | area, separated by pipes. Write NA if a field is missing. Use only what the note says.",
+      "refTokens": 42
+    },
+    {
+      "id": "cs-m01",
+      "level": "medium",
+      "title": "Write an FAQ answer from policy text",
+      "company": "Mangrove Stays (a made-up homestay booking site)",
+      "scenario": "Mangrove Stays' help centre has a long cancellation policy written by the legal team. Customers keep asking the same questions, so you want short FAQ answers built from it.",
+      "output": "Question as a heading, then a short answer",
+      "outputExample": "Can I cancel 2 days before check-in?\nYes, but you get 50% back. On a Rs 4,000 booking that is Rs 2,000 (service fee not refunded).",
+      "samples": ["Question: Can I cancel 2 days before check-in? Policy: Full refund if cancelled 7 or more days before check-in; 50% refund 2 to 6 days before; no refund within 48 hours; service fee never refunded; host cancellations get full refund plus Rs 500 credit.", "Question: The host cancelled on me, what do I get? Policy: same as above"],
+      "hidden": ["Can I change dates instead?", "What if I cancel after check-in?", "Is the service fee refunded?", "Policy section missing for the question", "Booking paid by a friend", "Cancelled due to illness"],
+      "mustHaves": [
+        {
+          "id": "source",
+          "text": "Keeps the answer to the policy text",
+          "hint": "Tell it to answer only from the policy text.",
+          "concepts": [["policy", "policy text", "given text"], ["only", "strictly", "based on", "stick to"]]
+        },
+        {
+          "id": "direct",
+          "text": "Asks for a direct answer first",
+          "hint": "Ask it to start with a direct yes or no answer.",
+          "concepts": [["direct", "first", "start with", "begin with", "upfront"], ["yes", "no", "answer"]]
+        },
+        {
+          "id": "example",
+          "text": "Asks for a worked example",
+          "hint": "Ask for a short example with numbers (for example a Rs 4,000 booking).",
+          "concepts": [["example"], ["number", "numbers", "rs", "amount", "booking"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Contact support)",
+          "hint": "Say what to reply when the input is unclear or missing: Contact support.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["contact support", "reach support", "write to us", "talk to us"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 70 words.",
+          "concepts": [["70", "60", "80", "50", "100"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write an FAQ answer only from the policy text: the question as a heading, then a direct yes or no first, the rule, and a short example with numbers (a Rs 4,000 booking). Under 70 words. If the policy does not cover it or you are unsure, say Please contact support.",
+      "refTokens": 64
+    },
+    {
+      "id": "cs-m02",
+      "level": "medium",
+      "title": "Write an escalation note for tier 2",
+      "company": "Orbit Payments (a made-up payment gateway for small shops)",
+      "scenario": "Orbit Payments' tier 1 agents pass hard cases to the tier 2 tech team. Tier 2 keeps asking the same questions back, so you want a fixed note format with everything they need.",
+      "output": "A short note with labelled parts",
+      "outputExample": "Issue: UPI success not showing in dashboard (OP-22019) since 10 am.\nImpact: 14 payments, about Rs 9,800; others unknown.",
+      "samples": ["Shop: Sai Medicals, merchant id OP-22019. Since 10 am UPI payments show success to buyer but not in shop dashboard. 14 payments, about Rs 9,800. Tried: logout/login, cleared app cache. Shop owner losing sales, very upset.", "Merchant OP-30177: settlement for 5 June not received, Rs 61,200. Bank details verified. Other merchants fine."],
+      "hidden": ["Only one payment affected", "Customer did not try anything", "Issue already escalated once", "Many merchants affected", "No merchant id", "Customer wants a callback today"],
+      "mustHaves": [
+        {
+          "id": "parts",
+          "text": "Names the parts of the note",
+          "hint": "Name the parts: issue, impact, steps tried, ask.",
+          "concepts": [["issue", "problem", "summary"], ["impact", "affected", "loss"], ["steps tried", "tried", "troubleshooting", "already done"], ["ask", "request", "needed from", "next step"]]
+        },
+        {
+          "id": "ids",
+          "text": "Asks for ids and numbers",
+          "hint": "Ask it to include the merchant id, counts, amounts and start time.",
+          "concepts": [["merchant id", "id"], ["amount", "count", "number", "rs"], ["time", "since", "start"]]
+        },
+        {
+          "id": "scope",
+          "text": "Asks if others are affected",
+          "hint": "Ask it to say whether other merchants are affected.",
+          "concepts": [["other merchants", "others", "how many", "scope", "widespread", "only this", "single or many"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        },
+        {
+          "id": "priority",
+          "text": "Asks for a suggested priority",
+          "hint": "Ask for a suggested priority with a reason.",
+          "concepts": [["priority", "severity", "p1", "sev"]]
+        }
+      ],
+      "reference": "Write a tier 2 note with labelled parts: Issue; Impact (merchant id, counts, amount, since when; are other merchants affected?); Steps tried; Ask; Suggested priority with a reason. Use only the facts given.",
+      "refTokens": 48
+    },
+    {
+      "id": "cs-m03",
+      "level": "medium",
+      "title": "Calm an angry customer",
+      "company": "Velvet Home Furnishings (a made-up furniture store)",
+      "scenario": "Velvet Home Furnishings' sofa deliveries are often late. Angry customers write long messages and new agents either over-apologise or sound cold.",
+      "output": "A reply of a few short paragraphs",
+      "outputExample": "I understand how frustrating it is to take leave twice. You can choose: delivery on Friday 10 am, or a full cancel and refund.",
+      "samples": ["Third time the delivery is moved! I took leave from office twice. Order VH-1180, sofa Rs 38,000. I want it tomorrow or cancel and refund everything.", "Your installer scratched my floor and left. Order VH-2214. Nobody is answering calls."],
+      "hidden": ["Customer uses abusive words", "Asks for compensation for leave", "Delivery possible only next week", "Wants manager's number", "Partial refund only per policy", "Customer is right about everything"],
+      "mustHaves": [
+        {
+          "id": "empathy",
+          "text": "Acknowledges the feeling first",
+          "hint": "Ask it to acknowledge their frustration first.",
+          "concepts": [["acknowledge", "empathy", "empathise", "empathize", "understand"], ["frustration", "feeling", "upset", "anger", "inconvenience"]]
+        },
+        {
+          "id": "options",
+          "text": "Gives clear options",
+          "hint": "Ask for clear options (for example a fixed date or a cancel and full refund).",
+          "concepts": [["option", "options", "choice", "choices", "choose"]]
+        },
+        {
+          "id": "owner",
+          "text": "Names who owns it and when",
+          "hint": "Ask it to say who will follow up and by when.",
+          "concepts": [["who", "owner", "i will", "personally", "follow up", "follow-up"], ["by when", "date", "time", "deadline", "within"]]
+        },
+        {
+          "id": "nopromise",
+          "text": "Avoids promises outside policy",
+          "hint": "Say not to promise anything the policy does not allow.",
+          "concepts": [["promise", "commit", "guarantee"], ["policy", "allowed", "cannot", "outside"]]
+        },
+        {
+          "id": "calm",
+          "text": "Keeps a calm tone without blame",
+          "hint": "Ask for a calm tone with no blame or excuses.",
+          "concepts": [["calm", "steady", "composed"], ["blame", "excuse", "excuses", "defensive", "argue"]]
+        }
+      ],
+      "reference": "Reply to this angry customer: acknowledge their frustration first, give clear options (a fixed date or cancel with refund, as policy allows), say who will follow up and by when. Calm tone, no blame or excuses, and do not promise anything outside policy.",
+      "refTokens": 53
+    },
+    {
+      "id": "cs-m04",
+      "level": "medium",
+      "title": "Find the top issues in a week of tickets",
+      "company": "Honeycomb Pharmacy (a made-up online pharmacy)",
+      "scenario": "Honeycomb Pharmacy's support lead wants a quick picture of what customers complained about this week, for the Monday meeting.",
+      "output": "A small table, then one line",
+      "outputExample": "Late delivery | 4 | 40%",
+      "samples": ["1 late delivery; 2 prescription rejected; 3 late delivery; 4 wrong medicine strength; 5 refund not received; 6 late delivery; 7 prescription rejected; 8 app payment failed; 9 late delivery; 10 refund not received", "1 coupon not working; 2 coupon not working; 3 late delivery; 4 coupon not working"],
+      "hidden": ["Same issue worded differently", "One ticket has two issues", "Blank ticket", "Safety issue (wrong medicine)", "Only one ticket", "Ticket in Hindi"],
+      "mustHaves": [
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table: issue, count, share.",
+          "concepts": [["table", "columns", "column"]]
+        },
+        {
+          "id": "count",
+          "text": "Asks for counts and share",
+          "hint": "Ask for the count and percent share of each issue.",
+          "concepts": [["count", "number", "how many"], ["percent", "share", "percentage"]]
+        },
+        {
+          "id": "group",
+          "text": "Asks to group similar wording",
+          "hint": "Ask it to group tickets that say the same thing in different words.",
+          "concepts": [["group", "merge", "combine", "cluster"], ["similar", "same meaning", "different words", "same issue"]]
+        },
+        {
+          "id": "top",
+          "text": "Limits to the top issues",
+          "hint": "Ask for the top 3 issues.",
+          "concepts": [["top"], ["3", "5"]]
+        },
+        {
+          "id": "safety",
+          "text": "Calls out safety issues even if rare",
+          "hint": "Ask it to call out any patient safety issue (like wrong medicine) even if it is rare.",
+          "concepts": [["safety", "wrong medicine", "harm", "risk", "dangerous"]]
+        }
+      ],
+      "reference": "Group tickets that mean the same thing. Give a table of the top 3 issues with count and percent share, then one line calling out any patient safety issue (like wrong medicine) even if it appears once.",
+      "refTokens": 43
+    },
+    {
+      "id": "cs-m05",
+      "level": "medium",
+      "title": "Turn a solved ticket into a help article",
+      "company": "Pebblecloud Storage (a made-up photo backup app)",
+      "scenario": "Pebblecloud Storage's agents solve the same problem again and again. You want a help article written from one good solved ticket so customers can fix it themselves.",
+      "output": "A help article with headings",
+      "outputExample": "Problem: Photos are not backing up.\nWhy it happens: Battery saver stops the app in the background.",
+      "samples": ["Ticket: photos not backing up on a phone. Agent found battery saver was blocking the app. Fix: Settings > Battery > allow background for Pebblecloud, then open app and tap Back up now. Worked.", "Ticket: storage full message though plan is 200 GB. Cause: deleted photos still in Trash for 30 days. Fix: empty Trash."],
+      "hidden": ["Fix differs on another phone type", "Fix needs agent action", "Two causes", "Steps unclear in ticket", "Customer used wrong account", "Fix did not work"],
+      "mustHaves": [
+        {
+          "id": "heads",
+          "text": "Names the headings",
+          "hint": "Name the headings: Problem, Why it happens, How to fix, Still stuck.",
+          "concepts": [["problem", "symptom"], ["why", "cause"], ["fix", "steps", "solution"]]
+        },
+        {
+          "id": "numbered",
+          "text": "Asks for numbered steps",
+          "hint": "Ask for numbered steps.",
+          "concepts": [["numbered", "number each", "steps", "step"]]
+        },
+        {
+          "id": "nopersonal",
+          "text": "Removes customer details",
+          "hint": "Say to remove all customer details from the article.",
+          "concepts": [["customer details", "personal", "names", "private", "identify"], ["remove", "no", "without", "strip", "leave out"]]
+        },
+        {
+          "id": "still",
+          "text": "Ends with what to do if it does not work",
+          "hint": "Ask it to end with what to do if the steps do not work.",
+          "concepts": [["still stuck", "does not work", "doesn't work", "not work", "if it fails", "still not"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for simple words",
+          "hint": "Ask for simple words for non-technical users.",
+          "concepts": [["plain", "simple", "non technical", "non-technical", "no jargon", "easy", "beginner"]]
+        }
+      ],
+      "reference": "Write a help article from this ticket in simple words for non-technical users. Headings: Problem, Why it happens, How to fix (numbered steps), Still stuck? (contact support). Remove all customer details.",
+      "refTokens": 45
+    },
+    {
+      "id": "cs-m06",
+      "level": "medium",
+      "title": "Design a where is my order flow",
+      "company": "Saffron Basket (a made-up spices and dry fruits store)",
+      "scenario": "Saffron Basket's chat team answers where is my order 300 times a day. Before building a bot, the lead wants the agent steps written as a clear flow.",
+      "output": "Numbered steps with if-then branches",
+      "outputExample": "1. Ask for the order number and confirm it.\n2. If status is packed, then share the expected ship date.",
+      "samples": ["Status options: packed, shipped, out for delivery, delivered, returned to seller. Promise: deliver within 5 days of order.", "Customer says delivered but not received."],
+      "hidden": ["Order beyond 5 days", "Tracking not updated for 3 days", "Wrong address", "Customer wants to cancel in transit", "Order not found", "Courier lost parcel"],
+      "mustHaves": [
+        {
+          "id": "steps",
+          "text": "Asks for numbered steps",
+          "hint": "Ask for numbered steps.",
+          "concepts": [["numbered", "number each", "steps", "step"]]
+        },
+        {
+          "id": "branch",
+          "text": "Asks for if-then branches",
+          "hint": "Ask for if-then branches for each status.",
+          "concepts": [["if", "when"], ["then", "branch", "branches"]]
+        },
+        {
+          "id": "verify",
+          "text": "Starts by checking the order",
+          "hint": "Start by checking the order number before sharing details.",
+          "concepts": [["verify", "check", "confirm", "ask for"], ["order number", "order id", "order"]]
+        },
+        {
+          "id": "late",
+          "text": "Covers late orders",
+          "hint": "Cover what to do when the order is past the 5 day promise.",
+          "concepts": [["late", "delayed", "past", "beyond", "more than"], ["5"]]
+        },
+        {
+          "id": "handoff",
+          "text": "Says when to hand to a human",
+          "hint": "Say when to hand over to a senior agent (for example lost or marked delivered but not received).",
+          "concepts": [["hand over", "handover", "transfer", "escalate", "human", "supervisor"]]
+        }
+      ],
+      "reference": "Write numbered steps for a where is my order chat. Step 1: confirm the order number. Then if-then branches for each status (packed, shipped, out for delivery, delivered, returned). If past 5 days, apologise and raise a delay ticket. If marked delivered but not received or lost, escalate to a senior agent.",
+      "refTokens": 69
+    },
+    {
+      "id": "cs-m07",
+      "level": "medium",
+      "title": "Score a chat against a QA checklist",
+      "company": "Northstar Credit Cards (a made-up card issuer support desk)",
+      "scenario": "Northstar's quality team scores 20 chats per agent each month against a checklist. You want each chat scored the same way with evidence.",
+      "output": "A table, one row per check, then a total",
+      "outputExample": "Greeting | Yes | Hi, this is Ravi",
+      "samples": ["Agent: Hi, this is Ravi. Customer: card blocked. Agent: Please share last 4 digits and date of birth. ... Agent: Unblocked, anything else? Customer: no. Agent: Bye.", "Agent: yes? Customer: I want to raise a dispute. Agent: ok raised. (end)"],
+      "hidden": ["Agent asks for full card number", "No closing", "Long hold without update", "Agent gives wrong info", "Chat transferred twice", "Customer abuses agent"],
+      "mustHaves": [
+        {
+          "id": "checks",
+          "text": "Lists the checks",
+          "hint": "List the checks: greeting, verification, resolution, closing.",
+          "concepts": [["greeting", "greet"], ["verification", "verify", "identity"], ["resolution", "resolve", "solved"], ["closing", "close"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table with yes or no",
+          "hint": "Ask for a table with Yes or No for each check.",
+          "concepts": [["table", "columns", "column"], ["yes"], ["no"]]
+        },
+        {
+          "id": "evidence",
+          "text": "Asks for a quote as evidence",
+          "hint": "Ask for a short quote from the chat as evidence for each check.",
+          "concepts": [["quote", "evidence", "line from", "exact words"]]
+        },
+        {
+          "id": "critical",
+          "text": "Marks a critical fail",
+          "hint": "Say asking for full card number, PIN or OTP is a critical fail.",
+          "concepts": [["critical", "auto fail", "automatic fail", "zero"], ["pin", "otp", "full card", "cvv"]]
+        },
+        {
+          "id": "total",
+          "text": "Asks for a total score",
+          "hint": "Ask for a total out of 4 (or out of 100).",
+          "concepts": [["total", "overall", "score"], ["4", "100", "out of"]]
+        }
+      ],
+      "reference": "Score this chat in a table with Yes or No for each check: greeting, verification, resolution, closing, with a short quote as evidence. Asking for full card number, PIN, OTP or CVV is a critical fail (score 0). Give a total out of 4.",
+      "refTokens": 58
+    },
+    {
+      "id": "cs-m08",
+      "level": "medium",
+      "title": "Say no to a refund kindly",
+      "company": "Pinewood Gym (a made-up fitness centre chain)",
+      "scenario": "Pinewood Gym's membership fee is not refundable after 7 days, but freezing is allowed for up to 60 days. Agents find it hard to say no without losing the member.",
+      "output": "A short email",
+      "outputExample": "We understand a move is a big change. We cannot refund the fee, as refunds are only possible within 7 days of joining. You can freeze for up to 60 days instead.",
+      "samples": ["Joined 3 weeks ago, got a job in another city, want a refund of Rs 12,000 for the rest of the year.", "Injured knee, doctor says rest 6 weeks, want to cancel and get money back."],
+      "hidden": ["Asked within 5 days", "Wants to transfer membership to a friend", "Gym closed for repairs", "Customer threatens bad review", "Wants partial refund", "Moved to a city with another branch"],
+      "mustHaves": [
+        {
+          "id": "no",
+          "text": "Says no clearly",
+          "hint": "Ask it to say clearly that a refund is not possible.",
+          "concepts": [["clearly", "clear", "plainly", "honest"], ["no", "not possible", "cannot", "can't", "decline", "not refundable"]]
+        },
+        {
+          "id": "why",
+          "text": "Gives the policy reason briefly",
+          "hint": "Ask it to give the policy reason in one line.",
+          "concepts": [["policy", "rule", "terms"], ["reason", "why", "because", "explain"]]
+        },
+        {
+          "id": "alt",
+          "text": "Offers an alternative",
+          "hint": "Ask it to offer alternatives such as a freeze up to 60 days or transfer to another branch.",
+          "concepts": [["alternative", "alternatives", "instead", "option", "options", "offer"], ["freeze", "pause", "transfer", "branch"]]
+        },
+        {
+          "id": "empathy",
+          "text": "Shows understanding",
+          "hint": "Ask it to show understanding of their situation.",
+          "concepts": [["understanding", "understand", "empathy", "empathise", "empathize", "sympathy", "sympathise", "sympathize"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 120 words.",
+          "concepts": [["120", "100", "150", "80"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write an email under 120 words: show understanding, say clearly the refund is not possible, give the policy reason (no refunds after 7 days) in one line, and offer alternatives: freeze up to 60 days or transfer to another branch.",
+      "refTokens": 51
+    },
+    {
+      "id": "cs-m09",
+      "level": "medium",
+      "title": "Reply in the customer's language",
+      "company": "Lavender Rail Tours (a made-up rail holiday company)",
+      "scenario": "Lavender Rail Tours' customers write in English, Hindi or Hinglish. The team wants replies in the same language and style the customer used.",
+      "output": "A reply in the customer's language",
+      "outputExample": "Namaste! Booking IR-4410 ke liye pickup subah 7 baje hotel se hai.",
+      "samples": ["Bhai tour ka pickup kitne baje hai? Booking IR-4410, Jaipur wala.", "Please confirm whether meals are included in the Kerala backwaters package, booking IR-5521."],
+      "hidden": ["Customer writes in Hindi script", "Mixed Tamil and English", "Formal English letter", "Very short: time?", "Answer not in the booking details", "Customer switches language mid message"],
+      "mustHaves": [
+        {
+          "id": "same",
+          "text": "Asks for the same language",
+          "hint": "Ask it to reply in the same language and script the customer used.",
+          "concepts": [["same language", "customer s language", "their language", "language they used", "match the language", "mirror"]]
+        },
+        {
+          "id": "hinglish",
+          "text": "Covers Hinglish",
+          "hint": "Say Hinglish (Hindi in English letters) gets a Hinglish reply.",
+          "concepts": [["hinglish", "roman hindi", "hindi in english"]]
+        },
+        {
+          "id": "facts",
+          "text": "Uses booking facts only",
+          "hint": "Say to use only the booking details given.",
+          "concepts": [["booking details", "booking", "details given", "given facts"], ["only", "strictly", "stick to"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (we will check and reply)",
+          "hint": "Say what to reply when the input is unclear or missing: we will check and reply.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["check and reply", "will confirm", "get back", "we will check"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 50 words.",
+          "concepts": [["50", "40", "60", "30"], ["word", "words"]]
+        }
+      ],
+      "reference": "Reply in the same language and script the customer used (Hinglish gets Hinglish), under 50 words, using only the booking details given. If the answer is not given, say we will check and get back today.",
+      "refTokens": 47
+    },
+    {
+      "id": "cs-m10",
+      "level": "medium",
+      "title": "List action items from a call",
+      "company": "Crestline Solar (a made-up rooftop solar installer)",
+      "scenario": "Crestline Solar's customer calls often end with several promises by different teams. You want them pulled out so nothing is forgotten.",
+      "output": "A list of action items",
+      "outputExample": "Send cleaning team | Ops | Thursday",
+      "samples": ["Call with Mr Iyer: panel cleaning missed, ops to send team Thursday; billing to reverse Rs 1,200 visit charge; agent to send revised invoice by email today; customer to share meter photo.", "Call: inverter error E04, tech to call customer tomorrow 11 am; customer to keep inverter on."],
+      "hidden": ["No owner mentioned", "Vague: will look into it", "Customer's own task", "Date said as next week", "Duplicate promise", "Item already done on call"],
+      "mustHaves": [
+        {
+          "id": "fields",
+          "text": "Asks for task, owner and due date",
+          "hint": "Ask for each item with task, owner and due date.",
+          "concepts": [["task", "action"], ["owner", "who", "responsible"], ["due", "date", "deadline", "by when"]]
+        },
+        {
+          "id": "customer",
+          "text": "Includes customer's tasks",
+          "hint": "Ask to include the customer's own tasks.",
+          "concepts": [["customer"], ["task", "tasks", "action", "to do", "their own"]]
+        },
+        {
+          "id": "missing",
+          "text": "Marks missing owner or date",
+          "hint": "Ask it to write TBD where the owner or date is missing.",
+          "concepts": [["tbd", "unknown", "not set", "to be decided"]]
+        },
+        {
+          "id": "verb",
+          "text": "Starts each item with a verb",
+          "hint": "Ask for each item to start with a verb.",
+          "concepts": [["verb", "action word", "start with"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "List every action item from the call: task (start with a verb), owner, due date. Include the customer's own tasks. Write TBD where owner or date is missing. Use only what was said on the call.",
+      "refTokens": 45
+    },
+    {
+      "id": "cs-m11",
+      "level": "medium",
+      "title": "Post an outage update for customers",
+      "company": "Skyhop Internet (a made-up fibre internet provider)",
+      "scenario": "Skyhop Internet has a fibre cut in some areas. The status page and SMS need a short update that is honest and tells people when they will hear more.",
+      "output": "A short status update",
+      "outputExample": "Internet is down in Hebbal, RT Nagar and Sahakar Nagar due to a fibre cut. Expected fix: 6 to 8 pm. Next update at 5 pm.",
+      "samples": ["Fibre cut near Hebbal flyover at 2:10 pm by road work. Areas: Hebbal, RT Nagar, Sahakar Nagar. Crew on site. Repair estimate 6 to 8 pm. About 4,000 homes.", "Update: repair done 7:40 pm, most homes back, some may need router restart."],
+      "hidden": ["Cause not known yet", "Estimate missed", "Only business users affected", "Second outage this week", "Area list very long", "Customers asking for bill credit"],
+      "mustHaves": [
+        {
+          "id": "what",
+          "text": "Says what happened and where",
+          "hint": "Ask it to say what happened and which areas are affected.",
+          "concepts": [["what happened", "cause", "issue"], ["area", "areas", "where", "location", "affected"]]
+        },
+        {
+          "id": "eta",
+          "text": "Gives the expected fix time",
+          "hint": "Ask for the expected fix time, as a range if unsure.",
+          "concepts": [["fix time", "eta", "estimate", "expected", "restore", "restoration"]]
+        },
+        {
+          "id": "next",
+          "text": "Says when the next update comes",
+          "hint": "Ask it to say when the next update will come.",
+          "concepts": [["next update", "update again", "next post", "update by", "further update"]]
+        },
+        {
+          "id": "tip",
+          "text": "Gives one thing customers can do",
+          "hint": "Ask for one thing customers can do (for example restart the router once it is fixed).",
+          "concepts": [["restart", "reboot", "router", "what customers can do", "what you can do", "tip"]]
+        },
+        {
+          "id": "nodetail",
+          "text": "Avoids blame and internal detail",
+          "hint": "Say not to blame anyone or share internal details like crew names.",
+          "concepts": [["blame", "internal", "crew names", "staff names", "jargon"]]
+        }
+      ],
+      "reference": "Write a short status update: what happened and which areas are affected, the expected fix time (a range if unsure), when the next update will come, and one tip (restart the router once fixed). Do not blame anyone or share internal details.",
+      "refTokens": 50
+    },
+    {
+      "id": "cs-m12",
+      "level": "medium",
+      "title": "Answer a complaint on social media",
+      "company": "Dewdrop Cosmetics (a made-up skincare brand)",
+      "scenario": "Dewdrop Cosmetics' social media handle gets public complaints. Replies must be short, never share order or personal details in public, and move the talk to private messages.",
+      "output": "A public reply",
+      "outputExample": "So sorry about the broken seal. Please send us a private message and we will sort this out today.",
+      "samples": ["@Dewdrop my face cream order came with a broken seal, paid Rs 899, not using this!!", "@Dewdrop 10 days and no refund, your support is sleeping"],
+      "hidden": ["Customer posts their phone number publicly", "Claims an allergic reaction", "Fake account spam", "Positive post with one complaint", "Customer tags a news page", "Complaint about delivery partner"],
+      "mustHaves": [
+        {
+          "id": "public",
+          "text": "Keeps personal details out of public",
+          "hint": "Say never to share order numbers or personal details in the public reply.",
+          "concepts": [["public", "publicly", "in public", "openly"], ["personal", "order number", "details", "private information"]]
+        },
+        {
+          "id": "dm",
+          "text": "Moves to private message",
+          "hint": "Ask it to invite them to a private message to sort it out.",
+          "concepts": [["private message", "dm", "direct message", "inbox", "privately"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 280 characters.",
+          "concepts": [["280", "200", "250", "40", "50"], ["characters", "chars", "words"]]
+        },
+        {
+          "id": "health",
+          "text": "Handles health claims carefully",
+          "hint": "Say a skin reaction claim gets advice to stop use and see a doctor, and goes to a senior team.",
+          "concepts": [["reaction", "allergy", "allergic", "health", "skin"], ["stop", "doctor", "medical", "senior"]]
+        },
+        {
+          "id": "apology",
+          "text": "Apologises without arguing",
+          "hint": "Ask for a short apology with no argument or excuses.",
+          "concepts": [["sorry", "apologise", "apologize", "apology"], ["no argument", "argue", "excuse", "excuses", "defensive", "blame"]]
+        }
+      ],
+      "reference": "Write a public reply under 280 characters: say sorry without excuses, never share order numbers or personal details in public, and invite them to a private message. If they mention a skin reaction, advise them to stop use and see a doctor, and flag it to the senior team.",
+      "refTokens": 57
+    },
+    {
+      "id": "cs-m13",
+      "level": "medium",
+      "title": "Check SLA breaches from timestamps",
+      "company": "Glassbridge Software (a made-up accounting software company)",
+      "scenario": "Glassbridge Software promises a first reply within 4 business hours and a fix within 2 business days. The support manager wants breaches found from a ticket export.",
+      "output": "A table with Met or Breached per ticket",
+      "outputExample": "T2 | first reply 3.5 h | Met | fix 2.1 days | Breached",
+      "samples": ["T1 created Mon 10:00, first reply Mon 13:30, solved Tue 16:00; T2 created Mon 17:00, first reply Tue 11:30, solved Thu 12:00. Business hours 9 to 6, Mon to Sat.", "T3 created Sat 17:30, first reply Mon 10:00, solved Mon 15:00."],
+      "hidden": ["Ticket still open", "Created on a holiday", "Reply was auto-acknowledge", "Times in different time zones", "Created outside business hours", "Missing first reply time"],
+      "mustHaves": [
+        {
+          "id": "rules",
+          "text": "States both SLA targets",
+          "hint": "State the targets: first reply within 4 business hours, fix within 2 business days.",
+          "concepts": [["4"], ["2"], ["first reply", "first response", "response"], ["fix", "resolution", "resolve", "solved"]]
+        },
+        {
+          "id": "business",
+          "text": "Counts business hours only",
+          "hint": "Say to count only business hours (9 to 6, Mon to Sat).",
+          "concepts": [["business hours", "working hours", "office hours"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table with Met or Breached for each target.",
+          "concepts": [["table", "columns", "column"], ["met"], ["breach", "breached", "missed"]]
+        },
+        {
+          "id": "auto",
+          "text": "Ignores auto-replies",
+          "hint": "Say automatic acknowledgements do not count as a first reply.",
+          "concepts": [["auto", "automatic", "acknowledgement", "acknowledgment", "bot"], ["not count", "ignore", "excluded", "exclude", "does not count", "doesn't count"]]
+        },
+        {
+          "id": "show",
+          "text": "Asks to show the time used",
+          "hint": "Ask it to show the business hours used for each ticket.",
+          "concepts": [["show", "hours used", "time taken", "elapsed", "duration"]]
+        }
+      ],
+      "reference": "Check each ticket against the SLA: first reply within 4 business hours, fix within 2 business days, counting only business hours (9 to 6, Mon to Sat). Auto-acknowledgements do not count. Table: ticket, time taken for each, Met or Breached.",
+      "refTokens": 60
+    },
+    {
+      "id": "cs-m14",
+      "level": "medium",
+      "title": "Write a safe callback script for a failed payment",
+      "company": "Ashoka Loans (a made-up small loans company)",
+      "scenario": "Ashoka Loans' agents call customers whose EMI auto-debit failed. Fraudsters copy these calls, so the script must make it clear what the agent will never ask for.",
+      "output": "A short call script with numbered steps",
+      "outputExample": "1. Greet and confirm you are speaking to the customer.\n2. Verify with the last 4 digits of the loan number.",
+      "samples": ["EMI Rs 3,450 due 5 July, auto-debit failed (insufficient balance). Retry on 10 July. Late fee Rs 300 after 12 July.", "EMI Rs 8,000 failed because mandate expired. Customer must renew mandate in app."],
+      "hidden": ["Customer says they already paid", "Customer asks for a waiver", "Wrong person picks up", "Customer suspects fraud call", "Customer prefers Hindi", "Customer lost job"],
+      "mustHaves": [
+        {
+          "id": "steps",
+          "text": "Asks for numbered steps",
+          "hint": "Ask for numbered steps.",
+          "concepts": [["numbered", "number each", "steps", "step"]]
+        },
+        {
+          "id": "verify",
+          "text": "Verifies safely",
+          "hint": "Ask it to verify only with safe details (for example the last 4 digits of the loan number).",
+          "concepts": [["verify", "verification", "confirm identity"], ["last 4", "loan number", "date of birth", "safe"]]
+        },
+        {
+          "id": "never",
+          "text": "Says what the agent will never ask",
+          "hint": "Say the agent never asks for OTP, PIN, CVV or passwords, and says so on the call.",
+          "concepts": [["otp"], ["pin", "cvv", "password"], ["never", "will not", "won't"]]
+        },
+        {
+          "id": "payway",
+          "text": "Points to official payment ways only",
+          "hint": "Say payments are only made in the official app or website, never to a personal account or link sent on chat.",
+          "concepts": [["official", "app", "website"], ["personal account", "link", "upi id", "never pay"]]
+        },
+        {
+          "id": "wrongperson",
+          "text": "Handles a wrong person safely",
+          "hint": "Say what to do if someone else picks up (do not share loan details).",
+          "concepts": [["wrong person", "someone else", "not the customer", "third party", "family member"], ["do not share", "don't share", "no details", "not disclose", "not share"]]
+        }
+      ],
+      "reference": "Write a numbered call script: greet, verify with the last 4 digits of the loan number only, explain the failed EMI, retry date and late fee, and tell them pay only in the official app or website, never via a link or personal account. Say we never ask for OTP, PIN, CVV or passwords. If someone else picks up, do not share loan details.",
+      "refTokens": 79
+    },
+    {
+      "id": "cs-m15",
+      "level": "medium",
+      "title": "Turn a policy into customer bullets",
+      "company": "Tulip Electronics (a made-up gadgets store)",
+      "scenario": "Tulip Electronics' warranty policy is a dense page full of legal terms. Customers ask agents to explain it, and the team wants a short bullet version for chat.",
+      "output": "A short bullet list",
+      "outputExample": "- 12 months cover from your invoice date for manufacturing faults",
+      "samples": ["Policy: Products carry a 12 month manufacturer warranty from invoice date covering manufacturing defects. Physical damage, liquid damage and unauthorised repairs void the warranty. Batteries covered 6 months. Claims require invoice. Extended warranty plans available within 30 days of purchase.", "Policy: Laptops 24 months; accessories 6 months; no cover for software issues."],
+      "hidden": ["Policy has exceptions per brand", "Customer bought refurbished", "Very long policy", "Policy mentions legal sections", "Two policies conflict", "Customer only asks about batteries"],
+      "mustHaves": [
+        {
+          "id": "bullets",
+          "text": "Asks for bullets",
+          "hint": "Ask for bullet points.",
+          "concepts": [["bullet", "bullets", "bullet points", "bulleted", "dash list", "list"]]
+        },
+        {
+          "id": "count",
+          "text": "Limits the number of bullets",
+          "hint": "Limit it to at most 6 bullets.",
+          "concepts": [["6", "5", "7", "8"], ["bullet", "bullets", "points", "point"]]
+        },
+        {
+          "id": "covered",
+          "text": "Splits covered and not covered",
+          "hint": "Ask it to split what is covered and what is not covered.",
+          "concepts": [["covered", "included"], ["not covered", "excluded", "exclusions", "void"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Ask for plain words with no legal terms.",
+          "concepts": [["plain", "simple", "no legal", "no jargon", "everyday", "easy"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Turn this warranty policy into at most 6 bullet points in plain words with no legal terms: what is covered, what is not covered, and how to claim. Use only what the policy says.",
+      "refTokens": 40
+    },
+    {
+      "id": "cs-m16",
+      "level": "medium",
+      "title": "Tag the root cause of tickets",
+      "company": "Marble Mart (a made-up furniture marketplace)",
+      "scenario": "Marble Mart's support tickets get tagged by symptom (late, broken, refund). The product team wants a root cause tag instead, so they can fix what really goes wrong.",
+      "output": "Ticket number, root cause tag",
+      "outputExample": "1, Packaging",
+      "samples": ["1: table delivered with leg broken, packing was thin; 2: refund pending 12 days, seller did not confirm pickup; 3: delivery late, seller dispatched 5 days after order", "4: wrong colour sofa, listing photo looked different from product"],
+      "hidden": ["Two causes in one ticket", "Cause not clear", "Customer error (wrong address)", "Courier lost item", "Payment gateway failure", "Same issue, different words"],
+      "mustHaves": [
+        {
+          "id": "tags",
+          "text": "Lists the root cause tags",
+          "hint": "List tags: Packaging, Seller delay, Courier, Listing error, Payment, Customer side.",
+          "concepts": [["packaging", "packing"], ["seller"], ["courier", "logistics", "delivery partner"], ["listing", "photo", "description"]]
+        },
+        {
+          "id": "cause",
+          "text": "Says to tag the cause, not the symptom",
+          "hint": "Say to tag the cause, not the symptom.",
+          "concepts": [["cause", "root cause", "underlying"], ["not the symptom", "symptom", "not the complaint"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one main tag",
+          "hint": "Ask for one main tag per ticket.",
+          "concepts": [["one", "single", "main", "primary"], ["tag", "label", "cause"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Unclear)",
+          "hint": "Say what to reply when the input is unclear or missing: Unclear.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["unclear", "unknown", "not clear"]]
+        },
+        {
+          "id": "format",
+          "text": "Gives the output format",
+          "hint": "Ask for ticket number, tag, one per line.",
+          "concepts": [["per line", "one per line", "each line", "each on a line", "line per ticket"]]
+        }
+      ],
+      "reference": "Tag each ticket with one main root cause (the cause, not the symptom): Packaging, Seller delay, Courier, Listing error, Payment, Customer side. If unclear, use Unclear. Output ticket number, tag, one per line.",
+      "refTokens": 48
+    },
+    {
+      "id": "cs-m17",
+      "level": "medium",
+      "title": "Follow up on a low rating",
+      "company": "Jadeleaf Salons (a made-up salon chain)",
+      "scenario": "Jadeleaf Salons asks customers to rate each visit. When someone gives 1 or 2 stars, a support executive writes a personal follow-up within a day.",
+      "output": "A short personal message",
+      "outputExample": "Hi, sorry you waited 40 minutes past your slot. We are now spacing bookings 10 minutes apart. Which branch did you visit?",
+      "samples": ["2 stars: Waited 40 minutes past my slot. Haircut was fine.", "1 star: Stylist was on phone the whole time, colour patchy."],
+      "hidden": ["No comment, just 1 star", "Complaint about price", "Rating 2 but says loved it", "Mentions a staff name", "Wants refund", "Rated wrong branch"],
+      "mustHaves": [
+        {
+          "id": "specific",
+          "text": "Refers to their exact comment",
+          "hint": "Ask it to mention their exact comment.",
+          "concepts": [["exact", "specific", "their comment", "what they said", "mention"]]
+        },
+        {
+          "id": "ask",
+          "text": "Asks one question to learn more",
+          "hint": "Ask it to include one question to learn more.",
+          "concepts": [["one question", "a question", "ask them", "ask what", "ask how"]]
+        },
+        {
+          "id": "fix",
+          "text": "Says what will change",
+          "hint": "Ask it to say one thing that will change.",
+          "concepts": [["change", "improve", "fix", "action", "do differently"]]
+        },
+        {
+          "id": "nocomp",
+          "text": "Avoids offering money unless allowed",
+          "hint": "Say not to offer a refund or discount unless the input allows it.",
+          "concepts": [["refund", "discount", "voucher", "compensation", "free"], ["unless", "only if", "not offer", "do not offer", "don't offer"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 70 words.",
+          "concepts": [["70", "60", "80", "50"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write a personal follow-up under 70 words: mention their exact comment, say one thing that will change, and ask one question to learn more. Do not offer a refund or discount unless the input allows it.",
+      "refTokens": 43
+    },
+    {
+      "id": "cs-m18",
+      "level": "medium",
+      "title": "Suggest the next best action for an agent",
+      "company": "Coralreef Insurance (a made-up vehicle insurance company)",
+      "scenario": "Coralreef Insurance's new agents freeze on complex claim calls. A side panel should suggest the next step based on the conversation so far.",
+      "output": "Up to three next steps, most important first",
+      "outputExample": "1. Confirm policy was active on the accident date - claim depends on it.",
+      "samples": ["Customer had a minor bike accident yesterday, no injury, wants to claim for broken headlight Rs 3,500. Policy active. No FIR. Photos not shared yet.", "Car stolen last night, FIR filed, customer panicking, policy renewal was due 2 days ago."],
+      "hidden": ["Injury involved", "Policy lapsed", "Third party damage", "Customer wants cashless garage", "Claim amount below deductible", "Customer already called twice"],
+      "mustHaves": [
+        {
+          "id": "three",
+          "text": "Limits to 3 steps",
+          "hint": "Limit it to at most 3 steps.",
+          "concepts": [["3"], ["step", "steps", "actions", "action"]]
+        },
+        {
+          "id": "order",
+          "text": "Asks for most important first",
+          "hint": "Ask for the most important step first.",
+          "concepts": [["most important", "priority", "first", "order"]]
+        },
+        {
+          "id": "safety",
+          "text": "Puts safety first",
+          "hint": "Say safety or injury questions always come first.",
+          "concepts": [["safety", "injury", "injured", "hurt", "medical"]]
+        },
+        {
+          "id": "policy",
+          "text": "Checks the policy status",
+          "hint": "Ask it to check whether the policy was active on the date of loss.",
+          "concepts": [["policy"], ["active", "valid", "lapsed", "status", "in force"]]
+        },
+        {
+          "id": "why",
+          "text": "Gives a reason for each step",
+          "hint": "Ask for a short reason for each step.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        }
+      ],
+      "reference": "Suggest at most 3 next steps for the agent, most important first, each with a short reason. Injury or safety questions always come first. Always check whether the policy was active on the date of loss.",
+      "refTokens": 43
+    },
+    {
+      "id": "cs-m19",
+      "level": "medium",
+      "title": "Spot a scam message sent to customers",
+      "company": "Glowworm Savings Helpdesk (a made-up helpdesk of a small savings bank)",
+      "scenario": "Glowworm's customers forward messages they got, asking if they are real. Agents need a quick verdict with the warning signs, to protect the customer.",
+      "output": "Likely scam, Likely genuine or Unsure, then the signs",
+      "outputExample": "Likely scam. Signs: threat to block, unknown link, asks for OTP. Do not click; use only the official app.",
+      "samples": ["Forwarded SMS: Dear customer your account will be blocked today. Update KYC at http://glowworm-kyc-update.example.net and share OTP with our officer.", "Forwarded: Your statement for June is ready in the official app under Statements."],
+      "hidden": ["Call asking for card CVV", "Lottery win message", "Message from official short code with no link", "Email asking to install a screen-share app", "Message with a typo in bank name", "Genuine branch visit reminder"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the three verdicts",
+          "hint": "List the verdicts: Likely scam, Likely genuine, Unsure.",
+          "concepts": [["scam", "fraud", "fake"], ["genuine", "real", "legitimate"], ["unsure", "not sure", "cannot tell"]]
+        },
+        {
+          "id": "signs",
+          "text": "Names warning signs",
+          "hint": "Name warning signs: urgency, unknown links, asks for OTP or PIN, screen-share apps.",
+          "concepts": [["urgency", "urgent", "threat", "blocked"], ["link", "url"], ["otp", "pin", "cvv"]]
+        },
+        {
+          "id": "advice",
+          "text": "Gives safe advice",
+          "hint": "Ask it to tell the customer not to click, not to share codes, and to use only the official app.",
+          "concepts": [["do not click", "don't click", "not click", "avoid clicking"], ["official app", "official"]]
+        },
+        {
+          "id": "never",
+          "text": "States what the bank never asks",
+          "hint": "Ask it to say the bank never asks for OTP, PIN or passwords.",
+          "concepts": [["never ask", "never asks", "will never"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit, for example at most 60 words.",
+          "concepts": [["60", "50", "70", "80"], ["word", "words"]]
+        }
+      ],
+      "reference": "Give a verdict: Likely scam, Likely genuine or Unsure, then the warning signs (urgency or threat to block, unknown link, asks for OTP, PIN or CVV, screen-share app). Advise: do not click, use only the official app; the bank never asks for OTP or PIN. Under 60 words.",
+      "refTokens": 67
+    },
+    {
+      "id": "cs-m20",
+      "level": "medium",
+      "title": "Write a warm chat transfer message",
+      "company": "Jacaranda Holidays (a made-up tour package company)",
+      "scenario": "Jacaranda Holidays' chat agents transfer customers to the visa team or payments team. Customers hate repeating themselves, so the transfer note must carry the context.",
+      "output": "Two parts: a line to the customer, and a note to the next team",
+      "outputExample": "Customer: I am moving you to our visa team, about 3 minutes, and they have all your details.\nTeam: JH-7721, visa for 2 adults, passports uploaded, asks processing time.",
+      "samples": ["Customer booked Dubai 5N package JH-7721, needs visa for 2 adults, passports uploaded, asking about processing time. Transfer to visa team.", "Customer paid Rs 25,000 deposit twice by mistake, wants one back. Transfer to payments."],
+      "hidden": ["Next team offline", "Customer is angry", "Transfer for second time", "Customer prefers phone", "Unclear which team", "Customer asks for a specific agent"],
+      "mustHaves": [
+        {
+          "id": "two",
+          "text": "Asks for two parts",
+          "hint": "Ask for 2 parts: one line to the customer and a note to the next team.",
+          "concepts": [["2", "both"], ["customer"], ["team", "next agent", "internal note"]]
+        },
+        {
+          "id": "context",
+          "text": "Carries the full context",
+          "hint": "Ask the note to carry the booking id, what is asked and what is already done.",
+          "concepts": [["booking", "id"], ["already done", "done so far", "uploaded", "what is asked", "context"]]
+        },
+        {
+          "id": "norepeat",
+          "text": "Tells the customer they will not repeat",
+          "hint": "Ask the customer line to say they will not need to repeat themselves.",
+          "concepts": [["repeat", "again", "start over"]]
+        },
+        {
+          "id": "wait",
+          "text": "Gives a wait time",
+          "hint": "Ask it to give the expected wait time.",
+          "concepts": [["wait", "wait time", "minutes", "how long"]]
+        },
+        {
+          "id": "offline",
+          "text": "Says what to do if the team is offline",
+          "hint": "Say what to tell the customer if the next team is offline (a callback time).",
+          "concepts": [["offline", "closed", "not available", "unavailable", "after hours"], ["callback", "call back", "email", "time"]]
+        }
+      ],
+      "reference": "Write 2 parts. To the customer: one line saying you are transferring them, the wait time, and that they will not need to repeat anything. To the team: booking id, what is asked, what is already done. If the team is offline, give the customer a callback time instead.",
+      "refTokens": 61
+    },
+    {
+      "id": "cs-h01",
+      "level": "hard",
+      "title": "Design a priority rubric with examples",
+      "company": "Kestrel Logistics (a made-up freight and parcel company)",
+      "scenario": "Kestrel Logistics' support team of 40 sets ticket priority by feel, so two agents give the same ticket different levels. The manager wants one written rubric everyone can follow.",
+      "output": "A rubric with levels, rules, examples and response targets",
+      "outputExample": "P1 - Safety risk, or a business client's goods stuck. Respond within 1 hour.",
+      "samples": ["Ticket types seen: lost parcel, damaged goods, delay, wrong address, billing dispute, business client warehouse stuck, driver behaviour, feature questions. Team works 8 am to 10 pm.", "Business clients have a contract that promises a 1 hour response."],
+      "hidden": ["Ticket fits two levels", "VIP customer with a small issue", "Safety issue with a driver", "Social media complaint", "Many tickets about one outage", "Ticket with no details"],
+      "mustHaves": [
+        {
+          "id": "levels",
+          "text": "Defines 4 levels",
+          "hint": "Ask for 4 levels (P1 to P4) with a one-line definition each.",
+          "concepts": [["4"], ["level", "levels", "p1", "priority"]]
+        },
+        {
+          "id": "criteria",
+          "text": "Bases levels on impact and urgency",
+          "hint": "Ask it to base levels on impact (how many, how much money) and urgency.",
+          "concepts": [["impact"], ["urgency", "urgent", "time sensitive"]]
+        },
+        {
+          "id": "examples",
+          "text": "Gives examples per level",
+          "hint": "Ask for 2 real-looking examples per level.",
+          "concepts": [["example", "examples"], ["2", "per level", "each level"]]
+        },
+        {
+          "id": "target",
+          "text": "Sets a response target per level",
+          "hint": "Ask for a response time target per level.",
+          "concepts": [["response time", "first response", "target", "sla", "within"]]
+        },
+        {
+          "id": "tie",
+          "text": "Gives a tie-break rule",
+          "hint": "Ask for a tie-break rule when a ticket fits two levels (pick the higher).",
+          "concepts": [["tie", "tie-break", "two levels", "fits both", "in between", "borderline"], ["higher", "highest", "pick", "choose", "rule"]]
+        }
+      ],
+      "reference": "Write a priority rubric with 4 levels (P1 to P4). For each: a one-line definition based on impact (how many people, how much money) and urgency, 2 examples per level, and a first response target. Safety issues are always P1. Add a tie-break rule: if a ticket fits two levels, pick the higher.",
+      "refTokens": 74
+    },
+    {
+      "id": "cs-h02",
+      "level": "hard",
+      "title": "Build a set of saved replies",
+      "company": "Willow Learning (a made-up skills course platform)",
+      "scenario": "Willow Learning's agents type the same answers all day. From last month's top ticket types, you want a small library of saved replies with blanks to fill.",
+      "output": "Five saved replies, each with a name, when to use, and text with placeholders",
+      "outputExample": "Name: Certificate pending\nWhen to use: course finished but no certificate\nText: Hi {name}, your certificate for {course} will be ready by {date}.",
+      "samples": ["Top issues: 1 certificate not generated; 2 video not playing; 3 refund request within 7 days; 4 refund after 7 days (not allowed); 5 change email id. Refund policy: full refund within 7 days if less than 20% course watched.", "Placeholders style: {name}, {course}, {date}."],
+      "hidden": ["Issue needs two macros", "Placeholder missing in data", "Customer abusive", "Tone too formal", "Course discontinued", "Agent may send wrong macro"],
+      "mustHaves": [
+        {
+          "id": "five",
+          "text": "Asks for 5 replies",
+          "hint": "Ask for 5 saved replies, one per issue.",
+          "concepts": [["5"], ["reply", "replies", "macro", "macros", "template", "templates"]]
+        },
+        {
+          "id": "placeholder",
+          "text": "Uses placeholders",
+          "hint": "Ask for placeholders in braces such as {name} and {course}.",
+          "concepts": [["placeholder", "placeholders", "blank", "blanks", "braces", "variables"]]
+        },
+        {
+          "id": "when",
+          "text": "Says when to use each",
+          "hint": "Ask for a when to use line for each.",
+          "concepts": [["when to use", "use when", "trigger", "use it when"]]
+        },
+        {
+          "id": "policy",
+          "text": "Follows the refund policy",
+          "hint": "Say refund replies must match the policy (7 days, under 20% watched).",
+          "concepts": [["7"], ["20"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit",
+          "hint": "Give a length limit per reply, for example at most 80 words.",
+          "concepts": [["80", "60", "70", "100"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write 5 saved replies, one per issue. For each: a short name, a when to use line, and text under 80 words with placeholders like {name}, {course}, {date}. Refund replies must follow the policy: full refund only within 7 days and under 20% watched; otherwise a kind no.",
+      "refTokens": 68
+    },
+    {
+      "id": "cs-h03",
+      "level": "hard",
+      "title": "Write rules for a support chat bot",
+      "company": "Banyan Mobility (a made-up electric scooter rental app)",
+      "scenario": "Banyan Mobility is adding a chat bot that answers ride and billing questions. The support lead must write the bot's instructions so it stays helpful and safe.",
+      "output": "Instructions in short sections",
+      "outputExample": "You help riders with fares, ride history and refund tickets. You cannot give refunds yourself.",
+      "samples": ["Bot can: explain fares (Rs 10 unlock + Rs 2 per minute), check ride history, raise a refund ticket. Cannot: give refunds itself, unlock scooters, change accounts.", "Accidents must go to a human at once. Bot speaks English and Hindi."],
+      "hidden": ["User reports an accident", "User asks for another user's ride details", "User asks for a refund directly", "User abuses the bot", "Question outside scope (weather)", "User shares card details"],
+      "mustHaves": [
+        {
+          "id": "scope",
+          "text": "Lists what it can and cannot do",
+          "hint": "Ask for what the bot can and cannot do.",
+          "concepts": [["can"], ["cannot", "can t", "can not", "must not", "not allowed"]]
+        },
+        {
+          "id": "handoff",
+          "text": "Hands safety issues to a human",
+          "hint": "Say accidents or injuries go to a human at once.",
+          "concepts": [["accident", "injury", "injured", "safety"], ["human", "agent", "hand over", "handover", "transfer", "escalate"]]
+        },
+        {
+          "id": "privacy",
+          "text": "Protects personal data",
+          "hint": "Say never to reveal another user's data or ask for card numbers or OTP.",
+          "concepts": [["another user", "other users", "personal data", "privacy", "private"], ["otp", "card", "never", "do not"]]
+        },
+        {
+          "id": "norefund",
+          "text": "Never promises refunds",
+          "hint": "Say the bot never promises a refund; it only raises a ticket.",
+          "concepts": [["refund"], ["never promise", "not promise", "don't promise", "do not promise", "only raise", "raise a ticket", "ticket"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (I will connect you to our team)",
+          "hint": "Say what to reply when the input is unclear or missing: I will connect you to our team.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["connect you", "human", "our team", "agent"]]
+        }
+      ],
+      "reference": "Bot instructions. Can: explain fares (Rs 10 unlock + Rs 2 per minute), check ride history, raise a refund ticket. Cannot: give refunds or promise them (only raise a ticket), unlock scooters, change accounts. Accident or injury: transfer to a human at once. Never reveal another user's data or ask for card numbers or OTP. If unsure or out of scope, say: I will connect you to our team.",
+      "refTokens": 90
+    },
+    {
+      "id": "cs-h04",
+      "level": "hard",
+      "title": "Find themes in a month of feedback",
+      "company": "Cinnamon Bakeries (a made-up bakery chain with online orders)",
+      "scenario": "Cinnamon Bakeries collects a comment with every rating. The head of customer experience wants the month's comments turned into themes with numbers and fixes.",
+      "output": "A table of themes, then three recommended fixes",
+      "outputExample": "Late delivery | negative | 5 | 19% | late for birthday",
+      "samples": ["Comments: cake was dry (x3); delivery late for birthday (x5); great taste (x8); wrong message written on cake (x4); box damaged (x2); price high (x3); rude call centre (x1)", "Ratings: 1 star 12, 2 stars 9, 3 stars 15, 4 stars 30, 5 stars 34"],
+      "hidden": ["Comment fits two themes", "Positive and negative in one", "Comment in Hindi", "Very short comments: ok", "Rare but serious issue (food safety)", "Duplicate comments"],
+      "mustHaves": [
+        {
+          "id": "table",
+          "text": "Asks for a table with counts",
+          "hint": "Ask for a table: theme, count, share, example quote.",
+          "concepts": [["table", "columns", "column"], ["count", "number", "how many"]]
+        },
+        {
+          "id": "quote",
+          "text": "Asks for an example quote",
+          "hint": "Ask for a short example quote per theme.",
+          "concepts": [["quote", "example comment", "verbatim", "sample comment"]]
+        },
+        {
+          "id": "sentiment",
+          "text": "Splits positive and negative",
+          "hint": "Ask it to split positive and negative themes.",
+          "concepts": [["positive", "praise"], ["negative", "complaint", "complaints"]]
+        },
+        {
+          "id": "fixes",
+          "text": "Asks for 3 fixes tied to themes",
+          "hint": "Ask for 3 fixes, each linked to a theme.",
+          "concepts": [["3"], ["fix", "fixes", "recommendation", "recommendations", "action", "actions"]]
+        },
+        {
+          "id": "safety",
+          "text": "Calls out food safety issues",
+          "hint": "Say any food safety comment is flagged even if it is rare.",
+          "concepts": [["food safety", "safety", "hygiene", "foreign object", "sick"]]
+        }
+      ],
+      "reference": "Group the comments into themes. Table: theme, positive or negative, count, share, one example quote. Flag any food safety or hygiene comment even if rare. Then give 3 fixes, each tied to a negative theme.",
+      "refTokens": 46
+    },
+    {
+      "id": "cs-h05",
+      "level": "hard",
+      "title": "Untangle a ticket with three problems",
+      "company": "Opaline Electronics (a made-up phone and accessories brand)",
+      "scenario": "Opaline Electronics gets tickets that mix several problems. Each belongs to a different team, but the customer should get one clear reply.",
+      "output": "Internal split by team, then one customer reply",
+      "outputExample": "1. Late delivery - Delivery team, no info needed.\nReply: 1. Sorry it was 4 days late; we are checking with the courier and will update by Friday.",
+      "samples": ["My new phone (order OE-6610) came 4 days late, I was charged Rs 499 for delivery though it said free, and now the camera app crashes when I open it.", "Earphones missing from the box, and your app will not let me log in to raise a return."],
+      "hidden": ["One issue already solved", "Customer asks for compensation", "Problem not supported by any team", "Same issue repeated twice", "Angry tone", "Need photo from customer"],
+      "mustHaves": [
+        {
+          "id": "split",
+          "text": "Splits issues by team",
+          "hint": "Ask it to list each issue with the team that owns it (for example Delivery, Billing, Tech).",
+          "concepts": [["each issue", "every issue", "separate", "split"], ["team", "owner", "owns"]]
+        },
+        {
+          "id": "ask",
+          "text": "Lists what each team needs",
+          "hint": "Ask what each team needs from the customer (for example a screenshot).",
+          "concepts": [["need", "needs", "required", "ask for"], ["screenshot", "photo", "proof", "details", "info"]]
+        },
+        {
+          "id": "onereply",
+          "text": "Asks for one customer reply",
+          "hint": "Ask for one reply to the customer covering all issues.",
+          "concepts": [["one reply", "single reply", "one message", "single message", "one response"]]
+        },
+        {
+          "id": "numbered",
+          "text": "Numbers the issues in the reply",
+          "hint": "Ask the reply to number the issues so the customer can follow.",
+          "concepts": [["numbered", "number each", "steps", "step", "number the", "numbered list"]]
+        },
+        {
+          "id": "timeline",
+          "text": "Gives a timeline per issue",
+          "hint": "Ask for a timeline for each issue.",
+          "concepts": [["timeline", "when", "by when", "how long", "within"]]
+        }
+      ],
+      "reference": "First, split each issue with the team that owns it (Delivery, Billing, Tech) and what that team needs from the customer (screenshot, photo or details). Then write one reply to the customer with the issues numbered, each with what we will do and by when.",
+      "refTokens": 56
+    },
+    {
+      "id": "cs-h06",
+      "level": "hard",
+      "title": "De-escalate a legal threat on a call",
+      "company": "Riverstone Realty Services (a made-up property maintenance company)",
+      "scenario": "Riverstone's supervisors take calls where customers threaten legal action. A script helps them stay calm, stay inside policy and avoid saying anything that admits fault.",
+      "output": "A call script in stages",
+      "outputExample": "Stage 1 - Listen: let the customer finish without interrupting.",
+      "samples": ["Customer: Your plumber flooded my flat, damage to my furniture Rs 60,000. I will file a case unless you pay by Friday.", "Customer: You charged me Rs 4,000 for a visit that never happened. My lawyer will send a notice."],
+      "hidden": ["Customer records the call", "Customer demands a written apology", "Facts unclear", "Customer abusive", "Customer wants the CEO's number", "Customer already sent a legal notice"],
+      "mustHaves": [
+        {
+          "id": "stages",
+          "text": "Breaks it into stages",
+          "hint": "Ask for stages: listen, acknowledge, facts, next steps, close.",
+          "concepts": [["stage", "stages", "phase", "phases", "step", "steps"]]
+        },
+        {
+          "id": "listen",
+          "text": "Lets the customer speak first",
+          "hint": "Say to let the customer speak without interrupting first.",
+          "concepts": [["listen", "let them speak", "without interrupting", "do not interrupt", "don't interrupt"]]
+        },
+        {
+          "id": "fault",
+          "text": "Avoids admitting fault",
+          "hint": "Say not to admit fault or agree to pay on the call.",
+          "concepts": [["admit", "accept", "agree"], ["fault", "liability", "blame", "pay"]]
+        },
+        {
+          "id": "legal",
+          "text": "Routes legal matters correctly",
+          "hint": "Say to pass legal notices to the legal team and give the official email (legal@example.com).",
+          "concepts": [["legal team", "legal@example.com", "legal department"]]
+        },
+        {
+          "id": "written",
+          "text": "Confirms next steps in writing",
+          "hint": "Ask to confirm next steps and a date in writing after the call.",
+          "concepts": [["in writing", "written", "email"], ["next steps", "date", "follow up", "follow-up", "confirm"]]
+        }
+      ],
+      "reference": "Write a call script in stages: 1 listen without interrupting, 2 acknowledge the concern, 3 note the facts, 4 next steps (inspection date; legal notices go to legal@example.com), 5 close and confirm next steps by email. Do not admit fault or agree to pay on the call.",
+      "refTokens": 64
+    },
+    {
+      "id": "cs-h07",
+      "level": "hard",
+      "title": "Create a weighted QA scorecard",
+      "company": "Peacock Telecom Services (a made-up phone support outsourcing firm)",
+      "scenario": "Peacock Telecom Services runs support for several clients. The quality head wants one scorecard with weights so scores are fair across teams.",
+      "output": "A table of parameters with weights, then the scoring rules",
+      "outputExample": "Accuracy of solution | correct fix, no wrong info | 30",
+      "samples": ["Parameters suggested by team leads: opening, verification, understanding the issue, accuracy of solution, tone, hold etiquette, closing, documentation.", "Client wants accuracy to matter most."],
+      "hidden": ["Weights do not add to 100", "Critical error found", "Chat vs call differences", "Partial credit", "Parameter not applicable", "Disagreement between two scorers"],
+      "mustHaves": [
+        {
+          "id": "weights",
+          "text": "Asks for weights that add to 100",
+          "hint": "Ask for weights that add up to 100.",
+          "concepts": [["weight", "weights", "weightage"], ["100"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table: parameter, what good looks like, weight.",
+          "concepts": [["table", "columns", "column"]]
+        },
+        {
+          "id": "critical",
+          "text": "Has critical fail rules",
+          "hint": "Ask for critical errors that make the score zero (for example sharing account data with a wrong person).",
+          "concepts": [["critical", "fatal", "auto fail", "automatic fail"], ["zero", "0", "fail"]]
+        },
+        {
+          "id": "na",
+          "text": "Handles not applicable items",
+          "hint": "Say what to do when a parameter does not apply (spread its weight).",
+          "concepts": [["not applicable", "n a", "does not apply", "doesn't apply"]]
+        },
+        {
+          "id": "accuracy",
+          "text": "Gives accuracy the highest weight",
+          "hint": "Say accuracy of the solution gets the highest weight.",
+          "concepts": [["accuracy", "correct", "right solution"], ["highest", "most", "biggest", "largest"]]
+        }
+      ],
+      "reference": "Create a QA scorecard table: parameter, what good looks like, weight; weights add to 100 and accuracy gets the highest weight. List critical errors that make the score 0 (sharing data with a wrong person, rude language). If a parameter is not applicable, spread its weight over the rest.",
+      "refTokens": 62
+    },
+    {
+      "id": "cs-h08",
+      "level": "hard",
+      "title": "Write after-incident messages",
+      "company": "Ember Pay (a made-up bill payment app)",
+      "scenario": "Ember Pay had a 3 hour outage where bill payments failed but some money was debited. Now two messages are needed: one for customers, one internal summary for leadership.",
+      "output": "Two parts: customer message, internal summary",
+      "outputExample": "Customer: Some bill payments failed this morning. If money left your account, it will come back within 48 hours.",
+      "samples": ["Outage 9:05 am to 12:10 pm. 18,400 payments failed; 2,100 debited without bill paid. Cause: expired certificate at partner bank link. All debits auto-reversed within 48 hours. New check added for certificates.", "Second outage: 20 minutes, no money impact."],
+      "hidden": ["Refund taking longer for some banks", "Cause still being checked", "Customers charged late fee by biller", "Media asking questions", "Repeat of last month's issue", "Numbers change after counting"],
+      "mustHaves": [
+        {
+          "id": "two",
+          "text": "Asks for two separate messages",
+          "hint": "Ask for 2 separate messages: customer and internal.",
+          "concepts": [["2", "two", "separate"], ["customer", "users"], ["internal", "leadership", "management"]]
+        },
+        {
+          "id": "money",
+          "text": "Tells customers about their money",
+          "hint": "Ask the customer message to say clearly what happens to debited money and by when.",
+          "concepts": [["money", "debited", "debit", "refund", "reversal", "reversed"], ["by when", "within", "hours", "days"]]
+        },
+        {
+          "id": "timeline",
+          "text": "Gives a timeline in the internal summary",
+          "hint": "Ask the internal summary for a timeline with start and end time.",
+          "concepts": [["timeline", "start", "began"], ["end", "ended", "restored", "resolved"]]
+        },
+        {
+          "id": "cause",
+          "text": "States cause and fix",
+          "hint": "Ask for the root cause and what stops it happening again.",
+          "concepts": [["cause", "root cause"], ["prevent", "again", "fix", "stop", "new check"]]
+        },
+        {
+          "id": "plain",
+          "text": "Keeps the customer part simple",
+          "hint": "Ask the customer message to use simple words, no technical terms.",
+          "concepts": [["simple", "plain", "no technical", "no jargon", "non technical", "non-technical"]]
+        }
+      ],
+      "reference": "Write 2 separate messages. Customer: simple words, no technical terms; sorry, what happened, that any debited money is reversed within 48 hours, and where to get help. Internal for leadership: timeline (start, end), impact numbers, root cause, fix, and what stops it happening again.",
+      "refTokens": 63
+    },
+    {
+      "id": "cs-h09",
+      "level": "hard",
+      "title": "Plan agent staffing for a sale day",
+      "company": "Mosaic Mart (a made-up online department store)",
+      "scenario": "Mosaic Mart's big sale day doubles chats. The support manager needs a staffing plan by hour so chats are answered fast without overpaying for idle agents.",
+      "output": "An hourly table, then the total and the risks",
+      "outputExample": "1 pm | 660 chats | 95 agents needed | 60 available | gap 35",
+      "samples": ["Normal day: 300 chats per hour at peak (12 to 3 pm and 7 to 10 pm), 120 otherwise. Sale day: 2.2x. One agent handles 8 chats per hour. Keep 15% buffer for breaks. Day runs 8 am to 11 pm.", "Only 60 agents available; 20 freshers handle 5 chats per hour."],
+      "hidden": ["Peak shifts by an hour", "System slow, handle time grows", "Freshers slower", "Bot deflects 20%", "Agents cannot work over 9 hours", "Volume forecast wrong by 30%"],
+      "mustHaves": [
+        {
+          "id": "formula",
+          "text": "Gives the staffing formula",
+          "hint": "Give the formula: chats per hour / chats per agent per hour, plus buffer.",
+          "concepts": [["chats per hour", "volume"], ["per agent", "chats per agent", "capacity"], ["buffer", "shrinkage", "breaks"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for an hourly table",
+          "hint": "Ask for an hour by hour table.",
+          "concepts": [["table", "columns", "column"], ["hour", "hourly", "per hour"]]
+        },
+        {
+          "id": "round",
+          "text": "Rounds agents up",
+          "hint": "Say to round agents up to whole numbers.",
+          "concepts": [["round up", "rounded up", "whole", "ceiling"]]
+        },
+        {
+          "id": "limit",
+          "text": "Checks against available agents",
+          "hint": "Ask it to compare with agents available and show the gap.",
+          "concepts": [["available", "headcount", "limit"], ["gap", "short", "shortfall", "compare"]]
+        },
+        {
+          "id": "risks",
+          "text": "Lists risks and backups",
+          "hint": "Ask for risks and a backup plan.",
+          "concepts": [["risk", "risks", "what could go wrong"], ["backup", "plan b", "fallback", "mitigation", "contingency"]]
+        }
+      ],
+      "reference": "Build an hourly table for the sale day: forecast chats per hour (normal x 2.2), agents needed = chats per hour / chats per agent, plus 15% buffer for breaks, rounded up. Compare with agents available and show the gap. Then list 3 risks with a backup plan.",
+      "refTokens": 62
+    },
+    {
+      "id": "cs-h10",
+      "level": "hard",
+      "title": "Write the weekly support report",
+      "company": "Wren Health Labs (a made-up diagnostics lab chain)",
+      "scenario": "Wren Health Labs' support manager sends a weekly report to the operations head. You paste the week's numbers and want a short report that leads with what matters.",
+      "output": "Headline, a metrics table, top drivers, and actions",
+      "outputExample": "Headline: Backlog more than doubled to 410 as tickets rose 21%; first reply missed target (3.1 h vs 2 h).",
+      "samples": ["This week: tickets 1,840 (last 1,520); first reply 3.1 h (target 2 h); resolved 1,610; backlog 410 (last 180); CSAT 78% (last 84%). Top drivers: report delay 620, home collection missed 310, payment issues 140.", "Quiet week: tickets 1,200; all targets met."],
+      "hidden": ["One metric missing", "Big spike on one day", "Targets changed mid week", "New report format asked", "Good news and bad news", "Driver counts do not add up"],
+      "mustHaves": [
+        {
+          "id": "headline",
+          "text": "Starts with a headline",
+          "hint": "Ask it to start with a one-line headline of the most important change.",
+          "concepts": [["headline", "one line summary", "top line", "lead with", "start with"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a metrics table",
+          "hint": "Ask for a table: metric, this week, last week, target.",
+          "concepts": [["table", "columns", "column"], ["last week", "previous week", "week on week"]]
+        },
+        {
+          "id": "target",
+          "text": "Flags metrics off target",
+          "hint": "Ask it to flag metrics that missed target.",
+          "concepts": [["target", "goal"], ["missed", "off", "flag", "breach", "behind"]]
+        },
+        {
+          "id": "drivers",
+          "text": "Lists the top drivers",
+          "hint": "Ask for the top 3 drivers with counts.",
+          "concepts": [["driver", "drivers", "reasons", "causes"], ["3", "top"]]
+        },
+        {
+          "id": "actions",
+          "text": "Asks for actions with owners",
+          "hint": "Ask for actions, each with an owner.",
+          "concepts": [["action", "actions", "next steps"], ["owner", "who", "responsible"]]
+        }
+      ],
+      "reference": "Write a weekly report: a one-line headline of the most important change; a table of metric, this week, last week, target, flagging any that missed target; the top 3 drivers with counts; then actions, each with an owner.",
+      "refTokens": 51
+    }
+  ]
+}

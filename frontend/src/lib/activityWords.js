@@ -22,6 +22,8 @@ const WORDS = {
   hiring_drive_list: 'Company opened the opted-in list', hiring_drive_view: 'Company viewed a student',
   hiring_drive_stage: 'Company changed a student’s stage', hiring_drive_offer: 'Company made an offer',
   hiring_drive_opt_in: 'Student opted in to a hiring drive', hiring_drive_withdraw: 'Student withdrew from a hiring drive',
+  test_hall_create: 'Test hall test made', test_hall_publish: 'Test hall test published and emailed', test_hall_extra_time: 'Extra time given in a test',
+  test_hall_export: 'Test results downloaded', test_hall_share: 'Test scores shared or unshared',
   'job.create': 'Job posted', 'job.edit': 'Job changed', 'job.delete': 'Job deleted', 'job.apply': 'Applied to a job',
   'job.withdraw': 'Application withdrawn', 'job.application_status': 'Application status changed',
   'job.applications_viewed': 'Applications viewed', 'job.import': 'Jobs imported', 'job.review': 'Job reviewed',

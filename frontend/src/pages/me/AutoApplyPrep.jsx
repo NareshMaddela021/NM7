@@ -60,7 +60,7 @@ export function PrepBody({ d, t, tg, onAi, busy, note }) {
           <h3 className="mcard-title">{t('aa.prep.post.h')}</h3>
           <p className="xs muted" style={{ margin: 0 }}>{t('aa.prep.post.note')}</p>
           <ul className="stack g4 small aa2-wrap" style={{ margin: 0, paddingLeft: 20 }}>{d.fromPost.map((x) => <li key={x}>{x}</li>)}</ul>
-          {d.job.slug && <Link to={`/jobs/${d.job.slug}`} className="link-btn small" style={{ alignSelf: 'flex-start' }}>{t('aa.prep.post.open')}</Link>}
+          {d.job.slug && <Link to={`/me/find-jobs/${d.job.slug}`} className="link-btn small" style={{ alignSelf: 'flex-start' }}>{t('aa.prep.post.open')}</Link>}
         </section>
       )}
       <section className="mcard stack g8" data-testid="aa2-prep-company">

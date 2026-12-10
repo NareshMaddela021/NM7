@@ -28,6 +28,8 @@ import { historyByTest } from '../../../lib/mock';
 import { listTests, mockAvailable } from '../../../lib/mock/api';
 import { BASICS_SINCE, BASICS_TO, basicsProgress, cardName, codingSolvedCount, dailyStrip, isNewCard, orderCards, STREAKS, weekGoalText } from '../../../lib/practiceCards';
 import { PATH as LEADERBOARD_PATH } from '../../../lib/leaderboard';
+import { PROMPT_CHALLENGES_PATH } from '../../../lib/promptChallenges/links';
+import LIVE_ROLES_FILE from '../../../content/promptChallenges/roles.json';
 import { IcTrophy } from '../../../components/icons';
 import CollegeContestsCard from './CollegeContestsCard';
 import { ContestNotice } from './ContestsHome';
@@ -39,6 +41,7 @@ const ShareCardSheet = lazy(() => import('../../../components/ShareCardSheet'));
 export const SHOW_UNBUILT = false;
 
 const SQL_TOTAL = SQL_TOPICS.length * SQL_PER_TOPIC;
+const LIVE_ROLES = LIVE_ROLES_FILE.roles.filter((r) => r.status === 'live'); // Prompt challenges (lib/promptChallenges)
 const COURSE_TO = '/me/courses/sql'; // nm7 Courses (lib/lessons coursePath): SQL, step by step
 const en = (n) => n.toLocaleString('en-IN');
 
@@ -51,6 +54,7 @@ export const ALL_TRACKS = [
   { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock' },
   { id: 'excel', name: 'Excel', line: 'Write real formulas on small sheets: references, functions and lookups, checked cell by cell.', to: '/me/practice/excel', course: { text: 'New to Excel? Take the course', to: '/me/courses/excel' } },
   { id: 'prompts', name: 'Prompt practice', line: 'Choose the better prompt, add the missing instruction, fix a weak one. Short tasks, checked on nm7.', to: '/me/practice/prompts', course: { text: 'New to AI? Take the course', to: '/me/courses/ai' } }, // Courses I2
+  { id: 'prompt-challenges', name: 'Prompt challenges', line: 'Write prompts for real work tasks, see the exact token count and check them against a checklist. No AI needed.', to: PROMPT_CHALLENGES_PATH },
 ];
 
 /** The tracks shown on Practice home, in their default order (before "Revise basics" may move basics to the end). */
@@ -276,6 +280,7 @@ export function practiceCards({ menu, solved = [], aptSolved = 0, bestMock = nul
     coding: { pct: codingTotal ? Math.round((codingSolved / codingTotal) * 100) : 0, progress: `${en(codingSolved)} of ${en(codingTotal)} solved · ${en(PLANNED)} problems` },
     sql: { progress: `${en(sqlSolved)} of ${en(SQL_TOTAL)} solved` },
     excel: { progress: 'Easy, Medium and Hard tasks on a live sheet' },
+    'prompt-challenges': { progress: `${LIVE_ROLES.length} roles, 50 challenges each; reach 90 for 10 points` },
     aptitude: { progress: `${en(aptSolved)} of ${en(APT_TOTAL)} solved` },
     contests: { progress: 'Weekly Coding Contest: 4 problems, 90 minutes' },
     prompts: { progress: '60 tasks in 3 kinds, 2 points each' },

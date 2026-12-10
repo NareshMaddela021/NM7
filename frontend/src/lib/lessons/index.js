@@ -8,11 +8,13 @@ import EXCEL_COURSE from '../../content/courses/excel/course.json';
 import WEB_COURSE from '../../content/courses/web/course.json';
 import APTITUDE_COURSE from '../../content/courses/aptitude/course.json';
 import AI_COURSE from '../../content/courses/ai/course.json';
+import GIT_COURSE from '../../content/courses/git/course.json';
 import { sameResult } from '../sql/sqlcore';
+import { withLabels } from './labels';
 
 const LESSON_FILES = import.meta.glob('../../content/courses/*/lessons/*.json', { import: 'default' });
 const pathOf = (course, id) => `../../content/courses/${course}/lessons/${id}.json`;
-const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, excel: EXCEL_COURSE, web: WEB_COURSE, aptitude: APTITUDE_COURSE, ai: AI_COURSE };
+const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, excel: EXCEL_COURSE, web: WEB_COURSE, aptitude: APTITUDE_COURSE, ai: AI_COURSE, git: GIT_COURSE };
 
 export const POINTS_PER_LESSON = 5; // backend app/seek/points_rules.py LESSON
 export const BASE = '/me/courses';
@@ -110,7 +112,7 @@ const cache = new Map();
 export function loadLesson(courseId, id) {
   const p = pathOf(courseId, id);
   if (!LESSON_FILES[p]) return Promise.resolve(null);
-  if (!cache.has(p)) cache.set(p, LESSON_FILES[p]().catch((e) => { cache.delete(p); throw e; }));
+  if (!cache.has(p)) cache.set(p, LESSON_FILES[p]().then(withLabels, (e) => { cache.delete(p); throw e; }));
   return cache.get(p);
 }
 

@@ -232,7 +232,7 @@ async def test_college_checklist_for_coordinators(owner, make_client, outbox, db
     out = (await c.get(f"/api/org/{oid}/checklist")).json()
     assert out["title"] == "Set up your college"
     assert status(out) == {"basics": "done", "groups": "done", "students": "next", "reports": "later"}  # free plan
-    assert next(s for s in out["steps"] if s["id"] == "students")["link"] == f"/org/{oid}#og-groups"
+    assert next(s for s in out["steps"] if s["id"] == "students")["link"] == f"/org/{oid}/invite-students"
     # a student joins; a paid plan adds the drive and recruiter steps; a drive day and an invite tick them
     s, _ = await member(make_client, outbox, "asha@example.com", "Asha Rao")
     r = await s.post(

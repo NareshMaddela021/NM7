@@ -4,7 +4,7 @@
 //  - a guest draft found on a shared phone is offered, not added to the account silently;
 //  - the header's "Saved" note reflects the server, and a save that fails shows it.
 import { expect, test } from '@playwright/test';
-import { API, PASSWORD, email, login, seed } from './helpers.mjs';
+import { API, PASSWORD, email, login, seed, openBuildEditor } from './helpers.mjs';
 
 const api = (page, path, opts = {}) => page.evaluate(async ([base, p, o]) => {
   const r = await fetch(`${base}${p}`, { credentials: 'include', ...o, headers: o.body ? { 'Content-Type': 'application/json' } : undefined });
@@ -31,8 +31,7 @@ async function signInWithResume(page, who = 'Meera Nair') {
 
 test('cold start: /builder opened while /api/auth/me is slow loads the saved resume and never overwrites it', async ({ page }) => {
   const { resumeId } = await signInWithResume(page);
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
+  await openBuildEditor(page, { reload: false });
   // the API "wakes up": the next sign-in answer is held for 6 s (longer than the builder's own autosave delay)
   let held = 0;
   await page.route('**/api/auth/me', async (route) => {
@@ -40,8 +39,9 @@ test('cold start: /builder opened while /api/auth/me is slow loads the saved res
     return route.continue();
   });
   await page.reload();
-  // meanwhile the page shows the sample, says it is loading and sends nothing
-  await expect(page.getByTestId('save-status')).toHaveText(/Loading your resume|Saved in this browser/);
+  // meanwhile nothing is sent. Signed in, the builder is the dashboard copy (/me/builder, PR G), which waits for the
+  // sign-in answer instead of showing the sample first, so the check is only that the answer is being held
+  await expect.poll(() => held).toBe(1);
   await page.waitForTimeout(2_500);
   const before = await api(page, `/api/me/resumes/${resumeId}`);
   expect(before.data.summary).toBe(RESUME.summary);
@@ -110,9 +110,7 @@ test('a guest draft with another person’s name is offered to the account, not 
 
 test('"Saving…" then "All changes saved" follows the real request; a failing save says so', async ({ page }) => {
   await signInWithResume(page);
-  await page.goto('/builder');
-  await page.evaluate(() => window.history.replaceState({ usr: { open: 'build' }, key: 'x' }, ''));
-  await page.reload();
+  await openBuildEditor(page);
   await expect(page.getByRole('article', { name: 'Resume preview' })).toContainText('Acme Corp');
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Summary/ }).click();
   // the API refuses saves: the note must not claim they are saved

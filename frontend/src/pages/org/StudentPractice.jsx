@@ -23,7 +23,7 @@ import '../../styles/org-practice.css';
 import CollegeContests from './CollegeContests';
 import { IcCap, IcChart, IcDownload, IcLock, IcSearch, IcTarget, IcTrend, IcUsers } from '../../components/icons';
 
-const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', excel: 'Excel', web: 'Web', aptitude: 'Aptitude', ai: 'AI' }; // the hardest lessons' course, before the lesson number
+const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', excel: 'Excel', web: 'Web', aptitude: 'Aptitude', ai: 'AI', git: 'Git' }; // the hardest lessons' course, before the lesson number
 
 export const PRIVACY_LINE = 'Practice data only: points, streaks, topics, course lessons and mock test scores of students who agreed to share with your college. Never resumes, applications, email addresses, code or answers. Views and downloads are written to the Activity log.';
 
@@ -100,7 +100,7 @@ export function WeakTopics({ topics }) {
 export function CourseProgress({ c }) {
   if (!c) return null;
   return (
-    <MeCard title="Course progress" icon={<IcCap />} sub="nm7 Courses: SQL, step by step, DSA, visually, Excel for data analysts, How the web works and APIs, Aptitude, visually and AI basics for everyone. The hardest lessons took the most Try it runs before the right answer; a lesson shows once 3 students finished it." testid="sp-courses">
+    <MeCard title="Course progress" icon={<IcCap />} sub="nm7 Courses: SQL, step by step, DSA, visually, Excel for data analysts, How the web works and APIs, Aptitude, visually, AI basics for everyone and Git and GitHub basics. The hardest lessons took the most Try it runs before the right answer; a lesson shows once 3 students finished it." testid="sp-courses">
       {!c.students ? <Empty compact shape="college" tint="college" title="No lessons finished yet.">Course progress shows here once students finish lessons.</Empty> : (
         <div className="stack g12">
           <span className="small" data-testid="sp-course-line">{num(c.students)} student{c.students === 1 ? '' : 's'} in a course · {c.avgLessons} lessons finished on average</span>
