@@ -65,7 +65,7 @@ function JobHead({ it }) {
     <div className="aa2-job">
       <span className="mavatar" aria-hidden="true">{(it.job.company || '?').slice(0, 1).toUpperCase()}</span>
       <span className="stack g4" style={{ minWidth: 0 }}>
-        {it.demo ? <strong className="aa2-title">{it.job.title}</strong> : <Link to={`/jobs/${it.job.slug}`} className="aa2-title">{it.job.title}</Link>}
+        {it.demo ? <strong className="aa2-title">{it.job.title}</strong> : <Link to={`/me/find-jobs/${it.job.slug}`} className="aa2-title">{it.job.title}</Link>}
         <span className="xs muted aa2-wrap">{it.job.company}{it.score != null ? ` · match ${it.score}` : ''}</span>
       </span>
     </div>

@@ -91,8 +91,6 @@ export const APT_PLAYER = {
     return asFrames([...v.frames, ...(withReveal ? v.revealFrames : [])], step);
   },
   reveal: (from, step) => asFrames(stepViews(from, step).revealFrames, step),
-  // step names this course shows instead of the engine's LABELS: the "trap" step reads Common mistake
-  labels: { trap: 'Common mistake' },
 };
 
 /** What a scene shows for a view: { tracker, values, ...drawing data } (null for an unknown kind). */

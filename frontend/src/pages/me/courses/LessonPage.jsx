@@ -6,9 +6,10 @@
 // chapter's lessons and quiz row, Key points, inside the Lesson info panel (LessonInfoPanel.jsx: opens and closes; a
 // column from 1200 px, a slide-over below). With it closed the lesson uses the full width.
 // Step through: 4 to 7 animated steps (lib/lessons/engine.js plays them, lib/lessons/player.js decides what may happen):
-// Back, Next, step chips (only reached steps are clickable), Play all, Replay step, Start again. Each step plays only
+// Back, Next, step chips (each shows its step's title, shortened with an ellipsis, the full title on hover; only
+// reached steps are clickable), Play all, Replay step, Start again. Each step plays only
 // its new part; earlier parts are shown at their end state. Each step has a label: Concept, Result, Your guess or
-// Trap. A Guess step blocks Next until it is answered and says right or wrong. prefers-reduced-motion shows the same
+// Common mistake. A Guess step blocks Next until it is answered and says right or wrong. prefers-reduced-motion shows the same
 // steps without movement.
 // Try it (once Step through is done): a tiny query in the SQL practice editor and runner (TryIt.jsx), checked against
 // the expected rows, with a hint for the common mistake. Right opens Practise.
@@ -25,7 +26,10 @@
 // snapshots (lib/excel/play.js; ExcelScene.jsx draws the formula bar, the sheet with coloured references, arrows, the
 // fill box and padlocks, and the "How Excel works it out" tracker; a step's "Where it's used" box sits under it); Try it
 // is one formula on the live sheet (ExcelTryIt.jsx), filled and checked cell by cell; Practise is 3 Excel practice
-// tasks (lib/excel/tasks.js), solved on the same live sheet and saved to the account (lib/excel/store.js).
+// tasks (lib/excel/tasks.js), solved on the same live sheet and saved to the account (lib/excel/store.js). The sheet
+// drawing (ExcelScene.jsx) and the live sheet with its formula engine (ExcelTryIt.jsx) are files of their own, loaded
+// only for an Excel lesson (the scene starts loading with the lesson file): the header, the step's words and Lesson
+// info show at once, with a placeholder of the sheet's size until the drawing is there. Other lessons never load them.
 // How the web works and APIs (lesson.scene "web"): New words at the top (the words this lesson teaches, from the course
 // glossary); Step through plays the network scene (WebScene.jsx: boxes, flying messages, the address bar, On the wire,
 // the timing bar; lib/lessons/web/play.js); Try it is one request on the request tester (WebTryIt.jsx); Practise is 3
@@ -34,20 +38,16 @@
 // from zero). Step through plays scene views worked out from the lesson data (lib/lessons/apt; apt/AptScene.jsx draws
 // the stage with the Work done / values tracker and the Shortcut vs long way panel); Try it is one timed question
 // (apt/AptTryIt.jsx); Practise is 3 Placement aptitude questions, solved when answered right there (apt/useAptSolved).
-// Its trap steps are named Common mistake (APT_PLAYER.labels).
 // AI basics for everyone (lesson.scene "ai"): the same page and flow, with a New words list under the title. Step
 // through plays pre-written scenes (lib/lessons/ai/play.js, AiScene.jsx; no model is ever called); Try it is one of
 // the AI Try it types (AiTryIt.jsx); Practise is 3 AI literacy questions, solved in Placement aptitude.
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { Children, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcLock, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
-import { DSA_PLAYER } from '../../../lib/lessons/dsa/play';
-import { WEB_PLAYER } from '../../../lib/lessons/web/play';
 import { useApiPractice } from '../../../lib/lessons/web/tester';
-import { APT_PLAYER } from '../../../lib/lessons/apt';
-import { AI_PLAYER } from '../../../lib/lessons/ai/play';
 import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { XL_PLAYER } from '../../../lib/excel/play';
 import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
@@ -56,26 +56,49 @@ import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/st
 import { getMarks, setMark } from '../../../lib/lessons/marks';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
+import { lazyRetry } from '../../../lib/chunks';
 import { useExcel } from '../../../lib/excel/store';
 import Scene from './Scene';
-import DsaScene from './DsaScene';
-import WebScene from './WebScene';
-import WebTryIt from './WebTryIt';
-import NewWords from './NewWords';
-import AptScene from './apt/AptScene';
-import AptTryIt from './apt/AptTryIt';
 import AptNewWords from './apt/NewWords';
 import useAptSolved from './apt/useAptSolved';
-import AiScene, { NewWords as AiNewWords } from './AiScene';
-import AiTryIt from './AiTryIt';
-import CodeTryIt from './CodeTryIt';
-import ExcelScene from './ExcelScene';
-import ExcelTryIt from './ExcelTryIt';
 import LessonSide from './LessonSide';
 import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPanel';
-import TryIt from './TryIt';
-import Practise from './Practise';
 import '../../../styles/courses.css';
+import '../../../styles/practice.css'; // the shared code editor's box rules (Try it), on the lesson page itself
+
+// Each course's own scene, Try it, Practise and player load only for that course's lessons (like the Excel sheet), so
+// the lesson page stays small: an SQL lesson never downloads the DSA, web, Aptitude or AI code, and the other way round.
+const DsaScene = lazy(lazyRetry(() => import('./DsaScene')));
+const WebScene = lazy(lazyRetry(() => import('./WebScene')));
+const AptScene = lazy(lazyRetry(() => import('./apt/AptScene')));
+const AiScene = lazy(lazyRetry(() => import('./AiScene')));
+const AiNewWords = lazy(lazyRetry(() => import('./AiScene').then((m) => ({ default: m.NewWords }))));
+const NewWords = lazy(lazyRetry(() => import('./NewWords')));
+const TryIt = lazy(lazyRetry(() => import('./TryIt')));
+const CodeTryIt = lazy(lazyRetry(() => import('./CodeTryIt')));
+const WebTryIt = lazy(lazyRetry(() => import('./WebTryIt')));
+const AptTryIt = lazy(lazyRetry(() => import('./apt/AptTryIt')));
+const AiTryIt = lazy(lazyRetry(() => import('./AiTryIt')));
+const Practise = lazy(lazyRetry(() => import('./Practise')));
+
+// Excel lessons only: the sheet drawing and the live sheet (the formula engine) load when an Excel lesson opens.
+const loadExcelScene = () => import('./ExcelScene');
+const ExcelScene = lazy(lazyRetry(loadExcelScene));
+const ExcelTryIt = lazy(lazyRetry(() => import('./ExcelTryIt')));
+
+/** Where the sheet goes while its drawing loads: the formula bar and the grid's own height (ExcelGrid.jsx: a 28 px
+ *  header row and 32 px rows, the bar 44 px and a 12 px gap), so nothing moves when the sheet appears. */
+export const sheetHeight = (rows) => 44 + 12 + 28 + Math.max(1, rows) * 32;
+function SheetPlaceholder({ rows, t }) {
+  return (
+    <div className="cx-sheet-skel" style={{ height: sheetHeight(rows) }} role="status" aria-busy="true" data-testid="xl-sheet-loading">
+      <span className="cx-sheet-skel-bar" aria-hidden="true" />
+      <span className="cx-sheet-skel-grid" aria-hidden="true" />
+      <span className="sr-only">{t('cx.loadingSheet')}</span>
+    </div>
+  );
+}
+const rowsOf = (snap) => (Array.isArray(snap?.g) ? snap.g.length : 6);
 
 /** How a lesson's steps turn into frames: the SQL engine (actions applied to a scene state), DSA or Excel (recorded snapshots). */
 const SQL_PLAYER = {
@@ -83,10 +106,21 @@ const SQL_PLAYER = {
   frames: (from, step, withReveal) => framesOf(from, [...(step.actions || []), ...(withReveal ? step.reveal || [] : [])]),
   reveal: (from, step) => framesOf(from, step.reveal || []),
 };
-const PLAYERS = { dsa: DSA_PLAYER, excel: XL_PLAYER, web: WEB_PLAYER, apt: APT_PLAYER, ai: AI_PLAYER };
+const PLAYERS = { excel: XL_PLAYER };
+const PLAYER_FILES = {
+  dsa: () => import('../../../lib/lessons/dsa/play').then((m) => m.DSA_PLAYER),
+  web: () => import('../../../lib/lessons/web/play').then((m) => m.WEB_PLAYER),
+  apt: () => import('../../../lib/lessons/apt').then((m) => m.APT_PLAYER),
+  ai: () => import('../../../lib/lessons/ai/play').then((m) => m.AI_PLAYER),
+};
+/** Loads the lesson's own player (DSA, web, Aptitude, AI) before the lesson shows; SQL's and Excel's are here already. */
+export async function loadPlayer(scene) {
+  if (PLAYERS[scene] || !PLAYER_FILES[scene]) return;
+  PLAYERS[scene] = await PLAYER_FILES[scene]();
+}
 const playerOf = (lesson) => PLAYERS[lesson.scene] || SQL_PLAYER;
-/** A step's name: the course's own (Aptitude, visually and AI basics say Common mistake for a trap step), else the engine's. */
-const labelOf = (lesson, k) => playerOf(lesson).labels?.[k] || LABELS[k];
+/** Where a course's own piece goes while its file loads: the space only, nothing that moves when it arrives. */
+const Wait = ({ children, h = 120 }) => <Suspense fallback={<div className="cx-wait-part" style={{ minHeight: h }} aria-busy="true" />}>{children}</Suspense>;
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -131,6 +165,88 @@ function useStepPlayer(lesson, states, p, onEnd) {
   return { view, playing };
 }
 
+/** One step's words and scene: the label, Step n of m, the title, the narration, the scene, Where it's used and the
+ *  Guess. `measure`: drawn off screen at the step's end state only to find the tallest step (no ids, nothing live). */
+function StepBody({ step, k, n, t, scene, guess, measure = false }) {
+  return (
+    <>
+      <div className="cx-step-head">
+        <span className={`cx-label cx-label-${step.label}`} data-testid={measure ? undefined : 'cx-label'}>{LABELS[step.label]}</span>
+        <span className="small muted">{t('cx.step', { n: k + 1, m: n })}</span>
+      </div>
+      <h2 className="cx-step-title" id={measure ? undefined : 'cx-step-title'}>{step.title}</h2>
+      <p className="cx-narration" aria-live={measure ? undefined : 'polite'} data-testid={measure ? undefined : 'cx-text'}>{step.text}</p>
+      {scene}
+      {step.where?.length > 0 && (
+        <section className="dx-where" data-testid={measure ? undefined : 'dx-where'}>
+          <h3 className="dx-h">{t('dx.where')}</h3>
+          <ul>{step.where.map((w) => <li key={w}>{w}</li>)}</ul>
+        </section>
+      )}
+      {guess}
+    </>
+  );
+}
+
+/** A Guess as it is at its tallest: the options and the longer of the two answers. */
+function MeasureGuess({ g, t }) {
+  const long = String(g.right || '').length >= String(g.wrong || '').length ? `${t('cx.right')}. ${g.right}` : `${t('cx.wrong')}. ${g.wrong}`;
+  return (
+    <div className="cx-guess">
+      <strong className="cx-guess-q">{g.question}</strong>
+      <div className="cx-options">{g.options.map((o) => <span key={o} className="cx-option">{o}</span>)}</div>
+      <p className="cx-feedback cx-feedback-wrong"><IcX size={18} /><span>{long}</span></p>
+    </div>
+  );
+}
+
+/** Step through keeps a steady height: every step is drawn once off screen (at the body's width, at its end state)
+ *  and the body reserves the tallest one's height, so Back / Next never move. Re-measured when the width changes.
+ *  Without ResizeObserver (old browsers, tests) nothing is reserved and the page works as before. */
+function useSteadyHeight(body) {
+  const [width, setWidth] = useState(0);
+  const [max, setMaxState] = useState(0);
+  useLayoutEffect(() => {
+    const el = body.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => setWidth(Math.round(el.getBoundingClientRect().width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [body]);
+  const setMax = useCallback((h) => setMaxState((m) => (Math.abs(m - h) < 1 ? m : h)), []);
+  return { width, min: max, setMax };
+}
+
+function SteadyMeasure({ width, onMax, children }) {
+  const [host] = useState(() => (typeof document === 'undefined' ? null : document.createElement('div')));
+  const box = useRef(null);
+  useLayoutEffect(() => {
+    if (!host) return undefined;
+    host.className = 'cx-measure';
+    host.setAttribute('aria-hidden', 'true');
+    host.inert = true;
+    document.body.appendChild(host);
+    return () => host.remove();
+  }, [host]);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => onMax(Math.ceil(Math.max(0, ...[...el.children].map((c) => c.getBoundingClientRect().height))));
+    measure();
+    const ro = new ResizeObserver(measure);
+    [...el.children].forEach((c) => ro.observe(c));
+    return () => ro.disconnect();
+  }, [width, onMax, children]);
+  if (!host) return null;
+  // the copies sit at the body's width; their own class (not the page's) so page selectors find only the real step
+  return createPortal(
+    <div className="cx-measure-in" style={{ width }}>
+      <div ref={box}>{Children.map(children, (c) => <div className="cx-step-body">{c}</div>)}</div>
+    </div>,
+    host,
+  );
+}
+
 function Watch({ lesson, states, p, dispatch, t }) {
   const [prefs] = usePracticePrefs();
   const [codeLang, setCodeLang] = useState(() => (lesson.code?.[prefs.lang] ? prefs.lang : 'plain')); // my coding language first
@@ -152,52 +268,53 @@ function Watch({ lesson, states, p, dispatch, t }) {
   const v = verdict(p, lesson);
   const g = step.guess;
   const n = lesson.steps.length;
+  const body = useRef(null);
+  const steady = useSteadyHeight(body);
+  const sceneOf = (st, frame, fx) => (lesson.scene === 'dsa'
+    ? <Wait h={240}><DsaScene lesson={lesson} frame={frame} step={st} lang={codeLang} onLang={setCodeLang} t={t} /></Wait>
+    : lesson.scene === 'excel'
+      ? <Suspense fallback={<SheetPlaceholder rows={rowsOf(frame || lesson.start)} t={t} />}><ExcelScene lesson={lesson} frame={frame} t={t} /></Suspense>
+      : lesson.scene === 'web'
+        ? <Wait h={240}><WebScene lesson={lesson} view={frame} fx={fx} t={t} /></Wait>
+        : lesson.scene === 'apt'
+          ? <Wait h={240}><AptScene frame={frame} step={st} t={t} /></Wait>
+          : lesson.scene === 'ai'
+            ? <Wait h={240}><AiScene frame={frame} t={t} /></Wait>
+            : <Scene lesson={lesson} state={frame} fx={fx} />);
   return (
     <section className="mcard cx-watch" aria-labelledby="cx-step-title">
-      <div className="cx-step-head">
-        <span className={`cx-label cx-label-${step.label}`} data-testid="cx-label">{labelOf(lesson, step.label)}</span>
-        <span className="small muted">{t('cx.step', { n: p.step + 1, m: n })}</span>
+      <div className="cx-step-body" ref={body} style={steady.min ? { minHeight: steady.min } : undefined} data-testid="cx-step-body">
+        <StepBody step={step} k={p.step} n={n} t={t} scene={sceneOf(step, view.s, view.fx)}
+          guess={g && (
+            <div className="cx-guess" data-testid="cx-guess">
+              <strong className="cx-guess-q">{g.question}</strong>
+              <div className="cx-options" role="group" aria-label={g.question}>
+                {g.options.map((o, k) => {
+                  const picked = p.answers[p.step] === k;
+                  const state = v && (k === g.answer ? 'right' : picked ? 'wrong' : '');
+                  return (
+                    <button key={o} type="button" className="cx-option" data-state={state || undefined} aria-pressed={picked} disabled={!!v} onClick={() => dispatch({ type: 'answer', option: k })} data-testid={`cx-opt-${k}`}>
+                      {state === 'right' && <IcCheck size={16} />}{state === 'wrong' && <IcX size={16} />}{o}
+                    </button>
+                  );
+                })}
+              </div>
+              {v && (
+                <p className={`cx-feedback cx-feedback-${v}`} role="status" data-testid="cx-feedback">
+                  {v === 'right' ? <IcCheckCircle size={18} /> : <IcX size={18} />}
+                  <span><strong>{v === 'right' ? t('cx.right') : t('cx.wrong')}.</strong> {v === 'right' ? g.right : g.wrong}</span>
+                </p>
+              )}
+            </div>
+          )} />
       </div>
-      <h2 className="cx-step-title" id="cx-step-title">{step.title}</h2>
-      <p className="cx-narration" aria-live="polite" data-testid="cx-text">{step.text}</p>
-      {lesson.scene === 'dsa'
-        ? <DsaScene lesson={lesson} frame={view.s} step={step} lang={codeLang} onLang={setCodeLang} t={t} />
-        : lesson.scene === 'excel'
-          ? <ExcelScene lesson={lesson} frame={view.s} t={t} />
-          : lesson.scene === 'web'
-            ? <WebScene lesson={lesson} view={view.s} fx={view.fx} t={t} />
-            : lesson.scene === 'apt'
-              ? <AptScene frame={view.s} step={step} t={t} />
-              : lesson.scene === 'ai'
-                ? <AiScene frame={view.s} t={t} />
-                : <Scene lesson={lesson} state={view.s} fx={view.fx} />}
-      {step.where?.length > 0 && (
-        <section className="dx-where" data-testid="dx-where">
-          <h3 className="dx-h">{t('dx.where')}</h3>
-          <ul>{step.where.map((w) => <li key={w}>{w}</li>)}</ul>
-        </section>
-      )}
-      {g && (
-        <div className="cx-guess" data-testid="cx-guess">
-          <strong className="cx-guess-q">{g.question}</strong>
-          <div className="cx-options" role="group" aria-label={g.question}>
-            {g.options.map((o, k) => {
-              const picked = p.answers[p.step] === k;
-              const state = v && (k === g.answer ? 'right' : picked ? 'wrong' : '');
-              return (
-                <button key={o} type="button" className="cx-option" data-state={state || undefined} aria-pressed={picked} disabled={!!v} onClick={() => dispatch({ type: 'answer', option: k })} data-testid={`cx-opt-${k}`}>
-                  {state === 'right' && <IcCheck size={16} />}{state === 'wrong' && <IcX size={16} />}{o}
-                </button>
-              );
-            })}
-          </div>
-          {v && (
-            <p className={`cx-feedback cx-feedback-${v}`} role="status" data-testid="cx-feedback">
-              {v === 'right' ? <IcCheckCircle size={18} /> : <IcX size={18} />}
-              <span><strong>{v === 'right' ? t('cx.right') : t('cx.wrong')}.</strong> {v === 'right' ? g.right : g.wrong}</span>
-            </p>
-          )}
-        </div>
+      {steady.width > 0 && (
+        <SteadyMeasure width={steady.width} onMax={steady.setMax}>
+          {lesson.steps.map((st, k) => (
+            <StepBody key={k} measure step={st} k={k} n={n} t={t} scene={sceneOf(st, states[k].end, {})}
+              guess={st.guess && <MeasureGuess g={st.guess} t={t} />} />
+          ))}
+        </SteadyMeasure>
       )}
       <div className="cx-controls">
         <button type="button" className="btn btn-outline" onClick={() => dispatch({ type: 'back' })} disabled={!canBack(p)} data-testid="cx-back"><IcArrowLeft size={16} />{t('cx.back')}</button>
@@ -210,18 +327,24 @@ function Watch({ lesson, states, p, dispatch, t }) {
       </div>
       {g && !v && <p className="xs muted cx-wait" data-testid="cx-wait">{t('cx.answerFirst')}</p>}
       <ol className="cx-chips" aria-label={t('cx.steps')}>
-        {chips(p, lesson).map((c) => (
-          <li key={c.n}>
-            <button type="button" className="cx-chip" data-state={c.state} aria-current={c.state === 'now' ? 'step' : undefined} disabled={!c.clickable} onClick={() => dispatch({ type: 'go', to: c.n - 1 })} data-testid={`cx-chip-${c.n}`}>
-              <span className="cx-chip-n">{c.state === 'locked' ? <IcLock size={12} label={t('cx.notReached')} /> : c.n}</span>
-              <span className="cx-chip-l">{labelOf(lesson, c.label)}</span>
-            </button>
-          </li>
-        ))}
+        {chips(p, lesson).map((c) => {
+          const name = chipTitle(lesson.steps[c.n - 1]); // the step's own title (shortened on screen, full on hover and for screen readers)
+          return (
+            <li key={c.n}>
+              <button type="button" className="cx-chip" data-state={c.state} aria-current={c.state === 'now' ? 'step' : undefined} disabled={!c.clickable} onClick={() => dispatch({ type: 'go', to: c.n - 1 })} title={name} data-testid={`cx-chip-${c.n}`}>
+                <span className="cx-chip-n">{c.state === 'locked' ? <IcLock size={12} label={t('cx.notReached')} /> : c.n}</span>
+                <span className="cx-chip-l">{name}</span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
 }
+
+/** A step chip's words: the step's own title, or its label when a step has no title. */
+export const chipTitle = (step) => String(step?.title || '').trim() || LABELS[step?.label] || '';
 
 const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
 const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
@@ -241,7 +364,10 @@ export default function LessonPage() {
   useEffect(() => {
     let on = true;
     setLesson(undefined);
-    Promise.all([loadLesson(courseId, lessonId), loadOverrides()]).then(([l]) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
+    if (courseId === 'excel') loadExcelScene().catch(() => {}); // the sheet drawing loads alongside the lesson file
+    Promise.all([loadLesson(courseId, lessonId), loadOverrides()])
+      .then(async ([l]) => { if (l) await loadPlayer(l.scene); return l; }) // the course's own player, before the lesson shows
+      .then((l) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
     return () => { on = false; };
   }, [courseId, lessonId]);
   if (lesson === undefined) return <p className="muted" role="status">{t('cx.loading')}</p>;
@@ -364,7 +490,7 @@ function Lesson({ lesson, course }) {
         <h1 className="display me-h1 cx-h1">{lesson.title}</h1>
         <p className="small muted cx-goal">{lesson.goal}</p>
         {lesson.scene === 'apt' && <AptNewWords words={lesson.newWords} t={t} />}
-        {lesson.scene === 'ai' && <AiNewWords lesson={lesson} t={t} />}
+        {lesson.scene === 'ai' && <Wait h={0}><AiNewWords lesson={lesson} t={t} /></Wait>}
         <div className="cx-head-meta">
           <div className="cx-head-chips" data-testid="cx-head-chips">
             <span className="mchip mchip-accent">{t(`cx.lvl.${level}`)}</span>
@@ -374,7 +500,7 @@ function Lesson({ lesson, course }) {
           <LessonInfoButton info={info} t={t} />
         </div>
       </header>
-      {lesson.scene !== 'apt' && lesson.scene !== 'ai' && <NewWords words={lesson.newWords} t={t} />}
+      {lesson.scene !== 'apt' && lesson.scene !== 'ai' && lesson.newWords?.length > 0 && <Wait h={0}><NewWords words={lesson.newWords} t={t} /></Wait>}
       <nav className="cx-topbar" aria-label={t('cx.lessonSteps')}>
         <ol style={{ '--parts': parts.length }}>
           {parts.map((k, n) => (
@@ -401,20 +527,20 @@ function Lesson({ lesson, course }) {
               )}
             </>
           )}
-          {part === 'try' && (lesson.scene === 'dsa'
+          {part === 'try' && <Wait h={260}>{lesson.scene === 'dsa'
             ? <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
             : lesson.scene === 'excel'
-              ? <ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+              ? <Suspense fallback={<SheetPlaceholder rows={rowsOf({ g: (lesson.tryIt?.sheet || lesson.sheet)?.rows })} t={t} />}><ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} /></Suspense>
               : lesson.scene === 'web'
                 ? <WebTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
                 : lesson.scene === 'apt'
                   ? <AptTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
                   : lesson.scene === 'ai'
                     ? <AiTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-                    : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />)}
+                    : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}</Wait>}
           {part === 'practise' && (
             <>
-              <Practise lesson={lesson} t={t} solved={solvedList} />
+              <Wait h={200}><Practise lesson={lesson} t={t} solved={solvedList} /></Wait>
               {save.state === 'saving' && <p className="small muted" role="status">{t('cx.saving')}</p>}
               {save.state === 'failed' && (
                 <p className="cx-feedback cx-feedback-wrong" role="alert" data-testid="cx-save-failed">

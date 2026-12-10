@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcArrowRight, IcCheckCircle, IcEdit } from '../../../components/icons';
-import { LEVEL_NAME, problemById } from '../../../lib/coding';
+import { LEVEL_NAME } from '../../../lib/codingLite';
 import { loadProblem } from '../../../lib/sql';
 import { loadTopic, topicOfId } from '../../../lib/aptitude';
 import { loadTask, taskPath } from '../../../lib/excel/tasks';
@@ -45,7 +45,7 @@ function ProblemPractise({ lesson, t, solved }) {
     const load = APT_COURSES.includes(lesson.course)
       ? (id) => aptRow(id).catch(() => null)
       : coding
-        ? (id) => Promise.resolve(problemById(id))
+        ? (id) => import('../../../lib/coding').then((m) => m.problemById(id)).catch(() => null) // the coding problems (several MB) load only here
         : excel ? (id) => loadTask(id).catch(() => null) : (id) => loadProblem(id).catch(() => null);
     Promise.all(lesson.practice.map(load))
       .then((ps) => on && setList(ps.map((x, k) => x || { id: lesson.practice[k], title: lesson.practice[k] })));

@@ -9,6 +9,7 @@ import EASY from '../../../content/courses/web/practice/easy.json';
 import CASES from '../../../content/courses/web/judge-cases.json';
 import MCQS from '../../../content/aptitude/questions/networking-security.json';
 import { courseById } from '../index';
+import { labelOf } from '../labels';
 import { MSG_KINDS, NODE_KINDS, PAGE_KINDS, REQUEST_LINE, STATUS_LINE, TIMING_PARTS, apply, firstView, timingParts, webStates, wireLines } from './play';
 import { ALLOWED, TERMS, plainText, termPattern, termsIn, termsOf } from './glossary';
 import { hintFor, judge } from './judge';
@@ -22,7 +23,7 @@ const LESSONS = PLANNED.map((id) => FILES.find((l) => l.id === id)).filter(Boole
 const BANK = new Map([EASY, ...['medium', 'hard'].filter((lv) => existsSync(join(DIR, `practice/${lv}.json`))).map((lv) => read(`practice/${lv}.json`))]
   .flatMap((f) => f.tasks.map((t) => [t.id, { ...t, level: f.level }])));
 const MCQ_IDS = new Set(MCQS.map((q) => q.id));
-const LABELS = ['concept', 'result', 'guess', 'trap'];
+const LABELS = ['concept', 'result', 'guess', 'mistake'];
 
 /** Every piece of words a student reads in a lesson, with where it is (for the from-zero rule). */
 function texts(l) {
@@ -66,9 +67,9 @@ describe.each(LESSONS.map((l) => [l.id, l]))('web lesson %s', (id, l) => {
     expect(l.goal.length).toBeGreaterThan(10);
     expect(l.steps.length).toBeGreaterThanOrEqual(5);
     expect(l.steps.length).toBeLessThanOrEqual(8);
-    expect(l.steps.every((s) => LABELS.includes(s.label) && s.title && s.text)).toBe(true);
+    expect(l.steps.every((s) => LABELS.includes(labelOf(s.label)) && s.title && s.text)).toBe(true);
     expect(l.steps.some((s) => s.label === 'guess' && s.guess)).toBe(true);
-    expect(l.steps.some((s) => s.label === 'trap')).toBe(true);
+    expect(l.steps.some((s) => labelOf(s.label) === 'mistake')).toBe(true);
     for (const s of l.steps) {
       if (s.label === 'guess') expect(s.guess).toBeTruthy();
       if (s.guess) {
@@ -229,7 +230,7 @@ describe('the reference lesson: What happens when you type a URL', () => {
     expect(msgs(l.steps[4]).some((m) => /^SELECT/.test(m))).toBe(true);
     expect(msgs(l.steps[5])).toContain('200 OK');
     expect(l.steps[5].frames.find((f) => f.page).page.items).toHaveLength(4);
-    expect(l.steps[6].label).toBe('trap');
+    expect(labelOf(l.steps[6].label)).toBe('mistake');
     expect(msgs(l.steps[6])).toEqual(['GET /jobz', '404 Not Found']);
     expect(l.steps[7].text).toMatch(/180 milliseconds/);
     expect(timingParts(l.steps[7].frames[0].timing).total).toBe(180);

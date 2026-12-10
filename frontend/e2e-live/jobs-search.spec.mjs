@@ -4,6 +4,7 @@
 // search with its daily email (consent asked next to the switch). No sideways scrolling.
 import { expect, test } from '@playwright/test';
 import { PASSWORD, email, login, seed } from './helpers.mjs';
+import { ME_JOBS } from '../src/lib/dashPaths.js';
 
 const SIZES = [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
 const DESC = 'Answer customer questions on calls and chat for an ecommerce brand.\nFreshers are welcome; training given.';
@@ -84,7 +85,8 @@ for (const [label, opts] of SIZES) {
       await page.getByRole('link', { name: 'Saved searches' }).click();
       await expect(page.getByRole('heading', { level: 1, name: 'Saved searches' })).toBeVisible();
       const rows = page.getByTestId('saved-searches');
-      await expect(rows.getByRole('link', { name: `Support ${tag}` })).toHaveAttribute('href', `/jobs?q=customer+support+${tag}`);
+      // signed in, the job search is the dashboard copy (PR G), so a saved search opens there
+      await expect(rows.getByRole('link', { name: `Support ${tag}` })).toHaveAttribute('href', `${ME_JOBS}?q=customer+support+${tag}`);
       const alert = rows.getByRole('button', { name: `Daily email for Support ${tag}` });
       await expect(alert).toHaveAttribute('aria-pressed', 'true');
       await alert.click();
