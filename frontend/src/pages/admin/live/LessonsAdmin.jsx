@@ -14,7 +14,8 @@ import { useToast } from '../../../components/ui';
 import { PageHead } from '../AdminUI';
 import { Loading, http, useAction, useApi } from './common';
 import { LABELS } from '../../../lib/lessons/engine';
-import { applyText, courseById, loadLesson, textFields } from '../../../lib/lessons';
+import { applyText, courseById, textFields } from '../../../lib/lessons';
+import { loadLesson } from '../../../lib/lessons/load';
 import { aiTryAnswer } from '../../../lib/lessons/ai/admin'; // AI basics (I2) Try it answers
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
