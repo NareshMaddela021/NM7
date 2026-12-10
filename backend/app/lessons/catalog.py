@@ -659,13 +659,40 @@ QUIZZES["ai"] = {f"ai-ch{n}": f"ai-q{n}" for n in range(1, 9)}
 # LESSONS["git"] += (...), PRACTICE.update({...}), then repeat the sort below. Chapter quizzes: QUIZZES["git"] (chapter
 # id -> quiz id) once a chapter's quiz file and key exist; a chapter with "quiz": null in course.json shows Coming soon.
 PLANNED["git"] = 32
-LESSONS["git"] = ("git-4-1",)  # fmt: skip
+LESSONS["git"] = (
+    "git-1-1",
+    "git-1-2",
+    "git-1-3",
+    "git-2-1",
+    "git-2-2",
+    "git-2-3",
+    "git-2-4",
+    "git-3-1",
+    "git-3-2",
+    "git-3-3",
+    "git-4-1",
+    "git-4-2",
+    "git-4-3",
+)  # fmt: skip
 PRACTICE.update(
     {
+        "git-1-1": ("git-e1", "git-e2", "git-e3"),
+        "git-1-2": ("git-e4", "git-e5", "git-e1"),
+        "git-1-3": ("git-e4", "git-e5", "git-e3"),
+        "git-2-1": ("git-e6", "git-e4", "git-e5"),
+        "git-2-2": ("git-e7", "git-e8", "git-e6"),
+        "git-2-3": ("git-e9", "git-e10", "git-e11"),
+        "git-2-4": ("git-e12", "git-e11", "git-e9"),
+        "git-3-1": ("git-e13", "git-e12", "git-e10"),
+        "git-3-2": ("git-e14", "git-e15", "git-e13"),
+        "git-3-3": ("git-e16", "git-e17", "git-e18"),
         "git-4-1": ("git-e19", "git-e20", "git-e18"),
+        "git-4-2": ("git-e21", "git-e22", "git-e20"),
+        "git-4-3": ("git-e23", "git-e24", "git-e25"),
     }
 )  # fmt: skip
 LESSONS["git"] = tuple(sorted(dict.fromkeys(LESSONS["git"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
+QUIZZES["git"] = {f"git-ch{n}": f"git-q{n}" for n in range(1, 5)}
 # ---- end G1 ----
 
 

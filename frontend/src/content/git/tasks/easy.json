@@ -755,6 +755,336 @@
       "level": "easy"
     },
     {
+      "id": "git-e13",
+      "after": "git-3-1",
+      "topic": "history",
+      "title": "Find what the first commit saved",
+      "text": "Read the history, then show the very first commit (the oldest one) by its commit id to see what it saved.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Projects: Library app</p>\" >> index.html",
+          "git commit -am \"Add projects line\"",
+          "echo \"<p>Skills: Python</p>\" >> index.html",
+          "git commit -am \"Add skills line\""
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "Read the history",
+          "cmd": "git log --oneline",
+          "check": {
+            "ran": "^git log"
+          }
+        },
+        {
+          "text": "Show the first commit by its commit id",
+          "cmd": "git show <id>",
+          "check": {
+            "shown": "HEAD~2"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "bad-ref"
+          },
+          "text": "Copy the 7-character commit id from git log --oneline."
+        },
+        {
+          "when": {
+            "goal": 1
+          },
+          "text": "The first commit is the last line of git log --oneline (the oldest). git show <that id>."
+        }
+      ],
+      "hint": "git log --oneline shows the ids; git show <id> shows one commit.",
+      "solution": [
+        "git log --oneline",
+        "git show 568fa5e"
+      ],
+      "wrong": [
+        "git log --oneline",
+        "git show fc672a3"
+      ],
+      "level": "easy"
+    },
+    {
+      "id": "git-e14",
+      "after": "git-3-2",
+      "topic": "history",
+      "title": "See your change before you commit",
+      "text": "Asha changed index.html. Look at exactly which lines changed, then commit it.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Open to internships</p>\" >> index.html"
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "Look at the diff of your change",
+          "check": {
+            "ran": "^git diff"
+          }
+        },
+        {
+          "text": "Commit the change",
+          "check": {
+            "all": [
+              {
+                "commits": 2
+              },
+              {
+                "committed": "index.html",
+                "has": "internships"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "commits": 2
+            }
+          },
+          "text": "Committed, but you skipped the look. Next time run git diff first; press Reset to try again."
+        },
+        {
+          "when": {
+            "code": "nothing-staged"
+          },
+          "text": "Stage it first with git add index.html."
+        }
+      ],
+      "hint": "git diff, then git commit -am \"Add internships line\"",
+      "solution": [
+        "git diff",
+        "git commit -am \"Add internships line\""
+      ],
+      "wrong": [
+        "git commit -am \"Add internships line\""
+      ],
+      "level": "easy"
+    },
+    {
+      "id": "git-e15",
+      "after": "git-3-2",
+      "topic": "history",
+      "title": "Check what is staged",
+      "text": "Stage the change in index.html, then look at what is staged (plain git diff shows nothing once it is staged). Commit after.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Projects: Library app</p>\" >> index.html"
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "Look at the staged diff",
+          "cmd": "git diff --staged",
+          "check": {
+            "ran": "^git diff (--staged|--cached)"
+          }
+        },
+        {
+          "text": "Commit it",
+          "check": {
+            "all": [
+              {
+                "commits": 2
+              },
+              {
+                "clean": true
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "cmd": "^git diff$"
+          },
+          "text": "Plain git diff shows only changes not staged yet. Use git diff --staged."
+        },
+        {
+          "when": {
+            "check": {
+              "commits": 2
+            }
+          },
+          "text": "Committed without a look. Press Reset and run git diff --staged before you commit."
+        }
+      ],
+      "hint": "git add index.html, git diff --staged, git commit -m \"...\"",
+      "solution": [
+        "git add index.html",
+        "git diff --staged",
+        "git commit -m \"Add projects line\""
+      ],
+      "wrong": [
+        "git add index.html",
+        "git diff"
+      ],
+      "level": "easy"
+    },
+    {
+      "id": "git-e16",
+      "after": "git-3-3",
+      "topic": "going-back",
+      "title": "Throw away a bad edit",
+      "text": "Asha pasted junk into index.html and has not committed. Bring the file back to its last commit.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Projects: Library app</p>\" >> index.html",
+          "git commit -am \"Add projects line\"",
+          "echo \"asdfgh oops\" > index.html"
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "index.html is back to its last commit",
+          "check": {
+            "sameAsHead": "index.html"
+          }
+        },
+        {
+          "text": "Nothing is left to commit",
+          "check": {
+            "clean": true
+          }
+        },
+        {
+          "text": "The junk was not committed",
+          "check": {
+            "commits": 2
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "commitsMin": 3
+            }
+          },
+          "text": "The junk went into a commit. Press Reset and use git restore index.html instead."
+        },
+        {
+          "when": {
+            "code": "nothing-staged"
+          },
+          "text": "Do not commit it: git restore index.html throws the change away."
+        }
+      ],
+      "hint": "git restore index.html",
+      "solution": [
+        "git restore index.html"
+      ],
+      "wrong": [
+        "git commit -am \"oops\""
+      ],
+      "level": "easy"
+    },
+    {
+      "id": "git-e17",
+      "after": "git-3-3",
+      "topic": "going-back",
+      "title": "Unstage a file you did not mean to add",
+      "text": "Asha staged everything, including passwords.txt. Take passwords.txt out of the staging area, then commit only index.html.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>",
+          "passwords.txt": "mail: hunter2"
+        },
+        "run": [
+          "git init",
+          "git add index.html",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Projects: Library app</p>\" >> index.html",
+          "git add ."
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "index.html's change is committed",
+          "check": {
+            "committed": "index.html",
+            "has": "projects"
+          }
+        },
+        {
+          "text": "passwords.txt is not in any commit",
+          "check": {
+            "notCommitted": "passwords.txt"
+          }
+        },
+        {
+          "text": "passwords.txt is still in the folder",
+          "check": {
+            "file": "passwords.txt"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "not": {
+                "notCommitted": "passwords.txt"
+              }
+            }
+          },
+          "text": "passwords.txt went into the commit. Press Reset, then git restore --staged passwords.txt before committing."
+        },
+        {
+          "when": {
+            "code": "no-path"
+          },
+          "text": "Check the name with ls: passwords.txt"
+        }
+      ],
+      "hint": "git restore --staged passwords.txt, then commit.",
+      "solution": [
+        "git restore --staged passwords.txt",
+        "git commit -m \"Add projects line\""
+      ],
+      "wrong": [
+        "git commit -m \"Add projects line\""
+      ],
+      "level": "easy"
+    },
+    {
       "id": "git-e18",
       "after": "git-3-3",
       "topic": "going-back",
@@ -995,6 +1325,373 @@
       ],
       "wrong": [
         "git switch new-photo"
+      ],
+      "level": "easy"
+    },
+    {
+      "id": "git-e21",
+      "after": "git-4-2",
+      "topic": "branches",
+      "title": "Make a branch with git checkout -b",
+      "text": "Older guides use git checkout. Make a branch called dark-mode and move to it with git checkout, in one command.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Projects: Library app</p>\" >> index.html",
+          "git commit -am \"Add projects line\""
+        ],
+        "focus": "index.html",
+        "site": true
+      },
+      "goals": [
+        {
+          "text": "You are on dark-mode",
+          "cmd": "git checkout -b dark-mode",
+          "check": {
+            "on": "dark-mode"
+          }
+        },
+        {
+          "text": "You used git checkout",
+          "check": {
+            "ran": "^git checkout -b dark-mode$"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "no-branch"
+          },
+          "text": "Without -b, git checkout only goes to a branch that exists. Add -b to make it."
+        },
+        {
+          "when": {
+            "cmd": "^git switch"
+          },
+          "text": "That works too, but this task is to practise git checkout -b dark-mode."
+        }
+      ],
+      "hint": "git checkout -b dark-mode",
+      "solution": [
+        "git checkout -b dark-mode"
+      ],
+      "wrong": [
+        "git checkout dark-mode"
+      ],
+      "level": "easy"
+    },
+    {
+      "id": "git-e22",
+      "after": "git-4-2",
+      "topic": "branches",
+      "title": "Move between two branches",
+      "text": "A branch called about exists. Go to it, add an about.html file in a commit, then come back to main and see that about.html is not there.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Projects: Library app</p>\" >> index.html",
+          "git commit -am \"Add projects line\"",
+          "git branch about"
+        ],
+        "focus": "index.html"
+      },
+      "branchFirst": true,
+      "goals": [
+        {
+          "text": "about.html is committed on about",
+          "check": {
+            "committed": "about.html",
+            "branch": "about"
+          }
+        },
+        {
+          "text": "main has no about.html",
+          "check": {
+            "notCommitted": "about.html",
+            "branch": "main"
+          }
+        },
+        {
+          "text": "You are back on main",
+          "check": {
+            "on": "main"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "main-commit"
+          },
+          "text": "That commit went on main. Press Reset and git switch about first."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "committed": "about.html",
+                  "branch": "about"
+                },
+                {
+                  "on": "about"
+                }
+              ]
+            }
+          },
+          "text": "Done on about. Now git switch main and run ls."
+        }
+      ],
+      "hint": "git switch about, make and commit about.html, git switch main.",
+      "solution": [
+        "git switch about",
+        "echo \"<h1>About me</h1>\" > about.html",
+        "git add about.html",
+        "git commit -m \"Add about page\"",
+        "git switch main",
+        "ls"
+      ],
+      "wrong": [
+        "echo \"<h1>About me</h1>\" > about.html",
+        "git add about.html",
+        "git commit -m \"Add about page\""
+      ],
+      "level": "easy"
+    },
+    {
+      "id": "git-e23",
+      "after": "git-4-3",
+      "topic": "merging",
+      "title": "Merge a finished branch into main",
+      "text": "The contact branch is finished. Bring its work into main so the live site shows it.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Projects: Library app</p>\" >> index.html",
+          "git commit -am \"Add projects line\"",
+          "git switch -c contact",
+          "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+          "git commit -am \"Add contact line\""
+        ],
+        "focus": "index.html",
+        "site": true
+      },
+      "goals": [
+        {
+          "text": "You are on main",
+          "check": {
+            "on": "main"
+          }
+        },
+        {
+          "text": "contact is merged into main",
+          "check": {
+            "merged": "contact",
+            "into": "main"
+          }
+        },
+        {
+          "text": "main has the contact line",
+          "check": {
+            "committed": "index.html",
+            "has": "contact",
+            "branch": "main"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "self-merge"
+          },
+          "text": "You are on contact. Switch to main first (git switch main), then git merge contact."
+        },
+        {
+          "when": {
+            "check": {
+              "on": "contact"
+            }
+          },
+          "text": "Merge from the branch that receives the work: git switch main, then git merge contact."
+        }
+      ],
+      "hint": "git switch main, git merge contact",
+      "solution": [
+        "git switch main",
+        "git merge contact"
+      ],
+      "wrong": [
+        "git merge contact"
+      ],
+      "level": "easy"
+    },
+    {
+      "id": "git-e24",
+      "after": "git-4-3",
+      "topic": "merging",
+      "title": "Merge when main moved on",
+      "text": "While contact was being built, main got a new commit too. Merge contact into main: Git makes a merge commit.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Projects: Library app</p>\" >> index.html",
+          "git commit -am \"Add projects line\"",
+          "git switch -c contact",
+          "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+          "git commit -am \"Add contact line\"",
+          "git switch main",
+          "echo \"h1 { color: navy; }\" > style.css",
+          "git add style.css",
+          "git commit -m \"Add style\""
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "contact is merged into main",
+          "check": {
+            "merged": "contact",
+            "into": "main"
+          }
+        },
+        {
+          "text": "main's newest commit is a merge commit",
+          "check": {
+            "mergeCommit": true,
+            "branch": "main"
+          }
+        },
+        {
+          "text": "Both changes are on main",
+          "check": {
+            "all": [
+              {
+                "committed": "style.css",
+                "branch": "main"
+              },
+              {
+                "committed": "index.html",
+                "has": "contact",
+                "branch": "main"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "self-merge"
+          },
+          "text": "Switch to main first, then merge contact."
+        },
+        {
+          "when": {
+            "check": {
+              "on": "contact"
+            }
+          },
+          "text": "Go to main first: git switch main, then git merge contact."
+        }
+      ],
+      "hint": "On main: git merge contact",
+      "solution": [
+        "git merge contact"
+      ],
+      "wrong": [
+        "git switch contact",
+        "git merge main"
+      ],
+      "level": "easy"
+    },
+    {
+      "id": "git-e25",
+      "after": "git-4-3",
+      "topic": "merging",
+      "title": "Clean up after a merge",
+      "text": "Merge the contact branch into main, then delete the branch: its work is safe on main now.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<p>Projects: Library app</p>\" >> index.html",
+          "git commit -am \"Add projects line\"",
+          "git switch -c contact",
+          "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+          "git commit -am \"Add contact line\""
+        ],
+        "focus": "index.html",
+        "site": true
+      },
+      "goals": [
+        {
+          "text": "main has the contact line",
+          "check": {
+            "committed": "index.html",
+            "has": "contact",
+            "branch": "main"
+          }
+        },
+        {
+          "text": "The contact branch is deleted",
+          "check": {
+            "noBranch": "contact"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "not-merged"
+          },
+          "text": "Git keeps a branch that is not merged yet. Merge it into main first."
+        },
+        {
+          "when": {
+            "code": "delete-current"
+          },
+          "text": "You cannot delete the branch you are on. git switch main first."
+        },
+        {
+          "when": {
+            "cmd": "-D"
+          },
+          "text": "-D throws a branch's work away. Merge first, then delete with -d."
+        }
+      ],
+      "hint": "git switch main, git merge contact, git branch -d contact",
+      "solution": [
+        "git switch main",
+        "git merge contact",
+        "git branch -d contact"
+      ],
+      "wrong": [
+        "git branch -d contact"
       ],
       "level": "easy"
     }

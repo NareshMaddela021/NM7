@@ -168,6 +168,7 @@ describe('the practice GitHub', () => {
     expect(r0.branches.main).toBe(w.repo.branches.main);
     expect(liveSite(r0)).toBe('Asha\nStudent');
     expect(check(w, { pushed: 'main' })).toBe(true);
+    expect(ask(w, 'hubcommits')).toBe(ask(w, 'commits'));
     hubCommit(w.hub, 'you', 'portfolio', 'main', { by: 'Ravi', msg: 'Add footer', files: { 'footer.txt': 'Made in Hyderabad' } });
     w = go(w, ['echo "<p>New</p>" >> index.html', 'git commit -am "More"']);
     expect(last(w, 'git push').code).toBe('rejected');
