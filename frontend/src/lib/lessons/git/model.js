@@ -13,7 +13,7 @@
 // same ids (tests and lessons stay stable). Commands: see COMMANDS at the bottom and help().
 import { makeCommit } from './commit';
 import { diff3, lineDiff } from './diff';
-import { HUB_ADDRESS, commentPr, hubCommit, hubCommits, hubPush, hubRepo, mergePr, openPr, parseHubUrl, reviewPr } from './hub';
+import { HUB_ADDRESS, commentPr, createRepo, forkRepo, hubCommit, hubCommits, hubPush, hubRepo, mergePr, openPr, parseHubUrl, pinRepo, reviewPr, setAbout, setBio, unpinRepo } from './hub';
 
 export const PROMPT_USER = 'you';
 export const MARKER = /^(<{7}|={7}|>{7})( |$)/m;
@@ -82,6 +82,27 @@ export function resolve(repo, name) {
 
 const keysOf = (...objs) => [...new Set(objs.flatMap((o) => Object.keys(o || {})))].sort();
 
+/* ---------- .gitignore (G3) ---------- */
+
+const globRe = (g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]')}$`);
+/** The .gitignore patterns of the working folder: [{ text, re, dir }] (blank lines and # comments left out). */
+export function ignoreRules(repo) {
+  return String(repo.files['.gitignore'] || '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#') && !l.startsWith('!'))
+    .map((text) => { const dir = text.endsWith('/'); const g = text.replace(/^\//, '').replace(/\/$/, ''); return { text, re: globRe(g), dir }; });
+}
+/** The .gitignore line that makes Git skip `path` (null when none does). Like Git, a pattern matches the file name
+ *  or any folder on its path; "logs/" matches only a folder. */
+export function ignoredBy(repo, path) {
+  const parts = String(path).split('/');
+  for (const r of ignoreRules(repo)) {
+    const names = r.dir ? parts.slice(0, -1) : parts;
+    if (names.some((n) => r.re.test(n)) || (!r.dir && r.re.test(path))) return r.text;
+  }
+  return null;
+}
+/** Is `path` an untracked file that .gitignore hides? (A tracked file stays tracked: ignoring is for new files.) */
+export const isIgnored = (repo, path) => repo.index[path] === undefined && repo.files[path] !== undefined && !!ignoredBy(repo, path);
+
 /** git status as data: { staged: [{ path, kind }], changed: [{ path, kind }], untracked: [path], conflicts: [path] }. */
 export function status(repo) {
   const head = headTree(repo);
@@ -93,7 +114,7 @@ export function status(repo) {
     staged.push({ path: p, kind: head[p] === undefined ? 'new file' : repo.index[p] === undefined ? 'deleted' : 'modified' });
   }
   for (const p of keysOf(repo.index, repo.files)) {
-    if (repo.index[p] === undefined) { if (repo.files[p] !== undefined) untracked.push(p); continue; }
+    if (repo.index[p] === undefined) { if (repo.files[p] !== undefined && !ignoredBy(repo, p)) untracked.push(p); continue; }
     if (repo.files[p] === repo.index[p]) continue;
     changed.push({ path: p, kind: repo.files[p] === undefined ? 'deleted' : 'modified' });
   }
@@ -106,7 +127,7 @@ export function fileState(repo, path) {
   if (repo.merging?.conflicts.includes(path)) return 'conflict';
   if (!repo.inited) return 'untracked';
   const head = headTree(repo);
-  if (repo.index[path] === undefined) return repo.files[path] === undefined ? 'deleted' : 'untracked';
+  if (repo.index[path] === undefined) return repo.files[path] === undefined ? 'deleted' : ignoredBy(repo, path) ? 'ignored' : 'untracked';
   if (repo.files[path] !== repo.index[path]) return repo.files[path] === undefined ? 'deleted' : 'modified';
   if (head[path] !== repo.index[path]) return 'staged';
   return 'committed';
@@ -257,7 +278,11 @@ function gitAdd(world, args) {
   const paths = plain(args);
   if (!paths.length) return err('Nothing specified, nothing added. Name a file (git add index.html) or use git add . for every change.', 'add-empty');
   const all = paths.includes('.') || flag(args, '-A', '--all');
-  const targets = all ? keysOf(repo.files, repo.index) : paths;
+  const force = flag(args, '-f', '--force');
+  const skip = (p) => !force && repo.index[p] === undefined && repo.files[p] !== undefined && ignoredBy(repo, p);
+  const named = all ? [] : paths.filter(skip);
+  if (named.length) return err([`The following paths are ignored by your .gitignore file: ${named.join(', ')}`, 'Git will not add them. That is the point of .gitignore: secrets and big files stay on your computer.'], 'ignored');
+  const targets = all ? keysOf(repo.files, repo.index).filter((p) => !skip(p)) : paths;
   const warn = [];
   for (const p of targets) {
     if (repo.files[p] === undefined && repo.index[p] === undefined) return err(`fatal: pathspec '${p}' did not match any files. Check the name with ls.`, 'no-path');
@@ -601,6 +626,112 @@ function gitConfig(world, args) {
   return out('This practice keeps only user.name (your name on commits).', 'warn', 'config');
 }
 
+/* ---------- G3: git rm, git stash, git rebase ---------- */
+
+function gitRm(world, args) {
+  const repo = world.repo;
+  const paths = plain(args);
+  if (!paths.length) return err('Name the file: git rm --cached secret.env stops tracking it and keeps it in your folder.', 'usage');
+  const cached = flag(args, '--cached');
+  for (const p of paths) if (repo.index[p] === undefined) return err(`fatal: pathspec '${p}' did not match any files Git tracks. Check the name with git status.`, 'no-path');
+  for (const p of paths) { delete repo.index[p]; if (!cached) delete repo.files[p]; }
+  return out([...paths.map((p) => `rm '${p}'`), cached ? 'The file stays in your folder; Git stops tracking it after your next commit.' : null]);
+}
+
+/** Paths whose working folder or staging area differ from HEAD (tracked files only: untracked files stay put). */
+const localChanges = (repo) => { const head = headTree(repo); return keysOf(head, repo.index).filter((p) => repo.index[p] !== head[p] || (repo.files[p] !== head[p] && repo.index[p] !== undefined)); };
+
+function gitStash(world, args) {
+  const repo = world.repo;
+  const sub = plain(args)[0] || 'push';
+  repo.stash = repo.stash || [];
+  if (sub === 'list') return out(repo.stash.map((s, k) => `stash@{${k}}: WIP on ${s.branch}: ${s.msg}`));
+  if (sub === 'push' || sub === 'save') {
+    if (repo.merging) return err('You are in the middle of a merge. Finish it or run git merge --abort first.', 'merging');
+    if (!headId(repo)) return err('You do not have the initial commit yet. Commit first, then stash.', 'no-commits');
+    const changed = localChanges(repo);
+    if (!changed.length) return out('No local changes to save', 'warn', 'no-changes');
+    const head = headTree(repo);
+    const files = {};
+    const index = {};
+    for (const p of changed) { files[p] = repo.files[p] ?? null; index[p] = repo.index[p] ?? null; }
+    repo.stash.unshift({ base: { ...head }, files, index, branch: currentBranch(repo) || 'detached', msg: repo.commits[headId(repo)].msg });
+    for (const p of changed) {
+      if (head[p] === undefined) { delete repo.index[p]; delete repo.files[p]; } else { repo.index[p] = head[p]; repo.files[p] = head[p]; }
+    }
+    return out([`Saved working directory and index state WIP on ${repo.stash[0].branch}: ${repo.stash[0].msg}`, 'Your folder is back to the last commit. git stash pop brings the changes back.']);
+  }
+  if (sub === 'drop') { if (!repo.stash.length) return err('No stash entries found.', 'no-stash'); repo.stash.shift(); return out('Dropped stash@{0}'); }
+  if (sub === 'pop' || sub === 'apply') {
+    if (!repo.stash.length) return err('No stash entries found. git stash saves your changes first.', 'no-stash');
+    const s = repo.stash[0];
+    const head = headTree(repo);
+    const next = {};
+    const bad = [];
+    for (const p of keysOf(s.files)) {
+      const want = s.files[p] ?? undefined;
+      if (repo.files[p] !== head[p] && repo.files[p] !== want) { bad.push(p); continue; }
+      const r = head[p] === s.base[p] ? { text: want } : mergeFile(s.base[p], head[p], want);
+      if (r.conflict) { bad.push(p); continue; }
+      next[p] = r.text;
+    }
+    if (bad.length) return err([`error: Your changes to ${bad.join(', ')} would clash with the stash.`, 'Commit or git restore them first, then pop again. The stash is kept.'], 'stash-conflict');
+    for (const [p, text] of Object.entries(next)) {
+      if (text === undefined) { delete repo.files[p]; delete repo.index[p]; continue; }
+      repo.files[p] = text;
+      if (s.base[p] === undefined && s.index[p] !== null && repo.index[p] === undefined) repo.index[p] = text; // a new staged file stays staged
+    }
+    if (sub === 'pop') repo.stash.shift();
+    return out([`Your changes are back in ${keysOf(next).join(', ')}.`, sub === 'pop' ? 'Dropped stash@{0}' : 'The stash is kept (git stash drop removes it).']);
+  }
+  return err('Use git stash, git stash list, git stash pop or git stash drop.', 'usage');
+}
+
+function gitRebase(world, args) {
+  const repo = world.repo;
+  const name = plain(args)[0];
+  const cur = currentBranch(repo);
+  if (flag(args, '--abort')) return err('fatal: No rebase in progress.', 'no-rebase');
+  if (!name) return err('Name the branch to put your commits on top of, like: git rebase main', 'usage');
+  if (!cur) return err('You are not on a branch. git switch to your branch first.', 'detached');
+  if (repo.merging) return err('You are in the middle of a merge. Finish it or run git merge --abort first.', 'merging');
+  const onto = resolve(repo, name);
+  if (!onto) return err(`fatal: invalid upstream '${name}'. See your branches with git branch.`, 'no-branch');
+  const s = status(repo);
+  if (s.staged.length || s.changed.length) return err('error: cannot rebase: You have unstaged changes. Commit them (or git stash them) first.', 'dirty');
+  const ours = headId(repo);
+  if (isAncestor(repo, onto, ours)) return out(`Current branch ${cur} is up to date.`);
+  if (isAncestor(repo, ours, onto)) {
+    checkoutTree(repo, treeOf(repo, onto));
+    repo.branches[cur] = onto;
+    return out([`Fast-forwarded ${cur} to ${name}.`]);
+  }
+  const base = ancestors(repo, onto);
+  const mine = history(repo, ours).filter((c) => !base.has(c.id)).reverse();
+  if (mine.some((c) => c.parents.length > 1)) return err('This practice rebases only plain commits, not merge commits. Use git merge instead.', 'rebase-merges');
+  let tip = onto;
+  let tree = { ...treeOf(repo, onto) };
+  const made = [];
+  for (const c of mine) {
+    const before = treeOf(repo, c.parents[0]);
+    const next = {};
+    for (const p of keysOf(before, tree, c.tree)) {
+      const r = mergeFile(before[p], tree[p], c.tree[p], name, cur);
+      if (r.conflict) return err([`CONFLICT (content): ${p} changed on both ${name} and ${cur}.`, `This practice stops a rebase with a conflict, so nothing changed. Use git merge ${name} and fix the conflict there.`], 'rebase-conflict');
+      if (r.text !== undefined) next[p] = r.text;
+    }
+    tree = next;
+    repo.seq += 1;
+    const n = makeCommit(repo.commits, { msg: c.msg, parents: [tip], tree, lane: cur, by: c.by, seq: repo.seq });
+    repo.commits[n.id] = n;
+    made.push(n);
+    tip = n.id;
+  }
+  checkoutTree(repo, tree);
+  repo.branches[cur] = tip;
+  return out([`Successfully rebased and updated ${cur}.`, `${made.length} commit${made.length === 1 ? '' : 's'} copied on top of ${name}, with new ids: ${made.map((c) => short(c.id)).join(' ')}.`]);
+}
+
 /* ---------- remotes: the practice GitHub (hub.js) ---------- */
 
 function gitRemote(world, args) {
@@ -646,6 +777,7 @@ function gitPush(world, args) {
   if (!p[0] && !setUp && !repo.upstream[branch]) return err([`fatal: The current branch ${branch} has no upstream branch.`, `To push it and remember where it goes, use: git push -u origin ${branch}`], 'no-upstream');
   const { at, r, e } = remoteOf(world, remote);
   if (e) return e;
+  if (r.locked && at.owner !== world.hub.user) return err([`remote: Permission to ${at.owner}/${at.repo} denied to ${world.hub.user}.`, `You cannot push to someone else's repository. Fork it on Practice GitHub, clone your fork, and push there.`], 'no-access');
   const res = hubPush(world.hub, at.owner, at.repo, branch, repo.branches[branch], repo.commits);
   if (!res.ok) return err([`To ${HUB_ADDRESS}${at.owner}/${at.repo}.git`, ` ! [rejected]        ${branch} -> ${branch} (fetch first)`, 'error: the practice GitHub has commits you do not have. Run git pull first, then push again.'], 'rejected');
   repo.tracking[`${remote}/${branch}`] = repo.branches[branch];
@@ -729,7 +861,7 @@ const GIT = {
   init: gitInit, add: gitAdd, commit: gitCommit, status: gitStatus, log: gitLog, diff: gitDiff, branch: gitBranch,
   switch: (w, a) => gitSwitch(w, a, 'switch'), checkout: (w, a) => gitSwitch(w, a, 'checkout'), merge: gitMerge,
   restore: gitRestore, reset: gitReset, show: gitShow, config: gitConfig, remote: gitRemote, push: gitPush,
-  pull: gitPull, fetch: gitFetch, clone: gitClone,
+  pull: gitPull, fetch: gitFetch, clone: gitClone, rm: gitRm, stash: gitStash, rebase: gitRebase,
 };
 export const COMMANDS = Object.keys(GIT);
 const NO_INIT_OK = new Set(['init', 'clone', 'config', 'status']);
@@ -739,7 +871,8 @@ export const HELP = [
   'Files:  ls   cat <file>   echo "text" > <file>   echo "more" >> <file>   touch <file>   rm <file>',
   'Start:  git init   git status   git add <file> | .   git commit -m "message"',
   'Look:   git log [--oneline]   git diff [--staged]   git show [id]',
-  'Undo:   git restore <file>   git restore --staged <file>   git reset --soft HEAD~1',
+  'Undo:   git restore <file>   git restore --staged <file>   git reset --soft HEAD~1   git rm --cached <file>',
+  'Shelf:  git stash   git stash list   git stash pop   git rebase <branch>',
   'Branch: git branch [name]   git switch <name>   git switch -c <name>   git checkout -b <name>   git merge <name>',
   'Share:  git remote add origin <address>   git push -u origin main   git pull   git clone <address>',
   'Also:   clear (empty the screen)   help',
@@ -782,19 +915,31 @@ export function run(world0, line, task = null) {
 /**
  * Something happens on the practice GitHub (a lesson step or a setup, not the student): { do: 'commit' | 'openPr' |
  * 'review' | 'comment' | 'merge', repo: 'owner/name', ... }. commit: branch, by, msg, files (a teammate's push);
- * openPr: from, into, title, text, by; review: n, by, state, text; comment: n, by, text; merge: n, by.
+ * openPr: from, into, title, text, by; review: n, by, state, text; comment: n, by, text; merge: n, by. G3, the
+ * profile: pin / unpin (the repo), bio (name, bio), about (the repo's about line: about), fork (copy it to your name),
+ * create (name, readme: a new repository of yours, like Create repository).
  * Returns { world, ok }.
  */
 export function hubDo(world0, spec) {
   const world = clone(world0);
   const [owner, name] = String(spec.repo || '').split('/');
-  if (!world.hub || !hubRepo(world.hub, owner, name)) return { world: world0, ok: false };
+  if (world.hub && spec.do === 'create') { // G3: Create repository on Practice GitHub (name, readme: true for a first README)
+    if (!/^[A-Za-z0-9._-]{1,60}$/.test(spec.name || '') || hubRepo(world.hub, world.hub.user, spec.name)) return { world: world0, ok: false };
+    createRepo(world.hub, { name: spec.name, files: spec.readme ? { 'README.md': `# ${spec.name}` } : null });
+    return { world, ok: true };
+  }
+  if (!world.hub || (spec.do !== 'bio' && !hubRepo(world.hub, owner, name))) return { world: world0, ok: false };
   const acts = {
     commit: () => { hubCommit(world.hub, owner, name, spec.branch || 'main', { by: spec.by, msg: spec.msg, files: spec.files || {} }); return true; },
     openPr: () => openPr(world.hub, owner, name, spec).ok,
     review: () => reviewPr(world.hub, owner, name, spec.n, spec).ok,
     comment: () => commentPr(world.hub, owner, name, spec.n, spec).ok,
     merge: () => mergePr(world.hub, owner, name, spec.n, spec).ok,
+    pin: () => pinRepo(world.hub, name).ok,
+    unpin: () => unpinRepo(world.hub, name).ok,
+    bio: () => setBio(world.hub, spec).ok,
+    about: () => setAbout(world.hub, owner, name, spec).ok,
+    fork: () => forkRepo(world.hub, owner, name).ok,
   };
   const ok = acts[spec.do] ? acts[spec.do]() : false;
   return { world: ok ? world : world0, ok };

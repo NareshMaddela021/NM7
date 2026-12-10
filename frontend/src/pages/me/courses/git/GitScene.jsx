@@ -1,8 +1,10 @@
 // nm7 Courses, Git and GitHub basics: one frame of a Git lesson (lib/lessons/git/play.js runs the step's commands on the
 // simulated Git and hands over the world after each one). The command bar on top, then the commit graph beside the
 // repository tracker, and the file box under them; a step's `show` picks the panels (cmd, graph, files, tracker).
-// Side by side on wide screens, stacked on phones (styles/gitcourse.css). Also the lesson's New words list.
+// Side by side on wide screens, stacked on phones (styles/gitcourse.css). Also the lesson's New words list. G3: the
+// panel `profile` shows the practice GitHub profile (GitProfile.jsx, read only) for the Show your work chapter.
 import { CommandBar, FileBox, Graph, Tracker } from './GitParts';
+import GitProfile from './GitProfile';
 
 export { NewWords } from './GitParts';
 
@@ -27,6 +29,12 @@ export default function GitScene({ frame, t }) {
           </section>
         )}
       </div>
+      {show.has('profile') && frame.world.hub && (
+        <section className="gx-panel" aria-label={t('gx.pf.title')}>
+          <h3 className="gx-cap">{t('gx.pf.title')}</h3>
+          <GitProfile hub={frame.world.hub} t={t} />
+        </section>
+      )}
       {show.has('files') && (
         <section className="gx-panel" aria-label={t('gx.files')}>
           <h3 className="gx-cap">{t('gx.files')}</h3>

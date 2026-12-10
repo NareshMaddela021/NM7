@@ -1,0 +1,241 @@
+{
+  "id": "git-10-2",
+  "course": "git",
+  "chapter": 10,
+  "n": 2,
+  "title": "Branching and merging questions",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "interview",
+  "scene": "git",
+  "video": null,
+  "goal": "Answer the branching interview questions: why branches, fast-forward or merge commit, merge or rebase, and why you never rebase commits you already pushed.",
+  "newWords": [
+    "rebase",
+    "git rebase"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Library app</h1>",
+      "app.js": "const books = [];"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add library app\"",
+      "git remote add origin https://practice.nm7.si/hub/asha/library-app.git",
+      "git push -u origin main",
+      "git switch -c contact",
+      "echo \"<p>Contact</p>\" > contact.html",
+      "git add contact.html",
+      "git commit -m \"Add contact page\"",
+      "git push -u origin contact",
+      "git switch main",
+      "echo \"// list books\" >> app.js",
+      "git commit -am \"List books on home page\""
+    ],
+    "hub": {
+      "user": "asha",
+      "repos": [
+        {
+          "name": "library-app"
+        }
+      ]
+    },
+    "show": [
+      "cmd",
+      "graph",
+      "tracker"
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Q: Why work on branches?",
+      "run": [
+        "git branch",
+        "git log --oneline"
+      ],
+      "text": "Each feature or fix gets its own branch, so main always works and several people can work at once. Here contact has one commit, and main moved on with a new commit after contact started: the two lines have split."
+    },
+    {
+      "label": "concept",
+      "title": "Q: Merge or rebase?",
+      "run": [
+        "git switch contact",
+        "git rebase main"
+      ],
+      "text": "git merge main would join the lines with a merge commit. git rebase main copies the contact commit on top of main's newest commit instead: one straight line, and the copied commit gets a new commit id. Both bring main's work in; the history looks different.",
+      "where": [
+        "Interviews: \"Merge or rebase?\" Merge keeps history as it happened; rebase makes it a straight line by copying commits.",
+        "Many teams rebase their own branch on main before opening a pull request, so it merges cleanly.",
+        "Also asked: a fast-forward just moves main ahead; a merge commit has two parents and joins two lines."
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Q: Will this merge make a merge commit?",
+      "run": [],
+      "text": "Look at the graph: contact now starts from main's newest commit.",
+      "guess": {
+        "question": "Asha switches to main and runs git merge contact. Does Git make a merge commit?",
+        "options": [
+          "yes",
+          "no"
+        ],
+        "answer": 1,
+        "right": "Right. main has nothing contact lacks, so Git fast-forwards main to contact.",
+        "wrong": "No: after the rebase, main is behind contact on the same line, so the merge is a fast-forward.",
+        "verify": {
+          "ask": "merge"
+        }
+      },
+      "revealRun": [
+        "git switch main",
+        "git merge contact"
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Mistake: rebasing commits you already pushed",
+      "run": [
+        "git switch contact",
+        "git push"
+      ],
+      "allowError": true,
+      "text": "contact was pushed before the rebase. The rebase replaced its commit with a copy, so the practice GitHub refuses the push: the histories no longer match. Forcing it would break the copy every teammate has. The rule to say in an interview: rebase only your own commits that are not pushed yet."
+    }
+  ],
+  "recap": [
+    "Branches keep main working while each feature or fix is built on its own line.",
+    "Merge joins two lines (a fast-forward when main has no new commits, else a merge commit).",
+    "Rebase copies your commits on top of another branch: a straight line, new commit ids.",
+    "Never rebase commits you already pushed and shared."
+  ],
+  "keyPoints": [
+    "Merge keeps history as it happened; rebase makes it straight.",
+    "After a rebase, merging into main is a fast-forward.",
+    "Rebase only commits nobody else has."
+  ],
+  "tryIt": {
+    "text": "main moved on while you built search. Put the search commit on top of main with a rebase (no merge commit on search), then bring search into main as a fast-forward.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Library app</h1>",
+        "app.js": "const books = [];"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add library app\"",
+        "git switch -c search",
+        "echo \"function search() {}\" >> app.js",
+        "git commit -am \"Add search function\"",
+        "git switch main",
+        "echo \"<p>Welcome</p>\" >> index.html",
+        "git commit -am \"Add welcome line\"",
+        "git switch search"
+      ],
+      "focus": "app.js"
+    },
+    "goals": [
+      {
+        "text": "search starts from main's newest commit",
+        "cmd": "git rebase main",
+        "check": {
+          "merged": "main",
+          "into": "search"
+        }
+      },
+      {
+        "text": "No merge commit on search: one straight line",
+        "check": {
+          "all": [
+            {
+              "mergeCommit": false,
+              "branch": "search"
+            },
+            {
+              "merged": "main",
+              "into": "search"
+            }
+          ]
+        }
+      },
+      {
+        "text": "main has search's work, with no merge commit",
+        "cmd": "git switch main",
+        "check": {
+          "all": [
+            {
+              "merged": "search",
+              "into": "main"
+            },
+            {
+              "mergeCommit": false,
+              "branch": "main"
+            }
+          ]
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "check": {
+            "mergeCommit": true,
+            "branch": "search"
+          }
+        },
+        "text": "git merge main made a merge commit on search. Press Reset and use git rebase main instead."
+      },
+      {
+        "when": {
+          "code": "self-merge"
+        },
+        "text": "You are on search. Switch to main first, then git merge search."
+      },
+      {
+        "when": {
+          "check": {
+            "all": [
+              {
+                "merged": "main",
+                "into": "search"
+              },
+              {
+                "not": {
+                  "merged": "search",
+                  "into": "main"
+                }
+              }
+            ]
+          }
+        },
+        "text": "search is on top of main. Now git switch main and git merge search: it will fast-forward."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "On search, type git rebase main."
+      }
+    ],
+    "hint": "git rebase main on search, then git switch main and git merge search.",
+    "solution": [
+      "git rebase main",
+      "git switch main",
+      "git merge search"
+    ],
+    "wrong": [
+      "git merge main",
+      "git switch main",
+      "git merge search"
+    ]
+  },
+  "practice": [
+    "git-h18",
+    "git-h19",
+    "git-h1"
+  ]
+}

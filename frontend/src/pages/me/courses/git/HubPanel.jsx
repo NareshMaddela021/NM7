@@ -2,15 +2,19 @@
 // address to connect or clone, the files and commits of a branch, the live site), pull requests (open one from a
 // pushed branch, read its commits and changed lines, reviews, comments, merge it, delete the branch) and a form to
 // create a repository. Nothing here talks to the real GitHub: no account, no network. Every action goes through
-// onAct(fn, ...args), which returns the new world to the terminal page.
+// onAct(fn, ...args), which returns the new world to the terminal page. G3 (Show your work): a Profile view
+// (GitProfile.jsx: bio, profile README, pinned repositories, contribution graph), a repository's About line, Pin to
+// profile, and Fork for someone else's repository.
 import { useState } from 'react';
-import { IcCheckCircle, IcCopy, IcGlobe, IcMessage, IcPlus, IcX } from '../../../../components/icons';
+import { IcCheckCircle, IcCopy, IcEdit, IcGlobe, IcMessage, IcPin, IcPlus, IcUser, IcX } from '../../../../components/icons';
 import { lineDiff } from '../../../../lib/lessons/git/diff';
-import { aheadOf, canMerge, closePr, commentPr, createRepo, deleteHubBranch, hubHistory, hubTree, hubUrl, liveSite, mergePr, openPr, reviewPr, reviewStatus } from '../../../../lib/lessons/git/hub';
+import { aheadOf, canMerge, closePr, commentPr, createRepo, deleteHubBranch, forkRepo, hubHistory, hubTree, hubUrl, liveSite, mergePr, openPr, pinRepo, reviewPr, reviewStatus, setAbout } from '../../../../lib/lessons/git/hub';
+import GitProfile, { Readme } from './GitProfile';
 import { short } from '../../../../lib/lessons/git/model';
 
 const ERR = { 'no-branch': 'gx.hub.err.noBranch', 'same-branch': 'gx.hub.err.same', 'nothing-to-compare': 'gx.hub.err.nothing', 'no-title': 'gx.hub.err.title',
-  'already-open': 'gx.hub.err.open', conflict: 'gx.hub.err.conflict', 'own-pr': 'gx.hub.err.own', empty: 'gx.hub.err.empty', exists: 'gx.hub.err.exists', 'bad-name': 'gx.hub.err.name' };
+  'already-open': 'gx.hub.err.open', conflict: 'gx.hub.err.conflict', 'own-pr': 'gx.hub.err.own', empty: 'gx.hub.err.empty', exists: 'gx.hub.err.exists', 'bad-name': 'gx.hub.err.name',
+  'pin-full': 'gx.pf.full', pinned: 'gx.pf.already' };
 
 function createRepoAct(hub, { name, readme }) {
   if (!/^[A-Za-z0-9._-]{1,60}$/.test(name || '')) return { ok: false, error: 'bad-name' };
@@ -114,12 +118,31 @@ function RepoView({ repo, world, onAct, t }) {
     if (r?.ok) { setForm(null); setMsg(''); setPr(r.pr.n); setView('prs'); } else setMsg(t(ERR[r?.error] || 'gx.hub.err.other'));
   };
   const shown = pr && repo.prs.find((p) => p.n === pr);
+  const [about, setAboutText] = useState(null);
+  const me = world.hub.user;
+  const own = repo.owner === me;
+  const pinned = (world.hub.profile?.pinned || []).includes(repo.name);
+  const act = (fn, ...args) => { const r = onAct(fn, ...args); setMsg(r?.ok ? '' : t(ERR[r?.error] || 'gx.hub.err.other', { n: 6 })); return r; };
+  const readme = hubTree(repo, b)['README.md'];
   return (
     <section className="gx-hub-repo" data-testid={`gx-hub-repo-${repo.name}`}>
       <header className="stack g4">
         <h3 className="gx-hub-h">{repo.owner} / <strong>{repo.name}</strong></h3>
-        {repo.about && <p className="small muted">{repo.about}</p>}
+        {repo.forkOf && <p className="xs muted" data-testid="gx-hub-forkof">{t('gx.pf.forkOf', { r: repo.forkOf })}</p>}
+        {about === null ? (repo.about && <p className="small muted" data-testid="gx-hub-about">{repo.about}</p>) : (
+          <form className="gx-hub-about" onSubmit={(e) => { e.preventDefault(); act(setAbout, repo.owner, repo.name, { about }); setAboutText(null); }}>
+            <label className="small" htmlFor="gx-about-in">{t('gx.pf.about')}</label>
+            <input id="gx-about-in" className="input" value={about} maxLength={160} onChange={(e) => setAboutText(e.target.value)} data-testid="gx-about-in" />
+            <button type="submit" className="btn btn-ink" data-testid="gx-about-save">{t('gx.save')}</button>
+          </form>
+        )}
         <p className="xs gx-hub-url"><IcCopy size={12} />{t('gx.hub.address')} <code data-testid="gx-hub-url">{hubUrl(repo.owner, repo.name)}</code></p>
+        <div className="row g8 wrap">
+          {own && about === null && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAboutText(repo.about || '')} data-testid="gx-about-edit"><IcEdit size={14} />{t('gx.pf.editAbout')}</button>}
+          {own && repo.name !== me && !pinned && <button type="button" className="btn btn-ghost btn-sm" onClick={() => act(pinRepo, repo.name)} data-testid="gx-hub-pin"><IcPin size={14} />{t('gx.pf.pinThis')}</button>}
+          {own && pinned && <span className="xs muted" data-testid="gx-hub-pinned"><IcPin size={12} /> {t('gx.pf.isPinned')}</span>}
+          {!own && <button type="button" className="btn btn-outline btn-sm" onClick={() => act(forkRepo, repo.owner, repo.name)} data-testid="gx-hub-fork">{t('gx.pf.fork')}</button>}
+        </div>
       </header>
       <div className="row g8 wrap gx-hub-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={view === 'code'} className="btn btn-ghost" onClick={() => setView('code')} data-testid="gx-hub-code">{t('gx.hub.code')}</button>
@@ -141,6 +164,7 @@ function RepoView({ repo, world, onAct, t }) {
             </p>
           ))}
           <TreeView tree={hubTree(repo, b)} t={t} />
+          {readme !== undefined && <div className="gx-pf-box"><h4 className="gx-cap">README.md</h4><Readme text={readme} testid="gx-hub-readme" /></div>}
           <h4 className="gx-cap">{t('gx.hub.history', { b })}</h4>
           <ul className="gx-hub-commits" data-testid="gx-hub-history">{hubHistory(repo, b).map((c) => <li key={c.id}><code>{short(c.id)}</code> {c.msg} <span className="xs muted">{c.by}</span></li>)}</ul>
           {repo.site && <div className="gx-site gx-hub-site" data-testid="gx-hub-site"><strong className="small"><IcGlobe size={14} />{t('gx.trk.site')}</strong><span className="gx-site-page">{site ? site.split('\n').map((l) => <span key={l}>{l}</span>) : <span className="muted">{t('gx.trk.noSite')}</span>}</span></div>}
@@ -182,10 +206,16 @@ export default function HubPanel({ world, onAct, t, allowCreate = false }) {
   const [name, setName] = useState('');
   const [readme, setReadme] = useState(true);
   const [msg, setMsg] = useState('');
+  const [page, setPage] = useState('repos');
   const repo = repos.find((r) => `${r.owner}/${r.name}` === pick) || repos[0];
   return (
     <div className="gx-hub" data-testid="gx-hub">
       <p className="xs muted gx-hub-safe">{t('gx.hub.safe')}</p>
+      <div className="row g8 wrap gx-hub-tabs" role="tablist" aria-label={t('gx.hub.name')}>
+        <button type="button" role="tab" aria-selected={page === 'repos'} className="btn btn-ghost" onClick={() => setPage('repos')} data-testid="gx-hub-page-repos">{t('gx.pf.repos')}</button>
+        <button type="button" role="tab" aria-selected={page === 'profile'} className="btn btn-ghost" onClick={() => setPage('profile')} data-testid="gx-hub-page-profile"><IcUser size={14} />{t('gx.pf.title')}</button>
+      </div>
+      {page === 'profile' ? <GitProfile hub={world.hub} t={t} onAct={onAct} /> : <>
       {repos.length > 1 && (
         <label className="small">{t('gx.hub.repo')}{' '}
           <select className="input" value={repo ? `${repo.owner}/${repo.name}` : ''} onChange={(e) => setPick(e.target.value)} data-testid="gx-hub-pick">
@@ -203,6 +233,7 @@ export default function HubPanel({ world, onAct, t, allowCreate = false }) {
       )}
       {msg && <p className="cx-feedback cx-feedback-wrong" role="alert">{msg}</p>}
       {repo ? <RepoView key={`${repo.owner}/${repo.name}`} repo={repo} world={world} onAct={onAct} t={t} /> : <p className="small muted">{t('gx.hub.noRepos')}</p>}
+      </>}
     </div>
   );
 }

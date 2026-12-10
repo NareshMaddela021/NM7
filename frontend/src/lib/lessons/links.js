@@ -5,7 +5,8 @@
 // plan (content/courses/<course>/course.json lists every planned lesson) and only when that lesson is live (its file is
 // in the app and Admin has not hidden it, lib/lessons): a lesson that isn't here yet is never linked; the caller shows
 // nothing, or the course page, instead. I2 adds AI basics for everyone (Home, Daily practice, Learning paths; its own
-// links, AI literacy questions and Prompt practice, are in lib/lessons/ai/links.js).
+// links, AI literacy questions and Prompt practice, are in lib/lessons/ai/links.js). G3 adds Git and GitHub basics
+// (Home, Daily practice, Learning paths' Git steps; its Job Profile and Projects page nudges: lib/lessons/git/links.js).
 import LINKS from '../../content/courses/sql/links.json';
 import DSA_LINKS from '../../content/courses/dsa/links.json';
 import EXCEL_LINKS from '../../content/courses/excel/links.json';
@@ -19,8 +20,9 @@ export const EXCEL = 'excel';
 export const WEB = 'web';
 export const APTITUDE = 'aptitude';
 export const AI = 'ai';
-/** The courses Home's Start and Continue cards look at (a lesson done in any of them counts). */
-const HOME_COURSES = [SQL, DSA, EXCEL, WEB, APTITUDE, AI];
+export const GIT = 'git';
+/** The courses Home's Start and Continue cards look at (a lesson done in any of them counts). G3 adds Git. */
+const HOME_COURSES = [SQL, DSA, EXCEL, WEB, APTITUDE, AI, GIT];
 /** lesson id -> its SQL practice topic (content/sql/topics.json), for all 60 planned lessons. */
 export const LESSON_TOPIC = LINKS.topic;
 /** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for all 83 planned lessons. */
@@ -259,8 +261,18 @@ export const AI_BLOCKS = [[1, 4], [5, 8]];
 const AI_STEP = /\bLLMs?\b|\bLLMOps\b|\bRAG\b|\bagents?\b|\bprompt(s|ing)?\b|\bguardrails?\b/i;
 const AI_LATER = /\bRAG\b|\bagents?\b|\bsafety\b|\bguardrails?\b/i;
 export const isAiStep = (step) => AI_STEP.test(step?.title || '');
-export const isCourseStep = (step) => isSqlStep(step) || isDsaStep(step) || isExcelStep(step) || isWebStep(step) || isAiStep(step);
-const NAMES = { [SQL]: 'SQL', [DSA]: 'DSA', [EXCEL]: 'Excel', [WEB]: 'How the web works', [AI]: 'AI basics' };
+/** G3: Git and GitHub basics on the paths' Git steps (content/roadmaps/*.json step titles) and the chapter blocks each
+ *  asks for: the Full Stack Developer's Git step gets the whole course in 3 blocks. */
+export const GIT_STEPS = {
+  'Git, GitHub and the terminal': [[1, 4], [5, 7], [8, 10]],
+  'Git, tooling and TypeScript': [[1, 4], [5, 7]],
+  'Git, Linux, Docker and deployment': [[1, 4], [5, 7]],
+  'Networking and Git': [[1, 4], [5, 7]],
+  'Docs as code: Markdown, Git and static sites': [[1, 4], [8, 10]],
+};
+export const isGitStep = (step) => Object.prototype.hasOwnProperty.call(GIT_STEPS, step?.title || '');
+export const isCourseStep = (step) => isSqlStep(step) || isDsaStep(step) || isExcelStep(step) || isWebStep(step) || isAiStep(step) || isGitStep(step);
+const NAMES = { [SQL]: 'SQL', [DSA]: 'DSA', [EXCEL]: 'Excel', [WEB]: 'How the web works', [AI]: 'AI basics', [GIT]: 'Git and GitHub' };
 
 function blockTasks(course, blocks, done) {
   const c = courseById(course);
@@ -284,5 +296,6 @@ export function courseTasks(step, done) {
     ...(isExcelStep(step) ? blockTasks(EXCEL, EXCEL_BLOCKS, done) : []),
     ...(isWebStep(step) ? blockTasks(WEB, WEB_STEPS[step.title], done) : []),
     ...(isAiStep(step) ? blockTasks(AI, [AI_BLOCKS[AI_LATER.test(step.title) ? 1 : 0]], done) : []),
+    ...(isGitStep(step) ? blockTasks(GIT, GIT_STEPS[step.title], done) : []),
   ];
 }
