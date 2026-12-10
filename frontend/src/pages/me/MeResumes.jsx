@@ -54,7 +54,7 @@ export default function MeResumes() {
   const [creating, setCreating] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [sharing, setSharing] = useState(null);
-  const edit = (id) => { openInBuilder(id); nav('/builder', { state: { open: 'build' } }); };
+  const edit = (id) => { openInBuilder(id); nav('/me/builder', { state: { open: 'build' } }); };
 
   return (
     <>

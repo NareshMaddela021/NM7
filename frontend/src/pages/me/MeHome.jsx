@@ -142,7 +142,7 @@ export default function MeHome() {
   const first = me.account.name.split(' ')[0];
   const { photo } = useProfilePhoto();
   const followUps = me.apps.filter((a) => a.status === 'applied' && Date.now() - a.date > 7 * 864e5 && !a.followed);
-  const edit = () => { openInBuilder(r.id); nav('/builder', { state: { open: 'build' } }); };
+  const edit = () => { openInBuilder(r.id); nav('/me/builder', { state: { open: 'build' } }); };
   const jp = useJobProfile();
   const setUp = jp.available && jp.data && profileCompleteness(jp.data).pct < 40; // new users: the Job Profile first
   const sk = useSkillChecks();

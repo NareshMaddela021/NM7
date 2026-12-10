@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import '../styles/builder.css';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
+import PageMain from '../components/PageMain';
+import { useInDash } from '../lib/dashPaths';
 import LangSwitch from '../components/LangSwitch';
 import { rich, useLang } from '../lib/i18n';
 import { Dialog, Icon, Meter, useToast } from '../components/ui';
@@ -118,7 +120,7 @@ const agoIn = (t, ts) => { const m = (Date.now() - ts) / 60000; return m < 60 ? 
 function Start({ onNext, profilePct = null, resume = null, onContinue, customer = false }) {
   const [t, lang] = useLang();
   return (
-    <main id="main" className="container stack g32 rise bld-start" lang={lang} data-lang={lang}>
+    <PageMain className="container stack g32 rise bld-start" lang={lang} data-lang={lang}>
       <div className="stack g12 bld-start-hero">
         <LangSwitch t={t} lang={lang} style={{ alignSelf: 'flex-start' }} />
         <h1 className="display h1" style={{ fontSize: 'clamp(36px,5vw,60px)' }}>{rich(t('builder.start.title'), { em: (w) => <span className="hl" style={{ padding: '0 4px' }}>{w}</span> })}</h1>
@@ -140,16 +142,17 @@ function Start({ onNext, profilePct = null, resume = null, onContinue, customer 
       )}
       {resume && <h2 className="bld-start-h2">{t('builder.start.new')}</h2>}
       <StartCards t={t} opts={startOptions({ profilePct })} onPick={onNext} profilePct={profilePct} customer={customer} />
-    </main>
+    </PageMain>
   );
 }
 
 /* ---------- Done ---------- */
 function Done({ name, score, onEdit, onDownload, onCover, pdfBusy, nudge }) {
   const [jobs, setJobs] = useState([]);
+  const dash = useInDash();
   useEffect(() => { getMatchedJobs().then(setJobs); }, []);
   return (
-    <main id="main" className="container rise bld-done">
+    <PageMain className="container rise bld-done">
       <div className="stack g20 bld-done-main">
         <span className="bld-done-chip">PROFILE {score}% · RESUME READY</span>
         <h1 className="display bld-done-h1">Nice work, {(name || 'there').split(' ')[0]}. Recruiters can now find you.</h1>
@@ -159,7 +162,7 @@ function Done({ name, score, onEdit, onDownload, onCover, pdfBusy, nudge }) {
           <button type="button" className="btn btn-outline btn-lg" onClick={() => onDownload('docx')} disabled={pdfBusy}>Also download as Word (.docx)</button>
           <ShareResume className="btn btn-outline btn-lg" testid="done-share" />
           <button type="button" className="btn btn-outline btn-lg" onClick={onCover}>Write a matching cover letter</button>
-          <Link to="/" className="btn btn-outline btn-lg">Scan it against a job · free</Link>
+          <Link to={dash ? '/me/ats' : '/'} className="btn btn-outline btn-lg">Scan it against a job · free</Link>
           <button type="button" className="btn btn-ghost" onClick={onEdit}>Keep editing</button>
           <LinkedInNudge show={nudge} />
         </div>
@@ -174,8 +177,15 @@ function Done({ name, score, onEdit, onDownload, onCover, pdfBusy, nudge }) {
           </div>
         ))}
       </div>
-    </main>
+    </PageMain>
   );
+}
+
+/** The editor's frame: a plain <main> inside the expert workspace (embedded), else the page's main (a <div> inside the
+ * dashboard, where MeLayout's AppShell is the <main>). */
+function BuildMain({ embedded, className, children }) {
+  if (embedded) return <main className={className}>{children}</main>;
+  return <PageMain className={className}>{children}</PageMain>;
 }
 
 /* ---------- Main builder ---------- */
@@ -200,6 +210,8 @@ export default function Builder({ embedded = null }) {
   const toast = useToast();
   const location = useLocation();
   const navigate = useNavigate();
+  // /me/builder (PR G): inside the dashboard, MeLayout shows the top bar and the menu; the save status sits by the steps
+  const dash = useInDash() && !embedded;
   // back from "Create a free account to download": straight to the editor, where the download starts by itself
   // (the download itself starts once the account and its resume are in: see the effect below)
   // /builder?start=resume|linkedin|photos|scratch|summary opens that mode directly (links from the home page).
@@ -617,13 +629,16 @@ export default function Builder({ embedded = null }) {
 
   return (
     <>
-      {!embedded && <Header variant="builder" right={stage === 'build' && <SaveStatus customer={customer} serverIn={serverIn} save={save} dirty={dirty} />} />}
+      {!embedded && !dash && <Header variant="builder" right={stage === 'build' && <SaveStatus customer={customer} serverIn={serverIn} save={save} dirty={dirty} />} />}
       {!embedded && (
-        <ol className="steps container-wide bld-steps" aria-label="Builder steps">
-          {['Start', 'Template', 'Build', 'Done'].map((l, i) => (
-            <li key={l} aria-current={i === stageIdx ? 'step' : undefined} data-state={i < stageIdx ? 'done' : undefined}><span className="mono">{i < stageIdx ? <IcCheck size={13} label="Done" /> : i + 1}</span>{l}</li>
-          ))}
-        </ol>
+        <div className={dash ? 'row g12 bld-dash-top' : undefined} style={dash ? { justifyContent: 'space-between', alignItems: 'center' } : undefined}>
+          <ol className="steps container-wide bld-steps" aria-label="Builder steps">
+            {['Start', 'Template', 'Build', 'Done'].map((l, i) => (
+              <li key={l} aria-current={i === stageIdx ? 'step' : undefined} data-state={i < stageIdx ? 'done' : undefined}><span className="mono">{i < stageIdx ? <IcCheck size={13} label="Done" /> : i + 1}</span>{l}</li>
+            ))}
+          </ol>
+          {dash && stage === 'build' && <SaveStatus customer={customer} serverIn={serverIn} save={save} dirty={dirty} />}
+        </div>
       )}
 
       {customer && me.pendingGuestDraft && !embedded && (
@@ -644,7 +659,7 @@ export default function Builder({ embedded = null }) {
           if (k === 'photos') { setStage('photos'); return; }
           if (k === 'scratch') { if (hasResumes) openNew(migrateLinks(blankResume()), null); setStage('templates'); } else { setImportMode(k); setStage('import'); }
         }} />}
-      {stage === 'photos' && <PhotoImport onBack={() => setStage('start')} onDone={startFromPhotos} />}
+      {stage === 'photos' && <PhotoImport onBack={() => setStage('start')} onDone={startFromPhotos} embedded={dash} />}
       {stage === 'import' && (
         <Import mode={importMode} d={d} onBack={() => setStage('start')} onPhotos={() => setStage('photos')} onDone={(nd, sug) => {
           // start from the suggested template; Kio brings its section order (empty sections simply don't print)
@@ -675,7 +690,7 @@ export default function Builder({ embedded = null }) {
       {stage === 'done' && <Done name={d.personal.name} score={score} onEdit={() => setStage('build')} onDownload={(f) => download(f, 'resume')} onCover={() => { setTab('cover'); setStage('build'); }} pdfBusy={pdfBusy} nudge={liNudge} />}
 
       {stage === 'build' && (
-        <main id={embedded ? undefined : 'main'} className={`bld-main${embedded ? ' bld-embedded' : ' container-wide'}`}>
+        <BuildMain embedded={!!embedded} className={`bld-main${embedded ? ' bld-embedded' : ' container-wide'}`}>
           {/* Section nav: a glass rail on a desktop, a sideways strip of section cards on a phone */}
           <nav aria-label="Sections" className="bld-nav">
             <div className="bld-strength">
@@ -1025,7 +1040,7 @@ export default function Builder({ embedded = null }) {
             <button type="button" className="btn btn-outline" onClick={() => document.getElementById('bld-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Go to the form</button>
             <button type="button" className="btn btn-signal" onClick={() => document.getElementById('bld-preview')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See the resume</button>
           </div>
-        </main>
+        </BuildMain>
       )}
 
       {picker && (

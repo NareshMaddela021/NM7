@@ -25,6 +25,7 @@ import { http } from '../../services/http';
 import { usePageMeta } from '../../lib/meta';
 import { navMeta } from '../../lib/navTitle';
 import { useFriendsUnread } from '../../lib/shareCards';
+import { ME_BUILDER } from '../../lib/dashPaths';
 import '../../styles/me-kit.css';
 
 export const ME_NAV = [
@@ -47,9 +48,9 @@ export const ME_NAV = [
   ['ats', '/me/ats', 'ATS & job match', IcChart],
   ['covers', '/me/covers', 'Cover letters', IcMail],
   ['certificates', '/me/certificates', 'Certificates', IcCap],
-  ['findjobs', '/jobs', 'Find jobs', IcSearch], // the job board: browse and apply
-  ['matches', '/jobs?sort=match', 'Jobs for you', IcSpark], // the job board, best match first (the matches page)
-  ['savedjobs', '/jobs?saved=1', 'Saved jobs', IcStar], // the jobs saved with Save on a job card
+  ['findjobs', '/me/find-jobs', 'Find jobs', IcSearch], // the job board inside the dashboard (PR G: the same page as /jobs)
+  ['matches', '/me/find-jobs?sort=match', 'Jobs for you', IcSpark], // the job board, best match first (the matches page)
+  ['savedjobs', '/me/find-jobs?saved=1', 'Saved jobs', IcStar], // the jobs saved with Save on a job card
   ['jobs', '/me/jobs', 'My applications', IcBriefcase], // the applications the person sent (the Me filter)
   ['auto', '/me/auto-apply/v2', 'Auto Apply', IcRefresh],
   ['autoresults', '/me/jobs?by=auto', 'Auto Apply results', IcRobot], // sent by Auto Apply, what needs you, what didn't go out
@@ -180,10 +181,16 @@ export default function MeLayout() {
   const friendsUnread = useFriendsUnread(); // Messages -> Friends (live only)
   const unread = unreadCount(me) + friendsUnread;
   const [more, setMore] = useState(false);
-  const [folded, setFolded] = useState(() => readFolded(SIDE_KEY));
-  const fold = (v) => { setFolded(v); saveFolded(SIDE_KEY, v); };
-  const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
+  const [savedFold, setSavedFold] = useState(() => readFolded(SIDE_KEY));
   const { pathname, search, hash } = useLocation();
+  // the resume builder (/me/builder, PR G) needs the width: the menu starts folded to icons there, without changing the
+  // person's own choice; the menu button (or the menu's own button) opens it again for this visit
+  const wide = pathname === ME_BUILDER;
+  const [wideOpen, setWideOpen] = useState(false);
+  useEffect(() => { if (!wide) setWideOpen(false); }, [wide]);
+  const folded = wide ? !wideOpen : savedFold;
+  const fold = (v) => { if (wide) { setWideOpen(!v); return; } setSavedFold(v); saveFolded(SIDE_KEY, v); };
+  const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
   const autoOn = useSiteFlags().autoApply;
   const student = useAuth().user?.activeRole === 'student';
   const role = student ? 'student' : 'seeker';
@@ -281,7 +288,7 @@ export default function MeLayout() {
   const moreName = groupLabel(menu, MORE_GROUP);
   return (
     <>
-      <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to="/builder" state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }}>Open builder</Link></span>} />
+      <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to={ME_BUILDER} state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }} data-testid="open-builder">Open builder</Link></span>} />
       <AppShell
         label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className="me-shell has-tabs" sideClassName="me-side" mainClassName="stack g20"
         foot={<span className="xs muted">Signed in as <strong>{me.account.name}</strong></span>}
