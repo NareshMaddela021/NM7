@@ -3,9 +3,14 @@
 // needs changes, CSV) and the roll list upload. The server decides what this viewer may see (their organization,
 // their groups, consenting members only) and what the plan includes; this page only arranges it. It refreshes every
 // 30 seconds while open, so students' edits show up without a reload.
+// Plan C (C2): at the top, the placement readiness parts (CollegeReadiness.jsx) for colleges and institutes. The
+// "Showing" picker also chooses a batch and a department; group, batch and department are kept in the page address
+// (?group=&batch=&dept=) so a copied link opens the same view. Readiness follows all three, the resume parts the group.
 import WaReminders from './WaReminders';
+import { filtersFrom, readinessQuery, ReadinessView } from './CollegeReadiness';
+import { ct } from './collegeReadinessStrings';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Dialog, Spinner, useToast } from '../../components/ui';
 import { fileName } from '../../lib/fileName';
 import { API_BASE } from '../../services/http';
@@ -236,13 +241,31 @@ function MissingTabs({ base, d, group, role, onChange, wa }) {
   );
 }
 
+/** The readiness parts: loading, hidden when the server says this isn't a college (404), else ReadinessView. */
+function Readiness({ rd, dept, onDept }) {
+  if (rd.error) return rd.error.status === 404 ? null : <div className="mcard mcard-bad" role="alert">{ct()('cr.loadError')} {rd.error.message}</div>;
+  if (!rd.data) return <div className="pld-loading" role="status" aria-label="Loading"><Spinner /> Loading…</div>;
+  return <ReadinessView d={rd.data} dept={dept} onDept={onDept} />;
+}
+
 /**
  * The placement dashboard. `base`: /api/org/<id> (staff or Nm7). `billingUrl`: where an Owner upgrades (portal only).
+ * `college`: false hides the readiness parts (not a college or institute); unknown (Nm7's console) asks the server.
  */
-export default function Placement({ base, role, canManage, billingUrl, wa }) {
-  const [group, setGroup] = useState('');
+export default function Placement({ base, role, canManage, billingUrl, wa, college }) {
+  const [params, setParams] = useSearchParams();
+  const { group, batch, dept } = filtersFrom(params);
+  const setFilter = (changes) => setParams((prev) => {
+    const next = new URLSearchParams(prev);
+    for (const [k, v] of Object.entries(changes)) { if (v) next.set(k, v); else next.delete(k); }
+    return next;
+  }, { replace: true });
+  const setGroup = (v) => setFilter({ group: v });
   const url = `${base}/placement${group ? `?group=${encodeURIComponent(group)}` : ''}`;
   const st = useApi(url);
+  const rd = useApi(college === false ? null : `${base}/readiness/dashboard${readinessQuery({ group, batch, dept })}`);
+  const [o, setO] = useState(null); // the batch / department choices, kept while the next answer loads
+  if (rd.data?.options && rd.data.options !== o) setO(rd.data.options);
   const { reload } = st;
   useEffect(() => {
     const tick = () => { if (document.visibilityState === 'visible') reload(); };
@@ -252,6 +275,8 @@ export default function Placement({ base, role, canManage, billingUrl, wa }) {
   }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
   const d = st.data;
   const groups = useMemo(() => d?.groups || [], [d]);
+  const t = ct();
+  const deptValue = o?.departments.find((x) => x.toLowerCase() === dept.toLowerCase()) || dept;
   if (st.error) return <div className="mcard mcard-bad" role="alert">{st.error.message}</div>;
   if (!d) return <div className="pld-loading" role="status" aria-label="Loading"><Spinner /> Loading…<span className="pld-skel" aria-hidden="true"><span /><span /><span /><span /></span></div>;
   const weekly = d.weekly?.map((w) => ({ label: new Date(`${w.week}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), joined: w.joined, updated: w.updated, ready: w.ready }));
@@ -264,13 +289,34 @@ export default function Placement({ base, role, canManage, billingUrl, wa }) {
           <strong className="pld-title">Placement dashboard</strong>
           <span className="pld-live"><span className="pld-live-dot" aria-hidden="true" />Live: refreshes every 30 seconds · only students who joined and agreed to share</span>
         </span>
-        <label className="field pld-show"><span className="label">Showing</span>
-          <select className="input" aria-label="Show" value={group} onChange={(e) => setGroup(e.target.value)}>
-            <option value="">Whole organization</option>
-            {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-          </select>
-        </label>
+        <div className="pld-filters" role="group" aria-label="Showing">
+          <label className="field pld-show"><span className="label">Showing</span>
+            <select className="input" aria-label="Show" value={group} onChange={(e) => setGroup(e.target.value)}>
+              <option value="">Whole organization</option>
+              {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+            </select>
+          </label>
+          {o && (o.batches.length > 0 || batch) && (
+            <label className="field pld-show pld-show-s"><span className="label">{t('cr.batch')}</span>
+              <select className="input" aria-label={t('cr.batch')} value={batch} onChange={(e) => setFilter({ batch: e.target.value })} data-testid="pl-batch">
+                <option value="">{t('cr.allBatches')}</option>
+                {[...new Set([...o.batches.map(String), ...(batch ? [batch] : [])])].map((b) => <option key={b} value={b}>{b}</option>)}
+              </select>
+            </label>
+          )}
+          {o && (o.departments.length > 0 || dept) && (
+            <label className="field pld-show pld-show-s"><span className="label">{t('cr.dept')}</span>
+              <select className="input" aria-label={t('cr.dept')} value={deptValue} onChange={(e) => setFilter({ dept: e.target.value })} data-testid="pl-dept">
+                <option value="">{t('cr.allDepts')}</option>
+                {[...new Set([...o.departments, ...(deptValue ? [deptValue] : [])])].map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+            </label>
+          )}
+          {(group || batch || dept) && <button type="button" className="link-btn small pld-clear" onClick={() => setFilter({ group: '', batch: '', dept: '' })} data-testid="pl-clear">{t('cr.clear')}</button>}
+        </div>
+        {o && (batch || dept) && <span className="xs muted pld-follow" data-testid="pl-follow">{t('cr.followsAll')}</span>}
       </div>
+      {college !== false && <Readiness rd={rd} dept={dept} onDept={(v) => setFilter({ dept: v })} />}
       <div className="pld-hero">{all.filter(([id]) => HERO.includes(id)).map(tile)}</div>
       <div className="pld-more">{all.filter(([id]) => !HERO.includes(id)).map(tile)}</div>
       {!d.insights ? (

@@ -295,11 +295,18 @@ async def readiness_history(db, scope: Scope, start: str, end: str, group_ids: l
                             ) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
     """{uid: [snapshot_view, ...] oldest first} for consenting students only, IST days start..end."""
     uids = [p["user_id"] for p in await consenting_students(db, scope, group_ids)]
+    docs = await snapshots_between(db, uids, start, end)
+    return {u: [R.snapshot_view(d) for d in ds] for u, ds in docs.items()}
+
+
+async def snapshots_between(db, uids: list[str], start: str, end: str) -> dict[str, list[dict[str, Any]]]:
+    """{uid: [stored snapshot, ...] oldest first}, IST days start..end (low level: only pass uids that came from
+    consenting_students)."""
     out: dict[str, list[dict[str, Any]]] = {}
     for part in _chunks(uids):
         q = {"user_id": {"$in": part}, "day": {"$gte": start, "$lte": end}}
         async for d in db[READINESS_DAYS].find(q).sort("day", 1):
-            out.setdefault(d["user_id"], []).append(R.snapshot_view(d))
+            out.setdefault(d["user_id"], []).append(d)
     return out
 
 
