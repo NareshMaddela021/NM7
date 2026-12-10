@@ -10,6 +10,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls = [];
+const over = { list: {} }; // extra fields of the list answer for one test
 vi.mock('../../services/http', async () => {
   const real = await vi.importActual('../../services/http');
   return { ...real, API_BASE: '', http: (path, opts = {}) => { calls.push([path, opts.method || 'GET', opts.body]); return Promise.resolve(answer(path, opts)); } };
@@ -52,7 +53,7 @@ function answer(path, opts = {}) {
   if (path.includes('/drives')) return path.endsWith('/drives') ? [] : null; // a drive day still loading
   if (opts.method === 'POST') return { ...sprint({ id: 's3' }), assigned: 12 };
   if (/\/sprints\/s1$/.test(path)) return detail();
-  if (path.endsWith('/sprints')) return list();
+  if (path.endsWith('/sprints')) return list(over.list);
   if (path.includes('/readiness/dashboard')) return null;
   return { tiles: { joined: 48, invited: 60, shared: 30, sharedPct: 63, approved: 20, ready: 25, atsAvg: 71, atsBands: { low: 5, mid: 10, high: 15 }, linkedinReady: 22, linkedinReadyPct: 46, printed: 18, readyNotPrinted: 7, shortlisted: 4 }, insights: false, role: 'owner', group: null, groups: [] };
 }
@@ -198,5 +199,50 @@ describe('on Org > Dashboard', () => {
   it('English strings only, Telugu and Hindi fall back', () => {
     expect(SP_STRINGS.te).toEqual({}); expect(SP_STRINGS.hi).toEqual({});
     expect(st('te')('sp.title')).toBe('Drive prep sprints');
+  });
+});
+
+describe('company prep packs (Assign this pack)', () => {
+  const PACKS = [{ id: 'tcs-nqt', name: 'TCS NQT', company: 'TCS', role: 'Fresher software roles' }, { id: 'wipro', name: 'Wipro', company: 'Wipro', role: 'Project Engineer' }];
+
+  it('lists the packs with Assign this pack for staff who manage, not for viewers', () => {
+    const html = draw(createElement(SprintsView, { d: list({ packs: PACKS }), t, orgId: 'o1', onOpen: () => {}, onNew: () => {}, onAssign: () => {} }));
+    expect(html).toContain('data-testid="sp-assign-tcs-nqt"');
+    expect(text(html)).toContain('Assign this pack');
+    expect(text(html)).toContain('Only students who share with your college get it');
+    const viewer = draw(createElement(SprintsView, { d: list({ packs: PACKS, canManage: false }), t, orgId: 'o1', onAssign: () => {} }));
+    expect(viewer).not.toContain('sp-assign-');
+  });
+
+  it('a pack picked: the company comes from the pack, the preview and the new sprint name the pack', async () => {
+    await act(async () => root.render(createElement(SprintForm, { t, base: '/api/org/o1/sprints', rules: RULES, packs: PACKS, pack: 'wipro', onDone: () => {}, onCancel: () => {} })));
+    expect($('sp-pack').value).toBe('wipro');
+    expect($('sp-company')).toBeNull();
+    expect($('sp-pack-company').textContent).toContain('Company: Wipro (from the pack)');
+    await pick($('sp-date'), '2027-01-02');
+    expect(calls.map((c) => c[0])).toContain('/api/org/o1/sprints/plan?company=Wipro&driveDate=2027-01-02&pack=wipro');
+    await act(async () => { $('sp-form').requestSubmit ? $('sp-form').requestSubmit() : $('sp-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await flush();
+    expect(calls.find((c) => c[1] === 'POST')[2]).toEqual({ company: 'Wipro', driveDate: '2027-01-02', group: null, batch: null, dept: '', pack: 'wipro' });
+    // back to no pack: the company picker returns
+    await pick($('sp-pack'), '');
+    expect($('sp-company')).not.toBeNull();
+  });
+
+  it('Assign this pack on the Dashboard opens the form with that pack', async () => {
+    over.list = { packs: PACKS };
+    try {
+      await act(async () => root.render(createElement(MemoryRouter, null, createElement(CollegeSprints, { base: '/api/org/o1', filters: {}, options: null }))));
+      await flush();
+      expect($('sp-packs')).not.toBeNull();
+      await click($('sp-assign-wipro'));
+      expect($('sp-form')).not.toBeNull();
+      expect($('sp-pack').value).toBe('wipro');
+    } finally { over.list = {}; }
+  });
+
+  it('a sprint made from a pack says so', () => {
+    const html = text(draw(createElement(SprintDetail, { t, d: detail({ pack: { id: 'tcs-nqt', name: 'TCS NQT' } }), orgId: 'o1' })));
+    expect(html).toContain('From the TCS NQT prep pack');
   });
 });

@@ -4,7 +4,9 @@ and sees how far each student has got. The plan and progress rules are in app/co
 Staff (/api/org/{org_id}/sprints; staff of a college or institute, every plan, other organizations or kinds: 404):
   GET    ""                 the sprints this viewer may see: assigned, average % progress, next milestone, behind
   GET    /plan?company=&driveDate=   the plan a new sprint would get (nothing stored)
-  POST   ""                 {company, driveDate, group?, batch?, dept?}: makes the plan, assigns the students
+  POST   ""                 {company, driveDate, group?, batch?, dept?, pack?}: makes the plan, assigns the students
+                            (pack: a company prep pack, app/prep: "Assign this pack" takes its company, its 4-week
+                            plan as the sprint's four steps and its full mock)
   GET    /{id}              one sprint: its plan and its students with their progress
   PUT    /{id}              same body: changes it (the plan keeps its first day once begun; students re-picked)
   DELETE /{id}
@@ -27,7 +29,8 @@ organization has drive days (Drives feature) and an upcoming one lists that comp
 
 Collections (kind "sprint" on both, so a shared plans store can take them later; C3's catch-up plans use "catchup"):
   college_sprints          {_id, kind, org_id, company, drive_date, start, length, plan: {days, milestones},
-                            mock: {id, name}, group, group_ids, batch, dept, created_by, created_at, updated_*}
+                            mock: {id, name}, pack: {id, name} or null,
+                            group, group_ids, batch, dept, created_by, created_at, updated_*}
   college_sprint_students  _id = sprint:user {kind, plan_id, org_id, user_id, membership_id, group_id, assigned_at,
                             ends_at (the drive day, for retention)}
 
@@ -104,6 +107,7 @@ RT.register(
 
 class SprintIn(CamelModel):
     company: str = Field(min_length=2, max_length=60)
+    pack: str | None = Field(None, max_length=40)  # a company prep pack: its company, plan and mock (app/prep)
     drive_date: date
     group: str | None = Field(None, max_length=64)
     batch: int | None = Field(None, ge=1990, le=2100)
@@ -180,6 +184,38 @@ def _mock(company: str) -> dict[str, str]:
     from app.seek.mock.engine import catalog
 
     return R.mock_for(company, catalog())
+
+
+async def _pack(db, pid: str | None) -> dict[str, Any] | None:
+    """A company prep pack students can see (422 when unknown or hidden), None without one."""
+    if not pid:
+        return None
+    from app.prep import service as prep
+
+    p = await prep.pack(db, pid)
+    if not p:
+        raise ApiError(422, "pack", "This prep pack isn't available. Pick another or none.")
+    return p
+
+
+def _make(company: str, start: str, length: int, p: dict[str, Any] | None) -> dict[str, Any]:
+    """{company, plan, mock, pack} for a sprint: from the prep pack (its company, four weeks and full mock) or nm7's
+    standard plan with the company's mock test."""
+    if not p:
+        mock = _mock(company)
+        return {"company": company, "plan": R.plan(start, length, mock), "mock": mock, "pack": None}
+    from app.prep import rules as PR
+
+    mock = {"id": PR.mock_id(p["id"]), "name": f"{p['name']} full mock"}
+    return {"company": p["company"], "plan": R.plan(start, length, mock, PR.sprint_steps(p)), "mock": mock,
+            "pack": {"id": p["id"], "name": p["name"]}}  # fmt: skip
+
+
+async def _pack_list(db) -> list[dict[str, Any]]:
+    from app.prep import service as prep
+
+    return [{"id": p["id"], "name": p["name"], "company": p["company"], "role": p["role"]}
+            for p in await prep.live_packs(db)]  # fmt: skip
 
 
 async def _sprint(db, scope: Scope, sprint_id: str) -> dict[str, Any]:
@@ -269,6 +305,7 @@ def _out(s: dict[str, Any], rows: list[dict[str, Any]], today: str, names: dict[
         "status": st,
         "dayOf": R.gap(s["start"], today) + 1 if st == "running" else None,
         "mock": s.get("mock"),
+        "pack": s.get("pack"),
         "group": s.get("group"),
         "groups": [names.get(g, "") for g in s["group_ids"]],
         "batch": s.get("batch"),
@@ -318,7 +355,8 @@ async def list_sprints(db: DB, scope: OrgScope) -> dict[str, Any]:
     # current and upcoming first (soonest drive first), then past drives (latest first)
     live = sorted((x for x in out if x["driveDate"] >= today), key=lambda x: x["driveDate"])
     done = sorted((x for x in out if x["driveDate"] < today), key=lambda x: x["driveDate"], reverse=True)
-    return {"today": today, "sprints": live + done, "canManage": _can_manage(scope), "rules": R.rules()}
+    return {"today": today, "sprints": live + done, "canManage": _can_manage(scope), "rules": R.rules(),
+            "packs": await _pack_list(db)}  # fmt: skip
 
 
 def _can_manage(scope: Scope) -> bool:
@@ -331,25 +369,29 @@ async def preview(
     scope: OrgScope,
     company: str = Query(..., min_length=2, max_length=60),
     drive_date: str = Query(..., alias="driveDate", pattern=r"^\d{4}-\d{2}-\d{2}$"),
+    pack: str | None = Query(None, max_length=40),
 ) -> dict[str, Any]:
     await _org(db, scope)
     today = _today()
     name = R.clean_company(company)
+    p = await _pack(db, pack)
     try:
         start, length = R.window(today, date.fromisoformat(drive_date).isoformat())
     except ValueError as e:
         if not isinstance(e, R.PlanError):
             raise ApiError(422, "date", "Pick a valid drive date.") from None
         raise _plan_error(e) from None
-    mock = _mock(name)
-    return {"company": name, "start": start, "days": length, "mock": mock, "plan": R.plan(start, length, mock)}
+    m = _make(name, start, length, p)
+    return {"company": m["company"], "start": start, "days": length, "mock": m["mock"], "pack": m["pack"],
+            "plan": m["plan"]}  # fmt: skip
 
 
 @staff.post("", status_code=201)
 async def create_sprint(body: SprintIn, request: Request, db: DB, scope: OrgScope) -> dict[str, Any]:
     o = await _org(db, scope)
     scope.require("manage")
-    company = R.clean_company(body.company)
+    p = await _pack(db, body.pack)
+    company = p["company"] if p else R.clean_company(body.company)
     if len(company) < 2:
         raise ApiError(422, "company", "Type the company name.")
     if await db[SPRINTS].count_documents({"org_id": scope.org_id, "kind": R.KIND}) >= MAX_SPRINTS:
@@ -360,18 +402,19 @@ async def create_sprint(body: SprintIn, request: Request, db: DB, scope: OrgScop
     except R.PlanError as e:
         raise _plan_error(e) from None
     people, group_ids = await _audience(db, scope, body)
-    mock = _mock(company)
+    m = _make(company, start, length, p)
     t = now()
     s = {
         "_id": new_id(),
         "kind": R.KIND,
         "org_id": scope.org_id,
-        "company": company,
+        "company": m["company"],
         "drive_date": body.drive_date.isoformat(),
         "start": start,
         "length": length,
-        "plan": R.plan(start, length, mock),
-        "mock": mock,
+        "plan": m["plan"],
+        "mock": m["mock"],
+        "pack": m["pack"],
         "group": body.group,
         "group_ids": group_ids,
         "batch": body.batch,
@@ -383,7 +426,7 @@ async def create_sprint(body: SprintIn, request: Request, db: DB, scope: OrgScop
     await db[SPRINTS].insert_one(s)
     await _assign(db, s, people)
     await log(db, scope, request, "sprint_create", s["_id"], company=company, drive=s["drive_date"],
-              students=len(people))  # fmt: skip
+              students=len(people), **({"pack": p["id"]} if p else {}))  # fmt: skip
     return await _one_out(db, scope, o, s, today)
 
 
@@ -419,7 +462,8 @@ async def edit_sprint(sprint_id: str, body: SprintIn, request: Request, db: DB, 
     o = await _org(db, scope)
     s = await _sprint(db, scope, sprint_id)
     _writable(scope, s)
-    company = R.clean_company(body.company)
+    p = await _pack(db, body.pack)
+    company = p["company"] if p else R.clean_company(body.company)
     if len(company) < 2:
         raise ApiError(422, "company", "Type the company name.")
     today = _today()
@@ -430,14 +474,15 @@ async def edit_sprint(sprint_id: str, body: SprintIn, request: Request, db: DB, 
     people, group_ids = await _audience(db, scope, body)
     if scope.group_ids is not None and not set(group_ids) <= set(scope.group_ids):
         raise ApiError(403, "some_groups", "Pick only groups you manage.")
-    mock = _mock(company)
+    m = _make(company, start, length, p)
     sets = {
-        "company": company,
+        "company": m["company"],
         "drive_date": body.drive_date.isoformat(),
         "start": start,
         "length": length,
-        "plan": R.plan(start, length, mock),
-        "mock": mock,
+        "plan": m["plan"],
+        "mock": m["mock"],
+        "pack": m["pack"],
         "group": body.group,
         "group_ids": group_ids,
         "batch": body.batch,
@@ -449,7 +494,7 @@ async def edit_sprint(sprint_id: str, body: SprintIn, request: Request, db: DB, 
     s = {**s, **sets}
     await _assign(db, s, people)
     await log(db, scope, request, "sprint_update", sprint_id, company=company, drive=sets["drive_date"],
-              students=len(people))  # fmt: skip
+              students=len(people), **({"pack": p["id"]} if p else {}))  # fmt: skip
     return await _one_out(db, scope, o, s, today)
 
 

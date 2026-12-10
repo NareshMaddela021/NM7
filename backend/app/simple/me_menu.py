@@ -34,7 +34,7 @@ from app.core.time import IST, now
 KEYS = frozenset(
     {
         "home", "orders", "messages", "resumes", "templates", "profile", "roles", "courses", "learn", "practice",
-        "playground",
+        "prep", "playground",
         "offercheck", "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "findjobs",
         "jobs", "auto", "integrations", "hire", "skills", "share", "groups", "launch", "payments", "upgrade",
         "settings", "help", "matches", "savedjobs", "autoresults", "alerts",
@@ -55,11 +55,11 @@ DEFAULT_GROUPS: dict[str, dict[str, str]] = {
             ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
             ("Resume tools", ("resumes", "templates", "profile", "ats")),
-            ("Learning", ("courses", "skills", "practice", "playground", "learn", "programs")),
+            ("Learning", ("courses", "skills", "practice", "prep", "playground", "learn", "programs")),
         ],
         "student": [
             ("Overview", ("home", "orders", "messages")),
-            ("Learning", ("courses", "learn", "programs", "skills", "practice", "playground")),
+            ("Learning", ("courses", "learn", "programs", "skills", "practice", "prep", "playground")),
             ("Resume tools", ("resumes", "templates", "profile", "ats")),
             ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
@@ -99,7 +99,7 @@ TARGETS = frozenset(
         "/me/practice/mock", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude",
         "/me/practice/tests", "/me/practice/coding", "/me/practice/basics", "/me/practice/sql",
         "/me/practice/leaderboard",
-        "/me/practice/contests",
+        "/me/practice/contests", "/me/prep",
         "/me/playground", "/me/offer-check",
         "/me/feedback", "/me/programs", "/me/guidance", "/me/progress", "/me/ats", "/me/covers", "/me/certificates",
         "/jobs", "/jobs?experience=fresher", "/jobs?jobType=internship", "/jobs?workType=remote",

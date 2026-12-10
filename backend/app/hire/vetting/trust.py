@@ -545,6 +545,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     from app.college import testhall as college_test_hall
     from app.contests import record as contest_record
     from app.contests import service as contests
+    from app.prep import service as prep_packs
     from app.seek import points, roadmap_proofs
     from app.seek.essay import router as essays
     from app.social import friends as social_friends
@@ -615,6 +616,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "placementReadiness": await readiness.export(db, uid),  # Plan C: daily readiness snapshots (scores, points)
         "collegePlans": await readiness_plans.export(db, uid),  # Plan C (C3): plans from my college, reminder log
         "driveSprints": await college_sprints.export(db, uid),  # Plan C: drive prep sprints assigned to me, progress
+        "prepChecklists": await prep_packs.export(db, uid),  # Company prep packs: the checklist items I ticked
         "collegeWeeklyEmail": await college_reports.export(db, uid),  # Plan C (C5): my weekly readiness email choice
         "collegeTests": await college_test_hall.export(db, uid),  # PR T: my test hall attempts, scores, events
         "practicePoints": await points.export(db, uid),  # Nm7 Practice: points awards, activity per day, Job Profile
