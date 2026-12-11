@@ -14,15 +14,18 @@ const METHOD = {
   list: 'picked from the list',
   group_code: 'group join code',
   request: 'added on your request',
+  invite: 'your college’s student list',
 };
 
 export const isVerified = (c) => c?.status === 'verified';
 export const statusLabel = (c) => (isVerified(c) ? 'Verified' : 'Not verified');
 export const methodLabel = (m) => METHOD[m] || 'joined';
 
-/** "Verified by college email (jntua.ac.in)" / "Not verified (picked from the list)". */
+/** "Verified by college email (jntua.ac.in)" / "Verified: on your college's student list" (a personal invite link
+ * sent to the student's own email from the college's roll list) / "Not verified (picked from the list)". */
 export function checkLine(c) {
   if (!c) return '';
+  if (isVerified(c) && c.method === 'invite') return 'Verified: on your college’s student list';
   if (isVerified(c)) return `Verified by ${methodLabel(c.method)}${c.method === 'domain' && c.domain ? ` (${c.domain})` : ''}`;
   return `Not verified (${methodLabel(c.method)})`;
 }
@@ -96,6 +99,17 @@ export const REQUEST_STATUS = { pending: 'Waiting for Nm7', approved: 'Added', r
 
 /** Branch and year as the server takes them ("Other" sends the student's own words). */
 export const profileBody = (v) => ({ branch: v.branch || null, branchOther: v.branch === 'Other' ? v.other : null, year: v.year || null });
+
+/** The college invite join page (PR IV): branch and year filled in from the college's student list. */
+export const invitePrefill = (j) => ({ ...branchParts(j?.branch || '', j?.branches), year: j?.year || '' });
+
+/** What the invite join sends for branch and year: nothing unless the student changed what was filled in (the server
+ * then uses the list's values, never over a branch or year the student already gave). */
+export function inviteProfileBody(v, start) {
+  if (!v || !start) return {};
+  const same = v.branch === start.branch && (v.branch !== 'Other' || v.other === start.other) && (v.year || '') === (start.year || '');
+  return same ? {} : profileBody(v);
+}
 
 /** POST /api/me/college/join for the college found (picked.method: email | code | list). Consent is never assumed. */
 export function joinBody(picked, f, code, resumeId) {

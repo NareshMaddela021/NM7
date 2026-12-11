@@ -1,6 +1,6 @@
 // College joining check: the shared words and first checks (the server has the last word on everything).
 import { describe, expect, it } from 'vitest';
-import { PATHS, branchParts, checkLine, collegeLine, domainProblem, joinBody, normalizeDomain, parseDomains, requestProblem, statusLabel } from './collegeJoin';
+import { PATHS, branchParts, checkLine, collegeLine, domainProblem, inviteProfileBody, invitePrefill, joinBody, normalizeDomain, parseDomains, requestProblem, statusLabel } from './collegeJoin';
 
 const BRANCHES = ['Mechanical', 'Civil', 'Other'];
 const info = { org: { id: 'o1', name: 'Test College' }, group: { shareWithRecruiters: false } };
@@ -54,5 +54,23 @@ describe('college joining helpers', () => {
     expect(requestProblem({ ...ok, state: '' })).toMatch(/state/);
     expect(requestProblem({ ...ok, domain: 'gmail.com' })).toMatch(/public/);
     expect(requestProblem({ ...ok, consent: false })).toMatch(/tick the box/);
+  });
+
+  it('a personal invite link from the college list counts as verified; a group join code does not', () => {
+    expect(checkLine({ status: 'verified', method: 'invite' })).toBe('Verified: on your college’s student list');
+    expect(statusLabel({ status: 'verified', method: 'invite' })).toBe('Verified');
+    expect(checkLine({ status: 'unverified', method: 'group_code' })).toBe('Not verified (group join code)');
+  });
+
+  it('fills branch and year in from the invite and sends them only when the student changed them', () => {
+    const j = { branch: 'Civil', year: 2027, branches: BRANCHES };
+    const start = invitePrefill(j);
+    expect(start).toEqual({ branch: 'Civil', other: '', year: 2027 });
+    expect(invitePrefill({ branch: 'Marine Engineering', year: null, branches: BRANCHES })).toEqual({ branch: 'Other', other: 'Marine Engineering', year: '' });
+    expect(invitePrefill(null)).toEqual({ branch: '', other: '', year: '' });
+    expect(inviteProfileBody(start, start)).toEqual({});
+    expect(inviteProfileBody({ ...start, year: 2028 }, start)).toEqual({ branch: 'Civil', branchOther: null, year: 2028 });
+    expect(inviteProfileBody({ branch: 'Other', other: 'Marine', year: 2027 }, start)).toEqual({ branch: 'Other', branchOther: 'Marine', year: 2027 });
+    expect(inviteProfileBody(null, start)).toEqual({});
   });
 });

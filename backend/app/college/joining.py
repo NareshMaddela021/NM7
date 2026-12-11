@@ -10,6 +10,9 @@ Ways in (app/college/joinrules.py has the rules):
   - a group join code (the existing /join/<code>)                                         -> unverified ("group_code")
   - "My college isn't listed": a request Nm7's admin approves (creates or links the org) -> unverified ("request"),
     or verified when the account's confirmed email is on the college's domain
+  - a personal bulk-invite link from the college's student list (app/college/bulk_invite.py) -> verified ("invite"),
+    with the list's department and batch as branch and year where the student gave none (read time for earlier
+    joins: app/college/invite_proof.py)
 Stored on the membership as `college` {method, status, domain (the matched domain only, never the address),
 verified_at, branch, year, updated_at}. One college per student: a membership in another college must be left first.
 
@@ -52,6 +55,7 @@ from app.auth.models import User, new_id
 from app.auth.service import INVALID_CODE, check_code, issue_code, may_send_code
 from app.auth.sessions import client_ip
 from app.college import joinrules as J
+from app.college.invite_proof import apply_invites
 from app.core import rate_limit
 from app.core.config import get_settings
 from app.core.db import COLLEGE_REQUESTS, DB, MEMBERSHIPS, ORG_GROUPS, ORGANIZATIONS, RESUMES, USERS
@@ -194,7 +198,7 @@ async def join_info(db, o: dict[str, Any]) -> dict[str, Any]:
 
 async def _memberships(db, uid: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     """The person's active memberships in colleges, with the college: checked ones first, then the newest."""
-    ms_ = await db[MEMBERSHIPS].find({"user_id": uid, "left_at": None}).to_list(None)
+    ms_ = await apply_invites(db, await db[MEMBERSHIPS].find({"user_id": uid, "left_at": None}).to_list(None))
     orgs = {
         o["_id"]: o
         async for o in db[ORGANIZATIONS].find({"_id": {"$in": [m["org_id"] for m in ms_]}, "type": "college"})

@@ -1197,6 +1197,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("org_id", ASCENDING), ("status", ASCENDING)]),
         IndexModel("provider_id", sparse=True),
         IndexModel("user_id", sparse=True),
+        IndexModel("membership_id", sparse=True),  # PR IV: joined through an invite (app/college/invite_proof.py)
         IndexModel("email_lc"),
         IndexModel("expires_at"),
     ],

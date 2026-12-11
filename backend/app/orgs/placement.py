@@ -32,6 +32,7 @@ from fastapi import APIRouter, Query, Request, Response
 from pydantic import Field
 
 from app.audit import audit
+from app.college.joinrules import member_branch
 from app.core.db import (
     APPLICATIONS,
     DB,
@@ -236,7 +237,9 @@ async def students(db, groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if not gmap:
         return []
     q = {"group_id": {"$in": list(gmap)}, "left_at": None, "consent.given": True, "approval": {"$ne": "rejected"}}
-    mems = [m async for m in db[MEMBERSHIPS].find(q)]
+    from app.college.invite_proof import apply_invites
+
+    mems = await apply_invites(db, [m async for m in db[MEMBERSHIPS].find(q)])  # PR IV: branch from a bulk invite
     uids = list({m["user_id"] for m in mems})
     users = {
         u["_id"]: u
@@ -280,7 +283,7 @@ async def students(db, groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "group_name": g["name"],
                 "org_id": g["org_id"],
                 "roll": str(fields.get(roll_key(defs) or "", "") or ""),
-                "branch": str(fields.get(_branch_key(defs) or "", "") or ""),
+                "branch": member_branch(fields.get(_branch_key(defs) or "", ""), m),
                 "joined_at": m["joined_at"],
                 "has_resume": bool(r),
                 "approval": m.get("approval") or "approved",

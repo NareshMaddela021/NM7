@@ -46,9 +46,11 @@ from app.audit import audit
 from app.auth.deps import CustomerAuth
 from app.auth.models import new_id
 from app.college import hiring_drive_rules as H
+from app.college import joinrules as J
 from app.college import readiness
 from app.college import readiness_rules as R
 from app.college.common import branch_key, log, org_with
+from app.college.invite_proof import apply_invites
 from app.core import rate_limit
 from app.core.config import get_settings
 from app.core.db import (
@@ -827,7 +829,6 @@ async def company_offer(
 async def my_rows(db, uid: str) -> list[dict[str, Any]]:
     """My memberships in colleges with hiring drives that I share with now, each as a row like consenting_students
     gives (id, user_id, group_id, group, branch, batch, org_id), with my Overall readiness."""
-    from app.college.practice import _year
     from app.college.practice_rules import consented
 
     user = await db[USERS].find_one({"_id": uid, "disabled_at": None}, {"_id": 1})
@@ -836,6 +837,7 @@ async def my_rows(db, uid: str) -> list[dict[str, Any]]:
     found = await db[MEMBERSHIPS].find({"user_id": uid, **readiness.SHARE_Q}).to_list(50)
     if not found:
         return []
+    found = await apply_invites(db, found)  # PR IV: branch and year from a bulk invite
     orgs = {o["_id"]: o async for o in db[ORGANIZATIONS].find({"_id": {"$in": list({m["org_id"] for m in found})}})}
     groups = {g["_id"]: g async for g in db[ORG_GROUPS].find({"_id": {"$in": list({m["group_id"] for m in found})}})}
     snap = (await readiness.latest_snapshots(db, [uid], _today())).get(uid)
@@ -851,8 +853,8 @@ async def my_rows(db, uid: str) -> list[dict[str, Any]]:
         bk, rk = branch_key(defs), roll_key(defs)
         out.append({"id": m["_id"], "user_id": uid, "org_id": m["org_id"], "org": o["name"], "group_id": g["_id"],
                     "group": g["name"], "roll": str(vals.get(rk, "") if rk else ""),
-                    "branch": str(vals.get(bk, "") if bk else ""),
-                    "batch": _year((m.get("academic") or {}).get("year")), "overall": overall})  # fmt: skip
+                    "branch": J.member_branch(vals.get(bk, "") if bk else "", m),
+                    "batch": J.member_year(m), "overall": overall})  # fmt: skip
     return out
 
 

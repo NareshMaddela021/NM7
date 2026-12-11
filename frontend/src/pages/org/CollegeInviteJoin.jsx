@@ -2,6 +2,7 @@
 // is only for the invited email address and works once. Opening it shares nothing; the student signs in with that
 // address, then joins exactly as with a join code: the consent box, the group's questions and the resume to share.
 // ?stop=1 (the email's last line): no more emails about this invite.
+// Branch and year of passing come filled in from the college's student list (PR IV); the student can change them.
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
@@ -13,6 +14,8 @@ import { flush } from '../../lib/meLive';
 import { usePageMeta } from '../../lib/meta';
 import { http } from '../../services/http';
 import { fmtDay } from '../me/shared';
+import { BranchYear } from '../me/MyCollege';
+import { invitePrefill, inviteProfileBody } from '../../lib/collegeJoin';
 import FieldInputs from './FieldInputs';
 import '../../styles/me-account.css';
 import '../../styles/org-groups.css';
@@ -44,6 +47,7 @@ export default function CollegeInviteJoin() {
   const [consent, setConsent] = useState(false);
   const [recruit, setRecruit] = useState(false);
   const [values, setValues] = useState(null);
+  const [by, setBy] = useState(null);
   const [pick, setPick] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -69,6 +73,8 @@ export default function CollegeInviteJoin() {
   const j = info.data;
   const defs = j.customFields || [];
   const vals = values || j.prefill || {};
+  const start = invitePrefill(j);
+  const byNow = by || start;
   const list = [...(resumes.data || [])].sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const chosen = pick || list[0]?.id || '';
   const missing = defs.filter((f) => f.required && !String(vals[f.key] || '').trim());
@@ -85,7 +91,7 @@ export default function CollegeInviteJoin() {
     setBusy(true); setError('');
     try {
       await flush();
-      await http(`/api/me/college-invites/${encodeURIComponent(token)}/join`, { method: 'POST', body: { consent: true, resumeId: chosen, fields: vals, recruiterOptIn: !!(recruit && j.shareWithRecruiters) } });
+      await http(`/api/me/college-invites/${encodeURIComponent(token)}/join`, { method: 'POST', body: { consent: true, resumeId: chosen, fields: vals, recruiterOptIn: !!(recruit && j.shareWithRecruiters), ...inviteProfileBody(byNow, start) } });
       toast(`You joined ${j.groupName}`);
       reloadMe();
       nav('/me/groups');
@@ -144,6 +150,12 @@ export default function CollegeInviteJoin() {
               </label>
             )}
             {defs.length > 0 && <div className="og-join-fields"><FieldInputs defs={defs} values={vals} set={setValues} /></div>}
+            {(j.branches || []).length > 0 && (
+              <div className="stack g4" data-testid="ci-branch-year">
+                <BranchYear v={byNow} set={setBy} branches={j.branches} years={j.years || []} idp="ci-by" />
+                {(start.branch || start.year) && <span className="xs faint">Filled in from your college’s student list. Change it if it’s wrong.</span>}
+              </div>
+            )}
             <div className="field">
               <label className="label" htmlFor="ci-resume">Resume to share</label>
               {resumes.loading ? <span className="small muted"><Spinner /> Loading your resumes…</span> : list.length === 0

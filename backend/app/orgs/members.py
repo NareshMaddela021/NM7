@@ -95,7 +95,10 @@ async def stop_reminders(body: StopIn, request: Request, db: DB) -> dict[str, An
 
 
 async def _my(db, uid: str) -> list[dict[str, Any]]:
+    from app.college.invite_proof import apply_invites
+
     ms_ = [m async for m in db[MEMBERSHIPS].find({"user_id": uid, "left_at": None}).sort("joined_at", -1)]
+    ms_ = await apply_invites(db, ms_)  # PR IV: joined through a college's bulk invite (verified, branch and year)
     gs = {g["_id"]: g async for g in db[ORG_GROUPS].find({"_id": {"$in": [m["group_id"] for m in ms_]}})}
     os_ = {o["_id"]: o async for o in db[ORGANIZATIONS].find({"_id": {"$in": [m["org_id"] for m in ms_]}})}
     # "Shortlisted by <Company>": only when the organization shows it, and only while the member shares with recruiters

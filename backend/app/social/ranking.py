@@ -139,7 +139,7 @@ def eligible_member(m: dict[str, Any] | None) -> bool:
         return False
     if m.get("approval") == "pending" or m.get("approval") == "rejected":
         return False
-    return (m.get("college") or {}).get("status") == J.VERIFIED
+    return J.is_verified(m.get("college"))  # the one rule (a bulk invite join counts: app/college/invite_proof.py)
 
 
 def active_account(u: dict[str, Any] | None) -> bool:
