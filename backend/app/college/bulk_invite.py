@@ -16,6 +16,10 @@ with the server's secret and only its keyed hash is stored, so the database alon
 3-day reminder reuses the same link and Resend makes a new one (the old one stops working).
 Opening the link shares nothing: the student signs in with the invited address and then goes through the same join
 step as a join code (app/orgs/members.py), consent box included. Until they tick it, the college sees nothing.
+Joining through the link (PR IV): the student is verified by the college's list (method "invite", app/college/
+joinrules.py), and the invite's department and batch become their branch and year of passing (the join page shows
+them filled in and the student can change them), never over a branch or year the student already gave. Students who
+joined before that get the same view at read time from this invite record (app/college/invite_proof.py).
 
 Sending: at most HOURLY_CAP emails per college per hour; the first SEND_NOW go out at once and the rest are queued
 for the automation pass, which also sends the one reminder (3 days after the invite, to students who haven't
@@ -32,7 +36,9 @@ Uploads, sends, resends, email fixes and exports are written to the college's Ac
 Privacy (DPDP): only the uploaded fields are kept (roll number, name, email, department, batch, phone). Retention
 (app/trust/retention.py, "student_invites"): an invite that wasn't used is deleted 30 days (7 to 90) after its link
 expires; a used one a year after the student joined. A student's invites are in Download my data and are erased with
-their account (matched by the account and its confirmed email).
+their account (matched by the account and its confirmed email). The branch and year copied onto the membership
+(PR IV) come from the fields the college uploaded; they are part of the membership, which is in Download my data and
+erased with the account.
 
 Staff (/api/org/{org_id}/bulk-invite):
   GET  ""                     seats, departments, defaults, counts
@@ -46,7 +52,8 @@ Staff (/api/org/{org_id}/bulk-invite):
 Student:
   GET  /api/public/college-invites/{token}          what the link is for (marks it opened)
   POST /api/public/college-invites/{token}/stop     no more emails about this invite
-  POST /api/me/college-invites/{token}/join         {consent, resumeId, recruiterOptIn, fields}: the usual join
+  POST /api/me/college-invites/{token}/join         {consent, resumeId, recruiterOptIn, fields, branch, branchOther,
+                                                     year}: the usual join (branch / year only when changed)
 """
 
 import csv
@@ -67,6 +74,7 @@ from app.auth.models import new_id
 from app.auth.sessions import client_ip
 from app.billing.subscription import check_limit, limits_of, usage
 from app.college import bulk_rules as B
+from app.college import joinrules as J
 from app.core import rate_limit
 from app.core.config import get_settings
 from app.core.db import (
@@ -178,6 +186,10 @@ class InviteJoinIn(CamelModel):
     resume_id: str = Field(max_length=64)
     recruiter_opt_in: bool = False
     fields: dict[str, Any] = Field(default_factory=dict)
+    # PR IV: sent only when the student changed the branch / year the join page filled in from the invite
+    branch: str | None = Field(None, max_length=60)
+    branch_other: str | None = Field(None, max_length=60)
+    year: int | None = None
 
 
 # ---------- helpers ----------
@@ -763,6 +775,8 @@ async def link_info(token: str, request: Request, db: DB) -> dict[str, Any]:
     g = await db[ORG_GROUPS].find_one({"_id": inv["group_id"]}) or {}
     defs = g.get("custom_fields", [])
     rk = roll_key(defs)
+    this_year = now().astimezone(IST).year
+    prof = J.invite_profile(inv, this_year)
     return {
         "orgName": o.get("name", ""),
         "city": o.get("city", ""),
@@ -772,6 +786,11 @@ async def link_info(token: str, request: Request, db: DB) -> dict[str, Any]:
         "expiresAt": ms(inv["expires_at"]),
         "customFields": defs,
         "prefill": {rk: inv.get("roll_no", "")} if rk else {},
+        # PR IV: the branch and year of passing from the college's list (the student can change them before joining)
+        "branch": prof.get("branch", ""),
+        "year": prof.get("year"),
+        "branches": list(J.BRANCHES),
+        "years": J.year_choices(this_year),
         "requireApproval": g.get("settings", {}).get("require_approval", False),
         "shareWithRecruiters": recruiters_on(g, o) if g and o else False,
         "consentText": consent_text(o.get("name", "")),
@@ -792,7 +811,8 @@ async def stop(token: str, request: Request, db: DB) -> dict[str, Any]:
 
 @me.post("/{token}/join", status_code=201)
 async def join(token: str, body: InviteJoinIn, request: Request, auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    from app.orgs.members import _join
+    from app.college.joining import _profile
+    from app.orgs.members import _join, _my
 
     key = f"college-invite-join:{auth.user.id}"
     await rate_limit.check(db, key, JOIN_RULES)
@@ -817,6 +837,7 @@ async def join(token: str, body: InviteJoinIn, request: Request, auth: CustomerA
     jb = JoinIn(code=g["code"], consent=body.consent, recruiter_opt_in=body.recruiter_opt_in, fields=fields,
                 resume_id=body.resume_id)  # fmt: skip
     # the usual join: the consent box, the plan's member limit, the group's questions and approval all apply
+    own = _profile(body.branch, body.branch_other, body.year)  # checked before anything is written
     out = await _join(jb, request, auth, db, via={"invite": inv["_id"]})
     t = now()
     await db[STUDENT_INVITES].update_one(  # single use: a joined invite's link only answers "already used"
@@ -824,7 +845,32 @@ async def join(token: str, body: InviteJoinIn, request: Request, auth: CustomerA
         {"$set": {"status": "joined", "joined_at": t, "user_id": u.id, "membership_id": out["id"],
                   "opened_at": inv.get("opened_at") or t, "updated_at": t}},
     )  # fmt: skip
-    return out
+    await _invite_college(db, u.id, out["id"], inv, own, t)
+    return next((x for x in await _my(db, u.id) if x["id"] == out["id"]), out)
+
+
+async def _invite_college(db, uid: str, membership_id: str, inv: dict[str, Any], own: dict[str, Any], t: datetime):
+    """PR IV: the membership is verified by the college's list (unless it already is another way) and gets the
+    invite's department and batch as branch and year of passing, only where the student hasn't given their own:
+    what they typed on the join page, else what their college card already says for this college."""
+    m = await db[MEMBERSHIPS].find_one({"_id": membership_id, "user_id": uid})
+    if not m:
+        return
+    old = m.get("college") or {}
+    mine = (
+        await db[MEMBERSHIPS]
+        .find({"user_id": uid, "org_id": m["org_id"], "left_at": None, "_id": {"$ne": membership_id}}, {"college": 1})
+        .to_list(50)
+    )
+    c = dict(old)
+    for x in mine:  # the student's own branch / year on another group of the same college
+        c = J.fill_missing(c, x.get("college") or {})
+    c = {**J.fill_missing(c, J.invite_profile(inv, now().astimezone(IST).year)), **own}  # typed on the join page wins
+    if J.is_verified(old):  # already verified another way (college email or code): kept as it is
+        c.update(updated_at=t)
+    else:
+        c.update(method="invite", status=J.status_for("invite"), verified_at=t, updated_at=t)
+    await db[MEMBERSHIPS].update_one({"_id": membership_id}, {"$set": {"college": c, "updated_at": t}})
 
 
 # ---------- bounces (the Resend webhook), Download my data, erase, retention ----------
@@ -871,12 +917,31 @@ async def _erase(db, uid: str) -> int:
     return (await db[STUDENT_INVITES].delete_many(await _mine(db, uid))).deleted_count
 
 
+async def _keep_proof(db, ids: list[str]) -> None:
+    """PR IV: before joined invites are deleted, a membership that still reads its college check from one (joined
+    before the check was stored) keeps it: verified by the college's list, branch and year where missing."""
+    from app.college.invite_proof import joined_invites
+
+    q = {"_id": {"$in": ids}, "status": "joined", "membership_id": {"$ne": None}}
+    mids = [d["membership_id"] async for d in db[STUDENT_INVITES].find(q, {"membership_id": 1})]
+    if not mids:
+        return
+    ms_ = await db[MEMBERSHIPS].find({"_id": {"$in": mids}}, {"user_id": 1, "college": 1}).to_list(None)
+    found = await joined_invites(db, ms_)
+    year, t = now().astimezone(IST).year, now()
+    for m in ms_:
+        if m["_id"] in found:
+            c = {**J.with_invite(m.get("college"), found[m["_id"]], year), "updated_at": t}
+            await db[MEMBERSHIPS].update_one({"_id": m["_id"]}, {"$set": {"college": c}})
+
+
 async def _clean(db, cutoff: datetime, cap: int) -> int:
     """Invites not used: `days` after the link expired. Used: a year after joining. Old uploads' messages too."""
     t = now()
     q = {"$or": [{"status": {"$ne": "joined"}, "expires_at": {"$lt": cutoff}},
                  {"status": "joined", "joined_at": {"$lt": t - JOINED_KEEP}}]}  # fmt: skip
     ids = [d["_id"] async for d in db[STUDENT_INVITES].find(q, {"_id": 1}).limit(cap)]
+    await _keep_proof(db, ids)
     n = 0
     for i in range(0, len(ids), 200):
         n += (await db[STUDENT_INVITES].delete_many({"_id": {"$in": ids[i : i + 200]}})).deleted_count

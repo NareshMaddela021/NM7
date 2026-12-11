@@ -6,8 +6,13 @@
   on a subdomain, and the student still proves the address with an emailed code.
 - The college code: 8 characters from an alphabet without look-alikes (no 0/O, 1/I/L), made with `secrets`.
   Rotating replaces it, so the old code stops matching at once. Compared in constant time.
-- Verification: the college email (proved) or the college code = verified; picking from the list, a group join code
-  or an approved "add my college" request = unverified. A membership is never moved from verified back to unverified.
+- Verification: the college email (proved), the college code or a personal bulk-invite link (sent to the student's
+  own address from the college's student list, app/college/bulk_invite.py) = verified; picking from the list, a group
+  join code or an approved "add my college" request = unverified. A membership is never moved from verified back to
+  unverified.
+- Invite joins (PR IV): the invite's department and batch become the branch and year of passing, only where the
+  student hasn't given their own. Memberships that joined through an invite before this was stored get the same
+  view at read time from the stored invite record (`with_invite`, app/college/invite_proof.py): no data migration.
 """
 
 import hmac
@@ -123,11 +128,17 @@ METHOD_STATUS = {
     "list": UNVERIFIED,  # picked from the list
     "group_code": UNVERIFIED,  # joined one of the college's groups with its join code
     "request": UNVERIFIED,  # an "add my college" request that Nm7 approved
+    "invite": VERIFIED,  # a personal bulk-invite link sent to the student's own email from the college's student list
 }
 
 
 def status_for(method: str) -> str:
     return METHOD_STATUS.get(method, UNVERIFIED)
+
+
+def is_verified(c: dict | None) -> bool:
+    """THE rule for "verified" (a membership's stored or read-time `college`): every board, count and check uses it."""
+    return (c or {}).get("status") == VERIFIED
 
 
 def keep_best(old: dict | None, method: str) -> tuple[str, str]:
@@ -181,3 +192,91 @@ def clean_branch(branch: str, other: str = "") -> str:
             raise ValueError("Please type your branch.")
         return o
     return b
+
+
+# ---------- invite joins (PR IV) ----------
+# the bulk invite's department codes (app/college/bulk_rules.DEPARTMENTS) that have a branch of their own in BRANCHES
+DEPARTMENT_BRANCH = {
+    "CSE": "Computer Science (CSE)",
+    "IT": "Information Technology (IT)",
+    "AIML": "AI and Machine Learning",
+    "AIDS": "AI and Data Science",
+    "DS": "Data Science",
+    "CYBER": "Cyber Security",
+    "ECE": "Electronics and Communication (ECE)",
+    "EEE": "Electrical and Electronics (EEE)",
+    "MECH": "Mechanical",
+    "CIVIL": "Civil",
+    "CHEM": "Chemical",
+    "BIOTECH": "Biotechnology",
+    "PHARMA": "B.Pharm / Pharm.D",
+    "BCA": "BCA",
+    "MCA": "MCA",
+    "BBA": "BBA",
+    "MBA": "MBA",
+    "BCOM": "B.Com",
+    "BSC": "B.Sc",
+}
+
+
+def branch_for_department(department: str | None) -> str:
+    """The branch an invite's department stands for: the list's own wording for a known code ("CSE" ->
+    "Computer Science (CSE)"), else the department as the college wrote it (like "Other")."""
+    d = " ".join(str(department or "").split())[:60]
+    return DEPARTMENT_BRANCH.get(d.upper(), d)
+
+
+def year_for_batch(batch, this_year: int) -> int | None:
+    """The invite's batch as a year of passing, when it is one the student could pick (else None)."""
+    if isinstance(batch, bool) or not isinstance(batch, int):
+        return None
+    return batch if batch in year_choices(this_year) else None
+
+
+def invite_profile(inv: dict | None, this_year: int) -> dict:
+    """{branch, year} from a bulk invite (only the parts it has)."""
+    if not inv:
+        return {}
+    out: dict = {}
+    if b := branch_for_department(inv.get("department")):
+        out["branch"] = b
+    if (y := year_for_batch(inv.get("batch"), this_year)) is not None:
+        out["year"] = y
+    return out
+
+
+def fill_missing(c: dict | None, extra: dict) -> dict:
+    """`c` with branch / year from `extra` only where `c` has none (never overwrites what the student gave)."""
+    c = dict(c or {})
+    for k in ("branch", "year"):
+        if not c.get(k) and extra.get(k):
+            c[k] = extra[k]
+    return c
+
+
+def with_invite(c: dict | None, inv: dict | None, this_year: int) -> dict | None:
+    """A membership's `college` as read, given the joined bulk invite it came through (None: unchanged). Verified by
+    the college's list unless already verified another way; branch and year filled in only where missing."""
+    if not inv:
+        return c
+    out = fill_missing(c, invite_profile(inv, this_year))
+    if not is_verified(out):
+        out.update(method="invite", status=VERIFIED)
+        out["verified_at"] = out.get("verified_at") or inv.get("joined_at")
+    return out
+
+
+def member_branch(field_value, m: dict) -> str:
+    """The branch a college sees for a member: the group's branch question, else the student's own branch
+    (their college card, which a bulk invite fills in from the college's list)."""
+    v = str(field_value or "")
+    return v if v.strip() else str((m.get("college") or {}).get("branch") or "")
+
+
+def member_year(m: dict) -> int | None:
+    """The year of passing a college sees: the student's marks for placements (academic.year), else their college
+    card's year."""
+    for v in ((m.get("academic") or {}).get("year"), (m.get("college") or {}).get("year")):
+        if isinstance(v, int) and not isinstance(v, bool):
+            return v
+    return None

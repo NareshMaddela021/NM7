@@ -47,7 +47,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Query
 
 from app.auth.deps import CustomerAuth
-from app.college import joinrules as J
+from app.college import invite_proof as IP
 from app.core.db import DB, FRIEND_BLOCKS, LEADERBOARD_WEEKS, MEMBERSHIPS, ORGANIZATIONS, POINTS_DAYS, USERS
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -143,9 +143,11 @@ async def college_entries(db, org_id: str | None) -> list[Entry]:
     o = org_id and await db[ORGANIZATIONS].find_one({"_id": org_id}, {"name": 1, "type": 1, "status": 1, "demo": 1})
     if not _live_college(o):
         return []
-    q = {"org_id": org_id, "left_at": None, "consent.given": True, "college.status": J.VERIFIED}
+    q = {"org_id": org_id, "left_at": None, "consent.given": True,
+         **IP.verified_query(await IP.invited_membership_ids(db, org_id))}  # fmt: skip
     members = [m async for m in db[MEMBERSHIPS].find(q, {"user_id": 1, "left_at": 1, "consent": 1, "approval": 1,
                                                           "college": 1})]  # fmt: skip
+    members = await IP.apply_invites(db, members)  # PR IV: verified by the college's list (bulk invite)
     users = await _accounts(db, [m["user_id"] for m in members])
     return RK.entries(members, users, o["name"])
 
@@ -215,7 +217,7 @@ async def _still_shown(db, uids: list[str]) -> set[str]:
 async def my_membership(db, uid: str) -> tuple[dict[str, Any], dict[str, Any]] | None:
     """My college membership (joined with consent, approved, not left) and its college: a verified one first."""
     q = {"user_id": uid, "left_at": None, "consent.given": True, "approval": {"$nin": ["pending", "rejected"]}}
-    ms_ = await db[MEMBERSHIPS].find(q).to_list(None)
+    ms_ = await IP.apply_invites(db, await db[MEMBERSHIPS].find(q).to_list(None))
     if not ms_:
         return None
     orgs = {o["_id"]: o async for o in db[ORGANIZATIONS].find({"_id": {"$in": [m["org_id"] for m in ms_]}})}
@@ -231,11 +233,12 @@ async def my_membership(db, uid: str) -> tuple[dict[str, Any], dict[str, Any]] |
 
 async def _all_entries(db) -> tuple[dict[str, list[Entry]], dict[str, str]]:
     """Every college's board entries ({org: [Entry]}) and names, from one pass over verified memberships."""
-    q = {"left_at": None, "consent.given": True, "college.status": J.VERIFIED}
+    q = {"left_at": None, "consent.given": True, **IP.verified_query(await IP.invited_membership_ids(db))}
     proj = {"user_id": 1, "org_id": 1, "left_at": 1, "consent": 1, "approval": 1, "college": 1}
     by_org: dict[str, list[dict[str, Any]]] = {}
     seen: set[str] = set()
-    async for m in db[MEMBERSHIPS].find(q, proj):
+    found = await IP.apply_invites(db, await db[MEMBERSHIPS].find(q, proj).to_list(None))  # PR IV: bulk invite joins
+    for m in found:
         if m["user_id"] in seen:  # one college per student
             continue
         seen.add(m["user_id"])

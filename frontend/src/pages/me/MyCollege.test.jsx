@@ -70,6 +70,15 @@ describe('My college: the profile', () => {
     expect(out).toMatch(/data-testid="college-status"[^>]*>.*Verified/);
   });
 
+  it('a student who joined with the college invite link shows the list branch and year, verified by the list', () => {
+    const c = { orgName: 'Test College', groupName: 'CSE 2027', branch: 'Computer Science (CSE)', year: 2027, status: 'verified', method: 'invite' };
+    const out = renderToStaticMarkup(<CollegeSummary c={c} />);
+    expect(out).toContain('Computer Science (CSE) · Batch of 2027');
+    expect(out).not.toContain('not added');
+    expect(out).toContain('Verified: on your college’s student list');
+    expect(out).not.toContain('Not verified');
+  });
+
   it('an unverified member sees Not verified and how to verify', () => {
     const c = { orgName: 'Test College', branch: '', year: null, status: 'unverified', method: 'list', canVerifyByEmail: true };
     const out = renderToStaticMarkup(<CollegeSummary c={c} />);

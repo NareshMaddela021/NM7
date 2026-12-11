@@ -57,6 +57,7 @@ from pydantic import Field
 from app.auth.deps import CustomerAuth
 from app.auth.models import new_id
 from app.college.common import at_ist, log, members_of, org_with, scoped_groups
+from app.college.invite_proof import apply_invites
 from app.contests import board as BD
 from app.contests import college as CC
 from app.contests import rules as RU
@@ -459,8 +460,9 @@ async def results_csv(request: Request, db: DB, scope: OrgScope, cid: str) -> Re
 
 async def _my_memberships(db, uid: str) -> list[dict[str, Any]]:
     q = {"user_id": uid, "left_at": None}
-    proj = {"org_id": 1, "group_id": 1, "left_at": 1, "consent": 1, "approval": 1, "college": 1}
-    return await db[MEMBERSHIPS].find(q, proj).to_list(200)
+    proj = {"org_id": 1, "group_id": 1, "left_at": 1, "consent": 1, "approval": 1, "college": 1, "user_id": 1}
+    found = await db[MEMBERSHIPS].find(q, proj).to_list(200)
+    return await apply_invites(db, found)  # PR IV: verified by the college's list (bulk invite)
 
 
 async def _my_orgs(db, ms_: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:

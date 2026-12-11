@@ -14,6 +14,8 @@ from fastapi import Request
 
 from app.audit import audit
 from app.auth.sessions import client_ip
+from app.college import joinrules as J
+from app.college.invite_proof import apply_invites
 from app.core.db import MEMBERSHIPS, ORG_GROUPS, ORGANIZATIONS, USERS
 from app.core.time import IST
 from app.orgs import coord
@@ -62,7 +64,7 @@ async def members_of(db, groups: list[dict[str, Any]], ids: list[str] | None = N
     q: dict[str, Any] = {"group_id": {"$in": list(gby)}, "left_at": None, "consent.given": True}
     if ids is not None:
         q["_id"] = {"$in": ids}
-    ms_ = await db[MEMBERSHIPS].find(q).to_list(None)
+    ms_ = await apply_invites(db, await db[MEMBERSHIPS].find(q).to_list(None))  # PR IV: branch from a bulk invite
     users = {
         u["_id"]: u
         async for u in db[USERS].find({"_id": {"$in": list({m["user_id"] for m in ms_})}}, {"name": 1, "phone": 1})
@@ -73,7 +75,8 @@ async def members_of(db, groups: list[dict[str, Any]], ids: list[str] | None = N
         defs = g.get("custom_fields", [])
         vals = m.get("field_values") or {}
         rk, bk = roll_key(defs), branch_key(defs)
-        if not coord.in_departments(g.get("_depts"), vals.get(bk, "") if bk else ""):
+        branch = J.member_branch(vals.get(bk, "") if bk else "", m)  # the group's question, else the college card
+        if not coord.in_departments(g.get("_depts"), branch):
             continue  # PR D: another department's student (a department coordinator's scoped_groups)
         out.append(
             {
@@ -83,7 +86,7 @@ async def members_of(db, groups: list[dict[str, Any]], ids: list[str] | None = N
                 "group": g["name"],
                 "name": (users.get(m["user_id"]) or {}).get("name", ""),
                 "roll": vals.get(rk, "") if rk else "",
-                "branch": vals.get(bk, "") if bk else "",
+                "branch": branch,
                 "_m": m,
                 "_u": users.get(m["user_id"]) or {},
             }
