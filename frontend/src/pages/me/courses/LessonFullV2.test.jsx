@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
-// nm7 Courses, full screen v2 (PR FS, LessonFullV2.jsx): a pilot for lessons with "fsV2": true (SQL Chapter 3, Joins).
-// The real lesson files are used (the flag is lesson data); sizes the browser would lay out are faked. Checked:
-// - the flag is on sql-3-1 to sql-3-7 only;
+// nm7 Courses, the full screen layout (PR FS, LessonFullV2.jsx; every lesson since PR FS-ALL). The real lesson files
+// are used; sizes the browser would lay out are faked. Checked:
+// - no lesson carries a flag for it any more, and a lesson of another chapter (sql-1-2) gets it too;
 // - fit: the scale fits the scene in its box (the math, a real chapter-3 step with two tables and the result at
 //   1536x674 and 1366x600, and the scale on the page from faked sizes); the root is 100dvh with overflow hidden;
 // - the divider: drag clamps to 18-60%, arrows move it, double-click puts it back at 32%, remembered per student;
 // - zoom and pan: 50-250%, Ctrl + wheel, pan only when zoomed in, Fit puts both back;
 // - moving between parts inside full screen: Next: Try it on the last step, Back / Next in Try it and Practise (a
 //   locked part disabled with its reason), the switch, Next lesson to 3.4 staying in full screen, 3.7 leading to 4.1
-//   (no flag: the normal page), arrows ignored in the editor;
-// - flag off: sql-1-2 and sql-1-3 keep the old page in full screen (old elements there, new ones absent).
+//   across the chapter, still in full screen, the course's last lesson offering Back to course, arrows ignored in the editor;
+// - the scale correction (sceneScale.js): 1 outside full screen, the transform's scale inside it.
 // Reduced motion is on for the page, so steps show their end state at once.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -46,9 +46,6 @@ const tick = async () => { await act(async () => { await new Promise((r) => setT
 const ready = async (sel) => {
   for (let i = 0; i < 2000 && !document.querySelector(sel); i += 1) await tick();
   if (!document.querySelector(sel)) throw new Error(`the page never showed ${sel}`);
-};
-const gone = async (sel) => {
-  for (let i = 0; i < 2000 && document.querySelector(sel); i += 1) await tick();
 };
 const ptr = (type, init) => (typeof PointerEvent === 'function'
   ? new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, ...init })
@@ -108,12 +105,26 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('the flag', () => {
-  it('is on SQL Chapter 3 (sql-3-1 to sql-3-7) only, as a plain boolean', () => {
-    const on = LESSONS.filter((l) => 'fsV2' in l);
-    expect(on.map((l) => l.id).sort()).toEqual(['sql-3-1', 'sql-3-2', 'sql-3-3', 'sql-3-4', 'sql-3-5', 'sql-3-6', 'sql-3-7']);
-    on.forEach((l) => expect(l.fsV2).toBe(true));
+describe('every lesson', () => {
+  it('no lesson file carries the old per-lesson flag', () => {
+    const ALL = Object.values(import.meta.glob('../../../content/courses/*/lessons/*.json', { eager: true, import: 'default' }));
+    expect(ALL.length).toBeGreaterThan(300);
+    expect(ALL.filter((l) => 'fsV2' in l).map((l) => l.id)).toEqual([]);
     expect(CH3).toHaveLength(7);
+  });
+
+  it.each(['sql-1-2', 'sql-1-3'])('%s (no flag, another chapter) opens in the full screen layout', async (id) => {
+    await show(`/me/courses/sql/${id}`);
+    const page = document.querySelector('.cx-page');
+    expect(page.parentElement).toBe(q('cx-fs-host')); // the wrapper is always there
+    expect(q('cx-full').textContent).toBe('Full screen');
+    await click('cx-full');
+    expect(Element.prototype.requestFullscreen.mock.instances[0]).toBe(q('cx-fs-host'));
+    await ready('[data-testid="cx-fs2"] [data-testid="cx-label"]');
+    ['cx-fs2-top', 'cx-fs2-seg', 'cx-fs2-divider', 'cx-fs2-stage', 'cx-fs2-pill', 'cx-zoom-in'].forEach((t) => expect(q(t), t).not.toBeNull());
+    ['cx-head-chips', 'cx-crumbs', 'cx-dock'].forEach((t) => expect(q(t), t).toBeNull());
+    expect(document.querySelector('[data-fs2-scale]')).not.toBeNull();
+    expect(getComputedStyle(document.querySelector('.cx-step-title')).fontSize).toBe('22px');
   });
 });
 
@@ -133,6 +144,16 @@ describe('fit: the scene is scaled into its box, the page never scrolls', () => 
     expect(b.s).toBeCloseTo(Math.min(800 / 1200, 450 / 500));
     expect(b.w * b.s).toBeLessThanOrEqual(800);
     expect(b.h * b.s).toBeLessThanOrEqual(450);
+  });
+
+  it('bestFit: a layout that cuts something off loses to one where everything shows; if all cut, the least cut wins', () => {
+    // narrow layouts are bigger on screen but cut a table (fixed columns); from 1000 px nothing is cut
+    const layoutAt = (w) => (w >= 1000 ? { w: 1000, h: 400 } : { w, h: 400, cut: 1000 - w });
+    const b = bestFit(800, 600, layoutAt);
+    expect(b.layout).toBeGreaterThanOrEqual(1000);
+    expect(b.s).toBeCloseTo(0.8);
+    const all = bestFit(800, 600, (w) => ({ w, h: 400, cut: w < 1000 ? 300 : 100 }));
+    expect(all.w).toBe(all.layout + 100); // the cut is added to the width it needs
   });
 
   it('a real chapter-3 step with the most on screen (two input tables and the result) fits at 1536x674 and 1366x600, readable', () => {
@@ -240,12 +261,13 @@ describe('full screen v2 layout', () => {
     expect(q('cx-head-chips')).not.toBeNull();
   });
 
-  it('22 px titles and 15 px words for flagged lessons, on the normal page too (only those lessons)', async () => {
-    expect(css).toMatch(/\.cx-page\[data-fs2\] \.cx-step-title, \.cx-fs2 \.cx-step-title \{ font-size: 22px;/);
-    expect(css).toMatch(/\.cx-page\[data-fs2\] \.cx-narration, \.cx-fs2 \.cx-narration \{ font-size: 15px;/);
-    await show('/me/courses/sql/sql-3-1');
-    expect(document.querySelector('.cx-page').dataset.fs2).toBe('on');
+  it.each(['sql-3-1', 'sql-1-1'])('22 px titles and 15 px words on every lesson, on the normal page too (%s)', async (id) => {
+    expect(css).toMatch(/\.cx-page \.cx-step-title, \.cx-fs2 \.cx-step-title \{ font-size: 22px;/);
+    expect(css).toMatch(/\.cx-page \.cx-narration, \.cx-fs2 \.cx-narration \{ font-size: 15px;/);
+    await show(`/me/courses/sql/${id}`);
+    expect(document.querySelector('.cx-page').hasAttribute('data-fs2')).toBe(false); // no per-lesson marker any more
     expect(getComputedStyle(document.querySelector('.cx-step-title')).fontSize).toBe('22px');
+    expect(getComputedStyle(document.querySelector('.cx-narration')).fontSize).toBe('15px');
   });
 
   it('falls back to the v2 layout in focus mode when the browser refuses full screen; Exit leaves both', async () => {
@@ -460,39 +482,50 @@ describe('moving between parts without leaving full screen', () => {
     expect(q('cx-full').textContent).toBe('Exit full screen');
   });
 
-  it('3.7 leads to 4.1, which has no flag: the normal page (the browser leaves full screen with the wrapper)', async () => {
+  it('3.7 leads to 4.1 across the chapter, still in full screen in the same layout', async () => {
     marks('sql-3-7', { watched: true, tried: true });
     await showFull('/me/courses/sql/sql-3-7');
     await ready('[data-testid="practise-mock"]');
     expect(q('cx-v2-next-lesson').textContent).toBe('Next lesson: 4.1');
+    const wrapper = q('cx-fs-host');
     await act(async () => { q('cx-v2-next-lesson').click(); });
-    await gone('[data-testid="cx-fs-host"]');
-    fs = null; // the browser leaves full screen when its element goes
-    await act(async () => { document.dispatchEvent(new Event('fullscreenchange')); });
-    await ready('.cx-page [data-testid="cx-label"]');
     expect(loc).toBe('/me/courses/sql/sql-4-1');
-    expect(q('cx-fs2')).toBeNull();
-    expect(q('cx-fs-host')).toBeNull();
-    expect(q('cx-head-chips')).not.toBeNull();
-    expect(document.querySelector('.cx-page').hasAttribute('data-fs2')).toBe(false);
+    await ready('[data-testid="cx-fs2"] [data-testid="cx-label"]');
+    expect(q('cx-fs-host')).toBe(wrapper);
+    expect(document.fullscreenElement).toBe(wrapper);
+    expect(q('cx-fs2-crumbs').textContent).toContain('4.1');
+    expect(q('cx-fs2').dataset.part).toBe('watch');
+  });
+
+  it("the course's last lesson offers Back to course instead of a next lesson", async () => {
+    marks('sql-10-5', { watched: true, tried: true });
+    await showFull('/me/courses/sql/sql-10-5');
+    await ready('[data-testid="practise-mock"]');
+    const back = q('cx-v2-next-lesson');
+    expect(back.textContent).toBe('Back to course');
+    expect(back.getAttribute('href')).toBe('/me/courses/sql');
   });
 });
 
-describe('flag off: every other lesson keeps the old page', () => {
-  it.each(['sql-1-2', 'sql-1-3'])('%s in full screen: the old header, chips, step tabs and dock; nothing new', async (id) => {
-    await show(`/me/courses/sql/${id}`);
-    const page = document.querySelector('.cx-page');
-    expect(page.hasAttribute('data-fs2')).toBe(false);
-    expect(q('cx-fs-host')).toBeNull();
-    expect(page.parentElement).toBe(host); // no wrapper
-    await click('cx-full');
-    expect(Element.prototype.requestFullscreen.mock.instances[0]).toBe(page);
-    expect(page.hasAttribute('data-full')).toBe(true);
-    ['cx-crumbs', 'cx-head-chips', 'cx-tools', 'cx-dock', 'cx-focus', 'cx-full', 'cx-chip-1', 'cx-part-watch', 'cx-stepnav'].forEach((t) => expect(q(t), t).not.toBeNull());
-    ['.cx-h1', '.cx-goal', '.cx-topbar'].forEach((s) => expect(document.querySelector(s), s).not.toBeNull());
-    ['cx-fs2', 'cx-fs2-divider', 'cx-fs2-stage', 'cx-zoom-in', 'cx-seg-try'].forEach((t) => expect(q(t), t).toBeNull());
-    expect(q('cx-full').textContent).toBe('Exit full screen');
-    expect(getComputedStyle(document.querySelector('.cx-step-title')).fontSize).not.toBe('22px');
-    expect(document.querySelector('[data-fs2-scale]')).toBeNull();
+describe('the scale correction (sceneScale.js)', () => {
+  it('is 1 outside full screen and the transform scale inside it', async () => {
+    const { scaleOf } = await import('./sceneScale');
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const ow = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return 200; } });
+    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ width: 100, height: 50, left: 0, top: 0, right: 100, bottom: 50 });
+    try {
+      expect(scaleOf(el)).toBe(1); // not inside a scaled scene
+      expect(scaleOf(null)).toBe(1);
+      const wrap = document.createElement('div');
+      wrap.dataset.fs2Scale = '0.5';
+      document.body.appendChild(wrap);
+      wrap.appendChild(el);
+      expect(scaleOf(el)).toBe(0.5);
+      wrap.remove();
+    } finally {
+      if (ow) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', ow); else delete HTMLElement.prototype.offsetWidth;
+    }
   });
 });

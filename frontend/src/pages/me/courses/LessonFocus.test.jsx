@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-// nm7 Courses, the lesson page's view tools (PR L, lessonFocus.js), on a real SQL lesson without the full screen v2
-// flag (sql-1-2; every course shares this Step through): Focus mode hides the dashboard's top bar, side menu and
+// nm7 Courses, the lesson page's view tools (PR L, lessonFocus.js), on a real SQL lesson (sql-1-2; every course
+// shares this Step through): Focus mode hides the dashboard's top bar, side menu and
 // phone tabs, the breadcrumb and the title (the real courses.css rules, applied to a fake dashboard frame), F toggles it and Esc leaves it, the choice is remembered
-// per student and the page still works when storage throws; Full screen falls back to focus mode when the browser
+// per student and the page still works when storage throws; Full screen opens the full screen layout
+// (LessonFullV2.jsx) on the lesson's wrapper and falls back to focus mode when the browser
 // refuses or has none; Left and Right arrows move the steps; the keys are ignored while typing (fields, the Try it
 // editor, the practice terminal, the live sheet); the step box marks itself while it grows (and clears after 0.35 s).
 // Reduced motion is on for the page, so steps show their end state at once.
@@ -168,13 +169,15 @@ describe('Full screen', () => {
       expect(q('cx-full').textContent).toBe('Full screen');
       await click('cx-full');
       expect(ask).toHaveBeenCalledTimes(1);
-      expect(ask.mock.instances[0]).toBe(document.querySelector('.cx-page'));
+      expect(ask.mock.instances[0]).toBe(q('cx-fs-host'));
+      await ready('[data-testid="cx-fs2"]');
       expect(q('cx-full').textContent).toBe('Exit full screen');
-      expect(document.querySelector('.cx-page').hasAttribute('data-full')).toBe(true);
-      expect(document.querySelector('.cx-page').dataset.focus).toBe('on'); // the bigger words too
+      expect(document.querySelector('.cx-page')).toBeNull(); // the full screen layout instead of the page
       fs = null; // the browser's Esc
       await act(async () => { document.dispatchEvent(new Event('fullscreenchange')); });
+      await ready('.cx-page');
       expect(q('cx-full').textContent).toBe('Full screen');
+      expect(q('cx-fs2')).toBeNull();
       expect(document.querySelector('.cx-page').hasAttribute('data-focus')).toBe(false);
     } finally {
       delete Element.prototype.requestFullscreen;
@@ -189,8 +192,9 @@ describe('Full screen', () => {
       await click('cx-full');
       await act(async () => { await Promise.resolve(); });
       expect(document.body.classList.contains(BODY_CLASS)).toBe(true);
+      await ready('[data-testid="cx-fs2"]'); // the full screen layout, in focus mode
       expect(q('cx-focus').textContent).toBe('Exit focus');
-      expect(q('cx-full').textContent).toBe('Full screen');
+      expect(q('cx-full').textContent).toBe('Exit full screen');
     } finally {
       delete Element.prototype.requestFullscreen;
     }
@@ -201,6 +205,7 @@ describe('Full screen', () => {
     expect(Element.prototype.requestFullscreen).toBeUndefined();
     await click('cx-full');
     expect(document.body.classList.contains(BODY_CLASS)).toBe(true);
+    await ready('[data-testid="cx-fs2"]');
   });
 });
 
