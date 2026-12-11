@@ -23,7 +23,7 @@ const saveOpen = (v) => {
 // wide: the remembered choice, open when none; narrow: always starts closed (an overlay must not cover the lesson)
 const startOpen = (wide) => wide && readOpen() !== false;
 
-/** The panel's state for one lesson page: { open, wide, setOpen } plus the refs focus moves between. */
+/** The panel's state for one lesson page: { open, wide, setOpen, hide } plus the refs focus moves between. */
 export function useLessonInfo() {
   const wide = useMedia(WIDE);
   const [open, setOpenState] = useState(() => startOpen(wide));
@@ -36,13 +36,15 @@ export function useLessonInfo() {
     setOpenState(v);
     if (wide) saveOpen(v); // only the column's choice is kept; the overlay is opened each time it is wanted
   }, [wide]);
+  // focus mode (lessonFocus.js): closed for now, without changing the remembered choice or moving focus
+  const hide = useCallback(() => setOpenState(false), []);
   useEffect(() => {
     const to = focusTo.current;
     focusTo.current = null;
     if (to === 'panel') closeRef.current?.focus();
     else if (to === 'button') btnRef.current?.focus();
   }, [open]);
-  return { open, wide, setOpen, btnRef, closeRef };
+  return { open, wide, setOpen, hide, btnRef, closeRef };
 }
 
 /** By the chips while the panel is closed: opens it. */

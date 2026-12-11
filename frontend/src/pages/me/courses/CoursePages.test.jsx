@@ -270,28 +270,42 @@ describe('Lesson page: the approved layout', () => {
   });
 });
 
-describe('Lesson page: Step through keeps a steady height', () => {
-  it('reserves the tallest step: every step is measured off screen and the body keeps the largest height', async () => {
+describe('Lesson page: Step through fits the step on screen', () => {
+  it('the box takes the height of the step on screen, measured again on every step, resize and full screen change; nothing is reserved', async () => {
     const RO = globalThis.ResizeObserver;
     const rect = Element.prototype.getBoundingClientRect;
-    // a fake layout: the body is 600 px wide; each off-screen copy is as tall as its words are long
-    globalThis.ResizeObserver = class { constructor(cb) { this.cb = cb; } observe() { this.cb([]); } disconnect() {} };
+    // a fake layout: the step's body is as tall as its words are long (plus `extra`, a narrower window)
+    let extra = 0;
+    const tall = (el) => 100 + Math.round(el.textContent.length / 10) + extra;
+    const seen = []; // the observers: `noticed()` is the browser seeing a size change (the fake layout has no events)
+    globalThis.ResizeObserver = class { constructor(cb) { this.cb = cb; seen.push(this); } observe() { this.cb([]); } disconnect() {} };
+    const noticed = () => act(async () => { seen.forEach((o) => o.cb([])); });
     Element.prototype.getBoundingClientRect = function box() {
-      const inMeasure = !!this.closest?.('.cx-measure');
-      const h = inMeasure && this.classList.contains('cx-step-body') ? 100 + this.textContent.length / 10 : 0;
+      const h = this.classList?.contains('cx-step-body') ? tall(this) : 0;
       return { width: 600, height: h, top: 0, left: 0, right: 600, bottom: h, x: 0, y: 0 };
     };
     try {
       await show('/me/courses/sql/sql-3-3');
-      const copies = [...document.querySelectorAll('.cx-measure .cx-step-body')];
-      expect(copies).toHaveLength(lesson33.steps.length); // one per step
-      const tallest = Math.ceil(Math.max(...copies.map((c) => 100 + c.textContent.length / 10)));
-      await ready('[data-testid="cx-step-body"][style*="min-height"]');
-      expect(q('cx-step-body').style.minHeight).toBe(`${tallest}px`);
-      expect(document.querySelector('.cx-measure').getAttribute('aria-hidden')).toBe('true');
-      expect(host.querySelectorAll('[data-testid="cx-label"]')).toHaveLength(1); // the copies are outside the page and carry no ids
+      await ready('[data-testid="cx-fit"][style*="height"]');
+      await noticed(); // the scene finished drawing
+      const first = tall(q('cx-step-body'));
+      expect(q('cx-fit').style.height).toBe(`${first}px`);
+      expect(q('cx-fit').contains(q('cx-step-body'))).toBe(true);
+      expect(q('cx-step-body').style.minHeight).toBe(''); // no reserved height
+      expect(document.querySelector('.cx-measure')).toBeNull(); // no off-screen copies of every step any more
+      expect(host.querySelectorAll('[data-testid="cx-label"]')).toHaveLength(1);
       await click('cx-next');
-      expect(q('cx-step-body').style.minHeight).toBe(`${tallest}px`); // the same height on the next step
+      await noticed();
+      const second = tall(q('cx-step-body'));
+      expect(second).not.toBe(first); // the steps differ, and so does the box
+      expect(q('cx-fit').style.height).toBe(`${second}px`);
+      extra = 40; // the window got narrower: the words take more lines
+      await act(async () => { window.dispatchEvent(new Event('resize')); });
+      expect(q('cx-fit').style.height).toBe(`${second + 40}px`);
+      extra = 10; // full screen on or off
+      await act(async () => { document.dispatchEvent(new Event('fullscreenchange')); });
+      expect(q('cx-fit').style.height).toBe(`${second + 10}px`);
+      expect(q('cx-fit').hasAttribute('data-moving')).toBe(false); // reduced motion: the height just changes
     } finally {
       globalThis.ResizeObserver = RO;
       Element.prototype.getBoundingClientRect = rect;
