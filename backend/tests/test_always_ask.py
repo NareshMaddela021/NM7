@@ -28,6 +28,17 @@ def ok(r):
     return r.json()
 
 
+@pytest.fixture
+def export_open(monkeypatch):
+    """Download my data sits behind the vetting switch: open it for these tests."""
+    from app.hire.vetting import access
+
+    async def public(db):
+        return {"public": True, "testers": []}
+
+    monkeypatch.setattr(access, "settings", public)
+
+
 async def test_empty_then_saved_and_shown_in_words(client, outbox, db):
     await signup(client, outbox)
     got = ok(await client.get(API))
@@ -92,7 +103,7 @@ async def test_audit_names_only_never_the_values(client, outbox, db):
     assert "12.34" not in str(rows) and "45.67" not in str(rows)
 
 
-async def test_download_my_data_and_erase(client, outbox, db):
+async def test_download_my_data_and_erase(client, outbox, db, export_open):
     from app.me.erase import erase_user_data
 
     await signup(client, outbox)

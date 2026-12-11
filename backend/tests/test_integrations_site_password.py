@@ -49,6 +49,17 @@ def master(monkeypatch):
     return k
 
 
+@pytest.fixture
+def export_open(monkeypatch):
+    """Download my data sits behind the vetting switch: open it for these tests."""
+    from app.hire.vetting import access
+
+    async def public(db):
+        return {"public": True, "testers": []}
+
+    monkeypatch.setattr(access, "settings", public)
+
+
 async def person(client, outbox, db, testers=True, email=EMAIL):
     await signup(client, outbox, email=email)
     if testers:
@@ -134,7 +145,7 @@ async def test_coming_soon_until_the_switch_then_not_available_until_the_key(cli
     assert card(ok(await client.get(API)), "chrome_helper")["status"] == "off"  # no paired browser yet
 
 
-async def test_missing_key_never_breaks_anything(client, outbox, db, monkeypatch, make_client):
+async def test_missing_key_never_breaks_anything(client, outbox, db, export_open, monkeypatch, make_client):
     """Without SITE_PASSWORD_MASTER_KEY every call answers calmly (404 not_available, or the page), never a 500."""
     monkeypatch.setattr(get_settings(), "site_password_master_key", "")
     uid = await tester(client, outbox, db)  # an Auto Apply 2.0 tester (so the helper can pair below)
@@ -239,7 +250,7 @@ async def test_email_is_the_account_email_unless_the_address_is_chosen(client, o
     assert await db[AUDIT_LOG].count_documents({"action": "integrations.site_password_email_changed"}) == 1
 
 
-async def test_in_download_my_data_without_the_password(client, outbox, db, master):
+async def test_in_download_my_data_without_the_password(client, outbox, db, export_open, master):
     uid = await saved(client, outbox, db)
     ok(await client.post(f"{SPW}/sites", json={"host": HOST}))
     got = ok(await client.get("/api/me/data-export"))
