@@ -240,6 +240,8 @@ const meDrive = () => import('./pages/me/MeDrive');
 const MeDrive = named(meDrive, 'default');
 const CheckinLink = named(meDrive, 'CheckinLink');
 const ForOrgs = lazy(() => import('./pages/org/ForOrgs'));
+const CollegeLogin = lazy(() => import('./pages/college/CollegeLogin')); // PR CL: /college/login
+const CollegeSignup = lazy(() => import('./pages/college/CollegeSignup')); // PR CL: /college/signup (4 steps)
 const StatusPage = lazy(() => import('./pages/Status'));
 const AccessibilityPage = lazy(() => import('./pages/Accessibility'));
 const Templates = lazy(() => import('./pages/Templates'));
@@ -717,6 +719,8 @@ export default function App() {
         <Route path="/demo/apply/:slug" element={<PracticeApply />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/for-orgs" element={<ForOrgs />} />
+        <Route path="/college/login" element={<CollegeLogin />} />
+        <Route path="/college/signup" element={<CollegeSignup />} />
         <Route path="/status" element={<StatusPage />} />
         <Route path="/accessibility" element={<AccessibilityPage />} />
         <Route path="/partners" element={<Partners />} />

@@ -60,10 +60,8 @@ def _code_hash(user: User, purpose: str, code: str) -> str:
 
 
 async def issue_code(db: AsyncDatabase, user: User, purpose: str, ip: str | None) -> str:
-    """New code for (user, purpose); any earlier unused code for the same purpose stops working."""
-    await db[EMAIL_CODES].update_many(
-        {"user_id": user.id, "purpose": purpose, "used_at": None}, {"$set": {"used_at": now()}}
-    )
+    """New code for (user, purpose); any earlier code for the same purpose is deleted (it stops working)."""
+    await db[EMAIL_CODES].delete_many({"user_id": user.id, "purpose": purpose})
     code = new_code()
     doc = EmailCode(
         user_id=user.id, purpose=purpose, code_hash=_code_hash(user, purpose, code), expires_at=now() + CODE_TTL, ip=ip
@@ -73,8 +71,9 @@ async def issue_code(db: AsyncDatabase, user: User, purpose: str, ip: str | None
 
 
 async def check_code(db: AsyncDatabase, user: User, purpose: str, code: str) -> bool:
-    """True and uses up the code if it matches. A wrong guess counts. Both are single atomic updates, so two
-    requests can never use the same code twice or get extra guesses."""
+    """True and deletes the code if it matches (a used code is not kept). A wrong guess counts. Both are single
+    atomic operations, so two requests can never use the same code twice or get extra guesses. Codes that are never
+    used are removed by the expiry index soon after they expire (app/core/db.py)."""
     live = {
         "user_id": user.id,
         "purpose": purpose,
@@ -82,9 +81,7 @@ async def check_code(db: AsyncDatabase, user: User, purpose: str, code: str) -> 
         "expires_at": {"$gt": now()},
         "attempts": {"$lt": CODE_MAX_ATTEMPTS},
     }
-    used = await db[EMAIL_CODES].find_one_and_update(
-        {**live, "code_hash": _code_hash(user, purpose, code.strip())}, {"$set": {"used_at": now()}}
-    )
+    used = await db[EMAIL_CODES].find_one_and_delete({**live, "code_hash": _code_hash(user, purpose, code.strip())})
     if used is not None:
         return True
     await db[EMAIL_CODES].update_one(live, {"$inc": {"attempts": 1}})
