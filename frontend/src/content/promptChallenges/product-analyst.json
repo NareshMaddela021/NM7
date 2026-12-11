@@ -1,0 +1,2257 @@
+{
+  "role": "product-analyst",
+  "title": "Product Analyst",
+  "line": "Define metrics, read funnels and experiments, and guide product decisions: prompts for everyday product analytics work.",
+  "challenges": [
+    {
+      "id": "pa-e01",
+      "level": "easy",
+      "title": "Define active users exactly",
+      "company": "Kitecraft Notes (a made-up note-taking app)",
+      "scenario": "At Kitecraft Notes three teams report three different numbers for daily active users. You describe the app and want one precise definition everyone can use.",
+      "output": "Definition in up to 3 sentences",
+      "outputExample": "A daily active user is a unique account that creates, edits or shares at least one note between 00:00 and 23:59 IST.",
+      "samples": ["App: users create, edit and share notes; many open the app from a widget without doing anything; time zone of users is India", "App: a habit tracker where users tick a habit once a day"],
+      "hidden": ["App has web and phone versions", "Background sync counts as a session", "Team users and personal users", "Test accounts exist", "Users in many time zones", "Opening a notification counts?"],
+      "mustHaves": [
+        {
+          "id": "action",
+          "text": "Asks for a meaningful action",
+          "hint": "Ask that 'active' means a meaningful action, not just opening the app.",
+          "concepts": [["meaningful", "core action", "key action", "qualifying action", "not just open", "not just opening", "real action"]]
+        },
+        {
+          "id": "window",
+          "text": "Asks for the day boundary and time zone",
+          "hint": "Ask to state the day boundary and time zone.",
+          "concepts": [["time zone", "timezone", "ist", "midnight", "calendar day"]]
+        },
+        {
+          "id": "unique",
+          "text": "Asks for unique users",
+          "hint": "Ask to count unique users, not sessions.",
+          "concepts": [["unique", "distinct", "deduplicate", "not sessions", "per user"]]
+        },
+        {
+          "id": "exclude",
+          "text": "Asks what to exclude",
+          "hint": "Ask what to exclude, such as test accounts or background sync.",
+          "concepts": [["exclude", "excluding", "remove", "not count", "filter out"], ["test", "internal", "bot", "bots", "background", "sync"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (3 sentences)",
+          "hint": "Give a length limit: at most 3 sentences.",
+          "concepts": [["3"], ["sentence", "sentences"]]
+        }
+      ],
+      "reference": "Define daily active users in up to 3 sentences: unique users who do a meaningful core action (not just opening the app) in a calendar day in IST time zone, excluding test accounts and background sync.",
+      "refTokens": 42
+    },
+    {
+      "id": "pa-e02",
+      "level": "easy",
+      "title": "Work out funnel conversion",
+      "company": "Paisleyroad Fashion (a made-up clothing app)",
+      "scenario": "Paisleyroad Fashion's PM pastes counts for each checkout step and wants the step-by-step conversion and the worst step.",
+      "output": "Step | Users | Step conversion %, then one line naming the worst step",
+      "outputExample": "Add to cart | 9,600 | 20.0%",
+      "samples": ["Product view 48,000; Add to cart 9,600; Checkout start 5,100; Payment 3,900; Order placed 3,400", "Visit 12,000; Sign up 2,400; First order 300"],
+      "hidden": ["Counts go up at one step", "Only 2 steps given", "A step has 0 users", "Counts for 2 platforms mixed", "Same numbers as last week", "Percentages given instead of counts"],
+      "mustHaves": [
+        {
+          "id": "step",
+          "text": "Asks for step-to-step conversion",
+          "hint": "Ask for conversion from each step to the next.",
+          "concepts": [["step to step", "each step", "previous step", "next step", "step conversion"]]
+        },
+        {
+          "id": "overall",
+          "text": "Asks for overall conversion",
+          "hint": "Ask for overall conversion from first to last step.",
+          "concepts": [["overall", "end to end", "total conversion", "first to last", "top to bottom"]]
+        },
+        {
+          "id": "worst",
+          "text": "Asks to name the biggest drop",
+          "hint": "Ask to name the step with the biggest drop.",
+          "concepts": [["biggest drop", "largest drop", "worst", "weakest", "biggest leak", "most loss", "highest drop"]]
+        },
+        {
+          "id": "decimals",
+          "text": "Sets rounding",
+          "hint": "Say round to one decimal place.",
+          "concepts": [["decimal", "decimals", "round"]]
+        },
+        {
+          "id": "odd",
+          "text": "Says what to do with odd counts",
+          "hint": "Say to flag a step whose count is higher than the step before.",
+          "concepts": [["flag", "warn", "note"], ["higher", "increase", "goes up", "more than", "odd", "error"]]
+        }
+      ],
+      "reference": "Show each step's conversion from the previous step, rounded to one decimal, plus overall conversion from first to last. Name the step with the biggest drop. Flag any step with a count higher than the step before.",
+      "refTokens": 43
+    },
+    {
+      "id": "pa-e03",
+      "level": "easy",
+      "title": "Tag app reviews by theme",
+      "company": "Mapleridge Bank (a made-up bank)",
+      "scenario": "Mapleridge Bank's app gets hundreds of store reviews a week. You want each review tagged with one theme so the PM can count them.",
+      "output": "One theme word",
+      "outputExample": "Bugs",
+      "samples": ["App crashes every time I open the passbook page after the update.", "Love the new UPI screen, sending money is so quick now!"],
+      "hidden": ["Takes 3 OTPs to log in, too much.", "Customer care never picks up.", "Please add dark mode.", "ok", "Charges deducted without reason.", "Good app but slow on my old phone."],
+      "mustHaves": [
+        {
+          "id": "themes",
+          "text": "Lists the themes",
+          "hint": "List themes: Bugs, Speed, Login, Payments, Feature request, Praise.",
+          "concepts": [["bug", "bugs", "crash", "crashes"], ["login", "otp", "sign in"], ["feature request", "request", "wish"], ["praise", "positive", "compliment"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one theme only",
+          "hint": "Say pick exactly one theme.",
+          "concepts": [["one theme", "single theme", "1 theme", "only one", "just one", "exactly one", "one tag"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Other)",
+          "hint": "Say what to reply when the input is unclear or missing: Other.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["other"]]
+        },
+        {
+          "id": "main",
+          "text": "Says how to pick between themes",
+          "hint": "Say to pick the main complaint when a review has several.",
+          "concepts": [["main", "primary", "biggest", "most important", "dominant", "first"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Tag this review with exactly one theme: Bugs (crash), Speed, Login (OTP), Payments, Feature request, Praise. If several, pick the main one; if unclear, Other. Reply only with the theme.",
+      "refTokens": 46
+    },
+    {
+      "id": "pa-e04",
+      "level": "easy",
+      "title": "Write SQL for weekly active users",
+      "company": "Tealwing Fitness (a made-up workout app)",
+      "scenario": "Tealwing Fitness stores every app event in one table. You give the table and want a query for weekly active users over the last 8 weeks.",
+      "output": "One SQL query",
+      "outputExample": "SELECT date_trunc('week', event_time) AS week, COUNT(DISTINCT user_id) AS wau FROM events",
+      "samples": ["Table events(user_id, event_name, event_time); active = did 'workout_completed'; weeks start Monday", "Table sessions(user_id, started_at, platform); active = any session"],
+      "hidden": ["Table has test users with is_internal = true", "event_time in UTC", "Need split by platform", "Last 12 weeks instead", "Table name not given", "Duplicates in events"],
+      "mustHaves": [
+        {
+          "id": "distinct",
+          "text": "Asks for distinct users",
+          "hint": "Ask to count distinct users.",
+          "concepts": [["distinct", "unique"]]
+        },
+        {
+          "id": "week",
+          "text": "Asks to group by week",
+          "hint": "Ask to group by week (start of week).",
+          "concepts": [["week", "weekly", "date_trunc", "date trunc"], ["group", "grouped", "per", "bucket", "truncate"]]
+        },
+        {
+          "id": "range",
+          "text": "Asks for the last 8 weeks",
+          "hint": "Ask for the last 8 weeks.",
+          "concepts": [["8"], ["week", "weeks"]]
+        },
+        {
+          "id": "dialect",
+          "text": "Names the SQL dialect",
+          "hint": "Name the SQL dialect, such as PostgreSQL.",
+          "concepts": [["postgres", "postgresql", "mysql", "bigquery", "snowflake", "dialect", "ansi"]]
+        },
+        {
+          "id": "code",
+          "text": "Asks for the query only",
+          "hint": "Ask for the query only.",
+          "concepts": [["query only", "only the query", "just the query", "sql only", "no explanation", "nothing else", "code only"]]
+        }
+      ],
+      "reference": "Write a PostgreSQL query: count distinct users who did workout_completed, grouped per week (date_trunc, weeks start Monday), for the last 8 weeks. Query only.",
+      "refTokens": 35
+    },
+    {
+      "id": "pa-e05",
+      "level": "easy",
+      "title": "Read a retention table",
+      "company": "Coralfin Games (a made-up puzzle game studio)",
+      "scenario": "Coralfin Games' PM pastes a weekly retention table and wants one insight they can share in standup.",
+      "output": "One sentence, at most 25 words",
+      "outputExample": "Feb cohort keeps 24% at day 7 vs 18% in Jan, suggesting the new tutorial may help early retention.",
+      "samples": ["Cohort Jan wk1: day 1 41%, day 7 18%, day 30 7%; Cohort Feb wk1 (new tutorial): day 1 52%, day 7 24%, day 30 8%", "Cohort Mar: day 1 35%, day 7 20%, day 30 15%"],
+      "hidden": ["Only day 1 given", "Cohorts of 30 users each", "All cohorts the same", "Day 30 higher than day 7", "Paid users only", "Different country cohorts"],
+      "mustHaves": [
+        {
+          "id": "insight",
+          "text": "Asks for an insight",
+          "hint": "Ask for an insight, not a list of numbers.",
+          "concepts": [["insight", "takeaway", "key point", "so what"]]
+        },
+        {
+          "id": "compare",
+          "text": "Asks to compare cohorts",
+          "hint": "Ask to compare cohorts.",
+          "concepts": [["compare", "comparison", "vs", "versus", "cohorts", "between"]]
+        },
+        {
+          "id": "number",
+          "text": "Asks for a number",
+          "hint": "Ask to include the key number.",
+          "concepts": [["number", "figure", "percent", "percentage", "point", "points"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (25 words)",
+          "hint": "Give a length limit: at most 25 words.",
+          "concepts": [["25"], ["word", "words"]]
+        },
+        {
+          "id": "careful",
+          "text": "Asks not to over-claim cause",
+          "hint": "Say not to claim a cause the data cannot show.",
+          "concepts": [["not claim", "don't claim", "do not claim", "no causal", "may", "might", "suggests", "cause"]]
+        }
+      ],
+      "reference": "Compare cohorts and give one insight in at most 25 words with the key number. Do not claim a cause; say it suggests or may.",
+      "refTokens": 29
+    },
+    {
+      "id": "pa-e06",
+      "level": "easy",
+      "title": "Choose a North Star metric",
+      "company": "Fernhill Grocers (a made-up grocery delivery app)",
+      "scenario": "Fernhill Grocers' new PM asks what single metric the team should rally around. You describe the product and want one North Star metric with a reason.",
+      "output": "Metric - why, in one line",
+      "outputExample": "Weekly orders delivered on time - shows users got value and drives repeat revenue",
+      "samples": ["Product: 20-minute grocery delivery in 4 cities; earns per order; users order 3 times a month on average", "Product: free recipe app that earns from ads"],
+      "hidden": ["Product: B2B supplies for shops", "Product: subscription only", "Product: two-sided, shops and buyers", "Product: early, 500 users", "Leadership wants revenue", "Product: no description"],
+      "mustHaves": [
+        {
+          "id": "value",
+          "text": "Asks for a metric tied to user value",
+          "hint": "Ask for a metric that reflects value users get.",
+          "concepts": [["value", "user value", "customer value", "benefit"]]
+        },
+        {
+          "id": "leading",
+          "text": "Asks for a leading metric, not revenue only",
+          "hint": "Ask for a leading metric that predicts revenue, not revenue itself.",
+          "concepts": [["leading", "predicts", "predictive", "drives revenue", "not revenue", "ahead of revenue"]]
+        },
+        {
+          "id": "vanity",
+          "text": "Says to avoid vanity metrics",
+          "hint": "Say to avoid vanity metrics like downloads.",
+          "concepts": [["vanity", "downloads", "signups", "page views", "pageviews"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Suggest one North Star metric on one line with the reason: it must reflect user value and be a leading metric that predicts revenue, not revenue itself, and avoid vanity metrics like downloads.",
+      "refTokens": 38
+    },
+    {
+      "id": "pa-e07",
+      "level": "easy",
+      "title": "Name events in snake case",
+      "company": "Orchard Lane Travel (a made-up holiday booking site)",
+      "scenario": "Orchard Lane Travel's tracking has events named 'Clicked Book', 'bookNowTap' and 'BOOK-btn'. You paste descriptions and want clean event names.",
+      "output": "description = event_name, one per line",
+      "outputExample": "User taps the Book now button on a hotel page = hotel_book_tapped",
+      "samples": ["User taps the Book now button on a hotel page; user applies a coupon at checkout; payment fails", "User searches for flights; user filters by price"],
+      "hidden": ["User opens the app", "User shares a hotel on chat", "User removes a coupon", "Payment succeeds after retry", "User changes the language", "User scrolls"],
+      "mustHaves": [
+        {
+          "id": "case",
+          "text": "Asks for snake case",
+          "hint": "Ask for snake_case names.",
+          "concepts": [["snake case", "snake_case", "lowercase with underscores", "underscores"]]
+        },
+        {
+          "id": "pattern",
+          "text": "Gives a naming pattern",
+          "hint": "Give the pattern object then action, such as hotel_book_tapped.",
+          "concepts": [["object action", "object_action", "noun verb", "object then action", "noun then verb"]]
+        },
+        {
+          "id": "tense",
+          "text": "Sets past tense verbs",
+          "hint": "Say use past tense verbs (tapped, applied, failed).",
+          "concepts": [["past tense", "past", "tapped", "applied"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        },
+        {
+          "id": "format",
+          "text": "Asks for one per line",
+          "hint": "Ask for one per line.",
+          "concepts": [["one per line", "each line", "per line", "line each"]]
+        }
+      ],
+      "reference": "Name each event in snake_case as object then action, past tense (hotel_book_tapped). One per line. Use only the given descriptions.",
+      "refTokens": 29
+    },
+    {
+      "id": "pa-e08",
+      "level": "easy",
+      "title": "Write a tracking spec row",
+      "company": "Cloudberry Learning (a made-up language learning app)",
+      "scenario": "Cloudberry Learning's developers ask exactly what to send when a lesson is finished. You want one clean tracking spec entry.",
+      "output": "Event | Trigger | Properties (name: type) | Example",
+      "outputExample": "lesson_completed | after the result screen loads | language: string, lesson_number: int",
+      "samples": ["Event: lesson finished; want to know language, lesson number, score, time taken and whether hints were used", "Event: streak lost"],
+      "hidden": ["Event: paywall shown", "Event: lesson skipped", "Event: user email changed", "Event: review given", "Event: audio played", "Event: offline lesson synced later"],
+      "mustHaves": [
+        {
+          "id": "trigger",
+          "text": "Asks for the exact trigger",
+          "hint": "Ask for the exact moment it fires.",
+          "concepts": [["trigger", "fires", "when exactly", "exact moment"]]
+        },
+        {
+          "id": "types",
+          "text": "Asks for property types",
+          "hint": "Ask for each property with a type (string, int, bool).",
+          "concepts": [["type", "types"], ["string", "int", "integer", "bool", "boolean"]]
+        },
+        {
+          "id": "pii",
+          "text": "Says no personal data",
+          "hint": "Say no personal data such as email or phone in properties.",
+          "concepts": [["personal", "pii", "email", "phone", "sensitive"]]
+        },
+        {
+          "id": "example",
+          "text": "Asks for an example payload",
+          "hint": "Ask for one example payload.",
+          "concepts": [["example", "sample payload", "example payload"]]
+        },
+        {
+          "id": "naming",
+          "text": "Sets snake case names",
+          "hint": "Say property names in snake_case.",
+          "concepts": [["snake case", "snake_case", "underscores"]]
+        }
+      ],
+      "reference": "Write one tracking spec row: Event | Trigger (exact moment it fires) | Properties in snake_case with a type each (string, int, bool) | Example payload. No personal data like email or phone.",
+      "refTokens": 43
+    },
+    {
+      "id": "pa-e09",
+      "level": "easy",
+      "title": "Summarise feature usage",
+      "company": "Saltlick Media (a made-up podcast app)",
+      "scenario": "Saltlick Media's PM pastes a feature usage table and wants three bullets for the weekly update.",
+      "output": "3 bullets, each under 20 words",
+      "outputExample": "- Sleep timer use jumped 40% to 12,500 users.",
+      "samples": ["Feature, users last week, change: Downloads 41,000 (+3%); Sleep timer 12,500 (+40%); Playlists 6,200 (-12%); Comments 900 (-2%)", "Feature, users: Search 30,000; Share 1,200 (new)"],
+      "hidden": ["All flat", "One feature launched mid-week", "Total users fell 20%", "No change column", "Numbers for 2 platforms", "Feature removed"],
+      "mustHaves": [
+        {
+          "id": "count",
+          "text": "Sets 3 bullets",
+          "hint": "Say 3 bullets.",
+          "concepts": [["3"], ["bullet", "bullets", "points"]]
+        },
+        {
+          "id": "change",
+          "text": "Asks for the biggest changes",
+          "hint": "Ask to lead with the biggest changes.",
+          "concepts": [["biggest", "largest", "notable", "standout"], ["change", "changes", "move", "moves", "growth", "drop"]]
+        },
+        {
+          "id": "share",
+          "text": "Asks to relate to total users",
+          "hint": "Ask to relate usage to total users (share or adoption rate).",
+          "concepts": [["share", "adoption", "of total", "of all users", "percentage of users", "penetration"]]
+        },
+        {
+          "id": "words",
+          "text": "Sets a word limit",
+          "hint": "Say each bullet under 20 words.",
+          "concepts": [["20"], ["word", "words"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Write 3 bullets, each under 20 words, leading with the biggest changes and the adoption share of total users. Use only the given numbers.",
+      "refTokens": 30
+    },
+    {
+      "id": "pa-e10",
+      "level": "easy",
+      "title": "Sort user feedback",
+      "company": "Hollyford Clinics (a made-up clinic booking app)",
+      "scenario": "Hollyford Clinics collects in-app feedback. You want each message sorted so bugs go to engineering and ideas to the PM.",
+      "output": "One label",
+      "outputExample": "Bug",
+      "samples": ["The slot I booked disappeared from my appointments list.", "It would be nice to book for my parents from my account."],
+      "hidden": ["Great app, saved me time!", "Payment page keeps loading forever.", "asdf", "Doctor was late by an hour.", "Why do you need my location?", "Add Tamil language please."],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Lists the labels",
+          "hint": "List labels: Bug, Feature request, Praise, Service issue.",
+          "concepts": [["bug", "broken"], ["feature request", "idea", "request"], ["praise", "compliment"], ["service", "offline", "clinic", "doctor"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Other)",
+          "hint": "Say what to reply when the input is unclear or missing: Other.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["other"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one label only",
+          "hint": "Say exactly one label.",
+          "concepts": [["one label", "single label", "1 label", "only one", "just one", "exactly one"]]
+        },
+        {
+          "id": "define",
+          "text": "Defines Bug",
+          "hint": "Define Bug as the app not working as expected.",
+          "concepts": [["not working", "doesn't work", "does not work", "broken", "expected", "error", "fails"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the answer only, with no extra text or explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Give exactly one label: Bug (app not working as expected), Feature request (idea), Praise, Service issue (clinic or doctor, not the app). If unclear, Other. Label only, no extra text.",
+      "refTokens": 44
+    },
+    {
+      "id": "pa-e11",
+      "level": "easy",
+      "title": "Explain stickiness",
+      "company": "Bramblegate Social (a made-up community app)",
+      "scenario": "Bramblegate Social's founder hears 'DAU over MAU' in every investor call. You give the numbers and want the ratio worked out and explained simply.",
+      "output": "Ratio, then 2 plain sentences",
+      "outputExample": "20%. A typical user opens the app about 6 days a month.",
+      "samples": ["Average DAU last month 18,000; MAU 90,000", "Average DAU 4,500; MAU 6,000 (internal tool for one company)"],
+      "hidden": ["DAU 30,000; MAU 25,000", "Only MAU given", "DAU 1,000; MAU 100,000", "Two months to compare", "DAU counted as sessions", "Weekly app, used on Sundays"],
+      "mustHaves": [
+        {
+          "id": "calc",
+          "text": "Asks to divide DAU by MAU",
+          "hint": "Ask to divide average DAU by MAU and show it as a percent.",
+          "concepts": [["divide", "divided", "ratio", "over", "dau mau"], ["percent", "percentage"]]
+        },
+        {
+          "id": "meaning",
+          "text": "Asks what it means",
+          "hint": "Ask what it means: on how many days a typical user comes back.",
+          "concepts": [["days a month", "how often", "come back", "returns", "frequency", "habit"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Say plain words for a founder.",
+          "concepts": [["plain", "simple", "no jargon", "founder", "non technical", "non-technical"]]
+        },
+        {
+          "id": "context",
+          "text": "Asks to judge it for this kind of product",
+          "hint": "Ask to judge it for this kind of product, since a weekly app has low ratios by nature.",
+          "concepts": [["context", "kind of product", "type of product", "product type", "depends", "for this product", "benchmark"]]
+        },
+        {
+          "id": "check",
+          "text": "Asks to flag impossible numbers",
+          "hint": "Ask to flag DAU above MAU as a data error.",
+          "concepts": [["flag", "check", "warn", "error", "impossible"], ["above", "higher", "greater", "more than"]]
+        }
+      ],
+      "reference": "Divide average DAU by MAU as a percent, then 2 plain sentences for a founder: how often a typical user comes back, and whether that is good for this kind of product. Flag DAU higher than MAU as an error.",
+      "refTokens": 51
+    },
+    {
+      "id": "pa-e12",
+      "level": "easy",
+      "title": "Write a feature hypothesis",
+      "company": "Cottonwood Pay (a made-up bill payments app)",
+      "scenario": "Cottonwood Pay's team wants to add bill reminders. Before building, you want a hypothesis that says what will change and how it will be measured.",
+      "output": "We believe ... will ... measured by ... within ...",
+      "outputExample": "We believe a reminder 3 days before due date for users with electricity bills will raise on-time payment rate by 5 points within 6 weeks.",
+      "samples": ["Idea: send a reminder 3 days before an electricity bill is due", "Idea: show a 'pay all bills' button on the home screen"],
+      "hidden": ["Idea: make the app nicer", "Idea: cashback on every bill", "Idea: dark mode", "Idea: reminders by chat message", "Idea: auto-pay by default", "Idea: none given"],
+      "mustHaves": [
+        {
+          "id": "metric",
+          "text": "Asks for a measurable metric",
+          "hint": "Ask for one measurable metric, such as on-time payment rate.",
+          "concepts": [["metric", "measurable", "rate", "kpi"]]
+        },
+        {
+          "id": "target",
+          "text": "Asks for an expected size of change",
+          "hint": "Ask for the expected size of change, such as +5 points.",
+          "concepts": [["by how much", "expected change", "target", "uplift", "lift", "points", "increase by"]]
+        },
+        {
+          "id": "time",
+          "text": "Asks for a time frame",
+          "hint": "Ask for a time frame.",
+          "concepts": [["time frame", "timeframe", "within", "weeks", "days", "deadline"]]
+        },
+        {
+          "id": "users",
+          "text": "Asks who it is for",
+          "hint": "Ask which users it targets.",
+          "concepts": [["users", "segment", "who", "audience", "target users"]]
+        },
+        {
+          "id": "vague",
+          "text": "Says what to do with a vague idea",
+          "hint": "Say to ask a clarifying question if the idea is vague.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous", "vague"], ["ask", "clarify", "question", "more detail"]]
+        }
+      ],
+      "reference": "Write one hypothesis: We believe [idea] for [which users] will raise [one measurable metric rate] by [expected change, points] within [time frame]. If the idea is vague, ask one clarifying question.",
+      "refTokens": 46
+    },
+    {
+      "id": "pa-e13",
+      "level": "easy",
+      "title": "Pick a chart for a product question",
+      "company": "Glassfern Studio (a made-up design tool startup)",
+      "scenario": "Glassfern Studio's PMs keep using pie charts for everything. You paste a product question and want the right chart.",
+      "output": "Chart - x - y - why (one line)",
+      "outputExample": "Line chart - week - signups - shows the trend before and after the change",
+      "samples": ["Question: how did weekly signups change after the pricing change?", "Question: what share of users use each export format?"],
+      "hidden": ["Question: funnel from visit to paid", "Question: retention by monthly cohort", "Question: time spent by plan", "Question: feature use by country", "Question: top 10 templates", "Question: do power users churn less?"],
+      "mustHaves": [
+        {
+          "id": "chart",
+          "text": "Asks for a chart type",
+          "hint": "Ask for a chart type.",
+          "concepts": [["chart", "graph", "plot", "visual"]]
+        },
+        {
+          "id": "axes",
+          "text": "Asks for the x and y axis",
+          "hint": "Ask what goes on the x axis and y axis.",
+          "concepts": [["x axis", "x-axis", "horizontal"], ["y axis", "y-axis", "vertical"]]
+        },
+        {
+          "id": "avoidpie",
+          "text": "Says when to avoid pie charts",
+          "hint": "Say avoid pie charts beyond a few slices.",
+          "concepts": [["pie"], ["avoid", "not", "no", "only", "few"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        }
+      ],
+      "reference": "Pick one chart on one line: chart type, x axis, y axis, and a short reason why. Avoid pie charts unless there are only a few slices.",
+      "refTokens": 33
+    },
+    {
+      "id": "pa-e14",
+      "level": "easy",
+      "title": "List checks for a sudden metric drop",
+      "company": "Ravenmoor Rides (a made-up auto-rickshaw booking app)",
+      "scenario": "Ravenmoor Rides' bookings fell 18% yesterday and the CEO is asking why. Before any deep dive, you want a quick checklist of what to rule out first.",
+      "output": "Numbered checklist, up to 7 items",
+      "outputExample": "1. Check event tracking: did the new release stop sending booking_created?",
+      "samples": ["Bookings down 18% yesterday vs same day last week; app release went out at 4 pm; it rained heavily in 2 cities", "Bookings down 3% over a month"],
+      "hidden": ["Only Android down", "Tracking SDK updated", "Competitor offer", "Public holiday", "Payment gateway errors", "One city only"],
+      "mustHaves": [
+        {
+          "id": "data",
+          "text": "Asks to rule out tracking problems first",
+          "hint": "Ask to first rule out tracking or data pipeline problems.",
+          "concepts": [["tracking", "instrumentation", "data pipeline", "logging", "data issue", "events missing"]]
+        },
+        {
+          "id": "segment",
+          "text": "Asks to split by segment",
+          "hint": "Ask to split by platform, city and app version.",
+          "concepts": [["segment", "split", "break down", "breakdown", "by platform", "by city"]]
+        },
+        {
+          "id": "external",
+          "text": "Asks for outside causes",
+          "hint": "Ask for outside causes such as weather, holidays or a competitor.",
+          "concepts": [["external", "weather", "rain", "holiday", "competitor", "season", "festival"]]
+        },
+        {
+          "id": "release",
+          "text": "Asks to check recent releases",
+          "hint": "Ask to check recent releases or changes.",
+          "concepts": [["release", "releases", "deploy", "version", "change", "changes"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (7 items)",
+          "hint": "Give a length limit: at most 7 items.",
+          "concepts": [["7"], ["item", "items", "points", "steps", "checks"]]
+        }
+      ],
+      "reference": "List up to 7 items to rule out first: tracking or data pipeline problems; split by platform, city and app version; recent releases; external causes such as weather, holidays, competitor offers.",
+      "refTokens": 40
+    },
+    {
+      "id": "pa-e15",
+      "level": "easy",
+      "title": "Write a neutral survey question",
+      "company": "Pinewhistle Banking (a made-up neobank)",
+      "scenario": "Pinewhistle Banking's draft survey asks 'How much do you love our amazing new card?'. You paste a draft question and want a neutral version.",
+      "output": "One question with its answer options",
+      "outputExample": "How satisfied are you with the new card? Very dissatisfied / Dissatisfied / Neutral / Satisfied / Very satisfied",
+      "samples": ["Draft: How much do you love our amazing new card?", "Draft: Don't you agree the app is faster now?"],
+      "hidden": ["Draft: How easy and fast was signup?", "Draft: Rate us 5 stars!", "Draft: Why did you stop using us?", "Draft: How often do you use the app every day?", "Draft: question is fine already", "Draft: in Hindi"],
+      "mustHaves": [
+        {
+          "id": "neutral",
+          "text": "Asks for neutral wording",
+          "hint": "Ask for neutral wording with no leading words.",
+          "concepts": [["neutral", "unbiased", "not leading", "no leading", "non leading", "leading"]]
+        },
+        {
+          "id": "single",
+          "text": "Asks for one idea per question",
+          "hint": "Ask for one idea per question, not two (no double-barrelled).",
+          "concepts": [["one idea", "single idea", "one thing", "double barrelled", "double-barrelled", "double barreled", "one topic"]]
+        },
+        {
+          "id": "scale",
+          "text": "Asks for a balanced answer scale",
+          "hint": "Ask for a balanced answer scale, such as 5 points from very poor to very good.",
+          "concepts": [["scale", "likert", "5 point", "options"], ["balanced", "both sides", "very poor", "neutral middle", "midpoint"]]
+        },
+        {
+          "id": "simple",
+          "text": "Asks for simple words",
+          "hint": "Ask for simple words.",
+          "concepts": [["simple words", "plain", "easy words", "simple language"]]
+        },
+        {
+          "id": "keep",
+          "text": "Says to keep a question already fine",
+          "hint": "Say if the draft is already neutral, keep it.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous", "already", "fine"], ["keep", "unchanged", "as is", "leave"]]
+        }
+      ],
+      "reference": "Rewrite as one neutral question in simple words (no leading words, one idea only, not double barrelled) with a balanced 5 point answer scale. If it is already fine, keep it as is.",
+      "refTokens": 43
+    },
+    {
+      "id": "pa-e16",
+      "level": "easy",
+      "title": "Define user segments by activity",
+      "company": "Wildplum Recipes (a made-up cooking app)",
+      "scenario": "Wildplum Recipes wants to tailor push messages. You want simple rules that put every user into exactly one activity segment.",
+      "output": "Segment | Rule, one per line",
+      "outputExample": "New | signed up in the last 7 days",
+      "samples": ["Data: signup date, last active date, number of active days in last 28 days", "Data: last purchase date only"],
+      "hidden": ["User signed up today", "User never active", "User active 28 of 28 days", "Last active date missing", "Two rules overlap", "Paid and free users"],
+      "mustHaves": [
+        {
+          "id": "segments",
+          "text": "Lists the segments",
+          "hint": "List segments: New, Power, Casual, Dormant.",
+          "concepts": [["new"], ["power", "core", "heavy"], ["casual", "light"], ["dormant", "inactive", "lapsed", "churned"]]
+        },
+        {
+          "id": "exclusive",
+          "text": "Asks that each user fits one segment",
+          "hint": "Ask that every user fits exactly one segment, no overlaps.",
+          "concepts": [["exactly one", "only one", "no overlap", "mutually exclusive", "one segment"]]
+        },
+        {
+          "id": "numbers",
+          "text": "Asks for exact thresholds",
+          "hint": "Ask for exact day thresholds.",
+          "concepts": [["threshold", "thresholds", "days", "cut off", "cutoff"]]
+        },
+        {
+          "id": "order",
+          "text": "Asks for the order rules are applied",
+          "hint": "Ask for the order rules are checked.",
+          "concepts": [["order", "first", "priority", "precedence", "top to bottom"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Unknown)",
+          "hint": "Say what to reply when the input is unclear or missing: Unknown.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["unknown"]]
+        }
+      ],
+      "reference": "Write rules as Segment | Rule: New, Power, Casual, Dormant, with exact day thresholds, checked in order top to bottom so each user fits exactly one segment. If data is missing, Unknown.",
+      "refTokens": 42
+    },
+    {
+      "id": "pa-e17",
+      "level": "easy",
+      "title": "Summarise a release's impact",
+      "company": "Duskwood Mobility (a made-up EV scooter rental)",
+      "scenario": "Duskwood Mobility shipped a faster unlock flow last week. You paste the before and after numbers and want one line for the release notes.",
+      "output": "One line, at most 30 words",
+      "outputExample": "Faster unlock: median unlock 14 s to 6 s, failures 4.2% to 2.9%; rides per day unchanged.",
+      "samples": ["Unlock time median 14 s before, 6 s after; unlock failures 4.2% before, 2.9% after; rides per day flat", "Average rating 4.1 before, 4.0 after; support tickets up 8%"],
+      "hidden": ["Only after numbers", "Rides up 10%, but it was a holiday", "Failures up", "Numbers for one city", "Before is 1 month, after is 3 days", "No change at all"],
+      "mustHaves": [
+        {
+          "id": "beforeafter",
+          "text": "Asks for before and after",
+          "hint": "Ask to show before and after numbers.",
+          "concepts": [["before and after", "before"], ["after"]]
+        },
+        {
+          "id": "honest",
+          "text": "Asks to report bad news too",
+          "hint": "Ask to report any metric that got worse, not only the wins.",
+          "concepts": [["worse", "negative", "declined", "bad news", "honest", "downside"]]
+        },
+        {
+          "id": "cause",
+          "text": "Asks not to over-claim cause",
+          "hint": "Say not to claim the release caused changes the data cannot show.",
+          "concepts": [["not claim", "don't claim", "do not claim", "caused", "cause", "attribute"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (30 words)",
+          "hint": "Give a length limit: at most 30 words.",
+          "concepts": [["30"], ["word", "words"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Write one line of at most 30 words with before and after numbers, including any metric that got worse. Do not claim the release caused changes the data cannot show. Use only the given data.",
+      "refTokens": 40
+    },
+    {
+      "id": "pa-e18",
+      "level": "easy",
+      "title": "Work out ARPU",
+      "company": "Lumenhill Music (a made-up music streaming app)",
+      "scenario": "Lumenhill Music's finance team and product team calculate average revenue per user differently. You want one clear ARPU calculation for the month.",
+      "output": "ARPU with the working shown",
+      "outputExample": "ARPU = Rs 54,00,000 / 6,00,000 MAU = Rs 9 per user per month",
+      "samples": ["Revenue Rs 54 lakh in November; paying users 60,000; free users 5,40,000; MAU 6,00,000", "Revenue Rs 2 lakh; users 10,000"],
+      "hidden": ["Revenue includes refunds", "Users counted at month end", "Ads revenue separate", "Quarterly numbers", "Paying users unknown", "Revenue in dollars"],
+      "mustHaves": [
+        {
+          "id": "formula",
+          "text": "Asks for revenue divided by users",
+          "hint": "Ask to divide revenue by users.",
+          "concepts": [["divide", "divided", "per user", "revenue by", "over users"]]
+        },
+        {
+          "id": "base",
+          "text": "Asks which users are the base",
+          "hint": "Ask to state which users are the base (all MAU or paying only, ARPPU).",
+          "concepts": [["arppu", "paying users", "paying only", "all users", "mau", "base"]]
+        },
+        {
+          "id": "working",
+          "text": "Asks to show the working",
+          "hint": "Ask to show the working.",
+          "concepts": [["working", "show", "calculation", "steps", "how"]]
+        },
+        {
+          "id": "period",
+          "text": "Asks for the period",
+          "hint": "Ask to state the period (per month).",
+          "concepts": [["period", "per month", "monthly", "month"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Need user count)",
+          "hint": "Say what to reply when the input is unclear or missing: Need user count.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["need user count", "need the user count", "user count", "need users"]]
+        }
+      ],
+      "reference": "Work out ARPU for the month: divide revenue by all MAU, and ARPPU by paying users only; state the base and period and show the working. If unclear, say Need user count.",
+      "refTokens": 42
+    },
+    {
+      "id": "pa-e19",
+      "level": "easy",
+      "title": "Spot vanity metrics",
+      "company": "Fogbank Learning (a made-up online course platform)",
+      "scenario": "Fogbank Learning's monthly deck is full of big numbers. You paste the metric list and want each one marked as useful or vanity.",
+      "output": "Metric | Vanity or Actionable | Better metric",
+      "outputExample": "Total app downloads | Vanity | weekly active learners",
+      "samples": ["Total app downloads (all time); weekly lessons completed per learner; page views; course completion rate; social followers", "Total registered users; paid renewals this month"],
+      "hidden": ["Time in app", "Emails sent", "Average quiz score", "Number of courses on the platform", "Net revenue retention", "Number of features launched"],
+      "mustHaves": [
+        {
+          "id": "labels",
+          "text": "Asks for vanity vs actionable",
+          "hint": "Ask to mark each as vanity or actionable.",
+          "concepts": [["vanity"], ["actionable", "useful", "decision"]]
+        },
+        {
+          "id": "define",
+          "text": "Defines vanity",
+          "hint": "Define vanity: a number that only goes up or does not guide a decision.",
+          "concepts": [["only goes up", "cumulative", "all time", "does not guide", "doesn't guide", "no decision", "cannot act", "can't act", "feel good"]]
+        },
+        {
+          "id": "better",
+          "text": "Asks for a better metric",
+          "hint": "Ask for a better metric to replace each vanity one.",
+          "concepts": [["better", "replace", "replacement", "instead", "alternative"]]
+        },
+        {
+          "id": "rate",
+          "text": "Prefers rates over totals",
+          "hint": "Say prefer rates or per-user numbers over totals.",
+          "concepts": [["rate", "rates", "per user", "per learner", "ratio", "percentage"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Mark each metric vanity (cumulative, only goes up, does not guide a decision) or actionable, and give a better metric (prefer rates or per learner numbers over totals). Table: Metric | Vanity or Actionable | Better metric.",
+      "refTokens": 48
+    },
+    {
+      "id": "pa-e20",
+      "level": "easy",
+      "title": "Score feature requests with RICE",
+      "company": "Mossbank Accounting (a made-up invoicing app)",
+      "scenario": "Mossbank Accounting's PM has five feature requests and one sprint. You paste rough estimates and want them scored and ranked.",
+      "output": "Feature | R | I | C | E | Score, sorted high to low",
+      "outputExample": "GST report export | 8000 | 2 | 0.8 | 2 | 6400",
+      "samples": ["Requests: GST report export (reach 8,000/qtr, impact 2, confidence 80%, effort 2 weeks); dark mode (20,000, 0.5, 90%, 1); bank sync (5,000, 3, 50%, 6)", "Requests: invoice reminders (reach 12,000, impact 1, confidence 100%, effort 1)"],
+      "hidden": ["Effort 0", "Confidence missing", "Reach in different periods", "Same score for two", "Impact on 1-10 scale", "Only one request"],
+      "mustHaves": [
+        {
+          "id": "formula",
+          "text": "Gives the RICE formula",
+          "hint": "Give the formula: reach x impact x confidence / effort.",
+          "concepts": [["reach"], ["impact"], ["confidence"], ["effort"]]
+        },
+        {
+          "id": "divide",
+          "text": "Says effort divides",
+          "hint": "Say the product is divided by effort.",
+          "concepts": [["divide", "divided", "/ effort", "over effort", "per effort"]]
+        },
+        {
+          "id": "sort",
+          "text": "Asks to sort high to low",
+          "hint": "Ask to sort from highest to lowest score.",
+          "concepts": [["sort", "sorted", "rank", "ranked", "order", "highest"]]
+        },
+        {
+          "id": "missing",
+          "text": "Says what to do with missing values",
+          "hint": "Say to flag missing or zero values instead of guessing.",
+          "concepts": [["flag", "mark", "note"], ["missing", "zero", "blank", "not given"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "Score each request with RICE: reach x impact x confidence divided by effort. Table sorted highest first. Flag missing or zero values instead of guessing.",
+      "refTokens": 30
+    },
+    {
+      "id": "pa-m01",
+      "level": "medium",
+      "title": "Find the leak in an onboarding funnel",
+      "company": "Nettlefield Insurance (a made-up health insurance app)",
+      "scenario": "Nettlefield Insurance's onboarding converts poorly. You paste funnel counts split by platform and want the biggest problem and what to look at next.",
+      "output": "Finding, evidence, 2 next steps",
+      "outputExample": "Finding: Android loses 59% of users at KYC vs 21% on iOS.",
+      "samples": ["Android: install 40,000; signup 22,000; KYC 9,000; plan chosen 6,500. iOS: install 8,000; signup 5,200; KYC 4,100; plan chosen 3,000.", "Web: visit 60,000; quote 6,000; buy 900"],
+      "hidden": ["Counts for one week only", "KYC added 2 weeks ago", "iOS numbers tiny", "Both platforms same", "Step order unclear", "Counts include repeat visits"],
+      "mustHaves": [
+        {
+          "id": "segment",
+          "text": "Asks to compare segments",
+          "hint": "Ask to compare platforms (segments), not only the total.",
+          "concepts": [["segment", "segments", "platform", "platforms", "android", "ios", "compare"]]
+        },
+        {
+          "id": "biggest",
+          "text": "Asks for the biggest drop",
+          "hint": "Ask to name the step with the biggest drop.",
+          "concepts": [["biggest drop", "largest drop", "worst step", "biggest leak", "most loss", "where most"]]
+        },
+        {
+          "id": "evidence",
+          "text": "Asks for evidence with numbers",
+          "hint": "Ask to back the finding with numbers.",
+          "concepts": [["evidence", "numbers", "percent", "percentage", "rates"]]
+        },
+        {
+          "id": "hypothesis",
+          "text": "Asks for possible reasons to test",
+          "hint": "Ask for possible reasons framed as hypotheses to check, not facts.",
+          "concepts": [["hypothesis", "hypotheses", "possible reason", "possible reasons", "might", "could be", "check"]]
+        },
+        {
+          "id": "next",
+          "text": "Asks for next steps",
+          "hint": "Ask for 2 next steps such as session recordings or a survey at that step.",
+          "concepts": [["next step", "next steps", "investigate", "dig", "action", "actions"]]
+        }
+      ],
+      "reference": "Compare the funnel by platform segment, name the biggest drop step with evidence (conversion percent), give possible reasons as hypotheses to check, and 2 next steps to investigate.",
+      "refTokens": 34
+    },
+    {
+      "id": "pa-m02",
+      "level": "medium",
+      "title": "Read out an A/B test result",
+      "company": "Chalkstone Foods (a made-up meal kit company)",
+      "scenario": "Chalkstone Foods tested a new menu page. You paste the results and want a short readout the team can act on, not just 'B won'.",
+      "output": "Sections: Result, Confidence, Guardrails, Decision",
+      "outputExample": "Result: orders per visitor 4.50% to 4.90%, +0.40 points (+8.9% relative).",
+      "samples": ["Control: 52,000 visitors, 2,340 orders (4.50%). Variant: 51,800 visitors, 2,540 orders (4.90%). p = 0.002. Average order value: 612 vs 589. Run for 14 days.", "Control: 3,000 visitors, 90 orders. Variant: 3,050 visitors, 101 orders. p = 0.41. Run for 4 days."],
+      "hidden": ["Visitors 50,000 vs 41,000", "Variant wins only on mobile", "Test stopped on day 3 when it looked good", "Refunds up in variant", "p = 0.049", "Two metrics, one up one down"],
+      "mustHaves": [
+        {
+          "id": "lift",
+          "text": "Asks for absolute and relative lift",
+          "hint": "Ask for the lift in absolute points and relative percent.",
+          "concepts": [["lift", "uplift", "difference"], ["absolute", "relative", "points", "percent"]]
+        },
+        {
+          "id": "sig",
+          "text": "Asks about significance or interval",
+          "hint": "Ask whether it is significant, with the p-value or confidence interval.",
+          "concepts": [["significant", "significance", "p value", "p-value", "confidence interval", "interval"]]
+        },
+        {
+          "id": "guard",
+          "text": "Asks to check guardrail metrics",
+          "hint": "Ask to check guardrails such as order value or refunds.",
+          "concepts": [["guardrail", "guardrails", "side effect", "side effects", "order value", "refunds"]]
+        },
+        {
+          "id": "srm",
+          "text": "Asks to check the traffic split",
+          "hint": "Ask to check the traffic split matches the plan (sample ratio mismatch).",
+          "concepts": [["sample ratio", "srm", "traffic split", "split", "allocation"]]
+        },
+        {
+          "id": "decision",
+          "text": "Asks for a clear decision",
+          "hint": "Ask for a clear decision: ship, do not ship, or keep testing.",
+          "concepts": [["ship", "launch", "roll out", "rollout"], ["keep testing", "do not", "don't", "iterate", "decision"]]
+        }
+      ],
+      "reference": "Read out this test: lift in absolute points and relative percent; whether it is significant (p value or confidence interval); check the traffic split for sample ratio mismatch; check guardrails like order value; a decision: ship, do not ship, or keep testing.",
+      "refTokens": 53
+    },
+    {
+      "id": "pa-m03",
+      "level": "medium",
+      "title": "Write a cohort retention query",
+      "company": "Silkpine Social (a made-up short video app)",
+      "scenario": "Silkpine Social wants a monthly retention grid. You give the tables and want SQL that builds it.",
+      "output": "One SQL query",
+      "outputExample": "WITH cohorts AS (SELECT user_id, date_trunc('month', signup_date) AS cohort FROM users)",
+      "samples": ["Tables: users(user_id, signup_date), events(user_id, event_date); retention = any event in month N after signup month", "Tables: orders(customer_id, order_date) only; cohort = first order month"],
+      "hidden": ["Users with no events", "Need weekly instead", "Time zone UTC", "Test users flagged", "Last 6 months only", "Need percent not counts"],
+      "mustHaves": [
+        {
+          "id": "cohort",
+          "text": "Asks to group by signup month",
+          "hint": "Ask to set each user's cohort as their signup month.",
+          "concepts": [["cohort"], ["signup month", "first month", "first order month", "month"]]
+        },
+        {
+          "id": "offset",
+          "text": "Asks for months since signup",
+          "hint": "Ask for months since signup (month 0, 1, 2).",
+          "concepts": [["months since", "month number", "month offset", "month 0", "period number", "age"]]
+        },
+        {
+          "id": "pct",
+          "text": "Asks for percent of the cohort",
+          "hint": "Ask to divide by cohort size for a percent.",
+          "concepts": [["cohort size", "divide", "percent", "percentage", "share"]]
+        },
+        {
+          "id": "dialect",
+          "text": "Names the SQL dialect",
+          "hint": "Name the dialect.",
+          "concepts": [["postgres", "postgresql", "mysql", "bigquery", "snowflake", "dialect"]]
+        },
+        {
+          "id": "cte",
+          "text": "Asks for readable CTEs",
+          "hint": "Ask for CTEs to keep it readable.",
+          "concepts": [["cte", "ctes", "with clause", "common table"]]
+        }
+      ],
+      "reference": "Write a PostgreSQL query using CTEs: cohort = signup month; months since signup (month 0, 1, 2); distinct active users divided by cohort size as a percent.",
+      "refTokens": 39
+    },
+    {
+      "id": "pa-m04",
+      "level": "medium",
+      "title": "Build a metric tree",
+      "company": "Starling Hotels (a made-up hotel booking app)",
+      "scenario": "Starling Hotels' goal this quarter is more revenue from the app. You want a metric tree that breaks the goal into parts each team can own.",
+      "output": "Indented tree, 3 levels, an owner per leaf",
+      "outputExample": "App booking revenue = bookings x nights per booking x price per night",
+      "samples": ["Goal: app booking revenue; known: visitors, search rate, booking conversion, nights per booking, price per night, cancellations", "Goal: more repeat bookings"],
+      "hidden": ["Teams: growth, search, payments, supply", "Revenue includes taxes", "Cancellations high in monsoon", "Two apps (hotel and homestay)", "No team names given", "Goal: profit, not revenue"],
+      "mustHaves": [
+        {
+          "id": "multiply",
+          "text": "Asks for parts that multiply to the goal",
+          "hint": "Ask that child metrics multiply or add up to the parent.",
+          "concepts": [["multiply", "multiplied", "product of", "x", "add up", "sum", "equals"]]
+        },
+        {
+          "id": "levels",
+          "text": "Sets 3 levels",
+          "hint": "Say 3 levels.",
+          "concepts": [["3"], ["level", "levels", "layers", "tiers"]]
+        },
+        {
+          "id": "owner",
+          "text": "Asks for an owner per leaf",
+          "hint": "Ask for a team owner for each leaf.",
+          "concepts": [["owner", "owners", "team", "teams", "responsible"]]
+        },
+        {
+          "id": "lever",
+          "text": "Asks for leaves teams can move",
+          "hint": "Ask that leaves are inputs teams can directly move.",
+          "concepts": [["lever", "levers", "controllable", "directly move", "influence", "actionable"]]
+        },
+        {
+          "id": "tree",
+          "text": "Asks for an indented tree",
+          "hint": "Ask for an indented tree.",
+          "concepts": [["tree", "indented", "hierarchy", "nested"]]
+        }
+      ],
+      "reference": "Build an indented metric tree, 3 levels: child metrics multiply or add up to the parent; leaves are inputs a team can directly move (levers), each with a team owner.",
+      "refTokens": 39
+    },
+    {
+      "id": "pa-m05",
+      "level": "medium",
+      "title": "Diagnose a drop in daily users",
+      "company": "Brackenford News (a made-up news app)",
+      "scenario": "Brackenford News' DAU fell 12% this week. You paste the breakdowns and want a short diagnosis with the most likely cause.",
+      "output": "Sections: What changed, Where, Likely cause, Confidence, Next check",
+      "outputExample": "Where: Android 7.4 accounts for most of the drop (-35%).",
+      "samples": ["DAU 4.1 lakh to 3.6 lakh. By platform: Android -18%, iOS -1%, web +2%. By version: Android 7.4 (released Monday) -35%, 7.3 flat. New installs flat.", "DAU down 4%; all segments down about 4%; last year same week down 5%"],
+      "hidden": ["Push notifications failed", "Election week last year", "Only one state down", "Tracking change in 7.4", "New users flat, returning down", "Data pipeline delayed"],
+      "mustHaves": [
+        {
+          "id": "decompose",
+          "text": "Asks to break down by segment",
+          "hint": "Ask to break the drop down by platform, version and new vs returning.",
+          "concepts": [["break down", "breakdown", "decompose", "split", "segment"], ["version", "platform", "new vs returning", "returning"]]
+        },
+        {
+          "id": "concentrated",
+          "text": "Asks where the drop is concentrated",
+          "hint": "Ask where the drop is concentrated.",
+          "concepts": [["concentrated", "most of the drop", "where", "which segment", "largest share"]]
+        },
+        {
+          "id": "tracking",
+          "text": "Asks to rule out a tracking problem",
+          "hint": "Ask to rule out a tracking or logging problem.",
+          "concepts": [["tracking", "logging", "instrumentation", "data issue", "pipeline"]]
+        },
+        {
+          "id": "seasonal",
+          "text": "Asks to compare with last year or season",
+          "hint": "Ask to compare with the same period last year or seasonal patterns.",
+          "concepts": [["last year", "seasonal", "seasonality", "same week", "same period", "year on year"]]
+        },
+        {
+          "id": "confidence",
+          "text": "Asks for a confidence level",
+          "hint": "Ask for a confidence level in the cause.",
+          "concepts": [["confidence", "how sure", "certainty", "likelihood", "high medium low"]]
+        }
+      ],
+      "reference": "Diagnose the DAU drop: break it down by platform, app version and new vs returning; say where it is concentrated; rule out a tracking problem; compare with the same week last year; give the likely cause with a confidence level and a next check.",
+      "refTokens": 54
+    },
+    {
+      "id": "pa-m06",
+      "level": "medium",
+      "title": "Write success metrics for a PRD",
+      "company": "Hollowbrook Pharmacy (a made-up online pharmacy)",
+      "scenario": "Hollowbrook Pharmacy is building 'reorder in one tap'. The PRD has an empty Success Metrics section and the PM wants it filled.",
+      "output": "Primary metric, secondary metrics, guardrails, each with baseline and target",
+      "outputExample": "Primary: repeat order rate within 30 days, baseline 22%, target 27%.",
+      "samples": ["Feature: one tap reorder of past prescriptions; baseline repeat order rate 22% in 30 days; users order for chronic conditions", "Feature: upload prescription by photo"],
+      "hidden": ["No baseline known", "Feature only for 2 cities", "Risk of wrong medicine reorder", "Launch in 3 weeks", "Revenue target set by finance", "Feature also on web"],
+      "mustHaves": [
+        {
+          "id": "primary",
+          "text": "Asks for one primary metric",
+          "hint": "Ask for one primary metric.",
+          "concepts": [["primary", "north star", "main metric", "one metric"]]
+        },
+        {
+          "id": "guard",
+          "text": "Asks for guardrails",
+          "hint": "Ask for guardrail metrics such as wrong orders or complaints.",
+          "concepts": [["guardrail", "guardrails", "counter metric", "counter metrics", "do no harm"]]
+        },
+        {
+          "id": "baseline",
+          "text": "Asks for baseline and target",
+          "hint": "Ask for a baseline and a target for each.",
+          "concepts": [["baseline", "current", "today"], ["target", "goal"]]
+        },
+        {
+          "id": "window",
+          "text": "Asks for a measurement window",
+          "hint": "Ask for a measurement window, such as 30 days.",
+          "concepts": [["window", "within", "30 days", "days", "weeks", "timeframe", "time frame"]]
+        },
+        {
+          "id": "unknown",
+          "text": "Says what to do without a baseline",
+          "hint": "Say to write TBD and how to get a baseline when it is unknown.",
+          "concepts": [["tbd", "to be measured", "measure first", "measure it first", "placeholder"]]
+        }
+      ],
+      "reference": "Write PRD success metrics: one primary metric, secondary metrics, and guardrails (wrong orders, complaints), each with a baseline and target and a measurement window (30 days). If a baseline is unknown, write TBD and how to measure it first.",
+      "refTokens": 51
+    },
+    {
+      "id": "pa-m07",
+      "level": "medium",
+      "title": "Pick guardrails for an experiment",
+      "company": "Wavecrest Ads (a made-up ad-supported game studio)",
+      "scenario": "Wavecrest Ads wants to show one more ad per session to raise revenue. You want guardrail metrics so the test does not hurt players while chasing money.",
+      "output": "Guardrail | Why | Limit that stops the test",
+      "outputExample": "Day 7 retention | ads may push players away | stop if down more than 0.5 points",
+      "samples": ["Test: +1 interstitial ad per session; primary metric ad revenue per user; game has 9 lakh DAU", "Test: shorter free trial for premium"],
+      "hidden": ["Players are kids", "Ads slow the game", "Uninstalls lag by days", "Store rating matters for ranking", "Revenue up but sessions down", "Only 1 week to test"],
+      "mustHaves": [
+        {
+          "id": "retention",
+          "text": "Asks for retention guardrails",
+          "hint": "Ask for retention guardrails (day 1, day 7).",
+          "concepts": [["retention", "day 1", "day 7", "churn", "uninstall", "uninstalls"]]
+        },
+        {
+          "id": "engagement",
+          "text": "Asks for engagement guardrails",
+          "hint": "Ask for engagement guardrails such as sessions or time played.",
+          "concepts": [["engagement", "sessions", "session length", "time played", "play time"]]
+        },
+        {
+          "id": "limit",
+          "text": "Asks for a stop limit per guardrail",
+          "hint": "Ask for a limit that stops the test for each guardrail.",
+          "concepts": [["limit", "threshold", "stop", "max drop", "tolerance", "stopping"]]
+        },
+        {
+          "id": "tech",
+          "text": "Asks for a technical guardrail",
+          "hint": "Ask for a technical guardrail such as crash rate or load time.",
+          "concepts": [["crash", "crashes", "load time", "latency", "performance", "errors"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table.",
+          "concepts": [["table", "columns", "column"]]
+        }
+      ],
+      "reference": "List guardrails in a table: Guardrail | Why | Limit that stops the test. Include retention (day 1, day 7, uninstalls), engagement (sessions, time played) and technical (crash rate, load time), each with a stop threshold.",
+      "refTokens": 56
+    },
+    {
+      "id": "pa-m08",
+      "level": "medium",
+      "title": "Write the weekly product email",
+      "company": "Lindenpost Courier (a made-up parcel app)",
+      "scenario": "Every Monday the Lindenpost Courier PM sends leadership a short metrics email. You paste the numbers and want it drafted.",
+      "output": "Subject line, then up to 6 bullets, then one ask",
+      "outputExample": "Subject: Week 46 - bookings up 6%, on-time still below target",
+      "samples": ["This week: bookings 82,000 (+6% WoW); on-time delivery 91% (target 94%); app rating 4.3 (4.4 last week); new feature 'schedule pickup' used by 9% of bookers", "This week: everything flat; one city offline for a day"],
+      "hidden": ["Numbers missing for one metric", "Big drop in one city", "Holiday week", "Target met for the first time", "Leadership asked about a competitor", "Data delayed"],
+      "mustHaves": [
+        {
+          "id": "wins",
+          "text": "Asks for wins and concerns",
+          "hint": "Ask for both wins and concerns.",
+          "concepts": [["win", "wins", "good news"], ["concern", "concerns", "risk", "risks", "miss", "misses"]]
+        },
+        {
+          "id": "target",
+          "text": "Asks to compare with target",
+          "hint": "Ask to compare with targets.",
+          "concepts": [["target", "targets", "goal", "goals", "vs plan"]]
+        },
+        {
+          "id": "wow",
+          "text": "Asks for week-on-week change",
+          "hint": "Ask for week on week change.",
+          "concepts": [["week on week", "wow", "last week", "vs last", "change"]]
+        },
+        {
+          "id": "ask",
+          "text": "Asks for one clear ask",
+          "hint": "Ask for one clear ask or decision needed.",
+          "concepts": [["ask", "request", "decision needed", "need from", "help needed"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (6 bullets)",
+          "hint": "Give a length limit: at most 6 bullets.",
+          "concepts": [["6"], ["bullet", "bullets", "points"]]
+        }
+      ],
+      "reference": "Draft the weekly email: subject line; up to 6 bullets with wins and concerns, each compared with target and with week on week change; end with one clear ask.",
+      "refTokens": 35
+    },
+    {
+      "id": "pa-m09",
+      "level": "medium",
+      "title": "Synthesise interview notes",
+      "company": "Maplestone Tutors (a made-up tutoring marketplace)",
+      "scenario": "Maplestone Tutors' PM did 8 parent interviews and pasted rough notes. You want the main themes with how many parents raised each.",
+      "output": "Theme | Parents (n of 8) | Quote | Implication",
+      "outputExample": "Tutor reliability | 2 of 8 | 'cancelled twice, no refund' | add a cancellation policy",
+      "samples": ["P1: tutor cancelled twice, no refund. P2: hard to judge tutor quality before booking. P3: price fine, timing hard. P4: wants progress reports. P5: tutor cancelled last minute. P6: wants trial class. P7: progress unclear. P8: liked the app.", "Notes from 3 parents only, all about price"],
+      "hidden": ["One parent talked for an hour", "Notes in Hinglish", "Two themes overlap", "PM's own opinion mixed in", "A parent named their child", "Only positive notes"],
+      "mustHaves": [
+        {
+          "id": "count",
+          "text": "Asks to count mentions",
+          "hint": "Ask to count how many parents raised each theme.",
+          "concepts": [["count", "how many", "n of", "number of", "frequency", "mentions"]]
+        },
+        {
+          "id": "quote",
+          "text": "Asks for a supporting quote",
+          "hint": "Ask for a short supporting quote per theme.",
+          "concepts": [["quote", "quotes", "verbatim", "example"]]
+        },
+        {
+          "id": "implication",
+          "text": "Asks for an implication",
+          "hint": "Ask for what each theme means for the product.",
+          "concepts": [["implication", "implications", "so what", "means for", "action", "opportunity"]]
+        },
+        {
+          "id": "pii",
+          "text": "Asks to remove names",
+          "hint": "Ask to remove names and personal details.",
+          "concepts": [["name", "names", "personal", "anonymise", "anonymize", "pii", "identifying"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Tell it to use only the input given and not invent anything.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Group these notes into themes: Theme | Parents (count, n of 8) | short quote | implication for the product. Use only the given notes and remove names or personal details.",
+      "refTokens": 38
+    },
+    {
+      "id": "pa-m10",
+      "level": "medium",
+      "title": "Design a pricing page test",
+      "company": "Tinsel Cloud (a made-up website builder)",
+      "scenario": "Tinsel Cloud wants to test showing yearly prices first on the pricing page. You want a test design the team can agree on before launch.",
+      "output": "Sections: Hypothesis, Variants, Metrics, Audience, Duration, Risks",
+      "outputExample": "Hypothesis: showing yearly prices first raises revenue per visitor without cutting paid conversion.",
+      "samples": ["Traffic: 30,000 pricing page visitors a week; paid conversion 3%; 40% choose yearly today", "Traffic: 2,000 visitors a week"],
+      "hidden": ["Sales team offers discounts", "Mobile vs desktop", "Returning visitors saw old page", "Currency changes by country", "Refunds within 14 days", "Big launch event mid-test"],
+      "mustHaves": [
+        {
+          "id": "primary",
+          "text": "Asks for a primary metric",
+          "hint": "Ask for one primary metric such as paid conversion per visitor.",
+          "concepts": [["primary", "main metric", "decision metric"]]
+        },
+        {
+          "id": "revenue",
+          "text": "Asks for a revenue measure",
+          "hint": "Ask for revenue per visitor, not only conversion.",
+          "concepts": [["revenue per visitor", "revenue", "arpu", "plan mix", "yearly share"]]
+        },
+        {
+          "id": "unit",
+          "text": "Asks for user-level randomisation",
+          "hint": "Ask for randomisation by user so returning visitors see the same page.",
+          "concepts": [["randomise", "randomize", "randomisation", "randomization", "assign", "bucket"], ["user", "visitor", "same page", "sticky", "consistent"]]
+        },
+        {
+          "id": "duration",
+          "text": "Asks for duration in full weeks",
+          "hint": "Ask for duration in full weeks based on sample size.",
+          "concepts": [["sample size", "power", "mde"], ["weeks", "duration", "how long"]]
+        },
+        {
+          "id": "refund",
+          "text": "Mentions refunds or delayed effects",
+          "hint": "Mention refunds or other delayed effects.",
+          "concepts": [["refund", "refunds", "delayed", "later", "churn", "cancellations"]]
+        }
+      ],
+      "reference": "Design the pricing test: hypothesis; variants; primary metric and revenue per visitor (plan mix); randomise by user so visitors always see the same page; duration in full weeks from sample size (power, MDE); risks including refunds and delayed effects.",
+      "refTokens": 51
+    },
+    {
+      "id": "pa-m11",
+      "level": "medium",
+      "title": "Group churn reasons from an exit survey",
+      "company": "Pearlwater Gym (a made-up fitness club chain)",
+      "scenario": "Pearlwater Gym asks leaving members why they cancel. You paste a batch of free-text answers and want them grouped into reasons with counts.",
+      "output": "Reason | Count | Share | Example answer, sorted by count",
+      "outputExample": "Price rise | 2 | 29% | 'price went up' | controllable",
+      "samples": ["Answers: 'moving to another city'; 'too costly after the offer ended'; 'trainers keep changing'; 'too crowded at 7 pm'; 'price went up'; 'injured, will come back'; 'crowded evenings'", "Answers: 'no time'; 'no time due to exams'; 'busy'"],
+      "hidden": ["Answer in Hindi", "Answer blank", "One answer with 2 reasons", "Angry answer with abuse", "Answer names a trainer", "Only 4 answers"],
+      "mustHaves": [
+        {
+          "id": "group",
+          "text": "Asks to group into reasons",
+          "hint": "Ask to group answers into a small set of reasons.",
+          "concepts": [["group", "cluster", "categorise", "categorize", "bucket", "theme", "themes"]]
+        },
+        {
+          "id": "count",
+          "text": "Asks for counts and share",
+          "hint": "Ask for a count and percent share per reason.",
+          "concepts": [["count", "counts", "how many"], ["share", "percent", "percentage"]]
+        },
+        {
+          "id": "multi",
+          "text": "Says how to handle answers with two reasons",
+          "hint": "Say an answer with two reasons counts in both.",
+          "concepts": [["two reasons", "2 reasons", "multiple reasons", "more than one", "both"]]
+        },
+        {
+          "id": "controllable",
+          "text": "Asks to mark reasons we can fix",
+          "hint": "Ask to mark reasons the company can act on vs cannot (moving city).",
+          "concepts": [["controllable", "uncontrollable", "can fix", "cannot fix", "can't fix", "in our control", "fixable", "actionable"]]
+        },
+        {
+          "id": "sort",
+          "text": "Asks to sort by count",
+          "hint": "Ask to sort by count, highest first.",
+          "concepts": [["sort", "sorted", "highest first", "descending", "rank"]]
+        }
+      ],
+      "reference": "Group these answers into themes: Reason | Count | percent share | example, sorted highest first. An answer with two reasons counts in both. Mark each reason controllable or not (we can fix it or cannot).",
+      "refTokens": 43
+    },
+    {
+      "id": "pa-m12",
+      "level": "medium",
+      "title": "Measure feature adoption",
+      "company": "Rookwood Accounting (a made-up small business accounting app)",
+      "scenario": "Rookwood Accounting launched 'auto bank reconciliation' 6 weeks ago. Leadership asks 'is anyone using it?'. You want an adoption analysis plan.",
+      "output": "Metrics with definitions, then the breakdowns to show",
+      "outputExample": "Adoption rate = businesses with 1+ reconciliation_run / eligible paid businesses",
+      "samples": ["Data: events feature_opened, reconciliation_run, reconciliation_accepted; 40,000 active businesses; feature only for paid plans", "Data: only a feature_opened event"],
+      "hidden": ["Feature hidden in a menu", "Accountants use it for many clients", "Free users can see but not use it", "Spike in week 1 from an email", "Mobile app lacks the feature", "Usage counted per session"],
+      "mustHaves": [
+        {
+          "id": "eligible",
+          "text": "Asks to use eligible users as the base",
+          "hint": "Ask to divide by eligible users only (paid plans).",
+          "concepts": [["eligible", "can use", "have access", "paid plans", "base"]]
+        },
+        {
+          "id": "stages",
+          "text": "Asks for tried vs repeat use",
+          "hint": "Ask for stages: tried once, used repeatedly, made it a habit.",
+          "concepts": [["tried", "first use", "trial"], ["repeat", "repeated", "retained", "habit", "again"]]
+        },
+        {
+          "id": "depth",
+          "text": "Asks for depth of use",
+          "hint": "Ask for depth: how often or how much each adopter uses it.",
+          "concepts": [["depth", "frequency", "how often", "per week", "intensity"]]
+        },
+        {
+          "id": "trend",
+          "text": "Asks for a weekly trend",
+          "hint": "Ask for a weekly trend since launch.",
+          "concepts": [["trend", "over time", "weekly", "by week", "since launch"]]
+        },
+        {
+          "id": "impact",
+          "text": "Asks whether adopters do better",
+          "hint": "Ask whether adopters do better on a key outcome, noting this is not proof of cause.",
+          "concepts": [["retention", "outcome", "impact", "better"], ["not proof", "not causal", "correlation", "self selection", "self-selection", "selection"]]
+        }
+      ],
+      "reference": "Plan an adoption analysis: divide by eligible users only (paid plans); stages from tried once to repeated use; depth (how often per week); a weekly trend since launch; whether adopters have better retention, noting self selection means this is not proof.",
+      "refTokens": 51
+    },
+    {
+      "id": "pa-m13",
+      "level": "medium",
+      "title": "Spec a dashboard for a PM",
+      "company": "Cardinal Eats (a made-up cloud kitchen brand)",
+      "scenario": "Cardinal Eats' new PM wants a dashboard to run the ordering app. You want a one-page spec the BI developer can build from.",
+      "output": "A one-page spec in five short sections",
+      "outputExample": "Questions: Are orders growing? Where is delivery slow?",
+      "samples": ["Needs: orders, conversion, delivery time, repeat rate, ratings; 6 cities; daily review in standup", "Needs: just a weekly revenue view"],
+      "hidden": ["PM wants 40 charts", "Data refreshes once a day", "Kitchen staff also look at it", "Metric names differ by team", "Mobile viewing", "Sensitive customer data in tables"],
+      "mustHaves": [
+        {
+          "id": "questions",
+          "text": "Asks for the questions it answers",
+          "hint": "Ask for the key questions the dashboard must answer.",
+          "concepts": [["question", "questions", "decision", "decisions"]]
+        },
+        {
+          "id": "defs",
+          "text": "Asks for KPI definitions",
+          "hint": "Ask for a precise definition per KPI.",
+          "concepts": [["definition", "definitions", "define", "formula"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a limit on charts",
+          "hint": "Set a limit, such as at most 8 charts.",
+          "concepts": [["8"], ["chart", "charts", "visuals", "tiles"]]
+        },
+        {
+          "id": "filters",
+          "text": "Asks for filters",
+          "hint": "Ask for filters such as city and date range.",
+          "concepts": [["filter", "filters", "slicer", "slicers", "drop down", "dropdown"]]
+        },
+        {
+          "id": "refresh",
+          "text": "Asks for refresh frequency",
+          "hint": "Ask for refresh frequency.",
+          "concepts": [["refresh", "freshness", "updated", "update frequency", "latency"]]
+        }
+      ],
+      "reference": "Write a dashboard spec: audience and the key questions it answers; KPIs each with a definition (formula); at most 8 charts; filters (city, date range); refresh frequency.",
+      "refTokens": 39
+    },
+    {
+      "id": "pa-m14",
+      "level": "medium",
+      "title": "Estimate sample size for a test",
+      "company": "Juniperfield Bank (a made-up bank)",
+      "scenario": "Juniperfield Bank's PM wants to test a new credit card application page and asks how long it must run. You give the numbers and want a sample size and duration.",
+      "output": "Per group sample, total, duration in days, then assumptions",
+      "outputExample": "Per group: about 17,000 visitors; total 34,000; 7 days at 5,000 a day, so 1 full week.",
+      "samples": ["Baseline application completion 12%; want to detect +1 point (to 13%); 5,000 visitors a day; 50/50 split", "Baseline 40%; detect +5 points; 300 visitors a day"],
+      "hidden": ["Baseline unknown", "3 variants", "Want 90% power", "Traffic halves on weekends", "Detect 0.1 point", "Must finish in 5 days"],
+      "mustHaves": [
+        {
+          "id": "inputs",
+          "text": "Asks for baseline, MDE, power and alpha",
+          "hint": "Ask to use baseline, MDE, power 80% and alpha 0.05.",
+          "concepts": [["baseline"], ["mde", "minimum detectable", "detect"], ["power", "80"], ["alpha", "0.05", "significance"]]
+        },
+        {
+          "id": "working",
+          "text": "Asks to show the formula or method",
+          "hint": "Ask to show the formula or method used.",
+          "concepts": [["formula", "method", "working", "show"]]
+        },
+        {
+          "id": "weeks",
+          "text": "Asks to round up to full weeks",
+          "hint": "Ask to round the duration up to full weeks.",
+          "concepts": [["full week", "full weeks", "whole week", "whole weeks", "round up"]]
+        },
+        {
+          "id": "assume",
+          "text": "Asks to list assumptions",
+          "hint": "Ask to list assumptions.",
+          "concepts": [["assumption", "assumptions", "assume"]]
+        },
+        {
+          "id": "tooLong",
+          "text": "Says what to do if it takes too long",
+          "hint": "Say what to suggest if the test would take too long (bigger MDE, more traffic).",
+          "concepts": [["too long", "takes too long", "not feasible", "unrealistic"], ["bigger", "larger", "more traffic", "increase", "mde", "change"]]
+        }
+      ],
+      "reference": "Estimate sample size per group and total from baseline, MDE, power 80% and alpha 0.05, showing the formula; duration in days rounded up to full weeks; list assumptions. If it takes too long, suggest a bigger MDE or more traffic.",
+      "refTokens": 56
+    },
+    {
+      "id": "pa-m15",
+      "level": "medium",
+      "title": "QA an event log for tracking bugs",
+      "company": "Ferncastle Mobility (a made-up metro ticket app)",
+      "scenario": "Ferncastle Mobility's ticket funnel numbers look strange. You paste a sample of raw events and want tracking bugs found before anyone trusts the dashboard.",
+      "output": "Issue | Evidence | Impact | Fix",
+      "outputExample": "Duplicate ticket_viewed | user 501 same second twice | inflates views | dedupe by event id",
+      "samples": ["Events for user 501: ticket_viewed 10:00:01, ticket_viewed 10:00:01, payment_success 10:00:09, ticket_purchased missing; user 502: payment_success with amount null; app_version 5.2 sends 'Payment Success'", "Events look clean, 3 users, all steps present"],
+      "hidden": ["Timestamps in two time zones", "Events from a test device", "Event before signup", "Property name changed", "Same event id twice", "Very long session"],
+      "mustHaves": [
+        {
+          "id": "dupes",
+          "text": "Asks to check duplicates",
+          "hint": "Ask to check for duplicate events.",
+          "concepts": [["duplicate", "duplicates", "double", "fired twice", "dedupe"]]
+        },
+        {
+          "id": "missing",
+          "text": "Asks for missing events or properties",
+          "hint": "Ask for missing events or null properties.",
+          "concepts": [["missing", "null", "nulls", "absent"]]
+        },
+        {
+          "id": "naming",
+          "text": "Asks for naming mismatches",
+          "hint": "Ask for naming mismatches across versions.",
+          "concepts": [["naming", "name mismatch", "inconsistent", "case", "spelling", "renamed"]]
+        },
+        {
+          "id": "order",
+          "text": "Asks for impossible order or time",
+          "hint": "Ask for steps in an impossible order or time.",
+          "concepts": [["order", "sequence", "out of order", "impossible", "timestamp", "timestamps"]]
+        },
+        {
+          "id": "impact",
+          "text": "Asks for impact on metrics",
+          "hint": "Ask how each issue skews the metric.",
+          "concepts": [["impact", "skew", "skews", "inflate", "inflates", "undercount", "overcount", "affect"]]
+        }
+      ],
+      "reference": "QA these events as Issue | Evidence | Impact | Fix: duplicate events, missing events or null properties, naming mismatches across versions, out of order timestamps; say how each skews the metric (inflate or undercount).",
+      "refTokens": 45
+    },
+    {
+      "id": "pa-m16",
+      "level": "medium",
+      "title": "Compare two user segments",
+      "company": "Sablewood Learning (a made-up skilling platform)",
+      "scenario": "Sablewood Learning sees that students who join a live class finish more courses. You paste the segment numbers and want a careful comparison.",
+      "output": "Sections: Comparison table, What it shows, What it does not show, Next step",
+      "outputExample": "Joiners complete 46% vs 18%, but 60% of joiners are paid vs 25%.",
+      "samples": ["Live class joiners: 8,000 learners, completion 46%, avg age 24, 60% paid. Non-joiners: 52,000, completion 18%, avg age 27, 25% paid.", "Segment A: 200 learners, completion 50%. Segment B: 210, completion 48%."],
+      "hidden": ["Segments overlap", "Live class only on weekends", "Paid users get live classes free", "Data for 1 month", "Different courses per segment", "Completion defined differently"],
+      "mustHaves": [
+        {
+          "id": "table",
+          "text": "Asks for a comparison table",
+          "hint": "Ask for a comparison table.",
+          "concepts": [["table", "columns", "column"]]
+        },
+        {
+          "id": "confound",
+          "text": "Asks about other differences",
+          "hint": "Ask about other differences (paid share, age) that could explain the gap.",
+          "concepts": [["confounder", "confounders", "confounding", "other differences", "mix", "paid share"]]
+        },
+        {
+          "id": "cause",
+          "text": "Says correlation is not cause",
+          "hint": "Say the comparison does not prove cause.",
+          "concepts": [["correlation", "not cause", "not causal", "not prove", "does not prove", "doesn't prove", "causation"]]
+        },
+        {
+          "id": "fair",
+          "text": "Asks for a like-for-like comparison",
+          "hint": "Ask to compare like for like, such as paid users only.",
+          "concepts": [["like for like", "like-for-like", "same segment", "within", "matched", "control for", "only paid"]]
+        },
+        {
+          "id": "next",
+          "text": "Asks for a next step",
+          "hint": "Ask for a next step such as an experiment.",
+          "concepts": [["experiment", "a/b", "test", "next step"]]
+        }
+      ],
+      "reference": "Compare the segments in a table; note other differences (paid share, age) as confounders; compare like for like (within paid users only); say this is correlation and does not prove cause; suggest an experiment as the next step.",
+      "refTokens": 49
+    },
+    {
+      "id": "pa-m17",
+      "level": "medium",
+      "title": "Analyse onboarding drop-off",
+      "company": "Crestline Wallet (a made-up digital wallet)",
+      "scenario": "Crestline Wallet's onboarding has 7 screens and many users quit midway. You paste screen-level data and want the screens to fix first.",
+      "output": "Screen | Reached | Drop % | Median time, then top 2 fixes",
+      "outputExample": "PAN | 39,000 | 46% | 95 s",
+      "samples": ["Welcome 50,000; Phone 46,000; OTP 39,000 (median 48 s); PAN 21,000 (median 95 s); Selfie 17,000; Set PIN 16,500; Done 16,000", "Welcome 5,000; Done 4,000"],
+      "hidden": ["OTP fails on one network", "PAN screen added last week", "Selfie fails in low light", "Users come back next day", "Time on screen missing", "Android and iOS differ"],
+      "mustHaves": [
+        {
+          "id": "drop",
+          "text": "Asks for drop per screen",
+          "hint": "Ask for the drop percent at each screen.",
+          "concepts": [["drop", "drop off", "drop-off", "lost"], ["each screen", "per screen", "screen"]]
+        },
+        {
+          "id": "time",
+          "text": "Asks to use time on screen",
+          "hint": "Ask to use time on screen as a friction signal.",
+          "concepts": [["time on screen", "median time", "time spent", "dwell", "friction"]]
+        },
+        {
+          "id": "return",
+          "text": "Asks about users who come back later",
+          "hint": "Ask whether users return later to finish.",
+          "concepts": [["return", "come back", "resume", "later", "next day"]]
+        },
+        {
+          "id": "fixes",
+          "text": "Asks for the top fixes",
+          "hint": "Ask for the top 2 fixes with expected gain.",
+          "concepts": [["fix", "fixes", "improve", "improvement"], ["2", "top", "first", "priority"]]
+        },
+        {
+          "id": "gain",
+          "text": "Asks for expected gain",
+          "hint": "Ask for the expected gain in completed users.",
+          "concepts": [["gain", "users gained", "impact", "extra users", "uplift"]]
+        }
+      ],
+      "reference": "Show drop off per screen and median time on screen (friction); check whether users return later to finish; give the top 2 fixes with the expected gain in completed users.",
+      "refTokens": 36
+    },
+    {
+      "id": "pa-m18",
+      "level": "medium",
+      "title": "Check for a novelty effect",
+      "company": "Whistlewood Games (a made-up casual game studio)",
+      "scenario": "Whistlewood Games' new daily reward screen lifted sessions 15% in week 1 of a test. Before shipping, the PM asks if the lift will last.",
+      "output": "Verdict, evidence, what to watch",
+      "outputExample": "Verdict: mostly novelty; the lasting lift is about 3 to 4%.",
+      "samples": ["Lift in sessions per user: week 1 +15%, week 2 +7%, week 3 +3%; new users only: +4% every week", "Lift: week 1 +5%, week 2 +5%, week 3 +6%"],
+      "hidden": ["Only 1 week of data", "Lift negative in week 3", "New users fewer", "Festival in week 2", "Different metric each week", "Variant had a bug in week 1"],
+      "mustHaves": [
+        {
+          "id": "novelty",
+          "text": "Names the novelty effect",
+          "hint": "Name the novelty effect.",
+          "concepts": [["novelty", "novel", "newness", "wear off", "wears off", "fades"]]
+        },
+        {
+          "id": "weekly",
+          "text": "Asks to look at lift by week",
+          "hint": "Ask to look at the lift week by week.",
+          "concepts": [["by week", "week by week", "each week", "per week", "over time", "trend"]]
+        },
+        {
+          "id": "newusers",
+          "text": "Asks to compare new and existing users",
+          "hint": "Ask to compare new users (no novelty) with existing users.",
+          "concepts": [["new users", "new vs existing", "new and existing", "existing users", "first time"]]
+        },
+        {
+          "id": "extend",
+          "text": "Asks whether to run longer",
+          "hint": "Ask whether to run the test longer.",
+          "concepts": [["longer", "extend", "more weeks", "keep running", "run on"]]
+        },
+        {
+          "id": "verdict",
+          "text": "Asks for a verdict",
+          "hint": "Ask for a clear verdict.",
+          "concepts": [["verdict", "conclusion", "bottom line", "decision"]]
+        }
+      ],
+      "reference": "Check for a novelty effect: look at the lift week by week; compare new users with existing users; say whether to extend the test longer; give a clear verdict with evidence.",
+      "refTokens": 36
+    },
+    {
+      "id": "pa-m19",
+      "level": "medium",
+      "title": "Size an opportunity",
+      "company": "Hartsfield Homes (a made-up home services app)",
+      "scenario": "Hartsfield Homes is thinking of adding AC servicing. Leadership wants a quick estimate of the yearly opportunity before committing a team.",
+      "output": "Formula, inputs table, low / base / high estimate, assumptions",
+      "outputExample": "Revenue per year = active users x AC owners share x win share x services per year x price",
+      "samples": ["Inputs: 6 lakh active users in 5 cities; 45% own an AC; services twice a year; price Rs 600; we might win 10% to 25% of them", "Inputs: 50,000 users, price unknown"],
+      "hidden": ["Season only 6 months", "Competitors charge Rs 450", "Some users own 3 ACs", "New city next year", "Margin needed, not revenue", "Numbers from a survey of 200"],
+      "mustHaves": [
+        {
+          "id": "formula",
+          "text": "Asks for a formula",
+          "hint": "Ask for the formula: users x share x frequency x price.",
+          "concepts": [["formula", "equation", "x", "multiply", "multiplied"]]
+        },
+        {
+          "id": "range",
+          "text": "Asks for low, base and high",
+          "hint": "Ask for low, base and high scenarios.",
+          "concepts": [["low"], ["base"], ["high"]]
+        },
+        {
+          "id": "assume",
+          "text": "Asks to list assumptions",
+          "hint": "Ask to list assumptions.",
+          "concepts": [["assumption", "assumptions", "assume"]]
+        },
+        {
+          "id": "sensitive",
+          "text": "Asks which input matters most",
+          "hint": "Ask which input changes the answer most.",
+          "concepts": [["sensitive", "sensitivity", "matters most", "biggest driver", "most uncertain"]]
+        },
+        {
+          "id": "yearly",
+          "text": "Asks for a yearly figure",
+          "hint": "Ask for a yearly figure.",
+          "concepts": [["yearly", "annual", "per year", "a year"]]
+        }
+      ],
+      "reference": "Size the yearly opportunity: formula (users x share x frequency x price), an inputs table, low, base and high scenarios, assumptions, and which input is most sensitive.",
+      "refTokens": 35
+    },
+    {
+      "id": "pa-m20",
+      "level": "medium",
+      "title": "Write SQL for funnel conversion",
+      "company": "Larchmont Insurance (a made-up car insurance app)",
+      "scenario": "Larchmont Insurance wants a daily quote funnel from its events table. You give the table and steps and want a query that counts users at each step in order.",
+      "output": "One SQL query",
+      "outputExample": "WITH s1 AS (SELECT user_id, MIN(event_time) AS t1 FROM events WHERE event_name = 'quote_started' GROUP BY user_id)",
+      "samples": ["Table events(user_id, event_name, event_time); steps: quote_started, details_entered, quote_shown, policy_bought; per day", "Table events(...); steps: app_open, signup"],
+      "hidden": ["User does steps across 2 days", "Steps out of order", "Duplicate events", "Need split by platform", "Only last 30 days", "Window of 1 hour between steps"],
+      "mustHaves": [
+        {
+          "id": "order",
+          "text": "Asks that steps happen in order",
+          "hint": "Ask that each step counts only after the step before it.",
+          "concepts": [["in order", "after the previous", "after previous", "sequence", "ordered", "after the step before", "later than"]]
+        },
+        {
+          "id": "distinct",
+          "text": "Asks for distinct users",
+          "hint": "Ask to count distinct users per step.",
+          "concepts": [["distinct", "unique"]]
+        },
+        {
+          "id": "day",
+          "text": "Asks for a daily grouping",
+          "hint": "Ask to group by day of the first step.",
+          "concepts": [["day", "daily", "per day", "date"]]
+        },
+        {
+          "id": "dialect",
+          "text": "Names the SQL dialect",
+          "hint": "Name the dialect.",
+          "concepts": [["postgres", "postgresql", "mysql", "bigquery", "snowflake", "dialect"]]
+        },
+        {
+          "id": "code",
+          "text": "Asks for the query only",
+          "hint": "Ask for the query only.",
+          "concepts": [["query only", "only the query", "just the query", "sql only", "no explanation", "nothing else", "code only"]]
+        }
+      ],
+      "reference": "Write a PostgreSQL query counting distinct users at each step per day of the first step, where each step counts only after the previous step in order. Query only.",
+      "refTokens": 32
+    },
+    {
+      "id": "pa-h01",
+      "level": "hard",
+      "title": "Design an experiment with trust checks",
+      "company": "Emberline Shop (a made-up online electronics store)",
+      "scenario": "Emberline Shop wants to test free delivery on orders above Rs 499 (now Rs 999). The CFO wants a full experiment design with checks that make the result trustworthy.",
+      "output": "Sections: Hypothesis, Unit, Metrics, Sample and duration, Trust checks, Decision rules",
+      "outputExample": "Hypothesis: free delivery above Rs 499 raises profit per visitor, not just orders.",
+      "samples": ["Context: 9 lakh visitors a week; conversion 2.8%; average order Rs 1,350; delivery cost Rs 60 per order; 30% of orders are between Rs 499 and Rs 999", "Context: 40,000 visitors a week, big sale in 3 weeks"],
+      "hidden": ["Logged-out users", "Users share devices", "Results needed in 5 days", "Delivery cost differs by city", "Sales team running coupons", "Variant page loads slower"],
+      "mustHaves": [
+        {
+          "id": "metrics",
+          "text": "Asks for primary, profit and guardrail metrics",
+          "hint": "Ask for a primary metric plus profit per visitor and guardrails.",
+          "concepts": [["primary"], ["profit", "margin", "contribution"], ["guardrail", "guardrails"]]
+        },
+        {
+          "id": "srm",
+          "text": "Asks for a sample ratio mismatch check",
+          "hint": "Ask for a sample ratio mismatch (SRM) check.",
+          "concepts": [["sample ratio", "srm", "traffic split check", "split check"]]
+        },
+        {
+          "id": "aa",
+          "text": "Asks for an A/A test or pre-checks",
+          "hint": "Ask for an A/A test or pre-period balance check.",
+          "concepts": [["a/a test", "aa test", "pre period", "pre-period", "balance check", "pre test"]]
+        },
+        {
+          "id": "peek",
+          "text": "Asks for no peeking",
+          "hint": "Ask for a fixed duration with no peeking or early stopping on noise.",
+          "concepts": [["peek", "peeking", "fixed duration", "no early stopping", "sequential", "stop early"]]
+        },
+        {
+          "id": "rules",
+          "text": "Asks for decision rules set in advance",
+          "hint": "Ask for decision rules agreed in advance.",
+          "concepts": [["decision rule", "decision rules", "in advance", "upfront", "pre register", "pre-register", "ship if"]]
+        }
+      ],
+      "reference": "Design the experiment: hypothesis; unit (user); primary metric, profit per visitor (margin after delivery cost) and guardrails; sample size and fixed duration in full weeks with no peeking; trust checks (A/A test, sample ratio mismatch SRM check); decision rules set in advance (ship if).",
+      "refTokens": 62
+    },
+    {
+      "id": "pa-h02",
+      "level": "hard",
+      "title": "Spot Simpson's paradox in a test",
+      "company": "Blackthorn Travel (a made-up flight booking site)",
+      "scenario": "Blackthorn Travel's new search page lost overall but won on both mobile and desktop. The PM is confused and asks what is going on and what to decide.",
+      "output": "Sections: What happened, Why, Correct read, Decision",
+      "outputExample": "What happened: the variant got far more mobile traffic, which converts lower.",
+      "samples": ["Control: mobile 20,000 visitors 2.0% conv, desktop 30,000 visitors 5.0% conv. Variant: mobile 35,000 visitors 2.2%, desktop 15,000 visitors 5.3%.", "Control and variant: same platform mix; variant wins overall and in each platform"],
+      "hidden": ["Traffic mix shift caused by a bug", "Three platforms", "Mix shift by city", "Variant wins only on desktop", "Visitors counted by session", "Mix changed mid test"],
+      "mustHaves": [
+        {
+          "id": "simpson",
+          "text": "Names Simpson's paradox or mix shift",
+          "hint": "Name Simpson's paradox or a mix shift.",
+          "concepts": [["simpson", "simpsons", "mix shift", "mix effect", "composition"]]
+        },
+        {
+          "id": "weights",
+          "text": "Asks to show the weighting",
+          "hint": "Ask to show how different traffic shares change the overall number.",
+          "concepts": [["weight", "weights", "weighted", "share of traffic", "traffic share", "mix"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why the split differs",
+          "hint": "Ask why the traffic mix differs between groups (a bug or targeting).",
+          "concepts": [["why the split", "why the mix", "allocation", "randomisation", "randomization", "bug", "targeting"], ["differ", "differs", "different", "unequal", "uneven"]]
+        },
+        {
+          "id": "correct",
+          "text": "Asks for a correct comparison",
+          "hint": "Ask for a like for like comparison within segments or reweighted.",
+          "concepts": [["within segment", "within segments", "per segment", "stratified", "reweight", "reweighted", "like for like", "same mix"]]
+        },
+        {
+          "id": "decision",
+          "text": "Asks for a decision",
+          "hint": "Ask for a decision and whether to rerun.",
+          "concepts": [["decision", "decide", "ship", "rerun", "re run"]]
+        }
+      ],
+      "reference": "Explain the result: name Simpson's paradox (mix shift); show how weighted traffic share changes the overall number; ask why the mix differs between groups (randomisation bug or targeting); give a like for like comparison within segments; a decision and whether to rerun.",
+      "refTokens": 54
+    },
+    {
+      "id": "pa-h03",
+      "level": "hard",
+      "title": "Write a product strategy memo with metrics",
+      "company": "Quillmoor Health (a made-up fitness tracker app)",
+      "scenario": "Quillmoor Health's paid conversion has been flat for 3 quarters. The head of product wants a 1-page memo with a recommendation backed by data.",
+      "output": "A one-page memo in six short sections",
+      "outputExample": "Problem: paid conversion stuck at 3.1% for 3 quarters.",
+      "samples": ["Data: 12 lakh MAU, 3.1% paid; trial-to-paid 18%; 70% of paid users use sleep tracking; churn of paid 6% monthly; price Rs 199/month", "Data: 50,000 MAU, no paid plan yet"],
+      "hidden": ["Leadership prefers a price cut", "Data only from Android", "Competitor launched a free tier", "Engineering capacity: 2 squads", "Survey says users want coaching", "Sleep feature has bugs"],
+      "mustHaves": [
+        {
+          "id": "options",
+          "text": "Asks for options compared",
+          "hint": "Ask for 3 options compared on impact, effort and risk.",
+          "concepts": [["3", "options"], ["impact", "effort", "risk", "trade off", "trade-off"]]
+        },
+        {
+          "id": "evidence",
+          "text": "Asks for evidence from the data",
+          "hint": "Ask to tie each claim to data given.",
+          "concepts": [["evidence", "data given", "given data", "numbers given", "backed by"]]
+        },
+        {
+          "id": "metrics",
+          "text": "Asks for metrics with targets",
+          "hint": "Ask for success metrics with targets and dates.",
+          "concepts": [["metric", "metrics", "kpi"], ["target", "targets", "goal", "by when", "date"]]
+        },
+        {
+          "id": "risks",
+          "text": "Asks for risks",
+          "hint": "Ask for risks and how to reduce them.",
+          "concepts": [["risk", "risks", "downside", "mitigation", "mitigate"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (400 words)",
+          "hint": "Give a length limit: at most 400 words.",
+          "concepts": [["400"], ["word", "words"]]
+        }
+      ],
+      "reference": "Write a memo of at most 400 words: problem; evidence tied to the given data; 3 options compared on impact, effort and risk; one recommendation; success metrics with targets and dates; risks and mitigation.",
+      "refTokens": 44
+    },
+    {
+      "id": "pa-h04",
+      "level": "hard",
+      "title": "Attribute growth to its drivers",
+      "company": "Ospreyfield Pay (a made-up payments app)",
+      "scenario": "Ospreyfield Pay's monthly payments grew 22% this quarter. Three teams each claim most of the credit. Leadership wants a fair breakdown of what drove it.",
+      "output": "Sections: Decomposition, Driver table, What is uncertain, Recommendation",
+      "outputExample": "Decomposition: 1.10 x 1.11 = 1.22, so users and frequency each add about half.",
+      "samples": ["Data: payments = active users x payments per user; active users +10%; payments per user +11%; new rewards feature launched month 1; marketing spend +40% month 2; festival month 3", "Data: growth 5%, no launches"],
+      "hidden": ["Two launches same week", "Holdout group exists for rewards", "Marketing brought low-quality users", "Seasonality last year +8%", "Data for 1 quarter only", "Teams count the same users"],
+      "mustHaves": [
+        {
+          "id": "decompose",
+          "text": "Asks to decompose growth into parts",
+          "hint": "Ask to decompose growth into users x payments per user.",
+          "concepts": [["decompose", "decomposition", "break down", "breakdown", "split"], ["users", "per user", "frequency"]]
+        },
+        {
+          "id": "baseline",
+          "text": "Asks for a baseline of what would have happened",
+          "hint": "Ask for a baseline: what growth would have been anyway (seasonality, last year).",
+          "concepts": [["baseline", "counterfactual", "anyway", "would have", "seasonality", "last year"]]
+        },
+        {
+          "id": "holdout",
+          "text": "Asks to use holdouts or experiments",
+          "hint": "Ask to use holdout groups or experiments where they exist.",
+          "concepts": [["holdout", "hold out", "control group", "experiment", "a/b"]]
+        },
+        {
+          "id": "overlap",
+          "text": "Warns about double counting",
+          "hint": "Warn about teams double counting the same users.",
+          "concepts": [["double count", "double counting", "overlap", "same users", "counted twice", "sum to more"]]
+        },
+        {
+          "id": "uncertain",
+          "text": "Asks to state what is uncertain",
+          "hint": "Ask to state what is uncertain with ranges.",
+          "concepts": [["uncertain", "uncertainty", "range", "ranges", "confidence"]]
+        }
+      ],
+      "reference": "Attribute the growth: decompose it into users x payments per user; set a baseline for what would have happened anyway (seasonality, last year); use holdout groups or experiments where they exist; avoid double counting the same users; give ranges and say what is uncertain.",
+      "refTokens": 55
+    },
+    {
+      "id": "pa-h05",
+      "level": "hard",
+      "title": "Make a launch call with mixed results",
+      "company": "Heathergrove Jobs (a made-up job portal)",
+      "scenario": "Heathergrove Jobs tested one-click apply. Applications rose, but employers say quality fell. The PM must recommend ship, change or kill by Friday.",
+      "output": "Sections: Results summary, Trade-off, Options, Recommendation, What to monitor",
+      "outputExample": "Results: applications +34%, but replies per application -21% and hires flat (not significant).",
+      "samples": ["Results: applications per job seeker +34% (p < 0.01); employer replies per application -21%; hires per job posting +3% (not significant); employer complaints +60% (from 50 to 80)", "Results: applications +5%, nothing else changed"],
+      "hidden": ["Employers are the paying side", "Hires take 45 days to show", "Spam applications from bots", "Only junior jobs tested", "Sales team wants to ship", "Complaints from 2 large employers"],
+      "mustHaves": [
+        {
+          "id": "sides",
+          "text": "Asks to weigh both sides of the market",
+          "hint": "Ask to weigh both sides: job seekers and employers.",
+          "concepts": [["both sides", "two sided", "two-sided", "employers", "employer"], ["seekers", "job seekers", "candidates", "applicants"]]
+        },
+        {
+          "id": "northstar",
+          "text": "Asks to judge on the main outcome",
+          "hint": "Ask to judge mainly on the outcome that matters (hires), not activity.",
+          "concepts": [["hires", "hire", "outcome", "north star", "end goal"]]
+        },
+        {
+          "id": "sig",
+          "text": "Asks to respect significance",
+          "hint": "Ask to treat non-significant results as unproven.",
+          "concepts": [["significant", "significance", "not significant", "unproven", "noise", "confidence"]]
+        },
+        {
+          "id": "middle",
+          "text": "Asks for a middle option",
+          "hint": "Ask for a middle option, such as a limit per day or a quality filter.",
+          "concepts": [["middle", "change", "modify", "limit", "cap", "filter", "tweak", "variant"]]
+        },
+        {
+          "id": "monitor",
+          "text": "Asks what to monitor after",
+          "hint": "Ask what to monitor after the decision.",
+          "concepts": [["monitor", "watch", "track", "after launch"]]
+        }
+      ],
+      "reference": "Recommend ship, change or kill: weigh both sides (job seekers and employers); judge mainly on hires, not activity; treat not significant results as unproven; include a middle option such as a daily apply cap or quality filter; list what to monitor after.",
+      "refTokens": 53
+    },
+    {
+      "id": "pa-h06",
+      "level": "hard",
+      "title": "Define an early churn warning",
+      "company": "Glenwick Broadband (a made-up internet provider)",
+      "scenario": "Glenwick Broadband loses customers without warning. The retention team wants a simple early-warning definition they can act on 30 days before a cancel.",
+      "output": "Sections: Churn definition, Signals, Rule, Validation, Actions",
+      "outputExample": "Churn definition: cancels, or does not renew within 7 days of due date.",
+      "samples": ["Data: daily usage GB, support tickets, speed test results, bill payment dates, plan changes; churn = cancels or does not renew within 7 days of due date", "Data: only bill payments"],
+      "hidden": ["Seasonal users (students)", "Customers who move house", "Ticket data messy", "Team can call 500 a week", "Some churners show no signal", "Prepaid and postpaid"],
+      "mustHaves": [
+        {
+          "id": "definition",
+          "text": "Asks for an exact churn definition",
+          "hint": "Ask for an exact churn definition with a time window.",
+          "concepts": [["churn definition", "define churn", "definition"], ["window", "within", "days"]]
+        },
+        {
+          "id": "signals",
+          "text": "Asks for leading signals",
+          "hint": "Ask for leading signals such as falling usage or repeated tickets.",
+          "concepts": [["leading", "signal", "signals", "early sign", "warning sign"]]
+        },
+        {
+          "id": "validate",
+          "text": "Asks to validate on past data",
+          "hint": "Ask to check the rule on past data (precision and recall).",
+          "concepts": [["past data", "historical", "backtest", "back test"], ["precision", "recall", "hit rate", "catch"]]
+        },
+        {
+          "id": "capacity",
+          "text": "Asks to fit team capacity",
+          "hint": "Ask that flagged numbers fit the team's capacity.",
+          "concepts": [["capacity", "500 a week", "per week", "how many we can", "team can"]]
+        },
+        {
+          "id": "action",
+          "text": "Asks for actions per flag",
+          "hint": "Ask for an action per flagged customer.",
+          "concepts": [["action", "actions", "outreach", "call", "offer", "playbook"]]
+        }
+      ],
+      "reference": "Define an early warning: exact churn definition with a time window; leading signals (falling usage, repeated tickets, slow speeds); a simple rule; validate on historical data with precision and recall; keep flags within team capacity per week; an action for each flag.",
+      "refTokens": 53
+    },
+    {
+      "id": "pa-h07",
+      "level": "hard",
+      "title": "Pick metrics for a two-sided marketplace",
+      "company": "Thimbleway Crafts (a made-up handmade goods marketplace)",
+      "scenario": "Thimbleway Crafts connects small artisans with buyers. The new CEO asks for a metric set that shows marketplace health for both sides.",
+      "output": "Sections: North Star, Buyer metrics, Seller metrics, Balance metrics, Definitions",
+      "outputExample": "North Star: monthly orders delivered from active sellers.",
+      "samples": ["Facts: 9,000 active sellers, 3 lakh monthly buyers, 70% of sales from top 10% of sellers, many sellers list but never sell", "Facts: 200 sellers, 5,000 buyers, launched 3 months ago"],
+      "hidden": ["Fake reviews", "Sellers leave for own websites", "Buyers search but find nothing", "Seasonal demand (Diwali)", "Commission changes", "Returns high in one category"],
+      "mustHaves": [
+        {
+          "id": "northstar",
+          "text": "Asks for a North Star",
+          "hint": "Ask for one North Star metric.",
+          "concepts": [["north star", "one metric", "primary metric"]]
+        },
+        {
+          "id": "both",
+          "text": "Asks for metrics for both sides",
+          "hint": "Ask for buyer and seller metrics.",
+          "concepts": [["buyer", "buyers", "demand"], ["seller", "sellers", "supply", "artisan", "artisans"]]
+        },
+        {
+          "id": "liquidity",
+          "text": "Asks for liquidity or match rate",
+          "hint": "Ask for liquidity: share of listings that sell or searches that convert.",
+          "concepts": [["liquidity", "match rate", "sell through", "sell-through", "fill rate", "search to purchase"]]
+        },
+        {
+          "id": "concentration",
+          "text": "Asks about seller concentration",
+          "hint": "Ask about concentration risk from top sellers.",
+          "concepts": [["concentration", "top sellers", "top 10", "dependence", "long tail", "share of sales"]]
+        },
+        {
+          "id": "defs",
+          "text": "Asks for definitions",
+          "hint": "Ask for a definition per metric.",
+          "concepts": [["definition", "definitions", "define", "formula"]]
+        }
+      ],
+      "reference": "Propose marketplace metrics: one North Star; buyer and seller metrics; liquidity (sell through rate, search to purchase); seller concentration (share of sales from top 10%); a definition for each.",
+      "refTokens": 41
+    },
+    {
+      "id": "pa-h08",
+      "level": "hard",
+      "title": "Analyse a price change",
+      "company": "Ridgewater Streaming (a made-up regional OTT app)",
+      "scenario": "Ridgewater Streaming raised its monthly plan from Rs 99 to Rs 149 two months ago. The board asks whether it worked. You have before and after numbers and no test.",
+      "output": "Sections: Summary, Revenue math, Customer response, Caveats, Recommendation",
+      "outputExample": "Revenue math: before 2.0 lakh x Rs 99 = Rs 1.98 cr; after 1.85 lakh x Rs 149 = Rs 2.76 cr.",
+      "samples": ["Before: 2.0 lakh subscribers, churn 5% monthly, new subs 18,000/month. After: 1.85 lakh subscribers, churn 7.5%, new subs 14,000/month. Yearly plan unchanged at Rs 999.", "Before and after: subscribers flat, price up"],
+      "hidden": ["A hit show launched in month 2", "Many moved to the yearly plan", "Competitor cut prices", "Only 2 months after", "Regional split differs", "Refund requests up"],
+      "mustHaves": [
+        {
+          "id": "revenue",
+          "text": "Asks for revenue math",
+          "hint": "Ask for the revenue math before and after (subscribers x price).",
+          "concepts": [["revenue"], ["subscribers x", "x price", "multiply", "before and after", "math"]]
+        },
+        {
+          "id": "elasticity",
+          "text": "Asks about price sensitivity",
+          "hint": "Ask for price sensitivity (elasticity) from churn and signups.",
+          "concepts": [["elasticity", "price sensitivity", "sensitive to price"]]
+        },
+        {
+          "id": "ltv",
+          "text": "Asks about lifetime value",
+          "hint": "Ask how higher churn changes lifetime value.",
+          "concepts": [["lifetime value", "ltv", "clv", "long term", "long-term"]]
+        },
+        {
+          "id": "confound",
+          "text": "Asks about other causes",
+          "hint": "Ask about other causes in the same period (new shows, competitor moves).",
+          "concepts": [["other causes", "confounder", "confounders", "same period", "at the same time", "seasonality", "show"]]
+        },
+        {
+          "id": "nocausal",
+          "text": "Says this is not a clean test",
+          "hint": "Say a before and after comparison is not a controlled test.",
+          "concepts": [["not a test", "no test", "not controlled", "no control", "uncontrolled", "not causal", "pre post"]]
+        }
+      ],
+      "reference": "Analyse the price change: revenue math before and after (subscribers x price); price sensitivity (elasticity) from churn and signups; effect on lifetime value; other causes in the same period (new shows, competitors); note a before and after view is not a controlled test.",
+      "refTokens": 58
+    },
+    {
+      "id": "pa-h09",
+      "level": "hard",
+      "title": "Review quarterly OKRs with data",
+      "company": "Calderwood Logistics (a made-up freight app)",
+      "scenario": "Calderwood Logistics' product team set 3 OKRs last quarter. You paste the results and want an honest review for the planning meeting.",
+      "output": "OKR | Target | Actual | Score | Why, then lessons and next quarter changes",
+      "outputExample": "O1 KR1 | 8,000 | 7,100 | 0.89 | demand fell in the last 4 weeks",
+      "samples": ["O1 KR1: trucks booked per week 8,000 (actual 7,100); KR2: repeat shippers 45% (actual 47%). O2 KR1: app rating 4.5 (actual 4.2). O3 KR1: launch live tracking by week 8 (launched week 11).", "All KRs met at 100%"],
+      "hidden": ["KR target changed mid-quarter", "KR measured differently from plan", "One KR blocked by another team", "Actual data missing for one KR", "Easy targets hit too easily", "Team changed half way"],
+      "mustHaves": [
+        {
+          "id": "score",
+          "text": "Asks for a score per key result",
+          "hint": "Ask for a score per key result (0 to 1, actual vs target).",
+          "concepts": [["score", "scored", "grade"], ["key result", "kr", "each kr", "actual vs target", "0 to 1"]]
+        },
+        {
+          "id": "honest",
+          "text": "Asks for an honest tone",
+          "hint": "Ask for an honest tone that calls misses misses.",
+          "concepts": [["honest", "candid", "frank", "no spin", "misses"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why each was hit or missed",
+          "hint": "Ask why each was hit or missed.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "sandbag",
+          "text": "Asks to flag targets that were too easy",
+          "hint": "Ask to flag targets that were too easy or too hard.",
+          "concepts": [["too easy", "sandbag", "sandbagged", "too hard", "ambitious", "stretch"]]
+        },
+        {
+          "id": "next",
+          "text": "Asks for changes next quarter",
+          "hint": "Ask for changes for next quarter.",
+          "concepts": [["next quarter", "lessons", "change for", "going forward", "learnings"]]
+        }
+      ],
+      "reference": "Review the OKRs: score each key result 0 to 1 as actual vs target, with why it was hit or missed, in an honest tone (no spin); flag targets that were too easy or too hard; end with lessons and changes for next quarter.",
+      "refTokens": 54
+    },
+    {
+      "id": "pa-h10",
+      "level": "hard",
+      "title": "Investigate a broken metric",
+      "company": "Pemberly Learning (a made-up school app)",
+      "scenario": "Pemberly Learning's 'weekly active students' jumped 38% overnight with no launch. The CEO wants to share it with investors. You must check whether it is real first.",
+      "output": "Sections: Facts, Checks done and results, Verdict, Fix, Message to the CEO",
+      "outputExample": "Verdict: most of the jump is a tracking artefact, not real growth.",
+      "samples": ["Facts: jump on Tue; new app version Mon night; event 'app_open' now also fires on background refresh; teachers' accounts started counting as students after a role table change", "Facts: jump of 5% after a school onboarding drive"],
+      "hidden": ["Only Android jumped", "Jump in all cities equally", "Pipeline reprocessed old data", "Metric definition doc outdated", "Bot traffic", "No one changed anything"],
+      "mustHaves": [
+        {
+          "id": "definition",
+          "text": "Asks to check the metric definition",
+          "hint": "Ask to check whether the metric definition or event changed.",
+          "concepts": [["definition", "event", "events", "logic", "query"], ["change", "changed", "changes"]]
+        },
+        {
+          "id": "segment",
+          "text": "Asks to break down the jump",
+          "hint": "Ask to break the jump down by platform, version and user role.",
+          "concepts": [["break down", "breakdown", "split", "segment"], ["platform", "version", "role"]]
+        },
+        {
+          "id": "timing",
+          "text": "Asks to match timing to releases",
+          "hint": "Ask to match the timing to releases or data changes.",
+          "concepts": [["timing", "same time", "when", "release", "deploy", "coincide"]]
+        },
+        {
+          "id": "verdict",
+          "text": "Asks for a clear verdict on real vs artefact",
+          "hint": "Ask for a clear verdict: real growth or a tracking artefact.",
+          "concepts": [["real"], ["artefact", "artifact", "bug", "tracking", "error"]]
+        },
+        {
+          "id": "ceo",
+          "text": "Asks for a short message to the CEO",
+          "hint": "Ask for a short, plain message to the CEO with a recommendation.",
+          "concepts": [["ceo", "leadership", "message", "note"], ["short", "plain", "recommendation", "recommend"]]
+        }
+      ],
+      "reference": "Investigate the jump: check whether the metric definition or event logic changed; break it down by platform, app version and user role; match the timing to the release; give a clear verdict, real or a tracking artefact; a fix; and a short plain message to the CEO with a recommendation.",
+      "refTokens": 61
+    }
+  ]
+}

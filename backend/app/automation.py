@@ -246,9 +246,25 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.contests import rating as contest_rating
 
         done["contest_ratings"] = await contest_rating.catch_up(db)  # C3 fallback: final contests not rated yet
+        from app.college import readiness as college_readiness
+
+        done["readiness_snapshots"] = await college_readiness.daily_if_due(db)  # Plan C: once a day, heavy, capped
+        from app.college import atrisk as college_atrisk
+
+        done["readiness_reminders"] = await college_atrisk.send_queued(db, mailer or get_mailer())  # C3: from 9 AM
+        from app.college import reports as college_reports
+
+        done["readiness_weekly"] = await college_reports.weekly_if_due(db, mailer or get_mailer())  # C5: Mondays 9 AM
+        from app.college import testhall as college_test_hall
+
+        done["test_hall_submitted"] = await college_test_hall.pass_(db)  # PR T: auto-submit at the deadline
         from app.setup import checklist as setup_checklist
 
         done["setup_reminders"] = await setup_checklist.remind(db, mailer or get_mailer())  # P2: ≤ 1 a week, capped
+        from app.college import bulk_invite as college_bulk_invite
+
+        bulk = await college_bulk_invite.run(db, mailer or get_mailer())  # queued invites, one reminder, not at night
+        done.update({f"bulk_invite_{k}": v for k, v in bulk.items()})
         from app.setup import teams as setup_teams
 
         done["setup_team_reminders"] = await setup_teams.remind(db, mailer or get_mailer())  # P3: companies, colleges

@@ -1,0 +1,2257 @@
+{
+  "role": "data-analyst",
+  "title": "Data Analyst",
+  "line": "Clean data, write SQL and Excel formulas, explain numbers and build sharp reports at made-up companies.",
+  "challenges": [
+    {
+      "id": "da-e01",
+      "level": "easy",
+      "title": "Pick the right chart",
+      "company": "Kestrel Mart (a made-up grocery chain)",
+      "scenario": "Store managers at Kestrel Mart send you business questions all day. You want the AI to suggest one chart type for each question so you can build it quickly.",
+      "output": "One line: Chart: <type> | Why: <reason in 12 words or fewer>",
+      "outputExample": "Chart: Line chart | Why: shows the weekly trend over time clearly",
+      "samples": ["How did weekly sales change over the last 6 months?", "What share of revenue comes from each of our 5 categories?"],
+      "hidden": ["Which store has the highest basket size?", "Is there a link between discount % and units sold?", "How are delivery times spread across orders?", "How did each region do this quarter vs last quarter?", "Which hour of the day gets the most orders?", "How many new members joined each month this year?"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a chart type",
+          "hint": "Ask it to suggest a chart type for the question.",
+          "concepts": [["chart", "graph", "visual", "plot"], ["type", "kind", "pick", "suggest", "choose", "recommend"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for exactly one chart",
+          "hint": "Say you want one chart only, not a list of options.",
+          "concepts": [["one chart", "1 chart", "single chart", "only one", "just one", "one type", "1 type"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for a short reason",
+          "hint": "Ask for a short reason with the chart.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (12 words)",
+          "hint": "Give a length limit: at most 12 words.",
+          "concepts": [["12"], ["word", "words"]]
+        },
+        {
+          "id": "format",
+          "text": "Gives the Chart | Why format",
+          "hint": "Show the exact format: Chart: <type> | Why: <reason>.",
+          "concepts": [["chart:", "chart"], ["why:", "why"], ["pipe", "separated", "format", "separator"]]
+        }
+      ],
+      "reference": "Suggest one chart type for the business question. Reply in one line, format: Chart: <type> | Why: <reason, max 12 words>.",
+      "refTokens": 33
+    },
+    {
+      "id": "da-e02",
+      "level": "easy",
+      "title": "Standardise city names",
+      "company": "Bluepine Foods (a made-up delivery app)",
+      "scenario": "The signup form at Bluepine Foods lets people type their city freely, so the same city appears in many spellings. You want each entry turned into one clean city name for a report.",
+      "output": "Only the clean city name in Title Case, or Unknown",
+      "outputExample": "Bengaluru",
+      "samples": ["bangalore ", "HYD"],
+      "hidden": ["vizag", "Bengaluru city", "secunderabad", "mumbai(west)", "chenai", "asdfgh"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to standardise the city name",
+          "hint": "Ask it to turn the entry into the standard city name.",
+          "concepts": [["standard", "standardize", "clean", "normalize", "correct", "official", "proper", "canonical", "fix"], ["city"]]
+        },
+        {
+          "id": "case",
+          "text": "Asks for Title Case",
+          "hint": "Say the name should be in Title Case.",
+          "concepts": [["title case", "capitalize", "capitalized", "capital letter", "first letter"]]
+        },
+        {
+          "id": "variants",
+          "text": "Mentions short forms and misspellings",
+          "hint": "Say entries may be short forms, nicknames or misspelt.",
+          "concepts": [["abbreviation", "short form", "shortform", "misspell", "misspelling", "typo", "spelling", "nickname", "variant", "old name"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Unknown)",
+          "hint": "Say what to reply when the input is unclear or missing: Unknown.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["Unknown"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the city name only, nothing else.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Convert the typed city to its standard city name in Title Case. Entries may be short forms, old names or typos. If unclear, reply Unknown. Return only the city name.",
+      "refTokens": 37
+    },
+    {
+      "id": "da-e03",
+      "level": "easy",
+      "title": "Turn dates into ISO format",
+      "company": "Orchid Lane Apparel (a made-up clothing brand)",
+      "scenario": "Order dates from three old systems at Orchid Lane Apparel come in different formats. Your sheet needs them all as ISO dates. Dates are written day first, Indian style.",
+      "output": "The date as YYYY-MM-DD, or Invalid",
+      "outputExample": "2025-04-03",
+      "samples": ["03/04/2025", "5 Jan 24"],
+      "hidden": ["2025.12.31", "31-02-2024", "July 7, 2023", "12/13/2024", "tomorrow", "1-1-25"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to convert the date",
+          "hint": "Ask it to convert the date.",
+          "concepts": [["convert", "reformat", "rewrite", "change", "turn", "format"], ["date"]]
+        },
+        {
+          "id": "iso",
+          "text": "Names the YYYY-MM-DD format",
+          "hint": "Name the target format: YYYY-MM-DD (ISO).",
+          "concepts": [["yyyy mm dd", "iso", "yyyy-mm-dd", "iso 8601"]]
+        },
+        {
+          "id": "dayfirst",
+          "text": "Says dates are day first",
+          "hint": "Say the input dates are day first (DD/MM).",
+          "concepts": [["day first", "dd mm", "dd/mm", "day before month", "day month year", "indian format", "day comes first"]]
+        },
+        {
+          "id": "invalid",
+          "text": "Says what to do with impossible dates",
+          "hint": "Say to answer Invalid when the date is impossible or not a date.",
+          "concepts": [["invalid", "error", "not valid"], ["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous", "impossible", "not a date", "not real", "bad date", "wrong"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the date only, no extra words.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Convert the date to YYYY-MM-DD. Inputs are day first (DD/MM/YY). If it is not a real date, reply Invalid. Return only the date.",
+      "refTokens": 34
+    },
+    {
+      "id": "da-e04",
+      "level": "easy",
+      "title": "Explain a KPI in plain words",
+      "company": "Velora Bikes (a made-up bike rental company)",
+      "scenario": "Velora Bikes station managers are not analysts. Each Monday they get KPI numbers and need one plain sentence that says what the number means for them.",
+      "output": "One sentence, at most 25 words, no jargon",
+      "outputExample": "62% of bikes were out on rides last week, up from 55%, so fewer bikes sat idle.",
+      "samples": ["Utilisation rate: 62% (last week 55%)", "Average ride length: 18 minutes"],
+      "hidden": ["Churn: 7% of members", "Repair backlog: 41 bikes", "Revenue per bike per day: Rs 210", "NPS: 34", "Peak-hour availability: 71%", "Repeat riders: 48%"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to explain the KPI",
+          "hint": "Ask it to explain what the KPI means.",
+          "concepts": [["explain", "describe", "say what", "mean", "meaning", "interpret"]]
+        },
+        {
+          "id": "audience",
+          "text": "Names the reader",
+          "hint": "Say who reads it: station managers who are not analysts.",
+          "concepts": [["manager", "managers", "non technical", "non-technical", "not analyst", "layperson", "beginner", "staff"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Ask for plain words with no jargon.",
+          "concepts": [["plain", "simple", "no jargon", "everyday", "easy words", "avoid jargon", "jargon free"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one sentence",
+          "hint": "Say you want one sentence only.",
+          "concepts": [["one sentence", "1 sentence", "single sentence"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (25 words)",
+          "hint": "Give a length limit: at most 25 words.",
+          "concepts": [["25"], ["word", "words"]]
+        }
+      ],
+      "reference": "Explain this KPI in one sentence for a bike station manager who is not an analyst. Plain words, no jargon, max 25 words.",
+      "refTokens": 31
+    },
+    {
+      "id": "da-e05",
+      "level": "easy",
+      "title": "Tag a column's data type",
+      "company": "Pebble Pay (a made-up payments app)",
+      "scenario": "You are profiling a new export from Pebble Pay. For each column you get its name and three sample values, and you want a quick type tag for the data dictionary.",
+      "output": "One word: number, text, date, boolean or id",
+      "outputExample": "number",
+      "samples": ["txn_amount: 120.50, 99, 4500", "is_refunded: Y, N, N"],
+      "hidden": ["created_on: 2024-01-03, 2024-02-11, 2024-02-12", "merchant_ref: MR-0091, MR-0102, MR-0331", "city: Pune, Nagpur, Pune", "upi_flag: true, false, true", "pincode: 500081, 411001, 110017", "note: thanks!, rent, -"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for the data type",
+          "hint": "Ask it to tag the column's data type.",
+          "concepts": [["type", "data type", "datatype", "kind"]]
+        },
+        {
+          "id": "labels",
+          "text": "Lists the five allowed types",
+          "hint": "List the allowed answers: number, text, date, boolean, id.",
+          "concepts": [["number", "numeric"], ["text", "string"], ["date"], ["boolean", "bool", "true false", "yes no"], ["id", "identifier"]]
+        },
+        {
+          "id": "samples",
+          "text": "Says to use the sample values",
+          "hint": "Say to look at the sample values, not only the name.",
+          "concepts": [["sample", "samples", "values", "examples"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one word",
+          "hint": "Ask for a single word answer.",
+          "concepts": [["one word", "1 word", "single word"]]
+        },
+        {
+          "id": "codes",
+          "text": "Covers codes that look like numbers",
+          "hint": "Say codes like pincodes or references count as id, not number.",
+          "concepts": [["pincode", "code", "codes", "reference", "zip"], ["id", "identifier"]]
+        }
+      ],
+      "reference": "Tag the column's data type from its name and sample values. Answer one word: number, text, date, boolean or id. Codes like pincodes or refs are id.",
+      "refTokens": 37
+    },
+    {
+      "id": "da-e06",
+      "level": "easy",
+      "title": "Write a chart title that says the finding",
+      "company": "Ferncastle Books (a made-up online bookstore)",
+      "scenario": "Ferncastle Books leaders skim slides fast. You want chart titles that state the main finding, not just the topic.",
+      "output": "A title under 10 words that states the finding",
+      "outputExample": "Monthly orders grew 60% from January to June",
+      "samples": ["Line chart: monthly orders, Jan to Jun, rising from 4,000 to 6,500", "Bar chart: returns by category, Kids books highest at 9%"],
+      "hidden": ["Pie chart: 70% of orders paid by UPI", "Line chart: app visits flat at 20k a week", "Bar chart: Chennai warehouse slowest at 3.2 days", "Line chart: refunds fell from 5% to 2% after new packing", "Bar chart: top 3 authors make 40% of sales", "Scatter: price vs rating shows no clear link"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a chart title",
+          "hint": "Ask it to write a chart title.",
+          "concepts": [["title", "headline", "heading"]]
+        },
+        {
+          "id": "finding",
+          "text": "Asks the title to state the finding",
+          "hint": "Say the title must state the main finding or takeaway.",
+          "concepts": [["finding", "takeaway", "insight", "conclusion", "main point", "key message", "what it shows", "result"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (10 words)",
+          "hint": "Give a length limit: at most 10 words.",
+          "concepts": [["10"], ["word", "words"]]
+        },
+        {
+          "id": "number",
+          "text": "Asks to keep the key number",
+          "hint": "Ask it to include the key number when there is one.",
+          "concepts": [["number", "figure", "percentage", "percent", "value", "data point"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the title only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write a chart title that states the main finding, under 10 words, with the key number if there is one. Return only the title.",
+      "refTokens": 29
+    },
+    {
+      "id": "da-e07",
+      "level": "easy",
+      "title": "List empty fields in a row",
+      "company": "Northgate Logistics (a made-up courier)",
+      "scenario": "Northgate Logistics shipments arrive as CSV rows with a header. You want the AI to tell you which fields are empty so you can chase the missing data.",
+      "output": "Column names that are empty, comma separated, or None",
+      "outputExample": "pincode",
+      "samples": ["awb,city,pincode,weight_kg\nNG101,Pune,,2.5", "awb,city,pincode,weight_kg\nNG102,,560001,"],
+      "hidden": ["awb,city,pincode,weight_kg\nNG103,Delhi,110001,1.2", "awb,city,pincode,weight_kg\n,,,", "awb,city,pincode,weight_kg\nNG105,  ,600001,0.8", "awb,city,pincode,weight_kg\nNG106,Kochi,NA,3", "awb,city,pincode,weight_kg\nNG107,Agra,282001,-", "awb,city,pincode,weight_kg\nNG108,Surat,395003,4.0"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for the empty columns",
+          "hint": "Ask it to find the columns that are empty or missing.",
+          "concepts": [["empty", "missing", "blank", "null"], ["column", "field", "columns", "fields"]]
+        },
+        {
+          "id": "header",
+          "text": "Says to use the header for names",
+          "hint": "Say to use the header row for the column names.",
+          "concepts": [["header", "first row", "column names", "heading"]]
+        },
+        {
+          "id": "placeholders",
+          "text": "Counts placeholders as empty",
+          "hint": "Say values like spaces, NA or a dash count as empty.",
+          "concepts": [["na", "n a", "dash", "space", "spaces", "whitespace", "placeholder"]]
+        },
+        {
+          "id": "format",
+          "text": "Asks for a comma separated list",
+          "hint": "Ask for the names comma separated.",
+          "concepts": [["comma", "commas", "comma separated", "csv"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (None)",
+          "hint": "Say to reply None when nothing is empty.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["None"]]
+        }
+      ],
+      "reference": "Use the header for column names. List the empty columns, comma separated. Spaces, NA or a dash count as empty. If no column is empty, reply None.",
+      "refTokens": 34
+    },
+    {
+      "id": "da-e08",
+      "level": "easy",
+      "title": "Turn a change into a headline",
+      "company": "Marigold Tutors (a made-up tuition app)",
+      "scenario": "Marigold Tutors posts a weekly numbers update in the team chat. You give the metric and two values, and want a one-sentence headline.",
+      "output": "One sentence with the direction (up or down) and the percent change",
+      "outputExample": "Paid signups rose 15% this week, from 400 to 460.",
+      "samples": ["Paid signups: last week 400, this week 460", "Class no-shows: last week 120, this week 96"],
+      "hidden": ["App rating: last week 4.1, this week 4.1", "Refund requests: last week 30, this week 45", "Trial-to-paid: last week 18%, this week 21%", "Avg session minutes: last week 32, this week 29", "Tutor applications: last week 75, this week 150", "Support tickets: last week 0, this week 12"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a headline sentence",
+          "hint": "Ask for a one-sentence headline.",
+          "concepts": [["headline", "sentence", "summary line", "one liner"]]
+        },
+        {
+          "id": "direction",
+          "text": "Asks for the direction",
+          "hint": "Ask it to say if the metric went up or down.",
+          "concepts": [["up", "increase", "rise", "direction", "grew", "higher"], ["down", "decrease", "fall", "drop", "lower", "direction"]]
+        },
+        {
+          "id": "percent",
+          "text": "Asks for the percent change",
+          "hint": "Ask for the percent change.",
+          "concepts": [["percent", "percentage"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one sentence",
+          "hint": "Say one sentence only.",
+          "concepts": [["one sentence", "1 sentence", "single sentence"]]
+        },
+        {
+          "id": "edge",
+          "text": "Handles no change or a zero start",
+          "hint": "Say what to write when there is no change or the old value is 0.",
+          "concepts": [["no change", "unchanged", "same", "flat", "zero", "0"]]
+        }
+      ],
+      "reference": "Write one sentence headline: the metric, up or down, and the percent change. If unchanged say flat; if last week was 0, give the new number instead of a percent.",
+      "refTokens": 38
+    },
+    {
+      "id": "da-e09",
+      "level": "easy",
+      "title": "Label survey sentiment",
+      "company": "Sundara Clinics (a made-up clinic chain)",
+      "scenario": "Sundara Clinics collects a short comment after each visit. You want every comment labelled with one sentiment so you can count them.",
+      "output": "One word: Positive, Negative, Neutral or Mixed",
+      "outputExample": "Mixed",
+      "samples": ["Doctor was kind but I waited 90 minutes.", "Quick and clean, thank you!"],
+      "hidden": ["ok", "Bill was higher than told at the desk.", "Parking is a nightmare, staff were lovely though.", "Will not come back.", "Nurse explained everything clearly.", "Booked online, came, saw doctor."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for the sentiment",
+          "hint": "Ask it to label the sentiment of the comment.",
+          "concepts": [["sentiment", "tone", "feeling", "mood", "opinion"]]
+        },
+        {
+          "id": "labels",
+          "text": "Lists the four labels",
+          "hint": "List the labels: Positive, Negative, Neutral, Mixed.",
+          "concepts": [["positive"], ["negative"], ["neutral"], ["mixed"]]
+        },
+        {
+          "id": "mixed",
+          "text": "Explains Mixed",
+          "hint": "Say Mixed is for comments with both good and bad points.",
+          "concepts": [["both", "good and bad", "positive and negative", "praise and complaint"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one word",
+          "hint": "Ask for one word only.",
+          "concepts": [["one word", "1 word", "single word", "one label", "1 label"]]
+        },
+        {
+          "id": "neutral",
+          "text": "Explains Neutral",
+          "hint": "Say Neutral is for comments with no clear feeling.",
+          "concepts": [["no clear", "no opinion", "factual", "no feeling", "no emotion", "neither"]]
+        }
+      ],
+      "reference": "Label the comment's sentiment with one word: Positive, Negative, Neutral (factual, no clear feeling) or Mixed (both good and bad).",
+      "refTokens": 30
+    },
+    {
+      "id": "da-e10",
+      "level": "easy",
+      "title": "Name the SQL aggregate",
+      "company": "Tarangi Telecom (a made-up mobile network)",
+      "scenario": "Junior analysts at Tarangi Telecom are learning SQL. You want the AI to say which aggregate function answers each question, with the column to use.",
+      "output": "FUNCTION(column), for example SUM(recharge_amount)",
+      "outputExample": "SUM(recharge_amount)",
+      "samples": ["What is the total recharge amount this month? Columns: recharge_amount, user_id, recharged_at", "How many users recharged? Columns: user_id, recharge_amount"],
+      "hidden": ["What is the average data used per user? Columns: data_mb, user_id", "What was the biggest single recharge? Columns: recharge_amount", "When was the first recharge? Columns: recharged_at", "How many distinct plans exist? Columns: plan_id", "What is the smallest bill? Columns: bill_amount", "Total minutes called? Columns: call_minutes, user_id"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for the aggregate function",
+          "hint": "Ask it to name the SQL aggregate function.",
+          "concepts": [["aggregate", "function"]]
+        },
+        {
+          "id": "list",
+          "text": "Lists the functions",
+          "hint": "List the allowed functions: COUNT, SUM, AVG, MIN, MAX.",
+          "concepts": [["count"], ["sum"], ["avg", "average"], ["min", "minimum"], ["max", "maximum"]]
+        },
+        {
+          "id": "column",
+          "text": "Asks for the column too",
+          "hint": "Ask for the column to use with the function.",
+          "concepts": [["column", "field"]]
+        },
+        {
+          "id": "distinct",
+          "text": "Mentions COUNT(DISTINCT)",
+          "hint": "Say to use COUNT(DISTINCT ...) when counting unique things.",
+          "concepts": [["distinct", "unique"]]
+        },
+        {
+          "id": "format",
+          "text": "Gives the FUNCTION(column) format",
+          "hint": "Show the format, like SUM(column).",
+          "concepts": [["function column", "sum column", "count column", "format"]]
+        }
+      ],
+      "reference": "Name the SQL aggregate (COUNT, SUM, AVG, MIN, MAX; COUNT(DISTINCT) for unique) and the column. Format: FUNCTION(column).",
+      "refTokens": 32
+    },
+    {
+      "id": "da-e11",
+      "level": "easy",
+      "title": "Format revenue in lakh and crore",
+      "company": "Kestrel Mart (a made-up grocery chain)",
+      "scenario": "Kestrel Mart finance wants raw revenue numbers shown the Indian way in the weekly deck, short and readable.",
+      "output": "Rs <amount> lakh or Rs <amount> crore, one decimal place",
+      "outputExample": "Rs 42.2 lakh",
+      "samples": ["4215000", "187500000"],
+      "hidden": ["99000", "10000000", "2350000.75", "-560000", "0", "1234567890"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to format the amount",
+          "hint": "Ask it to format the raw amount.",
+          "concepts": [["format", "convert", "rewrite", "show", "express"]]
+        },
+        {
+          "id": "units",
+          "text": "Names lakh and crore",
+          "hint": "Say to use lakh and crore.",
+          "concepts": [["lakh", "lakhs"], ["crore", "crores"]]
+        },
+        {
+          "id": "rule",
+          "text": "Says when to use each unit",
+          "hint": "Say crore from 1,00,00,000 up, lakh below that.",
+          "concepts": [["1 crore", "10000000", "1 00 00 000", "100 lakh", "above", "below", "or more", "and up", "less than", "under"]]
+        },
+        {
+          "id": "decimal",
+          "text": "Asks for one decimal place",
+          "hint": "Ask for one decimal place.",
+          "concepts": [["1 decimal", "one decimal", "decimal place", "1 dp", "one dp", "rounded"]]
+        },
+        {
+          "id": "prefix",
+          "text": "Asks for the Rs prefix",
+          "hint": "Ask for the Rs prefix.",
+          "concepts": [["rs", "rupee", "rupees", "inr"]]
+        }
+      ],
+      "reference": "Format the amount as Rs X.X crore if 1 crore (10000000) or more, else Rs X.X lakh. One decimal place. Return only the amount.",
+      "refTokens": 35
+    },
+    {
+      "id": "da-e12",
+      "level": "easy",
+      "title": "Put products in a category",
+      "company": "Bluepine Foods (a made-up delivery app)",
+      "scenario": "Bluepine Foods added a small shop to its app. Product names come in from sellers and you need each one in a fixed category list for the sales report.",
+      "output": "One category: Grocery, Electronics, Clothing, Home or Other",
+      "outputExample": "Grocery",
+      "samples": ["Golden Sheaf whole wheat atta 5kg", "USB-C fast charger 20W"],
+      "hidden": ["Cotton kurta, blue, size M", "Steel pressure cooker 3L", "Gift card Rs 500", "LED bulb 9W pack of 4", "Toor dal 1kg", "Phone cover with stand"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to classify the product",
+          "hint": "Ask it to put the product into a category.",
+          "concepts": [["category", "categorize", "classify", "group", "bucket"]]
+        },
+        {
+          "id": "list",
+          "text": "Lists the five categories",
+          "hint": "List the categories: Grocery, Electronics, Clothing, Home, Other.",
+          "concepts": [["grocery"], ["electronics"], ["clothing", "clothes", "apparel"], ["home"], ["other"]]
+        },
+        {
+          "id": "fixed",
+          "text": "Says to use only those categories",
+          "hint": "Say it must pick only from that list.",
+          "concepts": [["only", "exactly", "one of", "from this list", "from the list", "fixed list"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Other)",
+          "hint": "Say to use Other when nothing fits.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["Other"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the category name only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Classify the product into one of: Grocery, Electronics, Clothing, Home, Other. Use Other if nothing fits. Return only the category.",
+      "refTokens": 29
+    },
+    {
+      "id": "da-e13",
+      "level": "easy",
+      "title": "Write a one-line insight",
+      "company": "Pebble Pay (a made-up payments app)",
+      "scenario": "The Pebble Pay growth team gets two numbers each morning: this month so far and the same days last month. They want a one-line insight they can paste in chat.",
+      "output": "One line starting with Insight: and including both numbers",
+      "outputExample": "Insight: merchant signups are up to 1,240 from 1,010, a good sign for growth.",
+      "samples": ["Merchant signups: this month 1,240, last month 1,010", "Failed payments: this month 3.1%, last month 2.4%"],
+      "hidden": ["Daily active users: 52,000 vs 51,800", "Avg ticket size: Rs 412 vs Rs 455", "Cashback cost: Rs 8.2 lakh vs Rs 5.0 lakh", "App crashes: 140 vs 410", "KYC done: 61% vs 58%", "Refund time: 2.1 days vs 2.1 days"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an insight",
+          "hint": "Ask it to write an insight from the two numbers.",
+          "concepts": [["insight", "takeaway", "finding", "observation"]]
+        },
+        {
+          "id": "one-line",
+          "text": "Asks for one line only",
+          "hint": "Say the answer must fit on one line.",
+          "concepts": [["one line", "single line", "1 line", "on a line", "one row", "single row"]]
+        },
+        {
+          "id": "prefix",
+          "text": "Asks it to start with Insight:",
+          "hint": "Say the line must start with Insight:.",
+          "concepts": [["start with", "begin with", "starting with", "prefix", "starts with"]]
+        },
+        {
+          "id": "numbers",
+          "text": "Asks to include both numbers",
+          "hint": "Ask it to include both numbers.",
+          "concepts": [["both numbers", "both values", "two numbers", "include the numbers", "both figures", "numbers"]]
+        },
+        {
+          "id": "meaning",
+          "text": "Asks whether it is good or bad",
+          "hint": "Ask it to say if the change is good or bad for the business.",
+          "concepts": [["good or bad", "concern", "positive or negative", "better or worse", "worse"]]
+        }
+      ],
+      "reference": "Write one line starting with Insight: that includes both numbers and says if the change is good or bad for the business.",
+      "refTokens": 24
+    },
+    {
+      "id": "da-e14",
+      "level": "easy",
+      "title": "Check shares add up to 100",
+      "company": "Ferncastle Books (a made-up online bookstore)",
+      "scenario": "Ferncastle Books slides often show channel shares that should total 100%. You want a quick check before a deck goes out.",
+      "output": "OK, or Off by N points (above or below 100)",
+      "outputExample": "OK",
+      "samples": ["Web 45%, App 40%, Stores 15%", "Web 50%, App 38%, Partners 10%"],
+      "hidden": ["UPI 61.5%, Card 30.5%, Cash 8%", "A 33%, B 33%, C 33%", "Kids 20%, Fiction 50%, Exam 35%", "Only one value: 100%", "North 25, South 25, East 25, West 25", "Web 70%, App -"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to check the total",
+          "hint": "Ask it to check whether the shares add up to 100.",
+          "concepts": [["add up", "sum", "total", "adds up"], ["100"]]
+        },
+        {
+          "id": "ok",
+          "text": "Says to answer OK when it adds up",
+          "hint": "Say to answer OK when the total is 100.",
+          "concepts": [["ok"]]
+        },
+        {
+          "id": "off",
+          "text": "Asks how far off it is",
+          "hint": "Ask it to say how many points off the total is.",
+          "concepts": [["off by", "difference", "how far", "gap", "points off", "points"]]
+        },
+        {
+          "id": "direction",
+          "text": "Asks for above or below",
+          "hint": "Ask it to say if the total is above or below 100.",
+          "concepts": [["above", "over", "more than", "higher"], ["below", "under", "less than", "lower"]]
+        },
+        {
+          "id": "rounding",
+          "text": "Allows a rounding gap",
+          "hint": "Say a gap of up to 1 point from rounding is still OK.",
+          "concepts": [["rounding", "rounded", "round"]]
+        }
+      ],
+      "reference": "Check if the shares add up to 100. Reply OK (a gap of 1 point or less from rounding is OK), else Off by N points, above or below 100.",
+      "refTokens": 38
+    },
+    {
+      "id": "da-e15",
+      "level": "easy",
+      "title": "Spot duplicate customers",
+      "company": "Marigold Tutors (a made-up tuition app)",
+      "scenario": "Marigold Tutors' parent list has duplicates from repeat signups. You compare two rows at a time and want a quick verdict.",
+      "output": "Duplicate or Not duplicate, then the matching fields",
+      "outputExample": "Duplicate - email, phone",
+      "samples": ["Row A: Ravi K, ravi.k@example.com, 98480 00001 | Row B: Ravi Kumar, RAVI.K@example.com, 9848000001", "Row A: Anu S, anu@example.com, 9000000002 | Row B: Anu S, anu.s@example.com, 9000000003"],
+      "hidden": ["Row A: Meena, -, 9111100004 | Row B: Meena R, meena@example.com, +91 91111 00004", "Row A: John, john@example.com, - | Row B: Johnny, johnny@example.com, -", "Row A: Sai, sai@example.com, 9222200005 | Row B: Sai, sai@example.com, 9222200005", "Row A: Priya N, priya@example.org, 9333300006 | Row B: Priya N, priya@example.com, 9333300007", "Row A: Kiran, kiran@example.com, 9444400008 | Row B: Kiran, -, -", "Row A: Fatima, fatima@example.com, 9555500009 | Row B: Farah, farah@example.com, 9555500010"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks if the rows are duplicates",
+          "hint": "Ask whether the two rows are the same person (duplicate).",
+          "concepts": [["duplicate", "duplicates", "same person", "same customer", "match"]]
+        },
+        {
+          "id": "verdict",
+          "text": "Gives the two answers",
+          "hint": "Give the two answers: Duplicate or Not duplicate.",
+          "concepts": [["not duplicate", "not a duplicate", "no match", "different"]]
+        },
+        {
+          "id": "fields",
+          "text": "Asks which fields match",
+          "hint": "Ask it to list the fields that match.",
+          "concepts": [["field", "fields", "matching", "which match"]]
+        },
+        {
+          "id": "normalise",
+          "text": "Says to ignore case and spaces",
+          "hint": "Say to ignore case, spaces and +91 when comparing.",
+          "concepts": [["case", "lowercase", "space", "spaces", "91", "formatting", "format"]]
+        },
+        {
+          "id": "rule",
+          "text": "Says what makes a duplicate",
+          "hint": "Say a matching email or phone means duplicate.",
+          "concepts": [["email", "phone", "mobile"]]
+        }
+      ],
+      "reference": "Are these two rows the same person? Ignore case, spaces and +91. Same email or phone means Duplicate, else Not duplicate. Then list the matching fields.",
+      "refTokens": 33
+    },
+    {
+      "id": "da-e16",
+      "level": "easy",
+      "title": "Say what a dashboard shows",
+      "company": "Northgate Logistics (a made-up courier)",
+      "scenario": "Northgate Logistics dashboards have many filters. Screenshots go to people who cannot see the filter panel, so you want one sentence that says what is being shown.",
+      "output": "One sentence starting with Showing",
+      "outputExample": "Showing Express shipments in the South region for 1 to 31 October 2025.",
+      "samples": ["Date: 1-31 Oct 2025; Region: South; Service: Express; Status: All", "Date: last 7 days; Region: All; Service: All; Status: Delayed"],
+      "hidden": ["Date: FY 2024-25; Region: North, East; Service: Standard; Status: Delivered", "Date: yesterday; Region: All; Service: Cargo; Status: All", "Date: Q3; Region: West; Service: All; Status: Returned", "Date: all time; Region: All; Service: All; Status: All", "Date: 1 Jan to today; Region: Hyderabad hub; Service: Express; Status: Lost", "Date: Diwali week; Region: All; Service: Express; Status: Delayed"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to describe the filters",
+          "hint": "Ask it to describe what the filters show.",
+          "concepts": [["filter", "filters", "settings", "selection"]]
+        },
+        {
+          "id": "sentence",
+          "text": "Asks for one sentence",
+          "hint": "Ask for one sentence.",
+          "concepts": [["one sentence", "1 sentence", "single sentence", "one line"]]
+        },
+        {
+          "id": "start",
+          "text": "Asks it to start with Showing",
+          "hint": "Say the sentence starts with Showing.",
+          "concepts": [["showing"], ["start", "begin", "starting", "starts"]]
+        },
+        {
+          "id": "all",
+          "text": "Says how to treat All",
+          "hint": "Say to leave out filters set to All.",
+          "concepts": [["all"], ["skip", "leave out", "omit", "ignore", "don't mention", "do not mention", "drop"]]
+        },
+        {
+          "id": "plain",
+          "text": "Asks for plain words",
+          "hint": "Ask for plain words a non-analyst understands.",
+          "concepts": [["plain", "simple", "non analyst", "non-technical", "anyone", "everyday"]]
+        }
+      ],
+      "reference": "Describe these dashboard filters in one plain sentence starting with Showing. Skip any filter set to All.",
+      "refTokens": 19
+    },
+    {
+      "id": "da-e17",
+      "level": "easy",
+      "title": "Map messy order statuses",
+      "company": "Orchid Lane Apparel (a made-up clothing brand)",
+      "scenario": "Orchid Lane Apparel's warehouse staff type order statuses by hand. You need each one mapped to the five standard statuses before you count them.",
+      "output": "One status: Placed, Shipped, Delivered, Cancelled or Returned",
+      "outputExample": "Delivered",
+      "samples": ["dlvrd", "shipped out today"],
+      "hidden": ["cust cancelled", "RTO", "order recvd", "in transit", "handed to customer", "refund after return"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to map the status",
+          "hint": "Ask it to map the typed status to a standard one.",
+          "concepts": [["map", "standard", "standardize", "classify", "normalize", "convert"]]
+        },
+        {
+          "id": "list",
+          "text": "Lists the five statuses",
+          "hint": "List them: Placed, Shipped, Delivered, Cancelled, Returned.",
+          "concepts": [["placed"], ["shipped"], ["delivered"], ["cancelled", "canceled"], ["returned"]]
+        },
+        {
+          "id": "variants",
+          "text": "Mentions short forms",
+          "hint": "Say inputs are short forms, typos or warehouse terms (like RTO).",
+          "concepts": [["short form", "abbreviation", "typo", "typos", "shorthand", "slang", "rto", "jargon"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Unknown)",
+          "hint": "Say what to reply when the input is unclear or missing: Unknown.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["Unknown"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the status only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Map the typed order status to one of: Placed, Shipped, Delivered, Cancelled, Returned. Inputs may be short forms or typos (RTO = Returned). If unclear, reply Unknown. Status only.",
+      "refTokens": 46
+    },
+    {
+      "id": "da-e18",
+      "level": "easy",
+      "title": "Describe a column for the data dictionary",
+      "company": "Tarangi Telecom (a made-up mobile network)",
+      "scenario": "Tarangi Telecom's data dictionary is half empty. You give a column name and a few sample values and want a short entry.",
+      "output": "name: description (type), at most 20 words",
+      "outputExample": "arpu_inr: average revenue per user in rupees (number)",
+      "samples": ["arpu_inr: 189.5, 240.0, 99.0", "port_in_flag: 0, 1, 0"],
+      "hidden": ["last_recharge_dt: 2025-03-01, 2025-03-04", "circle_cd: AP, TS, KA", "data_used_mb: 1024, 0, 5630", "dnd_status: Y, N", "plan_validity_days: 28, 84, 365", "churn_score: 0.12, 0.87, 0.40"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a dictionary entry",
+          "hint": "Ask it to write a data dictionary description.",
+          "concepts": [["description", "describe", "dictionary", "definition", "define"]]
+        },
+        {
+          "id": "format",
+          "text": "Gives the name: description (type) format",
+          "hint": "Show the format: name: description (type).",
+          "concepts": [["name"], ["description"], ["type"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (20 words)",
+          "hint": "Give a length limit: at most 20 words.",
+          "concepts": [["20"], ["word", "words"]]
+        },
+        {
+          "id": "samples",
+          "text": "Says to use the sample values",
+          "hint": "Say to use the sample values to guess the meaning.",
+          "concepts": [["sample", "samples", "values", "examples"]]
+        },
+        {
+          "id": "unsure",
+          "text": "Says to mark guesses",
+          "hint": "Say to add (check) when the meaning is a guess.",
+          "concepts": [["check", "guess", "unsure", "not sure", "verify", "confirm"]]
+        }
+      ],
+      "reference": "Write a data dictionary entry from the column name and sample values. Format: name: description (type). Max 20 words. Add (check) if the meaning is a guess.",
+      "refTokens": 37
+    },
+    {
+      "id": "da-e19",
+      "level": "easy",
+      "title": "Choose mean or median",
+      "company": "Velora Bikes (a made-up bike rental company)",
+      "scenario": "Velora Bikes reports a typical value for many metrics. You describe the data and want the AI to say which average to report.",
+      "output": "Mean or Median, then a reason in 15 words or fewer",
+      "outputExample": "Median - a few 8-hour rides would pull the mean up.",
+      "samples": ["Ride lengths: most 10 to 30 min, a few rides over 8 hours (lost bikes)", "Daily rides per station: roughly symmetric, 40 to 60"],
+      "hidden": ["Rider ages: 18 to 60, bell shaped", "Repair costs: mostly Rs 200, some Rs 9,000 frame jobs", "Monthly revenue per city: 3 cities, very different sizes", "App ratings 1 to 5: most 4 or 5", "Time to unlock: 2 to 4 seconds, a few timeouts at 60 seconds", "Membership fee: same for everyone"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to choose mean or median",
+          "hint": "Ask it to choose between mean and median.",
+          "concepts": [["mean", "average"], ["median"]]
+        },
+        {
+          "id": "skew",
+          "text": "Mentions outliers or skew",
+          "hint": "Say to think about outliers and skewed data.",
+          "concepts": [["outlier", "outliers", "skew", "skewed", "extreme", "long tail"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks for a reason",
+          "hint": "Ask for a reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (15 words)",
+          "hint": "Give a length limit: at most 15 words.",
+          "concepts": [["15"], ["word", "words"]]
+        },
+        {
+          "id": "format",
+          "text": "Asks for the choice first",
+          "hint": "Say to give the choice first, then the reason.",
+          "concepts": [["first", "then", "start with", "followed by"]]
+        }
+      ],
+      "reference": "Choose Mean or Median for the typical value. Consider outliers and skew. Give the choice first, then a reason in 15 words or fewer.",
+      "refTokens": 29
+    },
+    {
+      "id": "da-e20",
+      "level": "easy",
+      "title": "Write a stand-up update",
+      "company": "Sundara Clinics (a made-up clinic chain)",
+      "scenario": "You are an analyst at Sundara Clinics and paste rough notes into the AI before the daily stand-up. You want a tidy three-line update.",
+      "output": "Three lines: Yesterday:, Today:, Blocker:",
+      "outputExample": "Yesterday: fixed the date bug\nToday: no-show analysis\nBlocker: billing export from IT",
+      "samples": ["fixed appt dashboard date bug, started no-show analysis, waiting on billing export from IT", "built doctor utilisation sheet. today: share with ops, then cleanup. nothing blocking"],
+      "hidden": ["meeting heavy day, reviewed 2 PRs, need access to lab DB", "finished churn query, presenting to Dr Rao at 3", "sick leave yesterday. today catching up on emails and the weekly report", "data pull failed twice, re-running tonight", "wrote 4 data checks; next is the alert email. blocked: SMTP details", "nothing done yday, all day in training"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a stand-up update",
+          "hint": "Ask it to turn the notes into a stand-up update.",
+          "concepts": [["standup", "stand up", "stand-up", "update", "status"]]
+        },
+        {
+          "id": "labels",
+          "text": "Names the three lines",
+          "hint": "Name the three lines: Yesterday, Today, Blocker.",
+          "concepts": [["yesterday"], ["today"], ["blocker", "blockers", "blocked", "blocking"]]
+        },
+        {
+          "id": "three",
+          "text": "Asks for three lines",
+          "hint": "Say exactly three lines.",
+          "concepts": [["three lines", "3 lines", "three short lines"]]
+        },
+        {
+          "id": "none",
+          "text": "Says what to write when there is no blocker",
+          "hint": "Say to write None when there is no blocker.",
+          "concepts": [["none", "no blocker", "nothing"]]
+        },
+        {
+          "id": "short",
+          "text": "Asks for short lines",
+          "hint": "Ask for short lines.",
+          "concepts": [["short", "brief", "concise", "few words"]]
+        }
+      ],
+      "reference": "Turn my notes into a stand-up update: three short lines, Yesterday:, Today:, Blocker: (None if nothing is blocking).",
+      "refTokens": 27
+    },
+    {
+      "id": "da-m01",
+      "level": "medium",
+      "title": "Write SQL from a question",
+      "company": "Kestrel Mart (a made-up grocery chain)",
+      "scenario": "Kestrel Mart managers ask data questions in plain English. You paste the question and the table schema and want a ready-to-run query.",
+      "output": "Only the SQL query, using the given table and column names",
+      "outputExample": "SELECT store_id, SUM(amount) AS total_sales FROM orders WHERE ... GROUP BY store_id ORDER BY total_sales DESC;",
+      "samples": ["Schema: orders(order_id, store_id, order_date, amount). Question: total sales per store in March 2025, highest first.", "Schema: members(member_id, city, joined_on). Question: how many members joined in each city this year?"],
+      "hidden": ["Schema: orders(order_id, member_id, amount). Question: members with more than 5 orders.", "Schema: products(product_id, name, category, price). Question: the 3 most expensive products in each category.", "Schema: orders(order_id, order_date, amount). Question: average order value by month in 2024.", "Schema: stores(store_id, city), orders(order_id, store_id, amount). Question: sales per city.", "Schema: returns(return_id, order_id, reason). Question: the most common return reason.", "Schema: orders(order_id, amount, coupon_code). Question: share of orders that used a coupon."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a SQL query",
+          "hint": "Ask it to write a SQL query that answers the question.",
+          "concepts": [["sql", "query"], ["write", "generate", "create", "give"]]
+        },
+        {
+          "id": "schema",
+          "text": "Says to use only the given schema",
+          "hint": "Say to use only the tables and columns in the schema.",
+          "concepts": [["only"], ["schema", "table", "tables", "column names", "given columns", "these columns", "listed columns", "columns given"]]
+        },
+        {
+          "id": "dialect",
+          "text": "Names the SQL dialect",
+          "hint": "Name the SQL dialect (for example PostgreSQL).",
+          "concepts": [["postgres", "postgresql", "mysql", "sqlite", "standard sql", "ansi", "bigquery", "dialect"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the SQL only, no explanation.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        },
+        {
+          "id": "readable",
+          "text": "Asks for readable SQL",
+          "hint": "Ask for clear aliases or readable formatting.",
+          "concepts": [["alias", "aliases", "readable", "indent", "indented", "clear names", "uppercase keywords"]]
+        }
+      ],
+      "reference": "Write a PostgreSQL query that answers the question. Use only the tables and columns in the schema, with clear aliases. Return only the SQL, no explanation.",
+      "refTokens": 31
+    },
+    {
+      "id": "da-m02",
+      "level": "medium",
+      "title": "Find outliers with the IQR rule",
+      "company": "Bluepine Foods (a made-up delivery app)",
+      "scenario": "Bluepine Foods ops leads paste a short list of daily order counts and ask which days look odd. You want a repeatable rule, not a gut feel.",
+      "output": "JSON: {\"outliers\": [values], \"q1\": n, \"q3\": n, \"rule\": \"...\"}",
+      "outputExample": "{\"outliers\": [1210], \"q1\": 395, \"q3\": 405, \"rule\": \"outside Q1-1.5*IQR to Q3+1.5*IQR\"}",
+      "samples": ["Daily orders: 410, 395, 402, 388, 1210, 405, 399", "Daily orders: 120, 118, 0, 125, 122, 119, 121, 124"],
+      "hidden": ["520, 530, 525, 515, 535", "300, 310, 900, 950, 305, 298", "88, 92, 85, 90, 400, 87, 10", "1000", "45, 47, 46, 48, 44, 90, 46, 47, 3", "700, 690, 705, 1400, 710, 0"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to find outliers",
+          "hint": "Ask it to find the outliers.",
+          "concepts": [["outlier", "outliers", "anomaly", "anomalies", "unusual", "odd"]]
+        },
+        {
+          "id": "iqr",
+          "text": "Names the IQR rule",
+          "hint": "Name the method: the IQR rule (1.5 x IQR beyond Q1 and Q3).",
+          "concepts": [["iqr", "interquartile", "quartile", "q1", "q3"]]
+        },
+        {
+          "id": "factor",
+          "text": "Gives the 1.5 factor",
+          "hint": "Give the 1.5 factor.",
+          "concepts": [["1.5", "1 5", "one and a half"]]
+        },
+        {
+          "id": "json",
+          "text": "Asks for JSON with the right keys",
+          "hint": "Ask for JSON with exactly these keys: outliers, q1, q3, rule.",
+          "concepts": [["json"], ["outliers", "outliers"], ["q1", "q1"], ["q3", "q3"], ["rule", "rule"]]
+        },
+        {
+          "id": "small",
+          "text": "Handles very short lists",
+          "hint": "Say what to do when there are fewer than 4 values.",
+          "concepts": [["fewer than", "less than", "too few", "under 4", "too short", "not enough"]]
+        }
+      ],
+      "reference": "Find outliers with the IQR rule: below Q1 - 1.5*IQR or above Q3 + 1.5*IQR. Return JSON {\"outliers\": [], \"q1\": n, \"q3\": n, \"rule\": \"...\"}. With fewer than 4 values, return empty outliers.",
+      "refTokens": 66
+    },
+    {
+      "id": "da-m03",
+      "level": "medium",
+      "title": "Explain a week-over-week drop",
+      "company": "Pebble Pay (a made-up payments app)",
+      "scenario": "Pebble Pay's payment volume fell this week. You paste a small metrics table and want likely drivers your manager can read in a minute.",
+      "output": "3 bullets, each naming a driver and the number behind it",
+      "outputExample": "- Failed rate more than doubled, 2.0% to 4.6%",
+      "samples": ["Metric | Last wk | This wk\nPayments | 1.20M | 1.05M\nNew users | 40k | 41k\nFailed rate | 2.0% | 4.6%\nAndroid share | 70% | 71%", "Metric | Last wk | This wk\nPayments | 900k | 810k\nActive merchants | 12,000 | 10,300\nAvg ticket | Rs 420 | Rs 418\nApp crashes | 300 | 290"],
+      "hidden": ["Payments 2.0M to 1.7M; iOS users 30% to 18%; new app version released Tuesday", "Payments 500k to 470k; festival last week; avg ticket Rs 600 to Rs 450", "Payments 1.1M to 0.95M; bank partner downtime 6 hrs; failed rate 1.8% to 3.9%", "Payments 700k to 690k; nothing else changed", "Payments 3.0M to 2.4M; cashback ended Monday; repeat users 62% to 51%", "Payments 250k to 200k; one large merchant paused; merchants 4,000 to 3,999"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for drivers of the drop",
+          "hint": "Ask it to find the likely drivers of the drop.",
+          "concepts": [["driver", "drivers", "cause", "causes", "reason", "reasons", "explain"]]
+        },
+        {
+          "id": "three",
+          "text": "Asks for 3 bullets",
+          "hint": "Ask for 3 bullet points.",
+          "concepts": [["3", "three"], ["bullet", "bullets", "bullet points", "bulleted", "dash list", "list"]]
+        },
+        {
+          "id": "number",
+          "text": "Asks for a number in each bullet",
+          "hint": "Ask each bullet to quote the number behind it.",
+          "concepts": [["number", "numbers", "figure", "metric", "data", "value"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Say to use only the table given and not guess causes that are not in it.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        },
+        {
+          "id": "rank",
+          "text": "Asks to put the biggest first",
+          "hint": "Ask it to order the drivers by impact, biggest first.",
+          "concepts": [["biggest", "largest", "most impact", "rank", "ranked", "order", "highest impact", "first"]]
+        }
+      ],
+      "reference": "List 3 likely drivers of the payment drop as bullets, biggest impact first. Each bullet names the metric and its numbers. Use only the data given.",
+      "refTokens": 31
+    },
+    {
+      "id": "da-m04",
+      "level": "medium",
+      "title": "Clean Indian mobile numbers",
+      "company": "Marigold Tutors (a made-up tuition app)",
+      "scenario": "Marigold Tutors imports parent phone numbers from forms, sheets and old CRMs. The SMS tool only accepts +91 followed by 10 digits.",
+      "output": "One result per line, same order: +91XXXXXXXXXX or Invalid",
+      "outputExample": "+919848022222\n+919000011111\nInvalid",
+      "samples": ["098480 22222\n+91-9000011111\n12345", "91 7032 45 6789\n(0)9876543210\n9876-543-21"],
+      "hidden": ["+91 99999 88888", "0091 8888877777", "5551234567", "9123456789 / 9123456780", "nine eight seven", "+1 415 555 0100"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to clean the numbers",
+          "hint": "Ask it to clean or format the phone numbers.",
+          "concepts": [["clean", "format", "normalize", "standardize", "fix"], ["phone", "mobile", "number", "numbers"]]
+        },
+        {
+          "id": "target",
+          "text": "Gives the +91 and 10 digits format",
+          "hint": "Give the target: +91 then 10 digits.",
+          "concepts": [["91"], ["10 digits", "10 digit", "ten digits"]]
+        },
+        {
+          "id": "strip",
+          "text": "Says to drop spaces, dashes and leading 0",
+          "hint": "Say to remove spaces, dashes, brackets and a leading 0 or 0091.",
+          "concepts": [["space", "spaces", "dash", "dashes", "bracket", "brackets", "leading 0", "leading zero", "symbols", "punctuation"]]
+        },
+        {
+          "id": "valid",
+          "text": "Says what makes a number valid",
+          "hint": "Say a valid Indian mobile starts with 6, 7, 8 or 9.",
+          "concepts": [["6"], ["9"], ["start", "starts", "begin", "begins", "first digit"]]
+        },
+        {
+          "id": "order",
+          "text": "Keeps one line per input in order",
+          "hint": "Ask for one line per input, in the same order.",
+          "concepts": [["same order", "in order", "one per line", "one line per", "each line", "line by line"]]
+        }
+      ],
+      "reference": "Clean each phone number to +91 followed by 10 digits. Remove spaces, dashes, brackets, a leading 0 or 0091. Valid numbers start with 6-9; otherwise write Invalid. One per line, same order.",
+      "refTokens": 49
+    },
+    {
+      "id": "da-m05",
+      "level": "medium",
+      "title": "Turn a request into a metric definition",
+      "company": "Ferncastle Books (a made-up online bookstore)",
+      "scenario": "Ferncastle Books teams ask for metrics loosely, like 'how sticky are readers?'. Before building anything you want a precise definition everyone can agree on.",
+      "output": "Five lines: Name, Formula, Numerator, Denominator, Filters",
+      "outputExample": "Name: 30-day repeat buyer rate\nFormula: ...",
+      "samples": ["How sticky are our readers?", "Are people finishing checkout?"],
+      "hidden": ["Is the new search any good?", "How fast do we ship?", "Do coupons bring new buyers?", "How much do readers spend?", "Are app users happier than web users?", "How many books get returned?"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a metric definition",
+          "hint": "Ask it to define a precise metric for the request.",
+          "concepts": [["metric", "kpi", "measure"], ["define", "definition", "precise", "exact"]]
+        },
+        {
+          "id": "fields",
+          "text": "Names the five fields",
+          "hint": "Name the fields: Name, Formula, Numerator, Denominator, Filters.",
+          "concepts": [["name"], ["formula"], ["numerator"], ["denominator"], ["filter", "filters", "conditions"]]
+        },
+        {
+          "id": "time",
+          "text": "Asks for a time window",
+          "hint": "Ask it to state the time window (for example last 30 days).",
+          "concepts": [["time window", "period", "time frame", "timeframe", "window", "date range", "30 days", "weekly", "monthly"]]
+        },
+        {
+          "id": "assume",
+          "text": "Asks to flag assumptions",
+          "hint": "Ask it to flag assumptions you must confirm.",
+          "concepts": [["assumption", "assumptions", "assume", "confirm", "check with"]]
+        },
+        {
+          "id": "one",
+          "text": "Asks for one metric",
+          "hint": "Ask for one metric, not a list.",
+          "concepts": [["one metric", "1 metric", "single metric", "one kpi", "only one"]]
+        }
+      ],
+      "reference": "Define one precise metric for this request. Lines: Name, Formula, Numerator, Denominator, Filters (include the time window). Then flag any assumptions to confirm.",
+      "refTokens": 34
+    },
+    {
+      "id": "da-m06",
+      "level": "medium",
+      "title": "Write an Excel formula",
+      "company": "Northgate Logistics (a made-up courier)",
+      "scenario": "Northgate Logistics hub leads work in Excel. They describe what they need and the sheet layout, and you want a formula they can paste.",
+      "output": "Only the formula for the first data row",
+      "outputExample": "=IF(C2=\"A\",B2*40,IF(C2=\"B\",B2*55,B2*70))",
+      "samples": ["Sheet: A=AWB, B=Weight kg, C=Zone (A/B/C). Need D: charge = Rs 40 per kg in zone A, Rs 55 in B, Rs 70 in C.", "Sheet: A=Pickup date, B=Delivery date. Need C: days taken, blank if not delivered."],
+      "hidden": ["Sheet: A=City, Sheet2 A:B = City, Hub. Need B: the hub for the city, Not mapped if missing.", "Sheet: B2:B500 = weights. Need: count of parcels over 10 kg.", "Sheet: A=Name in CAPS. Need B: Proper case.", "Sheet: A=Status. Need B: Yes if Delivered or Returned, else No.", "Sheet: A=Date. Need B: the month name.", "Sheet: C2:C900 = charges, D = zone. Need: total charges for zone B."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an Excel formula",
+          "hint": "Ask it to write an Excel formula.",
+          "concepts": [["excel", "spreadsheet", "sheet"], ["formula", "function"]]
+        },
+        {
+          "id": "row",
+          "text": "Says which row to write it for",
+          "hint": "Say to write it for the first data row (row 2) so it can be filled down.",
+          "concepts": [["row 2", "first row", "first data row", "fill down", "drag down", "copy down"]]
+        },
+        {
+          "id": "layout",
+          "text": "Says to use the given columns",
+          "hint": "Say to use the column letters given in the layout.",
+          "concepts": [["column", "columns", "layout", "cell", "cells"], ["given", "described", "as listed", "these", "from the"]]
+        },
+        {
+          "id": "errors",
+          "text": "Handles blanks or errors",
+          "hint": "Say to handle blanks or errors (for example with IF or IFERROR).",
+          "concepts": [["blank", "blanks", "empty", "error", "errors", "iferror", "missing"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the formula only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write the Excel formula for row 2 (to fill down), using the columns given in the layout. Handle blanks or errors with IF or IFERROR. Return only the formula.",
+      "refTokens": 36
+    },
+    {
+      "id": "da-m07",
+      "level": "medium",
+      "title": "Read an A/B test result",
+      "company": "Pebble Pay (a made-up payments app)",
+      "scenario": "Pebble Pay product managers run quick A/B tests on the checkout page and paste the counts. You want a short, careful verdict.",
+      "output": "Winner, lift %, and a caution line when the sample is small",
+      "outputExample": "B wins: 9.05% vs 8.2%, lift 10.4%.",
+      "samples": ["A: 10,000 visitors, 820 paid. B: 10,000 visitors, 905 paid.", "A: 300 visitors, 30 paid. B: 310 visitors, 40 paid."],
+      "hidden": ["A: 50,000 / 4,000. B: 50,000 / 4,010.", "A: 2,000 / 100. B: 2,000 / 160.", "A: 8,000 / 640. B: 7,500 / 525.", "A: 90 / 9. B: 95 / 15.", "A: 12,000 / 1,200. B: 12,000 / 1,200.", "A: 5,000 / 450. B: 5,200 / 520. Test ran 2 days."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for the winner",
+          "hint": "Ask it to say which variant wins.",
+          "concepts": [["winner", "wins", "better", "which variant", "best"]]
+        },
+        {
+          "id": "rate",
+          "text": "Asks for conversion rates",
+          "hint": "Ask for each variant's conversion rate.",
+          "concepts": [["conversion", "rate", "rates"]]
+        },
+        {
+          "id": "lift",
+          "text": "Asks for the lift",
+          "hint": "Ask for the relative lift in percent.",
+          "concepts": [["lift", "uplift", "relative", "improvement"]]
+        },
+        {
+          "id": "caution",
+          "text": "Asks for a caution on small samples",
+          "hint": "Ask for a caution when the sample is small or the gap may be noise.",
+          "concepts": [["small sample", "sample size", "too small", "not significant", "significance", "noise", "chance", "caution", "confidence"]]
+        },
+        {
+          "id": "tie",
+          "text": "Allows no clear winner",
+          "hint": "Say it may answer No clear winner.",
+          "concepts": [["no clear winner", "no winner", "tie", "inconclusive", "too close"]]
+        }
+      ],
+      "reference": "Give each variant's conversion rate, the winner and the relative lift %. Say No clear winner if the gap may be noise, and add a caution if the sample is small.",
+      "refTokens": 35
+    },
+    {
+      "id": "da-m08",
+      "level": "medium",
+      "title": "Summarise a pivot table",
+      "company": "Kestrel Mart (a made-up grocery chain)",
+      "scenario": "Kestrel Mart regional heads get a pivot table each week. You want the two findings that matter most, written plainly.",
+      "output": "2 lines, each one finding with its numbers",
+      "outputExample": "South leads dairy at 11L, 3L more than North.",
+      "samples": ["Region | Fruit | Dairy | Snacks\nNorth | 12L | 8L | 5L\nSouth | 9L | 11L | 7L\nEast | 4L | 3L | 6L", "Week | Online | Store\nW1 | 30% | 70%\nW2 | 34% | 66%\nW3 | 39% | 61%"],
+      "hidden": ["Store | Target | Actual\nS1 | 10L | 12L\nS2 | 10L | 6L\nS3 | 8L | 8.1L", "Hour | Orders\n8am | 120\n12pm | 300\n6pm | 520\n10pm | 90", "Category | Returns %\nDairy | 1%\nFruit | 6%\nSnacks | 0.5%", "City | Members | Spend/member\nPune | 9k | Rs 900\nNashik | 2k | Rs 1,400", "Month | Wastage\nJan | 2.1%\nFeb | 2.0%\nMar | 4.8%", "Brand | Share\nOwn | 22%\nOthers | 78%"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for findings from the pivot",
+          "hint": "Ask it to pull the key findings from the pivot table.",
+          "concepts": [["finding", "findings", "insight", "insights", "takeaway", "takeaways"]]
+        },
+        {
+          "id": "two",
+          "text": "Asks for 2 findings",
+          "hint": "Ask for the 2 most important findings.",
+          "concepts": [["2", "two", "top 2", "top two"]]
+        },
+        {
+          "id": "numbers",
+          "text": "Asks for numbers in each",
+          "hint": "Ask each finding to include its numbers.",
+          "concepts": [["number", "numbers", "figure", "figures", "values"]]
+        },
+        {
+          "id": "lines",
+          "text": "Asks for one line each",
+          "hint": "Ask for one line per finding.",
+          "concepts": [["one line each", "one line per", "1 line each", "each on one line", "one line"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Say to use only the table and not guess reasons.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Give the 2 most important findings from this pivot table, one line each, with their numbers. Use only the data given; no guessed reasons.",
+      "refTokens": 30
+    },
+    {
+      "id": "da-m09",
+      "level": "medium",
+      "title": "Map job titles to bands",
+      "company": "Orchid Lane Apparel (a made-up clothing brand)",
+      "scenario": "Orchid Lane Apparel's HR data has hundreds of free-text job titles. For a pay review you need each title mapped to a seniority band.",
+      "output": "A table: Title | Band, with Band one of Junior, Mid, Senior, Lead",
+      "outputExample": "Sr. Merchandiser | Senior",
+      "samples": ["Sr. Merchandiser\nStore Associate", "Asst Manager - Visual Merch\nHead of Design"],
+      "hidden": ["Trainee Pattern Maker", "Design Lead", "Store Manager", "Associate II", "Principal Analyst", "Intern"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to map titles to bands",
+          "hint": "Ask it to map each job title to a seniority band.",
+          "concepts": [["map", "assign", "classify", "band", "bands", "level", "seniority"]]
+        },
+        {
+          "id": "bands",
+          "text": "Lists the four bands",
+          "hint": "List the bands: Junior, Mid, Senior, Lead.",
+          "concepts": [["junior"], ["mid", "middle"], ["senior"], ["lead"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a two-column table",
+          "hint": "Ask for a table with Title and Band.",
+          "concepts": [["table", "columns", "column"], ["title"], ["band"]]
+        },
+        {
+          "id": "cues",
+          "text": "Gives the cues to use",
+          "hint": "Give cues: Trainee or Associate means Junior, Head or Lead means Lead, Sr means Senior.",
+          "concepts": [["trainee", "intern", "associate", "sr", "head", "manager", "assistant", "asst"]]
+        },
+        {
+          "id": "fallback",
+          "text": "Says what to answer when unsure (Check)",
+          "hint": "Say to write Check when a title is unclear.",
+          "concepts": [["if unclear", "if unsure", "if not sure", "if missing", "if no", "if none", "when unclear", "when unsure", "when missing", "not clear", "cannot tell", "can't tell", "not stated", "not given", "not mentioned", "otherwise", "if it is not", "if there is no", "if absent", "if empty", "if blank", "doesn't fit", "does not fit", "if nothing", "fits none", "matches none", "if not found", "not found", "if you can't", "if you cannot", "unclear", "unsure", "anything else", "ambiguous"], ["Check"]]
+        }
+      ],
+      "reference": "Map each job title to a band: Junior, Mid, Senior or Lead (Trainee/Intern/Associate = Junior, Sr = Senior, Head/Lead = Lead). Table: Title | Band. If unclear, write Check.",
+      "refTokens": 47
+    },
+    {
+      "id": "da-m10",
+      "level": "medium",
+      "title": "Write data quality checks",
+      "company": "Velora Bikes (a made-up bike rental company)",
+      "scenario": "Velora Bikes is adding a new rides table to its warehouse. You paste the schema and want a short list of checks to run every day.",
+      "output": "5 checks, each: column, check, why",
+      "outputExample": "1. ride_id - unique, no duplicates - each ride must be counted once",
+      "samples": ["rides(ride_id, bike_id, start_ts, end_ts, start_station, end_station, fare_inr)", "members(member_id, phone, joined_on, plan, city)"],
+      "hidden": ["bikes(bike_id, model, bought_on, status)", "payments(payment_id, ride_id, amount_inr, method, paid_ts)", "stations(station_id, name, lat, lon, capacity)", "repairs(repair_id, bike_id, opened_ts, closed_ts, cost_inr)", "promos(code, discount_pct, starts_on, ends_on)", "feedback(ride_id, rating, comment)"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for data quality checks",
+          "hint": "Ask for data quality checks for the table.",
+          "concepts": [["check", "checks", "test", "tests", "rule", "rules", "validation"], ["quality", "data quality", "validate", "valid"]]
+        },
+        {
+          "id": "five",
+          "text": "Asks for 5 checks",
+          "hint": "Ask for 5 checks.",
+          "concepts": [["5", "five"]]
+        },
+        {
+          "id": "parts",
+          "text": "Asks for column, check and why",
+          "hint": "Ask each check to give the column, the check and why it matters.",
+          "concepts": [["column", "field"], ["why", "reason", "matters", "because"]]
+        },
+        {
+          "id": "kinds",
+          "text": "Names kinds of checks",
+          "hint": "Name kinds of checks: nulls, duplicates, ranges, valid values, dates in order.",
+          "concepts": [["null", "nulls", "missing", "empty"], ["duplicate", "duplicates", "unique", "range", "ranges", "valid values", "order", "negative"]]
+        },
+        {
+          "id": "schema",
+          "text": "Says to use only the given columns",
+          "hint": "Say to use only the columns in the schema.",
+          "concepts": [["only"], ["schema", "table", "tables", "column names", "given columns", "these columns", "listed columns", "columns given", "schema columns"]]
+        }
+      ],
+      "reference": "Write 5 daily data quality checks for this table, using only its columns. Cover nulls, duplicates, ranges and dates in order. Each: column, check, why it matters.",
+      "refTokens": 38
+    },
+    {
+      "id": "da-m11",
+      "level": "medium",
+      "title": "Email the monthly numbers to a manager",
+      "company": "Sundara Clinics (a made-up clinic chain)",
+      "scenario": "Each month you send Sundara Clinics' operations head a short email about the clinic numbers. You paste the raw report and want a tight draft.",
+      "output": "An email: Subject line, then at most 120 words with 3 key numbers and one ask",
+      "outputExample": "Subject: March clinic numbers - waits down, no-shows up",
+      "samples": ["Visits 18,200 (+6%), no-shows 9% (target 7%), avg wait 24 min (was 31), new patients 2,100, lab revenue Rs 38L", "Visits 15,900 (-4%), online bookings 41% (was 33%), complaints 64 (was 40), doctor utilisation 78%"],
+      "hidden": ["Visits flat, pharmacy sales +12%, staff attrition 3 people, 2 clinics over budget", "New clinic opened in Warangal; 900 visits in week 1; parking complaints 12", "Lab report delays 2.3 days (target 1); repeat visits 55%", "Ratings 4.6, 1,200 reviews; refunds Rs 2.1L", "Telehealth visits 3,400 (+40%); in-person -2%", "Flu season: visits +22%, wait 35 min, 4 locums hired"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an email draft",
+          "hint": "Ask it to draft an email.",
+          "concepts": [["email", "mail"]]
+        },
+        {
+          "id": "subject",
+          "text": "Asks for a subject line",
+          "hint": "Ask for a subject line.",
+          "concepts": [["subject"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (120 words)",
+          "hint": "Give a length limit: at most 120 words.",
+          "concepts": [["120"], ["word", "words"]]
+        },
+        {
+          "id": "numbers",
+          "text": "Asks for the 3 key numbers",
+          "hint": "Ask it to pick the 3 key numbers.",
+          "concepts": [["3", "three"], ["number", "numbers", "metric", "metrics", "figure", "figures"]]
+        },
+        {
+          "id": "ask",
+          "text": "Asks for one clear ask",
+          "hint": "Ask it to end with one clear ask or next step.",
+          "concepts": [["ask", "request", "next step", "decision", "action"]]
+        }
+      ],
+      "reference": "Draft an email to the operations head: a subject line, then max 120 words with the 3 key numbers and one clear ask at the end.",
+      "refTokens": 31
+    },
+    {
+      "id": "da-m12",
+      "level": "medium",
+      "title": "Pull fields from invoice text",
+      "company": "Northgate Logistics (a made-up courier)",
+      "scenario": "Northgate Logistics receives vendor invoices as pasted text. You want the key fields in JSON so you can load them into a sheet.",
+      "output": "JSON: {\"invoice_no\", \"date\" (YYYY-MM-DD), \"vendor\", \"total\" (number)}; null when missing",
+      "outputExample": "{\"invoice_no\": \"NV-2291\", \"date\": \"2025-03-04\", \"vendor\": \"Shree Ganesh Tyres\", \"total\": 18450}",
+      "samples": ["Invoice #NV-2291 from Shree Ganesh Tyres (made-up), dated 4 March 2025. Total payable: Rs 18,450.00", "Tax invoice. Vendor: Coastal Fuel Pvt (made-up). Amount due 7,200. Inv no. CF/88."],
+      "hidden": ["Bill dated 31/12/2024 from Metro Cranes (made-up), invoice 4471, total INR 1,02,500", "Payment reminder: amount Rs 3,300, vendor Bluewing Logistics (made-up)", "Invoice INV-9 total 0", "From: Anand Packers (made-up). Ref Q-12 (quotation, not invoice). Rs 9,000", "Inv 77 / 05-06-2025 / Rs 12k / Pune Pallets (made-up)", "Credit note CN-4 for Rs -1,200 from Shree Ganesh Tyres (made-up)"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to extract fields",
+          "hint": "Ask it to extract the fields from the invoice text.",
+          "concepts": [["extract", "pull", "parse", "get", "capture"]]
+        },
+        {
+          "id": "json",
+          "text": "Asks for JSON with the right keys",
+          "hint": "Ask for JSON with exactly these keys: invoice_no, date, vendor, total.",
+          "concepts": [["json"], ["invoice_no", "invoice no"], ["date", "date"], ["vendor", "vendor"], ["total", "total"]]
+        },
+        {
+          "id": "date",
+          "text": "Gives the date format",
+          "hint": "Say the date must be YYYY-MM-DD.",
+          "concepts": [["yyyy mm dd", "iso", "yyyy-mm-dd"]]
+        },
+        {
+          "id": "null",
+          "text": "Says to use null when missing",
+          "hint": "Say to use null when a field is missing.",
+          "concepts": [["null"]]
+        },
+        {
+          "id": "number",
+          "text": "Asks for total as a plain number",
+          "hint": "Say total must be a plain number without Rs or commas.",
+          "concepts": [["number", "numeric", "no commas", "without commas", "digits"]]
+        }
+      ],
+      "reference": "Extract from the invoice text as JSON: {\"invoice_no\", \"date\" (YYYY-MM-DD), \"vendor\", \"total\" (plain number, no commas)}. Use null for anything missing.",
+      "refTokens": 39
+    },
+    {
+      "id": "da-m13",
+      "level": "medium",
+      "title": "Suggest dashboard KPIs",
+      "company": "Marigold Tutors (a made-up tuition app)",
+      "scenario": "A Marigold Tutors team lead tells you their goal and asks what to track. You want a small, focused KPI set.",
+      "output": "A table of 4 rows: KPI | Formula | How often",
+      "outputExample": "Trial-to-paid rate | paid students / trial students | weekly",
+      "samples": ["Goal: more trial students should become paying students.", "Goal: tutors should stay with us longer."],
+      "hidden": ["Goal: parents should get answers from support faster.", "Goal: grow in Tier-2 cities.", "Goal: fewer cancelled classes.", "Goal: make the app faster.", "Goal: increase revenue per student.", "Goal: better exam results for students."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for KPIs for the goal",
+          "hint": "Ask it to suggest KPIs that track the goal.",
+          "concepts": [["kpi", "kpis", "metric", "metrics", "measure"]]
+        },
+        {
+          "id": "four",
+          "text": "Asks for 4 KPIs",
+          "hint": "Ask for 4 KPIs.",
+          "concepts": [["4", "four"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table with formula and frequency",
+          "hint": "Ask for a table: KPI, formula, how often.",
+          "concepts": [["table", "columns", "column"], ["formula", "calculation", "how to calculate"], ["frequency", "how often", "cadence", "daily", "weekly"]]
+        },
+        {
+          "id": "mix",
+          "text": "Asks for leading and lagging KPIs",
+          "hint": "Ask for a mix of leading and lagging KPIs.",
+          "concepts": [["leading"], ["lagging", "outcome"]]
+        },
+        {
+          "id": "goal",
+          "text": "Ties KPIs to the goal",
+          "hint": "Say each KPI must link directly to the goal.",
+          "concepts": [["goal", "objective", "target"], ["link", "tie", "tied", "directly", "relate", "linked"]]
+        }
+      ],
+      "reference": "Suggest 4 KPIs linked directly to this goal, a mix of leading and lagging. Table: KPI | Formula | How often.",
+      "refTokens": 31
+    },
+    {
+      "id": "da-m14",
+      "level": "medium",
+      "title": "Explain a query to a non-analyst",
+      "company": "Tarangi Telecom (a made-up mobile network)",
+      "scenario": "Tarangi Telecom's marketing team keeps asking what a report query actually does. You paste the SQL and want a plain explanation.",
+      "output": "Numbered steps, at most 5, in plain words",
+      "outputExample": "1. Looks at every user...",
+      "samples": ["SELECT circle, COUNT(*) FROM users WHERE last_recharge < CURRENT_DATE - 30 GROUP BY circle;", "SELECT u.user_id FROM users u LEFT JOIN recharges r ON r.user_id = u.user_id WHERE r.user_id IS NULL;"],
+      "hidden": ["SELECT plan_id, AVG(data_mb) FROM usage GROUP BY plan_id HAVING AVG(data_mb) > 2000;", "SELECT * FROM complaints ORDER BY created_at DESC LIMIT 50;", "WITH m AS (SELECT user_id, SUM(amount) s FROM recharges GROUP BY user_id) SELECT COUNT(*) FROM m WHERE s > 1000;", "SELECT DISTINCT city FROM users;", "UPDATE users SET dnd = 'Y' WHERE user_id = 42;", "SELECT circle, SUM(amount) FROM recharges WHERE recharged_at >= '2025-01-01' GROUP BY 1 ORDER BY 2 DESC;"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to explain the query",
+          "hint": "Ask it to explain what the query does.",
+          "concepts": [["explain", "describe", "what it does", "walk through"]]
+        },
+        {
+          "id": "audience",
+          "text": "Names a non-technical reader",
+          "hint": "Say the reader is not technical (marketing).",
+          "concepts": [["non technical", "non-technical", "marketing", "not technical", "layperson", "no sql knowledge", "non analyst", "beginner"]]
+        },
+        {
+          "id": "steps",
+          "text": "Asks for numbered steps",
+          "hint": "Ask for numbered steps.",
+          "concepts": [["numbered", "number each", "steps", "step"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (5 steps)",
+          "hint": "Give a length limit: at most 5 steps.",
+          "concepts": [["5"], ["step", "steps"]]
+        },
+        {
+          "id": "result",
+          "text": "Asks what the result means",
+          "hint": "Ask it to end with what the result tells you.",
+          "concepts": [["result", "output", "answer", "tells", "returns", "end with"]]
+        }
+      ],
+      "reference": "Explain what this SQL query does for a marketing person with no SQL knowledge. Numbered steps, max 5 steps, plain words, ending with what the result tells you.",
+      "refTokens": 36
+    },
+    {
+      "id": "da-m15",
+      "level": "medium",
+      "title": "Group churn reasons into themes",
+      "company": "Ferncastle Books (a made-up online bookstore)",
+      "scenario": "Ferncastle Books asks members why they cancelled. You paste the free-text answers and want them grouped into themes with counts.",
+      "output": "Theme: count lines, sorted from most to least",
+      "outputExample": "Price: 3\nDelivery: 1\nDamaged books: 1",
+      "samples": ["too pricey\nshipping slow\nprice went up\nfound cheaper elsewhere\nbooks arrived damaged", "app keeps crashing\nnot reading much now\ndelivery took 2 weeks\nexpensive\ncan't find exam books"],
+      "hidden": ["moving abroad\nrefund took forever\nprice", "no time\nno time to read\nbusy with exams", "bad packaging\nwrong book sent\nlate delivery", "website confusing\ncheckout failed\ncoupon didn't work", "prefer library\nprefer ebooks\nprefer library", "-\n.\nno reason"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to group reasons into themes",
+          "hint": "Ask it to group the reasons into themes.",
+          "concepts": [["theme", "themes", "group", "cluster", "categories", "bucket"]]
+        },
+        {
+          "id": "count",
+          "text": "Asks for a count per theme",
+          "hint": "Ask for a count for each theme.",
+          "concepts": [["count", "counts", "how many", "number of"]]
+        },
+        {
+          "id": "sort",
+          "text": "Asks to sort by count",
+          "hint": "Ask to sort from most to least.",
+          "concepts": [["sort", "sorted", "descending", "most to least", "highest first", "largest first"]]
+        },
+        {
+          "id": "format",
+          "text": "Gives the Theme: count format",
+          "hint": "Give the format: Theme: count.",
+          "concepts": [["theme count", "theme: count", "format"]]
+        },
+        {
+          "id": "blank",
+          "text": "Handles empty answers",
+          "hint": "Say how to handle blank or meaningless answers (for example a No reason theme).",
+          "concepts": [["blank", "empty", "no reason", "meaningless", "unclear", "unclassified"]]
+        }
+      ],
+      "reference": "Group these cancellation reasons into themes. Format: Theme: count, sorted most to least. Put blank or meaningless answers under No reason.",
+      "refTokens": 27
+    },
+    {
+      "id": "da-m16",
+      "level": "medium",
+      "title": "Choose the right join",
+      "company": "Kestrel Mart (a made-up grocery chain)",
+      "scenario": "Analysts at Kestrel Mart often pick the wrong join and lose rows. You describe two tables and the goal and want the right join explained.",
+      "output": "Join type, the join key, and a one-line reason",
+      "outputExample": "LEFT JOIN members to orders on member_id - keeps members with no orders",
+      "samples": ["Tables: members(member_id, city), orders(order_id, member_id, amount). Goal: every member with their total spend, including members with no orders.", "Tables: orders(order_id, store_id), stores(store_id, city). Goal: orders with their store city; every order has a valid store."],
+      "hidden": ["Tables: products, sales. Goal: products that never sold.", "Tables: coupons, orders. Goal: only orders that used a coupon, with coupon details.", "Tables: staff, shifts. Goal: all staff and all shifts, matched where possible.", "Tables: cities, stores. Goal: count of stores per city, cities with 0 too.", "Tables: orders_2024, orders_2025 (same columns). Goal: one combined list.", "Tables: sizes, colours. Goal: every size and colour combination."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for the join type",
+          "hint": "Ask it to pick the join type.",
+          "concepts": [["join"], ["type", "which", "pick", "choose", "kind", "right"]]
+        },
+        {
+          "id": "options",
+          "text": "Names the options",
+          "hint": "Name the options: INNER, LEFT, FULL OUTER (and say if none is right).",
+          "concepts": [["inner"], ["left"], ["full", "outer"]]
+        },
+        {
+          "id": "key",
+          "text": "Asks for the join key",
+          "hint": "Ask for the join key column.",
+          "concepts": [["key", "join key", "on column", "column"]]
+        },
+        {
+          "id": "reason",
+          "text": "Asks for a one-line reason",
+          "hint": "Ask for a short reason.",
+          "concepts": [["reason", "why", "because", "explain", "explanation", "justify", "rationale"]]
+        },
+        {
+          "id": "rows",
+          "text": "Mentions keeping or losing rows",
+          "hint": "Ask it to say which rows would be kept or lost.",
+          "concepts": [["rows", "row"], ["kept", "keep", "lost", "lose", "drop", "dropped", "missing"]]
+        }
+      ],
+      "reference": "Pick the right join (INNER, LEFT, FULL OUTER, or say if a join isn't right) and the join key column. Give a one-line reason saying which rows are kept or lost.",
+      "refTokens": 40
+    },
+    {
+      "id": "da-m17",
+      "level": "medium",
+      "title": "Write a cohort definition",
+      "company": "Pebble Pay (a made-up payments app)",
+      "scenario": "Pebble Pay's retention study needs cohorts defined the same way by everyone. You describe the group and want a precise rule.",
+      "output": "Four lines: Cohort rule, Start event, Time window, Exclusions",
+      "outputExample": "Cohort rule: users with signup date 1-31 Jan 2025 IST and a first payment",
+      "samples": ["Users who signed up in January and made a first payment.", "Merchants onboarded through the field sales team."],
+      "hidden": ["Users who came from the cashback campaign.", "Users who added a bank account in their first week.", "Users who tried bill pay at least twice.", "Merchants in Tier-2 cities.", "Users who uninstalled and came back.", "Students using the campus offer."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a cohort definition",
+          "hint": "Ask it to write a precise cohort definition.",
+          "concepts": [["cohort"], ["define", "definition", "rule"]]
+        },
+        {
+          "id": "start",
+          "text": "Asks for the start event",
+          "hint": "Ask for the start event.",
+          "concepts": [["start event", "starting event", "entry event", "anchor event", "start"]]
+        },
+        {
+          "id": "window",
+          "text": "Asks for the time window",
+          "hint": "Ask for the time window.",
+          "concepts": [["time window", "window", "date range", "period", "timeframe", "time frame"]]
+        },
+        {
+          "id": "exclude",
+          "text": "Asks for exclusions",
+          "hint": "Ask for exclusions (test users, staff, fraud).",
+          "concepts": [["exclusion", "exclusions", "exclude", "excluding", "leave out"]]
+        },
+        {
+          "id": "ist",
+          "text": "Names the time zone",
+          "hint": "Name the time zone for dates (IST).",
+          "concepts": [["ist", "time zone", "timezone", "india time"]]
+        }
+      ],
+      "reference": "Write a precise cohort definition in four lines: Cohort rule, Start event, Time window (dates in IST), Exclusions (test users, staff, fraud).",
+      "refTokens": 33
+    },
+    {
+      "id": "da-m18",
+      "level": "medium",
+      "title": "Fix a broken query",
+      "company": "Velora Bikes (a made-up bike rental company)",
+      "scenario": "A teammate at Velora Bikes pastes a failing SQL query and its error. You want the fixed query and a short note on what was wrong.",
+      "output": "The corrected SQL, then one line starting with Fix:",
+      "outputExample": "SELECT start_station, COUNT(*) FROM rides GROUP BY start_station;\nFix: the column is start_station",
+      "samples": ["Query: SELECT station, COUNT(*) FROM rides GROUP BY start_station;\nError: column station does not exist", "Query: SELECT bike_id, SUM(fare) FROM rides WHERE SUM(fare) > 500 GROUP BY bike_id;\nError: aggregate functions are not allowed in WHERE"],
+      "hidden": ["Query: SELECT * FROM rides WHERE start_ts > '2025-13-01';\nError: date out of range", "Query: SELECT r.ride_id, m.city FROM rides r JOIN members ON r.member_id = m.member_id;\nError: missing FROM-clause entry for m", "Query: SELECT city, AVG(fare) FROM rides;\nError: city must appear in GROUP BY", "Query: SELECT ride_id FROM rides ORDER BY fare DESC LIMT 10;\nError: syntax error near LIMT", "Query: SELECT COUNT(DISTINCT) FROM rides;\nError: syntax error", "Query: SELECT * FROM ride;\nError: relation ride does not exist"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to fix the query",
+          "hint": "Ask it to fix the query.",
+          "concepts": [["fix", "correct", "repair", "debug"]]
+        },
+        {
+          "id": "error",
+          "text": "Says to use the error message",
+          "hint": "Say to use the error message to find the problem.",
+          "concepts": [["error", "message"]]
+        },
+        {
+          "id": "minimal",
+          "text": "Asks for the smallest change",
+          "hint": "Ask it to change as little as possible and keep the intent.",
+          "concepts": [["minimal", "smallest", "as little", "only what", "keep the intent", "same result", "don't change", "do not change", "otherwise unchanged"]]
+        },
+        {
+          "id": "note",
+          "text": "Asks for a one-line note",
+          "hint": "Ask for a one-line note on what was wrong.",
+          "concepts": [["note", "explain", "what was wrong", "line"], ["fix"]]
+        },
+        {
+          "id": "order",
+          "text": "Gives the order of the answer",
+          "hint": "Say the SQL comes first, then the note.",
+          "concepts": [["first", "then", "followed by", "after"]]
+        }
+      ],
+      "reference": "Fix the query using the error message, changing as little as possible. Give the corrected SQL first, then one line: Fix: what was wrong.",
+      "refTokens": 30
+    },
+    {
+      "id": "da-m19",
+      "level": "medium",
+      "title": "Work out NPS from scores",
+      "company": "Sundara Clinics (a made-up clinic chain)",
+      "scenario": "Sundara Clinics asks patients 'How likely are you to recommend us?' on a 0 to 10 scale. You paste a batch of scores and want the NPS worked out correctly.",
+      "output": "Promoters, Passives, Detractors counts, then NPS",
+      "outputExample": "Promoters 5, Passives 2, Detractors 3. NPS = 20",
+      "samples": ["10, 9, 8, 7, 6, 10, 3, 9, 9, 5", "8, 8, 7, 7, 8"],
+      "hidden": ["10, 10, 10", "0, 1, 2, 3", "9, 6", "(no scores this week)", "11, 9, -1, 8", "7, 8, 9, 10, 6, 5, 4"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for the NPS",
+          "hint": "Ask it to work out the NPS.",
+          "concepts": [["nps", "net promoter"]]
+        },
+        {
+          "id": "groups",
+          "text": "Defines the three groups",
+          "hint": "Define the groups: promoters 9-10, passives 7-8, detractors 0-6.",
+          "concepts": [["promoter", "promoters"], ["passive", "passives"], ["detractor", "detractors"]]
+        },
+        {
+          "id": "ranges",
+          "text": "Gives the score ranges",
+          "hint": "Give the ranges 9-10, 7-8 and 0-6.",
+          "concepts": [["9"], ["7"], ["6"]]
+        },
+        {
+          "id": "formula",
+          "text": "Gives the formula",
+          "hint": "Give the formula: % promoters minus % detractors.",
+          "concepts": [["minus", "subtract", "less", "difference"]]
+        },
+        {
+          "id": "invalid",
+          "text": "Handles invalid scores",
+          "hint": "Say to ignore scores outside 0-10 and report how many were ignored.",
+          "concepts": [["ignore", "skip", "drop", "exclude", "invalid", "outside"]]
+        }
+      ],
+      "reference": "Work out the NPS. Promoters 9-10, Passives 7-8, Detractors 0-6. NPS = % promoters minus % detractors. Ignore scores outside 0-10 and say how many. Give the counts, then NPS.",
+      "refTokens": 58
+    },
+    {
+      "id": "da-m20",
+      "level": "medium",
+      "title": "Write alt text for a chart",
+      "company": "Orchid Lane Apparel (a made-up clothing brand)",
+      "scenario": "Orchid Lane Apparel's reports must be readable with a screen reader. You describe each chart and want alt text that gives the point, not every value.",
+      "output": "Alt text under 40 words: chart type, what is measured, main trend, key number",
+      "outputExample": "Line chart of 2025 online orders: grew from 2,000 in January to 9,000 in December, with a dip to 3,000 in June.",
+      "samples": ["Line chart, x = months Jan-Dec 2025, y = online orders; rises from 2k to 9k, dip in June to 3k", "Bar chart of returns % by size: XS 4%, S 5%, M 6%, L 9%, XL 14%"],
+      "hidden": ["Pie chart: payment methods, UPI 64%, card 24%, COD 12%", "Stacked bars: men/women sales by quarter, women grow from 55% to 62%", "Scatter: discount % vs units, weak positive link", "Line chart: website speed in seconds, flat around 2.1", "Map: orders by state, Telangana and Karnataka darkest", "Bar chart: top 5 products, Linen shirt first at 1,900 units"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for alt text",
+          "hint": "Ask it to write alt text for the chart.",
+          "concepts": [["alt text", "alternative text", "screen reader", "accessibility", "accessible"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (40 words)",
+          "hint": "Give a length limit: at most 40 words.",
+          "concepts": [["40"], ["word", "words"]]
+        },
+        {
+          "id": "type",
+          "text": "Asks to name the chart type",
+          "hint": "Ask it to name the chart type.",
+          "concepts": [["chart type", "type of chart", "kind of chart", "chart"], ["type", "kind", "name"]]
+        },
+        {
+          "id": "trend",
+          "text": "Asks for the main trend",
+          "hint": "Ask for the main trend or point.",
+          "concepts": [["trend", "main point", "pattern", "takeaway", "finding"]]
+        },
+        {
+          "id": "number",
+          "text": "Asks for the key number",
+          "hint": "Ask for the key number.",
+          "concepts": [["key number", "number", "figure", "value", "values"]]
+        }
+      ],
+      "reference": "Write alt text for screen readers, under 40 words: chart type, what it measures, the main trend and the key number. Don't list every value.",
+      "refTokens": 33
+    },
+    {
+      "id": "da-h01",
+      "level": "hard",
+      "title": "Root-cause a funnel drop",
+      "company": "Bluepine Foods (a made-up delivery app)",
+      "scenario": "Bluepine Foods' checkout conversion fell this week. You paste the funnel by stage for two weeks plus the release notes and want ranked hypotheses you can test, not a story.",
+      "output": "JSON array: [{\"hypothesis\", \"evidence\", \"next_check\", \"confidence\"}], best first, at most 3",
+      "outputExample": "[{\"hypothesis\": \"new payment page breaks some payments\", \"evidence\": \"paid fell 24k to 18k while checkout starts stayed 30k\", \"next_check\": \"payment errors by app version\", \"confidence\": \"high\"}]",
+      "samples": ["Stage | Last wk | This wk\nMenu views | 200k | 205k\nAdd to cart | 60k | 61k\nCheckout start | 30k | 30k\nPaid | 24k | 18k\nRelease notes: new payment page (Tue), UPI partner change (Wed)", "Stage | Last wk | This wk\nApp opens | 500k | 420k\nMenu views | 300k | 250k\nAdd to cart | 90k | 76k\nPaid | 40k | 34k\nRelease notes: none. Note: city-wide rain 3 days"],
+      "hidden": ["Paid on Android fell 30%, iOS flat; new Android build Monday", "Add to cart fell after a menu redesign; paid/cart steady", "Checkout start fell; delivery fee raised from Rs 25 to Rs 45", "All stages flat but paid fell 2%; nothing released", "Paid fell only in Hyderabad; a restaurant chain left the app", "Menu views up 40% from an ad; paid flat"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for hypotheses for the drop",
+          "hint": "Ask it for hypotheses that could explain the drop.",
+          "concepts": [["hypothesis", "hypotheses", "possible cause", "possible causes", "root cause", "explanation"]]
+        },
+        {
+          "id": "json",
+          "text": "Asks for JSON with the right keys",
+          "hint": "Ask for JSON with exactly these keys: hypothesis, evidence, next_check, confidence.",
+          "concepts": [["json"], ["hypothesis", "hypothesis"], ["evidence", "evidence"], ["next_check", "next check"], ["confidence", "confidence"]]
+        },
+        {
+          "id": "evidence",
+          "text": "Asks for evidence from the data",
+          "hint": "Ask each hypothesis to cite the stage numbers or release note behind it.",
+          "concepts": [["evidence", "cite", "support", "based on"], ["data", "numbers", "stage", "funnel", "release"]]
+        },
+        {
+          "id": "rank",
+          "text": "Asks to rank and cap at 3",
+          "hint": "Ask for at most 3, best first.",
+          "concepts": [["3", "three"], ["best first", "rank", "ranked", "most likely first", "order", "top"]]
+        },
+        {
+          "id": "confidence",
+          "text": "Asks for a confidence level",
+          "hint": "Ask for a confidence level: low, medium or high.",
+          "concepts": [["confidence", "how sure", "certainty", "low medium high", "low"]]
+        }
+      ],
+      "reference": "Give at most 3 hypotheses for the conversion drop, most likely first. Each must cite the stage numbers or release notes as evidence. JSON array of {\"hypothesis\", \"evidence\", \"next_check\", \"confidence\": low|medium|high}.",
+      "refTokens": 52
+    },
+    {
+      "id": "da-h02",
+      "level": "hard",
+      "title": "Reconcile two systems",
+      "company": "Pebble Pay (a made-up payments app)",
+      "scenario": "Pebble Pay's finance team found that the payments system and the bank settlement file disagree. You paste daily totals from both and want a plan to find the gap.",
+      "output": "A mismatch table, likely causes, then one SQL query to find the rows",
+      "outputExample": "Day | App | Bank | Difference",
+      "samples": ["Day | App total | Bank total\n1 Mar | Rs 41.2L | Rs 41.2L\n2 Mar | Rs 38.9L | Rs 37.4L\n3 Mar | Rs 40.1L | Rs 41.6L\nTables: app_payments(txn_id, amount, created_ts), bank_settlements(txn_id, amount, settled_ts)", "Day | App count | Bank count\nMon | 120,400 | 120,400\nTue | 118,000 | 117,960\nTables: app_payments(txn_id, amount, status), bank_settlements(txn_id, amount)"],
+      "hidden": ["App totals in IST, bank totals in UTC; gaps at day edges", "Bank file missing 1 Mar entirely", "Refunds shown as negatives only in app", "Same counts, amounts differ by Rs 0.01 often", "Duplicate txn_ids in the bank file", "Gap only for UPI on 15 Mar"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to reconcile",
+          "hint": "Ask it to reconcile the two sources and find the gap.",
+          "concepts": [["reconcile", "reconciliation", "mismatch", "gap", "difference", "discrepancy"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a mismatch table",
+          "hint": "Ask for a table of days with the difference.",
+          "concepts": [["table", "columns", "column"], ["difference", "gap", "mismatch", "diff"]]
+        },
+        {
+          "id": "causes",
+          "text": "Names typical causes",
+          "hint": "Name causes to check: time zone cut-off, refunds, duplicates, missing rows.",
+          "concepts": [["time zone", "timezone", "cut off", "cutoff", "utc", "ist"], ["refund", "refunds", "duplicate", "duplicates", "missing"]]
+        },
+        {
+          "id": "sql",
+          "text": "Asks for a SQL query to find the rows",
+          "hint": "Ask for one SQL query that lists the mismatched transactions.",
+          "concepts": [["sql", "query"], ["txn", "transaction", "transactions", "rows", "row"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Say to use only the given tables and not invent numbers.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        }
+      ],
+      "reference": "Reconcile the app and bank totals. Show a table of days with the difference, list likely causes (time zone cut-off IST vs UTC, refunds, duplicates, missing rows), then one SQL query to find mismatched transactions. Use only the given tables.",
+      "refTokens": 53
+    },
+    {
+      "id": "da-h03",
+      "level": "hard",
+      "title": "Write a metric spec with edge cases",
+      "company": "Marigold Tutors (a made-up tuition app)",
+      "scenario": "Marigold Tutors' leadership argues every month about what 'active student' means. You want a spec tight enough that two analysts get the same number.",
+      "output": "Sections: Definition, Formula, Includes, Excludes, Edge cases, Owner",
+      "outputExample": "Definition: a student with at least one completed class in the calendar month (IST).",
+      "samples": ["Metric: Monthly active students", "Metric: Class completion rate"],
+      "hidden": ["Metric: Tutor response time", "Metric: Revenue per paying parent", "Metric: Free-trial conversion", "Metric: Refund rate", "Metric: Weekly learning minutes", "Metric: Repeat booking rate"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for a metric spec",
+          "hint": "Ask it to write a precise metric specification.",
+          "concepts": [["spec", "specification", "definition", "define"]]
+        },
+        {
+          "id": "sections",
+          "text": "Names the sections",
+          "hint": "Name the sections: Definition, Formula, Includes, Excludes, Edge cases, Owner.",
+          "concepts": [["definition"], ["formula"], ["include", "includes", "inclusions"], ["exclude", "excludes", "exclusions"], ["owner"]]
+        },
+        {
+          "id": "edges",
+          "text": "Lists edge cases to cover",
+          "hint": "Ask it to cover edge cases like refunds, test accounts and time zone.",
+          "concepts": [["edge case", "edge cases", "corner case"], ["refund", "refunds", "test account", "test accounts", "time zone", "timezone", "ist"]]
+        },
+        {
+          "id": "ist",
+          "text": "Fixes the time zone",
+          "hint": "Say month boundaries use IST.",
+          "concepts": [["ist", "india time", "time zone", "timezone"]]
+        },
+        {
+          "id": "same",
+          "text": "Asks for a reproducible number",
+          "hint": "Say two analysts must get the same number from it.",
+          "concepts": [["same number", "same result", "reproducible", "unambiguous", "no ambiguity", "consistent"]]
+        }
+      ],
+      "reference": "Write a metric spec so two analysts get the same number. Sections: Definition, Formula, Includes, Excludes, Edge cases (refunds, test accounts, time zone: use IST month boundaries), Owner.",
+      "refTokens": 42
+    },
+    {
+      "id": "da-h04",
+      "level": "hard",
+      "title": "Check for Simpson's paradox",
+      "company": "Sundara Clinics (a made-up clinic chain)",
+      "scenario": "Sundara Clinics compares two treatment plans. The overall numbers favour one plan, but you suspect the mix of patients is hiding the real story.",
+      "output": "Overall result, segment results, whether the trend reverses, and a recommendation",
+      "outputExample": "Overall: A 67%, B 52%. Mild: A 80%, B 90%. Severe: A 40%, B 46%. B wins in both segments...",
+      "samples": ["Plan A: mild 80/100 recovered, severe 20/50 recovered. Plan B: mild 18/20 recovered, severe 60/130 recovered.", "Clinic X: weekday 450/500 on time, weekend 50/100. Clinic Y: weekday 90/100 on time, weekend 300/500."],
+      "hidden": ["Ad A: men 30/100 clicks, women 10/400. Ad B: men 12/50, women 40/1000.", "Store 1: small 40/50, large 90/150. Store 2: small 200/300, large 10/20.", "Course A: freshers 60/100 pass, experienced 90/100. Course B: freshers 30/40, experienced 18/20.", "Both plans: same split, same rates", "Route 1: rain 20/100 on time, dry 400/500. Route 2: rain 60/200, dry 80/100.", "Only overall numbers given: A 60%, B 55%"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to compare overall vs segments",
+          "hint": "Ask it to compare the overall result with each segment.",
+          "concepts": [["overall", "total", "aggregate", "combined"], ["segment", "segments", "group", "groups", "subgroup", "each"]]
+        },
+        {
+          "id": "paradox",
+          "text": "Names Simpson's paradox or reversal",
+          "hint": "Ask it to check whether the trend reverses (Simpson's paradox).",
+          "concepts": [["simpson", "reverse", "reverses", "reversal", "flips", "opposite"]]
+        },
+        {
+          "id": "rates",
+          "text": "Asks for rates, not counts",
+          "hint": "Ask it to compare rates (percent), not raw counts.",
+          "concepts": [["rate", "rates", "percent", "percentage", "proportion", "share"]]
+        },
+        {
+          "id": "why",
+          "text": "Asks why it happens",
+          "hint": "Ask it to explain the cause, such as a different mix of segments.",
+          "concepts": [["mix", "composition", "weight", "weighted", "group size", "group sizes", "split", "confound", "confounder"]]
+        },
+        {
+          "id": "recommend",
+          "text": "Asks for a recommendation",
+          "hint": "Ask which result to trust and what to do.",
+          "concepts": [["recommend", "recommendation", "which to trust", "decision", "what to do", "suggest"]]
+        }
+      ],
+      "reference": "Compare overall and per-segment rates (percent, not counts). Say if the trend reverses (Simpson's paradox) and explain it through the segment mix. End with a recommendation on which result to trust.",
+      "refTokens": 44
+    },
+    {
+      "id": "da-h05",
+      "level": "hard",
+      "title": "Review a forecast for risks",
+      "company": "Kestrel Mart (a made-up grocery chain)",
+      "scenario": "Kestrel Mart's planning team built a simple sales forecast for next quarter. Before it goes to the board you want a sceptical review.",
+      "output": "Three sections: Risks, Assumptions to verify, Questions for the planner",
+      "outputExample": "Risks:\n1. 1.2x growth has no stated basis...",
+      "samples": ["Forecast Oct-Dec: Rs 120 Cr, based on Jul-Sep Rs 100 Cr x 1.2 growth. 4 new stores in Nov.", "Forecast next quarter: same as this quarter, Rs 80 Cr. Competitor opening 3 stores nearby."],
+      "hidden": ["Forecast: online sales double after app launch on 1 Dec", "Forecast uses last year's Diwali dates (this year Diwali is 3 weeks earlier)", "Forecast assumes no price change; dairy prices rose 8%", "Forecast: 10% growth, history shows -2%, +1%, +3%", "Forecast is a straight line from 2 months of data", "Forecast: flat, all stores, no new stores, stable prices"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to review the forecast",
+          "hint": "Ask it to review the forecast critically.",
+          "concepts": [["review", "critique", "challenge", "check", "audit"], ["forecast"]]
+        },
+        {
+          "id": "sections",
+          "text": "Names the three sections",
+          "hint": "Name the sections: Risks, Assumptions to verify, Questions.",
+          "concepts": [["risk", "risks"], ["assumption", "assumptions"], ["question", "questions"]]
+        },
+        {
+          "id": "season",
+          "text": "Mentions seasonality and festivals",
+          "hint": "Ask it to check seasonality and festival timing (like Diwali).",
+          "concepts": [["season", "seasonal", "seasonality", "festival", "festivals", "diwali", "holiday"]]
+        },
+        {
+          "id": "only-given",
+          "text": "Keeps it to the given input",
+          "hint": "Say not to invent new numbers; only question the ones given.",
+          "concepts": [["only use", "use only", "only the given", "only from", "only what", "do not invent", "don't invent", "never invent", "do not make up", "don't make up", "do not guess", "don't guess", "only facts", "based only", "only based", "stick to", "no outside", "not in the", "nothing not in", "no new facts", "do not add facts", "don't add facts", "no invented", "only the data", "only this data", "given data"]]
+        },
+        {
+          "id": "priority",
+          "text": "Asks to rank by impact",
+          "hint": "Ask to put the biggest risks first.",
+          "concepts": [["biggest", "most important", "first", "rank", "ranked", "priority", "prioritize", "impact"]]
+        }
+      ],
+      "reference": "Review this forecast sceptically. Sections: Risks (biggest impact first), Assumptions to verify, Questions for the planner. Check seasonality and festival timing like Diwali. Don't invent new numbers; only question the given ones.",
+      "refTokens": 50
+    },
+    {
+      "id": "da-h06",
+      "level": "hard",
+      "title": "Anonymise a customer sample",
+      "company": "Velora Bikes (a made-up bike rental company)",
+      "scenario": "Velora Bikes wants to share a sample of ride data with a training vendor. Every personal field must be masked, but the data must stay useful and consistent.",
+      "output": "The same CSV columns and row count, personal fields replaced",
+      "outputExample": "name,phone,email,city,rides\nCustomer_1,XXXXXXXXXX,masked,Pune,14",
+      "samples": ["name,phone,email,city,rides\nAsha Rao,9876500001,asha@example.com,Pune,14\nVik S,9876500002,vik@example.com,Pune,3", "member,mobile,city,last_ride\nR. Iyer,+91 99000 00003,Chennai,2025-03-02\nR. Iyer,+91 99000 00003,Chennai,2025-03-09"],
+      "hidden": ["name,phone,city\nAsha Rao,9876500001,Pune\nAsha Rao,9876500001,Pune", "name,notes\nKiran,called from 9123400000 about refund", "email,city\nfoo@example.com,Goa", "name,city,rides\n,Indore,4", "name,phone,aadhaar_last4,city\nZ,9000000000,1234,Kochi", "id,city,fare\n1,Pune,40"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to anonymise the data",
+          "hint": "Ask it to anonymise or mask the personal data.",
+          "concepts": [["anonymize", "anonymise", "mask", "masked", "pseudonymize", "redact", "de identify", "de-identify"]]
+        },
+        {
+          "id": "fields",
+          "text": "Names the personal fields",
+          "hint": "Name the fields to mask: names, phones, emails, ID numbers.",
+          "concepts": [["name", "names"], ["phone", "phones", "mobile"], ["email", "emails"]]
+        },
+        {
+          "id": "consistent",
+          "text": "Asks for consistent pseudonyms",
+          "hint": "Ask that the same person always gets the same pseudonym (Customer_1).",
+          "concepts": [["consistent", "same person", "same pseudonym", "same label", "same id", "customer_1", "customer 1"]]
+        },
+        {
+          "id": "keep",
+          "text": "Keeps the useful columns",
+          "hint": "Say to keep non-personal columns (city, counts, dates) unchanged.",
+          "concepts": [["keep", "unchanged", "as is", "leave", "don't change", "do not change"], ["city", "count", "counts", "dates", "other columns", "non personal", "rest"]]
+        },
+        {
+          "id": "shape",
+          "text": "Keeps the same columns and rows",
+          "hint": "Say the output keeps the same columns and number of rows.",
+          "concepts": [["same columns", "same header", "same rows", "row count", "same number of rows", "same shape", "same csv"]]
+        }
+      ],
+      "reference": "Anonymise this CSV: replace names with consistent pseudonyms (same person = same Customer_1), mask phones, emails and ID numbers, also inside free text. Keep city, counts and dates unchanged. Same columns and row count.",
+      "refTokens": 48
+    },
+    {
+      "id": "da-h07",
+      "level": "hard",
+      "title": "Write an experiment readout",
+      "company": "Ferncastle Books (a made-up online bookstore)",
+      "scenario": "Ferncastle Books ran a free-shipping threshold test. You paste the results and want a readout leadership can act on in two minutes.",
+      "output": "Sections: Goal, Result, Guardrails, Decision, Next step; at most 200 words",
+      "outputExample": "Goal: raise AOV.\nResult: AOV +Rs 70 (95% CI +52 to +88)...",
+      "samples": ["Goal: raise avg order value. Control threshold Rs 499, test Rs 699. AOV Rs 540 vs Rs 610 (95% CI +Rs 52 to +Rs 88). Orders -3% (CI -5% to -1%). Returns flat.", "Goal: more repeat buyers. Test: Rs 50 coupon after first order. Repeat rate 18% vs 21% (CI -1 to +7 pts). Margin -2 pts."],
+      "hidden": ["AOV +4% (CI -2% to +10%), orders flat", "Conversion +1.5 pts (CI +0.8 to +2.2), refunds +40%", "Ran 3 days only; huge swings", "Test group had a site outage on day 2", "AOV +12% (CI +9% to +15%), NPS down 6 points", "All metrics flat, CIs all cross zero"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an experiment readout",
+          "hint": "Ask it to write an experiment readout.",
+          "concepts": [["readout", "summary", "write up", "write-up", "report"]]
+        },
+        {
+          "id": "sections",
+          "text": "Names the sections",
+          "hint": "Name the sections: Goal, Result, Guardrails, Decision, Next step.",
+          "concepts": [["goal"], ["result", "results"], ["guardrail", "guardrails"], ["decision"], ["next step", "next steps"]]
+        },
+        {
+          "id": "ci",
+          "text": "Asks to report confidence intervals",
+          "hint": "Ask it to report the confidence interval, not only the average change.",
+          "concepts": [["confidence interval", "ci", "interval", "uncertainty", "range"]]
+        },
+        {
+          "id": "limit",
+          "text": "Sets a length limit (200 words)",
+          "hint": "Give a length limit: at most 200 words.",
+          "concepts": [["200"], ["word", "words"]]
+        },
+        {
+          "id": "decide",
+          "text": "Asks for a clear decision",
+          "hint": "Ask for a clear decision: ship, don't ship, or run longer.",
+          "concepts": [["ship"], ["don't ship", "do not ship", "not ship", "run longer", "extend", "rerun", "stop"]]
+        }
+      ],
+      "reference": "Write an experiment readout, max 200 words. Sections: Goal, Result (with confidence interval), Guardrails, Decision (ship, don't ship or run longer), Next step.",
+      "refTokens": 38
+    },
+    {
+      "id": "da-h08",
+      "level": "hard",
+      "title": "Turn a question into an analysis plan",
+      "company": "Tarangi Telecom (a made-up mobile network)",
+      "scenario": "Tarangi Telecom's CEO asks vague questions in meetings. You paste one and the list of tables you have, and want a plan before you write any SQL.",
+      "output": "Numbered: Question restated, Metrics, Tables, Method, Risks",
+      "outputExample": "1. Question: what share of unlimited-plan users cost more than they pay?",
+      "samples": ["Question: Are our unlimited plans killing profit? Tables: users, plans, usage_daily, recharges", "Question: Why are young users leaving? Tables: users(age), recharges, port_out_requests, complaints"],
+      "hidden": ["Question: Is 5G worth it? Tables: towers, usage_daily, users", "Question: Which city should get the next store? Tables: users, recharges, stores", "Question: Are complaints slowing growth? Tables: complaints, users, recharges", "Question: Did the price hike work? Tables: plans, recharges, port_out_requests", "Question: Who are our best customers? Tables: users, recharges, usage_daily", "Question: How bad is network quality? Tables: none listed"],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for an analysis plan",
+          "hint": "Ask it to write an analysis plan before any query.",
+          "concepts": [["plan", "approach"], ["analysis", "analyze", "analyse"]]
+        },
+        {
+          "id": "restate",
+          "text": "Asks to restate the question",
+          "hint": "Ask it to restate the question as something measurable.",
+          "concepts": [["restate", "rephrase", "reframe", "measurable", "specific question", "sharpen"]]
+        },
+        {
+          "id": "parts",
+          "text": "Names metrics, tables, method, risks",
+          "hint": "Name the parts: Metrics, Tables, Method, Risks.",
+          "concepts": [["metric", "metrics"], ["table", "tables", "data source", "data sources"], ["method", "approach", "steps"], ["risk", "risks", "caveat", "caveats", "limitation", "limitations"]]
+        },
+        {
+          "id": "tables",
+          "text": "Uses only the listed tables",
+          "hint": "Say to use only the tables listed, and say if data is missing.",
+          "concepts": [["only"], ["listed tables", "tables listed", "given tables", "these tables", "tables given", "listed"]]
+        },
+        {
+          "id": "numbered",
+          "text": "Asks for numbered parts",
+          "hint": "Ask for a numbered list.",
+          "concepts": [["numbered", "number each", "steps", "step"]]
+        }
+      ],
+      "reference": "Write an analysis plan as a numbered list: 1. Question restated as something measurable 2. Metrics 3. Tables (only the listed tables; say what data is missing) 4. Method 5. Risks.",
+      "refTokens": 48
+    },
+    {
+      "id": "da-h09",
+      "level": "hard",
+      "title": "Top products per region with a window function",
+      "company": "Orchid Lane Apparel (a made-up clothing brand)",
+      "scenario": "Orchid Lane Apparel wants the top 3 products by revenue in each region for a merchandising review. Ties must be handled fairly.",
+      "output": "Only the SQL, using a window function and the given columns",
+      "outputExample": "WITH r AS (SELECT region, product, SUM(qty*price) AS revenue, DENSE_RANK() OVER (PARTITION BY region ORDER BY SUM(qty*price) DESC) AS rk FROM sales GROUP BY region, product) SELECT ... WHERE rk <= 3;",
+      "samples": ["Table: sales(order_id, region, product, qty, price). Need: top 3 products by revenue per region.", "Table: sales(region, product, revenue, sold_on). Need: top 3 products per region for 2025 only."],
+      "hidden": ["Table: sales(store, region, sku, amount). Need: top 3 SKUs per region.", "Table: sales(region, product, revenue). Need: top 1 per region, all ties shown.", "Table: sales(region, category, product, revenue). Need: top 3 per region and category.", "Table: returns(region, product, refunded). Need: top 3 most refunded per region.", "Table: sales(region, product, revenue). Some regions have only 2 products.", "Table: sales(region, product, revenue, channel). Need: top 3 online only."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks for top N per group in SQL",
+          "hint": "Ask for SQL that returns the top 3 products per region.",
+          "concepts": [["top 3", "top three", "top n", "top"], ["per region", "each region", "by region", "region"]]
+        },
+        {
+          "id": "window",
+          "text": "Asks for a window function",
+          "hint": "Ask it to use a window function with PARTITION BY.",
+          "concepts": [["window function", "window", "partition by", "partition", "over"]]
+        },
+        {
+          "id": "ties",
+          "text": "Handles ties with DENSE_RANK",
+          "hint": "Say how to handle ties (DENSE_RANK keeps tied products).",
+          "concepts": [["dense rank", "dense_rank", "ties", "tie", "tied"]]
+        },
+        {
+          "id": "revenue",
+          "text": "Defines revenue",
+          "hint": "Define revenue (qty x price, or the revenue column).",
+          "concepts": [["revenue"], ["qty", "quantity", "price", "column", "sum"]]
+        },
+        {
+          "id": "no-extra",
+          "text": "Asks for the answer only",
+          "hint": "Ask for the SQL only.",
+          "concepts": [["no extra", "nothing else", "no other text", "no explanation", "without explanation", "no preamble", "no commentary", "no intro", "only output", "output only", "only return", "return only", "only reply", "reply only", "just the", "no notes", "no prose", "no markdown", "no extra words"]]
+        }
+      ],
+      "reference": "Write SQL for the top 3 products by revenue (SUM of qty * price, or the revenue column) in each region, using a window function with PARTITION BY region and DENSE_RANK so ties are kept. Use only the given columns. Return only the SQL.",
+      "refTokens": 55
+    },
+    {
+      "id": "da-h10",
+      "level": "hard",
+      "title": "Audit a dashboard for misleading charts",
+      "company": "Northgate Logistics (a made-up courier)",
+      "scenario": "Northgate Logistics' new ops dashboard will be shown to clients. You describe each chart and want an audit for anything that could mislead.",
+      "output": "A table: Chart | Problem | Fix, then None found if all charts are fine",
+      "outputExample": "Chart | Problem | Fix\n1 | y-axis starts at 90% | start at 0 or label the break",
+      "samples": ["1) Bar chart of on-time %, y-axis starts at 90%. 2) Pie chart with 9 slices for 9 hubs. 3) Line chart of parcels with two y-axes, cost and volume.", "1) Map coloured by total parcels per state (no per-person scaling). 2) Bar chart sorted alphabetically, 25 bars. 3) 3D pie of delay reasons."],
+      "hidden": ["1) Line chart, y from 0, clear labels.", "1) Stacked bars with 8 colours, no legend.", "1) Cumulative parcels chart titled 'Daily growth'.", "1) Two charts side by side with different y scales.", "1) Bar chart with values labelled, sorted high to low.", "1) Trend line drawn on 3 data points."],
+      "mustHaves": [
+        {
+          "id": "task",
+          "text": "Asks to audit for misleading charts",
+          "hint": "Ask it to audit the charts for anything misleading.",
+          "concepts": [["audit", "review", "check", "critique"], ["mislead", "misleading", "deceptive", "distort", "confusing"]]
+        },
+        {
+          "id": "issues",
+          "text": "Names common problems",
+          "hint": "Name problems to look for: truncated axis, dual axis, 3D, too many slices.",
+          "concepts": [["truncated", "axis", "axes", "y axis", "baseline", "starts at"], ["dual", "3d", "slices", "pie", "colours", "colors", "scale"]]
+        },
+        {
+          "id": "table",
+          "text": "Asks for a table",
+          "hint": "Ask for a table: Chart, Problem, Fix.",
+          "concepts": [["table", "columns", "column"], ["problem", "issue"], ["fix", "solution", "change"]]
+        },
+        {
+          "id": "fix",
+          "text": "Asks for a fix for each",
+          "hint": "Ask for a concrete fix for each problem.",
+          "concepts": [["fix", "fixes", "suggest", "solution", "improve"]]
+        },
+        {
+          "id": "none",
+          "text": "Allows a clean result",
+          "hint": "Say to reply None found when nothing is misleading.",
+          "concepts": [["none found", "none", "nothing found", "no issues", "all fine"]]
+        }
+      ],
+      "reference": "Audit these charts for anything misleading: truncated or dual axes, 3D, too many slices or colours, wrong scale or title. Table: Chart | Problem | Fix. If nothing is wrong, reply None found.",
+      "refTokens": 44
+    }
+  ]
+}

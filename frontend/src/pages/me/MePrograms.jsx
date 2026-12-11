@@ -1,7 +1,7 @@
 // Internships and live projects (Phase 6, S8). Browse what Verified companies offer, apply (you share your resume
 // only when you tick the box), send your work once accepted, and get a certificate with a verification link when the
 // company accepts the work. The suggested resume entry is added only when you press the button.
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { API_BASE, http } from '../../services/http';
 import { MeHead } from './MeLayout';
@@ -9,6 +9,8 @@ import { fmtRange } from '../../lib/format';
 import { Chip, Empty, Skel } from './kit';
 import '../../styles/me-learn.css';
 import { IcClock, IcPin } from '../../components/icons';
+
+const GitPlaceLesson = lazy(() => import('./courses/GitLinks')); // nm7 Courses G3: send work as a live GitHub project
 
 const pay = (p) => (p.stipend ? `₹${p.stipend.toLocaleString('en-IN')}${p.kind === 'internship' ? ' a month' : ''}` : 'Unpaid');
 const STATUS = { applied: 'Applied', accepted: 'Accepted: send your work', submitted: 'Work sent: waiting for review', completed: 'Completed', not_completed: 'Not completed' };
@@ -122,6 +124,7 @@ export default function MePrograms() {
   return (
     <div className="stack g16" data-testid="me-programs">
       <MeHead title="Internships & projects" sub="Real work from Verified companies. Free to apply; you never pay. Finish one to get a certificate anyone can check." />
+      <Suspense fallback={null}><GitPlaceLesson place="projects" /></Suspense>
       {err && <p className="error" role="alert">{err}</p>}
       {!open && !err && <Skel cards={2} label="Loading internships and projects" />}
       {mine && mine.length > 0 && (

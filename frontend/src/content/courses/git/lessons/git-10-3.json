@@ -1,0 +1,258 @@
+{
+  "id": "git-10-3",
+  "course": "git",
+  "chapter": 10,
+  "n": 3,
+  "title": "GitHub workflow questions",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "interview",
+  "scene": "git",
+  "video": null,
+  "goal": "Walk through the GitHub workflow an interviewer asks about: fork, clone, branch, commit, push, pull request, review, and why you push fixes to the same branch.",
+  "newWords": [
+    "fork"
+  ],
+  "start": {
+    "hub": {
+      "user": "asha",
+      "repos": [
+        {
+          "owner": "ravi",
+          "name": "quiz-app",
+          "by": "Ravi",
+          "locked": true,
+          "files": {
+            "index.html": "<h1>Quiz app</h1>",
+            "questions.txt": "1. What is HTML?\n2. What is CSS?\n3. Wat is Git?"
+          },
+          "history": [
+            {
+              "by": "Ravi",
+              "msg": "Add score",
+              "files": {
+                "score.js": "let score = 0;"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "focus": "questions.txt",
+    "show": [
+      "cmd",
+      "graph",
+      "files",
+      "tracker"
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Q: What is a fork?",
+      "run": [
+        {
+          "hub": {
+            "do": "fork",
+            "repo": "ravi/quiz-app"
+          }
+        }
+      ],
+      "text": "Asha found a typo in Ravi's quiz-app but cannot push to his repository. A fork is her own copy of it on GitHub, history and all, under her name: asha/quiz-app. She can change her fork freely and offer the change back with a pull request."
+    },
+    {
+      "label": "concept",
+      "title": "Clone your fork and branch",
+      "run": [
+        "git clone https://practice.nm7.si/hub/asha/quiz-app.git",
+        "git switch -c fix-typo"
+      ],
+      "text": "She clones her fork, not Ravi's repository, and makes a branch for the fix. Same steps as in a team: clone, branch, then work."
+    },
+    {
+      "label": "guess",
+      "title": "Q: How many commits now?",
+      "run": [
+        {
+          "write": "questions.txt",
+          "text": "1. What is HTML?\n2. What is CSS?\n3. What is Git?"
+        }
+      ],
+      "text": "Ravi's project has 2 commits. Asha fixes the typo and commits it.",
+      "guess": {
+        "question": "How many commits does fix-typo have after her commit?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "answer": 2,
+        "right": "Right: Ravi's 2 commits came with the fork and clone, plus hers.",
+        "wrong": "It is 3: a fork and a clone keep the whole history, Ravi's 2 commits, then hers.",
+        "verify": {
+          "ask": "commits"
+        }
+      },
+      "revealRun": [
+        "git commit -am \"Fix typo in question 3\""
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Push and open a pull request",
+      "run": [
+        "git push -u origin fix-typo",
+        {
+          "hub": {
+            "do": "openPr",
+            "repo": "asha/quiz-app",
+            "from": "fix-typo",
+            "title": "Fix typo in question 3",
+            "by": "asha"
+          }
+        }
+      ],
+      "text": "She pushes the branch to her fork and opens a pull request with a clear title. On real GitHub the pull request goes to Ravi's repository, where he reviews it and merges it if he agrees. Then main has the fix, and nobody pushed to anyone else's repository.",
+      "where": [
+        "Interviews: \"Walk me through how you contribute\" fork or clone, branch, commit, push, pull request, review, merge.",
+        "Open source: every first contribution starts with a fork.",
+        "Teams with shared repositories skip the fork and push branches to the same repository."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Mistake: a new pull request for every fix",
+      "run": [
+        "echo \"4. What is a branch?\" >> questions.txt",
+        "git commit -am \"Add question 4 as asked in review\"",
+        "git push"
+      ],
+      "text": "When a reviewer asks for changes, many students close the pull request and open a new one. No need: commit on the same branch and push. The open pull request updates by itself, and the review conversation stays in one place."
+    }
+  ],
+  "recap": [
+    "A fork is your own copy of someone else's repository on GitHub; you change it freely.",
+    "The workflow: fork (or clone a team repository), branch, commit, push, open a pull request, review, merge.",
+    "Review asks for changes? Commit on the same branch and push; the pull request updates itself."
+  ],
+  "keyPoints": [
+    "Cannot push to a repository? Fork it.",
+    "Clone your fork, not the original.",
+    "Fix review feedback on the same branch."
+  ],
+  "tryIt": {
+    "text": "Ravi's notes-app needs a dark mode line in its README, and you cannot push to his repository. Fork it on Practice GitHub, clone your fork, make a branch called dark-mode, commit the change and push the branch to your fork.",
+    "start": {
+      "hub": {
+        "user": "you",
+        "repos": [
+          {
+            "owner": "ravi",
+            "name": "notes-app",
+            "by": "Ravi",
+            "locked": true,
+            "files": {
+              "README.md": "# notes-app\n\nWrite and save notes.",
+              "index.html": "<h1>Notes</h1>"
+            }
+          }
+        ]
+      },
+      "focus": "README.md"
+    },
+    "goals": [
+      {
+        "text": "Fork ravi/notes-app (Practice GitHub, Fork)",
+        "check": {
+          "forked": "notes-app"
+        }
+      },
+      {
+        "text": "Clone your fork",
+        "cmd": "git clone https://practice.nm7.si/hub/you/notes-app.git",
+        "check": {
+          "all": [
+            {
+              "cloned": true
+            },
+            {
+              "forked": "notes-app"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Commit a dark mode line on a branch called dark-mode",
+        "cmd": "git switch -c dark-mode",
+        "check": {
+          "committed": "README.md",
+          "has": "dark mode",
+          "branch": "dark-mode"
+        }
+      },
+      {
+        "text": "Push dark-mode to your fork",
+        "cmd": "git push -u origin dark-mode",
+        "check": {
+          "pushed": "dark-mode"
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "no-access"
+        },
+        "text": "You cloned Ravi's repository, and you cannot push there. Press Reset, fork it on Practice GitHub, then clone you/notes-app."
+      },
+      {
+        "when": {
+          "code": "no-hub-repo"
+        },
+        "text": "Your fork does not exist yet. Open Practice GitHub, choose ravi/notes-app and press Fork."
+      },
+      {
+        "when": {
+          "check": {
+            "committed": "README.md",
+            "has": "dark mode",
+            "branch": "main"
+          }
+        },
+        "text": "That went on main. Make the branch first: git switch -c dark-mode, then commit there."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Open the Practice GitHub tab, choose ravi/notes-app and press Fork."
+      }
+    ],
+    "hint": "Fork, then git clone your fork, git switch -c dark-mode, edit, commit, git push -u origin dark-mode.",
+    "solution": [
+      {
+        "hub": {
+          "do": "fork",
+          "repo": "ravi/notes-app"
+        }
+      },
+      "git clone https://practice.nm7.si/hub/you/notes-app.git",
+      "git switch -c dark-mode",
+      "echo \"- Dark mode for night reading\" >> README.md",
+      "git commit -am \"Add dark mode to README\"",
+      "git push -u origin dark-mode"
+    ],
+    "wrong": [
+      "git clone https://practice.nm7.si/hub/ravi/notes-app.git",
+      "git switch -c dark-mode",
+      "echo \"- Dark mode for night reading\" >> README.md",
+      "git commit -am \"Add dark mode to README\"",
+      "git push -u origin dark-mode"
+    ]
+  },
+  "practice": [
+    "git-h20",
+    "git-h6",
+    "git-h19"
+  ]
+}

@@ -57,6 +57,7 @@ from app.core.schemas import CamelModel
 from app.core.time import now
 from app.lessons import catalog as C
 from app.lessons import excel as X
+from app.lessons import gittasks as G
 from app.lessons import overrides as O
 from app.me.service import ms
 from app.seek import points
@@ -161,11 +162,14 @@ async def solved_practice(db, uid: str, lesson: str) -> bool:
     """At least one of the lesson's Practise problems is solved (the SQL problem page's accepted submit sets
     coding_progress.solved, app/seek/coding.py; an Excel lesson's tasks are in excel_tasks, app/lessons/excel.py; for
     How the web works and APIs, an API practice task checked on the server sets api_practice.solved,
-    app/practice_api/router.py). Aptitude, visually's and AI basics' Practise questions are Placement aptitude
+    app/practice_api/router.py; a Git and GitHub basics lesson's tasks are in git_tasks, app/lessons/gittasks.py).
+    Aptitude, visually's and AI basics' Practise questions are Placement aptitude
     questions: solved once answered right there (aptitude_answers.solved, app/seek/aptitude.py)."""
     course = C.course_of(lesson) or ""
     if course == "excel":
         return bool(await X.solved_ids(db, uid, C.PRACTICE.get(lesson, ())))
+    if course == "git":
+        return bool(await G.solved_ids(db, uid, C.PRACTICE.get(lesson, ())))
     ids = [f"{uid}:{pid}" for pid in C.PRACTICE.get(lesson, ())]
     if not ids:
         return False

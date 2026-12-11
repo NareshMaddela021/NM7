@@ -417,7 +417,9 @@ describe('outside links and the allow-list', () => {
   });
   it('the allow-list holds every menu page and the deep pages, all real routes', () => {
     const app = readFileSync(fileURLToPath(new URL('../App.jsx', import.meta.url)), 'utf8');
-    const meRoutes = [...app.slice(app.indexOf('<Route path="/me" element={C(<MeLayout />)}>')).matchAll(/<Route path="([^"/][^"]*)"/g)].map((m) => m[1]).slice(0, 80);
+    const meStart = app.indexOf('<Route path="/me" element={C(<MeLayout />)}>');
+    const meBlock = app.slice(meStart, app.indexOf('\n        </Route>', meStart)); // the /me routes, however many
+    const meRoutes = [...meBlock.matchAll(/<Route path="([^"/][^"]*)"/g)].map((m) => m[1]);
     const routeOk = (path) => {
       if (path === '/me') return true;
       const rest = path.replace(/^\/me\//, '');

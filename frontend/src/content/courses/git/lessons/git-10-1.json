@@ -1,0 +1,232 @@
+{
+  "id": "git-10-1",
+  "course": "git",
+  "chapter": 10,
+  "n": 1,
+  "title": "Git basics questions",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "interview",
+  "scene": "git",
+  "video": null,
+  "goal": "Answer the Git basics interview questions with commands you can show: Git and GitHub, the staging area, git stash, and undoing without losing work.",
+  "newWords": [
+    "git stash"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Library app</h1>",
+      "app.js": "const books = [];"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add library app\"",
+      "git switch -c search",
+      "echo \"function search() {}\" >> app.js",
+      "git commit -am \"Add search function\""
+    ],
+    "focus": "app.js",
+    "show": [
+      "cmd",
+      "graph",
+      "files",
+      "tracker"
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Q: Git and GitHub, what is the difference?",
+      "run": [
+        "git log --oneline"
+      ],
+      "text": "Say it in two lines. Git is the version control tool on your computer: it saves commits and branches, and works without the internet. GitHub is a website that keeps a copy of your repository online so a team can share it, with pull requests and reviews on top."
+    },
+    {
+      "label": "concept",
+      "title": "Q: Why stage before you commit?",
+      "run": [
+        "echo \"// search by title\" >> app.js",
+        "echo \"<p>Search</p>\" >> index.html",
+        "git add app.js",
+        "git status"
+      ],
+      "text": "The staging area lets you choose what goes into the next commit. Here two files changed but only app.js is staged, so the commit will hold one clear change. Show git status while you answer: staged and not staged, side by side."
+    },
+    {
+      "label": "guess",
+      "title": "Q: What does this commit take?",
+      "run": [],
+      "text": "Interviewers like to ask what git commit does with this exact status.",
+      "guess": {
+        "question": "After git commit -m \"Note search by title\", how many files are still modified?",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ],
+        "answer": 1,
+        "right": "Right: index.html. Only the staged file went into the commit.",
+        "wrong": "One: index.html was never staged, so the commit left it as it was.",
+        "verify": {
+          "ask": "changed"
+        }
+      },
+      "revealRun": [
+        "git commit -m \"Note search by title\"",
+        "git status"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Q: You are mid-work and must fix main now",
+      "run": [
+        "echo \"// next: sort results\" >> app.js",
+        "git switch main",
+        "git stash",
+        "git switch main",
+        "git stash list",
+        "git switch search",
+        "git stash pop"
+      ],
+      "allowError": true,
+      "text": "The classic question. git switch main refuses, because the half-done change would be lost. git stash puts uncommitted changes on a shelf and cleans the folder; you switch, fix main, come back and git stash pop brings the work back.",
+      "where": [
+        "Interviews: \"What is git stash?\" A shelf for unfinished changes, so you can switch branch and come back.",
+        "At work: an urgent fix arrives while you are halfway through a feature.",
+        "Also asked: git pull is git fetch (download) plus git merge into your branch."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Mistake: reset --hard to undo a commit",
+      "run": [
+        "git commit -am \"Add search heading\"",
+        "git reset --soft HEAD~1",
+        "git status"
+      ],
+      "text": "Asked how to undo the last commit, many students say git reset --hard. That also throws away the work. The safe answer: git reset --soft HEAD~1 takes the commit back and keeps every change staged, as git status shows; --hard is only for work you truly want to lose."
+    }
+  ],
+  "recap": [
+    "Git is the tool on your computer; GitHub is the website that shares repositories.",
+    "The staging area picks what goes into the next commit; unstaged changes stay out.",
+    "git stash shelves uncommitted changes so you can switch branch; git stash pop brings them back.",
+    "Undo a commit and keep the work with git reset --soft HEAD~1, never --hard."
+  ],
+  "keyPoints": [
+    "Answer with a command you can show.",
+    "git stash, switch, fix, switch back, git stash pop.",
+    "reset --soft keeps your work; --hard throws it away."
+  ],
+  "tryIt": {
+    "text": "You are halfway through the search branch with a change not committed, and main needs a quick fix in index.html. Shelve your change, commit the fix on main, then go back to search and bring your change back.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Libary app</h1>",
+        "app.js": "const books = [];"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add library app\"",
+        "git switch -c search",
+        "echo \"function search() {}\" >> app.js",
+        "git commit -am \"Add search function\"",
+        "echo \"// by title\" >> app.js"
+      ],
+      "focus": "index.html"
+    },
+    "goals": [
+      {
+        "text": "Shelve your unfinished change",
+        "cmd": "git stash",
+        "check": {
+          "ran": "^git stash( push)?$"
+        }
+      },
+      {
+        "text": "Commit the spelling fix (Library) in index.html on main",
+        "check": {
+          "committed": "index.html",
+          "has": "Library app",
+          "branch": "main"
+        }
+      },
+      {
+        "text": "Back on search with your change in app.js and nothing left on the shelf",
+        "check": {
+          "all": [
+            {
+              "on": "search"
+            },
+            {
+              "file": "app.js",
+              "has": "by title"
+            },
+            {
+              "stashed": 0
+            }
+          ]
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "dirty"
+        },
+        "text": "Git will not switch: your change would be lost. Put it on the shelf first with git stash."
+      },
+      {
+        "when": {
+          "check": {
+            "all": [
+              {
+                "on": "search"
+              },
+              {
+                "stashed": 1
+              }
+            ]
+          }
+        },
+        "text": "Your change is still on the shelf. git stash pop brings it back."
+      },
+      {
+        "when": {
+          "check": {
+            "committed": "index.html",
+            "has": "Library app",
+            "branch": "search"
+          }
+        },
+        "text": "The fix went on search, not main. Press Reset, then git stash and git switch main first."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Start with git stash."
+      }
+    ],
+    "hint": "git stash, git switch main, fix and commit, git switch search, git stash pop.",
+    "solution": [
+      "git stash",
+      "git switch main",
+      "echo \"<h1>Library app</h1>\" > index.html",
+      "git commit -am \"Fix spelling of Library in heading\"",
+      "git switch search",
+      "git stash pop"
+    ],
+    "wrong": [
+      "git switch main"
+    ]
+  },
+  "practice": [
+    "git-h17",
+    "git-h4",
+    "git-h7"
+  ]
+}

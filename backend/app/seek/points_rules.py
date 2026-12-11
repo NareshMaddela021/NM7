@@ -16,6 +16,7 @@ Points per award (one award per person, source and item; a re-solve of the same 
   lesson   an nm7 Courses lesson finished for the first time (Watch to the end and Try it right): 5, once per lesson
            ever (app/lessons); a chapter quiz passed (4 of 5 right) uses the same source (item quiz:<id>): 10, once
            per quiz
+  prompt   a Prompt challenge scored 90 or more for the first time (app/prompt_challenges): 10, once per challenge
 
 Cap: 300 points per person per IST day. An award that would go over the cap gets the part up to the cap (the rest is
 dropped, never carried over); once the cap is reached an award still counts as an activity, with 0 points.
@@ -46,7 +47,8 @@ BASICS = 5
 CHECKPOINT = 10
 LESSON = 5  # nm7 Courses: a lesson finished, once (frontend lib/lessons POINTS_PER_LESSON)
 COURSE_QUIZ = 10  # nm7 Courses: a chapter quiz of 5 questions passed (4 right), once
-SOURCES = ("coding", "sql", "mcq", "daily", "mock", "proof", "essay", "basics", "contest", "lesson")
+PROMPT = 10  # nm7 Practice: a Prompt challenge scored 90+ for the first time, once per challenge
+SOURCES = ("coding", "sql", "mcq", "daily", "mock", "proof", "essay", "basics", "contest", "lesson", "prompt")
 GRID_WEEKS = 53
 LEVELS = (0, 1, 3, 6, 10)  # the least activities for shade 0, 1, 2, 3, 4
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")

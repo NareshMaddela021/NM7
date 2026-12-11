@@ -61,7 +61,7 @@ afterEach(() => { act(() => root.unmount()); host.remove(); });
 describe('Admin contests', () => {
   it('is in the admin menu under Practice with jobs access', () => {
     expect(NAV.find((n) => n[1] === '/admin/contests').slice(0, 3)).toEqual(['jobs', '/admin/contests', 'Contests']);
-    expect(NAV_GROUPS.find(([g]) => g === 'Practice')[1]).toEqual(['/admin/contests', '/admin/practice-courses']);
+    expect(NAV_GROUPS.find(([g]) => g === 'Practice')[1]).toEqual(['/admin/contests', '/admin/practice-courses', '/admin/prep-packs']);
   });
 
   it('lists the contests and keeps Publish off until every reference passes', async () => {

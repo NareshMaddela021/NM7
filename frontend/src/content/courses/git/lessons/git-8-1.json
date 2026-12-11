@@ -1,0 +1,215 @@
+{
+  "id": "git-8-1",
+  "course": "git",
+  "chapter": 8,
+  "n": 1,
+  "title": "Commit messages people can read",
+  "minutes": 5,
+  "level": "beginner",
+  "topic": "habits",
+  "scene": "git",
+  "video": null,
+  "goal": "Write a subject line that says what a commit does, keep one change per commit, and fix a vague message before you push.",
+  "newWords": [
+    "subject line"
+  ],
+  "start": {
+    "files": {
+      "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+    },
+    "run": [
+      "git init",
+      "git add .",
+      "git commit -m \"first\"",
+      "echo \"<p>Projects: Library app</p>\" >> index.html",
+      "git commit -am \"update\"",
+      "echo \"<p>Email: asha@example.in</p>\" >> index.html",
+      "git commit -am \"changes\""
+    ],
+    "focus": "index.html",
+    "show": [
+      "cmd",
+      "graph",
+      "files"
+    ]
+  },
+  "steps": [
+    {
+      "label": "concept",
+      "title": "A history nobody can read",
+      "run": [
+        "git log --oneline"
+      ],
+      "text": "Asha's portfolio has 3 commits: first, update, changes. In a month she will not remember what any of them did, and a teammate or an interviewer reading her repository learns nothing. The history is only as useful as its messages."
+    },
+    {
+      "label": "concept",
+      "title": "A good subject line",
+      "run": [
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>\n<p>Email: asha@example.in</p>\n<p>Skills: Java, SQL, HTML</p>"
+        },
+        "git add index.html",
+        "git commit -m \"Add skills line to home page\""
+      ],
+      "text": "The first line of a commit message is its subject line. Start with a verb, say what the commit does, keep it short (about 50 characters): Add skills line to home page. Read it as: if you apply this commit, it will add the skills line."
+    },
+    {
+      "label": "guess",
+      "title": "Pick the message",
+      "run": [
+        {
+          "write": "index.html",
+          "text": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>\n<p>Projects: Library app</p>\n<p>Email: asha@example.in</p>\n<p>Skills: Java, SQL, HTML, CSS</p>"
+        }
+      ],
+      "text": "Asha adds CSS to her skills line and stages it. Look at the change in the file box first.",
+      "guess": {
+        "question": "Which commit message should Asha write?",
+        "options": [
+          "fix",
+          "Add CSS to skills line",
+          "final changes 2"
+        ],
+        "answer": 1,
+        "right": "Right. A verb and the thing that changed: anyone reading git log knows what happened without opening the files.",
+        "wrong": "fix and final changes 2 say nothing. Add CSS to skills line says exactly what the commit does.",
+        "verify": {
+          "ask": "msg"
+        }
+      },
+      "revealRun": [
+        "git add index.html",
+        "git commit -m \"Add CSS to skills line\""
+      ]
+    },
+    {
+      "label": "result",
+      "title": "One change per commit",
+      "run": [
+        "echo \"<h1>About me</h1>\" > about.html",
+        "echo \"<a href=about.html>About</a>\" >> index.html",
+        "git add about.html",
+        "git commit -m \"Add about page\"",
+        "git add index.html",
+        "git commit -m \"Link about page from home\"",
+        "git log --oneline"
+      ],
+      "text": "Two changes, two commits, each with its own clear message. If the link is ever wrong, Asha can find and undo that one commit without losing the about page.",
+      "where": [
+        "Teams read git log to find when and why something changed; a clear subject line saves everyone time.",
+        "Pull requests list your commits: reviewers read the messages before the code.",
+        "Interviews: \"How do you write a good commit message?\" A short verb-first subject line, one change per commit."
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "A vague message, fixed before you push",
+      "run": [
+        "echo \"<p>Phone: 90000 00000</p>\" >> index.html",
+        "git commit -am \"stuff\"",
+        "git reset --soft HEAD~1",
+        "git commit -m \"Add phone number to contact line\"",
+        "git log --oneline"
+      ],
+      "text": "The common mistake is a quick message like stuff. If the commit is still only on your computer, undo it with git reset --soft HEAD~1 (the change stays staged) and commit again with a real subject line. Once it is pushed and others have it, leave it."
+    }
+  ],
+  "recap": [
+    "The subject line is the first line of a commit message: a verb and what changed, about 50 characters.",
+    "Make one commit per change, so each message stays true and each change can be found and undone.",
+    "A vague message on a commit you have not pushed: git reset --soft HEAD~1, then commit again."
+  ],
+  "keyPoints": [
+    "Start the subject line with a verb: Add, Fix, Remove, Update.",
+    "One change per commit keeps messages honest.",
+    "Fix a bad message before you push, not after."
+  ],
+  "tryIt": {
+    "text": "Asha's last commit says only update. It added a skills line. Replace that commit with one that has a clear subject line, without adding an extra commit.",
+    "start": {
+      "files": {
+        "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+      },
+      "run": [
+        "git init",
+        "git add .",
+        "git commit -m \"Add home page\"",
+        "echo \"<p>Skills: Java, SQL</p>\" >> index.html",
+        "git commit -am \"update\""
+      ],
+      "focus": "index.html"
+    },
+    "goals": [
+      {
+        "text": "Undo the vague commit but keep its change",
+        "cmd": "git reset --soft HEAD~1",
+        "check": {
+          "ran": "^git reset --soft HEAD~1?$"
+        }
+      },
+      {
+        "text": "The last commit starts with a verb and says what changed (3 words or more)",
+        "check": {
+          "headMsg": "^(add|fix|remove|update|change|write|show)\\w*\\s+\\S+\\s+\\S+"
+        }
+      },
+      {
+        "text": "The skills line is in that commit, and there are still 2 commits",
+        "check": {
+          "all": [
+            {
+              "committed": "index.html",
+              "has": "Skills"
+            },
+            {
+              "commits": 2
+            }
+          ]
+        }
+      }
+    ],
+    "hints": [
+      {
+        "when": {
+          "code": "nothing-to-commit"
+        },
+        "text": "The skills line is already inside the update commit. Undo that commit first with git reset --soft HEAD~1, then commit again."
+      },
+      {
+        "when": {
+          "check": {
+            "commits": 3
+          }
+        },
+        "text": "That added a third commit and kept update in the history. Press Reset, then git reset --soft HEAD~1 before you commit."
+      },
+      {
+        "when": {
+          "goal": 0
+        },
+        "text": "Start with git reset --soft HEAD~1: it takes the commit back and keeps the change staged."
+      },
+      {
+        "when": {
+          "goal": 1
+        },
+        "text": "Commit again with a verb first, like: git commit -m \"Add skills line to home page\""
+      }
+    ],
+    "hint": "git reset --soft HEAD~1, then git commit -m with a clear subject line.",
+    "solution": [
+      "git reset --soft HEAD~1",
+      "git commit -m \"Add skills line to home page\""
+    ],
+    "wrong": [
+      "git commit -m \"Add skills line\""
+    ]
+  },
+  "practice": [
+    "git-h7",
+    "git-h8",
+    "git-h1"
+  ]
+}

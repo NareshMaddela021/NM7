@@ -1,0 +1,2327 @@
+{
+  "_note": "Git and GitHub basics, Hard practice tasks (G3): chapters 4 to 10, the task format in content/courses/README.md (Git section). Each runs in the safe practice terminal and its practice GitHub; nothing touches the real GitHub.",
+  "level": "hard",
+  "tasks": [
+    {
+      "id": "git-h1",
+      "level": "hard",
+      "after": "git-4-3",
+      "topic": "merge",
+      "title": "Bring two finished branches into main",
+      "text": "Asha finished an about page on the about branch and a contact page on the contact branch. Bring both into main, then delete both branches, since their work is in main.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "git switch -c about",
+          "echo \"<h1>About</h1>\" > about.html",
+          "git add about.html",
+          "git commit -m \"Add about page\"",
+          "git switch main",
+          "git switch -c contact",
+          "echo \"<h1>Contact</h1>\" > contact.html",
+          "git add contact.html",
+          "git commit -m \"Add contact page\"",
+          "git switch main"
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "main has the about page and the contact page",
+          "check": {
+            "all": [
+              {
+                "committed": "about.html",
+                "branch": "main"
+              },
+              {
+                "committed": "contact.html",
+                "branch": "main"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Delete the about and contact branches",
+          "check": {
+            "all": [
+              {
+                "noBranch": "about"
+              },
+              {
+                "noBranch": "contact"
+              }
+            ]
+          }
+        },
+        {
+          "text": "You end on main",
+          "check": {
+            "on": "main"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "not-merged"
+          },
+          "text": "Git refuses to delete a branch whose work is not in main yet. Merge it first: git merge contact."
+        },
+        {
+          "when": {
+            "code": "self-merge"
+          },
+          "text": "Merge from the branch that receives the work: git switch main first."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "merged": "about"
+                },
+                {
+                  "not": {
+                    "merged": "contact"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "about is in. Now git merge contact (Git makes a merge commit, since main moved)."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "On main: git merge about, then git merge contact."
+        }
+      ],
+      "hint": "Merge both into main, then git branch -d each one.",
+      "solution": [
+        "git merge about",
+        "git merge contact",
+        "git branch -d about",
+        "git branch -d contact"
+      ],
+      "wrong": [
+        "git merge about",
+        "git branch -d about",
+        "git branch -d contact"
+      ]
+    },
+    {
+      "id": "git-h2",
+      "level": "hard",
+      "after": "git-5-3",
+      "topic": "conflicts",
+      "title": "A conflict in two files",
+      "text": "Merge redesign into main. Both files will have a conflict: keep the heading from redesign (Hi, I am Asha) and the colour from main (navy), then finish the merge.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>",
+          "style.css": "h1 { color: black; }"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add page and style\"",
+          "git switch -c redesign",
+          "echo \"<h1>Hi, I am Asha</h1>\" > index.html",
+          "echo \"h1 { color: teal; }\" > style.css",
+          "git commit -am \"Redesign heading and colour\"",
+          "git switch main",
+          "echo \"<h1>Asha Reddy, CSE</h1>\" > index.html",
+          "echo \"h1 { color: navy; }\" > style.css",
+          "git commit -am \"Add branch to heading, navy title\""
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "redesign is merged into main",
+          "check": {
+            "all": [
+              {
+                "merged": "redesign"
+              },
+              {
+                "merging": false
+              }
+            ]
+          }
+        },
+        {
+          "text": "No conflict markers left in either file",
+          "check": {
+            "all": [
+              {
+                "noMarkers": "index.html"
+              },
+              {
+                "noMarkers": "style.css"
+              }
+            ]
+          }
+        },
+        {
+          "text": "The commit keeps Hi, I am Asha and navy",
+          "check": {
+            "all": [
+              {
+                "committed": "index.html",
+                "has": "Hi, I am Asha"
+              },
+              {
+                "committed": "style.css",
+                "has": "navy"
+              },
+              {
+                "mergeCommit": true
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "unmerged"
+          },
+          "text": "A file still has a conflict. Edit both files (the pencil, or echo \"...\" > file) so no <<<<<<< lines are left, git add them, then commit."
+        },
+        {
+          "when": {
+            "code": "markers"
+          },
+          "text": "That file still has conflict markers. Write the version you want first, then git add it again."
+        },
+        {
+          "when": {
+            "check": {
+              "merging": true
+            }
+          },
+          "text": "You are in the middle of the merge. Fix index.html and style.css, git add both, then git commit."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "Start with git merge redesign and read which files conflict."
+        }
+      ],
+      "hint": "Merge, edit both files, git add both, git commit.",
+      "solution": [
+        "git merge redesign",
+        "echo \"<h1>Hi, I am Asha</h1>\" > index.html",
+        "echo \"h1 { color: navy; }\" > style.css",
+        "git add index.html style.css",
+        "git commit -m \"Merge redesign: new heading, navy title\""
+      ],
+      "wrong": [
+        "git merge redesign",
+        "git add .",
+        "git commit -m \"Merge redesign\""
+      ]
+    },
+    {
+      "id": "git-h3",
+      "level": "hard",
+      "after": "git-5-3",
+      "topic": "conflicts",
+      "title": "Back out of a merge you do not want",
+      "text": "Ravi tried an experiment branch. Merge it into main, and when it conflicts, stop the merge so main is exactly as before. Then delete experiment for good (git branch -D), since the team dropped the idea.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Quiz app</h1>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add quiz page\"",
+          "git switch -c experiment",
+          "echo \"<h1>Quiz app 2.0</h1>\" > index.html",
+          "git commit -am \"Try a new title\"",
+          "git switch main",
+          "echo \"<h1>Quiz app</h1>\\n<p>Ten questions</p>\" > index.html",
+          "git commit -am \"Add question count\""
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "Try the merge",
+          "cmd": "git merge experiment",
+          "check": {
+            "ran": "^git merge experiment$"
+          }
+        },
+        {
+          "text": "Stop the merge: no merge in progress and main as it was",
+          "check": {
+            "all": [
+              {
+                "merging": false
+              },
+              {
+                "unchanged": "main"
+              },
+              {
+                "clean": true
+              }
+            ]
+          }
+        },
+        {
+          "text": "experiment is deleted",
+          "check": {
+            "noBranch": "experiment"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "merging": true
+            }
+          },
+          "text": "You are still in the middle of the merge. git merge --abort puts every file back."
+        },
+        {
+          "when": {
+            "code": "not-merged"
+          },
+          "text": "-d only deletes merged branches. To throw the work away on purpose use -D: git branch -D experiment."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "Start with git merge experiment and read the conflict."
+        }
+      ],
+      "hint": "git merge experiment, git merge --abort, git branch -D experiment.",
+      "solution": [
+        "git merge experiment",
+        "git merge --abort",
+        "git branch -D experiment"
+      ],
+      "wrong": [
+        "git merge experiment",
+        "git branch -D experiment"
+      ]
+    },
+    {
+      "id": "git-h4",
+      "level": "hard",
+      "after": "git-6-3",
+      "topic": "remotes",
+      "title": "Push refused: get the team's work first",
+      "text": "You and Ravi both work on library-app. He pushed a footer while you committed an about page. Send your commit to Practice GitHub without losing his.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Library app</h1>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "git remote add origin https://practice.nm7.si/hub/you/library-app.git",
+          "git push -u origin main",
+          {
+            "hub": {
+              "do": "commit",
+              "repo": "you/library-app",
+              "branch": "main",
+              "by": "Ravi",
+              "msg": "Add footer",
+              "files": {
+                "footer.html": "<footer>Library app</footer>"
+              }
+            }
+          },
+          "echo \"<h1>About</h1>\" > about.html",
+          "git add about.html",
+          "git commit -m \"Add about page\""
+        ],
+        "hub": {
+          "user": "you",
+          "repos": [
+            {
+              "name": "library-app"
+            }
+          ]
+        },
+        "focus": "about.html"
+      },
+      "goals": [
+        {
+          "text": "Your main has Ravi's footer",
+          "check": {
+            "committed": "footer.html",
+            "branch": "main"
+          }
+        },
+        {
+          "text": "Your about page is still committed",
+          "check": {
+            "committed": "about.html",
+            "branch": "main"
+          }
+        },
+        {
+          "text": "Practice GitHub has both: main pushed",
+          "check": {
+            "all": [
+              {
+                "pushed": "main"
+              },
+              {
+                "hubFile": "about.html"
+              },
+              {
+                "hubFile": "footer.html"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "rejected"
+          },
+          "text": "Practice GitHub has a commit you do not have (Ravi's footer). git pull first, then git push."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "committed": "footer.html"
+                },
+                {
+                  "not": {
+                    "pushed": "main"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "You have Ravi's work now. git push sends yours."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "Try git push and read why it is refused."
+        }
+      ],
+      "hint": "git pull, then git push.",
+      "solution": [
+        "git pull",
+        "git push"
+      ],
+      "wrong": [
+        "git push"
+      ]
+    },
+    {
+      "id": "git-h5",
+      "level": "hard",
+      "after": "git-6-4",
+      "topic": "remotes",
+      "title": "Clone, branch and push a new page",
+      "text": "Copy the team-site repository from Practice GitHub, add an faq.html page on a branch called faq, and push that branch. main on Practice GitHub must not change.",
+      "start": {
+        "hub": {
+          "user": "you",
+          "repos": [
+            {
+              "name": "team-site",
+              "files": {
+                "index.html": "<h1>Team site</h1>"
+              }
+            }
+          ]
+        },
+        "focus": "faq.html"
+      },
+      "branchFirst": true,
+      "goals": [
+        {
+          "text": "Clone team-site",
+          "check": {
+            "cloned": true
+          }
+        },
+        {
+          "text": "Commit faq.html on a branch called faq",
+          "check": {
+            "committed": "faq.html",
+            "branch": "faq"
+          }
+        },
+        {
+          "text": "Push faq; main on Practice GitHub has no faq.html",
+          "check": {
+            "all": [
+              {
+                "pushed": "faq"
+              },
+              {
+                "not": {
+                  "hubFile": "faq.html"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "hubFile": "faq.html"
+            }
+          },
+          "text": "faq.html went straight to main on Practice GitHub. Press Reset and make the faq branch before you commit."
+        },
+        {
+          "when": {
+            "code": "main-commit"
+          },
+          "text": "That commit is on main. Press Reset, then git switch -c faq first."
+        },
+        {
+          "when": {
+            "code": "no-upstream"
+          },
+          "text": "A new branch needs: git push -u origin faq"
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "git clone https://practice.nm7.si/hub/you/team-site.git"
+        }
+      ],
+      "hint": "Clone, git switch -c faq, add the page, commit, git push -u origin faq.",
+      "solution": [
+        "git clone https://practice.nm7.si/hub/you/team-site.git",
+        "git switch -c faq",
+        "echo \"<h1>FAQ</h1>\" > faq.html",
+        "git add faq.html",
+        "git commit -m \"Add FAQ page\"",
+        "git push -u origin faq"
+      ],
+      "wrong": [
+        "git clone https://practice.nm7.si/hub/you/team-site.git",
+        "echo \"<h1>FAQ</h1>\" > faq.html",
+        "git add faq.html",
+        "git commit -m \"Add FAQ page\"",
+        "git push"
+      ]
+    },
+    {
+      "id": "git-h6",
+      "level": "hard",
+      "after": "git-7-3",
+      "topic": "pull-requests",
+      "title": "Fix the review, then merge",
+      "text": "Your pull request Add skills line got a review from Ravi asking for changes. Read his comment on Practice GitHub, make the change on the same branch, push it, and merge the pull request once he approves.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "git remote add origin https://practice.nm7.si/hub/you/portfolio.git",
+          "git push -u origin main",
+          "git switch -c skills",
+          "echo \"<p>Skills: Java, SQL</p>\" >> index.html",
+          "git commit -am \"Add skills line\"",
+          "git push -u origin skills",
+          {
+            "hub": {
+              "do": "openPr",
+              "repo": "you/portfolio",
+              "from": "skills",
+              "title": "Add skills line",
+              "by": "you"
+            }
+          }
+        ],
+        "hub": {
+          "user": "you",
+          "repos": [
+            {
+              "name": "portfolio",
+              "script": [
+                {
+                  "on": "pr-open",
+                  "review": {
+                    "by": "Ravi",
+                    "state": "changes",
+                    "text": "Please add a contact line too, recruiters look for it."
+                  }
+                },
+                {
+                  "on": "pr-update",
+                  "review": {
+                    "by": "Ravi",
+                    "state": "approve",
+                    "text": "Looks good now."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "Commit a contact line on skills",
+          "check": {
+            "committed": "index.html",
+            "has": "contact",
+            "branch": "skills"
+          }
+        },
+        {
+          "text": "Ravi approves the pull request",
+          "check": {
+            "pr": {
+              "review": "approved"
+            }
+          }
+        },
+        {
+          "text": "Merge the pull request: main on Practice GitHub has the contact line",
+          "check": {
+            "all": [
+              {
+                "pr": {
+                  "state": "merged"
+                }
+              },
+              {
+                "hubFile": "index.html",
+                "has": "contact"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "pr": {
+                "state": "merged",
+                "review": "changes"
+              }
+            }
+          },
+          "text": "You merged before fixing what Ravi asked. Press Reset: commit the contact line, push, wait for his approval, then merge."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "committed": "index.html",
+                  "has": "contact"
+                },
+                {
+                  "not": {
+                    "pushed": "skills"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "The fix is committed but not pushed, so the pull request has not changed. git push."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "Stay on skills: add a contact line to index.html and commit it."
+        }
+      ],
+      "hint": "Commit on skills, git push, then Merge pull request on Practice GitHub.",
+      "solution": [
+        "echo \"<p>Contact: message me on nm7</p>\" >> index.html",
+        "git commit -am \"Add contact line\"",
+        "git push",
+        {
+          "hub": {
+            "do": "merge",
+            "repo": "you/portfolio",
+            "n": 1
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "hub": {
+            "do": "merge",
+            "repo": "you/portfolio",
+            "n": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-h7",
+      "level": "hard",
+      "after": "git-8-1",
+      "topic": "habits",
+      "title": "Reword two vague commits before pushing",
+      "text": "Your last two commits are called wip and more: one added about.html, the other contact.html. Nothing is pushed yet. Replace them with two commits, each with a clear subject line that names its page.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final year B.Tech, CSE</p>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<h1>About</h1>\" > about.html",
+          "git add about.html",
+          "git commit -m \"wip\"",
+          "echo \"<h1>Contact</h1>\" > contact.html",
+          "git add contact.html",
+          "git commit -m \"more\""
+        ],
+        "focus": "contact.html"
+      },
+      "goals": [
+        {
+          "text": "No commit called wip or more",
+          "check": {
+            "not": {
+              "anyMsg": "^(wip|more)$"
+            }
+          }
+        },
+        {
+          "text": "Still 3 commits, both pages committed",
+          "check": {
+            "all": [
+              {
+                "commits": 3
+              },
+              {
+                "committed": "about.html"
+              },
+              {
+                "committed": "contact.html"
+              }
+            ]
+          }
+        },
+        {
+          "text": "One message names the about page, another the contact page",
+          "check": {
+            "all": [
+              {
+                "anyMsg": "about"
+              },
+              {
+                "anyMsg": "contact"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "commits": 2
+                },
+                {
+                  "clean": true
+                }
+              ]
+            }
+          },
+          "text": "Both pages are now in one commit. Press Reset; after git reset --soft HEAD~2, unstage one page (git restore --staged contact.html) and commit them one at a time."
+        },
+        {
+          "when": {
+            "code": "nothing-to-commit"
+          },
+          "text": "The changes are inside the old commits. Undo both with git reset --soft HEAD~2 first."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "git reset --soft HEAD~2 takes back both commits and keeps the pages staged."
+        }
+      ],
+      "hint": "reset --soft HEAD~2, restore --staged one page, commit, add it, commit.",
+      "solution": [
+        "git reset --soft HEAD~2",
+        "git restore --staged contact.html",
+        "git commit -m \"Add about page\"",
+        "git add contact.html",
+        "git commit -m \"Add contact page\""
+      ],
+      "wrong": [
+        "git reset --soft HEAD~2",
+        "git commit -m \"Add about and contact pages\""
+      ]
+    },
+    {
+      "id": "git-h8",
+      "level": "hard",
+      "after": "git-8-1",
+      "topic": "habits",
+      "title": "Two changes, two commits",
+      "text": "You fixed a spelling mistake in index.html and changed the title colour in style.css. Save them as two commits, each with a subject line that says what it does.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>\n<p>Final yaer B.Tech</p>",
+          "style.css": "h1 { color: black; }"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "echo \"<h1>Asha Reddy</h1>\\n<p>Final year B.Tech</p>\" > index.html",
+          "echo \"h1 { color: navy; }\" > style.css"
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "A commit for the spelling fix (its message says spelling or typo)",
+          "check": {
+            "anyMsg": "spelling|typo"
+          }
+        },
+        {
+          "text": "A commit for the colour (its message says colour or color)",
+          "check": {
+            "anyMsg": "colou?r"
+          }
+        },
+        {
+          "text": "3 commits and nothing left to commit",
+          "check": {
+            "all": [
+              {
+                "commits": 3
+              },
+              {
+                "clean": true
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "commits": 2
+                },
+                {
+                  "clean": true
+                }
+              ]
+            }
+          },
+          "text": "Both changes went into one commit. Press Reset and stage one file at a time: git add index.html, commit, then style.css."
+        },
+        {
+          "when": {
+            "code": "nothing-staged"
+          },
+          "text": "Stage one file first: git add index.html."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "git add index.html, then commit with a message like Fix spelling of year."
+        }
+      ],
+      "hint": "Stage and commit index.html, then style.css, each with its own message.",
+      "solution": [
+        "git add index.html",
+        "git commit -m \"Fix spelling of year on home page\"",
+        "git add style.css",
+        "git commit -m \"Make title colour navy\""
+      ],
+      "wrong": [
+        "git add .",
+        "git commit -m \"Fix spelling and make title colour navy\""
+      ]
+    },
+    {
+      "id": "git-h9",
+      "level": "hard",
+      "after": "git-8-2",
+      "topic": "habits",
+      "title": "Ignore whole folders",
+      "text": "The project has a logs folder and a build folder made by tools. Write a .gitignore that skips both folders, then commit everything else.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Shop</h1>",
+          "app.js": "const cart = [];",
+          "logs/today.log": "ok",
+          "build/app.min.js": "x"
+        },
+        "run": [
+          "git init"
+        ],
+        "focus": ".gitignore"
+      },
+      "goals": [
+        {
+          "text": ".gitignore skips logs/ and build/",
+          "check": {
+            "ignored": [
+              "logs/today.log",
+              "build/app.min.js"
+            ]
+          }
+        },
+        {
+          "text": "Commit .gitignore, index.html and app.js",
+          "check": {
+            "all": [
+              {
+                "committed": ".gitignore"
+              },
+              {
+                "committed": "index.html"
+              },
+              {
+                "committed": "app.js"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Nothing from build/ or logs/ in the commit",
+          "check": {
+            "all": [
+              {
+                "notCommitted": "build/app.min.js"
+              },
+              {
+                "notCommitted": "logs/today.log"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "committed": "build/app.min.js"
+            }
+          },
+          "text": "build/ went into the commit. Press Reset and put build/ on its own line in .gitignore before git add ."
+        },
+        {
+          "when": {
+            "check": {
+              "committed": "logs/today.log"
+            }
+          },
+          "text": "logs/ went into the commit. Press Reset and list logs/ in .gitignore first."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "A folder name with a slash skips the whole folder: echo \"logs/\\nbuild/\" > .gitignore"
+        }
+      ],
+      "hint": "Write .gitignore, git add ., git commit.",
+      "solution": [
+        "echo \"logs/\\nbuild/\" > .gitignore",
+        "git add .",
+        "git commit -m \"Add shop and ignore tool folders\""
+      ],
+      "wrong": [
+        "echo \"logs/\" > .gitignore",
+        "git add .",
+        "git commit -m \"Add shop\""
+      ]
+    },
+    {
+      "id": "git-h10",
+      "level": "hard",
+      "after": "git-8-2",
+      "topic": "habits",
+      "title": "A secret was committed: stop tracking it",
+      "text": "Asha committed her .env file with a database password. Keep the file on her computer, but make Git stop tracking it and ignore it from now on.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Notes</h1>",
+          ".env": "DB_PASSWORD=test-only"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add notes app\""
+        ],
+        "focus": ".env"
+      },
+      "goals": [
+        {
+          "text": "Git no longer tracks .env, and the latest commit does not have it",
+          "check": {
+            "all": [
+              {
+                "not": {
+                  "tracked": ".env"
+                }
+              },
+              {
+                "notCommitted": ".env"
+              }
+            ]
+          }
+        },
+        {
+          "text": ".env is still in the folder",
+          "check": {
+            "file": ".env"
+          }
+        },
+        {
+          "text": "A committed .gitignore lists .env, so it stays ignored",
+          "check": {
+            "all": [
+              {
+                "committed": ".gitignore",
+                "has": ".env"
+              },
+              {
+                "ignored": ".env"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "noFile": ".env"
+            }
+          },
+          "text": "The file is gone from the folder, but Asha still needs it. Press Reset and use git rm --cached .env (it keeps the file)."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "committed": ".gitignore",
+                  "has": ".env"
+                },
+                {
+                  "tracked": ".env"
+                }
+              ]
+            }
+          },
+          "text": ".gitignore does not untrack a committed file. git rm --cached .env, then commit."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "git rm --cached .env stops tracking it and keeps the file."
+        }
+      ],
+      "hint": "echo .env into .gitignore, git rm --cached .env, git add .gitignore, git commit.",
+      "solution": [
+        "echo \".env\" > .gitignore",
+        "git rm --cached .env",
+        "git add .gitignore",
+        "git commit -m \"Stop tracking .env\""
+      ],
+      "wrong": [
+        "echo \".env\" > .gitignore",
+        "git add .gitignore",
+        "git commit -m \"Ignore .env\""
+      ]
+    },
+    {
+      "id": "git-h11",
+      "level": "hard",
+      "after": "git-8-2",
+      "topic": "habits",
+      "title": "Wildcards: every log and temp file",
+      "text": "Ravi's folder has two .log files and a .tmp file that tools keep making, plus notes.txt he wants to keep. Write a .gitignore with wildcards so every .log and .tmp file is skipped, now and later, and commit the rest.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Quiz</h1>",
+          "notes.txt": "ideas",
+          "a.log": "1",
+          "b.log": "2",
+          "temp1.tmp": "x"
+        },
+        "run": [
+          "git init"
+        ],
+        "focus": ".gitignore"
+      },
+      "goals": [
+        {
+          "text": "Every .log and .tmp file is ignored",
+          "check": {
+            "ignored": [
+              "a.log",
+              "b.log",
+              "temp1.tmp"
+            ]
+          }
+        },
+        {
+          "text": "The rule works for new files too (a wildcard, not names)",
+          "check": {
+            "committed": ".gitignore",
+            "has": "*.log"
+          }
+        },
+        {
+          "text": "notes.txt and index.html are committed",
+          "check": {
+            "all": [
+              {
+                "committed": "notes.txt"
+              },
+              {
+                "committed": "index.html"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "committed": "b.log"
+            }
+          },
+          "text": "b.log went into the commit. Press Reset and use a wildcard: *.log matches every file ending in .log."
+        },
+        {
+          "when": {
+            "check": {
+              "committed": "temp1.tmp"
+            }
+          },
+          "text": "The .tmp file went in. Add *.tmp on its own line."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "echo \"*.log\\n*.tmp\" > .gitignore"
+        }
+      ],
+      "hint": "*.log and *.tmp in .gitignore, then git add . and commit.",
+      "solution": [
+        "echo \"*.log\\n*.tmp\" > .gitignore",
+        "git add .",
+        "git commit -m \"Add quiz and ignore logs and temp files\""
+      ],
+      "wrong": [
+        "echo \"a.log\" > .gitignore",
+        "git add .",
+        "git commit -m \"Add quiz\""
+      ]
+    },
+    {
+      "id": "git-h12",
+      "level": "hard",
+      "after": "git-8-3",
+      "topic": "habits",
+      "title": "A README a recruiter can use",
+      "text": "Clone quiz-app and replace its one-line README.md with a real one: a heading, one line on what the app does, a How to run section and a Built with section, each with a list item. Push it.",
+      "start": {
+        "hub": {
+          "user": "you",
+          "repos": [
+            {
+              "name": "quiz-app",
+              "files": {
+                "README.md": "# quiz-app",
+                "index.html": "<h1>Quiz</h1>"
+              }
+            }
+          ]
+        },
+        "run": [
+          "git clone https://practice.nm7.si/hub/you/quiz-app.git"
+        ],
+        "focus": "README.md"
+      },
+      "goals": [
+        {
+          "text": "README.md says what the app does (use the word quiz) and has How to run",
+          "check": {
+            "all": [
+              {
+                "committed": "README.md",
+                "has": "## How to run"
+              },
+              {
+                "committed": "README.md",
+                "has": "quiz"
+              }
+            ]
+          }
+        },
+        {
+          "text": "It has a Built with section and list items",
+          "check": {
+            "all": [
+              {
+                "committed": "README.md",
+                "has": "## Built with"
+              },
+              {
+                "committed": "README.md",
+                "has": "\n- "
+              }
+            ]
+          }
+        },
+        {
+          "text": "Practice GitHub shows the new README",
+          "check": {
+            "hubFile": "README.md",
+            "has": "built with"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "committed": "README.md",
+                  "has": "built with"
+                },
+                {
+                  "not": {
+                    "hubFile": "README.md",
+                    "has": "built with"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "Committed but not pushed. git push."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "committed": "README.md",
+                  "has": "how to run"
+                },
+                {
+                  "not": {
+                    "committed": "README.md",
+                    "has": "built with"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "Add a ## Built with heading and a - list item under it."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "Write the whole file: echo \"# Quiz app\\n\\nA timed quiz with scores.\\n\\n## How to run\\n- Open index.html\\n\\n## Built with\\n- HTML and JavaScript\" > README.md"
+        }
+      ],
+      "hint": "Write README.md (echo ... > README.md or the pencil), commit, push.",
+      "solution": [
+        "echo \"# Quiz app\\n\\nA timed quiz with scores.\\n\\n## How to run\\n- Open index.html in a browser\\n\\n## Built with\\n- HTML and JavaScript\" > README.md",
+        "git commit -am \"Explain quiz app in README\"",
+        "git push"
+      ],
+      "wrong": [
+        "echo \"# Quiz app\\n\\nA timed quiz with scores.\\n\\n## How to run\\n- Open index.html in a browser\" > README.md",
+        "git commit -am \"Explain quiz app in README\"",
+        "git push"
+      ]
+    },
+    {
+      "id": "git-h13",
+      "level": "hard",
+      "after": "git-9-1",
+      "topic": "profile",
+      "title": "A profile README from scratch",
+      "text": "You have no profile README yet. Create a repository named exactly you on Practice GitHub, then in an empty folder start a repository, write README.md with a Skills section, commit, connect it and push it, so it shows on your profile.",
+      "start": {
+        "hub": {
+          "user": "you",
+          "allowCreate": true,
+          "repos": [
+            {
+              "name": "quiz-app",
+              "files": {
+                "index.html": "<h1>Quiz</h1>"
+              }
+            }
+          ]
+        },
+        "focus": "README.md"
+      },
+      "goals": [
+        {
+          "text": "Create the repository named you",
+          "check": {
+            "hubRepo": "you"
+          }
+        },
+        {
+          "text": "Commit README.md with a Skills section",
+          "check": {
+            "committed": "README.md",
+            "has": "skills"
+          }
+        },
+        {
+          "text": "Your profile shows the README",
+          "check": {
+            "profileReadme": "skills"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "no-hub-repo"
+          },
+          "text": "The repository does not exist yet. On Practice GitHub, create one named exactly you, then push again."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "pushed": "main"
+                },
+                {
+                  "not": {
+                    "profileReadme": ""
+                  }
+                }
+              ]
+            }
+          },
+          "text": "Pushed, but not to a repository named like your user name. Only you/you shows on the profile."
+        },
+        {
+          "when": {
+            "code": "no-upstream"
+          },
+          "text": "The first push needs: git push -u origin main"
+        },
+        {
+          "when": {
+            "goal": 1
+          },
+          "text": "git init, then echo \"# Hi, I am ...\\n\\n## Skills\\n- Java, SQL\" > README.md, git add and commit."
+        }
+      ],
+      "hint": "Create you on Practice GitHub; git init, write README.md, commit, git remote add origin <address of you/you>, git push -u origin main.",
+      "solution": [
+        {
+          "hub": {
+            "do": "create",
+            "name": "you"
+          }
+        },
+        "git init",
+        "echo \"# Hi, I am Asha\\n\\n## Skills\\n- Java, SQL, Git\" > README.md",
+        "git add README.md",
+        "git commit -m \"Write profile README\"",
+        "git remote add origin https://practice.nm7.si/hub/you/you.git",
+        "git push -u origin main"
+      ],
+      "wrong": [
+        {
+          "hub": {
+            "do": "create",
+            "name": "profile"
+          }
+        },
+        "git init",
+        "echo \"# Hi, I am Asha\\n\\n## Skills\\n- Java, SQL, Git\" > README.md",
+        "git add README.md",
+        "git commit -m \"Write profile README\"",
+        "git remote add origin https://practice.nm7.si/hub/you/profile.git",
+        "git push -u origin main"
+      ]
+    },
+    {
+      "id": "git-h14",
+      "level": "hard",
+      "after": "git-9-1",
+      "topic": "profile",
+      "title": "Make your profile readable in a minute",
+      "text": "Write a one-line bio, give library-app and quiz-app an About line each, and push the quiz-app commit that is still only on your computer, so today shows on your contribution graph.",
+      "start": {
+        "hub": {
+          "user": "you",
+          "repos": [
+            {
+              "name": "library-app",
+              "files": {
+                "index.html": "<h1>Library</h1>"
+              },
+              "day": 20
+            },
+            {
+              "name": "quiz-app",
+              "files": {
+                "index.html": "<h1>Quiz</h1>"
+              },
+              "day": 9
+            }
+          ]
+        },
+        "run": [
+          "git clone https://practice.nm7.si/hub/you/quiz-app.git",
+          "echo \"<p>Ten questions, one minute</p>\" >> index.html",
+          "git commit -am \"Add quiz rules line\""
+        ],
+        "focus": "index.html"
+      },
+      "goals": [
+        {
+          "text": "Write your bio",
+          "check": {
+            "bio": ""
+          }
+        },
+        {
+          "text": "library-app and quiz-app each have an About line",
+          "check": {
+            "all": [
+              {
+                "about": "",
+                "repo": "library-app"
+              },
+              {
+                "about": "",
+                "repo": "quiz-app"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Push the quiz-app commit: commits on 3 days on your graph",
+          "cmd": "git push",
+          "check": {
+            "activeDays": 3
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "bio": ""
+                },
+                {
+                  "about": "",
+                  "repo": "quiz-app"
+                },
+                {
+                  "not": {
+                    "pushed": "main"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "The profile text is done; the commit is still only on your computer. git push."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "about": "",
+                  "repo": "quiz-app"
+                },
+                {
+                  "not": {
+                    "about": "",
+                    "repo": "library-app"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "library-app still has no About line: open it under Repositories and use Edit About."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "Practice GitHub, Profile, Edit bio: who you are and what you build."
+        }
+      ],
+      "hint": "Bio on Profile, Edit About on both repositories, then git push.",
+      "solution": [
+        {
+          "hub": {
+            "do": "bio",
+            "bio": "Final year CSE. I build small web apps."
+          }
+        },
+        {
+          "hub": {
+            "do": "about",
+            "repo": "you/library-app",
+            "about": "Find and borrow books"
+          }
+        },
+        {
+          "hub": {
+            "do": "about",
+            "repo": "you/quiz-app",
+            "about": "A timed quiz with scores"
+          }
+        },
+        "git push"
+      ],
+      "wrong": [
+        {
+          "hub": {
+            "do": "bio",
+            "bio": "Final year CSE."
+          }
+        },
+        {
+          "hub": {
+            "do": "about",
+            "repo": "you/quiz-app",
+            "about": "A timed quiz"
+          }
+        },
+        "git push"
+      ]
+    },
+    {
+      "id": "git-h15",
+      "level": "hard",
+      "after": "git-9-2",
+      "topic": "profile",
+      "title": "Swap weak pins for strong ones",
+      "text": "Your profile has hello-world, tutorial-copy and c-lab pinned. Unpin hello-world and tutorial-copy, pin library-app and weather-app, and give weather-app an About line.",
+      "start": {
+        "hub": {
+          "user": "you",
+          "profile": {
+            "pinned": [
+              "hello-world",
+              "tutorial-copy",
+              "c-lab"
+            ]
+          },
+          "repos": [
+            {
+              "name": "hello-world",
+              "files": {
+                "README.md": "# hello-world"
+              }
+            },
+            {
+              "name": "tutorial-copy",
+              "files": {
+                "index.html": "x"
+              }
+            },
+            {
+              "name": "c-lab",
+              "about": "College C lab programs",
+              "files": {
+                "lab1.c": "int main() {}"
+              }
+            },
+            {
+              "name": "library-app",
+              "about": "Find and borrow books",
+              "files": {
+                "index.html": "<h1>Library</h1>"
+              }
+            },
+            {
+              "name": "weather-app",
+              "files": {
+                "index.html": "<h1>Weather</h1>"
+              }
+            }
+          ]
+        }
+      },
+      "goals": [
+        {
+          "text": "hello-world and tutorial-copy are not pinned",
+          "check": {
+            "all": [
+              {
+                "not": {
+                  "pinned": "hello-world"
+                }
+              },
+              {
+                "not": {
+                  "pinned": "tutorial-copy"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "library-app and weather-app are pinned",
+          "check": {
+            "all": [
+              {
+                "pinned": "library-app"
+              },
+              {
+                "pinned": "weather-app"
+              }
+            ]
+          }
+        },
+        {
+          "text": "weather-app has an About line",
+          "check": {
+            "about": "",
+            "repo": "weather-app"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "pinned": "library-app"
+                },
+                {
+                  "pinned": "hello-world"
+                }
+              ]
+            }
+          },
+          "text": "The strong projects are in, but hello-world is still pinned. Unpin it with the cross on its card."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "Practice GitHub, Profile: the cross on a card unpins it."
+        },
+        {
+          "when": {
+            "goal": 2
+          },
+          "text": "Open weather-app under Repositories, then Edit About."
+        }
+      ],
+      "hint": "Profile page: unpin two, pin two; then weather-app's Edit About.",
+      "solution": [
+        {
+          "hub": {
+            "do": "unpin",
+            "repo": "you/hello-world"
+          }
+        },
+        {
+          "hub": {
+            "do": "unpin",
+            "repo": "you/tutorial-copy"
+          }
+        },
+        {
+          "hub": {
+            "do": "pin",
+            "repo": "you/library-app"
+          }
+        },
+        {
+          "hub": {
+            "do": "pin",
+            "repo": "you/weather-app"
+          }
+        },
+        {
+          "hub": {
+            "do": "about",
+            "repo": "you/weather-app",
+            "about": "Shows the weather for any city"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "hub": {
+            "do": "pin",
+            "repo": "you/library-app"
+          }
+        },
+        {
+          "hub": {
+            "do": "pin",
+            "repo": "you/weather-app"
+          }
+        },
+        {
+          "hub": {
+            "do": "about",
+            "repo": "you/weather-app",
+            "about": "Weather for any city"
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-h16",
+      "level": "hard",
+      "after": "git-9-3",
+      "topic": "profile",
+      "title": "The redesign is pushed but not live",
+      "text": "Asha pushed her redesign branch, but her live site still shows the old page. Make the live site show the redesign.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Asha Reddy</h1>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add home page\"",
+          "git remote add origin https://practice.nm7.si/hub/you/portfolio.git",
+          "git push -u origin main",
+          "git switch -c redesign",
+          "echo \"<h1>Asha Reddy</h1>\\n<p>New design: projects first</p>\" > index.html",
+          "git commit -am \"Redesign home page\"",
+          "git push -u origin redesign"
+        ],
+        "hub": {
+          "user": "you",
+          "repos": [
+            {
+              "name": "portfolio",
+              "site": true
+            }
+          ]
+        },
+        "focus": "index.html",
+        "site": true
+      },
+      "goals": [
+        {
+          "text": "main has the redesign",
+          "check": {
+            "merged": "redesign",
+            "into": "main"
+          }
+        },
+        {
+          "text": "The live site shows the new design",
+          "check": {
+            "site": "New design"
+          }
+        },
+        {
+          "text": "main on Practice GitHub matches your main",
+          "check": {
+            "pushed": "main"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "merged": "redesign",
+                  "into": "main"
+                },
+                {
+                  "not": {
+                    "site": "New design"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "main has it on your computer. git push sends main to Practice GitHub, and the site follows."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "on": "redesign"
+                },
+                {
+                  "not": {
+                    "site": "New design"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "The live site shows main, not redesign. git switch main, git merge redesign, then git push."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "git switch main, then git merge redesign."
+        }
+      ],
+      "hint": "Merge redesign into main and push main.",
+      "solution": [
+        "git switch main",
+        "git merge redesign",
+        "git push"
+      ],
+      "wrong": [
+        "git push"
+      ]
+    },
+    {
+      "id": "git-h17",
+      "level": "hard",
+      "after": "git-10-1",
+      "topic": "interview",
+      "title": "Stash, pull, pop",
+      "text": "You have an unfinished change in app.js when Ravi pushes a change to the same file. git pull refuses. Get his commit without losing your change, and keep nothing on the shelf.",
+      "start": {
+        "hub": {
+          "user": "you",
+          "repos": [
+            {
+              "name": "library-app",
+              "files": {
+                "app.js": "const books = [];\nfunction list() {}\nfunction show() {}"
+              }
+            }
+          ]
+        },
+        "run": [
+          "git clone https://practice.nm7.si/hub/you/library-app.git",
+          {
+            "hub": {
+              "do": "commit",
+              "repo": "you/library-app",
+              "branch": "main",
+              "by": "Ravi",
+              "msg": "Load books from the server",
+              "files": {
+                "app.js": "const books = loadBooks();\nfunction list() {}\nfunction show() {}"
+              }
+            }
+          },
+          "echo \"function search() {}\" >> app.js"
+        ],
+        "focus": "app.js"
+      },
+      "goals": [
+        {
+          "text": "Your main has Ravi's commit (up to date with Practice GitHub)",
+          "check": {
+            "all": [
+              {
+                "upToDate": "main"
+              },
+              {
+                "anyMsg": "Load books"
+              }
+            ]
+          }
+        },
+        {
+          "text": "app.js has both his change and your search line",
+          "check": {
+            "all": [
+              {
+                "file": "app.js",
+                "has": "loadBooks"
+              },
+              {
+                "file": "app.js",
+                "has": "search"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Nothing left on the shelf",
+          "check": {
+            "all": [
+              {
+                "stashed": 0
+              },
+              {
+                "ran": "^git stash"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "dirty"
+          },
+          "text": "Git will not pull over your unfinished change. git stash first, then git pull, then git stash pop."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "upToDate": "main"
+                },
+                {
+                  "stashed": 1
+                }
+              ]
+            }
+          },
+          "text": "You have his commit. Bring your change back: git stash pop."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "Try git pull and read why it refuses."
+        }
+      ],
+      "hint": "git stash, git pull, git stash pop.",
+      "solution": [
+        "git stash",
+        "git pull",
+        "git stash pop"
+      ],
+      "wrong": [
+        "git pull"
+      ]
+    },
+    {
+      "id": "git-h18",
+      "level": "hard",
+      "after": "git-10-2",
+      "topic": "interview",
+      "title": "Rebase your branch before the pull request",
+      "text": "Ravi pushed to main while you built filter. Get his work, put your filter commit on top of it with a rebase (no merge commit), and push filter for a pull request.",
+      "start": {
+        "hub": {
+          "user": "you",
+          "repos": [
+            {
+              "name": "shop",
+              "files": {
+                "index.html": "<h1>Shop</h1>",
+                "app.js": "const items = [];"
+              }
+            }
+          ]
+        },
+        "run": [
+          "git clone https://practice.nm7.si/hub/you/shop.git",
+          "git switch -c filter",
+          "echo \"function filter() {}\" >> app.js",
+          "git commit -am \"Add filter function\"",
+          {
+            "hub": {
+              "do": "commit",
+              "repo": "you/shop",
+              "branch": "main",
+              "by": "Ravi",
+              "msg": "Add footer",
+              "files": {
+                "footer.html": "<footer>Shop</footer>"
+              }
+            }
+          }
+        ],
+        "focus": "app.js"
+      },
+      "goals": [
+        {
+          "text": "filter starts from Ravi's newest main",
+          "check": {
+            "merged": "origin/main",
+            "into": "filter"
+          }
+        },
+        {
+          "text": "No merge commit on filter",
+          "check": {
+            "all": [
+              {
+                "mergeCommit": false,
+                "branch": "filter"
+              },
+              {
+                "anyMsg": "Add footer",
+                "branch": "filter"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Push filter to Practice GitHub",
+          "check": {
+            "pushed": "filter"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "mergeCommit": true,
+              "branch": "filter"
+            }
+          },
+          "text": "That made a merge commit on filter. Press Reset: git fetch, then git rebase origin/main."
+        },
+        {
+          "when": {
+            "code": "no-upstream"
+          },
+          "text": "A new branch needs: git push -u origin filter"
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "merged": "origin/main",
+                  "into": "filter"
+                },
+                {
+                  "not": {
+                    "pushed": "filter"
+                  }
+                }
+              ]
+            }
+          },
+          "text": "Rebased. Now git push -u origin filter."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "git fetch downloads Ravi's commit as origin/main; then git rebase origin/main."
+        }
+      ],
+      "hint": "git fetch, git rebase origin/main, git push -u origin filter.",
+      "solution": [
+        "git fetch",
+        "git rebase origin/main",
+        "git push -u origin filter"
+      ],
+      "wrong": [
+        "git pull origin main",
+        "git push -u origin filter"
+      ]
+    },
+    {
+      "id": "git-h19",
+      "level": "hard",
+      "after": "git-10-2",
+      "topic": "interview",
+      "title": "Move a commit made on main by mistake",
+      "text": "You committed a dark theme straight on main, but it belongs on a branch called dark-theme. Move it: dark-theme gets the commit, main goes back to before it.",
+      "start": {
+        "files": {
+          "index.html": "<h1>Notes</h1>"
+        },
+        "run": [
+          "git init",
+          "git add .",
+          "git commit -m \"Add notes page\"",
+          "echo \"body { background: black; }\" > theme.css",
+          "git add theme.css",
+          "git commit -m \"Add dark theme\""
+        ],
+        "focus": "theme.css"
+      },
+      "goals": [
+        {
+          "text": "dark-theme has the dark theme commit",
+          "check": {
+            "committed": "theme.css",
+            "branch": "dark-theme"
+          }
+        },
+        {
+          "text": "main is back to one commit, without theme.css",
+          "check": {
+            "all": [
+              {
+                "notCommitted": "theme.css",
+                "branch": "main"
+              },
+              {
+                "commits": 1,
+                "branch": "main"
+              }
+            ]
+          }
+        },
+        {
+          "text": "You are on dark-theme with theme.css in the folder",
+          "check": {
+            "all": [
+              {
+                "on": "dark-theme"
+              },
+              {
+                "file": "theme.css"
+              }
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "branch": "dark-theme"
+                },
+                {
+                  "committed": "theme.css",
+                  "branch": "main"
+                }
+              ]
+            }
+          },
+          "text": "dark-theme has it, but main still does. git switch main, git reset --hard HEAD~1, then git switch dark-theme."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "noBranch": "dark-theme"
+                },
+                {
+                  "commits": 1,
+                  "branch": "main"
+                }
+              ]
+            }
+          },
+          "text": "The commit left main before a branch kept it. Press Reset and make the branch first: git branch dark-theme."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "git branch dark-theme keeps the commit on a new branch."
+        }
+      ],
+      "hint": "git branch dark-theme, git reset --hard HEAD~1, git switch dark-theme.",
+      "solution": [
+        "git branch dark-theme",
+        "git reset --hard HEAD~1",
+        "git switch dark-theme"
+      ],
+      "wrong": [
+        "git switch -c dark-theme"
+      ]
+    },
+    {
+      "id": "git-h20",
+      "level": "hard",
+      "after": "git-10-3",
+      "topic": "interview",
+      "title": "Fork, fix and open a pull request",
+      "text": "Ravi's recipe-app has a missing step, and you cannot push to his repository. Fork it, clone your fork, fix steps.txt on a branch called fix-steps, push it and open a pull request.",
+      "start": {
+        "hub": {
+          "user": "you",
+          "repos": [
+            {
+              "owner": "ravi",
+              "name": "recipe-app",
+              "by": "Ravi",
+              "locked": true,
+              "files": {
+                "steps.txt": "Step 1: boil water\nStep 2: add rice",
+                "index.html": "<h1>Recipes</h1>"
+              }
+            }
+          ]
+        },
+        "focus": "steps.txt"
+      },
+      "goals": [
+        {
+          "text": "Fork recipe-app and clone your fork",
+          "check": {
+            "all": [
+              {
+                "forked": "recipe-app"
+              },
+              {
+                "cloned": true
+              }
+            ]
+          }
+        },
+        {
+          "text": "Commit Step 3 on fix-steps and push it",
+          "check": {
+            "all": [
+              {
+                "committed": "steps.txt",
+                "has": "Step 3",
+                "branch": "fix-steps"
+              },
+              {
+                "pushed": "fix-steps"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open a pull request from fix-steps",
+          "check": {
+            "pr": {
+              "state": "open",
+              "from": "fix-steps"
+            }
+          }
+        }
+      ],
+      "hints": [
+        {
+          "when": {
+            "code": "no-access"
+          },
+          "text": "You cannot push to Ravi's repository. Press Reset, fork it on Practice GitHub, then clone your fork."
+        },
+        {
+          "when": {
+            "check": {
+              "hubFile": "steps.txt",
+              "has": "Step 3"
+            }
+          },
+          "text": "The fix went to main of your fork. Press Reset and make the fix-steps branch before you commit."
+        },
+        {
+          "when": {
+            "check": {
+              "all": [
+                {
+                  "pushed": "fix-steps"
+                },
+                {
+                  "not": {
+                    "pr": {
+                      "from": "fix-steps"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "text": "Pushed. On Practice GitHub, open your fork and use Compare and open a pull request."
+        },
+        {
+          "when": {
+            "goal": 0
+          },
+          "text": "Practice GitHub: choose ravi/recipe-app and press Fork, then git clone your fork's address."
+        }
+      ],
+      "hint": "Fork, clone your fork, git switch -c fix-steps, commit, git push -u origin fix-steps, open the pull request.",
+      "solution": [
+        {
+          "hub": {
+            "do": "fork",
+            "repo": "ravi/recipe-app"
+          }
+        },
+        "git clone https://practice.nm7.si/hub/you/recipe-app.git",
+        "git switch -c fix-steps",
+        "echo \"Step 3: cook for 15 minutes\" >> steps.txt",
+        "git commit -am \"Add missing step 3\"",
+        "git push -u origin fix-steps",
+        {
+          "hub": {
+            "do": "openPr",
+            "repo": "you/recipe-app",
+            "from": "fix-steps",
+            "title": "Add missing step 3",
+            "by": "you"
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "hub": {
+            "do": "fork",
+            "repo": "ravi/recipe-app"
+          }
+        },
+        "git clone https://practice.nm7.si/hub/you/recipe-app.git",
+        "echo \"Step 3: cook for 15 minutes\" >> steps.txt",
+        "git commit -am \"Add missing step 3\"",
+        "git push"
+      ]
+    }
+  ]
+}
