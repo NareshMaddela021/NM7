@@ -47,6 +47,9 @@ from app.autoapply import (
     review as auto_review,  # noqa: F401  (the review drawer: its routes join /api/me/auto-apply/v2)
 )
 from app.autoapply import reviewer as cws_reviewer
+from app.autoapply import (
+    sendcheck as auto_sendcheck,  # noqa: F401  (Auto Apply v2 B: Ready to send, the review, receipts; joins onetap)
+)
 from app.autoapply import settings as auto_settings
 from app.autoapply import summary as auto_summary
 from app.autoapply import v2 as auto_v2

@@ -22,6 +22,7 @@ import { savedOnBoard as onBoard, stageCount, useBoardSaved } from './savedJobs'
 import { jobTitle } from '../../lib/jobTitle';
 import AutoItems from './AutoItems';
 import AutoSummaryCard from './AutoSummaryCard';
+import AppReceipt from './AppReceipt';
 
 const DAY = 864e5;
 const CHANNEL = { nm7: 'Applied on Nm7', link: 'Applied (outside Nm7)', email: 'Applied by email', platform: 'Applied on a job platform' };
@@ -185,6 +186,7 @@ export default function MeJobs() {
                       {a.next && <span className="mjob-next"><IcCalendar size={14} /> Next: {fmtShort(a.next)}</span>}
                       {due(a) && <span className="mjob-follow"><IcClock size={14} /> Follow up? <button type="button" className="link-btn xs" onClick={() => { setMe((s) => ({ apps: s.apps.map((x) => (x.id === a.id ? { ...x, followed: Date.now(), notes: `${x.notes ? `${x.notes}\n` : ''}Followed up ${fmtDay(Date.now())}.` } : x)) })); toast('Marked as followed up'); }}>Done</button></span>}
                       {a.sentEmail && <details className="xs mjob-more" data-testid="app-sent-email"><summary>{t('aa.items.whatSent')}</summary><div className="stack g4" style={{ marginTop: 4 }}><span>{t('aa.items.sentTo', { to: a.sentEmail.to })}</span><strong>{a.sentEmail.subject}</strong><span style={{ whiteSpace: 'pre-line' }}>{a.sentEmail.text}</span>{a.sentEmail.attachment && <span className="muted"><IcClip size={14} /> {a.sentEmail.attachment}</span>}</div></details>}
+                      {a.hasReceipt && <AppReceipt a={a} toast={toast} onMark={(n) => { moveTo(a, n); toast(n === 'interview' ? 'Marked as interview' : 'Marked as rejected'); }} />}
                       {a.timeline?.length > 1 && <ol className="app-steps xs" aria-label={`Steps for ${a.company}`}>{a.timeline.map((s, i) => <li key={i}>{APP_STAGES.find(([x]) => x === s.status)?.[1] || s.status} · {fmtShort(s.at)}</li>)}</ol>}
                       {(webLink(a.url) || (a.tailoredResumeId && me.resumes.some((r) => r.id === a.tailoredResumeId)) || a.matchId) && (
                         <span className="mjob-links">

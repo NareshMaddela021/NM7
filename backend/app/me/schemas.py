@@ -201,6 +201,7 @@ class ApplicationOut(ApplicationIn):
     platform: str = ""  # channel "platform": the job platform it was applied on (Integrations: naukri, foundit, ...)
     sent_email: dict[str, Any] | None = None  # an Auto Apply email application: {to, subject, text, at} as sent
     withdrawn: bool = False
+    has_receipt: bool = False  # Auto Apply v2 B: the proof receipt (checked answers, timeline, screenshot)
 
     @field_validator("url")
     @classmethod

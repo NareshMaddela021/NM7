@@ -20,6 +20,7 @@ import { ClassicEarlier, ResumeFix, V1 } from './AutoApplyClassic';
 import { EXPERIENCE, JOB_TYPES } from '../../lib/jobBoard';
 import { http } from '../../services/http';
 import OneTap from './AutoApplyOneTap';
+import ReadyToSend from './AutoApplySend';
 import VerifiedTagSetting from './AutoApplyVerifiedTag';
 import TailoredVersion from '../../components/TailoredVersion';
 import { ReviewButton } from './ReviewDrawer';
@@ -48,7 +49,7 @@ const MODES = [
 const NOTICE = [['', 'Not set'], ['immediate', 'Immediately'], ['15_days', '15 days'], ['30_days', '30 days'], ['60_days', '60 days'], ['90_days', '90 days']];
 const EXP_LABEL = { internship: 'Internship', fresher: 'Fresher', '0_1': '0–1 years', '1_3': '1–3 years', '3_5': '3–5 years', '5_8': '5–8 years', '8_12': '8–12 years', '12_15': '12–15 years', '15_plus': '15+ years' };
 const TYPE_LABEL = { full_time: 'Full-time', internship: 'Internship', contract: 'Contract', part_time: 'Part-time' };
-const TABS = [['tracker', 'Tracker'], ['replies', 'Replies'], ['week', 'This week'], ['ready', 'Jobs ready'], ['approve', 'Approve'], ['waiting', 'Waiting for you'], ['suggested', 'Suggested'], ['email', 'Email'], ['rules', 'Rules'], ['fix', 'Resume score'], ['applied', 'Earlier']];
+const TABS = [['tracker', 'Tracker'], ['replies', 'Replies'], ['week', 'This week'], ['ready', 'Jobs ready'], ['send', 'Ready to send'], ['approve', 'Approve'], ['waiting', 'Waiting for you'], ['suggested', 'Suggested'], ['email', 'Email'], ['rules', 'Rules'], ['fix', 'Resume score'], ['applied', 'Earlier']];
 /** The tabs shown: "Earlier" only for people who set up the first Auto Apply (or who were sent to it). */
 export const shownTabs = (v1, tab) => TABS.filter(([k]) => k !== 'applied' || tab === 'applied' || !!v1?.settings?.setUp);
 const fmtAt = (ms) => (ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
@@ -541,6 +542,7 @@ export default function AutoApplyV2({ fallback = null }) {
       {tab === 'prep' && <Prep id={sp.get('item')} onBack={() => setSp({ tab: sp.get('from') === 'tracker' ? 'tracker' : 'replies' }, { replace: true })} />}
       {tab === 'week' && <Week onTab={(k) => setSp({ tab: k }, { replace: true })} />}
       {tab === 'ready' && <OneTap toast={toast} onChanged={changed} />}
+      {tab === 'send' && <ReadyToSend toast={toast} />}
       {tab === 'approve' && <Approvals toast={toast} onChanged={changed} />}
       {tab === 'waiting' && <Waiting toast={toast} onChanged={changed} />}
       {tab === 'suggested' && <Suggested toast={toast} onChanged={changed} />}
