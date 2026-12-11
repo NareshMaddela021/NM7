@@ -1,9 +1,12 @@
-"""Integrations step B: the "Saved password" card, its API, the Chrome helper's fetch, and the "Chrome helper" card.
+"""Integrations step B (Auto Apply v2 phase A): the "Your login for company job sites" card, its API, the Chrome
+helper's fetch, and the "Chrome helper" card.
 
 Candidate (signed in; app/integrations/site_password.py has the rules):
-  POST   /api/me/integrations/site-password {consent, mode: generate|set, password, passwordConfirm}
-                                                          make one (Nm7 or your own) or replace it; never answers it
-  DELETE /api/me/integrations/site-password              delete it (the consent taken back): gone at once
+  POST   /api/me/integrations/site-password {consent, emailChoice, password, passwordConfirm}
+                                                          save the password you chose (typed twice) or change it;
+                                                          changing it needs the fresh re-check; never answers it
+  PUT    /api/me/integrations/site-password/email {emailChoice}   account email or Nm7 application address (re-check)
+  DELETE /api/me/integrations/site-password              delete it (the consent taken back, re-check): gone at once
   POST   /api/me/integrations/site-password/code         accounts without a password: a 6-digit code to the email
   POST   /api/me/integrations/site-password/unlock {password, totp, code}   the fresh re-check: a 5-minute window
   POST   /api/me/integrations/site-password/reveal       in the window, in the same browser: {password} (audit-logged)
@@ -12,7 +15,11 @@ Candidate (signed in; app/integrations/site_password.py has the rules):
   DELETE /api/me/integrations/site-password/sites/{host} remove one
 Nm7 Apply helper 1.2 (Authorization: Bearer nm7h_…, scope "site_password:fill"):
   POST   /api/helper/site-password {host, version}       in the window only, on the candidate's tap:
-                                                          {address, password} (audit-logged with the host only)
+                                                          {email, address, password}: `address` repeats the chosen
+                                                          email for helpers before 1.3 (audit-logged, host only)
+
+Until SITE_PASSWORD_MASTER_KEY is set, the card has status "unavailable" (a calm "not available yet") and every
+call here answers 404 "not_available": nothing is saved, nothing breaks.
   POST   /api/helper/site-password/used {host}           the helper filled it there: the host joins "sites used"
 """
 
@@ -50,8 +57,13 @@ HELPER_RULES = [(20, timedelta(hours=1)), (60, timedelta(days=1))]  # helper fet
 HELPER_LATEST = "1.2.0"
 SCOPE = "site_password:fill"
 
-NOT_AVAILABLE = ApiError(404, "not_available", "This is coming soon.")
-NONE_SAVED = ApiError(404, "none", "Make a saved password on Nm7 first: Integrations, then Saved password.")
+NOT_AVAILABLE = ApiError(404, "not_available", "This is not available yet.")
+NONE_SAVED = ApiError(404, "none", "Set your login on Nm7 first: Integrations, then Your login for company job sites.")
+REAUTH = ApiError(403, "reauth_needed", "Confirm it is you first.")
+UNAVAILABLE_TEXT = (
+    "Not available yet. Nm7 is still setting up the safe storage for this. Nothing is saved until it is ready, and "
+    "you can keep applying as usual."
+)
 UNREADABLE = ApiError(409, "unreadable", "Nm7 can’t open your saved password any more. Please make a new one.")
 
 
@@ -69,9 +81,24 @@ def reauth_kind(bits: dict[str, Any]) -> str:
     return "email"
 
 
+async def _address(db, uid: str) -> str:
+    """The person's Nm7 application address while it is on, else ""."""
+    alias = await A.alias_of(db, uid)
+    return A.full_address(alias["_id"]) if alias and await A.is_on(db, uid) else ""
+
+
+async def login_email(db, uid: str, doc: dict[str, Any] | None, account_email: str) -> str:
+    """The email the helper fills: the account email, or the Nm7 application address when chosen and on."""
+    if SP.email_choice(doc) == "address":
+        return await _address(db, uid) or account_email
+    return account_email
+
+
 async def password_card(db, u: dict[str, Any], site: dict[str, Any]) -> dict[str, Any]:
-    if not SP.allowed(site, u) or SP.server_off():
-        return {"key": "site_password", "status": "soon"}
+    if not SP.allowed(site, u):
+        return {"key": "site_password", "status": "soon"}  # Admin's switch is off (only the listed testers)
+    if SP.server_off():  # no SITE_PASSWORD_MASTER_KEY on the server yet: a calm "not available yet", no buttons
+        return {"key": "site_password", "status": "unavailable", "text": UNAVAILABLE_TEXT}
     uid = u["_id"]
     doc = await SP.get(db, uid)
     saved = bool(doc and doc.get("box"))
@@ -81,6 +108,9 @@ async def password_card(db, u: dict[str, Any], site: dict[str, Any]) -> dict[str
         "key": "site_password",
         "status": "on" if saved else "off",
         "saved": saved,
+        "emailChoice": SP.email_choice(doc),
+        "accountEmail": u.get("email") or "",
+        "addressEmail": await _address(db, uid),
         "source": (doc or {}).get("source") or "",
         "createdAt": ms((doc or {}).get("created_at")),
         "updatedAt": ms((doc or {}).get("updated_at")),
@@ -94,8 +124,10 @@ async def password_card(db, u: dict[str, Any], site: dict[str, Any]) -> dict[str
         "emailConfirmed": bool(u.get("email_verified_at")),
         "email": u.get("email") or "",
         "consent": {"purpose": SP.PURPOSE, "title": p.title, "text": C.text_of(p, site)},
+        "consentNeeded": not await C.has(db, uid, SP.PURPOSE),  # first time, or the words changed since
         "keepDays": SP.R.days_for(site, SP.DATA_TYPE),
         "minLength": SP.MIN_LENGTH,
+        "maxLength": SP.MAX_LENGTH,
     }
 
 
@@ -127,6 +159,12 @@ async def helper_card(db, u: dict[str, Any], site: dict[str, Any]) -> dict[str, 
 
 
 # ---------- helpers ----------
+
+
+def _need_window(doc: dict[str, Any] | None, auth: Auth) -> None:
+    """Changing or deleting a saved password needs the fresh re-check (the 5-minute window, this browser)."""
+    if doc and doc.get("box") and not SP.is_unlocked(doc, auth.session.id):
+        raise REAUTH
 
 
 def _no_view(auth: Auth) -> None:
@@ -167,41 +205,70 @@ def code_email(to: str, name: str, code: str) -> Email:
 
 class SaveIn(CamelModel):
     consent: bool = False  # the person ticked the text shown on the card (needed the first time)
-    mode: Literal["generate", "set"] = "generate"
+    email_choice: Literal["account", "address"] = "account"
     password: str = Field("", max_length=200)
     password_confirm: str = Field("", max_length=200)
 
 
+async def _check_choice(db, uid: str, choice: str) -> None:
+    if choice == "address" and not await _address(db, uid):
+        raise ApiError(400, "address_off", "Turn on your Nm7 application address first, or use your account email.")
+
+
 @router.post("")
 async def save(body: SaveIn, auth: CustomerAuth, request: Request, db: DB) -> dict[str, Any]:
+    """Saves the password the person chose (typed twice). Changing a saved one needs the fresh re-check."""
     await _ready(db, auth)
     uid = auth.user.id
+    doc = await SP.get(db, uid)
+    _need_window(doc, auth)
     if not await C.has(db, uid, SP.PURPOSE) and not body.consent:
         raise ApiError(400, "consent_needed", "Please tick the box to agree first.")
-    if body.mode == "set":
-        why = SP.issue(body.password)
-        if why:
-            raise ApiError(400, "weak_password", why)
-        if body.password != body.password_confirm:
-            raise ApiError(400, "password_mismatch", "The two passwords don’t match.")
-        if auth.user.has_password and await verify_password(auth.user.password_hash, body.password):
-            raise ApiError(400, "same_as_nm7", "Use a different password from your Nm7 password.")
-        secret = body.password
-    else:
-        secret = SP.generate()
-    had = bool(await SP.get(db, uid))
+    why = SP.issue(body.password)
+    if why:
+        raise ApiError(400, "weak_password", why)
+    if body.password != body.password_confirm:
+        raise ApiError(400, "password_mismatch", "The two passwords don’t match.")
+    # never the person's Nm7 password (checked against its stored hash; the password itself is never logged)
+    if auth.user.has_password and await verify_password(auth.user.password_hash, body.password):
+        raise ApiError(400, "same_as_nm7", "Use a different password from your Nm7 password.")
+    await _check_choice(db, uid, body.email_choice)
+    had = bool(doc and doc.get("box"))
     await C.grant(db, uid, SP.PURPOSE, "settings", age_gate=False)
-    await SP.save(db, uid, secret, "you" if body.mode == "set" else "nm7")
-    del secret
+    await SP.save(db, uid, body.password, "you", body.email_choice)
     await audit(db, uid, "integrations.site_password_saved", target=uid,
-                data={"source": body.mode, "replaced": had}, ip=client_ip(request))  # fmt: skip
+                data={"source": "you", "replaced": had, "email": body.email_choice}, ip=client_ip(request))  # fmt: skip
+    return await _page(db, uid)
+
+
+class EmailIn(CamelModel):
+    email_choice: Literal["account", "address"]
+
+
+@router.put("/email")
+async def set_email(body: EmailIn, auth: CustomerAuth, request: Request, db: DB) -> dict[str, Any]:
+    await _ready(db, auth)
+    uid = auth.user.id
+    doc = await SP.get(db, uid)
+    if not doc:
+        raise NONE_SAVED
+    _need_window(doc, auth)
+    await _check_choice(db, uid, body.email_choice)
+    await SP.set_email_choice(db, uid, body.email_choice)
+    await audit(db, uid, "integrations.site_password_email_changed", target=uid, data={"email": body.email_choice},
+                ip=client_ip(request))  # fmt: skip
     return await _page(db, uid)
 
 
 @router.delete("")
 async def delete(auth: CustomerAuth, request: Request, db: DB) -> dict[str, Any]:
+    """Deleting needs the fresh re-check too, except when no re-check is possible (no key on the server, so nothing
+    can be opened, or an account with neither a password nor a confirmed email)."""
     _no_view(auth)
     uid = auth.user.id
+    can_check = auth.user.has_password or bool(auth.user.email_verified_at)
+    if not SP.server_off() and can_check:
+        _need_window(await SP.get(db, uid), auth)
     await C.withdraw(db, uid, SP.PURPOSE, "settings", actor=uid)  # erases the row (retention.erase_purpose)
     gone = await SP.erase(db, uid)  # and anything left without a consent row
     await audit(db, uid, "integrations.site_password_deleted", target=uid, data={"extra": gone}, ip=client_ip(request))
@@ -368,12 +435,12 @@ async def helper_fetch(body: FetchIn, request: Request, db: DB) -> dict[str, Any
     v = body.version.strip()[:20]
     if v and v != tok.get("version"):
         await db[HELPER_TOKENS].update_one({"_id": tok["_id"]}, {"$set": {"version": v}})
-    alias = await A.alias_of(db, uid)
-    address = A.full_address(alias["_id"]) if alias and await A.is_on(db, uid) else ""
+    u = await db[USERS].find_one({"_id": uid}, {"email": 1}) or {}
+    email = await login_email(db, uid, doc, u.get("email") or "")
     await SP.used(db, uid)
     await audit(db, uid, "integrations.site_password_filled", target=uid, data={"host": host, "via": "helper"},
                 ip=client_ip(request))  # fmt: skip
-    return {"address": address, "password": secret}
+    return {"email": email, "address": email, "password": secret}
 
 
 @helper.post("/used")

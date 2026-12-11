@@ -225,8 +225,8 @@ describe('manifest', () => {
     }
   });
 
-  it('is ready for the store: version 1.2.0, icons 16 / 32 / 48 / 128 of the right size, no emoji or icon symbols', () => {
-    expect(m.version).toBe('1.2.0');
+  it('is ready for the store: version 1.2.1, icons 16 / 32 / 48 / 128 of the right size, no emoji or icon symbols', () => {
+    expect(m.version).toBe('1.2.1');
     expect(m.description.length).toBeLessThanOrEqual(132);
     for (const n of [16, 32, 48, 128]) {
       expect(m.icons[n]).toBe(`icons/icon${n}.png`);
@@ -671,23 +671,23 @@ describe('popup', () => {
     }
     const t = (await render({ kits: k, url: WD, me: { sitePassword: true } })).text();
     expect(t).toContain('This is not your Naukri, LinkedIn or email password.');
-    expect(t).toContain('never presses Sign in or Create account');
+    expect(t).toContain('never presses Sign in, Create account or any other button');
   });
 
   it('fetches the password only on the tap, passes it to the page once and keeps it nowhere', async () => {
     const results = [{ host: 'acme.wd3.myworkdayjobs.com', system: 'workday', email: 1, password: 2, kept: 0, fields: 3 }];
-    const r = await render({ kits: [], url: WD, me: { sitePassword: true }, results, more: { 'site-password': { address: 'sai.x7k2@apply.nm7.si', password: SECRET } } });
+    const r = await render({ kits: [], url: WD, me: { sitePassword: true }, results, more: { 'site-password': { email: 'sai@example.com', password: SECRET } } });
     expect(r.sent.filter((m) => m.type === 'site-password')).toEqual([]); // nothing before the tap
     await r.click('Fill email and password');
     expect(r.sent).toContainEqual({ type: 'site-password', host: 'acme.wd3.myworkdayjobs.com' });
     const inj = r.sent.filter((m) => m.type === 'inject');
     expect(inj[0].files).toEqual(['src/blocklist.js', 'src/account.js']);
-    expect(inj[1].args).toEqual([{ email: 'sai.x7k2@apply.nm7.si', password: SECRET }]);
-    expect(r.text()).toContain('Filled your Nm7 application address and your saved password. Check them, then press the site’s own button yourself.');
+    expect(inj[1].args).toEqual([{ email: 'sai@example.com', password: SECRET }]);
+    expect(r.text()).toContain('Filled your email and your saved password. Check them, then press the site’s own button yourself.');
     expect(r.text()).not.toContain(SECRET);
     expect(r.sent).toContainEqual({ type: 'site-used', host: 'acme.wd3.myworkdayjobs.com' });
     // nothing filled: no report
-    const none = await render({ kits: [], url: WD, me: { sitePassword: true }, results: [{ host: 'acme.wd3.myworkdayjobs.com', email: 0, password: 0, fields: 0 }], more: { 'site-password': { address: '', password: SECRET } } });
+    const none = await render({ kits: [], url: WD, me: { sitePassword: true }, results: [{ host: 'acme.wd3.myworkdayjobs.com', email: 0, password: 0, fields: 0 }], more: { 'site-password': { email: '', password: SECRET } } });
     await none.click('Fill email and password');
     expect(none.text()).toContain('No email or password box on this page.');
     expect(none.sent.filter((m) => m.type === 'site-used')).toEqual([]);

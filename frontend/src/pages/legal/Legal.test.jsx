@@ -125,12 +125,23 @@ describe('legal pages', () => {
   });
   it('/privacy covers the saved password for company job sites and the helper 1.2 filling it', () => {
     const out = html(Privacy);
-    expect(out).toContain('Saved password for company job sites (Integrations)');
+    expect(out).toContain('Your login for company job sites (Integrations)');
     expect(out).toContain('It is not your Naukri, Foundit, LinkedIn or email password');
+    expect(out).toContain('It must not be your Nm7 password');
+    expect(out).toContain('never the password itself');
+    expect(out).toContain('It never presses Sign in, Create account or any other button');
     expect(out).toContain('only after you confirm it is you again');
     expect(out).toContain('never stores it');
     expect(out).toContain('a year after it was last used');
     expect(out).not.toContain('never fills passwords');
+  });
+  it('/privacy covers the Always ask me answers (Auto Apply v2 A): never guessed, kept apart, retention, export', () => {
+    const out = html(Privacy);
+    expect(out).toContain('Always ask me answers (Job Profile)');
+    expect(out).toContain('Nm7 never guesses them and always shows them to you to confirm');
+    expect(out).toContain('They are in Download my data');
+    expect(out).toContain('two years after you last changed them');
+    expect(LEGAL_UPDATED).toBe('8 December 2026');
   });
   it('/privacy covers Gmail / Outlook (read-only, job mail only) and the calendar (Integrations step E1)', () => {
     const out = html(Privacy);

@@ -1,9 +1,11 @@
-"""Integrations, card 2: the saved password for company job sites (step B, I2).
+"""Integrations, card 2: "Your login for company job sites" (step B, I2; Auto Apply v2 phase A).
 
-One password per person that they use, with their Nm7 application address, when they create an account on a
-company's careers site (Workday, SuccessFactors, iCIMS, Taleo, Greenhouse, Lever, Ashby and the like). Nm7 makes a
-strong one, or the person sets their own. It is NOT their Naukri, Foundit, LinkedIn or email password: the page says
-so, Nm7 refuses job boards and email sites in its "sites used" list, and refuses the person's own Nm7 password.
+One email and one password per person that they use when they create an account on, or sign in to, a company's
+careers site (Workday, SuccessFactors, iCIMS, Taleo, Greenhouse, Lever, Ashby and the like). The email is the
+person's own account email by default; they may choose their Nm7 application address instead (EMAIL_CHOICES). The
+password is one the person chooses and types twice (MIN_LENGTH or more, letters and a number). It is NOT their Nm7,
+Gmail, bank, Naukri, Foundit or LinkedIn password: the page says so, Nm7 refuses the person's own Nm7 password (checked
+against the stored password hash), and refuses job boards and email sites in its "sites used" list.
 
 Kept safe:
 - Envelope encryption, per person: a fresh 256-bit data key per person encrypts the password (AES-256-GCM); the data
@@ -17,16 +19,17 @@ Kept safe:
   the last 5 minutes. That opens a 5-minute window (UNLOCK): in it the page may show it (same browser only) and the
   Chrome helper may fetch it once per tap. Each show and each helper fetch is audit-logged (never the password).
 - Its own consent purpose ("site_password"), deleted after a year without use (retention), deleted at once when the
-  person deletes it (the consent is withdrawn), and erased with the account.
-- Behind Admin's switch site["integrations"]["site_password_on"] (OFF by default: only the listed testers).
+  person deletes it (the consent is withdrawn), and erased with the account. "Download my data" says only that one is
+  set, when, which email and the sites used: never the password (export()).
+- Behind Admin's switch site["integrations"]["site_password_on"] (OFF by default: only the listed testers). Until the
+  server has SITE_PASSWORD_MASTER_KEY, the card says calmly that it is not available yet and every call answers 404
+  "not_available" (never a 500).
 """
 
 import base64
 import hashlib
 import os
 import re
-import secrets
-import string
 from datetime import timedelta
 from typing import Any
 
@@ -46,18 +49,19 @@ KEEP_DAYS = 365  # deleted after a year without use
 UNLOCK = timedelta(minutes=5)  # the window a fresh re-check opens
 CODE_FRESH = timedelta(minutes=5)  # an email code older than this does not unlock
 MAX_SITES = 100
-GEN_LENGTH = 16
-MIN_LENGTH = 10
+MIN_LENGTH = 8
 MAX_LENGTH = 64
 VERSION = 1  # the box format
+EMAIL_CHOICES = ("account", "address")  # your own account email (the default), or your Nm7 application address
 
-C.add_purpose(C.Purpose(PURPOSE, "Saved password for company job sites",
-    "Nm7 keeps one password for you to use with your Nm7 application address when you create accounts on company "
-    "job sites (like Workday). It is not your Naukri, LinkedIn or email password. It is stored encrypted, only for "
-    "you. Nm7 shows it, or lets the Chrome helper type it on a company's sign-up page, only after you confirm it is "
-    "you. Nm7 never signs in or applies anywhere for you. We delete it after {days} days without use, and at once "
-    "when you delete it.",
-    1, DATA_TYPE))  # fmt: skip
+C.add_purpose(C.Purpose(PURPOSE, "Your login for company job sites",
+    "Nm7 keeps one password you choose, with your email (or your Nm7 application address), for you to use when you "
+    "create an account on or sign in to company job sites (like Workday). It is not your Nm7, Gmail, bank, Naukri or "
+    "LinkedIn password. It is stored encrypted, only for you. Nm7 shows it, or lets the Chrome helper type it on a "
+    "company's sign-up or sign-in page, only after you confirm it is you. The helper never presses a button: Nm7 "
+    "never signs in, creates an account or applies anywhere for you. We delete it after {days} days without use, and "
+    "at once when you delete it.",
+    2, DATA_TYPE))  # fmt: skip
 
 R.register(R.DataType(DATA_TYPE, "Your saved password for company job sites", KEEP_DAYS, 30, 730,
                       collection=SITE_SECRETS, field="used_at", purpose=PURPOSE,
@@ -142,22 +146,6 @@ def unseal(uid: str, box: dict[str, Any], master: bytes) -> str:
 
 # ---------- the password itself ----------
 
-SYMBOLS = "!@#$%*-_+=?"
-
-
-def generate(length: int = GEN_LENGTH) -> str:
-    """Strong and accepted by the common hiring systems' rules: upper and lower case letters, digits and a symbol,
-    no look-alike characters, no spaces."""
-    upper = "".join(c for c in string.ascii_uppercase if c not in "IO")
-    lower = "".join(c for c in string.ascii_lowercase if c not in "lo")
-    digits = "23456789"
-    pool = upper + lower + digits + SYMBOLS
-    chars = [secrets.choice(upper), secrets.choice(lower), secrets.choice(digits), secrets.choice(SYMBOLS)]
-    chars += [secrets.choice(pool) for _ in range(length - len(chars))]
-    secrets.SystemRandom().shuffle(chars)
-    return "".join(chars)
-
-
 COMMON = {"password", "password1", "password123", "qwerty", "qwerty123", "123456789", "1234567890", "iloveyou",
           "welcome123", "admin123", "letmein", "india123", "abc12345"}  # fmt: skip
 
@@ -201,14 +189,22 @@ async def get(db, uid: str) -> dict[str, Any] | None:
     return await db[SITE_SECRETS].find_one({"_id": uid})
 
 
-async def save(db, uid: str, secret: str, source: str) -> None:
+async def save(db, uid: str, secret: str, source: str, email_choice: str = "account") -> None:
     """Saves (or replaces) the password. Replacing keeps the sites list and closes any open window."""
     box = seal(uid, secret, master_key())
     t = now()
+    choice = email_choice if email_choice in EMAIL_CHOICES else "account"
     await db[SITE_SECRETS].update_one(
         {"_id": uid},
         {
-            "$set": {"user_id": uid, "box": box, "source": source, "updated_at": t, "used_at": t},
+            "$set": {
+                "user_id": uid,
+                "box": box,
+                "source": source,
+                "email_choice": choice,
+                "updated_at": t,
+                "used_at": t,
+            },
             "$unset": {"unlocked_until": "", "unlocked_session": ""},
             "$setOnInsert": {"created_at": t, "sites": []},
         },
@@ -263,6 +259,39 @@ async def add_site(db, uid: str, host: str, via: str) -> bool:
 async def remove_site(db, uid: str, host: str) -> bool:
     r = await db[SITE_SECRETS].update_one({"_id": uid}, {"$pull": {"sites": {"host": host}}})
     return bool(r.modified_count)
+
+
+async def set_email_choice(db, uid: str, choice: str) -> bool:
+    if choice not in EMAIL_CHOICES:
+        return False
+    r = await db[SITE_SECRETS].update_one({"_id": uid}, {"$set": {"email_choice": choice, "updated_at": now()}})
+    return bool(r.matched_count)
+
+
+def email_choice(doc: dict[str, Any] | None) -> str:
+    c = (doc or {}).get("email_choice")
+    return c if c in EMAIL_CHOICES else "account"
+
+
+async def export(db, uid: str) -> dict[str, Any] | None:
+    """For "Download my data": that a password is set (never the password, never the encrypted box), which email it
+    goes with, when it was set and last used, and the sites used."""
+    doc = await get(db, uid)
+    if not doc:
+        return None
+
+    def iso(t: Any) -> str | None:
+        return t.isoformat() if t else None
+
+    return {
+        "passwordSet": bool(doc.get("box")),
+        "email": "Nm7 application address" if email_choice(doc) == "address" else "your account email",
+        "source": doc.get("source") or "",
+        "createdAt": iso(doc.get("created_at")),
+        "updatedAt": iso(doc.get("updated_at")),
+        "usedAt": iso(doc.get("used_at")),
+        "sites": [{"host": s.get("host"), "at": iso(s.get("at")), "via": s.get("via")} for s in doc.get("sites") or []],
+    }
 
 
 async def erase(db, uid: str) -> int:
