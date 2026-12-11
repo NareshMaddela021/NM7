@@ -39,3 +39,12 @@ describe('Always ask me', () => {
     expect(h).not.toContain('aa-problem');
   });
 });
+
+describe('Always ask me on the Job Profile', () => {
+  it('stays closed (nothing fetched or shown) until the person opens it', async () => {
+    const { default: AlwaysAsk } = await import('./AlwaysAsk');
+    const h = renderToStaticMarkup(<AlwaysAsk />);
+    expect(h).toContain('data-testid="aa-open"');
+    expect(h).not.toContain('data-testid="always-ask"');
+  });
+});

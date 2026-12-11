@@ -96,15 +96,26 @@ export function AlwaysAskForm({ initial, busy, onSave, onClear, updatedAt }) {
   );
 }
 
+/** Closed until the person opens it: the answers (CTC included) are fetched and shown only on that tap, never on
+ *  every visit to the Job Profile. */
 export default function AlwaysAsk() {
   const toast = useToast();
+  const [open, setOpen] = useState(false);
   const [st, setSt] = useState(LIVE ? null : { answers: {} });
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (LIVE) http(API).then(setSt, () => setSt({ answers: {}, failed: true })); }, []);
+  useEffect(() => { if (open && LIVE) http(API).then(setSt, () => setSt({ answers: {}, failed: true })); }, [open]);
   const run = async (opts, done) => {
     setBusy(true);
     try { setSt(await http(API, opts)); toast(done); } catch (e) { toast(e.message || 'That did not work. Please try again.'); } finally { setBusy(false); }
   };
+  if (!open) {
+    return (
+      <div className="row g8" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
+        <span className="small muted" style={{ flex: '1 1 220px' }}>Hidden until you open them, because they include your CTC.</span>
+        <button type="button" className="btn btn-outline" onClick={() => setOpen(true)} data-testid="aa-open">Show my answers</button>
+      </div>
+    );
+  }
   if (!st) return <span className="small muted">Loading…</span>;
   if (st.failed) return <span className="small muted" data-testid="aa-failed">We couldn’t load these just now. Please try again later.</span>;
   return (
