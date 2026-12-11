@@ -540,6 +540,7 @@ async def staff_notes_export(db, uid: str) -> list[dict[str, Any]]:
 async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     """Everything Nm7 holds about you, as one JSON file (DPDP). Internal security fields (password hash, session and
     secret keys, device hashes) are left out; they are not data about you a person can read."""
+    from app.autoapply import sendcheck
     from app.college import bulk_invite as college_bulk_invite
     from app.college import hiring_drives as college_hiring_drives
     from app.college import plans as readiness_plans
@@ -651,6 +652,8 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         # the "Always ask me" answers (experience, CTC, notice period, relocation, work authorisation)
         "companySiteLogin": await site_password.export(db, uid),
         "alwaysAskAnswers": await always_ask.export(db, uid),
+        # phase B: the checks before sending (Ready to send) and the helper's screenshots of filled forms (receipts)
+        "autoApplyChecks": await sendcheck.export(db, uid),
     }
 
 

@@ -218,8 +218,12 @@ def _cover_text(copy: dict[str, Any], profile: str, verified: str = "") -> str:
     return "\n".join(lines).strip()
 
 
-async def kit(db, u: dict[str, Any], it: dict[str, Any], j: dict[str, Any] | None) -> dict[str, Any]:
-    """Everything the candidate (or the helper) needs to apply on the company's page, from their own facts only."""
+async def kit(
+    db, u: dict[str, Any], it: dict[str, Any], j: dict[str, Any] | None, checked: bool = True
+) -> dict[str, Any]:
+    """Everything the candidate (or the helper) needs to apply on the company's page, from their own facts only. Once
+    the candidate locked their checked answers in ("Ready to send", app/autoapply/sendcheck.py), exactly those
+    (`checked`: the review itself reads the kit without them)."""
     from app.autoapply import pdf
     from app.autoapply.forms import service as forms
 
@@ -256,7 +260,7 @@ async def kit(db, u: dict[str, Any], it: dict[str, Any], j: dict[str, Any] | Non
         if str(values.get(k) or "").strip()
     ]
     card = _card(it, j, set())
-    return {
+    out = {
         "id": it["_id"],
         "job": {**v2engine._job(it), "location": ", ".join((j or {}).get("locations") or [])[:200]},
         "closed": card["closed"],
@@ -300,12 +304,19 @@ async def kit(db, u: dict[str, Any], it: dict[str, Any], j: dict[str, Any] | Non
         ],  # fmt: skip
         "subject": f"Application for {it.get('title') or 'the role'}" if card["byEmail"] else "",
     }
+    if not checked:
+        return out
+    from app.autoapply import sendcheck
+
+    return await sendcheck.override_kit(db, u["_id"], it["_id"], out)
 
 
 async def resume_pdf(db, uid: str, it: dict[str, Any]) -> Response:
-    from app.autoapply import pdf
+    from app.autoapply import pdf, sendcheck
 
-    copy = await db[AUTO_COPIES].find_one({"_id": it.get("copy_id"), "user_id": uid}) if it.get("copy_id") else None
+    copy = await sendcheck.chosen_resume(db, uid, it["_id"])  # the candidate's own resume, chosen with Change
+    if not copy and it.get("copy_id"):
+        copy = await db[AUTO_COPIES].find_one({"_id": it.get("copy_id"), "user_id": uid})
     if not copy or not copy.get("data"):
         raise ApiError(404, "not_found", "No tailored resume for this job yet.")
     name = pdf.file_name(copy["data"])
@@ -373,17 +384,21 @@ async def mark_applied(db, uid: str, iid: str, via: str) -> dict[str, Any]:
         "updated_at": t,
         **({"demo": True} if it.get("demo") else {}),
     }
-    from app.autoapply import verified
+    from app.autoapply import sendcheck, verified
 
     if tag := await verified.tag_for(db, {"_id": uid}, j or {"title": it.get("title")}, t):
         doc["verified_tag"] = tag  # the kit's cover note carried it (ticked for Auto Apply)
+    proof = await sendcheck.receipt_for(db, uid, iid)  # phase B: the checked answers, as the proof receipt
+    if proof:
+        doc["receipt"] = proof
     try:
         await db[APPLICATIONS].insert_one(doc)
     except DuplicateKeyError:  # saved before (by hand on the job board): keep it, note the channel
         await db[APPLICATIONS].update_one(
             {"user_id": uid, "job_id": it["job_id"]},
-            {"$set": {"v2": True, "channel_v2": "one_tap", "auto_item_id": iid, "one_tap": {"at": t, "via": via}}},
-        )
+            {"$set": {"v2": True, "channel_v2": "one_tap", "auto_item_id": iid, "one_tap": {"at": t, "via": via},
+                      **({"receipt": proof} if proof else {})}},
+        )  # fmt: skip
     await db[AUTO_ITEMS].update_one(
         {"_id": iid},
         {
