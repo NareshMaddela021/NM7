@@ -1,6 +1,7 @@
 /* Company prep packs (pages/me/prep, Admin > Practice > Company prep): only the design tokens (tokens.css) and the
    dashboard kit (me-kit.css) are used, in nm7's own look. A plain letter badge stands in for a company: no logos.
-   Tables scroll inside their own box on phones; the page itself never scrolls sideways. */
+   On phones (640px and below) the Test pattern table becomes one stacked card per section and long words wrap, so
+   the page itself never scrolls sideways. */
 
 .pp-note { margin: 0; align-items: flex-start; }
 .pp-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -32,6 +33,31 @@ a.pp-topic:hover { background: var(--lav); color: var(--accent); }
 .pp-act { white-space: nowrap; }
 .pp-act .btn + .btn { margin-left: 6px; }
 .pp-rounds { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+/* Test pattern on a phone: each section a card (name, questions and time on one line, topic chips under them, the
+   Practise button full width). The header row stays for screen readers (visually hidden, not display: none) and the
+   explicit roles in PrepPack.jsx keep the table semantics; data-label gives the visible Questions / Time labels. */
+@media (max-width: 640px) {
+  .pp-wrap { overflow: visible; border: 0; border-radius: 0; }
+  .pp-table, .pp-table tbody, .pp-table tfoot { display: block; width: 100%; min-width: 0; }
+  .pp-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .pp-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name q time" "topics topics topics" "act act act";
+    column-gap: 14px; row-gap: 10px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); }
+  .pp-table tfoot tr { grid-template-areas: "name q time"; margin-bottom: 0; background: var(--sunken); }
+  .pp-table th, .pp-table td { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .pp-table .pp-sec-name { grid-area: name; }
+  .pp-table .pp-q-n { grid-area: q; }
+  .pp-table .pp-time { grid-area: time; white-space: nowrap; }
+  .pp-table .pp-q-n::before, .pp-table .pp-time::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 700; color: var(--text3); }
+  .pp-table .pp-topics-cell { grid-area: topics; }
+  .pp-table .pp-topics-cell:has(.pp-topics:empty) { display: none; }
+  .pp-table .pp-act { grid-area: act; display: flex; flex-direction: column; gap: 8px; white-space: normal; }
+  .pp-table .pp-act:empty { display: none; }
+  .pp-act .btn { width: 100%; justify-content: center; }
+  .pp-act .btn + .btn { margin-left: 0; }
+  .pp-table .pp-foot-empty { display: none; }
+  .pp-panel, .pp-panel > * { min-width: 0; overflow-wrap: anywhere; }
+}
 
 .pp-weeks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .pp-week { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface); }

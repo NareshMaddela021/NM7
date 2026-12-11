@@ -25,27 +25,29 @@ export function PatternTab({ d, t }) {
     <div className="stack g12" data-testid="pp-pattern">
       <p className="small pp-checked-line" data-testid="pp-checked-line"><IcInfo size={16} />{d.checkedLine}</p>
       <div className="pp-wrap" role="region" aria-label={t('pp.tab.pattern')} tabIndex={0}>
-        <table className="pp-table">
-          <thead><tr><th scope="col">{t('pp.col.section')}</th><th scope="col">{t('pp.col.questions')}</th><th scope="col">{t('pp.col.time')}</th><th scope="col">{t('pp.col.topics')}</th><th scope="col"><span className="sr-only">{t('pp.practise')}</span></th></tr></thead>
-          <tbody>
+        {/* Below 640px each row is a stacked card (prep.css); the explicit roles keep the table semantics for screen
+            readers that drop them once a table is no longer display: table, and data-label names each value. */}
+        <table className="pp-table" role="table">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{t('pp.col.section')}</th><th scope="col" role="columnheader">{t('pp.col.questions')}</th><th scope="col" role="columnheader">{t('pp.col.time')}</th><th scope="col" role="columnheader">{t('pp.col.topics')}</th><th scope="col" role="columnheader"><span className="sr-only">{t('pp.practise')}</span></th></tr></thead>
+          <tbody role="rowgroup">
             {d.pattern.map((s) => (
-              <tr key={s.id} data-testid={`pp-sec-${s.id}`}>
-                <th scope="row" className="pp-sec-name">{s.name}{!s.inMock && <span className="xs muted pp-sub">{t('pp.notInMock')}</span>}{s.hardOnly && <span className="xs muted pp-sub">{t('pp.hardOnly')}</span>}</th>
-                <td>{s.questions}{s.sql > 0 && s.sql < s.questions && <span className="xs muted pp-sub">{t('pp.sqlPart', { n: s.sql })}</span>}</td>
-                <td>{t('pp.minutes', { n: s.minutes })}</td>
-                <td>
+              <tr key={s.id} role="row" data-testid={`pp-sec-${s.id}`}>
+                <th scope="row" role="rowheader" className="pp-sec-name" data-label={t('pp.col.section')}>{s.name}{!s.inMock && <span className="xs muted pp-sub">{t('pp.notInMock')}</span>}{s.hardOnly && <span className="xs muted pp-sub">{t('pp.hardOnly')}</span>}</th>
+                <td role="cell" className="pp-q-n" data-label={t('pp.col.questions')}>{s.questions}{s.sql > 0 && s.sql < s.questions && <span className="xs muted pp-sub">{t('pp.sqlPart', { n: s.sql })}</span>}</td>
+                <td role="cell" className="pp-time" data-label={t('pp.col.time')}>{t('pp.minutes', { n: s.minutes })}</td>
+                <td role="cell" className="pp-topics-cell" data-label={t('pp.col.topics')}>
                   <span className="pp-topics">
                     {s.topics.map((x) => (x.link ? <Link key={x.id} className="pp-topic" to={x.link}>{x.name}</Link> : <span key={x.id} className="pp-topic pp-topic-plain">{x.name}</span>))}
                   </span>
                 </td>
-                <td className="pp-act">
+                <td role="cell" className="pp-act" data-label={t('pp.practise')}>
                   {s.practice && <Link className="btn btn-outline btn-sm" to={s.practice} data-testid={`pp-practise-${s.id}`}>{t('pp.practise')}</Link>}
                   {s.sqlPractice && <Link className="btn btn-outline btn-sm" to={s.sqlPractice}>{t('pp.practiseSql')}</Link>}
                 </td>
               </tr>
             ))}
           </tbody>
-          <tfoot><tr><th scope="row">{t('pp.total')}</th><td>{d.pattern.filter((s) => s.inMock).reduce((n, s) => n + s.questions, 0)}</td><td data-testid="pp-total">{minutesText(d.totalMinutes)}</td><td colSpan={2} /></tr></tfoot>
+          <tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader" className="pp-sec-name" data-label={t('pp.col.section')}>{t('pp.total')}</th><td role="cell" className="pp-q-n" data-label={t('pp.col.questions')}>{d.pattern.filter((s) => s.inMock).reduce((n, s) => n + s.questions, 0)}</td><td role="cell" className="pp-time" data-label={t('pp.col.time')} data-testid="pp-total">{minutesText(d.totalMinutes)}</td><td role="cell" className="pp-foot-empty" colSpan={2} /></tr></tfoot>
         </table>
       </div>
       {d.notes.map((n) => <p key={n} className="small muted">{n}</p>)}
