@@ -1,8 +1,8 @@
 // Nm7 Apply helper 1.2: the sign-up / sign-in page of a company's hiring system (Workday, Greenhouse, Lever, Ashby,
 // SuccessFactors, iCIMS, Taleo). Injected only when the candidate taps "Fill email and password" in the helper, on
-// one of those sites only. It types the candidate's Nm7 application address into the email field and their saved
-// password (from Nm7, for company job sites only) into the password fields (the password and its "type it again"
-// field), then STOPS.
+// one of those sites only. It types the email the candidate chose on Nm7 (their account email, or their Nm7
+// application address) into the email field and the password they set for company job sites into the password
+// fields (the password and its "type it again" field), then STOPS.
 //
 // It never presses Submit, Sign in, Create account or any other button, never presses Enter, never sends the form,
 // never ticks a box (terms, consent, "remember me"), never touches a CAPTCHA, never types an OTP or a code, and never

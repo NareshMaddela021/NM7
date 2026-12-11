@@ -178,6 +178,7 @@ from app.playground import snippets as playground_snippets
 from app.playground import stepc as playground_stepc
 from app.practice_api import router as practice_api_router
 from app.prep import service as prep_packs
+from app.profile.always_ask import router as always_ask_router
 from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
 from app.prompt_challenges import router as prompt_challenges_router
@@ -680,6 +681,7 @@ def create_app() -> FastAPI:
     app.include_router(orders_router)
     app.include_router(payments_router)
     app.include_router(payments_admin)  # Admin → Payments: Razorpay refunds, payment links, the daily check
+    app.include_router(always_ask_router)  # Auto Apply v2 A: /api/me/job-profile/always-ask
     app.include_router(profile_router)  # before me_router: /api/me/job-profile
     app.include_router(photos_router)  # /api/me/photo-import
     app.include_router(profile_photo_router)  # /api/me/profile-photo

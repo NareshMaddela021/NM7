@@ -1,10 +1,13 @@
-"""Integrations, step B: the saved password for company job sites, and the Apply helper 1.2 filling it.
+"""Integrations, step B (Auto Apply v2 phase A): "Your login for company job sites", and the Apply helper filling it.
 
 Envelope encryption per person (round trip, a wrong key fails, the stored box differs per person and never opens for
 someone else), never in a normal answer or a log, shown only after a fresh re-check (password, authenticator code,
 or a fresh email code for accounts without a password) in the same browser, each show audit-logged without the
-password, reset, delete, its own consent, a year's retention, erased with the account; the "sites used" list refuses
-job boards and email sites; the helper gets it only in the window, with the right scope, and reports the host only."""
+password, change and delete only after the re-check, its own consent, a year's retention, erased with the account, in
+Download my data without the password; the password the person chose (8+, letters and a number, typed twice, never
+their Nm7 password); the account email by default; a calm "not available yet" without SITE_PASSWORD_MASTER_KEY (no
+500s); the "sites used" list refuses job boards and email sites; the helper gets it only in the window, with the right
+scope, and reports the host only."""
 
 import base64
 import logging
@@ -31,6 +34,8 @@ EMAIL = "sai@example.com"
 API = "/api/me/integrations"
 SPW = f"{API}/site-password"
 HOST = "acme.wd3.myworkdayjobs.com"
+PW = "Company#Pass42"
+BODY = {"consent": True, "password": PW, "passwordConfirm": PW}
 
 
 def key() -> str:
@@ -62,7 +67,7 @@ def ok(r):
 
 async def saved(client, outbox, db, **body):
     uid = await person(client, outbox, db)
-    c = card(ok(await client.post(SPW, json={"consent": True, **body})))
+    c = card(ok(await client.post(SPW, json={**BODY, **body})))
     assert c["status"] == "on" and c["saved"]
     return uid
 
@@ -98,50 +103,84 @@ def test_master_key_must_be_32_bytes(raw):
         SP.parse_key(raw)
 
 
-def test_generated_passwords_are_strong_and_different():
-    seen = {SP.generate() for _ in range(50)}
-    assert len(seen) == 50
-    for p in seen:
-        assert len(p) == SP.GEN_LENGTH and SP.issue(p) is None
-        assert any(c.isupper() for c in p) and any(c.islower() for c in p) and any(c.isdigit() for c in p)
-        assert any(c in SP.SYMBOLS for c in p) and " " not in p
+@pytest.mark.parametrize(
+    ("pw", "fine"),
+    [("abcdefg1", True), ("abcdef1", False), ("12345678", False), ("abcdefgh", False), (" abcdefg1", False),
+     ("password123", False), ("x" * 64 + "1", False), ("Pune2026", True)],
+)  # fmt: skip
+def test_password_rules(pw, fine):
+    assert SP.MIN_LENGTH == 8
+    assert (SP.issue(pw) is None) is fine
 
 
 # ---------- the card ----------
 
 
-async def test_coming_soon_until_the_switch_and_the_key(client, outbox, db, monkeypatch):
+async def test_coming_soon_until_the_switch_then_not_available_until_the_key(client, outbox, db, monkeypatch):
     monkeypatch.setattr(get_settings(), "site_password_master_key", "")
     await person(client, outbox, db, testers=False)
     page = ok(await client.get(API))
     assert card(page)["status"] == "soon" and card(page, "chrome_helper")["status"] == "soon"
-    assert (await client.post(SPW, json={"consent": True})).status_code == 404
+    assert (await client.post(SPW, json=BODY)).status_code == 404
     await save_site(db, {"integrations": {"site_password_on": True, "testers": []}})
-    assert card(ok(await client.get(API)))["status"] == "soon"  # no master key on the server yet
+    c = card(ok(await client.get(API)))  # the switch is on but no master key on the server yet: a calm state
+    assert c["status"] == "unavailable" and "Not available yet" in c["text"] and "saved" not in c
+    assert c["title"] == "Your login for company job sites"
     monkeypatch.setattr(get_settings(), "site_password_master_key", key())
     c = card(ok(await client.get(API)))
-    assert c["status"] == "off" and c["reauth"] == "password" and "not your Naukri" in c["consent"]["text"]
+    assert c["status"] == "off" and c["reauth"] == "password" and "not your Nm7, Gmail, bank" in c["consent"]["text"]
+    assert c["emailChoice"] == "account" and c["accountEmail"] == EMAIL and c["addressEmail"] == ""
+    assert c["minLength"] == 8
     assert card(ok(await client.get(API)), "chrome_helper")["status"] == "off"  # no paired browser yet
+
+
+async def test_missing_key_never_breaks_anything(client, outbox, db, monkeypatch, make_client):
+    """Without SITE_PASSWORD_MASTER_KEY every call answers calmly (404 not_available, or the page), never a 500."""
+    monkeypatch.setattr(get_settings(), "site_password_master_key", "")
+    uid = await tester(client, outbox, db)  # an Auto Apply 2.0 tester (so the helper can pair below)
+    await save_site(db, {"integrations": {"address_on": False, "site_password_on": False, "testers": [EMAIL]}})
+    assert card(ok(await client.get(API)))["status"] == "unavailable"
+    calls = [("post", SPW, BODY), ("put", f"{SPW}/email", {"emailChoice": "account"}), ("post", f"{SPW}/code", None),
+             ("post", f"{SPW}/unlock", {"password": PASSWORD}), ("post", f"{SPW}/reveal", None),
+             ("post", f"{SPW}/sites", {"host": HOST})]  # fmt: skip
+    for method, path, body in calls:
+        r = await getattr(client, method)(path, **({"json": body} if body is not None else {}))
+        assert r.status_code == 404 and r.json()["error"]["code"] == "not_available", path
+    for path in (SPW, f"{SPW}/sites/{HOST}"):  # deleting always works (there is nothing to open)
+        assert card(ok(await client.delete(path)))["status"] == "unavailable"
+    assert ok(await client.post(f"{SPW}/lock"))
+    # a box saved while a key existed (then the key went away): still calm, and deletable
+    await db[SITE_SECRETS].insert_one({"_id": uid, "user_id": uid, "box": {"v": 1}, "used_at": now()})
+    assert card(ok(await client.get(API)))["status"] == "unavailable"
+    ok(await client.delete(SPW))
+    assert await db[SITE_SECRETS].count_documents({}) == 0
+    # the helper too
+    ext, _ = await paired(client, make_client)
+    assert ok(await ext.get("/api/helper/me"))["sitePassword"] is False
+    r = await ext.post("/api/helper/site-password", json={"host": HOST})
+    assert r.status_code == 404 and r.json()["error"]["code"] == "not_available"
+    assert (await client.get("/api/me/data-export")).status_code == 200
 
 
 async def test_demo_accounts_never(client, outbox, db, master):
     uid = await person(client, outbox, db)
     await db[USERS].update_one({"_id": uid}, {"$set": {"demo": True}})
     assert card(ok(await client.get(API)))["status"] == "soon"
-    assert (await client.post(SPW, json={"consent": True})).status_code == 404
+    assert (await client.post(SPW, json=BODY)).status_code == 404
 
 
-async def test_generate_needs_consent_and_is_never_in_a_normal_answer(client, outbox, db, master, caplog):
+async def test_needs_consent_and_is_never_in_a_normal_answer(client, outbox, db, master, caplog):
     caplog.set_level(logging.DEBUG)
     uid = await person(client, outbox, db)
-    r = await client.post(SPW, json={"consent": False})
+    r = await client.post(SPW, json={**BODY, "consent": False})
     assert r.status_code == 400 and r.json()["error"]["code"] == "consent_needed"
-    page = ok(await client.post(SPW, json={"consent": True}))
+    page = ok(await client.post(SPW, json=BODY))
     secret = await secret_of(db, uid)
-    assert secret and len(secret) == SP.GEN_LENGTH
+    assert secret == PW
     assert secret not in str(page) and secret not in str(ok(await client.get(API)))
     c = card(page)
-    assert c["source"] == "nm7" and c["sites"] == [] and c["unlockedUntil"] is None
+    assert c["source"] == "you" and c["sites"] == [] and c["unlockedUntil"] is None and c["emailChoice"] == "account"
+    assert c["consentNeeded"] is False
     assert await C.has(db, uid, SP.PURPOSE)
     row = await db[SITE_SECRETS].find_one({"_id": uid})
     assert secret not in str(row) and row["box"]["kid"] == SP.key_id(SP.parse_key(master))
@@ -149,23 +188,65 @@ async def test_generate_needs_consent_and_is_never_in_a_normal_answer(client, ou
     assert await db[AUDIT_LOG].count_documents({"action": "integrations.site_password_saved"}) == 1
 
 
-async def test_set_your_own_rules(client, outbox, db, master):
+async def test_the_password_you_choose_rules(client, outbox, db, master):
     uid = await person(client, outbox, db)
-    bad = [("short1", "short1", "weak_password"), ("password123", "password123", "weak_password"),
-           ("onlyletterspassword", "onlyletterspassword", "weak_password"),
-           ("Company#Pass42", "Company#Pass43", "password_mismatch")]  # fmt: skip
+    bad = [
+        ("short1", "short1", "weak_password"),
+        ("abc1234", "abc1234", "weak_password"),
+        ("password123", "password123", "weak_password"),
+        ("", "", "weak_password"),
+        ("onlyletterspassword", "onlyletterspassword", "weak_password"),
+        ("12345678", "12345678", "weak_password"),
+        ("Company#Pass42", "Company#Pass43", "password_mismatch"),
+        ("Company#Pass42", "", "password_mismatch"),
+        (PASSWORD, PASSWORD, "same_as_nm7"),
+    ]  # (the last: the person's own Nm7 password)
     for pw, again, code in bad:
-        r = await client.post(SPW, json={"consent": True, "mode": "set", "password": pw, "passwordConfirm": again})
+        r = await client.post(SPW, json={"consent": True, "password": pw, "passwordConfirm": again})
         assert r.status_code == 400 and r.json()["error"]["code"] == code, pw
-    r = await client.post(SPW, json={"consent": True, "mode": "set", "password": PASSWORD + "1",
-                                     "passwordConfirm": PASSWORD + "1"})  # fmt: skip
+    assert await db[SITE_SECRETS].count_documents({}) == 0
+    # the old "make one for me" mode is gone: a password is always the person's own
+    r = await client.post(SPW, json={"consent": True, "mode": "generate"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "weak_password"
+    r = await client.post(SPW, json={"consent": True, "password": PASSWORD + "1", "passwordConfirm": PASSWORD + "1"})
     assert r.status_code == 200  # close to the Nm7 password is the person's call; the same one is not:
     await db[SITE_SECRETS].delete_many({})
-    await db[USERS].update_one({"_id": uid}, {"$set": {"password_hash": (await _hash("Company#Pass42"))}})
-    r = await client.post(SPW, json={"consent": True, "mode": "set", "password": "Company#Pass42",
-                                     "passwordConfirm": "Company#Pass42"})  # fmt: skip
+    await db[USERS].update_one({"_id": uid}, {"$set": {"password_hash": (await _hash("abcdefg1"))}})
+    r = await client.post(SPW, json={"consent": True, "password": "abcdefg1", "passwordConfirm": "abcdefg1"})
     assert r.status_code == 400 and r.json()["error"]["code"] == "same_as_nm7"
     assert await db[SITE_SECRETS].count_documents({}) == 0
+    assert "abcdefg1" not in str(await db[AUDIT_LOG].find().to_list(None))
+
+
+async def test_email_is_the_account_email_unless_the_address_is_chosen(client, outbox, db, master):
+    uid = await person(client, outbox, db)
+    r = await client.post(SPW, json={**BODY, "emailChoice": "address"})  # the address is off
+    assert r.status_code == 400 and r.json()["error"]["code"] == "address_off"
+    c = card(ok(await client.post(SPW, json=BODY)))
+    assert c["emailChoice"] == "account" and c["accountEmail"] == EMAIL
+    r = await client.put(f"{SPW}/email", json={"emailChoice": "account"})  # a change needs the re-check
+    assert r.status_code == 403 and r.json()["error"]["code"] == "reauth_needed"
+    ok(await client.post(f"{SPW}/unlock", json={"password": PASSWORD}))
+    r = await client.put(f"{SPW}/email", json={"emailChoice": "address"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "address_off"
+    from app.integrations import site_password_api as SPA
+
+    await db[SITE_SECRETS].update_one({"_id": uid}, {"$set": {"email_choice": "address"}})
+    doc = await SP.get(db, uid)
+    assert await SPA.login_email(db, uid, doc, EMAIL) == EMAIL  # the address went off: back to the account email
+    c = card(ok(await client.put(f"{SPW}/email", json={"emailChoice": "account"})))
+    assert c["emailChoice"] == "account"
+    assert await db[AUDIT_LOG].count_documents({"action": "integrations.site_password_email_changed"}) == 1
+
+
+async def test_in_download_my_data_without_the_password(client, outbox, db, master):
+    uid = await saved(client, outbox, db)
+    ok(await client.post(f"{SPW}/sites", json={"host": HOST}))
+    got = ok(await client.get("/api/me/data-export"))
+    x = got["companySiteLogin"]
+    assert x["passwordSet"] is True and x["email"] == "your account email" and x["sites"][0]["host"] == HOST
+    ct = (await db[SITE_SECRETS].find_one({"_id": uid}))["box"]["ct"]
+    assert PW not in str(got) and "box" not in x and ct not in str(got)
 
 
 async def _hash(pw):
@@ -263,21 +344,22 @@ async def test_password_accounts_cannot_use_the_email_code(client, outbox, db, m
 # ---------- reset, sites, delete, retention, erase ----------
 
 
-async def test_reset_makes_a_new_one_and_closes_the_window(client, outbox, db, master):
+async def test_change_needs_the_recheck_and_closes_the_window(client, outbox, db, master):
     uid = await saved(client, outbox, db)
     ok(await client.post(f"{SPW}/sites", json={"host": f"https://{HOST}/en-US/careers/login"}))
-    first = await secret_of(db, uid)
     box1 = (await db[SITE_SECRETS].find_one({"_id": uid}))["box"]
+    new = {"password": "Another#Pass7", "passwordConfirm": "Another#Pass7"}  # consent already given
+    r = await client.post(SPW, json=new)
+    assert r.status_code == 403 and r.json()["error"]["code"] == "reauth_needed"
+    assert await secret_of(db, uid) == PW
     ok(await client.post(f"{SPW}/unlock", json={"password": PASSWORD}))
-    c = card(ok(await client.post(SPW, json={})))  # consent already given
-    second = await secret_of(db, uid)
-    assert second != first and (await db[SITE_SECRETS].find_one({"_id": uid}))["box"]["dek"] != box1["dek"]
+    c = card(ok(await client.post(SPW, json=new)))
+    assert await secret_of(db, uid) == "Another#Pass7"
+    assert (await db[SITE_SECRETS].find_one({"_id": uid}))["box"]["dek"] != box1["dek"]
     assert c["unlockedUntil"] is None and [s["host"] for s in c["sites"]] == [HOST]  # the sites stay
-    c = card(ok(await client.post(SPW, json={"mode": "set", "password": "Company#Pass42",
-                                             "passwordConfirm": "Company#Pass42"})))  # fmt: skip
-    assert c["source"] == "you" and await secret_of(db, uid) == "Company#Pass42"
+    assert (await client.post(SPW, json={**new, "password": "Third#Pass8"})).status_code == 403  # window closed
     assert (
-        await db[AUDIT_LOG].count_documents({"action": "integrations.site_password_saved", "data.replaced": True}) == 2
+        await db[AUDIT_LOG].count_documents({"action": "integrations.site_password_saved", "data.replaced": True}) == 1
     )
 
 
@@ -301,6 +383,10 @@ async def test_sites_added_and_removed(client, outbox, db, master):
 
 async def test_delete_takes_the_consent_back_and_removes_it(client, outbox, db, master):
     uid = await saved(client, outbox, db)
+    r = await client.delete(SPW)  # deleting needs the re-check too
+    assert r.status_code == 403 and r.json()["error"]["code"] == "reauth_needed"
+    assert await db[SITE_SECRETS].count_documents({}) == 1
+    ok(await client.post(f"{SPW}/unlock", json={"password": PASSWORD}))
     c = card(ok(await client.delete(SPW)))
     assert c["status"] == "off" and not c["saved"]
     assert await db[SITE_SECRETS].count_documents({}) == 0 and not await C.has(db, uid, SP.PURPOSE)
@@ -348,7 +434,7 @@ async def test_a_changed_master_key_asks_for_a_new_one(client, outbox, db, maste
 async def helper_ready(client, outbox, db, make_client):
     uid = await tester(client, outbox, db)
     await save_site(db, {"integrations": {"address_on": False, "site_password_on": False, "testers": [EMAIL]}})
-    ok(await client.post(SPW, json={"consent": True}))
+    ok(await client.post(SPW, json=BODY))
     ext, _ = await paired(client, make_client)
     return uid, ext
 
@@ -359,7 +445,8 @@ async def test_helper_fetch_only_in_the_window_and_logged_with_the_host(client, 
     assert r.status_code == 403 and r.json()["error"]["code"] == "locked"
     ok(await client.post(f"{SPW}/unlock", json={"password": PASSWORD}))
     got = ok(await ext.post("/api/helper/site-password", json={"host": HOST, "version": "1.2.0"}))
-    assert got["password"] == await secret_of(db, uid) and got["address"] == ""  # the address is off
+    assert got["password"] == await secret_of(db, uid) == PW
+    assert got["email"] == got["address"] == EMAIL  # the account email (the default); `address` for older helpers
     assert (await db[HELPER_TOKENS].find_one({"user_id": uid}))["version"] == "1.2.0"
     rows = await db[AUDIT_LOG].find({"action": "integrations.site_password_filled"}).to_list(None)
     assert len(rows) == 1 and rows[0]["data"] == {"host": HOST, "via": "helper"} and got["password"] not in str(rows)
@@ -405,5 +492,6 @@ async def test_admin_switch_is_audited(db, admin_client):
 async def test_helper_me_says_when_to_offer_the_fill(client, outbox, db, master, make_client):
     uid, ext = await helper_ready(client, outbox, db, make_client)
     assert ok(await ext.get("/api/helper/me"))["sitePassword"] is True
+    ok(await client.post(f"{SPW}/unlock", json={"password": PASSWORD}))
     ok(await client.delete(SPW))
     assert ok(await ext.get("/api/helper/me"))["sitePassword"] is False

@@ -19,6 +19,7 @@ import { HOBBY_IDEAS, STRENGTH_IDEAS } from '../builder/schema';
 import { MeHead } from './MeLayout';
 import Nm7Id from '../../components/Nm7Id';
 import ProfilePhoto from './ProfilePhoto';
+import AlwaysAsk from './AlwaysAsk'; // Auto Apply v2 A: the "Always ask me" answers (kept apart from the Job Profile data)
 import { ProfileCollege } from './MyCollege';
 import { Chip, ScoreRing, Skel, StickyBar, useHashScroll } from './kit';
 import { useMyLevel } from './LevelCard';
@@ -34,7 +35,7 @@ import { IcBook, IcBriefcase, IcBuilding, IcCap, IcCheck, IcCheckCircle, IcEdit,
 
 const GitPlaceLesson = lazy(() => import('./courses/GitLinks')); // nm7 Courses G3: under the GitHub link, Show your work (Git course)
 
-const ICONS = { basics: IcUser, summary: IcMessage, exp: IcBriefcase, intern: IcBuilding, proj: IcGrid, learnproj: IcBook, edu: IcCap, certs: IcFile, skills: IcCheckCircle, ach: IcStar, langs: IcGlobe, extra: IcFlag, hobbies: IcSun, strengths: IcHeart, pinfo: IcLock, decl: IcEdit, privacy: IcShield };
+const ICONS = { basics: IcUser, summary: IcMessage, exp: IcBriefcase, intern: IcBuilding, proj: IcGrid, learnproj: IcBook, edu: IcCap, certs: IcFile, skills: IcCheckCircle, ach: IcStar, langs: IcGlobe, extra: IcFlag, hobbies: IcSun, strengths: IcHeart, pinfo: IcLock, always: IcLock, decl: IcEdit, privacy: IcShield };
 
 const f = (key, label, type = 'text', extra = {}) => ({ key, label, type, ...extra });
 const BASICS = [
@@ -45,7 +46,7 @@ const LINKS = [f('linkedin', 'LinkedIn', 'url', { ph: 'linkedin.com/in/you' }), 
 const SECTIONS = [
   ['basics', 'Basics'], ['summary', 'Summary'], ['exp', 'Experience'], ['intern', 'Internships'], ['proj', 'Projects'], ['learnproj', 'Projects from learning paths'], ['edu', 'Education'],
   ['certs', 'Certifications'], ['skills', 'Skills'], ['ach', 'Achievements'], ['langs', 'Languages'], ['extra', 'Extracurricular'],
-  ['hobbies', 'Hobbies'], ['strengths', 'Strengths'], ['pinfo', 'Personal information'], ['decl', 'Declaration'], ['privacy', 'Privacy'],
+  ['hobbies', 'Hobbies'], ['strengths', 'Strengths'], ['pinfo', 'Personal information'], ['always', 'Always ask me'], ['decl', 'Declaration'], ['privacy', 'Privacy'],
 ];
 const LIST_DEF = {
   exp: { schema: LISTS.exp, item: 'Experience', kind: 'exp' },
@@ -290,6 +291,7 @@ export default function MeProfile() {
       <Section id="hobbies" title="Hobbies"><LineEntries d={p} setD={setJobProfile} k="hobbies" item="Hobby" ideas={HOBBY_IDEAS} placeholder="e.g. Playing cricket" /></Section>
       <Section id="strengths" title="Strengths"><LineEntries d={p} setD={setJobProfile} k="strengths" item="Strength" ideas={STRENGTH_IDEAS} placeholder="e.g. Team player" /></Section>
       <Section id="pinfo" title="Personal information" badge="Private" sub="Only used on resumes where you switch on “Personal Information”. Never sent to experts unless you allow it below."><ObjFields k="pinfo" fields={PINFO_FIELDS} p={p} /></Section>
+      <Section id="always" title="Always ask me" badge="Private" sub="Experience, CTC, notice period, relocation and work authorisation. Saved once, never guessed, always shown to you to confirm."><AlwaysAsk /></Section>
       <Section id="decl" title="Declaration"><ObjFields k="decl" fields={DECL_FIELDS} p={p} /></Section>
       <Section id="privacy" title="Privacy" sub="Experts only see what you allow here.">
         <label className="sh-check"><input type="checkbox" role="switch" checked={pr.privacy.experts} onChange={(e) => setPrivacy({ experts: e.target.checked, ...(e.target.checked ? {} : { personal: false }) })} />Let my expert see my Job Profile while they work on my order</label>

@@ -1,5 +1,5 @@
 // The Nm7 Apply helper 1.2 on a hiring system's sign-up / sign-in page (extension/src/account.js) and its service
-// worker messages: it types the Nm7 application address into the email box and the saved password into the password
+// worker messages: it types the email chosen on Nm7 (the account email or the Nm7 application address) into the email box and the saved password into the password
 // boxes, then stops. Never a click, a submit, Enter, a ticked box, an OTP, a CAPTCHA or another page; never a field
 // that already has something in it; nothing at all on unsupported sites or job boards. The service worker hands the
 // password to the popup for the one fill and stores it nowhere.
@@ -132,11 +132,14 @@ describe('the service worker and the saved password', () => {
   const API = 'https://nm7-api.onrender.com/api/helper';
 
   it('fetches it on the popup’s request, hands it back and stores it nowhere', async () => {
-    const w = worker(() => ({ status: 200, body: { address: CREDS.email, password: CREDS.password } }));
+    const w = worker(() => ({ status: 200, body: { email: CREDS.email, address: CREDS.email, password: CREDS.password } }));
     const r = await w.send({ type: 'site-password', host: 'acme.wd3.myworkdayjobs.com' });
-    expect(r).toEqual({ address: CREDS.email, password: CREDS.password });
+    expect(r).toEqual({ email: CREDS.email, password: CREDS.password });
     expect(w.calls).toEqual([{ url: `${API}/site-password`, method: 'POST', body: { host: 'acme.wd3.myworkdayjobs.com', version: '1.2.0' } }]);
     expect(JSON.stringify(w.store)).not.toContain(CREDS.password);
+    // an older API that sends only `address` (the chosen email under its old name) still works
+    const old = worker(() => ({ status: 200, body: { address: 'sai@example.com', password: CREDS.password } }));
+    expect(await old.send({ type: 'site-password', host: 'acme.wd3.myworkdayjobs.com' })).toEqual({ email: 'sai@example.com', password: CREDS.password });
     await w.send({ type: 'site-used', host: 'acme.wd3.myworkdayjobs.com' });
     expect(w.calls[1]).toEqual({ url: `${API}/site-password/used`, method: 'POST', body: { host: 'acme.wd3.myworkdayjobs.com' } });
   });
