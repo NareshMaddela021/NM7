@@ -54,7 +54,7 @@ export const FEATURES = [
   { key: 'skillChecks', name: 'Skill checks', href: '/skill-checks', text: 'Ten-minute tests on one skill. You decide whether companies see your result.' },
   { key: 'verifiedBadge', name: 'The Verified badge', href: '/skill-checks#verified', text: 'Pass a skill check and its practical task to show a Verified badge on your profile.' },
   { key: 'interviewPrep', name: 'Interview prep', href: '', text: 'Practise common interview questions out loud and get feedback on each answer.' },
-  { key: 'playground', name: 'Code playground', href: '/playground', text: 'Write and run code in your browser, then save it or share a read-only link.' },
+  { key: 'playground', name: 'Code playground', href: '/playground', text: 'Write and run code, then save it or share a read-only link.' },
   { key: 'hireNow', name: 'Hire now, for companies', href: '/for-companies', text: 'Hire in 60 minutes: an instant shortlist of checked candidates who are ready to join, and invites they answer quickly.' },
   { key: 'collegeDrives', name: 'College drives', href: '/for-orgs', text: 'Colleges, job fairs and NGOs run resume and placement drives: one join link, approvals, printing and recruiter links.' },
 ];
@@ -189,10 +189,10 @@ export const PAGES = {
     path: '/playground',
     h1: 'Code playground',
     metaTitle: 'Code playground: run Python, JavaScript and SQL free',
-    description: `Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free in your browser, nothing to install. Share a read-only link. Nm7, ${TAGLINE}.`,
+    description: `Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free online, nothing to install. Share a read-only link. Nm7, ${TAGLINE}.`,
     live: 'playground',
     get answer() {
-      return `The Nm7 code playground is a free online code editor that runs code in your browser: ${playgroundLanguages()}. No account is needed to run code; sign in to save, keep versions and share a read-only link. Each run gets a fresh, throwaway sandbox.`;
+      return `The Nm7 code playground is a free online code editor for ${playgroundLanguages()}. No account is needed to run code; sign in to save, keep versions and share a read-only link. Each run gets a fresh, throwaway sandbox.`;
     },
     steps: [
       'Open nm7.si/playground and pick a language.',
@@ -202,14 +202,14 @@ export const PAGES = {
       'Share a read-only link. Others can open it and make their own copy.',
     ],
     facts: [
-      { text: 'Code runs in a locked-down sandbox in your browser, and each run gets a fresh one.' },
+      { text: 'Code runs in a locked-down sandbox, and each run gets a fresh one.' },
       { text: 'Saved code is kept only with your consent, and you can delete it at any time.' },
-      { text: 'C, C++, Java and Go run on Nm7’s own code runner, never on the servers that hold your account.', live: 'codeRunner' },
+      { text: 'C, C++, Java and Go run on Nm7’s own code runner, kept apart from your account.', live: 'codeRunner' },
     ],
     faq: [
       ['Is the Nm7 code playground free?', 'Yes. Running code is free and needs no account. A free account lets you save, keep versions and share.'],
-      ['Which languages can I run?', `${playgroundLanguages()}, in your browser.`],
-      ['Is my code private?', 'Code you do not save stays in your browser. Saved code is kept only with your consent and is seen only by you, unless you share a read-only link.'],
+      ['Which languages can I run?', `${playgroundLanguages()}.`],
+      ['Is my code private?', 'Code you do not save is not kept. Saved code is kept only with your consent and is seen only by you, unless you share a read-only link.'],
       ['Can I share my code?', 'Yes. Signed in, you can share a read-only link. Anyone with the link can view it and make their own copy.'],
     ],
   },

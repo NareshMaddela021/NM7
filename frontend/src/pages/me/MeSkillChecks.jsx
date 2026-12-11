@@ -48,7 +48,7 @@ function ConsentList() {
   return (
     <ul className="vet-consent-list">
       {MONITORED.map(([a, b]) => <li key={a}><strong>{a}</strong>: {b}.</li>)}
-      <li className="vet-no"><strong>No camera.</strong> The microphone is used only in speaking tasks, and your speech is turned into text in your browser. No audio is stored or sent.</li>
+      <li className="vet-no"><strong>No camera.</strong> The microphone is used only in speaking tasks, and your speech is turned into text as you speak. No audio is stored or sent.</li>
       <li className="vet-no">Companies never see these checks, only your badge and scores.</li>
     </ul>
   );

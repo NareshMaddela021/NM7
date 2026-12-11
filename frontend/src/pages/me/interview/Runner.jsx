@@ -49,8 +49,8 @@ function Spoken({ lang, transcript, setTranscript, sp, measured }) {
         {transcript || <span className="muted">Your words will appear here as you speak.</span>}
         {sp.interim && <span className="muted"> {sp.interim}</span>}
       </div>
-      <span className="xs muted" data-testid="iv-sound-note">{measured === 'audio' ? 'Your speech is turned into text in this browser. For your spoken-English score a short recording of each answer goes to our speech-assessment partner and is then deleted; it is not kept.'
-        : 'Your speech is turned into text in this browser. The sound itself is never recorded or sent.'}</span>
+      <span className="xs muted" data-testid="iv-sound-note">{measured === 'audio' ? 'Your speech is turned into text as you speak. For your spoken-English score a short recording of each answer goes to our speech-assessment partner and is then deleted; it is not kept.'
+        : 'Your speech is turned into text as you speak. The sound itself is never recorded or sent.'}</span>
     </div>
   );
 }
