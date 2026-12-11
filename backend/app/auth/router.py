@@ -35,12 +35,12 @@ from app.me.rewards import signup_flags
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
-async def _already_registered(db, mailer, user: User, ip: str | None) -> SignupOut:
+async def _already_registered(db, mailer, user: User, ip: str | None = None, college: bool = False) -> SignupOut:
     """Sign-up with an email that already has an account answers exactly like a fresh sign-up ("code sent"), so the
     page can't be used to find out who has an account. The account's owner gets a short reminder instead of a code
     (under the same per-email send limit)."""
     await may_send_code(db, user.email, ip)
-    sent = await send_safely(mailer, emails.account_exists(user.email, user.name))
+    sent = await send_safely(mailer, emails.account_exists(user.email, user.name, college))
     return SignupOut(email=user.email, code_sent=sent)
 
 
@@ -105,7 +105,7 @@ async def signup(body: SignupIn, request: Request, response: Response, db: DB, m
 
     user = await find_user(db, body.email)
     if user and (user.verified or user.role == "admin"):
-        return await _already_registered(db, mailer, user, client_ip(request))
+        return await _already_registered(db, mailer, user, client_ip(request), body.for_college)
     await may_send_code(db, body.email, client_ip(request))
 
     fields = await new_account_fields(
@@ -133,7 +133,7 @@ async def signup(body: SignupIn, request: Request, response: Response, db: DB, m
             existing = await find_user(db, body.email)
             if existing is None:
                 raise ApiError(409, "exists", "Please try again.") from None
-            return await _already_registered(db, mailer, existing)
+            return await _already_registered(db, mailer, existing, college=body.for_college)
     await nm7id.assign(db, user.id)  # the permanent nm7 ID (never fails the sign-up; retried at sign-in)
     code = await issue_code(db, user, "verify_email", client_ip(request))
     sent = await send_safely(mailer, emails.verify_email(user.email, user.name, code))

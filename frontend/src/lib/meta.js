@@ -28,6 +28,8 @@ export const ROUTE_META = [
   [/^\/reports\/fresher-hiring\/./, 'Fresher hiring report', 'A monthly report on fresher jobs posted on Nm7, from our own job data.'],
   [/^\/salaries(\/|$)/, 'Salary guide for freshers in India', 'Starting salaries by role, city and experience, from real jobs on Nm7 only.'],
   [/^\/linkedin/, 'LinkedIn profile check and headlines, free', 'Get a free score for your LinkedIn profile with a fix for each section, or create a new profile with 5 headline options and a step-by-step guide in English, Telugu and Hindi.'],
+  [/^\/college\/login/, 'College sign in', 'Sign in to your college’s Nm7 placement dashboard.'],
+  [/^\/college\/signup/, 'Start free for your college', 'Start your college’s free Nm7 placement dashboard in 4 steps.'],
   [/^\/for-orgs/, 'Nm7 for Organizations: Colleges, Institutes, Job Fairs', 'Collect consent-based, ATS-safe resumes from your students or candidates, approve, print and share them with recruiters. Free plan, Drive and Campus plans.'],
   [/^\/partners/, 'Nm7 Partner Programme: Earn by Referring Colleges', 'Refer colleges, training institutes and job fairs to Nm7 for Organizations and earn commission on their plans. Apply in a minute.'],
   [/^\/partner(\/|$)/, 'Your partner page', 'Your Nm7 partner code, link, referred organizations and commission.'],

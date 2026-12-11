@@ -24,10 +24,16 @@ def verify_email(to: str, name: str, code: str) -> Email:
     return Email(to, name, f"{code} is your Nm7 code", text, _html(name, intro, code))
 
 
-def account_exists(to: str, name: str) -> Email:
-    """Sent instead of a code when someone signs up with an email that already has an account."""
-    url = f"{get_settings().site_url}/login"
+def account_exists(to: str, name: str, college: bool = False) -> Email:
+    """Sent instead of a code when someone signs up with an email that already has an account. From the college
+    sign-up page (college=True) the link goes back there: they sign in and add the college to this same account."""
+    url = f"{get_settings().site_url}{'/college/signup' if college else '/login'}"
     intro = "Someone (probably you) tried to create an Nm7 account with this email. You already have one — sign in:"
+    if college:
+        intro = (
+            "Someone (probably you) started a college on Nm7 with this email. You already have an Nm7 account, so "
+            "there is no new account to make: sign in with your password on this page and add your college to it:"
+        )
     tail = "Forgot your password? Use “Forgot password?” on that page. If this wasn’t you, you can ignore this email."
     text = f"Hi {name},\n\n{intro}\n\n{url}\n\n{tail}\n\nNm7 · nm7.si"
     html = (

@@ -39,6 +39,7 @@ from app.billing.subscription import (
     state_of,
     today_ist,
 )
+from app.college import signup as college_signup
 from app.core import rate_limit
 from app.core.db import DB, ORDERS, ORG_STAFF, ORGANIZATIONS, REFUNDS
 from app.core.errors import ApiError
@@ -188,6 +189,9 @@ class NewOrgIn(CamelModel):
     name: str = Field(min_length=2, max_length=120)
     type: OrgType
     city: str = Field("", max_length=60)
+    # PR CL: /college/signup sends its extra details (role title, contact mobile, final-year students band and the
+    # Terms for companies and colleges tick); /for-orgs sends none (app/college/signup.py)
+    college: college_signup.CollegeSignupIn | None = None
 
 
 @me.post("", status_code=201)
@@ -198,9 +202,14 @@ async def start_free(body: NewOrgIn, request: Request, auth: CustomerAuth, db: D
         raise ApiError(403, "signup_closed", "New organizations are set up by Nm7 for now. Use “Talk to us”.")
     if not auth.user.email_verified_at:
         raise ApiError(403, "email_unverified", "Please confirm your email address first.")
-    key = f"org-signup:{auth.user.id}"
-    await rate_limit.check(db, key, SIGNUP_RULES)
-    await rate_limit.record(db, key)
+    mobile = college_signup.check(body.college) if body.college else None
+    keys = [f"org-signup:{auth.user.id}"]
+    await rate_limit.check(db, keys[0], SIGNUP_RULES)
+    ip = client_ip(request)
+    if body.college and ip:  # the college sign-up page: also a few colleges a day per caller address
+        keys.append(f"college-signup-ip:{ip}")
+        await rate_limit.check(db, keys[1], college_signup.SIGNUP_IP_RULES)
+    await rate_limit.record(db, *keys)
     t = now()
     oid = new_id()
     o = {
@@ -216,6 +225,8 @@ async def start_free(body: NewOrgIn, request: Request, auth: CustomerAuth, db: D
         "created_at": t,
         "updated_at": t,
     }
+    if body.college:
+        o.update(college_signup.org_fields(body.college, auth.user, t))
     await db[ORGANIZATIONS].insert_one(o)
     staff = {
         "_id": new_id(),
@@ -230,10 +241,17 @@ async def start_free(body: NewOrgIn, request: Request, auth: CustomerAuth, db: D
         "created_at": t,
         "accepted_at": t,
     }
+    if body.college and mobile:
+        staff.update(college_signup.staff_fields(body.college, mobile))
     await db[ORG_STAFF].insert_one(staff)
     data = {"orgs": [oid], "name": o["name"], "by": "staff", "role": "owner", "selfServe": True}
-    await audit(db, auth.user.id, "org_create", target=oid, data=data, ip=client_ip(request))
-    return {"orgId": oid}
+    if body.college:
+        data["collegeSignup"] = True
+    await audit(db, auth.user.id, "org_create", target=oid, data=data, ip=ip)
+    out: dict[str, Any] = {"orgId": oid}
+    if body.college:
+        out["academicDomain"] = (o.get("academic_domain") or {}).get("domain")
+    return out
 
 
 # ---------- the Owner's billing page ----------
