@@ -58,7 +58,7 @@ async def test_empty_then_saved_and_shown_in_words(client, outbox, db):
 async def test_partial_save_and_clear(client, outbox, db):
     await signup(client, outbox)
     ok(await client.put(API, json={"answers": FULL}))
-    got = ok(await client.put(API, json={"answers": {"notice": "immediate"}, "clear": ["currentCtc"]}))
+    got = ok(await client.put(API, json={"answers": {"notice": "immediate"}, "clear": ["current_ctc"]}))
     assert got["answers"]["notice"] == "immediate" and got["answers"]["currentCtc"] is None
     assert got["answers"]["expectedCtc"] == 9  # the rest stays
     r = await client.put(API, json={})
