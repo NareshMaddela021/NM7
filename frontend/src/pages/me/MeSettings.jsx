@@ -125,7 +125,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Data rules in plain words (Vetting V5 / DPDP); the server's scheduled cleanup does the deleting. */
 const KEEP = [
-  ['Audio', 'never stored. Speech is turned into text in your browser.'],
+  ['Audio', 'never stored. Speech is turned into text as you speak.'],
   ['Photos of your work', '30 days.'],
   ['Interview transcripts', '180 days.'],
   ['Raw IP addresses', '30 days.'],

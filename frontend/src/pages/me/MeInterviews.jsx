@@ -83,7 +83,7 @@ function Setup({ r, d, onCancel, onGo }) {
       <MeCard tone="flat" icon={<IcLock />} title="Before you start: how the interview works" sub={`${r.role || r.test}. Please read this, then tick “I agree”.`} testid="iv-consent">
         <ul className="vet-consent-list iv-consent">
           <li><strong>What it is:</strong> 7 questions about your work for this role, about {d.minutes || 10} minutes. You can type or speak your answers. After an answer, the AI may ask one short follow-up about what you said.</li>
-          <li><strong>Speaking:</strong> your speech is turned into text in your browser. {spoken && mode === 'voice' && lang === 'en' && d.spoken?.pronunciation
+          <li><strong>Speaking:</strong> your speech is turned into text as you speak. {spoken && mode === 'voice' && lang === 'en' && d.spoken?.pronunciation
             ? 'Because you chose the spoken-English score, a short recording of each answer goes to our speech-assessment partner and is then deleted; it is not kept.'
             : 'No audio is recorded, stored or sent.'}</li>
           <li><strong>Timed:</strong> each answer has its own timer ({timeWords(secs('text'))} typed, {timeWords(secs('voice'))} spoken). When it ends, what you have is sent.</li>

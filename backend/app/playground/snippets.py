@@ -59,7 +59,7 @@ FORK_RULES = [(30, timedelta(hours=1))]
 C.add_purpose(C.Purpose(PURPOSE, "Save my code in the playground",
     "When you save code in the playground, we keep the code (its files, title and up to 20 earlier versions) on Nm7 so "
     "you can open it again. Only you see it, unless you turn on a read-only link; anyone with that link can then read "
-    "and copy it until you turn the link off. Your code runs only in your browser. We keep a snippet for {days} days "
+    "and copy it until you turn the link off. We keep a snippet for {days} days "
     "after you last change it, then delete it. If you take this back, all your saved code is deleted now.",
     1, "playground_snippets"))  # fmt: skip
 R.register(R.DataType("playground_snippets", "Code saved in the playground (files and versions)", 365, 30, 730,

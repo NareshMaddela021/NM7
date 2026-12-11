@@ -37,7 +37,7 @@ export const TEMPLATES = {
     { name: 'query.sql', text: '-- Sample tables: students, companies, jobs, applications (a fresh copy every run).\nSELECT s.name, j.title, c.name AS company, a.status\nFROM applications a\nJOIN students s ON s.id = a.student_id\nJOIN jobs j ON j.id = a.job_id\nJOIN companies c ON c.id = j.company_id\nORDER BY a.applied_on DESC;\n\nSELECT city, COUNT(*) AS students, ROUND(AVG(cgpa), 2) AS avg_cgpa\nFROM students GROUP BY city ORDER BY students DESC;\n' },
   ],
   postgres: [
-    { name: 'query.sql', text: '-- Real PostgreSQL in your browser. Sample tables: students, companies, jobs, applications.\nSELECT c.name AS company, COUNT(a.*) AS applications,\n       COUNT(*) FILTER (WHERE a.status = \'offer\') AS offers\nFROM companies c\nJOIN jobs j ON j.company_id = c.id\nLEFT JOIN applications a ON a.job_id = j.id\nGROUP BY c.name\nORDER BY applications DESC;\n\nEXPLAIN SELECT * FROM students WHERE cgpa > 8;\n' },
+    { name: 'query.sql', text: '-- Real PostgreSQL. Sample tables: students, companies, jobs, applications.\nSELECT c.name AS company, COUNT(a.*) AS applications,\n       COUNT(*) FILTER (WHERE a.status = \'offer\') AS offers\nFROM companies c\nJOIN jobs j ON j.company_id = c.id\nLEFT JOIN applications a ON a.job_id = j.id\nGROUP BY c.name\nORDER BY applications DESC;\n\nEXPLAIN SELECT * FROM students WHERE cgpa > 8;\n' },
   ],
 };
 
