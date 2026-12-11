@@ -198,7 +198,13 @@ async def test_my_orgs_lists_only_my_active_colleges(make_client, outbox, db):
 
 
 # ---------- DPDP: Download my data, erase, retention ----------
-async def test_download_my_data_erase_and_retention(client, outbox, db):
+async def test_download_my_data_erase_and_retention(client, outbox, db, monkeypatch):
+    from app.hire.vetting import access
+
+    async def public(db):
+        return {"public": True, "testers": []}
+
+    monkeypatch.setattr(access, "settings", public)  # Download my data sits behind the vetting switch
     me = await signup(client, outbox, "tpo@cse.svec.ac.in", name="Priya Rao")
     org_id = (await start_college(client)).json()["orgId"]
     data = (await client.get("/api/me/data-export")).json()["collegeSignup"]
