@@ -13,9 +13,15 @@ test('phones: the logo and Sign in stay in view; the menu links are behind a Men
   await expect(pricing).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Sign in' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2F');
-  // round P: (Sign in on phones) · Jobs · For companies · For colleges · For students · Pricing · Blog
-  await expect(nav.getByRole('link')).toHaveText(['Sign in', 'Jobs', 'For companies', 'For colleges', 'Pricing', 'Blog']);
-  await expect(nav.getByRole('link', { name: 'For colleges' })).toHaveAttribute('href', '/for-orgs');
+  // round P: (Sign in on phones) · Jobs · For companies · For colleges (menu, PR CL) · For students · Pricing · Blog
+  await expect(nav.getByRole('link')).toHaveText(['Sign in', 'Jobs', 'For companies', 'Pricing', 'Blog']);
+  const colleges = nav.getByRole('button', { name: 'For colleges' });
+  await colleges.click();
+  await expect(colleges).toHaveAttribute('aria-expanded', 'true');
+  for (const [name, href] of [['College sign in', '/college/login'], ['Start free for your college', '/college/signup'], ['Plans and demo', '/for-orgs']]) {
+    await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+  }
+  await colleges.click();
   const students = nav.getByRole('button', { name: 'For students' });
   await students.click();
   await expect(students).toHaveAttribute('aria-expanded', 'true');

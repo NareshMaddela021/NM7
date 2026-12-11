@@ -165,11 +165,12 @@ export async function googleSignIn({ credential, role, next }) {
 
 /** Creates the account and emails a 6-digit code. Returns { email, codeSent }. An email that already has an account gets
  *  the same answer (its owner is emailed a sign-in reminder instead of a code), so sign-up never reveals who has an account. */
-export async function signUp({ role = 'customer', name, email, phone, password, confirm, agree, pickRoles = false }) {
+export async function signUp({ role = 'customer', name, email, phone, password, confirm, agree, pickRoles = false, forCollege = false }) {
   if (LIVE) {
     let ref = null;
     try { ref = sessionStorage.getItem('nm7-ref'); } catch { /* ignore */ }
-    return http('/api/auth/signup', { method: 'POST', body: { role, name: name.trim(), email: email.trim(), phone: phone?.trim() || null, password, passwordConfirm: confirm, termsAccepted: !!agree, pickRoles, ref } });
+    // forCollege (/college/signup): an existing account's sign-in reminder links back to that page
+    return http('/api/auth/signup', { method: 'POST', body: { role, name: name.trim(), email: email.trim(), phone: phone?.trim() || null, password, passwordConfirm: confirm, termsAccepted: !!agree, pickRoles, ref, ...(forCollege ? { forCollege: true } : {}) } });
   }
   await wait(500);
   if (password !== confirm) throw fail('The two passwords don’t match.', 'password_mismatch');

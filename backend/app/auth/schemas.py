@@ -17,6 +17,7 @@ class SignupIn(CamelModel):
     terms_accepted: bool = False  # the one tick: Terms, Privacy Policy, and 18+ (or a parent's consent)
     pick_roles: bool = False  # the individual sign-up page: ask "What would you like to do?" after the code
     ref: str | None = Field(default=None, max_length=20)  # a friend's referral code
+    for_college: bool = False  # /college/signup (PR CL): an existing account's reminder links back to that page
 
 
 class ChangePasswordIn(CamelModel):

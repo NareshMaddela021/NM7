@@ -67,14 +67,16 @@ const FLOW = [
 
 // Public header links. The home page passes them translated (labels), with the language code (lang).
 const LABELS = { build: 'Build a resume', jobs: 'Jobs', templates: 'Templates', linkedin: 'LinkedIn', pricing: 'Pricing', orgs: 'For organizations', blog: 'Blog', scan: 'Free scan', buildFree: 'Build free', menu: 'Menu', openMenu: 'Open menu', closeMenu: 'Close menu',
-  companies: 'For companies', colleges: 'For colleges', students: 'For students', studentHome: 'Student home', playground: 'Code playground' };
+  companies: 'For companies', colleges: 'For colleges', students: 'For students', studentHome: 'Student home', playground: 'Code playground',
+  // PR CL: the "For colleges" menu (English; the translated header falls back to these)
+  collegeSignin: 'College sign in', collegeStart: 'Start free for your college', collegePlans: 'Plans and demo' };
 
 /**
- * "For students" in the main menu (round P): a small dropdown with the student tools that used to sit in the menu
- * (Build a resume, Templates, LinkedIn) plus the free scan, the code playground and the home page's student tab. Desktop: a panel under
- * the button; phone (inside the open Menu): the links open in place. Escape, a click outside or a new page closes it.
+ * A small dropdown in the main menu ("For students", "For colleges"; round P, PR CL). Desktop: a panel under the
+ * button; phone (inside the open Menu): the links open in place. The button says whether it is open
+ * (aria-expanded); Escape closes it and puts focus back on the button; a click outside or a new page closes it.
  */
-function StudentsMenu({ L }) {
+function NavDrop({ id, label, here, children }) {
   const [open, setOpen] = useState(false);
   const ref = useRef();
   const { pathname, hash } = useLocation();
@@ -88,21 +90,43 @@ function StudentsMenu({ L }) {
     document.addEventListener('click', close); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const here = ['/builder', '/templates', '/linkedin', '/playground'].some((p) => pathname.startsWith(p));
   return (
     <div ref={ref} className="nav-drop" data-open={open}>
-      <button type="button" className="nav-drop-btn" aria-expanded={open} aria-controls="students-menu" data-here={here} onClick={() => setOpen(!open)}>
-        {L.students}<Icon name="chev" size={14} className="nav-drop-caret" />
+      <button type="button" className="nav-drop-btn" aria-expanded={open} aria-controls={id} data-here={here} onClick={() => setOpen(!open)}>
+        {label}<Icon name="chev" size={14} className="nav-drop-caret" />
       </button>
-      <div id="students-menu" className="nav-sub" hidden={!open}>
-        <Link to="/?for=student">{L.studentHome}</Link>
-        <NavLink to="/builder">{L.build}</NavLink>
-        <NavLink to="/templates">{L.templates}</NavLink>
-        <NavLink to="/linkedin">{L.linkedin}</NavLink>
-        <Link to="/pricing#scan">{L.scan}</Link>
-        <NavLink to="/playground">{L.playground}</NavLink>
-      </div>
+      <div id={id} className="nav-sub" hidden={!open}>{children}</div>
     </div>
+  );
+}
+
+/** "For students": the student tools (Build a resume, Templates, LinkedIn), the free scan, the code playground and
+ * the home page's student tab. */
+function StudentsMenu({ L }) {
+  const { pathname } = useLocation();
+  const here = ['/builder', '/templates', '/linkedin', '/playground'].some((p) => pathname.startsWith(p));
+  return (
+    <NavDrop id="students-menu" label={L.students} here={here}>
+      <Link to="/?for=student">{L.studentHome}</Link>
+      <NavLink to="/builder">{L.build}</NavLink>
+      <NavLink to="/templates">{L.templates}</NavLink>
+      <NavLink to="/linkedin">{L.linkedin}</NavLink>
+      <Link to="/pricing#scan">{L.scan}</Link>
+      <NavLink to="/playground">{L.playground}</NavLink>
+    </NavDrop>
+  );
+}
+
+/** "For colleges" (PR CL): college sign in, start free for your college, and the plans and demo page (/for-orgs). */
+export function CollegesMenu({ L = LABELS }) {
+  const { pathname } = useLocation();
+  const here = ['/college/', '/for-orgs'].some((p) => pathname.startsWith(p));
+  return (
+    <NavDrop id="colleges-menu" label={L.colleges} here={here}>
+      <NavLink to="/college/login">{L.collegeSignin}</NavLink>
+      <NavLink to="/college/signup">{L.collegeStart}</NavLink>
+      <NavLink to="/for-orgs" onClick={() => track('to_for_orgs')}>{L.collegePlans}</NavLink>
+    </NavDrop>
   );
 }
 
@@ -134,7 +158,7 @@ export default function Header({ variant = 'public', left, right, labels, lang }
             {!user && <NavLink to={`/login?next=${encodeURIComponent(pathname)}`} className="nav-signin">Sign in</NavLink>/* phones under 400 px: Sign in moves here */}
             <NavLink to="/jobs">{L.jobs}</NavLink>
             <NavLink to="/for-companies">{L.companies}</NavLink>
-            <NavLink to="/for-orgs" onClick={() => track('to_for_orgs')}>{L.colleges}</NavLink>
+            <CollegesMenu L={L} />
             <StudentsMenu L={L} />
             <NavLink to="/pricing">{L.pricing}</NavLink>
             <NavLink to="/blog">{L.blog}</NavLink>
