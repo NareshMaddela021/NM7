@@ -4,6 +4,9 @@
 // 4-week plan with done states, mocks with the full mock and section tests started on the mock engine, interview
 // questions, the checklist with my own ticks and nm7's worked-out items), Admin's pattern form, the menu item, and
 // that every link a pack page shows is an nm7 page (backend/tests/test_prep_rules.py checks the pack data itself). Fake data only.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -99,6 +102,33 @@ describe('a pack page', () => {
     expect($('pp-rounds').textContent).toContain('HR interview');
     expect($('pp-affiliation').textContent).toContain('Not affiliated');
     expect(host.querySelector('img')).toBeNull();
+  });
+
+  it('pattern on a phone: every cell names its column (data-label), the CSS stacks each row as a card under 640px', async () => {
+    await act(async () => root.render(view('pattern')));
+    const table = host.querySelector('table.pp-table');
+    expect(table.getAttribute('role')).toBe('table');
+    // the header row stays in the page for screen readers (the phone CSS only hides it visually)
+    expect([...table.querySelectorAll('thead th')].map((th) => th.getAttribute('role'))).toEqual(Array(5).fill('columnheader'));
+    for (const tr of table.querySelectorAll('tbody tr')) {
+      expect(tr.getAttribute('role')).toBe('row');
+      const cells = [...tr.children];
+      expect(cells.map((c) => c.getAttribute('data-label'))).toEqual(['Section', 'Questions', 'Time', 'Topics', 'Practise']);
+      expect(cells.map((c) => c.getAttribute('role'))).toEqual(['rowheader', 'cell', 'cell', 'cell', 'cell']);
+    }
+    for (const c of table.querySelectorAll('tfoot th, tfoot td')) if (c.textContent) expect(c.getAttribute('data-label')).toBeTruthy();
+
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../../styles/prep.css'), 'utf8');
+    const phone = css.slice(css.indexOf('@media (max-width: 640px) {\n  .pp-wrap'));
+    expect(phone.length).toBeLessThan(css.length);
+    expect(phone).toMatch(/\.pp-table tr \{ display: grid;/);
+    expect(phone).toMatch(/\.pp-table, \.pp-table tbody, \.pp-table tfoot \{[^}]*min-width: 0;/);
+    expect(phone).toMatch(/\.pp-table thead \{ position: absolute;/); // visually hidden, not display: none
+    expect(phone).toMatch(/\.pp-act \.btn \{ width: 100%;/);
+    expect(phone).toMatch(/overflow-wrap: anywhere/);
+    // the only fixed minimum width is the desktop table's, which sits inside its own scrolling box
+    expect(css.match(/min-width: \d+px/g)).toEqual(['min-width: 640px']);
+    expect(css).toMatch(/\.pp-wrap \{ overflow-x: auto;/);
   });
 
   it('every link on every tab is an nm7 page', async () => {
