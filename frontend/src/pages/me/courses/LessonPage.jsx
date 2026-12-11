@@ -11,7 +11,10 @@
 // (Next never moves); the step's box fits the step on screen (no empty space under a short step), Left and Right arrows
 // move the steps. The lesson toolbar by the chips: Focus mode (F; the dashboard's bars, the breadcrumb and the title
 // hide, the lesson takes the full width and gets bigger; Exit focus or Esc), Full screen (focus mode where a browser
-// has none) and Lesson info (lessonFocus.js). Each step plays only
+// has none) and Lesson info (lessonFocus.js). Full screen v2 (PR FS, a pilot): a lesson whose data has "fsV2": true
+// (SQL Chapter 3) gets its own full screen layout (LessonFullV2.jsx: words beside a scene scaled to fit, a divider,
+// zoom, an icon toolbar, the parts and Next lesson without leaving full screen) and 22 / 15 px step words; every other
+// lesson is unchanged. Each step plays only
 // its new part; earlier parts are shown at their end state. Each step has a label: Concept, Result, Your guess or
 // Common mistake. A Guess step blocks Next until it is answered and says right or wrong. prefers-reduced-motion shows the same
 // steps without movement.
@@ -94,6 +97,9 @@ const AptTryIt = lazy(lazyRetry(() => import('./apt/AptTryIt')));
 const AiTryIt = lazy(lazyRetry(() => import('./AiTryIt')));
 const GitTryIt = lazy(lazyRetry(() => import('./git/GitTryIt')));
 const Practise = lazy(lazyRetry(() => import('./Practise')));
+// Full screen v2 (PR FS): only for lessons whose data has `"fsV2": true` (a pilot); other lessons never load it.
+const loadFullV2 = () => import('./LessonFullV2');
+const LessonFullV2 = lazy(lazyRetry(loadFullV2));
 
 // Excel lessons only: the sheet drawing and the live sheet (the formula engine) load when an Excel lesson opens.
 const loadExcelScene = () => import('./ExcelScene');
@@ -203,7 +209,9 @@ function StepBody({ step, k, n, t, scene, guess }) {
   );
 }
 
-function Watch({ lesson, states, p, dispatch, t }) {
+/** Step through's player and pieces (the scene, the Guess), shared by the page's Watch and full screen v2
+ *  (LessonFullV2.jsx, lessons with `fsV2`). */
+function useWatchParts({ lesson, states, p, dispatch, t }) {
   const [prefs] = usePracticePrefs();
   const [codeLang, setCodeLang] = useState(() => (lesson.code?.[prefs.lang] ? prefs.lang : 'plain')); // my coding language first
   const pRef = useRef(p);
@@ -224,8 +232,6 @@ function Watch({ lesson, states, p, dispatch, t }) {
   const v = verdict(p, lesson);
   const g = step.guess;
   const n = lesson.steps.length;
-  const body = useRef(null);
-  const fit = useFitHeight(body, p.step); // the box fits the step on screen (lessonFocus.js), no reserved height
   const sceneOf = (st, frame, fx) => (lesson.scene === 'dsa'
     ? <Wait h={240}><DsaScene lesson={lesson} frame={frame} step={st} lang={codeLang} onLang={setCodeLang} t={t} /></Wait>
     : lesson.scene === 'excel'
@@ -239,33 +245,40 @@ function Watch({ lesson, states, p, dispatch, t }) {
             : lesson.scene === 'git'
               ? <Wait h={300}><GitScene frame={frame} t={t} /></Wait>
               : <Scene lesson={lesson} state={frame} fx={fx} />);
+  const guess = g && (
+    <div className="cx-guess" data-testid="cx-guess">
+      <strong className="cx-guess-q">{g.question}</strong>
+      <div className="cx-options" role="group" aria-label={g.question}>
+        {g.options.map((o, k) => {
+          const picked = p.answers[p.step] === k;
+          const state = v && (k === g.answer ? 'right' : picked ? 'wrong' : '');
+          return (
+            <button key={o} type="button" className="cx-option" data-state={state || undefined} aria-pressed={picked} disabled={!!v} onClick={() => dispatch({ type: 'answer', option: k })} data-testid={`cx-opt-${k}`}>
+              {state === 'right' && <IcCheck size={16} />}{state === 'wrong' && <IcX size={16} />}{o}
+            </button>
+          );
+        })}
+      </div>
+      {v && (
+        <p className={`cx-feedback cx-feedback-${v}`} role="status" data-testid="cx-feedback">
+          {v === 'right' ? <IcCheckCircle size={18} /> : <IcX size={18} />}
+          <span><strong>{v === 'right' ? t('cx.right') : t('cx.wrong')}.</strong> {v === 'right' ? g.right : g.wrong}</span>
+        </p>
+      )}
+    </div>
+  );
+  return { step, n, g, v, playing, scene: sceneOf(step, view.s, view.fx), guess };
+}
+
+function Watch({ lesson, states, p, dispatch, t }) {
+  const { step, n, g, v, scene, guess } = useWatchParts({ lesson, states, p, dispatch, t });
+  const body = useRef(null);
+  const fit = useFitHeight(body, p.step); // the box fits the step on screen (lessonFocus.js), no reserved height
   return (
     <section className="mcard cx-watch" aria-labelledby="cx-step-title">
       <div className="cx-fit" style={fit.h ? { height: fit.h } : undefined} data-moving={fit.moving || undefined} data-testid="cx-fit">
         <div className="cx-step-body" ref={body} data-testid="cx-step-body">
-          <StepBody step={step} k={p.step} n={n} t={t} scene={sceneOf(step, view.s, view.fx)}
-            guess={g && (
-              <div className="cx-guess" data-testid="cx-guess">
-                <strong className="cx-guess-q">{g.question}</strong>
-                <div className="cx-options" role="group" aria-label={g.question}>
-                  {g.options.map((o, k) => {
-                    const picked = p.answers[p.step] === k;
-                    const state = v && (k === g.answer ? 'right' : picked ? 'wrong' : '');
-                    return (
-                      <button key={o} type="button" className="cx-option" data-state={state || undefined} aria-pressed={picked} disabled={!!v} onClick={() => dispatch({ type: 'answer', option: k })} data-testid={`cx-opt-${k}`}>
-                        {state === 'right' && <IcCheck size={16} />}{state === 'wrong' && <IcX size={16} />}{o}
-                      </button>
-                    );
-                  })}
-                </div>
-                {v && (
-                  <p className={`cx-feedback cx-feedback-${v}`} role="status" data-testid="cx-feedback">
-                    {v === 'right' ? <IcCheckCircle size={18} /> : <IcX size={18} />}
-                    <span><strong>{v === 'right' ? t('cx.right') : t('cx.wrong')}.</strong> {v === 'right' ? g.right : g.wrong}</span>
-                  </p>
-                )}
-              </div>
-            )} />
+          <StepBody step={step} k={p.step} n={n} t={t} scene={scene} guess={guess} />
         </div>
       </div>
       {/* the bar stays at the bottom of the screen while the step scrolls, so Next never moves */}
@@ -317,6 +330,15 @@ export default function LessonPage() {
   const t = useCourseT();
   const course = courseById(courseId);
   const [lesson, setLesson] = useState(undefined);
+  // Full screen v2 (lessons with `fsV2`): full screen is asked for on this wrapper, which stays while the next lesson
+  // loads, so Next lesson moves inside full screen (the browser leaves it when a lesson without the flag replaces it).
+  // `fallback`: the browser refused full screen, so the v2 layout shows in focus mode instead (kept across lessons too).
+  const fsHostRef = useRef(null);
+  const [fsFallback, setFsFallback] = useState(false);
+  const wasV2 = useRef(false);
+  if (lesson !== undefined) wasV2.current = !!lesson?.fsV2;
+  useEffect(() => { if (lesson && !lesson.fsV2) setFsFallback(false); }, [lesson]);
+  const v2Host = wasV2.current;
   useEffect(() => {
     let on = true;
     setLesson(undefined);
@@ -326,16 +348,18 @@ export default function LessonPage() {
       .then((l) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
     return () => { on = false; };
   }, [courseId, lessonId]);
-  if (lesson === undefined) return <p className="muted" role="status">{t('cx.loading')}</p>;
-  if (!lesson || !course) {
-    return (
+  let body;
+  if (lesson === undefined) body = <p className="muted" role="status">{t('cx.loading')}</p>;
+  else if (!lesson || !course) {
+    body = (
       <div className="stack g12">
         <Link className="px-back" to="/me/courses"><IcArrowLeft size={16} />{t('cx.title')}</Link>
         <p className="mcard mcard-tight" role="alert">{t('cx.notHere')}</p>
       </div>
     );
-  }
-  return <Lesson key={lesson.id} lesson={lesson} course={course} />;
+  } else body = <Lesson key={lesson.id} lesson={lesson} course={course} fsHost={v2Host ? { ref: fsHostRef, fallback: fsFallback, setFallback: setFsFallback } : null} />;
+  // every lesson without the flag renders exactly as before (no wrapper)
+  return v2Host ? <div className="cx-fs-host" ref={fsHostRef} data-testid="cx-fs-host">{body}</div> : body;
 }
 
 /** The hidden first step: a lesson's own video (served by nm7), shown only when its data has one. */
@@ -371,7 +395,7 @@ function Complete({ t, points, next, course }) {
   );
 }
 
-function Lesson({ lesson, course }) {
+function Lesson({ lesson, course, fsHost }) {
   const t = useCourseT();
   const toast = useToast();
   const states = useMemo(() => playerOf(lesson).states(lesson), [lesson]);
@@ -404,12 +428,18 @@ function Lesson({ lesson, course }) {
   // Focus mode, Full screen and the keys (lessonFocus.js); a browser without full screen gets focus mode instead
   const uid = useAuth().user?.id;
   const [focus, setFocus] = useFocusMode(uid);
-  const screen = useLessonFullscreen(head, () => { setFocus(true); toast?.(t('cx.fullFallback')); });
+  const screen = useLessonFullscreen(fsHost ? fsHost.ref : head, () => { setFocus(true); fsHost?.setFallback(true); toast?.(t('cx.fullFallback')); });
   const big = focus || screen.full;
+  const v2 = !!fsHost && (screen.full || fsHost.fallback); // full screen v2 (PR FS): its own layout, LessonFullV2.jsx
+  useEffect(() => { if (fsHost) loadFullV2().catch(() => {}); }, [fsHost ? 1 : 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  const exitV2 = () => {
+    if (screen.full) screen.toggle();
+    else { fsHost?.setFallback(false); setFocus(false); }
+  };
   const { hide: hideInfo } = info;
   useEffect(() => { if (focus) hideInfo(); }, [focus, hideInfo]); // the lesson takes the full width; Lesson info opens again from its button
   const keys = useRef(null);
-  keys.current = { p, part, focus, overlay: info.open && !info.wide };
+  keys.current = { p, part, focus, overlay: info.open && !info.wide, fallback: !!fsHost?.fallback, leaveFallback: () => fsHost?.setFallback(false) };
   useEffect(() => {
     const onKey = (e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target)) return;
@@ -418,6 +448,7 @@ function Lesson({ lesson, course }) {
       if (e.key === 'Escape') {
         // an open slide-over or dialog closes first; full screen is left by the browser itself
         if (k.focus && !k.overlay && !document.querySelector('[role="dialog"]')) setFocus(false);
+        if (k.fallback && !k.overlay && !document.querySelector('[role="dialog"]')) k.leaveFallback(); // full screen v2 in focus mode
         return;
       }
       if (k.part !== 'watch') return;
@@ -432,7 +463,7 @@ function Lesson({ lesson, course }) {
     if (!bar[k]?.open) return;
     if (part === 'video') setVideoSeen(true);
     setPart(k);
-    head.current?.scrollIntoView?.({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    if (!v2) head.current?.scrollIntoView?.({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
   const onSolved = useCallback((n) => {
     tries.current = n;
@@ -459,8 +490,45 @@ function Lesson({ lesson, course }) {
   const after = parts[i + 1];
   // points shown in the completion box: given now, or earned before (a lesson's points are given once)
   const shownPoints = save.state === 'saved' ? save.points : wasDone ? POINTS_PER_LESSON : 0;
+  const tryEl = <Wait h={260}>{lesson.scene === 'dsa'
+    ? <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+    : lesson.scene === 'excel'
+      ? <Suspense fallback={<SheetPlaceholder rows={rowsOf({ g: (lesson.tryIt?.sheet || lesson.sheet)?.rows })} t={t} />}><ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} /></Suspense>
+      : lesson.scene === 'web'
+        ? <WebTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+        : lesson.scene === 'apt'
+          ? <AptTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+          : lesson.scene === 'ai'
+            ? <AiTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+            : lesson.scene === 'git'
+              ? <GitTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
+              : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}</Wait>;
+  const practiseEl = (
+    <>
+      <Wait h={200}><Practise lesson={lesson} t={t} solved={solvedList} /></Wait>
+      {save.state === 'saving' && <p className="small muted" role="status">{t('cx.saving')}</p>}
+      {save.state === 'failed' && (
+        <p className="cx-feedback cx-feedback-wrong" role="alert" data-testid="cx-save-failed">
+          <span>{save.msg}</span>
+          <button type="button" className="btn btn-outline" onClick={finish}>{t('cx.retry')}</button>
+        </p>
+      )}
+      {complete && <Complete t={t} points={shownPoints} next={next} course={course} />}
+    </>
+  );
+  if (v2) {
+    return (
+      <Suspense fallback={<div className="cx-fs2" aria-busy="true" />}>
+        <LessonFullV2 t={t} lesson={lesson} course={course} states={states} p={p} dispatch={dispatch} uid={uid}
+          parts={parts} part={part} bar={bar} go={go} partName={(k) => t(PART_NAME[k])} next={next}
+          focus={focus} setFocus={setFocus} full={screen.full} onExit={exitV2} useWatch={useWatchParts}
+          watched={watchDone(p, lesson)}
+          partEl={part === 'video' ? <VideoPart lesson={lesson} t={t} /> : part === 'try' ? tryEl : part === 'practise' ? practiseEl : null} />
+      </Suspense>
+    );
+  }
   return (
-    <div className="stack g16 cx-page" ref={head} data-info={info.open ? 'open' : 'closed'} data-focus={big ? 'on' : undefined} data-full={screen.full || undefined}>
+    <div className="stack g16 cx-page" ref={head} data-info={info.open ? 'open' : 'closed'} data-focus={big ? 'on' : undefined} data-full={screen.full || undefined} data-fs2={fsHost ? 'on' : undefined}>
       <header className="cx-lesson-head">
         <nav aria-label={t('cx.crumbs')}>
           <ol className="cx-crumbs" data-testid="cx-crumbs">
@@ -519,32 +587,8 @@ function Lesson({ lesson, course }) {
               )}
             </>
           )}
-          {part === 'try' && <Wait h={260}>{lesson.scene === 'dsa'
-            ? <CodeTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-            : lesson.scene === 'excel'
-              ? <Suspense fallback={<SheetPlaceholder rows={rowsOf({ g: (lesson.tryIt?.sheet || lesson.sheet)?.rows })} t={t} />}><ExcelTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} /></Suspense>
-              : lesson.scene === 'web'
-                ? <WebTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-                : lesson.scene === 'apt'
-                  ? <AptTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-                  : lesson.scene === 'ai'
-                    ? <AiTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-                    : lesson.scene === 'git'
-                      ? <GitTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
-                      : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}</Wait>}
-          {part === 'practise' && (
-            <>
-              <Wait h={200}><Practise lesson={lesson} t={t} solved={solvedList} /></Wait>
-              {save.state === 'saving' && <p className="small muted" role="status">{t('cx.saving')}</p>}
-              {save.state === 'failed' && (
-                <p className="cx-feedback cx-feedback-wrong" role="alert" data-testid="cx-save-failed">
-                  <span>{save.msg}</span>
-                  <button type="button" className="btn btn-outline" onClick={finish}>{t('cx.retry')}</button>
-                </p>
-              )}
-              {complete && <Complete t={t} points={shownPoints} next={next} course={course} />}
-            </>
-          )}
+          {part === 'try' && tryEl}
+          {part === 'practise' && practiseEl}
           <div className="cx-controls cx-stepnav" data-testid="cx-stepnav">
             {prev
               ? <button type="button" className="btn btn-outline" onClick={() => go(prev)} data-testid="cx-nav-back"><IcArrowLeft size={16} />{t('cx.toCourse')}</button>

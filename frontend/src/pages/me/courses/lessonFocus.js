@@ -55,7 +55,8 @@ export function useFocusMode(uid) {
 
 /** Full screen for the lesson (`root`): { full, toggle }. `onFail` runs when the browser refuses or has no full screen. */
 export function useLessonFullscreen(root, onFail) {
-  const [full, setFull] = useState(false);
+  // already full screen on mount: the lesson's wrapper stayed in full screen while the next lesson loaded (full screen v2)
+  const [full, setFull] = useState(() => typeof document !== 'undefined' && !!root.current && document.fullscreenElement === root.current);
   const fail = useRef(onFail);
   fail.current = onFail;
   useEffect(() => {

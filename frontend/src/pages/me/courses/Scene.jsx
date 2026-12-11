@@ -10,13 +10,21 @@ import { visibleRows } from '../../../lib/lessons/engine';
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** Inside full screen v2 (LessonFullV2.jsx) the scene is scaled with a transform: screen distances are divided by
+ *  that scale to draw in the scene's own pixels. Anywhere else it is 1 (nothing changes). */
+function scaleOf(el) {
+  if (!el?.closest?.('[data-fs2-scale]') || !el.offsetWidth) return 1;
+  return el.getBoundingClientRect().width / el.offsetWidth || 1;
+}
+
 /** Moves `el` from where `src` is to where it is now (FLIP), with the Web Animations API when there is one. */
 function flyFrom(el, src, ms = 560) {
   if (!el || !src || !el.animate || reduced()) return;
   const a = src.getBoundingClientRect();
   const b = el.getBoundingClientRect();
-  const dx = a.left + a.width / 2 - (b.left + b.width / 2);
-  const dy = a.top + a.height / 2 - (b.top + b.height / 2);
+  const k = scaleOf(el);
+  const dx = (a.left + a.width / 2 - (b.left + b.width / 2)) / k;
+  const dy = (a.top + a.height / 2 - (b.top + b.height / 2)) / k;
   if (!dx && !dy) return;
   el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.92)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }],
     { duration: ms, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -75,6 +83,7 @@ function Links({ links, fx, root }) {
     const frameEl = svg.current?.parentElement;
     if (!box || !frameEl || !links.length) { setPaths((p) => (p.length ? [] : p)); return; }
     const o = frameEl.getBoundingClientRect();
+    const k = scaleOf(frameEl);
     const out = [];
     for (const l of links) {
       const a = box.querySelector(`[data-row="${l.from}"]`);
@@ -83,10 +92,10 @@ function Links({ links, fx, root }) {
       const ra = a.getBoundingClientRect();
       const rb = b.getBoundingClientRect();
       const side = rb.left >= ra.right - 4; // side by side: right edge to left edge; stacked: bottom to top
-      const x1 = (side ? ra.right : ra.left + ra.width * 0.3) - o.left;
-      const y1 = (side ? ra.top + ra.height / 2 : ra.bottom) - o.top;
-      const x2 = (side ? rb.left : rb.left + rb.width * 0.3) - o.left;
-      const y2 = (side ? rb.top + rb.height / 2 : rb.top) - o.top;
+      const x1 = ((side ? ra.right : ra.left + ra.width * 0.3) - o.left) / k;
+      const y1 = ((side ? ra.top + ra.height / 2 : ra.bottom) - o.top) / k;
+      const x2 = ((side ? rb.left : rb.left + rb.width * 0.3) - o.left) / k;
+      const y2 = ((side ? rb.top + rb.height / 2 : rb.top) - o.top) / k;
       const d = side ? `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}` : `M${x1},${y1} C${x1 - 40},${(y1 + y2) / 2} ${x2 - 40},${(y1 + y2) / 2} ${x2},${y2}`;
       out.push({ key: `${l.from}>${l.to}`, d: d.replace(/-?\d+\.\d+/g, (x) => String(Math.round(Number(x)))) });
     }

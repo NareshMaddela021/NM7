@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// nm7 Courses, the lesson page's view tools (PR L, lessonFocus.js), on a real SQL lesson (every course shares this
-// Step through): Focus mode hides the dashboard's top bar, side menu and phone tabs, the breadcrumb and the title (the
-// real courses.css rules, applied to a fake dashboard frame), F toggles it and Esc leaves it, the choice is remembered
+// nm7 Courses, the lesson page's view tools (PR L, lessonFocus.js), on a real SQL lesson without the full screen v2
+// flag (sql-1-2; every course shares this Step through): Focus mode hides the dashboard's top bar, side menu and
+// phone tabs, the breadcrumb and the title (the real courses.css rules, applied to a fake dashboard frame), F toggles it and Esc leaves it, the choice is remembered
 // per student and the page still works when storage throws; Full screen falls back to focus mode when the browser
 // refuses or has none; Left and Right arrows move the steps; the keys are ignored while typing (fields, the Try it
 // editor, the practice terminal, the live sheet); the step box marks itself while it grows (and clears after 0.35 s).
@@ -38,7 +38,7 @@ const ready = async (sel) => {
   }
   if (!document.querySelector(sel)) throw new Error(`the page never showed ${sel}`);
 };
-const show = async (path = '/me/courses/sql/sql-3-3') => {
+const show = async (path = '/me/courses/sql/sql-1-2') => {
   await act(async () => {
     root.render(
       <MemoryRouter initialEntries={[path]}>
@@ -245,7 +245,7 @@ describe('Keys', () => {
   });
 
   it('the arrows do nothing outside Step through', async () => {
-    localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'sql-3-3': { watched: true } })); // Try it is open
+    localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'sql-1-2': { watched: true } })); // Try it is open
     await show();
     await click('cx-part-try');
     await ready('[data-testid="tryit-mock"]');
