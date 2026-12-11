@@ -11,10 +11,9 @@
 // (Next never moves); the step's box fits the step on screen (no empty space under a short step), Left and Right arrows
 // move the steps. The lesson toolbar by the chips: Focus mode (F; the dashboard's bars, the breadcrumb and the title
 // hide, the lesson takes the full width and gets bigger; Exit focus or Esc), Full screen (focus mode where a browser
-// has none) and Lesson info (lessonFocus.js). Full screen v2 (PR FS, a pilot): a lesson whose data has "fsV2": true
-// (SQL Chapter 3) gets its own full screen layout (LessonFullV2.jsx: words beside a scene scaled to fit, a divider,
-// zoom, an icon toolbar, the parts and Next lesson without leaving full screen) and 22 / 15 px step words; every other
-// lesson is unchanged. Each step plays only
+// has none) and Lesson info (lessonFocus.js). Full screen (PR FS, on every lesson since PR FS-ALL) has its own layout
+// (LessonFullV2.jsx: words beside a scene scaled to fit, a divider, zoom, an icon toolbar, the parts and Next lesson
+// without leaving full screen); the step words are 22 / 15 px everywhere. Each step plays only
 // its new part; earlier parts are shown at their end state. Each step has a label: Concept, Result, Your guess or
 // Common mistake. A Guess step blocks Next until it is answered and says right or wrong. prefers-reduced-motion shows the same
 // steps without movement.
@@ -54,7 +53,7 @@
 // Practise is 3 Git practice tasks in the same terminal, saved to the account (lib/lessons/git/store.js).
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcFocus, IcLock, IcMaximize, IcMinimize, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcFocus, IcLock, IcMaximize, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
 import { useApiPractice } from '../../../lib/lessons/web/tester';
@@ -97,7 +96,7 @@ const AptTryIt = lazy(lazyRetry(() => import('./apt/AptTryIt')));
 const AiTryIt = lazy(lazyRetry(() => import('./AiTryIt')));
 const GitTryIt = lazy(lazyRetry(() => import('./git/GitTryIt')));
 const Practise = lazy(lazyRetry(() => import('./Practise')));
-// Full screen v2 (PR FS): only for lessons whose data has `"fsV2": true` (a pilot); other lessons never load it.
+// Full screen (PR FS): its own chunk, fetched once a lesson is on screen (so going full screen does not wait).
 const loadFullV2 = () => import('./LessonFullV2');
 const LessonFullV2 = lazy(lazyRetry(loadFullV2));
 
@@ -209,8 +208,8 @@ function StepBody({ step, k, n, t, scene, guess }) {
   );
 }
 
-/** Step through's player and pieces (the scene, the Guess), shared by the page's Watch and full screen v2
- *  (LessonFullV2.jsx, lessons with `fsV2`). */
+/** Step through's player and pieces (the scene, the Guess), shared by the page's Watch and full screen
+ *  (LessonFullV2.jsx). */
 function useWatchParts({ lesson, states, p, dispatch, t }) {
   const [prefs] = usePracticePrefs();
   const [codeLang, setCodeLang] = useState(() => (lesson.code?.[prefs.lang] ? prefs.lang : 'plain')); // my coding language first
@@ -330,15 +329,11 @@ export default function LessonPage() {
   const t = useCourseT();
   const course = courseById(courseId);
   const [lesson, setLesson] = useState(undefined);
-  // Full screen v2 (lessons with `fsV2`): full screen is asked for on this wrapper, which stays while the next lesson
-  // loads, so Next lesson moves inside full screen (the browser leaves it when a lesson without the flag replaces it).
-  // `fallback`: the browser refused full screen, so the v2 layout shows in focus mode instead (kept across lessons too).
+  // Full screen is asked for on this wrapper, which stays while the next lesson loads, so Next lesson moves inside full
+  // screen (Back to course leaves the page, and the browser leaves full screen with it). `fallback`: the browser
+  // refused full screen, so the full screen layout shows in focus mode instead (kept across lessons too).
   const fsHostRef = useRef(null);
   const [fsFallback, setFsFallback] = useState(false);
-  const wasV2 = useRef(false);
-  if (lesson !== undefined) wasV2.current = !!lesson?.fsV2;
-  useEffect(() => { if (lesson && !lesson.fsV2) setFsFallback(false); }, [lesson]);
-  const v2Host = wasV2.current;
   useEffect(() => {
     let on = true;
     setLesson(undefined);
@@ -357,9 +352,8 @@ export default function LessonPage() {
         <p className="mcard mcard-tight" role="alert">{t('cx.notHere')}</p>
       </div>
     );
-  } else body = <Lesson key={lesson.id} lesson={lesson} course={course} fsHost={v2Host ? { ref: fsHostRef, fallback: fsFallback, setFallback: setFsFallback } : null} />;
-  // every lesson without the flag renders exactly as before (no wrapper)
-  return v2Host ? <div className="cx-fs-host" ref={fsHostRef} data-testid="cx-fs-host">{body}</div> : body;
+  } else body = <Lesson key={lesson.id} lesson={lesson} course={course} fsHost={{ ref: fsHostRef, fallback: fsFallback, setFallback: setFsFallback }} />;
+  return <div className="cx-fs-host" ref={fsHostRef} data-testid="cx-fs-host">{body}</div>; // display: contents until full screen
 }
 
 /** The hidden first step: a lesson's own video (served by nm7), shown only when its data has one. */
@@ -428,18 +422,17 @@ function Lesson({ lesson, course, fsHost }) {
   // Focus mode, Full screen and the keys (lessonFocus.js); a browser without full screen gets focus mode instead
   const uid = useAuth().user?.id;
   const [focus, setFocus] = useFocusMode(uid);
-  const screen = useLessonFullscreen(fsHost ? fsHost.ref : head, () => { setFocus(true); fsHost?.setFallback(true); toast?.(t('cx.fullFallback')); });
-  const big = focus || screen.full;
-  const v2 = !!fsHost && (screen.full || fsHost.fallback); // full screen v2 (PR FS): its own layout, LessonFullV2.jsx
-  useEffect(() => { if (fsHost) loadFullV2().catch(() => {}); }, [fsHost ? 1 : 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  const screen = useLessonFullscreen(fsHost.ref, () => { setFocus(true); fsHost.setFallback(true); toast?.(t('cx.fullFallback')); });
+  const v2 = screen.full || fsHost.fallback; // full screen (PR FS): its own layout, LessonFullV2.jsx
+  useEffect(() => { loadFullV2().catch(() => {}); }, []);
   const exitV2 = () => {
     if (screen.full) screen.toggle();
-    else { fsHost?.setFallback(false); setFocus(false); }
+    else { fsHost.setFallback(false); setFocus(false); }
   };
   const { hide: hideInfo } = info;
   useEffect(() => { if (focus) hideInfo(); }, [focus, hideInfo]); // the lesson takes the full width; Lesson info opens again from its button
   const keys = useRef(null);
-  keys.current = { p, part, focus, overlay: info.open && !info.wide, fallback: !!fsHost?.fallback, leaveFallback: () => fsHost?.setFallback(false) };
+  keys.current = { p, part, focus, overlay: info.open && !info.wide, fallback: fsHost.fallback, leaveFallback: () => fsHost.setFallback(false) };
   useEffect(() => {
     const onKey = (e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target)) return;
@@ -448,7 +441,7 @@ function Lesson({ lesson, course, fsHost }) {
       if (e.key === 'Escape') {
         // an open slide-over or dialog closes first; full screen is left by the browser itself
         if (k.focus && !k.overlay && !document.querySelector('[role="dialog"]')) setFocus(false);
-        if (k.fallback && !k.overlay && !document.querySelector('[role="dialog"]')) k.leaveFallback(); // full screen v2 in focus mode
+        if (k.fallback && !k.overlay && !document.querySelector('[role="dialog"]')) k.leaveFallback(); // the full screen layout in focus mode
         return;
       }
       if (k.part !== 'watch') return;
@@ -528,7 +521,7 @@ function Lesson({ lesson, course, fsHost }) {
     );
   }
   return (
-    <div className="stack g16 cx-page" ref={head} data-info={info.open ? 'open' : 'closed'} data-focus={big ? 'on' : undefined} data-full={screen.full || undefined} data-fs2={fsHost ? 'on' : undefined}>
+    <div className="stack g16 cx-page" ref={head} data-info={info.open ? 'open' : 'closed'} data-focus={focus ? 'on' : undefined}>
       <header className="cx-lesson-head">
         <nav aria-label={t('cx.crumbs')}>
           <ol className="cx-crumbs" data-testid="cx-crumbs">
@@ -554,7 +547,7 @@ function Lesson({ lesson, course, fsHost }) {
               {focus ? <IcX size={16} /> : <IcFocus size={16} />}<span>{focus ? t('cx.focusExit') : t('cx.focusMode')}</span>
             </button>
             <button type="button" className="btn btn-outline cx-tool" onClick={screen.toggle} data-testid="cx-full">
-              {screen.full ? <IcMinimize size={16} /> : <IcMaximize size={16} />}<span>{screen.full ? t('cx.fullExit') : t('cx.fullScreen')}</span>
+              <IcMaximize size={16} /><span>{t('cx.fullScreen')}</span>
             </button>
             <LessonInfoButton info={info} t={t} />
           </div>

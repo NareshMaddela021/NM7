@@ -1,6 +1,6 @@
-// nm7 Courses, full screen v2 (PR FS): a pilot layout for lessons whose data has `"fsV2": true` (SQL Chapter 3, Joins).
-// LessonPage.jsx shows it while such a lesson is in full screen, or in focus mode when the browser refused full
-// screen; every other lesson keeps the page as it was, and this file loads only for flagged lessons.
+// nm7 Courses, the lesson's full screen layout (PR FS, a pilot on SQL Chapter 3; every lesson of every course since
+// PR FS-ALL). LessonPage.jsx shows it while a lesson is in full screen, or in focus mode when the browser refused full
+// screen; this file is its own chunk, fetched once a lesson is on screen.
 // - Top: a thin bar with the course > lesson breadcrumb, the 1 Step through | 2 Try it | 3 Practise switch (a locked
 //   part shows disabled with its reason in its title), Step x of y, Focus mode and Exit full screen.
 // - Middle (Step through): the step's words on the left and the scene on the right, with a divider between them
@@ -10,7 +10,10 @@
 // - Bottom: one pill of icon buttons: Back, Play all / Pause, Replay step, Next, then Smaller, Fit, Bigger for the
 //   scene (zoom 50 to 250% on top of the fit, Ctrl + mouse wheel too; drag the scene to move it when zoomed in; Fit
 //   puts both back). Step dots on the left. The last step's Next is "Next: Try it"; Try it and Practise show
-//   Back / Next between the parts, and Practise leads to the next lesson, still in this layout when it has the flag.
+//   Back / Next between the parts, and Practise leads to the next lesson (across chapters), still in full screen; the
+//   course's last lesson offers Back to course instead (leaving the lesson page leaves full screen).
+// - Scenes measured in screen pixels (join lines, flying rows and pills, the DSA code panel's drag handle) divide by
+//   the scale (sceneScale.js). Dragging the zoomed scene never starts on a control inside it (a tab, a drag handle).
 // - The divider and the zoom are remembered per student in this browser (the key carries the account id; every read
 //   and write is wrapped, so a private window just doesn't remember).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -29,6 +32,7 @@ export const ZOOM_STEP = 0.25; // the Smaller / Bigger buttons
 export const WHEEL_STEP = 0.1; // Ctrl + mouse wheel
 export const FIT_MAX = 1.5; // the scene grows up to 1.5 times its size on a big screen
 export const FIT_MIN = 0.2;
+const MUTATION_MS = 120; // the scene changed inside: measured again this long after the last change
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const round2 = (v) => Math.round(v * 100) / 100;
@@ -42,18 +46,25 @@ export function fitScale(natW, natH, boxW, boxH, { min = FIT_MIN, max = FIT_MAX 
 }
 
 /** Tries the scene laid out at a few widths around the box's (`layoutAt(width)` lays it out and returns its natural
- *  { w, h }): tables wrap under each other in a narrow layout and sit side by side in a wide one. The layout that
- *  can be shown biggest wins: { s, layout, w, h }. */
+ *  { w, h, cut }): tables wrap under each other in a narrow layout and sit side by side in a wide one. The layout that
+ *  can be shown biggest wins: { s, layout, w, h }. A layout that cuts something off (`cut` > 0: a part narrower than
+ *  its contents) only counts when every layout cuts; then the one that cuts least wins (w grows by the cut). */
 export const LAYOUT_WIDTHS = [0.6, 0.8, 1, 1.3, 1.7, 2.2, 3];
 export function bestFit(boxW, boxH, layoutAt, opts) {
   let best = null;
+  let leastCut = null;
   for (const k of LAYOUT_WIDTHS) {
     const layout = Math.round(boxW * k);
-    const { w, h } = layoutAt(layout);
+    const { w, h, cut = 0 } = layoutAt(layout);
     if (!(w > 0 && h > 0)) continue;
+    if (cut > 0) {
+      if (!leastCut || cut < leastCut.cut) leastCut = { s: fitScale(w + cut, h, boxW, boxH, opts), layout, w: w + cut, h, cut };
+      continue;
+    }
     const s = fitScale(w, h, boxW, boxH, opts);
     if (!best || s > best.s + 0.001) best = { s, layout, w, h };
   }
+  if (!best && leastCut) best = { s: leastCut.s, layout: leastCut.layout, w: leastCut.w, h: leastCut.h };
   return best || { s: 1, layout: boxW, w: 0, h: 0 };
 }
 
@@ -130,8 +141,23 @@ export function Divider({ value, onChange, label }) {
 }
 
 /* ---------- the scene, scaled to fit ---------- */
+/** The parts of a scene that clip what is inside them sideways (overflow hidden or clip, e.g. a table's frame; not a
+ *  line of text shortened with an ellipsis on purpose). */
+export const clippers = (inner) => [inner, ...inner.querySelectorAll('*')].filter((el) => {
+  if (!(el.clientWidth > 20)) return false;
+  const st = getComputedStyle(el);
+  return (st.overflowX === 'hidden' || st.overflowX === 'clip') && st.textOverflow !== 'ellipsis';
+});
+/** How much wider the scene would need to be for none of them to cut anything off (0 when nothing is cut). */
+export function clippedBy(els) {
+  let m = 0;
+  for (const el of els) m = Math.max(m, el.scrollWidth - el.clientWidth);
+  return m > 1 ? m : 0;
+}
+
 /** Measures the scene (`inner`) against its box and returns { s, w, h, bw, bh }; refits on `deps`, on any size
- *  change of either (ResizeObserver), on a window resize and on a full screen change. */
+ *  change of either (ResizeObserver), on a change inside the scene (MutationObserver, after a short pause), on a
+ *  window resize and on a full screen change. */
 export function useSceneFit(boxRef, innerRef, deps) {
   const [fit, setFit] = useState({ s: 1, w: 0, h: 0, bw: 0, bh: 0 });
   const measure = useCallback(() => {
@@ -141,11 +167,16 @@ export function useSceneFit(boxRef, innerRef, deps) {
     const bw = box.clientWidth;
     const bh = box.clientHeight;
     if (!(bw > 0 && bh > 0)) return;
+    // a layout that cuts something off (fixed columns, a table wider than its frame) loses to one where everything
+    // shows; if every layout cuts, the scene gets the extra room
+    inner.style.minWidth = '';
+    const clips = clippers(inner);
     const best = bestFit(bw, bh, (width) => {
       inner.style.maxWidth = `${width}px`;
-      return { w: inner.offsetWidth, h: inner.offsetHeight };
+      return { w: inner.offsetWidth, h: inner.offsetHeight, cut: clippedBy(clips) };
     });
     inner.style.maxWidth = `${best.layout}px`;
+    inner.style.minWidth = best.w > inner.offsetWidth ? `${best.w}px` : '';
     const next = { s: Math.round(best.s * 1000) / 1000, w: best.w, h: best.h, bw, bh };
     setFit((was) => (was.s === next.s && was.w === next.w && was.h === next.h && was.bw === bw && was.bh === bh ? was : next));
   }, [boxRef, innerRef]);
@@ -159,10 +190,23 @@ export function useSceneFit(boxRef, innerRef, deps) {
       ro.observe(box);
       ro.observe(inner);
     }
+    // the scene's words or parts changed without its box changing size (a longer address, a new row in a fixed-width
+    // column): measure again once things settle, so nothing new is cut off
+    let mo = null;
+    let timer = 0;
+    if (typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(() => {
+        clearTimeout(timer);
+        timer = setTimeout(measure, MUTATION_MS);
+      });
+      mo.observe(inner, { childList: true, subtree: true, characterData: true });
+    }
     window.addEventListener('resize', measure);
     document.addEventListener('fullscreenchange', measure);
     return () => {
       ro?.disconnect();
+      mo?.disconnect();
+      clearTimeout(timer);
       window.removeEventListener('resize', measure);
       document.removeEventListener('fullscreenchange', measure);
     };
@@ -170,6 +214,9 @@ export function useSceneFit(boxRef, innerRef, deps) {
   useLayoutEffect(() => { measure(); }, deps); // eslint-disable-line react-hooks/exhaustive-deps
   return fit;
 }
+
+/** Pointer presses on these inside the scene belong to them, not to dragging the scene. */
+const CONTROLS = 'button, a, input, select, textarea, [role="separator"], [role="tab"], [contenteditable]:not([contenteditable="false"])';
 
 /** The scene's box: the fit scale times the zoom, centred, moved by the pan; Ctrl + wheel zooms; dragging pans when
  *  zoomed in. */
@@ -200,7 +247,7 @@ export function FitStage({ view, refit, label, children }) {
   return (
     <div className="cx-fs2-stage" ref={box} data-testid="cx-fs2-stage" data-zoomed={zoomed || undefined} aria-label={label} role="region"
       onPointerDown={(e) => {
-        if (!zoomed || e.button > 0) return;
+        if (!zoomed || e.button > 0 || e.target.closest?.(CONTROLS)) return;
         drag.current = { x: e.clientX, y: e.clientY, pan };
         e.currentTarget.setPointerCapture?.(e.pointerId);
       }}

@@ -87,10 +87,10 @@ describe('Step through: the bar at the bottom', () => {
     expect(r).toMatch(/bottom:\s*0/);
     expect(r).toMatch(/min-width:\s*0/);
   });
-  it('phones: above the dashboard tabs, at the very bottom in focus mode and full screen', () => {
+  it('phones: above the dashboard tabs, at the very bottom in focus mode', () => {
     const m = media('(max-width: 900px)');
     expect(inside(m, '.cx-dock')).toMatch(/bottom:\s*calc\(66px/);
-    expect(m).toMatch(/body\.cx-focus-on \.cx-dock, \.cx-page\[data-full\] \.cx-dock \{ bottom: 0; \}/);
+    expect(m).toMatch(/body\.cx-focus-on \.cx-dock \{ bottom: 0; \}/);
   });
 });
 

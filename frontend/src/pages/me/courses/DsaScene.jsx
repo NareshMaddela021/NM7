@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { IcMaximize, IcMenu, IcX } from '../../../components/icons';
 import { CODE_LANGS, codeLines, raceOf, showValue } from '../../../lib/lessons/dsa/play';
 import Divider, { clampTo } from '../practice/problem/Divider';
+import { scaleOf } from './sceneScale';
 
 export const LANG_LABEL = { plain: 'Plain steps', python: 'Python', java: 'Java', cpp: 'C++', javascript: 'JavaScript' };
 
@@ -388,8 +389,9 @@ function useCodeWidth() {
   const set = useCallback((n) => { setW(n); remember(CODE_WIDTH.key, n); }, []);
   return [w, set, fit];
 }
-/** The drag handle measures the panel's width from the scene's right edge. */
-const fromRight = (ev, box) => box.right - ev.clientX;
+/** The drag handle measures the panel's width from the scene's right edge, in the scene's own pixels (full screen
+ *  scales the scene with a transform: sceneScale.js). */
+const fromRight = (ev, box, k = 1) => (box.right - ev.clientX) / k;
 
 export default function DsaScene({ lesson, frame, step, lang, onLang, t }) {
   const box = useRef(null);
@@ -397,7 +399,7 @@ export default function DsaScene({ lesson, frame, step, lang, onLang, t }) {
   return (
     <div ref={box} className="cx-scene dx-scene" data-scene="dsa" data-testid="cx-scene" style={{ '--dx-side': `${width}px` }}>
       <Stage frame={frame} />
-      <Divider value={width} min={CODE_WIDTH.min} max={CODE_WIDTH.max} def={CODE_WIDTH.def} step={CODE_WIDTH.step} clamp={fit} set={setWidth} boxRef={box} measure={fromRight}
+      <Divider value={width} min={CODE_WIDTH.min} max={CODE_WIDTH.max} def={CODE_WIDTH.def} step={CODE_WIDTH.step} clamp={fit} set={setWidth} boxRef={box} measure={(ev, r) => fromRight(ev, r, scaleOf(box.current))}
         label={t('dx.resizeCode')} testid="dx-divider" />
       <div className="dx-side">
         <CodePanel lesson={lesson} frame={frame} step={step} lang={lang} onLang={onLang} t={t} />

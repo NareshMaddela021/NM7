@@ -7,15 +7,10 @@
 // Tables stack on phones (courses.css); the lines are measured from the rows where they are drawn, so they follow.
 import { useLayoutEffect, useRef, useState } from 'react';
 import { visibleRows } from '../../../lib/lessons/engine';
+import { scaleOf } from './sceneScale';
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Inside full screen v2 (LessonFullV2.jsx) the scene is scaled with a transform: screen distances are divided by
- *  that scale to draw in the scene's own pixels. Anywhere else it is 1 (nothing changes). */
-function scaleOf(el) {
-  if (!el?.closest?.('[data-fs2-scale]') || !el.offsetWidth) return 1;
-  return el.getBoundingClientRect().width / el.offsetWidth || 1;
-}
 
 /** Moves `el` from where `src` is to where it is now (FLIP), with the Web Animations API when there is one. */
 function flyFrom(el, src, ms = 560) {
