@@ -6,8 +6,11 @@ in Download my data, erased with the account, Mark as interview)."""
 
 import base64
 
+import pytest
+
 from app.autoapply import sendcheck as S
 from app.core.db import APPLICATIONS, AUDIT_LOG, AUTO_ITEMS, RECEIPT_SHOTS, SEND_REVIEWS, USERS
+from tests.test_always_ask import export_open  # noqa: F401
 from tests.test_auto_apply_a6 import HELPER, ok, paired, ready
 from tests.test_auto_apply_engine import roomy  # noqa: F401
 from tests.test_auto_apply_v2 import V2
@@ -131,6 +134,7 @@ async def test_confirmed_answers_are_remembered_for_next_time(client, outbox, db
     assert next(r for r in d["items"] if r["key"] == "aa:notice")["value"] == "30 days"
 
 
+@pytest.mark.usefixtures("export_open")
 async def test_helper_fills_exactly_the_checked_answers_and_the_receipt(client, outbox, db, make_client):
     uid, _, items = await setup(client, outbox, db)
     iid = items[0]["_id"]
