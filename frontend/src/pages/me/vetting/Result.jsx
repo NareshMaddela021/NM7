@@ -55,7 +55,7 @@ function TaskState({ r, onOpen, appeals, onRefresh }) {
   };
   if (t.status === 'open' || t.status === 'started') {
     return (
-      <MeCard tone="accent" icon={<IcEdit />} title={cl ? 'Do the coding task' : 'Do the practical task'} sub={cl ? 'The last step to get “Skill verified”. Write code in the browser, run it on the sample tests, then submit: hidden tests decide the score (you need 60/100).' : 'The last step to get “Skill verified”. A short real-work task; it is marked out of 5 stars and you need 3 (60/100).'} testid="vt-task-card">
+      <MeCard tone="accent" icon={<IcEdit />} title={cl ? 'Do the coding task' : 'Do the practical task'} sub={cl ? 'The last step to get “Skill verified”. Write code, run it on the sample tests, then submit: hidden tests decide the score (you need 60/100).' : 'The last step to get “Skill verified”. A short real-work task; it is marked out of 5 stars and you need 3 (60/100).'} testid="vt-task-card">
         {t.status === 'open' && r.retake && <Suspense fallback={null}><Pledge kind="task" lang={r.lang} onChange={setPledge} /></Suspense>}
         {t.status === 'open' && cl && !cl.given && (
           <label className="vet-toggle" data-testid="vt-replay-consent">

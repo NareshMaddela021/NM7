@@ -48,7 +48,7 @@ const en = (n) => n.toLocaleString('en-IN');
 export const ALL_TRACKS = [
   { id: 'basics', name: 'Programming basics', tag: 'New to coding? Start here', line: 'Start from the very first line of Python: output, variables, if and else, loops, lists and functions, one small step at a time.', to: BASICS_TO },
   { id: 'coding', name: 'Coding practice', line: 'Problems from easy to hard in 20 topics. Write Python, JavaScript, Java or C++ and run the tests right here.', to: '/me/practice/coding' },
-  { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer, right in your browser.', to: SQL_LIVE ? '/me/practice/sql' : undefined, course: { text: 'New to SQL? Take the course', to: COURSE_TO } },
+  { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer.', to: SQL_LIVE ? '/me/practice/sql' : undefined, course: { text: 'New to SQL? Take the course', to: COURSE_TO } },
   { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal, pseudocode and technical questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined },
   { id: 'contests', name: 'Contests', line: 'A free coding contest every Sunday, 8:00 to 9:30 pm IST, with a live leaderboard.', to: '/me/practice/contests' },
   { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock' },

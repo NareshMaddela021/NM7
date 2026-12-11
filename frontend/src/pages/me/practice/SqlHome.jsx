@@ -40,7 +40,7 @@ export default function SqlHome() {
   return (
     <div className="stack g20">
       <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
-      <MeHead title="SQL & data" sub={`${(SQL_TOPICS.length * PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics. Write SQL on practice tables (food delivery, UPI, cricket, placements and more) and check it in your browser with SQLite.`} />
+      <MeHead title="SQL & data" sub={`${(SQL_TOPICS.length * PER_TOPIC).toLocaleString('en-IN')} problems in ${SQL_TOPICS.length} topics. Write SQL on practice tables (food delivery, UPI, cricket, placements and more) and check your answer.`} />
       <div className="px-layout">
         <nav className="px-topics" aria-label="Topics">
           <ol>

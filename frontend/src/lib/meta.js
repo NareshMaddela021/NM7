@@ -97,8 +97,8 @@ export const ROUTE_META = [
   [/^\/contact/, 'Contact us', 'Contact Nm7 by email for help with jobs, resumes, orders, refunds and company or college accounts. Support hours: Monday to Saturday, 10 am to 7 pm IST.'],
   [/^\/playground\/interview\/?$/, 'Mock coding interview · Code playground', 'Practise a timed coding interview: one problem, a timer, hints off, and a self-review report at the end.'],
   [/^\/playground\/round\//, 'Coding round · Code playground', 'A timed coding round on Nm7.'],
-  [/^\/playground\/s\//, 'Shared code · Code playground', 'Code shared from the Nm7 code playground. Open it, run it in your browser and make your own copy.'],
-  [/^\/playground(\/|$)/, 'Code playground: run Python, JavaScript and SQL free', 'Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free in your browser, nothing to install. Share a read-only link. Nm7, Blink-it for hiring.'], // also the official page about the playground (src/content/featurePages.js: a test checks)
+  [/^\/playground\/s\//, 'Shared code · Code playground', 'Code shared from the Nm7 code playground. Open it, run it and make your own copy.'],
+  [/^\/playground(\/|$)/, 'Code playground: run Python, JavaScript and SQL free', 'Run Python (pandas, NumPy, Matplotlib), JavaScript, SQL and HTML free online, nothing to install. Share a read-only link. Nm7, Blink-it for hiring.'], // also the official page about the playground (src/content/featurePages.js: a test checks)
   // public pages that had no entry, so their first HTML had the home page's title and canonical
   [/^\/ready-resumes\/[^/]+\/?$/, 'Ready fresher resume', 'A ready, ATS-safe fresher resume: add your details in 4 steps and download it as PDF or Word, free on Nm7.'], // the page sets the course's own title (pages/ready/ReadyResumes.jsx readyMeta)
   [/^\/ready-resumes\/?$/, 'Ready Resumes for Freshers: Pick Your Course, Free', 'Pick your course, add your details and get a ready, ATS-safe fresher resume in 2 minutes. Free on Nm7, for B.Tech, degree, diploma and school leavers.'],

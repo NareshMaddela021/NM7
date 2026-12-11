@@ -90,10 +90,10 @@ function Check({ onUse }) {
           <div className="wk-or" aria-hidden="true"><span>or</span></div>
           <label className="wk-file">
             <span className="wk-file-ic" aria-hidden="true"><IcUpload /></span>
-            <span className="stack g4" style={{ minWidth: 0 }}><span className="label" style={{ margin: 0 }}>…or choose its PDF (3 MB or less)</span><span className="xs muted">{file ? file.name : 'The file is read on our server, then dropped.'}</span></span>
+            <span className="stack g4" style={{ minWidth: 0 }}><span className="label" style={{ margin: 0 }}>…or choose its PDF (3 MB or less)</span><span className="xs muted">{file ? file.name : 'Nm7 reads the file to check it, then drops it.'}</span></span>
             <input type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} data-testid="oc-pdf" />
           </label>
-          {file && <span className="xs muted">{file.name} · read on our server to check it, then dropped. The file is never stored.</span>}
+          {file && <span className="xs muted">{file.name} · Nm7 reads it to check it, then drops it. The file is never stored.</span>}
           <label className="wk-toggle"><input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} data-testid="oc-save" /><span>Save this check (the text without ID numbers, and the result; never the file)</span></label>
           {save && <label className="field"><span className="label">Name for it (optional)</span><input className="input" maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Acme offer" /></label>}
           {err && <p className="error" role="alert">{err}</p>}
