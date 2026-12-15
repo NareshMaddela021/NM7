@@ -128,7 +128,7 @@ def valid(c: dict[str, Any]) -> bool:
 
 
 def catalog() -> dict[str, dict[str, Any]]:
-    """The starter list (boards_companies.json) by id. Every entry is "proposed / unverified" until Admin acts."""
+    """The company list (boards_companies.json) by id: "approved" (verified), or "off" with an offReason."""
     return {c["id"]: c for c in _catalog()}
 
 
@@ -845,6 +845,7 @@ async def company_rows(db) -> list[dict[str, Any]]:
             "id": cid, "name": c["name"], "system": c["system"], "token": c["token"], "sector": c.get("sector") or "",
             "host": c.get("host") or "", "site": c.get("site") or "", "careersUrl": c.get("careersUrl") or "",
             "status": st, "blockedWhy": BLOCKS.get(why, "") if st == "blocked" else "",
+            "offWhy": c.get("offReason") or "" if st == "off" else "",
             "verified": bool(c.get("verified")) or bool(v.get("ok")), "verifiedAt": c.get("verifiedAt") or "",
             "robots": c.get("robots") or "", "jobs": counts.get(cid, 0),
             "lastError": lr.get("error") or "" if lr and not lr.get("ok") else "",

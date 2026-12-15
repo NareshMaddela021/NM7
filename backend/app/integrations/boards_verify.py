@@ -295,17 +295,33 @@ def build(cands: list[dict[str, Any]], result: dict[str, Any]) -> dict[str, Any]
         row.update({"sector": c["sector"], "careersUrl": careers_url(c), "status": "approved", "verified": True,
                     "verifiedAt": r["checkedAt"], "robots": r["robots"], "indiaJobsAtVerify": r.get("india", 0)})  # fmt: skip
         keep.append(row)
+    # A Workday tenant that only answered 429 (Workday's rate limit while it was checked): on the list, but Off with
+    # the reason, never Approved, until someone checks it again (owner's decision, 15 Dec)
+    for c in cands:
+        r = res.get(c["id"]) or {}
+        if c["system"] != "workday" or r.get("result") != "error" or r.get("status") != 429:
+            continue
+        if names.get(c["name"]) == "verified" or any(k["name"] == c["name"] for k in keep):
+            continue
+        why = f"rate limited during verify, {r['checkedAt']}; re-check later"
+        keep.append({"id": c["id"], "name": c["name"], "system": "workday", "token": c["token"], "host": c["host"],
+                     "site": c["site"], "sector": c["sector"], "careersUrl": careers_url(c), "status": "off",
+                     "offReason": why, "verified": False, "verifiedAt": "", "robots": r["robots"], "indiaJobsAtVerify": 0})  # fmt: skip
+        names[c["name"]] = "rate_limited"
     skipped: dict[str, int] = {}
     for _name, why in names.items():
-        if why != "verified":
+        if why not in ("verified", "rate_limited"):
             skipped[why] = skipped.get(why, 0) + 1
+    off = sum(1 for k in keep if k["status"] == "off")
     by_system: dict[str, int] = {}
     for k in keep:
         by_system[k["system"]] = by_system.get(k["system"], 0) + 1
     note = (f"PR CJ: company career-site boards checked on {result['checkedAt']} (GitHub Actions, career-boards-verify "
             f"workflow): robots.txt read for each host, the public JSON list read, India jobs found. Only those are "
-            f"here. Approved by the owner, all at once. Any company can be switched off in Admin, Integrations.")  # fmt: skip
+            f"here, Approved by the owner all at once; Workday tenants that only answered 429 are here Off, with the reason. "
+            f"Any company can be switched on or off in Admin, Integrations.")  # fmt: skip
     return {"note": note, "checkedAt": result["checkedAt"], "candidates": len(names), "bySystem": by_system,
+            "approved": len(keep) - off, "offRateLimited": off,
             "skippedCompanies": skipped, "companies": keep}  # fmt: skip
 
 

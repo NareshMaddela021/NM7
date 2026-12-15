@@ -211,14 +211,20 @@ def test_india_filter_and_bad_payloads():
     assert B.parse_workday(WD, {"jobPostings": [{"title": "x", "externalPath": "/job/../../etc"}]}) == []
 
 
-def test_company_list_is_verified_approved_and_never_a_job_board():
+def test_company_list_is_verified_approved_or_off_and_never_a_job_board():
     B._catalog.cache_clear()
     data = json.loads(B.DATA_FILE.read_text())
     raw = data["companies"]
     assert 150 <= len(raw) <= 300 and len({c["id"] for c in raw}) == len(raw)
     assert len({c["name"] for c in raw}) == len(raw)  # one board per company
-    assert all(c["status"] == "approved" and c["verified"] is True for c in raw)  # the owner approved the list at once
     assert all(B.valid(c) for c in raw) and len(B.catalog()) == len(raw)
+    approved = [c for c in raw if c["status"] == "approved"]
+    off = [c for c in raw if c["status"] == "off"]
+    assert len(approved) + len(off) == len(raw) and len(approved) >= len(off)
+    for c in off:  # Workday tenants that answered 429 while being verified: kept, but Off until re-checked
+        assert c["system"] == "workday" and c["verified"] is False
+        assert c["offReason"] == "rate limited during verify, 2026-12-15; re-check later"
+        assert c["robots"].startswith("2026-12-15") and " allowed for Nm7JobSources" in c["robots"]
     for c in raw:
         assert c["sector"] in (
             "it",
@@ -230,14 +236,16 @@ def test_company_list_is_verified_approved_and_never_a_job_board():
             "healthcare",
             "logistics",
         )
-        assert re.match(r"^\d{4}-\d{2}-\d{2}$", c["verifiedAt"]) and c["robots"].startswith(c["verifiedAt"])
-        assert " allowed for Nm7JobSources" in c["robots"]  # robots.txt allowed the list on the day it was checked
-        assert c["indiaJobsAtVerify"] >= 1
         method, url, _ = B.list_request(c)
         assert B.allowed_host(B.host_of(url)), url  # only the public API hosts, never a job board
         assert B.allowed_host(B.host_of(c["careersUrl"])) or B.host_of(c["careersUrl"]).startswith(
             ("job-boards.", "jobs.")
         )
+    for c in approved:  # the owner approved the verified list at once
+        assert c["verified"] is True and "offReason" not in c
+        assert re.match(r"^\d{4}-\d{2}-\d{2}$", c["verifiedAt"]) and c["robots"].startswith(c["verifiedAt"])
+        assert " allowed for Nm7JobSources" in c["robots"]  # robots.txt allowed the list on the day it was checked
+        assert c["indiaJobsAtVerify"] >= 1
     assert not B.allowed_host("www.naukri.com") and not B.allowed_host("evil.example.com")
     assert not B.allowed_host("www.linkedin.com") and not B.allowed_host("in.indeed.com")
 

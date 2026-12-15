@@ -106,6 +106,7 @@ export function CompanyList({ rows, systems, busy, onAction, onVerify }) {
                   <button type="button" className="btn btn-outline" disabled={busy} onClick={() => onVerify(c)} data-testid="int-admin-verify">Verify</button>
                 </span>
               </div>
+              {c.status === 'off' && c.offWhy && <span className="xs muted" data-testid="int-admin-offwhy">Off: {c.offWhy}</span>}
               {c.status === 'blocked' && c.blockedWhy && <span className="xs" style={{ color: 'var(--danger)' }} data-testid="int-admin-blocked">Blocked: {c.blockedWhy}</span>}
               <span className="row g12" style={{ flexWrap: 'wrap' }}>
                 {c.verify ? <VerifyText v={c.verify} /> : c.verifiedAt && <span className="xs muted">Checked {c.verifiedAt}</span>}

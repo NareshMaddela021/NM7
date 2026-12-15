@@ -324,7 +324,9 @@ def test_verify_tool_records_robots_and_keeps_only_verified_india_boards():
     assert res["smartrecruiters-gamma"]["result"] == "robots"
     assert not any("api.smartrecruiters.com/v1" in u for u in seen)  # robots.txt said no: the list is never asked
     assert "disallowed for Nm7JobSources" in res["smartrecruiters-gamma"]["robots"]
-    assert all(s <= V.WD_DELAY for s in sleeps) and sum(1 for u in seen if u.endswith("/robots.txt")) == 5  # once a host
+    assert (
+        all(s <= V.WD_DELAY for s in sleeps) and sum(1 for u in seen if u.endswith("/robots.txt")) == 5
+    )  # once a host
     out = V.build(cands, got)
     assert [c["id"] for c in out["companies"]] == ["greenhouse-acme", "workday-acme-external"]
     first = out["companies"][0]
@@ -411,3 +413,44 @@ def test_verify_counts_workday_india_by_its_filter_and_pauses_after_429():
     res = {r["id"]: r for r in got["results"]}
     assert res["workday-a-external"]["result"] == "error" and res["workday-b-careers"]["result"] == "verified"
     assert res["workday-b-careers"]["india"] == 5 and V.WD_PAUSE in sleeps
+
+
+def test_verify_build_keeps_workday_429_tenants_off_with_the_reason():
+    cands = V.read_candidates(
+        "greenhouse | acme | Acme | product\n"
+        "workday | slow | Slow Works | manufacturing | slow.wd3.myworkdayjobs.com | External\n"
+        "workday | acme | Acme | product | acme.wd1.myworkdayjobs.com | Careers   # Acme is verified elsewhere\n"
+        "workday | gone | Gone Co | retail | gone.wd1.myworkdayjobs.com | Jobs\n"
+    )
+    ok = "2026-12-15: robots.txt 200, rules read; /x allowed for Nm7JobSources"
+    result = {
+        "checkedAt": "2026-12-15",
+        "results": [
+            {"id": "greenhouse-acme", "result": "verified", "checkedAt": "2026-12-15", "robots": ok, "india": 4},
+            {"id": "workday-slow-external", "result": "error", "status": 429, "checkedAt": "2026-12-15", "robots": ok},
+            {"id": "workday-acme-careers", "result": "error", "status": 429, "checkedAt": "2026-12-15", "robots": ok},
+            {"id": "workday-gone-jobs", "result": "not_found", "status": 404, "checkedAt": "2026-12-15", "robots": ok},
+        ],
+    }
+    out = V.build(cands, result)
+    rows = {c["id"]: c for c in out["companies"]}
+    assert sorted(rows) == ["greenhouse-acme", "workday-slow-external"]  # Acme once, Gone skipped
+    slow = rows["workday-slow-external"]
+    assert slow["status"] == "off" and slow["verified"] is False
+    assert slow["offReason"] == "rate limited during verify, 2026-12-15; re-check later"
+    assert rows["greenhouse-acme"]["status"] == "approved"
+    assert out["approved"] == 1 and out["offRateLimited"] == 1 and out["skippedCompanies"] == {"not_found": 1}
+    assert all(B.valid(c) for c in out["companies"])
+
+
+async def test_a_list_entry_off_with_a_reason_seeds_off_and_shows_why(db, net, monkeypatch):
+    why = "rate limited during verify, 2026-12-15; re-check later"
+    slow = {**WD, "status": "off", "offReason": why, "verified": False}
+    monkeypatch.setattr(B, "catalog", lambda: {GH["id"]: GH, slow["id"]: slow})
+    await switch(db)
+    assert await B.seed(db) == 2
+    rows = {r["id"]: r for r in await B.company_rows(db)}
+    assert rows[WD["id"]]["status"] == "off" and rows[WD["id"]]["offWhy"] == why
+    assert rows[GH["id"]]["status"] == "approved" and rows[GH["id"]]["offWhy"] == ""
+    await B.run(db, limit=10)
+    assert not any("myworkdayjobs" in u for u in net.urls())  # off: never read
