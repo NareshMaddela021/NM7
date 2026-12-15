@@ -72,6 +72,16 @@ def with_employer(out: dict[str, Any], j: dict[str, Any], marks: dict[str, dict[
     return out
 
 
+BOARD_SYSTEMS = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "smartrecruiters": "SmartRecruiters",
+                 "workday": "Workday"}  # fmt: skip
+
+
+def board_source(pb: dict[str, Any]) -> dict[str, str]:
+    """The company and its hiring system for a job read from a company's career-site board."""
+    system = str(pb.get("system") or "")
+    return {"company": str(pb.get("name") or ""), "system": BOARD_SYSTEMS.get(system, system.title())}
+
+
 def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
     apply = j["apply"]
     out = {
@@ -89,6 +99,12 @@ def public_out(j: dict[str, Any], full: bool = False) -> dict[str, Any]:
         else j["company"],
         "fromCareersPage": j.get("source") == "collector",  # "Source: company careers page" + Request removal
         "companyKey": j.get("company_key") or "",  # a careers-page company's record (/api/job-companies/{key})
+        # PR CJ: read from the company's own career-site board: "From <Company> careers · Workday"
+        **(
+            {"careersSource": board_source(j["public_board"])}
+            if j.get("source") == "collector" and j.get("public_board")
+            else {}
+        ),
         "locations": j.get("locations") or [],
         "remote": bool(j.get("remote")),
         "workType": j["work_type"],

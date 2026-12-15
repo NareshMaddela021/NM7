@@ -541,7 +541,16 @@ async def source_gate(db) -> frozenset[str]:
     return frozenset(seek.get("collector_sources_off") or [])
 
 
-async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore, off: frozenset[str] = frozenset()) -> dict[str, Any]:
+async def handle(
+    db,
+    raw: Any,
+    dry: bool,
+    sem: asyncio.Semaphore,
+    off: frozenset[str] = frozenset(),
+    ct_scope: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """One job into the board. ct_scope (company career-site boards, PR CJ): the company + title fallback only finds a
+    job inside this filter (the same board, the same city), so a board job never overwrites another city's job."""
     try:
         j = CollectorJob.model_validate(raw)
     except ValidationError as e:
@@ -551,7 +560,7 @@ async def handle(db, raw: Any, dry: bool, sem: asyncio.Semaphore, off: frozenset
         return {**base, "result": "rejected", "reason": "source_off"}
     ukey, ckey = url_key(j.apply_url), ct_key(j.company, j.title)
     old = await db[JOBS].find_one({"source": "collector", "collector.url_key": ukey}) or await db[JOBS].find_one(
-        {"source": "collector", "collector.ct_key": ckey}
+        {"source": "collector", "collector.ct_key": ckey, **(ct_scope or {})}
     )
     if j.status == "closed":
         if old and old["status"] != "closed" and not dry:

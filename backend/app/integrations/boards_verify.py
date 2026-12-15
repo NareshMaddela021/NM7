@@ -41,6 +41,8 @@ from typing import Any
 from app.integrations import boards as B
 
 DELAY = 3.0
+WD_DELAY = 6.0  # Workday tenants are one company's servers: slower than one host, and
+WD_PAUSE = 90.0  # after a 429 there, a long pause before the next tenant (that tenant is left alone in this run)
 TIMEOUT = 30
 WORKERS = 12
 SECTORS = ("it", "finance", "consulting", "product", "manufacturing", "retail", "healthcare", "logistics")
@@ -99,8 +101,9 @@ def _open(req: urllib.request.Request, timeout: float) -> tuple[int, bytes, str]
 class Host:
     """One host's requests, in order: robots.txt once, DELAY between two requests, 403 / 429 stops the host."""
 
-    def __init__(self, host: str, opener=_open, sleep=time.sleep, clock=time.monotonic, gate: dict | None = None):
-        self.host, self.opener, self.sleep, self.clock = host, opener, sleep, clock
+    def __init__(self, host: str, opener=_open, sleep=time.sleep, clock=time.monotonic, gate: dict | None = None,
+                 delay: float = DELAY):  # fmt: skip
+        self.host, self.opener, self.sleep, self.clock, self.delay = host, opener, sleep, clock, delay
         self.gate = (
             gate if gate is not None else {"last": -1e9}
         )  # Workday tenants share one gate (one company's servers)
@@ -110,7 +113,7 @@ class Host:
         self.requests = 0
 
     def _req(self, url: str, body: Any = None) -> tuple[int | None, bytes, str, str]:
-        wait = DELAY - (self.clock() - self.gate["last"])
+        wait = self.delay - (self.clock() - self.gate["last"])
         if wait > 0:
             self.sleep(wait)
         self.gate["last"] = self.clock()
@@ -165,6 +168,8 @@ class Host:
         out["status"] = code
         if code in (403, 429):
             self.refused = True  # the site said no / slow down: left alone for the rest of the run
+            if code == 429 and c["system"] == "workday":
+                self.sleep(WD_PAUSE)  # and the other Workday tenants wait too
         if code in (401, 403):
             return {**out, "result": "sign_in"}
         if code == 429:
@@ -191,6 +196,12 @@ class Host:
         if not ok_shape(data):
             return {**out, "result": "not_found", "detail": "not a job list"}
         jobs = B.PARSERS[c["system"]](c, data)
+        if c["system"] == "workday":
+            n = india_by_filter(data)
+            if n is not None:  # the list's own India filter says how many (the reader uses the same filter)
+                total = int(data.get("total") or len(jobs))
+                out.update({"jobs": total, "india": n, "places": ["India (the list's own filter)"]})
+                return {**out, "result": "verified" if n else "no_india"}
         india = [j for j in jobs if B.in_india(j["location"])]
         maybe = [j for j in jobs if j.get("_maybe")]
         if not india and maybe and maybe[0].get("_detail"):  # Workday "2 Locations": the first one's page says where
@@ -206,6 +217,20 @@ class Host:
         )
         out.update({"jobs": total, "india": len(india), "places": sorted({j["location"] for j in india})[:3]})
         return {**out, "result": "verified" if india else "no_india"}
+
+
+def india_by_filter(data: dict[str, Any]) -> int | None:
+    """Jobs under a Workday list's India filter (country = India, else the location values naming India)."""
+    from app.jobs.sources.adapters import _facets
+
+    n = B.workday_india_count(data)
+    if n is not None:
+        return n
+    fac = B.workday_india_facet(data)
+    if not fac:
+        return None
+    (param, ids), *_ = fac.items()
+    return sum(int(v.get("count") or 0) for p, v in _facets(data) if p == param and v.get("id") in ids)
 
 
 def group_of(host: str) -> str:
@@ -227,7 +252,7 @@ def check_all(cands: list[dict[str, Any]], opener=_open, sleep=time.sleep, worke
         for c in by_host[group]:
             host = B.host_of(B.list_request(c)[1])
             if host not in hosts:
-                hosts[host] = Host(host, opener, sleep, gate=gate)
+                hosts[host] = Host(host, opener, sleep, gate=gate, delay=WD_DELAY if group == "workday" else DELAY)
             h = hosts[host]
             with lock:
                 if c["name"] in done:

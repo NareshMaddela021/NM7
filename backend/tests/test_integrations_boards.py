@@ -8,6 +8,7 @@ budget, retries and 403/429 back-off; the starter list; the "Job sources" card; 
 approve / turn off / verify, audit log, numbers)."""
 
 import json
+import re
 from pathlib import Path
 
 import httpx
@@ -34,8 +35,8 @@ GH = {
     "system": "greenhouse",
     "token": "acme",
     "careersUrl": "https://job-boards.greenhouse.io/acme",
-    "status": "proposed",
-    "verified": False,
+    "status": "approved",
+    "verified": True,
 }
 LV = {
     "id": "lever-acme",
@@ -43,8 +44,8 @@ LV = {
     "system": "lever",
     "token": "acme",
     "careersUrl": "https://jobs.lever.co/acme",
-    "status": "proposed",
-    "verified": False,
+    "status": "approved",
+    "verified": True,
 }
 AS = {
     "id": "ashby-acme",
@@ -52,8 +53,8 @@ AS = {
     "system": "ashby",
     "token": "acme",
     "careersUrl": "https://jobs.ashbyhq.com/acme",
-    "status": "proposed",
-    "verified": False,
+    "status": "approved",
+    "verified": True,
 }
 SR = {
     "id": "smartrecruiters-acme",
@@ -61,8 +62,8 @@ SR = {
     "system": "smartrecruiters",
     "token": "Acme",
     "careersUrl": "https://jobs.smartrecruiters.com/Acme",
-    "status": "proposed",
-    "verified": False,
+    "status": "approved",
+    "verified": True,
 }
 WD = {
     "id": "workday-acme",
@@ -72,8 +73,8 @@ WD = {
     "host": "acme.wd3.myworkdayjobs.com",
     "site": "External",
     "careersUrl": "https://acme.wd3.myworkdayjobs.com/External",
-    "status": "proposed",
-    "verified": False,
+    "status": "approved",
+    "verified": True,
 }
 ALL = [GH, LV, AS, SR, WD]
 
@@ -152,8 +153,11 @@ async def switch(db, on=True):
 
 
 async def approve(db, *companies):
-    for c in companies:
-        await db[BOARD_COMPANIES].update_one({"_id": c["id"]}, {"$set": {"status": "approved"}}, upsert=True)
+    """Only these are approved (the list seeds every company approved: the rest are turned off here)."""
+    ids = {c["id"] for c in companies}
+    for c in ALL:
+        status = "approved" if c["id"] in ids else "off"
+        await db[BOARD_COMPANIES].update_one({"_id": c["id"]}, {"$set": {"status": status}}, upsert=True)
 
 
 # ---------- the readers ----------
@@ -207,17 +211,35 @@ def test_india_filter_and_bad_payloads():
     assert B.parse_workday(WD, {"jobPostings": [{"title": "x", "externalPath": "/job/../../etc"}]}) == []
 
 
-def test_starter_list_is_proposed_and_unverified():
+def test_company_list_is_verified_approved_and_never_a_job_board():
     B._catalog.cache_clear()
-    raw = json.loads(B.DATA_FILE.read_text())["companies"]
-    assert len(raw) >= 300 and len({c["id"] for c in raw}) == len(raw)
-    assert all(c["status"] == "proposed" and c["verified"] is False for c in raw)
+    data = json.loads(B.DATA_FILE.read_text())
+    raw = data["companies"]
+    assert 150 <= len(raw) <= 300 and len({c["id"] for c in raw}) == len(raw)
+    assert len({c["name"] for c in raw}) == len(raw)  # one board per company
+    assert all(c["status"] == "approved" and c["verified"] is True for c in raw)  # the owner approved the list at once
     assert all(B.valid(c) for c in raw) and len(B.catalog()) == len(raw)
-    assert {c["system"] for c in raw} == set(B.SYSTEMS)
     for c in raw:
+        assert c["sector"] in (
+            "it",
+            "finance",
+            "consulting",
+            "product",
+            "manufacturing",
+            "retail",
+            "healthcare",
+            "logistics",
+        )
+        assert re.match(r"^\d{4}-\d{2}-\d{2}$", c["verifiedAt"]) and c["robots"].startswith(c["verifiedAt"])
+        assert " allowed for Nm7JobSources" in c["robots"]  # robots.txt allowed the list on the day it was checked
+        assert c["indiaJobsAtVerify"] >= 1
         method, url, _ = B.list_request(c)
         assert B.allowed_host(B.host_of(url)), url  # only the public API hosts, never a job board
+        assert B.allowed_host(B.host_of(c["careersUrl"])) or B.host_of(c["careersUrl"]).startswith(
+            ("job-boards.", "jobs.")
+        )
     assert not B.allowed_host("www.naukri.com") and not B.allowed_host("evil.example.com")
+    assert not B.allowed_host("www.linkedin.com") and not B.allowed_host("in.indeed.com")
 
 
 # ---------- reading into the intake ----------
@@ -344,7 +366,9 @@ async def test_budget_429_and_retries(db, net, monkeypatch):
     async with B.Polite(db) as http:
         assert (await http.fetch("GET", url))[2] == "refused"
         n = len(net.calls)
-        assert (await http.fetch("GET", url))[2] == "host_blocked" and len(net.calls) == n  # left alone this pass
+        assert (await http.fetch("GET", url))[2] == "host_blocked" and len(net.calls) == n  # left alone for the day
+    # the 429 left the host alone for the rest of the day (PR CJ); the retries are seen on the next day
+    await db[BOARD_ROBOTS].update_one({"_id": "api.ashbyhq.com"}, {"$unset": {"blocked_day": ""}})
     net.override[url] = [httpx.Response(503), httpx.Response(200, json={"jobs": []})]
     net.sleeps.clear()
     async with B.Polite(db) as http:
@@ -383,14 +407,20 @@ async def test_admin_page_approve_off_verify_audited(admin_client, db, net, monk
     assert r.status_code == 200, r.text
     d = r.json()
     assert {c["id"] for c in d["companies"]} == {c["id"] for c in ALL}
-    assert all(c["status"] == "proposed" and not c["verified"] for c in d["companies"])
+    assert all(c["status"] == "approved" and c["verified"] for c in d["companies"])  # seeded approved
     assert d["switches"] == {"addressOn": False, "boardsOn": False} and d["helper"]["v12Events7d"] is None
+    assert d["careerSites"]["on"] is False and d["careerSites"]["companies"] == 5
     r = await ops.post("/api/admin/integrations/companies/greenhouse-acme", json={"action": "approve"})
     assert r.status_code == 200 and r.json()["company"]["status"] == "approved"
     a = await db[AUDIT_LOG].find_one({"action": "integrations.board_approve"})
     assert a["target"] == "greenhouse-acme" and a["data"]["to"] == "approved"
     r = await ops.post("/api/admin/integrations/companies/greenhouse-acme", json={"action": "off"})
     assert r.json()["company"]["status"] == "off" and await db[AUDIT_LOG].find_one({"action": "integrations.board_off"})
+    a = await db[AUDIT_LOG].find_one({"action": "integrations.board_off"})
+    assert a["data"]["from"] == "approved" and a["data"]["to"] == "off" and a["actor_id"]
+    assert (
+        await ops.post("/api/admin/integrations/companies/greenhouse-acme", json={"action": "proposed"})
+    ).status_code == 422
     assert (await ops.post("/api/admin/integrations/companies/nope", json={"action": "approve"})).status_code == 404
     assert (
         await ops.post("/api/admin/integrations/companies/greenhouse-acme", json={"action": "delete"})

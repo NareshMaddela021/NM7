@@ -23,7 +23,10 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 150 # Workday tenants are read one after another, 6 s apart (it answers 429 sooner than others)
+    env:
+      # a push re-checks only these systems (empty: all); 15 Dec: Workday again, with its own India filter
+      PUSH_ONLY: workday
     defaults:
       run:
         working-directory: backend
@@ -39,7 +42,7 @@ jobs:
         run: |
           mkdir -p out
           uv run python -m app.integrations.boards_verify check --candidates app/integrations/boards_candidates.txt \
-            --out out/result.json --only "${{ inputs.only }}" | tee out/log.txt
+            --out out/result.json --only "${{ github.event_name == 'push' && env.PUSH_ONLY || inputs.only }}" | tee out/log.txt
           uv run python -m app.integrations.boards_verify build --candidates app/integrations/boards_candidates.txt \
             --result out/result.json --out out/boards_companies.json | tee -a "$GITHUB_STEP_SUMMARY"
       # the same answers as one line in the log (gzip + base64 after RESULT:), readable where artifacts are not

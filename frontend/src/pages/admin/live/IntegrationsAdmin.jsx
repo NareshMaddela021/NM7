@@ -1,8 +1,9 @@
 // Admin -> Integrations (step D): one page for everything on /me/integrations. The numbers (addresses turned on, mails
 // received and labelled, mails refused, own emails that bounced, Chrome helper use), new jobs per source per day, and
-// the public company job boards: the starter list of companies (every one "proposed / unverified" until an admin acts),
-// with Approve, Turn off and Verify. Only approved companies are read, and only while Admin -> Settings ->
-// Integrations has "public company job boards" on. Every change is audited on the server.
+// the company career sites (PR CJ): the verified list of companies (each board checked, robots.txt read, approved by the
+// owner at once), each Approved, Off or Blocked (the site said no: robots.txt, 403 / 429, a sign-in or a CAPTCHA page),
+// with its live jobs, last read and last error; Turn off, Approve and Verify. Only approved companies are read, and
+// only while Admin -> Settings -> Integrations has "public company job boards" on. Every change is audited on the server.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../../../components/ui';
@@ -11,7 +12,8 @@ import { Loading, http, useAction, useApi, when } from './common';
 
 const BASE = '/api/admin/integrations';
 const NUM = { textAlign: 'right', fontVariantNumeric: 'tabular-nums' };
-const STATUS = { proposed: ['Proposed', 'b-neutral'], approved: ['Approved', 'b-success'], off: ['Turned off', 'b-warning'] };
+const STATUS = { approved: ['Approved', 'b-success'], off: ['Off', 'b-warning'], blocked: ['Blocked', 'b-danger'] };
+const SECTORS = { it: 'IT', finance: 'Banking and finance', consulting: 'Consulting', product: 'Product', manufacturing: 'Manufacturing', retail: 'Retail', healthcare: 'Healthcare', logistics: 'Logistics' };
 const SOURCE = { collector: 'Job collector', admin: 'Added in Admin', bulk: 'Bulk import', company: 'Company accounts' };
 export const sourceLabel = (k, systems = {}) => (k.startsWith('board_') ? `${systems[k.slice(6)] || k.slice(6)} (company boards)` : SOURCE[k] || k);
 const n = (v) => Number(v || 0).toLocaleString('en-IN');
@@ -62,12 +64,13 @@ export function CompanyList({ rows, systems, busy, onAction, onVerify }) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
   const [system, setSystem] = useState('');
+  const [sector, setSector] = useState('');
   const [shown, setShown] = useState(PAGE);
-  const list = useMemo(() => rows.filter((c) => (!status || c.status === status) && (!system || c.system === system)
-    && (!q.trim() || `${c.name} ${c.token}`.toLowerCase().includes(q.trim().toLowerCase()))), [rows, q, status, system]);
+  const list = useMemo(() => rows.filter((c) => (!status || c.status === status) && (!system || c.system === system) && (!sector || c.sector === sector)
+    && (!q.trim() || `${c.name} ${c.token}`.toLowerCase().includes(q.trim().toLowerCase()))), [rows, q, status, system, sector]);
   return (
     <div className="stack g12" data-testid="int-admin-companies">
-      <span className="xs muted">The starter list was written without opening the sites: every token is unverified. Press Verify before you approve a company. Only approved companies are read, India jobs only.</span>
+      <span className="xs muted">Every company here was checked: its public job list answered, robots.txt allowed it, and it had jobs in India. The owner approved the whole list. Only approved companies are read, once a day, India jobs only. Blocked means the site itself said no; it is tried again the next day and never worked around.</span>
       <div className="row g8" style={{ flexWrap: 'wrap' }}>
         <label className="sr-only" htmlFor="ia-q">Search companies</label>
         <input id="ia-q" className="input" style={{ flex: '1 1 200px' }} placeholder="Search companies" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} />
@@ -79,30 +82,38 @@ export function CompanyList({ rows, systems, busy, onAction, onVerify }) {
         <select id="ia-system" className="input" style={{ flex: '0 1 180px' }} value={system} onChange={(e) => setSystem(e.target.value)}>
           <option value="">Every system</option>{Object.entries(systems).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
+        <label className="sr-only" htmlFor="ia-sector">Sector</label>
+        <select id="ia-sector" className="input" style={{ flex: '0 1 180px' }} value={sector} onChange={(e) => setSector(e.target.value)}>
+          <option value="">Every sector</option>{Object.entries(SECTORS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
       </div>
       <span className="xs muted" data-testid="int-admin-company-count">{list.length} of {rows.length} companies</span>
       <ul className="stack g8" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {list.slice(0, shown).map((c) => {
-          const [label, badge] = STATUS[c.status] || STATUS.proposed;
+          const [label, badge] = STATUS[c.status] || STATUS.approved;
           return (
             <li key={c.id} className="card stack g4" style={{ padding: 12 }} data-testid="int-admin-company">
               <div className="row between g8" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
                 <span className="row g8" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
                   <strong className="small">{c.name}</strong>
                   <span className={`badge ${badge}`}>{label}</span>
-                  <span className="xs muted">{systems[c.system] || c.system} · {c.system === 'workday' ? `${c.host} / ${c.site}` : c.token}</span>
+                  <span className="xs muted">{systems[c.system] || c.system} · {c.system === 'workday' ? `${c.host} / ${c.site}` : c.token}{c.sector ? ` · ${SECTORS[c.sector] || c.sector}` : ''}</span>
+                  <span className="xs" data-testid="int-admin-jobs">{n(c.jobs)} live jobs</span>
                 </span>
                 <span className="row g8" style={{ flexWrap: 'wrap' }}>
-                  {c.status !== 'approved' && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => onAction(c, 'approve')} data-testid="int-admin-approve">Approve</button>}
-                  {c.status === 'approved' && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => onAction(c, 'off')} data-testid="int-admin-off">Turn off</button>}
+                  {c.status === 'off' && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => onAction(c, 'approve')} data-testid="int-admin-approve">Approve</button>}
+                  {c.status !== 'off' && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => onAction(c, 'off')} data-testid="int-admin-off">Turn off</button>}
                   <button type="button" className="btn btn-outline" disabled={busy} onClick={() => onVerify(c)} data-testid="int-admin-verify">Verify</button>
                 </span>
               </div>
+              {c.status === 'blocked' && c.blockedWhy && <span className="xs" style={{ color: 'var(--danger)' }} data-testid="int-admin-blocked">Blocked: {c.blockedWhy}</span>}
               <span className="row g12" style={{ flexWrap: 'wrap' }}>
-                <VerifyText v={c.verify} />
-                {c.lastRead && <span className="xs muted">Last read {when(c.lastRead.at)}: {c.lastRead.ok ? `${c.lastRead.found} jobs, ${c.lastRead.india} in India, ${c.lastRead.created} new` : `failed (${c.lastRead.error})`}</span>}
+                {c.verify ? <VerifyText v={c.verify} /> : c.verifiedAt && <span className="xs muted">Checked {c.verifiedAt}</span>}
+                <span className="xs muted" data-testid="int-admin-lastread">{c.lastRead ? `Last read ${when(c.lastRead.at)}: ${c.lastRead.ok ? `${c.lastRead.found} jobs, ${c.lastRead.india} in India, ${c.lastRead.created} new, ${c.lastRead.duplicate || 0} already on nm7` : 'failed'}` : 'Not read yet'}</span>
+                {c.lastError && <span className="xs" style={{ color: 'var(--danger)' }} data-testid="int-admin-error">Last error: {c.lastError}</span>}
                 {c.careersUrl && <a className="xs" href={c.careersUrl} target="_blank" rel="noreferrer noopener">Careers page</a>}
               </span>
+              {c.robots && <span className="xs muted">robots.txt: {c.robots}</span>}
             </li>
           );
         })}
@@ -122,6 +133,7 @@ export function LiveIntegrations() {
   const swap = (c) => setRows(companies.map((x) => (x.id === c.id ? c : x)));
   const onAction = (c, action) => run(async () => swap((await http(`${BASE}/companies/${encodeURIComponent(c.id)}`, { method: 'POST', body: { action } })).company),
     action === 'approve' ? `${c.name} approved` : `${c.name} turned off`);
+  const cs = data?.careerSites;
   const onVerify = (c) => run(async () => {
     const got = (await http(`${BASE}/companies/${encodeURIComponent(c.id)}/verify`, { method: 'POST' })).company;
     swap(got);
@@ -138,11 +150,12 @@ export function LiveIntegrations() {
             <strong>New jobs per source per day</strong>
             <JobsPerDay rows={d.jobsPerDay} systems={d.boards.systems} />
           </section>
-          <section className="card stack g12" style={{ padding: 16 }} aria-label="Public company job boards">
+          <section className="card stack g12" style={{ padding: 16 }} aria-label="Company career sites">
             <div className="row between g8" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
-              <strong>Public company job boards</strong>
+              <strong>Company career sites</strong>
               <button type="button" className="btn btn-outline" disabled={busy || !d.switches.boardsOn} onClick={readNow} data-testid="int-admin-run">Read now</button>
             </div>
+            {cs && <span className="small" data-testid="int-admin-today">Today: {n(cs.read)} companies read, {n(cs.newJobs)} new jobs, {n(cs.failed)} failed, {n(cs.blocked)} blocked.</span>}
             <span className="small" data-testid="int-admin-switch">
               {d.switches.boardsOn ? 'On: approved companies are read once a day.' : 'Off: nothing is read.'} Change it in <Link to="/admin/settings#set-integrations">Settings, Integrations</Link>.
             </span>
