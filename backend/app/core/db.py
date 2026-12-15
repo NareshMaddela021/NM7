@@ -145,6 +145,14 @@ HELPER_MISSES = "auto_helper_misses"  # opt-in, anonymous: labels the helper cou
 AUTO_LINK_USES = "auto_link_uses"
 HELPER_STATS = "auto_helper_stats"  # _id = IST day: fills, fields filled / on the page, smart answers (counts only)
 SITE_SECRETS = "integration_site_secrets"  # _id = user id: the saved password for job sites (encrypted), sites used
+# Auto Apply v2 phase A: the "Always ask me" answers saved once in the Job Profile (experience, current and expected
+# CTC, notice period, relocation, work authorisation). _id = user id. Never guessed, always shown for confirmation.
+ALWAYS_ASK = "always_ask_answers"
+# Auto Apply v2 phase B: one row per prepared job the candidate reviewed ("Ready to send"): the answers they checked,
+# the resume they chose, the "Everything above is true about me" tick and, once locked in, what goes to the helper.
+SEND_REVIEWS = "auto_send_reviews"
+# Phase B: the optional screenshot the Chrome helper took of the filled company form (consented, kept 180 days)
+RECEIPT_SHOTS = "auto_receipt_shots"
 CWS_REVIEWER = "cws_reviewer"  # _id "account": the Chrome Web Store reviewer's password, encrypted (Admin only)
 TALENT_POOL = "talent_pool"  # a company's saved applicants (company_id, user_id), kept as long as the application
 JOB_COMPANIES = "job_companies"  # companies behind the careers-page jobs: one per name (app/jobs/companies.py)
@@ -449,6 +457,9 @@ COLLECTIONS = (
     HELPER_MISSES,
     HELPER_STATS,
     SITE_SECRETS,
+    ALWAYS_ASK,
+    SEND_REVIEWS,
+    RECEIPT_SHOTS,
     AUTO_LINK_USES,
     CWS_REVIEWER,
     HIRE_PROFILES,
@@ -740,6 +751,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     AUTO_ALIASES: [IndexModel("user_id", unique=True)],
     SITE_SECRETS: [IndexModel("used_at")],  # retention: deleted after a year without use
+    ALWAYS_ASK: [IndexModel("user_id"), IndexModel("updated_at")],
+    SEND_REVIEWS: [IndexModel([("user_id", 1), ("updated_at", -1)]), IndexModel("updated_at")],
+    RECEIPT_SHOTS: [IndexModel([("user_id", 1), ("item_id", 1)]), IndexModel("created_at")],
     AUTO_MAIL: [
         # one first email and one follow-up per (candidate, job), ever
         IndexModel([("user_id", ASCENDING), ("job_id", ASCENDING), ("kind", ASCENDING)], unique=True),

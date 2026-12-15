@@ -287,9 +287,9 @@ function accountBlock(tab, host) {
     let creds = null;
     try {
       creds = await send({ type: 'site-password', host });
-      const noAddress = !creds.address;
+      const noEmail = !creds.email;
       await inject(tab.id, CFG.accountFiles);
-      const res = await run(tab.id, (c) => globalThis.Nm7Account && globalThis.Nm7Account.fill(c), [{ email: creds.address, password: creds.password }]);
+      const res = await run(tab.id, (c) => globalThis.Nm7Account && globalThis.Nm7Account.fill(c), [{ email: creds.email, password: creds.password }]);
       creds = null;
       const sum = res.filter((r) => !r.unsupported).reduce((a, r) => ({ email: a.email + (r.email || 0), password: a.password + (r.password || 0), fields: a.fields + (r.fields || 0) }), { email: 0, password: 0, fields: 0 });
       if (!sum.email && !sum.password) {
@@ -297,10 +297,10 @@ function accountBlock(tab, host) {
         return;
       }
       const parts = [];
-      if (sum.email) parts.push('your Nm7 application address');
+      if (sum.email) parts.push('your email');
       if (sum.password) parts.push('your saved password');
       msg.className = 'small ok';
-      msg.textContent = `Filled ${parts.join(' and ')}. Check them, then press the site’s own button yourself.${noAddress ? ' Your Nm7 application address is off, so the email box was left for you.' : ''}`;
+      msg.textContent = `Filled ${parts.join(' and ')}. Check them, then press the site’s own button yourself.${noEmail ? ' No email came from Nm7, so the email box was left for you.' : ''}`;
       send({ type: 'site-used', host }).catch(() => {});
     } catch (x) {
       msg.className = 'small warn';
@@ -311,8 +311,8 @@ function accountBlock(tab, host) {
     }
   } } }, 'Fill email and password');
   return el('div', { class: 'stack', 'data-testid': 'account' },
-    el('p', { class: 'small' }, el('strong', {}, 'Company account page? '), 'The helper can fill your Nm7 application address and your saved password for company job sites.'),
-    el('p', { class: 'small muted' }, 'This is not your Naukri, LinkedIn or email password. Unlock it on nm7.si first. The helper never presses Sign in or Create account, never ticks a box and never types a code.'),
+    el('p', { class: 'small' }, el('strong', {}, 'Company account page? '), 'The helper can fill the email and the password you set for company job sites on Nm7.'),
+    el('p', { class: 'small muted' }, 'This is not your Naukri, LinkedIn or email password. Unlock it on nm7.si first. The helper never presses Sign in, Create account or any other button, never ticks a box and never types a code: you do that yourself.'),
     el('div', { class: 'row' }, b), open, msg);
 }
 

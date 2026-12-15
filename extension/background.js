@@ -169,7 +169,8 @@ async function handle(msg, sender) {
         if (e.code === 'scope') throw new Error('Sign this browser out of Nm7 and connect it again with a new code, then try again.');
         throw e;
       }
-      return { address: String(got.address || ''), password: String(got.password || '') };
+      // the email the person chose on nm7.si (their account email, or their Nm7 application address)
+      return { email: String(got.email || got.address || ''), password: String(got.password || '') };
     }
     case 'site-used': {
       // the host only, after a fill that typed something, for "Sites used" on Nm7
