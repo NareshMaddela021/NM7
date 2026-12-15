@@ -70,7 +70,7 @@ def read_candidates(text: str) -> list[dict[str, Any]]:
                 continue
             c["host"], c["site"] = parts[4], parts[5]
         c["id"] = f"{system}-{slug(token)}" + (f"-{slug(c['site'])}" if system == "workday" else "")
-        if B.valid(c) and sector in SECTORS:
+        if B.valid(c) and sector in SECTORS and c["id"] not in {x["id"] for x in out}:
             out.append(c)
     return out
 
@@ -99,19 +99,21 @@ def _open(req: urllib.request.Request, timeout: float) -> tuple[int, bytes, str]
 class Host:
     """One host's requests, in order: robots.txt once, DELAY between two requests, 403 / 429 stops the host."""
 
-    def __init__(self, host: str, opener=_open, sleep=time.sleep, clock=time.monotonic):
+    def __init__(self, host: str, opener=_open, sleep=time.sleep, clock=time.monotonic, gate: dict | None = None):
         self.host, self.opener, self.sleep, self.clock = host, opener, sleep, clock
-        self.last = -1e9
+        self.gate = (
+            gate if gate is not None else {"last": -1e9}
+        )  # Workday tenants share one gate (one company's servers)
         self.refused = False
         self.rp: urllib.robotparser.RobotFileParser | None = None
         self.robots: dict[str, Any] | None = None
         self.requests = 0
 
     def _req(self, url: str, body: Any = None) -> tuple[int | None, bytes, str, str]:
-        wait = DELAY - (self.clock() - self.last)
+        wait = DELAY - (self.clock() - self.gate["last"])
         if wait > 0:
             self.sleep(wait)
-        self.last = self.clock()
+        self.gate["last"] = self.clock()
         self.requests += 1
         headers = {"User-Agent": B.UA, "Accept": "application/json"}
         data = None
@@ -124,6 +126,8 @@ class Host:
             return code, raw, ctype, ""
         except urllib.error.HTTPError as e:
             return e.code, b"", "", ""
+        except TimeoutError:
+            return None, b"", "", "timeout"
         except (OSError, ValueError) as e:
             return None, b"", "", type(e).__name__
 
@@ -148,6 +152,7 @@ class Host:
     def check(self, c: dict[str, Any]) -> dict[str, Any]:
         robots = self.robots_check()
         method, url, body = B.list_request(c)
+        url = url.replace("?content=true", "")  # Greenhouse: the list without the long descriptions is enough here
         path = re.sub(r"^https://[^/]+", "", url)
         allowed = bool(self.rp) and self.rp.can_fetch(B.UA, url)
         note = f"{robots['checkedAt']}: {robots['note']}; {path.split('?')[0]} {'allowed' if allowed else 'disallowed'} for {B.UA.split('/')[0]}"
@@ -203,18 +208,27 @@ class Host:
         return {**out, "result": "verified" if india else "no_india"}
 
 
+def group_of(host: str) -> str:
+    """Hosts read one after the other: every Workday tenant is on Workday's own servers, so they are one group."""
+    return "workday" if re.search(r"\.myworkday(jobs|site)\.com$", host) else host
+
+
 def check_all(cands: list[dict[str, Any]], opener=_open, sleep=time.sleep, workers: int = WORKERS) -> dict[str, Any]:
     by_host: dict[str, list[dict[str, Any]]] = {}
     for c in cands:
-        by_host.setdefault(B.host_of(B.list_request(c)[1]), []).append(c)
+        by_host.setdefault(group_of(B.host_of(B.list_request(c)[1])), []).append(c)
     done: set[str] = set()  # company names already verified at one address
     lock = threading.Lock()
     results: dict[str, dict[str, Any]] = {}
     hosts: dict[str, Host] = {}
 
-    def run_host(host: str) -> None:
-        h = hosts[host] = Host(host, opener, sleep)
-        for c in by_host[host]:
+    def run_host(group: str) -> None:
+        gate = {"last": -1e9}
+        for c in by_host[group]:
+            host = B.host_of(B.list_request(c)[1])
+            if host not in hosts:
+                hosts[host] = Host(host, opener, sleep, gate=gate)
+            h = hosts[host]
             with lock:
                 if c["name"] in done:
                     results[c["id"]] = {"id": c["id"], "result": "skipped", "detail": "another address verified"}
@@ -227,7 +241,9 @@ def check_all(cands: list[dict[str, Any]], opener=_open, sleep=time.sleep, worke
                 results[c["id"]] = r
                 if r["result"] == "verified":
                     done.add(c["name"])
-            print(f"{c['id']}: {r['result']} {r.get('india', '')}", flush=True)
+            print(
+                f"{c['id']}: {r['result']} {r.get('india', '')} {r.get('status', '')} {r.get('detail', '')}", flush=True
+            )
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         list(pool.map(run_host, sorted(by_host, key=lambda h: -len(by_host[h]))))

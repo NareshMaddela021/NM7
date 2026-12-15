@@ -42,6 +42,10 @@ jobs:
             --out out/result.json --only "${{ inputs.only }}" | tee out/log.txt
           uv run python -m app.integrations.boards_verify build --candidates app/integrations/boards_candidates.txt \
             --result out/result.json --out out/boards_companies.json | tee -a "$GITHUB_STEP_SUMMARY"
+      # the same answers as one line in the log (gzip + base64 after RESULT:), readable where artifacts are not
+      - name: Print the answers
+        if: always()
+        run: echo "RESULT:$(gzip -c out/result.json | base64 -w0)"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
