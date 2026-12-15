@@ -171,6 +171,20 @@ function FreshBySource({ fresh }) {
   );
 }
 
+/** Company career sites (PR CJ): new jobs from the companies' own boards today, companies whose read failed, blocked ones. */
+export function CareerSites({ cs }) {
+  if (!cs) return null;
+  return (
+    <div className="stack g6" data-testid="dr-career-sites">
+      <div className="dr-section-h"><h3 className="dr-h3">Company career sites</h3><Link to="/admin/integrations" className="small">Open Integrations</Link></div>
+      {!cs.on && <span className="small muted">Off: nothing is read until Admin, Settings, Integrations has the company job boards switch on.</span>}
+      <span className="small">{num(cs.newJobs)} new jobs today from {num(cs.read)} companies read ({num(cs.companies)} on the list). {num(cs.failed)} failed, {num(cs.blocked)} blocked.</span>
+      {cs.failedList.length > 0 && <span className="xs">Failed today: {cs.failedList.map((x) => `${x.name} (${x.error})`).join(', ')}</span>}
+      {cs.blockedList.length > 0 && <span className="xs">Blocked: {cs.blockedList.map((x) => `${x.name} (${x.why})`).join(', ')}</span>}
+    </div>
+  );
+}
+
 const MSTATE = { met: ['mchip-ok', 'Met'], miss: ['mchip-bad', 'Not met'], none: ['mchip-neutral', 'No data yet'] };
 const LEVELS = ['L0', 'L1', 'L2', 'L3', 'L4'];
 
@@ -231,6 +245,7 @@ function Report({ d, toast }) {
           <Bars title="New jobs by experience" rows={(col.byBand || []).map((r) => [bandWord(r.name), r.n])} empty="No new jobs today." />
         </div>
         <FreshBySource fresh={d.freshBySource} />
+        <CareerSites cs={d.careerSites} />
         {col.linkCheck && (col.linkCheck.checked > 0 || col.linkCheck.closed > 0) && (
           <span className="small muted" data-testid="dr-linkcheck">Link check: {num(col.linkCheck.checked)} links checked, {num(col.linkCheck.dead)} dead, {num(col.linkCheck.closed)} jobs closed.</span>
         )}

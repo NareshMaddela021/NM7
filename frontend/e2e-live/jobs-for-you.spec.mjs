@@ -41,7 +41,7 @@ for (const [label, opts] of SIZES) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(opts.viewport.width);
 
       await card.getByTestId('jfy-cta').click();
-      await expect(page).toHaveURL(/\/jobs\?sort=match/);
+      await expect(page).toHaveURL(/\/me\/find-jobs\?sort=match$/); // PR G: signed in, the job search opens inside the dashboard
       await expect(page.getByLabel('Sort')).toHaveValue('match');
       await page.goto('/me');
       await card.getByTestId('jfy-saved').click();
