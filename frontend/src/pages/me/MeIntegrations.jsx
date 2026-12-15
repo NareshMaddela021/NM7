@@ -1,6 +1,6 @@
 // Integrations (/me/integrations): the things a job seeker connects to Nm7, one card each, and the hard rules in plain
 // words. The API (GET /api/me/integrations) lists the cards in order with a status: "soon" (Coming soon, no buttons),
-// "off" or "on". Each live card has its own component in CARD_REGISTRY; a key without one (or any "soon" card) is
+// "off" or "on" ("unavailable": the login card's calm "Not available yet" while the server key is missing). Each live card has its own component in CARD_REGISTRY; a key without one (or any "soon" card) is
 // drawn by SoonCard. A later step adds a card by adding it to the API's list and, when it goes live, one entry here.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -20,7 +20,7 @@ import { SmartReplyCard } from './SmartReply';
 /** What the page shows before the API answers, and in preview builds without an API: every card "Coming soon". */
 export const DEFAULT_CARDS = [
   { key: 'address', title: 'Nm7 application address', line: 'Your own address for company job sites. Their mails come to Nm7 and to your email.' },
-  { key: 'site_password', title: 'Saved password for company job sites', line: 'One password for company job sites, kept locked and only for you to use.' },
+  { key: 'site_password', title: 'Your login for company job sites', line: 'One email and one password you choose for company job sites, kept locked and only for you to use.' },
   { key: 'chrome_helper', title: 'Chrome helper', line: 'The Nm7 Apply helper fills forms on your screen. You check and press Submit.' },
   { key: 'platforms', title: 'Job platforms', line: 'Naukri, Foundit, Hirist, IIMjobs, Instahyre: paste a job, get an apply kit, track it.' },
   { key: 'sources', title: 'Job sources', line: 'Choose where Nm7 looks for jobs for you.' },
@@ -35,7 +35,7 @@ export const RULES = {
     'Checks mails to that address for spam, sorts them and forwards them to your own email.',
     'Shows "verify your email" mails with the link, so you can open it yourself.',
     'Fills forms and prepares applications only when you ask, for you to check.',
-    'Keeps one password for company job sites, locked, only if you make one. You confirm it is you before it is shown.',
+    'Keeps one password you choose for company job sites, locked, only if you set one. You confirm it is you before it is shown, changed or deleted.',
     'Fills your resume from a LinkedIn PDF, a Naukri file or your public GitHub, only the changes you tick.',
     'Drafts a reply to a company that wrote to you. You edit it and tap Send.',
   ],

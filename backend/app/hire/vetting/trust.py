@@ -550,8 +550,10 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     from app.college import testhall as college_test_hall
     from app.contests import record as contest_record
     from app.contests import service as contests
+    from app.integrations import site_password
     from app.orgs import coord as org_coord
     from app.prep import service as prep_packs
+    from app.profile import always_ask
     from app.seek import points, roadmap_proofs
     from app.seek.essay import router as essays
     from app.social import friends as social_friends
@@ -645,6 +647,10 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         # added with "Add to Auto Apply", source "candidate"), with why one didn't go out
         "savedJobs": [_clean(x, ("_id", "user_id")) async for x in db[SAVED_JOBS].find({"user_id": uid})],
         "autoApplyItems": [_clean(x, ("user_id",)) async for x in db[AUTO_ITEMS].find({"user_id": uid})],
+        # Auto Apply v2 phase A: "Your login for company job sites" (that a password is set, never the password) and
+        # the "Always ask me" answers (experience, CTC, notice period, relocation, work authorisation)
+        "companySiteLogin": await site_password.export(db, uid),
+        "alwaysAskAnswers": await always_ask.export(db, uid),
     }
 
 

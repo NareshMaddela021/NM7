@@ -35,7 +35,7 @@ router.include_router(profile_import.router)  # step E2 (I10): Profile import
 # ruff: noqa: E501
 CARDS: list[tuple[str, str, str]] = [
     ("address", "Nm7 application address", "Your own address for company job sites. Their mails come to Nm7 and to your email."),
-    ("site_password", "Saved password for company job sites", "One password for company job sites, kept locked and only for you to use."),
+    ("site_password", "Your login for company job sites", "One email and one password you choose for company job sites, kept locked and only for you to use."),
     ("chrome_helper", "Chrome helper", "The Nm7 Apply helper fills forms on your screen. You check and press Submit."),
     ("platforms", "Job platforms", "Naukri, Foundit, Hirist, IIMjobs, Instahyre: paste a job, get an apply kit, track it."),
     ("sources", "Job sources", "Choose where Nm7 looks for jobs for you."),

@@ -1,7 +1,9 @@
-// Integrations step B: the "Saved password" card (one password for company job sites, kept locked) and the "Chrome
-// helper" card (is the Nm7 Apply helper connected, and which version). Each card does its own calls and hands the
-// page's new card list back through onCards. The saved password is never part of the page's data: it is fetched only
-// after "Confirm it is you" (POST .../unlock, then .../reveal), shown for one minute, and never kept in the browser.
+// Integrations step B (Auto Apply v2 phase A): the "Your login for company job sites" card (your email, or your Nm7
+// application address, and one password you choose, kept locked) and the "Chrome helper" card (is the Nm7 Apply
+// helper connected, and which version). Each card does its own calls and hands the page's new card list back through
+// onCards. The saved password is never part of the page's data: it is fetched only after "Confirm it is you" (POST
+// .../unlock, then .../reveal), shown for one minute, and never kept in the browser. Changing the email or the password
+// and deleting also need that fresh check. Without the server key the card only says "Not available yet".
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../../components/ui';
@@ -13,45 +15,72 @@ const API = '/api/me/integrations/site-password';
 const SHOW_FOR_MS = 60_000;
 const fmtDay = (ms) => (ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
-export const NOT_THAT = 'This is not your Naukri, LinkedIn or email password. Use it only on company job sites, with your Nm7 application address.';
+export const NOT_THAT = 'This is not your Naukri, LinkedIn or email password. Use it only on company job sites.';
+export const DONT_REUSE = 'Choose a new password just for company job sites. Do not reuse your Gmail, bank or Nm7 password: if one company site is ever hacked, your other accounts stay safe.';
 
-/** Off: what it is, the consent tick, and "make one for me" or "I will set my own". */
+/** Why a password can't be saved ('' = fine). The same rules as the server, which checks again (and that it is not
+ *  your Nm7 password). */
+export function pwIssue(pw, again, min = 8) {
+  if (!pw) return '';
+  if (pw.length < min) return `Use at least ${min} characters.`;
+  if (pw !== pw.trim()) return 'Remove the spaces at the start or end.';
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use letters and at least one number.';
+  if (again && pw !== again) return 'The two passwords don’t match.';
+  return '';
+}
+
+/** Which email goes with the password: your account email (the default), or your Nm7 application address. */
+function EmailChoice({ c, value, onChange, name }) {
+  return (
+    <div className="stack g4" role="radiogroup" aria-label="Email for company job sites" data-testid="int-sp-email-choice">
+      <span className="small">Email for company job sites</span>
+      <label className="row g8 small" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <input type="radio" name={name} checked={value === 'account'} onChange={() => onChange('account')} data-testid="int-sp-email-account" />
+        <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>My account email{c.accountEmail ? ` (${c.accountEmail})` : ''}</span>
+      </label>
+      <label className="row g8 small" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <input type="radio" name={name} checked={value === 'address'} disabled={!c.addressEmail} onChange={() => onChange('address')} data-testid="int-sp-email-address" />
+        <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{c.addressEmail ? `My Nm7 application address (${c.addressEmail})` : 'My Nm7 application address (turn it on above to use it)'}</span>
+      </label>
+    </div>
+  );
+}
+
+/** Set (or change) the password: the email, the password typed twice, the warning, the consent tick the first time. */
 function SaveForm({ c, busy, run, replacing, onDone }) {
   const [agree, setAgree] = useState(false);
-  const [mode, setMode] = useState('generate');
+  const [choice, setChoice] = useState(c.emailChoice || 'account');
   const [pw, setPw] = useState('');
   const [again, setAgain] = useState('');
-  const needConsent = !replacing;
+  const needConsent = !replacing || !!c.consentNeeded; // the first time, or when the consent words changed
+  const min = c.minLength || 8;
+  const why = pwIssue(pw, again, min);
   const save = async () => {
-    const ok = await run(API, { method: 'POST', body: { consent: needConsent ? agree : true, mode, password: mode === 'set' ? pw : '', passwordConfirm: mode === 'set' ? again : '' } },
-      mode === 'set' ? 'Your password is saved' : 'A strong password is saved');
-    if (ok) { setPw(''); setAgain(''); if (onDone) onDone(); }
+    const ok = await run(API, { method: 'POST', body: { consent: needConsent ? agree : true, emailChoice: choice, password: pw, passwordConfirm: again } },
+      replacing ? 'Your new password is saved' : 'Your login is saved');
+    setPw(''); setAgain('');
+    if (ok && onDone) onDone();
   };
   return (
     <div className="stack g8" data-testid="int-sp-form">
-      <div className="row g12" style={{ flexWrap: 'wrap' }} role="radiogroup" aria-label="How to make it">
-        <label className="row g8 small"><input type="radio" name="sp-mode" checked={mode === 'generate'} onChange={() => setMode('generate')} data-testid="int-sp-mode-generate" />Make a strong one for me</label>
-        <label className="row g8 small"><input type="radio" name="sp-mode" checked={mode === 'set'} onChange={() => setMode('set')} data-testid="int-sp-mode-set" />I will set my own</label>
-      </div>
-      {mode === 'set' && (
-        <div className="stack g8">
-          <label className="stack g4 small">New password for company job sites
-            <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} minLength={c.minLength || 10} maxLength={64} data-testid="int-sp-new" />
-          </label>
-          <label className="stack g4 small">Type it again
-            <input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} maxLength={64} data-testid="int-sp-again" />
-          </label>
-          <span className="xs muted">At least {c.minLength || 10} characters, with letters and a number. Not your Nm7 password.</span>
-        </div>
-      )}
+      {!replacing && <EmailChoice c={c} value={choice} onChange={setChoice} name="sp-email-new" />}
+      <p className="small" style={{ margin: 0 }} data-testid="int-sp-dont-reuse"><strong>{DONT_REUSE}</strong></p>
+      <label className="stack g4 small">{replacing ? 'New password for company job sites' : 'Password for company job sites'}
+        <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} minLength={min} maxLength={c.maxLength || 64} data-testid="int-sp-new" />
+      </label>
+      <label className="stack g4 small">Type it again
+        <input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} maxLength={c.maxLength || 64} data-testid="int-sp-again" />
+      </label>
+      <span className="xs muted">At least {min} characters, with letters and a number. Not your Nm7 password.</span>
+      {why && <span className="xs" role="alert" style={{ color: 'var(--danger)' }} data-testid="int-sp-issue">{why}</span>}
       {needConsent && (
         <label className="row g8" style={{ alignItems: 'flex-start' }}>
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} data-testid="int-sp-agree" />
           <span className="xs">{c.consent?.text}</span>
         </label>
       )}
-      <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={busy || (needConsent && !agree) || (mode === 'set' && (!pw || !again))} onClick={save} data-testid="int-sp-save">
-        {replacing ? 'Save the new password' : 'Save password'}
+      <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={busy || (needConsent && !agree) || !pw || !again || !!why} onClick={save} data-testid="int-sp-save">
+        {replacing ? 'Save the new password' : 'Save my login'}
       </button>
     </div>
   );
@@ -76,7 +105,7 @@ function UnlockForm({ c, busy, setBusy, onUnlocked }) {
   };
   return (
     <div className="stack g8" data-testid="int-sp-unlock">
-      <span className="small">Confirm it is you to see it, or to let the Chrome helper fill it. It stays unlocked for {c.unlockMinutes || 5} minutes.</span>
+      <span className="small">Confirm it is you to see, change or delete it, or to let the Chrome helper fill it. It stays unlocked for {c.unlockMinutes || 5} minutes.</span>
       {byEmail ? (
         sent ? (
           <label className="stack g4 small">The 6-digit code we sent to {c.email || 'your email'}
@@ -115,22 +144,36 @@ function Sites({ sites, busy, run }) {
         <ul className="stack g4" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {sites.map((s) => (
             <li key={s.host} className="row g8 small" style={{ alignItems: 'center', flexWrap: 'wrap' }} data-testid="int-sp-site">
-              <code>{s.host}</code>
+              <code style={{ overflowWrap: 'anywhere' }}>{s.host}</code>
               <span className="xs muted">{s.via === 'helper' ? 'filled by the helper' : 'added by you'} · {fmtDay(s.at)}</span>
               <button type="button" className="link-btn xs" disabled={busy} onClick={() => run(`${API}/sites/${encodeURIComponent(s.host)}`, { method: 'DELETE' })}>Remove</button>
             </li>
           ))}
         </ul>
-      ) : <span className="xs muted" data-testid="int-sp-sites-empty">None yet. The Chrome helper adds a site when it fills the password there, or add one yourself.</span>}
+      ) : <span className="xs muted" data-testid="int-sp-sites-empty">None yet. The Chrome helper adds a site when it fills your login there, or add one yourself.</span>}
       <div className="row g8" style={{ flexWrap: 'wrap' }}>
-        <input aria-label="Site address" placeholder="company.wd3.myworkdayjobs.com" value={host} onChange={(e) => setHost(e.target.value)} maxLength={253} data-testid="int-sp-site-input" />
+        <input aria-label="Site address" placeholder="company.wd3.myworkdayjobs.com" value={host} onChange={(e) => setHost(e.target.value)} maxLength={253} style={{ minWidth: 0, flex: '1 1 180px' }} data-testid="int-sp-site-input" />
         <button type="button" className="btn btn-outline" disabled={busy || !host.trim()} onClick={async () => { if (await run(`${API}/sites`, { method: 'POST', body: { host } })) setHost(''); }} data-testid="int-sp-site-add">Add</button>
       </div>
     </div>
   );
 }
 
-/** Card 2: the saved password for company job sites. */
+/** While unlocked: change the email that goes with the password. */
+function EmailChange({ c, busy, run }) {
+  const [choice, setChoice] = useState(c.emailChoice || 'account');
+  useEffect(() => { setChoice(c.emailChoice || 'account'); }, [c.emailChoice]);
+  return (
+    <div className="stack g8">
+      <EmailChoice c={c} value={choice} onChange={setChoice} name="sp-email-change" />
+      {choice !== (c.emailChoice || 'account') && (
+        <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={() => run(`${API}/email`, { method: 'PUT', body: { emailChoice: choice } }, 'Email changed')} data-testid="int-sp-email-save">Use this email</button>
+      )}
+    </div>
+  );
+}
+
+/** Card 2: your login for company job sites. */
 export function SitePasswordCard({ c, onCards }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -141,10 +184,18 @@ export function SitePasswordCard({ c, onCards }) {
   const timer = useRef(null);
   useEffect(() => { setUntil(c.unlockedUntil || null); }, [c.unlockedUntil]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  if (c.status === 'unavailable') {
+    return (
+      <MeCard icon={<IcKey />} title={c.title} sub={c.line} testid="int-card-site_password" data-status="unavailable"
+        actions={<Chip tone="neutral" testid="int-sp-state">Not available yet</Chip>}>
+        <p className="small muted" style={{ margin: 0 }} data-testid="int-sp-unavailable">{c.text || 'Not available yet. Nothing is saved until it is ready, and you can keep applying as usual.'}</p>
+      </MeCard>
+    );
+  }
   const open = !!until && until > Date.now();
   const run = async (path, opts, done) => {
     setBusy(true);
-    try { const d = await http(path, opts); if (d?.cards) onCards(d.cards); if (done) toast(done); return true; } catch (e) { toast(e.message || 'That did not work. Please try again.'); return false; } finally { setBusy(false); }
+    try { const d = await http(path, opts); if (d?.cards) onCards(d.cards); if (done) toast(done); return true; } catch (e) { if (e.code === 'reauth_needed') setUntil(null); toast(e.message || 'That did not work. Please try again.'); return false; } finally { setBusy(false); }
   };
   const hide = () => { clearTimeout(timer.current); setShown(''); };
   const reveal = async () => {
@@ -158,14 +209,16 @@ export function SitePasswordCard({ c, onCards }) {
   };
   const copy = async () => { try { await navigator.clipboard.writeText(shown); toast('Password copied'); } catch { toast('Select it and copy it yourself.'); } };
   const saved = c.status === 'on';
+  const email = c.emailChoice === 'address' && c.addressEmail ? c.addressEmail : c.accountEmail;
   return (
     <MeCard icon={<IcKey />} title={c.title} sub={c.line} testid="int-card-site_password" data-status={c.status}
       actions={<Chip tone={saved ? 'ok' : 'neutral'} testid="int-sp-state">{saved ? 'Saved' : 'Off'}</Chip>}>
       <div className="stack g12">
         <p className="small" style={{ margin: 0 }} data-testid="int-sp-not-that"><strong>{NOT_THAT}</strong></p>
+        <p className="xs muted" style={{ margin: 0 }}>The Chrome helper types this email and password on Workday, Greenhouse, Lever, Ashby, SuccessFactors, iCIMS and Taleo sign-up and sign-in pages. It never presses a button: you press Sign in or Create account yourself.</p>
         {!saved ? <SaveForm c={c} busy={busy} run={run} /> : (
           <>
-            <span className="small" data-testid="int-sp-saved">{c.source === 'you' ? 'Set by you' : 'Made by Nm7'} on {fmtDay(c.updatedAt)}. Kept locked: only you can see it.</span>
+            <span className="small" style={{ overflowWrap: 'anywhere' }} data-testid="int-sp-saved">Email: {email || 'your account email'}. Password set on {fmtDay(c.updatedAt)}. Kept locked: only you can see it.</span>
             {shown ? (
               <div className="row g8" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
                 <code className="small" style={{ wordBreak: 'break-all' }} data-testid="int-sp-shown">{shown}</code>
@@ -179,8 +232,9 @@ export function SitePasswordCard({ c, onCards }) {
                 <button type="button" className="link-btn small" disabled={busy} onClick={async () => { hide(); setUntil(null); await run(`${API}/lock`, { method: 'POST' }, 'Locked'); }} data-testid="int-sp-lock">Lock now</button>
               </div>
             ) : <UnlockForm c={c} busy={busy} setBusy={setBusy} onUnlocked={setUntil} />}
+            {open && <EmailChange c={c} busy={busy} run={run} />}
             <Sites sites={c.sites} busy={busy} run={run} />
-            {replace ? (
+            {!open ? <span className="xs muted" data-testid="int-sp-change-locked">To change or delete it, confirm it is you first.</span> : replace ? (
               <div className="stack g8">
                 <span className="small">Your old password stops being kept here. Change it on each site where you used it.</span>
                 <SaveForm c={c} busy={busy} run={run} replacing onDone={() => { hide(); setReplace(false); }} />
@@ -189,12 +243,12 @@ export function SitePasswordCard({ c, onCards }) {
             ) : sure === 'delete' ? (
               <div className="row g8" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
                 <span className="small">Delete it now? Nm7 forgets it and the sites list at once.</span>
-                <button type="button" className="btn btn-outline" disabled={busy} onClick={async () => { hide(); setSure(''); await run(API, { method: 'DELETE' }, 'Your saved password is deleted'); }} data-testid="int-sp-delete-yes">Yes, delete</button>
+                <button type="button" className="btn btn-outline" disabled={busy} onClick={async () => { hide(); setSure(''); await run(API, { method: 'DELETE' }, 'Your login is deleted'); }} data-testid="int-sp-delete-yes">Yes, delete</button>
                 <button type="button" className="link-btn small" onClick={() => setSure('')}>Keep it</button>
               </div>
             ) : (
               <div className="row g12" style={{ flexWrap: 'wrap' }}>
-                <button type="button" className="link-btn small" onClick={() => setReplace(true)} data-testid="int-sp-replace">Make a new one or set my own</button>
+                <button type="button" className="link-btn small" onClick={() => setReplace(true)} data-testid="int-sp-replace">Change password</button>
                 <button type="button" className="link-btn small" onClick={() => setSure('delete')} data-testid="int-sp-delete">Delete</button>
               </div>
             )}
