@@ -42,7 +42,7 @@ from app.integrations import boards as B
 
 DELAY = 3.0
 WD_DELAY = 6.0  # Workday tenants are one company's servers: slower than one host, and
-WD_PAUSE = 90.0  # after a 429 there, a long pause before the next tenant (that tenant is left alone in this run)
+WD_PAUSE = 180.0  # after a 429 there, a long pause before the next tenant (that tenant is left alone in this run)
 TIMEOUT = 30
 WORKERS = 12
 SECTORS = ("it", "finance", "consulting", "product", "manufacturing", "retail", "healthcare", "logistics")
@@ -316,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
     a1.add_argument("--candidates", required=True)
     a1.add_argument("--out", required=True)
     a1.add_argument("--only", default="", help="systems, comma separated")
+    a1.add_argument("--ids", default="", help="a file of candidate ids to check (one a line), the others are left out")
     a2 = sub.add_parser("build")
     a2.add_argument("--candidates", required=True)
     a2.add_argument("--result", required=True, nargs="+")
@@ -326,6 +327,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "check":
         only = {s for s in a.only.split(",") if s}
         cands = [c for c in cands if not only or c["system"] in only]
+        if a.ids:
+            with open(a.ids, encoding="utf-8") as f:
+                ids = {x.split("#", 1)[0].strip() for x in f} - {""}
+            cands = [c for c in cands if c["id"] in ids]
         got = check_all(cands)
         with open(a.out, "w", encoding="utf-8") as f:
             json.dump(got, f, indent=1)
