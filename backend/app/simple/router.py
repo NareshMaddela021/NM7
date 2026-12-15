@@ -4,10 +4,12 @@ Simple / Full switch.
   GET /api/me/simple?hint=te          what the simple home shows: the language (None = ask first), the mode, the next
                                       step and a few counts. `hint` is the site language this browser picked before
                                       (only used to choose the default mode while the person hasn't chosen one)
-  PUT /api/me/simple/prefs {lang?, mode?, autoRead?, menu?}
+  PUT /api/me/simple/prefs {lang?, mode?, autoRead?, menu?, menuOpen?}
                                       saves the language (English / Telugu / Hindi), Simple or Full, "read screens
-                                      aloud automatically" and the full dashboard's menu order (app/simple/me_menu.py);
-                                      every change is in the activity log
+                                      aloud automatically", the full dashboard's menu order (app/simple/me_menu.py)
+                                      and which of its drop-down sections are open (PR MS, per device); every change
+                                      but the open / closed sections is in the activity log (those are a click on a
+                                      menu, like folding the side menu)
   GET/PUT /api/org/{org_id}/simple    a college's "Simple by default for our students" (coordinators; students can
                                       still switch)
 
@@ -33,7 +35,7 @@ from app.core.schemas import CamelModel
 from app.core.time import now
 from app.orgs.ats import _list, all_skills, ats_score, printed
 from app.orgs.scope import OrgScope
-from app.simple.me_menu import MenuIn, live_default, menu_today
+from app.simple.me_menu import MenuIn, MenuOpenIn, live_default, menu_today
 from app.site import get_site, lang_for, langs_on
 
 router = APIRouter(prefix="/api/me/simple", tags=["easy dashboard"])
@@ -138,6 +140,8 @@ async def home(db: DB, auth: CustomerAuth, hint: str | None = None) -> dict[str,
         "autoRead": bool(prefs.get("auto_read")),
         # the full dashboard's menu in the person's own order, per role ({} = the default order)
         "menu": prefs.get("menu") if isinstance(prefs.get("menu"), dict) else {},
+        # PR MS: the menu's open / closed sections per role and device ({role: {desk|phone: {group: open}}})
+        "menuOpen": prefs.get("menu_open") if isinstance(prefs.get("menu_open"), dict) else {},
         # Admin's default menu per role (None = Nm7's built-in order): used while the person has no menu of their own,
         # and by their "Reset to default" (Admin > Setup > Dashboard menu)
         # (Admin's names, sections and shortcuts; "New" tags past their end date left out by the server's date)
@@ -161,11 +165,12 @@ class PrefsIn(CamelModel):
     mode: Mode | None = None
     auto_read: bool | None = None
     menu: MenuIn | None = None
+    menu_open: MenuOpenIn | None = None
 
 
 @router.put("/prefs")
 async def prefs(body: PrefsIn, request: Request, db: DB, auth: CustomerAuth) -> dict[str, Any]:
-    sets = {f"simple.{k}": v for k, v in body.model_dump(exclude={"menu"}).items() if v is not None}
+    sets = {f"simple.{k}": v for k, v in body.model_dump(exclude={"menu", "menu_open"}).items() if v is not None}
     unset: dict[str, str] = {}
     log: dict[str, Any] = {k.split(".")[1]: v for k, v in sets.items()}
     if body.menu:
@@ -175,12 +180,16 @@ async def prefs(body: PrefsIn, request: Request, db: DB, auth: CustomerAuth) -> 
         else:
             sets[key] = body.menu.saved.stored()
         log["menu"] = {"role": body.menu.role, "reset": body.menu.saved is None}
+    logged = bool(sets or unset)
+    if body.menu_open:
+        sets[f"simple.menu_open.{body.menu_open.role}.{body.menu_open.device}"] = dict(body.menu_open.open)
     if sets or unset:
         update: dict[str, Any] = {"$set": {**sets, "simple.updated_at": now()}}
         if unset:
             update["$unset"] = unset
         await db[USERS].update_one({"_id": auth.user.id}, update)
-        await audit(db, auth.user.id, "simple.prefs", data=log, ip=client_ip(request))
+        if logged:
+            await audit(db, auth.user.id, "simple.prefs", data=log, ip=client_ip(request))
     return await home(db, auth)
 
 

@@ -119,7 +119,7 @@ describe('the /me menu with Admin’s names, sections and items', () => {
     await mount('/me/resumes', { groups: [['Learning', ['learn', 'practice', 'skills']]], hidden: ['playground'], tabs: ['home', 'jobs'] });
     const learning = host.querySelector('[role="group"][aria-label="Learning"]');
     const labels = [...learning.querySelectorAll('a')].map((a) => a.textContent);
-    expect(labels.slice(0, 5)).toEqual(['Courses', 'Learning paths', 'Practice zone', 'Company prep', 'Skill checks']); // Courses is new: first in its group; Company prep is new: after Practice, as in nm7's order
+    expect(labels.slice(0, 7)).toEqual(['Courses', 'Learning paths', 'Practice zone', 'Contests', 'Prompt challenges', 'Company prep', 'Skill checks']); // Courses is new: first in its group; Company prep, Contests and Prompt challenges are new: after Practice, as in nm7's order
     expect(labels).not.toContain('Code playground'); // still hidden by them
     expect(side().textContent).toContain('Mock tests'); // Admin's new item, in its own section
     expect([...host.querySelectorAll('.me-tabs [data-tab]')].map((t) => t.textContent)).toEqual(['Home', 'Jobs']);
@@ -152,7 +152,8 @@ describe('PR J: Manual apply and Jobs automation in the /me menu', () => {
     const auto = host.querySelector('[role="group"][aria-label="Jobs automation"]');
     const labels = [...auto.querySelectorAll('a')].map((a) => a.textContent);
     expect(labels).toEqual(['Integrations', 'Job alerts']); // Auto Apply hidden by them, and its results with it
-    expect(host.querySelector('[data-testid="me-hidden"]').textContent).toContain('Auto Apply results');
+    expect(host.querySelector('[data-testid="me-hidden"]')).toBeNull(); // PR MS: no Hidden list in the menu any more
+    expect(side().textContent).not.toContain('Auto Apply results');
   });
   it('the section art: Jobs automation has its own shape', () => {
     expect(artFor('/me/jobs', '?by=auto')).toEqual(SECTION_ART['Jobs automation']);

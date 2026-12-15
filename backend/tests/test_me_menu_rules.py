@@ -220,3 +220,63 @@ def test_menu_saved_before_the_split_stays_valid():
         assert set(sections.values()) <= GROUPS, role
         assert {k for k, g in sections.items() if g == "Jobs automation"} == AUTOMATION
         assert {"matches", "savedjobs", "autoresults", "alerts"} <= set(sections) <= KEYS
+
+
+# ---------- PR MS: section switches, "Starts open / Starts closed" and the person's open sections ----------
+
+
+def test_sections_switched_off_and_start_closed_are_stored():
+    m = ok(offGroups=["Manual apply"], closed=["Manual apply", "s_tests1"])
+    out = m.stored()
+    assert out["offGroups"] == ["Manual apply"] and out["closed"] == ["Manual apply", "s_tests1"]
+    plain = ok().stored()
+    assert "offGroups" not in plain and "closed" not in plain  # nm7's default: nothing extra saved
+    assert ok(closed=[]).stored()["closed"] == []  # every section starts open (More too)
+
+
+@pytest.mark.parametrize(
+    "kw",
+    [
+        {"offGroups": ["Overview"]},  # Overview is always on
+        {"closed": ["Overview"]},  # and always open
+        {"offGroups": ["More"]},  # holds Help & referral (listed) and Profile & settings (its nm7 section)
+        {"offGroups": ["Nope"]},
+        {"offGroups": ["s_other1"]},  # not a section of this menu
+        {"closed": ["Jobs"]},  # the old section is gone
+        {"offGroups": ["Manual apply", "Manual apply"]},
+    ],
+)
+def test_section_switch_rules(kw):
+    with pytest.raises(ValidationError):
+        ok(**kw)
+
+
+def test_more_may_go_off_once_the_always_on_items_moved_out():
+    groups = [["Overview", ["home", "settings", "help"]], ["s_tests1", ["x_mock01"]], ["More", ["covers"]]]
+    assert ok(groups=groups, offGroups=["More"]).stored()["offGroups"] == ["More"]
+
+
+def test_audit_logs_section_switches_and_start():
+    old = {"groups": [], "hidden": ["covers"], "tabs": []}
+    new = {"groups": [], "hidden": [], "tabs": [], "offGroups": ["Learning"], "closed": ["Learning"]}
+    got = {(c["kind"], c["key"], c["from"], c["to"]) for c in menu_changes(old, new, "seeker")}
+    assert ("section_off", "Learning", "on", "off") in got
+    assert ("section_start", "Learning", "open", "closed") in got
+    assert ("section_start", "More", "closed", "open") in got  # More starts closed by default
+    assert ("show_item", "covers", "hidden", "shown") in got
+    back = {(c["kind"], c["key"]) for c in menu_changes(new, old, "seeker")}
+    assert ("section_on", "Learning") in back
+
+
+def test_open_sections_pref_rules():
+    from app.simple.me_menu import MenuOpenIn
+
+    v = MenuOpenIn.model_validate({"role": "student", "device": "phone", "open": {"Learning": True, "More": False}})
+    assert v.open == {"Learning": True, "More": False}
+    for bad in (
+        {"role": "student", "device": "tv", "open": {}},
+        {"role": "student", "device": "desk", "open": {"<script>": True}},
+        {"role": "student", "device": "desk", "open": {f"s_abcd{i:02d}": True for i in range(40)}},
+    ):
+        with pytest.raises(ValidationError):
+            MenuOpenIn.model_validate(bad)

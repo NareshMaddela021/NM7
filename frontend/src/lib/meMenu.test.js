@@ -463,7 +463,8 @@ describe('Admin’s menu: names, sections and items laid over the defaults', () 
     expect(itemLabel(m, 'resumes', 'My resumes')).toBe('CV studio');
     expect(itemLabel(m, 'x_mock01')).toBe('Mock tests');
     expect(keysOf(m, 's_tests1')).toEqual(['x_mock01']);
-    expect(m.hidden).toEqual(['covers']);
+    expect(m.hidden).toEqual([]); // PR MS: Admin's hidden items are Off: left out, not in a Hidden list
+    expect(m.groups.flatMap(([, k]) => k)).not.toContain('covers');
     expect(m.tabs).toEqual(['home', 'resumes']);
   });
   it('a person’s own menu keeps its order, hiding and bar, and gets Admin’s names, sections and items', () => {

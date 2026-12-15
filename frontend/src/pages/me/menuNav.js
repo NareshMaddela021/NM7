@@ -50,8 +50,10 @@ export function activeKeys(entries, pathname, search = '', hash = '') {
   const extraHere = (e) => [...new URLSearchParams(e.q)].every(([k, v]) => params.get(k) === v) && (!e.h || hash === `#${e.h}`);
   const fancy = list.filter((e) => (e.q || e.h) && onPath(e.path) && extraHere(e));
   const out = new Set(fancy.map((e) => e.key));
-  list.forEach((e) => {
-    if (e.q || e.h || !onPath(e.path)) return;
+  // a plain link gives way to a longer plain link under it that is also here (Contests, not Practice, on a contest)
+  const plain = list.filter((e) => !e.q && !e.h && onPath(e.path));
+  plain.forEach((e) => {
+    if (plain.some((f) => f.path.startsWith(`${e.path}/`))) return;
     if (!fancy.some((f) => f.path === e.path)) out.add(e.key);
   });
   return out;

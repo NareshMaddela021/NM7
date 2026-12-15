@@ -227,10 +227,11 @@ describe('Admin mode: names, sections and items', () => {
     click($('mm-rename-x_test1'));
     click($('mm-remove-x_test1'));
     expect($('mm-x_test1')).toBeNull();
-    // nm7's own items have no Remove, only Hide
+    // nm7's own items have no Remove, only the On/Off switch (PR MS: instead of Hide)
     click($('mm-rename-practice'));
     expect($('mm-remove-practice')).toBeNull();
-    expect($('mm-hide-practice')).not.toBeNull();
+    expect($('mm-hide-practice')).toBeNull();
+    expect($('mm-off-practice').getAttribute('role')).toBe('switch');
   });
 
   it('an outside link needs the tick and https; it shows the external-link icon', () => {

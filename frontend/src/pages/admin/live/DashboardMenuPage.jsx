@@ -7,14 +7,17 @@
 // menu of the role (inline "Are you sure?"). Owner only: every save, "Undo last save" (7 days) and "Apply to everyone"
 // asks for the Owner's two-step code; the server checks it and logs every rename, add, remove and "Move to section"
 // with old -> new (/api/admin/me-menu). PR J: "Move to section" moves any item, nm7's own too, e.g. between Manual
-// apply and Jobs automation (lib/meMenu.js moveTo). Menu content only: no personal data. The admin console's own menu is not part of this.
+// apply and Jobs automation (lib/meMenu.js moveTo). PR MS: On/Off switches for every section (Overview always on) and
+// item, and "Starts open / Starts closed" per section; Off is left out for everyone, also people with a menu of their
+// own, and the preview shows the menu as people see it (lib/meMenu.js applyOff). Menu content only: no personal data.
+// The admin console's own menu is not part of this.
 import { useEffect, useState } from 'react';
 import { Dialog, useToast } from '../../../components/ui';
-import { IcExternal, IcLock, IcMenu, IcMobile, IcMonitor, IcUndo } from '../../../components/icons';
+import { IcChevronDown, IcExternal, IcLock, IcMenu, IcMobile, IcMonitor, IcUndo } from '../../../components/icons';
 import MenuEditor from '../../me/MenuEditor';
-import { ME_NAV, MORE_GROUP, meGroups } from '../../me/MeLayout';
+import { ME_NAV, meGroups } from '../../me/MeLayout';
 import { MENU_ICON, navEntry } from '../../me/menuNav';
-import { groupLabel, isNew, localToday, mergeMenu, resolveMenu, sameAdminMenu, toAdminSaved, undoOpen, visibleGroups } from '../../../lib/meMenu';
+import { FIRST_GROUP, adminMenu, applyOff, groupLabel, isNew, isOpen, localToday, sameAdminMenu, toAdminSaved, undoOpen, visibleGroups } from '../../../lib/meMenu';
 import { phoneTabs } from '../../../lib/meTabs';
 import { useSiteFlags } from '../../../lib/siteFlags';
 import { Hero } from './SetupKit';
@@ -27,7 +30,7 @@ const OTHER = { seeker: 'student', student: 'seeker' };
 
 export const ADMIN_COPY = {
   heading: 'Editing the default menu',
-  line: 'Drag an item or use “Move to section” to put it in another section (nm7’s items too). Use the pencil to rename. Press Save to make it the default.',
+  line: 'Switch sections and items On or Off, choose whether a section starts open or closed, drag an item or use “Move to section” to put it in another section (nm7’s items too), and use the pencil to rename. Press Save to make it the default.',
   moveTo: 'Move to section',
   done: 'Save',
   reset: 'Reset to Nm7 original',
@@ -36,11 +39,24 @@ export const ADMIN_COPY = {
   cancel: 'Discard changes',
 };
 
-/** What people will see: the side menu on a computer, and the bottom bar with the More sheet on a phone. Names are
- * rendered as text; an outside link shows the small external-link icon; "New" shows until its end date. */
-export function MenuPreview({ menu, today = localToday(), person = false }) {
+/** What people will see on their first visit: the side menu on a computer, and the bottom bar with the More sheet on a
+ * phone. Off sections and items are left out; a section that starts closed shows its arrow turned and no items. Names
+ * are rendered as text; an outside link shows the small external-link icon; "New" shows until its end date. */
+export function MenuPreview({ menu: edited, today = localToday(), person = false }) {
+  const menu = applyOff(edited);
   const groups = visibleGroups(menu);
   const sheet = groups.map(([g, keys]) => [g, keys.filter((k) => !menu.tabs.includes(k))]).filter(([, keys]) => keys.length);
+  const head = (g) => {
+    const open = isOpen(null, menu, g);
+    return (
+      <span className="dm-group-h xs" data-closed={!open || undefined}>
+        {groupLabel(menu, g)}
+        {g !== FIRST_GROUP && <IcChevronDown size={14} className="dm-arrow" />}
+        {!open && <span className="dm-closed"> (starts closed)</span>}
+      </span>
+    );
+  };
+  const items = (g, keys, size, cls) => (isOpen(null, menu, g) ? <ul className="dm-list">{keys.map((k) => item(k, size, cls))}</ul> : null);
   const item = (k, size, cls) => {
     const e = navEntry(menu, ME_NAV, k);
     if (!e) return null;
@@ -59,9 +75,9 @@ export function MenuPreview({ menu, today = localToday(), person = false }) {
         <h3 className="dm-pane-h small"><IcMonitor size={16} />Computer</h3>
         <div className="dm-side">
           {groups.map(([g, keys]) => (
-            <div key={g} className="dm-group">
-              <span className="dm-group-h xs">{g === MORE_GROUP && !person ? `${groupLabel(menu, g)} (folded)` : groupLabel(menu, g)}</span>
-              <ul className="dm-list">{keys.map((k) => item(k, 16, 'small'))}</ul>
+            <div key={g} className="dm-group" data-testid={person ? undefined : `dm-group-${g}`}>
+              {head(g)}
+              {items(g, keys, 16, 'small')}
             </div>
           ))}
         </div>
@@ -73,8 +89,8 @@ export function MenuPreview({ menu, today = localToday(), person = false }) {
             <span className="xs muted">More sheet</span>
             {sheet.map(([g, keys]) => (
               <div key={g} className="dm-group">
-                <span className="dm-group-h xs">{groupLabel(menu, g)}</span>
-                <ul className="dm-list">{keys.map((k) => item(k, 0, 'xs'))}</ul>
+                {head(g)}
+                {items(g, keys, 0, 'xs')}
               </div>
             ))}
           </div>
@@ -124,8 +140,8 @@ export function DashboardMenuEditor({ data: loaded, autoOn = false, now }) {
   const opts = { defaultTabs: phoneTabs(autoOn), noTab: autoOn ? [] : ['auto'] };
   const today = data.today || localToday();
   const defaults = meGroups(role === 'student');
-  const original = resolveMenu(defaults, null, opts);
-  const current = mergeMenu(defaults, null, data.default?.[role], opts);
+  const original = adminMenu(defaults, null, opts);
+  const current = adminMenu(defaults, data.default?.[role], opts);
   const [preview, setPreview] = useState(current);
   // the site flags load after the page: Auto Apply's switch changes the default bottom bar, so start again from it
   useEffect(() => { setPreview(current); setSeed(null); setVersion((v) => v + 1); }, [autoOn]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -136,7 +152,7 @@ export function DashboardMenuEditor({ data: loaded, autoOn = false, now }) {
   const other = OTHER[role];
 
   const restart = (menu) => { setPreview(menu); setSeed(null); setPending(null); setVersion((v) => v + 1); };
-  const switchTo = (r) => { setAskRole(null); setAskAll(false); setRole(r); restart(mergeMenu(meGroups(r === 'student'), null, data.default?.[r], opts)); };
+  const switchTo = (r) => { setAskRole(null); setAskAll(false); setRole(r); restart(adminMenu(meGroups(r === 'student'), data.default?.[r], opts)); };
   const pick = (r) => { if (r === role) return; if (dirty) setAskRole(r); else switchTo(r); };
   const save = (menu) => { setAskAll(false); setPending({ kind: 'save', menu }); };
   const confirmSave = (code) => run(async () => {
@@ -148,12 +164,12 @@ export function DashboardMenuEditor({ data: loaded, autoOn = false, now }) {
   const confirmUndo = (code) => run(async () => {
     const d = await http('/api/admin/me-menu/undo', { method: 'POST', body: { role, code } });
     setData(d);
-    restart(mergeMenu(defaults, null, d.default?.[role], opts));
+    restart(adminMenu(defaults, d.default?.[role], opts));
   }, `The last save of the ${PEOPLE[role]} menu was undone`);
   const discard = () => restart(current);
   const copy = () => {
-    const from = mergeMenu(meGroups(other === 'student'), null, data.default?.[other], opts);
-    const next = mergeMenu(defaults, null, toAdminSaved(from), opts);
+    const from = adminMenu(meGroups(other === 'student'), data.default?.[other], opts);
+    const next = adminMenu(defaults, toAdminSaved(from), opts);
     setSeed(next); setPreview(next); setPending(null); setVersion((v) => v + 1);
     toast?.(`Copied from ${ROLE_LABEL[other]}. Press Save to keep it.`);
   };
@@ -180,7 +196,7 @@ export function DashboardMenuEditor({ data: loaded, autoOn = false, now }) {
         )}
         <p className="small muted" style={{ margin: 0 }} data-testid="dm-status">
           {data.default?.[role] ? `${ROLE_LABEL[role]} get your saved default menu.` : `${ROLE_LABEL[role]} get Nm7’s original menu (no default saved yet).`}
-          {' '}Which menu people see: their own saved menu, else this default, else Nm7’s original. People with their own menu keep its order and what they hid, and get your names, new sections and new items (a new item goes to its section).
+          {' '}Which menu people see: their own saved menu, else this default, else Nm7’s original. People with their own menu keep its order and what they hid, and get your names, new sections and new items (a new item goes to its section). What you switch Off is left out for everyone, also people with their own menu; its page still opens from a direct link.
         </p>
         <div className="row g8" style={{ flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-outline" disabled={busy || !data.default?.[other]} onClick={copy} data-testid="dm-copy">Copy from {ROLE_LABEL[other]}</button>
@@ -221,7 +237,7 @@ export function DashboardMenuEditor({ data: loaded, autoOn = false, now }) {
       </section>
       {asPerson && (
         <Dialog title={`Preview as ${ONE[role]}`} showTitle onClose={() => setAsPerson(false)} panelStyle={{ maxWidth: 760 }}>
-          <p className="small muted" style={{ marginTop: 0 }}>What a {ONE[role]} without a menu of their own sees with your changes (saved or not). Empty sections and hidden items are left out.</p>
+          <p className="small muted" style={{ marginTop: 0 }}>What a {ONE[role]} without a menu of their own sees on a first visit with your changes (saved or not). Empty sections and everything that is Off are left out.</p>
           <MenuPreview menu={preview} today={today} person />
         </Dialog>
       )}
@@ -234,7 +250,7 @@ export function LiveDashboardMenu() {
   const autoOn = useSiteFlags().autoApply;
   return (
     <div className="stack g16">
-      <Hero icon={<IcMenu size={22} />} title="Dashboard menu" sub="The default menu of the job seeker and student dashboards: names, sections and items, their order, what is hidden and the phone’s bottom bar. Owner only." />
+      <Hero icon={<IcMenu size={22} />} title="Dashboard menu" sub="The default menu of the job seeker and student dashboards: names, sections and items, their order, what is on or off, which sections start open and the phone’s bottom bar. Owner only." />
       <Loading st={st}>{(d) => <DashboardMenuEditor data={d} autoOn={!!autoOn} />}</Loading>
     </div>
   );

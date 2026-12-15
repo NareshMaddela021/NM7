@@ -320,3 +320,19 @@ async def test_menu_editor_move_to_section_is_audited(client, outbox, db, admin_
     got = {(a["data"]["key"], a["data"]["from"], a["data"]["to"]) for a in logs}
     assert got == {("hire", "Manual apply", "Jobs automation")}
     assert all(a["target"] == "me_menu.seeker" and a["data"]["via"] == "me_menu.default" for a in logs)
+
+
+async def test_menu_open_sections_saved_per_device_without_an_audit_row(client, outbox, db):
+    """PR MS: which drop-down sections are open, per role and device, on the account (no activity-log row per click)."""
+    await signup(client, outbox, email="menuopen@example.com", name="Menu Open")
+    assert (await client.get(URL)).json()["menuOpen"] == {}
+    body = {"menuOpen": {"role": "seeker", "device": "desk", "open": {"Learning": True, "More": False}}}
+    r = await client.put(f"{URL}/prefs", json=body)
+    assert r.status_code == 200, r.text
+    await client.put(f"{URL}/prefs", json={"menuOpen": {"role": "seeker", "device": "phone", "open": {"More": True}}})
+    got = (await client.get(URL)).json()["menuOpen"]
+    assert got == {"seeker": {"desk": {"Learning": True, "More": False}, "phone": {"More": True}}}
+    bad = await client.put(f"{URL}/prefs", json={"menuOpen": {"role": "seeker", "device": "desk", "open": {"x": 1}}})
+    assert bad.status_code == 422
+    uid = (await db[USERS].find_one({"email": "menuopen@example.com"}))["_id"]
+    assert await db[AUDIT_LOG].count_documents({"actor_id": uid, "action": "simple.prefs"}) == 0

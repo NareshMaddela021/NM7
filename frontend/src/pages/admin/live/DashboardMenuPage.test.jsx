@@ -75,7 +75,7 @@ describe('Admin > Setup > Dashboard menu', () => {
 
   it('the preview follows the editor; Save asks for the two-step code, then stores the default (null when it is Nm7’s original)', async () => {
     act(() => root.render(createElement(DashboardMenuEditor, { data: DATA })));
-    await click($('mm-hide-covers'));
+    await click($('mm-off-covers'));
     expect($('dm-preview-computer').textContent).not.toContain('Cover letters');
     expect($('dm-dirty')).not.toBeNull();
     expect($('dm-apply-all').disabled).toBe(true); // save first
@@ -102,12 +102,12 @@ describe('Admin > Setup > Dashboard menu', () => {
 
   it('switching role with unsaved changes asks first; Apply to everyone asks "Are you sure?" and the code', async () => {
     act(() => root.render(createElement(DashboardMenuEditor, { data: DATA })));
-    await click($('mm-hide-covers'));
+    await click($('mm-off-covers'));
     await click($('dm-role-student'));
     expect($('dm-role-ask').textContent).toContain('Are you sure?');
     await click($('dm-role-ask').querySelector('button'));
     expect($('dm-role-student').getAttribute('aria-checked')).toBe('true');
-    expect($('mm-hidden-covers')).toBeNull(); // the change was thrown away
+    expect($('mm-off-covers').getAttribute('aria-checked')).toBe('true'); // the change was thrown away
     expect(host.querySelector('[data-mm-group="Learning"]')).not.toBeNull();
     await click($('dm-apply-all'));
     expect($('dm-apply-ask').textContent).toContain('Are you sure? This clears the saved menus of 1 students');
@@ -165,6 +165,64 @@ describe('Admin > Setup > Dashboard menu', () => {
     expect(dlg.textContent).toContain('My paths');
     expect(dlg.textContent).not.toContain('Cover letters');
     expect(document.querySelector('[role="dialog"]').textContent).toContain('Preview as student');
+  });
+
+  it('PR MS: section and item On/Off switches; an Off section greys and locks its items; the preview follows at once', async () => {
+    act(() => root.render(createElement(DashboardMenuEditor, { data: DATA })));
+    // Overview is always on; More holds Profile & settings and Help, so it stays on; those items have no Off
+    expect($('mg-off-Overview').disabled).toBe(true);
+    expect($('mg-start-Overview')).toBeNull();
+    expect($('mg-off-More').disabled).toBe(true);
+    expect($('mg-locked-More')).not.toBeNull();
+    expect($('mm-off-settings').disabled).toBe(true);
+    expect($('mm-off-home').disabled).toBe(true);
+    expect($('mm-hide-covers')).toBeNull(); // the switch replaces Hide / Show
+    // an item Off: it stays in its place, greyed, and leaves the preview (no Hidden list)
+    await click($('mm-off-covers'));
+    expect($('mm-off-covers').getAttribute('aria-checked')).toBe('false');
+    expect($('mm-covers').hasAttribute('data-off')).toBe(true);
+    expect($('mm-hidden')).toBeNull();
+    expect($('dm-preview').textContent).not.toContain('Cover letters');
+    // a section Off: its items greyed and locked, the section gone from the preview and its items from the bar
+    await click($('mg-off-Resume-tools'));
+    expect($('mg-off-Resume-tools').getAttribute('aria-checked')).toBe('false');
+    expect($('mm-off-resumes').disabled).toBe(true);
+    expect($('mm-resumes').hasAttribute('data-off')).toBe(true);
+    expect($('dm-preview-computer').textContent).not.toContain('Resume tools');
+    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Jobs', 'More']);
+    // Undo steps back one change at a time
+    await click($('menu-undo'));
+    expect($('mg-off-Resume-tools').getAttribute('aria-checked')).toBe('true');
+    await click($('mg-off-Learning'));
+    await click($('menu-done'));
+    await code();
+    const saved = calls.at(-1)[1].body.saved;
+    expect(saved.offGroups).toEqual(['Learning']);
+    expect(saved.hidden).toEqual(['covers']);
+  });
+
+  it('PR MS: Starts open / Starts closed per section, shown in the preview and saved', async () => {
+    act(() => root.render(createElement(DashboardMenuEditor, { data: DATA })));
+    expect($('mg-start-More').value).toBe('closed'); // nm7's default
+    expect($('mg-start-Learning').value).toBe('open');
+    expect($('dm-group-More').textContent).toContain('(starts closed)');
+    expect($('dm-group-More').querySelector('ul')).toBeNull();
+    await type($('mg-start-Learning'), 'closed');
+    await type($('mg-start-More'), 'open');
+    expect($('dm-group-Learning').textContent).toContain('(starts closed)');
+    expect($('dm-group-More').querySelector('ul')).not.toBeNull();
+    expect($('dm-group-Learning').querySelector('svg.dm-arrow')).not.toBeNull();
+    await click($('menu-done'));
+    await code();
+    expect(calls.at(-1)[1].body.saved.closed).toEqual(['Learning']);
+  });
+
+  it('PR MS: Students have their own settings', async () => {
+    const data = { ...DATA, default: { seeker: { groups: [], hidden: [], tabs: [], offGroups: ['Learning'] }, student: null } };
+    act(() => root.render(createElement(DashboardMenuEditor, { data })));
+    expect($('mg-off-Learning').getAttribute('aria-checked')).toBe('false');
+    await click($('dm-role-student'));
+    expect($('mg-off-Learning').getAttribute('aria-checked')).toBe('true');
   });
 
   it('Undo last save shows for 7 days after a save and asks for the code', async () => {
