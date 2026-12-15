@@ -67,7 +67,7 @@ const FLOW = [
 
 // Public header links. The home page passes them translated (labels), with the language code (lang).
 const LABELS = { build: 'Build a resume', jobs: 'Jobs', templates: 'Templates', linkedin: 'LinkedIn', pricing: 'Pricing', orgs: 'For organizations', blog: 'Blog', scan: 'Free scan', buildFree: 'Build free', menu: 'Menu', openMenu: 'Open menu', closeMenu: 'Close menu',
-  companies: 'For companies', colleges: 'For colleges', students: 'For students', studentHome: 'Student home', playground: 'Code playground',
+  companies: 'For companies', colleges: 'For colleges', students: 'For students', studentHome: 'Student home', playground: 'Code playground', readyResumes: 'Ready resumes',
   // PR CL: the "For colleges" menu (English; the translated header falls back to these)
   collegeSignin: 'College sign in', collegeStart: 'Start free for your college', collegePlans: 'Plans and demo' };
 
@@ -100,15 +100,16 @@ function NavDrop({ id, label, here, children }) {
   );
 }
 
-/** "For students": the student tools (Build a resume, Templates, LinkedIn), the free scan, the code playground and
- * the home page's student tab. */
+/** "For students": the student tools (Build a resume, Ready resumes, Templates, LinkedIn), the free scan, the code
+ * playground and the home page's student tab. Ready resumes (PR RR) is English in every language for now. */
 function StudentsMenu({ L }) {
   const { pathname } = useLocation();
-  const here = ['/builder', '/templates', '/linkedin', '/playground'].some((p) => pathname.startsWith(p));
+  const here = ['/builder', '/ready-resumes', '/templates', '/linkedin', '/playground'].some((p) => pathname.startsWith(p));
   return (
     <NavDrop id="students-menu" label={L.students} here={here}>
       <Link to="/?for=student">{L.studentHome}</Link>
       <NavLink to="/builder">{L.build}</NavLink>
+      <NavLink to="/ready-resumes">{L.readyResumes || LABELS.readyResumes}</NavLink>
       <NavLink to="/templates">{L.templates}</NavLink>
       <NavLink to="/linkedin">{L.linkedin}</NavLink>
       <Link to="/pricing#scan">{L.scan}</Link>

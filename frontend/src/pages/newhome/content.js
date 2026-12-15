@@ -123,11 +123,24 @@ export const SECTIONS = [
       { title: 'Internships and live projects', text: 'Real work from verified companies. Free to apply; you never pay. Finish one to get a certificate anyone can check.', to: '/me/programs', link: 'Find internships' },
       { title: 'Practice tests', text: 'Free and unlimited. See why after every answer.', to: '/me/practice', link: 'Practise now' },
       { title: 'Skill checks and certificates', text: 'Take the official skill check, and keep your certificates in one place.', to: '/me/skill-checks', link: 'Take a skill check' },
-      { title: 'Free resume builder', text: `${TEMPLATE_COUNT} ATS-safe templates. Start from photos of your papers, your own words or nothing at all.`, to: '/builder', link: 'Build my resume' },
+      { title: 'Free resume builder', text: `${TEMPLATE_COUNT} ATS-safe templates. Start from photos of your papers, your own words or nothing at all.`, to: '/builder', link: 'Build my resume',
+        more: { text: 'or start from a ready resume for your course', to: '/ready-resumes' } },
       { title: 'Career Launch', text: 'LinkedIn makeover, cover letter and a 1:1 mentor call with your expert.', to: '/me/launch', link: 'See Career Launch', paid: true }, // paid: hidden while prices are hidden
     ],
   },
 ];
+
+/** "Ready resumes for freshers" (PR RR), right under the hero: a fresher picks their course, adds their name and
+ * college and downloads a PDF or Word file, free and with no login. The cards themselves load on their own
+ * (ReadyCards.jsx), so the page's first bundle stays small. */
+export const READY_HOME = {
+  id: 'ready-resumes',
+  kicker: 'For freshers',
+  title: 'Ready resumes for freshers',
+  line: 'Pick your course, add your name and college, download. Done in about 3 minutes.',
+  badges: ['Free', 'No login needed', 'PDF and Word', 'ATS-friendly'],
+  heroButton: 'Get a ready resume, no login',
+};
 
 /** The live-jobs chips: [label, query for /api/jobs and /jobs]. Cities come from the API. */
 export const JOB_CHIPS = [

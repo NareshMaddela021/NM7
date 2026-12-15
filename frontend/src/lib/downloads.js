@@ -8,11 +8,15 @@
 //   payments are on   -> 402 until the account has paid for any plan -> "Unlock downloads - Rs 99 one-time"
 //   admins            -> always (for checking files)
 // Preview builds (no server) have no payments: guests need an account, everyone signed in downloads.
+// The one exception: a ready resume for freshers (PR RR). A guest downloads it with no account and no server call
+// (exportGuestFile): the file is made in the browser, at most GUEST_DAILY_LIMIT a day on one device, and Nm7 stores
+// and logs nothing about it.
 import { http, LIVE } from '../services/http';
 import { currentUser } from './auth';
 import { PLANS } from './pricing';
 import { freshImport } from './chunks';
 import { resumeFileName } from './fileName';
+import { countGuestDownload, guestDownloadsLeft } from './guestDownloads';
 
 export class DownloadBlocked extends Error {
   constructor(reason, price, message) {
@@ -112,7 +116,7 @@ async function allowed(format, what, share, resumeId) {
  *     resumeId? (which saved resume; else the active one: a code can unlock one resume) }
  */
 export async function exportFile(opts) {
-  const { data, design, format = 'pdf', cover, photo, photoPng, share, resumeId, check: wantCheck = true } = opts;
+  const { format = 'pdf', cover, share, resumeId } = opts;
   const opener = typeof document !== 'undefined' ? document.activeElement : null; // focus goes back here after the check
   const what = cover ? 'cover' : 'resume';
   try {
@@ -121,6 +125,12 @@ export async function exportFile(opts) {
     if (e instanceof DownloadBlocked && e.reason !== 'owner') openGate({ reason: e.reason, price: e.price, format, what, resumeId, retry: () => exportFile(opts) });
     throw e;
   }
+  return buildAndSave(opts, opener);
+}
+
+/** Builds the file in the browser, shows the print check (unless asked not to) and saves it. */
+async function buildAndSave(opts, opener) {
+  const { data, design, format = 'pdf', cover, photo, photoPng, share, check: wantCheck = true } = opts;
   // loaded on first use: the PDF / Word makers are large
   const [{ buildResumePdf, savePdf }, { buildDocx }] = await freshImport(() => Promise.all([import('../pages/builder/resumePdf'), import('../pages/builder/resumeDocx')]));
   // the print preview + checks first (not for a shared resume or a kiosk/organization copy): the PDF built here is
@@ -133,5 +143,21 @@ export async function exportFile(opts) {
   const blob = format === 'docx' ? await buildDocx({ data, design, cover, photoPng }) : pdf || await buildResumePdf({ data, design, photo, cover });
   const name = resumeFileName(data.personal?.name, { kind: cover ? 'Cover_Letter' : 'Resume', ext: format }); // same rule as organization exports
   await savePdf(blob, name);
+  return name;
+}
+
+export class GuestLimit extends Error {
+  constructor() { super('Daily guest download limit reached.'); this.code = 'guest_limit'; }
+}
+
+/**
+ * A guest's ready resume (PR RR): built and saved in the browser with no server call at all, so nothing about the
+ * person reaches Nm7. Throws GuestLimit after GUEST_DAILY_LIMIT downloads today on this device. Resolves the file name.
+ */
+export async function exportGuestFile(opts) {
+  if (guestDownloadsLeft() <= 0) throw new GuestLimit();
+  const opener = typeof document !== 'undefined' ? document.activeElement : null;
+  const name = await buildAndSave({ ...opts, cover: undefined, share: undefined }, opener);
+  countGuestDownload();
   return name;
 }
