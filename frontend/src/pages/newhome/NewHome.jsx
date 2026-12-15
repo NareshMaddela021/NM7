@@ -2,7 +2,7 @@
 // job seekers and students. The hero's tabs (?for=company|college|seeker|student) change the headline, the 3D shape,
 // the glass widget and the main button. Scrolling morphs the shape to each section's own. Live numbers come only
 // from the jobs API. To make this the home page, point the "/" route in App.jsx at this page (see the README).
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LIVE } from '../../services/http';
 import { pageQuery, placeText, postedAgo, salaryText, searchJobs } from '../../lib/jobBoard';
@@ -17,11 +17,13 @@ import { whenIdle } from '../../lib/idle';
 import { joinLink } from '../../lib/signupRoles';
 import ParticleStage from './ParticleStage';
 import GlassWidget, { reducedMotion } from './GlassWidget';
-import { AUDIENCES, EXPERIENCE_TEXT, FAQ, HERO_HEADLINE, HERO_HIGHLIGHT, HIRE_MINUTES, INTEGRATIONS, JOB_CHIPS, META, SECTIONS, SUMMARY, TAGLINE, TRUST, audienceFor, structuredData, widgetFor } from './content';
+import { AUDIENCES, EXPERIENCE_TEXT, FAQ, HERO_HEADLINE, HERO_HIGHLIGHT, HIRE_MINUTES, INTEGRATIONS, JOB_CHIPS, META, READY_HOME, SECTIONS, SUMMARY, TAGLINE, TRUST, audienceFor, structuredData, widgetFor } from './content';
 import './newhome.css';
 import { IcArrowRight } from '../../components/icons';
 
 const en = (k, v) => translate('en', k, v);
+// the ready resume cards and their samples: a chunk of their own, loaded once the section is drawn (PR RR)
+const ReadyCards = lazy(() => import('./ReadyCards'));
 
 /* ---------- live jobs: the totals for the widget, and the newest jobs ---------- */
 
@@ -191,6 +193,7 @@ function Hero({ aud, onPick, live }) {
         <p className="nh-kicker nh-tagline" data-testid="nh-tagline">{TAGLINE}</p>
         <h1 id="nh-h1" className="nh-h1"><Headline /></h1>
         <p className="nh-sub nh-summary" data-testid="nh-summary">{SUMMARY}</p>
+        <a href={`#${READY_HOME.id}`} className="nh-btn nh-btn-line nh-rr-jump" onClick={jumpToReady} data-testid="nh-ready-jump">{READY_HOME.heroButton}</a>
         <Tabs current={aud.key} onPick={onPick} />
         <div className="nh-panel" role="tabpanel" id="nh-panel" aria-labelledby={`nh-tab-${aud.key}`}>
           <div className="nh-panel-text">
@@ -209,6 +212,33 @@ function Hero({ aud, onPick, live }) {
   );
 }
 
+/** The hero's "Get a ready resume, no login": scrolls to the ready resumes section and puts focus on its heading. The
+ * section is the first part drawn after the hero; if it is not drawn yet, this tries again for a moment. */
+export function jumpToReady(e, tries = 6) {
+  const el = typeof document !== 'undefined' ? document.getElementById(READY_HOME.id) : null;
+  e?.preventDefault?.();
+  if (!el) { if (tries > 0) setTimeout(() => jumpToReady(null, tries - 1), 120); return; }
+  el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  el.querySelector('h2')?.focus({ preventScroll: true });
+}
+
+/** "Ready resumes for freshers": the words and badges here, the search, chips and cards from ReadyCards (lazy). */
+export function ReadyResumes() {
+  return (
+    <section id={READY_HOME.id} className="nh-sec" aria-labelledby="rr-home-h" data-testid="nh-ready">
+      <div className="nh-wrap">
+        <div data-shape="resume" data-side="1" data-dim="1" data-spot="ready">
+          <p className="nh-kicker">{READY_HOME.kicker}</p>
+          <h2 id="rr-home-h" className="nh-h2" tabIndex={-1}>{READY_HOME.title}</h2>
+        </div>
+        <p className="nh-sub" style={{ marginTop: 12 }}>{READY_HOME.line}</p>
+        <ul className="nh-rr-badges" aria-label="What you get">{READY_HOME.badges.map((b) => <li key={b}>{b}</li>)}</ul>
+        <Suspense fallback={<div className="nh-rr-wait" aria-hidden="true" />}><ReadyCards /></Suspense>
+      </div>
+    </section>
+  );
+}
+
 function Cards({ cards }) {
   return (
     <div className="nh-cards">
@@ -217,6 +247,7 @@ function Cards({ cards }) {
           <h3>{c.title}</h3>
           <p>{c.text}</p>
           {c.to && <Link to={c.to} className="nh-card-link">{c.link} <IcArrowRight size={16} /></Link>}
+          {c.more && <p className="nh-card-more"><Link to={c.more.to}>{c.more.text}</Link></p>}
         </article>
       ))}
     </div>
@@ -471,6 +502,7 @@ export default function NewHome() {
   const live = useLiveJobs();
   const root = useRef(null);
   const parts = [
+    <ReadyResumes key="ready" />,
     ...SECTIONS.map((s, i) => <AudienceSection key={s.id} s={s} side={i % 2 === 0 ? 1 : -1} />),
     <LiveJobs key="live" live={live} />, <Integrations key="integrations" />, <Trust key="trust" />, <Connect key="connect" />, <Faq key="faq" />, <FinalCall key="final" />,
   ];

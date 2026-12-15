@@ -1,1 +1,1 @@
-Made by scripts/home-images/make.mjs from scripts/home-images/samples.mjs (invented people). Re-run it after a template changes.
+Made by scripts/home-images/make.mjs from scripts/home-images/samples.mjs and src/content/readyResumes.json (invented people). Re-run it after a template or a ready resume changes (--ready: only the ready/ folder).

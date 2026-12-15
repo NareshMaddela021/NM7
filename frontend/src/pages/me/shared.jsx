@@ -33,6 +33,20 @@ export async function downloadResume(data, format = 'pdf', cover, share, resumeI
   }
 }
 
+/** A guest's ready resume (PR RR): PDF / Word made in the browser with no server call (lib/downloads exportGuestFile).
+ * 'saved' when a file was saved, 'limit' after the day's guest downloads on this device, false when they went back. */
+export async function downloadGuestResume(data, format = 'pdf') {
+  const { GuestLimit, exportGuestFile } = await import('../../lib/downloads');
+  try {
+    await exportGuestFile({ data, design: designOf(data), format });
+    return 'saved';
+  } catch (e) {
+    if (e instanceof GuestLimit) return 'limit';
+    if (e?.code === 'declined') return false;
+    throw e;
+  }
+}
+
 /** Time left to a deadline, in whole minutes (never "60m"). */
 export function countdown(deadline) {
   const mins = Math.floor((deadline - Date.now()) / 60000);

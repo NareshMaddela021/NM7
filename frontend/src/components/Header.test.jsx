@@ -21,7 +21,8 @@ describe('code playground entry points', () => {
     const html = renderToStaticMarkup(<MemoryRouter initialEntries={['/']}><Header variant="public" /></MemoryRouter>);
     const menu = html.match(/<div id="students-menu"[^>]*>.*?<\/div>/)[0];
     expect(menu).toMatch(/<a[^>]*href="\/playground"[^>]*>Code playground<\/a>/);
-    expect(menu.match(/<a /g)).toHaveLength(6); // Student home, Build a resume, Templates, LinkedIn, Free scan, Code playground
+    expect(menu.match(/<a /g)).toHaveLength(7); // Student home, Build a resume, Ready resumes, Templates, LinkedIn, Free scan, Code playground
+    expect(menu).toMatch(/<a[^>]*href="\/ready-resumes"[^>]*>Ready resumes<\/a>/);
   });
   it('the site footer links Code playground', () => {
     const html = renderToStaticMarkup(<MemoryRouter><SiteFooter /></MemoryRouter>);

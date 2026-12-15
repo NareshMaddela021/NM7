@@ -5,17 +5,23 @@
 // nothing in this flow writes it, and a change made here is for this resume only.
 // The result is saved in My resumes (customerStore.addResume, the usual resume save) and shown with Download PDF,
 // Download Word (both without opening the builder) and Edit more in builder.
+// A guest (not signed in, PR RR) needs no login: the steps end on the same result, and Download PDF / Word make the
+// file in the browser with no server call (me/shared downloadGuestResume, at most 10 a day on one device). Nm7 saves
+// nothing for a guest; the answers are only in this page. After a download, "Save it free" offers a free account: the
+// answers wait in this tab (lib/guestDownloads carry) through sign-up or sign-in (Google too), are saved once into My
+// resumes when the person comes back (?create=1), and the tab's copy is cleared.
 // Guide text the person did not replace is marked "Sample - replace this" (lib/readySample.js); a download first lists
 // it and offers to go back, to leave it out, or to download as it is. The PDF and Word file never carry the marker.
 // The weakness answer is kept with the resume's record (`prep`, outside the resume content) for mock interviews only:
 // it is never in the resume data, the preview, the PDF or the Word file.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import PhoneInput from '../../components/PhoneInput';
 import { Spinner, useToast } from '../../components/ui';
 import { IcAlert, IcArrowLeft, IcArrowRight, IcDownload, IcEdit, IcFile, IcPlus, IcX } from '../../components/icons';
 import { useAuth } from '../../lib/auth';
 import { addResume, openInBuilder, setResumeData, uniqueName, updateResume, useMe } from '../../lib/customerStore';
+import { carry, GUEST_LIMIT_TEXT, guestDownloadsLeft } from '../../lib/guestDownloads';
 import { useJobProfile } from '../../lib/profileStore';
 import { isPhone } from '../../lib/phone';
 import {
@@ -26,17 +32,13 @@ import { sampleParts, withoutSample } from '../../lib/readySample';
 import { EXP_LEVELS, STRENGTH_IDEAS } from '../builder/schema';
 import ResumePreview from '../builder/ResumePreview';
 import { designOf } from '../builder/design';
-import { downloadResume } from '../me/shared';
+import { downloadGuestResume, downloadResume } from '../me/shared';
 import '../../styles/ready.css';
 
 export const STEPS = 4;
 export const STEP_TITLES = ['Basic details and links', 'College', 'Skills and projects', 'Hobbies and strengths'];
-const KEEP = 'nm7-ready-answers-v2'; // a guest's answers while they sign in (this tab only)
-export const keep = {
-  get: () => { try { return JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch { return null; } },
-  set: (v) => { try { sessionStorage.setItem(KEEP, JSON.stringify(v)); } catch { /* ignore */ } },
-  clear: () => { try { sessionStorage.removeItem(KEEP); } catch { /* ignore */ } },
-};
+/** Where a guest goes to save the resume they just made: sign-up or sign-in, then back here to save it once. */
+export const saveLink = (page, id) => `/${page}?next=${encodeURIComponent(`/ready-resumes/${id}?create=1`)}`;
 
 export function Field({ label, hint, error, children }) {
   return (
@@ -99,7 +101,8 @@ function SampleBadge() {
 
 /**
  * s: the sample. onExit(): leave the flow (the dialog closes / the list opens). live: show the resume beside the form
- * (the public page). The person must be signed in to save; a guest's answers are kept in this tab while they sign in.
+ * (the public page). A signed-in person's resume is saved in My resumes; a guest downloads with no login and Nm7 saves
+ * nothing (their answers are carried in this tab only if they choose "Save it free").
  */
 export default function ReadyWizard({ s, onExit, live = false }) {
   const nav = useNavigate();
@@ -109,6 +112,7 @@ export default function ReadyWizard({ s, onExit, live = false }) {
   const jp = useJobProfile(); // read only: this flow never writes the Job Profile
   const [params] = useSearchParams();
   const customer = auth.user?.role === 'customer';
+  const guest = !auth.user; // no login needed: nothing is saved, the file is made in the browser
   const waiting = customer && (jp.loading || me.loading);
   const [a, setA] = useState(null);
   const [step, setStep] = useState(1);
@@ -116,14 +120,19 @@ export default function ReadyWizard({ s, onExit, live = false }) {
   const [made, setMade] = useState(null); // { id } once saved in My resumes
   const [ask, setAsk] = useState(null); // 'pdf' | 'docx' while the sample warning is open
   const [busy, setBusy] = useState('');
+  const [got, setGot] = useState(false); // a guest's file was saved: "Save it free" shows
+  const [notNow, setNotNow] = useState(false);
+  const [limit, setLimit] = useState(false);
   const top = useRef();
   const fromProfile = customer && !!jp.data;
+  const title = sampleName(s); // before the first render returns: the save on coming back from sign-up uses it
 
   // the answers start once the Job Profile (and the account) are in; back from signing in: the kept answers
   useEffect(() => {
     if (a || waiting) return;
-    const k = keep.get();
-    if (customer && params.get('create') === '1' && k?.id === s.id && k.a) { keep.clear(); setA(k.a); save(k.a); return; }
+    const k = carry.get();
+    // back from sign-up / sign-in with the resume made as a guest: saved once, and the tab's copy cleared first
+    if (customer && params.get('create') === '1' && k?.id === s.id) { carry.clear(); setA(k.a); save(k.a); return; }
     setA(readyAnswers(s, customer ? jp.data : null, customer ? me.account || {} : {}));
   }, [waiting, customer]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { top.current?.focus({ preventScroll: true }); }, [step, made]);
@@ -134,11 +143,11 @@ export default function ReadyWizard({ s, onExit, live = false }) {
   const set = (patch) => setA((x) => ({ ...x, ...patch }));
   const setIn = (k, patch) => setA((x) => ({ ...x, [k]: { ...x[k], ...patch } }));
   const errs = tried === step ? stepErrors(step, a) : {};
-  const title = sampleName(s);
 
   function save(ans = a) {
     const r = readyRecord(s, ans);
-    if (!customer) { keep.set({ id: s.id, a: ans }); nav(`/login?next=${encodeURIComponent(`/ready-resumes/${s.id}?create=1`)}`); return; }
+    if (guest) { setMade({ guest: true }); setStep(STEPS + 1); return; } // nothing saved: the result, to download
+    if (!customer) { carry.set(s.id, ans); nav(saveLink('login', s.id)); return; }
     if (made) { // back to the steps and done again: the same resume changes
       setResumeData(made.id, r.data);
       updateResume(made.id, { prep: r.prep });
@@ -161,13 +170,25 @@ export default function ReadyWizard({ s, onExit, live = false }) {
     const parts = sampleParts(rec.data);
     const download = async (format, data = rec.data) => {
       setAsk(null); setBusy(format);
-      try { if (await downloadResume(data, format, undefined, undefined, made.id)) toast(format === 'docx' ? 'Word file ready' : 'PDF ready'); } finally { setBusy(''); }
+      try {
+        if (made.guest) {
+          const r = await downloadGuestResume(data, format);
+          if (r === 'limit') setLimit(true);
+          if (r === 'saved') { setGot(true); toast(format === 'docx' ? 'Word file ready' : 'PDF ready'); }
+        } else if (await downloadResume(data, format, undefined, undefined, made.id)) toast(format === 'docx' ? 'Word file ready' : 'PDF ready');
+      } finally { setBusy(''); }
     };
-    const tryDownload = (format) => (parts.length ? setAsk(format) : download(format));
+    const toSave = (page) => { carry.set(s.id, a); nav(saveLink(page, s.id)); };
+    const tryDownload = (format) => {
+      if (made.guest && guestDownloadsLeft() <= 0) { setLimit(true); return; }
+      if (parts.length) setAsk(format); else download(format);
+    };
     return (
       <div className="stack g16" data-testid="ready-done">
         <h2 className="h2" tabIndex={-1} ref={top}>Your resume is ready</h2>
-        <p className="small muted" style={{ margin: 0 }}>Saved in My resumes. Your Job Profile is not changed.</p>
+        {made.guest
+          ? <p className="small muted" style={{ margin: 0 }} data-testid="ready-not-saved">Nothing was saved, because you are not signed in. Your answers are only in this page: download your PDF or Word file before you close it.</p>
+          : <p className="small muted" style={{ margin: 0 }}>Saved in My resumes. Your Job Profile is not changed.</p>}
         <p className="rr-note" role="note">{READ_NOTE}</p>
         {parts.length > 0 && !ask && (
           <p className="rr-warn small" data-testid="ready-sample-left"><IcAlert size={16} /> Still sample text: {parts.map((x) => x.label).join(', ')}. It is marked “Sample - replace this” below.</p>
@@ -186,10 +207,22 @@ export default function ReadyWizard({ s, onExit, live = false }) {
         <div className="row g8 rr-actions">
           <button type="button" className="btn btn-signal btn-lg" disabled={!!busy} onClick={() => tryDownload('pdf')} data-testid="ready-pdf">{busy === 'pdf' ? <Spinner /> : <IcDownload size={18} />}Download PDF</button>
           <button type="button" className="btn btn-outline btn-lg" disabled={!!busy} onClick={() => tryDownload('docx')} data-testid="ready-docx">{busy === 'docx' ? <Spinner /> : <IcFile size={18} />}Download Word</button>
-          <button type="button" className="btn btn-outline btn-lg" onClick={() => { openInBuilder(made.id); onExit?.(); nav('/builder', { state: { open: 'build' } }); }} data-testid="ready-builder"><IcEdit size={18} />Edit more in builder</button>
+          {!made.guest && <button type="button" className="btn btn-outline btn-lg" onClick={() => { openInBuilder(made.id); onExit?.(); nav('/builder', { state: { open: 'build' } }); }} data-testid="ready-builder"><IcEdit size={18} />Edit more in builder</button>}
           <button type="button" className="btn btn-ghost btn-lg" onClick={() => setStep(1)} data-testid="ready-change">Change my answers</button>
         </div>
-        {rec.prep && <p className="xs muted" style={{ margin: 0 }} data-testid="ready-weakness-kept">Your weakness answer is kept with this resume for mock interview practice only. It is never printed.</p>}
+        {limit && <p className="rr-warn small" role="alert" data-testid="ready-guest-limit">{GUEST_LIMIT_TEXT} <Link to={saveLink('signup', s.id)} onClick={() => carry.set(s.id, a)}>Create free account</Link></p>}
+        {made.guest && got && !notNow && (
+          <section className="card stack g8 rr-save" aria-labelledby="rr-save-h" data-testid="ready-save-box">
+            <h3 className="h3" id="rr-save-h" style={{ margin: 0, fontSize: 20 }}>Save it free</h3>
+            <p className="small" style={{ margin: 0 }}>Create a free account and this resume goes into My resumes, so you can edit it and download it again any time. Downloads stay free.</p>
+            <div className="row g8 rr-actions">
+              <button type="button" className="btn btn-signal" onClick={() => toSave('signup')} data-testid="ready-save-join">Create free account</button>
+              <button type="button" className="btn btn-ghost" onClick={() => setNotNow(true)} data-testid="ready-save-later">Not now</button>
+            </div>
+            <span className="xs muted">Already have an account? <Link to={saveLink('login', s.id)} onClick={() => carry.set(s.id, a)} data-testid="ready-save-signin">Sign in</Link> and it is saved there.</span>
+          </section>
+        )}
+        {rec.prep && !made.guest && <p className="xs muted" style={{ margin: 0 }} data-testid="ready-weakness-kept">Your weakness answer is kept with this resume for mock interview practice only. It is never printed.</p>}
         <div className="rr-full" data-testid="ready-result"><ResumePreview data={rec.data} design={designOf(rec.data)} marks /></div>
       </div>
     );
@@ -217,7 +250,7 @@ export default function ReadyWizard({ s, onExit, live = false }) {
       <h2 className="h2" tabIndex={-1} ref={top}>{STEP_TITLES[step - 1]}</h2>
       {step === 1 && <>
         <p className="small muted" style={{ margin: 0 }} data-testid="ready-from-profile">
-          {fromProfile ? 'Filled in from your Job Profile. Changes here are for this resume only: your Job Profile stays as it is.' : 'Your details for this resume.'}
+          {fromProfile ? 'Filled in from your Job Profile. Changes here are for this resume only: your Job Profile stays as it is.' : guest ? 'Your details for this resume. No login needed: they stay in this page, and Nm7 saves nothing.' : 'Your details for this resume.'}
         </p>
         <Field label="Full name" error={errs.name}><Input value={a.name} onChange={(e) => set({ name: e.target.value })} autoComplete="name" placeholder="Your full name" data-testid="ready-name" /></Field>
         <Field label="Email" error={errs.email}><Input type="email" value={a.email} onChange={(e) => set({ email: e.target.value })} autoComplete="email" placeholder="you@example.com" data-testid="ready-email" /></Field>
@@ -318,10 +351,11 @@ export default function ReadyWizard({ s, onExit, live = false }) {
           <Chips label="Strengths" items={strengthList} picked={(x) => a.strengths.includes(x)} onToggle={(x) => set({ strengths: toggle(a.strengths, x, MAX_STRENGTHS) })} max={a.strengths.length >= MAX_STRENGTHS} testid="ready-strength-chips" />
           <AddOwn label="Add a strength" placeholder={a.strengths.length >= MAX_STRENGTHS ? `${MAX_STRENGTHS} picked` : 'Add your own strength'} full={a.strengths.length >= MAX_STRENGTHS} onAdd={(x) => set({ strengths: toggle(a.strengths.filter((y) => y !== x), x, MAX_STRENGTHS) })} testid="ready-strength-add" />
         </fieldset>
-        <Field label="Your weakness and how you are improving it (optional)" hint="Kept with this resume only for your mock interview practice. It is never printed on your resume, PDF or Word file.">
+        <Field label="Your weakness and how you are improving it (optional)" hint={guest ? 'Never printed on your resume, PDF or Word file. Kept only if you save this resume to a free account, for your mock interview practice.' : 'Kept with this resume only for your mock interview practice. It is never printed on your resume, PDF or Word file.'}>
           <textarea className="input" rows={3} maxLength={WEAKNESS_MAX} value={a.weakness} onChange={(e) => set({ weakness: e.target.value })} placeholder="For example: I get nervous speaking in a group, so I now present in every class project." data-testid="ready-weakness" />
         </Field>
-        {!customer && <p className="small muted" style={{ margin: 0 }}>Sign in or make a free account to save it. Your answers are kept in this tab.</p>}
+        {guest && <p className="small muted" style={{ margin: 0 }} data-testid="ready-guest-note">No login needed: download your PDF or Word file on the next screen. Nothing is saved unless you create a free account.</p>}
+        {!guest && !customer && <p className="small muted" style={{ margin: 0 }}>Sign in or make a free account to save it. Your answers are kept in this tab.</p>}
       </>}
       <div className="row g8 rr-nav">
         <button type="button" className="btn btn-outline btn-lg" onClick={back} data-testid="ready-back"><IcArrowLeft size={18} />Back</button>

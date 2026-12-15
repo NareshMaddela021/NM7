@@ -150,6 +150,7 @@ export function Privacy() {
       'If you sign in with Google: your Google account ID, email, name and picture link. Never your Google password.',
       'Resume content you add or upload — this can include education, work history, photo, date of birth, family names and address if you choose to add them.',
       'Ready resumes: if you answer “Your weakness and how you are improving it”, we keep that answer with that resume only for your mock interview practice. It is never printed on the resume or its PDF or Word file, and never shown on your share link or to a company, college or expert.',
+      'Ready resumes without an account: if you are not signed in, we store nothing. Your answers stay only in that page, and the PDF or Word file is made in your browser; none of it is sent to us. Your browser keeps only today’s date and how many ready resumes it downloaded (at most 10 a day). If you choose “Save it free”, your answers wait in that browser tab while you sign up or sign in, are saved once to your new account’s My resumes, and are then removed from the tab.',
       'Job search details: your job profile, saved jobs, applications, the answers you give to companies’ questions, your Auto Apply rules, and the job search exclusions you save as your default (staffing agencies, companies you hide).',
       'Ready to join details, if you turn it on: when you can join, cities, expected salary, notice period and job types.',
       'Skill checks and vetting, if you take them: your answers, scores and what is watched during a check (see “Skill checks and vetting” below).',
@@ -333,7 +334,7 @@ export function Privacy() {
     ['Your rights', [['See a summary of your data and download a copy (Profile & settings > Download my data).', 'Correct or update your data.', 'Erase your data (Profile & settings > Delete account).', 'Withdraw consent.', 'Nominate someone to exercise these rights if you cannot.', 'Complain to our Grievance Officer, and then to the Data Protection Board of India.']]],
     ['Children', ['Nm7 is for people 18 and older. If you are under 18, we need verifiable consent from a parent or guardian before we process your data.']],
     ['Security', ['We use encryption in transit (HTTPS), encrypted passwords, two-step login for staff, access only on a need-to-know basis, and audit logs of admin actions. Nm7 staff may view your account data to give you support; every such view is logged (who, what and when), and internal notes our team writes about you are included when you download your data. No system is perfectly secure; if a breach affects you, we will tell you and the authorities as the law requires.']],
-    ['Cookies and local storage', ['We use essential cookies and browser storage to keep you signed in and to save drafts on your device. We do not use advertising cookies.']],
+    ['Cookies and local storage', ['We use essential cookies and browser storage to keep you signed in, to save drafts on your device, and to count ready resume downloads made without an account (only the date and a number). We do not use advertising cookies.']],
     ['Changes', ['We will post changes here and tell you by email if they matter.']],
     ['Grievance Officer and contact', [...grievance, jobRemoval]],
   ]} />;
