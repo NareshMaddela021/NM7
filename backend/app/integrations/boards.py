@@ -264,14 +264,44 @@ def text_of(raw: Any) -> str:
     return re.sub(r"\n\s*\n+", "\n\n", t).strip()[:60_000]
 
 
-def in_india(location: str) -> bool:
-    """An India job: India or an Indian city is named and the place is not clearly abroad (the collector's rules)."""
+# Indian states and union territories by name (a place may give only the state: "Karnataka, IN")
+STATES = re.compile(
+    r"\b(karnataka|maharashtra|telangana|tamil ?nadu|andhra pradesh|kerala|gujarat|west bengal|uttar pradesh|"
+    r"haryana|rajasthan|madhya pradesh|odisha|orissa|bihar|assam|jharkhand|chhattisgarh|uttarakhand|goa|"
+    r"himachal pradesh|jammu|puducherry|pondicherry|delhi ncr|ncr)\b",
+    re.I,
+)
+INDIA_WORD = re.compile(r"(?i:\b(india|bharat)\b)|(?<![A-Za-z])IND(?![A-Za-z])|^IN\s*-")
+# another country named (not a city): "Hyderabad, Pakistan" or "Remote, US" is not India
+ABROAD = re.compile(
+    r"\b(pakistan|bangladesh|sri lanka|nepal|united states|usa|united kingdom|canada|germany|france|netherlands|"
+    r"ireland|poland|spain|portugal|italy|singapore|malaysia|philippines|indonesia|vietnam|thailand|japan|china|"
+    r"australia|new zealand|brazil|mexico|uae|united arab emirates|saudi arabia|qatar|egypt|kenya|nigeria|"
+    r"south africa|israel|romania|czech|hungary|sweden|denmark|norway|finland|switzerland|austria|belgium|"
+    r"argentina|colombia|chile|costa rica|ukraine|turkey|hong kong|taiwan|korea)\b|(?<![A-Za-z])(US|UK|USA)(?![A-Za-z])",
+    re.I,
+)
+
+
+def _place_india(part: str) -> bool:
     from app.jobs import collector as col
 
-    loc = location or ""
-    if not loc.strip() or col.outside_india(loc):
+    if INDIA_WORD.search(part):
+        return not ABROAD.search(re.sub(r"(?i)\bindia\b", "", part)) or bool(re.search(r"(?i)\bindia\b", part))
+    if ABROAD.search(part) or col.outside_india(part):
         return False
-    return bool(re.search(r"\bindia\b", loc, re.I) or col.cities_of(loc)[0])
+    return bool(col.cities_of(part)[0] or STATES.search(part))
+
+
+def in_india(location: str) -> bool:
+    """An India job (PR CJ): India, an Indian city or state, or remote in India is named, in at least one of the places
+    listed ("Bengaluru or London", "Remote - India", "IND-Pune", "Karnataka, IN"), and that place is not abroad
+    ("Hyderabad, Pakistan", "Remote, US", "London" are not). The collector's own checks run again at the intake."""
+    loc = (location or "").strip()
+    if not loc:
+        return False
+    parts = [p for p in re.split(r"\s*(?:;|\||/|\n|\bor\b|\band\b)\s*", loc) if p.strip()]
+    return any(_place_india(p) for p in parts)
 
 
 def _pick(*locs: str) -> str:
@@ -391,6 +421,15 @@ def workday_base(c: dict[str, Any]) -> str:
     return f"https://{c['host']}/wday/cxs/{quote(c['token'], safe='')}/{quote(c['site'], safe='')}"
 
 
+def workday_page(c: dict[str, Any]) -> str:
+    """The company's own Workday careers page (where a job's Apply goes). wdN.myworkdaysite.com serves many
+    companies and carries the tenant in the path."""
+    site = quote(c["site"], safe="")
+    if str(c["host"]).endswith(".myworkdaysite.com"):
+        return f"https://{c['host']}/recruiting/{quote(c['token'], safe='')}/{site}"
+    return f"https://{c['host']}/{site}"
+
+
 def parse_workday(c: dict[str, Any], payload: Any) -> list[dict[str, Any]]:
     out = []
     for j in (payload or {}).get("jobPostings") or [] if isinstance(payload, dict) else []:
@@ -398,7 +437,7 @@ def parse_workday(c: dict[str, Any], payload: Any) -> list[dict[str, Any]]:
         if not path.startswith("/job/") or ".." in path:
             continue
         loc = str(j.get("locationsText") or "")
-        job = _job(c, j.get("title"), f"https://{c['host']}/{quote(c['site'], safe='')}{path}", loc)
+        job = _job(c, j.get("title"), workday_page(c) + path, loc)
         job["_detail"] = workday_base(c) + path
         job["_maybe"] = bool(re.fullmatch(r"\s*\d+\s+locations?\s*", loc, re.I))  # "2 Locations": the detail says which
         out.append(job)

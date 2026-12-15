@@ -1,0 +1,50 @@
+name: career-boards-verify
+
+# PR CJ: check the candidate company career-site boards (backend/app/integrations/boards_candidates.txt), read-only and
+# politely: robots.txt of each host first (what it said is recorded with the date), then each company's public JSON job
+# list, 3 s between two requests to one host, a clear User-Agent with no personal data, a host that answers 403 / 429
+# left alone for the rest of the run. Nothing is sent anywhere; the answers are a JSON artifact (career-boards-verify)
+# that backend/app/integrations/boards_verify.py build turns into boards_companies.json.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "systems to check, comma separated (empty: all)"
+        required: false
+        default: ""
+  push:
+    branches-ignore: [main]
+    paths: ["backend/app/integrations/boards_candidates.txt", ".github/workflows/career-boards-verify.yml"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen --no-dev
+      - name: Check the candidates
+        run: |
+          mkdir -p out
+          uv run python -m app.integrations.boards_verify check --candidates app/integrations/boards_candidates.txt \
+            --out out/result.json --only "${{ inputs.only }}" | tee out/log.txt
+          uv run python -m app.integrations.boards_verify build --candidates app/integrations/boards_candidates.txt \
+            --result out/result.json --out out/boards_companies.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: career-boards-verify
+          path: backend/out
+          retention-days: 14
