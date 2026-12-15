@@ -15,7 +15,9 @@
   yesterday's, the 30-day series per metric, the collector run status, site health, five plain lines written by
   code (no AI), the "Needs attention" list, yesterday's Share taps by channel (app/jobs/share.py), the plan's goals
   (app/admin/plan_goals.py: worked out in today's snapshot like the other sections) and how many fresher / 0-2 year
-  jobs each source (company careers site) added per day for the last 7 days (freshBySource).
+  jobs each source (company careers site) added per day for the last 7 days (freshBySource), and the company career
+  sites read from their public boards (careerSites, PR CJ: new jobs today, companies whose read failed today, companies
+  blocked now; failed or blocked companies are also in "Needs attention" while the switch is on).
 
   GET  /api/admin/daily-report             the report
   POST /api/admin/daily-report/refresh     recompute today (and yesterday, and missing days) now → the report
@@ -712,6 +714,32 @@ def summary(m: dict[str, Any], extra: dict[str, Any], run_: dict[str, Any], issu
     return [line1, line2, line3, line4, line5]
 
 
+async def career_sites(db: AsyncDatabase, day: date) -> dict[str, Any] | None:
+    """Company career sites (PR CJ, app/integrations/boards.py): never stops the report."""
+    from app.integrations import boards
+
+    try:
+        return await boards.report_section(db, day.isoformat())
+    except Exception:  # noqa: BLE001
+        log.exception("daily report: career sites")
+        return None
+
+
+def career_attention(cs: dict[str, Any] | None) -> list[dict[str, Any]]:
+    if not cs or not cs.get("on"):
+        return []  # the switch is off: nothing is read, nothing to look at
+    out = []
+    if cs.get("failed"):
+        names = ", ".join(x["name"] for x in cs["failedList"][:5])
+        out.append({"key": "career_failed", "level": "warn", "link": "/admin/integrations",
+                    "text": f"{_plural(cs['failed'], 'company career site')} could not be read today ({names})."})  # fmt: skip
+    if cs.get("blocked"):
+        names = ", ".join(x["name"] for x in cs["blockedList"][:5])
+        out.append({"key": "career_blocked", "level": "warn", "link": "/admin/integrations",
+                    "text": f"{_plural(cs['blocked'], 'company career site')} blocked (robots.txt, 403 / 429 or sign-in): {names}."})  # fmt: skip
+    return out
+
+
 # --- the report ------------------------------------------------------------------------------------------------------
 
 
@@ -762,6 +790,8 @@ async def report(db: AsyncDatabase, t: datetime | None = None) -> dict[str, Any]
     from app.admin import pagespeed  # weekly PageSpeed (perf < 85, CLS > 0.1) and Search Console checks
 
     issues += await pagespeed.latest_alerts(db)
+    career = await career_sites(db, today)
+    issues += career_attention(career)
     errs = await db[OPS_DAILY].find_one({"_id": f"errors:{today.isoformat()}"}, {"recent": 1}) or {}
     recent_errors = [{**{k: e.get(k) for k in ("method", "path", "error", "message", "rid")}, "at": ms(e.get("at"))}
                      for e in reversed(errs.get("recent") or [])]  # fmt: skip
@@ -778,6 +808,7 @@ async def report(db: AsyncDatabase, t: datetime | None = None) -> dict[str, Any]
         "collectorRun": run_, "health": health, "attention": issues, "collectorAi": collector_ai,
         "freshBySource": await fresher_by_source(db, today),  # fresher / 0-2 year jobs per source per day (7 days)
         "recentErrors": recent_errors,
+        "careerSites": career,  # company career-site boards (PR CJ): new jobs, failed and blocked companies today
         "pagespeed": await pagespeed.view(db),  # Daily report → PageSpeed and Search Console checks
         "shares": await shares_yesterday(db),  # "Shares yesterday: 12 (WhatsApp 7, Copy link 3, …)"
         "summary": summary(m, extra, run_, issues) if doc else ["Another big job is running on the server. The numbers appear in a minute."],

@@ -177,7 +177,7 @@ function JobHead({ job, t, preview, headRef }) {
       </div>
       {job.fromCareersPage && ( /* round J: found on the company's own careers page by the job collector */
         <div className="row g8 xs muted" style={{ flexWrap: 'wrap' }} data-testid="job-source">
-          <span>{t('jobs.src.careers')}</span>
+          <span data-testid="job-source-text">{job.careersSource ? t('jobs.src.board', { company: job.careersSource.company, system: job.careersSource.system }) : t('jobs.src.careers')}</span>
           <span aria-hidden="true">·</span>
           <Link to={`/contact?topic=job-removal&job=${encodeURIComponent(`https://nm7.si/jobs/${job.slug}`)}`} data-testid="job-removal">{t('jobs.src.removal')}</Link>
         </div>

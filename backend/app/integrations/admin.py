@@ -2,7 +2,7 @@
 """Admin → Integrations (admin "jobs" permission: Owner and Operations).
 
   GET  /api/admin/integrations                          the numbers and the company list (one request)
-  POST /api/admin/integrations/companies/{id}           {"action": "approve" | "off" | "proposed"}  (audited)
+  POST /api/admin/integrations/companies/{id}           {"action": "approve" | "off"}  (audited)
   POST /api/admin/integrations/companies/{id}/verify    one request to that company's public list  (audited)
   POST /api/admin/integrations/boards/run               read the approved companies that are due now (audited;
                                                         nothing while Admin → Settings → Integrations has it off)
@@ -10,6 +10,10 @@
 Numbers: addresses turned on, mails received and labelled (step A), mails refused as spam / too many and own emails
 that bounced, Chrome helper use (fills; helper 1.2 events once a later step logs them), new jobs per source per day,
 and the public company boards (companies approved, jobs live from them).
+
+Company career sites (PR CJ): every company on the verified list with its state (Approved, Off, or Blocked when the
+site itself said no: robots.txt, 403 / 429, a sign-in or a CAPTCHA page), live job count, last read and last error.
+The owner approved the whole list at once, so every company starts Approved (boards.seed); any can be turned off.
 """
 
 from datetime import timedelta
@@ -100,7 +104,19 @@ async def jobs_per_day(db) -> list[dict[str, Any]]:
 
 async def board_days(db) -> list[dict[str, Any]]:
     rows = await S.days(db, "boards", DAYS)
-    keep = ("companies", "found", "india", "created", "updated", "review", "rejected", "skipped")
+    keep = (
+        "companies",
+        "found",
+        "india",
+        "created",
+        "updated",
+        "review",
+        "rejected",
+        "skipped",
+        "duplicate",
+        "failed",
+        "blocked",
+    )
     return [{"day": r["day"], "system": r.get("system"), **{k: int(r.get(k) or 0) for k in keep}} for r in rows]
 
 
@@ -114,6 +130,7 @@ async def view(db) -> dict[str, Any]:
         "jobsPerDay": await jobs_per_day(db),
         "boards": {**await B.live_counts(db), "days": await board_days(db), "systems": B.SYSTEM_NAMES},
         "companies": await B.company_rows(db),
+        "careerSites": await B.report_section(db),
         "today": ist_day(),
         "tz": str(IST),
     }
@@ -125,7 +142,7 @@ async def get_view(auth: Perm, db: DB) -> dict[str, Any]:
 
 
 class CompanyIn(CamelModel):
-    action: Literal["approve", "off", "proposed"]
+    action: Literal["approve", "off"]
 
 
 def _company(cid: str) -> dict[str, Any]:
@@ -142,13 +159,13 @@ async def _row(db, cid: str) -> dict[str, Any]:
 @router.post("/companies/{cid}")
 async def set_company(cid: str, body: CompanyIn, request: Request, auth: Perm, db: DB) -> dict[str, Any]:
     c = _company(cid)
-    status = {"approve": "approved", "off": "off", "proposed": "proposed"}[body.action]
-    before = await db[B.BOARD_COMPANIES].find_one({"_id": cid}, {"status": 1}) or {}
+    status = {"approve": "approved", "off": "off"}[body.action]
+    before = await db[B.BOARD_COMPANIES].find_one({"_id": cid}) or {}
     await db[B.BOARD_COMPANIES].update_one(
         {"_id": cid}, {"$set": {"status": status, "updated_at": now(), "updated_by": auth.user.id}}, upsert=True
     )
     await audit(db, auth.user.id, f"integrations.board_{body.action}", target=cid,
-                data={"name": c["name"], "system": c["system"], "from": before.get("status") or "proposed", "to": status},
+                data={"name": c["name"], "system": c["system"], "from": B.state_of(before, c), "to": status},
                 ip=client_ip(request))  # fmt: skip
     return {"company": await _row(db, cid)}
 
