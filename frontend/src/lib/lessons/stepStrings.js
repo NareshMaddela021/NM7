@@ -1,5 +1,9 @@
-// nm7 Courses, the 6-step lesson (PR L1): the step bar, Cheat sheet, Quiz, Assignment and My notes words. Merged into
-// COURSE_STRINGS (lib/lessons/strings.js), so useCourseT() finds them. Telugu and Hindi are AI drafts and NEED NATIVE
+import { translate, useLang } from '../i18n';
+import { COURSE_STRINGS } from './strings';
+
+// nm7 Courses, the 6-step lesson (PR L1): the step bar, Cheat sheet, Quiz, Assignment and My notes words. Kept out of
+// COURSE_STRINGS so the course page and the Courses list do not carry them; useStepT() reads these and then the
+// course words, so the lesson page and My notes use it in place of useCourseT(). Telugu and Hindi are AI drafts and NEED NATIVE
 // REVIEW; they stay hidden while Admin -> Settings -> "Show Telugu and Hindi" is off.
 export const STEP_STRINGS = {
   en: {
@@ -186,3 +190,11 @@ export const STEP_STRINGS = {
     'ls.openLesson': 'पाठ खोलें',
   },
 };
+
+const TABLE = Object.fromEntries(Object.keys(COURSE_STRINGS).map((l) => [l, { ...COURSE_STRINGS[l], ...STEP_STRINGS[l] }]));
+export const stepT = (lang = 'en') => (key, vars) => translate(lang, key, vars, TABLE);
+/** (key, vars) => text in the site's language: the step words and all the course words. */
+export function useStepT() {
+  const [, lang] = useLang();
+  return stepT(lang);
+}

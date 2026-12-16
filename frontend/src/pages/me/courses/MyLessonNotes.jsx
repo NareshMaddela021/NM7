@@ -6,12 +6,12 @@ import { Link } from 'react-router-dom';
 import { IcArrowRight, IcEdit } from '../../../components/icons';
 import { courseById, lessonPath } from '../../../lib/lessons';
 import { loadNotes } from '../../../lib/lessons/stepStore';
-import { useCourseT } from '../../../lib/lessons/strings';
+import { useStepT } from '../../../lib/lessons/stepStrings';
 
 const day = (ms) => (ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 export default function MyLessonNotes() {
-  const t = useCourseT();
+  const t = useStepT();
   const [notes, setNotes] = useState(null);
   useEffect(() => {
     let on = true;

@@ -72,7 +72,7 @@ import { loadLesson } from '../../../lib/lessons/load';
 import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/store';
 import { loadLessonState, saveStep } from '../../../lib/lessons/stepStore';
 import { getMarks, setMark } from '../../../lib/lessons/marks';
-import { useCourseT } from '../../../lib/lessons/strings';
+import { useStepT } from '../../../lib/lessons/stepStrings';
 import { useCoding } from '../../../lib/codingStore';
 import { lazyRetry } from '../../../lib/chunks';
 import { useExcel } from '../../../lib/excel/store';
@@ -337,7 +337,7 @@ const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
 export default function LessonPage() {
   const { course: courseId, lesson: lessonId } = useParams();
-  const t = useCourseT();
+  const t = useStepT();
   const course = courseById(courseId);
   const [lesson, setLesson] = useState(undefined);
   const [extras, setExtras] = useState(null); // the lesson's Cheat sheet, Quiz and Assignment (lib/lessons/extras), or none yet
@@ -415,7 +415,7 @@ function useLessonState(id) {
 }
 
 function Lesson({ lesson, extras, course, fsHost }) {
-  const t = useCourseT();
+  const t = useStepT();
   const toast = useToast();
   const states = useMemo(() => playerOf(lesson).states(lesson), [lesson]);
   const [p, dispatch] = useReducer(useMemo(() => playerReducer(lesson), [lesson]), undefined, initPlayer);
